@@ -8,13 +8,13 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'support.dart';
+import 'palettes.dart';
 // The demo art is the example's; a test or page that draws it reads it from there.
 // ignore: avoid_relative_lib_imports
 import '../example/lib/demo_art.dart';
@@ -80,7 +80,10 @@ final _fixed = <String, _Fixed>{
   // height (one line of words, the density's padding, the rim).
   'RetroDesktopIconButton': _Fixed(
     const Size(40, 40),
-    () => const RetroDesktopIconButton(LucideIcons.plus, semanticLabel: 'Add'),
+    () => const RetroDesktopIconButton(
+      Icon(LucideIcons.plus),
+      semanticLabel: 'Add',
+    ),
     reach: true,
   ),
   'RetroDesktopTriangleMark': _Fixed(
@@ -104,6 +107,15 @@ final _fixed = <String, _Fixed>{
     const Size(26, 19),
     () => const RetroDesktopMonogram('AC'),
     wordsCentred: true,
+  ),
+  // An icon's size where it stands, on the middle of its room as an icon's glyph.
+  'RetroDesktopPaletteSwatch': _Fixed(
+    const Size(16, 16),
+    () => const RetroDesktopPaletteSwatch(
+      RetroDesktopThemeData.defaultPalette,
+      size: 16,
+    ),
+    centred: true,
   ),
 };
 
@@ -203,6 +215,7 @@ const _flows = <String, String>{
   'RetroDesktopRangeSlider': 'fills its track width with a target-height face',
   'RetroDesktopColorPicker': 'fills its column, the area at its own height',
   'RetroDesktopInputOtp': 'boxes share the column, 36 wide at most',
+  'RetroDesktopStepProgress': 'steps share the width of its row, 7 high unless a style sets their height',
   'RetroDesktopSkeleton': 'bars the width of their column, the last two-thirds; the checkerboard painted to their size',
 };
 
@@ -288,8 +301,8 @@ Widget _stage(
   double height, {
   bool dark = false,
 }) {
-  final theme = RetroDesktopThemeData.preset(
-    RetroDesktopThemeData.presets.first,
+  final theme = paletteTheme(
+    paletteIds.first,
     dark ? Brightness.dark : Brightness.light,
   );
   const stretch = CrossAxisAlignment.stretch;
@@ -438,15 +451,18 @@ void main() {
   group('a part that hugs its words', () {
     final hugs = <String, Widget>{
       'RetroDesktopButton (isDefaultAction)': RetroDesktopButton(
-        'A word',
+        const Text('A word'),
         isDefaultAction: true,
         onPressed: () {},
       ),
-      'RetroDesktopButton': RetroDesktopButton('A word', onPressed: () {}),
-      'RetroDesktopPopupButton': const RetroDesktopPopupButton('A word'),
+      'RetroDesktopButton': RetroDesktopButton(
+        const Text('A word'),
+        onPressed: () {},
+      ),
+      'RetroDesktopPopupButton': const RetroDesktopPopupButton(Text('A word')),
       'RetroDesktopKbd': const RetroDesktopKbd('Ctrl K'),
-      'RetroDesktopChip': const RetroDesktopChip('A word'),
-      'RetroDesktopFlag': const RetroDesktopFlag('A word'),
+      'RetroDesktopChip': const RetroDesktopChip(Text('A word')),
+      'RetroDesktopFlag': const RetroDesktopFlag(Text('A word')),
     };
     for (final MapEntry(key: name, value: part) in hugs.entries) {
       for (final parent in const [_Parent.column, _Parent.row]) {

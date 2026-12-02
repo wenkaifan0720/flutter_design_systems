@@ -52,7 +52,7 @@ part of '../alignment.dart';
 /// reads the drawn pixels. A test passes its tester's `runAsync`:
 ///
 /// ```dart
-/// final report = await const DesignFaceInsetCheck(look: 'Comic').check(
+/// final report = await const DesignFaceInsetCheck(look: 'Mine').check(
 ///   tester.element(find.byType(SettingsScreen)),
 ///   runAsync: tester.runAsync,
 /// );
@@ -81,12 +81,12 @@ class DesignFaceInsetCheck {
   /// Checks every control under [context] (on screen, under a repaint
   /// boundary as every route is). A test passes its tester's `runAsync`
   /// (reading pixels takes real time); null reads them directly.
-  Future<DesignAlignmentReport> check(
+  Future<DesignReport> check(
     BuildContext context, {
     Future<T?> Function<T>(Future<T> Function() work)? runAsync,
   }) async {
     final root = context.findRenderObject();
-    if (root == null) return DesignAlignmentReport(look, const []);
+    if (root == null) return DesignReport(look, const []);
     final marked = _markedFaces(context);
     final (:held, marks: _, :entries) = _controlsIn(root);
     final pixels = <RenderRepaintBoundary, DrawnPixels>{};
@@ -107,9 +107,9 @@ class DesignFaceInsetCheck {
       fallback.addAll(reader.fallback);
     }
     if (fallback.isNotEmpty) {
-      return DesignAlignmentReport(look, [_testFontProblem(fallback)]);
+      return DesignReport(look, [_testFontProblem(fallback)]);
     }
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 }
 

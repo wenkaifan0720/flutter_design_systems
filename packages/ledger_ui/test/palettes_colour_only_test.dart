@@ -3,9 +3,10 @@
 // density, so switching palettes moves nothing on the page. The page itself
 // is the proof too: the same parts stand at the same places in every
 // palette.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+
+import 'palette_fixtures.dart';
 
 Map<String, TextStyle> _roles(LedgerThemeData t) => {
   'figure': t.figure,
@@ -49,6 +50,7 @@ Future<Map<String, Rect>> _page(WidgetTester t, LedgerThemeData theme) async {
       color: const Color(0xFF000000),
       localizationsDelegates: const [RawWidgetsLocalizations.delegate],
       builder: (context, _) => LedgerHost(
+        currency: 'USD',
         brightness: theme.brightness,
         theme: theme,
         darkTheme: theme,
@@ -59,12 +61,16 @@ Future<Map<String, Rect>> _page(WidgetTester t, LedgerThemeData theme) async {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const LedgerHead('Colour'),
-                const LedgerKeyValue('Status', 'Reading'),
-                const LedgerKeyValue('Account', '··4821', monospace: true),
-                LedgerButton.filled('Save book', onPressed: () {}),
-                const LedgerHead('Density'),
-                const LedgerTag('Favourite'),
+                const LedgerHead(Text('Colour')),
+                const LedgerKeyValue(Text('Status'), Text('Reading')),
+                const LedgerKeyValue(
+                  Text('Account'),
+                  Text('··4821'),
+                  monospace: true,
+                ),
+                LedgerButton.filled(const Text('Save book'), onPressed: () {}),
+                const LedgerHead(Text('Density')),
+                const LedgerTag(Text('Favourite')),
               ],
             ),
           ),
@@ -92,12 +98,12 @@ Future<Map<String, Rect>> _page(WidgetTester t, LedgerThemeData theme) async {
 
 void main() {
   for (final b in Brightness.values) {
-    final quire = LedgerThemeData.preset('quire', b);
-    for (final p in LedgerThemeData.palettes.skip(1)) {
+    final quire = testTheme('quire', b);
+    for (final p in testPalettes.skip(1)) {
       test(
         '${p.id} by ${b.name} keeps Ledger\'s type, corners and density',
         () {
-          final t = LedgerThemeData.preset(p.id, b);
+          final t = testTheme(p.id, b);
           final mine = _roles(t), own = _roles(quire);
           for (final role in own.keys) {
             expect(
@@ -115,10 +121,10 @@ void main() {
 
   testWidgets('every palette stands the page where Quire does', (t) async {
     for (final b in Brightness.values) {
-      final own = await _page(t, LedgerThemeData.preset('quire', b));
+      final own = await _page(t, testTheme('quire', b));
       expect(own, isNotEmpty);
-      for (final p in LedgerThemeData.palettes.skip(1)) {
-        final mine = await _page(t, LedgerThemeData.preset(p.id, b));
+      for (final p in testPalettes.skip(1)) {
+        final mine = await _page(t, testTheme(p.id, b));
         for (final words in own.keys) {
           expect(
             mine[words],

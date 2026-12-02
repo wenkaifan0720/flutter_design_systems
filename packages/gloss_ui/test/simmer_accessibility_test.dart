@@ -3,9 +3,9 @@ import 'dart:convert';
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
+import 'package:gloss_ui/src/gloss/fonts.dart' show glossRegisteredFamily;
 
 import '../example/lib/kit_gallery/demos/charts.dart';
 import '../example/lib/kit_gallery/simmer/simmer.dart';
@@ -123,8 +123,12 @@ void main() {
     'a switch uses the same trailing column for time and diet filters',
     (tester) async {
       await _show(tester, scene: SimmerScene.filter);
-      Finder row(String name) =>
-          find.byWidgetPredicate((w) => w is GlossListTile && w.title == name);
+      Finder row(String name) => find.byWidgetPredicate(
+        (w) =>
+            w is GlossListTile &&
+            w.title is Text &&
+            (w.title as Text).data == name,
+      );
       Finder toggle(String name) =>
           find.descendant(of: row(name), matching: find.byType(GlossSwitch));
       final title = find.descendant(

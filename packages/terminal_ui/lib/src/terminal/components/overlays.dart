@@ -7,11 +7,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../internal/words.dart';
-import '../internal/menu_marks.dart';
-import '../internal/reveal.dart';
-import '../internal/type_ahead.dart';
+import '../primitives/words.dart';
+import '../primitives/menu_marks.dart';
+import '../primitives/reveal.dart';
+import '../primitives/type_ahead.dart';
 import '../primitives/menu.dart';
+import '../primitives/style_slots.dart';
 import '../style.dart';
 import '../theme.dart';
 import '../localizations.dart';
@@ -29,46 +30,41 @@ class TermSideSheet extends StatelessWidget {
     super.key,
     this.title,
     required this.child,
-    this.footer = 'esc close',
+    this.footer = const TermCloseHint(),
     this.style,
   });
 
   /// What it is about.
-  final String? title;
+  final Widget? title;
 
   /// What it shows; it scrolls when long.
   final Widget child;
 
   /// The keys that work in it.
   ///
-  /// Left as `'esc close'`, it is the reader's words for it
+  /// Left as [TermCloseHint], it is the reader's words for `esc close`
   /// (`TermLocalizations.closeKeyHint`): Arabic or German in an app in either.
-  final String? footer;
+  final Widget? footer;
 
-  /// Overrides, over the theme's [TermThemeData.sheetStyle]: `fill` (the
+  /// Overrides, over the theme's [TermComponentThemes.sheet]: `fill` (the
   /// ground), `foreground` (the title) and `edge` (the box lines).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle` and `shadows`.
   final TermStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final lh = context.termGrid.lineHeight;
+    final layered = TermStyle.layered([style, theme.components.sheet]);
     return TermPane(
       title: title,
-      footer: termKeysShown(context)
-          ? switch (footer) {
-              final f? => termWords(
-                context,
-                f,
-                'esc close',
-                (w) => w.closeKeyHint,
-              ),
-              null => null,
-            }
-          : null,
+      footer: termKeysShown(context) ? termResolveHint(context, footer) : null,
       raised: true,
       focused: true,
-      style: TermStyle.layered([style, theme.sheetStyle]),
+      style: layered,
       child: SingleChildScrollView(
         padding: EdgeInsets.only(top: lh),
         child: child,
@@ -79,7 +75,9 @@ class TermSideSheet extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('title', title, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<Widget>('title', title, defaultValue: null),
+    );
   }
 }
 
@@ -91,9 +89,10 @@ class _TermSideSheetRoute<T> extends RawSideSheetRoute<T> {
     super.barrierColor,
     super.barrierLabel,
     super.semanticLabel,
+    required TermMotion motion,
   }) : super(
-         dampingRatio: TermMotion.surface.dampingRatio,
-         stiffness: TermMotion.surface.stiffness,
+         dampingRatio: motion.surface.dampingRatio,
+         stiffness: motion.surface.stiffness,
        );
 
   // Terminal's surfaces come up where they stay: a very short fade on the
@@ -116,7 +115,7 @@ class _TermSideSheetRoute<T> extends RawSideSheetRoute<T> {
 /// ```dart
 /// showTermSideSheet<void>(
 ///   context: context,
-///   builder: (context) => const TermSideSheet(title: 'run #1482', child: RunDetails()),
+///   builder: (context) => const TermSideSheet(title: Text('run #1482'), child: RunDetails()),
 /// );
 /// ```
 Future<T?> showTermSideSheet<T>({
@@ -133,6 +132,7 @@ Future<T?> showTermSideSheet<T>({
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
   return navigator.push<T>(
     _TermSideSheetRoute<T>(
+      motion: context.termTheme.motion,
       edge: edge,
       width: grid.cols(cols),
       barrierColor: theme.background.withValues(alpha: 0.72),
@@ -156,7 +156,7 @@ class TermSheetAction<T> {
   });
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// What the sheet completes with.
   final T value;
@@ -173,19 +173,23 @@ class TermSheetAction<T> {
 /// ```dart
 /// final what = await showTermActionSheet<String>(
 ///   context: context,
-///   title: 'run #1482',
+///   title: Text('run #1482'),
 ///   actions: const [
-///     TermSheetAction(label: 'rerun', value: 'rerun'),
-///     TermSheetAction(label: 'delete logs', value: 'delete', isDestructiveAction: true),
+///     TermSheetAction(label: Text('rerun'), value: 'rerun'),
+///     TermSheetAction(label: Text('delete logs'), value: 'delete', isDestructiveAction: true),
 ///   ],
 /// );
 /// ```
+///
+/// [style] reads only `fill`, `foreground`, `edge`, `side`, `shape`,
+/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `alignment`, `textStyle`, `mouseCursor` and `shadows`.
 Future<T?> showTermActionSheet<T>({
   required BuildContext context,
   required List<TermSheetAction<T>> actions,
-  String? title,
-  String? message,
-  String cancelLabel = 'cancel',
+  Widget? title,
+  Widget? message,
+  String? cancelLabel,
   TermStyle? style,
 }) => showTermSheet<T>(
   context: context,
@@ -206,7 +210,7 @@ class TermActionSheet<T> extends StatelessWidget {
     required this.actions,
     this.title,
     this.message,
-    this.cancelLabel = 'cancel',
+    this.cancelLabel,
     this.onSelected,
     this.style,
   });
@@ -219,19 +223,23 @@ class TermActionSheet<T> extends StatelessWidget {
   final List<TermSheetAction<T>> actions;
 
   /// What they act on.
-  final String? title;
+  final Widget? title;
 
   /// More about it, dim.
-  final String? message;
+  final Widget? message;
 
   /// The last row's words.
   ///
-  /// Left as `'cancel'`, it is the reader's words for it
-  /// (`TermLocalizations.cancelLabel`): Arabic or German in an app in either.
-  final String cancelLabel;
+  /// Null: the reader's words for it ([TermLocalizations.cancelLabel]),
+  /// Arabic or German in an app in either; a string is shown as given.
+  final String? cancelLabel;
 
   /// Overrides for the sheet, over the theme's
-  /// [TermThemeData.sheetStyle]; its rows read [TermThemeData.menuStyle].
+  /// [TermComponentThemes.sheet]; its rows read [TermComponentThemes.menu].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `mouseCursor` and `shadows`.
   final TermStyle? style;
 
   @override
@@ -247,32 +255,35 @@ class TermActionSheet<T> extends StatelessWidget {
       }
     }
 
-    Widget row(String label, VoidCallback onPressed, {bool danger = false}) =>
+    Widget row(Widget label, VoidCallback onPressed, {bool danger = false}) =>
         RawButton(
           onPressed: onPressed,
-          semanticLabel: label,
-          excludeSemantics: true,
-          mouseCursor: SystemMouseCursors.click,
+          semanticLabel: termWordsOf(label),
+          excludeSemantics: termWordsOf(label) != null,
+          mouseCursor: termMouseCursor([
+            style,
+            TermTheme.of(context).components.popover,
+          ]),
           builder: (context, states, _) =>
               TermMenuRow(label: label, states: states, danger: danger),
         );
     return TermSheet(
       title: title,
-      footer: TermLocalizations.of(context).cancelKeyHint,
+      footer: Text(TermLocalizations.of(context).cancelKeyHint),
       style: style,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (message != null) ...[
-            Text(message!, style: theme.dimStyle),
+            termLabel(context, message!, style: theme.dimStyle),
             SizedBox(height: lh),
           ],
           for (final a in actions)
             row(a.label, () => choose(a.value), danger: a.isDestructiveAction),
           SizedBox(height: lh / 2),
           row(
-            termWords(context, cancelLabel, 'cancel', (w) => w.cancelLabel),
+            Text(cancelLabel ?? TermLocalizations.of(context).cancelLabel),
             () => choose(null),
           ),
         ],
@@ -296,11 +307,12 @@ Widget _surface(
   RawPopoverInfo info, {
   required Widget child,
   required int cols,
-  String? title,
+  Widget? title,
   TermStyle? style,
 }) {
   final theme = TermTheme.of(context);
   final grid = context.termGrid;
+  final layered = TermStyle.layered([style, theme.components.popover]);
   return TermMenuReveal(
     info: info,
     child: ConstrainedBox(
@@ -309,7 +321,7 @@ Widget _surface(
         title: title,
         raised: true,
         focused: true,
-        style: TermStyle.layered([style, theme.popoverStyle]),
+        style: layered,
         child: SingleChildScrollView(child: child),
       ),
     ),
@@ -322,7 +334,7 @@ Widget _surface(
 /// ```dart
 /// TermPopover(
 ///   anchorBuilder: (context, anchor) =>
-///       TermButton(label: 'filters', onPressed: anchor.toggle),
+///       TermButton(label: Text('filters'), onPressed: anchor.toggle),
 ///   builder: (context) => const FilterForm(),
 /// )
 /// ```
@@ -346,7 +358,7 @@ class TermPopover extends StatelessWidget {
   final WidgetBuilder builder;
 
   /// Words cut into its top line.
-  final String? title;
+  final Widget? title;
 
   /// The most cells across it takes.
   final int cols;
@@ -354,16 +366,22 @@ class TermPopover extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's [TermThemeData.popoverStyle]: `fill`,
+  /// Overrides, over the theme's [TermComponentThemes.popover]: `fill`,
   /// `foreground` (the title) and `edge` (the box lines).
+  ///
+  /// `mouseCursor` doesn't apply: the box takes no press; what it holds reads its own.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle` and `shadows`.
   final TermStyle? style;
 
   @override
   Widget build(BuildContext context) => RawPopover(
     placement: _placement(context),
-    dampingRatio: TermMotion.reveal.dampingRatio,
-    stiffness: TermMotion.reveal.stiffness,
-    semanticLabel: semanticLabel ?? title,
+    dampingRatio: context.termTheme.motion.reveal.dampingRatio,
+    stiffness: context.termTheme.motion.reveal.stiffness,
+    semanticLabel: semanticLabel ?? termWordsOf(title),
     anchorBuilder: (context, anchor) =>
         _AnchorOpen(open: anchor.isOpen, child: anchorBuilder(context, anchor)),
     overlayBuilder: (context, info) => _surface(
@@ -384,7 +402,7 @@ class TermPopover extends StatelessWidget {
 /// ```dart
 /// TermHoverCard(
 ///   builder: (context) => const Text('4f2a91c fix the cache key'),
-///   child: TermLink(label: '4f2a91c', onPressed: openCommit),
+///   child: TermLink(label: Text('4f2a91c'), onPressed: openCommit),
 /// )
 /// ```
 class TermHoverCard extends StatelessWidget {
@@ -405,12 +423,18 @@ class TermHoverCard extends StatelessWidget {
   final WidgetBuilder builder;
 
   /// Words cut into its top line.
-  final String? title;
+  final Widget? title;
 
   /// The most cells across it takes.
   final int cols;
 
-  /// Overrides, over the theme's [TermThemeData.popoverStyle].
+  /// Overrides, over the theme's [TermComponentThemes.popover].
+  ///
+  /// `mouseCursor` doesn't apply: the card takes no press; what it holds reads its own.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle` and `shadows`.
   final TermStyle? style;
 
   @override
@@ -418,9 +442,9 @@ class TermHoverCard extends StatelessWidget {
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
     placement: _placement(context),
-    dampingRatio: TermMotion.reveal.dampingRatio,
-    stiffness: TermMotion.reveal.stiffness,
-    semanticLabel: title,
+    dampingRatio: context.termTheme.motion.reveal.dampingRatio,
+    stiffness: context.termTheme.motion.reveal.stiffness,
+    semanticLabel: termWordsOf(title),
     anchorBuilder: (context, anchor) => child,
     overlayBuilder: (context, info) => _surface(
       context,
@@ -439,7 +463,7 @@ class TermHoverCard extends StatelessWidget {
 ///
 /// The behaviour is Flutter's [RawTooltip]: the pointer may rest on the
 /// tip, Escape hides it, and one shows at a time. ui_core's
-/// [RawTooltipFocusFix] shows it on the keyboard's focus too, and
+/// [RawTooltipFocusTrigger] shows it on the keyboard's focus too, and
 /// [RawTooltipPlacement] sets it on the line above, or below where there is
 /// no line above. Terminal paints the block and its reveal. While a
 /// [TermMenu] or a [TermPopover] that [child] opened is open, the tip shows
@@ -447,7 +471,7 @@ class TermHoverCard extends StatelessWidget {
 /// menu opens.
 ///
 /// ```dart
-/// TermTooltip(message: 'rerun (r)', child: TermIconButton(glyph: 'r', semanticLabel: 'rerun', onPressed: rerun))
+/// TermTooltip(message: 'rerun (r)', child: TermIconButton(glyph: Text('r'), semanticLabel: 'rerun', onPressed: rerun))
 /// ```
 class TermTooltip extends StatelessWidget {
   /// A tooltip saying [message] about [child].
@@ -455,17 +479,27 @@ class TermTooltip extends StatelessWidget {
     super.key,
     required this.message,
     required this.child,
+    this.content,
     this.style,
   });
 
-  /// Its words.
+  /// Its words: what a screen reader hears, and what the tip shows with no
+  /// [content].
   final String message;
+
+  /// What the tip shows in place of [message]'s words: a key and words, an
+  /// icon. A [Text] in the tip's ink; any other widget on whole cells.
+  final Widget? content;
 
   /// What it is about.
   final Widget child;
 
-  /// Overrides, over the theme's [TermThemeData.tooltipStyle]: `fill` (the
+  /// Overrides, over the theme's [TermComponentThemes.tooltip]: `fill` (the
   /// ground) and `foreground` (the words).
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle` and `iconSize`.
   final TermStyle? style;
 
   /// How long a pointer rests on [child] before the tip shows.
@@ -473,14 +507,14 @@ class TermTooltip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (message.isEmpty) return child;
+    if (message.isEmpty && content == null) return child;
     // Over the menu or the popover its control opened, no tip: a press by a
     // screen reader, or by the web's semantics, brings no pointer down to
     // stop the tip a resting pointer asked for.
     final covered = _AnchorOpen.of(context);
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    final own = TermStyleOf([style, theme.tooltipStyle], const {});
+    final own = RawStyleOf([style, theme.components.tooltip], const {});
     final spring = RawMotionPolicy.of(context)
         .effects(dampingRatio: 1, stiffness: 1600);
     // The tip comes and goes on its own spring. RawTooltip's animation says
@@ -517,19 +551,31 @@ class TermTooltip extends StatelessWidget {
                     (RawTooltipPlacement.sideOf(context) ??
                         RawPopoverSide.above) ==
                     RawPopoverSide.above,
-                child: ColoredBox(
-                  color: own.fill ?? theme.foreground,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: grid.cellWidth),
-                    child: SizedBox(
-                      height: grid.lineHeight,
-                      child: Center(
-                        widthFactor: 1,
-                        child: Text(
-                          message,
-                          maxLines: 1,
-                          style: theme.textStyle.copyWith(
-                            color: own.foreground ?? theme.background,
+                child: termGround(
+                  own,
+                  own.fill ?? theme.foreground,
+                  Padding(
+                    padding:
+                        own.padding(Directionality.of(context)) ??
+                        EdgeInsets.symmetric(horizontal: grid.cellWidth),
+                    child: termSized(
+                      own,
+                      alignment: AlignmentDirectional.center,
+                      SizedBox(
+                        height: termSizes(own) ? null : grid.lineHeight,
+                        child: Center(
+                          widthFactor: 1,
+                          heightFactor: termSizes(own) ? 1 : null,
+                          child: termLabel(
+                            context,
+                            content ?? Text(message),
+                            maxLines: 1,
+                            style: theme.textStyle
+                                .merge(own.textStyle)
+                                .copyWith(
+                                  color: own.foreground ?? theme.background,
+                                ),
+                            iconSize: own.iconSize,
                           ),
                         ),
                       ),
@@ -539,7 +585,7 @@ class TermTooltip extends StatelessWidget {
               ),
             ),
           ),
-          child: RawTooltipFocusFix(child: child),
+          child: RawTooltipFocusTrigger(child: child),
         ),
       ),
     );
@@ -662,7 +708,7 @@ class TermMenuItem {
   });
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// What it does; null disables it.
   final VoidCallback? onPressed;
@@ -684,8 +730,8 @@ class TermMenuItem {
 /// ```dart
 /// TermMenu(
 ///   anchorBuilder: (context, anchor) =>
-///       TermIconButton(glyph: '⋯', semanticLabel: 'more', onPressed: anchor.toggle),
-///   items: [TermMenuItem(label: 'rerun', shortcut: 'r', onPressed: rerun)],
+///       TermIconButton(glyph: Text('⋯'), semanticLabel: 'more', onPressed: anchor.toggle),
+///   items: [TermMenuItem(label: Text('rerun'), shortcut: 'r', onPressed: rerun)],
 /// )
 /// ```
 class TermMenu extends StatelessWidget {
@@ -712,18 +758,26 @@ class TermMenu extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides for its rows, over the theme's
-  /// [TermThemeData.menuStyle]: `fill` (the lit row) and `foreground`.
+  /// [TermComponentThemes.menu]: `fill` (the lit row) and `foreground`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `shadows`.
   final TermStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final grid = context.termGrid;
+    final layered = TermStyle.layered([
+      style,
+      TermTheme.of(context).components.menu,
+    ]);
     TermMenuMarks.watchInput();
     return RawPopover(
       placement: _placement(context),
       arrowKeyNavigation: true,
-      dampingRatio: TermMotion.reveal.dampingRatio,
-      stiffness: TermMotion.reveal.stiffness,
+      dampingRatio: context.termTheme.motion.reveal.dampingRatio,
+      stiffness: context.termTheme.motion.reveal.stiffness,
       semanticLabel: semanticLabel,
       anchorBuilder: (context, anchor) => _AnchorOpen(
         open: anchor.isOpen,
@@ -736,9 +790,12 @@ class TermMenu extends StatelessWidget {
           child: TermPane(
             raised: true,
             focused: true,
+            // An app's outline, line and shadows for the menu; its rows
+            // take the rest.
+            style: termSurfaceOf(layered),
             // A cell inside the frame each side, so a lit row's bar stands
             // clear of the frame's sides as of its top and bottom lines.
-            padding: const TermInset(),
+            padding: context.termGrid.cells(1),
             // A letter takes the keys to the next item it starts; one row
             // current, shown once the keys or the pointer move.
             child: TermTypeAhead(
@@ -756,11 +813,12 @@ class TermMenu extends StatelessWidget {
                                   info.close();
                                   item.onPressed!();
                                 },
-                          semanticLabel: item.label,
-                          excludeSemantics: true,
-                          mouseCursor: item.onPressed == null
-                              ? SystemMouseCursors.basic
-                              : SystemMouseCursors.click,
+                          semanticLabel: termWordsOf(item.label),
+                          excludeSemantics: termWordsOf(item.label) != null,
+                          mouseCursor: termMouseCursor([
+                            style,
+                            TermTheme.of(context).components.menu,
+                          ], enabled: item.onPressed != null),
                           builder: (context, states, _) => TermMenuRow(
                             label: item.label,
                             states: states,

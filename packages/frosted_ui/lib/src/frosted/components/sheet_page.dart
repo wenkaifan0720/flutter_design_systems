@@ -10,7 +10,7 @@ import 'sheet.dart';
 /// root navigator so it rises over the shell's bar. [drawer] stands it as
 /// tall as its content; [fullScreen] raises a full-screen cover on the
 /// ground instead, with no barrier, drawn as a pushed page whose exit is
-/// the close. Either publishes `RoutePresentation.sheet` around its child, so
+/// the close. Either publishes `RawRoutePresentation.sheet` around its child, so
 /// the screen inside derives its close, or with [back] the way back.
 ///
 /// ```dart
@@ -60,8 +60,8 @@ class FrostedSheetPage<T> extends Page<T> {
       return MaterialPageRoute<T>(
         settings: this,
         fullscreenDialog: true,
-        builder: (sheetContext) => RoutePresentationScope(
-          presentation: RoutePresentation.sheet,
+        builder: (sheetContext) => RawRoutePresentationScope(
+          presentation: RawRoutePresentation.sheet,
           child: ColoredBox(
             color: sheetContext.frostedTheme.colorScheme.background,
             child: current(sheetContext),

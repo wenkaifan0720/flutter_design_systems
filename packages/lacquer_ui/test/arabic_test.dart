@@ -7,12 +7,12 @@
 // an Arabic one in English) keeps its own order, its last mark included.
 // ignore_for_file: avoid_relative_lib_imports
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 import '../example/lib/kit_gallery/folio/folio.dart';
 import 'law_support.dart';
+import 'palettes.dart';
 
 Widget _folio({
   FolioPlace place = FolioPlace.library,
@@ -147,10 +147,7 @@ void main() {
     final painter = TextPainter(
       text: TextSpan(
         text: text,
-        style: LacquerThemeData.preset(
-          'noire',
-          Brightness.light,
-        ).textTheme.title,
+        style: lacquerPreset('noire', Brightness.light).textTheme.title,
       ),
       textDirection: direction,
     )..layout();

@@ -2,7 +2,6 @@
 /// rows, live.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import '../kit.dart';
@@ -39,10 +38,10 @@ List<MinimalDataColumn<_Order>> _columns() => [
   MinimalDataColumn<_Order>(
     'Status',
     value: (o) => o.status,
-    cell: (context, o) => Align(
+    cellBuilder: (context, o) => Align(
       alignment: AlignmentDirectional.centerStart,
       child: MinimalStatusBadge(
-        o.status,
+        Text(o.status),
         tone: switch (o.status) {
           'Paid' => MinimalTone.success,
           'Pending' => MinimalTone.warning,
@@ -113,7 +112,7 @@ class _OrdersState extends State<_Orders> {
         clearable: true,
         onChanged: (q) => setState(() => _query = q),
       ),
-      const MinimalGap(MinimalSpacing.s8),
+      const SizedBox.square(dimension: MinimalSpacing.s8),
       MinimalDataTable<_Order>(
         rows: _orders,
         columns: _columns(),
@@ -124,7 +123,7 @@ class _OrdersState extends State<_Orders> {
         onRowActivated: (o) => showMinimalSnackBar(context, o.id),
       ),
       if (_chosen > 0) ...[
-        const MinimalGap(MinimalSpacing.s8),
+        const SizedBox.square(dimension: MinimalSpacing.s8),
         Text(
           '$_chosen selected',
           style: context.minimalTheme.caption.c(

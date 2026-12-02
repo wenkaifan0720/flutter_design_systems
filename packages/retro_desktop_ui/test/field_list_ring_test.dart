@@ -1,9 +1,9 @@
 // A select's list opened from the keys hangs past its field's focus ring, so the ring closes round the field (a list
 // on the ring's foot left it a three-sided bracket).
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
 
 import 'support.dart';
 

@@ -11,7 +11,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'cap.dart';
@@ -76,21 +75,34 @@ class _Slot extends StatelessWidget {
     required this.fill,
     required this.color,
     this.start = 0,
+    this.shape,
+    this.side,
   });
 
   final double height;
   final double start;
   final double fill;
   final Color color;
+  // The slot's outline and edge as the part's style gives them; the bar
+  // inside runs concentric with it.
+  final OutlinedBorder? shape;
+  final BorderSide? side;
 
   @override
   Widget build(BuildContext context) {
     final c = KeycapTheme.of(context).colors;
     final r = height / 2;
+    final outline = shape;
     return SizedBox(
       height: height,
       child: KeycapWell(
         radius: BorderRadius.circular(r),
+        style: outline == null && side == null
+            ? null
+            : KeycapStyle(
+                shape: outline == null ? null : WidgetStatePropertyAll(outline),
+                side: side == null ? null : WidgetStatePropertyAll(side),
+              ),
         child: LayoutBuilder(
           builder: (context, box) {
             final w = box.maxWidth;
@@ -105,23 +117,43 @@ class _Slot extends StatelessWidget {
                   top: 0,
                   bottom: 0,
                   child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(r),
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Color.lerp(color, const Color(0xFFFFFFFF), 0.12)!,
-                          color,
-                        ],
-                      ),
-                      border: Border(
-                        bottom: BorderSide(
-                          color: Color.lerp(color, c.shadow, 0.3)!,
-                          width: 1,
-                        ),
-                      ),
-                    ),
+                    decoration: outline == null
+                        ? BoxDecoration(
+                            borderRadius: BorderRadius.circular(r),
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Color.lerp(
+                                  color,
+                                  const Color(0xFFFFFFFF),
+                                  0.12,
+                                )!,
+                                color,
+                              ],
+                            ),
+                            border: Border(
+                              bottom: BorderSide(
+                                color: Color.lerp(color, c.shadow, 0.3)!,
+                                width: 1,
+                              ),
+                            ),
+                          )
+                        : ShapeDecoration(
+                            shape: outline.copyWith(side: BorderSide.none),
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Color.lerp(
+                                  color,
+                                  const Color(0xFFFFFFFF),
+                                  0.12,
+                                )!,
+                                color,
+                              ],
+                            ),
+                          ),
                   ),
                 ),
               ],
@@ -158,43 +190,61 @@ class KeycapProgressBar extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.progressStyle]: [RawStyle.fill]
   /// the bar's plastic, [RawStyle.minimumSize] the slot's height.
+  ///
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
   final KeycapStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final layered = RawStyleOf([style, theme.progressStyle], const {});
-    final h = layered.minimumSize?.height ?? 8;
+    final h = keycapFaceSize(
+      layered,
+      Size(0, layered.minimumSize?.height ?? 8),
+    ).height;
     final color = layered.fill ?? theme.colors.accent.top;
+    final shape = keycapStyledOutline(theme, layered, RawCorner.full);
+    final edge = layered.side;
     final v = value;
     final words = RawWidgetsLocalizations.of(context);
     return Semantics(
       label: semanticLabel,
-      value: v == null ? words.loadingLabel : '${(v * 100).round()}%',
-      child: v == null
-          ? _Turning(
-              period: const Duration(milliseconds: 1600),
-              still: 0.35,
-              builder: (context, t) {
-                // The bar eases across the slot and back in, a third long.
-                final eased = Curves.easeInOut.transform(t);
-                return _Slot(
+      value: v == null ? words.loadingLabel : words.formatPercent(v),
+      child: keycapSized(
+        layered,
+        v == null
+            ? _Turning(
+                period: const Duration(milliseconds: 1600),
+                still: 0.35,
+                builder: (context, t) {
+                  // The bar eases across the slot and back in, a third long.
+                  final eased = Curves.easeInOut.transform(t);
+                  return _Slot(
+                    height: h,
+                    start: -0.33 + eased * 1.33,
+                    fill: 0.33,
+                    color: color,
+                    shape: shape,
+                    side: edge,
+                  );
+                },
+              )
+            : TweenAnimationBuilder<double>(
+                tween: Tween(end: v.clamp(0.0, 1.0)),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 240),
+                curve: Curves.easeOutCubic,
+                builder: (context, f, _) => _Slot(
                   height: h,
-                  start: -0.33 + eased * 1.33,
-                  fill: 0.33,
+                  fill: f,
                   color: color,
-                );
-              },
-            )
-          : TweenAnimationBuilder<double>(
-              tween: Tween(end: v.clamp(0.0, 1.0)),
-              duration: MediaQuery.disableAnimationsOf(context)
-                  ? Duration.zero
-                  : const Duration(milliseconds: 240),
-              curve: Curves.easeOutCubic,
-              builder: (context, f, _) =>
-                  _Slot(height: h, fill: f, color: color),
-            ),
+                  shape: shape,
+                  side: edge,
+                ),
+              ),
+      ),
     );
   }
 
@@ -220,6 +270,7 @@ class KeycapSpinner extends StatelessWidget {
     this.value,
     this.semanticLabel,
     this.color,
+    this.style,
   });
 
   /// Its diameter.
@@ -235,25 +286,41 @@ class KeycapSpinner extends StatelessWidget {
   /// The arc's colour; the accent when null.
   final Color? color;
 
+  /// Overrides, over [KeycapThemeData.spinnerStyle] and
+  /// [KeycapThemeData.progressStyle]: [RawStyle.fill] the arc,
+  /// [RawStyle.edge] the track, [RawStyle.side]'s width the stroke.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
+  final KeycapStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([theme.progressStyle], const {});
+    final layered = RawStyleOf([
+      style,
+      theme.spinnerStyle,
+      theme.progressStyle,
+    ], const {});
     final arc = color ?? layered.fill ?? c.accent.top;
-    final stroke = math.max(2.0, size / 8);
+    final track = layered.edge ?? c.well;
+    final face = keycapFaceSize(layered, Size.square(size));
+    final stroke = layered.side?.width ?? math.max(2.0, face.shortestSide / 8);
     final v = value;
     return Semantics(
       label: semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel,
-      value: v == null ? null : '${(v * 100).round()}%',
-      child: SizedBox.square(
-        dimension: size,
+      value: v == null
+          ? null
+          : RawWidgetsLocalizations.of(context).formatPercent(v),
+      child: SizedBox.fromSize(
+        size: face,
         child: v != null
             ? CustomPaint(
                 painter: _Ring(
                   start: 0,
                   sweep: v.clamp(0.0, 1.0),
-                  track: c.well,
+                  track: track,
                   arc: arc,
                   stroke: stroke,
                 ),
@@ -264,7 +331,7 @@ class KeycapSpinner extends StatelessWidget {
                   painter: _Ring(
                     start: t,
                     sweep: 0.28,
-                    track: c.well,
+                    track: track,
                     arc: arc,
                     stroke: stroke,
                   ),
@@ -329,7 +396,7 @@ class _Ring extends CustomPainter {
 /// under way; it does not move.
 ///
 /// ```dart
-/// KeycapMeter(label: 'Storage', value: 0.72, valueLabel: '7.2 of 10 GB')
+/// KeycapMeter(label: const Text('Storage'), value: 0.72, valueLabel: const Text('7.2 of 10 GB'))
 /// ```
 class KeycapMeter extends StatelessWidget {
   /// A meter at [value] (0 to 1).
@@ -339,23 +406,30 @@ class KeycapMeter extends StatelessWidget {
     required this.value,
     this.valueLabel,
     this.high,
+    this.semanticLabel,
     this.style,
   });
 
   /// What it measures.
-  final String label;
+  final Widget label;
+
+  /// What a screen reader calls it: [label]'s words when it is a [Text].
+  final String? semanticLabel;
 
   /// How full, 0 to 1.
   final double value;
 
   /// The amount in words ("7.2 of 10 GB"); the percentage, in the reader's
   /// digits, when null.
-  final String? valueLabel;
+  final Widget? valueLabel;
 
   /// Past this the bar turns to the danger plastic; never when null.
   final double? high;
 
   /// Overrides, over [KeycapThemeData.progressStyle].
+  ///
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -365,11 +439,11 @@ class KeycapMeter extends StatelessWidget {
     final layered = RawStyleOf([style, theme.progressStyle], const {});
     final v = value.clamp(0.0, 1.0);
     final over = high != null && v > high!;
-    final figure =
-        valueLabel ?? RawWidgetsLocalizations.of(context).formatPercent(v);
+    final percent = RawWidgetsLocalizations.of(context).formatPercent(v);
+    final figure = valueLabel ?? Text(percent);
     return Semantics(
-      label: label,
-      value: figure,
+      label: semanticLabel ?? keycapWordsOf(label),
+      value: valueLabel == null ? percent : keycapWordsOf(valueLabel),
       excludeSemantics: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -383,14 +457,17 @@ class KeycapMeter extends StatelessWidget {
             spacing: KeycapSpacing.medium,
             runSpacing: KeycapSpacing.tight,
             children: [
-              Text(
+              keycapWords(
                 label,
-                style: theme.textTheme.secondary.copyWith(
-                  color: c.ink,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: theme.textTheme.secondary
+                    .merge(layered.textStyle)
+                    .copyWith(
+                      color: layered.textStyle?.color ?? c.ink,
+                      fontWeight:
+                          layered.textStyle?.fontWeight ?? FontWeight.w500,
+                    ),
               ),
-              Text(
+              keycapWords(
                 figure,
                 style: theme.textTheme.figure.copyWith(
                   color: over ? c.dangerInk : c.inkMuted,
@@ -399,10 +476,18 @@ class KeycapMeter extends StatelessWidget {
             ],
           ),
           const SizedBox(height: KeycapSpacing.small),
-          _Slot(
-            height: layered.minimumSize?.height ?? 10,
-            fill: v,
-            color: over ? c.danger.top : layered.fill ?? c.accent.top,
+          keycapSized(
+            layered,
+            _Slot(
+              height: keycapFaceSize(
+                layered,
+                Size(0, layered.minimumSize?.height ?? 10),
+              ).height,
+              fill: v,
+              color: over ? c.danger.top : layered.fill ?? c.accent.top,
+              shape: keycapStyledOutline(theme, layered, RawCorner.full),
+              side: layered.side,
+            ),
           ),
         ],
       ),
@@ -413,7 +498,7 @@ class KeycapMeter extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(DoubleProperty('value', value));
   }
 }
@@ -429,7 +514,13 @@ class KeycapMeter extends StatelessWidget {
 class KeycapSkeleton extends StatelessWidget {
   /// A placeholder [width] by [height]; the line's width when [width] is
   /// null.
-  const KeycapSkeleton({super.key, this.width, this.height = 16, this.radius});
+  const KeycapSkeleton({
+    super.key,
+    this.width,
+    this.height = 16,
+    this.radius,
+    this.style,
+  });
 
   /// A placeholder for [lines] lines of words, the last one shorter.
   static Widget lines(int lines, {double lineHeight = 16}) => Column(
@@ -455,31 +546,60 @@ class KeycapSkeleton extends StatelessWidget {
   /// Its corners; a third of its height (at most the well's) when null.
   final double? radius;
 
+  /// Overrides, over [KeycapThemeData.skeletonStyle]: [RawStyle.fill] the
+  /// floor it breathes from, [RawStyle.edge] its rim.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  final KeycapStyle? style;
+
   @override
   Widget build(BuildContext context) {
-    final c = KeycapTheme.of(context).colors;
-    final r = radius ?? math.min(height / 3, KeycapMetrics.wellRadius);
+    final theme = KeycapTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf([style, theme.skeletonStyle], const {});
+    final floor = layered.fill ?? c.well;
+    final rim = layered.edge ?? c.edge;
+    final r =
+        radius ??
+        math.min(height / 3, KeycapTheme.of(context).radius(RawCorner.medium));
+    final outline = keycapStyledOutline(theme, layered, RawCorner.small);
+    final edge = layered.side;
     return ExcludeSemantics(
-      child: SizedBox(
-        width: width,
-        height: height,
-        child: _Turning(
-          period: const Duration(milliseconds: 2400),
-          still: 0,
-          builder: (context, t) {
-            final breath = (1 - math.cos(t * 2 * math.pi)) / 2;
-            // The floor deepens and comes back, never past the case's
-            // colour (by night a pressed well is lighter than the case),
-            // and the well's edge holds its shape while it does.
-            final deep = Color.alphaBlend(c.wellShade, c.well);
-            return DecoratedBox(
-              decoration: BoxDecoration(
-                color: Color.lerp(c.well, deep, breath * 0.8),
-                borderRadius: BorderRadius.circular(r),
-                border: Border.all(color: c.edge),
-              ),
-            );
-          },
+      child: keycapSized(
+        layered,
+        SizedBox(
+          width: width,
+          height: height,
+          child: _Turning(
+            period: const Duration(milliseconds: 2400),
+            still: 0,
+            builder: (context, t) {
+              final breath = (1 - math.cos(t * 2 * math.pi)) / 2;
+              // The floor deepens and comes back, never past the case's
+              // colour (by night a pressed well is lighter than the case),
+              // and the well's edge holds its shape while it does.
+              final deep = Color.alphaBlend(c.wellShade, floor);
+              final shade = Color.lerp(floor, deep, breath * 0.8);
+              return DecoratedBox(
+                decoration: outline == null && edge == null
+                    ? BoxDecoration(
+                        color: shade,
+                        borderRadius: BorderRadius.circular(r),
+                        border: Border.all(color: rim),
+                      )
+                    : ShapeDecoration(
+                        color: shade,
+                        shape:
+                            (outline ??
+                                    RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(r),
+                                    ))
+                                .copyWith(side: edge ?? BorderSide(color: rim)),
+                      ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -515,12 +635,12 @@ enum KeycapTone {
   };
 }
 
-(IconData, Color) _toneOf(KeycapTone tone, KeycapColors c) => (
+(RawGlyph, Color) _toneOf(KeycapTone tone, KeycapColors c) => (
   switch (tone) {
-    KeycapTone.info => LucideIcons.info,
-    KeycapTone.success => LucideIcons.circleCheck,
-    KeycapTone.warning => LucideIcons.triangleAlert,
-    KeycapTone.danger => LucideIcons.circleAlert,
+    KeycapTone.info => RawGlyph.info,
+    KeycapTone.success => RawGlyph.success,
+    KeycapTone.warning => RawGlyph.warning,
+    KeycapTone.danger => RawGlyph.error,
   },
   tone.inkIn(c),
 );
@@ -531,7 +651,7 @@ enum KeycapTone {
 /// key. Announced as it appears.
 ///
 /// ```dart
-/// KeycapBanner(tone: KeycapTone.danger, title: 'Sync failed', message: 'Your last 3 notes are only on this device.', actions: [KeycapButton.text(onPressed: retry, child: const Text('Try again'))])
+/// KeycapBanner(tone: KeycapTone.danger, title: const Text('Sync failed'), message: const Text('Your last 3 notes are only on this device.'), actions: [KeycapButton.text(onPressed: retry, child: const Text('Try again'))])
 /// ```
 class KeycapBanner extends StatelessWidget {
   /// A banner.
@@ -546,10 +666,10 @@ class KeycapBanner extends StatelessWidget {
   });
 
   /// Its headline.
-  final String title;
+  final Widget title;
 
   /// More words under it.
-  final String? message;
+  final Widget? message;
 
   /// What kind of news it is.
   final KeycapTone tone;
@@ -563,6 +683,9 @@ class KeycapBanner extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.bannerStyle]: [RawStyle.fill] its
   /// floor.
+  ///
+  /// Reads only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -576,17 +699,19 @@ class KeycapBanner extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        keycapWords(
           title,
-          style: theme.textTheme.body.copyWith(
-            color: c.ink,
-            fontWeight: FontWeight.w500,
-          ),
+          style: theme.textTheme.body
+              .merge(layered.textStyle)
+              .copyWith(
+                color: layered.textStyle?.color ?? c.ink,
+                fontWeight: layered.textStyle?.fontWeight ?? FontWeight.w500,
+              ),
         ),
         if (message != null)
           Padding(
             padding: const EdgeInsets.only(top: KeycapSpacing.tight / 2),
-            child: Text(message!, style: theme.textTheme.secondary),
+            child: keycapWords(message!, style: theme.textTheme.secondary),
           ),
       ],
     );
@@ -601,56 +726,61 @@ class KeycapBanner extends StatelessWidget {
     return Semantics(
       container: true,
       liveRegion: true,
-      child: KeycapWell(
-        floor: layered.fill,
-        padding: const EdgeInsetsDirectional.fromSTEB(
-          KeycapSpacing.regular,
-          KeycapSpacing.medium,
-          KeycapSpacing.small,
-          KeycapSpacing.medium,
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: KeycapSpacing.hairline),
-              child: Icon(icon, size: 20, color: ink),
-            ),
-            const SizedBox(width: KeycapSpacing.medium),
-            Expanded(
-              child: wide && acts != null
-                  ? Row(
-                      children: [
-                        Expanded(child: words),
-                        const SizedBox(width: KeycapSpacing.medium),
-                        acts,
-                      ],
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        words,
-                        if (acts != null) ...[
-                          const SizedBox(height: KeycapSpacing.small),
+      child: keycapSized(
+        layered,
+        KeycapWell(
+          floor: layered.fill,
+          padding:
+              layered.padding(Directionality.of(context)) ??
+              const EdgeInsetsDirectional.fromSTEB(
+                KeycapSpacing.regular,
+                KeycapSpacing.medium,
+                KeycapSpacing.small,
+                KeycapSpacing.medium,
+              ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: KeycapSpacing.hairline),
+                child: keycapGlyph(context, icon, size: 20, color: ink),
+              ),
+              const SizedBox(width: KeycapSpacing.medium),
+              Expanded(
+                child: wide && acts != null
+                    ? Row(
+                        children: [
+                          Expanded(child: words),
+                          const SizedBox(width: KeycapSpacing.medium),
                           acts,
                         ],
-                      ],
-                    ),
-            ),
-            if (onDismissed != null)
-              KeycapIconButton(
-                icon: const Icon(LucideIcons.x),
-                semanticLabel: RawWidgetsLocalizations.of(context)
-                    .closeButtonLabel,
-                onPressed: onDismissed,
-                style: const KeycapStyle(
-                  minimumSize: WidgetStatePropertyAll(Size.square(36)),
-                  iconSize: WidgetStatePropertyAll(16),
-                ),
-              )
-            else
-              const SizedBox(width: KeycapSpacing.small),
-          ],
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          words,
+                          if (acts != null) ...[
+                            const SizedBox(height: KeycapSpacing.small),
+                            acts,
+                          ],
+                        ],
+                      ),
+              ),
+              if (onDismissed != null)
+                KeycapIconButton(
+                  icon: keycapGlyph(context, RawGlyph.close),
+                  semanticLabel: RawWidgetsLocalizations.of(context)
+                      .closeButtonLabel,
+                  onPressed: onDismissed,
+                  style: const KeycapStyle(
+                    minimumSize: WidgetStatePropertyAll(Size.square(36)),
+                    iconSize: WidgetStatePropertyAll(16),
+                  ),
+                )
+              else
+                const SizedBox(width: KeycapSpacing.small),
+            ],
+          ),
         ),
       ),
     );
@@ -660,7 +790,7 @@ class KeycapBanner extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(EnumProperty<KeycapTone>('tone', tone));
   }
 }
@@ -686,7 +816,7 @@ enum KeycapStatus {
 /// under them, centred. A failure is announced.
 ///
 /// ```dart
-/// KeycapStatusView(status: KeycapStatus.error, title: 'Sync failed', message: 'Check your connection.', action: KeycapButton(onPressed: retry, child: const Text('Try again')))
+/// KeycapStatusView(status: KeycapStatus.error, title: const Text('Sync failed'), message: const Text('Check your connection.'), action: KeycapButton(onPressed: retry, child: const Text('Try again')))
 /// ```
 class KeycapStatusView extends StatelessWidget {
   /// A status view.
@@ -698,19 +828,30 @@ class KeycapStatusView extends StatelessWidget {
     this.icon,
     this.action,
     this.secondaryAction,
-  });
+    this.style,
+  }) : _under = null;
+
+  const KeycapStatusView._under(
+    this._under, {
+    required this.status,
+    required this.title,
+    this.message,
+    this.icon,
+    this.action,
+    this.style,
+  }) : secondaryAction = null;
 
   /// What it shows.
   final KeycapStatus status;
 
   /// Its headline.
-  final String title;
+  final Widget title;
 
   /// More words.
-  final String? message;
+  final Widget? message;
 
   /// The glyph; the status's own when null.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The one thing to do about it: a key.
   final Widget? action;
@@ -718,24 +859,45 @@ class KeycapStatusView extends StatelessWidget {
   /// A lesser thing to do: a printed key (`KeycapButton.text`).
   final Widget? secondaryAction;
 
+  /// Overrides, over [KeycapThemeData.statusViewStyle]: [RawStyle.fill] the
+  /// mark's well, [RawStyle.foreground] its glyph, [RawStyle.textStyle] the
+  /// headline's, [RawStyle.padding] the room round it all.
+  ///
+  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final KeycapStyle? style;
+
+  // An empty state's layer, between [style] and the theme's status view.
+  final KeycapStyle? _under;
+
   @override
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
-    final (glyph, ink) = switch (status) {
+    final layered = RawStyleOf([
+      style,
+      _under,
+      theme.statusViewStyle,
+    ], const {});
+    final (glyph, tone) = switch (status) {
       KeycapStatus.loading => (null, c.inkMuted),
-      KeycapStatus.empty => (LucideIcons.inbox, c.inkMuted),
-      KeycapStatus.error => (LucideIcons.cloudOff, c.dangerInk),
-      KeycapStatus.success => (LucideIcons.circleCheck, c.success),
+      KeycapStatus.empty => (KeycapGlyph.empty, c.inkMuted),
+      KeycapStatus.error => (KeycapGlyph.offline, c.dangerInk),
+      KeycapStatus.success => (RawGlyph.success, c.success),
     };
+    final ink = layered.foreground ?? tone;
     final mark = SizedBox.square(
       dimension: 64,
       child: KeycapWell(
-        radius: BorderRadius.circular(KeycapMetrics.panelRadius),
+        radius: BorderRadius.circular(theme.radius(RawCorner.large)),
+        floor: layered.fill,
         child: Center(
           child: status == KeycapStatus.loading && icon == null
-              ? const KeycapSpinner(size: 28)
-              : Icon(icon ?? glyph, size: 28, color: ink),
+              ? KeycapSpinner(size: layered.iconSize ?? 28)
+              : IconTheme.merge(
+                  data: IconThemeData(size: layered.iconSize ?? 28, color: ink),
+                  child: icon ?? keycapGlyph(context, glyph!),
+                ),
         ),
       ),
     );
@@ -744,15 +906,17 @@ class KeycapStatusView extends StatelessWidget {
       children: [
         ExcludeSemantics(child: mark),
         const SizedBox(height: KeycapSpacing.regular),
-        Text(
+        keycapWords(
           title,
           textAlign: TextAlign.center,
-          style: theme.textTheme.heading.copyWith(color: c.ink),
+          style: theme.textTheme.heading
+              .merge(layered.textStyle)
+              .copyWith(color: layered.textStyle?.color ?? c.ink),
         ),
         if (message != null)
           Padding(
             padding: const EdgeInsets.only(top: KeycapSpacing.small),
-            child: Text(
+            child: keycapWords(
               message!,
               textAlign: TextAlign.center,
               style: theme.textTheme.body.copyWith(color: c.inkMuted),
@@ -771,9 +935,11 @@ class KeycapStatusView extends StatelessWidget {
     );
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
+        constraints: keycapConstraints(layered, maxWidth: 420),
         child: Padding(
-          padding: const EdgeInsets.all(KeycapSpacing.large),
+          padding:
+              layered.padding(Directionality.of(context)) ??
+              const EdgeInsets.all(KeycapSpacing.large),
           child: Semantics(
             container: true,
             liveRegion: status == KeycapStatus.error,
@@ -789,7 +955,7 @@ class KeycapStatusView extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<KeycapStatus>('status', status))
-      ..add(StringProperty('title', title));
+      ..add(DiagnosticsProperty<Widget>('title', title));
   }
 }
 
@@ -798,7 +964,7 @@ class KeycapStatusView extends StatelessWidget {
 /// [action] that starts it. [KeycapStatusView] at [KeycapStatus.empty].
 ///
 /// ```dart
-/// KeycapEmptyState(icon: LucideIcons.notebookPen, title: 'No notes yet', message: 'Notes you write show here.', action: KeycapButton.accent(onPressed: write, child: const Text('New note')))
+/// KeycapEmptyState(icon: const Icon(LucideIcons.notebookPen), title: const Text('No notes yet'), message: const Text('Notes you write show here.'), action: KeycapButton.accent(onPressed: write, child: const Text('New note')))
 /// ```
 class KeycapEmptyState extends StatelessWidget {
   /// An empty state.
@@ -808,32 +974,42 @@ class KeycapEmptyState extends StatelessWidget {
     this.message,
     this.icon,
     this.action,
+    this.style,
   });
 
   /// What will be here.
-  final String title;
+  final Widget title;
 
   /// How it gets here.
-  final String? message;
+  final Widget? message;
 
   /// The glyph; an empty tray when null.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The one thing to do: a key.
   final Widget? action;
 
+  /// Overrides, over [KeycapThemeData.emptyStateStyle] and
+  /// [KeycapThemeData.statusViewStyle]: as [KeycapStatusView.style].
+  ///
+  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final KeycapStyle? style;
+
   @override
-  Widget build(BuildContext context) => KeycapStatusView(
+  Widget build(BuildContext context) => KeycapStatusView._under(
+    KeycapTheme.of(context).emptyStateStyle,
     status: KeycapStatus.empty,
     title: title,
     message: message,
     icon: icon,
     action: action,
+    style: style,
   );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('title', title));
+    properties.add(DiagnosticsProperty<Widget>('title', title));
   }
 }

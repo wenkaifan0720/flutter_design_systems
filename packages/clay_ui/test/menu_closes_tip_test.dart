@@ -8,7 +8,6 @@ import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -23,10 +22,10 @@ Widget _app() => MaterialApp(
       alignEnd: true,
       semanticLabel: 'Task actions',
       items: [
-        ClayMenuItem(label: 'Complete', onPressed: () {}),
-        ClayMenuItem(label: 'Move', onPressed: () {}),
+        ClayMenuItem(label: const Text('Complete'), onPressed: () {}),
+        ClayMenuItem(label: const Text('Move'), onPressed: () {}),
         ClayMenuItem(
-          label: 'Delete',
+          label: const Text('Delete'),
           isDestructiveAction: true,
           onPressed: () {},
         ),

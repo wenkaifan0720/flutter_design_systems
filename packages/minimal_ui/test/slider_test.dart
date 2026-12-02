@@ -1,6 +1,5 @@
 import 'dart:ui' show SemanticsAction;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show SemanticsData;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,7 +18,7 @@ void main() {
           SizedBox(
             width: 316,
             child: MinimalSlider(
-              label: 'Goal',
+              label: const Text('Goal'),
               value: 10,
               min: 10,
               max: 50,
@@ -50,7 +49,7 @@ void main() {
             child: ValueOwner<double>(
               initial: 0.5,
               builder: (v, set) => MinimalSlider(
-                label: 'Volume',
+                label: const Text('Volume'),
                 value: v,
                 valueLabel: '${(v * 100).round()}%',
                 onChanged: set,
@@ -89,7 +88,7 @@ void main() {
               mainAxisSize: MainAxisSize.min,
               children: [
                 MinimalSlider(
-                  label: 'Daily reading goal',
+                  label: const Text('Daily reading goal'),
                   value: 20,
                   min: 10,
                   max: 50,
@@ -98,13 +97,17 @@ void main() {
                   onChanged: (_) {},
                 ),
                 MinimalSlider(
-                  label: 'Snooze',
+                  label: const Text('Snooze'),
                   value: 0.3,
                   valueLabel: '10',
                   unit: 'min',
                   onChanged: (_) {},
                 ),
-                MinimalSlider(label: 'Chime', value: 0.5, onChanged: (_) {}),
+                MinimalSlider(
+                  label: const Text('Chime'),
+                  value: 0.5,
+                  onChanged: (_) {},
+                ),
               ],
             ),
           ),
@@ -120,7 +123,7 @@ void main() {
       // The figure prints in mono, the unit word in the body face.
       final line = tester.widget<Text>(find.text('20 pages'));
       final spans = (line.textSpan! as TextSpan).children!.cast<TextSpan>();
-      final t = MinimalThemeData.preset('standard', Brightness.light);
+      final t = MinimalThemeData.standard(Brightness.light);
       expect(spans.first.text, '20');
       expect(spans.first.style!.fontFamily, t.mono.fontFamily);
       expect(spans.last.text, ' pages');

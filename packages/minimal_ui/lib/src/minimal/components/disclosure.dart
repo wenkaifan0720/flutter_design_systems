@@ -1,11 +1,17 @@
 /// A titled row that opens to show more: a disclosure, an accordion's item.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart';
 
+import '../component_themes.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
+import '../glyphs.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'pressable.dart';
 import 'reveal.dart';
@@ -23,7 +29,7 @@ import 'reveal.dart';
 /// reader hears the title and whether it is expanded.
 ///
 /// ```dart
-/// MinimalDisclosure(title: 'Advanced', child: Text('Webhooks, API keys and audit logs.'))
+/// MinimalDisclosure(title: Text('Advanced'), child: Text('Webhooks, API keys and audit logs.'))
 /// ```
 class MinimalDisclosure extends StatefulWidget {
   /// A row titled [title] that opens [child] under it.
@@ -39,16 +45,17 @@ class MinimalDisclosure extends StatefulWidget {
     this.padding = const EdgeInsets.only(bottom: MinimalSpacing.s12),
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// What it holds.
-  final String title;
+  final Widget title;
 
   /// A line under the title.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// A glyph before the title.
-  final IconData? icon;
+  final Widget? icon;
 
   /// What opens under the row.
   final Widget child;
@@ -71,6 +78,18 @@ class MinimalDisclosure extends StatefulWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
+  /// The row's style, over `components.disclosure`, for its state
+  /// (`selected` while open): `fill` is the row's face, `side` (or `edge`)
+  /// the rule under the item, `shape`, `borderRadius` and `corners`
+  /// outline the row's face and press wash, `shadows` and `depth` lift
+  /// the row, `padding` is its room (8 above and below unless given),
+  /// `minimumSize`, `maximumSize` and `fixedSize` its height (the row
+  /// height at least unless given), `foreground` and `textStyle` the
+  /// title's ink and type, `iconColor` and `iconSize` the glyph's and the
+  /// chevron's, and `tapTargetSize` raises its press target. [padding] is
+  /// the air round what opens.
+  final MinimalStyle? style;
+
   @override
   State<MinimalDisclosure> createState() => _MinimalDisclosureState();
 
@@ -78,9 +97,11 @@ class MinimalDisclosure extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(
+        DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
+      )
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         FlagProperty(
           'initiallyExpanded',
@@ -109,7 +130,10 @@ class MinimalDisclosure extends StatefulWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -128,12 +152,70 @@ class _MinimalDisclosureState extends State<MinimalDisclosure> {
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
     final open = _expanded;
-    final duration = context.minimalStill ? Duration.zero : MinimalMotion.base;
+    final duration = MinimalMotion.of(context).base;
     final subtitle = widget.subtitle;
     final leading = widget.icon;
     final l = MinimalLocalizations.of(context);
+    final so = RawStyleOf(
+      [widget.style, t.components.disclosure],
+      {if (open) WidgetState.selected},
+    );
+    final OutlinedBorder? face = so.shaped
+        ? so.outline(t, RawCorner.none)
+        : null;
+    final fill = so.fill;
+    final lift = so.lift(t, null);
+    final glyph = so.iconSize ?? MinimalIconSize.i16;
+    final ink = so.iconColor;
+    Widget row = Padding(
+      padding:
+          so.paddingIn(context) ??
+          const EdgeInsets.symmetric(vertical: MinimalSpacing.s8),
+      child: Row(
+        children: [
+          if (leading != null) ...[
+            minimalGlyph(leading, size: glyph, color: ink),
+            const SizedBox.square(dimension: MinimalSpacing.s8 + 2),
+          ],
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                minimalWords(
+                  widget.title,
+                  style: so.text(t.body.medium, so.foreground ?? t.foreground),
+                ),
+                if (subtitle != null)
+                  minimalWords(
+                    subtitle,
+                    style: t.bodySmall.c(t.mutedForeground),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox.square(dimension: MinimalSpacing.s8),
+          AnimatedRotation(
+            turns: open ? 0.5 : 0,
+            duration: duration,
+            curve: MinimalMotion.of(context).curve,
+            child: MinimalGlyph(RawGlyph.expand, size: glyph, color: ink),
+          ),
+        ],
+      ),
+    );
+    if (fill != null || lift != null || face != null) {
+      row = DecoratedBox(
+        decoration: minimalFrame(
+          face ?? const RoundedRectangleBorder(),
+          fill: fill,
+          shadows: lift,
+        ),
+        child: row,
+      );
+    }
     return DecoratedBox(
-      decoration: BoxDecoration(border: Border(bottom: t.rule)),
+      decoration: BoxDecoration(border: Border(bottom: so.rule(t.rule))),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -142,52 +224,24 @@ class _MinimalDisclosureState extends State<MinimalDisclosure> {
             focusNode: widget.focusNode,
             autofocus: widget.autofocus,
             onPressed: _toggle,
-            radius: 0,
-            semanticLabel:
-                '${widget.title}, ${l.expandedState(expanded: open)}',
+            radius: face == null ? 0 : null,
+            shape: face,
+            style: so.press,
+            semanticLabel: switch (minimalSlotText(widget.title)) {
+              final words? => '$words, ${l.expandedState(expanded: open)}',
+              null => l.expandedState(expanded: open),
+            },
             child: ExcludeSemantics(
               child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: t.rowHeight),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: MinimalSpacing.s8,
-                  ),
-                  child: Row(
-                    children: [
-                      if (leading != null) ...[
-                        MinimalIcon(leading, size: MinimalIconSize.i16),
-                        const MinimalGap(MinimalSpacing.s8 + 2),
-                      ],
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              widget.title,
-                              style: t.body.medium.c(t.foreground),
-                            ),
-                            if (subtitle != null)
-                              Text(
-                                subtitle,
-                                style: t.bodySmall.c(t.mutedForeground),
-                              ),
-                          ],
-                        ),
-                      ),
-                      const MinimalGap(MinimalSpacing.s8),
-                      AnimatedRotation(
-                        turns: open ? 0.5 : 0,
-                        duration: duration,
-                        curve: MinimalMotion.out,
-                        child: const MinimalIcon(
-                          LucideIcons.chevronDown,
-                          size: MinimalIconSize.i16,
-                        ),
-                      ),
-                    ],
+                constraints: so.faceBox(
+                  BoxConstraints(
+                    minHeight: math.max(
+                      t.rowHeight,
+                      so.tapTargetSize?.height ?? 0,
+                    ),
                   ),
                 ),
+                child: row,
               ),
             ),
           ),

@@ -5,8 +5,6 @@
 /// ```dart
 /// import 'package:clay_ui/clay_parts.dart';
 /// ```
-///
-/// Outside semver: this library may change in any version, a patch included; the CHANGELOG says how to move.
 library;
 
 export 'package:ui_core/ui_core.dart';
@@ -14,16 +12,25 @@ export 'package:ui_core/inventory.dart';
 
 export 'clay_ui.dart';
 export 'clay_host.dart';
-export 'src/clay/internal/corners.dart';
-export 'src/clay/internal/entry_parts.dart';
-export 'src/clay/internal/inventory.dart';
-export 'src/clay/internal/keys_shown.dart';
-export 'src/clay/internal/menu.dart';
-export 'src/clay/internal/page_column.dart';
-export 'src/clay/internal/platform_words.dart';
-export 'src/clay/internal/radio.dart';
-export 'src/clay/internal/slices.dart';
-export 'src/clay/internal/spring.dart';
-export 'src/clay/internal/sprites.dart';
-export 'src/clay/internal/volume.dart';
-export 'src/clay/internal/words_fit.dart';
+export 'src/clay/button.dart';
+export 'src/clay/charts.dart';
+export 'src/clay/choices.dart';
+export 'src/clay/fonts.dart';
+export 'src/clay/lists.dart';
+export 'src/clay/page_transitions.dart';
+export 'src/clay/select.dart';
+export 'src/clay/shared/corners.dart';
+export 'src/clay/shared/entry_parts.dart';
+export 'src/clay/shared/glyph_slot.dart';
+export 'src/clay/shared/keys_shown.dart';
+export 'src/clay/shared/menu.dart';
+export 'src/clay/shared/page_column.dart';
+export 'src/clay/shared/platform_words.dart';
+export 'src/clay/shared/radio.dart';
+export 'src/clay/shared/slices.dart';
+export 'src/clay/shared/slot.dart';
+export 'src/clay/shared/spring.dart';
+export 'src/clay/shared/sprites.dart';
+export 'src/clay/shared/volume.dart';
+export 'src/clay/shared/words_fit.dart';
+export 'src/clay/surface.dart';

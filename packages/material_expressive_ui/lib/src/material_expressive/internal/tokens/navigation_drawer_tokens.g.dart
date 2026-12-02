@@ -36,14 +36,14 @@ abstract final class NavigationDrawerTokens {
       ExpressiveColorRole.secondaryContainer;
 
   /// md.comp.navigation-drawer.active-indicator.height
-  static const Dp activeIndicatorHeight = Dp(56.0);
+  static const ExpressiveDp activeIndicatorHeight = ExpressiveDp(56.0);
 
   /// md.comp.navigation-drawer.active-indicator.shape
   static const ExpressiveShapeKey activeIndicatorShape =
       ExpressiveShapeKey.cornerFull;
 
   /// md.comp.navigation-drawer.active-indicator.width
-  static const Dp activeIndicatorWidth = Dp(336.0);
+  static const ExpressiveDp activeIndicatorWidth = ExpressiveDp(336.0);
 
   /// md.comp.navigation-drawer.active.label-text.color
   static const ExpressiveColorRole activeLabelTextColor =
@@ -62,14 +62,16 @@ abstract final class NavigationDrawerTokens {
       ExpressiveShapeKey.cornerLargeTop;
 
   /// md.comp.navigation-drawer.container.height
-  static const Percent containerHeightPercent = Percent(100.0);
+  static const ExpressivePercent containerHeightPercent = ExpressivePercent(
+    100.0,
+  );
 
   /// md.comp.navigation-drawer.container.shape
   static const ExpressiveShapeKey containerShape =
       ExpressiveShapeKey.cornerLargeEnd;
 
   /// md.comp.navigation-drawer.container.width
-  static const Dp containerWidth = Dp(360.0);
+  static const ExpressiveDp containerWidth = ExpressiveDp(360.0);
 
   /// md.comp.navigation-drawer.focus.indicator.color
   static const ExpressiveColorRole focusIndicatorColor =
@@ -83,7 +85,7 @@ abstract final class NavigationDrawerTokens {
   static const ExpressiveTypeKey headlineFont = ExpressiveTypeKey.titleSmall;
 
   /// md.comp.navigation-drawer.icon.size
-  static const Dp iconSize = Dp(24.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(24.0);
 
   /// md.comp.navigation-drawer.inactive.focus.icon.color
   static const ExpressiveColorRole inactiveFocusIconColor =

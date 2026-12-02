@@ -1,7 +1,7 @@
 /// Shared host for the Neumorphism gallery's demo screens and part specimens.
 ///
 /// Every demo renders inside the environment a Neumorphism page gets live: a
-/// MaterialApp under [NeumorphicHost], themed by the preset the lab applied
+/// [NeumorphicApp], themed by the preset the lab applied
 /// (theme.dart's [kitPreset]), with the appearance pinned explicitly because
 /// the preview host ignores the shell's simulated platform brightness.
 ///
@@ -9,7 +9,6 @@
 /// depends on.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/neumorphism_host.dart';
 
@@ -18,24 +17,28 @@ import 'theme.dart';
 /// The sample tabs a chrome demo shows.
 const kitTabs = [
   NeumorphicNavItem(
-    label: 'Today',
-    short: 'Today',
-    icon: NeumorphicGlyphs.house,
+    label: Text('Today'),
+    short: Text('Today'),
+    icon: Icon(NeumorphicGlyphs.house),
   ),
   NeumorphicNavItem(
-    label: 'Places',
-    short: 'Places',
-    icon: NeumorphicGlyphs.compass,
+    label: Text('Places'),
+    short: Text('Places'),
+    icon: Icon(NeumorphicGlyphs.compass),
   ),
   NeumorphicNavItem(
-    label: 'Figures',
-    short: 'Figures',
-    icon: NeumorphicGlyphs.chartColumn,
+    label: Text('Figures'),
+    short: Text('Figures'),
+    icon: Icon(NeumorphicGlyphs.chartColumn),
   ),
-  NeumorphicNavItem(label: 'You', short: 'You', icon: NeumorphicGlyphs.user),
+  NeumorphicNavItem(
+    label: Text('You'),
+    short: Text('You'),
+    icon: Icon(NeumorphicGlyphs.user),
+  ),
 ];
 
-const _kitBrand = NeumorphicBrand(name: 'Your name');
+const _kitBrand = NeumorphicBrand(name: Text('Your name'));
 
 /// A demo screen: a pushed page titled [title], with labelled sections, one per
 /// variant or state. [footer] pins a widget under the scroll.
@@ -47,7 +50,7 @@ Widget kitScreen({
 }) => _kitApp(
   brightness: brightness,
   home: NeumorphicScaffold(
-    topBar: NeumorphicAppBar(title: title),
+    topBar: NeumorphicAppBar(title: Text(title)),
     footer: footer,
     body: NeumorphicSections(children: sections),
   ),
@@ -61,7 +64,7 @@ Widget kitScrollingScreen({
 }) => _kitApp(
   brightness: brightness,
   home: NeumorphicScaffold(
-    topBar: NeumorphicAppBar(title: title),
+    topBar: NeumorphicAppBar(title: Text(title)),
     scroll: false,
     body: body,
   ),
@@ -122,24 +125,23 @@ String kitShownPreset = kitPreset;
 NeumorphicThemeData Function(Brightness brightness)? kitShownTheme;
 
 /// The chosen light and dark themes.
-NeumorphicThemeData kitTheme(Brightness brightness) =>
-    kitShownTheme?.call(brightness) ??
-    NeumorphicThemeData.preset(kitShownPreset, brightness);
+NeumorphicThemeData kitTheme(Brightness brightness) {
+  if (kitShownTheme case final shown?) return shown(brightness);
+  return NeumorphicThemeData.porcelain(brightness);
+}
 
 Widget _kitApp({required Brightness brightness, required Widget home}) =>
-    MaterialApp(
+    NeumorphicApp(
       debugShowCheckedModeBanner: false,
       title: 'Neumorphism',
-      builder: (context, child) => NeumorphicHost(
-        theme: kitTheme(Brightness.light),
-        darkTheme: kitTheme(Brightness.dark),
-        brightness: brightness,
-        child: NeumorphicChromeScope(
-          brand: _kitBrand,
-          nav: kitTabs,
-          selectedIndex: 0,
-          child: child ?? const SizedBox.shrink(),
-        ),
+      theme: kitTheme(Brightness.light),
+      darkTheme: kitTheme(Brightness.dark),
+      brightness: brightness,
+      builder: (context, child) => NeumorphicChromeScope(
+        brand: _kitBrand,
+        nav: kitTabs,
+        selectedIndex: 0,
+        child: child ?? const SizedBox.shrink(),
       ),
       home: home,
     );
@@ -150,10 +152,12 @@ Widget kitSection(String label, {required List<Widget> children}) =>
       key: ValueKey('kit-section/$label'),
       // Titled as the gallery's own pages title a part: as a micro sub-head, so no page's section names read as
       // captions beside pages whose names are titles.
-      child: NeumorphicColumn(
-        gap: 14,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        spacing: 14,
         children: [
-          NeumorphicSectionHeader(title: label),
+          NeumorphicSectionHeader(title: Text(label)),
           ...children,
         ],
       ),
@@ -216,19 +220,17 @@ Widget kitSpecimenStage({
   required Brightness brightness,
   required KitFrame frame,
   required Widget child,
-}) => MaterialApp(
+}) => NeumorphicApp(
   debugShowCheckedModeBanner: false,
   title: 'Neumorphism',
-  builder: (context, home) => NeumorphicHost(
-    theme: NeumorphicThemeData.preset(style, Brightness.light),
-    darkTheme: NeumorphicThemeData.preset(style, Brightness.dark),
-    brightness: brightness,
-    child: NeumorphicChromeScope(
-      brand: _kitBrand,
-      nav: kitTabs,
-      selectedIndex: 0,
-      child: home ?? const SizedBox.shrink(),
-    ),
+  theme: NeumorphicThemeData.porcelain(),
+  darkTheme: NeumorphicThemeData.porcelain(Brightness.dark),
+  brightness: brightness,
+  builder: (context, home) => NeumorphicChromeScope(
+    brand: _kitBrand,
+    nav: kitTabs,
+    selectedIndex: 0,
+    child: home ?? const SizedBox.shrink(),
   ),
   home: _KitStage(frame: frame, child: child),
 );
@@ -272,20 +274,3 @@ class _KitStage extends StatelessWidget {
     },
   );
 }
-
-/// The inventory in a window of the page, [height] tall. A list clips what it holds at its edges, so its window spans
-/// a cast's room past the page's keyline on each side and the list keeps that room inside: the cards stand on the
-/// page's keyline and their light and shadow show whole at the sides. Only the window's paint reaches past the
-/// section; taps stay inside it. The last card keeps the same room above the window's foot.
-Widget kitLiveInventoryGallery({double height = 640}) => SizedBox(
-  height: height,
-  child: LayoutBuilder(
-    builder: (context, box) => OverflowBox(
-      minWidth: box.maxWidth + 2 * kitCastRoom,
-      maxWidth: box.maxWidth + 2 * kitCastRoom,
-      child: const NeumorphicInventoryGallery(
-        padding: EdgeInsets.fromLTRB(kitCastRoom, 8, kitCastRoom, kitCastRoom),
-      ),
-    ),
-  ),
-);

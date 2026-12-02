@@ -1,11 +1,12 @@
 // The everyday parts survive a phone: the units that wrote their own rows crushed them at 390, so these parts must take
 // what a unit hands them, and a row written by hand beside them must keep its words.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/parts/layout.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'support.dart';
+import 'palettes.dart';
 
 void main() {
   setUpAll(() async {
@@ -17,14 +18,14 @@ void main() {
     check(
       'long',
       () => RetroDesktopListTile(
-        title: long,
-        subtitle: longLine,
+        title: const Text(long),
+        subtitle: const Text(longLine),
         leading: const RetroDesktopMonogram('AC'),
-        trailing: const RetroDesktopFlag(long),
-        action: RetroDesktopButton(long, onPressed: () {}),
+        trailing: const RetroDesktopFlag(Text(long)),
+        action: RetroDesktopButton(const Text(long), onPressed: () {}),
       ),
     );
-    check('plain', () => const RetroDesktopListTile(title: 'A row'));
+    check('plain', () => const RetroDesktopListTile(title: Text('A row')));
     check(
       'in a list',
       () => RetroDesktopList(
@@ -32,8 +33,8 @@ void main() {
           for (var i = 0; i < 5; i++)
             RetroDesktopListTile(
               isFirst: i == 0,
-              title: 'Row $i',
-              action: RetroDesktopButton('Open', onPressed: () {}),
+              title: Text('Row $i'),
+              action: RetroDesktopButton(const Text('Open'), onPressed: () {}),
             ),
         ],
       ),
@@ -41,14 +42,14 @@ void main() {
     check(
       'picture and action',
       () => RetroDesktopListTile(
-        title: longLine,
+        title: const Text(longLine),
         leading: const RetroDesktopMedia(
           slotId: 'x',
           aspect: 1,
           width: 56,
           semanticLabel: 'x',
         ),
-        action: RetroDesktopButton('Open', onPressed: () {}),
+        action: RetroDesktopButton(const Text('Open'), onPressed: () {}),
       ),
     );
   });
@@ -70,7 +71,7 @@ void main() {
     check(
       'row, long',
       () => RetroDesktopCheckRow(
-        label: long,
+        label: const Text(long),
         subtitle: longLine,
         value: true,
         onChanged: (_) {},
@@ -88,7 +89,7 @@ void main() {
     check(
       'in a window',
       () => const RetroDesktopWindow(
-        title: 'A window',
+        title: Text('A window'),
         child: RetroDesktopMedia(slotId: 'nothing-here'),
       ),
     );
@@ -103,7 +104,7 @@ void main() {
         ),
       );
       await tester.pump();
-      final c = RetroDesktopThemeData.preset('classic', Brightness.dark).colors;
+      final c = paletteTheme('classic', Brightness.dark).colors;
       final ground = tester
           .widgetList<ColoredBox>(find.byType(ColoredBox))
           .map((b) => b.color)
@@ -116,16 +117,16 @@ void main() {
   group('RetroDesktopPictureCard', () {
     check(
       'plain',
-      () => const RetroDesktopPictureCard(slotId: 'x', title: 'A piece'),
+      () => const RetroDesktopPictureCard(slotId: 'x', title: Text('A piece')),
     );
     check(
       'long',
       () => RetroDesktopPictureCard(
         slotId: 'x',
-        title: long,
-        subtitle: longLine,
-        figure: '1,000,000',
-        trailing: const RetroDesktopFlag(long),
+        title: const Text(long),
+        subtitle: const Text(longLine),
+        figure: const Text('1,000,000'),
+        trailing: const RetroDesktopFlag(Text(long)),
         onPressed: () {},
       ),
     );
@@ -139,9 +140,9 @@ void main() {
           for (var i = 0; i < 3; i++)
             RetroDesktopPictureCard(
               slotId: 'p$i',
-              title: 'Piece $i',
-              figure: '$i',
-              trailing: const RetroDesktopFlag('New'),
+              title: Text('Piece $i'),
+              figure: Text('$i'),
+              trailing: const RetroDesktopFlag(Text('New')),
             ),
         ],
       ),
@@ -248,7 +249,7 @@ void main() {
     );
     check(
       'big figure',
-      () => const RetroDesktopBigFigure('1,204,000', unit: '°'),
+      () => const RetroDesktopBigFigure('1,204,000', unit: Text('°')),
     );
     check(
       'stepper',
@@ -266,7 +267,7 @@ void main() {
         runSpacing: 6,
         children: [
           for (final w in const ['All', 'Kind A', long])
-            RetroDesktopChip(w, onPressed: () {}),
+            RetroDesktopChip(Text(w), onPressed: () {}),
         ],
       ),
     );
@@ -288,7 +289,11 @@ void main() {
   }
 
   testWidgets('a chip is as wide as its word', (tester) async {
-    await pump(tester, 390, const Wrap(children: [RetroDesktopChip('Kind A')]));
+    await pump(
+      tester,
+      390,
+      const Wrap(children: [RetroDesktopChip(Text('Kind A'))]),
+    );
     expect(tester.getSize(find.byType(RetroDesktopChip)).width, lessThan(120));
   });
 
@@ -303,7 +308,10 @@ void main() {
           const Expanded(
             child: Text('A title worth reading', key: ValueKey('title')),
           ),
-          RetroDesktopButton('A very long action label here', onPressed: () {}),
+          RetroDesktopButton(
+            const Text('A very long action label here'),
+            onPressed: () {},
+          ),
         ],
       ),
     );
@@ -314,14 +322,18 @@ void main() {
   });
 
   testWidgets('a line button given the whole width takes it', (tester) async {
-    await pump(tester, 390, RetroDesktopButton('Open', onPressed: () {}));
+    await pump(
+      tester,
+      390,
+      RetroDesktopButton(const Text('Open'), onPressed: () {}),
+    );
     expect(tester.getSize(find.byType(RetroDesktopButton)).width, 350);
   });
 
   testWidgets('a chosen box re-scopes its words onto the highlight', (
     tester,
   ) async {
-    final t = RetroDesktopThemeData.preset('classic', Brightness.light);
+    final t = paletteTheme('classic', Brightness.light);
     await pump(
       tester,
       390,

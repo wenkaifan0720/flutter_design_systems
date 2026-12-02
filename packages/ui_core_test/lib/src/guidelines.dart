@@ -33,7 +33,7 @@ class DesignCheckGuideline extends AccessibilityGuideline {
   final String description;
 
   /// Checks `screen`, the topmost widget of one view, under `tester`.
-  final FutureOr<DesignAlignmentReport> Function(
+  final FutureOr<DesignReport> Function(
     WidgetTester tester,
     BuildContext screen,
   )
@@ -112,19 +112,6 @@ const AccessibilityGuideline cursorGuideline = DesignCheckGuideline(
   run: _cursor,
 );
 
-/// No words or icon read under the least any Material or Cupertino words
-/// or icon read in their own palettes (`DesignContrastCheck`'s faults:
-/// words 2.6:1, icons 1.9:1, a hint 1.7:1). Its findings under Material's
-/// bar (4.5:1 and 3:1) don't fail it; Flutter's `textContrastGuideline`
-/// holds every text to that bar, which Cupertino's own colours don't meet.
-/// It reads the drawn pixels.
-const AccessibilityGuideline contrastFloorGuideline = DesignCheckGuideline(
-  description:
-      'No words or icon read under the least Material or Cupertino draws in '
-      'its own palettes.',
-  run: _contrast,
-);
-
 /// Each control's words and icon sit on the middle of its face, as drawn
 /// (`DesignLabelCheck`). It reads the drawn pixels.
 const AccessibilityGuideline labelPlacementGuideline = DesignCheckGuideline(
@@ -177,50 +164,36 @@ const AccessibilityGuideline controlNodesGuideline = DesignCheckGuideline(
   run: _controlNodes,
 );
 
-DesignAlignmentReport _controlNodes(WidgetTester tester, BuildContext screen) =>
+DesignReport _controlNodes(WidgetTester tester, BuildContext screen) =>
     const DesignControlNodesCheck(look: 'Screen').check(screen);
 
-DesignAlignmentReport _overlay(WidgetTester tester, BuildContext screen) =>
+DesignReport _overlay(WidgetTester tester, BuildContext screen) =>
     const DesignOverlayCheck(look: 'Screen').check(screen);
 
-DesignAlignmentReport _overflow(WidgetTester tester, BuildContext screen) =>
+DesignReport _overflow(WidgetTester tester, BuildContext screen) =>
     const DesignOverflowCheck(look: 'Screen').check(screen);
 
-DesignAlignmentReport _tooltipNode(WidgetTester tester, BuildContext screen) =>
+DesignReport _tooltipNode(WidgetTester tester, BuildContext screen) =>
     const DesignTooltipNodeCheck(look: 'Screen').check(screen);
 
-DesignAlignmentReport _listSide(WidgetTester tester, BuildContext screen) =>
+DesignReport _listSide(WidgetTester tester, BuildContext screen) =>
     const DesignListSideCheck(look: 'Screen').check(screen);
 
-DesignAlignmentReport _checkable(WidgetTester tester, BuildContext screen) =>
+DesignReport _checkable(WidgetTester tester, BuildContext screen) =>
     const DesignCheckableCheck(look: 'Screen').check(screen);
 
-DesignAlignmentReport _fieldSemantics(
-  WidgetTester tester,
-  BuildContext screen,
-) => const DesignFieldSemanticsCheck(look: 'Screen').check(screen);
+DesignReport _fieldSemantics(WidgetTester tester, BuildContext screen) =>
+    const DesignFieldSemanticsCheck(look: 'Screen').check(screen);
 
-DesignAlignmentReport _textFieldName(
-  WidgetTester tester,
-  BuildContext screen,
-) => const DesignTextFieldNameCheck(look: 'Screen').check(screen);
+DesignReport _textFieldName(WidgetTester tester, BuildContext screen) =>
+    const DesignTextFieldNameCheck(look: 'Screen').check(screen);
 
-DesignAlignmentReport _tapTarget(WidgetTester tester, BuildContext screen) =>
+DesignReport _tapTarget(WidgetTester tester, BuildContext screen) =>
     const DesignTapTargetCheck(look: 'Screen').check(screen);
 
-DesignAlignmentReport _cursor(WidgetTester tester, BuildContext screen) =>
+DesignReport _cursor(WidgetTester tester, BuildContext screen) =>
     const DesignCursorCheck(look: 'Screen').check(screen);
 
-Future<DesignAlignmentReport> _contrast(
-  WidgetTester tester,
-  BuildContext screen,
-) =>
-    const DesignContrastCheck(look: 'Screen')
-        .check(screen, runAsync: tester.runAsync);
-
-Future<DesignAlignmentReport> _label(
-  WidgetTester tester,
-  BuildContext screen,
-) =>
+Future<DesignReport> _label(WidgetTester tester, BuildContext screen) =>
     const DesignLabelCheck(look: 'Screen')
         .check(screen, runAsync: tester.runAsync);

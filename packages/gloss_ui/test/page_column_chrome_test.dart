@@ -2,9 +2,10 @@
 // column: the title starts where the page's words do and the footer's key
 // ends where they end, left to right and right to left. On a phone both
 // stand on the page's margin as before.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
+
+import 'palette_fixtures.dart';
 
 const _words = Key('words');
 
@@ -18,15 +19,15 @@ Future<void> _show(WidgetTester t, double width, TextDirection dir) async {
       builder: (context, _) => Directionality(
         textDirection: dir,
         child: GlossTheme(
-          data: GlossThemeData.preset('jade', Brightness.light),
+          data: testTheme('jade', Brightness.light),
           child: GlossScreen(
-            topBar: const GlossTopBar(title: 'Books'),
+            topBar: const GlossTopBar(title: Text('Books')),
             body: const SizedBox(
               key: _words,
               width: double.infinity,
               height: 40,
             ),
-            footer: GlossButton('Save', onPressed: () {}),
+            footer: GlossButton(child: const Text('Save'), onPressed: () {}),
           ),
         ),
       ),

@@ -7,7 +7,6 @@
 import 'dart:async';
 
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
@@ -22,7 +21,7 @@ Widget _app(Widget home) => kitApp(
   home: KeyedSubtree(key: _root, child: home),
 );
 
-String _said(DesignAlignmentReport report) =>
+String _said(DesignReport report) =>
     report.problems.map((p) => '\n  - $p').join();
 
 BuildContext _page(WidgetTester tester) => tester.element(find.byKey(_root));
@@ -132,7 +131,7 @@ void main() {
         (context) => showCivicDialog<void>(
           context: context,
           builder: (context) => CivicDialog(
-            title: 'Cancel your application?',
+            title: const Text('Cancel your application?'),
             content: const Text('Your answers so far will be deleted.'),
             actions: [
               CivicButton(onPressed: () {}, child: const Text('Cancel it')),
@@ -197,7 +196,7 @@ void main() {
             tester,
             _app(
               CivicDialog(
-                title: 'Unsaved changes',
+                title: const Text('Unsaved changes'),
                 content: const Text('Keep the changes to this permit?'),
                 // Civic's order: the one that does what the title asks
                 // first.

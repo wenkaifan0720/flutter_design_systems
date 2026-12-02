@@ -1,7 +1,6 @@
 /// The small marks the look is made of. The LED is where the pigment lives: a small lit lamp on what's live.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import '../kit.dart';
@@ -22,7 +21,7 @@ Widget kitOrnamentsDemo(Brightness brightness) => kitScreen(
 Widget kitSpecimenLed() => const NeumorphicLed();
 
 Widget kitSpecimenLive() =>
-    const NeumorphicLiveText('On, 30%', icon: NeumorphicGlyphs.flame);
+    const NeumorphicLiveText('On, 30%', icon: Icon(NeumorphicGlyphs.flame));
 
 Widget kitSpecimenShapeMark() => const Wrap(
   spacing: 12,
@@ -45,9 +44,9 @@ Widget kitSpecimenMonogram() => const Wrap(
 Widget kitSpecimenIconWell() => const Wrap(
   spacing: 12,
   children: [
-    NeumorphicIconWell(NeumorphicGlyphs.lock),
-    NeumorphicIconWell(NeumorphicGlyphs.lock, live: true),
-    NeumorphicIconWell(NeumorphicGlyphs.lock, square: true),
+    NeumorphicIconWell(Icon(NeumorphicGlyphs.lock)),
+    NeumorphicIconWell(Icon(NeumorphicGlyphs.lock), live: true),
+    NeumorphicIconWell(Icon(NeumorphicGlyphs.lock), square: true),
   ],
 );
 

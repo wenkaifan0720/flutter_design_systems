@@ -5,12 +5,12 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import 'support.dart';
+import 'palettes.dart';
 
 // An app's own status tag, as an adopter writes one.
 class _Status extends StatelessWidget {
@@ -18,7 +18,7 @@ class _Status extends StatelessWidget {
   final String word;
   @override
   Widget build(BuildContext context) =>
-      ComicTag(word, tone: ComicSpeaker.narrator);
+      ComicTag(Text(word), tone: ComicSpeaker.narrator);
 }
 
 // An app's own control.
@@ -27,7 +27,7 @@ class _More extends StatelessWidget {
   final VoidCallback onPressed;
   @override
   Widget build(BuildContext context) => ComicIconButton(
-    ComicGlyphs.more,
+    const Icon(ComicGlyphs.more),
     semanticLabel: 'Actions for Dune',
     onPressed: onPressed,
   );
@@ -76,8 +76,8 @@ void main() {
             children: [
               ComicListTile(
                 isFirst: true,
-                title: 'Dune',
-                subtitle: 'Frank Herbert',
+                title: const Text('Dune'),
+                subtitle: const Text('Frank Herbert'),
                 trailing: const _Status('To read'),
                 onPressed: () {},
               ),
@@ -115,8 +115,8 @@ void main() {
         await _pump(
           tester,
           ComicListTile(
-            title: 'Dune',
-            subtitle: 'Frank Herbert',
+            title: const Text('Dune'),
+            subtitle: const Text('Frank Herbert'),
             trailing: _More(onPressed: () => menus++),
             onPressed: () => opened++,
           ),
@@ -141,17 +141,17 @@ void main() {
 
   testWidgets('a tag alone reads its word as written', (tester) async {
     final semantics = tester.ensureSemantics();
-    await _pump(tester, const ComicTag('To read'));
+    await _pump(tester, const ComicTag(Text('To read')));
     expect(find.bySemanticsLabel('To read'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('TO READ')), findsNothing);
     semantics.dispose();
   });
 
-  for (final preset in ComicThemeData.presets) {
+  for (final preset in printRunIds) {
     testWidgets('the day\'s screen behind a dialog is a quiet tone / $preset', (
       tester,
     ) async {
-      final colors = ComicTheme.preset(preset, Brightness.light).colors;
+      final colors = printRunTheme(preset, Brightness.light).colors;
       const boundary = ValueKey('screen');
       await tester.pumpWidget(
         Directionality(

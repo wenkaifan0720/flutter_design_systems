@@ -3,7 +3,6 @@
 /// acts stack, the one act on top.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import '../kit.dart';
@@ -17,10 +16,10 @@ Widget kitActionBarDemo(Brightness brightness) => kitScreen(
     kitSection('The one act', children: [kitSpecimenActionBarAlone()]),
   ],
   footer: Fluent2BottomActionBar(
-    primaryLabel: 'Send invite',
-    primaryIcon: Fluent2Icons.send,
+    primaryLabel: Text('Send invite'),
+    primaryIcon: Fluent2Icon(Fluent2Icons.send),
     onPrimaryPressed: () {},
-    secondaryLabel: 'Cancel',
+    secondaryLabel: Text('Cancel'),
     onSecondaryPressed: () {},
   ),
 );
@@ -28,21 +27,23 @@ Widget kitActionBarDemo(Brightness brightness) => kitScreen(
 // --- Specimens --------------------------------------------------------------
 
 Widget kitSpecimenActionBarSummary() => Fluent2BottomActionBar(
-  summary: '3 files selected',
-  detail: '12.4 MB · Shared with Northwind',
-  primaryLabel: 'Share',
-  primaryIcon: Fluent2Icons.share,
+  summary: Text('3 files selected'),
+  detail: Text('12.4 MB · Shared with Northwind'),
+  primaryLabel: Text('Share'),
+  primaryIcon: Fluent2Icon(Fluent2Icons.share),
   onPrimaryPressed: () {},
-  secondaryLabel: 'Download',
+  secondaryLabel: Text('Download'),
   onSecondaryPressed: () {},
 );
 
 Widget kitSpecimenActionBarTwo() => Fluent2BottomActionBar(
-  primaryLabel: 'Schedule meeting',
+  primaryLabel: Text('Schedule meeting'),
   onPrimaryPressed: () {},
-  secondaryLabel: 'Save draft',
+  secondaryLabel: Text('Save draft'),
   onSecondaryPressed: () {},
 );
 
-Widget kitSpecimenActionBarAlone() =>
-    Fluent2BottomActionBar(primaryLabel: 'Join now', onPrimaryPressed: () {});
+Widget kitSpecimenActionBarAlone() => Fluent2BottomActionBar(
+  primaryLabel: Text('Join now'),
+  onPrimaryPressed: () {},
+);

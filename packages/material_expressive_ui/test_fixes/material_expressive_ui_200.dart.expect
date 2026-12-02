@@ -1,0 +1,9 @@
+// Each name 2.0.0 renamed, used once; dart fix renames it
+// (material_expressive_ui_200.dart.expect).
+import 'package:material_expressive_ui/material_expressive_ui.dart';
+
+Object ranges() => ExpressiveThemeData.shapeRanges;
+
+double damping(RawSpringMotion spring) => spring.dampingRatio;
+
+ExpressiveStateLayers layers(ExpressiveThemeData theme) => theme.stateLayers;

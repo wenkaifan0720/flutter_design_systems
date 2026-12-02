@@ -8,7 +8,7 @@ import 'package:ledger_ui/ledger_ui.dart';
 Widget _app(Locale locale, Widget child) => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
-      LedgerHost(brightness: Brightness.light, child: page!),
+      LedgerHost(currency: 'USD', brightness: Brightness.light, child: page!),
   home: Builder(
     builder: (context) => Localizations.override(
       context: context,
@@ -78,7 +78,7 @@ void main() {
           _app(
             Locale(code),
             const LedgerStepProgress(
-              steps: ['Payee', 'Amount', 'Review'],
+              steps: [Text('Payee'), Text('Amount'), Text('Review')],
               currentStep: 1,
             ),
           ),

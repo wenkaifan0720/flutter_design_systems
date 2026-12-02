@@ -1,12 +1,45 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../knobs.dart' show civicSpringOf;
+import '../../parts/content.dart';
+import '../../parts/corners.dart';
+import '../../parts/glyph_slot.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
+import '../../parts/underline.dart';
 import '../../theme.dart';
-import '../../internal/underline.dart';
+
+/// One tab of a [CivicTabBar]: its [label], most often a [Text], with an
+/// [icon] before it.
+@immutable
+class CivicTab {
+  /// A tab saying [label].
+  const CivicTab({required this.label, this.icon, this.semanticLabel});
+
+  /// Its name. A [Text] is set in the tab's lettering: in bold once chosen,
+  /// underlined as a link while not; any other widget is laid out under the
+  /// same style.
+  final Widget label;
+
+  /// A glyph before [label]: any widget.
+  final Widget? icon;
+
+  /// What a screen reader calls the tab; null: [label]'s words.
+  final String? semanticLabel;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CivicTab &&
+      other.label == label &&
+      other.icon == icon &&
+      other.semanticLabel == semanticLabel;
+
+  @override
+  int get hashCode => Object.hash(label, icon, semanticLabel);
+}
 
 /// A row of tabs with an underline beneath each unselected label and a solid
 /// bar beneath the selected tab. When the row scrolls, chevrons show which
@@ -17,12 +50,17 @@ import '../../internal/underline.dart';
 ///
 /// Reads [CivicStyle]'s foreground (a tab's name, by state: selected,
 /// focused) and textStyle (the names): its `style:`, then
-/// [CivicThemeData.tabStyle]. The selected tab's edges and the focus plate
-/// are the look's.
+/// [CivicThemeData.tabStyle]; boxed ([CivicThemeData.tabForm]), its fill,
+/// side and corners (or shape) too. The selected tab's edges and the focus
+/// plate are the look's.
 ///
 /// ```dart
 /// CivicTabBar(
-///   tabs: const ['Details', 'Documents', 'History'],
+///   tabs: const [
+///     CivicTab(label: Text('Details')),
+///     CivicTab(label: Text('Documents')),
+///     CivicTab(label: Text('History')),
+///   ],
 ///   selectedIndex: tab,
 ///   onTap: (i) => setState(() => tab = i),
 /// )
@@ -37,8 +75,8 @@ class CivicTabBar extends StatefulWidget {
     this.style,
   });
 
-  /// The tabs' words.
-  final List<String> tabs;
+  /// The tabs.
+  final List<CivicTab> tabs;
 
   /// The current tab.
   final int selectedIndex;
@@ -48,6 +86,10 @@ class CivicTabBar extends StatefulWidget {
   final ValueChanged<int>? onTap;
 
   /// Overrides for the tabs' look.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -57,7 +99,7 @@ class CivicTabBar extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IterableProperty<String>('tabs', tabs))
+      ..add(IntProperty('tabs', tabs.length))
       ..add(IntProperty('selectedIndex', selectedIndex))
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onTap', onTap))
       ..add(
@@ -76,8 +118,8 @@ class _CivicTabBarState extends State<CivicTabBar>
         ? 0
         : widget.selectedIndex.clamp(0, widget.tabs.length - 1),
     vsync: this,
-    dampingRatio: CivicMotion.state.dampingRatio,
-    stiffness: CivicMotion.state.stiffness,
+    dampingRatio: civicSpringOf(context.civicTheme.motion.state).dampingRatio,
+    stiffness: civicSpringOf(context.civicTheme.motion.state).stiffness,
   )..addListener(_chosen);
 
   // The bar chose a tab (a press, or the arrows reaching it): the caller's
@@ -114,24 +156,32 @@ class _CivicTabBarState extends State<CivicTabBar>
   Widget build(BuildContext context) {
     final t = context.civicTheme;
     final enabled = widget.onTap != null;
+    final boxed = t.tabForm == CivicTabForm.boxed;
     return DecoratedBox(
+      // Boxed tabs stand on no strip: each box is its own edge.
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: t.rule)),
+        border: boxed ? null : Border(bottom: BorderSide(color: t.rule)),
       ),
       child: _EdgeCue(
         child: RawTabBar(
           controller: _controller,
           isScrollable: true,
           tabs: [
-            for (final label in widget.tabs)
-              RawTab(label: label, enabled: enabled),
+            for (final tab in widget.tabs)
+              RawTab(
+                label: tab.semanticLabel ?? civicWordsOf(tab.label) ?? '',
+                labelWidget: tab.label,
+                icon: tab.icon,
+                enabled: enabled,
+              ),
           ],
           tabBuilder: (context, tab, details) => Padding(
             padding: EdgeInsetsDirectional.only(
               end: details.index < details.count - 1 ? CivicSpacing.s4 : 0,
             ),
             child: _Tab(
-              label: tab.label,
+              label: tab.labelWidget ?? Text(tab.label),
+              icon: tab.icon,
               states: details.states,
               selection: details.selection,
               style: widget.style,
@@ -184,7 +234,6 @@ class _EdgeCueState extends State<_EdgeCue> {
   @override
   Widget build(BuildContext context) {
     final t = context.civicTheme;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final room = _room(context);
     Widget chevron(bool start, bool on) => PositionedDirectional(
       key: ValueKey<String>(start ? 'civic-tabs-before' : 'civic-tabs-after'),
@@ -196,11 +245,9 @@ class _EdgeCueState extends State<_EdgeCue> {
       child: IgnorePointer(
         child: ExcludeSemantics(
           child: Center(
-            child: Icon(
+            child: CivicGlyph(
               // Pointing on: toward the start or the end, as read.
-              (start != rtl)
-                  ? LucideIcons.chevronLeft
-                  : LucideIcons.chevronRight,
+              start ? RawGlyph.chevronStart : RawGlyph.chevronEnd,
               size: room,
               color: on
                   ? t.textPrimary
@@ -235,12 +282,14 @@ class _EdgeCueState extends State<_EdgeCue> {
 class _Tab extends StatelessWidget {
   const _Tab({
     required this.label,
+    required this.icon,
     required this.states,
     required this.selection,
     required this.style,
   });
 
-  final String label;
+  final Widget label;
+  final Widget? icon;
   final Set<WidgetState> states;
   final double selection;
   final CivicStyle? style;
@@ -252,12 +301,24 @@ class _Tab extends StatelessWidget {
     final selected = states.contains(WidgetState.selected);
     final so = RawStyleOf([style, t.tabStyle], states);
     final base = text.body.merge(so.textStyle);
-    return CivicSpringValue(
+    final boxed = t.tabForm == CivicTabForm.boxed;
+    // An app's outline for an underlined tab's face (its hover and focus).
+    final outline = !boxed && civicGivesOutline(so)
+        ? civicShape(t, so, RawCorner.none)
+        : null;
+    final least = t.controlHeight + 4;
+    final face = CivicSpringValue(
       value: states.contains(WidgetState.focused) ? 1 : 0,
-      spring: CivicMotion.focus,
+      role: CivicMotionRole.focus,
       effects: true,
       builder: (context, focus, _) {
-        final rest = so.foreground ?? (selected ? t.textPrimary : t.action);
+        final rest =
+            so.foreground ??
+            (boxed
+                ? Color.lerp(t.action, t.onAction, selection)!
+                : selected
+                ? t.textPrimary
+                : t.action);
         final ink = Color.lerp(rest, t.onFocus, focus)!;
         return CustomPaint(
           painter: CivicFacePainter(
@@ -272,27 +333,31 @@ class _Tab extends StatelessWidget {
             focus: focus,
             focusColor: t.focus,
             barColor: t.focusBar,
+            side: boxed ? null : so.side,
+            shape: outline,
+            textDirection: Directionality.of(context),
           ),
-          foregroundPainter: _Under(
-            amount: selection * (1 - focus),
-            color: t.action,
-          ),
+          foregroundPainter: boxed
+              ? null
+              : _Under(amount: selection * (1 - focus), color: t.action),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: CivicMetrics.controlHeight + 4,
-            ),
+            constraints: civicAsksSize(so)
+                ? civicAskedBox(so, own: Size(0, least))
+                : BoxConstraints(minHeight: least),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: CivicSpacing.s16,
-                vertical: CivicSpacing.s12,
-              ),
+              padding:
+                  so.padding(Directionality.of(context)) ??
+                  EdgeInsets.symmetric(
+                    horizontal: CivicSpacing.s16 + t.density.paddingDelta,
+                    vertical: CivicSpacing.s12 + t.density.heightDelta / 2,
+                  ).clamp(EdgeInsets.zero, EdgeInsetsGeometry.infinity),
               // The label's bold room, chosen or not: a tab keeps its width
               // as it is chosen (ui_core's strip does not lay the tabs out
               // again as one is), and the tabs beside it stand still.
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minWidth: _boldWidth(context, label, base),
-                ),
+              child: _BoldRoom(
+                words: icon == null ? civicWordsOf(label) : null,
+                name: _named(label, icon, so.iconSize),
+                style: base,
                 // Across the room, at the tab's top as before: a label's
                 // underline never lifts or drops it as the choice moves.
                 child: Align(
@@ -302,15 +367,27 @@ class _Tab extends StatelessWidget {
                   child: CivicUnderlined(
                     style: base.copyWith(
                       color: ink,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
-                      decoration: selected
+                      // Boxed: every name in bold, a sign's panel, and no
+                      // link line (the box says it is a control).
+                      fontWeight: selected || boxed
+                          ? FontWeight.w700
+                          : FontWeight.w400,
+                      decoration: selected || boxed
                           ? TextDecoration.none
                           : TextDecoration.underline,
-                      decorationColor: ink.withValues(
-                        alpha: ink.a * (1 - focus),
+                      // The theme's link line: its style, its weight beside
+                      // Civic's own and, when it shows only under a pointer,
+                      // under a hovered tab alone.
+                      decorationColor: t.underline.colorAt(
+                        ink.withValues(alpha: ink.a * (1 - focus)),
+                        states.contains(WidgetState.hovered) ? 1 : 0,
                       ),
+                      decorationStyle: t.underline.style,
+                      decorationThickness:
+                          t.underline.thickness /
+                          const CivicUnderline().thickness,
                     ),
-                    child: Text(label),
+                    child: _named(label, icon, so.iconSize),
                   ),
                 ),
               ),
@@ -318,6 +395,84 @@ class _Tab extends StatelessWidget {
           ),
         );
       },
+    );
+    if (!boxed) {
+      return civicCast(
+        so.shadows,
+        outline ?? const RoundedRectangleBorder(),
+        face,
+      );
+    }
+    // A box: the chosen one filled in the action colour as it is chosen,
+    // the others on the page in the action's edge.
+    final side =
+        so.side ??
+        BorderSide(
+          color: Color.lerp(t.border, t.action, selection)!,
+          width: CivicMetrics.edge,
+        );
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: so.fill ?? Color.lerp(t.background, t.action, selection),
+        shape: civicShape(t, so, RawCorner.small, side: side),
+        shadows: so.shadows,
+      ),
+      child: face,
+    );
+  }
+}
+
+// A tab's name, after its glyph when it has one, [size] (an app's) or 20.
+Widget _named(Widget label, Widget? icon, double? size) => icon == null
+    ? label
+    : Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: CivicSpacing.s8,
+        children: [
+          IconTheme.merge(
+            data: IconThemeData(size: size ?? 20, applyTextScaling: true),
+            child: icon,
+          ),
+          Flexible(child: label),
+        ],
+      );
+
+// The room [child] takes in bold, chosen or not: the width [words] stand in
+// bold, or, for any other name, a hidden bold copy of [name] beside it.
+class _BoldRoom extends StatelessWidget {
+  const _BoldRoom({
+    required this.words,
+    required this.name,
+    required this.style,
+    required this.child,
+  });
+
+  final String? words;
+  final Widget name;
+  final TextStyle style;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final said = words;
+    if (said != null) {
+      return ConstrainedBox(
+        constraints: BoxConstraints(minWidth: _boldWidth(context, said, style)),
+        child: child,
+      );
+    }
+    return Stack(
+      alignment: Alignment.topCenter,
+      children: [
+        Visibility.maintain(
+          visible: false,
+          child: DefaultTextStyle.merge(
+            style: style.copyWith(fontWeight: FontWeight.w700),
+            child: name,
+          ),
+        ),
+        child,
+      ],
     );
   }
 }

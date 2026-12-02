@@ -1,7 +1,7 @@
 name: terminal_ui
 description: >-
   Terminal widgets for Flutter: an app drawn on a character grid, with box-drawn panes, bracketed buttons, inverse selection and keys beside every action.
-version: 0.7.3
+version: 2.0.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/terminal_ui
 issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
@@ -12,16 +12,14 @@ topics:
   - theme
   - terminal
 screenshots:
-  - description: "slipway, the example deploy console: home at a desk, night preset, beside a new deploy on a phone, paper preset."
-    path: screenshots/hero.png
-  - description: "The runs, the failing run and its log tiled at a desk, paper preset; [ and ] move between the panes."
-    path: screenshots/runs-1440-paper.png
-  - description: "One failing run on a phone, night preset: its summary, its steps and the buttons in brackets."
-    path: screenshots/run-390-night.png
-  - description: "The command palette over the runs, night preset: type a few letters, then return."
-    path: screenshots/palette-1440-night.png
-  - description: "A run's change as a side-by-side diff in character cells, paper preset."
-    path: screenshots/diff-1440-paper.png
+  - description: "Terminal on a 1024 × 768 desktop by day: numbered places down the left, the book list in a box-drawn pane beside the open book's form, bracketed buttons."
+    path: screenshots/desktop_light.webp
+  - description: "Terminal on a 375 × 812 phone by day: the book list in a box-drawn pane on paper, above a window list."
+    path: screenshots/phone_light.webp
+  - description: "Terminal on a 1024 × 768 desktop by night: the same panes, list and form in light ink on a dark screen."
+    path: screenshots/desktop_dark.webp
+  - description: "Terminal on a 375 × 812 phone by night: the book list and the window list on a dark screen."
+    path: screenshots/phone_dark.webp
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -32,8 +30,9 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^0.8.7
+  ui_core: ^2.0.0
   material_ui: ^1.9.0
+  cupertino_ui: ^1.0.0
 
 
 dev_dependencies:
@@ -41,9 +40,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^0.6.3
+  ui_core_test: ^2.0.0
   # The layout review, in the repository alone (publish_to: none).
-  ui_core_review: ^0.2.2
+  ui_core_review: ^0.3.0
 
 flutter:
   fonts:

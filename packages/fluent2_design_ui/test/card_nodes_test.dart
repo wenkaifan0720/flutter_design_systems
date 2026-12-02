@@ -47,12 +47,15 @@ void main() {
                 onPressed: () => log.add('card'),
                 children: [
                   const Fluent2CardHeader(
-                    header: 'Q3 plan.docx',
-                    description: 'Kai Tanaka edited 2h ago',
+                    header: Text('Q3 plan.docx'),
+                    description: Text('Kai Tanaka edited 2h ago'),
                   ),
                   Fluent2CardFooter(
                     children: [
-                      Fluent2Button('Share', onPressed: () => log.add('share')),
+                      Fluent2Button(
+                        onPressed: () => log.add('share'),
+                        child: const Text('Share'),
+                      ),
                     ],
                   ),
                 ],

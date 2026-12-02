@@ -9,7 +9,6 @@
 // animation eight times slower; `?a11y=1` turns the semantics on from the start.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter/scheduler.dart' show timeDilation;
-import 'package:flutter/widgets.dart';
 
 import 'gallery_pages.dart';
 import 'kit_gallery/larder/larder.dart';

@@ -12,10 +12,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
+import 'palette_fixtures.dart';
+
 Widget _page(Widget child) => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, app) => ExpressiveHost(
-    theme: ExpressiveThemeData.preset('bloom', Brightness.light),
+    theme: testTheme('bloom', Brightness.light),
     brightness: Brightness.light,
     child: app!,
   ),

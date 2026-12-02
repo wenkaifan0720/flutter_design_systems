@@ -4,7 +4,6 @@
 /// live, so press, focus and hover show on the real thing.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/material_expressive_host.dart';
 
@@ -36,32 +35,32 @@ class _Assist extends StatelessWidget {
       ExpressiveChipRow(
         children: <Widget>[
           const ExpressiveChip.assist(
-            'Add to calendar',
-            icon: ExpressiveSymbols.calendarMonth,
+            Text('Add to calendar'),
+            icon: Icon(ExpressiveSymbols.calendarMonth),
             onPressed: _noop,
           ),
           if (!KitLiveViewport.of(context))
             const ExpressiveChip.assist(
-              'Directions',
-              icon: ExpressiveSymbols.map,
+              Text('Directions'),
+              icon: Icon(ExpressiveSymbols.map),
               onPressed: _noop,
             ),
           if (!KitLiveViewport.of(context))
-            const ExpressiveChip.assist('Share', onPressed: _noop),
+            const ExpressiveChip.assist(Text('Share'), onPressed: _noop),
         ],
       ),
       ExpressiveChipRow(
         children: <Widget>[
           const ExpressiveChip.assist(
-            'Book a table',
-            icon: ExpressiveSymbols.restaurant,
+            Text('Book a table'),
+            icon: Icon(ExpressiveSymbols.restaurant),
             elevated: true,
             onPressed: _noop,
           ),
           if (!KitLiveViewport.of(context))
             const ExpressiveChip.assist(
-              'Call',
-              icon: ExpressiveSymbols.call,
+              Text('Call'),
+              icon: Icon(ExpressiveSymbols.call),
               elevated: true,
               onPressed: _noop,
             ),
@@ -71,13 +70,13 @@ class _Assist extends StatelessWidget {
         const ExpressiveChipRow(
           children: <Widget>[
             ExpressiveChip.assist(
-              'Offline',
-              icon: ExpressiveSymbols.cloudDownload,
+              Text('Offline'),
+              icon: Icon(ExpressiveSymbols.cloudDownload),
               enabled: false,
             ),
             ExpressiveChip.assist(
-              'Offline',
-              icon: ExpressiveSymbols.cloudDownload,
+              Text('Offline'),
+              icon: Icon(ExpressiveSymbols.cloudDownload),
               elevated: true,
               enabled: false,
             ),
@@ -108,7 +107,7 @@ class _FilterState extends State<_Filter> {
     children: <Widget>[
       for (final label in labels)
         ExpressiveChip.filter(
-          label,
+          Text(label),
           selected: picked.contains(label),
           elevated: elevated,
           morph: morph,
@@ -139,14 +138,22 @@ class _FilterState extends State<_Filter> {
         const ExpressiveChipRow(
           children: <Widget>[
             ExpressiveChip.filter(
-              'Cuisine',
+              Text('Cuisine'),
               selected: false,
-              icon: ExpressiveSymbols.localDining,
-              trailingIcon: ExpressiveSymbols.arrowDropDown,
+              icon: Icon(ExpressiveSymbols.localDining),
+              trailingIcon: Icon(ExpressiveSymbols.arrowDropDown),
               onPressed: _noop,
             ),
-            ExpressiveChip.filter('Closed', selected: false, enabled: false),
-            ExpressiveChip.filter('Booked', selected: true, enabled: false),
+            ExpressiveChip.filter(
+              Text('Closed'),
+              selected: false,
+              enabled: false,
+            ),
+            ExpressiveChip.filter(
+              Text('Booked'),
+              selected: true,
+              enabled: false,
+            ),
           ],
         ),
     ],
@@ -172,7 +179,7 @@ class _InputState extends State<_Input> {
         children: <Widget>[
           for (final guest in _guests)
             ExpressiveChip.input(
-              guest,
+              Text(guest),
               avatar: ExpressiveAvatar(
                 name: guest,
                 size: ExpressiveAvatarSize.extraSmall,
@@ -185,8 +192,8 @@ class _InputState extends State<_Input> {
             ),
           if (_guests.isEmpty)
             ExpressiveChip.assist(
-              'Invite again',
-              icon: ExpressiveSymbols.groupAdd,
+              Text('Invite again'),
+              icon: Icon(ExpressiveSymbols.groupAdd),
               onPressed: () => setState(
                 () => _guests.addAll(<String>[
                   'Mara Quist',
@@ -201,16 +208,23 @@ class _InputState extends State<_Input> {
         const ExpressiveChipRow(
           children: <Widget>[
             ExpressiveChip.input(
-              'Lisbon',
-              icon: ExpressiveSymbols.flight,
+              Text('Lisbon'),
+              icon: Icon(ExpressiveSymbols.flight),
               onPressed: _noop,
               onDeleted: _noop,
             ),
-            ExpressiveChip.input('#hiking', onPressed: _noop, onDeleted: _noop),
-            ExpressiveChip.input('Draft', icon: ExpressiveSymbols.draft),
             ExpressiveChip.input(
-              'Archived',
-              icon: ExpressiveSymbols.archive,
+              Text('#hiking'),
+              onPressed: _noop,
+              onDeleted: _noop,
+            ),
+            ExpressiveChip.input(
+              Text('Draft'),
+              icon: Icon(ExpressiveSymbols.draft),
+            ),
+            ExpressiveChip.input(
+              Text('Archived'),
+              icon: Icon(ExpressiveSymbols.archive),
               enabled: false,
               onDeleted: _noop,
             ),
@@ -229,12 +243,18 @@ class _Suggestion extends StatelessWidget {
     children: <Widget>[
       ExpressiveChipRow(
         children: <Widget>[
-          const ExpressiveChip.suggestion('Sounds good!', onPressed: _noop),
-          if (!KitLiveViewport.of(context))
-            const ExpressiveChip.suggestion('Running late', onPressed: _noop),
           const ExpressiveChip.suggestion(
-            'On my way',
-            icon: ExpressiveSymbols.directionsWalk,
+            Text('Sounds good!'),
+            onPressed: _noop,
+          ),
+          if (!KitLiveViewport.of(context))
+            const ExpressiveChip.suggestion(
+              Text('Running late'),
+              onPressed: _noop,
+            ),
+          const ExpressiveChip.suggestion(
+            Text('On my way'),
+            icon: Icon(ExpressiveSymbols.directionsWalk),
             onPressed: _noop,
           ),
         ],
@@ -242,19 +262,19 @@ class _Suggestion extends StatelessWidget {
       ExpressiveChipRow(
         children: <Widget>[
           const ExpressiveChip.suggestion(
-            'Best trails nearby',
+            Text('Best trails nearby'),
             elevated: true,
             onPressed: _noop,
           ),
           if (!KitLiveViewport.of(context))
             const ExpressiveChip.suggestion(
-              'Sunrise spots',
-              icon: ExpressiveSymbols.wbSunny,
+              Text('Sunrise spots'),
+              icon: Icon(ExpressiveSymbols.wbSunny),
               elevated: true,
               onPressed: _noop,
             ),
           if (!KitLiveViewport.of(context))
-            const ExpressiveChip.suggestion('Expired', enabled: false),
+            const ExpressiveChip.suggestion(Text('Expired'), enabled: false),
         ],
       ),
     ],
@@ -291,7 +311,7 @@ class _RowsState extends State<_Rows> {
           children: <Widget>[
             for (final genre in _genres)
               ExpressiveChip.filter(
-                genre,
+                Text(genre),
                 selected: _picked.contains(genre),
                 onPressed: () => setState(
                   () => _picked.contains(genre)
@@ -306,7 +326,7 @@ class _RowsState extends State<_Rows> {
           for (final genre
               in KitLiveViewport.of(context) ? _genres.take(3) : _genres)
             ExpressiveChip.filter(
-              genre,
+              Text(genre),
               selected: _picked.contains(genre),
               onPressed: () => setState(
                 () => _picked.contains(genre)
@@ -358,7 +378,7 @@ class _EdgeRowState extends State<_EdgeRow> {
             children: <Widget>[
               for (final range in _ranges)
                 ExpressiveChip.filter(
-                  range,
+                  Text(range),
                   selected: range == _picked,
                   onPressed: () => setState(() => _picked = range),
                 ),
@@ -372,7 +392,11 @@ class _EdgeRowState extends State<_EdgeRow> {
 
 /// A filter chip, selected: its check leads the label.
 Widget kitSpecimenChipFilterSelected() => Center(
-  child: ExpressiveChip.filter('Open now', selected: true, onPressed: () {}),
+  child: ExpressiveChip.filter(
+    Text('Open now'),
+    selected: true,
+    onPressed: () {},
+  ),
 );
 
 /// A row of filters flowing onto a second line, two chosen.
@@ -386,6 +410,6 @@ Widget kitSpecimenChipRowFilters() => ExpressiveChipRow(
       ('Late hours', false),
       ('Outdoor', false),
     ])
-      ExpressiveChip.filter(label, selected: on, onPressed: () {}),
+      ExpressiveChip.filter(Text(label), selected: on, onPressed: () {}),
   ],
 );

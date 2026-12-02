@@ -1,7 +1,6 @@
 /// What a window lists: rows that press whole, facts on leaders and figures across.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -21,18 +20,18 @@ Widget kitRowsDemo(Brightness brightness) => kitScreen(
   ],
 );
 
-Widget kitSpecimenList() => RetroDesktopWell(
+Widget kitSpecimenList() => const RetroDesktopWell(
   child: RetroDesktopList(
     share: true,
-    children: const [
+    children: [
       RetroDesktopListTile(
-        title: 'A row',
-        subtitle: 'A line under it',
+        title: Text('A row'),
+        subtitle: Text('A line under it'),
         trailing: _Count('8'),
       ),
       RetroDesktopListTile(
-        title: 'Another row',
-        subtitle: 'A line under it',
+        title: Text('Another row'),
+        subtitle: Text('A line under it'),
         trailing: _Count('10'),
         selected: true,
       ),
@@ -61,11 +60,11 @@ Widget kitSpecimenActionRow() => kitAction(
   'Reminder sent',
   (press) => RetroDesktopWell(
     child: RetroDesktopListTile(
-      title: 'A signature from the second',
-      subtitle: 'Asked on Tuesday',
+      title: Text('A signature from the second'),
+      subtitle: Text('Asked on Tuesday'),
       leading: const RetroDesktopMonogram('CD'),
       action: RetroDesktopButton(
-        'Remind',
+        Text('Remind'),
         size: RetroDesktopButtonSize.small,
         onPressed: press,
       ),
@@ -80,17 +79,17 @@ Widget kitSpecimenTaskRow() => kitValue(
       share: true,
       children: [
         RetroDesktopTaskRow(
-          title: 'The first thing',
-          subtitle: 'Today',
+          title: Text('The first thing'),
+          subtitle: Text('Today'),
           overdue: '1 day late',
           priority: 1,
           value: values[0],
           onChanged: (next) => change([...values]..[0] = next),
         ),
         RetroDesktopTaskRow(
-          title: 'The next thing',
-          subtitle: 'Second folder',
-          time: '14:00',
+          title: Text('The next thing'),
+          subtitle: Text('Second folder'),
+          time: Text('14:00'),
           bell: true,
           priority: 2,
           selected: true,
@@ -98,8 +97,8 @@ Widget kitSpecimenTaskRow() => kitValue(
           onChanged: (next) => change([...values]..[1] = next),
         ),
         RetroDesktopTaskRow(
-          title: 'Done this morning',
-          subtitle: 'Done 09:05',
+          title: Text('Done this morning'),
+          subtitle: Text('Done 09:05'),
           priority: 3,
           value: values[2],
           onChanged: (next) => change([...values]..[2] = next),
@@ -109,7 +108,7 @@ Widget kitSpecimenTaskRow() => kitValue(
   ),
 );
 
-Widget kitSpecimenFacts() => const RetroDesktopColumn(
+Widget kitSpecimenFacts() => const KitColumn(
   gap: 12,
   children: [
     RetroDesktopDescriptionList([
@@ -117,8 +116,8 @@ Widget kitSpecimenFacts() => const RetroDesktopColumn(
       RetroDesktopFact('Edited', 'Today 09:14', figures: true),
     ]),
     RetroDesktopDescriptionList([
-      RetroDesktopFact('Wind', '24 km/h', icon: LucideIcons.wind),
-      RetroDesktopFact('Humidity', '81%', icon: LucideIcons.droplets),
+      RetroDesktopFact('Wind', '24 km/h', icon: Icon(LucideIcons.wind)),
+      RetroDesktopFact('Humidity', '81%', icon: Icon(LucideIcons.droplets)),
     ], leaders: true),
   ],
 );

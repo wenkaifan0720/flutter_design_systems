@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
 
-import 'internal/face.dart';
+import 'parts/face.dart';
 import 'theme.dart';
 
 /// What a Frosted surface is made of. Every surface but [paint] is glass: what
@@ -83,7 +83,7 @@ class FrostedMaterialRecipe {
 
   /// Laid over the blurred backdrop: the glass's colour, thin enough that
   /// the backdrop shows through. With [floor] and [ceiling] it keeps the
-  /// words on the glass at their contrast over any backdrop
+  /// words on the glass clear of the shapes behind it
   /// ([FrostedMaterials.derive]).
   final Color tint;
 
@@ -157,8 +157,7 @@ class FrostedMaterialRecipe {
   double get _colour => ceiling >= 1 ? 1 : (1 + ceiling) / 2;
 
   /// The colour this glass shows over a flat [behind]: through its matrix,
-  /// lifted by its [floor], under its tint. What a legibility test reads
-  /// the words against.
+  /// lifted by its [floor], under its tint: the ground its words stand on.
   Color groundOver(Color behind) {
     final m = _matrix;
     double seen(int row) {
@@ -172,6 +171,56 @@ class FrostedMaterialRecipe {
     return Color.alphaBlend(
       tint,
       Color.from(alpha: 1, red: seen(0), green: seen(1), blue: seen(2)),
+    );
+  }
+
+  /// This recipe with the named values changed.
+  FrostedMaterialRecipe copyWith({
+    double? blur,
+    double? saturation,
+    Color? tint,
+    Color? raised,
+    Color? rim,
+    Color? sheen,
+    Color? opaque,
+    double? floor,
+    double? ceiling,
+    Color? shade,
+    List<BoxShadow>? shadows,
+  }) => FrostedMaterialRecipe(
+    blur: blur ?? this.blur,
+    saturation: saturation ?? this.saturation,
+    tint: tint ?? this.tint,
+    raised: raised ?? this.raised,
+    rim: rim ?? this.rim,
+    sheen: sheen ?? this.sheen,
+    opaque: opaque ?? this.opaque,
+    floor: floor ?? this.floor,
+    ceiling: ceiling ?? this.ceiling,
+    shade: shade ?? this.shade,
+    shadows: shadows ?? this.shadows,
+  );
+
+  /// Between [a] and [b]: every value eases.
+  static FrostedMaterialRecipe lerp(
+    FrostedMaterialRecipe a,
+    FrostedMaterialRecipe b,
+    double t,
+  ) {
+    if (identical(a, b) || t == 0) return a;
+    if (t == 1) return b;
+    return FrostedMaterialRecipe(
+      blur: ui.lerpDouble(a.blur, b.blur, t)!,
+      saturation: ui.lerpDouble(a.saturation, b.saturation, t)!,
+      tint: Color.lerp(a.tint, b.tint, t)!,
+      raised: Color.lerp(a.raised, b.raised, t)!,
+      rim: Color.lerp(a.rim, b.rim, t)!,
+      sheen: Color.lerp(a.sheen, b.sheen, t)!,
+      opaque: Color.lerp(a.opaque, b.opaque, t)!,
+      floor: ui.lerpDouble(a.floor, b.floor, t)!,
+      ceiling: ui.lerpDouble(a.ceiling, b.ceiling, t)!,
+      shade: Color.lerp(a.shade, b.shade, t),
+      shadows: BoxShadow.lerpList(a.shadows, b.shadows, t) ?? const [],
     );
   }
 
@@ -250,6 +299,69 @@ class FrostedMaterials {
   /// The blur the page below a slab softens by.
   final double soften;
 
+  /// These materials with the named ones changed.
+  FrostedMaterials copyWith({
+    FrostedMaterialRecipe? sheer,
+    FrostedMaterialRecipe? pane,
+    FrostedMaterialRecipe? well,
+    FrostedMaterialRecipe? slab,
+    FrostedMaterialRecipe? bar,
+    Color? scrim,
+    double? soften,
+  }) => FrostedMaterials(
+    sheer: sheer ?? this.sheer,
+    pane: pane ?? this.pane,
+    well: well ?? this.well,
+    slab: slab ?? this.slab,
+    bar: bar ?? this.bar,
+    scrim: scrim ?? this.scrim,
+    soften: soften ?? this.soften,
+  );
+
+  /// Every recipe changed by [change]: `materials.map((r) => r.copyWith(blur: r.blur * 2))`.
+  FrostedMaterials map(
+    FrostedMaterialRecipe Function(FrostedMaterialRecipe recipe) change,
+  ) => copyWith(
+    sheer: change(sheer),
+    pane: change(pane),
+    well: change(well),
+    slab: change(slab),
+    bar: change(bar),
+  );
+
+  /// Between [a] and [b]: every recipe eases.
+  static FrostedMaterials lerp(
+    FrostedMaterials a,
+    FrostedMaterials b,
+    double t,
+  ) {
+    if (identical(a, b) || t == 0) return a;
+    if (t == 1) return b;
+    return FrostedMaterials(
+      sheer: FrostedMaterialRecipe.lerp(a.sheer, b.sheer, t),
+      pane: FrostedMaterialRecipe.lerp(a.pane, b.pane, t),
+      well: FrostedMaterialRecipe.lerp(a.well, b.well, t),
+      slab: FrostedMaterialRecipe.lerp(a.slab, b.slab, t),
+      bar: FrostedMaterialRecipe.lerp(a.bar, b.bar, t),
+      scrim: Color.lerp(a.scrim, b.scrim, t)!,
+      soften: ui.lerpDouble(a.soften, b.soften, t)!,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is FrostedMaterials &&
+      other.sheer == sheer &&
+      other.pane == pane &&
+      other.well == well &&
+      other.slab == slab &&
+      other.bar == bar &&
+      other.scrim == scrim &&
+      other.soften == soften;
+
+  @override
+  int get hashCode => Object.hash(sheer, pane, well, slab, bar, scrim, soften);
+
   /// The recipe of [material]; null for [FrostedMaterial.paint].
   FrostedMaterialRecipe? of(FrostedMaterial material) => switch (material) {
     FrostedMaterial.paint => null,
@@ -262,8 +374,8 @@ class FrostedMaterials {
 
   /// Every colour the glass can show under what stands on it: each glass
   /// over black, white and the saturated hues, flat and raised a step on
-  /// another, and each glass's opaque colour. A control's boundary
-  /// ([FrostedThemeData.controlEdge]) keeps its contrast on all of them.
+  /// another, and each glass's opaque colour: what a part's words and its
+  /// boundary stand on.
   List<Color> grounds() => [
     for (final glass in [sheer, pane, well, slab, bar]) ...[
       for (final behind in _behind) ...[
@@ -274,21 +386,10 @@ class FrostedMaterials {
     ],
   ];
 
-  /// The contrast every body text colour keeps on glass (WCAG's AA).
-  static const double bodyContrast = 4.5;
-
-  /// The contrast quiet words (a placeholder, a hint) and a control's
-  /// boundary keep on glass.
-  static const double quietContrast = 3;
-
   /// [theme]'s glass. Each glass has a tint of the preset's glass colour,
   /// thin enough that the backdrop shows through (thicker glass, more
-  /// tint), and the range what is behind it is drawn into: the least lift
-  /// of black (light glass) or the least dimming of white (dark glass) that
-  /// keeps [FrostedColorScheme.textPrimary], `textSecondary` and
-  /// `textTertiary` at [bodyContrast] and `textQuiet` at [quietContrast]
-  /// over black, white and saturated colours, and over the glass raised on
-  /// another. So the guarantee is the glass's, not a backdrop's.
+  /// tint), and the range what is behind it is drawn into: how far light
+  /// glass lifts black, or dark glass dims white, each glass its own.
   static FrostedMaterials derive(FrostedThemeData theme) =>
       _derived[theme] ??= _derive(
         dark: theme.isDark,
@@ -323,7 +424,6 @@ class FrostedMaterials {
     required Color textTertiary,
     required Color glassFill,
   }) {
-    final body = [textPrimary, textSecondary, textTertiary];
     final tintColour = glassFill.withValues(alpha: 1);
     final wellColour = dark
         ? Color.lerp(tintColour, const Color(0xFF000000), .35)!
@@ -344,55 +444,44 @@ class FrostedMaterials {
       blurRadius: blur,
     );
 
-    // One glass: its look, and the range that keeps its words. [span] caps
-    // how far the lightness behind it reaches through (light glass lifts its
-    // floor, dark glass lowers its ceiling): colour still comes through, the
-    // shape of a dark or a bright thing behind does not.
+    // One glass: its look, and the range what is behind it is drawn into:
+    // light glass lifts black to its [floor], dark glass lowers white to its
+    // [ceiling]. Colour still comes through; the shape of a dark or a bright
+    // thing behind does not.
     FrostedMaterialRecipe glass({
       required double blur,
       required double saturation,
       required Color tint,
       required Color raised,
-      double span = 1,
+      required double floor,
+      required double ceiling,
       Color? rimColour,
       Color? sheenColour,
       Color? shade,
       List<BoxShadow> shadows = const <BoxShadow>[],
     }) {
-      FrostedMaterialRecipe at(double range, Color opaque) =>
-          FrostedMaterialRecipe(
-            blur: blur,
-            saturation: saturation,
-            floor: dark ? 0 : range,
-            ceiling: dark ? range : 1,
-            tint: tint,
-            raised: raised,
-            rim: rimColour ?? rim,
-            sheen: sheenColour ?? sheen,
-            shade: shade,
-            shadows: shadows,
-            opaque: opaque,
-          );
-      // Light glass: the least floor that reads; dark: the greatest ceiling.
-      var lo = 0.0, hi = 1.0;
-      for (var i = 0; i < 24; i++) {
-        final mid = (lo + hi) / 2;
-        final reads = _reads(at(mid, black), body, textTertiary);
-        if (dark == reads) {
-          lo = mid;
-        } else {
-          hi = mid;
-        }
-      }
-      final range = dark ? math.min(lo, span) : math.max(hi, 1 - span);
-      final probe = at(range, black);
-      return at(range, probe.groundOver(background));
+      FrostedMaterialRecipe at(Color opaque) => FrostedMaterialRecipe(
+        blur: blur,
+        saturation: saturation,
+        floor: dark ? 0 : floor,
+        ceiling: dark ? ceiling : 1,
+        tint: tint,
+        raised: raised,
+        rim: rimColour ?? rim,
+        sheen: sheenColour ?? sheen,
+        shade: shade,
+        shadows: shadows,
+        opaque: opaque,
+      );
+      return at(at(black).groundOver(background));
     }
 
     Color tint(Color c, double a) => c.withValues(alpha: a);
     return FrostedMaterials(
       sheer: glass(
         blur: 18,
+        floor: 0.6172429919242859,
+        ceiling: 0.09831732511520386,
         saturation: dark ? 1.5 : 1.8,
         tint: tint(tintColour, dark ? .34 : .28),
         raised: dark
@@ -402,6 +491,8 @@ class FrostedMaterials {
       ),
       pane: glass(
         blur: 22,
+        floor: 0.5693983435630798,
+        ceiling: 0.09935194253921509,
         saturation: dark ? 1.5 : 1.8,
         tint: tint(tintColour, dark ? .40 : .36),
         raised: dark
@@ -411,6 +502,8 @@ class FrostedMaterials {
       ),
       well: glass(
         blur: 10,
+        floor: 0.6358489990234375,
+        ceiling: 0.3973199129104614,
         saturation: dark ? 1.3 : 1.4,
         tint: tint(wellColour, dark ? .46 : .34),
         raised: dark
@@ -431,9 +524,10 @@ class FrostedMaterials {
       // (glass_test.dart), while the colour behind still glows through.
       slab: glass(
         blur: 40,
+        floor: 0.78,
+        ceiling: 0.22,
         saturation: dark ? 1.4 : 1.7,
         tint: tint(tintColour, dark ? .62 : .6),
-        span: .22,
         raised: dark
             ? white.withValues(alpha: .07)
             : white.withValues(alpha: .65),
@@ -444,6 +538,8 @@ class FrostedMaterials {
       ),
       bar: glass(
         blur: 26,
+        floor: 0.5078838467597961,
+        ceiling: 0.1682637333869934,
         saturation: dark ? 1.5 : 1.8,
         tint: tint(tintColour, dark ? .48 : .44),
         raised: dark
@@ -455,29 +551,6 @@ class FrostedMaterials {
           : textPrimary.withValues(alpha: .18),
       soften: 6,
     );
-  }
-
-  /// Whether every body text reads at [bodyContrast], and the quiet text at
-  /// [quietContrast], on [glass] over everything in [_behind], flat or
-  /// raised on another glass.
-  static bool _reads(
-    FrostedMaterialRecipe glass,
-    List<Color> body,
-    Color quiet,
-  ) {
-    final ratio = RawPalette.contrastRatio;
-    for (final behind in _behind) {
-      final ground = glass.groundOver(behind);
-      for (final g in [ground, Color.alphaBlend(glass.raised, ground)]) {
-        // A margin of 0.1 over the floor: the blur's mixing and the
-        // renderer's rounding never take the words under it.
-        for (final c in body) {
-          if (ratio(c, g) < bodyContrast + .1) return false;
-        }
-        if (ratio(quiet, g) < quietContrast + .1) return false;
-      }
-    }
-    return true;
   }
 }
 
@@ -508,23 +581,52 @@ FrostedMaterials frostedMaterialsOf({
 /// behind the page as the page scrolls over it.
 @immutable
 class FrostedBackdrop {
-  const FrostedBackdrop._(this.kind, {this.color, this.image});
+  const FrostedBackdrop._(
+    this.kind, {
+    this.color,
+    this.image,
+    this.decoration,
+    this.brightness,
+  });
 
   /// The preset's dawn: its three washes over the page's ground, the whole
   /// screen through.
   const FrostedBackdrop.dawn() : this._(FrostedBackdropKind.dawn);
 
   /// A night sky: deep blue into violet, two glows of light low over it and
-  /// a scatter of stars.
+  /// a scatter of stars. A dark ground: the words that stand straight on it
+  /// (a tab bar's other tabs, a field's label, a heading) take the night's
+  /// light ink by day too, and words on glass keep the glass's
+  /// ([FrostedPageInk]). Glass blurs its stars, and a chosen plate on it
+  /// softens them, so no star reads as a mark beside a word.
   const FrostedBackdrop.night() : this._(FrostedBackdropKind.night);
 
-  /// A photograph or painting, covering the screen.
-  const FrostedBackdrop.image(ImageProvider image)
-    : this._(FrostedBackdropKind.image, image: image);
+  /// A photograph or painting, covering the screen. The words straight on
+  /// it take the ink that reads on it: [brightness] when given, else the
+  /// picture is measured once decoded ([FrostedPageInk]).
+  const FrostedBackdrop.image(ImageProvider image, {Brightness? brightness})
+    : this._(FrostedBackdropKind.image, image: image, brightness: brightness);
 
   /// One colour; null takes the theme's ground.
   const FrostedBackdrop.plain([Color? color])
     : this._(FrostedBackdropKind.plain, color: color);
+
+  /// Any [Decoration], covering the screen: a gradient, an image with its
+  /// own fit and alignment, a pattern. The words straight on it take the ink
+  /// that reads on it: [brightness] when given, else its picture or its
+  /// colours are measured ([FrostedPageInk]).
+  ///
+  /// ```dart
+  /// FrostedBackdrop.decoration(BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF8EC5FC), Color(0xFFE0C3FC)])))
+  /// ```
+  const FrostedBackdrop.decoration(
+    Decoration decoration, {
+    Brightness? brightness,
+  }) : this._(
+         FrostedBackdropKind.decoration,
+         decoration: decoration,
+         brightness: brightness,
+       );
 
   /// Which backdrop it is.
   final FrostedBackdropKind kind;
@@ -535,6 +637,16 @@ class FrostedBackdrop {
   /// An image backdrop's picture.
   final ImageProvider? image;
 
+  /// A decoration backdrop's decoration.
+  final Decoration? decoration;
+
+  /// How light an image's or a decoration's backdrop is where words stand
+  /// straight on it, as an app knows it: a dark one takes the night's light
+  /// ink by day, a light one the day's dark ink by night. Null measures it;
+  /// the night sky is dark, a plain colour is as light as it is, and the
+  /// dawn is the theme's own.
+  final Brightness? brightness;
+
   /// Whether the backdrop is dark enough that light glass over it reads as
   /// a lit pane rather than a page (the night sky).
   bool get isDark => kind == FrostedBackdropKind.night;
@@ -544,10 +656,12 @@ class FrostedBackdrop {
       other is FrostedBackdrop &&
       other.kind == kind &&
       other.color == color &&
-      other.image == image;
+      other.image == image &&
+      other.decoration == decoration &&
+      other.brightness == brightness;
 
   @override
-  int get hashCode => Object.hash(kind, color, image);
+  int get hashCode => Object.hash(kind, color, image, decoration, brightness);
 
   @override
   String toString() => 'FrostedBackdrop.${kind.name}';
@@ -566,4 +680,181 @@ enum FrostedBackdropKind {
 
   /// One colour.
   plain,
+
+  /// A decoration.
+  decoration,
+}
+
+/// How thick every glass is, as Apple names its materials: the blur and the
+/// tint move together, from [ultraThin] (a breath of frost, the backdrop
+/// nearly clear) to [ultraThick] (milk glass). [regular] is Frosted's own.
+/// `FrostedThemeData.thickness` scales every derived recipe; a recipe an
+/// app gives (`FrostedThemeData.materials`) is drawn as given.
+///
+/// ```dart
+/// FrostedThemeData.opal().copyWith(thickness: FrostedGlassThickness.thick)
+/// ```
+enum FrostedGlassThickness {
+  /// Half the blur, about half the tint.
+  ultraThin(blur: .5, tint: .55),
+
+  /// Three quarters of the blur and of the tint.
+  thin(blur: .75, tint: .8),
+
+  /// Frosted's own glass.
+  regular(blur: 1, tint: 1),
+
+  /// A third more blur, a quarter more tint.
+  thick(blur: 1.35, tint: 1.25),
+
+  /// Two thirds more blur, half again the tint.
+  ultraThick(blur: 1.7, tint: 1.5);
+
+  const FrostedGlassThickness({required this.blur, required this.tint});
+
+  /// What the blur is multiplied by.
+  final double blur;
+
+  /// What the tint's alpha is multiplied by (to its full at most).
+  final double tint;
+
+  /// [materials] at this thickness: each recipe's blur and tint scaled.
+  FrostedMaterials apply(FrostedMaterials materials) => this == regular
+      ? materials
+      : materials.map(
+          (r) => r.copyWith(
+            blur: r.blur * blur,
+            tint: r.tint.withValues(alpha: math.min(1, r.tint.a * tint)),
+          ),
+        );
+}
+
+/// The grain over every glass: frost's fine speckle, painted over the blur
+/// as one repeating tile per pane. [amount] is how strong it is (0 none),
+/// [scale] how large its grains are (1 a pixel each).
+///
+/// ```dart
+/// FrostedThemeData.opal().copyWith(grain: FrostedGrain.fine)
+/// ```
+@immutable
+class FrostedGrain with Diagnosticable {
+  /// A grain of [amount] at [scale].
+  const FrostedGrain({this.amount = 0, this.scale = 1});
+
+  /// No grain: Frosted's own glass.
+  static const FrostedGrain none = FrostedGrain();
+
+  /// A fine frost.
+  static const FrostedGrain fine = FrostedGrain(amount: .06);
+
+  /// A coarse, sandblasted frost.
+  static const FrostedGrain coarse = FrostedGrain(amount: .09, scale: 2.5);
+
+  /// How strong the grain is, 0 to 1.
+  final double amount;
+
+  /// How large each grain is.
+  final double scale;
+
+  /// Whether it paints anything.
+  bool get isNone => amount <= 0;
+
+  /// This grain with the named values changed.
+  FrostedGrain copyWith({double? amount, double? scale}) =>
+      FrostedGrain(amount: amount ?? this.amount, scale: scale ?? this.scale);
+
+  /// Between [a] and [b].
+  static FrostedGrain lerp(FrostedGrain a, FrostedGrain b, double t) =>
+      identical(a, b)
+      ? a
+      : FrostedGrain(
+          amount: ui.lerpDouble(a.amount, b.amount, t)!,
+          scale: ui.lerpDouble(a.scale, b.scale, t)!,
+        );
+
+  @override
+  bool operator ==(Object other) =>
+      other is FrostedGrain && other.amount == amount && other.scale == scale;
+
+  @override
+  int get hashCode => Object.hash(amount, scale);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('amount', amount))
+      ..add(DoubleProperty('scale', scale));
+  }
+}
+
+/// The rim of light along a glass's edge and the sheen along its lit side:
+/// [width] how wide the rim and the sheen are, [strength] how bright (0 none,
+/// 1 Frosted's own, more for a stronger catch of light), and [angle] where
+/// the light comes from, in degrees clockwise from straight above.
+///
+/// ```dart
+/// FrostedThemeData.opal().copyWith(rim: const FrostedRim(strength: 1.6))
+/// ```
+@immutable
+class FrostedRim with Diagnosticable {
+  /// A rim [width] wide at [strength], lit from [angle].
+  const FrostedRim({this.width = 1, this.strength = 1, this.angle = 0});
+
+  /// Frosted's own: a one-pixel rim lit from above.
+  static const FrostedRim look = FrostedRim();
+
+  /// No rim and no sheen.
+  static const FrostedRim none = FrostedRim(strength: 0);
+
+  /// How wide the rim and the sheen are, in logical pixels.
+  final double width;
+
+  /// How bright they are: their alpha multiplied by it.
+  final double strength;
+
+  /// Where the light comes from, in degrees clockwise from above.
+  final double angle;
+
+  /// [color] at this rim's [strength].
+  Color lit(Color color) => strength == 1
+      ? color
+      : color.withValues(alpha: math.min(1, color.a * strength));
+
+  /// This rim with the named values changed.
+  FrostedRim copyWith({double? width, double? strength, double? angle}) =>
+      FrostedRim(
+        width: width ?? this.width,
+        strength: strength ?? this.strength,
+        angle: angle ?? this.angle,
+      );
+
+  /// Between [a] and [b].
+  static FrostedRim lerp(FrostedRim a, FrostedRim b, double t) =>
+      identical(a, b)
+      ? a
+      : FrostedRim(
+          width: ui.lerpDouble(a.width, b.width, t)!,
+          strength: ui.lerpDouble(a.strength, b.strength, t)!,
+          angle: ui.lerpDouble(a.angle, b.angle, t)!,
+        );
+
+  @override
+  bool operator ==(Object other) =>
+      other is FrostedRim &&
+      other.width == width &&
+      other.strength == strength &&
+      other.angle == angle;
+
+  @override
+  int get hashCode => Object.hash(width, strength, angle);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('width', width))
+      ..add(DoubleProperty('strength', strength))
+      ..add(DoubleProperty('angle', angle));
+  }
 }

@@ -4,7 +4,6 @@
 /// goes when dismissed.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import '../kit.dart';
@@ -19,23 +18,24 @@ Widget kitMessageBarDemo(Brightness brightness) => kitScreen(
       'Multiline',
       children: [
         Fluent2MessageBar(
-          title: 'Storage almost full',
-          body:
-              'Northwind has used 9.4 GB of its 10 GB. Uploads will pause '
-              'when the space runs out; archive old files or add storage.',
+          title: Text('Storage almost full'),
+          body: Text(
+            'Northwind has used 9.4 GB of its 10 GB. Uploads will pause '
+            'when the space runs out; archive old files or add storage.',
+          ),
           intent: Fluent2MessageIntent.warning,
           layout: Fluent2MessageLayout.multiline,
           actions: [
             Fluent2Button(
-              'Add storage',
               size: Fluent2ButtonSize.small,
               onPressed: () {},
+              child: Text('Add storage'),
             ),
             Fluent2Button(
-              'Review files',
               size: Fluent2ButtonSize.small,
               appearance: Fluent2ButtonAppearance.subtle,
               onPressed: () {},
+              child: Text('Review files'),
             ),
           ],
           onDismiss: () {},
@@ -54,22 +54,22 @@ Widget kitSpecimenMessageBarIntents() => const Column(
   spacing: Fluent2Spacing.s,
   children: [
     Fluent2MessageBar(
-      title: 'Sync paused',
-      body: 'Files will sync again when you reconnect.',
+      title: Text('Sync paused'),
+      body: Text('Files will sync again when you reconnect.'),
     ),
     Fluent2MessageBar(
-      title: 'Shared',
-      body: 'Launch plan.docx is now shared with Design.',
+      title: Text('Shared'),
+      body: Text('Launch plan.docx is now shared with Design.'),
       intent: Fluent2MessageIntent.success,
     ),
     Fluent2MessageBar(
-      title: 'Due today',
-      body: 'Review the Q4 deck before 5 PM.',
+      title: Text('Due today'),
+      body: Text('Review the Q4 deck before 5 PM.'),
       intent: Fluent2MessageIntent.warning,
     ),
     Fluent2MessageBar(
-      title: 'Upload failed',
-      body: 'Budget.xlsx is larger than 250 MB.',
+      title: Text('Upload failed'),
+      body: Text('Budget.xlsx is larger than 250 MB.'),
       intent: Fluent2MessageIntent.error,
     ),
   ],
@@ -77,14 +77,18 @@ Widget kitSpecimenMessageBarIntents() => const Column(
 
 /// An invitation with its actions and a dismiss.
 Widget kitSpecimenMessageBarActions() => Fluent2MessageBar(
-  body: 'Priya Raman invited you to the Design channel.',
+  body: Text('Priya Raman invited you to the Design channel.'),
   actions: [
-    Fluent2Button('Join', size: Fluent2ButtonSize.small, onPressed: () {}),
     Fluent2Button(
-      'Not now',
+      size: Fluent2ButtonSize.small,
+      onPressed: () {},
+      child: Text('Join'),
+    ),
+    Fluent2Button(
       size: Fluent2ButtonSize.small,
       appearance: Fluent2ButtonAppearance.subtle,
       onPressed: () {},
+      child: Text('Not now'),
     ),
   ],
   onDismiss: () {},
@@ -92,11 +96,15 @@ Widget kitSpecimenMessageBarActions() => Fluent2MessageBar(
 
 /// The square cut a page sets across its top edge.
 Widget kitSpecimenMessageBarSquare() => Fluent2MessageBar(
-  body: 'You are viewing an older version of Launch plan.docx.',
+  body: Text('You are viewing an older version of Launch plan.docx.'),
   square: true,
-  icon: Fluent2Icons.history,
+  icon: Fluent2Icon(Fluent2Icons.history),
   actions: [
-    Fluent2Button('Restore', size: Fluent2ButtonSize.small, onPressed: () {}),
+    Fluent2Button(
+      size: Fluent2ButtonSize.small,
+      onPressed: () {},
+      child: Text('Restore'),
+    ),
   ],
 );
 
@@ -113,16 +121,16 @@ class _DismissibleState extends State<_Dismissible> {
   @override
   Widget build(BuildContext context) => _shown
       ? Fluent2MessageBar(
-          body: 'Tomas Lindqvist left a comment on your file.',
+          body: Text('Tomas Lindqvist left a comment on your file.'),
           intent: Fluent2MessageIntent.info,
           onDismiss: () => setState(() => _shown = false),
         )
       : Align(
           alignment: AlignmentDirectional.centerStart,
           child: Fluent2Button(
-            'Show again',
             appearance: Fluent2ButtonAppearance.subtle,
             onPressed: () => setState(() => _shown = true),
+            child: Text('Show again'),
           ),
         );
 }

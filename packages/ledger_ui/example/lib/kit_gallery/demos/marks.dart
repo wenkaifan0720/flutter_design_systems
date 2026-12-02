@@ -8,7 +8,6 @@
 /// the sample bank's (wren.dart, else the source line named beside it).
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -33,7 +32,7 @@ Widget kitMarksDemo(Brightness brightness) => kitScreen(
             LedgerGlyphSize.row,
             LedgerGlyphSize.record,
           ])
-            LedgerGlyph(LucideIcons.wallet, size: size),
+            LedgerGlyph(const Icon(LucideIcons.wallet), size: size),
         ]),
       ],
     ),
@@ -79,16 +78,16 @@ Widget kitMarksDemo(Brightness brightness) => kitScreen(
 
 /// Home's five accounts, each its own glyph.
 Widget kitSpecimenGlyphs() =>
-    kitRow([for (final a in kitAccounts) LedgerGlyph(a.icon)]);
+    kitRow([for (final a in kitAccounts) LedgerGlyph(Icon(a.icon))]);
 
 /// A move between the owner's accounts (the dashed ring), a card payment
 /// (the same), an unread notification's green and a freeze's firm ink.
 Widget kitSpecimenGlyphTones() => kitRow(const [
-  LedgerGlyph(LucideIcons.arrowRightLeft, tone: LedgerGlyphTone.move),
-  LedgerGlyph(LucideIcons.creditCard, tone: LedgerGlyphTone.move),
-  LedgerGlyph(LucideIcons.receipt, tone: LedgerGlyphTone.moneyIn),
+  LedgerGlyph(Icon(LucideIcons.arrowRightLeft), tone: LedgerGlyphTone.move),
+  LedgerGlyph(Icon(LucideIcons.creditCard), tone: LedgerGlyphTone.move),
+  LedgerGlyph(Icon(LucideIcons.receipt), tone: LedgerGlyphTone.moneyIn),
   LedgerGlyph(
-    LucideIcons.ban,
+    Icon(LucideIcons.ban),
     tone: LedgerGlyphTone.inked,
     size: LedgerGlyphSize.dense,
   ),
@@ -111,24 +110,24 @@ Widget kitSpecimenDateTabs() =>
 /// The net worth's change, Spending's against September, the bills on
 /// autopay, and two goals' standing.
 Widget kitSpecimenPills() => kitRow([
-  const LedgerPill(kitNetWorthChangePct),
-  const LedgerPill(kitVsPill),
+  const LedgerPill(Text(kitNetWorthChangePct)),
+  const LedgerPill(Text(kitVsPill)),
   LedgerPill(
-    '${kitBills.where((b) => b.autopay).length} on autopay',
-    tone: LedgerPillTone.plain,
+    Text('${kitBills.where((b) => b.autopay).length} on autopay'),
+    tone: LedgerSealTone.plain,
   ),
   for (final g in kitGoals.take(2))
     LedgerPill(
-      g.status,
-      tone: g.behind ? LedgerPillTone.plain : LedgerPillTone.success,
+      Text(g.status),
+      tone: g.behind ? LedgerSealTone.plain : LedgerSealTone.success,
       size: LedgerPillSize.small,
     ),
 ]);
 
 /// A purchase not yet posted, and an unread notification.
 Widget kitSpecimenTags() => kitRow(const [
-  LedgerTag('Pending'),
-  LedgerTag('New', tone: LedgerTagTone.unread),
+  LedgerTag(Text('Pending')),
+  LedgerTag(Text('New'), tone: LedgerTagTone.unread),
 ]);
 
 /// A category option's glyph, plain and chosen (the category sheet's
@@ -136,7 +135,7 @@ Widget kitSpecimenTags() => kitRow(const [
 Widget kitSpecimenGlyphChosen() => kitRow([
   for (final c in kitCategories.skip(1).take(2))
     LedgerGlyph(
-      c.icon,
+      Icon(c.icon),
       size: LedgerGlyphSize.pick,
       tone: c.name == kitBlueFernCategory
           ? LedgerGlyphTone.selected
@@ -192,17 +191,6 @@ Widget kitSpecimenDashedFrames() => Builder(
               Text('New goal', style: t.barTitle.line(26)),
               Text('Name it, set a target, pick a date', style: sub),
             ],
-          ),
-        ),
-        // `.goal-blank`: 16 18 inside, the goal's line in the third ink.
-        LedgerDashedFrame(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
-          child: const LedgerGoalLine(
-            icon: LucideIcons.plane,
-            name: 'Your goal',
-            saved: 0,
-            target: 0,
-            by: 'by a date',
           ),
         ),
       ],

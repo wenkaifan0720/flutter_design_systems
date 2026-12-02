@@ -6,17 +6,22 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/sizes.dart';
 import '../../icons.dart';
-import '../../internal/cap_label.dart';
-import '../../internal/measure.dart';
-import '../../internal/own_words.dart';
-import '../../internal/well.dart';
 import '../../localizations.dart';
+import '../../parts/cap_label.dart';
+import '../../parts/measure.dart';
+import '../../parts/own_words.dart';
+import '../../parts/well.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../input/field_core.dart';
 import '../pressable/pressable.dart';
 import '../sheet.dart';
+
+import '../../styled.dart';
+import '../icon/icon.dart';
+import '../../parts/words.dart';
 
 // The calendar's own idea of a day: midnight, local, as its controller holds one.
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
@@ -49,6 +54,7 @@ class Fluent2Calendar extends StatefulWidget {
     this.marks = const {},
     this.showAdjacent = true,
     this.focusNode,
+    this.style,
     super.key,
   });
 
@@ -79,12 +85,25 @@ class Fluent2Calendar extends StatefulWidget {
   /// The focus node for the day grid. The calendar supplies one when omitted.
   final FocusNode? focusNode;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.calendar]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
   State<Fluent2Calendar> createState() => _Fluent2CalendarState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null))
       ..add(
@@ -171,7 +190,12 @@ class _Fluent2CalendarState extends State<Fluent2Calendar> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [widget.style, context.fluent2Theme.components.calendar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final c = t.colors;
     final words = MaterialLocalizations.of(context);
@@ -230,30 +254,30 @@ class _Fluent2CalendarState extends State<Fluent2Calendar> {
                 dayLabel: dayLabel,
                 weekdayLabel: (weekday) => words.narrowWeekdays[weekday % 7],
                 headerBuilder: (context, h) => Padding(
-                  padding: const EdgeInsets.only(bottom: Fluent2Spacing.s),
+                  padding: EdgeInsets.only(bottom: t.spacing.s),
                   child: Row(
                     children: [
                       Expanded(
                         child: Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            start: Fluent2Spacing.xs,
+                          padding: EdgeInsetsDirectional.only(
+                            start: t.spacing.xs,
                           ),
                           child: Text(h.label, style: t.body1Strong),
                         ),
                       ),
                       first(
                         Fluent2IconButton(
-                          Fluent2Icons.arrowUp,
+                          const Fluent2Icon(Fluent2Icons.arrowUp),
                           semanticLabel: RawWidgetsLocalizations.of(context)
                               .previousMonthTooltip,
                           size: Fluent2ButtonSize.small,
                           onPressed: h.previous,
                         ),
                       ),
-                      const SizedBox(width: Fluent2Spacing.xs),
+                      SizedBox(width: t.spacing.xs),
                       first(
                         Fluent2IconButton(
-                          Fluent2Icons.arrowDown,
+                          const Fluent2Icon(Fluent2Icons.arrowDown),
                           semanticLabel: RawWidgetsLocalizations.of(context)
                               .nextMonthTooltip,
                           size: Fluent2ButtonSize.small,
@@ -264,7 +288,7 @@ class _Fluent2CalendarState extends State<Fluent2Calendar> {
                   ),
                 ),
                 weekdayBuilder: (context, weekday, label) => Padding(
-                  padding: const EdgeInsets.only(bottom: Fluent2Spacing.xs),
+                  padding: EdgeInsets.only(bottom: t.spacing.xs),
                   child: Text(
                     label,
                     textAlign: TextAlign.center,
@@ -369,7 +393,7 @@ class _Day extends StatelessWidget {
                 day.label,
                 maxLines: 1,
                 softWrap: false,
-                style: type.c(ink).tabular,
+                style: type.c(ink).figuresIn(t),
               ),
               if (marked)
                 Positioned(
@@ -406,9 +430,8 @@ class _Day extends StatelessWidget {
 /// A date field that opens a [Fluent2Calendar].
 ///
 /// The field displays [value] as a medium date with its year ("Nov 26,
-/// 2026" in English, as `Fluent2Format.date(value, year: true)` prints
-/// it; the app's language's elsewhere), or its [hintText] while [value] is
-/// null. In a [Fluent2Form] or a [Fluent2FormSection] it takes the column's
+/// 2026" in English, as `RawWidgetsLocalizations.formatMediumDate` writes
+/// it in the app's language), or its [hintText] while [value] is null. In a [Fluent2Form] or a [Fluent2FormSection] it takes the column's
 /// width, as a text field does. A
 /// desktop or tablet opens a popover with keyboard focus in the calendar.
 /// Escape closes the popover and returns focus to the field. A touch phone
@@ -425,6 +448,7 @@ class Fluent2DatePicker extends StatefulWidget {
     required this.onChanged,
     this.semanticLabel,
     this.hintText,
+    this.hint,
     this.firstDate,
     this.lastDate,
     this.today,
@@ -441,6 +465,10 @@ class Fluent2DatePicker extends StatefulWidget {
   /// This field's own look, slot by slot, over the text field theme
   /// ([Fluent2ThemeData.textFieldTheme]): the slots [Fluent2FieldFrame]
   /// names.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth`, `shadows` and `tapTargetSize`.
   final Fluent2Style? style;
 
   /// The chosen day; null shows the hint.
@@ -456,6 +484,11 @@ class Fluent2DatePicker extends StatefulWidget {
   /// The words before a date is chosen; null is "Select a date..." in the
   /// app's language.
   final String? hintText;
+
+  /// [hintText] as a widget of the app's own, drawn in its place in the
+  /// placeholder's type and ink; [hintText] (or a [Text]'s words) still names
+  /// the field to a screen reader.
+  final Widget? hint;
 
   /// The earliest day that can be picked; null sets no bound.
   final DateTime? firstDate;
@@ -502,6 +535,7 @@ class Fluent2DatePicker extends StatefulWidget {
       )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(fluent2WidgetProperty('hint', hint, defaultValue: null))
       ..add(
         DiagnosticsProperty<DateTime>(
           'firstDate',
@@ -563,7 +597,9 @@ class _Fluent2DatePickerState extends State<Fluent2DatePicker> {
       widget.semanticLabel ?? Fluent2FieldScope.maybeOf(context)?.label;
 
   String get _hint =>
-      widget.hintText ?? Fluent2Localizations.of(context).selectADate;
+      widget.hintText ??
+      fluent2PlainText(widget.hint) ??
+      Fluent2Localizations.of(context).selectADate;
 
   void _pick(DateTime d) {
     if (_portal.isShowing) setState(_portal.hide);
@@ -613,7 +649,12 @@ class _Fluent2DatePickerState extends State<Fluent2DatePicker> {
         ? null
         : widget.format?.call(value) ??
               MaterialLocalizations.of(context).formatShortDate(value);
-    final type = Fluent2FieldMetrics.typeOf(t, widget.size);
+    final look = Fluent2StyleOf([widget.style, t.textFieldTheme], const {});
+    final glyphSize = look.iconSize ?? m.glyph;
+    final type = Fluent2FieldMetrics.typeOf(
+      t,
+      widget.size,
+    ).merge(look.textStyle);
     final open = _portal.isShowing;
     // As a select: in a form's column, the column's width; elsewhere its
     // words (the hint, or a long date) with its room and glyph, at least
@@ -629,17 +670,17 @@ class _Fluent2DatePickerState extends State<Fluent2DatePicker> {
         ], type) +
         m.inner +
         m.gap +
-        m.glyph +
+        glyphSize +
         m.root;
     return fluent2FieldWidth(
       context,
       content: content,
       child: Fluent2FieldPopover(
         controller: _portal,
-        width: 7 * (32 + _dayGrowth(context)) + 2 * Fluent2Spacing.m + 2,
+        width: 7 * (32 + _dayGrowth(context)) + 2 * t.spacing.m + 2,
         onDismiss: () => setState(_portal.hide),
         popover: (context) => Fluent2PopoverSurface(
-          padding: const EdgeInsets.all(Fluent2Spacing.m),
+          padding: EdgeInsets.all(t.spacing.m),
           child: CallbackShortcuts(
             bindings: {
               const SingleActivator(LogicalKeyboardKey.escape): () {
@@ -662,8 +703,8 @@ class _Fluent2DatePickerState extends State<Fluent2DatePicker> {
             ),
           ),
         ),
-        child: TapTargetPadding(
-          minSize: Fluent2Layout.tapFloorOf(context),
+        child: RawTapTargetPadding(
+          minSize: fluent2TapArea(Fluent2Layout.tapFloorOf(context), look),
           child: Fluent2FieldButton(
             autofocus: widget.autofocus,
             onOpen: live ? _open : null,
@@ -694,8 +735,10 @@ class _Fluent2DatePickerState extends State<Fluent2DatePicker> {
                     child: Padding(
                       padding: EdgeInsetsDirectional.only(end: m.inner),
                       child: fluent2CapCentred(
-                        Text(
-                          words ?? _hint,
+                        fluent2Words(
+                          words != null
+                              ? Text(words)
+                              : widget.hint ?? Text(_hint),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: type.c(
@@ -711,7 +754,7 @@ class _Fluent2DatePickerState extends State<Fluent2DatePicker> {
                   ),
                   Icon(
                     Fluent2Icons.calendarLtr,
-                    size: m.glyph,
+                    size: glyphSize,
                     color: live
                         ? c.neutralForeground3
                         : c.neutralForegroundDisabled,

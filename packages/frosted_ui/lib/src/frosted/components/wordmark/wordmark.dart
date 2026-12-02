@@ -5,8 +5,9 @@ import 'package:ui_core/ui_core.dart' show RawCorner;
 import '../../glyphs.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/face.dart';
+import '../../parts/face.dart';
 import '../../theme.dart';
+import '../../parts/styled.dart';
 
 /// How a [FrostedWordmark] sets the name: beside its [mark] (the ink tile with
 /// the glyph lit by the spectrum), as [type]
@@ -33,7 +34,7 @@ enum FrostedWordmarkForm {
 /// ```
 ///
 /// ```dart
-/// FrostedWordmark('Northlight', glyph: FrostedGlyphs.sparkles)
+/// FrostedWordmark('Northlight', glyph: Icon(FrostedGlyphs.sparkles))
 /// ```
 ///
 /// ```dart
@@ -44,8 +45,9 @@ class FrostedWordmark extends StatelessWidget {
   const FrostedWordmark(
     this.name, {
     this.form = FrostedWordmarkForm.mark,
-    this.glyph = FrostedGlyphs.triangle,
+    this.glyph = const Icon(FrostedGlyphs.triangle),
     this.logo,
+    this.style,
     super.key,
   });
 
@@ -56,15 +58,28 @@ class FrostedWordmark extends StatelessWidget {
   final FrostedWordmarkForm form;
 
   /// The glyph on the mark, from the Lucide set.
-  final IconData glyph;
+  final Widget glyph;
 
   /// The app's own logo, standing in the mark's place in a 28 square (its
   /// words beside it); null draws the ink mark with [glyph]. Decoration:
   /// the wordmark is read as [name].
   final Widget? logo;
 
+  /// This part's style, over the theme's `components.mark`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) => Align(
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.mark],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) => Align(
     // The lockup stands at the start of a slot wider than it, in either
     // direction.
     alignment: AlignmentDirectional.centerStart,
@@ -78,7 +93,7 @@ class FrostedWordmark extends StatelessWidget {
   );
 
   Widget _ltrBuild(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     final word = name;
     final Widget mark = switch (form) {
       FrostedWordmarkForm.mark => Row(
@@ -132,6 +147,9 @@ class FrostedWordmark extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('name', name))
       ..add(
@@ -142,7 +160,7 @@ class FrostedWordmark extends StatelessWidget {
         ),
       )
       ..add(
-        DiagnosticsProperty<IconData>(
+        DiagnosticsProperty<Widget>(
           'glyph',
           glyph,
           defaultValue: FrostedGlyphs.triangle,
@@ -157,25 +175,40 @@ class FrostedWordmark extends StatelessWidget {
 /// sign-in's or an about page's mark on its own.
 ///
 /// ```dart
-/// FrostedMark(glyph: FrostedGlyphs.triangle)
+/// FrostedMark(glyph: Icon(FrostedGlyphs.triangle))
 /// ```
 class FrostedMark extends StatelessWidget {
   /// Creates a [FrostedMark].
   const FrostedMark({
-    this.glyph = FrostedGlyphs.triangle,
+    this.glyph = const Icon(FrostedGlyphs.triangle),
     this.size = FrostedChromeMetrics.inkMark,
+    this.style,
     super.key,
   });
 
   /// The glyph lit on the tile.
-  final IconData glyph;
+  final Widget glyph;
 
   /// The tile's side; its corner and glyph scale with it.
   final double size;
 
+  /// This part's style, over the theme's `components.mark`: its own face's
+  /// fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [style, FrostedTheme.of(context).components.mark],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final k = size / FrostedChromeMetrics.inkMark;
     return ExcludeSemantics(
       child: SizedBox.square(
@@ -198,10 +231,12 @@ class FrostedMark extends StatelessWidget {
                 colors: t.glass.spectrumStops,
                 stops: const [0, 0.35, 0.6, 0.82, 1],
               ).createShader(bounds),
-              child: Icon(
-                glyph,
-                size: FrostedChromeMetrics.inkMarkGlyph * k,
-                color: t.colorScheme.onButton,
+              child: IconTheme.merge(
+                data: IconThemeData(
+                  size: FrostedChromeMetrics.inkMarkGlyph * k,
+                  color: t.colorScheme.onButton,
+                ),
+                child: glyph,
               ),
             ),
           ),
@@ -213,9 +248,12 @@ class FrostedMark extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(
-        DiagnosticsProperty<IconData>(
+        DiagnosticsProperty<Widget>(
           'glyph',
           glyph,
           defaultValue: FrostedGlyphs.triangle,

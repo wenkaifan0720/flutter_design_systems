@@ -2,7 +2,6 @@
 // 2026"), one format for every date the app shows, and says the whole date
 // to a screen reader. It showed the whole date, weekday and all.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

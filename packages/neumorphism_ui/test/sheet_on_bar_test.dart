@@ -11,9 +11,18 @@ import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'support.dart';
 
 const _places = [
-  RawNavigationDestination(label: 'Books', icon: NeumorphicGlyphs.file),
-  RawNavigationDestination(label: 'Search', icon: NeumorphicGlyphs.search),
-  RawNavigationDestination(label: 'Settings', icon: NeumorphicGlyphs.settings),
+  NeumorphicDestination(
+    label: Text('Books'),
+    icon: Icon(NeumorphicGlyphs.file),
+  ),
+  NeumorphicDestination(
+    label: Text('Search'),
+    icon: Icon(NeumorphicGlyphs.search),
+  ),
+  NeumorphicDestination(
+    label: Text('Settings'),
+    icon: Icon(NeumorphicGlyphs.settings),
+  ),
 ];
 
 final _sheet = find.byType(NeumorphicBottomSheet);
@@ -36,14 +45,14 @@ Future<void> _pump(
     body: Center(
       child: Builder(
         builder: (context) => NeumorphicButton(
-          'Sort',
           onPressed: () => showNeumorphicBottomSheet<void>(
             context,
             builder: (context) => const NeumorphicBottomSheet(
-              title: 'Sort books',
+              title: Text('Sort books'),
               child: Text('By title'),
             ),
           ),
+          child: const Text('Sort'),
         ),
       ),
     ),
@@ -59,7 +68,8 @@ Future<void> _pump(
           ? NeumorphicAppShell(
               destinations: _places,
               branches: [
-                for (final place in _places) (context) => page(place.label),
+                for (final place in _places)
+                  (context) => page((place.label as Text).data!),
               ],
             )
           : page('Books'),
@@ -110,11 +120,13 @@ void main() {
           expect(slab.left, 0);
           expect(slab.right, 390);
           for (final place in _places) {
-            final words = tester.getRect(find.text(place.label).last);
+            final words = tester.getRect(
+              find.text((place.label as Text).data!).last,
+            );
             expect(
               words.top,
               greaterThanOrEqualTo(slab.bottom),
-              reason: place.label,
+              reason: (place.label as Text).data,
             );
           }
         },

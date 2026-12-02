@@ -5,7 +5,7 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ledger_ui/ledger_parts.dart';
 import 'package:ui_core_test/ui_core_test.dart' show DesignFaceInsetCheck;
 
 Future<void> _loadFonts() async {
@@ -40,7 +40,11 @@ void main() {
             builder: (context, page) => MediaQuery(
               data: MediaQuery.of(context)
                   .copyWith(textScaler: TextScaler.linear(scale)),
-              child: LedgerHost(brightness: Brightness.light, child: page!),
+              child: LedgerHost(
+                currency: 'USD',
+                brightness: Brightness.light,
+                child: page!,
+              ),
             ),
             home: Material(
               type: MaterialType.transparency,

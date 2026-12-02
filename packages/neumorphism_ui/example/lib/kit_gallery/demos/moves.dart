@@ -1,7 +1,6 @@
 /// Places within a page and progress through a sequence.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import '../kit.dart';
@@ -22,7 +21,7 @@ Widget kitSpecimenViewTabs() {
   var selected = 0;
   return StatefulBuilder(
     builder: (context, setState) => NeumorphicTabBar(
-      tabs: const ['Overview', 'Activity', 'Details'],
+      tabs: const [Text('Overview'), Text('Activity'), Text('Details')],
       selectedIndex: selected,
       onChanged: (v) => setState(() => selected = v),
     ),
@@ -44,8 +43,8 @@ Widget kitSpecimenPageDots() {
 Widget kitSpecimenStepProgress() => const NeumorphicStepProgress(
   count: 4,
   currentStep: 1,
-  name: 'Choose a space',
-  phase: 'Personalize your place',
+  name: Text('Choose a space'),
+  phase: Text('Personalize your place'),
 );
 
 Widget kitSpecimenPagination() {
@@ -61,9 +60,9 @@ Widget kitSpecimenPagination() {
 
 Widget kitSpecimenBreadcrumbs() => NeumorphicBreadcrumb(
   crumbs: [
-    NeumorphicCrumb('Home', onPressed: () {}),
-    NeumorphicCrumb('Rooms', onPressed: () {}),
-    const NeumorphicCrumb('Kitchen'),
+    NeumorphicCrumb(label: Text('Home'), onPressed: () {}),
+    NeumorphicCrumb(label: Text('Rooms'), onPressed: () {}),
+    const NeumorphicCrumb(label: Text('Kitchen')),
   ],
 );
 
@@ -82,4 +81,4 @@ Widget kitSpecimenCarousel() => NeumorphicCarouselView(
 /// A carousel's slide: a card of the one wall, a title and a line. Tinted each with its own hue, the slides read as
 /// slabs of other materials laid on the wall (muddy by night).
 Widget kitSlide(String title, String line) =>
-    NeumorphicCard(title: title, children: [Text(line)]);
+    NeumorphicCard(title: Text(title), children: [Text(line)]);

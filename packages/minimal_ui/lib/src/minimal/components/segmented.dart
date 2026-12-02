@@ -1,20 +1,20 @@
 import 'dart:math' as math;
+import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawFocusShown;
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
-import '../internal/cap_label.dart';
-import '../internal/controls.dart';
-import '../internal/face.dart';
-import '../internal/field.dart';
-import '../internal/styled.dart';
-import '../internal/kit_paint.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
+import '../helpers/face.dart';
+import '../helpers/styled.dart';
+import '../helpers/kit_paint.dart';
 import '../shapes.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
@@ -26,15 +26,17 @@ import 'pressable.dart';
 /// for a longer set of choices.
 ///
 /// Segments share the width equally: the whole width by default (from the
-/// compact width up, a control's measure at most, [MinimalLayout.controlMax];
-/// labelled by a `MinimalFormField` it is one of the form's fields and takes
-/// the column's width, as the text fields beside it do), or the widest
-/// label's with `expand: false` for a control that sits beside other
-/// things. The control is ONE focus stop: focused, its thumb wears the 2 px
-/// focus ring and the arrow keys move the choice, Home and End jump to the
-/// ends — focus and choice never part, so a following Enter or Space
-/// changes nothing. A screen reader meets each segment as a button that
-/// announces itself selected. A null [onChanged] dims the whole control,
+/// compact width up, a control's measure at most, [MinimalLayout.controlMax],
+/// on its start, in a `MinimalFormField` too: a desktop column's 800 px set
+/// three short words far apart), or the widest label's with `expand: false`
+/// for a control that sits beside other things. Give each segment one short
+/// word: at a phone's width four share about 80 px each. The control is ONE
+/// focus stop: focused, its thumb wears the 2 px focus ring and the arrow
+/// keys move the choice, Home and End jump to the ends — focus and choice never part, so a following Enter or Space
+/// changes nothing. A screen reader meets the control as a radio group (named
+/// by [semanticLabel] or the form field round it) and each segment as a radio
+/// of it, checked when chosen, as ui_core's `RawSegmentedButton` says a
+/// single choice. A null [onChanged] dims the whole control,
 /// track and thumb, and the choice keeps only the thumb's hairline, in the
 /// muted ink, its words regular like the rest: a disabled control never
 /// reads stronger than an enabled one. The hit area pads out
@@ -48,7 +50,7 @@ import 'pressable.dart';
 /// height). `density` moves the height.
 ///
 /// ```dart
-/// MinimalSegmentedButton<String>(segments: const [MinimalButtonSegment('week', 'Week'), MinimalButtonSegment('month', 'Month')], value: view, onChanged: setView)
+/// MinimalSegmentedButton<String>(segments: const [MinimalButtonSegment('week', Text('Week')), MinimalButtonSegment('month', Text('Month'))], value: view, onChanged: setView)
 /// ```
 class MinimalSegmentedButton<T> extends StatefulWidget {
   /// A track of [segments], one chosen.
@@ -85,6 +87,10 @@ class MinimalSegmentedButton<T> extends StatefulWidget {
   final bool expand;
 
   /// This control's style, over `components.segmentedButton`.
+  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// It also reads `overlay`.
   final MinimalStyle? style;
 
   @override
@@ -111,7 +117,7 @@ class MinimalSegmentedButton<T> extends StatefulWidget {
 /// [label] and, optionally, a 16 px [icon] before the words.
 ///
 /// ```dart
-/// MinimalButtonSegment('board', 'Board', icon: LucideIcons.kanban)
+/// MinimalButtonSegment('board', Text('Board'), icon: Icon(LucideIcons.kanban))
 /// ```
 @immutable
 class MinimalButtonSegment<T> {
@@ -122,10 +128,10 @@ class MinimalButtonSegment<T> {
   final T value;
 
   /// The segment's words.
-  final String label;
+  final Widget label;
 
   /// A glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 }
 
 class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
@@ -173,22 +179,29 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
     final t = context.minimalTheme;
     final enabled = widget.onChanged != null;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final instant = context.minimalStill;
     final layers = <MinimalStyle?>[widget.style, t.components.segmentedButton];
-    final strip = MinimalStyleOf(
+    final strip = RawStyleOf(
       layers,
       minimalStates(enabled: enabled, focused: _focus),
     );
-    final height =
-        strip.minimumSize?.height ??
-        minimalGrownHeight(
-          context,
-          t.density.height(
-            widget.small
-                ? MinimalChromeMetrics.controlSm
-                : MinimalChromeMetrics.control,
+    // The strip's height: a style's `minimumSize`, held by its
+    // `fixedSize` and `maximumSize`; else the control's own.
+    final height = strip
+        .faceSize(
+          Size(
+            0,
+            strip.minimumSize?.height ??
+                minimalGrownHeight(
+                  context,
+                  t.density.height(
+                    widget.small
+                        ? MinimalChromeMetrics.controlSm
+                        : MinimalChromeMetrics.control,
+                  ),
+                ),
           ),
-        );
+        )
+        .height;
     const pad = MinimalControlMetrics.segmentInset;
     final band = math.max(height, minimalTapFloor(context));
     final air = (band - height) / 2;
@@ -208,7 +221,7 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
             count: n,
             inset: pad,
           );
-    final chosen = MinimalStyleOf(
+    final chosen = RawStyleOf(
       layers,
       minimalStates(enabled: enabled, focused: _focus, selected: true),
     );
@@ -216,8 +229,8 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
 
     final thumb = Positioned.fill(
       child: AnimatedAlign(
-        duration: instant ? Duration.zero : MinimalMotion.base,
-        curve: MinimalMotion.out,
+        duration: MinimalMotion.of(context).base,
+        curve: MinimalMotion.of(context).curve,
         alignment: AlignmentDirectional(
           -1 + 2 * math.max(index, 0) / (n - 1),
           0,
@@ -226,17 +239,17 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
           widthFactor: 1 / n,
           heightFactor: 1,
           child: AnimatedContainer(
-            duration: instant ? Duration.zero : MinimalMotion.base,
-            curve: MinimalMotion.out,
+            duration: MinimalMotion.of(context).base,
+            curve: MinimalMotion.of(context).curve,
             decoration: minimalFrame(
               inner,
               // A choice is said in ink, not a raised or tinted thumb: the
               // chosen segment's hairline turns to the ink, on the ground
               // (the muted ink while the control is disabled).
               fill: chosen.fill,
-              side: BorderSide(
-                color: enabled ? t.foreground : t.mutedForeground,
-                width: t.rim,
+              side: minimalLineSide(
+                enabled ? t.foreground : t.mutedForeground,
+                t.rim,
               ),
             ),
             // The control's one focus stop shows on the choice it moves,
@@ -261,7 +274,7 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
       final strong = selected && enabled;
       final segment = segments[i];
       Widget content(Set<WidgetState> states) {
-        final so = MinimalStyleOf(layers, {
+        final so = RawStyleOf(layers, {
           ...states,
           if (selected) WidgetState.selected,
         });
@@ -280,7 +293,7 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
           builder: (context, lerped) {
             final ink = lerped ?? inkTo;
             final text = minimalCapLabel(
-              Text(
+              minimalWords(
                 segment.label,
                 // The chosen words at medium weight, the rest regular.
                 style: so.text(
@@ -299,12 +312,14 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
                 : Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        icon,
-                        size: so.iconSize ?? MinimalIconSize.i16,
-                        color: ink,
+                      IconTheme.merge(
+                        data: IconThemeData(
+                          size: so.iconSize ?? MinimalIconSize.i16,
+                          color: ink,
+                        ),
+                        child: icon,
                       ),
-                      const MinimalGap(MinimalSpacing.s4),
+                      const SizedBox.square(dimension: MinimalSpacing.s4),
                       Flexible(child: text),
                     ],
                   );
@@ -316,14 +331,16 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
       if (!enabled) {
         return Semantics(
           container: true,
-          button: true,
           enabled: false,
-          selected: selected,
+          checked: selected,
+          inMutuallyExclusiveGroup: true,
           child: content(const {WidgetState.disabled}),
         );
       }
-      // The track is the focus stop, so a segment is a tap and a
-      // screen-reader button but never a stop of its own.
+      // The track is the focus stop, so a segment is a tap and, to a
+      // screen reader, a radio of the group (checked or not, one of a group,
+      // as ui_core's RawSegmentedButton says a single choice), but never a
+      // stop of its own.
       // A segment takes the band's whole height, so a tap anywhere across
       // the track (its inset too) and the room round it lands on a segment;
       // its wash stands where the thumb does.
@@ -331,8 +348,9 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
         onPressed: () => _select(i),
         shape: inner,
         outset: EdgeInsets.symmetric(vertical: -(air + pad)),
-        style: MinimalStyleOf(layers, const {}).press,
-        selected: selected,
+        style: RawStyleOf(layers, const {}).press,
+        checked: selected,
+        inMutuallyExclusiveGroup: true,
         focusable: false,
         tapTarget: false,
         builder: (context, states) => content(states),
@@ -353,6 +371,7 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
               decoration: minimalFrame(
                 outline,
                 side: strip.rim(t.border, t.rim),
+                shadows: strip.lift(t, null),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(pad),
@@ -373,21 +392,22 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
       ),
     );
     if (!widget.expand) track = IntrinsicWidth(child: track);
+    track = strip.sizedAcross(track);
     // Filling its column on a phone; from the compact width up it stops at
-    // a control's measure, unless a form field labels it: then it is one of
-    // the form's fields, edge to edge with the rest.
-    if (widget.expand && !MinimalFieldErrorScope.around(context)) {
+    // a control's measure on its start, in a form field as anywhere.
+    if (widget.expand) {
       track = MinimalLayout.capControl(context, track);
     }
-    if (!enabled) track = Opacity(opacity: 0.45, child: track);
+    if (!enabled) track = Opacity(opacity: t.disabledOpacity, child: track);
 
     return Semantics(
       container: true,
+      role: SemanticsRole.radioGroup,
       label: widget.semanticLabel,
       explicitChildNodes: true,
       child: FocusableActionDetector(
         enabled: enabled,
-        onFocusChange: _shown.focused,
+        onFocusChange: _shown.onFocusChange,
         shortcuts: minimalSeekShortcuts,
         actions: <Type, Action<Intent>>{
           MinimalSeekIntent: CallbackAction<MinimalSeekIntent>(

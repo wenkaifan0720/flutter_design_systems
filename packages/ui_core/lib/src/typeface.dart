@@ -1,0 +1,197 @@
+/// Typefaces as a look's theme holds them: a family, the package that
+/// bundles it, its fallbacks and its cap height, so a label in it centres its
+/// capitals ([RawCapCenter]) without a number of the look's.
+library;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show AssetBundle, rootBundle;
+import 'package:flutter/widgets.dart';
+
+import 'cap_center.dart';
+
+/// A typeface: [family] (null: the platform's own), the [package] that
+/// bundles it, its [fallback] families and its [capHeight].
+///
+/// A look's theme holds its faces as these (a body face, a display face); an
+/// app gives its own the same way. [apply] puts the face on a [TextStyle];
+/// [RawTypefaceScope] tells every [RawCapCenter] below it each face's cap
+/// height, so an app's face centres by its own capitals, not the look's.
+///
+/// ```dart
+/// const RawTypeface(family: 'Inter', capHeight: 0.728).apply(const TextStyle(fontSize: 14))
+/// ```
+@immutable
+class RawTypeface with Diagnosticable {
+  /// A typeface of [family], bundled by [package] when given.
+  const RawTypeface({
+    this.family,
+    this.package,
+    this.fallback = const [],
+    this.capHeight,
+  });
+
+  /// The family as the font's pubspec entry names it; null: the platform's
+  /// own face.
+  final String? family;
+
+  /// The package that bundles the family's files; null: the app's own
+  /// assets.
+  final String? package;
+
+  /// Families to draw a character [family] lacks, in order.
+  final List<String> fallback;
+
+  /// The height of its capitals as a fraction of its font size
+  /// ([RawCapCenter.capHeightFactor]); null: [RawCapCenter.knownCapHeights]
+  /// when it lists the family. [fromAsset] reads it from the font file.
+  final double? capHeight;
+
+  /// The family as a [TextStyle] names it: `packages/<package>/<family>`
+  /// for a packaged face; null for the platform's.
+  String? get fontFamily => switch ((family, package)) {
+    (null, _) => null,
+    (final family?, null) => family,
+    (final family?, final package?) => 'packages/$package/$family',
+  };
+
+  /// [style] in this face: its family and fallbacks; the rest as it was. The
+  /// platform's face (no [family]) leaves the style's family as it was.
+  TextStyle apply(TextStyle style) => style.copyWith(
+    fontFamily: fontFamily,
+    fontFamilyFallback: fallback.isEmpty ? null : fallback,
+  );
+
+  /// The typeface of [family] whose file is [asset], its [capHeight] read
+  /// from the file's own tables ([RawCapCenter.capHeightFactorOf]); null
+  /// where the file declares none.
+  ///
+  /// ```dart
+  /// final face = await RawTypeface.fromAsset('assets/fonts/Mine-Regular.ttf', family: 'Mine');
+  /// ```
+  static Future<RawTypeface> fromAsset(
+    String asset, {
+    required String family,
+    String? package,
+    List<String> fallback = const [],
+    AssetBundle? bundle,
+  }) async {
+    final bytes = await (bundle ?? rootBundle).load(asset);
+    return RawTypeface(
+      family: family,
+      package: package,
+      fallback: fallback,
+      capHeight: RawCapCenter.capHeightFactorOf(bytes),
+    );
+  }
+
+  /// [a] before half way, [b] from there: a face does not blend.
+  static RawTypeface lerp(RawTypeface a, RawTypeface b, double t) =>
+      t < .5 ? a : b;
+
+  /// Whether a [TextStyle.fontFamily] of [fontFamily] names this face: its
+  /// own [fontFamily], or its bare [family] (a style that named it with no
+  /// package).
+  bool names(String? fontFamily) =>
+      fontFamily == this.fontFamily ||
+      (fontFamily != null && fontFamily == family);
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RawTypeface &&
+          other.family == family &&
+          other.package == package &&
+          listEquals(other.fallback, fallback) &&
+          other.capHeight == capHeight;
+
+  @override
+  int get hashCode =>
+      Object.hash(family, package, Object.hashAll(fallback), capHeight);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('family', family, defaultValue: null))
+      ..add(StringProperty('package', package, defaultValue: null))
+      ..add(
+        IterableProperty<String>(
+          'fallback',
+          fallback,
+          defaultValue: const <String>[],
+        ),
+      )
+      ..add(DoubleProperty('capHeight', capHeight, defaultValue: null));
+  }
+}
+
+/// The typefaces in use below it, so each [RawCapCenter] finds its label's
+/// cap height by the label's own family.
+///
+/// A look's theme puts its faces here; an app adds its own with [merge],
+/// over the look's. A face the scope does not list centres by
+/// [RawCapCenter.knownCapHeights], then by the factor its [RawCapCenter] was
+/// given, then by the platform face's.
+///
+/// ```dart
+/// RawTypefaceScope(typefaces: const [RawTypeface(family: 'Mine', capHeight: 0.7)], child: const Text('Save', style: TextStyle(fontFamily: 'Mine')))
+/// ```
+class RawTypefaceScope extends InheritedWidget {
+  /// The [typefaces] in use below it.
+  const RawTypefaceScope({
+    super.key,
+    required this.typefaces,
+    required super.child,
+  });
+
+  /// The faces, the first that names a family winning.
+  final List<RawTypeface> typefaces;
+
+  /// [typefaces] over the enclosing scope's: an app's faces over its look's.
+  ///
+  /// ```dart
+  /// RawTypefaceScope.merge(typefaces: const [RawTypeface(family: 'Mine', capHeight: 0.7)], child: const Text('Save'))
+  /// ```
+  static Widget merge({
+    Key? key,
+    required List<RawTypeface> typefaces,
+    required Widget child,
+  }) => Builder(
+    key: key,
+    builder: (context) => RawTypefaceScope(
+      typefaces: [...typefaces, ...?maybeOf(context)?.typefaces],
+      child: child,
+    ),
+  );
+
+  /// The nearest scope, or null.
+  static RawTypefaceScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<RawTypefaceScope>();
+
+  /// The cap height the nearest scope gives [fontFamily] (a
+  /// [TextStyle.fontFamily]: `packages/<package>/<family>` or the bare
+  /// family); null when it lists no such face, or the face has no cap height.
+  static double? capHeightOf(BuildContext context, String? fontFamily) =>
+      capHeightIn(maybeOf(context)?.typefaces ?? const [], fontFamily);
+
+  /// The cap height the first face of [typefaces] that names [fontFamily]
+  /// gives; null when none does, or it gives none.
+  static double? capHeightIn(List<RawTypeface> typefaces, String? fontFamily) {
+    for (final face in typefaces) {
+      if (face.names(fontFamily) && face.capHeight != null) {
+        return face.capHeight;
+      }
+    }
+    return null;
+  }
+
+  @override
+  bool updateShouldNotify(RawTypefaceScope oldWidget) =>
+      !listEquals(oldWidget.typefaces, typefaces);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(IterableProperty<RawTypeface>('typefaces', typefaces));
+  }
+}

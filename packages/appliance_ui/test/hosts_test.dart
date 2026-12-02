@@ -3,7 +3,6 @@
 // dialog and a toast work under each; so does the README's smallest app.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -12,30 +11,30 @@ class _BasketPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ApplianceScreen(
-    topBar: const ApplianceAppBar(title: 'Basket'),
+    topBar: const ApplianceAppBar(title: Text('Basket')),
     body: Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           ApplianceButton.filled(
-            'Remove',
             onPressed: () => showApplianceDialog<void>(
               context: context,
               builder: (context) => ApplianceDialog(
-                title: 'Remove the kettle?',
+                title: const Text('Remove the kettle?'),
                 content: const Text('It leaves the basket.'),
                 actions: [
                   ApplianceButton(
-                    'Keep',
                     onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Keep'),
                   ),
                 ],
               ),
             ),
+            child: const Text('Remove'),
           ),
           ApplianceButton(
-            'Save',
             onPressed: () => showApplianceToast(context, 'Saved'),
+            child: const Text('Save'),
           ),
         ],
       ),
@@ -103,7 +102,10 @@ void main() {
         color: const Color(0xFFEE6A26),
         builder: (context, _) => ApplianceHost(
           child: Center(
-            child: ApplianceButton.filled('Start', onPressed: () {}),
+            child: ApplianceButton.filled(
+              onPressed: () {},
+              child: const Text('Start'),
+            ),
           ),
         ),
       ),

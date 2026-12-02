@@ -4,7 +4,6 @@
 // holds the choice.
 // ignore_for_file: avoid_relative_lib_imports
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -30,7 +29,11 @@ Future<List<int>> _tabs(
         builder: (context, setState) => Column(
           children: [
             CivicTabBar(
-              tabs: const ['Details', 'Documents', 'History'],
+              tabs: const [
+                CivicTab(label: Text('Details')),
+                CivicTab(label: Text('Documents')),
+                CivicTab(label: Text('History')),
+              ],
               selectedIndex: tab,
               onTap: (i) => setState(() {
                 chosen.add(i);
@@ -111,9 +114,16 @@ void main() {
       const before = ValueKey<String>('civic-tabs-before');
       const after = ValueKey<String>('civic-tabs-after');
       final rtl = direction == TextDirection.rtl;
-      Icon icon(Key key) => tester.widget<Icon>(
-        find.descendant(of: find.byKey(key), matching: find.byType(Icon)),
-      );
+      Finder drawn(Key key) =>
+          find.descendant(of: find.byKey(key), matching: find.byType(Icon));
+      Icon icon(Key key) => tester.widget<Icon>(drawn(key));
+      Color ink(Key key) => IconTheme.of(tester.element(drawn(key))).color!;
+      // Mirrored right to left: the chevron roles turn with the reading.
+      bool mirrored(Key key) => tester
+          .widgetList<Transform>(
+            find.ancestor(of: drawn(key), matching: find.byType(Transform)),
+          )
+          .any((t) => t.transform.storage[0] == -1);
       await _tabs(tester, direction: direction);
       expect(find.byKey(before), findsNothing);
       expect(find.byKey(after), findsNothing);
@@ -123,16 +133,12 @@ void main() {
       final chosen = await _tabs(tester, direction: direction, width: 390);
       // History stands past the end: the end's chevron dark, the start's
       // faint, each pointing on as read.
-      expect(icon(after).color!.a, greaterThan(0.9));
-      expect(icon(before).color!.a, lessThan(0.5));
-      expect(
-        icon(after).icon,
-        rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
-      );
-      expect(
-        icon(before).icon,
-        rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
-      );
+      expect(ink(after).a, greaterThan(0.9));
+      expect(ink(before).a, lessThan(0.5));
+      expect(icon(after).icon, LucideIcons.chevronRight);
+      expect(icon(before).icon, LucideIcons.chevronLeft);
+      expect(mirrored(after), rtl);
+      expect(mirrored(before), rtl);
       expect(
         tester.getCenter(find.byKey(after)).dx,
         rtl ? lessThan(195) : greaterThan(195),
@@ -155,8 +161,8 @@ void main() {
       }
       expect(words.left, greaterThanOrEqualTo(0));
       expect(words.right, lessThanOrEqualTo(390));
-      expect(icon(before).color!.a, greaterThan(0.9));
-      expect(icon(after).color!.a, lessThan(0.5));
+      expect(ink(before).a, greaterThan(0.9));
+      expect(ink(after).a, lessThan(0.5));
     }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
   }
 

@@ -3,8 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/host.dart';
 
-import '../internal/light_frame.dart';
-import '../internal/toaster.dart';
+import '../parts/light_frame.dart';
+import '../parts/toaster.dart';
 import '../theme.dart';
 import 'toast.dart';
 
@@ -27,13 +27,12 @@ import 'toast.dart';
 /// ```
 ///
 /// ```dart
-/// MaterialApp(builder: (context, child) => FrostedHost(palette: FrostedThemeData.palettes[2], child: child!), home: const Text('Home'))
+/// FrostedHost(theme: FrostedThemeData.from(accent: const Color(0xFF0A7CFF)), child: child!)
 /// ```
 class FrostedHost extends StatelessWidget {
   /// Creates a [FrostedHost].
   const FrostedHost({
     required this.child,
-    this.palette,
     this.theme,
     this.darkTheme,
     this.brightness,
@@ -41,22 +40,14 @@ class FrostedHost extends StatelessWidget {
     super.key,
   });
 
-  /// The palette both appearances are built from, one of
-  /// [FrostedThemeData.palettes] (the app's stored choice, say); null is
-  /// the first, opal. A change of palette eases from the old colours to
-  /// the new.
-  final RawNamedPalette? palette;
-
-  /// The light theme; null is [palette]'s. Given, it is the light theme
-  /// whatever [palette] says, and [palette] names it only for the eased
-  /// change from one palette to another.
+  /// The light theme; null is Frosted's own, Opal ([FrostedThemeData.opal]).
+  /// A change of theme eases from the old colours to the new.
   final FrostedThemeData? theme;
 
-  /// The dark theme; null is [theme]'s night, else [palette]'s.
+  /// The dark theme; null is [theme]'s night, else Opal's.
   final FrostedThemeData? darkTheme;
 
-  /// How compact both appearances stand (the app's stored choice beside
-  /// [palette], say), over [theme]'s and [darkTheme]'s own; null keeps
+  /// How compact both appearances stand (the app's stored choice, say), over [theme]'s and [darkTheme]'s own; null keeps
   /// theirs, which follow the platform unless set
   /// ([FrostedDensity.adaptivePlatformDensity]: compact on a desktop).
   /// Controls and rows take it: a key, a chip, a segment and a toggle 4 a
@@ -117,18 +108,14 @@ class FrostedHost extends StatelessWidget {
         brightness ??
         PreviewFrame.maybeOf(context)?.brightness ??
         MediaQuery.platformBrightnessOf(context);
-    final id = (palette ?? FrostedThemeData.palettes.first).id;
     final dense = density;
     FrostedThemeData packed(FrostedThemeData t) =>
         dense == null ? t : t.copyWith(density: dense);
     final night = packed(
-      darkTheme ??
-          theme?.darkTwin ??
-          FrostedThemeData.preset(id, Brightness.dark),
+      darkTheme ?? theme?.darkTwin ?? FrostedThemeData.opal(Brightness.dark),
     );
-    final t = wanted == Brightness.dark
-        ? night
-        : packed(theme ?? FrostedThemeData.preset(id, Brightness.light));
+    final day = packed(theme ?? FrostedThemeData.opal());
+    final t = wanted == Brightness.dark ? night : day;
     final motion = FrostedMotion.of(context);
     // One light under the whole app: every page's backdrop paints its part.
     final app = FrostedLightFrame(
@@ -142,6 +129,7 @@ class FrostedHost extends StatelessWidget {
       child: AnimatedFrostedTheme(
         data: t,
         darkData: night,
+        lightData: day,
         duration: motion.base,
         curve: motion.curve,
         child: AnnotatedRegion<SystemUiOverlayStyle>(
@@ -174,13 +162,6 @@ class FrostedHost extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(
-        DiagnosticsProperty<RawNamedPalette>(
-          'palette',
-          palette,
-          defaultValue: null,
-        ),
-      )
       ..add(
         DiagnosticsProperty<FrostedThemeData>(
           'theme',
@@ -224,7 +205,7 @@ class _HostMark extends StatelessWidget {
 /// shell's bar on a media tab). Nothing in it blurs.
 ///
 /// ```dart
-/// FrostedMediaGround(child: FrostedAppBar(title: 'Clips'))
+/// FrostedMediaGround(child: FrostedAppBar(title: Text('Clips')))
 /// ```
 class FrostedMediaGround extends StatelessWidget {
   /// Creates a [FrostedMediaGround].

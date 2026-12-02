@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -92,10 +91,7 @@ class _Colourways extends StatelessWidget {
     );
     return KitSection(
       title: 'Colourways',
-      note:
-          'Six colourways, each the classic keyboard\'s plastics at the same '
-          'tones in other hues: classic, retro, sage, rose, lilac and ocean '
-          '(KeycapThemeData.preset).',
+      note: 'Classic, Keycap\'s own; KeycapThemeData.from moulds an app\'s own at the same tones.',
       children: [
         LayoutBuilder(
           builder: (context, box) {
@@ -110,14 +106,16 @@ class _Colourways extends StatelessWidget {
                 .floorToDouble();
             return KitRow(
               children: [
-                for (final name in KeycapThemeData.presets)
+                for (final (name, theme) in [
+                  ('classic', KeycapThemeData.of(brightness)),
+                ])
                   SizedBox(
                     width: width,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         KeycapTheme(
-                          data: KeycapThemeData.preset(name, brightness),
+                          data: theme,
                           child: Builder(
                             builder: (context) {
                               final theme = context.keycapTheme;

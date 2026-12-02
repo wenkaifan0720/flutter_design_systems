@@ -4,8 +4,10 @@
 import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 void main() {
@@ -13,12 +15,13 @@ void main() {
     testWidgets('customize changes the palette by ${brightness.name}', (
       tester,
     ) async {
-      final palette = Fluent2ThemeData.palettes[2];
+      final palette = testPalettes[2];
       late Fluent2ThemeData seen;
       await tester.pumpWidget(
         MaterialApp(
           builder: (context, app) => Fluent2Host(
-            palette: palette,
+            light: testTheme((palette).id),
+            dark: testTheme((palette).id, Brightness.dark),
             brightness: brightness,
             customize: (theme) =>
                 theme.copyWith(density: Fluent2Density.compact),
@@ -45,7 +48,8 @@ void main() {
     late Fluent2ThemeData seen;
     Widget app(RawNamedPalette palette) => MaterialApp(
       builder: (context, app) => Fluent2Host(
-        palette: palette,
+        light: testTheme((palette).id),
+        dark: testTheme((palette).id, Brightness.dark),
         brightness: Brightness.light,
         customize: (theme) => theme.copyWith(density: Fluent2Density.compact),
         child: app!,
@@ -57,11 +61,11 @@ void main() {
         },
       ),
     );
-    await tester.pumpWidget(app(Fluent2ThemeData.palettes[0]));
+    await tester.pumpWidget(app(testPalettes[0]));
     await tester.pumpAndSettle();
-    await tester.pumpWidget(app(Fluent2ThemeData.palettes[3]));
+    await tester.pumpWidget(app(testPalettes[3]));
     await tester.pumpAndSettle();
-    expect(seen.id, Fluent2ThemeData.palettes[3].id);
+    expect(seen.id, testPalettes[3].id);
     expect(seen.density, Fluent2Density.compact);
   });
 
@@ -79,7 +83,9 @@ void main() {
               customize: (theme) => theme.copyWith(density: density),
               child: app!,
             ),
-            home: Center(child: Fluent2Button('Save', onPressed: () {})),
+            home: Center(
+              child: Fluent2Button(onPressed: () {}, child: const Text('Save')),
+            ),
           ),
         );
         await tester.pumpAndSettle();

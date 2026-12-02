@@ -6,8 +6,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../localizations.dart';
 import '../../theme.dart';
 import '../progress/progress.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// A list fetched again by a pull from its top (the register's bank feed):
 /// as it is pulled, a rule of the ink draws out from the middle in the room
@@ -25,6 +28,7 @@ class LedgerPullToRefresh extends StatelessWidget {
   const LedgerPullToRefresh({
     required this.onRefresh,
     required this.child,
+    this.style,
     super.key,
   });
 
@@ -37,12 +41,15 @@ class LedgerPullToRefresh extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.progress], const {});
+    final rule = so.sized(BoxConstraints.tight(const Size(_rule, 2)));
+    final words = LedgerLocalizations.of(context);
     return RawRefreshIndicator(
       onRefresh: onRefresh,
       restExtent: _rest,
-      refreshLabel: 'Fetch again',
-      refreshingMessage: 'Fetching',
-      doneMessage: 'Fetched',
+      refreshLabel: words.fetchAgain,
+      refreshingMessage: words.fetching,
+      doneMessage: words.fetched,
       indicatorBuilder: (context, details) {
         final at = details.progress.clamp(0.0, 1.0);
         final fetching = details.mode == RawRefreshIndicatorMode.refresh;
@@ -59,21 +66,26 @@ class LedgerPullToRefresh extends StatelessWidget {
                 spacing: LedgerSpacing.s6,
                 children: [
                   if (fetching)
-                    const LedgerProgressRing(label: 'Fetching', size: 20)
+                    LedgerProgressRing(
+                      label: Text(words.fetching),
+                      size: 20,
+                      style: style,
+                    )
                   else
                     SizedBox(
-                      width: _rule * at,
-                      height: 2,
-                      child: ColoredBox(color: t.textPrimary),
+                      width: rule.maxWidth * at,
+                      height: rule.maxHeight,
+                      child: ColoredBox(color: so.foreground ?? t.textPrimary),
                     ),
                   Text(
-                    fetching
-                        ? 'FETCHING'
-                        : armed
-                        ? 'LET GO TO FETCH'
-                        : 'PULL TO FETCH',
+                    (fetching
+                            ? words.fetching
+                            : armed
+                            ? words.letGoToFetch
+                            : words.pullToFetch)
+                        .toUpperCase(),
                     maxLines: 1,
-                    style: t.meta.colored(t.textSecondary),
+                    style: so.wordsOver(t.meta.colored(t.textSecondary)),
                   ),
                 ],
               ),
@@ -88,9 +100,19 @@ class LedgerPullToRefresh extends StatelessWidget {
   static const double _rest = 56;
   static const double _rule = 64;
 
+  /// Its look, over `components.progress`: the pull's rule (its ink and
+  /// size), its words, and the ring it hands it to while it fetches.
+  ///
+  /// Reads only `foreground`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// and `textStyle`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(ObjectFlagProperty<Object?>.has('onRefresh', onRefresh));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 }

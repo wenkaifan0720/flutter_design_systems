@@ -4,12 +4,12 @@
 /// and a gel thumb in its troughs carry it.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'data.dart';
 import 'simmer.dart';
+import '../plural.dart';
 
 /// Settings.
 class SimmerSettings extends StatelessWidget {
@@ -55,7 +55,6 @@ class SimmerSettings extends StatelessWidget {
                 ],
               ),
               GlossButton(
-                'Edit',
                 onPressed: () {},
                 style: const GlossStyle(
                   minimumSize: WidgetStatePropertyAll(Size(0, 36)),
@@ -63,18 +62,21 @@ class SimmerSettings extends StatelessWidget {
                     EdgeInsets.symmetric(horizontal: GlossSpacing.regular),
                   ),
                 ),
+                child: const Text('Edit'),
               ),
             ],
           ),
         ),
         GlossListTile(
           leading: const Icon(LucideIcons.users),
-          title: 'Cooking for',
-          subtitle: glossPlural(
-            context,
-            prefs.household,
-            one: '1 person',
-            other: '${prefs.household} people',
+          title: const Text('Cooking for'),
+          subtitle: Text(
+            kitPlural(
+              context,
+              prefs.household,
+              one: '1 person',
+              other: '${prefs.household} people',
+            ),
           ),
           trailing: GlossStepper(
             value: prefs.household,
@@ -92,7 +94,7 @@ class SimmerSettings extends StatelessWidget {
       children: [
         for (final d in simmerDiets)
           GlossListTile(
-            title: d,
+            title: Text(d),
             trailing: GlossSwitch(
               value: prefs.diets.contains(d),
               semanticLabel: d,
@@ -105,13 +107,13 @@ class SimmerSettings extends StatelessWidget {
     final units = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const GlossSectionHeader('Units'),
+        const GlossSectionHeader(child: Text('Units')),
         GlossSegmentedButton<String>(
           semanticLabel: 'Units',
           segments: const [
-            GlossSegment(value: 'metric', label: 'Metric'),
-            GlossSegment(value: 'us', label: 'US cups'),
-            GlossSegment(value: 'uk', label: 'Imperial'),
+            GlossSegment(value: 'metric', label: Text('Metric')),
+            GlossSegment(value: 'us', label: Text('US cups')),
+            GlossSegment(value: 'uk', label: Text('Imperial')),
           ],
           selected: prefs.units,
           onChanged: (v) => prefs.update((p) => p.units = v),
@@ -140,8 +142,8 @@ class SimmerSettings extends StatelessWidget {
       children: [
         GlossListTile(
           leading: const Icon(LucideIcons.bell),
-          title: 'Cooking reminders',
-          subtitle: 'An hour before you start',
+          title: const Text('Cooking reminders'),
+          subtitle: const Text('An hour before you start'),
           trailing: GlossSwitch(
             value: prefs.reminders,
             semanticLabel: 'Cooking reminders',
@@ -150,7 +152,7 @@ class SimmerSettings extends StatelessWidget {
         ),
         GlossListTile(
           leading: const Icon(LucideIcons.listChecks),
-          title: 'List is ready',
+          title: const Text('List is ready'),
           trailing: GlossSwitch(
             value: prefs.listReady,
             semanticLabel: 'List is ready',
@@ -159,7 +161,7 @@ class SimmerSettings extends StatelessWidget {
         ),
         GlossListTile(
           leading: const Icon(LucideIcons.sparkles),
-          title: 'New recipes each week',
+          title: const Text('New recipes each week'),
           trailing: GlossSwitch(
             value: prefs.newRecipes,
             semanticLabel: 'New recipes each week',
@@ -171,13 +173,13 @@ class SimmerSettings extends StatelessWidget {
     final appearance = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const GlossSectionHeader('Appearance'),
+        const GlossSectionHeader(child: Text('Appearance')),
         GlossSegmentedButton<SimmerAppearance>(
           semanticLabel: 'Appearance',
           segments: const [
-            GlossSegment(value: SimmerAppearance.light, label: 'Light'),
-            GlossSegment(value: SimmerAppearance.dark, label: 'Dark'),
-            GlossSegment(value: SimmerAppearance.system, label: 'System'),
+            GlossSegment(value: SimmerAppearance.light, label: Text('Light')),
+            GlossSegment(value: SimmerAppearance.dark, label: Text('Dark')),
+            GlossSegment(value: SimmerAppearance.system, label: Text('System')),
           ],
           selected: prefs.appearance,
           onChanged: (v) => prefs.update((p) => p.appearance = v),
@@ -187,7 +189,7 @@ class SimmerSettings extends StatelessWidget {
           header: 'Preview',
           children: [
             GlossListTile(
-              title: 'Right to left',
+              title: const Text('Right to left'),
               trailing: GlossSwitch(
                 value: prefs.direction == TextDirection.rtl,
                 semanticLabel: 'Right to left',
@@ -198,7 +200,7 @@ class SimmerSettings extends StatelessWidget {
               ),
             ),
             GlossListTile(
-              title: 'Compact controls',
+              title: const Text('Compact controls'),
               trailing: GlossSwitch(
                 value: prefs.density == GlossDensity.compact,
                 semanticLabel: 'Compact controls',
@@ -216,10 +218,10 @@ class SimmerSettings extends StatelessWidget {
     final signOut = Align(
       alignment: AlignmentDirectional.centerStart,
       child: GlossButton(
-        'Sign out',
         isDestructiveAction: true,
         icon: const Icon(LucideIcons.logOut),
         onPressed: () {},
+        child: const Text('Sign out'),
       ),
     );
     return SimmerPage(

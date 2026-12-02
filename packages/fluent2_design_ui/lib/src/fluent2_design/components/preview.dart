@@ -15,7 +15,7 @@ import 'routes.dart';
 import 'sheet_page.dart';
 import 'shell_frame.dart';
 
-export 'package:ui_core/host.dart' show PreviewPlatform, RoutePresentation;
+export 'package:ui_core/host.dart' show PreviewPlatform, RawRoutePresentation;
 export 'package:ui_core/host.dart' show PreviewDevice, PreviewPlatformDevice;
 
 /// How a previewed page stands in the app: as a nav root over the shell's
@@ -336,7 +336,7 @@ class _Beside extends StatelessWidget {
       selectedIndex: activeIndex,
       onDestinationSelected: (_) {},
       action: fluent2ActionOf(action),
-      brand: brand,
+      brand: brand == null ? null : Text(brand!),
       onToggle: () {},
       profileCurrent: at != null && (account?.showsProfile(at) ?? false),
       noneCurrent: at != null && (account?.showsNotifications(at) ?? false),

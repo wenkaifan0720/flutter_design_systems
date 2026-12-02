@@ -4,9 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/dim.dart';
-import '../../internal/face.dart';
-import '../../internal/hit_slop.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/hit_slop.dart';
+import '../../parts/one_choice.dart';
 import '../../theme.dart';
 
 /// What a [FrostedPressable] is to assistive technology.
@@ -160,10 +161,13 @@ class FrostedPressable extends StatelessWidget {
     // floor, 40), live or not, as Material pads
     // its targets: its node, its reach and its layout are that square, and
     // going inert never moves what stands round it.
-    return _pressable();
+    // A choice of a one-choice set is a radio, as RawSegmentedButton's.
+    return _pressable(
+      oneChoice: selected != null && FrostedOneChoice.of(context),
+    );
   }
 
-  Widget _pressable() => RawButton(
+  Widget _pressable({required bool oneChoice}) => RawButton(
     onPressed: onPressed,
     onLongPress: onLongPress,
     focusNode: focusNode,
@@ -171,14 +175,14 @@ class FrostedPressable extends StatelessWidget {
     selected: selected ?? toggled ?? checked ?? false,
     semanticLabel: semanticLabel,
     semanticValue: value,
-    button: role == FrostedPressRole.button,
+    button: role == FrostedPressRole.button && !oneChoice,
     link: role == FrostedPressRole.link,
     tab: role == FrostedPressRole.tab,
-    semanticSelected: selected,
+    semanticSelected: oneChoice ? null : selected,
     toggled: toggled,
-    checked: checked,
+    checked: oneChoice ? selected : checked,
     expanded: expanded,
-    inMutuallyExclusiveGroup: inMutuallyExclusiveGroup,
+    inMutuallyExclusiveGroup: inMutuallyExclusiveGroup || oneChoice,
     excludeSemantics: excludeChild && semanticLabel != null,
     builder: (context, states, child) => frostedPressableFace(
       context,

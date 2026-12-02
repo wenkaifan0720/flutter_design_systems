@@ -1,7 +1,6 @@
 // At a desk a page's footer act keeps to the page's column: on a form (maxWidth 640) the Save key ends where the
 // page's field ends, in either reading direction, alone or in a row of buttons, in an app shell or on a page of its
 // own. It never strays to the window's far corner.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -10,7 +9,7 @@ void _none() {}
 
 Widget _page(Widget footer) => ComicScaffold(
   maxWidth: 640,
-  topBar: const ComicAppBar(title: 'New book'),
+  topBar: const ComicAppBar(title: Text('New book')),
   body: const ComicColumn(children: [ComicTextField(labelText: 'Title')]),
   footer: footer,
 );
@@ -37,9 +36,13 @@ Future<void> _pump(
                 ComicNavItem(
                   label: 'Books',
                   short: 'Books',
-                  icon: ComicGlyphs.book,
+                  icon: Icon(ComicGlyphs.book),
                 ),
-                ComicNavItem(label: 'Add', short: 'Add', icon: ComicGlyphs.add),
+                ComicNavItem(
+                  label: 'Add',
+                  short: 'Add',
+                  icon: Icon(ComicGlyphs.add),
+                ),
               ],
               selectedIndex: 0,
               onDestinationSelected: (_) {},
@@ -56,13 +59,16 @@ Future<void> _pump(
 
 void main() {
   final footers = <String, Widget>{
-    'a lone act': const ComicButton.filled('Save', onPressed: _none),
+    'a lone act': const ComicButton.filled(
+      onPressed: _none,
+      child: Text('Save'),
+    ),
     'a row of buttons': const Row(
       mainAxisAlignment: MainAxisAlignment.end,
       spacing: ComicSpace.close,
       children: [
-        ComicButton('Cancel', onPressed: _none),
-        ComicButton.filled('Save', onPressed: _none),
+        ComicButton(onPressed: _none, child: Text('Cancel')),
+        ComicButton.filled(onPressed: _none, child: Text('Save')),
       ],
     ),
   };

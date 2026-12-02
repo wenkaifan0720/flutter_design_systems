@@ -21,7 +21,7 @@ abstract final class ExtendedFabPrimaryTokens {
 
   /// ExtendedFabPrimaryTokens.kt line 30:
   /// `ExtendedFabPrimaryTokens.ContainerHeight`, which no DB token names.
-  static const Dp containerHeight = Dp(56.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(56.0);
 
   /// ExtendedFabPrimaryTokens.kt line 33:
   /// `ExtendedFabPrimaryTokens.ContainerShape`, which no DB token names.
@@ -58,7 +58,7 @@ abstract final class ExtendedFabPrimaryTokens {
 
   /// ExtendedFabPrimaryTokens.kt line 57: `ExtendedFabPrimaryTokens.IconSize`,
   /// which no DB token names.
-  static const Dp iconSize = Dp(24.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(24.0);
 
   /// md.comp.extended-fab.primary-container.label-text.color
   static const ExpressiveColorRole labelTextColor =

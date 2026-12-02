@@ -2,7 +2,6 @@
 /// three depths under one light, and its spacing.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 import '../kit.dart';
@@ -130,14 +129,16 @@ class _Gels extends StatelessWidget {
             .floorToDouble();
         return KitRow(
           children: [
-            for (final palette in GlossThemeData.palettes)
+            for (final (palette, theme) in [
+              (kitJade, GlossThemeData.jade(brightness)),
+            ])
               SizedBox(
                 width: width,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     GlossTheme(
-                      data: GlossThemeData.preset(palette.id, brightness),
+                      data: theme,
                       child: Builder(
                         builder: (context) {
                           final theme = GlossTheme.of(context);
@@ -168,25 +169,12 @@ class _Gels extends StatelessWidget {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        for (final swatch in palette.swatchesFor(brightness))
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(end: 4),
-                            child: Container(
-                              width: 12,
-                              height: 12,
-                              decoration: BoxDecoration(
-                                color: swatch,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: page.colors.inkSecondary.withValues(
-                                    alpha: .4,
-                                  ),
-                                  width: .5,
-                                ),
-                              ),
-                            ),
-                          ),
-                        const SizedBox(width: 2),
+                        GlossPaletteSwatch(
+                          palette,
+                          size: 16,
+                          brightness: brightness,
+                        ),
+                        const SizedBox(width: 6),
                         Flexible(
                           child: Text(
                             palette.label,

@@ -1,9 +1,7 @@
 // Two months stand their names on their grids' edges.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'support/text_scale_host.dart';
 
@@ -38,10 +36,18 @@ void main() {
       moreOrLessEquals(left + second, epsilon: 1),
     );
     final previous = find.byWidgetPredicate(
-      (w) => w is MinimalIconButton && w.icon == LucideIcons.chevronLeftDir,
+      (w) => switch (w) {
+        MinimalIconButton(icon: MinimalGlyph(role: RawGlyph.chevronStart)) =>
+          true,
+        _ => false,
+      },
     );
     final next = find.byWidgetPredicate(
-      (w) => w is MinimalIconButton && w.icon == LucideIcons.chevronRightDir,
+      (w) => switch (w) {
+        MinimalIconButton(icon: MinimalGlyph(role: RawGlyph.chevronEnd)) =>
+          true,
+        _ => false,
+      },
     );
     expect(previous, findsOneWidget);
     expect(next, findsOneWidget);

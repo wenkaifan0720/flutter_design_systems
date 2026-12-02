@@ -4,14 +4,12 @@
 library;
 
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'support/brand_shapes.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -61,7 +59,7 @@ void main() {
                         width: width,
                         child: Center(
                           child: ExpressiveIconButton.filled(
-                            ExpressiveSymbols.add,
+                            const Icon(ExpressiveSymbols.add),
                             onPressed: () {},
                             style: shapedStyle(
                               set.mark,
@@ -153,7 +151,7 @@ void main() {
             _app(
               ExpressiveHeroMoment(
                 child: ExpressiveIconButton.filled(
-                  ExpressiveSymbols.add,
+                  const Icon(ExpressiveSymbols.add),
                   size: size,
                   width: width,
                   onPressed: () {},
@@ -177,7 +175,7 @@ void main() {
       await tester.pumpWidget(
         _app(
           ExpressiveIconButton(
-            ExpressiveSymbols.close,
+            const Icon(ExpressiveSymbols.close),
             size: ExpressiveIconButtonSize.extraSmall,
             onPressed: () => taps++,
           ),
@@ -209,13 +207,16 @@ void main() {
       // Standard: transparent, the ambient icon colour (the host's
       // onSurface); vibrant: onSurfaceVariant.
       var (container, content, side) = await paintOf(
-        ExpressiveIconButton(ExpressiveSymbols.menu, onPressed: () {}),
+        ExpressiveIconButton(
+          const Icon(ExpressiveSymbols.menu),
+          onPressed: () {},
+        ),
       );
       expect(container.a, 0);
       expect(content, _c.onSurface);
       (_, content, _) = await paintOf(
         ExpressiveIconButton(
-          ExpressiveSymbols.menu,
+          const Icon(ExpressiveSymbols.menu),
           vibrant: true,
           onPressed: () {},
         ),
@@ -223,14 +224,17 @@ void main() {
       expect(content, _c.onSurfaceVariant);
 
       (container, content, _) = await paintOf(
-        ExpressiveIconButton.filled(ExpressiveSymbols.add, onPressed: () {}),
+        ExpressiveIconButton.filled(
+          const Icon(ExpressiveSymbols.add),
+          onPressed: () {},
+        ),
       );
       expect(container, _c.primary);
       expect(content, _c.onPrimary);
 
       (container, content, _) = await paintOf(
         ExpressiveIconButton.filledTonal(
-          ExpressiveSymbols.add,
+          const Icon(ExpressiveSymbols.add),
           onPressed: () {},
         ),
       );
@@ -240,7 +244,10 @@ void main() {
       // Outlined: the ambient colour for content and outline; vibrant:
       // onSurfaceVariant on outlineVariant. 1dp at every size.
       (container, content, side) = await paintOf(
-        ExpressiveIconButton.outlined(ExpressiveSymbols.add, onPressed: () {}),
+        ExpressiveIconButton.outlined(
+          const Icon(ExpressiveSymbols.add),
+          onPressed: () {},
+        ),
       );
       expect(container.a, 0);
       expect(content, _c.onSurface);
@@ -249,7 +256,7 @@ void main() {
       (_, content, side) = await paintOf(
         ExpressiveHeroMoment(
           child: ExpressiveIconButton.outlined(
-            ExpressiveSymbols.add,
+            const Icon(ExpressiveSymbols.add),
             vibrant: true,
             size: ExpressiveIconButtonSize.extraLarge,
             onPressed: () {},
@@ -263,7 +270,7 @@ void main() {
       // Disabled filled: onSurface at 10 % under onSurface at 38 %.
       (container, content, _) = await paintOf(
         const ExpressiveIconButton.filled(
-          ExpressiveSymbols.add,
+          Icon(ExpressiveSymbols.add),
           onPressed: null,
         ),
       );
@@ -277,7 +284,7 @@ void main() {
           IconTheme.merge(
             data: IconThemeData(color: _c.tertiary),
             child: ExpressiveIconButton(
-              ExpressiveSymbols.eco,
+              const Icon(ExpressiveSymbols.eco),
               onPressed: () {},
             ),
           ),
@@ -291,7 +298,10 @@ void main() {
     ) async {
       await tester.pumpWidget(
         _app(
-          ExpressiveIconButton.filled(ExpressiveSymbols.add, onPressed: () {}),
+          ExpressiveIconButton.filled(
+            const Icon(ExpressiveSymbols.add),
+            onPressed: () {},
+          ),
         ),
       );
       expect(_radii(tester).topLeft.x, 20); // S round: full.
@@ -314,7 +324,7 @@ void main() {
       await tester.pumpWidget(
         _app(
           ExpressiveIconButton.filled(
-            ExpressiveSymbols.add,
+            const Icon(ExpressiveSymbols.add),
             shape: ExpressiveIconButtonShape.square,
             onPressed: () {},
           ),
@@ -337,7 +347,7 @@ void main() {
       await tester.pumpWidget(
         _app(
           ExpressiveIconButton(
-            ExpressiveSymbols.search,
+            const Icon(ExpressiveSymbols.search),
             semanticLabel: 'Search',
             onPressed: () {},
           ),
@@ -358,7 +368,7 @@ void main() {
       await tester.pumpWidget(
         _app(
           const ExpressiveIconButton(
-            ExpressiveSymbols.search,
+            Icon(ExpressiveSymbols.search),
             semanticLabel: 'Search',
             onPressed: null,
           ),
@@ -376,22 +386,24 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('L and XL assert an ExpressiveHeroMoment', (tester) async {
+    testWidgets('L and XL draw with or without an ExpressiveHeroMoment', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _app(
           ExpressiveIconButton.filled(
-            ExpressiveSymbols.mic,
+            const Icon(ExpressiveSymbols.mic),
             size: ExpressiveIconButtonSize.large,
             onPressed: () {},
           ),
         ),
       );
-      expect(tester.takeException(), isA<FlutterError>());
+      expect(tester.takeException(), isNull);
       await tester.pumpWidget(
         _app(
           ExpressiveHeroMoment(
             child: ExpressiveIconButton.filled(
-              ExpressiveSymbols.mic,
+              const Icon(ExpressiveSymbols.mic),
               size: ExpressiveIconButtonSize.extraLarge,
               onPressed: () {},
             ),
@@ -412,14 +424,14 @@ void main() {
             size: ExpressiveButtonSize.medium,
             children: <Widget>[
               ExpressiveIconButton.filledTonal(
-                ExpressiveSymbols.replay10,
+                const Icon(ExpressiveSymbols.replay10),
                 size: ExpressiveIconButtonSize.medium,
                 width: ExpressiveIconButtonWidth.narrow,
                 semanticLabel: 'Back',
                 onPressed: () {},
               ),
               ExpressiveIconToggleButton.filled(
-                ExpressiveSymbols.playArrow,
+                const Icon(ExpressiveSymbols.playArrow),
                 size: ExpressiveIconButtonSize.medium,
                 width: ExpressiveIconButtonWidth.wide,
                 value: false,
@@ -427,7 +439,7 @@ void main() {
                 onChanged: (_) {},
               ),
               ExpressiveIconButton.filledTonal(
-                ExpressiveSymbols.forward30,
+                const Icon(ExpressiveSymbols.forward30),
                 size: ExpressiveIconButtonSize.medium,
                 width: ExpressiveIconButtonWidth.narrow,
                 semanticLabel: 'Forward',
@@ -472,7 +484,7 @@ void main() {
         _app(
           StatefulBuilder(
             builder: (context, setState) => ExpressiveIconToggleButton.filled(
-              ExpressiveSymbols.favorite,
+              const Icon(ExpressiveSymbols.favorite),
               value: checked,
               onChanged: (value) => setState(() => checked = value),
             ),
@@ -503,7 +515,7 @@ void main() {
       await tester.pumpWidget(
         _app(
           ExpressiveIconToggleButton(
-            ExpressiveSymbols.star,
+            const Icon(ExpressiveSymbols.star),
             value: true,
             onChanged: (_) {},
           ),
@@ -514,7 +526,7 @@ void main() {
       await tester.pumpWidget(
         _app(
           ExpressiveIconToggleButton.outlined(
-            ExpressiveSymbols.star,
+            const Icon(ExpressiveSymbols.star),
             value: true,
             onChanged: (_) {},
           ),
@@ -527,7 +539,7 @@ void main() {
       await tester.pumpWidget(
         _app(
           ExpressiveIconToggleButton.filledTonal(
-            ExpressiveSymbols.star,
+            const Icon(ExpressiveSymbols.star),
             value: false,
             onChanged: (_) {},
           ),
@@ -541,7 +553,7 @@ void main() {
       await tester.pumpWidget(
         _app(
           ExpressiveIconToggleButton(
-            ExpressiveSymbols.bookmark,
+            const Icon(ExpressiveSymbols.bookmark),
             value: true,
             onChanged: (_) {},
           ),
@@ -560,7 +572,7 @@ void main() {
       await tester.pumpWidget(
         _app(
           ExpressiveIconToggleButton(
-            ExpressiveSymbols.notifications,
+            const Icon(ExpressiveSymbols.notifications),
             value: true,
             semanticLabel: 'Notify me',
             onChanged: (_) {},

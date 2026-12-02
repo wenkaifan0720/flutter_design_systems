@@ -3,10 +3,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'helpers/icon_slot.dart';
+
 import 'frames.dart';
 import 'component_themes.dart';
 import 'styled.dart';
-import 'layout.dart';
+import 'helpers/part_layout.dart';
 import 'ornaments.dart';
 import 'rows.dart'
     show
@@ -17,10 +19,11 @@ import 'rows.dart'
         NeumorphicTodoRow,
         NeumorphicTotalRow;
 import 'theme.dart';
-import 'internal/geometry.dart';
-import 'internal/cap_label.dart';
-import 'internal/reach.dart' show NeumorphicFacePlace;
-import 'internal/moulded.dart';
+import 'helpers/geometry.dart';
+import 'helpers/cap_label.dart';
+import 'helpers/reach.dart' show NeumorphicFacePlace;
+import 'helpers/moulded.dart';
+import 'helpers/slot.dart';
 
 /// Text with `*bold*` spans, for a sentence that leans on one fact: 'Lights on: *5 of 9*'.
 ///
@@ -93,23 +96,40 @@ class NeumorphicText extends StatelessWidget {
 /// ```
 class NeumorphicEyebrow extends StatelessWidget {
   /// Creates a [NeumorphicEyebrow].
-  const NeumorphicEyebrow(this.text, {super.key, this.textAlign});
+  const NeumorphicEyebrow(this.text, {super.key, this.style, this.textAlign});
 
   /// The text to display.
   final String text;
 
   /// The horizontal alignment of the words.
   final TextAlign? textAlign;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.labelStyle].
+  ///
+  /// Reads only `foreground` and `textStyle`.
+  final NeumorphicStyle? style;
   @override
-  Widget build(BuildContext context) => Text(
-    text,
-    textAlign: textAlign,
-    style: NeumorphicTheme.of(context).textTheme.micro,
-  );
+  Widget build(BuildContext context) {
+    final t = NeumorphicTheme.of(context);
+    final look = neumorphicStyleOf([
+      style,
+      t.labelStyle,
+    ], NeumorphicStatesScope.of(context));
+    return Text(
+      text,
+      textAlign: textAlign,
+      style: t.textTheme.micro
+          .merge(look.textStyle)
+          .copyWith(color: look.foreground),
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('text', text))
       ..add(
@@ -121,7 +141,7 @@ class NeumorphicEyebrow extends StatelessWidget {
 /// A section's head: a bold title and its meta on one baseline, the meta dropping under when there's no room.
 ///
 /// ```dart
-/// NeumorphicSectionHeader(title: 'This week', subtitle: '3 of 7 done')
+/// NeumorphicSectionHeader(title: Text('This week'), subtitle: Text('3 of 7 done'))
 /// ```
 class NeumorphicSectionHeader extends StatelessWidget {
   /// Creates a [NeumorphicSectionHeader].
@@ -134,25 +154,30 @@ class NeumorphicSectionHeader extends StatelessWidget {
   });
 
   /// The primary heading.
-  final String title;
+  final Widget title;
 
   /// Secondary information displayed beside the heading.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// A widget in the meta's place.
   final Widget? trailing;
 
   /// Overrides the heading's words. Only foreground and textStyle apply;
   /// the containing card owns the face, inset and shape.
+  ///
+  /// Reads only `foreground` and `textStyle`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
-    final look = neumorphicStyleOf([style], NeumorphicStatesScope.of(context));
+    final look = neumorphicStyleOf([
+      style,
+      t.headingStyle,
+    ], NeumorphicStatesScope.of(context));
     // A heading to a screen reader, as a page's section heading is.
     final heading = Semantics(
       header: true,
-      child: Text(
+      child: neumorphicText(
         title,
         style: t.textTheme.title
             .merge(look.textStyle)
@@ -167,8 +192,8 @@ class NeumorphicSectionHeader extends StatelessWidget {
       start: heading,
       end:
           trailing ??
-          Text(
-            subtitle ?? '',
+          neumorphicText(
+            subtitle ?? const Text(''),
             style: t.textTheme.caption.tabular
                 .merge(look.textStyle)
                 .copyWith(color: look.foreground),
@@ -181,8 +206,10 @@ class NeumorphicSectionHeader extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(
+        DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
+      )
       ..add(
         DiagnosticsProperty<NeumorphicStyle>(
           'style',
@@ -198,7 +225,7 @@ class NeumorphicSectionHeader extends StatelessWidget {
 /// midway between its rules. Radius 20; it takes no radius or colour of its own.
 ///
 /// ```dart
-/// NeumorphicCard(title: 'This week', subtitle: '3 of 7 done', children: [NeumorphicKvRow('A label', 'A value', isFirst: true)])
+/// NeumorphicCard(title: Text('This week'), subtitle: Text('3 of 7 done'), children: [NeumorphicKvRow(label: Text('A label'), value: Text('A value'), isFirst: true)])
 /// ```
 class NeumorphicCard extends StatelessWidget {
   /// Creates a [NeumorphicCard].
@@ -213,10 +240,10 @@ class NeumorphicCard extends StatelessWidget {
   }) : assert(gap >= 0);
 
   /// The primary heading.
-  final String? title;
+  final Widget? title;
 
   /// Secondary information displayed beside the heading.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// Optional content at the end of the card heading.
   final Widget? trailing;
@@ -230,6 +257,12 @@ class NeumorphicCard extends StatelessWidget {
   /// Frame and heading styling, before the card component theme. Unstyled
   /// child text and icons inherit its content settings; inner controls retain
   /// their own component styles.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) => NeumorphicSlab(
@@ -244,7 +277,7 @@ class NeumorphicCard extends StatelessWidget {
             trailing: trailing,
             style: NeumorphicStyle.layered([
               style,
-              NeumorphicTheme.of(context).cardTheme,
+              NeumorphicTheme.of(context).cardStyle,
             ]),
           ),
         ..._rowsTogether(children),
@@ -282,8 +315,10 @@ class NeumorphicCard extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
+      )
       ..add(DoubleProperty('gap', gap, defaultValue: 18))
       ..add(
         DiagnosticsProperty<NeumorphicStyle>(
@@ -299,12 +334,13 @@ class NeumorphicCard extends StatelessWidget {
 /// The second level of a page, between the hero and the cards.
 ///
 /// ```dart
-/// NeumorphicWallSet(title: 'Modes', subtitle: 'Next at 22:30', child: NeumorphicPushGroup(items: const []))
+/// NeumorphicWallSet(title: Text('Modes'), subtitle: Text('Next at 22:30'), child: NeumorphicPushGroup(items: const []))
 /// ```
 class NeumorphicWallSet extends StatelessWidget {
   /// Creates a [NeumorphicWallSet].
   const NeumorphicWallSet({
     super.key,
+    this.style,
     this.title,
     this.subtitle,
     this.trailing,
@@ -313,10 +349,10 @@ class NeumorphicWallSet extends StatelessWidget {
   }) : assert(gap >= 0);
 
   /// The primary heading.
-  final String? title;
+  final Widget? title;
 
   /// Secondary information displayed beside the heading.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// Optional content at the end of the section heading.
   final Widget? trailing;
@@ -326,6 +362,11 @@ class NeumorphicWallSet extends StatelessWidget {
 
   /// Space between adjacent children, in logical pixels.
   final double gap;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.headingStyle].
+  ///
+  /// Reads only `foreground` and `textStyle`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) => NeumorphicColumn(
     gap: gap,
@@ -335,6 +376,7 @@ class NeumorphicWallSet extends StatelessWidget {
           title: title!,
           subtitle: subtitle,
           trailing: trailing,
+          style: style,
         ),
       child,
     ],
@@ -343,9 +385,14 @@ class NeumorphicWallSet extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
+      )
       ..add(DoubleProperty('gap', gap, defaultValue: 14));
   }
 }
@@ -353,29 +400,57 @@ class NeumorphicWallSet extends StatelessWidget {
 /// A small head inside a card: 'By use, kWh'.
 ///
 /// ```dart
-/// NeumorphicSubHead('Rooms', subtitle: 'Three available')
+/// NeumorphicSubHead(title: Text('Rooms'), subtitle: Text('Three available'))
 /// ```
 class NeumorphicSubHead extends StatelessWidget {
   /// Creates a [NeumorphicSubHead].
-  const NeumorphicSubHead(this.title, {super.key, this.subtitle});
+  const NeumorphicSubHead({
+    required this.title,
+    super.key,
+    this.style,
+    this.subtitle,
+  });
 
   /// The primary heading.
-  final String title;
+  final Widget title;
 
   /// Secondary information displayed beside the heading.
-  final String? subtitle;
+  final Widget? subtitle;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.headingStyle].
+  ///
+  /// Reads only `foreground` and `textStyle`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
+    final look = neumorphicStyleOf([
+      style,
+      t.headingStyle,
+    ], NeumorphicStatesScope.of(context));
     // With nothing beside it the head is its words alone: an empty end that couldn't share a wrapped title's line
     // dropped under it as a blank line, a hole over what the head names.
-    if (subtitle == null) return Text(title, style: t.textTheme.micro);
+    if (subtitle == null) {
+      return neumorphicText(
+        title,
+        style: t.textTheme.micro
+            .merge(look.textStyle)
+            .copyWith(color: look.foreground),
+      );
+    }
     return NeumorphicSplit(
       gap: 12,
-      start: Text(title, style: t.textTheme.micro),
-      end: Text(
+      start: neumorphicText(
+        title,
+        style: t.textTheme.micro
+            .merge(look.textStyle)
+            .copyWith(color: look.foreground),
+      ),
+      end: neumorphicText(
         subtitle!,
-        style: t.textTheme.micro.tabular,
+        style: t.textTheme.micro.tabular
+            .merge(look.textStyle)
+            .copyWith(color: look.foreground),
         textAlign: TextAlign.end,
       ),
     );
@@ -384,21 +459,27 @@ class NeumorphicSubHead extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null));
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(
+        DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
+      );
   }
 }
 
 /// The page's title: a small line over it, a small line under, what stands beside it. 30 on a phone, 48 at 300 on a desktop.
 ///
 /// ```dart
-/// NeumorphicPageHead(overline: 'Today, 13:05', title: 'A page', subtitle: '4 items')
+/// NeumorphicPageHead(overline: Text('Today, 13:05'), title: Text('A page'), subtitle: Text('4 items'))
 /// ```
 class NeumorphicPageHead extends StatelessWidget {
   /// Creates a [NeumorphicPageHead].
   const NeumorphicPageHead({
     super.key,
+    this.style,
     required this.title,
     this.overline,
     this.subtitle,
@@ -407,29 +488,54 @@ class NeumorphicPageHead extends StatelessWidget {
   });
 
   /// The primary heading.
-  final String title;
+  final Widget title;
 
   /// Short text displayed above the main heading.
-  final String? overline;
+  final Widget? overline;
 
   /// Supporting text displayed below the main heading.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// At the head's end, on a desktop and a phone alike.
   final Widget? trailing;
 
   /// Small raised facts under the title.
   final List<Widget> chips;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.headingStyle].
+  ///
+  /// Reads only `foreground` and `textStyle`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
+    final look = neumorphicStyleOf([
+      style,
+      t.headingStyle,
+    ], NeumorphicStatesScope.of(context));
     final words = NeumorphicColumn(
       gap: t.desk ? 8 : 4,
       children: [
-        if (overline != null) Text(overline!, style: t.textTheme.caption),
-        Text(title, style: t.textTheme.page),
+        if (overline != null)
+          neumorphicText(
+            overline!,
+            style: t.textTheme.caption
+                .merge(look.textStyle)
+                .copyWith(color: look.foreground),
+          ),
+        neumorphicText(
+          title,
+          style: t.textTheme.page
+              .merge(look.textStyle)
+              .copyWith(color: look.foreground),
+        ),
         if (subtitle != null)
-          Text(subtitle!, style: t.textTheme.caption.tabular),
+          neumorphicText(
+            subtitle!,
+            style: t.textTheme.caption.tabular
+                .merge(look.textStyle)
+                .copyWith(color: look.foreground),
+          ),
       ],
     );
     return NeumorphicColumn(
@@ -461,10 +567,17 @@ class NeumorphicPageHead extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('overline', overline, defaultValue: null))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null));
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(
+        DiagnosticsProperty<Widget>('overline', overline, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
+      );
   }
 }
 
@@ -475,17 +588,36 @@ class NeumorphicPageHead extends StatelessWidget {
 /// ```
 class NeumorphicLabel extends StatelessWidget {
   /// Creates a [NeumorphicLabel].
-  const NeumorphicLabel(this.text, {super.key});
+  const NeumorphicLabel(this.text, {super.key, this.style});
 
   /// The text to display.
   final String text;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.labelStyle].
+  ///
+  /// Reads only `foreground` and `textStyle`.
+  final NeumorphicStyle? style;
   @override
-  Widget build(BuildContext context) =>
-      Text(text, style: NeumorphicTheme.of(context).textTheme.micro);
+  Widget build(BuildContext context) {
+    final t = NeumorphicTheme.of(context);
+    final look = neumorphicStyleOf([
+      style,
+      t.labelStyle,
+    ], NeumorphicStatesScope.of(context));
+    return Text(
+      text,
+      style: t.textTheme.micro
+          .merge(look.textStyle)
+          .copyWith(color: look.foreground),
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties.add(StringProperty('text', text));
   }
 }
@@ -493,31 +625,66 @@ class NeumorphicLabel extends StatelessWidget {
 /// Where a thing stands, in words. Live is the pigment's: an LED and pigment words. Any other state is plain ink.
 ///
 /// ```dart
-/// NeumorphicStatus('On, 30%', live: true)
+/// NeumorphicStatus(label: Text('On, 30%'), live: true)
 /// ```
 class NeumorphicStatus extends StatelessWidget {
   /// Creates a [NeumorphicStatus].
-  const NeumorphicStatus(this.words, {super.key, this.live = false, this.icon});
+  const NeumorphicStatus({
+    required this.label,
+    super.key,
+    this.style,
+    this.live = false,
+    this.icon,
+  });
 
   /// The text displayed by this indicator.
-  final String words;
+  final Widget label;
 
   /// Whether to emphasize the active state with the pigment colour.
   final bool live;
 
   /// The glyph displayed with the content.
-  final IconData? icon;
+  final Widget? icon;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.labelStyle].
+  ///
+  /// Reads only `foreground`, `textStyle` and `iconSize`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
-    if (live) return NeumorphicLiveText(words, icon: icon, led: icon == null);
+    if (live) {
+      return neumorphicWordsOr(
+        label,
+        (words) => NeumorphicLiveText(
+          words,
+          icon: icon,
+          led: icon == null,
+          style: style,
+        ),
+      );
+    }
+    final look = neumorphicStyleOf([
+      style,
+      t.labelStyle,
+    ], NeumorphicStatesScope.of(context));
     return NeumorphicFitRow(
       fill: icon == null ? 0 : 1,
       shrink: true,
       gap: 4,
       children: [
-        if (icon != null) Icon(icon, size: 14, color: t.colors.inkTertiary),
-        Text(words, style: t.textTheme.micro.tabular),
+        if (icon != null)
+          neumorphicIconSlot(
+            icon,
+            size: look.iconSize ?? 14,
+            color: look.foreground ?? t.colors.inkTertiary,
+          ),
+        neumorphicText(
+          label,
+          style: t.textTheme.micro.tabular
+              .merge(look.textStyle)
+              .copyWith(color: look.foreground),
+        ),
       ],
     );
   }
@@ -525,27 +692,34 @@ class NeumorphicStatus extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('words', words))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(DiagnosticsProperty<bool>('live', live, defaultValue: false))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null));
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null));
   }
 }
 
 /// A small stamped label: a count, a kind. A small box on the control scale, never a pill.
 ///
 /// ```dart
-/// NeumorphicTag('New')
+/// NeumorphicTag(label: Text('New'))
 /// ```
 class NeumorphicTag extends StatelessWidget {
   /// Creates a [NeumorphicTag].
-  const NeumorphicTag(this.text, {super.key, this.style});
+  const NeumorphicTag({required this.label, super.key, this.style});
 
   /// Chip plate and words before the chip component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
-  /// The text to display.
-  final String text;
+  /// The label to display.
+  final Widget label;
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: _build);
 
@@ -553,7 +727,7 @@ class NeumorphicTag extends StatelessWidget {
     final t = NeumorphicTheme.of(context);
     final look = neumorphicStyleOf([
       style,
-      t.chipTheme,
+      t.chipStyle,
     ], NeumorphicStatesScope.of(context));
     final words = t.textTheme.micro
         .copyWith(color: t.colors.inkSecondary)
@@ -563,7 +737,7 @@ class NeumorphicTag extends StatelessWidget {
     final shape = neumorphicInlineRoleShape(
       context,
       shape: t.shapes.capsule,
-      text: text,
+      text: neumorphicWordsOf(label) ?? '',
       textStyle: words,
       width: box.hasBoundedWidth ? box.maxWidth : double.infinity,
       padding: look.padding(Directionality.of(context)) ?? padding,
@@ -574,12 +748,12 @@ class NeumorphicTag extends StatelessWidget {
       heightFactor: 1,
       child: NeumorphicSurface(
         style: style,
-        themeStyle: t.chipTheme,
+        themeStyle: t.chipStyle,
         shape: shape,
         cast: NeumorphicSurfaceLevel.groove,
         radius: t.shapes.cap,
         padding: padding,
-        child: neumorphicLabel(Text(text, style: words)),
+        child: neumorphicLabel(neumorphicText(label, style: words)),
       ),
     );
   }
@@ -595,6 +769,6 @@ class NeumorphicTag extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('text', text));
+      ..add(DiagnosticsProperty<Widget>('label', label));
   }
 }

@@ -8,10 +8,10 @@
 /// is the sample bank's (wren.dart).
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../kit_format.dart';
 import '../kit.dart';
 
 Widget kitInputsDemo(Brightness brightness) => kitScreen(
@@ -47,16 +47,16 @@ Widget kitInputsDemo(Brightness brightness) => kitScreen(
             children: [
               for (final c in kitCardControls)
                 LedgerToggleRow(
-                  icon: c.icon,
-                  title: c.label,
-                  subtitle: c.sub,
+                  icon: Icon(c.icon),
+                  title: Text(c.label),
+                  subtitle: Text(c.sub),
                   value: c.on,
                 ),
               const LedgerSettingRow(
-                icon: LucideIcons.gauge,
-                title: 'Monthly spending limit',
-                value: kitMonthlyLimit,
-                subtitle: 'Resets on the 1st',
+                icon: Icon(LucideIcons.gauge),
+                title: Text('Monthly spending limit'),
+                value: Text(kitMonthlyLimit),
+                subtitle: Text('Resets on the 1st'),
                 enabled: false,
               ),
             ],
@@ -83,47 +83,6 @@ Widget kitInputsDemo(Brightness brightness) => kitScreen(
     kitSection(
       'A field shown',
       children: [kitSpan(KitSpan.main, kitSpecimenFieldShown())],
-    ),
-    kitSection(
-      "The cheque's lines",
-      children: [kitSpan(KitSpan.main, kitSpecimenPickLines())],
-    ),
-    kitSection(
-      'A choice shown',
-      children: [kitSpan(KitSpan.main, kitSpecimenPickShown())],
-    ),
-    kitSection(
-      'Read back',
-      children: [
-        kitSpan(
-          KitSpan.main,
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              LedgerPickLine(
-                label: 'From',
-                icon: kitFrom.$1,
-                name: kitFrom.$2,
-                mask: kitFrom.$3,
-              ),
-              LedgerPickLine(
-                label: 'To',
-                icon: kitTo.$1,
-                name: kitTo.$2,
-                mask: kitTo.$3,
-              ),
-            ],
-          ),
-        ),
-      ],
-    ),
-    kitSection(
-      "The cheque's amount",
-      children: [kitSpan(KitSpan.main, kitSpecimenChequeAmount())],
-    ),
-    kitSection(
-      "The cheque's amount, as typed",
-      children: [kitSpan(KitSpan.main, kitSpecimenChequeAmountTyped())],
     ),
     kitSection('The stepper', children: [kitSpecimenStepper()]),
     kitSection(
@@ -204,19 +163,13 @@ class _LiveState extends State<_Live> {
         children: [
           for (var i = 0; i < kitAlerts.length; i++)
             LedgerToggleRow(
-              icon: kitAlerts[i].icon,
-              title: kitAlerts[i].label,
-              subtitle: kitAlerts[i].sub,
+              icon: Icon(kitAlerts[i].icon),
+              title: Text(kitAlerts[i].label),
+              subtitle: Text(kitAlerts[i].sub),
               value: _alerts[i],
               onChanged: (on) => setState(() => _alerts[i] = on),
             ),
         ],
-      ),
-      LedgerChequeAmount(
-        labelText: 'Amount',
-        words: kitTransferWords,
-        unit: 'dollars',
-        controller: _amount,
       ),
       LedgerField(labelText: 'Note', controller: _note),
       LedgerStepper(
@@ -232,7 +185,7 @@ class _LiveState extends State<_Live> {
       LedgerStepper(
         value: _budget,
         labelText: 'Monthly budget',
-        format: (v) => LedgerFormat.money(v, showCents: false),
+        format: (v) => KitFormat.money(v, showCents: false),
         lowerLabel: 'Lower the budget',
         raiseLabel: 'Raise the budget',
         onChanged: (v) => setState(() => _budget = v),
@@ -258,25 +211,32 @@ Widget kitSpecimenChips() => Align(
   ),
 );
 
-/// Activity's filters: every direction shown, no account picked.
-Widget kitSpecimenFilters() => Wrap(
-  spacing: LedgerSpacing.s16,
-  runSpacing: LedgerSpacing.s8,
-  children: [
-    LedgerFilters(
-      semanticLabel: 'Direction',
-      options: const ['All', 'Money in', 'Money out'],
-      value: 'All',
-      onChanged: (_) {},
+/// Activity's filters: every direction shown, no account picked; each set
+/// answers a press and the keys.
+Widget kitSpecimenFilters() {
+  String? direction = 'All';
+  String? account;
+  return StatefulBuilder(
+    builder: (context, setState) => Wrap(
+      spacing: LedgerSpacing.s16,
+      runSpacing: LedgerSpacing.s8,
+      children: [
+        LedgerFilters(
+          semanticLabel: 'Direction',
+          options: const ['All', 'Money in', 'Money out'],
+          value: direction,
+          onChanged: (d) => setState(() => direction = d),
+        ),
+        LedgerFilters(
+          semanticLabel: 'Account',
+          options: const ['Wren Card', 'Everyday'],
+          value: account,
+          onChanged: (a) => setState(() => account = a),
+        ),
+      ],
     ),
-    LedgerFilters(
-      semanticLabel: 'Account',
-      options: const ['Wren Card', 'Everyday'],
-      value: null,
-      onChanged: (_) {},
-    ),
-  ],
-);
+  );
+}
 
 /// On, off, and held while the card is frozen.
 Widget kitSpecimenSwitches() => kitRow([
@@ -298,9 +258,9 @@ Widget kitSpecimenToggles() => LedgerRows(
   children: [
     for (final a in kitAlerts)
       LedgerToggleRow(
-        icon: a.icon,
-        title: a.label,
-        subtitle: a.sub,
+        icon: Icon(a.icon),
+        title: Text(a.label),
+        subtitle: Text(a.sub),
         value: a.on,
         onChanged: (_) {},
       ),
@@ -311,10 +271,10 @@ Widget kitSpecimenToggles() => LedgerRows(
 Widget kitSpecimenSettingRow() => LedgerRows(
   children: [
     LedgerSettingRow(
-      icon: LucideIcons.gauge,
-      title: 'Monthly spending limit',
-      value: kitMonthlyLimit,
-      subtitle: 'Resets on the 1st',
+      icon: const Icon(LucideIcons.gauge),
+      title: Text('Monthly spending limit'),
+      value: Text(kitMonthlyLimit),
+      subtitle: Text('Resets on the 1st'),
       onTap: () {},
     ),
   ],
@@ -349,16 +309,16 @@ Widget kitSpecimenField() => KitTyped(
 Widget kitSpecimenSettingPlain() => const LedgerRows(
   children: [
     LedgerSettingRow(
-      icon: LucideIcons.calendar1,
-      title: 'Month starts on',
-      value: 'the 1st',
-      subtitle: 'Budgets and Spending follow it',
+      icon: Icon(LucideIcons.calendar1),
+      title: Text('Month starts on'),
+      value: Text('the 1st'),
+      subtitle: Text('Budgets and Spending follow it'),
     ),
     LedgerSettingRow(
-      icon: LucideIcons.circleDollarSign,
-      title: 'Currency',
-      value: 'USD',
-      subtitle: 'US dollar',
+      icon: Icon(LucideIcons.circleDollarSign),
+      title: Text('Currency'),
+      value: Text('USD'),
+      subtitle: Text('US dollar'),
     ),
   ],
 );
@@ -367,66 +327,12 @@ Widget kitSpecimenSettingPlain() => const LedgerRows(
 Widget kitSpecimenFieldShown() =>
     const LedgerField(labelText: 'Note', value: kitTransferNote);
 
-/// The form's From, its choice shown with the chevron, opening nothing.
-Widget kitSpecimenPickShown() => LedgerPickLine(
-  label: 'From',
-  icon: kitFrom.$1,
-  name: kitFrom.$2,
-  mask: kitFrom.$3,
-  balance: kitFrom.$4,
-  note: 'Available',
-  showChevron: true,
-);
-
-/// The transfer's From and To, live: each account's balance and a chevron.
-Widget kitSpecimenPickLines() => Column(
-  mainAxisSize: MainAxisSize.min,
-  crossAxisAlignment: CrossAxisAlignment.stretch,
-  children: [
-    LedgerPickLine(
-      label: 'From',
-      icon: kitFrom.$1,
-      name: kitFrom.$2,
-      mask: kitFrom.$3,
-      balance: kitFrom.$4,
-      note: 'Available',
-      onTap: () {},
-    ),
-    LedgerPickLine(
-      label: 'To',
-      icon: kitTo.$1,
-      name: kitTo.$2,
-      mask: kitTo.$3,
-      balance: kitTo.$4,
-      note: 'Balance',
-      onTap: () {},
-    ),
-  ],
-);
-
-/// The transfer's amount read back under review, and in words.
-Widget kitSpecimenChequeAmount() => const LedgerChequeAmount(
-  labelText: 'Amount',
-  words: kitTransferWords,
-  unit: 'dollars',
-  amount: kitTransferAmount,
-);
-
-/// The form's amount, read back as its input holds it, and in words.
-Widget kitSpecimenChequeAmountTyped() => const LedgerChequeAmount(
-  labelText: 'Amount',
-  words: kitTransferWords,
-  unit: 'dollars',
-  amount: kitTransferAmount,
-  typed: true,
-);
-
 /// The add sheet's amount to add, the sum alone over its chips.
 Widget kitSpecimenStepperAlone() => LedgerStepper(
   value: kitAddAmount,
   labelText: 'Amount to add',
   showRings: false,
-  format: (v) => LedgerFormat.money(v, showCents: false),
+  format: (v) => KitFormat.money(v, showCents: false),
   onChanged: (_) {},
 );
 
@@ -445,7 +351,7 @@ Widget kitSpecimenStepperField() => LedgerStepper(
 Widget kitSpecimenStepper() => LedgerStepper(
   value: kitDiningBudget,
   labelText: 'Monthly budget',
-  format: (v) => LedgerFormat.money(v, showCents: false),
+  format: (v) => KitFormat.money(v, showCents: false),
   lowerLabel: 'Lower the budget',
   raiseLabel: 'Raise the budget',
   onChanged: (_) {},

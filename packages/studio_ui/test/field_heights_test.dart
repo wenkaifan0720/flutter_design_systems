@@ -2,7 +2,6 @@
 // combobox share their window's height at the reader's text size, and a
 // date field's window matches them while its date fits one line.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 

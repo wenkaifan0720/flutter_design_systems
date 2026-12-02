@@ -315,11 +315,13 @@ class TendThemeData with Diagnosticable {
 /// Puts [data] round [child]: the design's theme, its tap-target floors, its
 /// spacing grid and its default words and glyphs.
 ///
-/// An app puts it in its `MaterialApp`, `CupertinoApp` or `WidgetsApp`
-/// `builder`, so every route, dialog and overlay stands under it:
+/// An app puts it in its `WidgetsApp`'s `builder`, so every route, dialog
+/// and overlay stands under it:
 ///
 /// ```dart
-/// MaterialApp(
+/// WidgetsApp(
+///   color: TendColors.day.accent,
+///   pageRouteBuilder: <T>(settings, builder) => TendPageRoute<T>(settings: settings, builder: builder),
 ///   builder: (context, child) => TendTheme(
 ///     data: TendThemeData.of(MediaQuery.platformBrightnessOf(context)),
 ///     child: child!,

@@ -7,7 +7,7 @@ import 'package:ui_core/ui_core.dart';
 
 const _floor = Size.square(40);
 
-Widget _chip(int i, Size face, {VoidCallback? onTap}) => TapTargetPadding(
+Widget _chip(int i, Size face, {VoidCallback? onTap}) => RawTapTargetPadding(
   key: ValueKey('target $i'),
   child: GestureDetector(
     behavior: HitTestBehavior.opaque,
@@ -257,9 +257,7 @@ void main() {
         ],
       ),
     );
-    final group = tester.renderObject<RenderChipGroup>(
-      find.byType(RawChipGroup),
-    );
+    final group = tester.renderObject<RenderBox>(find.byType(RawChipGroup));
     expect(group.getDryLayout(group.constraints), group.size);
     expect(group.getMaxIntrinsicHeight(230), group.size.height);
   });

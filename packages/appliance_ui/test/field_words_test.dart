@@ -84,8 +84,8 @@ void main() {
       labelText: 'Deliver every',
       value: 1,
       items: const [
-        ApplianceSelectItem(value: 1, label: 'One week'),
-        ApplianceSelectItem(value: 2, label: 'Two weeks'),
+        ApplianceSelectItem(value: 1, label: Text('One week')),
+        ApplianceSelectItem(value: 2, label: Text('Two weeks')),
       ],
       onChanged: (_) {},
       helperText: h,

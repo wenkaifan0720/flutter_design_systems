@@ -3,10 +3,11 @@
 // a select and a dialog working the same in each.
 import 'package:cupertino_ui/cupertino_ui.dart' as cupertino;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' as material;
 import 'package:studio_ui/studio_ui.dart';
+
+import 'palettes.dart';
 
 typedef _Host = Widget Function(Brightness brightness, Widget home);
 
@@ -73,14 +74,14 @@ class _DeskState extends State<_Desk> {
       ),
       const SizedBox(height: 16),
       StudioButton(
-        'Export',
+        const Text('Export'),
         onPressed: () => showStudioDialog<void>(
           context: context,
           builder: (context) => StudioDialog(
-            title: 'Export this take?',
+            title: const Text('Export this take?'),
             actions: [
               StudioButton.lit(
-                'Export now',
+                const Text('Export now'),
                 onPressed: () {
                   setState(() => answer = 'exported');
                   Navigator.of(context).pop();
@@ -110,7 +111,7 @@ void main() {
           );
           expect(
             theme.colors.chassis,
-            StudioThemeData.preset('anodised', b).colors.chassis,
+            paletteTheme('anodised', b).colors.chassis,
           );
 
           await tester.enterText(find.byType(EditableText), 'Roomtone');

@@ -2,7 +2,6 @@
 /// in an application.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import '../kit.dart';
@@ -120,7 +119,7 @@ Widget kitSpecimenToggleGroup() => kitValue<Set<String>>(
 Widget kitSpecimenSplitButton() => kitAction(
   'Saved',
   (press) => RetroDesktopSplitButton(
-    label: 'Save',
+    label: Text('Save'),
     onPressed: press,
     actions: [
       RawSplitAction(label: 'Save as', onPressed: press),
@@ -149,10 +148,10 @@ Widget kitSpecimenFormField() => const RetroDesktopFormField(
 Widget kitSpecimenRangeSlider() => kitValue(
   const RawRangeValues(20, 80),
   (value, change) => RetroDesktopRangeSlider(
-    label: 'Price',
+    label: Text('Price'),
     values: value,
     max: 100,
-    semanticFormatterCallback: (v) => '\$${v.round()}',
+    valueLabel: (v) => '\$${v.round()}',
     onChanged: change,
   ),
 );
@@ -300,7 +299,7 @@ Widget kitSpecimenScrollArea() => _Held(
     ),
   ),
 );
-// Two lists side by side, as a Finder window's folders and their files: the handle between them moves the line.
+// Two lists side by side, as a file browser's folders and their files: the handle between them moves the line.
 Widget kitSpecimenResizable() => const SizedBox(
   height: 180,
   child: RetroDesktopResizable(
@@ -319,7 +318,9 @@ class _Pane extends StatelessWidget {
     child: SingleChildScrollView(
       child: RetroDesktopList(
         share: true,
-        children: [for (final name in names) RetroDesktopListTile(title: name)],
+        children: [
+          for (final name in names) RetroDesktopListTile(title: Text(name)),
+        ],
       ),
     ),
   );
@@ -352,7 +353,7 @@ Widget kitSpecimenSheet() => kitDismissible(
   (close) => LayoutBuilder(
     builder: (context, room) {
       final sheet = RetroDesktopSheet(
-        title: 'Filters',
+        title: Text('Filters'),
         onClose: close,
         child: const _SheetFilters(),
       );
@@ -369,16 +370,16 @@ Widget kitSpecimenSheet() => kitDismissible(
                     share: true,
                     children: [
                       RetroDesktopListTile(
-                        title: 'Project notes',
-                        subtitle: 'Edited today',
+                        title: Text('Project notes'),
+                        subtitle: Text('Edited today'),
                       ),
                       RetroDesktopListTile(
-                        title: 'Archive',
-                        subtitle: '12 documents',
+                        title: Text('Archive'),
+                        subtitle: Text('12 documents'),
                       ),
                       RetroDesktopListTile(
-                        title: 'First sheet',
-                        subtitle: 'Edited Monday',
+                        title: Text('First sheet'),
+                        subtitle: Text('Edited Monday'),
                       ),
                     ],
                   ),
@@ -405,16 +406,16 @@ class _SheetFiltersState extends State<_SheetFilters> {
   var _pictures = false;
   var _since = 'week';
   @override
-  Widget build(BuildContext context) => RetroDesktopColumn(
+  Widget build(BuildContext context) => KitColumn(
     gap: 8,
     children: [
       RetroDesktopCheckRow(
-        label: 'Documents',
+        label: Text('Documents'),
         value: _documents,
         onChanged: (v) => setState(() => _documents = v),
       ),
       RetroDesktopCheckRow(
-        label: 'Pictures',
+        label: Text('Pictures'),
         value: _pictures,
         onChanged: (v) => setState(() => _pictures = v),
       ),
@@ -436,7 +437,7 @@ class _SheetFiltersState extends State<_SheetFilters> {
 
 Widget kitSheetLauncher() => Builder(
   builder: (context) => RetroDesktopButton(
-    'Open a sheet from the side',
+    Text('Open a sheet from the side'),
     onPressed: () => showRetroDesktopSheet<void>(
       context,
       title: 'Filters',
@@ -459,9 +460,9 @@ Widget kitSpecimenActionSheet() => kitAction(
       final sheet = RetroDesktopBottomSheet(
         inPlace: true,
         child: RetroDesktopActionSheet(
-          title: 'Budget',
+          title: Text('Budget'),
           actions: _sheetActions(press),
-          cancelLabel: 'Cancel',
+          cancelLabel: Text('Cancel'),
           onCancel: press,
         ),
       );
@@ -481,7 +482,7 @@ Widget kitActionSheetLauncher() => kitAction(
   'Chose an action',
   (press) => Builder(
     builder: (context) => RetroDesktopButton(
-      'Open the actions',
+      Text('Open the actions'),
       onPressed: () => showRetroDesktopActionSheet(
         context,
         title: 'Budget',
@@ -491,7 +492,7 @@ Widget kitActionSheetLauncher() => kitAction(
   ),
 );
 Widget kitSpecimenPopover() => RetroDesktopPopover(
-  label: 'Share',
+  label: Text('Share'),
   content: (context) => const Text('Anyone with the link can read it.'),
 );
 
@@ -499,17 +500,17 @@ Widget kitSpecimenTag() => const Wrap(
   spacing: 8,
   runSpacing: 8,
   children: [
-    RetroDesktopTag('Draft', icon: RetroDesktopGlyphs.tag),
-    RetroDesktopTag('Shared'),
+    RetroDesktopTag(Text('Draft'), icon: Icon(RetroDesktopGlyphs.tag)),
+    RetroDesktopTag(Text('Shared')),
   ],
 );
 Widget kitSpecimenStatusView() => kitValue(
   RetroDesktopStatus.error,
-  (status, change) => RetroDesktopColumn(
+  (status, change) => KitColumn(
     gap: 12,
     children: [
       RetroDesktopSegmentedButton<RetroDesktopStatus>(
-        label: 'State',
+        label: Text('State'),
         value: status,
         segments: [
           for (final s in RetroDesktopStatus.values)
@@ -519,7 +520,7 @@ Widget kitSpecimenStatusView() => kitValue(
       ),
       RetroDesktopStatusView(
         status: status,
-        title: 'Your documents, ${status.name}',
+        title: Text('Your documents, ${status.name}'),
         onRetry: status == RetroDesktopStatus.error ? () {} : null,
       ),
     ],

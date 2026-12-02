@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/choice_face.dart';
+import '../../parts/choice_face.dart';
+import '../../parts/content.dart';
+import '../../parts/glyph_slot.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// A small face that filters or chooses (Zone B, Open now, Under review):
@@ -22,7 +24,7 @@ import '../../theme.dart';
 ///
 /// ```dart
 /// CivicChip(
-///   label: 'Open now',
+///   label: Text('Open now'),
 ///   selected: openNow,
 ///   onSelected: (on) => setState(() => openNow = on),
 /// )
@@ -57,7 +59,7 @@ class CivicChip extends StatelessWidget {
        onSelected = null;
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// Whether it is on.
   final bool selected;
@@ -73,7 +75,7 @@ class CivicChip extends StatelessWidget {
   final String? deleteLabel;
 
   /// A glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
@@ -82,6 +84,10 @@ class CivicChip extends StatelessWidget {
   final bool autofocus;
 
   /// Overrides for the face's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
   final CivicStyle? style;
 
   @override
@@ -96,7 +102,11 @@ class CivicChip extends StatelessWidget {
         ? null
         : () => change(!selected);
     final icon = this.icon;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
+      minSize: civicTapTarget(
+        context,
+        RawStyleOf([style, t.chipStyle], const {}),
+      ),
       child: RawButton(
         onPressed: press,
         focusNode: focusNode,
@@ -104,7 +114,9 @@ class CivicChip extends StatelessWidget {
         selected: !removable && selected,
         // A filter chip is a toggle button: a button that is selected.
         semanticSelected: removable ? null : selected,
-        semanticLabel: removable ? (deleteLabel ?? label) : label,
+        semanticLabel: removable
+            ? (deleteLabel ?? civicWordsOf(label))
+            : civicWordsOf(label),
         semanticHint: removable && deleteLabel == null
             ? RawWidgetsLocalizations.of(context).tagInputDeleteLabel
             : null,
@@ -116,27 +128,37 @@ class CivicChip extends StatelessWidget {
           states: states,
           styles: [style, t.chipStyle],
           edge: false,
-          minHeight: 40,
-          padding: const EdgeInsets.symmetric(
-            horizontal: CivicSpacing.s12,
+          minHeight: t.density.height(40),
+          padding: EdgeInsets.symmetric(
+            horizontal: CivicSpacing.s12 + t.density.paddingDelta,
             vertical: CivicSpacing.s4,
-          ),
+          ).clamp(EdgeInsets.zero, EdgeInsetsGeometry.infinity),
           textStyle: text.bodySmall.copyWith(
             fontWeight: FontWeight.w700,
             height: 1.3,
           ),
           // Its glyphs grow with the reader's text, as its words do.
-          leading: icon == null ? null : Icon(icon, applyTextScaling: true),
+          leading: switch (icon) {
+            final glyph? => IconTheme.merge(
+              data: const IconThemeData(applyTextScaling: true),
+              child: glyph,
+            ),
+            null => null,
+          },
           child: removable
               ? Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: CivicSpacing.s8,
                   children: [
-                    Flexible(child: Text(label)),
-                    const Icon(LucideIcons.x, size: 18, applyTextScaling: true),
+                    Flexible(child: label),
+                    const CivicGlyph(
+                      RawGlyph.close,
+                      size: 18,
+                      applyTextScaling: true,
+                    ),
                   ],
                 )
-              : Text(label),
+              : label,
         ),
       ),
     );
@@ -146,7 +168,7 @@ class CivicChip extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(
         ObjectFlagProperty<ValueChanged<bool>>.has('onSelected', onSelected),

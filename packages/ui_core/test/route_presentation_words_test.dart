@@ -42,7 +42,7 @@ void main() {
     final said = <String, String?>{};
     Widget reader(String screen) => Builder(
       builder: (context) {
-        said[screen] = RoutePresentation.of(context).dismissLabel(context);
+        said[screen] = RawRoutePresentation.of(context).dismissLabel(context);
         return const SizedBox.expand();
       },
     );
@@ -72,7 +72,7 @@ void main() {
   });
 
   testWidgets("the words are the app's language's", (tester) async {
-    final said = <RoutePresentation, String?>{};
+    final said = <RawRoutePresentation, String?>{};
     await tester.pumpWidget(
       Localizations(
         locale: const Locale('de'),
@@ -82,7 +82,7 @@ void main() {
         ],
         child: Builder(
           builder: (context) {
-            for (final at in RoutePresentation.values) {
+            for (final at in RawRoutePresentation.values) {
               said[at] = at.dismissLabel(context);
             }
             return const SizedBox();
@@ -91,9 +91,9 @@ void main() {
       ),
     );
     expect(said, {
-      RoutePresentation.root: null,
-      RoutePresentation.pushed: 'Zurück',
-      RoutePresentation.sheet: 'Schließen',
+      RawRoutePresentation.root: null,
+      RawRoutePresentation.pushed: 'Zurück',
+      RawRoutePresentation.sheet: 'Schließen',
     });
   });
 }

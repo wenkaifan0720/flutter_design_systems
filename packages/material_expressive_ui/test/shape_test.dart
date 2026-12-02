@@ -6,30 +6,33 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/rendering.dart' show BoxHitTestResult;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+import 'package:material_expressive_ui/src/material_expressive/shape.dart'
+    show expressiveLibraryShapeCubics;
 
-import 'package:material_expressive_ui/src/material_expressive/internal/shape/graphics/graphics.dart';
-import 'package:material_expressive_ui/src/material_expressive/internal/shape/library.dart';
-import 'package:material_expressive_ui/src/material_expressive/internal/tokens/keys.g.dart';
+import 'package:material_expressive_ui/src/material_expressive/parts/shape/graphics/graphics.dart';
+import 'package:material_expressive_ui/src/material_expressive/parts/shape/library.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/shape_tokens.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/token_types.g.dart';
+
+import 'palette_fixtures.dart';
 
 const double tolerance = 1e-4;
 
 /// A 200 × 100 rectangle: percent corners resolve against its 100dp side.
 const Rect wide = Rect.fromLTWH(0, 0, 200, 100);
 
-double cornerPx(CornerToken corner, Rect rect) => switch (corner) {
-  CornerDp(:final dp) => dp,
-  CornerPercent(:final percent) => rect.shortestSide * percent / 100,
+double cornerPx(ExpressiveCornerToken corner, Rect rect) => switch (corner) {
+  ExpressiveCornerDp(:final dp) => dp,
+  ExpressiveCornerPercent(:final percent) => rect.shortestSide * percent / 100,
 };
 
 /// [corners] on [rect] as Compose resolves them (left-to-right): each
 /// clamped to half the shorter side.
-List<double> tokenRadii(CornersToken corners, Rect rect) {
-  double r(CornerToken c) => cornerPx(c, rect).clamp(0, rect.shortestSide / 2);
+List<double> tokenRadii(ExpressiveCornersToken corners, Rect rect) {
+  double r(ExpressiveCornerToken c) =>
+      cornerPx(c, rect).clamp(0, rect.shortestSide / 2);
   return <double>[
     r(corners.topStart),
     r(corners.topEnd),
@@ -117,9 +120,9 @@ void main() {
         48,
         50,
       ]);
-      for (final id in ExpressiveThemeData.presets) {
+      for (final id in testThemeIds) {
         for (final brightness in Brightness.values) {
-          final shapes = ExpressiveThemeData.preset(id, brightness).shapes;
+          final shapes = testTheme(id, brightness).shapes;
           for (final MapEntry(key: corner, value: px) in expected.entries) {
             expect(radii(shapes.corner(corner).radiiOn(wide)), <double>[
               px,
@@ -133,10 +136,7 @@ void main() {
     });
 
     test('every shape key resolves to its token corners', () {
-      final shapes = ExpressiveThemeData.preset(
-        ExpressiveThemeData.presets.first,
-        Brightness.light,
-      ).shapes;
+      final shapes = testTheme(testThemeIds.first, Brightness.light).shapes;
       for (final key in ExpressiveShapeKey.values) {
         expect(
           radii(shapes.of(key).radiiOn(wide)),
@@ -147,8 +147,8 @@ void main() {
     });
 
     test('top, bottom, start and end keep only their corners', () {
-      final large = ExpressiveThemeData.preset(
-        ExpressiveThemeData.presets.first,
+      final large = testTheme(
+        testThemeIds.first,
         Brightness.light,
       ).shapes.large;
       const l = 16.0;
@@ -165,10 +165,7 @@ void main() {
     });
 
     test('corners clamp to half the shorter side, as Compose clamps', () {
-      final shapes = ExpressiveThemeData.preset(
-        ExpressiveThemeData.presets.first,
-        Brightness.light,
-      ).shapes;
+      final shapes = testTheme(testThemeIds.first, Brightness.light).shapes;
       const small = Rect.fromLTWH(0, 0, 60, 40);
       expect(radii(shapes.extraExtraLarge.radiiOn(small)), <double>[
         20,
@@ -179,10 +176,7 @@ void main() {
     });
 
     test('lerps corner by corner, linear in pixels', () {
-      final shapes = ExpressiveThemeData.preset(
-        ExpressiveThemeData.presets.first,
-        Brightness.light,
-      ).shapes;
+      final shapes = testTheme(testThemeIds.first, Brightness.light).shapes;
       final half =
           ShapeBorder.lerp(shapes.medium, shapes.full, 0.5)!
               as ExpressiveCornerBorder;

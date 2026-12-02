@@ -37,7 +37,7 @@ export 'package:ui_core/ui_core.dart' show RawStyle, RawStyleOf;
 ///
 /// ```dart
 /// LedgerButton(
-///   'Export',
+///   Text('Export'),
 ///   onPressed: export,
 ///   style: LedgerStyle(
 ///     shape: const WidgetStatePropertyAll(StadiumBorder()),
@@ -91,6 +91,46 @@ class LedgerComponentThemes with Diagnosticable {
     this.toast,
     this.dialog,
     this.slip,
+    this.radio,
+    this.select,
+    this.menu,
+    this.tabs,
+    this.sheet,
+    this.sideSheet,
+    this.popover,
+    this.tag,
+    this.pill,
+    this.seal,
+    this.receipt,
+    this.stub,
+    this.figure,
+    this.leader,
+    this.avatar,
+    this.slider,
+    this.progress,
+    this.dataTable,
+    this.calendar,
+    this.topBar,
+    this.navBar,
+    this.disclosure,
+    this.timeline,
+    this.chart,
+    this.emptyState,
+    this.card,
+    this.head,
+    this.row,
+    this.quickActions,
+    this.notice,
+    this.pagination,
+    this.kbd,
+    this.stepper,
+    this.divider,
+    this.media,
+    this.swipeActions,
+    this.scrollbar,
+    this.actionBar,
+    this.carousel,
+    this.fileUpload,
   });
 
   /// `LedgerButton`, the ringed act.
@@ -108,7 +148,7 @@ class LedgerComponentThemes with Diagnosticable {
   /// `LedgerIconButton` and `LedgerBell`.
   final LedgerStyle? iconButton;
 
-  /// Every ruled field line: `LedgerTextField`, `LedgerPasswordField` and `LedgerTextArea`.
+  /// Every ruled field line: `LedgerTextField`, `LedgerPasswordField`, `LedgerTextArea`, `LedgerSearchField` and `LedgerCodeField`.
   final LedgerStyle? textField;
 
   /// `LedgerChip`.
@@ -123,7 +163,7 @@ class LedgerComponentThemes with Diagnosticable {
   /// `LedgerSegmentedControl`'s chosen face.
   final LedgerStyle? segmentedControl;
 
-  /// Each pill of `LedgerToggleGroup`.
+  /// Each pill of `LedgerToggleGroup` and `LedgerFilters`.
   final LedgerStyle? toggleGroup;
 
   /// `LedgerBadge`.
@@ -141,8 +181,128 @@ class LedgerComponentThemes with Diagnosticable {
   /// `LedgerDialog`'s card.
   final LedgerStyle? dialog;
 
-  /// `LedgerSlip`, the paper slip a page's groups sit on.
+  /// `LedgerSlip`, the paper slip a page's groups sit on, and the slips built on it.
   final LedgerStyle? slip;
+
+  /// `LedgerRadio`'s ring.
+  final LedgerStyle? radio;
+
+  /// The line of `LedgerSelect`, `LedgerCombobox` and `LedgerMultiSelect`, over `textField`.
+  final LedgerStyle? select;
+
+  /// The lists a select, a combobox, a menu and the command palette open, and their options.
+  final LedgerStyle? menu;
+
+  /// `LedgerTabs`.
+  final LedgerStyle? tabs;
+
+  /// A bottom sheet's card and head, and `LedgerActionSheet`.
+  final LedgerStyle? sheet;
+
+  /// `LedgerSideSheet`.
+  final LedgerStyle? sideSheet;
+
+  /// `LedgerPopover`'s card.
+  final LedgerStyle? popover;
+
+  /// `LedgerTag`.
+  final LedgerStyle? tag;
+
+  /// `LedgerPill` and `LedgerDateTab`.
+  final LedgerStyle? pill;
+
+  /// `LedgerSeal`, the record's stamp.
+  final LedgerStyle? seal;
+
+  /// `LedgerReceipt`, `LedgerCheque` and their heads and bands.
+  final LedgerStyle? receipt;
+
+  /// `LedgerStub`.
+  final LedgerStyle? stub;
+
+  /// `LedgerFigure`, `LedgerAmount` and the total a statement closes on.
+  final LedgerStyle? figure;
+
+  /// `LedgerLeaderLine` and `LedgerLeaderFill`.
+  final LedgerStyle? leader;
+
+  /// `LedgerAvatar`, `LedgerMonogram` and each face of `LedgerAvatarStack`.
+  final LedgerStyle? avatar;
+
+  /// `LedgerSlider` and `LedgerRangeSlider`.
+  final LedgerStyle? slider;
+
+  /// `LedgerProgressBar`, `LedgerProgressRing`, `LedgerStepProgress` and `LedgerSkeleton`.
+  final LedgerStyle? progress;
+
+  /// `LedgerDataTable`.
+  final LedgerStyle? dataTable;
+
+  /// `LedgerDatePicker`, `LedgerDateRangePicker` and `LedgerWeekStrip`.
+  final LedgerStyle? calendar;
+
+  /// `LedgerTopBar`, `LedgerMasthead`, `LedgerBack` and `LedgerBreadcrumb`.
+  final LedgerStyle? topBar;
+
+  /// `LedgerNavBar`, `LedgerSideBar` and their destinations.
+  final LedgerStyle? navBar;
+
+  /// `LedgerDisclosure`.
+  final LedgerStyle? disclosure;
+
+  /// `LedgerTimeline`.
+  final LedgerStyle? timeline;
+
+  /// Every chart: its plot, its marks and its key.
+  final LedgerStyle? chart;
+
+  /// `LedgerEmptyState`, `LedgerErrorState` and `LedgerLoadingState`.
+  final LedgerStyle? emptyState;
+
+  /// `LedgerCardFace`, `LedgerCardDetails` and the cards a page sets on its paper.
+  final LedgerStyle? card;
+
+  /// A section's head: `LedgerHead`, its `LedgerMoreLink`, `LedgerRecordHead` and `LedgerMonthRule`.
+  final LedgerStyle? head;
+
+  /// A record's rows: `LedgerRow`, `LedgerKeyValue`, the register's and the settings' rows.
+  final LedgerStyle? row;
+
+  /// `LedgerQuickActions`: each way's ring, words and rules.
+  final LedgerStyle? quickActions;
+
+  /// The notes and flags a page sets in its run: `LedgerNoteRow`, `LedgerFlag`, `LedgerFrozenBanner`.
+  final LedgerStyle? notice;
+
+  /// `LedgerPagination` and `LedgerPageDots`.
+  final LedgerStyle? pagination;
+
+  /// `LedgerKbd`.
+  final LedgerStyle? kbd;
+
+  /// `LedgerStepper`: its rings and its sum.
+  final LedgerStyle? stepper;
+
+  /// `LedgerDivider`: its rule and its words.
+  final LedgerStyle? divider;
+
+  /// `LedgerMedia`: its frame, its corners and its caption.
+  final LedgerStyle? media;
+
+  /// `LedgerSwipeActions`: each act's paper, ink, words, glyph and width.
+  final LedgerStyle? swipeActions;
+
+  /// `LedgerScrollArea`: its thumb's ink, thickness and corners, and the area's focus ring.
+  final LedgerStyle? scrollbar;
+
+  /// `LedgerActionBar`: its band's or card's paper, rule, corners, lift, room and height, and its summary's words.
+  final LedgerStyle? actionBar;
+
+  /// `LedgerCarousel`: its slides' corners and room, its height, its focus ring and its arrows' glyphs.
+  final LedgerStyle? carousel;
+
+  /// `LedgerFileUpload`: its drop zone's dashed rule, ink, paper, corners, room, height, words and glyph.
+  final LedgerStyle? fileUpload;
 
   List<LedgerStyle?> get _all => [
     button,
@@ -162,6 +322,46 @@ class LedgerComponentThemes with Diagnosticable {
     toast,
     dialog,
     slip,
+    radio,
+    select,
+    menu,
+    tabs,
+    sheet,
+    sideSheet,
+    popover,
+    tag,
+    pill,
+    seal,
+    receipt,
+    stub,
+    figure,
+    leader,
+    avatar,
+    slider,
+    progress,
+    dataTable,
+    calendar,
+    topBar,
+    navBar,
+    disclosure,
+    timeline,
+    chart,
+    emptyState,
+    card,
+    head,
+    row,
+    quickActions,
+    notice,
+    pagination,
+    kbd,
+    stepper,
+    divider,
+    media,
+    swipeActions,
+    scrollbar,
+    actionBar,
+    carousel,
+    fileUpload,
   ];
 
   static const List<String> _names = [
@@ -182,6 +382,46 @@ class LedgerComponentThemes with Diagnosticable {
     'toast',
     'dialog',
     'slip',
+    'radio',
+    'select',
+    'menu',
+    'tabs',
+    'sheet',
+    'sideSheet',
+    'popover',
+    'tag',
+    'pill',
+    'seal',
+    'receipt',
+    'stub',
+    'figure',
+    'leader',
+    'avatar',
+    'slider',
+    'progress',
+    'dataTable',
+    'calendar',
+    'topBar',
+    'navBar',
+    'disclosure',
+    'timeline',
+    'chart',
+    'emptyState',
+    'card',
+    'head',
+    'row',
+    'quickActions',
+    'notice',
+    'pagination',
+    'kbd',
+    'stepper',
+    'divider',
+    'media',
+    'swipeActions',
+    'scrollbar',
+    'actionBar',
+    'carousel',
+    'fileUpload',
   ];
 
   /// True when no component theme is set.
@@ -206,6 +446,46 @@ class LedgerComponentThemes with Diagnosticable {
     LedgerStyle? toast,
     LedgerStyle? dialog,
     LedgerStyle? slip,
+    LedgerStyle? radio,
+    LedgerStyle? select,
+    LedgerStyle? menu,
+    LedgerStyle? tabs,
+    LedgerStyle? sheet,
+    LedgerStyle? sideSheet,
+    LedgerStyle? popover,
+    LedgerStyle? tag,
+    LedgerStyle? pill,
+    LedgerStyle? seal,
+    LedgerStyle? receipt,
+    LedgerStyle? stub,
+    LedgerStyle? figure,
+    LedgerStyle? leader,
+    LedgerStyle? avatar,
+    LedgerStyle? slider,
+    LedgerStyle? progress,
+    LedgerStyle? dataTable,
+    LedgerStyle? calendar,
+    LedgerStyle? topBar,
+    LedgerStyle? navBar,
+    LedgerStyle? disclosure,
+    LedgerStyle? timeline,
+    LedgerStyle? chart,
+    LedgerStyle? emptyState,
+    LedgerStyle? card,
+    LedgerStyle? head,
+    LedgerStyle? row,
+    LedgerStyle? quickActions,
+    LedgerStyle? notice,
+    LedgerStyle? pagination,
+    LedgerStyle? kbd,
+    LedgerStyle? stepper,
+    LedgerStyle? divider,
+    LedgerStyle? media,
+    LedgerStyle? swipeActions,
+    LedgerStyle? scrollbar,
+    LedgerStyle? actionBar,
+    LedgerStyle? carousel,
+    LedgerStyle? fileUpload,
   }) => LedgerComponentThemes(
     button: button ?? this.button,
     filledButton: filledButton ?? this.filledButton,
@@ -224,7 +504,114 @@ class LedgerComponentThemes with Diagnosticable {
     toast: toast ?? this.toast,
     dialog: dialog ?? this.dialog,
     slip: slip ?? this.slip,
+    radio: radio ?? this.radio,
+    select: select ?? this.select,
+    menu: menu ?? this.menu,
+    tabs: tabs ?? this.tabs,
+    sheet: sheet ?? this.sheet,
+    sideSheet: sideSheet ?? this.sideSheet,
+    popover: popover ?? this.popover,
+    tag: tag ?? this.tag,
+    pill: pill ?? this.pill,
+    seal: seal ?? this.seal,
+    receipt: receipt ?? this.receipt,
+    stub: stub ?? this.stub,
+    figure: figure ?? this.figure,
+    leader: leader ?? this.leader,
+    avatar: avatar ?? this.avatar,
+    slider: slider ?? this.slider,
+    progress: progress ?? this.progress,
+    dataTable: dataTable ?? this.dataTable,
+    calendar: calendar ?? this.calendar,
+    topBar: topBar ?? this.topBar,
+    navBar: navBar ?? this.navBar,
+    disclosure: disclosure ?? this.disclosure,
+    timeline: timeline ?? this.timeline,
+    chart: chart ?? this.chart,
+    emptyState: emptyState ?? this.emptyState,
+    card: card ?? this.card,
+    head: head ?? this.head,
+    row: row ?? this.row,
+    quickActions: quickActions ?? this.quickActions,
+    notice: notice ?? this.notice,
+    pagination: pagination ?? this.pagination,
+    kbd: kbd ?? this.kbd,
+    stepper: stepper ?? this.stepper,
+    divider: divider ?? this.divider,
+    media: media ?? this.media,
+    swipeActions: swipeActions ?? this.swipeActions,
+    scrollbar: scrollbar ?? this.scrollbar,
+    actionBar: actionBar ?? this.actionBar,
+    carousel: carousel ?? this.carousel,
+    fileUpload: fileUpload ?? this.fileUpload,
   );
+
+  /// This with [other]'s themes over it, slot by slot: a slot [other] sets
+  /// wins, one it leaves null keeps this one's.
+  LedgerComponentThemes merge(LedgerComponentThemes? other) {
+    if (other == null || other.isEmpty) return this;
+    LedgerStyle? m(LedgerStyle? mine, LedgerStyle? theirs) =>
+        theirs == null ? mine : theirs.merge(mine);
+    return LedgerComponentThemes(
+      button: m(button, other.button),
+      filledButton: m(filledButton, other.filledButton),
+      inkButton: m(inkButton, other.inkButton),
+      textButton: m(textButton, other.textButton),
+      iconButton: m(iconButton, other.iconButton),
+      textField: m(textField, other.textField),
+      chip: m(chip, other.chip),
+      checkbox: m(checkbox, other.checkbox),
+      switchTheme: m(switchTheme, other.switchTheme),
+      segmentedControl: m(segmentedControl, other.segmentedControl),
+      toggleGroup: m(toggleGroup, other.toggleGroup),
+      badge: m(badge, other.badge),
+      banner: m(banner, other.banner),
+      tooltip: m(tooltip, other.tooltip),
+      toast: m(toast, other.toast),
+      dialog: m(dialog, other.dialog),
+      slip: m(slip, other.slip),
+      radio: m(radio, other.radio),
+      select: m(select, other.select),
+      menu: m(menu, other.menu),
+      tabs: m(tabs, other.tabs),
+      sheet: m(sheet, other.sheet),
+      sideSheet: m(sideSheet, other.sideSheet),
+      popover: m(popover, other.popover),
+      tag: m(tag, other.tag),
+      pill: m(pill, other.pill),
+      seal: m(seal, other.seal),
+      receipt: m(receipt, other.receipt),
+      stub: m(stub, other.stub),
+      figure: m(figure, other.figure),
+      leader: m(leader, other.leader),
+      avatar: m(avatar, other.avatar),
+      slider: m(slider, other.slider),
+      progress: m(progress, other.progress),
+      dataTable: m(dataTable, other.dataTable),
+      calendar: m(calendar, other.calendar),
+      topBar: m(topBar, other.topBar),
+      navBar: m(navBar, other.navBar),
+      disclosure: m(disclosure, other.disclosure),
+      timeline: m(timeline, other.timeline),
+      chart: m(chart, other.chart),
+      emptyState: m(emptyState, other.emptyState),
+      card: m(card, other.card),
+      head: m(head, other.head),
+      row: m(row, other.row),
+      quickActions: m(quickActions, other.quickActions),
+      notice: m(notice, other.notice),
+      pagination: m(pagination, other.pagination),
+      kbd: m(kbd, other.kbd),
+      stepper: m(stepper, other.stepper),
+      divider: m(divider, other.divider),
+      media: m(media, other.media),
+      swipeActions: m(swipeActions, other.swipeActions),
+      scrollbar: m(scrollbar, other.scrollbar),
+      actionBar: m(actionBar, other.actionBar),
+      carousel: m(carousel, other.carousel),
+      fileUpload: m(fileUpload, other.fileUpload),
+    );
+  }
 
   /// Between [a] and [b], theme by theme.
   static LedgerComponentThemes lerp(
@@ -253,6 +640,46 @@ class LedgerComponentThemes with Diagnosticable {
       toast: l(a.toast, b.toast),
       dialog: l(a.dialog, b.dialog),
       slip: l(a.slip, b.slip),
+      radio: l(a.radio, b.radio),
+      select: l(a.select, b.select),
+      menu: l(a.menu, b.menu),
+      tabs: l(a.tabs, b.tabs),
+      sheet: l(a.sheet, b.sheet),
+      sideSheet: l(a.sideSheet, b.sideSheet),
+      popover: l(a.popover, b.popover),
+      tag: l(a.tag, b.tag),
+      pill: l(a.pill, b.pill),
+      seal: l(a.seal, b.seal),
+      receipt: l(a.receipt, b.receipt),
+      stub: l(a.stub, b.stub),
+      figure: l(a.figure, b.figure),
+      leader: l(a.leader, b.leader),
+      avatar: l(a.avatar, b.avatar),
+      slider: l(a.slider, b.slider),
+      progress: l(a.progress, b.progress),
+      dataTable: l(a.dataTable, b.dataTable),
+      calendar: l(a.calendar, b.calendar),
+      topBar: l(a.topBar, b.topBar),
+      navBar: l(a.navBar, b.navBar),
+      disclosure: l(a.disclosure, b.disclosure),
+      timeline: l(a.timeline, b.timeline),
+      chart: l(a.chart, b.chart),
+      emptyState: l(a.emptyState, b.emptyState),
+      card: l(a.card, b.card),
+      head: l(a.head, b.head),
+      row: l(a.row, b.row),
+      quickActions: l(a.quickActions, b.quickActions),
+      notice: l(a.notice, b.notice),
+      pagination: l(a.pagination, b.pagination),
+      kbd: l(a.kbd, b.kbd),
+      stepper: l(a.stepper, b.stepper),
+      divider: l(a.divider, b.divider),
+      media: l(a.media, b.media),
+      swipeActions: l(a.swipeActions, b.swipeActions),
+      scrollbar: l(a.scrollbar, b.scrollbar),
+      actionBar: l(a.actionBar, b.actionBar),
+      carousel: l(a.carousel, b.carousel),
+      fileUpload: l(a.fileUpload, b.fileUpload),
     );
   }
 

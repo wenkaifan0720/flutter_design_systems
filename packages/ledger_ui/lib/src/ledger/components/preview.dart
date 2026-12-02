@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/host.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/side_inset.dart';
+import '../parts/side_inset.dart';
 import '../theme.dart';
 import 'host.dart';
 import 'nav_bar.dart';
@@ -14,7 +14,7 @@ import 'sheet_page.dart';
 import 'side_bar.dart';
 import 'top_bar.dart';
 
-export 'package:ui_core/host.dart' show PreviewPlatform, RoutePresentation;
+export 'package:ui_core/host.dart' show PreviewPlatform, RawRoutePresentation;
 export 'package:ui_core/host.dart' show PreviewDevice, PreviewPlatformDevice;
 
 /// A runtime [NavTab] as one of Ledger's places, keeping the [ground] its
@@ -22,13 +22,16 @@ export 'package:ui_core/host.dart' show PreviewDevice, PreviewPlatformDevice;
 /// ground ([LedgerMediaGround]).
 class LedgerTabItem extends LedgerNavItem {
   /// The place [tab] asks for.
-  LedgerTabItem(this.tab) : super(tab.icon, tab.label, tab.key);
+  LedgerTabItem(this.tab) : super(Icon(tab.icon), tab.label, key: tab.key);
 
   /// The runtime's tab.
   final NavTab tab;
 
   @override
-  IconData? get selectedIcon => tab.selectedIcon;
+  Widget? get selectedIcon => switch (tab.selectedIcon) {
+    final IconData glyph => Icon(glyph),
+    null => null,
+  };
 
   /// What its page stands on: the surface or media.
   ChromeGround get ground => tab.ground;
@@ -70,11 +73,12 @@ enum LedgerPresentation {
 /// [brightness], so the page's behaviour follows that platform.
 ///
 /// ```dart
-/// LedgerPreview(presentation: LedgerPresentation.pushed, child: const AccountPage())
+/// LedgerPreview(currency: 'EUR', presentation: LedgerPresentation.pushed, child: const AccountPage())
 /// ```
 class LedgerPreview extends StatelessWidget {
   /// A preview of [child], standing as [presentation] says.
   const LedgerPreview({
+    required this.currency,
     required this.child,
     this.theme,
     this.darkTheme,
@@ -95,6 +99,10 @@ class LedgerPreview extends StatelessWidget {
 
   /// The page previewed.
   final Widget child;
+
+  /// The app's currency, an ISO 4217 code: the preview's host's
+  /// ([LedgerHost.currency]).
+  final String currency;
 
   /// The light and dark themes; null is the default preset's.
   final LedgerThemeData? theme;
@@ -175,6 +183,7 @@ class LedgerPreview extends StatelessWidget {
           defaultValue: null,
         ),
       )
+      ..add(StringProperty('currency', currency))
       ..add(StringProperty('brand', brand, defaultValue: null))
       ..add(FlagProperty('drawer', value: drawer, ifTrue: 'drawer'))
       ..add(FlagProperty('fullScreen', value: fullScreen, ifTrue: 'fullScreen'))
@@ -204,6 +213,7 @@ class LedgerPreview extends StatelessWidget {
         title: brand ?? '',
         debugShowCheckedModeBanner: false,
         builder: (context, app) => LedgerHost(
+          currency: currency,
           theme: theme,
           darkTheme: darkTheme,
           brightness: brightness,
@@ -364,13 +374,15 @@ class _Beside extends StatelessWidget {
       // An isolated page cannot switch roots; the sidebar stays put.
       onDestinationSelected: (_) {},
       action: action,
-      brand: brand,
+      brand: switch (brand) {
+        final name? => Text(name),
+        null => null,
+      },
       profileSelected: switch (location) {
         final at? =>
           LedgerAccountScope.maybeOf(context)?.showsProfile(at) ?? false,
         null => false,
       },
-      solid: media,
     );
     return Stack(
       fit: StackFit.expand,

@@ -36,7 +36,7 @@ part of '../alignment.dart';
 /// then:
 ///
 /// ```dart
-/// const DesignOverlayCheck(look: 'Comic')
+/// const DesignOverlayCheck(look: 'Mine')
 ///     .check(tester.element(find.byType(TaskForm)))
 ///     .verify();
 /// ```
@@ -53,7 +53,7 @@ class DesignOverlayCheck {
   final double tolerance;
 
   /// Checks every overlay open in the app [context] is in.
-  DesignAlignmentReport check(BuildContext context) {
+  DesignReport check(BuildContext context) {
     final found = <String>[];
     final reader = _DrawnReader(null, null, _markedFaces(context));
     final clips = DesignClipCheck(look: look, tolerance: tolerance);
@@ -142,7 +142,7 @@ class DesignOverlayCheck {
 
     scrollables(top);
     visit(top);
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 
   // What is needless about [view]'s scroll in the overlay [surface] (the

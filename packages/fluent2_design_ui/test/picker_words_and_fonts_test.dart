@@ -5,7 +5,6 @@
 // theme's fontFamilyFallback reaches every step of the type ramp (a typeface of the app's own too), the host's default
 // words and a part's words.
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
@@ -14,7 +13,7 @@ class _Slanted extends Fluent2Typeface {
   const _Slanted();
 
   @override
-  TextStyle style(double size, double line, int weight, Color color) => super
+  TextStyle style(double size, double line, int weight, Color? color) => super
       .style(size, line, weight, color)
       .copyWith(fontStyle: FontStyle.italic, fontFamilyFallback: const ['Own']);
 }
@@ -74,7 +73,10 @@ Future<void> _pump(
 
 Widget _opens(Future<Object?> Function(BuildContext context) open) => Center(
   child: Builder(
-    builder: (context) => Fluent2Button('Open', onPressed: () => open(context)),
+    builder: (context) => Fluent2Button(
+      onPressed: () => open(context),
+      child: const Text('Open'),
+    ),
   ),
 );
 
@@ -256,7 +258,9 @@ void main() {
         Builder(
           builder: (context) {
             page = context;
-            return Center(child: Fluent2Button('Save', onPressed: () {}));
+            return Center(
+              child: Fluent2Button(onPressed: () {}, child: const Text('Save')),
+            );
           },
         ),
         theme: theme,

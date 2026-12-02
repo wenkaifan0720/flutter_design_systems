@@ -44,7 +44,7 @@ void main() {
                         child: TermTextField(
                           controller: words,
                           labelText: 'search tasks',
-                          prompt: '/',
+                          prompt: const Text('/'),
                           autofocus: true,
                         ),
                       ),

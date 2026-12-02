@@ -3,7 +3,6 @@
 // size, its glyph and its words where they stood live, so a key going out of use never shifts its row.
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -104,18 +103,24 @@ void main() {
     for (final (name, live, off) in [
       (
         'filled key',
-        NeumorphicButton.filled('Start a timer', onPressed: () {}),
-        const NeumorphicButton.filled('Start a timer', onPressed: null),
+        NeumorphicButton.filled(
+          onPressed: () {},
+          child: const Text('Start a timer'),
+        ),
+        const NeumorphicButton.filled(
+          onPressed: null,
+          child: Text('Start a timer'),
+        ),
       ),
       (
         'filled cap',
         NeumorphicRoundButton.filled(
-          NeumorphicGlyphs.play,
+          const Icon(NeumorphicGlyphs.play),
           semanticLabel: 'Start',
           onPressed: () {},
         ),
         const NeumorphicRoundButton.filled(
-          NeumorphicGlyphs.play,
+          Icon(NeumorphicGlyphs.play),
           semanticLabel: 'Start',
           onPressed: null,
         ),
@@ -178,10 +183,10 @@ void main() {
             (tester) => _sameLayout(
               tester,
               (onPressed) => NeumorphicButton.filled(
-                'Start a timer',
-                icon: icon,
+                icon: Icon(icon),
                 size: size,
                 onPressed: onPressed,
+                child: const Text('Start a timer'),
               ),
               textScale: textScale,
             ),
@@ -194,10 +199,10 @@ void main() {
       (tester) => _sameLayout(
         tester,
         (onPressed) => NeumorphicButton.filled(
-          'Start a timer for the second rise',
-          icon: NeumorphicGlyphs.play,
+          icon: const Icon(NeumorphicGlyphs.play),
           size: NeumorphicButtonSize.small,
           onPressed: onPressed,
+          child: const Text('Start a timer for the second rise'),
         ),
         textScale: 2,
         width: 320,
@@ -209,7 +214,7 @@ void main() {
         (tester) => _sameLayout(
           tester,
           (onPressed) => NeumorphicRoundButton.filled(
-            NeumorphicGlyphs.play,
+            const Icon(NeumorphicGlyphs.play),
             semanticLabel: 'Start',
             size: size,
             onPressed: onPressed,

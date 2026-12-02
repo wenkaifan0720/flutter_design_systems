@@ -11,8 +11,7 @@ import 'package:ui_core/ui_core.dart';
 import '../color.dart';
 import '../component_themes.dart';
 import '../elevation.dart';
-import '../icons.dart';
-import '../internal/cap_label.dart';
+import '../parts/cap_label.dart';
 import '../internal/tokens/assist_chip_tokens.g.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../internal/tokens/chips_tokens.g.dart';
@@ -23,9 +22,12 @@ import '../internal/tokens/suggestion_chip_tokens.g.dart';
 import '../motion.dart';
 import '../spacing.dart';
 import '../states.dart';
-import '../internal/styled_content.dart';
+import '../parts/styled_content.dart';
 import '../strings.dart';
 import '../theme.dart';
+import '../parts/slots.dart';
+
+import '../glyphs.dart';
 
 /// Nothing: the fill of a container Compose leaves `Color.Transparent`.
 const Color _clear = expressiveTransparent;
@@ -54,7 +56,7 @@ enum _ChipKind { assist, filter, input, suggestion }
 /// [RawTapTargets.floorOn]).
 ///
 /// ```dart
-/// ExpressiveChip('Vegetarian', selected: veg, onPressed: () => setState(() => veg = !veg))
+/// ExpressiveChip(const Text('Vegetarian'), selected: veg, onPressed: () => setState(() => veg = !veg))
 /// ```
 class ExpressiveChip extends StatelessWidget {
   /// A chip labelled [label]: an input chip with [onDeleted], a filter chip
@@ -159,12 +161,14 @@ class ExpressiveChip extends StatelessWidget {
        morph = false;
 
   /// Stateful visual overrides before the chip theme.
+  ///
+  /// Reads every slot.
   final ExpressiveComponentThemeData? style;
 
   final _ChipKind _kind;
 
   /// The chip's text, one line.
-  final String label;
+  final Widget label;
 
   /// What a tap does; a filter chip's flips its selection. The chip is out
   /// of use when null.
@@ -175,10 +179,10 @@ class ExpressiveChip extends StatelessWidget {
 
   /// The leading glyph (a filter chip shows the check in its place while
   /// selected).
-  final IconData? icon;
+  final Widget? icon;
 
   /// The trailing glyph (assist and filter: a dropdown arrow, say).
-  final IconData? trailingIcon;
+  final Widget? trailingIcon;
 
   /// An input chip's avatar, clipped to a 24dp circle; wins over [icon].
   final Widget? avatar;
@@ -270,11 +274,11 @@ class ExpressiveChip extends StatelessWidget {
           );
         } else {
           final glyph = _kind == _ChipKind.filter && selected
-              ? ExpressiveSymbols.check
+              ? const ExpressiveGlyph(RawGlyph.check)
               : icon;
           leading = glyph == null
               ? null
-              : Icon(
+              : expressivePlainIconSlot(
                   glyph,
                   size: scoped.iconSize?.resolve(states) ?? s.iconSize,
                   color: s.leadingColor,
@@ -282,16 +286,16 @@ class ExpressiveChip extends StatelessWidget {
         }
         Widget? trailing;
         if (_kind == _ChipKind.input && onDeleted != null) {
-          trailing = Icon(
-            ExpressiveSymbols.close,
+          trailing = ExpressiveGlyph(
+            RawGlyph.close,
             size:
                 scoped.iconSize?.resolve(states) ??
                 InputChipTokens.trailingIconSize,
             color: s.trailingColor,
           );
         } else if (trailingIcon != null) {
-          trailing = Icon(
-            trailingIcon,
+          trailing = expressivePlainIconSlot(
+            trailingIcon!,
             size: scoped.iconSize?.resolve(states) ?? s.iconSize,
             color: s.trailingColor,
           );
@@ -314,7 +318,7 @@ class ExpressiveChip extends StatelessWidget {
         }
 
         final text = expressiveFaceLabel(
-          Text(
+          expressiveTextSlot(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -424,7 +428,11 @@ class ExpressiveChip extends StatelessWidget {
         // A chip that only removes (a multi-select's tag) is its words, not
         // a control: they join the node round it (the tag's, with its
         // Remove action), not a disabled button of their own.
-        ? Semantics(label: label, excludeSemantics: true, child: chip)
+        ? Semantics(
+            label: expressiveSlotText(label),
+            excludeSemantics: true,
+            child: chip,
+          )
         : chip;
     return _InputChipFace(
       child: Stack(
@@ -439,7 +447,7 @@ class ExpressiveChip extends StatelessWidget {
             width: removeWidth,
             child: _RemoveTarget(
               label: deleteLabel,
-              chipLabel: label,
+              chipLabel: expressiveSlotText(label) ?? '',
               onDeleted: enabled ? onDeleted : null,
             ),
           ),
@@ -725,12 +733,12 @@ class ExpressiveChip extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onPressed', onPressed))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
-      ..add(DiagnosticsProperty<IconData?>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
-        DiagnosticsProperty<IconData?>(
+        DiagnosticsProperty<Widget>(
           'trailingIcon',
           trailingIcon,
           defaultValue: null,
@@ -977,7 +985,7 @@ class _RenderSemanticsEndCut extends RenderProxyBox {
 /// to [padding], inside the scroll.
 ///
 /// ```dart
-/// ExpressiveChipRow(children: [ExpressiveChip('Open now', selected: open, onPressed: () => setState(() => open = !open))])
+/// ExpressiveChipRow(children: [ExpressiveChip(const Text('Open now'), selected: open, onPressed: () => setState(() => open = !open))])
 /// ```
 class ExpressiveChipRow extends StatelessWidget {
   /// A row of chip [children], flowing onto more lines or, when [scrollable], scrolling sideways.

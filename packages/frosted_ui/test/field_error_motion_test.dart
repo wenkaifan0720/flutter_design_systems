@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/src/frosted/internal/well.dart';
+import 'package:frosted_ui/src/frosted/parts/well.dart';
 
 const _below = ValueKey('below');
 const _message = 'Enter the title';
@@ -183,8 +183,8 @@ void main() {
       errorText: error,
       onChanged: (_) {},
       options: const [
-        FrostedRadio('standard', 'Standard'),
-        FrostedRadio('express', 'Express'),
+        FrostedRadio('standard', Text('Standard')),
+        FrostedRadio('express', Text('Express')),
       ],
     );
     await t.pumpWidget(_stage(group(null)));

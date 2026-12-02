@@ -5,7 +5,6 @@
 // are each sentence's own, measured from the bundled Bangers' outlines.
 import 'dart:ui' show BoxHeightStyle;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';

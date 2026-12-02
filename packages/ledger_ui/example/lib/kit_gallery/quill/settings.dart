@@ -6,7 +6,6 @@
 /// in and this device's settings remain.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -79,16 +78,16 @@ class _QuillSettingsState extends State<QuillSettings> {
 
     final profile = LedgerSection(
       head: LedgerHead(
-        context.say('Profile'),
-        note: prefs.signedIn ? context.say('Since Mar 2023') : null,
+        Text(context.say('Profile')),
+        note: prefs.signedIn ? Text(context.say('Since Mar 2023')) : null,
       ),
       child: !prefs.signedIn
           ? const QuillSignedOut()
           : LedgerRows(
               children: [
                 LedgerSettingRow(
-                  title: context.say('Name'),
-                  value: name,
+                  title: Text(context.say('Name')),
+                  value: Text(name),
                   onTap: () => _edit(
                     'Name',
                     name,
@@ -96,8 +95,8 @@ class _QuillSettingsState extends State<QuillSettings> {
                   ),
                 ),
                 LedgerSettingRow(
-                  title: context.say('Email'),
-                  value: prefs.email,
+                  title: Text(context.say('Email')),
+                  value: Text(prefs.email),
                   onTap: () => _edit(
                     'Email',
                     prefs.email,
@@ -105,8 +104,8 @@ class _QuillSettingsState extends State<QuillSettings> {
                   ),
                 ),
                 LedgerSettingRow(
-                  title: context.say('Phone'),
-                  value: prefs.phone,
+                  title: Text(context.say('Phone')),
+                  value: Text(prefs.phone),
                   onTap: () => _edit(
                     'Phone',
                     prefs.phone,
@@ -119,16 +118,16 @@ class _QuillSettingsState extends State<QuillSettings> {
 
     final alerts = LedgerSection(
       head: LedgerHead(
-        context.say('Alerts'),
-        note: context.say('What Quill tells you'),
+        Text(context.say('Alerts')),
+        note: Text(context.say('What Quill tells you')),
       ),
       child: LedgerRows(
         children: [
           for (final a in kitAlerts)
             LedgerToggleRow(
-              icon: a.icon,
-              title: context.say(a.label),
-              subtitle: context.say(a.sub),
+              icon: Icon(a.icon),
+              title: Text(context.say(a.label)),
+              subtitle: Text(context.say(a.sub)),
               value: prefs.alerts[a.label] ?? false,
               onChanged: (v) => prefs.update((p) => p.alerts[a.label] = v),
             ),
@@ -141,9 +140,9 @@ class _QuillSettingsState extends State<QuillSettings> {
     final currency = LedgerRows(
       children: [
         LedgerSettingRow(
-          title: context.say('Currency'),
-          value: context.say('US dollar'),
-          subtitle: context.say('Accounts are kept in dollars'),
+          title: Text(context.say('Currency')),
+          value: Text(context.say('US dollar')),
+          subtitle: Text(context.say('Accounts are kept in dollars')),
         ),
       ],
     );
@@ -177,11 +176,11 @@ class _QuillSettingsState extends State<QuillSettings> {
       ],
       onChanged: (v) => prefs.update((p) => p.density = v),
     );
-    const fieldGap = LedgerGap(LedgerSpacing.s24);
+    const fieldGap = SizedBox.square(dimension: LedgerSpacing.s24);
     final preferences = LedgerSection(
       head: LedgerHead(
-        context.say('Preferences'),
-        note: context.say('This device'),
+        Text(context.say('Preferences')),
+        note: Text(context.say('This device')),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -211,8 +210,8 @@ class _QuillSettingsState extends State<QuillSettings> {
 
     final appearance = LedgerSection(
       head: LedgerHead(
-        context.say('Appearance'),
-        note: context.say('Paper and ink'),
+        Text(context.say('Appearance')),
+        note: Text(context.say('Paper and ink')),
       ),
       // One choice, one Tab stop: the arrows move and choose.
       child: RadioGroup<QuillAppearance>(
@@ -220,18 +219,18 @@ class _QuillSettingsState extends State<QuillSettings> {
         onChanged: (v) {
           if (v != null) prefs.update((p) => p.appearance = v);
         },
-        child: RadioGroupKeyboardFix<QuillAppearance>(
+        child: RawRadioGroupTraversal<QuillAppearance>(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final value in QuillAppearance.values)
                 LedgerRadio<QuillAppearance>(
                   value: value,
-                  label: switch (value) {
+                  label: Text(switch (value) {
                     QuillAppearance.light => context.say('Light'),
                     QuillAppearance.dark => context.say('Dark'),
                     QuillAppearance.system => context.say('As the system is'),
-                  },
+                  }),
                 ),
             ],
           ),
@@ -241,13 +240,15 @@ class _QuillSettingsState extends State<QuillSettings> {
 
     final reading = LedgerSection(
       head: LedgerHead(
-        context.say('Reading'),
-        note: context.say('Which way the pages run'),
+        Text(context.say('Reading')),
+        note: Text(context.say('Which way the pages run')),
       ),
       child: LedgerToggleRow(
-        icon: LucideIcons.arrowRightLeft,
-        title: context.say('Right to left'),
-        subtitle: context.say('The pages mirrored, as Arabic and Hebrew read'),
+        icon: const Icon(LucideIcons.arrowRightLeft),
+        title: Text(context.say('Right to left')),
+        subtitle: Text(
+          context.say('The pages mirrored, as Arabic and Hebrew read'),
+        ),
         value: prefs.direction == TextDirection.rtl,
         onChanged: (on) => prefs.update(
           (p) => p.direction = on ? TextDirection.rtl : TextDirection.ltr,
@@ -261,18 +262,18 @@ class _QuillSettingsState extends State<QuillSettings> {
     final signOut = Align(
       alignment: AlignmentDirectional.centerStart,
       child: LedgerButton(
-        context.say('Sign out'),
+        Text(context.say('Sign out')),
         isDestructiveAction: true,
         expand: !paired,
         onPressed: _signOut,
       ),
     );
 
-    const gap = LedgerGap(LedgerSpacing.s40);
+    const gap = SizedBox.square(dimension: LedgerSpacing.s40);
     return LedgerScreen(
       topBar: LedgerTopBar(
-        title: context.say('Settings'),
-        meta: context.say('Quill 1.0'),
+        title: Text(context.say('Settings')),
+        meta: Text(context.say('Quill 1.0')),
       ),
       body: wide
           ? Row(

@@ -1,12 +1,11 @@
-// Shelf, a reading list built on Terminal: one app you can copy. TermHost
-// over MaterialApp (by day, by night or as the device is, in any of
-// Terminal's six palettes), TermScaffold.branches with three places (a
+// Shelf, a reading list built on Terminal: one app you can copy. TermApp
+// (by day, by night or as the device is, in Terminal's palette or Shelf's
+// own), TermScaffold.branches with three places (a
 // window list along a phone's foot, a rail from 600 wide, the side pane from
 // 1100), each keeping its own screens; the list of books with a pushed
 // screen for each, a form that checks its answers, a question popped with
 // its answer, and the settings. Terminal's gallery, every part on a page of
 // its own, is lib/gallery.dart: `flutter run -t lib/gallery.dart`.
-import 'package:material_ui/material_ui.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 Future<void> main() async {
@@ -15,6 +14,21 @@ Future<void> main() async {
   await termLoadFonts();
   runApp(ShelfApp(shelf: Shelf.sample()));
 }
+
+/// Shelf's own palette: a forest green accent on Terminal's screens, by day
+/// and by night ([TermThemeData.fromPalette] draws it as given).
+const RawNamedPalette forest = RawNamedPalette(
+  id: 'forest',
+  label: 'forest',
+  swatches: [Color(0xFF1F6B3A), Color(0xFFF6F3EB)],
+  darkSwatches: [Color(0xFF8BD6A4), Color(0xFF0E1013)],
+);
+
+/// The palettes the settings offer: Terminal's and Shelf's own.
+const List<RawNamedPalette> shelfPalettes = [
+  TermThemeData.defaultPalette,
+  forest,
+];
 
 /// The app: Terminal over the whole of it, in the reader's appearance and
 /// palette.
@@ -28,22 +42,14 @@ class ShelfApp extends StatelessWidget {
     shelf: shelf,
     child: ListenableBuilder(
       listenable: shelf,
-      builder: (context, _) => MaterialApp(
+      builder: (context, _) => TermApp(
         title: 'Shelf',
         debugShowCheckedModeBanner: false,
-        // The README's delegates: Flutter's from material_ui, ui_core's and
-        // Terminal's own.
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          RawWidgetsLocalizations.delegate,
-          TermLocalizations.delegate,
-        ],
-        supportedLocales: const [Locale('en'), Locale('ar'), Locale('de')],
-        builder: (context, child) => TermHost(
-          brightness: shelf.appearance.brightness,
-          palette: shelf.palette,
-          child: child!,
-        ),
+        brightness: shelf.appearance.brightness,
+        palette: shelf.palette,
+        // TermApp brings ui_core's words and Terminal's; Terminal speaks
+        // these three.
+        supportedLocales: TermLocalizations.supportedLocales,
         home: const ShelfShell(),
       ),
     ),
@@ -66,16 +72,16 @@ class _ShelfShellState extends State<ShelfShell> {
   Widget build(BuildContext context) {
     final shelf = ShelfScope.of(context);
     return TermScaffold.branches(
-      title: 'shelf',
+      title: Text('shelf'),
       destinations: const [
-        TermNavigationDestination(label: 'books', glyph: '≡'),
-        TermNavigationDestination(label: 'add', glyph: '+'),
-        TermNavigationDestination(label: 'settings', glyph: '~'),
+        TermNavigationDestination(label: Text('books'), glyph: Text('≡')),
+        TermNavigationDestination(label: Text('add'), glyph: Text('+')),
+        TermNavigationDestination(label: Text('settings'), glyph: Text('~')),
       ],
       selectedIndex: _place,
       onDestinationSelected: (place) => setState(() => _place = place),
       statusLine: TermStatusLine(
-        mode: 'SHELF',
+        mode: Text('SHELF'),
         segments: [
           TermStatusSegment('${shelf.books.length} books'),
           TermStatusSegment('${shelf.finished} done'),
@@ -99,33 +105,87 @@ class BooksScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final shelf = ShelfScope.of(context);
     final books = shelf.books;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Where there is room for both, the list keeps its column and the
+        // open book's form stands beside it; on a phone a row pushes the
+        // book's screen.
+        final split = books.isNotEmpty && constraints.maxWidth >= splitWidth;
+        final open = !split
+            ? null
+            : shelf.byId(shelf.selected ?? '') ?? books.first;
+        final list = _list(context, shelf, books, open);
+        if (open == null) return list;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(width: listWidth, child: list),
+            Expanded(
+              child: TermScreen(
+                maxCols: TermScreen.formCols,
+                title: Text(open.title),
+                subtitle: Text('books'),
+                body: BookForm(
+                  key: ValueKey(open.id),
+                  saveLabel: 'save',
+                  initial: open,
+                  cancellable: true,
+                  onSaved: (changed) {
+                    shelf.put(changed);
+                    showTermToast(
+                      context,
+                      message: 'saved “${changed.title}”',
+                      tone: TermTone.success,
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// The width from which the list and the open book stand side by side.
+  static const double splitWidth = 720;
+
+  /// The list's column beside the open book.
+  static const double listWidth = 440;
+
+  Widget _list(
+    BuildContext context,
+    Shelf shelf,
+    List<Book> books,
+    Book? open,
+  ) {
     final grid = context.termGrid;
     return TermScreen(
       maxCols: TermScreen.formCols,
-      title: 'books',
+      title: Text('books'),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: grid.lineHeight,
         children: [
           TermPane(
-            title: 'reading goal',
+            title: Text('reading goal'),
             child: TermMeter(
-              label: '2026',
+              label: Text('2026'),
               value: (shelf.finished / shelf.goal).clamp(0.0, 1.0),
-              reading: '${shelf.finished} of ${shelf.goal} done',
+              reading: Text('${shelf.finished} of ${shelf.goal} done'),
               high: 2,
               full: 2,
             ),
           ),
           if (books.isEmpty)
             const TermEmptyState(
-              title: 'no books',
-              message: 'books you add show here',
+              title: Text('no books'),
+              message: Text('books you add show here'),
             )
           else
             TermPane.list(
-              title: 'books',
-              trailing: '${books.length}',
+              title: Text('books'),
+              trailing: Text('${books.length}'),
               children: [
                 for (final book in books)
                   TermListTile(
@@ -134,15 +194,18 @@ class BooksScreen extends StatelessWidget {
                     title: Text(book.title),
                     subtitle: Text(book.byline),
                     trailing: Text(book.status.label),
+                    selected: book.id == open?.id,
                     // A screen pushed on the books place: the rail or the
                     // side pane stays beside it.
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (context) => BookScreen(id: book.id),
-                      ),
-                    ),
+                    onTap: open != null
+                        ? () => shelf.select(book.id)
+                        : () => Navigator.of(context).push(
+                            TermPageRoute<void>(
+                              builder: (context) => BookScreen(id: book.id),
+                            ),
+                          ),
                     action: TermIconButton(
-                      glyph: '×',
+                      glyph: Text('×'),
                       semanticLabel: 'delete ${book.title}',
                       onPressed: () => deleteBook(context, book),
                     ),
@@ -168,11 +231,11 @@ class BookScreen extends StatelessWidget {
     if (book == null) return const SizedBox.shrink();
     final grid = context.termGrid;
     void edit() => Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      TermPageRoute<void>(
         builder: (context) => TermScreen(
           maxCols: TermScreen.formCols,
-          title: 'edit book',
-          subtitle: 'books › ${book.title}',
+          title: Text('edit book'),
+          subtitle: Text('books › ${book.title}'),
           body: BookForm(
             saveLabel: 'save',
             initial: book,
@@ -186,14 +249,14 @@ class BookScreen extends StatelessWidget {
     );
     return TermScreen(
       maxCols: TermScreen.formCols,
-      title: book.title,
-      subtitle: 'books',
+      title: Text(book.title),
+      subtitle: Text('books'),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: grid.lineHeight,
         children: [
           TermPane(
-            title: 'details',
+            title: Text('details'),
             child: TermDescriptionList(
               items: [
                 ('author', book.author.isEmpty ? 'not given' : book.author),
@@ -209,9 +272,9 @@ class BookScreen extends StatelessWidget {
           ),
           TermButtonGroup(
             children: [
-              TermButton.filled(label: 'edit', onPressed: edit),
+              TermButton.filled(label: Text('edit'), onPressed: edit),
               TermButton(
-                label: 'delete',
+                label: Text('delete'),
                 isDestructiveAction: true,
                 onPressed: () async {
                   if (await deleteBook(context, book) && context.mounted) {
@@ -233,8 +296,8 @@ Future<bool> deleteBook(BuildContext context, Book book) async {
   final shelf = ShelfScope.read(context);
   final delete = await showTermConfirmDialog(
     context: context,
-    title: 'delete book',
-    message: '“${book.title}” comes off your list. this can’t be undone.',
+    title: Text('delete book'),
+    message: Text('“${book.title}” comes off your list. this can’t be undone.'),
     confirmLabel: 'delete',
     cancelLabel: 'keep',
     isDestructiveAction: true,
@@ -242,7 +305,7 @@ Future<bool> deleteBook(BuildContext context, Book book) async {
   if (delete != true) return false;
   shelf.remove(book.id);
   if (context.mounted) {
-    TermToaster.show(context, message: 'deleted “${book.title}”');
+    showTermToast(context, message: 'deleted “${book.title}”');
   }
   return true;
 }
@@ -257,12 +320,12 @@ class AddBookScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TermScreen(
     maxCols: TermScreen.formCols,
-    title: 'add a book',
+    title: Text('add a book'),
     body: BookForm(
       saveLabel: 'save book',
       onSaved: (book) {
         ShelfScope.read(context).put(book);
-        TermToaster.show(
+        showTermToast(
           context,
           message: 'added “${book.title}”',
           tone: TermTone.success,
@@ -281,6 +344,7 @@ class BookForm extends StatefulWidget {
     required this.saveLabel,
     required this.onSaved,
     this.initial,
+    this.cancellable = false,
   });
 
   final String saveLabel;
@@ -290,6 +354,10 @@ class BookForm extends StatefulWidget {
 
   /// The book being changed; null for a new one.
   final Book? initial;
+
+  /// Whether a cancel stands beside save, putting every answer back to the
+  /// book as saved.
+  final bool cancellable;
 
   @override
   State<BookForm> createState() => _BookFormState();
@@ -336,6 +404,19 @@ class _BookFormState extends State<BookForm> {
     );
   }
 
+  void _revert() {
+    final book = widget.initial;
+    _title.text = book?.title ?? '';
+    _author.text = book?.author ?? '';
+    setState(() {
+      _format = book?.format ?? BookFormat.paperback;
+      _status = book?.status ?? BookStatus.toRead;
+      _favourite = book?.favourite ?? false;
+      _started = book?.started;
+      _titleError = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final grid = context.termGrid;
@@ -368,7 +449,7 @@ class _BookFormState extends State<BookForm> {
           onChanged: (format) => setState(() => _format = format),
         ),
         TermPane(
-          title: 'status',
+          title: Text('status'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -376,7 +457,7 @@ class _BookFormState extends State<BookForm> {
                 TermRadio<BookStatus>(
                   value: status,
                   groupValue: _status,
-                  label: status.label,
+                  label: Text(status.label),
                   onChanged: (status) =>
                       setState(() => _status = status ?? _status),
                 ),
@@ -384,7 +465,7 @@ class _BookFormState extends State<BookForm> {
           ),
         ),
         TermSwitch(
-          label: 'favourite',
+          label: Text('favourite'),
           value: _favourite,
           onChanged: (on) => setState(() => _favourite = on),
         ),
@@ -398,7 +479,18 @@ class _BookFormState extends State<BookForm> {
         ),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: TermButton.filled(label: widget.saveLabel, onPressed: _save),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: grid.cellWidth * 2,
+            children: [
+              TermButton.filled(
+                label: Text(widget.saveLabel),
+                onPressed: _save,
+              ),
+              if (widget.cancellable)
+                TermButton(label: Text('cancel'), onPressed: _revert),
+            ],
+          ),
         ),
       ],
     );
@@ -415,13 +507,13 @@ class SettingsScreen extends StatelessWidget {
     final grid = context.termGrid;
     return TermScreen(
       maxCols: TermScreen.formCols,
-      title: 'settings',
+      title: Text('settings'),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: grid.lineHeight,
         children: [
           TermPane(
-            title: 'appearance',
+            title: Text('appearance'),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: TermToggleGroup<Appearance>(
@@ -433,28 +525,29 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           ),
-          // Terminal's six palettes, each by its name and its ink as it
-          // shows now; an app stores the id.
+          // Terminal's palette and Shelf's own, each by its name and its
+          // ink as it shows now; an app stores the id.
           TermPane(
-            title: 'palette',
+            title: Text('palette'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final palette in TermThemeData.palettes)
+                for (final palette in shelfPalettes)
                   TermRadio<String>(
                     value: palette.id,
                     groupValue: shelf.palette.id,
-                    label: palette.label,
-                    trailing: PaletteSwatch(palette: palette),
-                    onChanged: (id) => shelf.palette = TermThemeData.palettes
-                        .firstWhere((palette) => palette.id == id),
+                    label: Text(palette.label),
+                    trailing: TermPaletteSwatch(palette: palette),
+                    onChanged: (id) => shelf.palette = shelfPalettes.firstWhere(
+                      (palette) => palette.id == id,
+                    ),
                   ),
               ],
             ),
           ),
           TermPane(
-            title: 'books to finish this year',
-            trailing: '${shelf.goal}',
+            title: Text('books to finish this year'),
+            trailing: Text('${shelf.goal}'),
             child: TermSlider(
               semanticLabel: 'books to finish this year',
               value: shelf.goal.toDouble(),
@@ -466,25 +559,6 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// A palette's ink as it shows now (by day or by night), two cells after
-/// its name: what the name stands for, seen.
-class PaletteSwatch extends StatelessWidget {
-  const PaletteSwatch({super.key, required this.palette});
-
-  final RawNamedPalette palette;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = TermTheme.of(context);
-    return Text(
-      '██',
-      style: theme.textStyle.copyWith(
-        color: palette.swatchesFor(theme.brightness).first,
       ),
     );
   }
@@ -590,6 +664,62 @@ class Shelf extends ChangeNotifier {
           author: 'Chinua Achebe',
           format: BookFormat.audiobook,
         ),
+        Book(
+          id: '6',
+          title: 'Stoner',
+          author: 'John Williams',
+          status: BookStatus.done,
+          favourite: true,
+          started: DateTime(2026, 9, 2),
+        ),
+        Book(
+          id: '7',
+          title: 'The Remains of the Day',
+          author: 'Kazuo Ishiguro',
+          format: BookFormat.hardback,
+          status: BookStatus.reading,
+          started: DateTime(2026, 11, 18),
+        ),
+        Book(
+          id: '8',
+          title: 'Pachinko',
+          author: 'Min Jin Lee',
+          format: BookFormat.ebook,
+          status: BookStatus.reading,
+          started: DateTime(2026, 11, 3),
+        ),
+        Book(
+          id: '9',
+          title: 'Piranesi',
+          author: 'Susanna Clarke',
+          format: BookFormat.hardback,
+          status: BookStatus.done,
+          favourite: true,
+          started: DateTime(2026, 7, 14),
+        ),
+        const Book(
+          id: '10',
+          title: 'The Overstory',
+          author: 'Richard Powers',
+          format: BookFormat.audiobook,
+        ),
+        const Book(
+          id: '11',
+          title: 'A Gentleman in Moscow',
+          author: 'Amor Towles',
+        ),
+        const Book(
+          id: '12',
+          title: 'Never Let Me Go',
+          author: 'Kazuo Ishiguro',
+          format: BookFormat.ebook,
+        ),
+        const Book(
+          id: '13',
+          title: 'Gilead',
+          author: 'Marilynne Robinson',
+          format: BookFormat.hardback,
+        ),
       ]);
 
   final List<Book> _books;
@@ -611,8 +741,19 @@ class Shelf extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The id of the book open beside the list, where the window has room for
+  /// both; null opens the first.
+  String? get selected => _selected;
+  String? _selected;
+
+  void select(String id) {
+    _selected = id;
+    notifyListeners();
+  }
+
   void remove(String id) {
     _books.removeWhere((b) => b.id == id);
+    if (_selected == id) _selected = null;
     notifyListeners();
   }
 
@@ -631,7 +772,7 @@ class Shelf extends ChangeNotifier {
   }
 
   RawNamedPalette get palette => _palette;
-  RawNamedPalette _palette = TermThemeData.palettes.first;
+  RawNamedPalette _palette = TermThemeData.defaultPalette;
   set palette(RawNamedPalette value) {
     _palette = value;
     notifyListeners();

@@ -1,7 +1,6 @@
 /// Panels and speech above a page, plus live controls that raise each surface.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import '../kit.dart';
@@ -31,45 +30,47 @@ Widget kitTryRaised() => Builder(
       runSpacing: ComicSpace.gap,
       children: [
         ComicButton(
-          kitSay(context, 'Toast'),
           onPressed: () => showComicToast(
             context,
             kitSay(context, 'Link copied'),
             tone: ComicTone.success,
           ),
+          child: Text(kitSay(context, 'Toast')),
         ),
         ComicButton(
-          kitSay(context, 'Dialog'),
           onPressed: () => showComicDialog<void>(
             context,
             builder: (context) => ComicDialog(
-              title: kitSay(context, 'Keep this issue?'),
-              message: kitSay(context, 'It will stay in your collection.'),
+              title: Text(kitSay(context, 'Keep this issue?')),
+              message: Text(
+                kitSay(context, 'It will stay in your collection.'),
+              ),
               // The same decision as the page's own: Later, then the confirming act last.
               actions: [
                 ComicButton.text(
-                  kitSay(context, 'Later'),
                   onPressed: () => Navigator.pop(context),
+                  child: Text(kitSay(context, 'Later')),
                 ),
                 ComicButton.filled(
-                  kitSay(context, 'Keep'),
                   onPressed: () => Navigator.pop(context),
+                  child: Text(kitSay(context, 'Keep')),
                 ),
               ],
             ),
           ),
+          child: Text(kitSay(context, 'Dialog')),
         ),
         ComicButton(
-          kitSay(context, 'Sheet'),
           onPressed: () => showComicBottomSheet<void>(
             context,
             builder: (_) => ComicBottomSheet(
-              title: kitSay(context, 'Issue details'),
+              title: Text(kitSay(context, 'Issue details')),
               child: Text(
                 kitSay(context, 'A longer explanation belongs in this panel.'),
               ),
             ),
           ),
+          child: Text(kitSay(context, 'Sheet')),
         ),
         ComicMenuAnchor<String>(
           items: [
@@ -82,14 +83,15 @@ Widget kitTryRaised() => Builder(
                 ? kitSay(context, 'Issue saved.')
                 : kitSay(context, 'Share link copied.'),
           ),
-          builder: (context, open) =>
-              ComicButton(kitSay(context, 'Menu'), onPressed: open),
+          builder: (context, open) => ComicButton(
+            onPressed: open,
+            child: Text(kitSay(context, 'Menu')),
+          ),
         ),
         ComicTooltip(
           message: kitSay(context, 'Save this issue to your collection'),
           child: Builder(
             builder: (anchor) => ComicButton(
-              kitSay(context, 'Explain'),
               onPressed: () {
                 final box = anchor.findRenderObject()! as RenderBox;
                 showComicTooltip(
@@ -101,11 +103,11 @@ Widget kitTryRaised() => Builder(
                   anchor: box.localToGlobal(Offset.zero) & box.size,
                 );
               },
+              child: Text(kitSay(context, 'Explain')),
             ),
           ),
         ),
         ComicButton(
-          kitSay(context, 'Announcement'),
           onPressed: () => showComicSnackBar(
             context,
             kitSay(context, 'Issue saved'),
@@ -113,17 +115,19 @@ Widget kitTryRaised() => Builder(
             onAction: () =>
                 kitFeedback(context, kitSay(context, 'Save undone.')),
           ),
+          child: Text(kitSay(context, 'Announcement')),
         ),
         ComicButton(
-          kitSay(context, 'Page'),
           onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
+            ComicPageRoute<void>(
               builder: (context) => ComicScaffold(
-                topBar: ComicAppBar(title: kitSay(context, 'The second issue')),
+                topBar: ComicAppBar(
+                  title: Text(kitSay(context, 'The second issue')),
+                ),
                 body: ComicSections(
                   children: [
                     ComicPanel(
-                      caption: kitSay(context, 'Issue details'),
+                      caption: Text(kitSay(context, 'Issue details')),
                       child: Text(
                         kitSay(context, 'Read it again whenever you like.'),
                       ),
@@ -133,6 +137,7 @@ Widget kitTryRaised() => Builder(
               ),
             ),
           ),
+          child: Text(kitSay(context, 'Page')),
         ),
       ],
     ),
@@ -185,17 +190,19 @@ Widget kitSpecimenDialog() => Builder(
     null,
     (context, value, change) => _raised(
       ComicDialog(
-        title: kitSay(context, 'Keep this issue?'),
-        message: value ?? kitSay(context, 'Read it again whenever you like.'),
+        title: Text(kitSay(context, 'Keep this issue?')),
+        message: Text(
+          value ?? kitSay(context, 'Read it again whenever you like.'),
+        ),
         actions: [
           ComicButton.text(
-            kitSay(context, 'Later'),
             onPressed: () => change(kitSay(context, 'Saved for later.')),
+            child: Text(kitSay(context, 'Later')),
           ),
           ComicButton.filled(
-            kitSay(context, 'Keep'),
             onPressed: () =>
                 change(kitSay(context, 'Issue kept in your collection.')),
+            child: Text(kitSay(context, 'Keep')),
           ),
         ],
       ),
@@ -210,7 +217,7 @@ Widget kitSpecimenSheet() => Builder(
         ? _raised(
             // A sheet rises from the foot and is as tall as what it holds: the page shows above it, under the scrim.
             ComicBottomSheet(
-              title: kitSay(context, 'Issue details'),
+              title: Text(kitSay(context, 'Issue details')),
               onClose: () => change(false),
               child: Text(
                 kitSay(
@@ -223,8 +230,8 @@ Widget kitSpecimenSheet() => Builder(
             alignment: Alignment.bottomCenter,
           )
         : ComicButton(
-            kitSay(context, 'Show details'),
             onPressed: () => change(true),
+            child: Text(kitSay(context, 'Show details')),
           ),
   ),
 );
@@ -283,14 +290,14 @@ Widget kitSpecimenSnackBar() => Builder(
     true,
     (context, value, change) => value
         ? ComicSnackBar(
-            kitSay(context, 'Issue saved to your collection'),
+            Text(kitSay(context, 'Issue saved to your collection')),
             actionLabel: kitSay(context, 'Undo'),
             onAction: () => change(false),
             onDismiss: () => change(false),
           )
         : ComicButton.text(
-            kitSay(context, 'Save again'),
             onPressed: () => change(true),
+            child: Text(kitSay(context, 'Save again')),
           ),
   ),
 );
@@ -298,6 +305,9 @@ Widget kitSpecimenSnackBar() => Builder(
 Widget kitSpecimenToast() => Builder(
   builder: (context) => Align(
     alignment: AlignmentDirectional.centerStart,
-    child: ComicToast(kitSay(context, 'Link copied'), tone: ComicTone.success),
+    child: ComicToast(
+      Text(kitSay(context, 'Link copied')),
+      tone: ComicTone.success,
+    ),
   ),
 );

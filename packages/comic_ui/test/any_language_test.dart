@@ -3,7 +3,6 @@
 // field (the editable text, a raised route) asks for Material's words, and on iOS its selection for Cupertino's, and
 // Flutter's own delegates load only in English, so in 0.1.0 a field threw "No MaterialLocalizations found". ui_core's
 // shared words follow the app's language.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:comic_ui/comic_host.dart';

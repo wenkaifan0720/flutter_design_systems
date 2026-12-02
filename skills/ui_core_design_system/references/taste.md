@@ -167,8 +167,10 @@ laws: a radio is round in every corner family, a switch reads as a switch.
 Icon keys of one kind share one shape. When in doubt, the plainer answer
 wins.
 
-**No pattern behind words.** Texture and grain stop where text starts.
-Text keeps 4.5:1 over its worst background.
+**No pattern behind words.** Texture and grain stop where text starts, and
+text reads clearly over its worst background, day and night. An app that
+must meet a level (WCAG's, a public service's) measures it with
+`DesignContrastCheck` at the levels it must meet.
 
 **Build what the screens need.** A part no screen uses is not built; a
 setting nobody asked for is not offered.

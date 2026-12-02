@@ -6,7 +6,6 @@ import 'package:brutal_ui/brutal_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -151,13 +150,16 @@ void main() {
             semanticLabel: 'Zoom',
             items: [
               BrutalButtonGroupItem(
-                icon: LucideIcons.minus,
+                icon: const Icon(LucideIcons.minus),
                 tooltip: 'Zoom out',
                 onPressed: () {},
               ),
-              BrutalButtonGroupItem(label: '100%', onPressed: () {}),
               BrutalButtonGroupItem(
-                icon: LucideIcons.plus,
+                label: const Text('100%'),
+                onPressed: () {},
+              ),
+              BrutalButtonGroupItem(
+                icon: const Icon(LucideIcons.plus),
                 tooltip: 'Zoom in',
                 onPressed: () {},
               ),
@@ -246,7 +248,7 @@ void main() {
             children: [
               for (final l in ['Planning', 'Review', 'Fieldwork'])
                 BrutalChip(
-                  label: l,
+                  label: Text(l),
                   selected: l == 'Review',
                   onSelected: (_) {},
                 ),

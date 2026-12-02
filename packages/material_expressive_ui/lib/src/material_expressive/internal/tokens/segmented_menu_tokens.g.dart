@@ -13,7 +13,7 @@ import 'token_types.g.dart';
 abstract final class SegmentedMenuTokens {
   /// md.comp.menus.active.container.shape — the jar's value, over the DB's
   /// shape:16,16,16,16 (overrides.yaml unread-by-compose).
-  static const Dp activeContainerShape = Dp(24.0);
+  static const ExpressiveDp activeContainerShape = ExpressiveDp(24.0);
 
   /// md.comp.menus.container.elevation
   static const ExpressiveElevationLevel containerElevation =
@@ -30,43 +30,49 @@ abstract final class SegmentedMenuTokens {
 
   /// md.comp.menus.group.padding — the jar's value, over the DB's n:2
   /// (overrides.yaml unread-by-compose).
-  static const Dp groupPadding = Dp(4.0);
+  static const ExpressiveDp groupPadding = ExpressiveDp(4.0);
 
   /// md.comp.menus.group.shape
   static const ExpressiveShapeKey groupShape = ExpressiveShapeKey.cornerSmall;
 
   /// md.comp.menus.horizontal.container.bottom-space
-  static const Dp horizontalContainerBottomSpace = Dp(8.0);
+  static const ExpressiveDp horizontalContainerBottomSpace = ExpressiveDp(8.0);
 
   /// md.comp.menus.horizontal.container.top-space
-  static const Dp horizontalContainerTopSpace = Dp(8.0);
+  static const ExpressiveDp horizontalContainerTopSpace = ExpressiveDp(8.0);
 
   /// md.comp.menus.horizontal.icon-only.menu-item.bottom-space
-  static const Dp horizontalIconOnlyItemBottomSpace = Dp(16.0);
+  static const ExpressiveDp horizontalIconOnlyItemBottomSpace = ExpressiveDp(
+    16.0,
+  );
 
   /// md.comp.menus.horizontal.icon-only.menu-item.leading-space
-  static const Dp horizontalIconOnlyItemLeadingSpace = Dp(16.0);
+  static const ExpressiveDp horizontalIconOnlyItemLeadingSpace = ExpressiveDp(
+    16.0,
+  );
 
   /// md.comp.menus.horizontal.icon-only.menu-item.selected.shape
   static const ExpressiveShapeKey horizontalIconOnlyItemSelectedShape =
       ExpressiveShapeKey.cornerFull;
 
   /// md.comp.menus.horizontal.icon-only.menu-item.top-space
-  static const Dp horizontalIconOnlyItemTopSpace = Dp(16.0);
+  static const ExpressiveDp horizontalIconOnlyItemTopSpace = ExpressiveDp(16.0);
 
   /// md.comp.menus.horizontal.icon-only.menu-item.trailing-space
-  static const Dp horizontalIconOnlyItemTrailingSpace = Dp(16.0);
+  static const ExpressiveDp horizontalIconOnlyItemTrailingSpace = ExpressiveDp(
+    16.0,
+  );
 
   /// SegmentedMenuTokens.kt line 63:
   /// `SegmentedMenuTokens.HorizontalIconOnlySegmentedGap`, which no DB token
   /// names.
-  static const Dp horizontalIconOnlySegmentedGap = Dp(4.0);
+  static const ExpressiveDp horizontalIconOnlySegmentedGap = ExpressiveDp(4.0);
 
   /// md.comp.menus.horizontal.menu-item.between-space
-  static const Dp horizontalItemBetweenSpace = Dp(12.0);
+  static const ExpressiveDp horizontalItemBetweenSpace = ExpressiveDp(12.0);
 
   /// md.comp.menus.horizontal.menu-item.bottom-space
-  static const Dp horizontalItemBottomSpace = Dp(6.0);
+  static const ExpressiveDp horizontalItemBottomSpace = ExpressiveDp(6.0);
 
   /// md.comp.menus.horizontal.menu-item.focused.shape
   static const ExpressiveShapeKey horizontalItemFocusedShape =
@@ -77,7 +83,7 @@ abstract final class SegmentedMenuTokens {
       ExpressiveShapeKey.cornerMedium;
 
   /// md.comp.menus.horizontal.menu-item.leading-space
-  static const Dp horizontalItemLeadingSpace = Dp(12.0);
+  static const ExpressiveDp horizontalItemLeadingSpace = ExpressiveDp(12.0);
 
   /// md.comp.menus.horizontal.menu-item.pressed.shape
   static const ExpressiveShapeKey horizontalItemPressedShape =
@@ -96,14 +102,14 @@ abstract final class SegmentedMenuTokens {
       ExpressiveShapeKey.cornerFull;
 
   /// md.comp.menus.horizontal.menu-item.top-space
-  static const Dp horizontalItemTopSpace = Dp(6.0);
+  static const ExpressiveDp horizontalItemTopSpace = ExpressiveDp(6.0);
 
   /// md.comp.menus.horizontal.menu-item.trailing-space
-  static const Dp horizontalItemTrailingSpace = Dp(12.0);
+  static const ExpressiveDp horizontalItemTrailingSpace = ExpressiveDp(12.0);
 
   /// SegmentedMenuTokens.kt line 99:
   /// `SegmentedMenuTokens.HorizontalSegmentedGap`, which no DB token names.
-  static const Dp horizontalSegmentedGap = Dp(2.0);
+  static const ExpressiveDp horizontalSegmentedGap = ExpressiveDp(2.0);
 
   /// md.comp.menus.inactive.container.shape
   static const ExpressiveShapeKey inactiveContainerShape =
@@ -111,13 +117,13 @@ abstract final class SegmentedMenuTokens {
 
   /// SegmentedMenuTokens.kt line 105: `SegmentedMenuTokens.Item`, which no DB
   /// token names.
-  static const Dp item = Dp(44.0);
+  static const ExpressiveDp item = ExpressiveDp(44.0);
 
   /// md.comp.menus.menu-item.between-space
-  static const Dp itemBetweenSpace = Dp(12.0);
+  static const ExpressiveDp itemBetweenSpace = ExpressiveDp(12.0);
 
   /// md.comp.menus.menu-item.bottom-space
-  static const Dp itemBottomSpace = Dp(8.0);
+  static const ExpressiveDp itemBottomSpace = ExpressiveDp(8.0);
 
   /// md.comp.menus.menu-item.first-child.inner-corner.corner-size
   static const ExpressiveShapeKey itemFirstChildInnerCornerCornerSize =
@@ -145,10 +151,10 @@ abstract final class SegmentedMenuTokens {
       ExpressiveShapeKey.cornerMedium;
 
   /// md.comp.menus.menu-item.leading-icon.size
-  static const Dp itemLeadingIconSize = Dp(20.0);
+  static const ExpressiveDp itemLeadingIconSize = ExpressiveDp(20.0);
 
   /// md.comp.menus.menu-item.leading-space
-  static const Dp itemLeadingSpace = Dp(16.0);
+  static const ExpressiveDp itemLeadingSpace = ExpressiveDp(16.0);
 
   /// md.comp.menus.menu-item.selected.shape
   static const ExpressiveShapeKey itemSelectedShape =
@@ -164,13 +170,13 @@ abstract final class SegmentedMenuTokens {
       ExpressiveTypeKey.bodyMedium;
 
   /// md.comp.menus.menu-item.top-space
-  static const Dp itemTopSpace = Dp(8.0);
+  static const ExpressiveDp itemTopSpace = ExpressiveDp(8.0);
 
   /// md.comp.menus.menu-item.trailing-icon.size
-  static const Dp itemTrailingIconSize = Dp(20.0);
+  static const ExpressiveDp itemTrailingIconSize = ExpressiveDp(20.0);
 
   /// md.comp.menus.menu-item.trailing-space
-  static const Dp itemTrailingSpace = Dp(16.0);
+  static const ExpressiveDp itemTrailingSpace = ExpressiveDp(16.0);
 
   /// SegmentedMenuTokens.kt line 156:
   /// `SegmentedMenuTokens.ItemTrailingSupportingTextFont`, which no DB token
@@ -180,5 +186,5 @@ abstract final class SegmentedMenuTokens {
 
   /// SegmentedMenuTokens.kt line 159: `SegmentedMenuTokens.SegmentedGap`, which
   /// no DB token names.
-  static const Dp segmentedGap = Dp(2.0);
+  static const ExpressiveDp segmentedGap = ExpressiveDp(2.0);
 }

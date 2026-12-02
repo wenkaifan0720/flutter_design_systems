@@ -6,30 +6,31 @@ import 'package:ui_core/ui_core.dart';
 import '../glyphs.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/face.dart';
-import '../internal/ink_on.dart';
-import '../internal/styled.dart';
-import '../internal/toaster.dart';
+import '../parts/face.dart';
+import '../parts/ink_on.dart';
+import '../parts/styled.dart';
+import '../parts/toaster.dart';
 import '../theme.dart';
 import 'pressable/pressable.dart';
+import '../parts/words.dart';
 
 /// A short confirmation over the page (Moved to Groceries, Card number copied):
 /// the ink slab rising 12 over the tab bar on a root, 16 over the bottom edge
 /// elsewhere, 16 in from either side; at desktop width 380 wide at the window's
-/// bottom right, 32 in. It stays a few seconds, longer with its one inline
-/// action (Undo), and a new toast replaces the one still showing.
+/// bottom right, 32 in. It stays 4 seconds, 10 with its one inline action
+/// (Undo), and a new toast replaces the one still showing.
 ///
 /// ```dart
-/// FrostedToast.show(context, 'Moved to Groceries', actionLabel: 'Undo', onAction: undo);
+/// FrostedToast.show(context, Text('Moved to Groceries'), actionLabel: Text('Undo'), onAction: undo);
 /// ```
 abstract final class FrostedToast {
   /// The one toast's id: a new toast replaces the one still showing.
   static const Object _id = #frostedToast;
 
-  /// Shows [message] for a few seconds, replacing any toast still showing,
+  /// Shows [message] for 4 seconds, replacing any toast still showing,
   /// over a [title] when given, its mark in the [tone]'s ink wearing [icon]
   /// (the tone's glyph by default: the check for success). [actionLabel] plus
-  /// [onAction] add ONE inline action; the slab then lingers longer and a
+  /// [onAction] add ONE inline action; the slab then stays 10 seconds and a
   /// tap on the action dismisses it. The host's toaster (ui_core's
   /// [RawToaster]) holds it: its time stops while a pointer rests on it
   /// or focus is in it, a swipe or Escape dismisses it, and F6 reaches it.
@@ -37,11 +38,11 @@ abstract final class FrostedToast {
   /// ([RawToasterKeepClear]), and follows them as they move.
   static void show(
     BuildContext context,
-    String message, {
-    String? title,
+    Widget message, {
+    Widget? title,
     FrostedTone tone = FrostedTone.success,
-    IconData? icon,
-    String? actionLabel,
+    Widget? icon,
+    Widget? actionLabel,
     VoidCallback? onAction,
   }) {
     final toaster = RawToaster.maybeOf(context);
@@ -50,14 +51,24 @@ abstract final class FrostedToast {
     toaster.show(
       RawToast(
         id: _id,
-        message: message,
-        title: title,
-        actionLabel: actionLabel,
+        // The toaster's live region reads the words; the slab shows the
+        // widgets themselves.
+        message: frostedPlainWords(message) ?? '',
+        title: frostedPlainWords(title),
+        actionLabel: actionLabel == null
+            ? null
+            : frostedPlainWords(actionLabel) ?? '',
         onAction: actionLabel == null ? null : (onAction ?? () {}),
         duration: actionLabel == null
             ? FrostedChromeMetrics.toastDwell
             : FrostedChromeMetrics.toastDwellAction,
-        data: FrostedToastLook(tone: tone, icon: icon),
+        data: FrostedToastLook(
+          tone: tone,
+          icon: icon,
+          message: message,
+          title: title,
+          actionLabel: actionLabel,
+        ),
       ),
     );
   }
@@ -73,7 +84,7 @@ abstract final class FrostedToast {
 /// standing this in its body.
 ///
 /// ```dart
-/// FrostedSnackBar('Moved to Groceries', actionLabel: 'Undo', onAction: undo)
+/// FrostedSnackBar(Text('Moved to Groceries'), actionLabel: Text('Undo'), onAction: undo)
 /// ```
 class FrostedSnackBar extends StatelessWidget {
   /// Creates a [FrostedSnackBar].
@@ -89,19 +100,19 @@ class FrostedSnackBar extends StatelessWidget {
   });
 
   /// The confirmation.
-  final String message;
+  final Widget message;
 
   /// A line over the message.
-  final String? title;
+  final Widget? title;
 
   /// What kind of news it is; success, by default.
   final FrostedTone tone;
 
   /// The mark's glyph; null for the [tone]'s own.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The one inline action's word ("Undo"); none when null.
-  final String? actionLabel;
+  final Widget? actionLabel;
 
   /// What the action does.
   final VoidCallback? onAction;
@@ -113,12 +124,16 @@ class FrostedSnackBar extends StatelessWidget {
   ///
   /// ```dart
   /// FrostedSnackBar(
-  ///   'Saved',
+  ///   Text('Saved'),
   ///   style: const FrostedStyle(
   ///     fill: WidgetStatePropertyAll(Color(0xFF1E2A3A)),
   ///   ),
   /// )
   /// ```
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -141,12 +156,12 @@ class FrostedSnackBar extends StatelessWidget {
     const act = FrostedChromeMetrics.toastAct;
     final glyph =
         icon ??
-        switch (tone) {
-          FrostedTone.success => FrostedGlyphs.check,
-          FrostedTone.warning => FrostedGlyphs.warning,
-          FrostedTone.danger => FrostedGlyphs.danger,
-          FrostedTone.info || FrostedTone.quiet => FrostedGlyphs.info,
-        };
+        FrostedGlyph(switch (tone) {
+          FrostedTone.success => RawGlyph.success,
+          FrostedTone.warning => RawGlyph.warning,
+          FrostedTone.danger => RawGlyph.error,
+          FrostedTone.info || FrostedTone.quiet => RawGlyph.info,
+        });
     // By night every tone wears success's recipe, its ink over its own
     // tint: a pale opaque warning or danger disc beside success's dark tint
     // read as two kinds of mark. By day the tones'
@@ -166,9 +181,7 @@ class FrostedSnackBar extends StatelessWidget {
     final Widget bar = Material(
       type: MaterialType.transparency,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          minHeight: FrostedChromeMetrics.toastHeight,
-        ),
+        constraints: s.roomOr(FrostedChromeMetrics.toastHeight),
         child: FrostedFace(
           material: FrostedMaterial.paint,
           radius: BorderRadius.circular(corner),
@@ -178,7 +191,7 @@ class FrostedSnackBar extends StatelessWidget {
           edge: side?.color ?? s.edge,
           edges: EdgeInsets.all(side?.width ?? FrostedStrokes.regular),
           sheen: t.toast.sheen,
-          shadows: t.shadows.toast,
+          shadows: s.lift(t.shadows.toast),
           padding:
               (s.padding ??
                       const EdgeInsetsDirectional.fromSTEB(
@@ -199,44 +212,54 @@ class FrostedSnackBar extends StatelessWidget {
                     color: markFill,
                   ),
                   child: Center(
-                    child: Icon(
-                      glyph,
-                      size: FrostedChromeMetrics.toastMarkGlyph,
-                      // Success wears its own tint and ink; another tone's
-                      // disc is opaque, and the success ink on it read
-                      // 1.3:1 by night (law 8).
-                      color: success
-                          ? t.toast.onMark
-                          : tinted
-                          ? t.toneInk(tone)
-                          : frostedInkOn(t, markFill),
+                    child: IconTheme.merge(
+                      data: IconThemeData(
+                        size: s.iconSize ?? FrostedChromeMetrics.toastMarkGlyph,
+                        // Success wears its own tint and ink; another tone's
+                        // disc is opaque, and the success ink on it read
+                        // 1.3:1 by night (law 8).
+                        color: success
+                            ? t.toast.onMark
+                            : tinted
+                            ? t.toneInk(tone)
+                            : frostedInkOn(t, markFill),
+                      ),
+                      child: glyph,
                     ),
                   ),
                 ),
               ),
               Expanded(
                 child: head == null
-                    ? Text(
+                    ? frostedWords(
+                        context,
                         message,
-                        style: t.textTheme.link.line(18).c(t.toast.text),
+                        t.textTheme.link
+                            .line(18)
+                            .c(t.toast.text)
+                            .merge(s.textStyle),
                       )
                     : Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         spacing: FrostedSpacing.s2,
                         children: [
-                          Text(
+                          frostedWords(
+                            context,
                             head,
-                            style: t.textTheme.link
+                            t.textTheme.link
                                 .line(18)
                                 .semibold
-                                .c(t.toast.text),
+                                .c(t.toast.text)
+                                .merge(s.textStyle),
                           ),
-                          Text(
+                          frostedWords(
+                            context,
                             message,
-                            style: t.textTheme.link
+                            t.textTheme.link
                                 .line(18)
-                                .c(t.toast.text.withValues(alpha: .8)),
+                                .c(t.toast.text.withValues(alpha: .8))
+                                .merge(s.textStyle),
                           ),
                         ],
                       ),
@@ -248,7 +271,7 @@ class FrostedSnackBar extends StatelessWidget {
                   container: true,
                   child: FrostedPressable(
                     onPressed: onAction,
-                    semanticLabel: actionLabel,
+                    semanticLabel: frostedPlainWords(actionLabel),
                     radius: act / 2,
                     child: Container(
                       height: act,
@@ -260,10 +283,11 @@ class FrostedSnackBar extends StatelessWidget {
                         color: t.toast.action,
                         borderRadius: BorderRadius.circular(act / 2),
                       ),
-                      child: Text(
+                      child: frostedWords(
+                        context,
                         actionLabel!,
+                        t.textTheme.labelLarge.c(t.toast.text),
                         maxLines: 1,
-                        style: t.textTheme.labelLarge.c(t.toast.text),
                       ),
                     ),
                   ),
@@ -292,8 +316,8 @@ class FrostedSnackBar extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('message', message))
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('message', message))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(
         EnumProperty<FrostedTone>(
           'tone',
@@ -301,8 +325,14 @@ class FrostedSnackBar extends StatelessWidget {
           defaultValue: FrostedTone.success,
         ),
       )
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
-      ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'actionLabel',
+          actionLabel,
+          defaultValue: null,
+        ),
+      )
       ..add(ObjectFlagProperty<VoidCallback>.has('onAction', onAction))
       ..add(
         DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),

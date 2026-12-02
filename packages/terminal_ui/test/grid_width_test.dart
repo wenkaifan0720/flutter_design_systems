@@ -6,7 +6,6 @@
 // draws them as the face's empty box, a cell wide); a face it can't find
 // gives every letter to Flutter's test font, a square em wide, which stands
 // in here for the platform's proportional face.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 

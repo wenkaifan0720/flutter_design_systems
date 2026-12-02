@@ -19,21 +19,21 @@ Future<(Rect key, Rect field)> _rects(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [LedgerTextField(labelText: 'Title')],
   );
-  final footer = LedgerButton.filled('Save book', onPressed: () {});
+  final footer = LedgerButton.filled(const Text('Save book'), onPressed: () {});
   await tester.pumpWidget(
     MaterialApp(
       builder: (context, child) => Directionality(
         textDirection: direction,
-        child: LedgerHost(child: child!),
+        child: LedgerHost(currency: 'USD', child: child!),
       ),
       home: form
           ? LedgerScreen.form(
-              topBar: const LedgerTopBar(title: 'Add a book'),
+              topBar: const LedgerTopBar(title: Text('Add a book')),
               footer: footer,
               body: body,
             )
           : LedgerScreen(
-              topBar: const LedgerTopBar(title: 'Add a book'),
+              topBar: const LedgerTopBar(title: Text('Add a book')),
               footer: footer,
               body: body,
             ),

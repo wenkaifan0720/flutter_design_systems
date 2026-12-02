@@ -7,20 +7,25 @@ import 'package:flutter/widgets.dart';
 
 import 'controls.dart';
 import 'frames.dart';
-import 'internal/geometry.dart';
-import 'layout.dart';
+import 'helpers/geometry.dart';
+import 'helpers/part_layout.dart';
 import 'localizations.dart';
 import 'ornaments.dart';
 import 'rows.dart';
 import 'tell.dart';
 import 'chrome.dart';
 import 'theme.dart';
-import 'internal/relief.dart';
+import 'helpers/relief.dart';
+import 'helpers/slot.dart';
+import 'component_themes.dart';
+import 'helpers/moulded.dart';
+import 'helpers/corners.dart';
+import 'styled.dart';
 
 /// One stop of a [NeumorphicTimeline]: when, what, a line more, and whether it is behind, current or ahead.
 ///
 /// ```dart
-/// NeumorphicTimelineStop(time: '19:45', title: 'Doors open', state: NeumorphicStepStatus.live)
+/// NeumorphicTimelineStop(time: Text('19:45'), title: Text('Doors open'), state: NeumorphicStepStatus.live)
 /// ```
 @immutable
 class NeumorphicTimelineStop {
@@ -33,13 +38,13 @@ class NeumorphicTimelineStop {
   });
 
   /// What happened, or happens.
-  final String title;
+  final Widget title;
 
   /// When, as the caller words it.
-  final String? time;
+  final Widget? time;
 
   /// A line more under the title.
-  final String? body;
+  final Widget? body;
 
   /// Behind, current or ahead.
   final NeumorphicStepStatus state;
@@ -49,12 +54,13 @@ class NeumorphicTimelineStop {
 /// open ring. A screen reader hears each stop's state with its words.
 ///
 /// ```dart
-/// NeumorphicTimeline(stops: [NeumorphicTimelineStop(time: '18:00', title: 'Booked'), NeumorphicTimelineStop(time: '19:45', title: 'Seated', state: NeumorphicStepStatus.live)])
+/// NeumorphicTimeline(stops: [NeumorphicTimelineStop(time: Text('18:00'), title: Text('Booked')), NeumorphicTimelineStop(time: Text('19:45'), title: Text('Seated'), state: NeumorphicStepStatus.live)])
 /// ```
 class NeumorphicTimeline extends StatelessWidget {
   /// A timeline of [stops], first to last.
   const NeumorphicTimeline({
     super.key,
+    this.style,
     required this.stops,
     this.semanticLabel,
   });
@@ -65,6 +71,11 @@ class NeumorphicTimeline extends StatelessWidget {
   /// What a screen reader calls the whole.
   final String? semanticLabel;
 
+  /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
@@ -72,95 +83,119 @@ class NeumorphicTimeline extends StatelessWidget {
     final words = NeumorphicLocalizations.of(context);
     final flat = NeumorphicFlatScope.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final look = neumorphicStyleOf([
+      style,
+      t.listTileStyle,
+    ], NeumorphicStatesScope.of(context));
     return Semantics(
       container: true,
       explicitChildNodes: true,
       label: semanticLabel,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < stops.length; i++)
-            Builder(
-              builder: (context) {
-                final stop = stops[i];
-                final live = stop.state == NeumorphicStepStatus.live;
-                // The dot stands on the middle of the stop's first line at the reader's size, and grows with it as
-                // the kit's glyphs do (to 1.5): at 17 it sat over a time set at twice the size.
-                final first = stop.time != null
-                    ? t.textTheme.micro
-                    : t.textTheme.body;
-                final scaler = MediaQuery.textScalerOf(context);
-                final fontSize = first.fontSize ?? 14;
-                final grown = scaler.scale(fontSize);
-                final spoken = switch (stop.state) {
-                  NeumorphicStepStatus.past => words.done,
-                  NeumorphicStepStatus.live => words.current,
-                  NeumorphicStepStatus.next => words.upcoming,
-                };
-                return MergeSemantics(
-                  child: Semantics(
-                    value: spoken,
-                    child: CustomPaint(
-                      painter: _TimelineRail(
-                        colors: c,
-                        state: stop.state,
-                        first: i == 0,
-                        last: i == stops.length - 1,
-                        flat: flat,
-                        rtl: rtl,
-                        dotY: 8 + grown * (first.height ?? 1.2) / 2,
-                        k: (grown / fontSize).clamp(1.0, 1.5),
-                      ),
-                      child: Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          start: _TimelineRail.gutter,
-                          top: 8,
-                          bottom: i == stops.length - 1 ? 0 : 16,
+      child: neumorphicSized(
+        look,
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < stops.length; i++)
+              Builder(
+                builder: (context) {
+                  final stop = stops[i];
+                  final live = stop.state == NeumorphicStepStatus.live;
+                  // The dot stands on the middle of the stop's first line at the reader's size, and grows with it as
+                  // the kit's glyphs do (to 1.5): at 17 it sat over a time set at twice the size.
+                  final first = stop.time != null
+                      ? t.textTheme.micro
+                      : t.textTheme.body;
+                  final scaler = MediaQuery.textScalerOf(context);
+                  final fontSize = first.fontSize ?? 14;
+                  final grown = scaler.scale(fontSize);
+                  final spoken = switch (stop.state) {
+                    NeumorphicStepStatus.past => words.done,
+                    NeumorphicStepStatus.live => words.current,
+                    NeumorphicStepStatus.next => words.upcoming,
+                  };
+                  return MergeSemantics(
+                    child: Semantics(
+                      value: spoken,
+                      child: CustomPaint(
+                        painter: _TimelineRail(
+                          colors: c,
+                          state: stop.state,
+                          first: i == 0,
+                          last: i == stops.length - 1,
+                          flat: flat,
+                          rtl: rtl,
+                          dotY: 8 + grown * (first.height ?? 1.2) / 2,
+                          k: (grown / fontSize).clamp(1.0, 1.5),
                         ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (stop.time != null)
-                              Text(
-                                stop.time!,
-                                style: t.textTheme.micro.tabular.copyWith(
-                                  color: live ? c.pigmentInk : c.inkTertiary,
-                                  fontWeight: FontWeight.w700,
+                        child: Padding(
+                          // The rail's gutter stays; a style's padding is the room round the stop's words.
+                          padding:
+                              const EdgeInsetsDirectional.only(
+                                start: _TimelineRail.gutter,
+                              ).add(
+                                look.padding(Directionality.of(context)) ??
+                                    EdgeInsetsDirectional.only(
+                                      top: 8,
+                                      bottom: i == stops.length - 1 ? 0 : 16,
+                                    ),
+                              ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (stop.time != null)
+                                neumorphicText(
+                                  stop.time!,
+                                  style: t.textTheme.micro.tabular
+                                      .copyWith(
+                                        color: live
+                                            ? c.pigmentInk
+                                            : c.inkTertiary,
+                                        fontWeight: FontWeight.w700,
+                                      )
+                                      .merge(look.textStyle)
+                                      .copyWith(color: look.foreground),
                                 ),
+                              neumorphicText(
+                                stop.title,
+                                style: t.textTheme.body
+                                    .copyWith(
+                                      color: switch (stop.state) {
+                                        NeumorphicStepStatus.live =>
+                                          c.pigmentInk,
+                                        NeumorphicStepStatus.past => c.ink,
+                                        NeumorphicStepStatus.next =>
+                                          c.inkSecondary,
+                                      },
+                                      fontWeight: live
+                                          ? FontWeight.w700
+                                          : FontWeight.w600,
+                                    )
+                                    .merge(look.textStyle)
+                                    .copyWith(color: look.foreground),
                               ),
-                            Text(
-                              stop.title,
-                              style: t.textTheme.body.copyWith(
-                                color: switch (stop.state) {
-                                  NeumorphicStepStatus.live => c.pigmentInk,
-                                  NeumorphicStepStatus.past => c.ink,
-                                  NeumorphicStepStatus.next => c.inkSecondary,
-                                },
-                                fontWeight: live
-                                    ? FontWeight.w700
-                                    : FontWeight.w600,
-                              ),
-                            ),
-                            if (stop.body != null) ...[
-                              const SizedBox(height: 2),
-                              Text(
-                                stop.body!,
-                                style: t.textTheme.caption.copyWith(
-                                  color: c.inkSecondary,
+                              if (stop.body != null) ...[
+                                const SizedBox(height: 2),
+                                neumorphicText(
+                                  stop.body!,
+                                  style: t.textTheme.caption
+                                      .copyWith(color: c.inkSecondary)
+                                      .merge(look.textStyle)
+                                      .copyWith(color: look.foreground),
                                 ),
-                              ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                );
-              },
-            ),
-        ],
+                  );
+                },
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -168,6 +203,9 @@ class NeumorphicTimeline extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<NeumorphicTimelineStop>('stops', stops))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
@@ -255,13 +293,17 @@ class _TimelineRail extends CustomPainter {
 @immutable
 class NeumorphicDescription {
   /// [term] described by [details].
-  const NeumorphicDescription(this.term, this.details, {this.live = false});
+  const NeumorphicDescription({
+    required this.term,
+    required this.details,
+    this.live = false,
+  });
 
   /// What is described.
-  final String term;
+  final Widget term;
 
   /// What it is.
-  final String details;
+  final Widget details;
 
   /// Whether the details are live: pigment words.
   final bool live;
@@ -277,11 +319,16 @@ const double _descriptionMeasure = 760;
 /// card it keeps to that measure at the start, a detail never at the far side of the card from its term.
 ///
 /// ```dart
-/// NeumorphicDescriptionList([NeumorphicDescription('Table', '12'), NeumorphicDescription('Guests', '4')])
+/// NeumorphicDescriptionList([NeumorphicDescription(term: Text('Table'), details: Text('12')), NeumorphicDescription(term: Text('Guests'), details: Text('4'))])
 /// ```
 class NeumorphicDescriptionList extends StatelessWidget {
   /// A list of [items].
-  const NeumorphicDescriptionList(this.items, {super.key, this.semanticLabel});
+  const NeumorphicDescriptionList(
+    this.items, {
+    super.key,
+    this.style,
+    this.semanticLabel,
+  });
 
   /// The terms and their details, in order.
   final List<NeumorphicDescription> items;
@@ -289,39 +336,58 @@ class NeumorphicDescriptionList extends StatelessWidget {
   /// What a screen reader calls the whole.
   final String? semanticLabel;
 
+  /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final NeumorphicStyle? style;
   @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    explicitChildNodes: true,
-    label: semanticLabel,
-    // On a wide page it keeps to a reading measure at the start, so each detail stays near its term.
-    child: Align(
-      alignment: AlignmentDirectional.topStart,
-      heightFactor: 1,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: _descriptionMeasure),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var i = 0; i < items.length; i++)
-              MergeSemantics(
-                child: NeumorphicKvRow(
-                  items[i].term,
-                  items[i].details,
-                  isFirst: i == 0,
-                  live: items[i].live,
+  Widget build(BuildContext context) {
+    final t = NeumorphicTheme.of(context);
+    final look = neumorphicStyleOf([
+      style,
+      t.listTileStyle,
+    ], NeumorphicStatesScope.of(context));
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: semanticLabel,
+      // On a wide page it keeps to a reading measure at the start, so each detail stays near its term.
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: neumorphicSizeConstraints(
+            look,
+            const BoxConstraints(maxWidth: _descriptionMeasure),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < items.length; i++)
+                MergeSemantics(
+                  child: NeumorphicKvRow(
+                    label: items[i].term,
+                    value: items[i].details,
+                    isFirst: i == 0,
+                    live: items[i].live,
+                    style: style,
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<NeumorphicDescription>('items', items))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
@@ -333,12 +399,13 @@ class NeumorphicDescriptionList extends StatelessWidget {
 /// with the reading said in words as well. For a task's progress, use [NeumorphicLinearProgressIndicator].
 ///
 /// ```dart
-/// NeumorphicMeter(label: 'Storage', value: 42, max: 50, high: 45, valueLabel: '42 of 50 GB')
+/// NeumorphicMeter(label: Text('Storage'), value: 42, max: 50, high: 45, valueLabel: Text('42 of 50 GB'))
 /// ```
 class NeumorphicMeter extends StatelessWidget {
   /// A meter named [label] at [value] between [min] and [max].
   const NeumorphicMeter({
     super.key,
+    this.style,
     required this.label,
     required this.value,
     this.min = 0,
@@ -351,7 +418,7 @@ class NeumorphicMeter extends StatelessWidget {
        assert(max > min);
 
   /// What it measures.
-  final String label;
+  final Widget label;
 
   /// The reading.
   final double value;
@@ -369,7 +436,7 @@ class NeumorphicMeter extends StatelessWidget {
   final double? optimum;
 
   /// The reading in words; null: a percentage of the range.
-  final String? valueLabel;
+  final Widget? valueLabel;
 
   /// Whether the reading is outside the good range, per [low], [high] and [optimum].
   bool get outOfRange {
@@ -380,41 +447,61 @@ class NeumorphicMeter extends StatelessWidget {
     return at != region;
   }
 
+  /// The part's own style, over the theme's [NeumorphicThemeData.progressIndicatorStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth` and
+  /// `shadows`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
     final words = NeumorphicLocalizations.of(context);
     double at(double v) => ((v - min) / (max - min)).clamp(0.0, 1.0);
-    final reading = valueLabel ?? words.formatPercent(at(value));
+    final reading = valueLabel ?? Text(words.formatPercent(at(value)));
     final off = outOfRange;
+    final look = neumorphicStyleOf([
+      style,
+      t.progressIndicatorStyle,
+    ], NeumorphicStatesScope.of(context));
+    final groove = neumorphicSizeOf(look, const Size(double.infinity, 10));
     return Semantics(
       container: true,
-      label: label,
-      value: reading,
+      label: neumorphicWordsOf(label),
+      value: neumorphicWordsOf(reading),
       hint: off ? words.outOfRange : null,
       child: ExcludeSemantics(
         child: NeumorphicColumn(
           gap: 8,
           children: [
             NeumorphicSplit(
-              start: Text(label, style: t.textTheme.body),
-              end: Text(
+              start: neumorphicText(
+                label,
+                style: t.textTheme.body
+                    .merge(look.textStyle)
+                    .copyWith(color: look.foreground),
+              ),
+              end: neumorphicText(
                 reading,
-                style: t.textTheme.caption.tabular.copyWith(
-                  color: off ? c.ink : c.inkSecondary,
-                  fontWeight: off ? FontWeight.w700 : FontWeight.w500,
-                ),
+                style: t.textTheme.caption.tabular
+                    .copyWith(
+                      color: off ? c.ink : c.inkSecondary,
+                      fontWeight: off ? FontWeight.w700 : FontWeight.w500,
+                    )
+                    .merge(look.textStyle)
+                    .copyWith(color: look.foreground),
               ),
             ),
             SizedBox(
-              height: 10,
-              width: double.infinity,
+              height: groove.height,
+              width: groove.width,
               child: CustomPaint(
                 painter: _MeterPainter(
                   colors: c,
-                  elevation: t.relief,
-                  border: t.shapes.capsule,
+                  elevation: neumorphicElevation(t, look),
+                  border: neumorphicCut(context, look, t.shapes.capsule),
+                  tone: look.fill,
                   value: at(value),
                   marks: [
                     if (low != null) at(low!),
@@ -435,15 +522,24 @@ class NeumorphicMeter extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('min', min, defaultValue: 0))
       ..add(DoubleProperty('max', max, defaultValue: 1))
       ..add(DoubleProperty('low', low, defaultValue: null))
       ..add(DoubleProperty('high', high, defaultValue: null))
       ..add(DoubleProperty('optimum', optimum, defaultValue: null))
-      ..add(StringProperty('valueLabel', valueLabel, defaultValue: null));
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'valueLabel',
+          valueLabel,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -457,10 +553,14 @@ class _MeterPainter extends CustomPainter {
     required this.off,
     required this.flat,
     required this.rtl,
+    this.tone,
   });
   final NeumorphicColors colors;
   final NeumorphicReliefDepth elevation;
   final OutlinedBorder border;
+
+  /// The fill's colour within the range; null: the pigment.
+  final Color? tone;
   final double value;
   final List<double> marks;
   final bool off, flat, rtl;
@@ -483,7 +583,7 @@ class _MeterPainter extends CustomPainter {
     // than the groove beside it. Painted before the mirror: the groove's light is already where the light stands.
     final reach = value * size.width;
     if (reach > 0) {
-      final colour = off ? colors.ink : colors.pigment;
+      final colour = off ? colors.ink : tone ?? colors.pigment;
       final span = Rect.fromLTWH(
         rtl ? size.width - reach : 0,
         0,
@@ -536,6 +636,7 @@ class _MeterPainter extends CustomPainter {
       old.colors != colors ||
       old.elevation != elevation ||
       old.border != border ||
+      old.tone != tone ||
       old.value != value ||
       old.off != off ||
       old.flat != flat ||
@@ -562,12 +663,13 @@ enum NeumorphicStatusKind {
 /// [NeumorphicSuccessState]; use those directly when a page only ever shows one.
 ///
 /// ```dart
-/// NeumorphicStatusView.error(title: 'Could not load', message: 'Check your connection.', onAction: retry)
+/// NeumorphicStatusView.error(title: Text('Could not load'), message: Text('Check your connection.'), onAction: retry)
 /// ```
 class NeumorphicStatusView extends StatelessWidget {
   /// A status view showing [status].
   const NeumorphicStatusView({
     super.key,
+    this.style,
     required this.status,
     this.title,
     this.message,
@@ -576,15 +678,20 @@ class NeumorphicStatusView extends StatelessWidget {
   });
 
   /// The loading status: the mark, and [title] and [message] when given.
-  const NeumorphicStatusView.loading({super.key, this.title, this.message})
-    : status = NeumorphicStatusKind.loading,
-      actionLabel = null,
-      onAction = null;
+  const NeumorphicStatusView.loading({
+    super.key,
+    this.style,
+    this.title,
+    this.message,
+  }) : status = NeumorphicStatusKind.loading,
+       actionLabel = null,
+       onAction = null;
 
   /// The failed status: [title], [message], and Try again (or [actionLabel]) calling [onAction].
   const NeumorphicStatusView.error({
     super.key,
-    required String this.title,
+    this.style,
+    required Widget this.title,
     this.message,
     this.actionLabel,
     this.onAction,
@@ -593,6 +700,7 @@ class NeumorphicStatusView extends StatelessWidget {
   /// The done status: [title], [message], and [actionLabel] calling [onAction].
   const NeumorphicStatusView.success({
     super.key,
+    this.style,
     this.title,
     this.message,
     this.actionLabel,
@@ -603,52 +711,72 @@ class NeumorphicStatusView extends StatelessWidget {
   final NeumorphicStatusKind status;
 
   /// Its heading.
-  final String? title;
+  final Widget? title;
 
   /// A line more.
-  final String? message;
+  final Widget? message;
 
   /// The action's words.
-  final String? actionLabel;
+  final Widget? actionLabel;
 
   /// The action: retry, or go on.
   final VoidCallback? onAction;
 
+  /// The part's own style, over the theme's [NeumorphicThemeData.stateViewStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final words = NeumorphicLocalizations.of(context);
+    final look = neumorphicStyleOf([
+      style,
+      t.stateViewStyle,
+    ], NeumorphicStatesScope.of(context));
     switch (status) {
       case NeumorphicStatusKind.loading:
         if (title == null && message == null) {
-          return const NeumorphicLoadingState();
+          return NeumorphicLoadingState(style: style);
         }
         return Semantics(
           liveRegion: true,
-          label: title ?? words.loading,
+          label: neumorphicWordsOf(title) ?? words.loading,
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.all(28),
+              padding:
+                  look.padding(Directionality.of(context)) ??
+                  const EdgeInsets.all(28),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const ExcludeSemantics(child: NeumorphicMark()),
+                  ExcludeSemantics(
+                    child: NeumorphicMark(
+                      style: NeumorphicStyle.layered([style, t.stateViewStyle]),
+                    ),
+                  ),
                   if (title != null) ...[
                     const SizedBox(height: 16),
                     ExcludeSemantics(
-                      child: Text(
+                      child: neumorphicText(
                         title!,
                         textAlign: TextAlign.center,
-                        style: t.textTheme.value,
+                        style: t.textTheme.value
+                            .merge(look.textStyle)
+                            .copyWith(color: look.foreground),
                       ),
                     ),
                   ],
                   if (message != null) ...[
                     const SizedBox(height: 8),
-                    Text(
+                    neumorphicText(
                       message!,
                       textAlign: TextAlign.center,
-                      style: t.textTheme.caption,
+                      style: t.textTheme.caption
+                          .merge(look.textStyle)
+                          .copyWith(color: look.foreground),
                     ),
                   ],
                 ],
@@ -658,20 +786,25 @@ class NeumorphicStatusView extends StatelessWidget {
         );
       case NeumorphicStatusKind.error:
         return NeumorphicErrorState(
-          title: title ?? words.error,
+          title: title ?? Text(words.error),
           message: message,
           onRetry: onAction,
           retryLabel: actionLabel,
+          style: style,
         );
       case NeumorphicStatusKind.success:
         return NeumorphicSuccessState(
-          title: title ?? words.done,
+          style: style,
+          title: title ?? Text(words.done),
           message: message,
           action: actionLabel == null || onAction == null
               ? null
               : Center(
                   widthFactor: 1,
-                  child: NeumorphicButton(actionLabel!, onPressed: onAction),
+                  child: NeumorphicButton(
+                    onPressed: onAction,
+                    child: actionLabel!,
+                  ),
                 ),
         );
     }
@@ -680,11 +813,20 @@ class NeumorphicStatusView extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(EnumProperty<NeumorphicStatusKind>('status', status))
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('message', message, defaultValue: null))
-      ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'actionLabel',
+          actionLabel,
+          defaultValue: null,
+        ),
+      )
       ..add(ObjectFlagProperty<VoidCallback>.has('onAction', onAction));
   }
 }

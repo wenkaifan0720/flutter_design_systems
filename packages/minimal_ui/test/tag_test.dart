@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
@@ -10,7 +9,7 @@ void main() {
       await tester.pumpWidget(
         columnHost(
           const Align(
-            child: MinimalTag('Overdue', tone: MinimalTone.destructive),
+            child: MinimalTag(Text('Overdue'), tone: MinimalTone.destructive),
           ),
         ),
       );

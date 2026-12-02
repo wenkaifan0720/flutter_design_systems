@@ -14,5 +14,5 @@ abstract final class DividerTokens {
   static const ExpressiveColorRole color = ExpressiveColorRole.outlineVariant;
 
   /// md.comp.divider.thickness
-  static const Dp thickness = Dp(1.0);
+  static const ExpressiveDp thickness = ExpressiveDp(1.0);
 }

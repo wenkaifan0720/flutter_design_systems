@@ -1,12 +1,10 @@
-// Shelf: a small reading list on Frosted, the whole app in one file. The host
+// Shelf: a small reading list on Frosted, the whole app in one file. The app
 // over the navigator (light, dark or the platform's, the palette, and the
 // toasts), the shell with three places, a list with a pushed detail, a form
 // with validation and a date, a dialog popped with its answer, and settings
-// with the six palettes. Copy it, rename it, and grow it.
-import 'dart:math' as math;
+// with two palettes, Frosted's own and one of Shelf's. Copy it, rename it,
+// and grow it.
 
-import 'package:flutter/foundation.dart' show listEquals;
-import 'package:material_ui/material_ui.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -36,6 +34,7 @@ class Book {
     this.status = Status.wanted,
     this.started,
     this.favourite = false,
+    this.notes = '',
   });
 
   String title;
@@ -43,6 +42,7 @@ class Book {
   Status status;
   DateTime? started;
   bool favourite;
+  String notes;
 }
 
 /// The books, and the app's appearance: what every page reads and changes.
@@ -54,6 +54,7 @@ class Library extends ChangeNotifier {
       status: Status.finished,
       started: DateTime(2026, 9, 2),
       favourite: true,
+      notes: 'A quiet life, told without a wasted word. Lend it to Sam.',
     ),
     Book(
       title: 'The Remains of the Day',
@@ -68,10 +69,49 @@ class Library extends ChangeNotifier {
       status: Status.reading,
       started: DateTime(2026, 11, 3),
     ),
+    Book(
+      title: 'Piranesi',
+      author: 'Susanna Clarke',
+      status: Status.finished,
+      started: DateTime(2026, 7, 14),
+      favourite: true,
+    ),
+    Book(title: 'The Overstory', author: 'Richard Powers'),
+    Book(
+      title: 'Beloved',
+      author: 'Toni Morrison',
+      status: Status.finished,
+      started: DateTime(2026, 5, 21),
+    ),
+    Book(title: 'A Gentleman in Moscow', author: 'Amor Towles'),
+    Book(
+      title: 'Small Things Like These',
+      author: 'Claire Keegan',
+      status: Status.reading,
+      started: DateTime(2026, 11, 24),
+    ),
+    Book(title: 'Never Let Me Go', author: 'Kazuo Ishiguro'),
+    Book(
+      title: 'The Left Hand of Darkness',
+      author: 'Ursula K. Le Guin',
+      status: Status.finished,
+      started: DateTime(2026, 3, 9),
+    ),
+    Book(title: 'Gilead', author: 'Marilynne Robinson'),
+    Book(title: 'The Dispossessed', author: 'Ursula K. Le Guin'),
   ];
 
-  /// The palette, one of [FrostedThemeData.palettes].
-  RawNamedPalette palette = FrostedThemeData.palettes.first;
+  /// The book open beside the list, where the window has room for both.
+  Book? selected;
+
+  void select(Book book) {
+    selected = book;
+    notifyListeners();
+  }
+
+  /// The palette, one of [shelfPalettes]; an app would store its id and find
+  /// it again in the list.
+  RawNamedPalette palette = shelfPalettes.first;
 
   /// Light or dark; null follows the platform.
   Brightness? brightness;
@@ -83,6 +123,7 @@ class Library extends ChangeNotifier {
 
   void delete(Book book) {
     books.remove(book);
+    if (selected == book) selected = null;
     notifyListeners();
   }
 
@@ -100,6 +141,49 @@ class Library extends ChangeNotifier {
 /// How wide a page's column grows on a wide window.
 const double _measure = 760;
 
+// The palettes
+
+/// Shelf's accents by palette id: none for Frosted's own (opal), jade's green
+/// for Shelf's own.
+const Map<String, Color> _accents = {'jade': Color(0xFF00834A)};
+
+/// [palette]'s theme in [brightness]: Frosted's own, or one built from
+/// Shelf's accent.
+FrostedThemeData shelfTheme(RawNamedPalette palette, Brightness brightness) {
+  final accent = _accents[palette.id];
+  return accent == null
+      ? FrostedThemeData.opal(brightness)
+      : FrostedThemeData.from(
+          accent: accent,
+          brightness: brightness,
+          id: palette.id,
+        );
+}
+
+RawNamedPalette _named(String id, String label) {
+  final bare = RawNamedPalette(
+    id: id,
+    label: label,
+    swatches: const [],
+    darkSwatches: const [],
+  );
+  final day = shelfTheme(bare, Brightness.light);
+  final night = shelfTheme(bare, Brightness.dark);
+  return RawNamedPalette(
+    id: id,
+    label: label,
+    // The act, then the canvas it stands on: what the swatch draws.
+    swatches: [day.colorScheme.accent, day.colorScheme.background],
+    darkSwatches: [night.colorScheme.accent, night.colorScheme.background],
+  );
+}
+
+/// The palettes the settings offer, Frosted's own first.
+final List<RawNamedPalette> shelfPalettes = [
+  _named('opal', 'Opal'),
+  _named('jade', 'Jade'),
+];
+
 // The app
 
 class ShelfApp extends StatelessWidget {
@@ -110,24 +194,17 @@ class ShelfApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
-    builder: (context, _) => MaterialApp(
+    // The one mount: the theme by day and by night (easing between them and
+    // between palettes), the toasts, Frosted's push for every page, and
+    // every part's words (the shared labels in 30 languages and Frosted's
+    // own).
+    builder: (context, _) => FrostedApp(
       title: 'Shelf',
       debugShowCheckedModeBanner: false,
-      // The parts' own words in 30 languages, and Material's: material_ui
-      // brings Flutter's translations, so no flutter_localizations.
-      localizationsDelegates: const [
-        RawWidgetsLocalizations.delegate,
-        FrostedLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
-      // The one mount: the palette by day and by night (easing between
-      // them), Frosted's page motion, and the toasts.
-      builder: (context, child) => FrostedHost(
-        palette: library.palette,
-        brightness: library.brightness,
-        child: child!,
-      ),
+      theme: shelfTheme(library.palette, Brightness.light),
+      darkTheme: shelfTheme(library.palette, Brightness.dark),
+      brightness: library.brightness,
       home: Shell(library: library),
     ),
   );
@@ -149,9 +226,9 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) => FrostedAppShell(
     header: const FrostedWordmark('Shelf'),
     destinations: const [
-      RawNavigationDestination(label: 'Books', icon: LucideIcons.libraryBig),
-      RawNavigationDestination(label: 'Reading', icon: LucideIcons.bookOpen),
-      RawNavigationDestination(label: 'Settings', icon: LucideIcons.settings),
+      FrostedNavItem(Icon(LucideIcons.libraryBig), Text('Books')),
+      FrostedNavItem(Icon(LucideIcons.bookOpen), Text('Reading')),
+      FrostedNavItem(Icon(LucideIcons.settings), Text('Settings')),
     ],
     selectedIndex: _place,
     onDestinationSelected: (index) => setState(() => _place = index),
@@ -182,56 +259,123 @@ class BooksPage extends StatelessWidget {
           if (only == null || book.status == only) book,
       ];
       final title = only?.label ?? 'Books';
-      return FrostedScaffold(
-        maxWidth: _measure,
-        topBar: FrostedAppBar(
-          title: title,
-          caption: FrostedFormat.plural(books.length, 'book'),
-          actions: [
-            FrostedIconButton(
-              FrostedGlyphs.add,
-              semanticLabel: 'Add a book',
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (context) =>
-                      BookForm(library: library, parent: title),
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          // Where there is room for both, the list keeps its column and the
+          // open book's form stands beside it; on a phone a row pushes the
+          // book's page.
+          final split = books.isNotEmpty && constraints.maxWidth >= splitWidth;
+          final open = !split
+              ? null
+              : books.contains(library.selected)
+              ? library.selected!
+              : books.first;
+          final list = _list(context, title, books, open);
+          if (open == null) return list;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(width: listWidth, child: list),
+              Expanded(
+                child: BookForm(
+                  key: ObjectKey(open),
+                  library: library,
+                  book: open,
+                  parent: title,
+                  beside: true,
                 ),
               ),
-            ),
-          ],
-        ),
-        body: books.isEmpty
-            ? const FrostedEmptyState(
-                title: 'Nothing here yet',
-                body: 'Books you add show up here.',
-              )
-            : FrostedRowGroup(
-                hairlines: true,
-                children: [
-                  for (final book in books)
-                    FrostedListTile(
-                      leading: FrostedMonogram(book.title),
-                      title: book.title,
-                      meta: book.author,
-                      trailing: FrostedTag(
-                        book.status.label,
-                        tone: book.status.tone,
-                      ),
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (context) => BookPage(
-                            library: library,
-                            book: book,
-                            parent: title,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+            ],
+          );
+        },
       );
     },
   );
+
+  /// The width from which the list and the open book stand side by side.
+  static const double splitWidth = 720;
+
+  /// The list's column beside the open book.
+  static const double listWidth = 440;
+
+  Widget _list(
+    BuildContext context,
+    String title,
+    List<Book> books,
+    Book? open,
+  ) => FrostedScaffold(
+    maxWidth: _measure,
+    topBar: FrostedAppBar(
+      title: Text(title),
+      caption: Text(books.length == 1 ? '1 book' : '${books.length} books'),
+      actions: [
+        FrostedIconButton(
+          Icon(FrostedGlyphs.add),
+          semanticLabel: 'Add a book',
+          onPressed: () => Navigator.of(context).push(
+            FrostedPageRoute<void>(
+              builder: (context) => BookForm(library: library, parent: title),
+            ),
+          ),
+        ),
+      ],
+    ),
+    body: books.isEmpty
+        ? const FrostedEmptyState(
+            title: Text('Nothing here yet'),
+            body: Text('Books you add show up here.'),
+          )
+        : FrostedRowGroup(
+            hairlines: true,
+            children: [
+              for (final book in books)
+                FrostedListTile(
+                  leading: FrostedMonogram(book.title),
+                  title: Text(book.title),
+                  meta: Text(book.author),
+                  trailing: FrostedTag(
+                    Text(book.status.label),
+                    tone: book.status.tone,
+                  ),
+                  selected: book == open,
+                  onPressed: open != null
+                      ? () => library.select(book)
+                      : () => Navigator.of(context).push(
+                          FrostedPageRoute<void>(
+                            builder: (context) => BookPage(
+                              library: library,
+                              book: book,
+                              parent: title,
+                            ),
+                          ),
+                        ),
+                ),
+            ],
+          ),
+  );
+}
+
+/// Asks first, then deletes [book] and says so; [leave] pops the book's own
+/// page after.
+Future<void> deleteBook(
+  BuildContext context,
+  Library library,
+  Book book, {
+  bool leave = false,
+}) async {
+  // The dialog pops with the answer: true to delete, false or null to keep.
+  final sure = await FrostedDialog.show(
+    context,
+    title: 'Delete "${book.title}"?',
+    message: 'It leaves your shelf. This cannot be undone.',
+    confirmLabel: 'Delete',
+    cancelLabel: 'Keep',
+    isDestructiveAction: true,
+  );
+  if (sure != true || !context.mounted) return;
+  library.delete(book);
+  if (leave) Navigator.of(context).pop();
+  FrostedToast.show(context, Text('Deleted "${book.title}"'));
 }
 
 class BookPage extends StatelessWidget {
@@ -246,22 +390,6 @@ class BookPage extends StatelessWidget {
   final Book book;
   final String parent;
 
-  Future<void> _delete(BuildContext context) async {
-    // The dialog pops with the answer: true to delete, false or null to keep.
-    final sure = await FrostedDialog.show(
-      context,
-      title: 'Delete "${book.title}"?',
-      message: 'It leaves your shelf. This cannot be undone.',
-      confirmLabel: 'Delete',
-      cancelLabel: 'Keep',
-      isDestructiveAction: true,
-    );
-    if (sure != true || !context.mounted) return;
-    library.delete(book);
-    Navigator.of(context).pop();
-    FrostedToast.show(context, 'Deleted "${book.title}"');
-  }
-
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
@@ -270,14 +398,14 @@ class BookPage extends StatelessWidget {
       return FrostedScaffold(
         maxWidth: _measure,
         topBar: FrostedAppBar(
-          title: book.title,
+          title: Text(book.title),
           backLabel: parent,
           actions: [
             FrostedIconButton(
-              LucideIcons.pencil,
+              Icon(LucideIcons.pencil),
               semanticLabel: 'Edit',
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
+                FrostedPageRoute<void>(
                   builder: (context) => BookForm(
                     library: library,
                     book: book,
@@ -290,31 +418,34 @@ class BookPage extends StatelessWidget {
         ),
         body: FrostedDescriptionList(
           children: [
-            FrostedKeyValue(label: 'Author', value: book.author),
+            FrostedKeyValue(label: Text('Author'), value: Text(book.author)),
             FrostedKeyValue(
-              label: 'Status',
+              label: Text('Status'),
               valueWidget: FrostedTag(
-                book.status.label,
+                Text(book.status.label),
                 tone: book.status.tone,
               ),
             ),
             FrostedKeyValue(
-              label: 'Started',
-              value: started == null
-                  ? 'Not yet'
-                  : FrostedFormat.date(started, year: true),
+              label: Text('Started'),
+              value: Text(
+                started == null
+                    ? 'Not yet'
+                    : RawWidgetsLocalizations.of(context)
+                          .formatMediumDate(started),
+              ),
             ),
             FrostedKeyValue(
-              label: 'Favourite',
-              value: book.favourite ? 'Yes' : 'No',
+              label: Text('Favourite'),
+              value: Text(book.favourite ? 'Yes' : 'No'),
             ),
           ],
         ),
         footer: FrostedButtonRow(
           children: [
             FrostedButton.destructive(
-              'Delete',
-              onPressed: () => _delete(context),
+              onPressed: () => deleteBook(context, library, book, leave: true),
+              child: Text('Delete'),
             ),
           ],
         ),
@@ -331,12 +462,17 @@ class BookForm extends StatefulWidget {
     required this.library,
     this.book,
     required this.parent,
+    this.beside = false,
   });
 
   final Library library;
 
   /// The book to edit; null adds one.
   final Book? book;
+
+  /// Whether the form stands beside the list (saving keeps it open) rather
+  /// than on a page of its own (saving goes back).
+  final bool beside;
   final String parent;
 
   @override
@@ -352,6 +488,13 @@ class _BookFormState extends State<BookForm> {
     started: widget.book?.started,
     favourite: widget.book?.favourite ?? false,
   );
+  late final _notes = TextEditingController(text: widget.book?.notes);
+
+  @override
+  void dispose() {
+    _notes.dispose();
+    super.dispose();
+  }
 
   void _save() {
     // validate() shows each field's error under it; save() runs onSaved.
@@ -364,18 +507,48 @@ class _BookFormState extends State<BookForm> {
       ..author = _draft.author
       ..status = _draft.status
       ..started = _draft.started
-      ..favourite = _draft.favourite;
+      ..favourite = _draft.favourite
+      ..notes = _notes.text.trim();
     widget.library.save(book);
-    Navigator.of(context).pop();
-    FrostedToast.show(context, 'Saved "${book.title}"');
+    if (!widget.beside) Navigator.of(context).pop();
+    FrostedToast.show(context, Text('Saved "${book.title}"'));
+  }
+
+  /// Puts every field back to the book as saved.
+  void _revert() {
+    final book = widget.book!;
+    _form.currentState!.reset();
+    _notes.text = book.notes;
+    setState(() {
+      _draft
+        ..status = book.status
+        ..started = book.started
+        ..favourite = book.favourite;
+    });
   }
 
   @override
   Widget build(BuildContext context) => FrostedScaffold(
     maxWidth: _measure,
     topBar: FrostedAppBar(
-      title: widget.book == null ? 'New book' : 'Edit',
-      backLabel: widget.parent,
+      title: Text(
+        widget.beside
+            ? widget.book!.title
+            : widget.book == null
+            ? 'New book'
+            : 'Edit',
+      ),
+      backLabel: widget.beside ? null : widget.parent,
+      // Beside the list the open book's Delete stands in its bar; on a phone
+      // the book's own page has it.
+      actions: [
+        if (widget.beside)
+          FrostedIconButton(
+            Icon(FrostedGlyphs.delete),
+            semanticLabel: 'Delete',
+            onPressed: () => deleteBook(context, widget.library, widget.book!),
+          ),
+      ],
     ),
     body: Form(
       key: _form,
@@ -402,7 +575,7 @@ class _BookFormState extends State<BookForm> {
             value: _draft.status,
             options: [
               for (final status in Status.values)
-                FrostedSelectOption(status, status.label),
+                FrostedSelectOption(status, Text(status.label)),
             ],
             onChanged: (value) => setState(() => _draft.status = value),
           ),
@@ -414,15 +587,20 @@ class _BookFormState extends State<BookForm> {
             onChanged: (value) => setState(() => _draft.started = value),
           ),
           FrostedSwitchRow(
-            label: 'Favourite',
+            label: Text('Favourite'),
             value: _draft.favourite,
             onChanged: (value) => setState(() => _draft.favourite = value),
           ),
+          FrostedTextArea(labelText: 'Notes', controller: _notes),
         ],
       ),
     ),
     footer: FrostedButtonRow(
-      children: [FrostedButton('Save', onPressed: _save)],
+      children: [
+        if (widget.beside)
+          FrostedButton.glass(onPressed: _revert, child: Text('Cancel')),
+        FrostedButton(onPressed: _save, child: Text('Save')),
+      ],
     ),
   );
 }
@@ -439,7 +617,7 @@ class SettingsPage extends StatelessWidget {
     listenable: library,
     builder: (context, _) => FrostedScaffold(
       maxWidth: _measure,
-      topBar: const FrostedAppBar(title: 'Settings'),
+      topBar: const FrostedAppBar(title: Text('Settings')),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: FrostedSpacing.s24,
@@ -450,9 +628,9 @@ class SettingsPage extends StatelessWidget {
               label: 'Appearance',
               fill: true,
               segments: const [
-                FrostedButtonSegment('system', 'System'),
-                FrostedButtonSegment('light', 'Light'),
-                FrostedButtonSegment('dark', 'Dark'),
+                FrostedButtonSegment('system', Text('System')),
+                FrostedButtonSegment('light', Text('Light')),
+                FrostedButtonSegment('dark', Text('Dark')),
               ],
               value: library.brightness?.name ?? 'system',
               onChanged: (value) => value == 'system'
@@ -462,22 +640,18 @@ class SettingsPage extends StatelessWidget {
                     ),
             ),
           ),
-          FrostedRadioGroup<String>(
+          FrostedRadioGroup<RawNamedPalette>(
             labelText: 'Palette',
-            value: library.palette.id,
-            onChanged: (id) => library.setAppearance(
-              palette: FrostedThemeData.palettes.firstWhere((p) => p.id == id),
-            ),
+            value: library.palette,
+            onChanged: (palette) => library.setAppearance(palette: palette),
             // Each palette by its name and its colours, as they show by day
             // or by night.
             options: [
-              for (final palette in FrostedThemeData.palettes)
+              for (final palette in shelfPalettes)
                 FrostedRadio(
-                  palette.id,
-                  palette.label,
-                  suffix: Swatches(
-                    palette.swatchesFor(FrostedTheme.of(context).brightness),
-                  ),
+                  palette,
+                  Text(palette.label),
+                  suffix: FrostedPaletteSwatch(palette),
                 ),
             ],
           ),
@@ -485,58 +659,4 @@ class SettingsPage extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// A palette's colours as a picker shows them, as Material's palette
-/// pickers do: one disc split between them, the most telling on top, in a
-/// hairline so a pale colour reads on a pale page and a dark one on a dark
-/// page.
-class Swatches extends StatelessWidget {
-  const Swatches(this.colors, {super.key});
-
-  final List<Color> colors;
-
-  @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: 24,
-    child: CustomPaint(
-      painter: _SplitDisc(
-        colors,
-        FrostedTheme.of(context).colorScheme.textSecondary,
-      ),
-    ),
-  );
-}
-
-class _SplitDisc extends CustomPainter {
-  _SplitDisc(this.colors, this.ring);
-
-  final List<Color> colors;
-  final Color ring;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final disc = Offset.zero & size;
-    final share = 2 * math.pi / colors.length;
-    for (final (i, color) in colors.indexed) {
-      canvas.drawArc(
-        disc,
-        -3 * math.pi / 4 + share * i,
-        share,
-        true,
-        Paint()..color = color,
-      );
-    }
-    canvas.drawCircle(
-      disc.center,
-      size.shortestSide / 2 - .5,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..color = ring,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_SplitDisc old) =>
-      !listEquals(old.colors, colors) || old.ring != ring;
 }

@@ -4,11 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart' show SemanticsRole;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart'
-    show Icons, Material, MaterialType, TextField;
 import 'package:ui_core/ui_core.dart';
 
+import 'entry.dart';
 import 'face.dart';
+import 'glyphs.dart';
 import 'theme.dart';
 
 /// The face every field stands on: a text field, a select and a combobox
@@ -92,7 +92,7 @@ class TendFieldTrigger extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = TendTheme.of(context);
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: RawButton(
         onPressed: onPressed,
         semanticValue: value,
@@ -508,8 +508,6 @@ class _TendComboboxState<T extends Object> extends State<TendCombobox<T>> {
   @override
   Widget build(BuildContext context) {
     final theme = TendTheme.of(context);
-    final c = theme.colors;
-    final entryStyle = theme.body.copyWith(height: 1.2);
     final width = _choiceWidth(
       context,
       theme,
@@ -543,17 +541,11 @@ class _TendComboboxState<T extends Object> extends State<TendCombobox<T>> {
         focusNode: _focusNode,
         semanticLabel: widget.labelText,
         fieldBuilder: (context, field) {
-          Widget entry = TextField(
+          Widget entry = TendEntry(
             controller: field.controller,
             focusNode: field.focusNode,
             onEditingComplete: field.submit,
-            decoration: null,
-            style: entryStyle,
-            cursorColor: c.accent,
           );
-          if (Material.maybeOf(context) == null) {
-            entry = Material(type: MaterialType.transparency, child: entry);
-          }
           // The text input says whether its list shows, as the select's
           // button does: on the input itself, not round the whole field.
           entry = Semantics(expanded: field.isOpen, child: entry);
@@ -709,7 +701,7 @@ class TendMoreMenu extends StatelessWidget {
           ),
         );
       },
-      anchorBuilder: (context, anchor) => TapTargetPadding(
+      anchorBuilder: (context, anchor) => RawTapTargetPadding(
         child: RawButton(
           onPressed: anchor.toggle,
           semanticLabel: semanticLabel,
@@ -731,7 +723,7 @@ class TendMoreMenu extends StatelessWidget {
               shape: const CircleBorder(),
               child: SizedBox.square(
                 dimension: theme.density.height(theme.controlHeight),
-                child: const Icon(Icons.more_horiz, size: 20),
+                child: const TendGlyph(TendGlyphs.more, size: 20),
               ),
             );
           },
@@ -856,7 +848,7 @@ Widget _tendGrip(TendThemeData theme, Set<WidgetState> states) {
       ),
       child: SizedBox.square(
         dimension: theme.density.height(theme.controlHeight),
-        child: const Icon(Icons.drag_handle, size: 20),
+        child: const TendGlyph(TendGlyphs.dragHandle, size: 20),
       ),
     ),
   );

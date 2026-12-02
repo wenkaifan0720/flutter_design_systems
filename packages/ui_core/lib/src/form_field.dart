@@ -26,12 +26,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show MouseCursorSession;
 import 'package:flutter/widgets.dart';
 
+import 'date_field.dart' show RawDateField, RawTimeField;
 import 'internal/announce.dart';
 import 'internal/field_words.dart';
 import 'localizations.dart';
-import 'semantics_proxy.dart';
+import 'internal/semantics_proxy.dart';
 
 /// What a [RawInputDecorator]'s builder lays out.
 @immutable
@@ -48,7 +50,7 @@ class RawInputDecoratorDetails {
     required this.required,
     required this.enabled,
     required this.focused,
-    this.invalid = false,
+    this.isError = false,
   });
 
   /// The control, carrying the field's name, hint and validity for a
@@ -88,12 +90,12 @@ class RawInputDecoratorDetails {
   /// Whether anything in the field has focus.
   final bool focused;
 
-  /// Whether the field's value is invalid: it has [errorText], or the
-  /// decorator was told so with no words ([RawInputDecorator.invalid]).
-  /// Paint the error state from this.
-  final bool invalid;
+  /// Whether the field is in error: it has [errorText], or the decorator
+  /// was told so with no words ([RawInputDecorator.isError]). Paint the
+  /// error state from this.
+  final bool isError;
 
-  /// Whether the field shows an error.
+  /// Whether the field shows an error's words ([errorText] is not null).
   bool get hasError => errorText != null;
 }
 
@@ -135,6 +137,8 @@ typedef RawInputDecoratorBuilder = Widget Function(
 /// ```dart
 /// RawInputDecorator(labelText: 'Email', builder: (context, parts) => Column(children: [?parts.label, parts.control]), child: const Text('field'))
 /// ```
+///
+/// {@category Recipes}
 class RawInputDecorator extends StatefulWidget {
   /// A field around [child].
   const RawInputDecorator({
@@ -149,7 +153,7 @@ class RawInputDecorator extends StatefulWidget {
     this.focusNode,
     this.mergeSemantics,
     this.requiredHint,
-    this.invalid = false,
+    this.isError = false,
   });
 
   /// Lays out the parts.
@@ -169,11 +173,11 @@ class RawInputDecorator extends StatefulWidget {
   /// error's words are its hint.
   final String? errorText;
 
-  /// Whether its value is invalid with no words to say why: a screen
-  /// reader hears it invalid ([SemanticsValidationResult.invalid]), as it
-  /// does a field with [errorText], and the builder's
-  /// [RawInputDecoratorDetails.invalid] is true.
-  final bool invalid;
+  /// Whether it is in error with no words to say why: a screen reader
+  /// hears it invalid ([SemanticsValidationResult.invalid]), as it does a
+  /// field with [errorText], and the builder's
+  /// [RawInputDecoratorDetails.isError] is true. As `RawButton.isError`.
+  final bool isError;
 
   /// Whether it must be filled. Its node carries the required flag
   /// ([SemanticsProperties.isRequired]); where the platform says nothing
@@ -254,9 +258,9 @@ class RawInputDecorator extends StatefulWidget {
       ..add(StringProperty('requiredHint', requiredHint, defaultValue: null))
       ..add(
         FlagProperty(
-          'invalid',
-          value: invalid,
-          ifTrue: 'invalid',
+          'isError',
+          value: isError,
+          ifTrue: 'isError',
           defaultValue: false,
         ),
       );
@@ -300,7 +304,7 @@ class _RawFieldState extends State<RawInputDecorator> {
       if (label == null) ?needed,
       if (hint.isNotEmpty) hint,
     ].join(', ');
-    final invalid = error != null || widget.invalid;
+    final invalid = error != null || widget.isError;
     Widget control = Focus(
       canRequestFocus: false,
       skipTraversal: true,
@@ -347,13 +351,20 @@ class _RawFieldState extends State<RawInputDecorator> {
       label: label == null
           ? null
           : ExcludeSemantics(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: widget.enabled && node != null
-                    ? node.requestFocus
-                    : null,
-                child: Text(label),
-              ),
+              child: widget.enabled && node != null
+                  // A tap on the label focuses the control, and the label
+                  // shows the cursor the control shows: a text entry's text
+                  // cursor (Material's text field shows it over its label
+                  // too), else the click cursor.
+                  ? MouseRegion(
+                      cursor: _LabelCursor(node),
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: node.requestFocus,
+                        child: Text(label),
+                      ),
+                    )
+                  : Text(label),
             ),
       helper: help == null ? null : ExcludeSemantics(child: Text(help)),
       // The control's hint carries the error. Where the platform takes
@@ -369,7 +380,7 @@ class _RawFieldState extends State<RawInputDecorator> {
       required: widget.required,
       enabled: widget.enabled,
       focused: _focused,
-      invalid: invalid,
+      isError: invalid,
     );
     final field = widget.builder(context, parts);
     if (merge != false) return field;
@@ -385,6 +396,56 @@ class _RawFieldState extends State<RawInputDecorator> {
   }
 }
 
+/// The cursor over a field's label, which focuses [node]'s control on a tap:
+/// read as the pointer arrives, as the control may be built after the label.
+/// The text cursor over a text entry's label ([EditableText], or ui_core's
+/// typed date and time fields), as Material's text field shows it over its
+/// whole decoration; the click cursor over any other control's.
+@immutable
+class _LabelCursor extends MouseCursor {
+  const _LabelCursor(this.node);
+
+  final FocusNode node;
+
+  MouseCursor get _shown {
+    final context = node.context;
+    if (context == null || !context.mounted) return SystemMouseCursors.click;
+    final text =
+        context.widget is EditableText ||
+        context.findAncestorWidgetOfExactType<EditableText>() != null ||
+        context.findAncestorWidgetOfExactType<RawDateField>() != null ||
+        context.findAncestorWidgetOfExactType<RawTimeField>() != null;
+    return text ? SystemMouseCursors.text : SystemMouseCursors.click;
+  }
+
+  @override
+  MouseCursorSession createSession(int device) =>
+      _LabelCursorSession(this, device, _shown.createSession(device));
+
+  @override
+  String get debugDescription => _shown.debugDescription;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _LabelCursor && identical(other.node, node);
+
+  @override
+  int get hashCode => node.hashCode;
+}
+
+// A session of the cursor [_LabelCursor] resolved to when the pointer came.
+class _LabelCursorSession extends MouseCursorSession {
+  _LabelCursorSession(super.cursor, super.device, this._shown);
+
+  final MouseCursorSession _shown;
+
+  @override
+  Future<void> activate() => _shown.activate();
+
+  @override
+  void dispose() => _shown.dispose();
+}
+
 /// A [FormField] whose control [RawForm] can focus: give [focusNode]
 /// to the control.
 ///
@@ -396,6 +457,8 @@ class _RawFieldState extends State<RawInputDecorator> {
 /// ```dart
 /// RawFormField<String>(validator: (value) => (value ?? '').isEmpty ? 'Required' : null, builder: (field) => Text(field.errorText ?? ''))
 /// ```
+///
+/// {@category Recipes}
 class RawFormField<T> extends FormField<T> {
   /// A form field validated by [validator], built by [builder].
   RawFormField({
@@ -466,14 +529,14 @@ class _RegisteredState extends State<_Registered> {
 /// as the reader edits.
 ///
 /// ```dart
-/// RawForm(onSubmit: () {}, child: const SizedBox())
+/// RawForm(onSubmitted: () {}, child: const SizedBox())
 /// ```
 class RawForm extends StatefulWidget {
   /// A form around [child].
   const RawForm({
     super.key,
     required this.child,
-    this.onSubmit,
+    this.onSubmitted,
     this.problemsMessage,
   });
 
@@ -482,7 +545,7 @@ class RawForm extends StatefulWidget {
 
   /// Called by [RawFormState.submit] when every field is fine, after
   /// each field's `onSaved`.
-  final VoidCallback? onSubmit;
+  final VoidCallback? onSubmitted;
 
   /// What a screen reader hears when `count` fields are wrong; null:
   /// [RawWidgetsLocalizations.formProblemsMessage].
@@ -506,7 +569,7 @@ class RawForm extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(ObjectFlagProperty<VoidCallback>.has('onSubmit', onSubmit))
+      ..add(ObjectFlagProperty<VoidCallback>.has('onSubmitted', onSubmitted))
       ..add(
         ObjectFlagProperty<String Function(int count)>.has(
           'problemsMessage',
@@ -523,13 +586,13 @@ class RawFormState extends State<RawForm> {
   AutovalidateMode _mode = AutovalidateMode.disabled;
 
   /// Validates every field; when all are fine saves them and calls
-  /// [RawForm.onSubmit] and returns true, else focuses the first that is
+  /// [RawForm.onSubmitted] and returns true, else focuses the first that is
   /// wrong and returns false.
   bool submit() {
     final form = _key.currentState!;
     if (form.validate()) {
       form.save();
-      widget.onSubmit?.call();
+      widget.onSubmitted?.call();
       return true;
     }
     setState(() => _mode = AutovalidateMode.onUserInteraction);

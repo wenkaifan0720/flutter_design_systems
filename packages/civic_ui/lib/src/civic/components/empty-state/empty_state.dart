@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
-import '../../internal/fit_words.dart';
+import '../../parts/fit_words.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// What a list or a page says when it has nothing to show, or cannot show
@@ -15,9 +17,12 @@ import '../../theme.dart';
 /// state that replaces a list the reader was in (a search that found
 /// nothing).
 ///
+/// Reads [CivicStyle]'s foreground and textStyle (the title's words): its
+/// `style:`, then [CivicThemeData.emptyStateStyle].
+///
 /// ```dart
 /// CivicEmptyState(
-///   title: 'No applications yet',
+///   title: Text('No applications yet'),
 ///   actions: [
 ///     CivicButton(onPressed: apply, child: const Text('Apply for a permit')),
 ///   ],
@@ -33,10 +38,11 @@ class CivicEmptyState extends StatelessWidget {
     this.actions = const [],
     this.announce = false,
     this.isPageHeading = false,
+    this.style,
   });
 
   /// What there is not, in a sentence.
-  final String title;
+  final Widget title;
 
   /// What it means and what to try, a paragraph apart.
   final List<Widget> children;
@@ -52,37 +58,52 @@ class CivicEmptyState extends StatelessWidget {
   /// state (the service unavailable).
   final bool isPageHeading;
 
+  /// Overrides for this state's look.
+  ///
+  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
+  final CivicStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final text = context.civicText;
+    final so = RawStyleOf([
+      style,
+      context.civicTheme.emptyStateStyle,
+    ], const {});
     // A live region: a screen reader hears it as it appears.
     final heading = Semantics(
       header: true,
       liveRegion: announce,
       // At a large text size the heading wraps between words, never
       // inside one, as the page's own heading does.
-      child: CivicFitWords(
+      child: civicFitSlot(
         title,
-        style: isPageHeading ? text.headingXL : text.headingM,
+        style: (isPageHeading ? text.headingXL : text.headingM)
+            .copyWith(color: so.foreground)
+            .merge(so.textStyle),
         // A section's heading grows as far as the reader's words do.
         most: isPageHeading ? CivicLayout.headingScaleMost : double.infinity,
       ),
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        heading,
-        for (final child in children) ...[
-          const SizedBox(height: CivicSpacing.s16),
-          DefaultTextStyle.merge(style: text.body, child: child),
+    return civicSized(
+      so,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          heading,
+          for (final child in children) ...[
+            const SizedBox(height: CivicSpacing.s16),
+            DefaultTextStyle.merge(style: text.body, child: child),
+          ],
+          // The actions stand off the words as a page's Continue does.
+          for (final (i, action) in actions.indexed) ...[
+            SizedBox(height: i == 0 ? CivicSpacing.s32 : CivicSpacing.s16),
+            Align(alignment: AlignmentDirectional.centerStart, child: action),
+          ],
         ],
-        // The actions stand off the words as a page's Continue does.
-        for (final (i, action) in actions.indexed) ...[
-          SizedBox(height: i == 0 ? CivicSpacing.s32 : CivicSpacing.s16),
-          Align(alignment: AlignmentDirectional.centerStart, child: action),
-        ],
-      ],
+      ),
     );
   }
 
@@ -90,7 +111,7 @@ class CivicEmptyState extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(IntProperty('actions', actions.length, defaultValue: 0))
       ..add(FlagProperty('announce', value: announce, ifTrue: 'announce'))
       ..add(
@@ -99,6 +120,9 @@ class CivicEmptyState extends StatelessWidget {
           value: isPageHeading,
           ifTrue: 'page heading',
         ),
+      )
+      ..add(
+        DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
       );
   }
 }

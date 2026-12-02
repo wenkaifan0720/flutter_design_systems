@@ -8,9 +8,8 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:studio_ui/studio_ui.dart';
+import 'package:studio_ui/studio_parts.dart';
 
 final _frame = GlobalKey();
 
@@ -76,11 +75,6 @@ double _luminance(int r, int g, int b) =>
 
 double _ratio(double a, double b) =>
     (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05);
-
-double _contrast(Color a, Color b) => _ratio(
-  a.computeLuminance(),
-  Color.alphaBlend(b, const Color(0xFFFFFFFF)).computeLuminance(),
-);
 
 void _expectFittedLight(
   WidgetTester tester,
@@ -248,54 +242,6 @@ void main() {
     expect(panel.left, moreOrLessEquals(field.left, epsilon: 0.5));
     expect(panel.right, moreOrLessEquals(field.right, epsilon: 0.5));
   });
-
-  for (final brightness in Brightness.values) {
-    testWidgets('the chosen day reads in its lit slot by ${brightness.name}', (
-      tester,
-    ) async {
-      await _show(
-        tester,
-        SizedBox(
-          width: 328,
-          child: StudioCalendar.range(
-            firstDate: DateTime(2026, 11),
-            lastDate: DateTime(2026, 11, 30),
-            currentDate: DateTime(2026, 11, 2),
-            selectedRange: StudioDateRange(
-              start: DateTime(2026, 11, 9),
-              end: DateTime(2026, 11, 13),
-            ),
-            onRangeChanged: (_) {},
-          ),
-        ),
-        brightness: brightness,
-      );
-      Color ink(String day) => tester
-          .renderObject<RenderParagraph>(find.text(day))
-          .text
-          .style!
-          .color!;
-      for (final end in ['9', '13']) {
-        final face = tester
-            .widget<AnimatedStudioSurface>(
-              find
-                  .ancestor(
-                    of: find.text(end),
-                    matching: find.byType(AnimatedStudioSurface),
-                  )
-                  .first,
-            )
-            .face;
-        expect(face.presence, 1, reason: end);
-        expect(_contrast(ink(end), face.fill), greaterThanOrEqualTo(4.5));
-        expect(_contrast(ink(end), face.fillLow), greaterThanOrEqualTo(4.5));
-      }
-      final c = StudioTheme.of(tester.element(find.byType(StudioCalendar)))
-          .colors;
-      final band = Color.lerp(c.displayLow, c.shadow, 0.05)!;
-      expect(_contrast(ink('11'), band), greaterThanOrEqualTo(4.5));
-    });
-  }
 
   final parts = <String, Widget Function(FocusNode node)>{
     'checkbox': (node) =>

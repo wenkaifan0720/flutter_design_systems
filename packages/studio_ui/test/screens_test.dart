@@ -4,10 +4,10 @@
 // ignore_for_file: avoid_relative_lib_imports
 import 'dart:convert';
 
-import 'package:studio_ui/studio_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:studio_ui/src/studio/parts/fonts.dart';
 
 import '../example/lib/everyday_screens.dart';
 

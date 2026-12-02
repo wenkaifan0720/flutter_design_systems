@@ -1,6 +1,5 @@
 // The top bar and the page: the band that says whose service it is, the
 // back link, the caption and the heading over a reading column.
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -11,12 +10,12 @@ Widget kitPageDemo(Brightness brightness) => kitApp(
   home: CivicScaffold(
     skipLinkLabel: 'Skip to main content',
     topBar: CivicTopBar(
-      title: 'Brindlemere parking permits',
+      title: const Text('Brindlemere parking permits'),
       emblem: const KitEmblem(),
       onTitlePressed: () {},
       actions: [
         CivicIconButton(
-          icon: LucideIcons.circleUser,
+          icon: Icon(LucideIcons.circleUser),
           semanticLabel: 'Your account',
           onPressed: () {},
         ),
@@ -24,8 +23,8 @@ Widget kitPageDemo(Brightness brightness) => kitApp(
     ),
     body: CivicPageBody(
       backLink: CivicBackLink(onPressed: () {}),
-      caption: 'Apply for a resident permit',
-      title: 'Top bar & page',
+      caption: const Text('Apply for a resident permit'),
+      title: const Text('Top bar & page'),
       children: const [
         Text(
           'The band says whose service this is; the page says where you are. '
@@ -53,13 +52,13 @@ class _Bars extends StatelessWidget {
   Widget build(BuildContext context) => KitSection(
     title: 'Top bars',
     children: [
-      const CivicTopBar(title: 'Brindlemere council'),
+      const CivicTopBar(title: Text('Brindlemere council')),
       CivicTopBar(
-        title: 'Report a fault in a street light',
+        title: const Text('Report a fault in a street light'),
         emblem: const KitEmblem(),
         actions: [
           CivicIconButton(
-            icon: LucideIcons.menu,
+            icon: Icon(LucideIcons.menu),
             semanticLabel: 'Menu',
             onPressed: () {},
           ),

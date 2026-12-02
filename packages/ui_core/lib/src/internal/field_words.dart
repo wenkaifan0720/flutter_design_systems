@@ -1,4 +1,4 @@
-/// What a [RawInputDecorator] says round its control, for a control of ui_core's
+/// What a `RawInputDecorator` says round its control, for a control of ui_core's
 /// that carries those words on a node of its own: a number field's entry,
 /// whose node spans the entry alone so that a tap through the semantics
 /// tree on a step button reaches no node in the button's place, and a tag
@@ -81,7 +81,7 @@ class RawFieldWordsCarried extends SingleChildRenderObjectWidget {
 class RenderFieldWordsCarried extends RenderProxyBox {}
 
 /// What a field round a control says on its own node (a
-/// [RawInputDecorator]'s label and hint), for a node that carries other
+/// `RawInputDecorator`'s label and hint), for a node that carries other
 /// words over it not to say the same again.
 abstract interface class RawFieldSays {
   /// The label it says; null: none.
@@ -95,7 +95,7 @@ abstract interface class RawFieldSays {
 /// field's node does: [name] and [hint], invalid and required, on one node
 /// with the text entry under it. It merges what it holds, so the words and
 /// the text field read together even where the look's entry has a node of
-/// its own (a text field built on a [RawInputDecorator], a boundary); words
+/// its own (a text field built on a `RawInputDecorator`, a boundary); words
 /// the entry says already (its own label, a hint that is the help) are not
 /// said twice. An entry that holds a control besides its text (a clear key)
 /// is not merged, so each control keeps its own node and action.

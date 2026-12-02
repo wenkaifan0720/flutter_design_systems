@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
 
 import 'support.dart';
 
@@ -17,7 +18,7 @@ Widget _app(RetroDesktopAppearance appearance, Widget home) => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, child) => RetroDesktopHost(
     brightness: Brightness.light,
-    light: RetroDesktopThemeData.classic().copyWith(appearance: appearance),
+    theme: RetroDesktopThemeData.classic().copyWith(appearance: appearance),
     child: child!,
   ),
   home: Center(child: SizedBox(width: 360, child: home)),

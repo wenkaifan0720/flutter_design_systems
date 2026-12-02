@@ -5,7 +5,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -69,8 +68,8 @@ void main() {
                     const GlossTimeline(
                       entries: [
                         GlossTimelineEntry(
-                          title: 'Stir in the lemon',
-                          time: '18:30',
+                          title: Text('Stir in the lemon'),
+                          time: Text('18:30'),
                         ),
                       ],
                     ),

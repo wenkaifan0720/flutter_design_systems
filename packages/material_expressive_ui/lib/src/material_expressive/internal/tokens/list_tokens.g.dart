@@ -15,26 +15,26 @@ abstract final class ListTokens {
       ExpressiveShapeKey.cornerLarge;
 
   /// md.comp.list.divider.bottom-space
-  static const Dp dividerBottomSpace = Dp(0.0);
+  static const ExpressiveDp dividerBottomSpace = ExpressiveDp(0.0);
 
   /// md.comp.list.divider.leading-space
-  static const Dp dividerLeadingSpace = Dp(16.0);
+  static const ExpressiveDp dividerLeadingSpace = ExpressiveDp(16.0);
 
   /// md.comp.list.divider.top-space
-  static const Dp dividerTopSpace = Dp(0.0);
+  static const ExpressiveDp dividerTopSpace = ExpressiveDp(0.0);
 
   /// md.comp.list.divider.trailing-space
-  static const Dp dividerTrailingSpace = Dp(16.0);
+  static const ExpressiveDp dividerTrailingSpace = ExpressiveDp(16.0);
 
   /// md.comp.list.focus.indicator.color
   static const ExpressiveColorRole focusIndicatorColor =
       ExpressiveColorRole.secondary;
 
   /// md.comp.list.list-item.between-space
-  static const Dp itemBetweenSpace = Dp(12.0);
+  static const ExpressiveDp itemBetweenSpace = ExpressiveDp(12.0);
 
   /// md.comp.list.list-item.bottom-space
-  static const Dp itemBottomSpace = Dp(10.0);
+  static const ExpressiveDp itemBottomSpace = ExpressiveDp(10.0);
 
   /// md.comp.list.list-item.container.color
   static const ExpressiveColorRole itemContainerColor =
@@ -155,10 +155,10 @@ abstract final class ListTokens {
       ExpressiveTypeKey.bodyLarge;
 
   /// md.comp.list.list-item.large.leading-video.height
-  static const Dp itemLargeLeadingVideoHeight = Dp(64.0);
+  static const ExpressiveDp itemLargeLeadingVideoHeight = ExpressiveDp(64.0);
 
   /// md.comp.list.list-item.large.leading-video.width
-  static const Dp itemLargeLeadingVideoWidth = Dp(114.0);
+  static const ExpressiveDp itemLargeLeadingVideoWidth = ExpressiveDp(114.0);
 
   /// md.comp.list.list-item.leading-avatar.color
   static const ExpressiveColorRole itemLeadingAvatarColor =
@@ -177,44 +177,44 @@ abstract final class ListTokens {
       ExpressiveShapeKey.cornerFull;
 
   /// md.comp.list.list-item.leading-avatar.size
-  static const Dp itemLeadingAvatarSize = Dp(40.0);
+  static const ExpressiveDp itemLeadingAvatarSize = ExpressiveDp(40.0);
 
   /// md.comp.list.list-item.leading-icon.color
   static const ExpressiveColorRole itemLeadingIconColor =
       ExpressiveColorRole.onSurfaceVariant;
 
   /// md.comp.list.list-item.leading-icon.expressive.size
-  static const Dp itemLeadingIconExpressiveSize = Dp(20.0);
+  static const ExpressiveDp itemLeadingIconExpressiveSize = ExpressiveDp(20.0);
 
   /// md.comp.list.list-item.leading-icon.size
-  static const Dp itemLeadingIconSize = Dp(24.0);
+  static const ExpressiveDp itemLeadingIconSize = ExpressiveDp(24.0);
 
   /// md.comp.list.list-item.leading-image.expressive.shape
   static const ExpressiveShapeKey itemLeadingImageExpressiveShape =
       ExpressiveShapeKey.cornerSmall;
 
   /// md.comp.list.list-item.leading-image.height
-  static const Dp itemLeadingImageHeight = Dp(56.0);
+  static const ExpressiveDp itemLeadingImageHeight = ExpressiveDp(56.0);
 
   /// md.comp.list.list-item.leading-image.shape
   static const ExpressiveShapeKey itemLeadingImageShape =
       ExpressiveShapeKey.cornerNone;
 
   /// md.comp.list.list-item.leading-image.width
-  static const Dp itemLeadingImageWidth = Dp(56.0);
+  static const ExpressiveDp itemLeadingImageWidth = ExpressiveDp(56.0);
 
   /// md.comp.list.list-item.leading-space
-  static const Dp itemLeadingSpace = Dp(16.0);
+  static const ExpressiveDp itemLeadingSpace = ExpressiveDp(16.0);
 
   /// md.comp.list.list-item.leading-video.shape
   static const ExpressiveShapeKey itemLeadingVideoShape =
       ExpressiveShapeKey.cornerSmall;
 
   /// md.comp.list.list-item.leading-video.width
-  static const Dp itemLeadingVideoWidth = Dp(100.0);
+  static const ExpressiveDp itemLeadingVideoWidth = ExpressiveDp(100.0);
 
   /// md.comp.list.list-item.one-line.container.height
-  static const Dp itemOneLineContainerHeight = Dp(56.0);
+  static const ExpressiveDp itemOneLineContainerHeight = ExpressiveDp(56.0);
 
   /// md.comp.list.list-item.overline.color
   static const ExpressiveColorRole itemOverlineColor =
@@ -402,10 +402,10 @@ abstract final class ListTokens {
       ExpressiveColorRole.onSecondaryContainer;
 
   /// md.comp.list.list-item.small.leading-video.height
-  static const Dp itemSmallLeadingVideoHeight = Dp(56.0);
+  static const ExpressiveDp itemSmallLeadingVideoHeight = ExpressiveDp(56.0);
 
   /// md.comp.list.list-item.small.leading-video.width
-  static const Dp itemSmallLeadingVideoWidth = Dp(100.0);
+  static const ExpressiveDp itemSmallLeadingVideoWidth = ExpressiveDp(100.0);
 
   /// md.comp.list.list-item.supporting-text.color
   static const ExpressiveColorRole itemSupportingTextColor =
@@ -416,23 +416,23 @@ abstract final class ListTokens {
       ExpressiveTypeKey.bodyMedium;
 
   /// md.comp.list.list-item.three-line.container.height
-  static const Dp itemThreeLineContainerHeight = Dp(88.0);
+  static const ExpressiveDp itemThreeLineContainerHeight = ExpressiveDp(88.0);
 
   /// md.comp.list.list-item.top-space
-  static const Dp itemTopSpace = Dp(10.0);
+  static const ExpressiveDp itemTopSpace = ExpressiveDp(10.0);
 
   /// md.comp.list.list-item.trailing-icon.color
   static const ExpressiveColorRole itemTrailingIconColor =
       ExpressiveColorRole.onSurfaceVariant;
 
   /// md.comp.list.list-item.trailing-icon.expressive.size
-  static const Dp itemTrailingIconExpressiveSize = Dp(20.0);
+  static const ExpressiveDp itemTrailingIconExpressiveSize = ExpressiveDp(20.0);
 
   /// md.comp.list.list-item.trailing-icon.size
-  static const Dp itemTrailingIconSize = Dp(24.0);
+  static const ExpressiveDp itemTrailingIconSize = ExpressiveDp(24.0);
 
   /// md.comp.list.list-item.trailing-space
-  static const Dp itemTrailingSpace = Dp(16.0);
+  static const ExpressiveDp itemTrailingSpace = ExpressiveDp(16.0);
 
   /// md.comp.list.list-item.trailing-supporting-text.color
   static const ExpressiveColorRole itemTrailingSupportingTextColor =
@@ -443,12 +443,12 @@ abstract final class ListTokens {
       ExpressiveTypeKey.labelSmall;
 
   /// md.comp.list.list-item.two-line.container.height
-  static const Dp itemTwoLineContainerHeight = Dp(72.0);
+  static const ExpressiveDp itemTwoLineContainerHeight = ExpressiveDp(72.0);
 
   /// md.comp.list.list-item.unselected.trailing-icon.color
   static const ExpressiveColorRole itemUnselectedTrailingIconColor =
       ExpressiveColorRole.onSurface;
 
   /// md.comp.list.segmented.gap
-  static const Dp segmentedGap = Dp(2.0);
+  static const ExpressiveDp segmentedGap = ExpressiveDp(2.0);
 }

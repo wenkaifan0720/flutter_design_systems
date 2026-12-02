@@ -18,9 +18,9 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+import 'package:studio_ui/src/studio/parts/fonts.dart';
 
 const _all = {
   'idle',
@@ -59,19 +59,24 @@ class _Part {
 void _none() {}
 
 final _parts = <_Part>[
-  _Part('Key', (s, d, e) => StudioButton('Save', onPressed: d ? null : _none)),
+  _Part(
+    'Key',
+    (s, d, e) => StudioButton(const Text('Save'), onPressed: d ? null : _none),
+  ),
   _Part(
     'Key, lit',
-    (s, d, e) => StudioButton.lit('Publish', onPressed: d ? null : _none),
+    (s, d, e) =>
+        StudioButton.lit(const Text('Publish'), onPressed: d ? null : _none),
   ),
   _Part(
     'Key, capless',
-    (s, d, e) => StudioButton.text('Later', onPressed: d ? null : _none),
+    (s, d, e) =>
+        StudioButton.text(const Text('Later'), onPressed: d ? null : _none),
   ),
   _Part(
     'Key, destructive',
     (s, d, e) => StudioButton(
-      'Discard',
+      const Text('Discard'),
       isDestructiveAction: true,
       onPressed: d ? null : _none,
     ),
@@ -106,7 +111,8 @@ final _parts = <_Part>[
   ),
   _Part(
     'Link',
-    (s, d, e) => StudioLink('Show notes', onPressed: d ? null : _none),
+    (s, d, e) =>
+        StudioLink(const Text('Show notes'), onPressed: d ? null : _none),
   ),
   _Part(
     'Checkbox',
@@ -140,7 +146,7 @@ final _parts = <_Part>[
   _Part(
     'Chip',
     (s, d, e) => StudioChip(
-      label: 'Interviews',
+      label: const Text('Interviews'),
       selected: s,
       enabled: !d,
       onSelected: (_) {},
@@ -152,9 +158,9 @@ final _parts = <_Part>[
     (s, d, e) => StudioSegmentedButton<int>(
       semanticLabel: 'Speed',
       segments: const [
-        StudioSegment(value: 0, label: '1×'),
-        StudioSegment(value: 1, label: '1.5×'),
-        StudioSegment(value: 2, label: '2×'),
+        StudioSegment(value: 0, label: Text('1×')),
+        StudioSegment(value: 1, label: Text('1.5×')),
+        StudioSegment(value: 2, label: Text('2×')),
       ],
       value: s ? 1 : 0,
       onChanged: d ? null : (_) {},
@@ -177,7 +183,7 @@ final _parts = <_Part>[
   _Part(
     'Tabs',
     (s, d, e) => StudioTabBar(
-      tabs: const ['Episodes', 'About', 'Clips'],
+      tabs: const [Text('Episodes'), Text('About'), Text('Clips')],
       selectedIndex: s ? 1 : 0,
       onChanged: (_) {},
     ),
@@ -242,7 +248,7 @@ final _parts = <_Part>[
     (s, d, e) => StudioListGroup(
       children: [
         StudioListTile(
-          title: 'Downloads',
+          title: const Text('Downloads'),
           selected: s,
           enabled: !d,
           onTap: _none,

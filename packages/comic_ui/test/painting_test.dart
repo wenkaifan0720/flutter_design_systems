@@ -1,13 +1,10 @@
 // Equal rebuilt data must not repaint; changes with the same row count must.
 // Distinct non-const values model data rebuilt by a parent.
 // ignore_for_file: prefer_const_constructors, prefer_const_literals_to_create_immutables
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import 'support.dart';
-
-import 'package:comic_ui/src/comic/theme.dart' show comicThemeWith;
 
 class _CountedDrawing extends CustomPainter {
   _CountedDrawing(this.painted, this.color) : super(repaint: color);
@@ -100,7 +97,7 @@ void main() {
       expect(custom.hashCode, custom.copyWith().hashCode);
       expect(ComicMotion.lerp(base, custom, 1), custom);
       expect(
-        ComicMotion.lerp(ComicMotion.still, custom, .5).spinner,
+        ComicMotion.lerp(ComicMotion.none, custom, .5).spinner,
         const Duration(seconds: 1),
       );
     },
@@ -109,11 +106,11 @@ void main() {
   testWidgets('zero motion timings stop all loading animations', (
     tester,
   ) async {
-    for (final motion in [const ComicMotion(), ComicMotion.still]) {
+    for (final motion in [const ComicMotion(), ComicMotion.none]) {
       await tester.pumpWidget(
         comicApp(
           ComicTheme(
-            data: comicThemeWith(ComicThemeData.offset(), motion: motion),
+            data: ComicThemeData.offset().copyWith(motion: motion),
             child: Column(
               children: [
                 ComicCircularProgressIndicator(),
@@ -125,7 +122,7 @@ void main() {
         ),
       );
       await tester.pump(const Duration(milliseconds: 100));
-      if (motion == ComicMotion.still) {
+      if (motion == ComicMotion.none) {
         await tester.pumpAndSettle();
         expect(tester.binding.transientCallbackCount, 0);
       } else {

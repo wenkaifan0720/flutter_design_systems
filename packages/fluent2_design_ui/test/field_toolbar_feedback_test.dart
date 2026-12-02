@@ -109,12 +109,12 @@ void main() {
                 toggles: const [
                   Fluent2ToolbarToggle(
                     'list',
-                    icon: Fluent2Icons.list,
+                    icon: Fluent2Icon(Fluent2Icons.list),
                     label: 'List',
                   ),
                   Fluent2ToolbarToggle(
                     'grid',
-                    icon: Fluent2Icons.grid,
+                    icon: Fluent2Icon(Fluent2Icons.grid),
                     label: 'Grid',
                   ),
                 ],
@@ -125,7 +125,7 @@ void main() {
                 semanticLabel: 'Share',
                 items: [
                   Fluent2ToolbarItem.button(
-                    icon: Fluent2Icons.link,
+                    icon: const Fluent2Icon(Fluent2Icons.link),
                     label: 'Copy link',
                     onPressed: () {},
                   ),
@@ -155,7 +155,7 @@ void main() {
             semanticLabel: 'Mara Okafor',
             openOnHover: true,
             trigger: (context, toggle) =>
-                Fluent2Link('Mara Okafor', onPressed: toggle),
+                Fluent2Link(const Text('Mara Okafor'), onPressed: toggle),
             content: const Text('Design lead'),
           ),
         ),
@@ -177,7 +177,7 @@ void main() {
   testWidgets('a ring with a value says it as a share', (tester) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(
-      _host(const Fluent2Spinner(label: 'Storage used', value: .62)),
+      _host(const Fluent2Spinner(label: Text('Storage used'), value: .62)),
     );
     await tester.pumpAndSettle();
     expect(
@@ -196,8 +196,8 @@ void main() {
             value: value,
             onChanged: (v) => set(() => value = v),
             options: const [
-              Fluent2Radio('a', 'Daily'),
-              Fluent2Radio('b', 'Weekly'),
+              Fluent2Radio('a', Text('Daily')),
+              Fluent2Radio('b', Text('Weekly')),
             ],
           ),
         ),
@@ -239,8 +239,8 @@ void main() {
             value: 'daily',
             onChanged: (_) {},
             options: const [
-              Fluent2Radio('daily', 'Daily'),
-              Fluent2Radio('weekly', 'Weekly'),
+              Fluent2Radio('daily', Text('Daily')),
+              Fluent2Radio('weekly', Text('Weekly')),
             ],
           ),
         ),
@@ -261,15 +261,15 @@ void main() {
       SizedBox(
         height: 120,
         child: Fluent2AppBar(
-          title: title,
+          title: Text(title),
           actions: [
             Fluent2IconButton(
-              Fluent2Icons.search,
+              const Fluent2Icon(Fluent2Icons.search),
               semanticLabel: 'Search',
               onPressed: () {},
             ),
             Fluent2IconButton(
-              Fluent2Icons.share,
+              const Fluent2Icon(Fluent2Icons.share),
               semanticLabel: 'Share',
               onPressed: () {},
             ),
@@ -299,7 +299,7 @@ void main() {
     await _at(tester, 390);
     const name = 'Quarterly planning for the operations team';
     await tester.pumpWidget(
-      _host(textScale: 2, const Fluent2AppBar(title: name)),
+      _host(textScale: 2, const Fluent2AppBar(title: Text(name))),
     );
     final bar = tester.getRect(find.byType(Fluent2AppBar));
     final words = tester.getRect(find.text(name));
@@ -360,7 +360,9 @@ void main() {
 
   testWidgets('a section header keeps its aside whole', (tester) async {
     await tester.pumpWidget(
-      _host(const Fluent2SectionHeader('Today', aside: '3 meetings')),
+      _host(
+        const Fluent2SectionHeader(Text('Today'), aside: Text('3 meetings')),
+      ),
     );
     final rich = tester.widget<Text>(find.byType(Text).first);
     expect(rich.textSpan!.toPlainText(), contains('3 meetings'));
@@ -381,10 +383,11 @@ void main() {
             width: 320,
             child: Fluent2MessageBar(
               intent: Fluent2MessageIntent.warning,
-              title: 'Storage almost full',
-              body:
-                  '9.2 GB of 10 GB used. Files stop syncing when the space '
-                  'runs out.',
+              title: const Text('Storage almost full'),
+              body: const Text(
+                '9.2 GB of 10 GB used. Files stop syncing when the space '
+                'runs out.',
+              ),
               layout: Fluent2MessageLayout.multiline,
               onDismiss: () {},
             ),
@@ -438,7 +441,7 @@ void main() {
         _host(
           direction: direction,
           Fluent2TabList(
-            tabs: const ['Recent', 'Shared'],
+            tabs: const [Text('Recent'), Text('Shared')],
             selectedIndex: 0,
             onChanged: (_) {},
           ),

@@ -4,12 +4,14 @@
 library;
 
 import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoLocalizations, DefaultCupertinoLocalizations;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fonts.dart';
 import 'page_transitions.dart';
@@ -32,17 +34,9 @@ typedef KeycapStyle = RawStyle;
 /// a phone.
 typedef KeycapDensity = RawDensity;
 
-/// The relative luminance contrast of [a] on [b], 1 to 21, as WCAG measures
-/// it ([RawPalette.contrastRatio]; a translucent [a] is read laid over [b]).
-///
-/// ```dart
-/// keycapContrast(colors.ink, colors.ground) >= 4.5
-/// ```
-double keycapContrast(Color a, Color b) => RawPalette.contrastRatio(a, b);
-
 /// One kind of keycap in a colourway: the plastic of its dished [top] face,
-/// its side walls ([wall]), its deepest wall, the front one ([front]), and
-/// the [legend] printed on it.
+/// its side walls ([wall]), its deepest wall, the front one ([front]), the
+/// [back] wall, and the [legend] printed on it.
 @immutable
 class KeycapCapColors with Diagnosticable {
   /// A cap's colours.
@@ -51,6 +45,7 @@ class KeycapCapColors with Diagnosticable {
     required this.wall,
     required this.front,
     required this.legend,
+    this._back,
   });
 
   /// A cap moulded in [top], its walls shaded down from it toward [shade]
@@ -85,8 +80,11 @@ class KeycapCapColors with Diagnosticable {
   /// The legend printed on the top face.
   final Color legend;
 
-  /// The back wall: the top's plastic catching the light.
-  Color get back => Color.lerp(top, wall, 0.35)!;
+  final Color? _back;
+
+  /// The back wall: as given (a key set in a metal ring gives the ring's), or
+  /// the top's plastic catching the light.
+  Color get back => _back ?? Color.lerp(top, wall, 0.35)!;
 
   /// A copy with the given colours replaced.
   KeycapCapColors copyWith({
@@ -94,11 +92,13 @@ class KeycapCapColors with Diagnosticable {
     Color? wall,
     Color? front,
     Color? legend,
+    Color? back,
   }) => KeycapCapColors(
     top: top ?? this.top,
     wall: wall ?? this.wall,
     front: front ?? this.front,
     legend: legend ?? this.legend,
+    back: back ?? _back,
   );
 
   /// Between [a] and [b] by [t].
@@ -109,6 +109,9 @@ class KeycapCapColors with Diagnosticable {
       wall: Color.lerp(a.wall, b.wall, t)!,
       front: Color.lerp(a.front, b.front, t)!,
       legend: Color.lerp(a.legend, b.legend, t)!,
+      back: a._back == null && b._back == null
+          ? null
+          : Color.lerp(a.back, b.back, t),
     );
   }
 
@@ -118,10 +121,11 @@ class KeycapCapColors with Diagnosticable {
       other.top == top &&
       other.wall == wall &&
       other.front == front &&
-      other.legend == legend;
+      other.legend == legend &&
+      other._back == _back;
 
   @override
-  int get hashCode => Object.hash(top, wall, front, legend);
+  int get hashCode => Object.hash(top, wall, front, legend, _back);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -130,9 +134,14 @@ class KeycapCapColors with Diagnosticable {
       ..add(ColorProperty('top', top))
       ..add(ColorProperty('wall', wall))
       ..add(ColorProperty('front', front))
-      ..add(ColorProperty('legend', legend));
+      ..add(ColorProperty('legend', legend))
+      ..add(ColorProperty('back', _back, defaultValue: null));
   }
 }
+
+/// The back wall [cap] was given, or null where it takes the top's plastic:
+/// for the cap painter. Not exported.
+Color? keycapGivenBack(KeycapCapColors cap) => cap._back;
 
 /// Keycap's colourway, by role. The keys: [alpha] (the light keys, a
 /// screen's neutral controls), [modifier] (the darker keys: secondary
@@ -146,8 +155,8 @@ class KeycapCapColors with Diagnosticable {
 /// [KeycapColors.light] is the classic colourway in daylight: light cool-grey
 /// alphas, slate modifiers, a cobalt accent on a cool slate case.
 /// [KeycapColors.dark] is the same keyboard in a dark colourway, the accent
-/// faintly backlit. [KeycapColors.from] recolours the accent (and the alphas)
-/// for a brand and keeps the contrast.
+/// faintly backlit. [KeycapColors.from] recolours the accent (and the alphas
+/// and modifiers) for a brand, at the classic keyboard's tones.
 @immutable
 class KeycapColors with Diagnosticable {
   /// Every role given.
@@ -182,6 +191,10 @@ class KeycapColors with Diagnosticable {
     required this.toast,
     required this.onToast,
     this._info,
+    this._dangerOnKey,
+    this._inkOutside,
+    this._hintOnKey,
+    this._toastAction,
   });
 
   /// The classic colourway in daylight: light cool-grey alphas, slate
@@ -239,6 +252,8 @@ class KeycapColors with Diagnosticable {
     scrim: Color(0x660E1218),
     toast: Color(0xFF2A2E35),
     onToast: Color(0xFFF1F3F6),
+    inkOutside: Color(0xFF6E7683),
+    toastAction: Color(0xFF6B8EFF),
   );
 
   /// The same keyboard in a dark colourway: graphite alphas, deeper
@@ -298,16 +313,21 @@ class KeycapColors with Diagnosticable {
     scrim: Color(0x99000000),
     toast: Color(0xFF3A3E46),
     onToast: Color(0xFFF1F3F6),
+    dangerOnKey: Color(0xFFFF9F93),
+    inkOutside: Color(0xFF6D737D),
+    hintOnKey: Color(0xFFB3B9C3),
+    toastAction: Color(0xFF8AA4FF),
   );
 
-  /// Keycap by [brightness], its accent key moulded in [accent] (its walls
-  /// shaded from it, its legend white or ink, whichever reads at 4.5:1; the
-  /// key moves only as far as it must when neither does; its ink and focus
-  /// the nearest tones of its hue that read on the case, the wells, the
-  /// pages, a chosen row and the panels) and its alphas tinted toward [alpha]
-  /// when given (their tones kept, so the legends keep their contrast; by
-  /// night the tint holds little chroma, so a cream's alphas are a warm
-  /// graphite, never brown). The modifiers and the case stay the colourway's.
+  /// Keycap by [brightness], its accent key moulded in [accent] as given (its
+  /// walls shaded from it, its legend white or ink, whichever stands further
+  /// from it; its words and focus its hue at a set tone, 35 by day and 75 by
+  /// night) and its alphas tinted toward [alpha] when given (their tones
+  /// kept; by night the tint holds little chroma, so a cream's alphas are a
+  /// warm graphite, never brown) and its modifiers toward [modifier] alike,
+  /// on a case of [ground] as given when given (its wells, pages and panels
+  /// in the case's hue at the classic's steps from it, its words and lines
+  /// in that hue at their own tones). [copyWith] sets any role afterwards.
   ///
   /// ```dart
   /// final teal = KeycapColors.from(brightness: Brightness.light, accent: const Color(0xFF16807A));
@@ -316,6 +336,8 @@ class KeycapColors with Diagnosticable {
     required Brightness brightness,
     Color? accent,
     Color? alpha,
+    Color? modifier,
+    Color? ground,
   }) {
     final night = brightness == Brightness.dark;
     final base = night ? dark : light;
@@ -327,28 +349,16 @@ class KeycapColors with Diagnosticable {
       );
       colors = colors.copyWith(alpha: _tinted(base.alpha, tones));
     }
+    if (modifier != null) {
+      final tint = RawHct.fromColor(modifier);
+      final tones = RawNeutralTones.of(
+        tint.withChroma(math.min(tint.chroma, _modifierTint)).toColor(),
+      );
+      colors = colors.copyWith(modifier: _tinted(base.modifier, tones));
+    }
+    if (ground != null) colors = _cased(colors, ground);
     return accent == null ? colors : _keyed(colors, accent);
   }
-
-  /// Keycap's colourway [name] (one of [KeycapThemeData.presets]) for
-  /// [brightness]: `classic` ([light] and [dark]), `retro` (beige alphas,
-  /// warm grey modifiers, an amber key), `sage` (a sage keyboard, a green
-  /// key), `rose` (blush alphas, mauve modifiers, a rose key), `lilac`
-  /// (lilac alphas, a violet key) or `ocean` (sea-grey alphas, a teal key).
-  /// Each is the classic keyboard's plastics at their own tones in another
-  /// hue, so every legend and word reads as it does in classic. An unknown
-  /// name gives classic.
-  ///
-  /// ```dart
-  /// final sage = KeycapColors.preset('sage', Brightness.dark);
-  /// ```
-  factory KeycapColors.preset(String name, Brightness brightness) {
-    final way = _colourways[name];
-    if (way == null) return brightness == Brightness.dark ? dark : light;
-    return _presets[(name, brightness)] ??= way.colors(brightness);
-  }
-
-  static final Map<(String, Brightness), KeycapColors> _presets = {};
 
   /// Day or night.
   final Brightness brightness;
@@ -411,7 +421,7 @@ class KeycapColors with Diagnosticable {
   /// The words of a part that is off.
   final Color inkDisabled;
 
-  /// The accent as words (a link, a text action): 4.5:1 on a well.
+  /// The accent as words (a link, a text action).
   final Color accentInk;
 
   /// What is wrong, as words.
@@ -424,9 +434,28 @@ class KeycapColors with Diagnosticable {
   /// note never reads as a link or a choice: the classic's cobalt, or the
   /// ocean's teal where the key itself is cobalt or near it (classic's,
   /// lilac's), whichever stands farther from [accentInk], [success], [ink]
-  /// and [dangerInk]; 4.5:1 on the same grounds. Unset, [accentInk].
+  /// and [dangerInk]. Unset, [accentInk].
   Color get info => _info ?? accentInk;
   final Color? _info;
+
+  /// Danger's words on an alpha key: a destructive action that is not the
+  /// danger key. Unset, [dangerInk].
+  Color get dangerOnKey => _dangerOnKey ?? dangerInk;
+  final Color? _dangerOnKey;
+
+  /// A neighbouring month's day in a calendar: quieter than the month's own
+  /// days, still a day to tap. Unset, [inkDisabled].
+  Color get inkOutside => _inkOutside ?? inkDisabled;
+  final Color? _inkOutside;
+
+  /// A picker key's hint, with nothing chosen (a date, a time). Unset,
+  /// [inkMuted].
+  Color get hintOnKey => _hintOnKey ?? inkMuted;
+  final Color? _hintOnKey;
+
+  /// A toast's action. Unset, the accent key's top.
+  Color get toastAction => _toastAction ?? accent.top;
+  final Color? _toastAction;
 
   /// A rule between rows.
   final Color hairline;
@@ -476,6 +505,10 @@ class KeycapColors with Diagnosticable {
     Color? dangerInk,
     Color? success,
     Color? info,
+    Color? dangerOnKey,
+    Color? inkOutside,
+    Color? hintOnKey,
+    Color? toastAction,
     Color? hairline,
     Color? edge,
     Color? focus,
@@ -507,6 +540,10 @@ class KeycapColors with Diagnosticable {
     dangerInk: dangerInk ?? this.dangerInk,
     success: success ?? this.success,
     info: info ?? _info,
+    dangerOnKey: dangerOnKey ?? _dangerOnKey,
+    inkOutside: inkOutside ?? _inkOutside,
+    hintOnKey: hintOnKey ?? _hintOnKey,
+    toastAction: toastAction ?? _toastAction,
     hairline: hairline ?? this.hairline,
     edge: edge ?? this.edge,
     focus: focus ?? this.focus,
@@ -544,6 +581,10 @@ class KeycapColors with Diagnosticable {
       dangerInk: c(a.dangerInk, b.dangerInk),
       success: c(a.success, b.success),
       info: c(a.info, b.info),
+      dangerOnKey: c(a.dangerOnKey, b.dangerOnKey),
+      inkOutside: c(a.inkOutside, b.inkOutside),
+      hintOnKey: c(a.hintOnKey, b.hintOnKey),
+      toastAction: c(a.toastAction, b.toastAction),
       hairline: c(a.hairline, b.hairline),
       edge: c(a.edge, b.edge),
       focus: c(a.focus, b.focus),
@@ -578,6 +619,10 @@ class KeycapColors with Diagnosticable {
     dangerInk,
     success,
     info,
+    dangerOnKey,
+    inkOutside,
+    hintOnKey,
+    toastAction,
     hairline,
     edge,
     focus,
@@ -614,8 +659,12 @@ class KeycapColors with Diagnosticable {
 // alphas: a pale tint, so a strong colour tints them and never paints them.
 const double _alphaTint = 12;
 
+// The most chroma a modifier tint keeps: a little more than the alphas', so
+// grey modifiers can lean warm or cool and still read as modifiers.
+const double _modifierTint = 16;
+
 // [caps]' plastics in [tones]' hue at their own tones, so the legend on them
-// keeps its contrast.
+// reads as it does on the classic's.
 KeycapCapColors _tinted(KeycapCapColors caps, RawNeutralTones tones) {
   Color at(Color c) =>
       tones.tone(RawHct.fromColor(c).tone).withValues(alpha: c.a);
@@ -626,49 +675,81 @@ KeycapCapColors _tinted(KeycapCapColors caps, RawNeutralTones tones) {
   );
 }
 
-// [base] with its accent key moulded in [accent]: the named colour with
-// white or the classic ink on it, whichever reads at 4.5:1 (moved as little
-// as it must when neither does); its words, its latched legend by night and
-// its focus the nearest tones of its hue that read on [base]'s grounds.
+// [colors] on a case of [ground] as given: its wells, pages and panels in
+// the case's hue at the steps they stand from the classic's case, a chosen
+// row's plate in its own hue at its step, its words and lines in the case's
+// hue at their own tones.
+KeycapColors _cased(KeycapColors colors, Color ground) {
+  final tones = RawNeutralTones.of(ground);
+  final shift =
+      RawHct.fromColor(ground).tone - RawHct.fromColor(colors.ground).tone;
+  // A tone is 0 to 100: a step past white or black stops there.
+  Color step(Color c) => tones
+      .tone((RawHct.fromColor(c).tone + shift).clamp(0.0, 100.0))
+      .withValues(alpha: c.a);
+  Color tint(Color c) =>
+      tones.tone(RawHct.fromColor(c).tone).withValues(alpha: c.a);
+  return colors.copyWith(
+    ground: ground,
+    well: step(colors.well),
+    wellPressed: step(colors.wellPressed),
+    wellShade: tint(colors.wellShade),
+    wellLip: tint(colors.wellLip),
+    page: step(colors.page),
+    pagePressed: step(colors.pagePressed),
+    pageSelected: RawHct.fromColor(colors.pageSelected)
+        .withTone(
+          (RawHct.fromColor(colors.pageSelected).tone + shift).clamp(
+            0.0,
+            100.0,
+          ),
+        )
+        .toColor()
+        .withValues(alpha: colors.pageSelected.a),
+    panel: step(colors.panel),
+    ink: tint(colors.ink),
+    inkMuted: tint(colors.inkMuted),
+    inkDisabled: tint(colors.inkDisabled),
+    hairline: tint(colors.hairline),
+    edge: tint(colors.edge),
+  );
+}
+
+// The tone an accent's words and focus take: dark on the light case by day,
+// light on the dark case by night.
+double _inkTone(Brightness brightness) =>
+    brightness == Brightness.dark ? 75 : 35;
+
+// [base] with its accent key moulded in [accent] as given, its legend white
+// or the classic ink, whichever stands further from it; its words, its focus
+// and, by night, a latched key's legend in its hue at a set tone.
 KeycapColors _keyed(KeycapColors base, Color accent) {
   final night = base.brightness == Brightness.dark;
-  final grounds = [
-    base.ground,
-    base.well,
-    base.page,
-    base.pageSelected,
-    base.panel,
-  ];
-  final accentInk = RawPalette.readableTone(accent, on: grounds);
-  final key = RawPalette.accentFill(
-    accent,
-    brightness: base.brightness,
-    rule: RawAccentRule.named,
-    darkInk: KeycapColors.light.ink,
-  );
+  final hue = RawHct.fromColor(accent);
+  const white = Color(0xFFFFFFFF);
+  final dark = KeycapColors.light.ink;
+  final legend =
+      RawPalette.contrastRatio(white, accent) >=
+          RawPalette.contrastRatio(dark, accent)
+      ? white
+      : dark;
+  final accentInk = hue.withTone(_inkTone(base.brightness)).toColor();
   return base.copyWith(
     accent: KeycapCapColors.moulded(
-      key.fill,
-      legend: key.ink,
+      accent,
+      legend: legend,
       shade: const Color(0xFF000000),
       wallShade: 0.12,
       frontShade: 0.32,
     ),
-    // Its words read on every ground they are painted on: the case, a well,
-    // a page, a chosen row and a panel.
     accentInk: accentInk,
     // A note's ink stays apart from the key's own words and from the other
     // tones (sage's green key, classic's cobalt, lilac's violet).
-    info: _noteInk(accentInk, base, grounds),
-    latchedLegend: night
-        ? RawPalette.readableTone(accent, on: [base.modifier.top])
-        : null,
-    focus: RawPalette.readableTone(
-      accent,
-      on: [base.ground, base.well, base.panel],
-      ratio: 3,
-    ),
+    info: _noteInk(accentInk, base),
+    latchedLegend: night ? hue.withTone(80).toColor() : null,
+    focus: accentInk,
     backlight: accent.withValues(alpha: night ? 0.35 : 0),
+    toastAction: hue.withTone(night ? 68 : 60).toColor(),
   );
 }
 
@@ -686,10 +767,9 @@ double _apart(Color a, Color b) {
 }
 
 // A note's ink (`KeycapTone.info`): the classic's cobalt or the ocean's teal,
-// each at the nearest tone that reads on [grounds], whichever stands farther
-// from [accentInk] and from [base]'s success, warning (the words' ink) and
-// danger.
-Color _noteInk(Color accentInk, KeycapColors base, List<Color> grounds) {
+// each at the words' tone, whichever stands farther from [accentInk] and from
+// [base]'s success, warning (the words' ink) and danger.
+Color _noteInk(Color accentInk, KeycapColors base) {
   final night = base.brightness == Brightness.dark;
   Color? best;
   var room = -1.0;
@@ -697,7 +777,9 @@ Color _noteInk(Color accentInk, KeycapColors base, List<Color> grounds) {
     (night ? KeycapColors.dark : KeycapColors.light).accentInk,
     const Color(0xFF0E7C86),
   ]) {
-    final ink = RawPalette.readableTone(key, on: grounds);
+    final ink = RawHct.fromColor(key)
+        .withTone(_inkTone(base.brightness))
+        .toColor();
     final least = [
       accentInk,
       base.success,
@@ -711,103 +793,6 @@ Color _noteInk(Color accentInk, KeycapColors base, List<Color> grounds) {
   }
   return best!;
 }
-
-// A colourway of the classic keyboard: its plastics at their own tones in
-// the hues of three neutrals (the case's, which its words and lines take
-// too; the alphas'; the modifiers', which a chosen row's plate takes), and
-// its accent key. A tone of 40 or less holds little chroma, so its night is
-// a tinted graphite.
-class _Colourway {
-  const _Colourway({
-    required this.ground,
-    required this.alpha,
-    required this.modifier,
-    required this.key,
-  });
-
-  final Color ground;
-  final Color alpha;
-  final Color modifier;
-  final Color key;
-
-  KeycapColors colors(Brightness brightness) {
-    final base = brightness == Brightness.dark
-        ? KeycapColors.dark
-        : KeycapColors.light;
-    final ground = RawNeutralTones.of(this.ground);
-    final modifier = RawNeutralTones.of(this.modifier);
-    Color g(Color c) =>
-        ground.tone(RawHct.fromColor(c).tone).withValues(alpha: c.a);
-    return _keyed(
-      base.copyWith(
-        ground: g(base.ground),
-        well: g(base.well),
-        wellPressed: g(base.wellPressed),
-        wellShade: g(base.wellShade),
-        wellLip: g(base.wellLip),
-        page: g(base.page),
-        pagePressed: g(base.pagePressed),
-        pageSelected: modifier
-            .tone(RawHct.fromColor(base.pageSelected).tone)
-            .withValues(alpha: base.pageSelected.a),
-        panel: g(base.panel),
-        alpha: _tinted(
-          base.alpha,
-          RawNeutralTones.of(alpha),
-        ).copyWith(legend: g(base.alpha.legend)),
-        modifier: _tinted(
-          base.modifier,
-          modifier,
-        ).copyWith(legend: g(base.modifier.legend)),
-        latchedLegend: g(base.latchedLegend),
-        ink: g(base.ink),
-        inkMuted: g(base.inkMuted),
-        inkDisabled: g(base.inkDisabled),
-        hairline: g(base.hairline),
-        edge: g(base.edge),
-        shadow: g(base.shadow),
-        scrim: g(base.scrim),
-        toast: g(base.toast),
-        onToast: g(base.onToast),
-      ),
-      key,
-    );
-  }
-}
-
-// Keycap's colourways beside classic (KeycapColors.light and dark).
-const Map<String, _Colourway> _colourways = {
-  'retro': _Colourway(
-    ground: Color(0xFFD8D2C4),
-    alpha: Color(0xFFF2EBDA),
-    modifier: Color(0xFFA8A296),
-    key: Color(0xFFE8892B),
-  ),
-  'sage': _Colourway(
-    ground: Color(0xFFC9D3CB),
-    alpha: Color(0xFFE8F0E8),
-    modifier: Color(0xFF9AAE9F),
-    key: Color(0xFF2F7D57),
-  ),
-  'rose': _Colourway(
-    ground: Color(0xFFD6CBCF),
-    alpha: Color(0xFFF5E6EA),
-    modifier: Color(0xFFB39AA4),
-    key: Color(0xFFC2477A),
-  ),
-  'lilac': _Colourway(
-    ground: Color(0xFFCFCDD9),
-    alpha: Color(0xFFECE8F6),
-    modifier: Color(0xFFA49DBB),
-    key: Color(0xFF6A4FC8),
-  ),
-  'ocean': _Colourway(
-    ground: Color(0xFFC7D3D6),
-    alpha: Color(0xFFE6F1F3),
-    modifier: Color(0xFF93AAB0),
-    key: Color(0xFF0E7C86),
-  ),
-};
 
 /// Keycap's text styles: four a screen reads in (a [title], the [body], a
 /// [secondary] line and a key's [label]), the [legend] printed in capitals
@@ -826,20 +811,33 @@ class KeycapTextTheme with Diagnosticable {
     required this.label,
     required this.legend,
     required this.figure,
+    this.typeface = rubik,
   });
 
-  /// Keycap's styles in [colors], set in [family] (Rubik by default) from
-  /// [package].
+  /// Keycap's face: Rubik, bundled, its capitals 0.7 of its size (its OS/2
+  /// cap height, 700, over its 1000 units per em).
+  static const RawTypeface rubik = RawTypeface(
+    family: keycapFontFamily,
+    package: keycapFontPackage,
+    capHeight: keycapCapHeightFactor,
+  );
+
+  /// Keycap's styles in [colors], set in [typeface] (Rubik when null).
+  ///
+  /// An app's face goes by its `fontFamily` (its family from its package),
+  /// with its `fallback` for the scripts it lacks (an app's Arabic or CJK
+  /// face); its `capHeight` (its OS/2 cap height over its units per em)
+  /// centres legends on their capitals, and [KeycapTheme] puts it in a
+  /// `RawTypefaceScope`.
   ///
   /// ```dart
-  /// final text = KeycapTextTheme.from(KeycapColors.light);
+  /// KeycapTextTheme.from(KeycapColors.light, typeface: const RawTypeface(family: 'Inter', capHeight: 0.728))
   /// ```
-  factory KeycapTextTheme.from(
-    KeycapColors colors, {
-    String family = keycapFontFamily,
-    String? package = keycapFontPackage,
-    List<String> fallback = const [],
-  }) {
+  factory KeycapTextTheme.from(KeycapColors colors, {RawTypeface? typeface}) {
+    final type = typeface ?? rubik;
+    final family = type.family ?? keycapFontFamily;
+    final package = type.family == null ? keycapFontPackage : type.package;
+    final fallback = type.fallback;
     TextStyle style(
       double size,
       double height,
@@ -874,8 +872,13 @@ class KeycapTextTheme with Diagnosticable {
         FontWeight.w400,
         colors.inkMuted,
       ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+      typeface: type,
     );
   }
+
+  /// The face every style is set in, and its capitals' height, which
+  /// [KeycapTheme] gives the parts through a `RawTypefaceScope`.
+  final RawTypeface typeface;
 
   /// The one name or figure a screen leads with: 28 px.
   final TextStyle display;
@@ -911,6 +914,7 @@ class KeycapTextTheme with Diagnosticable {
     TextStyle? label,
     TextStyle? legend,
     TextStyle? figure,
+    RawTypeface? typeface,
   }) => KeycapTextTheme(
     display: display ?? this.display,
     title: title ?? this.title,
@@ -920,6 +924,7 @@ class KeycapTextTheme with Diagnosticable {
     label: label ?? this.label,
     legend: legend ?? this.legend,
     figure: figure ?? this.figure,
+    typeface: typeface ?? this.typeface,
   );
 
   /// Between [a] and [b] by [t].
@@ -935,6 +940,7 @@ class KeycapTextTheme with Diagnosticable {
       label: s(a.label, b.label),
       legend: s(a.legend, b.legend),
       figure: s(a.figure, b.figure),
+      typeface: t < 0.5 ? a.typeface : b.typeface,
     );
   }
 
@@ -948,7 +954,8 @@ class KeycapTextTheme with Diagnosticable {
       other.secondary == secondary &&
       other.label == label &&
       other.legend == legend &&
-      other.figure == figure;
+      other.figure == figure &&
+      other.typeface == typeface;
 
   @override
   int get hashCode => Object.hash(
@@ -960,6 +967,7 @@ class KeycapTextTheme with Diagnosticable {
     label,
     legend,
     figure,
+    typeface,
   );
 
   @override
@@ -968,7 +976,14 @@ class KeycapTextTheme with Diagnosticable {
     properties
       ..add(DiagnosticsProperty<TextStyle>('title', title))
       ..add(DiagnosticsProperty<TextStyle>('body', body))
-      ..add(DiagnosticsProperty<TextStyle>('label', label));
+      ..add(DiagnosticsProperty<TextStyle>('label', label))
+      ..add(
+        DiagnosticsProperty<RawTypeface>(
+          'typeface',
+          typeface,
+          defaultValue: rubik,
+        ),
+      );
   }
 }
 
@@ -1009,23 +1024,17 @@ abstract final class KeycapMetrics {
   /// The widest a form, a dialog or a reading column stands.
   static const double readingWidth = 640;
 
-  /// A cap [height] tall: how much of each wall shows round its top face at
-  /// rest. The sides show a sliver, the back a little less (it leans away),
-  /// the front most (the eye looks down at it).
-  ///
-  /// Each is on a half pixel, so the walls' edges stay crisp.
+  /// A cap [height] tall in Keycap's own profile ([KeycapProfile.classic]):
+  /// how much of each wall shows round its top face at rest. The sides show
+  /// a sliver, the back a little less (it leans away), the front most (the
+  /// eye looks down at it). A part reads its theme's profile
+  /// ([KeycapThemeData.profile]).
   ///
   /// ```dart
   /// final walls = KeycapMetrics.walls(48); // (side: 5, back: 3, front: 9)
   /// ```
-  static ({double side, double back, double front}) walls(double height) {
-    double half(double v) => (v * 2).roundToDouble() / 2;
-    return (
-      side: half((height * 0.1).clamp(2.5, 5.0)),
-      back: half((height * 0.06).clamp(1.5, 3.0)),
-      front: half((height * 0.19).clamp(4.0, 9.0)),
-    );
-  }
+  static KeycapWalls walls(double height) =>
+      KeycapProfile.classic.walls(height);
 
   /// A part [height] tall at 1x holding a line of words in [style]: taller
   /// by as much as that line grows once text grows, never shorter than
@@ -1089,47 +1098,633 @@ abstract final class KeycapSpacing {
       : regular;
 }
 
-/// Keycap's motion: springs, short and calm. A key goes down onto its switch
-/// crisply and comes back up without a bounce; a latch settles a little lower
-/// and stays; a panel is laid over the keyboard and lifted off. Run them
-/// through `RawMotionPolicy`, which critically damps every spring under
-/// Reduce Motion.
-abstract final class KeycapMotion {
-  /// A key going down onto its switch.
-  static const ({double dampingRatio, double stiffness}) press = (
-    dampingRatio: 1,
-    stiffness: 3000,
+/// Keycap's motion, as ui_core's motion tokens ([KeycapThemeData.motion]):
+/// springs, short and calm. A key goes down onto its switch crisply and
+/// comes back up without a bounce; a latch settles a little lower and stays;
+/// a panel is laid over the keyboard and lifted off. Each runs under the
+/// motion mode in force (`RawMotionScope`, the reader's Reduce Motion, which
+/// critically damps every spring), and a part's own style `motion` wins over
+/// its token here.
+///
+/// A token may be any [RawMotion]. ui_core's overlays (a menu, a dialog, a
+/// sheet) run on springs: a timed token runs there as a critically damped
+/// spring that settles in its time, and [RawMotion.none] lands at once
+/// ([springOf]).
+///
+/// ```dart
+/// KeycapThemeData.dark().copyWith(motion: KeycapMotion.off)
+/// ```
+@immutable
+class KeycapMotion with Diagnosticable {
+  /// Keycap's tokens, each replaceable.
+  const KeycapMotion({
+    this.press = const RawMotion.spring(dampingRatio: 1, stiffness: 3000),
+    this.release = const RawMotion.spring(dampingRatio: 1, stiffness: 2200),
+    this.latch = const RawMotion.spring(dampingRatio: 1, stiffness: 2200),
+    this.colour = const RawMotion.spring(dampingRatio: 1, stiffness: 2200),
+    this.panel = const RawMotion.spring(dampingRatio: 1, stiffness: 800),
+    this.sheet = const RawMotion.spring(dampingRatio: 1, stiffness: 560),
+    this.theme = const RawMotion.spring(dampingRatio: 1, stiffness: 550),
+  });
+
+  /// Keycap's own motion.
+  static const KeycapMotion standard = KeycapMotion();
+
+  /// No motion: every part lands where it goes at once.
+  static const KeycapMotion off = KeycapMotion(
+    press: RawMotion.none,
+    release: RawMotion.none,
+    latch: RawMotion.none,
+    colour: RawMotion.none,
+    panel: RawMotion.none,
+    sheet: RawMotion.none,
+    theme: RawMotion.none,
   );
 
-  /// A key coming back up.
-  static const ({double dampingRatio, double stiffness}) release = (
-    dampingRatio: 1,
-    stiffness: 1700,
-  );
+  /// A key going down onto its switch: by default within 1% of where it goes
+  /// by 121 ms.
+  final RawMotion press;
 
-  /// A key latching down, or letting go of a latch; a switch's cap sliding.
-  static const ({double dampingRatio, double stiffness}) latch = (
-    dampingRatio: 1,
-    stiffness: 1300,
-  );
+  /// A key coming back up: by default within 1% of where it goes by 142 ms.
+  final RawMotion release;
 
-  /// A colour changing: a legend, a well's floor, the backlight.
-  static const ({double dampingRatio, double stiffness}) colour = (
-    dampingRatio: 1,
-    stiffness: 1400,
-  );
+  /// A key latching down, or letting go of a latch; a switch's cap sliding:
+  /// by default within 1% of where it goes by 142 ms.
+  final RawMotion latch;
+
+  /// A colour changing: a legend, a well's floor, the backlight: by default
+  /// within 1% of where it goes by 142 ms.
+  final RawMotion colour;
 
   /// A panel laid over the keyboard (a dialog, a menu, a select's list).
-  static const ({double dampingRatio, double stiffness}) panel = (
-    dampingRatio: 1,
-    stiffness: 800,
-  );
+  final RawMotion panel;
 
   /// A sheet sliding up from the keyboard's front edge.
-  static const ({double dampingRatio, double stiffness}) sheet = (
-    dampingRatio: 1,
-    stiffness: 560,
+  final RawMotion sheet;
+
+  /// The theme changing (a colourway, day to night).
+  final RawMotion theme;
+
+  /// [motion] as a spring, for ui_core's parts that run on one (a popover, a
+  /// dialog, a sheet): a spring as it is, a timed token as a critically
+  /// damped spring that settles (to 1%) in its time, [RawMotion.none] as one
+  /// stiff enough to land within a frame.
+  ///
+  /// ```dart
+  /// final s = KeycapMotion.springOf(KeycapTheme.of(context).motion.panel);
+  /// ```
+  static ({double dampingRatio, double stiffness}) springOf(RawMotion motion) =>
+      switch (motion) {
+        RawSpringMotion(:final dampingRatio, :final stiffness) => (
+          dampingRatio: dampingRatio,
+          stiffness: stiffness,
+        ),
+        RawTimedMotion(:final duration) => (
+          dampingRatio: 1,
+          stiffness: duration <= Duration.zero
+              ? 1e6
+              : math.pow(6.64 / (duration.inMicroseconds / 1e6), 2).toDouble(),
+        ),
+        _ => (dampingRatio: 1, stiffness: 1e6),
+      };
+
+  /// [panel] as a spring ([springOf]), for ui_core's overlays.
+  ({double dampingRatio, double stiffness}) get panelSpring => springOf(panel);
+
+  /// [sheet] as a spring ([springOf]), for ui_core's sheets.
+  ({double dampingRatio, double stiffness}) get sheetSpring => springOf(sheet);
+
+  /// [latch] as a spring ([springOf]), for ui_core's parts that slide on one.
+  ({double dampingRatio, double stiffness}) get latchSpring => springOf(latch);
+
+  /// A copy with the given tokens replaced.
+  KeycapMotion copyWith({
+    RawMotion? press,
+    RawMotion? release,
+    RawMotion? latch,
+    RawMotion? colour,
+    RawMotion? panel,
+    RawMotion? sheet,
+    RawMotion? theme,
+  }) => KeycapMotion(
+    press: press ?? this.press,
+    release: release ?? this.release,
+    latch: latch ?? this.latch,
+    colour: colour ?? this.colour,
+    panel: panel ?? this.panel,
+    sheet: sheet ?? this.sheet,
+    theme: theme ?? this.theme,
   );
+
+  /// Between [a] and [b] at [t]: like tokens blend, unlike ones step at half
+  /// way.
+  static KeycapMotion lerp(KeycapMotion a, KeycapMotion b, double t) {
+    if (identical(a, b)) return a;
+    RawMotion l(RawMotion x, RawMotion y) =>
+        RawMotion.lerp(x, y, t) ?? (t < 0.5 ? x : y);
+    return KeycapMotion(
+      press: l(a.press, b.press),
+      release: l(a.release, b.release),
+      latch: l(a.latch, b.latch),
+      colour: l(a.colour, b.colour),
+      panel: l(a.panel, b.panel),
+      sheet: l(a.sheet, b.sheet),
+      theme: l(a.theme, b.theme),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is KeycapMotion &&
+      other.press == press &&
+      other.release == release &&
+      other.latch == latch &&
+      other.colour == colour &&
+      other.panel == panel &&
+      other.sheet == sheet &&
+      other.theme == theme;
+
+  @override
+  int get hashCode =>
+      Object.hash(press, release, latch, colour, panel, sheet, theme);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<RawMotion>('press', press))
+      ..add(DiagnosticsProperty<RawMotion>('release', release))
+      ..add(DiagnosticsProperty<RawMotion>('latch', latch))
+      ..add(DiagnosticsProperty<RawMotion>('colour', colour))
+      ..add(DiagnosticsProperty<RawMotion>('panel', panel))
+      ..add(DiagnosticsProperty<RawMotion>('sheet', sheet))
+      ..add(DiagnosticsProperty<RawMotion>('theme', theme));
+  }
+}
+
+/// Keycap's own glyph roles, beside ui_core's shared ones ([RawGlyph]):
+/// each drawn by [KeycapThemeData.glyphs] like the rest.
+///
+/// ```dart
+/// KeycapThemeData.light().copyWith(glyphs: KeycapThemeData.lucide.merge(RawGlyphs({KeycapGlyph.empty: (context) => const Text('∅')})))
+/// ```
+abstract final class KeycapGlyph {
+  /// An empty state's mark: Lucide's inbox.
+  static const RawGlyph empty = RawGlyph('keycap.empty');
+
+  /// A status view's mark when a load failed: Lucide's cloud, struck out.
+  static const RawGlyph offline = RawGlyph('keycap.offline');
+
+  /// A date range field's mark: Lucide's calendar range.
+  static const RawGlyph dateRange = RawGlyph('keycap.dateRange');
+
+  /// A rating's mark, empty and filled: Lucide's star.
+  static const RawGlyph rating = RawGlyph('keycap.rating');
+
+  /// A pull to refresh's and a picker's reset: Lucide's turning arrow.
+  static const RawGlyph retry = RawGlyph('keycap.retry');
+}
+
+/// [glyph] as the theme's [KeycapThemeData.glyphs] draw it, at [size] in
+/// [color] when given, else in the `IconTheme` around it.
+///
+/// ```dart
+/// keycapGlyph(context, RawGlyph.close, size: 18)
+/// ```
+Widget keycapGlyph(
+  BuildContext context,
+  RawGlyph glyph, {
+  double? size,
+  Color? color,
+}) {
+  final drawn = Builder(
+    builder: (context) => KeycapTheme.of(context).glyphs.build(context, glyph),
+  );
+  return size == null && color == null
+      ? drawn
+      : IconTheme.merge(
+          data: IconThemeData(size: size, color: color),
+          child: drawn,
+        );
+}
+
+/// How much of a cap's walls shows round its top face: the sides, the back
+/// (a sliver, it leans away) and the front (the most: the eye looks down at
+/// it). [KeycapMetrics.walls] gives them for a key's height.
+typedef KeycapWalls = ({double side, double back, double front});
+
+/// Keycap's corners: 6 for a small key (a checkbox, a chip), 8 for a key or
+/// a field, 12 for a well, 16 for a panel, all round, as 1.0 draws them.
+/// Give [KeycapThemeData.shapeScheme] another scale (any [RawCornerStyle],
+/// any radii) and every key, well and panel follows.
+const RawShapeScheme keycapShapeScheme = RawShapeScheme(
+  corners: RawCornerScale(
+    style: RawCornerStyle.round,
+    extraSmall: KeycapMetrics.smallKeyRadius,
+    small: KeycapMetrics.keyRadius,
+    medium: KeycapMetrics.wellRadius,
+    large: KeycapMetrics.panelRadius,
+    extraLarge: KeycapMetrics.panelRadius,
+  ),
+);
+
+/// How a cap's top face is dished ([KeycapProfile.dish]).
+enum KeycapDish {
+  /// Scooped across, as a row of a sculpted keyboard: shaded under the back
+  /// rim, lighter toward the front. Keycap's own.
+  cylindrical,
+
+  /// Scooped like a bowl: deepest at its middle, lit round its rim.
+  spherical,
+
+  /// Level: no scoop, no shading, as a laptop's keys.
+  flat,
+}
+
+/// A keycap's profile: how much of its walls shows round its top face, as
+/// shares of the cap's height, and how its top is dished. [classic] is
+/// Keycap's own; the others are the common keyboard profiles, from tall
+/// sculpted caps ([sa]) to the flat keys of a laptop ([chiclet]).
+///
+/// ```dart
+/// KeycapThemeData(colors: KeycapColors.light, profile: KeycapProfile.sa)
+/// ```
+@immutable
+class KeycapProfile with Diagnosticable {
+  /// A profile whose walls show [side], [back] and [front] of a cap's
+  /// height, its top dished as [dish]. [least] and [most], when given, hold
+  /// each wall between them.
+  const KeycapProfile({
+    required this.side,
+    required this.back,
+    required this.front,
+    this.least,
+    this.most,
+    this.dish = KeycapDish.cylindrical,
+  });
+
+  /// Keycap's own: a sliver of side wall, less of the back, the most of the
+  /// front, held between 2.5 and 5, 1.5 and 3, and 4 and 9 px, the top
+  /// scooped across.
+  static const KeycapProfile classic = KeycapProfile(
+    side: 0.1,
+    back: 0.06,
+    front: 0.19,
+    least: (side: 2.5, back: 1.5, front: 4),
+    most: (side: 5, back: 3, front: 9),
+  );
+
+  /// Low caps scooped across: less front wall than [classic], at most 4,
+  /// 2.5 and 6 px.
+  static const KeycapProfile lowSculpted = KeycapProfile(
+    side: 0.08,
+    back: 0.05,
+    front: 0.13,
+    most: (side: 4, back: 2.5, front: 6),
+  );
+
+  /// Taller caps scooped across: more front wall than [classic], at most
+  /// 5, 3.5 and 11 px.
+  static const KeycapProfile oem = KeycapProfile(
+    side: 0.1,
+    back: 0.07,
+    front: 0.23,
+    most: (side: 5, back: 3.5, front: 11),
+  );
+
+  /// Tall, round-topped caps: the deepest walls, at most 6.5, 4.5 and 13 px,
+  /// the top a bowl.
+  static const KeycapProfile sa = KeycapProfile(
+    side: 0.13,
+    back: 0.09,
+    front: 0.28,
+    most: (side: 6.5, back: 4.5, front: 13),
+    dish: KeycapDish.spherical,
+  );
+
+  /// Low caps alike on every side, at most 4, 4 and 4.5 px, the top a bowl.
+  static const KeycapProfile dsa = KeycapProfile(
+    side: 0.08,
+    back: 0.08,
+    front: 0.09,
+    most: (side: 4, back: 4, front: 4.5),
+    dish: KeycapDish.spherical,
+  );
+
+  /// Wide, low caps with a shallow bowl: the most top face, its walls at
+  /// most 2.5, 2.5 and 3 px.
+  static const KeycapProfile xda = KeycapProfile(
+    side: 0.05,
+    back: 0.05,
+    front: 0.06,
+    most: (side: 2.5, back: 2.5, front: 3),
+    dish: KeycapDish.spherical,
+  );
+
+  /// A laptop's keys: hardly any wall (at most 1, 1 and 2 px), a level top.
+  static const KeycapProfile chiclet = KeycapProfile(
+    side: 0.02,
+    back: 0.02,
+    front: 0.04,
+    most: (side: 1, back: 1, front: 2),
+    dish: KeycapDish.flat,
+  );
+
+  /// The side walls' share of a cap's height.
+  final double side;
+
+  /// The back wall's share.
+  final double back;
+
+  /// The front wall's share.
+  final double front;
+
+  /// The least each wall shows, or null.
+  final KeycapWalls? least;
+
+  /// The most each wall shows, or null.
+  final KeycapWalls? most;
+
+  /// How the top face is dished.
+  final KeycapDish dish;
+
+  /// A cap [height] tall: how much of each wall shows round its top face at
+  /// rest, each on a half pixel so the walls' edges stay crisp.
+  ///
+  /// ```dart
+  /// final walls = KeycapProfile.classic.walls(48); // (side: 5, back: 3, front: 9)
+  /// ```
+  KeycapWalls walls(double height) {
+    double half(double v) => (v * 2).roundToDouble() / 2;
+    double held(double v, double? lo, double? hi) {
+      var out = v;
+      if (hi != null && out > hi) out = hi;
+      if (lo != null && out < lo) out = lo;
+      return out;
+    }
+
+    return (
+      side: half(held(height * side, least?.side, most?.side)),
+      back: half(held(height * back, least?.back, most?.back)),
+      front: half(held(height * front, least?.front, most?.front)),
+    );
+  }
+
+  /// A copy with the given qualities replaced.
+  KeycapProfile copyWith({
+    double? side,
+    double? back,
+    double? front,
+    KeycapWalls? least,
+    KeycapWalls? most,
+    KeycapDish? dish,
+  }) => KeycapProfile(
+    side: side ?? this.side,
+    back: back ?? this.back,
+    front: front ?? this.front,
+    least: least ?? this.least,
+    most: most ?? this.most,
+    dish: dish ?? this.dish,
+  );
+
+  /// Between [a] and [b] by [t]; the dish and the bounds switch at the
+  /// middle.
+  static KeycapProfile lerp(KeycapProfile a, KeycapProfile b, double t) {
+    if (identical(a, b)) return a;
+    final near = t < 0.5 ? a : b;
+    return KeycapProfile(
+      side: lerpDouble(a.side, b.side, t)!,
+      back: lerpDouble(a.back, b.back, t)!,
+      front: lerpDouble(a.front, b.front, t)!,
+      least: near.least,
+      most: near.most,
+      dish: near.dish,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is KeycapProfile &&
+      other.side == side &&
+      other.back == back &&
+      other.front == front &&
+      other.least == least &&
+      other.most == most &&
+      other.dish == dish;
+
+  @override
+  int get hashCode => Object.hash(side, back, front, least, most, dish);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('side', side))
+      ..add(DoubleProperty('back', back))
+      ..add(DoubleProperty('front', front))
+      ..add(EnumProperty<KeycapDish>('dish', dish));
+  }
+}
+
+/// Where a key button's words are printed on its cap
+/// ([KeycapThemeData.legend]).
+enum KeycapLegendPlacement {
+  /// In the middle of the top face. Keycap's own.
+  centred,
+
+  /// In the top face's corner at the reading start, as a keyboard's letters
+  /// are.
+  topStart,
+
+  /// In the top face's lower corner at the reading start, as a keyboard's
+  /// modifiers (shift, return) are.
+  bottomStart,
+}
+
+/// The plastic's finish on every cap's top face ([KeycapThemeData.finish]):
+/// a gloss [sheen] and a matte [grain], each 0 to 1.
+///
+/// ```dart
+/// KeycapThemeData(colors: KeycapColors.dark, finish: KeycapFinish.abs)
+/// ```
+@immutable
+class KeycapFinish with Diagnosticable {
+  /// A finish of [sheen] and [grain].
+  const KeycapFinish({this.sheen = 0, this.grain = 0});
+
+  /// Keycap's own: smooth, neither glossy nor grained.
+  static const KeycapFinish smooth = KeycapFinish();
+
+  /// Textured PBT: a fine matte grain.
+  static const KeycapFinish pbt = KeycapFinish(grain: 0.6);
+
+  /// Glossy ABS: a shine across the top of each cap.
+  static const KeycapFinish abs = KeycapFinish(sheen: 0.7);
+
+  /// How much light the top face throws back, 0 (none) to 1.
+  final double sheen;
+
+  /// How much grain the top face shows, 0 (none) to 1.
+  final double grain;
+
+  /// Between [a] and [b] by [t].
+  static KeycapFinish lerp(KeycapFinish a, KeycapFinish b, double t) =>
+      identical(a, b)
+      ? a
+      : KeycapFinish(
+          sheen: lerpDouble(a.sheen, b.sheen, t)!,
+          grain: lerpDouble(a.grain, b.grain, t)!,
+        );
+
+  @override
+  bool operator ==(Object other) =>
+      other is KeycapFinish && other.sheen == sheen && other.grain == grain;
+
+  @override
+  int get hashCode => Object.hash(sheen, grain);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('sheen', sheen, defaultValue: 0))
+      ..add(DoubleProperty('grain', grain, defaultValue: 0));
+  }
+}
+
+/// Which keys a backlight shines from ([KeycapBacklight.mode]).
+enum KeycapBacklightMode {
+  /// None.
+  off,
+
+  /// Round the accent key's foot alone. Keycap's own.
+  accent,
+
+  /// Round every key's foot.
+  under,
+
+  /// Through every key's legend: wherever the light shows, the words glow
+  /// in its hue near white.
+  legends,
+
+  /// Under every key and through every legend, as a gaming board's: the
+  /// accent key at the light's full strength, the rest at
+  /// [KeycapBacklight.strength].
+  full,
+}
+
+/// How a backlight shows round a key's foot ([KeycapBacklight.glow]).
+enum KeycapGlow {
+  /// A soft spill on the case round the foot, under the cap's shadow.
+  /// Keycap's own.
+  halo,
+
+  /// A thin line of light in the seam round the foot, brightest along the
+  /// front, over the cap's shadow: the light that leaks from under a cap on
+  /// a lit board.
+  seam,
+}
+
+/// The keyboard's backlight ([KeycapThemeData.backlight]): which keys it
+/// shines from, its [color] (the colourway's [KeycapColors.backlight],
+/// which shows by night only, when null) and its [strength].
+///
+/// ```dart
+/// KeycapThemeData(colors: KeycapColors.dark, backlight: const KeycapBacklight(mode: KeycapBacklightMode.under, color: Color(0xFFFF4FD8)))
+/// ```
+@immutable
+class KeycapBacklight with Diagnosticable {
+  /// A backlight of [mode].
+  const KeycapBacklight({
+    this.mode = KeycapBacklightMode.accent,
+    this.color,
+    this.strength = 1,
+    this.glow = KeycapGlow.halo,
+  });
+
+  /// No backlight.
+  static const KeycapBacklight off = KeycapBacklight(
+    mode: KeycapBacklightMode.off,
+  );
+
+  /// Keycap's own: the accent key's backlight round its foot by night.
+  static const KeycapBacklight accent = KeycapBacklight();
+
+  /// Every key lit from under its foot.
+  static const KeycapBacklight under = KeycapBacklight(
+    mode: KeycapBacklightMode.under,
+  );
+
+  /// Every legend lit through.
+  static const KeycapBacklight legends = KeycapBacklight(
+    mode: KeycapBacklightMode.legends,
+  );
+
+  /// Which keys it shines from.
+  final KeycapBacklightMode mode;
+
+  /// Its colour; the colourway's backlight when null.
+  final Color? color;
+
+  /// How bright it is: its colour's opacity times this.
+  final double strength;
+
+  /// How it shows round a key's foot: a soft halo, Keycap's own, or a thin
+  /// line in the seam.
+  final KeycapGlow glow;
+
+  /// The light it sheds in [colors].
+  Color lightIn(KeycapColors colors) {
+    final c = color ?? colors.backlight;
+    return c.withValues(alpha: (c.a * strength).clamp(0.0, 1.0));
+  }
+
+  /// A copy with the given qualities replaced.
+  KeycapBacklight copyWith({
+    KeycapBacklightMode? mode,
+    Color? color,
+    double? strength,
+    KeycapGlow? glow,
+  }) => KeycapBacklight(
+    mode: mode ?? this.mode,
+    color: color ?? this.color,
+    strength: strength ?? this.strength,
+    glow: glow ?? this.glow,
+  );
+
+  /// Between [a] and [b] by [t]; the mode switches at the middle.
+  static KeycapBacklight lerp(KeycapBacklight a, KeycapBacklight b, double t) {
+    if (identical(a, b)) return a;
+    return KeycapBacklight(
+      mode: t < 0.5 ? a.mode : b.mode,
+      color: Color.lerp(a.color, b.color, t),
+      strength: lerpDouble(a.strength, b.strength, t)!,
+      glow: t < 0.5 ? a.glow : b.glow,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is KeycapBacklight &&
+      other.mode == mode &&
+      other.color == color &&
+      other.strength == strength &&
+      other.glow == glow;
+
+  @override
+  int get hashCode => Object.hash(mode, color, strength, glow);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(EnumProperty<KeycapBacklightMode>('mode', mode))
+      ..add(ColorProperty('color', color, defaultValue: null))
+      ..add(DoubleProperty('strength', strength, defaultValue: 1))
+      ..add(
+        EnumProperty<KeycapGlow>('glow', glow, defaultValue: KeycapGlow.halo),
+      );
+  }
 }
 
 /// Keycap's whole theme: the colourway, the type, the density, the accent's
@@ -1149,7 +1744,15 @@ class KeycapThemeData with Diagnosticable {
     required this.colors,
     KeycapTextTheme? textTheme,
     RawDensity? density,
-    this.backlight = true,
+    this.shapeScheme = keycapShapeScheme,
+    this.profile = KeycapProfile.classic,
+    this.legend = KeycapLegendPlacement.centred,
+    this.finish = KeycapFinish.smooth,
+    this.backlight = KeycapBacklight.accent,
+    this.tapTargets = RawTapTargets.fallback,
+    this.glyphs = lucide,
+    this.motion = KeycapMotion.standard,
+    this.extensions = RawThemeExtensions.empty,
     this.buttonStyle,
     this.modifierButtonStyle,
     this.accentButtonStyle,
@@ -1176,6 +1779,42 @@ class KeycapThemeData with Diagnosticable {
     this.calendarStyle,
     this.chartStyle,
     this.avatarStyle,
+    this.spinnerStyle,
+    this.skeletonStyle,
+    this.statusViewStyle,
+    this.emptyStateStyle,
+    this.dividerStyle,
+    this.contextMenuStyle,
+    this.menuBarStyle,
+    this.commandPaletteStyle,
+    this.breadcrumbStyle,
+    this.paginationStyle,
+    this.stepProgressStyle,
+    this.pageDotsStyle,
+    this.toolbarStyle,
+    this.kbdStyle,
+    this.disclosureStyle,
+    this.timelineStyle,
+    this.treeStyle,
+    this.reorderableListStyle,
+    this.swipeActionsStyle,
+    this.scrollAreaStyle,
+    this.splitViewStyle,
+    this.carouselStyle,
+    this.refreshStyle,
+    this.navigationRailStyle,
+    this.sideNavigationStyle,
+    this.screenStyle,
+    this.pageTitleStyle,
+    this.switchListTileStyle,
+    this.mediaStyle,
+    this.paletteSwatchStyle,
+    this.dropZoneStyle,
+    this.colorPickerStyle,
+    this.wheelPickerStyle,
+    this.checkboxStyle,
+    this.radioStyle,
+    this.switchStyle,
   }) : textTheme = textTheme ?? KeycapTextTheme.from(colors),
        density = density ?? RawDensity.adaptivePlatformDensity;
 
@@ -1193,67 +1832,13 @@ class KeycapThemeData with Diagnosticable {
       ? KeycapThemeData.light(density: density)
       : KeycapThemeData.dark(density: density);
 
-  /// The look's colourways by name, each by day and by night: `classic`
-  /// (the default), `retro`, `sage`, `rose`, `lilac` and `ocean`
-  /// ([KeycapColors.preset]).
-  static const List<String> presets = [
-    'classic',
-    'retro',
-    'sage',
-    'rose',
-    'lilac',
-    'ocean',
-  ];
-
-  /// The six colourways as ui_core's [RawNamedPalette]s, for an app's
-  /// palette picker: each one's id is its preset's (one of [presets]), its
-  /// swatches its accent key, a modifier and an alpha, by day and by night.
-  /// [KeycapThemeData.preset] with the id gives its theme, and `KeycapHost`
-  /// takes one as its `palette`.
-  ///
-  /// ```dart
-  /// KeycapThemeData.preset(KeycapThemeData.palettes[2].id, Brightness.dark)
-  /// ```
-  static final List<RawNamedPalette> palettes = [
-    for (final id in presets)
-      RawNamedPalette(
-        id: id,
-        label: '${id[0].toUpperCase()}${id.substring(1)}',
-        swatches: _swatches(KeycapColors.preset(id, Brightness.light)),
-        darkSwatches: _swatches(KeycapColors.preset(id, Brightness.dark)),
-      ),
-  ];
-
-  static List<Color> _swatches(KeycapColors c) => [
-    c.accent.top,
-    c.modifier.top,
-    c.alpha.top,
-  ];
-
-  /// The colourway [name], one of [presets], for [brightness]
-  /// ([KeycapColors.preset]).
-  ///
-  /// ```dart
-  /// KeycapThemeData.preset('sage', Brightness.dark)
-  /// ```
-  factory KeycapThemeData.preset(
-    String name,
-    Brightness brightness, {
-    RawDensity? density,
-  }) {
-    assert(
-      presets.contains(name),
-      'Keycap has no preset $name; it offers ${presets.join(', ')}.',
-    );
-    return KeycapThemeData(
-      colors: KeycapColors.preset(name, brightness),
-      density: density,
-    );
-  }
-
-  /// A brand's Keycap: its accent key in [accent] and its alphas tinted
-  /// toward [alpha] ([KeycapColors.from]), set in [fontFamily] when given.
-  /// The caps' shape, their walls and the colourway's roles stay the look's.
+  /// A brand's Keycap: its accent key in [accent], its alphas tinted toward
+  /// [alpha] and its modifiers toward [modifier], on a case of [ground]
+  /// ([KeycapColors.from]), set
+  /// in [typeface] when given (`RawTypeface(family: ..., fallback: [...])`
+  /// for the scripts it lacks, an app's Arabic or CJK face). The caps'
+  /// shapes, profile, finish and backlight are Keycap's own; [copyWith] sets
+  /// them.
   ///
   /// ```dart
   /// KeycapThemeData.from(brightness: Brightness.light, accent: const Color(0xFF16807A))
@@ -1262,24 +1847,23 @@ class KeycapThemeData with Diagnosticable {
     required Brightness brightness,
     Color? accent,
     Color? alpha,
-    String? fontFamily,
-    String? fontPackage,
+    Color? modifier,
+    Color? ground,
+    RawTypeface? typeface,
     RawDensity? density,
   }) {
     final colors = KeycapColors.from(
       brightness: brightness,
       accent: accent,
       alpha: alpha,
+      modifier: modifier,
+      ground: ground,
     );
     return KeycapThemeData(
       colors: colors,
-      textTheme: fontFamily == null
+      textTheme: typeface == null
           ? null
-          : KeycapTextTheme.from(
-              colors,
-              family: fontFamily,
-              package: fontPackage,
-            ),
+          : KeycapTextTheme.from(colors, typeface: typeface),
       density: density,
     );
   }
@@ -1293,9 +1877,107 @@ class KeycapThemeData with Diagnosticable {
   /// How tight the controls stand.
   final RawDensity density;
 
-  /// Whether the accent key's backlight shows round its foot by night. Off
+  /// Every part's corners: a [RawCornerScale] of steps (a small key's, a
+  /// key's or a field's, a well's, a panel's) and their style.
+  /// [keycapShapeScheme] by default. A part's `style.shape` wins over it.
+  final RawShapeScheme shapeScheme;
+
+  /// Every cap's profile: how much of its walls shows and how its top is
+  /// dished. [KeycapProfile.classic] by default.
+  final KeycapProfile profile;
+
+  /// Where a [KeycapButton]'s words are printed on its cap. Centred by
+  /// default.
+  final KeycapLegendPlacement legend;
+
+  /// The plastic's finish on every cap's top. Smooth by default.
+  final KeycapFinish finish;
+
+  /// The keyboard's backlight: the accent key's, by night, by default. Off
   /// under the platform's high contrast whatever this says.
-  final bool backlight;
+  final KeycapBacklight backlight;
+
+  /// The least a finger's and a pointer's target is: 40 by 40 and 24 by 24
+  /// by default, ui_core's.
+  final RawTapTargets tapTargets;
+
+  /// The glyphs the parts draw by role (a close, the chevrons, a check, a
+  /// search, a calendar, a field's reveal, the tones' marks): Lucide's by
+  /// default ([lucide]). `glyphs.merge` swaps a few; any widget can draw a
+  /// role.
+  final RawGlyphs glyphs;
+
+  /// The motion tokens: a press, a release, a latch, a colour, a panel, a
+  /// sheet and the theme's change ([KeycapMotion.standard];
+  /// [KeycapMotion.off] for none).
+  final KeycapMotion motion;
+
+  /// An app's own tokens on Keycap's theme, found by type ([extension]),
+  /// lerped with the theme.
+  final RawThemeExtensions extensions;
+
+  /// The app's extension of type [T] on this theme, or null: for an app's
+  /// `class Brand extends RawThemeExtension<Brand>` given in [extensions],
+  /// `KeycapTheme.of(context).extension<Brand>()` finds it.
+  T? extension<T>() => extensions.get<T>();
+
+  /// Keycap's glyphs: Lucide's, by role.
+  static const RawGlyphs lucide = RawGlyphs.icons({
+    RawGlyph.back: LucideIcons.arrowLeft,
+    RawGlyph.forward: LucideIcons.arrowRight,
+    RawGlyph.close: LucideIcons.x,
+    RawGlyph.menu: LucideIcons.menu,
+    RawGlyph.more: LucideIcons.ellipsis,
+    RawGlyph.expand: LucideIcons.chevronDown,
+    RawGlyph.collapse: LucideIcons.chevronUp,
+    RawGlyph.dropdown: LucideIcons.chevronDown,
+    RawGlyph.chevronStart: LucideIcons.chevronLeft,
+    RawGlyph.chevronEnd: LucideIcons.chevronRight,
+    RawGlyph.check: LucideIcons.check,
+    RawGlyph.indeterminate: LucideIcons.minus,
+    RawGlyph.search: LucideIcons.search,
+    RawGlyph.clear: LucideIcons.x,
+    RawGlyph.calendar: LucideIcons.calendar,
+    RawGlyph.clock: LucideIcons.clock,
+    RawGlyph.reveal: LucideIcons.eye,
+    RawGlyph.conceal: LucideIcons.eyeOff,
+    RawGlyph.sortAscending: LucideIcons.chevronUp,
+    RawGlyph.sortDescending: LucideIcons.chevronDown,
+    RawGlyph.sortable: LucideIcons.chevronsUpDown,
+    RawGlyph.dragHandle: LucideIcons.gripVertical,
+    RawGlyph.add: LucideIcons.plus,
+    RawGlyph.remove: LucideIcons.minus,
+    RawGlyph.upload: LucideIcons.upload,
+    RawGlyph.busy: LucideIcons.loaderCircle,
+    RawGlyph.info: LucideIcons.info,
+    RawGlyph.success: LucideIcons.circleCheck,
+    RawGlyph.warning: LucideIcons.triangleAlert,
+    RawGlyph.error: LucideIcons.circleAlert,
+    KeycapGlyph.empty: LucideIcons.inbox,
+    KeycapGlyph.offline: LucideIcons.cloudOff,
+    KeycapGlyph.dateRange: LucideIcons.calendarRange,
+    KeycapGlyph.rating: LucideIcons.star,
+    KeycapGlyph.retry: LucideIcons.rotateCw,
+  });
+
+  /// A corner step's radius in [shapeScheme].
+  double radius(RawCorner step) => shapeScheme.corners.radius(step);
+
+  /// [radius] cut in [shapeScheme]'s corner style when its corners are not
+  /// round (a part with corners of its own: a field's, a ring's), or null
+  /// for a round one.
+  OutlinedBorder? shapeFor(BorderRadiusGeometry radius) =>
+      shapeScheme.corners.style == RawCornerStyle.round
+      ? null
+      : RawCornerBorder(style: shapeScheme.corners.style, borderRadius: radius);
+
+  /// A corner step's shape in [shapeScheme] when its corners are not round
+  /// (a bevel, a notch), or null for a round one, which parts draw as a
+  /// rounded rectangle of [radius].
+  OutlinedBorder? shapeOf(RawCorner step) =>
+      shapeScheme.corners.style == RawCornerStyle.round
+      ? null
+      : shapeScheme.corners.border(step);
 
   /// [KeycapButton]: an alpha key.
   final KeycapStyle? buttonStyle;
@@ -1321,7 +2003,8 @@ class KeycapThemeData with Diagnosticable {
   /// Every open list: a select's, a menu's.
   final KeycapStyle? menuStyle;
 
-  /// [KeycapCheckbox], [KeycapRadio] and [KeycapSwitch].
+  /// [KeycapCheckbox], [KeycapRadio] and [KeycapSwitch], under each one's
+  /// own ([checkboxStyle], [radioStyle], [switchStyle]).
   final KeycapStyle? toggleStyle;
 
   /// [KeycapSegmentedButton] and [KeycapTabBar]: a row of keys.
@@ -1379,29 +2062,135 @@ class KeycapThemeData with Diagnosticable {
   /// `KeycapAvatar` and `KeycapAvatarGroup`.
   final KeycapStyle? avatarStyle;
 
+  /// `KeycapSpinner`, over [progressStyle].
+  final KeycapStyle? spinnerStyle;
+
+  /// `KeycapSkeleton`.
+  final KeycapStyle? skeletonStyle;
+
+  /// `KeycapStatusView`, and `KeycapEmptyState` under [emptyStateStyle].
+  final KeycapStyle? statusViewStyle;
+
+  /// `KeycapEmptyState`.
+  final KeycapStyle? emptyStateStyle;
+
+  /// `KeycapDivider`.
+  final KeycapStyle? dividerStyle;
+
+  /// `KeycapContextMenu`'s panel and rows, over [menuStyle].
+  final KeycapStyle? contextMenuStyle;
+
+  /// `KeycapMenuBar`'s keys.
+  final KeycapStyle? menuBarStyle;
+
+  /// `KeycapCommandPalette`'s rows, over [menuStyle].
+  final KeycapStyle? commandPaletteStyle;
+
+  /// `KeycapBreadcrumb`.
+  final KeycapStyle? breadcrumbStyle;
+
+  /// `KeycapPagination`'s page keys.
+  final KeycapStyle? paginationStyle;
+
+  /// `KeycapStepProgress`.
+  final KeycapStyle? stepProgressStyle;
+
+  /// `KeycapPageDots`.
+  final KeycapStyle? pageDotsStyle;
+
+  /// `KeycapToolbar`.
+  final KeycapStyle? toolbarStyle;
+
+  /// `KeycapShortcut` and `KeycapKbd`.
+  final KeycapStyle? kbdStyle;
+
+  /// `KeycapDisclosure`.
+  final KeycapStyle? disclosureStyle;
+
+  /// `KeycapTimeline`.
+  final KeycapStyle? timelineStyle;
+
+  /// `KeycapTree`.
+  final KeycapStyle? treeStyle;
+
+  /// `KeycapReorderableList`.
+  final KeycapStyle? reorderableListStyle;
+
+  /// `KeycapSwipeActions`' action keys.
+  final KeycapStyle? swipeActionsStyle;
+
+  /// `KeycapScrollArea`'s bar.
+  final KeycapStyle? scrollAreaStyle;
+
+  /// `KeycapSplitView`'s divider.
+  final KeycapStyle? splitViewStyle;
+
+  /// `KeycapCarousel`.
+  final KeycapStyle? carouselStyle;
+
+  /// `KeycapRefresh`'s key.
+  final KeycapStyle? refreshStyle;
+
+  /// `KeycapNavigationRail`, over [navigationStyle].
+  final KeycapStyle? navigationRailStyle;
+
+  /// `KeycapSideNavigation`, over [navigationStyle].
+  final KeycapStyle? sideNavigationStyle;
+
+  /// `KeycapScreen`.
+  final KeycapStyle? screenStyle;
+
+  /// `KeycapPageTitle`.
+  final KeycapStyle? pageTitleStyle;
+
+  /// `KeycapSwitchListTile`'s row, over [listTileStyle].
+  final KeycapStyle? switchListTileStyle;
+
+  /// `KeycapMedia`.
+  final KeycapStyle? mediaStyle;
+
+  /// `KeycapPaletteSwatch`.
+  final KeycapStyle? paletteSwatchStyle;
+
+  /// `KeycapDropZone`.
+  final KeycapStyle? dropZoneStyle;
+
+  /// `KeycapColorPicker`'s thumbs.
+  final KeycapStyle? colorPickerStyle;
+
+  /// `KeycapWheelPicker`.
+  final KeycapStyle? wheelPickerStyle;
+
+  /// [KeycapCheckbox] alone, over [toggleStyle]: its own size and shape.
+  final KeycapStyle? checkboxStyle;
+
+  /// [KeycapRadio] and [KeycapRadioGroup]'s keys alone, over [toggleStyle].
+  final KeycapStyle? radioStyle;
+
+  /// [KeycapSwitch] alone, over [toggleStyle]: its track's own size and
+  /// shape.
+  final KeycapStyle? switchStyle;
+
   /// Day or night.
   Brightness get brightness => colors.brightness;
 
   /// A key's height at this density.
   double get controlHeight => KeycapMetrics.controlHeight + density.heightDelta;
 
-  /// The typeface's cap height as a fraction of its size.
-  double get capHeightFactor => keycapCapHeightFactor;
-
-  /// A page's first heading, as generated pages name it: the
-  /// [KeycapTextTheme.title] style.
-  TextStyle get h1 => textTheme.title;
-
-  /// Running copy, as generated pages name it: the [KeycapTextTheme.body]
-  /// style.
-  TextStyle get body => textTheme.body;
-
   /// A copy with the given settings replaced.
   KeycapThemeData copyWith({
     KeycapColors? colors,
     KeycapTextTheme? textTheme,
     RawDensity? density,
-    bool? backlight,
+    RawShapeScheme? shapeScheme,
+    KeycapProfile? profile,
+    KeycapLegendPlacement? legend,
+    KeycapFinish? finish,
+    KeycapBacklight? backlight,
+    RawTapTargets? tapTargets,
+    RawGlyphs? glyphs,
+    KeycapMotion? motion,
+    RawThemeExtensions? extensions,
     KeycapStyle? buttonStyle,
     KeycapStyle? modifierButtonStyle,
     KeycapStyle? accentButtonStyle,
@@ -1428,13 +2217,59 @@ class KeycapThemeData with Diagnosticable {
     KeycapStyle? calendarStyle,
     KeycapStyle? chartStyle,
     KeycapStyle? avatarStyle,
+    KeycapStyle? spinnerStyle,
+    KeycapStyle? skeletonStyle,
+    KeycapStyle? statusViewStyle,
+    KeycapStyle? emptyStateStyle,
+    KeycapStyle? dividerStyle,
+    KeycapStyle? contextMenuStyle,
+    KeycapStyle? menuBarStyle,
+    KeycapStyle? commandPaletteStyle,
+    KeycapStyle? breadcrumbStyle,
+    KeycapStyle? paginationStyle,
+    KeycapStyle? stepProgressStyle,
+    KeycapStyle? pageDotsStyle,
+    KeycapStyle? toolbarStyle,
+    KeycapStyle? kbdStyle,
+    KeycapStyle? disclosureStyle,
+    KeycapStyle? timelineStyle,
+    KeycapStyle? treeStyle,
+    KeycapStyle? reorderableListStyle,
+    KeycapStyle? swipeActionsStyle,
+    KeycapStyle? scrollAreaStyle,
+    KeycapStyle? splitViewStyle,
+    KeycapStyle? carouselStyle,
+    KeycapStyle? refreshStyle,
+    KeycapStyle? navigationRailStyle,
+    KeycapStyle? sideNavigationStyle,
+    KeycapStyle? screenStyle,
+    KeycapStyle? pageTitleStyle,
+    KeycapStyle? switchListTileStyle,
+    KeycapStyle? mediaStyle,
+    KeycapStyle? paletteSwatchStyle,
+    KeycapStyle? dropZoneStyle,
+    KeycapStyle? colorPickerStyle,
+    KeycapStyle? wheelPickerStyle,
+    KeycapStyle? checkboxStyle,
+    KeycapStyle? radioStyle,
+    KeycapStyle? switchStyle,
   }) => KeycapThemeData(
     colors: colors ?? this.colors,
     textTheme:
         textTheme ??
-        (colors == null ? this.textTheme : KeycapTextTheme.from(colors)),
+        (colors == null
+            ? this.textTheme
+            : KeycapTextTheme.from(colors, typeface: this.textTheme.typeface)),
     density: density ?? this.density,
+    shapeScheme: shapeScheme ?? this.shapeScheme,
+    profile: profile ?? this.profile,
+    legend: legend ?? this.legend,
+    finish: finish ?? this.finish,
     backlight: backlight ?? this.backlight,
+    tapTargets: tapTargets ?? this.tapTargets,
+    glyphs: glyphs ?? this.glyphs,
+    motion: motion ?? this.motion,
+    extensions: extensions ?? this.extensions,
     buttonStyle: buttonStyle ?? this.buttonStyle,
     modifierButtonStyle: modifierButtonStyle ?? this.modifierButtonStyle,
     accentButtonStyle: accentButtonStyle ?? this.accentButtonStyle,
@@ -1461,6 +2296,42 @@ class KeycapThemeData with Diagnosticable {
     calendarStyle: calendarStyle ?? this.calendarStyle,
     chartStyle: chartStyle ?? this.chartStyle,
     avatarStyle: avatarStyle ?? this.avatarStyle,
+    spinnerStyle: spinnerStyle ?? this.spinnerStyle,
+    skeletonStyle: skeletonStyle ?? this.skeletonStyle,
+    statusViewStyle: statusViewStyle ?? this.statusViewStyle,
+    emptyStateStyle: emptyStateStyle ?? this.emptyStateStyle,
+    dividerStyle: dividerStyle ?? this.dividerStyle,
+    contextMenuStyle: contextMenuStyle ?? this.contextMenuStyle,
+    menuBarStyle: menuBarStyle ?? this.menuBarStyle,
+    commandPaletteStyle: commandPaletteStyle ?? this.commandPaletteStyle,
+    breadcrumbStyle: breadcrumbStyle ?? this.breadcrumbStyle,
+    paginationStyle: paginationStyle ?? this.paginationStyle,
+    stepProgressStyle: stepProgressStyle ?? this.stepProgressStyle,
+    pageDotsStyle: pageDotsStyle ?? this.pageDotsStyle,
+    toolbarStyle: toolbarStyle ?? this.toolbarStyle,
+    kbdStyle: kbdStyle ?? this.kbdStyle,
+    disclosureStyle: disclosureStyle ?? this.disclosureStyle,
+    timelineStyle: timelineStyle ?? this.timelineStyle,
+    treeStyle: treeStyle ?? this.treeStyle,
+    reorderableListStyle: reorderableListStyle ?? this.reorderableListStyle,
+    swipeActionsStyle: swipeActionsStyle ?? this.swipeActionsStyle,
+    scrollAreaStyle: scrollAreaStyle ?? this.scrollAreaStyle,
+    splitViewStyle: splitViewStyle ?? this.splitViewStyle,
+    carouselStyle: carouselStyle ?? this.carouselStyle,
+    refreshStyle: refreshStyle ?? this.refreshStyle,
+    navigationRailStyle: navigationRailStyle ?? this.navigationRailStyle,
+    sideNavigationStyle: sideNavigationStyle ?? this.sideNavigationStyle,
+    screenStyle: screenStyle ?? this.screenStyle,
+    pageTitleStyle: pageTitleStyle ?? this.pageTitleStyle,
+    switchListTileStyle: switchListTileStyle ?? this.switchListTileStyle,
+    mediaStyle: mediaStyle ?? this.mediaStyle,
+    paletteSwatchStyle: paletteSwatchStyle ?? this.paletteSwatchStyle,
+    dropZoneStyle: dropZoneStyle ?? this.dropZoneStyle,
+    colorPickerStyle: colorPickerStyle ?? this.colorPickerStyle,
+    wheelPickerStyle: wheelPickerStyle ?? this.wheelPickerStyle,
+    checkboxStyle: checkboxStyle ?? this.checkboxStyle,
+    radioStyle: radioStyle ?? this.radioStyle,
+    switchStyle: switchStyle ?? this.switchStyle,
   );
 
   List<KeycapStyle?> get _styles => [
@@ -1490,6 +2361,42 @@ class KeycapThemeData with Diagnosticable {
     calendarStyle,
     chartStyle,
     avatarStyle,
+    spinnerStyle,
+    skeletonStyle,
+    statusViewStyle,
+    emptyStateStyle,
+    dividerStyle,
+    contextMenuStyle,
+    menuBarStyle,
+    commandPaletteStyle,
+    breadcrumbStyle,
+    paginationStyle,
+    stepProgressStyle,
+    pageDotsStyle,
+    toolbarStyle,
+    kbdStyle,
+    disclosureStyle,
+    timelineStyle,
+    treeStyle,
+    reorderableListStyle,
+    swipeActionsStyle,
+    scrollAreaStyle,
+    splitViewStyle,
+    carouselStyle,
+    refreshStyle,
+    navigationRailStyle,
+    sideNavigationStyle,
+    screenStyle,
+    pageTitleStyle,
+    switchListTileStyle,
+    mediaStyle,
+    paletteSwatchStyle,
+    dropZoneStyle,
+    colorPickerStyle,
+    wheelPickerStyle,
+    checkboxStyle,
+    radioStyle,
+    switchStyle,
   ];
 
   /// Between [a] and [b] by [t], as `ThemeData.lerp`.
@@ -1502,7 +2409,15 @@ class KeycapThemeData with Diagnosticable {
       colors: KeycapColors.lerp(a.colors, b.colors, t),
       textTheme: KeycapTextTheme.lerp(a.textTheme, b.textTheme, t),
       density: RawDensity.lerp(a.density, b.density, t),
-      backlight: t < 0.5 ? a.backlight : b.backlight,
+      shapeScheme: RawShapeScheme.lerp(a.shapeScheme, b.shapeScheme, t),
+      profile: KeycapProfile.lerp(a.profile, b.profile, t),
+      legend: t < 0.5 ? a.legend : b.legend,
+      finish: KeycapFinish.lerp(a.finish, b.finish, t),
+      backlight: KeycapBacklight.lerp(a.backlight, b.backlight, t),
+      tapTargets: t < 0.5 ? a.tapTargets : b.tapTargets,
+      glyphs: RawGlyphs.lerp(a.glyphs, b.glyphs, t),
+      motion: KeycapMotion.lerp(a.motion, b.motion, t),
+      extensions: RawThemeExtensions.lerp(a.extensions, b.extensions, t),
       buttonStyle: at(0),
       modifierButtonStyle: at(1),
       accentButtonStyle: at(2),
@@ -1529,6 +2444,42 @@ class KeycapThemeData with Diagnosticable {
       calendarStyle: at(23),
       chartStyle: at(24),
       avatarStyle: at(25),
+      spinnerStyle: at(26),
+      skeletonStyle: at(27),
+      statusViewStyle: at(28),
+      emptyStateStyle: at(29),
+      dividerStyle: at(30),
+      contextMenuStyle: at(31),
+      menuBarStyle: at(32),
+      commandPaletteStyle: at(33),
+      breadcrumbStyle: at(34),
+      paginationStyle: at(35),
+      stepProgressStyle: at(36),
+      pageDotsStyle: at(37),
+      toolbarStyle: at(38),
+      kbdStyle: at(39),
+      disclosureStyle: at(40),
+      timelineStyle: at(41),
+      treeStyle: at(42),
+      reorderableListStyle: at(43),
+      swipeActionsStyle: at(44),
+      scrollAreaStyle: at(45),
+      splitViewStyle: at(46),
+      carouselStyle: at(47),
+      refreshStyle: at(48),
+      navigationRailStyle: at(49),
+      sideNavigationStyle: at(50),
+      screenStyle: at(51),
+      pageTitleStyle: at(52),
+      switchListTileStyle: at(53),
+      mediaStyle: at(54),
+      paletteSwatchStyle: at(55),
+      dropZoneStyle: at(56),
+      colorPickerStyle: at(57),
+      wheelPickerStyle: at(58),
+      checkboxStyle: at(59),
+      radioStyle: at(60),
+      switchStyle: at(61),
     );
   }
 
@@ -1538,7 +2489,15 @@ class KeycapThemeData with Diagnosticable {
       other.colors == colors &&
       other.textTheme == textTheme &&
       other.density == density &&
+      other.shapeScheme == shapeScheme &&
+      other.profile == profile &&
+      other.legend == legend &&
+      other.finish == finish &&
       other.backlight == backlight &&
+      other.tapTargets == tapTargets &&
+      other.glyphs == glyphs &&
+      other.motion == motion &&
+      other.extensions == extensions &&
       listEquals(other._styles, _styles);
 
   @override
@@ -1546,7 +2505,15 @@ class KeycapThemeData with Diagnosticable {
     colors,
     textTheme,
     density,
+    shapeScheme,
+    profile,
+    legend,
+    finish,
     backlight,
+    tapTargets,
+    glyphs,
+    motion,
+    extensions,
     Object.hashAll(_styles),
   );
 
@@ -1557,8 +2524,28 @@ class KeycapThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<KeycapColors>('colors', colors))
       ..add(DiagnosticsProperty<KeycapTextTheme>('textTheme', textTheme))
       ..add(DiagnosticsProperty<RawDensity>('density', density))
+      ..add(DiagnosticsProperty<RawShapeScheme>('shapeScheme', shapeScheme))
+      ..add(DiagnosticsProperty<KeycapProfile>('profile', profile))
+      ..add(EnumProperty<KeycapLegendPlacement>('legend', legend))
+      ..add(DiagnosticsProperty<KeycapFinish>('finish', finish))
+      ..add(DiagnosticsProperty<KeycapBacklight>('backlight', backlight))
+      ..add(DiagnosticsProperty<RawTapTargets>('tapTargets', tapTargets))
       ..add(
-        FlagProperty('backlight', value: backlight, ifFalse: 'no backlight'),
+        DiagnosticsProperty<RawGlyphs>('glyphs', glyphs, defaultValue: lucide),
+      )
+      ..add(
+        DiagnosticsProperty<KeycapMotion>(
+          'motion',
+          motion,
+          defaultValue: KeycapMotion.standard,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawThemeExtensions>(
+          'extensions',
+          extensions,
+          defaultValue: RawThemeExtensions.empty,
+        ),
       );
   }
 }
@@ -1568,7 +2555,7 @@ class KeycapThemeData with Diagnosticable {
 ///
 /// It sets the words, the glyphs and the text selection in the look's ink,
 /// declares the look's 4 px grid ([RawSpacingScope]) and its tap floors
-/// ([tapTargets]), and lays a Material theme under the look (its density
+/// ([KeycapThemeData.tapTargets]), and lays a Material theme under the look (its density
 /// pinned, its ink off, its page change Keycap's) so the Material parts it
 /// draws with never show.
 ///
@@ -1584,10 +2571,6 @@ class KeycapTheme extends StatelessWidget {
 
   /// What wears it.
   final Widget child;
-
-  /// Keycap's tap floors: 40 by 40 for a finger, 24 by 24 for a pointer, as
-  /// ui_core's defaults.
-  static const RawTapTargets tapTargets = RawTapTargets.fallback;
 
   static final KeycapThemeData _fallback = KeycapThemeData.light();
 
@@ -1621,7 +2604,7 @@ class KeycapTheme extends StatelessWidget {
         child: RawSpacingScope(
           spacing: RawSpacing.fallback,
           child: RawTapTargetScope(
-            targets: tapTargets,
+            targets: data.tapTargets,
             child: DefaultSelectionStyle(
               cursorColor: colors.accent.top,
               selectionColor: colors.accent.top.withValues(alpha: 0.28),
@@ -1629,7 +2612,10 @@ class KeycapTheme extends StatelessWidget {
                 data: IconThemeData(color: colors.ink, size: 20),
                 child: DefaultTextStyle(
                   style: data.textTheme.body,
-                  child: child,
+                  child: RawTypefaceScope.merge(
+                    typefaces: [data.textTheme.typeface],
+                    child: child,
+                  ),
                 ),
               ),
             ),
@@ -1774,15 +2760,8 @@ class _AnimatedKeycapThemeState extends State<AnimatedKeycapTheme>
       _t.value = 1;
       return;
     }
-    _t
-      ..value = 0
-      ..springTo(
-        1,
-        rawSpring(
-          dampingRatio: 1,
-          stiffness: KeycapMotion.colour.stiffness / 4,
-        ),
-      );
+    _t.value = 0;
+    widget.data.motion.theme.drive(_t, 1);
   }
 
   @override

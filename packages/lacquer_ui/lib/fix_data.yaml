@@ -1,0 +1,15 @@
+# Data-driven fixes for `dart fix`: what moves callers off the names a release renames. look:package writes this file
+# to the package's lib/fix_data.yaml; package/test_fixes/ holds each fix's before and after
+# (`dart fix --compare-to-golden test_fixes`).
+version: 1
+transforms:
+  # 2.0.0: LacquerFrame is a class; its frames are listed in all.
+  - title: "Rename to 'all'"
+    date: 2026-12-01
+    element:
+      uris: ['lacquer_ui.dart', 'lacquer_parts.dart']
+      field: 'values'
+      inClass: 'LacquerFrame'
+    changes:
+      - kind: 'rename'
+        newName: 'all'

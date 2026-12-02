@@ -6,7 +6,6 @@
 @Tags(['goldens'])
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_review/ui_core_review.dart';
 import 'package:minimal_ui/minimal_ui.dart';
@@ -57,7 +56,8 @@ final Map<RegExp, String> _held = {
       "a switch's track keeps its "
       "own height beside a dialog footer's buttons: it is not a button",
   RegExp(
-    r'a button "(Customize|Light|Dark)" beside a button "(Customize|Light|Dark)"',
+    r'a (button|checkbox) "(Customize|Light|Dark)" beside a (button|checkbox) '
+    r'"(Customize|Light|Dark)"',
   ): "a segmented control's segments sit inside its track and the track is "
       'its outline (32, level with the square beside it)',
   RegExp(
@@ -79,8 +79,10 @@ final Map<RegExp, String> _held = {
   ): "a select is a hairline row whose words stand on the page's gutter; "
       'its list starts on that edge and its words '
       "stand in by the card's own inset",
-  RegExp(r'^a row of a button "Monday" and a button "Sunday": its sides'):
-      "a segmented control's segments sit inside its track and the track is "
+  RegExp(
+    r'^a row of a (button|checkbox) "Monday" and a (button|checkbox) '
+    r'"Sunday": its sides',
+  ): "a segmented control's segments sit inside its track and the track is "
       'its outline; only the chosen segment draws a hairline, so read by its '
       "drawn faces the row ends at the chosen one's rim and the other's "
       'words (the habits settings)',
@@ -120,11 +122,10 @@ final Map<RegExp, String> _held = {
       '1000)',
 };
 
-DesignAlignmentReport _unheld(DesignAlignmentReport report) =>
-    DesignAlignmentReport(report.look, [
-      for (final p in report.problems)
-        if (!_held.keys.any((r) => r.hasMatch(p))) p,
-    ]);
+DesignReport _unheld(DesignReport report) => DesignReport(report.look, [
+  for (final p in report.problems)
+    if (!_held.keys.any((r) => r.hasMatch(p))) p,
+]);
 
 typedef _Screen = ({
   String name,
@@ -175,7 +176,7 @@ Future<void> _show(
   await precacheShownImages(tester);
 }
 
-void _verify(String at, DesignAlignmentReport report) {
+void _verify(String at, DesignReport report) {
   final unheld = _unheld(report);
   print(
     '$at: ${unheld.problems.length} named, '

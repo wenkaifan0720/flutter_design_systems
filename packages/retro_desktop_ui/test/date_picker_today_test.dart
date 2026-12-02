@@ -1,6 +1,5 @@
 // A date picker outlines the app's today when it is given one (as Material's currentDate), never the device's date
 // beside it: one day outlined, the chosen one lit.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
@@ -53,7 +52,7 @@ void main() {
         Builder(
           builder: (context) => Center(
             child: RetroDesktopButton(
-              'Due',
+              const Text('Due'),
               onPressed: () => showRetroDesktopDatePicker(
                 context,
                 today: DateTime(2031, 3, 20),

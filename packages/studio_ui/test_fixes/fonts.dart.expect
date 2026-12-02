@@ -1,0 +1,4 @@
+import 'package:studio_ui/studio_parts.dart';
+
+const face = studioFontFamily;
+final arabic = studioRegisteredFamily('NotoSansArabic');

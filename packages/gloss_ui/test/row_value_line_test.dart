@@ -1,7 +1,6 @@
 // A row's value stands on its title's line: the value centred on its
 // capitals as the title is (it sat 1 px under the title), left to right and
 // right to left, at the reader's text sizes.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -37,12 +36,12 @@ void main() {
                   child: GlossWell(
                     children: [
                       GlossListTile(
-                        title: 'Name',
-                        trailingText: 'Noa Ferreira',
+                        title: Text('Name'),
+                        value: Text('Noa Ferreira'),
                       ),
                       GlossListTile(
-                        title: 'Email',
-                        trailingText: 'noa@example.com',
+                        title: Text('Email'),
+                        value: Text('noa@example.com'),
                       ),
                     ],
                   ),

@@ -31,14 +31,14 @@ void main() {
               MinimalIconButtonVariant.ghost,
             ]) ...[
               MinimalIconButton(
-                Icons.star_border,
+                const Icon(Icons.star_border),
                 semanticLabel: 'Pin',
                 variant: variant,
                 selected: true,
                 onPressed: doNothing,
               ),
               MinimalIconButton(
-                Icons.star_border,
+                const Icon(Icons.star_border),
                 semanticLabel: 'Pin',
                 variant: variant,
                 selected: false,
@@ -46,7 +46,7 @@ void main() {
               ),
             ],
             const MinimalIconButton(
-              Icons.search,
+              Icon(Icons.search),
               semanticLabel: 'Search',
               variant: MinimalIconButtonVariant.outline,
               onPressed: doNothing,

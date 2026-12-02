@@ -1,636 +1,824 @@
 # frosted_ui
 
-Frosted is a Flutter component library for translucent forms, transaction lists, charts and navigation. Choose from six colour palettes, each with a light and dark appearance.
+Frosted is a design system for Flutter made of frosted glass: translucent panes rimmed with light over a pale canvas
+washed with colour, one ink button for each page's main action, across a full kit of navigation, forms, lists,
+overlays, amounts and charts, in Opal's colours by day and by night or in a palette built from a colour of your own.
 
-![Harbor, the example's sample app, on its Activity page at 1440 wide and on a phone, by day](https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/hero.webp)
+<p>
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/desktop_light.webp" width="72.7%" alt="Frosted on a 1024 × 768 desktop by day: the book list in a glass panel beside the open book's form, over a pale canvas washed with colour.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/phone_light.webp" width="25.2%" alt="Frosted on a 375 × 812 phone by day: the book list with status tags in a glass panel, above the floating glass tab bar.">
+</p>
+<p>
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Frosted on a 1024 × 768 desktop by night: the same list and form as dark glass rimmed with light, designed rather than inverted.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/phone_dark.webp" width="25.2%" alt="Frosted on a 375 × 812 phone by night: the book list and the glass tab bar on the dark canvas.">
+</p>
 
-**[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted/)** · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=frosted) · [API reference](https://pub.dev/documentation/frosted_ui/latest/) · [All the looks](https://wenkaifan0720.github.io/flutter_design_systems/docs/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted/) · [Try it in
+Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=frosted) · [API
+reference](https://pub.dev/documentation/frosted_ui/latest/)
 
 ## Install
 
 ```sh
-flutter pub add frosted_ui material_ui
+flutter pub add frosted_ui
 ```
 
-Every snippet on this page compiles after that line (on a Flutter 3.50 template `material_ui` is already there, and
-`flutter pub add frosted_ui` is enough). The icons in them are `FrostedGlyphs`, the glyphs Frosted draws with, an
-app's everyday ones among them (`book`, `settings`, `heart`, `star`, `edit`); for an icon of your own, add
-`lucide_icons_flutter`, the set they come from (`import 'package:lucide_icons_flutter/lucide_icons.dart';`, then
-`LucideIcons.bookmark`).
-
-Each file imports the look and the Material it is built on:
+## A first app
 
 ```dart
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:material_ui/material_ui.dart';
-```
 
-`frosted_ui.dart` holds every part, `FrostedHost` included, and ui_core's `Raw*` parts. It doesn't export
-`package:flutter/widgets.dart`: `material_ui` does, with `MaterialApp`. Import `material_ui` rather than
-`package:flutter/material.dart`; Frosted's theme is `material_ui`'s, so its page routes take Frosted's motion.
-
-## Mount the host
-
-`FrostedHost`, in the app's `builder`, is the one mount: it picks the light or dark theme, holds the toasts, eases a
-change of palette or appearance, and caps the text scale at 200%. Load the bundled faces before `runApp` so the first
-frame is set in them.
-
-```dart
-import 'package:frosted_ui/frosted_ui.dart';
-import 'package:material_ui/material_ui.dart';
-
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await frostedLoadFonts();
-  runApp(const App());
-}
-
-class App extends StatelessWidget {
-  const App({super.key});
-
-  @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'Ledger',
-    // The parts' own words in 30 languages, and Material's (from material_ui).
-    localizationsDelegates: const [
-      RawWidgetsLocalizations.delegate,
-      FrostedLocalizations.delegate,
-      ...GlobalMaterialLocalizations.delegates,
-    ],
-    supportedLocales: RawWidgetsLocalizations.supportedLocales,
-    // brightness: null follows the platform; Brightness.light or
-    // Brightness.dark pins it. palette: one of the six, opal by default.
-    builder: (context, child) => FrostedHost(
-      palette: FrostedThemeData.palettes.first,
-      brightness: null,
-      child: child!,
+void main() => runApp(
+  const FrostedApp(
+    home: FrostedScaffold(
+      topBar: FrostedAppBar(title: Text('Books')),
+      body: FrostedListTile(title: Text('Stoner'), meta: Text('John Williams')),
     ),
-    home: const FrostedScaffold(
-      topBar: FrostedAppBar(title: 'Today', caption: 'Tuesday'),
-      body: FrostedListTile(title: 'Blue Fern Café', meta: 'Dining out · 8:12 AM'),
-    ),
-  );
-}
-```
-
-These delegates are the whole list: `RawWidgetsLocalizations.delegate` (the words every look shares: Cancel, Today,
-Close, in 30 languages), `FrostedLocalizations.delegate` (the look's own) and `GlobalMaterialLocalizations.delegates`,
-which `material_ui` exports with Flutter's translations: an app on material_ui needs no `flutter_localizations`
-dependency. A `CupertinoApp` (from `cupertino_ui`) or a bare `WidgetsApp` takes the same `builder:` and delegates.
-
-`FrostedHost(theme:, darkTheme:)` takes themes of your own instead of a palette's: a light theme given is the light
-theme whatever `palette` says, and a dark theme left out is the light theme's night. `density:` stands over both, so
-a stored palette and a density from your settings go together:
-`FrostedHost(palette: palette, density: FrostedDensity.compact, child: child!)`. The window's width changes none of
-these: the parts follow the width themselves. To theme one subtree, wrap it in `FrostedTheme(data: …)`;
-`AnimatedFrostedTheme` eases between two.
-
-## Build an app
-
-The example app, `example/lib/main.dart`, is all of this in one file: a reading list with three places, a list
-with a pushed page, a form, a dialog and settings. Copy it and grow it.
-
-### The shell
-
-`FrostedAppShell` is the app's frame: its places in the glass tab bar along a phone's foot, in the sidebar from
-1024 wide. Each place keeps its own stack of pages; a page pushed in a place keeps the sidebar beside it while the tab
-bar steps away, and back pops it. Toasts keep clear of the tab bar.
-
-```dart
-import 'package:frosted_ui/frosted_ui.dart';
-import 'package:material_ui/material_ui.dart';
-
-class Home extends StatefulWidget {
-  const Home({super.key});
-
-  @override
-  State<Home> createState() => _HomeState();
-}
-
-class _HomeState extends State<Home> {
-  int _place = 0;
-
-  @override
-  Widget build(BuildContext context) => FrostedAppShell(
-    header: const FrostedWordmark('Ledger'),
-    destinations: const [
-      RawNavigationDestination(label: 'Today', icon: FrostedGlyphs.house),
-      RawNavigationDestination(label: 'Activity', icon: FrostedGlyphs.receipt),
-      RawNavigationDestination(label: 'Profile', icon: FrostedGlyphs.person),
-    ],
-    selectedIndex: _place,
-    onDestinationSelected: (index) => setState(() => _place = index),
-    branches: [
-      (context) => const FrostedScaffold(topBar: FrostedAppBar(title: 'Today'), body: SizedBox()),
-      (context) => const FrostedScaffold(topBar: FrostedAppBar(title: 'Activity'), body: SizedBox()),
-      (context) => const FrostedScaffold(topBar: FrostedAppBar(title: 'Profile'), body: SizedBox()),
-    ],
-  );
-}
-```
-
-`FrostedWordmark('Ledger', logo: …)` sets the app's name as written, beside your own logo.
-
-### A list, and its page
-
-A page is a `FrostedScaffold`: its bar, its body and a footer for its acts. `maxWidth` holds all three to one
-column on a wide window. Where the page doesn't own the window's foot (over the app shell's tab bar, at desktop
-width) the footer floats on a slab of the tab bar's glass. A row pushes its record's page in the same place; the pushed page's bar names where back
-goes.
-
-```dart
-import 'package:frosted_ui/frosted_ui.dart';
-import 'package:material_ui/material_ui.dart';
-
-class Payee {
-  const Payee(this.name, this.note, {this.overdue = false});
-
-  final String name;
-  final String note;
-  final bool overdue;
-}
-
-class PayeesPage extends StatelessWidget {
-  const PayeesPage({super.key, required this.payees});
-
-  final List<Payee> payees;
-
-  @override
-  Widget build(BuildContext context) => FrostedScaffold(
-    maxWidth: 760,
-    topBar: const FrostedAppBar(title: 'Payees'),
-    body: FrostedRowGroup(
-      hairlines: true,
-      children: [
-        for (final payee in payees)
-          FrostedListTile(
-            leading: FrostedMonogram(payee.name),
-            title: payee.name,
-            meta: payee.note,
-            trailing: payee.overdue ? const FrostedTag('Overdue', tone: FrostedTone.danger) : null,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (context) => PayeePage(payee: payee)),
-            ),
-          ),
-      ],
-    ),
-  );
-}
-
-class PayeePage extends StatelessWidget {
-  const PayeePage({super.key, required this.payee});
-
-  final Payee payee;
-
-  @override
-  Widget build(BuildContext context) => FrostedScaffold(
-    maxWidth: 760,
-    topBar: FrostedAppBar(title: payee.name, backLabel: 'Payees'),
-    body: FrostedDescriptionList(
-      children: [
-        FrostedKeyValue(label: 'Name', value: payee.name),
-        FrostedKeyValue(label: 'Note', value: payee.note),
-      ],
-    ),
-    footer: FrostedButtonRow(
-      children: [FrostedButton('Pay', onPressed: () {})],
-    ),
-  );
-}
-```
-
-### Forms
-
-`FrostedTextFormField` is a Flutter `FormField`: put it in a `Form`, and `validate()` shows its error under it. The
-other parts a form holds are controlled, as Material's are: `FrostedDateField` and `FrostedSwitchRow` take a value
-and `onChanged`; keep their values in your state.
-
-Set the form's `autovalidateMode` to `AutovalidateMode.onUserInteraction` after a save that fails, and each error
-clears as its field is put right. A text form field resets as Material's `TextFormField` does: with a controller, its
-initial value is the controller's text when it was last built, so `reset()` brings back the words typed. To clear the
-form after a save and stay on the page, call `reset()` and then clear the controllers, as `_save` does here:
-
-```dart
-import 'package:frosted_ui/frosted_ui.dart';
-import 'package:material_ui/material_ui.dart';
-
-class NewGoalPage extends StatefulWidget {
-  const NewGoalPage({super.key, required this.onAdd});
-
-  final void Function(String name, DateTime? by, bool remind) onAdd;
-
-  @override
-  State<NewGoalPage> createState() => _NewGoalPageState();
-}
-
-class _NewGoalPageState extends State<NewGoalPage> {
-  final _form = GlobalKey<FormState>();
-  final _name = TextEditingController();
-  var _check = AutovalidateMode.disabled;
-  DateTime? _by;
-  bool _remind = true;
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
-
-  void _save() {
-    if (!_form.currentState!.validate()) {
-      setState(() => _check = AutovalidateMode.onUserInteraction);
-      return;
-    }
-    widget.onAdd(_name.text.trim(), _by, _remind);
-    // Clear the form after a save: reset() takes the errors away, then the
-    // controller and the controlled values empty the fields.
-    _form.currentState!.reset();
-    _name.clear();
-    setState(() {
-      _check = AutovalidateMode.disabled;
-      _by = null;
-      _remind = true;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => FrostedScaffold(
-    maxWidth: 760,
-    topBar: const FrostedAppBar(title: 'New goal', backLabel: 'Goals'),
-    body: Form(
-      key: _form,
-      autovalidateMode: _check,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: FrostedSpacing.s16,
-        children: [
-          FrostedTextFormField(
-            labelText: 'Name',
-            controller: _name,
-            hintText: 'What are you saving for?',
-            validator: (value) => (value ?? '').trim().isEmpty ? 'Name the goal' : null,
-          ),
-          FrostedDateField(
-            labelText: 'By',
-            value: _by,
-            hintText: 'Any time',
-            onChanged: (value) => setState(() => _by = value),
-          ),
-          FrostedSwitchRow(
-            label: 'Remind me',
-            value: _remind,
-            onChanged: (value) => setState(() => _remind = value),
-          ),
-        ],
-      ),
-    ),
-    footer: FrostedButtonRow(children: [FrostedButton('Save', onPressed: _save)]),
-  );
-}
-```
-
-A date field shows its day as "Nov 9, 2026" and opens Frosted's calendar; `FrostedFormat.date(day, year: true)` writes
-the same.
-
-### Dialogs and toasts
-
-`FrostedDialog.show` raises a dialog over the whole app and completes with the answer: true when confirmed, false
-when declined, null when dismissed. A dialog of your own pops its route with the answer.
-
-```dart
-import 'package:frosted_ui/frosted_ui.dart';
-import 'package:material_ui/material_ui.dart';
-
-Future<void> freeze(BuildContext context) async {
-  final sure = await FrostedDialog.show(
-    context,
-    title: 'Freeze this card?',
-    message: 'Payments stop until you unfreeze it.',
-    confirmLabel: 'Freeze',
-    cancelLabel: 'Cancel',
-  );
-  if (sure != true || !context.mounted) return;
-  FrostedToast.show(context, 'Card frozen', actionLabel: 'Undo', onAction: () {});
-}
-
-Future<String?> pickRoom(BuildContext context) => showFrostedDialog<String>(
-  context,
-  builder: (context) => FrostedDialog(
-    title: 'Move to',
-    content: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final room in ['Kitchen', 'Study'])
-          FrostedListTile(title: room, onPressed: () => Navigator.of(context).pop(room)),
-      ],
-    ),
-    cancelLabel: 'Cancel',
-    onCancel: () => Navigator.of(context).pop(),
   ),
 );
 ```
 
-### The palette picker
+`FrostedApp` is the whole app: Frosted's theme by day and by night, its page motion, its thin scroll bar on a desktop,
+its words and each language's reading direction, with no other import. On Flutter 3.50 or later a new project's
+`lib/main.dart` imports material_ui and builds a `MaterialApp`; replace it with this.
 
-`FrostedThemeData.palettes` are the six palettes, each a `RawNamedPalette`: an `id` to store, a `label` to
-show, and the swatches to draw beside it (`swatchesFor` the brightness shown). Hand the chosen one to the host.
+`example/lib/main.dart` grows this into Shelf, the app in the pictures: three destinations, a book list that opens
+each book beside it on a wide window and on its own page on a phone, a form that checks itself and takes a date, a
+dialog answered, and settings with two palettes, Opal and one built from Shelf's green, each with its swatch.
+`example/lib/gallery.dart` (`flutter run -t lib/gallery.dart`) sets every part on its page, by day and by night, with a
+Customize panel (your own accent, density, backdrop, direction, text size).
 
-```dart
-import 'dart:math' as math;
+## What's inside
 
-import 'package:frosted_ui/frosted_ui.dart';
-import 'package:material_ui/material_ui.dart';
-
-class PalettePicker extends StatelessWidget {
-  const PalettePicker({super.key, required this.palette, required this.onChanged});
-
-  final RawNamedPalette palette;
-  final ValueChanged<RawNamedPalette> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final brightness = FrostedTheme.of(context).brightness;
-    return FrostedRadioGroup<String>(
-      labelText: 'Palette',
-      value: palette.id,
-      onChanged: (id) => onChanged(FrostedThemeData.palettes.firstWhere((p) => p.id == id)),
-      options: [
-        // Each palette by its name, its colours right after it.
-        for (final p in FrostedThemeData.palettes)
-          FrostedRadio(p.id, p.label, suffix: Swatches(p.swatchesFor(brightness))),
-      ],
-    );
-  }
-}
-
-/// A palette's colours as Material's palette pickers show them: one disc split
-/// between them, in a hairline so a pale colour reads on a pale page and a dark
-/// one on a dark page.
-class Swatches extends StatelessWidget {
-  const Swatches(this.colors, {super.key});
-
-  final List<Color> colors;
-
-  @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: 24,
-    child: CustomPaint(
-      painter: _SplitDisc(colors, FrostedTheme.of(context).colorScheme.textSecondary),
-    ),
-  );
-}
-
-class _SplitDisc extends CustomPainter {
-  _SplitDisc(this.colors, this.ring);
-
-  final List<Color> colors;
-  final Color ring;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final disc = Offset.zero & size;
-    final share = 2 * math.pi / colors.length;
-    for (final (i, color) in colors.indexed) {
-      canvas.drawArc(disc, -3 * math.pi / 4 + share * i, share, true, Paint()..color = color);
-    }
-    canvas.drawCircle(
-      disc.center,
-      size.shortestSide / 2 - .5,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..color = ring,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_SplitDisc old) => old.colors != colors || old.ring != ring;
-}
-```
-
-`FrostedThemeData.preset(id, brightness)` builds a stored id's theme again; an id it doesn't know gives the first
-palette.
-
-## Building blocks
-
-| For | Use |
+| Group | Parts |
 |---|---|
-| The app's frame | `FrostedHost`, `FrostedAppShell`, `FrostedWordmark` |
-| A page | `FrostedScaffold`, `FrostedAppBar`, `FrostedTabBar`, `FrostedBreadcrumb`, `FrostedPagination` |
-| Acts | `FrostedButton` (`.glass`, `.destructive`), `FrostedIconButton`, `FrostedButtonRow`, `FrostedSplitButton`, `FrostedLink` |
-| Words in | `FrostedTextField`, `FrostedTextFormField`, `FrostedTextArea`, `FrostedPasswordField`, `FrostedSearchField`, `FrostedNumberField`, `FrostedAmountField` |
-| Choices | `FrostedSelect`, `FrostedCombobox`, `FrostedMultiSelect`, `FrostedRadioGroup`, `FrostedCheckbox`, `FrostedSwitch`, `FrostedSegmentedButton`, `FrostedToggleGroup`, `FrostedChip`, `FrostedFilterChipGroup`, `FrostedSlider`, `FrostedRangeSlider`, `FrostedRating` |
-| Dates and times | `FrostedDateField`, `FrostedCalendar`, `FrostedDatePicker`, `FrostedDateRangePicker`, `FrostedTimePicker`, `showFrostedDatePicker` |
-| Lists and tables | `FrostedListTile`, `FrostedRowGroup`, `FrostedListSection`, `FrostedDescriptionList`, `FrostedReorderableListView`, `FrostedTreeView`, `FrostedTable`, `FrostedDataTable` |
-| Settings and form rows | `FrostedSettingsGroup`, `FrostedFormSection`, `FrostedSwitchRow`, `FrostedCheckRow`, `FrostedValueRow`, `FrostedFormRow`, `FrostedPickerRow`, `FrostedKeyValue` |
-| Over the page | `FrostedDialog`, `showFrostedDialog`, `showFrostedBottomSheet`, `FrostedActionSheet`, `showFrostedMenu`, `FrostedPopover`, `FrostedHoverCard`, `FrostedTooltip`, `FrostedContextMenu`, `FrostedToast` |
-| Status | `FrostedTag`, `FrostedBadge`, `FrostedBanner`, `FrostedEmptyState`, `FrostedErrorState`, `FrostedLoadingState`, `FrostedSkeleton`, `FrostedLinearProgressIndicator`, `FrostedCircularProgressIndicator`, `FrostedMeter`, `FrostedStepProgress` |
-| Cards and marks | `FrostedCard`, `FrostedAvatar`, `FrostedMonogram`, `FrostedIconMark` |
-| Money | `FrostedAmount`, `FrostedMoney`, `FrostedTransactionRow`, `FrostedCreditCard` |
+| Shell and navigation | `FrostedHost`, `FrostedAppShell`, `FrostedWordmark`, `FrostedScaffold`, `FrostedPage`, `FrostedAppBar`, `FrostedTabBar`, `FrostedNavigationBar`, `FrostedNavigationRail`, `FrostedNavigationDrawer`, `FrostedBreadcrumb`, `FrostedPagination`, `FrostedStepProgress`, `FrostedPageDots`, `FrostedMenuBar`, `FrostedCommand` |
+| Forms | `FrostedButton` (`.glass`, `.destructive`), `FrostedIconButton`, `FrostedButtonRow`, `FrostedButtonGroup`, `FrostedSplitButton`, `FrostedToggleGroup`, `FrostedLink`, `FrostedKbd`, `FrostedFormField`, `FrostedTextField`, `FrostedTextFormField`, `FrostedTextArea`, `FrostedPasswordField`, `FrostedSearchField`, `FrostedNumberField`, `FrostedAmountField`, `FrostedInputGroup`, `FrostedInputOtp`, `FrostedSelect`, `FrostedCombobox`, `FrostedMultiSelect`, `FrostedRadioGroup`, `FrostedCheckbox`, `FrostedSwitch`, `FrostedSegmentedButton`, `FrostedChip`, `FrostedFilterChipGroup`, `FrostedSlider`, `FrostedRangeSlider`, `FrostedRating`, `FrostedColorPicker`, `FrostedFileUpload`, `FrostedDateField`, `FrostedCalendar`, `FrostedDatePicker`, `FrostedDateRangePicker`, `FrostedTimePicker` |
+| Lists and data | `FrostedRowGroup`, `FrostedListSection`, `FrostedListTile`, `FrostedSettingsGroup`, `FrostedFormSection`, `FrostedSwitchRow`, `FrostedCheckRow`, `FrostedValueRow`, `FrostedFormRow`, `FrostedPickerRow`, `FrostedDescriptionList`, `FrostedKeyValue`, `FrostedSwipeActions`, `FrostedReorderableListView`, `FrostedTreeView`, `FrostedTable`, `FrostedDataTable`, `FrostedDisclosure`, `FrostedCarouselView`, `FrostedCard`, `FrostedAvatar`, `FrostedAvatarGroup`, `FrostedMonogram`, `FrostedMedia`, `FrostedAmount`, `FrostedMoney` |
+| Overlays | `FrostedDialog`, `showFrostedDialog`, `showFrostedBottomSheet`, `FrostedActionSheet`, `showFrostedMenu`, `FrostedContextMenu`, `FrostedPopover`, `FrostedHoverCard`, `FrostedTooltip` |
+| Feedback | `FrostedToast`, `FrostedTag`, `FrostedBadge`, `FrostedBanner`, `FrostedEmptyState`, `FrostedErrorState`, `FrostedLoadingState`, `FrostedSkeleton`, `FrostedLinearProgressIndicator`, `FrostedCircularProgressIndicator`, `FrostedMeter`, `FrostedTimeline` |
 | Charts | `FrostedLineChart`, `FrostedAreaChart`, `FrostedBarChart`, `FrostedPieChart`, `FrostedSparkline` |
 
-### Which row
+## Colour
 
-| Row | Holds | A screen reader hears |
-|---|---|---|
-| `FrostedListTile` | a record in a list: its title, meta, a trailing tag or amount, and its own `action` | one button, its action a stop of its own |
-| `FrostedSwitchRow` | a setting and its switch; a press anywhere flips it | one switch named by the row |
-| `FrostedCheckRow` | a choice and its check | one checkbox named by the row |
-| `FrostedValueRow` | a setting that opens a page, its current value at the end | one link with its value |
-| `FrostedFormRow` | a labelled row of a form: a value, a control at the end, or a chevron | its words and its control, or one link |
-| `FrostedPickerRow` | a choice that opens a picker, in a well under its label | one button |
-| `FrostedKeyValue` | a fact in a `FrostedDescriptionList`: a label and its value | the label and the value; a link when it opens something |
+Opal is the default: `FrostedThemeData.opal(brightness)`, an ink button under pastel washes of colour on a pale canvas
+by day and on deep glass by night, which `FrostedApp` and `FrostedHost` use when you give no theme.
 
-## The look
-
-Panes of glass rimmed with light stand on a pale canvas lit by soft washes of colour; one ink act carries the page's
-action, money is set in a display face with its dollars carrying the weight, and a spectrum of pastel hues names the
-categories and objects an app keeps. Six palettes (opal, quartz, garnet, glacier, jade and copper), each
-designed by day and by night, from a phone to a desktop.
-
-| | |
-|---|---|
-| ![Harbor's Settings on a desktop by night](https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/harbor-settings-desktop-night.webp) | ![Harbor's Activity on a phone by night](https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/harbor-activity-phone-night.webp) |
-| ![The pearl credit card, live and frozen, on a desktop by day](https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/gallery-cards-desktop-day.webp) | ![Segmented buttons, chips and switches on a phone by night](https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/gallery-selection-phone-night.webp) |
-
-The components carry the names Material gives them (`FrostedButton`, `FrostedTextField`, `FrostedAppBar`,
-`FrostedListTile`, `FrostedCheckbox`, `FrostedSwitch`, `FrostedSlider`,
-`FrostedSegmentedButton`, `FrostedTabBar`, `FrostedDialog`, `FrostedSnackBar`, ...) and the parameters a Flutter
-developer expects: a press is `onPressed`, a control is `value` with `onChanged`, a destination is `selectedIndex`. The
-theme is shaped like Material's: `FrostedThemeData` holds a `colorScheme`, a `textTheme` and `shadows`, beside the look's
-own `glass`, `pearl` and `toast`.
-
-## Theme
-
-`FrostedTheme.of(context)` (or `context.frostedTheme`) returns the `FrostedThemeData` in scope. Restyle a part of the
-tree with a nested `FrostedTheme`, and animate between themes with `AnimatedFrostedTheme`.
-
-- **Palettes**: `FrostedThemeData.palettes`, the six as `RawNamedPalette`s; `FrostedThemeData(palette: p,
-  brightness: b)` builds one's theme, as do `FrostedThemeData.opal()`, `.quartz()`, `.garnet()`, `.glacier()`,
-  `.jade()` and `.copper()`; `FrostedThemeData.preset(id, brightness)` by its stored id.
-- **Your own colours**: `FrostedThemeData.from(accent: plum, brightness: Brightness.dark)` builds the whole palette from
-  one colour, moving what it derives until words read 4.5:1 on every ground they stand on.
-- **Groups**: `colorScheme` (the page, its words, the accent, the tones), `textTheme` (`displayLarge` to `labelSmall`,
-  and the look's figures), `shadows`, `glass`, `pearl`, `toast`, `hues` (the spectrum), each with `copyWith`. The
-  shadows and the glass, pearl and sheen tints come with the palette and the theme's `copyWith` doesn't take them: a
-  free shadow could make the soft lift a hard one, and an opaque tint would turn glass into paint.
-  `opaqueMaterials: true` is the solid form, for high contrast.
-- **Density**: `FrostedDensity.standard`, `.comfortable` (one step tighter, as Flutter's `VisualDensity` names
-  it) or `.compact` (two steps). Set it on the host beside the palette (`FrostedHost(palette: p, density: d)`), or on
-  a theme. Unset, it follows the platform (`FrostedDensity.adaptivePlatformDensity`: compact on macOS, Windows and
-  Linux, standard on touch). Each step takes 4 off a key's, a chip's, a segment's and a toggle's height, and off a
-  list's, a setting's, a form's and a menu's rows; a field's well keeps its line's height; no target goes under the
-  40 px floor.
-- **Shapes**: `shapeScheme`, the corner scale (`RawShapeScheme`), held to Frosted's bands
-  (`FrostedThemeData.shapeLimits`) so every end still reads as glass: a field from 8 to 16, a card from 12 to 24, a
-  sheet from 16 to 28. `theme.corner(step, own)` moves a corner of your own part as Frosted's move.
-- **Typeface**: `FrostedTypeface` for a brand's own faces (`FrostedTypeface.app`) or a script the bundled faces lack.
-- **Tokens**: `FrostedCorners` (the radii, and the look's outlines `extraSmall`, `small`, `medium`, `large` and `full`),
-  `FrostedSpacing`, `FrostedStrokes` and `FrostedMotion` (its timings, which Reduce Motion turns to cuts) are constants
-  for your own parts.
+**Your own.** `FrostedThemeData.from(accent: color, brightness: brightness)` builds the whole palette from one colour:
+the act, its pressed and faint steps, the canvas's washes and the glass tints, moving what it derives until words read
+4.5:1 on every ground they stand on, whatever colour you give. Hand the two to the app:
 
 ```dart
-import 'package:frosted_ui/frosted_ui.dart';
-import 'package:material_ui/material_ui.dart';
+FrostedApp(
+  theme: FrostedThemeData.from(accent: const Color(0xFF00834A)),
+  darkTheme: FrostedThemeData.from(
+    accent: const Color(0xFF00834A),
+    brightness: Brightness.dark,
+  ),
+  home: const FrostedScaffold(
+    topBar: FrostedAppBar(title: Text('Books')),
+    body: FrostedListTile(title: Text('Stoner')),
+  ),
+)
+```
 
-final theme = FrostedThemeData.from(accent: const Color(0xFF7C3AED)).copyWith(
-  density: FrostedDensity.compact,
-  components: const FrostedComponentThemes(
-    card: FrostedStyle(padding: WidgetStatePropertyAll(EdgeInsets.all(24))),
+**Checking it.** ui_core_test's contrast and tone checks hold a theme to the same bars in a widget test: run them over
+every page of your app in both appearances, as this package's own tests do for Opal and five accents of their own.
+
+**A palette picker.** A picker is a `FrostedRadioGroup<RawNamedPalette>` of
+`FrostedRadio(palette, palette.label, suffix: FrostedPaletteSwatch(palette))`, as the example's settings do: a
+`RawNamedPalette` holds an `id` to store, a `label` to show and the act and canvas to draw it by, and
+`FrostedPaletteSwatch` draws it as one split disc, the act over the canvas, ringed so it keeps its edge on every ground
+by day and by night. The [docs site](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted/) has
+five more palettes as code to copy: quartz, garnet, glacier, jade and copper. A spectrum of pastel hues
+(`FrostedThemeData.hues`) names an app's categories, and the danger, warning and success colours stay apart from every
+palette's act.
+
+## Make it yours
+
+Every value Frosted draws is open. The theme carries the look's signature (its glass, its light and its backdrop),
+each part's slot in `components` and its `style:` carry the rest, and a widget goes wherever words and glyphs did.
+Left alone, Frosted draws as it did on 1.0.
+
+- **Light and dark.** `FrostedApp(brightness:)` left null follows the platform; `Brightness.light` or
+  `Brightness.dark` pins it. A change of theme or brightness eases across.
+- **Your own colours.** `FrostedThemeData.from(accent:, brightness:)` builds a palette from one accent, and
+  `FrostedApp(theme:, darkTheme:)` (and `FrostedHost`'s) takes the two themes; a dark theme left out is the light
+  theme's night. `copyWith` sets any of the theme's colours, shadows and glass tints as given.
+- **Glass.** `thickness:` (`FrostedGlassThickness.ultraThin` to `.ultraThick`) moves every glass's blur and tint
+  together; `grain: FrostedGrain.fine` or `.coarse` frosts it, its specks sized in device pixels;
+  `rim: FrostedRim(width:, strength:, angle:)` sets the rim of light along each pane's edge and the side the light comes
+  from (`FrostedRim.none` takes it away); `materials:` sets each recipe outright. `opaqueMaterials: true` draws the
+  solid form, as the host does when the platform asks for high contrast.
+- **Backdrop and light.** `backdrop:` is what the glass shows: `FrostedBackdrop.dawn()` (the palette's three washes,
+  the default), `.night()` (a night sky), `.plain([color])`, `.image(provider)` (your app's picture) or
+  `.decoration(decoration)` (any `Decoration`: a gradient, a pattern). `lights: theme.lights.copyWith(strength:)`
+  dims or deepens the washes. Words that stand straight on the backdrop (a tab bar's other tabs, a field's label, a
+  heading) take the ink that reads on it: the night's light ink over the night sky or a dark picture by day, the
+  day's dark ink over a light one by night; words on glass keep the glass's. A picture is measured once decoded;
+  `.image(provider, brightness: Brightness.dark)` says it outright. Your own words on the page read
+  `FrostedTheme.pageOf(context)` for the same ink.
+- **Density.** `FrostedDensity.standard`, `.comfortable` (one step tighter, as Flutter's `VisualDensity` names it)
+  and `.compact` (two steps); a positive step, `FrostedDensity(horizontal: 1, vertical: 1)`, is roomier.
+  `FrostedApp(density:)` stands over both themes; left null it is `FrostedDensity.adaptivePlatformDensity`: compact
+  on macOS, Windows and Linux, standard on touch. Each step moves the height of a button, a chip, a segment, a toggle
+  and a row by 4; a field keeps its line's height, and every target keeps `tapTargets`' floor (40 unless given).
+- **Corners.** `shapeScheme` holds the corner steps (6, 10, 12, 18 and 22): `defaultShapeScheme.corners.scaled(0.75)`
+  tightens every part, `.scaled(1.25)` rounds them, and `.copyWith(style: RawCornerStyle.continuous)` gives the
+  moulded corners of a pressed pane. Pills,
+  switches, beads and discs stay round. `theme.corner(step, own)` moves a corner of your own part as Frosted's move.
+- **One part's corners and shape.** `FrostedStyle(corners:)` names a step per corner (`RawCorners` by start and end,
+  so they turn right to left); a part of several pieces (a segmented button, a menu) takes them on its outer corners,
+  and a fill inside runs concentric with them: the outer radius less the inset, never below square, unless the
+  fill's own style gives a shape. A style's `shape`, any `OutlinedBorder`, wins over its corners, the ink act's too:
+  glass, edge and focus are cut to it.
+- **Type.** `typeface:` and `displayTypeface:` take a `RawTypeface` (family, package, cap height): a brand's own
+  faces, or faces for a script the bundled ones lack. Labels centre their capitals by the cap height given.
+  `fontFamilyFallback:` reaches every style.
+- **Motion.** `motion: FrostedMotion(fast:, base:, slow:, curve:)` sets every timing; `FrostedMotion.still` stills
+  them. Reduce Motion holds them still whatever the theme says.
+- **Words and glyphs as widgets.** Every label, title, message and glyph takes a widget. A `Text` is drawn in
+  Frosted's type and names its part to a screen reader; any other widget is laid out as given in the part's text
+  style and icon colour. A glyph is an `Icon(FrostedGlyphs.house)`, an SVG or a painted mark, sized and inked through
+  `IconTheme`; `glyphs:` swaps the glyphs the parts draw themselves (a close, a chevron). Fields take `label:`,
+  `helper:`, `error:` and `hint:` widgets beside their `labelText:`-style words, which stay what a screen reader
+  hears.
+- **Component themes and states.** Each part has its slot in the theme's `components`
+  (`copyWith(components: theme.components.copyWith(listTile: FrostedStyle(...)))`), or takes a `FrostedStyle` as its
+  `style:`. `FrostedStyle` has the slots of Material's `ButtonStyle` (`fill`, `foreground`, `edge`, `overlay`,
+  `side`, `shape`, `padding`, `minimumSize`, `fixedSize`, `maximumSize`, `textStyle`, `iconSize`, `depth`,
+  `shadows`), each a `WidgetStateProperty` resolved per state; a value left null falls through to the next layer. Every
+  part reads each slot that applies to what it draws (its style, then its theme slot, then the look), so a checkbox's
+  `fixedSize`, a field's `minimumSize` or a button's `shape` changes that part; a slot that can't apply is named in
+  the part's docs. A box smaller than 40 keeps a 40 target.
+- **One subtree.** `FrostedTheme(data:)` themes a subtree, `AnimatedFrostedTheme` eases between two, and
+  `FrostedTheme.of(context)` reads the theme in scope. `FrostedCorners`, `FrostedSpacing`, `FrostedStrokes` and
+  `FrostedMotion` are the constants for parts of your own.
+- **Pages.** `FrostedApp` pushes its routes on `FrostedPageRoute`; push your own pages on it too. `FrostedTheme` hands
+  the same motion to an app on material_ui: a pushed page clears in as it settles 24 px toward the end, on every
+  platform, and on iOS a drag from the leading edge still goes back. On Flutter's own `MaterialApp`
+  (`package:flutter/material.dart`), give its theme `PageTransitionsTheme(builders: frostedPageTransitions)`. A
+  `FrostedPage` moves so wherever it is pushed.
+
+### Every part's size and shape
+
+Through the theme, one app style reaches every part: here 28 square choices, a wider switch, controls 40 tall, a 12
+radius and a 2 px edge on the fields.
+
+```dart
+final appTheme = FrostedThemeData.opal().copyWith(
+  components: FrostedComponentThemes(
+    checkbox: FrostedStyle.from(fixedSize: const Size.square(28)),
+    radio: FrostedStyle.from(fixedSize: const Size.square(28)),
+    switchTheme: FrostedStyle.from(fixedSize: const Size(52, 30)),
+    button: FrostedStyle.from(
+      minimumSize: const Size(0, 40),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+      ),
+    ),
+    textField: FrostedStyle.from(
+      minimumSize: const Size(0, 40),
+      side: const BorderSide(width: 2, color: Color(0xFF2350A8)),
+    ),
   ),
 );
 ```
 
-## One component
-
-A value comes from the widget's `style:`, then its component theme (`FrostedThemeData.components`), then Frosted's
-own. `style:` takes a `FrostedStyle` with the slots of Material's `ButtonStyle` (`fill`, `foreground`, `edge`,
-`overlay`, `side`, `shape`, `padding`, `minimumSize`, `textStyle`, `iconSize`), each a `WidgetStateProperty` resolved
-per state (pressed, hovered, focused, selected, disabled, error). A `shape` takes any `OutlinedBorder`: a rounded border
-is drawn at its radius; a superellipse, a bevel or any other is cut to its outline, fill, edge, glass and focus
-clearing alike. `corners` names a step per corner (`RawCorners`): `RawCorners(topStart: RawCorner.extraLarge, topEnd:
-RawCorner.extraLarge, bottomStart: RawCorner.extraSmall, bottomEnd: RawCorner.extraSmall)` rounds a card's top corners
-further and keeps its foot nearly square, start and end mirroring right to left; a corner left out keeps the part's
-own. A part of several pieces (a segmented strip, a menu) takes them on its outer corners, and a `shape` wins over
-them. The ink act (`FrostedButton`) keeps its pill: a shape or corners of its own that square its ends fail a debug
-assert, and the theme's button shape and corners, which shape the glass buttons, pass it by. A bead (a switch, a
-slider's thumb, a radio, a calendar's day) stays round.
+On one part, its `style:` wins over the theme's: a small square check, its tap target still 40.
 
 ```dart
-import 'package:frosted_ui/frosted_ui.dart';
-import 'package:material_ui/material_ui.dart';
-
-List<Widget> acts({required VoidCallback save, required VoidCallback share}) => [
-  FrostedButton(
-    'Save',
-    onPressed: save,
-    style: FrostedStyle(
-      fill: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.pressed) ? const Color(0xFF1D4ED8) : const Color(0xFF2563EB),
-      ),
+Widget agree(bool value, ValueChanged<bool?> onChanged) => FrostedCheckbox(
+  value: value,
+  semanticLabel: 'I agree',
+  onChanged: onChanged,
+  style: FrostedStyle.from(
+    fixedSize: const Size.square(20),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(4)),
     ),
   ),
-  FrostedButton.glass(
-    'Share',
-    onPressed: share,
-    style: const FrostedStyle(
-      shape: WidgetStatePropertyAll(
-        RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
-      ),
-    ),
-  ),
-];
+);
 ```
 
-What stays Frosted's whatever you set: the canvas's washes of light, the glass's rim of light along its top, the
-spectrum, the ink act's pill, the press read as the face dimming, the 40 px target floor and the motion.
+### Five presets
 
-## Composing a page
+Five starting points built with the API above alone; the example app carries them with Frosted's own in
+`example/lib/presets/frosted_presets.dart`. Each is a style (what it changes over a theme, no colours of its own) and
+its own palette, so a style also goes over any palette of yours: `FrostedApp(theme: studioStyle(myTheme(Brightness.light)),
+darkTheme: studioStyle(myTheme(Brightness.dark)))`. Copy the one nearest your brand and change what you like. Each block
+carries the helpers it uses.
 
-Place related rows in one glass panel with dividers. Use wells for inputs and raised slabs for menus, dialogs and sheets. Frosted draws each surface’s rim and chooses its opacity from the theme. Keep spacing transparent so the backdrop remains visible between panels.
+**Studio.** A work tool: a plain ground, faint light, thin glass, compact controls 36 tall with small square checks
+and a small switch, tighter corners, one face, quick motion and the chosen row in the accent's tint, its words in the
+accent's ink, in indigo.
 
-Use the solid ink button for the page’s primary action and glass buttons for secondary actions. A brighter glass plate marks a selected option. Controls respect reduced motion and high contrast.
+```dart
+/// Frosted's corners times [factor], in [style].
+RawShapeScheme _corners(
+  double factor, {
+  RawCornerStyle style = RawCornerStyle.round,
+}) => FrostedThemeData.defaultShapeScheme.copyWith(
+  corners: FrostedThemeData.defaultShapeScheme.corners
+      .scaled(factor)
+      .copyWith(style: style),
+);
 
-## Glass on the web
+/// [base]'s component themes with the chosen row in the accent's subtle tint,
+/// its words and by day the chosen chip's in the accent's text ink.
+FrostedComponentThemes _chosenTint(FrostedThemeData base) {
+  final c = base.colorScheme;
+  final chosen = FrostedStyle(
+    fill: WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.selected) ? c.accentSubtle : null,
+    ),
+    foreground: WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.selected) ? c.accentText : null,
+    ),
+  );
+  return base.components.copyWith(
+    listTile: chosen,
+    // The chosen chip keeps Frosted's chosen plate (brighter glass): by day
+    // with the accent's words on it, by night with the plate's own light ink,
+    // which reads best on the lit glass.
+    chip: base.isDark ? null : FrostedStyle(foreground: chosen.foreground),
+  );
+}
 
-Three parts blur what stands behind them, each inside its own clip: the navigation bar, the frost under the top bar and
-the pearl credit card. The page's tiles, sheets and menus are translucent glass without a blur, so a long page of tiles
-costs no blur at all. The canvas's washes are painted once and cached.
+/// [components] with the choices at [mark] (a checkbox and a radio [mark]
+/// square, the checkbox cut to [check] where given), the switch's track at
+/// [track] (cut to [toggle] where given), the buttons and fields [height]
+/// tall and the chips 12 shorter, the chips and fields edged by [edge] and
+/// the buttons and chips at [depth] where given. Every target keeps the floor
+/// of 40.
+FrostedComponentThemes _parts(
+  FrostedComponentThemes components, {
+  required double mark,
+  required Size track,
+  OutlinedBorder? check,
+  OutlinedBorder? toggle,
+  double? height,
+  BorderSide? edge,
+  double? depth,
+}) {
+  final tall = height == null ? null : Size(0, height);
+  final chip = height == null ? null : Size(0, height - 12);
+  return components.copyWith(
+    checkbox: FrostedStyle.from(fixedSize: Size.square(mark), shape: check),
+    radio: FrostedStyle.from(fixedSize: Size.square(mark)),
+    switchTheme: FrostedStyle.from(fixedSize: track, shape: toggle),
+    button: FrostedStyle.from(minimumSize: tall, depth: depth),
+    chip: components.chip.merge(
+      FrostedStyle.from(minimumSize: chip, side: edge, depth: depth),
+    ),
+    textField: FrostedStyle.from(minimumSize: tall, side: edge),
+  );
+}
 
-## Accessibility and languages
+/// Studio: a plain ground with the washes at 0.4, thin glass, compact
+/// controls 36 tall with small square checks (18) and a small switch,
+/// corners at three quarters, the heads in the text face, quicker motion,
+/// and the chosen row in the accent's subtle tint, as a desktop sidebar
+/// marks it, its words in the accent's ink.
+FrostedThemeData studioStyle(FrostedThemeData base) => base.copyWith(
+  components: _parts(
+    _chosenTint(base),
+    mark: 18,
+    track: const Size(36, 20),
+    check: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(4)),
+    ),
+    height: 36,
+  ),
+  backdrop: const FrostedBackdrop.plain(),
+  lights: base.lights.copyWith(strength: 0.4),
+  thickness: FrostedGlassThickness.thin,
+  density: FrostedDensity.compact,
+  shapeScheme: _corners(0.75),
+  displayTypeface: FrostedThemeData.defaultTypeface,
+  motion: const FrostedMotion(
+    fast: Duration(milliseconds: 90),
+    base: Duration(milliseconds: 150),
+    slow: Duration(milliseconds: 240),
+  ),
+);
 
-- **Screen readers.** Every control says its role, its label, its value and its state (checked, selected, expanded,
-  disabled); paint that only decorates is left out.
-- **Keyboard.** Every control takes focus (each single control takes a `focusNode` and `autofocus`), Enter and Space act, Tab
-  moves on, the arrow keys move a slider and a rating (toward the end of the line, right to left too), a radio group
-  and a one-at-a-time toggle strip are one Tab stop whose arrows choose as they move (Flutter's `RadioGroup`, with ui_core's `RadioGroupKeyboardFix`), and while the
-  keyboard holds focus the part's frost clears and its rim lights: more of the colour behind it comes through and its
-  own thin rim brightens to white (a hairline just inside its outline where it has none), with no colour of its own. By
-  day the part also lifts: its soft shadow deepens a little, as a pane rising off the glass. A pointer over a part only
-  clears it a little. Chosen parts stay glass, marked by a printed check or dot and a little more clearing. A row in a
-  list or a menu clears within its edge, and the row the keys hold lights its rim. Focus follows the reading order,
-  right to left too.
-- **Targets.** 40 px or more under a finger and a pointer (ui_core's floor, WCAG 2.2's target size minimum); chips in a
-  group stand their spacing apart, each target reaching into the room between them.
-- **Contrast.** Words hold 4.5:1 on their glass (3:1 when large), by day and by night, over any backdrop, focused or
-  not: the clearing never takes the glass below the ground its words are held on. Focus is a quiet cue: on Frosted's
-  own backdrop the cleared glass differs from the resting one by about 1.0:1 to 1.3:1. The lit rim stands out where
-  white falls on something darker (glass by night, the ink button by day: 5:1 to 18:1 along the rim) and barely shows
-  where it falls on pale glass (about 1.1:1 by day), so focus does not hold 3:1 on every part. By day the lift darkens
-  the ground in the 16 px round a focused part by about 1.1:1 to 1.4:1, most round a field, a list row or a menu row.
-  A chosen part's printed check, dot or tick stands 9.7:1 or more against the part unchosen, by day and by night.
-  Glass has no dark edge: an unchosen part at rest (an empty star, a segmented strip) is a bead of glass whose darkest
-  pixel stands no darker on the glass than a field's edge, about 1.2:1 by day. An empty opening (an empty check, an
-  unchosen radio, an off switch) stands a grey step of glass deeper by day: 1.25:1 to 1.37:1 against the canvas
-  across the six palettes. Neither holds WCAG 1.4.11's 3:1 at its boundary; each shows by its lit rim and inner shade,
-  and its label and its state, once chosen, do.
-- **Motion.** Every change of state eases from where it is; Reduce Motion makes each one a cut. The dialog and the
-  sheets ride ui_core's critically damped springs: nothing overshoots, and a sheet let go mid-drag carries the finger's
-  speed. A page pushed over
-  another clears in as it settles 24 px toward the end, the page under it standing still, and pops back the way it
-  came, on every platform. A `FrostedPage` moves so wherever it is pushed, and `FrostedTheme` hands the motion to the
-  page routes of an app on `material_ui`, the Material Frosted is built on, as the set-up above is. Flutter's own
-  `MaterialApp` (`package:flutter/material.dart`, which Flutter 3.50 deprecates) keeps its theme above `FrostedTheme`,
-  out of its reach: give that theme `pageTransitionsTheme: const PageTransitionsTheme(builders:
-  frostedPageTransitions)`, and its `MaterialPageRoute`s and go_router's pages match (a `CupertinoPageRoute` keeps iOS's own slide). On iOS a drag
-  from the leading edge still takes a page back: the map's iOS entry stands Frosted's motion inside ui_core's
-  `SwipeBackPageTransitionsBuilder`. Tabs and sidebar destinations change the page in place.
-- **Large text.** Pages lay out up to 200% text (the host caps a larger size there); controls grow taller rather than
-  cut their words.
-- **Right to left.** Under a right-to-left `Directionality` every part mirrors: the glyphs that point a way turn round,
-  sliders, progress and steppers run from the start side, swipes, carousels and tabs follow the reading direction, and
-  a field's leading and trailing parts swap. Figures, times and codes stay left to right: an amount keeps its sign and
-  `$` in front, a card number, keycaps, badge counts and the clock wheels keep their order, the wordmark does not
-  mirror, and charts with their time axes run left to right. Times and dates an app passes in as words are the app's
-  to write in its language. The gallery's Customize panel (`example/lib/gallery.dart`) switches the direction and
-  the text size.
-- **Strings.** Install `RawWidgetsLocalizations.delegate` and `FrostedLocalizations.delegate`, and use `RawWidgetsLocalizations.supportedLocales`, for shared control labels in 30 languages (the list under Mount the host). `FrostedLocalizations` supplies labels specific to the look, including Send, Swap, Pending and Frozen. Its delegate serves every locale with the English labels. Where a part says a word every design system shares (Done, Try again, a day's or a month's name, a time, the time wheel's columns), a reader of another language hears `RawWidgetsLocalizations`' word for it. To translate Frosted's own labels, extend `FrostedLocalizationsEn` and register a delegate for your locale; your words then win. The gallery includes an Arabic delegate.
-- **Dates and amounts.** Calendars use `RawWidgetsLocalizations` for the start of the week. For an English reader, `FrostedLocalizations` supplies picker month names, date captions and the 12- or 24-hour clock. For a reader of another language, they come from `RawWidgetsLocalizations` unless your app gives Frosted words of its own. The separate `FrostedFormat` utility formats US English dates and dollar amounts. Supply localized strings to components that accept preformatted text when your app uses another currency or locale.
-- **Other scripts.** Frosted's fonts carry Latin. Arabic, Hebrew, Chinese, Japanese, Hindi and Thai fall back to the
-  platform's fonts (on the web, Flutter's Noto fallback).
+/// Quartz: indigo.
+FrostedThemeData quartzPalette(Brightness brightness) => FrostedThemeData.from(
+  accent: const Color(0xFF5B50E6),
+  brightness: brightness,
+  id: 'quartz',
+);
+```
 
-## Labels and icons
+**Wallpaper.** Glass over a picture: the thickest frost and a coarse grain so words read over any photograph, the light
+from the upper left, roomy controls 56 tall with large choices and a wide switch, Bricolage for every word, rounder
+corners and the chosen row in the accent's tint, its words in its ink, in garnet. A sweep of
+the palette's light stands in for the picture here (glowing over the night's ground after dark); give yours with
+`FrostedBackdrop.image(AssetImage('assets/wallpaper.jpg'))`.
 
-A control's `label` is drawn: a button's words, a switch row's title, a field's `labelText`. A name that is only
-spoken, for a control that draws no words of its own (an icon button, a switch alone, a slider), is its
-`semanticLabel`: `FrostedIconButton(FrostedGlyphs.more, semanticLabel: 'More', onPressed: open)`. A control inside
-`FrostedFormField` is heard once, by the field's label. A row's name is its words and its status tag; a monogram that
-repeats its title is decoration and stays out of it. A button takes an `IconData` for its optional icon, for example
-`FrostedButton('Pay', icon: FrostedGlyphs.creditCard, onPressed: pay)`.
+```dart
+/// Frosted's corners times [factor], in [style].
+RawShapeScheme _corners(
+  double factor, {
+  RawCornerStyle style = RawCornerStyle.round,
+}) => FrostedThemeData.defaultShapeScheme.copyWith(
+  corners: FrostedThemeData.defaultShapeScheme.corners
+      .scaled(factor)
+      .copyWith(style: style),
+);
 
-## Example
+/// [base]'s component themes with the chosen row in the accent's subtle tint,
+/// its words and by day the chosen chip's in the accent's text ink.
+FrostedComponentThemes _chosenTint(FrostedThemeData base) {
+  final c = base.colorScheme;
+  final chosen = FrostedStyle(
+    fill: WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.selected) ? c.accentSubtle : null,
+    ),
+    foreground: WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.selected) ? c.accentText : null,
+    ),
+  );
+  return base.components.copyWith(
+    listTile: chosen,
+    // The chosen chip keeps Frosted's chosen plate (brighter glass): by day
+    // with the accent's words on it, by night with the plate's own light ink,
+    // which reads best on the lit glass.
+    chip: base.isDark ? null : FrostedStyle(foreground: chosen.foreground),
+  );
+}
 
-`example/lib/main.dart` is one app to copy: the host by day, by night or as the platform is, the shell with three
-places, a list with a pushed page, a form that checks itself and takes a date, a dialog answered and settings with the
-six palettes. `example/lib/gallery.dart` (`flutter run -t lib/gallery.dart`) sets every component on its page, in
-each palette, by day and by night, with a Customize panel (palette, your own accent, density, backdrop, direction, text
-size).
+/// [components] with the choices at [mark] (a checkbox and a radio [mark]
+/// square, the checkbox cut to [check] where given), the switch's track at
+/// [track] (cut to [toggle] where given), the buttons and fields [height]
+/// tall and the chips 12 shorter, the chips and fields edged by [edge] and
+/// the buttons and chips at [depth] where given. Every target keeps the floor
+/// of 40.
+FrostedComponentThemes _parts(
+  FrostedComponentThemes components, {
+  required double mark,
+  required Size track,
+  OutlinedBorder? check,
+  OutlinedBorder? toggle,
+  double? height,
+  BorderSide? edge,
+  double? depth,
+}) {
+  final tall = height == null ? null : Size(0, height);
+  final chip = height == null ? null : Size(0, height - 12);
+  return components.copyWith(
+    checkbox: FrostedStyle.from(fixedSize: Size.square(mark), shape: check),
+    radio: FrostedStyle.from(fixedSize: Size.square(mark)),
+    switchTheme: FrostedStyle.from(fixedSize: track, shape: toggle),
+    button: FrostedStyle.from(minimumSize: tall, depth: depth),
+    chip: components.chip.merge(
+      FrostedStyle.from(minimumSize: chip, side: edge, depth: depth),
+    ),
+    textField: FrostedStyle.from(minimumSize: tall, side: edge),
+  );
+}
 
-## Requirements
+/// Wallpaper: an app's picture behind the glass (here a sweep of the
+/// palette's light stands in for it: give yours with
+/// `FrostedBackdrop.image(AssetImage('assets/wallpaper.jpg'))`), the
+/// thickest frost with a coarse grain so words read over it, the rim lit
+/// from the upper left, roomier controls 56 tall with large choices (28) and
+/// a wide switch, Bricolage for every word, corners a quarter rounder and the
+/// chosen row in the accent's subtle tint, its words in the accent's ink.
+FrostedThemeData wallpaperStyle(FrostedThemeData base) {
+  final light = base.lights;
+  // By night the washes glow over the night's ground, so words still read.
+  Color wash(Color c) => base.isDark
+      ? Color.alphaBlend(c.withValues(alpha: .3), base.colorScheme.background)
+      : c;
+  return base.copyWith(
+    backdrop: FrostedBackdrop.decoration(
+      BoxDecoration(
+        gradient: SweepGradient(
+          center: const Alignment(-0.4, -0.6),
+          colors: [
+            for (final c in [light.lilac, light.rose, light.peach, light.lilac])
+              wash(c),
+          ],
+        ),
+      ),
+    ),
+    components: _parts(
+      _chosenTint(base),
+      mark: 28,
+      track: const Size(52, 30),
+      height: 56,
+    ),
+    typeface: FrostedThemeData.defaultDisplayTypeface,
+    thickness: FrostedGlassThickness.ultraThick,
+    grain: FrostedGrain.coarse,
+    rim: const FrostedRim(angle: -40),
+    density: const FrostedDensity(horizontal: 1, vertical: 1),
+    shapeScheme: _corners(1.25),
+  );
+}
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. The package depends on ui_core ^0.8.7
-and re-exports it, so `RawWidgetsLocalizations`, `RawNamedPalette` and the `Raw*` parts come with the one import.
+/// Garnet: a deep red.
+FrostedThemeData garnetPalette(Brightness brightness) => FrostedThemeData.from(
+  accent: const Color(0xFFC42648),
+  brightness: brightness,
+  id: 'garnet',
+);
+```
 
-## Licences
+**Porcelain.** Solid panes on a plain ground, corners half as round, square-cut checks and switch, controls 44 tall,
+chips and fields edged in the hairline's ink and the chosen row in the accent's tint, its words in its ink, in
+porcelain blue: glass where it helps, none where it doesn't.
 
-The package is BSD-3-Clause. It bundles Bricolage Grotesque and DM Sans under the SIL Open Font License 1.1, and depends
-on `lucide_icons_flutter` (Lucide, ISC; Feather, MIT). The notices are in `LICENSE`.
+```dart
+/// Frosted's corners times [factor], in [style].
+RawShapeScheme _corners(
+  double factor, {
+  RawCornerStyle style = RawCornerStyle.round,
+}) => FrostedThemeData.defaultShapeScheme.copyWith(
+  corners: FrostedThemeData.defaultShapeScheme.corners
+      .scaled(factor)
+      .copyWith(style: style),
+);
+
+/// [base]'s component themes with the chosen row in the accent's subtle tint,
+/// its words and by day the chosen chip's in the accent's text ink.
+FrostedComponentThemes _chosenTint(FrostedThemeData base) {
+  final c = base.colorScheme;
+  final chosen = FrostedStyle(
+    fill: WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.selected) ? c.accentSubtle : null,
+    ),
+    foreground: WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.selected) ? c.accentText : null,
+    ),
+  );
+  return base.components.copyWith(
+    listTile: chosen,
+    // The chosen chip keeps Frosted's chosen plate (brighter glass): by day
+    // with the accent's words on it, by night with the plate's own light ink,
+    // which reads best on the lit glass.
+    chip: base.isDark ? null : FrostedStyle(foreground: chosen.foreground),
+  );
+}
+
+/// [components] with the choices at [mark] (a checkbox and a radio [mark]
+/// square, the checkbox cut to [check] where given), the switch's track at
+/// [track] (cut to [toggle] where given), the buttons and fields [height]
+/// tall and the chips 12 shorter, the chips and fields edged by [edge] and
+/// the buttons and chips at [depth] where given. Every target keeps the floor
+/// of 40.
+FrostedComponentThemes _parts(
+  FrostedComponentThemes components, {
+  required double mark,
+  required Size track,
+  OutlinedBorder? check,
+  OutlinedBorder? toggle,
+  double? height,
+  BorderSide? edge,
+  double? depth,
+}) {
+  final tall = height == null ? null : Size(0, height);
+  final chip = height == null ? null : Size(0, height - 12);
+  return components.copyWith(
+    checkbox: FrostedStyle.from(fixedSize: Size.square(mark), shape: check),
+    radio: FrostedStyle.from(fixedSize: Size.square(mark)),
+    switchTheme: FrostedStyle.from(fixedSize: track, shape: toggle),
+    button: FrostedStyle.from(minimumSize: tall, depth: depth),
+    chip: components.chip.merge(
+      FrostedStyle.from(minimumSize: chip, side: edge, depth: depth),
+    ),
+    textField: FrostedStyle.from(minimumSize: tall, side: edge),
+  );
+}
+
+/// Porcelain: solid panes (`opaqueMaterials`) on a plain ground, corners
+/// half as round, square-cut checks and switch, controls 44 tall, chips and
+/// fields edged in the hairline's ink, the chosen row in the accent's subtle
+/// tint, its words in the accent's ink.
+FrostedThemeData porcelainStyle(FrostedThemeData base) => base.copyWith(
+  opaqueMaterials: true,
+  backdrop: const FrostedBackdrop.plain(),
+  shapeScheme: _corners(0.5),
+  components: _parts(
+    _chosenTint(base),
+    mark: 22,
+    track: const Size(44, 24),
+    check: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(5)),
+    ),
+    toggle: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(7)),
+    ),
+    height: 44,
+    edge: BorderSide(color: base.colorScheme.border),
+  ),
+);
+
+/// Porcelain's palette: the cobalt of painted porcelain, lighter by night.
+FrostedThemeData porcelainPalette(Brightness brightness) =>
+    FrostedThemeData.from(
+      accent: brightness == Brightness.dark
+          ? const Color(0xFF8AAAF0)
+          : const Color(0xFF2350A8),
+      brightness: brightness,
+      id: 'porcelain',
+    );
+```
+
+**Thick glass.** Heavy, frosted panes with a fine grain, a soft, wider rim, moulded (continuous) corners a quarter
+larger, moulded checks, controls 52 tall lifted deeper and the chosen row in the accent's tint, its words in its ink,
+in jade: calm and tactile.
+
+```dart
+/// Frosted's corners times [factor], in [style].
+RawShapeScheme _corners(
+  double factor, {
+  RawCornerStyle style = RawCornerStyle.round,
+}) => FrostedThemeData.defaultShapeScheme.copyWith(
+  corners: FrostedThemeData.defaultShapeScheme.corners
+      .scaled(factor)
+      .copyWith(style: style),
+);
+
+/// [base]'s component themes with the chosen row in the accent's subtle tint,
+/// its words and by day the chosen chip's in the accent's text ink.
+FrostedComponentThemes _chosenTint(FrostedThemeData base) {
+  final c = base.colorScheme;
+  final chosen = FrostedStyle(
+    fill: WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.selected) ? c.accentSubtle : null,
+    ),
+    foreground: WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.selected) ? c.accentText : null,
+    ),
+  );
+  return base.components.copyWith(
+    listTile: chosen,
+    // The chosen chip keeps Frosted's chosen plate (brighter glass): by day
+    // with the accent's words on it, by night with the plate's own light ink,
+    // which reads best on the lit glass.
+    chip: base.isDark ? null : FrostedStyle(foreground: chosen.foreground),
+  );
+}
+
+/// [components] with the choices at [mark] (a checkbox and a radio [mark]
+/// square, the checkbox cut to [check] where given), the switch's track at
+/// [track] (cut to [toggle] where given), the buttons and fields [height]
+/// tall and the chips 12 shorter, the chips and fields edged by [edge] and
+/// the buttons and chips at [depth] where given. Every target keeps the floor
+/// of 40.
+FrostedComponentThemes _parts(
+  FrostedComponentThemes components, {
+  required double mark,
+  required Size track,
+  OutlinedBorder? check,
+  OutlinedBorder? toggle,
+  double? height,
+  BorderSide? edge,
+  double? depth,
+}) {
+  final tall = height == null ? null : Size(0, height);
+  final chip = height == null ? null : Size(0, height - 12);
+  return components.copyWith(
+    checkbox: FrostedStyle.from(fixedSize: Size.square(mark), shape: check),
+    radio: FrostedStyle.from(fixedSize: Size.square(mark)),
+    switchTheme: FrostedStyle.from(fixedSize: track, shape: toggle),
+    button: FrostedStyle.from(minimumSize: tall, depth: depth),
+    chip: components.chip.merge(
+      FrostedStyle.from(minimumSize: chip, side: edge, depth: depth),
+    ),
+    textField: FrostedStyle.from(minimumSize: tall, side: edge),
+  );
+}
+
+/// Thick glass: heavy frost with a fine grain, a softer, wider rim and
+/// continuous corners a quarter larger, as a moulded pane's, moulded checks
+/// (26), controls 52 tall lifted deeper (depth 1.6), and the chosen row in
+/// the accent's subtle tint, its words in the accent's ink.
+FrostedThemeData thickGlassStyle(FrostedThemeData base) => base.copyWith(
+  components: _parts(
+    _chosenTint(base),
+    mark: 26,
+    track: const Size(50, 28),
+    check: const RoundedSuperellipseBorder(
+      borderRadius: BorderRadius.all(Radius.circular(9)),
+    ),
+    height: 52,
+    depth: 1.6,
+  ),
+  thickness: FrostedGlassThickness.thick,
+  grain: FrostedGrain.fine,
+  rim: const FrostedRim(width: 1.5, strength: 0.6),
+  shapeScheme: _corners(1.25, style: RawCornerStyle.continuous),
+);
+
+/// Jade: green.
+FrostedThemeData jadePalette(Brightness brightness) => FrostedThemeData.from(
+  accent: const Color(0xFF00834A),
+  brightness: brightness,
+  id: 'jade',
+);
+```
+
+**Clear.** The thinnest glass with a bright rim over a smooth sweep of the palette's light (glowing over the night's
+ground after dark), small choices and a slim switch, controls 40 tall with half the lift, the chosen row in the
+accent's tint, its words in its ink, in copper: crisp and airy.
+
+```dart
+/// [base]'s component themes with the chosen row in the accent's subtle tint,
+/// its words and by day the chosen chip's in the accent's text ink.
+FrostedComponentThemes _chosenTint(FrostedThemeData base) {
+  final c = base.colorScheme;
+  final chosen = FrostedStyle(
+    fill: WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.selected) ? c.accentSubtle : null,
+    ),
+    foreground: WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.selected) ? c.accentText : null,
+    ),
+  );
+  return base.components.copyWith(
+    listTile: chosen,
+    // The chosen chip keeps Frosted's chosen plate (brighter glass): by day
+    // with the accent's words on it, by night with the plate's own light ink,
+    // which reads best on the lit glass.
+    chip: base.isDark ? null : FrostedStyle(foreground: chosen.foreground),
+  );
+}
+
+/// [components] with the choices at [mark] (a checkbox and a radio [mark]
+/// square, the checkbox cut to [check] where given), the switch's track at
+/// [track] (cut to [toggle] where given), the buttons and fields [height]
+/// tall and the chips 12 shorter, the chips and fields edged by [edge] and
+/// the buttons and chips at [depth] where given. Every target keeps the floor
+/// of 40.
+FrostedComponentThemes _parts(
+  FrostedComponentThemes components, {
+  required double mark,
+  required Size track,
+  OutlinedBorder? check,
+  OutlinedBorder? toggle,
+  double? height,
+  BorderSide? edge,
+  double? depth,
+}) {
+  final tall = height == null ? null : Size(0, height);
+  final chip = height == null ? null : Size(0, height - 12);
+  return components.copyWith(
+    checkbox: FrostedStyle.from(fixedSize: Size.square(mark), shape: check),
+    radio: FrostedStyle.from(fixedSize: Size.square(mark)),
+    switchTheme: FrostedStyle.from(fixedSize: track, shape: toggle),
+    button: FrostedStyle.from(minimumSize: tall, depth: depth),
+    chip: components.chip.merge(
+      FrostedStyle.from(minimumSize: chip, side: edge, depth: depth),
+    ),
+    textField: FrostedStyle.from(minimumSize: tall, side: edge),
+  );
+}
+
+/// Clear: the thinnest glass, no grain, a bright rim, over a smooth sweep of
+/// the palette's washes (by night glowing over the night's ground: no point
+/// of light shows through clear glass under words), small choices (20) and
+/// a slim switch, controls 40 tall with half the lift, the chosen row in the
+/// accent's subtle tint and its words in the accent's ink.
+FrostedThemeData clearStyle(FrostedThemeData base) {
+  final light = base.lights;
+  return base.copyWith(
+    components: _parts(
+      _chosenTint(base),
+      mark: 20,
+      track: const Size(38, 22),
+      height: 40,
+      depth: 0.5,
+    ),
+    thickness: FrostedGlassThickness.ultraThin,
+    rim: const FrostedRim(strength: 1.6),
+    backdrop: FrostedBackdrop.decoration(
+      BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            for (final c in [light.lilac, light.rose, light.peach])
+              base.isDark
+                  ? Color.alphaBlend(
+                      c.withValues(alpha: .3),
+                      base.colorScheme.background,
+                    )
+                  : c,
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Copper: a burnt orange.
+FrostedThemeData copperPalette(Brightness brightness) => FrostedThemeData.from(
+  accent: const Color(0xFFC7470A),
+  brightness: brightness,
+  id: 'copper',
+);
+```
+
+## Good to know
+
+- **Imports.** `package:frosted_ui/frosted_ui.dart` holds every part and re-exports Flutter's widgets, ui_core (the
+  `Raw*` parts, `RawNamedPalette`, `RawWidgetsLocalizations`) and the text input types a field takes
+  (`TextInputAction`, `TextInputType`, `TextCapitalization`, `SmartDashesType`, `SmartQuotesType`), so a page needs no
+  other import. `FrostedGlyphs`
+  are the icons Frosted draws, everyday ones among them (`book`, `settings`, `heart`, `star`, `edit`); for others
+  add lucide_icons_flutter, the set they come from, import `package:lucide_icons_flutter/lucide_icons.dart` and name
+  `LucideIcons.bookmark`.
+- **The app and the host.** `FrostedApp` (or `FrostedApp.router`) mounts `FrostedHost` over its navigator; an app
+  that keeps its `MaterialApp` (import `package:material_ui/material_ui.dart` rather than
+  `package:flutter/material.dart`), a `CupertinoApp` or a bare `WidgetsApp` mounts `FrostedHost` in its `builder:`.
+  The host picks the light or dark theme, holds the toasts, eases a change of theme or brightness and caps the text
+  scale at 200%. Call `await frostedLoadFonts()` after
+  `WidgetsFlutterBinding.ensureInitialized()` and before `runApp` so the first frame is set in the bundled faces.
+  `FrostedHost.navigatorOf(context)` reaches the navigator over the whole app.
+- **The shell.** `FrostedAppShell` puts its destinations (`FrostedNavItem(Icon(FrostedGlyphs.house), Text('Home'))`, with a
+  `selectedIcon` for the chosen one) in a floating glass tab bar at a phone's foot and in a sidebar from 1024 wide; pass the current one in `selectedIndex` and change it in `onDestinationSelected`. Each
+  destination keeps its own stack of pages: a pushed page keeps the sidebar beside it while the tab bar steps away
+  (`hideBarOnPush`), back pops it, and choosing the current destination again pops to its first page. `header` is the
+  sidebar's top, often a `FrostedWordmark('Shelf', logo:)` (the app's name as written, beside its logo); `footer` is
+  its foot; `navigatorKeys` lets the app push onto a destination from outside; `backBehavior` is ui_core's
+  `RawBranchBackBehavior`. Toasts keep clear of the tab bar.
+- **Pages and rows.** A `FrostedScaffold` is a top bar, a body and a `footer` for the page's buttons; `maxWidth`
+  holds all three to one column. Where the page doesn't own the window's foot (over the tab bar, or at desktop width)
+  the footer floats on a slab of the tab bar's glass. `FrostedAppBar(backLabel:)` names where back goes. Related rows
+  stand in one glass panel (`FrostedRowGroup(hairlines: true)`); inputs sit in wells, recessed glass; menus, dialogs
+  and sheets are raised slabs. Which row: a `FrostedListTile` is a record (title, `meta`, a trailing tag or amount),
+  heard as one button with its own `action` a stop of its own, and `selected: true` marks the row open beside the
+  list; a `FrostedSwitchRow` flips on a press anywhere and is heard as one switch named by the row; a
+  `FrostedCheckRow` is one checkbox; a `FrostedValueRow` opens a page, its current value at the end; a
+  `FrostedFormRow` is a labelled row of a form; a `FrostedPickerRow` opens a picker; a `FrostedKeyValue` is a fact in
+  a `FrostedDescriptionList`. A row's name is its words and its status tag; a monogram that repeats its title stays out.
+- **Row actions.** `FrostedSwipeActions` holds a row's actions (`FrostedSwipeAction`, `FrostedSwipeTone.destructive`
+  for a delete) behind it; confirm a delete in a dialog. A pointer drags the row open as a finger swipes it, but
+  nothing on screen says it slides, so on a desktop give the row a visible action for the same command too: a trailing
+  menu or key.
+- **Forms.** `FrostedTextFormField` is a Flutter `FormField`: in a `Form`, `validate()` shows its error under it,
+  and `save()` and `reset()` reach it. `FrostedDateField`, `FrostedSelect`, `FrostedSwitch`, `FrostedSwitchRow`,
+  `FrostedCheckbox`, `FrostedRadioGroup`, `FrostedSegmentedButton` and `FrostedSlider` keep their own value, as
+  Material's controls do: they take `value`, `onChanged` and `errorText` from the app's state, the form passes them
+  by, and the app puts them back itself, as the example's Cancel does. `FrostedFormField` is a frame, not a
+  `FormField`: a label, help and an error around another control, which a screen reader then hears once, by that
+  label. After a failed save, set the form's `autovalidateMode` to `AutovalidateMode.onUserInteraction` so each
+  error clears as its field is put right. With a controller, a field's first value is the controller's text when it
+  was last built, so `reset()` brings the typed words back: to clear a form after a save, reset it, then clear the
+  controllers.
+- **Dates and amounts.** `FrostedDateField` shows its day as "Nov 9, 2026" and opens Frosted's calendar;
+  `RawWidgetsLocalizations.of(context).formatMediumDate(day)` writes the same, in the reader's language, and its
+  `formatDecimal`, `formatPercent` and `formatTimeOfDay` write numbers, shares and times. Frosted's money parts
+  (`FrostedAmount`, `FrostedMoney`, `FrostedAmountField`) print US dollars in Western digits: for another currency, hand the parts that
+  take words your own.
+- **Dialogs and toasts.** `FrostedDialog.show` raises a dialog over the whole app and completes with true when
+  confirmed, false when declined and null when dismissed; a dialog of your own through `showFrostedDialog` pops its
+  route with the answer. `FrostedToast.show(context, message, actionLabel:, onAction:)` offers an undo.
+- **Labels.** A control's `label` is drawn (a button's words, a row's title, a field's `labelText`); a control that
+  draws no words (an icon button, a switch alone, a slider) is named by its `semanticLabel`. A button takes a widget
+  for its optional `icon`.
+- **Words are Strings.** A button's label, a row's, a dialog's and a bar's title and a tab's name are Strings because
+  Frosted sets them itself: the ink button holds the width its heavier pressed weight needs so a press never reflows
+  the row, the bars, tabs and chips centre their words on the cap height, and each is what a screen reader says. What
+  goes beside the words has its own slot (`leading`, `trailing`, `action`, a radio's `suffix`).
+- **Keyboard and focus.** Every control takes a `focusNode` and `autofocus`; Tab moves on, Enter and Space act, the
+  arrow keys move a slider and a rating, and a radio group or a one-at-a-time toggle group is one Tab stop whose
+  arrows choose. While the keyboard holds a part its frost clears and its rim lights white, and by day it lifts a
+  little; a pointer clears it a little. Focus is a quiet cue on pale glass (about 1.1:1 by day), clear on dark glass
+  and the ink button (5:1 to 18:1 along the rim).
+- **Contrast.** Words hold 4.5:1 on their glass (3:1 when large), by day and by night, focused or not. A chosen part's
+  check, dot or tick stands 9.7:1 or more. An unchosen part at rest and an empty opening (an empty check, an unchosen
+  radio, an off switch) stand 1.2:1 to 1.37:1 by day, under WCAG 1.4.11's 3:1: each shows by its lit rim and inner
+  shade, and by its label.
+- **Glass on the web.** Two parts blur what is behind them, each in its own clip: the navigation bar and the
+  frost under the top bar. Tiles, sheets and menus are translucent without a blur, so a long page
+  costs no blur, and the canvas's washes are painted once and cached.
+- **Text size and motion.** Pages lay out up to 200% text and controls grow taller rather than cut their words. Every
+  change of state eases from where it is, and Reduce Motion makes each a cut; dialogs and sheets ride ui_core's
+  springs, with no overshoot.
+- **Touch.** Targets are 40 px or more (ui_core's floor, WCAG 2.2's minimum); chips in a group reach into the room
+  between them.
+- **Languages and right to left.** Under a right-to-left `Directionality` every part mirrors; figures, times, keycaps, the wordmark and charts' time axes stay left to right. `FrostedApp` installs the words: give it
+  `supportedLocales: RawWidgetsLocalizations.supportedLocales` for ui_core's words in 30 languages, Frosted's own
+  (Send, Done, Try again, Notifications) in English, and the copy and paste menu's in each, so no
+  `flutter_localizations` is needed. Under a `MaterialApp`, give it `localizationsDelegates:
+  [RawWidgetsLocalizations.delegate, FrostedLocalizations.delegate, ...GlobalMaterialLocalizations.delegates]`. To
+  translate Frosted's words, extend `FrostedLocalizationsEn` and register a delegate for your locale, as the gallery's
+  Arabic one does. The bundled faces carry Latin; Arabic, Hebrew, Chinese, Japanese, Hindi and Thai fall back to the
+  platform's fonts.
+
+## Platforms and requirements
+
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. frosted_ui depends on ui_core
+^1.0.0 and re-exports it, so `RawWidgetsLocalizations`, `RawNamedPalette` and the `Raw*` parts come with the one
+import; it builds on material_ui, cupertino_ui and lucide_icons_flutter.
+
+## Licence and notices
+
+The package uses the BSD 3-Clause License. Bricolage Grotesque and DM Sans use the SIL Open Font License 1.1. Lucide
+icons use the ISC license (with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are in
+`THIRD_PARTY_NOTICES/`.

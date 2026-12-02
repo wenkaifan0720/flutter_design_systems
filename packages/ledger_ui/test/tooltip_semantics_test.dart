@@ -13,8 +13,11 @@ void main() {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
       MaterialApp(
-        builder: (context, app) =>
-            LedgerHost(brightness: Brightness.light, child: app!),
+        builder: (context, app) => LedgerHost(
+          currency: 'USD',
+          brightness: Brightness.light,
+          child: app!,
+        ),
         home: Scaffold(
           body: Center(
             child: Column(
@@ -23,7 +26,7 @@ void main() {
                 const Text('Overlays'),
                 LedgerTooltip(
                   message: _tip,
-                  child: LedgerButton('Save', onPressed: () {}),
+                  child: LedgerButton(const Text('Save'), onPressed: () {}),
                 ),
               ],
             ),

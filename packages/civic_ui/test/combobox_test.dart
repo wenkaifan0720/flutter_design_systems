@@ -10,8 +10,7 @@
 // receiveAction(TextInputAction.done), not an Enter key event.
 // ignore_for_file: avoid_relative_lib_imports
 import 'package:civic_ui/civic_ui.dart';
-import 'package:civic_ui/src/civic/internal/list_option.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:civic_ui/src/civic/parts/list_option.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

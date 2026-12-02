@@ -16,7 +16,6 @@ library;
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart' show DefaultMaterialLocalizations;
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/material_expressive_host.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
@@ -44,14 +43,18 @@ const double _largeRange = 88;
 void _noop() {}
 
 const Widget _nav = ExpressiveIconButton(
-  _blank,
+  Icon(_blank),
   onPressed: _noop,
   semanticLabel: 'Menu',
 );
 
 List<Widget> _actions(int count) => <Widget>[
   for (var i = 0; i < count; i++)
-    ExpressiveAppBarAction(_blank, label: 'Action $i', onPressed: _noop),
+    ExpressiveAppBarAction(
+      const Icon(_blank),
+      label: 'Action $i',
+      onPressed: _noop,
+    ),
 ];
 
 ExpressiveAppBarScroll _pinned(_At at) => ExpressiveAppBarScroll(
@@ -87,7 +90,7 @@ double _onDevicePixels(double heightOffset, double range) {
 Widget _small(_At at) => OracleTag(
   'bar',
   child: ExpressiveAppBar(
-    title: 'Inbox',
+    title: const Text('Inbox'),
     leading: _nav,
     actions: _actions(2),
     scroll: _pinned(at),
@@ -97,8 +100,8 @@ Widget _small(_At at) => OracleTag(
 Widget _centered(_At at) => OracleTag(
   'bar',
   child: ExpressiveAppBar(
-    title: 'Photos',
-    subtitle: '1,204 items',
+    title: const Text('Photos'),
+    subtitle: const Text('1,204 items'),
     centered: true,
     leading: _nav,
     actions: _actions(1),
@@ -109,7 +112,7 @@ Widget _centered(_At at) => OracleTag(
 Widget _medium(_At at) => OracleTag(
   'bar',
   child: ExpressiveAppBar(
-    title: 'Journal',
+    title: const Text('Journal'),
     size: ExpressiveAppBarSize.medium,
     leading: _nav,
     actions: _actions(1),
@@ -120,8 +123,8 @@ Widget _medium(_At at) => OracleTag(
 Widget _large(ExpressiveAppBarScroll scroll) => OracleTag(
   'bar',
   child: ExpressiveAppBar(
-    title: 'Journal',
-    subtitle: 'May · 8 entries',
+    title: const Text('Journal'),
+    subtitle: const Text('May · 8 entries'),
     size: ExpressiveAppBarSize.large,
     leading: _nav,
     actions: _actions(2),
@@ -167,7 +170,7 @@ Widget _searchView(BuildContext context) {
                 'Top rated',
               ].indexed)
                 ExpressiveChip.filter(
-                  label,
+                  Text(label),
                   selected: i == 0,
                   onPressed: () {},
                 ),

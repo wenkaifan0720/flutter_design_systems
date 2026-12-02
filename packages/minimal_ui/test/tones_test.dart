@@ -6,9 +6,10 @@
 // the neutral tone wears a hairline instead.
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+
+import 'support/palettes.dart';
 
 /// CIE L*a*b* of [c] (D65).
 List<double> _lab(Color c) {
@@ -35,10 +36,10 @@ double _distance(Color a, Color b) {
 }
 
 void main() {
-  for (final palette in MinimalThemeData.palettes) {
+  for (final palette in minimalPalettes) {
     for (final brightness in Brightness.values) {
       test('${palette.id}, ${brightness.name}: the tones stay apart', () {
-        final t = MinimalThemeData.preset(palette.id, brightness);
+        final t = minimalPaletteTheme(palette.id, brightness);
         const tones = MinimalTone.values;
         for (var i = 0; i < tones.length; i++) {
           for (var j = i + 1; j < tones.length; j++) {

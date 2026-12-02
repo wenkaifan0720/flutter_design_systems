@@ -3,7 +3,6 @@
 // its own, to a press and to a screen reader, as a ListTile's trailing
 // IconButton does.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 
@@ -26,8 +25,8 @@ Future<void> _show(WidgetTester tester, {bool selected = false}) async {
             child: ApplianceListGroup(
               children: [
                 ApplianceListTile(
-                  title: 'Proof the studio map',
-                  subtitle: 'Open studio · Nov 20',
+                  title: const Text('Proof the studio map'),
+                  subtitle: const Text('Open studio · Nov 20'),
                   selected: selected,
                   showChevron: false,
                   onTap: () => _opened++,

@@ -1,7 +1,6 @@
 // A text field's add-ons give way to its words at large text on a phone,
 // but each keeps its rule, two letters and the ellipsis: cut, never gone.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 

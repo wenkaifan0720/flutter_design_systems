@@ -1,605 +1,521 @@
 # clay_ui
 
-Clay is a claymorphic Flutter component library: soft, inflated controls of matte clay that float a little above a
-pale ground, lit from the top and shaded below, with one coral accent and six pastels. It includes forms, navigation,
-lists, dialogs, sheets and toasts, with matching light and dark themes.
+Clay is a claymorphic design system for Flutter: soft, inflated controls of matte clay that float a little above a
+pale ground, lit from the top and shaded below, with one accent, across a full kit of navigation, forms, lists,
+overlays and charts, by day and by night, in Clay's own colours or your brand's.
 
-![Steady's Today screen on a desk at 1440 and on a phone at 390, by day](https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/hero.webp)
+<p>
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/desktop_light.webp" width="72.7%" alt="Clay on a 1024 × 768 desktop by day: a sidebar, the book list on a soft clay slab beside the open book's form, puffy fields, a coral Save.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/phone_light.webp" width="25.2%" alt="Clay on a 375 × 812 phone by day: the book list on a clay slab with status tags, above a floating dock.">
+</p>
+<p>
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Clay on a 1024 × 768 desktop by night: the same list and form moulded in dark clay, a coral Save.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/phone_dark.webp" width="25.2%" alt="Clay on a 375 × 812 phone by night: the book list and the floating dock in dark clay.">
+</p>
 
-**[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/)** · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=clay) · [API reference](https://pub.dev/documentation/clay_ui/latest/) · [All the looks](https://wenkaifan0720.github.io/flutter_design_systems/docs/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/) · [Try it in
+Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=clay) · [API
+reference](https://pub.dev/documentation/clay_ui/latest/)
 
 ## Install
 
 ```sh
-flutter pub add clay_ui material_ui lucide_icons_flutter
+flutter pub add clay_ui
 ```
 
-`material_ui` is Flutter's Material as a package (from Flutter 3.50 it leaves the SDK): your app's `MaterialApp`. A
-project made by `flutter create` on Flutter 3.50 already depends on it, so pub's notice that `material_ui` is already
-in `dependencies` is expected.
-Import `package:clay_ui/clay_ui.dart` and `package:material_ui/material_ui.dart` (it brings Flutter's widgets); Clay's
-library doesn't export `flutter/widgets.dart`. It re-exports ui_core, so `RawWidgetsLocalizations` and the `Raw*`
-parts come with it. Clay's own parts draw their glyphs from Lucide; the snippets below use `LucideIcons` from
-`lucide_icons_flutter` for the app's own icons.
-
-A whole app: Clay over a `MaterialApp`, one page and one key.
+## A first app
 
 ```dart
 import 'package:clay_ui/clay_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(
-  MaterialApp(
-    builder: (context, child) => ClayHost(child: child!),
+  const ClayApp(
     home: ClayScreen(
-      topBar: const ClayTopBar(title: 'Shelf'),
-      body: ClayButton.filled('Add a book', onPressed: () {}),
+      topBar: ClayTopBar(title: Text('Books')),
+      body: ClayGroup(children: [ClayListTile(title: Text('Stoner'))]),
     ),
   ),
 );
 ```
 
-## Mount Clay
+`ClayApp` takes `WidgetsApp`'s parameters (`home`, `routes`, `ClayApp.router` for a router, `locale`, `builder`
+and the rest, as `CupertinoApp` does) and Clay's own: `theme`, `darkTheme`, `palette`, `brightness` (null follows the
+device) and `density`. A new project on Flutter 3.50 starts on `MaterialApp` with material_ui in its pubspec: swap
+`MaterialApp` for `ClayApp`, drop the material_ui import, and remove the dependency if nothing else uses it.
 
-`ClayHost` is the one mount. Put it in your app's `builder:`, above the Navigator, so every page, dialog and sheet
-stands inside it. It gives the theme for the brightness in force (by day, by night, or as the device is; `theme` and
-`darkTheme`, or a `palette`'s), holds the layer toasts show in (`showClayToast` needs it) and lays the ground. A
-change of appearance or palette moves across, as a Material app's theme change does. Load the bundled face before the
-first frame, and give the app Clay's page transitions:
+`example/lib/main.dart` grows this into Shelf, the app in the pictures: three destinations, a book list that opens
+each book beside it on a wide window and on its own page on a phone, a form that checks its answers and takes a date,
+a dialog answered, and settings with Clay's palette and two of the app's own. `example/lib/gallery.dart` (`flutter run -t lib/gallery.dart`)
+opens Steady, a habit tracker built from Clay's parts, then every part on a page of its own.
 
-```dart
-import 'package:clay_ui/clay_ui.dart';
-import 'package:material_ui/material_ui.dart';
+## What's inside
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await clayLoadFonts(); // the first frame is set in Rubik
-  runApp(const App(appearance: null));
-}
+| Group | Parts |
+|---|---|
+| Shell and navigation | `ClayApp` (`.router`), `ClayHost`, `ClayPageRoute`, `ClayScaffold` (`.branches`), `ClayScreen`, `ClayTopBar`, `ClayDestination`, `ClayNavigationBar`, `ClayNavigationRail`, `ClaySidebar`, `ClayTabBar`, `ClaySplitView`, `ClayMenuBar`, `ClayBreadcrumb`, `ClayPagination`, `ClayPageDots`, `ClayStepProgress`, `showClayCommandPalette` |
+| Forms | `ClayButton` (`.filled`), `ClayIconButton`, `ClayButtonGroup`, `ClayToggle`, `ClayToggleGroup`, `ClaySplitButton`, `ClayLink`, `ClayForm`, `ClayFormField`, `ClayTextField`, `ClayTextArea`, `ClayPasswordField`, `ClaySearchField`, `ClayNumberField`, `ClayOtpField`, `ClayInputGroup`, `ClaySelect`, `ClayCombobox`, `ClayTagInput`, `ClayFileDrop`, `ClayCheckbox`, `ClayRadio`, `ClayRadioGroup`, `ClaySwitch`, `ClaySegmentedButton`, `ClayChip`, `ClaySlider`, `ClayRangeSlider`, `ClayRating`, `ClayColorPicker`, `ClayDatePicker`, `ClayDateRangePicker`, `ClayCalendar`, `ClayTimePicker`, `ClayTimeField`, `ClayWheelPicker` |
+| Lists and data | `ClayGroup`, `ClayListTile`, `ClaySectionHeader`, `ClayGroove`, `ClayCard`, `ClayIconTile`, `ClayDescriptionList`, `ClayDisclosure`, `ClayDisclosureGroup`, `ClaySwipeRow`, `ClayReorderableList`, `ClayPullToRefresh`, `ClayTree`, `ClayTimeline`, `ClayCarousel`, `ClayDataTable`, `ClayTable`, `ClayAvatar`, `ClayAvatarGroup`, `ClayMedia`, `ClayKbd`, `ClayScrollArea`, `ClaySurface`, `ClayWell` |
+| Overlays | `ClayDialog`, `showClayDialog`, `showClayBottomSheet`, `showClaySideSheet`, `showClayActionSheet`, `ClaySheetPage`, `ClayMenu`, `ClayContextMenu`, `ClayPopover`, `ClayHoverCard`, `ClayTooltip` |
+| Feedback | `showClayToast`, `ClayBanner`, `ClayStateView`, `ClayTag`, `ClayBadge`, `ClaySkeleton`, `ClayProgressBar`, `ClayProgressRing`, `ClaySpinner`, `ClayMeter` |
+| Charts | `ClayLineChart`, `ClayAreaChart`, `ClayBarChart`, `ClayPieChart`, `ClaySparkline` |
 
-class App extends StatelessWidget {
-  const App({super.key, required this.appearance});
+## Colour
 
-  /// Light or dark, pinned by the reader; null follows the device.
-  final Brightness? appearance;
+Clay ships one palette, its own, by day and by night: white clay on a pale lilac ground with a coral key
+(`ClayColors.light`, `ClayColors.dark`, `ClayThemeData.clay(brightness)`). `ClayApp` and `ClayHost` take it when given
+no theme or palette.
 
-  @override
-  Widget build(BuildContext context) => MaterialApp(
-    theme: ThemeData(
-      pageTransitionsTheme: const PageTransitionsTheme(builders: clayPageTransitions),
-    ),
-    // Clay's own words in 30 languages, and Material's (from material_ui).
-    localizationsDelegates: const [
-      RawWidgetsLocalizations.delegate,
-      ...GlobalMaterialLocalizations.delegates,
-    ],
-    supportedLocales: RawWidgetsLocalizations.supportedLocales,
-    builder: (context, child) => ClayHost(brightness: appearance, child: child!),
-    home: const ClayScreen(
-      topBar: ClayTopBar(title: 'Shelf'),
-      body: Text('Your reading list'),
-    ),
-  );
-}
-```
-
-`clayPageTransitions` gives each platform its page transition, the iOS swipe back included. Under a `CupertinoApp`
-(from `cupertino_ui`) or a bare `WidgetsApp` the host goes in the same place; a field is Flutter's Material text
-field underneath, so list the same delegates there too. `ClayHost` takes a `density` beside its `palette` and
-`brightness`, which stands over the theme by day and by night: `ClayHost(density: ClayDensity.compact, child: child!)`.
-`ClayDensity` has three: `standard` (the look's own, the tallest controls), `comfortable` (one step in) and
-`compact` (two steps in); null keeps each theme's own, which for a palette's theme follows the platform as Material's
-does. That default follows the platform, not the window's width: compact on macOS, Windows and Linux (a browser on one
-included, however narrow its window), standard on Android and iOS.
-A `theme` or `darkTheme` you give is used as it is, and the one you leave out is the palette's in that brightness. The
-window's width changes neither: the parts follow the width themselves.
-
-## Build an app
-
-The example app, [example/lib/main.dart](example/lib/main.dart), is a whole reading list to copy: these are its parts.
-The gallery, every component on a page of its own, is `example/lib/gallery.dart` (`flutter run -t lib/gallery.dart`).
-
-### The shell and its places
-
-`ClayScaffold.branches` holds the app's places: the floating dock along a phone's foot, the rail from 600 wide and
-the sidebar from 1024. Each place keeps its own pages; a page pushed on one stands beside the rail or the sidebar (a
-phone's dock steps away for it), back pops it, and choosing the place again goes back to its first page. The arrow
-keys move between the places. An `action`, the app's one key, stands at the dock's end and under the `brand` on a
-rail or a sidebar. The `brand`, the app's mark, keeps its own size: at the start of a sidebar's head and in the
-middle of a rail's. A rail is 96 wide and a sidebar 264, so the snippet shows the mark alone on a rail and the app's
-name beside it on a sidebar.
+- **Your brand's key.** `ClayThemeData.from(accent:, brightness:)` moulds Clay round one colour: the key is the
+  brand's colour as given, with Clay's dark or light words on it, whichever stands further; its text ink and focus rim
+  are its hue at the tone of Clay's own accent ink, and icon tiles take the pastel nearest its hue
+  (`ClayColors.paletteTint`).
+- **Every colour your own.** Start from `ClayColors.light()` or `ClayColors.dark()` (Clay's danger, success and
+  pastels) and `copyWith` the ground, the clay, the well, the inks and the key; `ClayThemeData(colors:)` wears them.
+- **A palette menu.** `ClayThemeData.defaultPalette` is Clay's own as a `RawNamedPalette` (an `id` to store, a
+  `label` to show, `swatchesFor(brightness)`, its key first). List it with the app's own in a `ClayRadioGroup`, with
+  `ClayPaletteSwatch` (a ball of raised clay in the key, an icon's size) in `leadingOf`, as the example's settings
+  do, and hand the chosen one to `ClayApp(palette:)`: `ClayThemeData.fromPalette` gives Clay's own for the default
+  and moulds Clay round an own palette's first swatch.
 
 ```dart
-import 'package:clay_ui/clay_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
-
-class ShelfShell extends StatefulWidget {
-  const ShelfShell({super.key});
-
-  @override
-  State<ShelfShell> createState() => _ShelfShellState();
-}
-
-class _ShelfShellState extends State<ShelfShell> {
-  int _place = 0;
-
-  @override
-  Widget build(BuildContext context) => ClayScaffold.branches(
-    destinations: const [
-      ClayDestination(icon: LucideIcons.bookOpen, label: 'Books'),
-      ClayDestination(icon: LucideIcons.plus, label: 'Add'),
-      ClayDestination(icon: LucideIcons.settings, label: 'Settings'),
-    ],
-    selectedIndex: _place,
-    onDestinationSelected: (place) => setState(() => _place = place),
-    brand: LayoutBuilder(
-      builder: (context, room) {
-        const mark = ClayIconTile(child: Icon(LucideIcons.bookOpen));
-        return room.maxWidth < 160
-            ? mark
-            : const Row(mainAxisSize: MainAxisSize.min, spacing: 12, children: [mark, Text('Shelf')]);
-      },
-    ),
-    branches: [
-      (context) => const ClayScreen(topBar: ClayTopBar(title: 'Books'), body: Text('Your reading list')),
-      (context) => const ClayScreen(topBar: ClayTopBar(title: 'Add a book'), body: Text('Title')),
-      (context) => const ClayScreen(topBar: ClayTopBar(title: 'Settings'), body: Text('Appearance')),
-    ],
-  );
-}
+final app = ClayApp(
+  theme: ClayThemeData.from(
+    accent: const Color(0xFF2F9E8F),
+    brightness: Brightness.light,
+  ),
+  darkTheme: ClayThemeData.from(
+    accent: const Color(0xFF3FB8A6),
+    brightness: Brightness.dark,
+  ),
+  home: const ClayScreen(body: Text('Shelf')),
+);
 ```
 
-### A list and its pages
-
-A `ClayGroup` of `ClayListTile`s on one slab of clay, each pushing its own page. A pushed page's top bar takes its
-way back from `ClayTopBar.autoLeading`: a back ball on a page, a close ball on a sheet. A tile's `trailing` holds a
-tag, or a control of its own that keeps its own tap. For swipe actions, put a `ClaySwipeRow` round the tile in the
-same group, as in the snippet: the slab clips the open row at its round outline.
-
-```dart
-import 'package:clay_ui/clay_ui.dart';
-import 'package:material_ui/material_ui.dart';
-
-class BooksPage extends StatelessWidget {
-  const BooksPage({super.key, required this.titles, required this.onDelete});
-
-  final List<String> titles;
-  final ValueChanged<String> onDelete;
-
-  @override
-  Widget build(BuildContext context) => ClayScreen(
-    topBar: const ClayTopBar(title: 'Books'),
-    body: ClayGroup(
-      header: '${titles.length} books',
-      children: [
-        for (final title in titles)
-          ClaySwipeRow(
-            endActions: [
-              ClaySwipeAction(label: 'Delete', isDestructiveAction: true, onPressed: () => onDelete(title)),
-            ],
-            child: ClayListTile(
-              title: title,
-              subtitle: 'George Eliot',
-              trailing: const ClayTag('Reading', tone: ClayTagTone.accent),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (context) => ClayScreen(
-                    topBar: ClayTopBar(title: title, leading: ClayTopBar.autoLeading(context)),
-                    body: ClayDescriptionList(entries: [ClayDescription('Title', title)]),
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    ),
-  );
-}
-```
-
-### Forms
-
-Stand the fields in a `Column` with `ClaySpacing.large` between them, on a page held to a readable width:
-`ClayScreen(maxWidth: ClayMetrics.readingWidth, ...)` holds its body to 640 from the start of the page's column, and
-its top bar (the title, the actions, a large title) and its footer keep to the same column, so at 1440 the bar's
-actions end where the fields do. Every field takes the column's width. A control that is not a field (a
-segmented button, a slider) takes its label and help from `ClayFormField`, so its words start where a field's do. A
-switch in a form stands in a `ClayFormField` too, its label above it like a field's. A
-slider says its value as a percentage of its range, as Material's does; give it `semanticFormatterCallback` to say
-a count instead: `semanticFormatterCallback: (goal) => '${goal.round()} books'`.
-Check the answers when the reader saves: give each problem to its field's `errorText`, in words, and move the focus
-to the first one. A `ClayDatePicker` with a null `value` is an optional date; a chosen day prints in the app's locale,
-as Material's dates do: Oct 2, 2026 in English, 2 Oct 2026 in British English (`Locale('en', 'GB')` in
-`supportedLocales`). That is `RawWidgetsLocalizations.of(context).formatMediumDate(day)`; write a day the same way
-elsewhere on the page with it. (Material's `MaterialLocalizations.formatMediumDate` is another format, with the
-weekday and no year.) The page's one coral key stands in `ClayScreen`'s `footer`: on a phone across the
-foot, in the thumb's reach; from 600 wide, beside a rail or a sidebar, at the start of the page's column, under the
-form's fields.
-
-```dart
-import 'package:clay_ui/clay_ui.dart';
-import 'package:material_ui/material_ui.dart';
-
-class AddBookForm extends StatefulWidget {
-  const AddBookForm({super.key, required this.onSaved});
-
-  final void Function(String title, String format, DateTime? started) onSaved;
-
-  @override
-  State<AddBookForm> createState() => _AddBookFormState();
-}
-
-class _AddBookFormState extends State<AddBookForm> {
-  final _title = TextEditingController();
-  final _titleFocus = FocusNode();
-  String _format = 'paperback';
-  String _status = 'toRead';
-  DateTime? _started;
-  String? _titleError;
-
-  @override
-  void dispose() {
-    _title.dispose();
-    _titleFocus.dispose();
-    super.dispose();
-  }
-
-  // The form's check: the field's error in words, or null.
-  String? _checkTitle(String title) => title.trim().isEmpty ? 'Enter the book’s title' : null;
-
-  void _save() {
-    setState(() => _titleError = _checkTitle(_title.text));
-    if (_titleError != null) return _titleFocus.requestFocus();
-    widget.onSaved(_title.text.trim(), _format, _started);
-  }
-
-  @override
-  Widget build(BuildContext context) => ClayScreen(
-    maxWidth: ClayMetrics.readingWidth,
-    topBar: const ClayTopBar(title: 'Add a book'),
-    footer: ClayButton.filled('Save book', onPressed: _save),
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: ClaySpacing.large,
-      children: [
-        ClayTextField(
-          labelText: 'Title',
-          controller: _title,
-          focusNode: _titleFocus,
-          errorText: _titleError,
-        ),
-        ClaySelect<String>(
-          labelText: 'Format',
-          value: _format,
-          items: const [
-            ClaySelectItem(value: 'paperback', label: 'Paperback'),
-            ClaySelectItem(value: 'ebook', label: 'Ebook'),
-          ],
-          onChanged: (format) => setState(() => _format = format),
-        ),
-        ClayFormField(
-          labelText: 'Status',
-          child: ClaySegmentedButton<String>(
-            segments: const [
-              ClaySegment(value: 'toRead', label: 'To read'),
-              ClaySegment(value: 'reading', label: 'Reading'),
-              ClaySegment(value: 'done', label: 'Done'),
-            ],
-            selected: _status,
-            onChanged: (status) => setState(() => _status = status),
-          ),
-        ),
-        ClayDatePicker(
-          labelText: 'Date started',
-          helperText: 'Optional',
-          value: _started,
-          firstDate: DateTime(1900),
-          lastDate: DateTime(2100),
-          onChanged: (day) => setState(() => _started = day),
-        ),
-      ],
-    ),
-  );
-}
-```
-
-To clear the form after a save and stay on the page for the next book, empty the controllers and set the other
-answers back: `_title.clear(); setState(() { _format = 'paperback'; _status = 'toRead'; _started = null; });`.
-
-A form can also check itself, as Material's `Form` does. Put each field in a `RawFormField` under a `ClayForm`; on a
-submit that fails, the form shows every error, moves the focus to the first and checks each field again as the reader
-puts it right (Material's `autovalidateMode: AutovalidateMode.onUserInteraction`; give a `RawFormField` that
-`autovalidateMode` to check it from the first keystroke). With a controller, a form field's initial value is its
-`initialValue`: `reset()` takes the errors away and restores that value, and leaves the controller's text as it is.
-To empty the form, call `reset()` and then clear the controllers:
-
-```dart
-import 'package:clay_ui/clay_ui.dart';
-import 'package:material_ui/material_ui.dart';
-
-class QuickAdd extends StatefulWidget {
-  const QuickAdd({super.key, required this.onAdd});
-
-  final ValueChanged<String> onAdd;
-
-  @override
-  State<QuickAdd> createState() => _QuickAddState();
-}
-
-class _QuickAddState extends State<QuickAdd> {
-  final _form = GlobalKey<RawFormState>();
-  final _title = TextEditingController();
-  final _titleFocus = FocusNode();
-
-  @override
-  void dispose() {
-    _title.dispose();
-    _titleFocus.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => ClayForm(
-    key: _form,
-    onSubmit: () {
-      widget.onAdd(_title.text.trim());
-      // Clear the form after a save: reset() takes the errors away, then the
-      // controller empties the field.
-      _form.currentState!.reset();
-      _title.clear();
-    },
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: ClaySpacing.large,
-      children: [
-        RawFormField<String>(
-          focusNode: _titleFocus,
-          validator: (_) => _title.text.trim().isEmpty ? 'Enter the book’s title' : null,
-          builder: (field) => ClayTextField(
-            labelText: 'Title',
-            controller: _title,
-            focusNode: _titleFocus,
-            errorText: field.errorText,
-            onChanged: field.didChange,
-          ),
-        ),
-        Builder(
-          builder: (context) => ClayButton.filled(
-            'Add',
-            onPressed: () => RawForm.of(context).submit(),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-```
-
-### Dialogs and toasts
-
-`showClayDialog` returns what the dialog is popped with: pop it with the answer from each `ClayDialogAction`, and
-Escape, a tap beside it or system back give `null`. A destructive action takes the danger red
-(`isDestructiveAction`). `showClayToast` says what happened, with a way back where there is one.
-
-```dart
-import 'package:clay_ui/clay_ui.dart';
-import 'package:material_ui/material_ui.dart';
-
-Future<void> confirmDelete(BuildContext context, String title, {required VoidCallback delete, required VoidCallback undo}) async {
-  final sure = await showClayDialog<bool>(
-    context: context,
-    builder: (context) => ClayDialog(
-      title: 'Delete “$title”?',
-      content: const Text('It comes off your list.'),
-      actions: [
-        ClayDialogAction(label: 'Keep it', onPressed: () => Navigator.of(context).pop(false)),
-        ClayDialogAction(
-          label: 'Delete book',
-          isDefaultAction: true,
-          isDestructiveAction: true,
-          onPressed: () => Navigator.of(context).pop(true),
-        ),
-      ],
-    ),
-  );
-  if (sure != true || !context.mounted) return;
-  delete();
-  showClayToast(context, 'Deleted “$title”', actionLabel: 'Undo', onAction: undo);
-}
-```
-
-### Let the reader choose a palette
-
-`ClayThemeData.palettes` are the six, each with an id to store, a label to show and the swatches it gives by day and
-by night (its accent first). The picker is a radio group, as `RawNamedPalette`'s docs say, so a screen reader hears one
-choice of six: a `ClayRadioGroup` under a `ClayFormField` that names it, each palette by its colour as it shows now
-(`swatchesFor` the theme's brightness), a ball of clay before its name (`leadingOf`). Hand the chosen one to the
-host.
-
-```dart
-import 'package:clay_ui/clay_ui.dart';
-import 'package:material_ui/material_ui.dart';
-
-class PalettePicker extends StatelessWidget {
-  const PalettePicker({super.key, required this.palette, required this.onChanged});
-
-  final RawNamedPalette palette;
-  final ValueChanged<RawNamedPalette> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = ClayTheme.of(context).colors;
-    return ClayFormField(
-      labelText: 'Colour',
-      // The label names the group; each palette is a radio of its own.
-      mergeSemantics: false,
-      child: ClayRadioGroup<RawNamedPalette>(
-        options: ClayThemeData.palettes,
-        groupValue: palette,
-        labelOf: (p) => p.label,
-        // Its accent as it shows now, before its name.
-        leadingOf: (p) => SizedBox.square(
-          dimension: 24,
-          child: ClaySurface(
-            face: ClayFace.raised(colors, color: p.swatchesFor(colors.brightness).first, radius: 12),
-          ),
-        ),
-        onChanged: onChanged,
-      ),
-    );
-  }
-}
-
-// Over the app: ClayHost(palette: palette, brightness: appearance, child: child!)
-```
-
-## Building blocks
-
-| For | Use |
-| --- | --- |
-| The app and its pages | `ClayHost`, `ClayScaffold`, `ClayScreen`, `ClayTopBar`, `ClayDestination`, `ClayNavigationBar`, `ClayNavigationRail`, `ClaySidebar`, `ClayTabBar`, `ClaySplitView` |
-| Lists | `ClayGroup`, `ClayListTile`, `ClaySectionHeader`, `ClayGroove`, `ClayCard`, `ClayIconTile`, `ClayDescriptionList`, `ClayDisclosure`, `ClayDisclosureGroup`, `ClaySwipeRow`, `ClayReorderableList`, `ClayPullToRefresh`, `ClayTree`, `ClayTimeline`, `ClayCarousel` |
-| Actions | `ClayButton` (`.filled`), `ClayIconButton`, `ClayButtonGroup`, `ClayToggle`, `ClayToggleGroup`, `ClaySplitButton`, `ClayLink`, `ClayKbd` |
-| Form fields | `ClayTextField`, `ClayTextArea`, `ClayPasswordField`, `ClaySearchField`, `ClayNumberField`, `ClayOtpField`, `ClayInputGroup`, `ClaySelect`, `ClayCombobox`, `ClayTagInput`, `ClayForm`, `ClayFormField`, `ClayFileDrop` |
-| Choices | `ClayCheckbox`, `ClayRadio`, `ClayRadioGroup`, `ClaySwitch`, `ClaySegmentedButton`, `ClayChip`, `ClaySlider`, `ClayRangeSlider`, `ClayRating`, `ClayColorPicker` |
-| Dates and times | `ClayDatePicker`, `ClayDateRangePicker`, `ClayCalendar`, `ClayTimePicker`, `ClayTimeField`, `ClayWheelPicker` |
-| Figures and charts | `ClayMeter`, `ClayDataTable`, `ClayTable`, `ClayLineChart`, `ClayAreaChart`, `ClayBarChart`, `ClayPieChart`, `ClaySparkline` |
-| Marks | `ClayTag`, `ClayBadge`, `ClayAvatar`, `ClayAvatarGroup`, `ClaySkeleton`, `ClayMedia` |
-| Progress and messages | `ClayProgressBar`, `ClayProgressRing`, `ClaySpinner`, `ClayStepProgress`, `showClayToast`, `ClayBanner`, `ClayStateView`, `ClayTooltip` |
-| Over the page | `showClayDialog` and `ClayDialog`, `showClayBottomSheet`, `showClaySideSheet`, `showClayActionSheet`, `ClaySheetPage`, `ClayMenu`, `ClayContextMenu`, `ClayPopover`, `ClayHoverCard`, `ClayMenuBar`, `showClayCommandPalette` |
-| Wayfinding | `ClayBreadcrumb`, `ClayPagination`, `ClayPageDots`, `ClayScrollArea` |
-| Your own parts | `ClaySurface`, `ClayFace`, `ClayWell`, `AnimatedClaySurface`, `ClaySpacing`, `ClayMetrics` |
+**Checking it.** Pump a page in your palette, by day and by night, and look at it: the words, the chosen rows and the
+tags. ui_core_test's `DesignToneCheck` tells whether status tones stand apart; clay_ui's own suite runs it over Clay's
+palette and five more built this way, which the [docs
+site](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/) gives as code to copy (mint, sky, butter,
+peach and lavender).
 
 ## Make it yours
 
-`ClayTheme.of(context)` returns the `ClayThemeData` in scope. Clay comes in six palettes, each designed by day and
-by night: `clay` (the default), `mint`, `sky`, `butter`, `peach` and `lavender` (`ClayThemeData.palettes`, or
-`ClayThemeData.preset('mint', Brightness.light)`). `ClayThemeData.from(accent: color)` takes a brand colour: it picks
-the accent's readable words and keeps the text and focus colours at AA contrast. Every part takes a `style:` over its
-part theme in `ClayThemeData`, and `ClaySurface` with `ClayFace` draws your own parts in the same clay.
+Every value Clay draws is open. The theme carries the look's signature, each part's theme slot and `style:` carry
+the rest, and a widget goes wherever words do. Left alone, Clay draws as it always has.
 
-### Shapes
+- **Light and dark.** `ClayApp(brightness:)` left null follows the device; `Brightness.light` or `Brightness.dark`
+  pins it. A change of brightness or palette moves across, as a Material app's theme change does.
+- **A palette with your own settings.** `ClayApp(density:)` stands beside `palette` over the themes by day and by
+  night; a `theme` or `darkTheme` you give is used as it is, the one you leave out being the palette's. The window's
+  width changes neither: the parts follow it themselves.
+- **Density.** `ClayDensity.standard` (the look's own, the tallest controls), `.comfortable` (one step in) and
+  `.compact` (two steps in); left null, a palette's theme follows the platform, not the window's width: compact on
+  macOS, Windows and Linux (a browser on one included), standard on Android and iOS.
+- **Corners and depth.** `ClayThemeData.shapeScheme` is the one source of Clay's corners and relief, drawn as given:
+  bars take the extra small step (6), a checkbox and a tag the small (9), controls the medium (16), groups, cards and
+  menus the large (24), dialogs and sheets the extra large (32). Its corner `style` cuts every piece of clay: Clay's
+  continuous corner, or `RawCornerStyle.round`, `.bevel`, `.notch`, `.step` or `.concave`; balls, pills, the dock's
+  destinations and anything round end to end stay round whatever the style. `depth` (1) scales how far a part stands
+  above the ground and how far a press sinks it. A style's `corners` takes a step per corner (square included), its
+  `shape` is drawn as given, and `ClayCornerClip` cuts what you put inside a slab or a well to the same outline.
+- **Relief.** `relief: ClayRelief(light:, shade:, shadow:, softness:)`, each a factor of Clay's own (1): the light
+  inside a part's lit edge, the shade inside its far edge, the shadow it casts and how soft all three fall.
+- **Sheen.** `sheen: ClaySheen.satin` (Clay's soft light, the default), `.matte` (chalky: the light spreads wide
+  and dim) or `.gloss` (glazed: a bright streak across the lit side; `ClaySheen(kind:, strength:)` sets how bright).
+- **Shadow tint.** `shadowTint: ClayShadowTint.ofFill` (each shadow in its part's own hue, the default), `.neutral`
+  (a grey as deep) or `ClayShadowTint.color(color)`.
+- **Light.** `light: ClayLight.topStart` (the default, mirrored right to left), `.top` (straight down: the lit band
+  runs along the top) or `.topEnd`.
+- **Press.** `press: ClayPress.sink` (a pressed part sinks into the ground and dents, the default), `.squash` (it
+  shrinks a little where it stands) or `.none` (only its colours answer).
+- **Edge.** `edge:` a `BorderSide` drawn inside every piece of clay; none by default, as Clay draws no lines.
+- **Colours.** Every colour is `ClayColors`'s, drawn as given. Clay's own palettes also set a few tones for what
+  they sit on (`chosenInkSecondary`, `risenInkSecondary`, `inkQuiet`, `wellAccentInk`, `tagInks`); a palette of
+  your own takes its base colours for them unless you give them, and a `copyWith` that changes what they sit on lets
+  them go.
+- **Typeface.** `typeface:` on `ClayThemeData` (and `ClayThemeData.from`, `.clay`, `.light` and `.dark`) takes ui_core's
+  `RawTypeface(family:, package:, fallback:, capHeight:)`; `ClayThemeData.rubik` is the look's own. Give the family's
+  `capHeight` (its capitals as a share of its size) so labels stay centred on their pills; left null, ui_core's table of
+  known families gives it, else Rubik's.
+- **Glyphs.** `glyphs:` holds every glyph the parts draw by role: back, close, the chevrons, check, search, clear,
+  calendar, the sort arrows, a notice's tone, and Clay's own `ClayGlyph` roles (pull, date range, attach, file, image,
+  empty, offline). `ClayThemeData.lucide` is the default; `ClayThemeData.lucide.merge(RawGlyphs.icons({RawGlyph.close:
+  myClose}))` swaps one.
+- **Motion.** `motion: ClayMotion(press:, lift:, slide:, color:, panel:)`: how a press, a lift, a thumb or selection, a
+  change of colour and a panel move, each a `RawMotion` (`RawMotion.spring`, `.timed` or `.none`). `ClayMotion.off`
+  stills every part. Reduce Motion is honoured either way.
+- **Your own values.** `extensions: RawThemeExtensions([BrandGlow(...)])` carries an app's own typed values (a
+  `RawThemeExtension` each) beside the theme, blended with it on a change of brightness; read one with
+  `ClayTheme.of(context).extension<BrandGlow>()`.
 
-`ClayThemeData.shapeScheme` is the one source of Clay's corners and relief. Each part takes a step of it: bars and
-chart fills the extra-small, a checkbox and a tag the small, controls the medium, groups, cards and menus the large,
-dialogs and sheets the extra-large; balls, pills and the dock's places stay round. `depth` scales the relief: how far
-a part stands above the ground and how far a press sinks it. A theme opens only what keeps clay clay; a value past its
-band is held at the band's end (a debug build says so), and a corner style other than the continuous curve, or a
-stroke, is set aside.
+- **Words as widgets.** Every label, title and message takes a widget. A `Text` is drawn in Clay's type, centred on
+  its pill; any other widget (a `Row` with an icon, a `Text.rich`) is laid out as given, in the part's text style and
+  icon colour. Fields take `label:`, `hint:`, `helper:` and `error:` widgets beside their `labelText:`-style
+  strings; a data table's `cellBuilder:`, a table's `cellBuilder:` and a tree's `itemBuilder:` draw cells and items
+  as any widget. A screen reader reads a `Text`'s words; give any other widget the part's `semanticLabel` where it
+  has one.
+- **Tap targets.** `ClayThemeData(tapTargets:)`, 40 by 40 for a finger and 24 by 24 for a pointer by default.
+- **One part, or one subtree.** Every part takes a `style:` (`ClayStyle`) over its part theme in `ClayThemeData`;
+  `ClayTheme.of(context)` reads the theme in scope. A part's style reaches its clay: `shape`, `corners`, `side`, `depth`
+  (0 lies flat, 1 as drawn, below 0 a well) and `shadows` (cast in place of the clay's own). Every part reads the
+  `minimumSize`, `maximumSize`, `fixedSize`, `padding`, `textStyle` and `iconSize` it draws, a control's
+  `tapTargetSize` raises its target (never under 40), and the keys read `mouseCursor` and `alignment` too.
+  `ClayButton.styleFrom(fill:, foreground:, depth:, shadows:, shape:, ...)` makes a style from single values; its
+  colours hold in every state, as Clay answers a press with its relief. `ClaySurface` with `ClayFace` (and
+  `AnimatedClaySurface`, `ClayWell`) draws parts of your own in the same clay, under the theme's signature.
+- **Pages.** Under `ClayApp` every route takes Clay's page change, each platform's (the iOS swipe back included);
+  push a page of your own with `ClayPageRoute(builder:)`. Under a `MaterialApp`, give it `theme:
+  ThemeData(pageTransitionsTheme: PageTransitionsTheme(builders: clayPageTransitions))`.
 
-| Part | Default | Band |
-| --- | --- | --- |
-| Corner style | continuous | fixed |
-| `extraSmall` | 6 | 4–8 |
-| `small` | 9 | 6–12 |
-| `medium` | 16 | 12–20 |
-| `large` | 24 | 18–30 |
-| `extraLarge` | 32 | 24–40 |
-| `full` | stadium | fixed |
-| Stroke | none | none |
-| `depth` | 1 | 0.75–1.5 |
-| A part's own corners | its step | one step on every corner, never square |
+### Your style on every part
+
+One style through the theme: keys, fields and chips 40 high, switches 28 (their targets stay 40), every face cornered
+12 with a 2 px side. A fill inside a group, such as a segmented button's thumb, a switch's ball or a group's chosen
+row, keeps the group's corners less its inset.
 
 ```dart
-import 'package:clay_ui/clay_ui.dart';
-import 'package:material_ui/material_ui.dart';
+ClayThemeData ours(ClayThemeData base) {
+  ClayStyle style({double? height}) => ClayStyle(
+    shape: const WidgetStatePropertyAll(
+      RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+    ),
+    side: WidgetStatePropertyAll(BorderSide(color: base.colors.inkSecondary, width: 2)),
+    fixedSize: height == null ? null : WidgetStatePropertyAll(Size.fromHeight(height)),
+  );
+  return base.copyWith(
+    buttonStyle: style(height: 40),
+    filledButtonStyle: style(height: 40),
+    textFieldStyle: style(height: 40),
+    chipStyle: style(height: 40),
+    switchStyle: style(height: 28),
+    groupStyle: style(),
+  );
+}
 
-// A firmer clay: tighter corners, shallower relief.
-ClayThemeData firm(Brightness brightness) {
-  final theme = ClayThemeData.clay(brightness);
-  final shapes = theme.shapeScheme;
-  return theme.copyWith(
-    shapeScheme: shapes.copyWith(
-      corners: shapes.corners.copyWith(small: 7, medium: 12, large: 18, extraLarge: 24),
-      depth: 0.75,
+// ClayApp(theme: ours(ClayThemeData.light()), darkTheme: ours(ClayThemeData.dark()), home: ...)
+```
+
+One part, over its theme slot:
+
+```dart
+ClayButton(
+  onPressed: () {},
+  style: const ClayStyle(
+    fixedSize: WidgetStatePropertyAll(Size(160, 32)),
+    shape: WidgetStatePropertyAll(StadiumBorder()),
+  ),
+  child: const Text('Save'),
+)
+```
+
+It draws 32 high; its target stays 40.
+
+### Five presets
+
+Five starting points, written with the API above alone; the example app carries them in
+`example/lib/presets/clay_presets.dart`. Each is a style and its own colours by day and by night. The style is
+everything but the colours (corners, relief, sheen, light, press, type, density), so
+`toyStyle(ClayThemeData.from(accent: brand).colors)` puts Puffy toy in a brand's colours. Copy the one nearest your
+brand and change what you like.
+
+**Matte stone.** A calm tool: chalky matte pieces in a low relief with grey shadows, tighter corners, compact controls.
+
+```dart
+/// Matte stone: chalky matte pieces, a low relief with grey shadows,
+/// tighter corners and compact controls.
+ClayThemeData stoneStyle(ClayColors colors) => ClayThemeData(
+  colors: colors,
+  density: ClayDensity.compact,
+  shapeScheme: ClayThemeData.defaultShapeScheme.copyWith(
+    depth: 0.6,
+    corners: ClayThemeData.defaultShapeScheme.corners.scaled(0.8),
+  ),
+  sheen: ClaySheen.matte,
+  shadowTint: ClayShadowTint.neutral,
+  relief: const ClayRelief(light: 0.7, shade: 0.8, shadow: 0.7),
+);
+
+/// Matte stone's colours: a slate key on a warm grey stone ground, pieces a
+/// shade lighter.
+ClayColors stoneColors(Brightness brightness) {
+  final night = brightness == Brightness.dark;
+  return ClayThemeData.from(
+    accent: night ? const Color(0xFF8FA6BF) : const Color(0xFF4A6178),
+    brightness: brightness,
+  ).colors.copyWith(
+    ground: night ? const Color(0xFF1E1C1A) : const Color(0xFFE4E0D9),
+    groundShade: night ? const Color(0xFF080706) : const Color(0xFF6E655A),
+    clay: night ? const Color(0xFF2F2C29) : const Color(0xFFF1EEE9),
+    clayShade: night ? const Color(0xFF0C0B0A) : const Color(0xFF746A5E),
+    well: night ? const Color(0xFF161513) : const Color(0xFFD9D4CC),
+    ink: night ? const Color(0xFFF1EDE7) : const Color(0xFF2B2722),
+    inkSecondary: night ? const Color(0xFFBDB5AA) : const Color(0xFF5F5850),
+  );
+}
+```
+
+**Puffy toy.** A toy box: the roundest, deepest clay, a strong light and a soft shadow, keys that squash under a finger.
+
+```dart
+/// Puffy toy: the roundest and deepest clay with a strong light and a soft
+/// shadow, and keys that squash under a finger.
+ClayThemeData toyStyle(ClayColors colors) => ClayThemeData(
+  colors: colors,
+  shapeScheme: ClayThemeData.defaultShapeScheme.copyWith(
+    depth: 1.6,
+    corners: ClayThemeData.defaultShapeScheme.corners.scaled(1.5),
+  ),
+  relief: const ClayRelief(light: 1.25, shadow: 1.2, softness: 1.3),
+  press: ClayPress.squash,
+);
+
+/// Puffy toy's colours: a royal blue key on a sky ground.
+ClayColors toyColors(Brightness brightness) {
+  final night = brightness == Brightness.dark;
+  return ClayThemeData.from(
+    accent: night ? const Color(0xFF5C9BFF) : const Color(0xFF2A73F5),
+    brightness: brightness,
+  ).colors.copyWith(
+    ground: night ? const Color(0xFF0F1A2E) : const Color(0xFFE2EEFF),
+    groundShade: night ? const Color(0xFF03070F) : const Color(0xFF3A5A9A),
+    clay: night ? const Color(0xFF1F2E4C) : const Color(0xFFFCFDFF),
+    clayShade: night ? const Color(0xFF050B18) : const Color(0xFF4A6CB0),
+    well: night ? const Color(0xFF0A1424) : const Color(0xFFD3E3FA),
+  );
+}
+```
+
+**Studio lavender.** A design tool: light straight from the top, a lighter shadow, wider filled keys with tracked words.
+
+```dart
+/// Studio lavender: light falling straight from the top, a lighter shadow,
+/// wider filled keys with tracked words.
+ClayThemeData studioStyle(ClayColors colors) => ClayThemeData(
+  colors: colors,
+  light: ClayLight.top,
+  relief: const ClayRelief(shadow: 0.85),
+  filledButtonStyle: const ClayStyle(
+    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32)),
+    textStyle: WidgetStatePropertyAll(TextStyle(letterSpacing: 0.6)),
+  ),
+  buttonStyle: const ClayStyle(
+    textStyle: WidgetStatePropertyAll(TextStyle(letterSpacing: 0.6)),
+  ),
+);
+
+/// Studio lavender's colours: a lavender key on Clay's own ground.
+ClayColors studioColors(Brightness brightness) => ClayThemeData.from(
+  accent: const Color(0xFF8E7CF0),
+  brightness: brightness,
+).colors;
+```
+
+**Glossy candy.** A sweet shop: glazed pieces with a bright streak, shadows in the key's own hue, pill keys, a deeper
+relief.
+
+```dart
+/// Glossy candy: pieces glazed with a bright streak, shadows in the key's
+/// own hue (deepened), pill keys and a deeper relief.
+ClayThemeData candyStyle(ClayColors colors) => ClayThemeData(
+  colors: colors,
+  shapeScheme: ClayThemeData.defaultShapeScheme.copyWith(depth: 1.2),
+  sheen: const ClaySheen(kind: ClaySheenKind.gloss, strength: 1),
+  shadowTint: ClayShadowTint.color(
+    RawHct.fromColor(colors.accent)
+        .withTone(colors.brightness == Brightness.dark ? 19 : 42)
+        .toColor(),
+  ),
+  filledButtonStyle: const ClayStyle(
+    shape: WidgetStatePropertyAll(StadiumBorder()),
+  ),
+  buttonStyle: const ClayStyle(shape: WidgetStatePropertyAll(StadiumBorder())),
+);
+
+/// Glossy candy's colours: a strawberry key, sugar-pink pieces on a pale
+/// pink ground.
+ClayColors candyColors(Brightness brightness) {
+  final night = brightness == Brightness.dark;
+  return ClayThemeData.from(
+    accent: const Color(0xFFFF4F8B),
+    brightness: brightness,
+  ).colors.copyWith(
+    ground: night ? const Color(0xFF26101B) : const Color(0xFFFCEEF3),
+    groundShade: night ? const Color(0xFF0A0206) : const Color(0xFFA23A63),
+    clay: night ? const Color(0xFF45192E) : const Color(0xFFF8D3E1),
+    clayShade: night ? const Color(0xFF13040B) : const Color(0xFFB0436E),
+    well: night ? const Color(0xFF1D0913) : const Color(0xFFF5DCE6),
+  );
+}
+```
+
+**Paper cut.** Layers of card: a thin relief with crisp dark shadows, light from the top, small corners, a hairline
+round every piece, keys that stay put.
+
+```dart
+/// Paper cut: a thin relief with crisp dark shadows and light from the top,
+/// small even corners, a hairline round every piece in the ground's shade,
+/// and keys that stay put when pressed.
+ClayThemeData paperStyle(ClayColors colors) {
+  const own = ClayThemeData.defaultShapeScheme;
+  final night = colors.brightness == Brightness.dark;
+  return ClayThemeData(
+    colors: colors,
+    shapeScheme: own.copyWith(
+      depth: 0.4,
+      corners: own.corners.copyWith(
+        extraSmall: 4,
+        small: 6,
+        medium: 6,
+        large: 8,
+        extraLarge: 10,
+      ),
+    ),
+    light: ClayLight.top,
+    sheen: ClaySheen.matte,
+    shadowTint: ClayShadowTint.color(
+      Color.lerp(colors.groundShade, const Color(0xFF000000), 0.4)!,
+    ),
+    relief: const ClayRelief(softness: 0.45, shadow: 1.6),
+    press: ClayPress.none,
+    edge: BorderSide(
+      color: colors.groundShade.withValues(alpha: night ? 0.5 : 0.25),
     ),
   );
 }
 
-Widget host(BuildContext context, Widget? child) =>
-    ClayHost(theme: firm(Brightness.light), darkTheme: firm(Brightness.dark), child: child!);
+/// Paper cut's colours: a teal key, white card on a cream paper ground.
+ClayColors paperColors(Brightness brightness) {
+  final night = brightness == Brightness.dark;
+  return ClayThemeData.from(
+    accent: night ? const Color(0xFF4FC3B5) : const Color(0xFF1F8A7E),
+    brightness: brightness,
+  ).colors.copyWith(
+    ground: night ? const Color(0xFF1F1C17) : const Color(0xFFF4EEE1),
+    groundShade: night ? const Color(0xFF060504) : const Color(0xFF4A4234),
+    clay: night ? const Color(0xFF2D2922) : const Color(0xFFFFFEFA),
+    clayShade: night ? const Color(0xFF0A0907) : const Color(0xFF5E5546),
+    well: night ? const Color(0xFF18160F) : const Color(0xFFEAE2D1),
+    ink: night ? const Color(0xFFF4F0E8) : const Color(0xFF29251E),
+    inkSecondary: night ? const Color(0xFFBDB6A8) : const Color(0xFF5E574B),
+  );
+}
 ```
 
-A part can take its own corners from its style: a step of the theme's scale on every corner. Clay rounds evenly, so
-corners that differ (two diagonal cuts, one corner alone) are set aside, and a square step goes to the extra-small one;
-a debug build says so. A style's `shape` wins and is drawn as given.
+A preset in its own colours, and the same style in a brand's:
 
 ```dart
-import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
+final toy = ClayApp(
+  theme: toyStyle(toyColors(Brightness.light)),
+  darkTheme: toyStyle(toyColors(Brightness.dark)),
+  home: const ClayScreen(body: Text('Shelf')),
+);
 
-// A card a step rounder than its own, holding a pill key.
-Widget done(VoidCallback onDone) => ClayCard(
-  style: const ClayStyle(corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.extraLarge))),
-  child: ClayButton(
-    'Done',
-    onPressed: onDone,
-    style: const ClayStyle(corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.full))),
+final brand = ClayApp(
+  theme: toyStyle(
+    ClayThemeData.from(accent: const Color(0xFF2F9E8F)).colors,
   ),
+  darkTheme: toyStyle(
+    ClayThemeData.from(
+      accent: const Color(0xFF3FB8A6),
+      brightness: Brightness.dark,
+    ).colors,
+  ),
+  home: const ClayScreen(body: Text('Shelf')),
 );
 ```
 
-## Testing your app
+## Good to know
 
-Pump the app with `ClayHost` in its `builder:`, as the app has it, and `await clayLoadFonts()` in `setUpAll` so the
-words measure as on a device. Icon-only keys are found by their tooltip (`find.byTooltip('Back')`). A place in the
-dock, the rail or the sidebar is a tab with its place in the set: `find.bySemanticsLabel('Books\nTab 1 of 3')`.
+- **Imports.** `package:clay_ui/clay_ui.dart` holds every part and re-exports Flutter's widgets and ui_core
+  (`RawForm`, `RawFormField`, `RawNamedPalette`, `RawWidgetsLocalizations`, the `Raw*` parts), so a page of Clay's
+  parts needs no other import. material_ui and cupertino_ui come with it as dependencies (a field is Flutter's Material
+  text field underneath), not re-exported. Clay's parts draw
+  Lucide's glyphs; for the app's own icons (a destination's) add lucide_icons_flutter and pass `LucideIcons`.
+- **The app and the host.** `ClayApp` is the one mount: `ClayHost` (the theme for the brightness in force, the layer
+  toasts show in, which `showClayToast` needs, and the ground), Clay's page change, Clay's thin scroll bar on a
+  desktop (`ClayScrollBehavior`), the default text style, ui_core's words and the Material and Cupertino words a text
+  field's menu needs. An app that keeps `MaterialApp`, `CupertinoApp` or `WidgetsApp` puts `ClayHost` in its
+  `builder`, above the navigator, and gets the same Clay, the page change aside (see Pages). Call
+  `await clayLoadFonts()` after `WidgetsFlutterBinding.ensureInitialized()` and before `runApp` so the first frame is
+  set in Rubik, the bundled face.
+- **The shell.** `ClayScaffold` puts its destinations (`ClayDestination`s) in a floating dock along a phone's foot, a
+  rail from 600 wide (`ClayMetrics.railBreakpoint`) and a sidebar from 1024; pass the current one in `selectedIndex`
+  and change it in `onDestinationSelected`. `ClayScaffold.branches` keeps each destination's pages: a pushed page
+  stands beside the rail or the sidebar while the dock steps away, back pops it, and choosing the destination again
+  returns to its first page; the arrow keys move between destinations. Inside a branch, `Navigator.of(context)` is that
+  destination's own navigator, so `popUntil((route) => route.isFirst)` brings a page two deep back to its first page. An `action`, the app's one key, stands at the
+  dock's end and under the `brand` on a rail or a sidebar; the `brand` keeps its own size, so a rail (96 wide) shows a
+  mark alone and a sidebar (264) its name beside it. `package:clay_ui/clay_host.dart` holds `ClayAppShell`, a frame
+  round one page that a router or a preview chooses.
+- **Pages and rows.** A `ClayScreen` holds its body, its top bar and its `footer` to `maxWidth` from the start of the
+  page's column (`ClayMetrics.readingWidth`, 640, for a form or a record), so the bar's actions end where the fields
+  do. A `ClayGroup` of `ClayListTile`s stands on one slab of clay, each pushing its own page; `selected: true` marks
+  the row whose book is open beside the list, and a tile's `trailing` holds a tag or a control that keeps its own tap.
+  A tag's four tones (`neutral`, `accent`, `success`, `danger`) stand apart by colour in every palette, by day and by
+  night, as well as by their words. An icon tile with no tint of its own (the shell's brand mark, a row's `leading`)
+  takes the palette's own pastel, so it follows the palette a reader chooses. A pushed page's top bar takes its way
+  back from `ClayTopBar.autoLeading`: a back ball on a page, a close ball on a sheet. A list with nothing in it shows a
+  `ClayStateView(state: ClayState.empty, ...)` in its place. A page with two keys (Edit and Delete) stacks them the
+  page's width under 600 (`ClayMetrics.railBreakpoint`) and sets them side by side from there, as the example's book
+  page does.
+- **Row actions.** A `ClaySwipeRow` round a tile in the same group holds its actions behind it, the slab clipping the
+  open row at its round outline; confirm a delete in a dialog. A pointer drags the row open as a finger swipes it, but
+  nothing on screen says it slides, so on a desktop give the row a visible action for the same command too: a trailing
+  menu or key (the example's open book also has Delete in its bar).
+- **Forms.** `ClayForm` is ui_core's `RawForm`. `ClayTextField` is not a form field itself: wrap it in a
+  `RawFormField` under a `ClayForm` and its `validator` and `onSaved` take part when the form's `submit()` checks and
+  saves the fields and when its `reset()` puts them back; a failed submit shows every error, focuses the first and
+  rechecks each as it is put right. `reset()` takes the errors away and restores each field's `initialValue` but
+  leaves a controller's text, so clear the controllers after it. `ClaySelect`, `ClayDatePicker`,
+  `ClaySegmentedButton`, `ClayRadioGroup`, `ClayCheckbox`, `ClaySwitch` and `ClaySlider` keep their own value: they
+  take a value and `onChanged` from the app's state, and the app puts them back itself. Or check the answers on save
+  without a form: each problem to its field's `errorText`, in words, and the focus to the first. Fields stand in a
+  `Column` with `ClaySpacing.large` between them and take the column's width; a control that is not a field (a
+  segmented button, a slider, a switch) takes its label and help from a `ClayFormField`, its words starting where a
+  field's do (a yes-or-no answer may instead stand as a `ClayListTile` in a `ClayGroup`, the switch its `trailing` and
+  `toggled:` set, so the whole row turns it, as the example's form does); a segmented button takes `expanded: true` to stand as wide as the fields. On a page with no text field,
+  such as Settings, give each `ClayFormField` `inset: false`, so its label starts at its control's edge rather than
+  where a field's words would. A slider says its value as a percentage unless given a `semanticFormatterCallback`. The
+  page's one coral key stands in `ClayScreen.footer`: across a phone's foot, the page's width, in the thumb's reach;
+  from 600 wide as wide as its words at the start of the page's column, right under the form's last field, and at the
+  window's foot once the form is taller than the window.
+- **Dates.** A `ClayDatePicker` with a null `value` is an optional date; a chosen day prints in the app's locale (Oct
+  2, 2026 in English, 2 Oct 2026 with `Locale('en', 'GB')` in `supportedLocales`), as
+  `RawWidgetsLocalizations.of(context).formatMediumDate(day)` writes it elsewhere on the page.
+- **Dialogs and toasts.** `showClayDialog` returns what each `ClayDialogAction` pops with; Escape, a tap beside it or
+  system back give null. A destructive action takes the danger red (`isDestructiveAction`). `showClayToast` says what
+  happened, with a way back (`actionLabel`, `onAction`) where there is one. It stands 4 seconds, 10 with an action
+  (time to reach its key), and `persist: true` keeps it until it is dismissed; `duration:` sets another time.
+  `ClayDialog(icon:)` sets a glyph over the title.
+- **Icons are widgets.** A destination's `icon` and `selectedIcon`, a toolbar key's, a toggle's, a swipe action's, a
+  tag's, a banner's, a status view's, a sheet action's, a menu item's and a command's icon, and a tree's `iconOf`, take
+  a widget (`Icon(LucideIcons.sun)`, an image, a mark of the app's own), drawn at the part's icon size in its ink.
+  Labels and titles stay `String`s: Clay centres them on their capitals in its own face (`RawCapCenter`).
+- **Keyboard and focus.** Keyboard focus brings a 2 px rim of the focus colour up inside a part's own edge. Tab
+  reaches each control; a radio group, a segmented button and a one-choice toggle group are one Tab stop whose arrows
+  choose. A screen reader hears a checkbox, a radio and a switch as one, with its state, and a selected toggle as a
+  selected button. A tooltip shows on focus as on a pointer's rest.
+- **Touch and motion.** Every target is at least 40 dp, ui_core's floor, for a finger and a pointer. Dialogs, sheets,
+  tabs, toasts and the navigation respect reduced motion. The soft shading is drawn from small masks blurred once and
+  cached, so scrolling and pressing never blur anew.
+- **Contrast and text size.** Words read clearly on every surface by day and by night, and scale with the platform's text size.
+- **Languages and right to left.** The light falls from the top start corner in either direction. Give `ClayApp`
+  `supportedLocales: RawWidgetsLocalizations.supportedLocales`: the controls' own words come in ui_core's 30
+  languages, a right-to-left language lays out from the right, and figures write the reader's digits, Arabic-Indic in
+  Arabic. A text field's menu (Copy, Paste) is in English; for it in the reader's language, add material_ui's
+  `GlobalMaterialLocalizations.delegates` to `localizationsDelegates`, so no `flutter_localizations` is needed.
+- **Testing.** Pump the page in a `ClayApp(home: ...)` (or under `ClayHost` in another app's `builder`) and `await
+  clayLoadFonts()` in `setUpAll`. Icon-only keys
+  are found by their tooltip (`find.byTooltip('Back')`), a destination as a tab in its set
+  (`find.bySemanticsLabel('Books\nTab 1 of 3')`). The default 800 by 600 test surface is rail width and a page's body
+  scrolls, so `ensureVisible` a key before tapping it.
 
-## Hosting one page
+## Platforms and requirements
 
-`package:clay_ui/clay_host.dart` holds `ClayAppShell`, `ClayTab` and `ClayShellAction`: a host's frame round one
-page that something else chooses, a router's or a preview's. An app that keeps its own places builds on
-`ClayScaffold.branches`.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. clay_ui depends on ui_core ^1.0.1
+and re-exports it, so `RawForm`, `RawWidgetsLocalizations`, `RawNamedPalette` and the `Raw*` parts come with the one
+import; it builds on material_ui, cupertino_ui and lucide_icons_flutter.
 
-## Performance
+## Licence and notices
 
-Clay's soft shading is drawn from small masks blurred once and cached, then painted as nine-slices: scrolling and
-pressing never blur anything anew.
-
-## Platforms
-
-Clay supports Android, iOS, web, macOS, Windows and Linux.
-
-## Accessibility
-
-Text meets WCAG AA contrast on every surface by day and by night. Touch targets are at least 40 dp, ui_core's touch
-floor, for a finger and a pointer alike. Keyboard focus brings a 2 px rim of the focus colour up inside a part's own
-edge. Tab reaches each control; the arrow keys move within tabs, the navigation's places and open lists. A radio group,
-a segmented button and a one-choice toggle group are Flutter's `RadioGroup`, each choice a `RawRadio`: one Tab stop,
-on the choice, whose arrows choose as they move. A screen reader hears each checkbox, radio and switch as one, with its
-state, and never as a button; a toggle button (a selected icon button, a filter chip) is a button that is selected, as
-Flutter's `IconButton(isSelected:)` is. A tooltip shows on the keys' focus as on a pointer's rest. Text scales with
-the platform setting. Dialogs, sheets, tabs, toasts and the navigation respect reduced motion.
-
-## Right to left and languages
-
-Controls follow the ambient `Directionality`, and the light falls from the top-leading corner in either direction.
-The controls' own words (a field's Clear, a dialog's Cancel, how many fields need attention) come in 30 languages from
-`RawWidgetsLocalizations.delegate`; `DefaultRawWidgetsLocalizations.delegate` is English alone. Give the app this
-whole list, as the Mount snippet does:
-
-```dart
-MaterialApp(
-  localizationsDelegates: const [
-    RawWidgetsLocalizations.delegate, // Clay's own words
-    ...GlobalMaterialLocalizations.delegates, // Material's, Cupertino's and the widgets'
-  ],
-  supportedLocales: RawWidgetsLocalizations.supportedLocales,
-  builder: (context, child) => ClayHost(child: child!),
-)
-```
-
-`GlobalMaterialLocalizations` comes from `material_ui`, which brings Flutter's translations with it: an app on
-material_ui needs no `flutter_localizations` dependency. The example lists the same delegates. Use `clayPlural` for
-phrases that depend on a count. Figures follow the locale: dates, times, the number field, the
-charts' scales, readouts and shares, and a meter's percentage write the reader's digits, Arabic-Indic in Arabic.
-
-## Requirements
-
-Flutter 3.47 or later (Dart 3.13). The package depends on ui_core ^0.8.8 and re-exports it.
-
-## Licence
-
-The package uses the BSD 3-Clause License. Rubik uses the SIL Open Font License 1.1. Lucide icons use the ISC and MIT
-licenses. Full notices are in `THIRD_PARTY_NOTICES/`.
+The package uses the BSD 3-Clause License. Rubik uses the SIL Open Font License 1.1. Lucide icons use the ISC license
+(with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are in `THIRD_PARTY_NOTICES/`.

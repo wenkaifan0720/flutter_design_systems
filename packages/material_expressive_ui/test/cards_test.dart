@@ -2,14 +2,12 @@
 /// nesting.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'support/brand_shapes.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -240,7 +238,10 @@ void main() {
               child: Column(
                 children: <Widget>[
                   const Expanded(child: Text('Tide')),
-                  ExpressiveFilledButton('Save', onPressed: () => saves++),
+                  ExpressiveFilledButton(
+                    child: const Text('Save'),
+                    onPressed: () => saves++,
+                  ),
                 ],
               ),
             ),
@@ -267,7 +268,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('a card may hold a card, never three deep', (tester) async {
+    testWidgets('cards nest as deep as an app puts them', (tester) async {
       await tester.pumpWidget(
         _app(
           const ExpressiveCard(child: ExpressiveCard.outlined(child: _body)),
@@ -281,17 +282,10 @@ void main() {
           ),
         ),
       );
-      expect(
-        tester.takeException(),
-        isA<FlutterError>().having(
-          (e) => e.message,
-          'message',
-          contains('nested 3 deep'),
-        ),
-      );
+      expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a card around one field is a defect', (tester) async {
+    testWidgets('a card may hold a single field', (tester) async {
       await tester.pumpWidget(
         _app(
           const SizedBox(
@@ -302,14 +296,7 @@ void main() {
           ),
         ),
       );
-      expect(
-        tester.takeException(),
-        isA<FlutterError>().having(
-          (e) => e.message,
-          'message',
-          contains('holds a single ExpressiveTextField'),
-        ),
-      );
+      expect(tester.takeException(), isNull);
     });
   });
 }

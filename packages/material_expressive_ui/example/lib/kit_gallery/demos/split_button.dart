@@ -3,7 +3,6 @@
 /// and the disabled state.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';
@@ -53,7 +52,8 @@ Widget Function(BuildContext, VoidCallback) _menu(List<String> items) =>
     (context, close) => ExpressiveMenuSurface(
       groups: <ExpressiveMenuGroup>[
         ExpressiveMenuGroup(<ExpressiveMenuEntry>[
-          for (final item in items) ExpressiveMenuItem(item, onPressed: close),
+          for (final item in items)
+            ExpressiveMenuItem(Text(item), onPressed: close),
         ]),
       ],
     );
@@ -67,30 +67,30 @@ class _Styles extends StatelessWidget {
     children: <Widget>[
       _wrap(<Widget>[
         ExpressiveSplitButton(
-          'Send',
-          icon: ExpressiveSymbols.send,
+          Text('Send'),
+          icon: Icon(ExpressiveSymbols.send),
           onPressed: _noop,
           menu: _menu(const <String>['Schedule send', 'Send without sound']),
           menuLabel: 'Send options',
         ),
         ExpressiveSplitButton(
-          'Save draft',
+          Text('Save draft'),
           kind: ExpressiveSplitButtonKind.tonal,
           onPressed: _noop,
           menu: _menu(const <String>['Save as template', 'Discard']),
           menuLabel: 'Draft options',
         ),
         ExpressiveSplitButton(
-          'Export',
-          icon: ExpressiveSymbols.download,
+          Text('Export'),
+          icon: Icon(ExpressiveSymbols.download),
           kind: ExpressiveSplitButtonKind.outlined,
           onPressed: _noop,
           menu: _menu(const <String>['PDF', 'CSV', 'Image']),
           menuLabel: 'Export formats',
         ),
         ExpressiveSplitButton(
-          'Reply',
-          icon: ExpressiveSymbols.reply,
+          Text('Reply'),
+          icon: Icon(ExpressiveSymbols.reply),
           kind: ExpressiveSplitButtonKind.elevated,
           onPressed: _noop,
           menu: _menu(const <String>['Reply all', 'Forward']),
@@ -116,7 +116,7 @@ class _Sizes extends StatelessWidget {
     children: <Widget>[
       _wrap(<Widget>[
         ExpressiveSplitButton(
-          'Share',
+          Text('Share'),
           size: ExpressiveSplitButtonSize.extraSmall,
           kind: ExpressiveSplitButtonKind.tonal,
           onPressed: _noop,
@@ -124,14 +124,14 @@ class _Sizes extends StatelessWidget {
           menuLabel: 'Share options',
         ),
         ExpressiveSplitButton(
-          'Share',
+          Text('Share'),
           kind: ExpressiveSplitButtonKind.tonal,
           onPressed: _noop,
           menu: _share,
           menuLabel: 'Share options',
         ),
         ExpressiveSplitButton(
-          'Share',
+          Text('Share'),
           size: ExpressiveSplitButtonSize.medium,
           kind: ExpressiveSplitButtonKind.tonal,
           onPressed: _noop,
@@ -158,7 +158,7 @@ class _Hero extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             ExpressiveSplitButton(
-              'Post',
+              Text('Post'),
               size: ExpressiveSplitButtonSize.large,
               onPressed: _noop,
               menu: _menu(const <String>['Schedule post', 'Save as draft']),
@@ -166,7 +166,7 @@ class _Hero extends StatelessWidget {
             ),
             const SizedBox(height: kitGap),
             ExpressiveSplitButton(
-              'Go',
+              Text('Go'),
               size: ExpressiveSplitButtonSize.extraLarge,
               onPressed: _noop,
               menu: _menu(const <String>['Go later', 'Go with a friend']),
@@ -190,14 +190,14 @@ class _Open extends StatelessWidget {
     children: <Widget>[
       _wrap(<Widget>[
         ExpressiveSplitButton(
-          'Add to cart',
-          icon: ExpressiveSymbols.addShoppingCart,
+          Text('Add to cart'),
+          icon: Icon(ExpressiveSymbols.addShoppingCart),
           menuOpen: true,
           onMenuOpenChanged: (_) {},
           onPressed: _noop,
         ),
         ExpressiveSplitButton(
-          'Filters',
+          Text('Filters'),
           kind: ExpressiveSplitButtonKind.outlined,
           menuOpen: true,
           onMenuOpenChanged: (_) {},
@@ -216,9 +216,9 @@ class _Disabled extends StatelessWidget {
     'Disabled',
     children: <Widget>[
       _wrap(const <Widget>[
-        ExpressiveSplitButton('Send', onPressed: null),
+        ExpressiveSplitButton(Text('Send'), onPressed: null),
         ExpressiveSplitButton(
-          'Send',
+          Text('Send'),
           kind: ExpressiveSplitButtonKind.outlined,
           onPressed: null,
         ),
@@ -230,8 +230,8 @@ class _Disabled extends StatelessWidget {
 /// Send, with its options behind the chevron.
 Widget kitSpecimenSplitButtonSend() => Center(
   child: ExpressiveSplitButton(
-    'Send',
-    icon: ExpressiveSymbols.send,
+    Text('Send'),
+    icon: Icon(ExpressiveSymbols.send),
     onPressed: _noop,
     menu: _menu(const <String>['Schedule send', 'Send without sound']),
     menuLabel: 'Send options',

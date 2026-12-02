@@ -8,7 +8,6 @@
 library;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -67,15 +66,24 @@ class _KitHabitsAppState extends State<KitHabitsApp> {
     },
     destinations: [
       (
-        item: MinimalNavItem(LucideIcons.calendarCheck, ar('Today', 'اليوم')),
+        item: MinimalNavItem(
+          Icon(LucideIcons.calendarCheck),
+          ar('Today', 'اليوم'),
+        ),
         root: (_) => _TodayRoot(habits: _habits, opening: widget.screen),
       ),
       (
-        item: MinimalNavItem(LucideIcons.listChecks, ar('Habits', 'العادات')),
+        item: MinimalNavItem(
+          Icon(LucideIcons.listChecks),
+          ar('Habits', 'العادات'),
+        ),
         root: (_) => _AllHabits(habits: _habits),
       ),
       (
-        item: MinimalNavItem(LucideIcons.settings, ar('Settings', 'الإعدادات')),
+        item: MinimalNavItem(
+          Icon(LucideIcons.settings),
+          ar('Settings', 'الإعدادات'),
+        ),
         root: (_) => _Settings(habits: _habits),
       ),
     ],
@@ -91,7 +99,7 @@ void _newHabit(BuildContext context, KitHabits habits) {
     onCreated: (message, undo) => showMinimalSnackBar(
       context,
       message,
-      icon: LucideIcons.check,
+      icon: Icon(LucideIcons.check),
       actionLabel: undo == null ? null : ar('Undo', 'تراجع'),
       onAction: undo,
     ),
@@ -115,7 +123,7 @@ void _open(
 }) {
   final navigator = Navigator.of(context);
   navigator.push(
-    MaterialPageRoute<void>(
+    MinimalPageRoute<void>(
       builder: (_) => KitHabitPage(
         habits: habits,
         id: habit.id,
@@ -243,7 +251,7 @@ class _AllHabits extends StatelessWidget {
         subtitle: '${habits.habits.length}',
         actions: [
           MinimalIconButton(
-            LucideIcons.plus,
+            Icon(LucideIcons.plus),
             semanticLabel: ar('New habit', 'عادة جديدة'),
             variant: MinimalIconButtonVariant.primary,
             onPressed: () => _newHabit(context, habits),
@@ -262,13 +270,15 @@ class _AllHabits extends StatelessWidget {
                   vertical: MinimalSpacing.s48,
                 ),
                 child: MinimalEmptyState(
-                  icon: LucideIcons.listChecks,
-                  title: ar('No habits yet', 'لا عادات بعد'),
-                  body: ar(
-                    'Start with one small thing you want to do every day.',
-                    'ابدأ بشيء صغير تريد فعله كل يوم.',
+                  icon: Icon(LucideIcons.listChecks),
+                  title: Text(ar('No habits yet', 'لا عادات بعد')),
+                  body: Text(
+                    ar(
+                      'Start with one small thing you want to do every day.',
+                      'ابدأ بشيء صغير تريد فعله كل يوم.',
+                    ),
                   ),
-                  actionLabel: ar('New habit', 'عادة جديدة'),
+                  actionLabel: Text(ar('New habit', 'عادة جديدة')),
                   onAction: () => _newHabit(context, habits),
                 ),
               ),
@@ -276,8 +286,9 @@ class _AllHabits extends StatelessWidget {
               if (habits.habits.any((h) => h.group == group)) ...[
                 MinimalSectionHeader(
                   group,
-                  count:
-                      '${habits.habits.where((h) => h.group == group).length}',
+                  count: Text(
+                    '${habits.habits.where((h) => h.group == group).length}',
+                  ),
                 ),
                 MinimalListSection(
                   children: [
@@ -285,11 +296,15 @@ class _AllHabits extends StatelessWidget {
                       (h) => h.group == group,
                     ))
                       MinimalListTile(
-                        title: habit.name,
-                        subtitle: [
-                          habit.paused ? ar('Paused', 'متوقفة') : habit.repeat,
-                          if (habit.reminder != null) habit.reminder!,
-                        ].join(' · '),
+                        title: Text(habit.name),
+                        subtitle: Text(
+                          [
+                            habit.paused
+                                ? ar('Paused', 'متوقفة')
+                                : habit.repeat,
+                            if (habit.reminder != null) habit.reminder!,
+                          ].join(' · '),
+                        ),
                         muted: habit.paused,
                         chevron: true,
                         onTap: () => _open(
@@ -342,7 +357,7 @@ class _SettingsState extends State<_Settings> {
       kIsWeb
           ? ar('Download started: $filename', 'بدأ تنزيل $filename')
           : ar('Habits copied as CSV', 'نُسخت العادات بصيغة CSV'),
-      icon: kIsWeb ? LucideIcons.download : LucideIcons.copy,
+      icon: Icon(kIsWeb ? LucideIcons.download : LucideIcons.copy),
     );
   }
 
@@ -352,13 +367,15 @@ class _SettingsState extends State<_Settings> {
           context,
           isAlert: true,
           builder: (_) => MinimalDialog(
-            title: ar('Erase every habit?', 'أتمحو كل العادات؟'),
-            message: ar(
-              'Today and Habits empty, and their records go with them.',
-              'تفرغ «اليوم» و«العادات»، وتذهب سجلاتها معها.',
+            title: Text(ar('Erase every habit?', 'أتمحو كل العادات؟')),
+            message: Text(
+              ar(
+                'Today and Habits empty, and their records go with them.',
+                'تفرغ «اليوم» و«العادات»، وتذهب سجلاتها معها.',
+              ),
             ),
-            confirmLabel: ar('Erase', 'امحُ'),
-            cancelLabel: ar('Keep', 'أبقِها'),
+            confirmLabel: Text(ar('Erase', 'امحُ')),
+            cancelLabel: Text(ar('Keep', 'أبقِها')),
             destructive: true,
           ),
         ) ??
@@ -368,7 +385,7 @@ class _SettingsState extends State<_Settings> {
     showMinimalSnackBar(
       context,
       ar('Every habit erased', 'مُحيت كل العادات'),
-      icon: LucideIcons.trash2,
+      icon: Icon(LucideIcons.trash2),
       actionLabel: ar('Undo', 'تراجع'),
       onAction: undo,
     );
@@ -389,38 +406,40 @@ class _SettingsState extends State<_Settings> {
     children: [
       MinimalFormSection(
         title: ar('Reminders', 'التذكيرات'),
-        footer: ar(
-          'Each habit reminds you at its own time.',
-          'تذكّرك كل عادة في وقتها.',
+        footer: Text(
+          ar(
+            'Each habit reminds you at its own time.',
+            'تذكّرك كل عادة في وقتها.',
+          ),
         ),
         children: [
           MinimalFormRow(
-            label: ar('Remind me', 'ذكّرني'),
-            icon: LucideIcons.bell,
+            label: Text(ar('Remind me', 'ذكّرني')),
+            icon: Icon(LucideIcons.bell),
             trailing: MinimalSwitch(
               value: _reminders,
-              label: ar('Remind me', 'ذكّرني'),
+              label: Text(ar('Remind me', 'ذكّرني')),
               onChanged: (on) => setState(() => _reminders = on),
             ),
           ),
           MinimalFormRow(
-            label: ar('Sunday summary', 'ملخص الأحد'),
-            icon: LucideIcons.mail,
+            label: Text(ar('Sunday summary', 'ملخص الأحد')),
+            icon: Icon(LucideIcons.mail),
             trailing: MinimalSwitch(
               value: _summary,
-              label: ar('Sunday summary', 'ملخص الأحد'),
+              label: Text(ar('Sunday summary', 'ملخص الأحد')),
               onChanged: (on) => setState(() => _summary = on),
             ),
           ),
         ],
       ),
-      const MinimalGap(MinimalSpacing.s24),
+      const SizedBox.square(dimension: MinimalSpacing.s24),
       MinimalFormSection(
         title: ar('Week', 'الأسبوع'),
         children: [
           MinimalFormRow(
-            label: ar('Starts on', 'يبدأ في'),
-            icon: LucideIcons.calendar,
+            label: Text(ar('Starts on', 'يبدأ في')),
+            icon: Icon(LucideIcons.calendar),
             // At least 176 wide, and as wide as its words at large text.
             trailing: ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 176),
@@ -429,11 +448,11 @@ class _SettingsState extends State<_Settings> {
                 segments: [
                   MinimalButtonSegment(
                     ar('Monday', 'الاثنين'),
-                    ar('Monday', 'الاثنين'),
+                    Text(ar('Monday', 'الاثنين')),
                   ),
                   MinimalButtonSegment(
                     ar('Sunday', 'الأحد'),
-                    ar('Sunday', 'الأحد'),
+                    Text(ar('Sunday', 'الأحد')),
                   ),
                 ],
                 value: _weekStarts,
@@ -445,28 +464,30 @@ class _SettingsState extends State<_Settings> {
           ),
         ],
       ),
-      const MinimalGap(MinimalSpacing.s24),
+      const SizedBox.square(dimension: MinimalSpacing.s24),
       MinimalFormSection(
         title: ar('Data', 'البيانات'),
         children: [
           MinimalFormRow(
-            label: kIsWeb
-                ? ar('Export as CSV', 'تصدير بصيغة CSV')
-                : ar('Copy as CSV', 'نسخ بصيغة CSV'),
-            icon: kIsWeb ? LucideIcons.download : LucideIcons.copy,
+            label: Text(
+              kIsWeb
+                  ? ar('Export as CSV', 'تصدير بصيغة CSV')
+                  : ar('Copy as CSV', 'نسخ بصيغة CSV'),
+            ),
+            icon: Icon(kIsWeb ? LucideIcons.download : LucideIcons.copy),
             onPressed: _export,
           ),
         ],
       ),
       // The one destructive act: quiet, last, after space; its dialog
       // carries the solid button. Its row stands on the sections' edge.
-      const MinimalGap(MinimalSpacing.s48),
+      const SizedBox.square(dimension: MinimalSpacing.s48),
       MinimalListSection(
         gutter: false,
         children: [
           MinimalListTile(
-            title: ar('Erase every habit', 'امحُ كل العادات'),
-            icon: LucideIcons.trash2,
+            title: Text(ar('Erase every habit', 'امحُ كل العادات')),
+            icon: Icon(LucideIcons.trash2),
             destructive: true,
             onTap: _erase,
           ),

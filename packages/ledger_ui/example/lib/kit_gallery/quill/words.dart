@@ -5,9 +5,9 @@
 /// right inside the words, as a Hebrew ledger writes them.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
+import '../kit_format.dart';
 import '../kit.dart';
 
 /// A figure in words: a masked number's dots, a sign, a currency, digits
@@ -33,13 +33,13 @@ extension QuillWords on BuildContext {
   /// A day as a seal stamps it: "Oct 28", or "28 באוק׳".
   String sayDate(DateTime d) => quillHebrew
       ? '${d.day} ב${_heMonthsShort[d.month - 1]}'
-      : LedgerFormat.date(d);
+      : KitFormat.date(d);
 
   /// A day in full over a page: "Wednesday, October 28", or
   /// "יום רביעי, 28 באוקטובר".
   String sayToday(DateTime d) => quillHebrew
       ? '${_heWeekdays[d.weekday % 7]}, ${d.day} ב${_heMonths[d.month - 1]}'
-      : LedgerFormat.today(d);
+      : KitFormat.today(d);
 
   /// An entry's time: "8:12 AM", or "08:12" (Hebrew keeps the 24 hours).
   String sayTime(KitTx tx) => quillHebrew

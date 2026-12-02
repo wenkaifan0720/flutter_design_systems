@@ -8,7 +8,6 @@
 /// is closed.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -28,8 +27,8 @@ Widget kitScreenNewHabitDemo(Brightness brightness) => MinimalPreview(
 );
 
 List<MinimalNavItem> get _tabs => [
-  MinimalNavItem(LucideIcons.calendarCheck, ar('Today', 'اليوم')),
-  MinimalNavItem(LucideIcons.listChecks, ar('Habits', 'العادات')),
-  MinimalNavItem(LucideIcons.activity, ar('Trends', 'الاتجاهات')),
-  MinimalNavItem(LucideIcons.settings, ar('Settings', 'الإعدادات')),
+  MinimalNavItem(Icon(LucideIcons.calendarCheck), ar('Today', 'اليوم')),
+  MinimalNavItem(Icon(LucideIcons.listChecks), ar('Habits', 'العادات')),
+  MinimalNavItem(Icon(LucideIcons.activity), ar('Trends', 'الاتجاهات')),
+  MinimalNavItem(Icon(LucideIcons.settings), ar('Settings', 'الإعدادات')),
 ];

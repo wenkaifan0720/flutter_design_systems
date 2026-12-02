@@ -2,7 +2,6 @@
 // it goes, as Fluent 2's menus and popovers do: it never lands in one frame.
 import 'package:fluent2_design_ui/fluent2_design_parts.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

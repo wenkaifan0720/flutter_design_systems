@@ -3,10 +3,9 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:sketch_ui/sketch_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../kit.dart';
 import 'messages.dart';
 import 'shelf.dart';
 
@@ -34,12 +33,12 @@ class ShelfSettings extends StatelessWidget {
                 SketchSegment(
                   value: ShelfAppearance.light,
                   label: l10n.day,
-                  icon: LucideIcons.sun,
+                  icon: SketchIcon(SketchIcons.sun),
                 ),
                 SketchSegment(
                   value: ShelfAppearance.dark,
                   label: l10n.night,
-                  icon: LucideIcons.moon,
+                  icon: SketchIcon(SketchIcons.moon),
                 ),
                 SketchSegment(
                   value: ShelfAppearance.system,
@@ -51,31 +50,25 @@ class ShelfSettings extends StatelessWidget {
                   prefs.update((p) => p.appearance = s.first),
             ),
           ),
-          gap,
-          SketchField(
-            labelText: l10n.ink,
-            child: Wrap(
-              spacing: SketchSpacing.small,
-              runSpacing: SketchSpacing.small,
-              children: [
-                for (final palette in SketchThemeData.palettes)
-                  SketchChip(
-                    label: l10n.palette(palette.id, palette.label),
-                    // A dot of the palette's ink, by day or by night.
-                    avatar: _Swatch(
-                      color:
-                          (theme.colors.brightness == Brightness.dark
-                                  ? palette.darkSwatches
-                                  : palette.swatches)
-                              .first,
-                    ),
-                    selected: prefs.palette == palette.id,
-                    onSelected: (_) =>
-                        prefs.update((p) => p.palette = palette.id),
-                  ),
-              ],
+          // The inks on offer, one choice to a screen reader, each by its
+          // name with its swatches after it.
+          if (kitPalettes.length > 1) ...[
+            gap,
+            SketchField(
+              labelText: l10n.ink,
+              child: SketchRadioGroup<RawNamedPalette>(
+                semanticLabel: l10n.ink,
+                options: kitPalettes,
+                groupValue: kitPalettes.firstWhere(
+                  (p) => p.id == prefs.palette,
+                  orElse: () => kitPalettes.first,
+                ),
+                labelOf: (p) => l10n.palette(p.id, p.label),
+                secondaryOf: (p) => SketchPaletteSwatch(palette: p),
+                onChanged: (p) => prefs.update((s) => s.palette = p.id),
+              ),
             ),
-          ),
+          ],
           gap,
           SketchField(
             labelText: l10n.density,
@@ -166,7 +159,7 @@ class ShelfSettings extends StatelessWidget {
           SketchSlider(
             semanticLabel: l10n.wobble,
             value: fx.line,
-            min: SketchEffects.leastWobble,
+            min: 0,
             max: 1,
             valueText: share,
             onChanged: (v) => tune(fx.copyWith(wobble: v)),
@@ -218,22 +211,22 @@ class ShelfSettings extends StatelessWidget {
       ),
     );
     final motion = SketchListGroup(
-      header: l10n.motion,
+      header: Text(l10n.motion),
       children: [
         SketchSwitchListTile(
-          leading: const Icon(LucideIcons.penLine),
+          leading: const SketchIcon(SketchIcons.penLine),
           title: Text(l10n.focusDrawsOn),
           value: fx.drawOn,
           onChanged: (v) => tune(fx.copyWith(drawOn: v)),
         ),
         SketchSwitchListTile(
-          leading: const Icon(LucideIcons.moveUp),
+          leading: const SketchIcon(SketchIcons.moveUp),
           title: Text(l10n.pagesTravel),
           value: fx.pageTravel,
           onChanged: (v) => tune(fx.copyWith(pageTravel: v)),
         ),
         SketchSwitchListTile(
-          leading: const Icon(LucideIcons.rotateCcw),
+          leading: const SketchIcon(SketchIcons.rotateCcw),
           title: Text(l10n.dialogsTiltIn),
           value: fx.tilt,
           onChanged: (v) => tune(fx.copyWith(tilt: v)),
@@ -241,23 +234,23 @@ class ShelfSettings extends StatelessWidget {
       ],
     );
     final reading = SketchListGroup(
-      header: l10n.reading,
+      header: Text(l10n.reading),
       children: [
         SketchSwitchListTile(
-          leading: const Icon(LucideIcons.bell),
+          leading: const SketchIcon(SketchIcons.bell),
           title: Text(l10n.eveningReminder),
           subtitle: Text(l10n.eveningReminderNote),
           value: prefs.reminder,
           onChanged: (v) => prefs.update((p) => p.reminder = v),
         ),
         SketchSwitchListTile(
-          leading: const Icon(LucideIcons.chartNoAxesColumn),
+          leading: const SketchIcon(SketchIcons.chartNoAxesColumn),
           title: Text(l10n.showProgress),
           value: prefs.showProgress,
           onChanged: (v) => prefs.update((p) => p.showProgress = v),
         ),
         SketchListTile(
-          leading: const Icon(LucideIcons.arrowUpDown),
+          leading: const SketchIcon(SketchIcons.arrowUpDown),
           title: Text(l10n.sortBooksBy),
           value: l10n.sortName(prefs.sort),
           onTap: () => frame.askSort(context),
@@ -292,15 +285,15 @@ class ShelfSettings extends StatelessWidget {
       ),
     );
     final about = SketchListGroup(
-      header: l10n.about,
+      header: Text(l10n.about),
       children: [
         SketchListTile(
-          leading: const Icon(LucideIcons.info),
+          leading: const SketchIcon(SketchIcons.info),
           title: Text(l10n.version),
           value: '0.1.0',
         ),
         SketchListTile(
-          leading: const Icon(LucideIcons.trash2),
+          leading: const SketchIcon(SketchIcons.trash2),
           title: Text(l10n.clearHistory),
           onTap: () => showSketchToast(context, l10n.historyCleared),
         ),
@@ -308,12 +301,12 @@ class ShelfSettings extends StatelessWidget {
     );
     final appearance = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [SketchSectionHeader(l10n.appearance), look],
+      children: [SketchSectionHeader(Text(l10n.appearance)), look],
     );
     final tuning = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SketchSectionHeader(l10n.effects),
+        SketchSectionHeader(Text(l10n.effects)),
         effects,
         const SizedBox(height: SketchSpacing.large),
         motion,
@@ -322,7 +315,7 @@ class ShelfSettings extends StatelessWidget {
     final below = [
       reading,
       shelfGroupGap,
-      SketchSectionHeader(l10n.goal),
+      SketchSectionHeader(Text(l10n.goal)),
       goal,
       shelfGroupGap,
       about,
@@ -392,19 +385,3 @@ const double _columnWidth = 720;
 const double _sideLeast = 440;
 const double _sideMost = 504;
 const double _sideGap = SketchSpacing.huge;
-
-// A palette's ink as a small drawn dot, before its name.
-class _Swatch extends StatelessWidget {
-  const _Swatch({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: 14,
-    child: SketchFrame(
-      seed: color.toARGB32(),
-      ink: SketchInk(round: true, fill: color, edge: color, stroke: 1.2),
-    ),
-  );
-}

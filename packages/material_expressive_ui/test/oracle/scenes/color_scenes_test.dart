@@ -2,7 +2,6 @@
 /// role as a swatch, and the surface roles as a full window.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../harness/oracle.dart';

@@ -5,24 +5,41 @@ export 'keycap/actions.dart';
 export 'keycap/charts.dart';
 export 'keycap/app.dart';
 export 'keycap/button.dart';
-export 'keycap/cap.dart';
-export 'keycap/choices.dart';
+export 'keycap/cap.dart'
+    hide
+        KeycapNest,
+        KeycapStyleFace,
+        keycapCaps,
+        keycapConstraints,
+        keycapFaceSize,
+        keycapInset,
+        keycapLatchTravel,
+        keycapOutset,
+        keycapRadii,
+        keycapShaped,
+        keycapStyledOutline,
+        keycapWellStyle,
+        keycapWords,
+        keycapWordsOf;
+export 'keycap/choices.dart' hide KeycapRowKey, KeycapToggleKey;
 export 'keycap/containers.dart';
 export 'keycap/dates.dart';
 export 'keycap/display.dart';
 export 'keycap/feedback.dart';
 export 'keycap/fields.dart';
-export 'keycap/fonts.dart';
-export 'keycap/inventory.dart';
-export 'keycap/lists.dart';
+export 'keycap/fonts.dart'
+    hide keycapCapHeightFactor, keycapFontPackage, keycapRegisteredFamily;
+export 'keycap/lists.dart' hide KeycapValueCap;
 export 'keycap/menus.dart';
 export 'keycap/navigation.dart';
-export 'keycap/overlays.dart';
+export 'keycap/overlays.dart' hide showKeycapSheet;
 export 'keycap/page_transitions.dart';
+export 'keycap/palette_swatch.dart';
 export 'keycap/pickers.dart';
-export 'keycap/select.dart';
+export 'keycap/select.dart'
+    hide KeycapMenuLayer, KeycapMenuPanel, KeycapMenuReveal, KeycapMenuRow;
 export 'keycap/sheets.dart';
 export 'keycap/sliders.dart';
 export 'keycap/text_field.dart';
-export 'keycap/theme.dart';
+export 'keycap/theme.dart' hide keycapGivenBack;
 export 'keycap/wayfinding.dart';

@@ -2,7 +2,6 @@
 // page under it never shows through its rows. Before, it faded in over about
 // 120 ms, the field below it showing through its words.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -34,9 +33,12 @@ void main() {
                 labelText: 'Repeat',
                 value: 'Every day',
                 items: const [
-                  ClaySelectItem(value: 'Every day', label: 'Every day'),
-                  ClaySelectItem(value: 'Weekdays', label: 'Weekdays'),
-                  ClaySelectItem(value: 'Once a week', label: 'Once a week'),
+                  ClaySelectItem(value: 'Every day', label: Text('Every day')),
+                  ClaySelectItem(value: 'Weekdays', label: Text('Weekdays')),
+                  ClaySelectItem(
+                    value: 'Once a week',
+                    label: Text('Once a week'),
+                  ),
                 ],
                 onChanged: (_) {},
               ),

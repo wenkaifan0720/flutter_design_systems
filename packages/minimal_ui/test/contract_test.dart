@@ -8,14 +8,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 /// the render states, the route motion switches, the field owner's swaps,
 /// and the small components' edge cases.
 
-MinimalThemeData get _light =>
-    MinimalThemeData.preset('standard', Brightness.light);
+MinimalThemeData get _light => MinimalThemeData.standard(Brightness.light);
 
 Widget _app(Widget home, {MediaQueryData? media}) => MaterialApp(
   builder: (context, navigator) {
     final host = MinimalHost(
       light: _light,
-      dark: MinimalThemeData.preset('standard', Brightness.dark),
+      dark: MinimalThemeData.standard(Brightness.dark),
       brightness: Brightness.light,
       child: navigator!,
     );
@@ -96,6 +95,11 @@ void main() {
     testWidgets("a nav root's footer docks above the shell's bar", (
       tester,
     ) async {
+      // A phone's: the shell's bar stands at a phone's foot alone.
+      tester.view
+        ..physicalSize = const Size(390, 844)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         _app(
           const MinimalShellInsets(
@@ -142,11 +146,11 @@ void main() {
       var logged = 0;
       Widget bar({required bool busy}) => _page(
         MinimalActionBar(
-          summary: '3/5',
-          detail: 'Two to go',
-          label: 'Log all',
+          summary: const Text('3/5'),
+          detail: const Text('Two to go'),
+          label: const Text('Log all'),
           busy: busy,
-          busyLabel: 'Logging…',
+          busyLabel: const Text('Logging…'),
           onPressed: () => logged += 1,
         ),
       );
@@ -178,8 +182,8 @@ void main() {
               child: Padding(
                 padding: const EdgeInsets.all(18),
                 child: MinimalActionBar(
-                  summary: '€1,284',
-                  label: 'Close day',
+                  summary: const Text('€1,284'),
+                  label: const Text('Close day'),
                   onPressed: () {},
                 ),
               ),
@@ -198,8 +202,8 @@ void main() {
           SizedBox(
             width: MinimalActionBar.stackBelow - 20,
             child: MinimalActionBar(
-              summary: '21:30',
-              label: 'Create',
+              summary: const Text('21:30'),
+              label: const Text('Create'),
               onPressed: () {},
             ),
           ),
@@ -225,17 +229,17 @@ void main() {
               SizedBox(
                 height: 240,
                 child: MinimalErrorState(
-                  title: 'Could not sync',
-                  message: 'Check your connection.',
+                  title: const Text('Could not sync'),
+                  message: const Text('Check your connection.'),
                   onRetry: () => retried += 1,
                 ),
               ),
               SizedBox(
                 height: 240,
                 child: MinimalEmptyState(
-                  icon: LucideIcons.inbox,
-                  title: 'No habits yet',
-                  actionLabel: 'New habit',
+                  icon: const Icon(LucideIcons.inbox),
+                  title: const Text('No habits yet'),
+                  actionLabel: const Text('New habit'),
                   onAction: () => added += 1,
                 ),
               ),
@@ -260,7 +264,7 @@ void main() {
       Widget loading() => _page(
         const SizedBox(
           height: 200,
-          child: MinimalLoadingState(message: 'Loading habits'),
+          child: MinimalLoadingState(message: Text('Loading habits')),
         ),
       );
       double turns() => tester
@@ -279,8 +283,11 @@ void main() {
       expect(turns(), closeTo(0.25, 0.01));
       // Under the kill-switch nothing repeats: the frame settles at once,
       // on the glyph at rest.
-      MinimalMotion.animate = false;
-      addTearDown(() => MinimalMotion.animate = true);
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(loading());
       expect(await tester.pumpAndSettle(), 1);
@@ -294,12 +301,15 @@ void main() {
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
-      MinimalMotion.animate = false;
-      addTearDown(() => MinimalMotion.animate = true);
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
       final pages = <String, Widget>{
         'Loading': const MinimalLoadingState(),
         'Could not sync': MinimalErrorState(
-          title: 'Could not sync',
+          title: const Text('Could not sync'),
           onRetry: () {},
         ),
       };
@@ -318,20 +328,14 @@ void main() {
   });
 
   group('motion switches', () {
-    tearDown(() => MinimalMotion.animate = true);
-
-    test('the route registers collapse with the kill-switch', () {
-      MinimalMotion.animate = false;
+    test('the route registers keep their timings', () {
       const push = MinimalPageTransitions();
-      expect(push.transitionDuration, Duration.zero);
-      expect(push.reverseTransitionDuration, Duration.zero);
-      final fade = MinimalFadeRoute<void>(builder: (_) => const SizedBox());
-      expect(fade.transitionDuration, Duration.zero);
-      expect(fade.reverseTransitionDuration, Duration.zero);
-      expect(MinimalBottomSheet.motion, AnimationStyle.noAnimation);
-      MinimalMotion.animate = true;
       expect(push.transitionDuration, MinimalChromeMetrics.push);
+      expect(push.reverseTransitionDuration, MinimalChromeMetrics.pop);
+      final fade = MinimalFadeRoute<void>(builder: (_) => const SizedBox());
       expect(fade.transitionDuration, MinimalChromeMetrics.fadeIn);
+      expect(fade.reverseTransitionDuration, MinimalChromeMetrics.fadeOut);
+      expect(MinimalBottomSheet.motion.duration, MinimalChromeMetrics.sheetIn);
     });
 
     testWidgets('the platform\'s reduce-motion setting stills them too', (
@@ -365,13 +369,13 @@ void main() {
           Builder(
             builder: (context) => MinimalScaffold(
               body: MinimalButton(
-                'Inbox',
                 onPressed: () => Navigator.of(context).push(
                   MinimalFadeRoute<void>(
                     builder: (_) =>
                         const MinimalScaffold(body: Text('Inbox page')),
                   ),
                 ),
+                child: const Text('Inbox'),
               ),
             ),
           ),
@@ -402,13 +406,13 @@ void main() {
             home: Builder(
               builder: (context) => MinimalScaffold(
                 body: MinimalButton(
-                  'Open',
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) =>
                           const MinimalScaffold(body: Text('Run page')),
                     ),
                   ),
+                  child: const Text('Open'),
                 ),
               ),
             ),
@@ -461,7 +465,6 @@ void main() {
               return MinimalScaffold(
                 topBar: const MinimalAppBar(title: 'Habits'),
                 body: MinimalButton(
-                  'Open',
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const MinimalScaffold(
@@ -470,6 +473,7 @@ void main() {
                       ),
                     ),
                   ),
+                  child: const Text('Open'),
                 ),
               );
             },
@@ -581,8 +585,10 @@ void main() {
       await tester.pumpWidget(
         _page(
           const MinimalBottomSheet(
-            title: 'New habit',
-            subtitle: 'The evening routine team, north studio, second floor',
+            title: Text('New habit'),
+            subtitle: Text(
+              'The evening routine team, north studio, second floor',
+            ),
             child: SizedBox(height: 40),
           ),
         ),
@@ -600,11 +606,11 @@ void main() {
           const SizedBox(
             width: 300,
             child: MinimalBottomSheet(
-              title: 'New habit',
+              title: Text('New habit'),
               accessory: Text('Create another habit after this one'),
-              leading: MinimalSheetAction.cancel('Cancel'),
+              leading: MinimalSheetAction.cancel(Text('Cancel')),
               trailing: MinimalSheetAction(
-                'Create habit',
+                Text('Create habit'),
                 isDefaultAction: true,
                 onPressed: _confirm,
               ),
@@ -636,9 +642,9 @@ void main() {
         _page(
           const MinimalNavigationBar(
             items: [
-              MinimalNavItem(LucideIcons.calendarCheck, 'Today'),
+              MinimalNavItem(Icon(LucideIcons.calendarCheck), 'Today'),
               MinimalNavItem.iconOnly(
-                LucideIcons.search,
+                Icon(LucideIcons.search),
                 semanticLabel: 'Search',
               ),
             ],
@@ -690,11 +696,11 @@ void main() {
             child: MinimalScaffold(
               body: Builder(
                 builder: (context) => MinimalButton(
-                  'Go',
                   onPressed: () {
                     showMinimalSnackBar(context, 'First');
                     showMinimalSnackBar(context, 'Second');
                   },
+                  child: const Text('Go'),
                 ),
               ),
             ),
@@ -726,8 +732,8 @@ void main() {
       await tester.pumpWidget(
         _page(
           MinimalSnackBar(
-            'Habit archived',
-            icon: LucideIcons.archive,
+            const Text('Habit archived'),
+            icon: const Icon(LucideIcons.archive),
             actionLabel: 'Undo',
             onAction: () => undone += 1,
           ),

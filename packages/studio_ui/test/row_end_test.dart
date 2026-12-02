@@ -4,7 +4,6 @@
 // rather than pushing the title out. An avatar of the title's own name stays
 // out of the row's name.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -35,9 +34,9 @@ void main() {
     final semantics = tester.ensureSemantics();
     await _rows(tester, [
       StudioListTile(
-        title: 'The quiet booth',
-        subtitle: 'Roomtone',
-        trailing: const StudioTag('Editing', tone: StudioTagTone.lit),
+        title: const Text('The quiet booth'),
+        subtitle: const Text('Roomtone'),
+        trailing: const StudioTag(Text('Editing'), tone: StudioTagTone.lit),
         onTap: () {},
       ),
     ]);
@@ -54,8 +53,8 @@ void main() {
     var more = 0;
     await _rows(tester, [
       StudioListTile(
-        title: 'The quiet booth',
-        subtitle: 'Roomtone',
+        title: const Text('The quiet booth'),
+        subtitle: const Text('Roomtone'),
         trailing: StudioIconButton(
           icon: const Icon(LucideIcons.ellipsis),
           tooltip: 'More',
@@ -80,9 +79,9 @@ void main() {
   ) async {
     await _rows(width: 320, tester, [
       StudioListTile(
-        title: 'The quiet booth',
+        title: const Text('The quiet booth'),
         trailing: const StudioTag(
-          'Waiting for the second engineer to sign off',
+          Text('Waiting for the second engineer to sign off'),
           tone: StudioTagTone.lit,
         ),
         onTap: () {},
@@ -102,9 +101,9 @@ void main() {
     await _rows(tester, [
       StudioListTile(
         leading: const StudioAvatar(name: 'Ada Lovelace', size: 32),
-        title: 'Ada Lovelace',
-        subtitle: 'Host',
-        trailing: const StudioTag('Live', tone: StudioTagTone.lit),
+        title: const Text('Ada Lovelace'),
+        subtitle: const Text('Host'),
+        trailing: const StudioTag(Text('Live'), tone: StudioTagTone.lit),
         onTap: () {},
       ),
     ]);

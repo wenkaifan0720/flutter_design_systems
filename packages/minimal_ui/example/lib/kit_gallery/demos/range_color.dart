@@ -2,7 +2,6 @@
 /// alpha tracks, a hex field and swatches.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import '../kit.dart';
@@ -27,7 +26,7 @@ Widget kitRangeColorDemo(Brightness brightness) => kitScreen(
       'Stepped',
       children: [
         MinimalRangeSlider(
-          label: 'Hours',
+          label: Text('Hours'),
           values: const RawRangeValues(9, 17),
           min: 0,
           max: 24,
@@ -36,7 +35,7 @@ Widget kitRangeColorDemo(Brightness brightness) => kitScreen(
           onChanged: (_) {},
         ),
         const MinimalRangeSlider(
-          label: 'Locked',
+          label: Text('Locked'),
           values: RawRangeValues(0.2, 0.6),
         ),
       ],
@@ -57,7 +56,7 @@ class _PriceState extends State<_Price> {
 
   @override
   Widget build(BuildContext context) => MinimalRangeSlider(
-    label: 'Price',
+    label: Text('Price'),
     values: _price,
     min: 0,
     max: 400,
@@ -104,7 +103,7 @@ class _ColourState extends State<_Colour> {
 Widget kitSpecimenRangeSlider() => Padding(
   padding: const EdgeInsets.all(MinimalSpacing.s16),
   child: MinimalRangeSlider(
-    label: 'Price',
+    label: Text('Price'),
     values: const RawRangeValues(40, 220),
     min: 0,
     max: 400,

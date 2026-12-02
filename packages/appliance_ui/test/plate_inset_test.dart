@@ -181,8 +181,8 @@ void main() {
     shade: const Color(0xFF000000),
   );
   const segments = [
-    ApplianceSegment(value: 0, label: 'Day'),
-    ApplianceSegment(value: 1, label: 'Week'),
+    ApplianceSegment(value: 0, label: Text('Day')),
+    ApplianceSegment(value: 1, label: Text('Week')),
   ];
   for (final width in [390.0, 1440.0]) {
     for (final direction in TextDirection.values) {
@@ -281,12 +281,12 @@ void main() {
           await _stage(
             t,
             width,
-            ApplianceBanner(title: 'Saved', onClose: () {}),
+            ApplianceBanner(title: const Text('Saved'), onClose: () {}),
             keys.copyWith(keyDownTop: _inner, keyDownBottom: _inner),
             direction: direction,
           );
           final gesture = await t.startGesture(
-            t.getCenter(find.bySemanticsLabel('Dismiss')),
+            t.getCenter(find.bySemanticsLabel('Close')),
           );
           await t.pumpAndSettle();
           (await _photo(t)).inset(8, 12, right: !right);
@@ -325,8 +325,8 @@ void main() {
         width,
         const ApplianceListGroup(
           children: [
-            ApplianceListTile(title: 'Tea', selected: true),
-            ApplianceListTile(title: 'Coffee'),
+            ApplianceListTile(title: Text('Tea'), selected: true),
+            ApplianceListTile(title: Text('Coffee')),
           ],
         ),
         pressed,
@@ -338,8 +338,11 @@ void main() {
         const ApplianceMenuPlate(
           child: Column(
             children: [
-              ApplianceMenuRow(label: 'Tea', states: {WidgetState.pressed}),
-              ApplianceMenuRow(label: 'Coffee', states: {}),
+              ApplianceMenuRow(
+                label: Text('Tea'),
+                states: {WidgetState.pressed},
+              ),
+              ApplianceMenuRow(label: Text('Coffee'), states: {}),
             ],
           ),
         ),
@@ -379,7 +382,7 @@ void main() {
         ),
         keys.copyWith(keyTop: _outer, face: _outer, display: _inner),
       );
-      final toast = showApplianceToast(page, 'Saved', duration: null);
+      final toast = showApplianceToast(page, 'Saved', persist: true);
       await t.pumpAndSettle();
       (await _photo(t)).inset(4, 16, bothEnds: true);
       toast.dismiss();
@@ -409,7 +412,7 @@ void main() {
           onDisplay: _inner,
         ),
       );
-      final toast = showApplianceToast(page, 'Saved', duration: null);
+      final toast = showApplianceToast(page, 'Saved', persist: true);
       await t.pumpAndSettle();
       final before = await _photo(t);
       final gesture = await t.startGesture(

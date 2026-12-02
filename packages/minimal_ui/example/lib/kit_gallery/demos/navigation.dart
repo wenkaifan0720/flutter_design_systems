@@ -2,17 +2,16 @@
 /// wide window, pages of a long list, page dots and a run of steps.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../kit.dart';
 
 const _places = [
-  MinimalNavItem(LucideIcons.inbox, 'Inbox'),
-  MinimalNavItem(LucideIcons.listTodo, 'Issues'),
-  MinimalNavItem(LucideIcons.folder, 'Projects'),
-  MinimalNavItem(LucideIcons.chartColumn, 'Insights'),
+  MinimalNavItem(Icon(LucideIcons.inbox), 'Inbox'),
+  MinimalNavItem(Icon(LucideIcons.listTodo), 'Issues'),
+  MinimalNavItem(Icon(LucideIcons.folder), 'Projects'),
+  MinimalNavItem(Icon(LucideIcons.chartColumn), 'Insights'),
 ];
 
 Widget kitNavigationDemo(Brightness brightness) => kitScreen(
@@ -100,8 +99,8 @@ class _LiveRailState extends State<_LiveRail> {
 }
 
 const _teams = [
-  MinimalNavItem(LucideIcons.hash, 'Design'),
-  MinimalNavItem(LucideIcons.hash, 'Platform'),
+  MinimalNavItem(Icon(LucideIcons.hash), 'Design'),
+  MinimalNavItem(Icon(LucideIcons.hash), 'Platform'),
 ];
 
 class _LiveSidebar extends StatefulWidget {
@@ -123,7 +122,10 @@ class _LiveSidebarState extends State<_LiveSidebar> {
         onDestinationSelected: (i) => setState(() => _at = i),
         sections: const [
           MinimalNavigationSection(destinations: _places),
-          MinimalNavigationSection(title: 'Your teams', destinations: _teams),
+          MinimalNavigationSection(
+            title: Text('Your teams'),
+            destinations: _teams,
+          ),
         ],
       ),
       place: [..._places, ..._teams][_at].label ?? '',
@@ -254,15 +256,15 @@ class _Page extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            const MinimalGap(MinimalSpacing.s8),
+            const SizedBox.square(dimension: MinimalSpacing.s8),
             MinimalListSection(
               gutter: false,
               children: [
                 for (final (title, figure)
                     in _pageRows[place] ?? const <(String, String)>[])
                   MinimalListTile(
-                    title: title,
-                    meta: box.maxWidth >= figuresFrom ? figure : null,
+                    title: Text(title),
+                    meta: box.maxWidth >= figuresFrom ? Text(figure) : null,
                   ),
               ],
             ),
@@ -300,10 +302,10 @@ class _LivePagesState extends State<_LivePages> {
           // form: drawing the 300 px one too would only repeat it.
           if (box.maxWidth >= _folds) ...[
             pages(),
-            const MinimalGap(MinimalSpacing.s16),
+            const SizedBox.square(dimension: MinimalSpacing.s16),
           ],
           SizedBox(width: box.maxWidth < 300 ? null : 300, child: pages()),
-          const MinimalGap(MinimalSpacing.s8),
+          const SizedBox.square(dimension: MinimalSpacing.s8),
           kitNote(
             'In a column under 360 px the numbers fold to the page '
             'count between its arrows.',
@@ -347,16 +349,16 @@ class _LiveStepsState extends State<_LiveSteps> {
         current: _at,
         onStepPressed: (i) => setState(() => _at = i),
       ),
-      const MinimalGap(MinimalSpacing.s16),
+      const SizedBox.square(dimension: MinimalSpacing.s16),
       kitRow([
         MinimalButton(
-          'Back',
           variant: MinimalButtonVariant.secondary,
           onPressed: _at == 0 ? null : () => setState(() => _at--),
+          child: Text('Back'),
         ),
         MinimalButton(
-          'Continue',
           onPressed: _at >= 4 ? null : () => setState(() => _at++),
+          child: Text('Continue'),
         ),
       ]),
     ],
@@ -389,8 +391,8 @@ Widget kitSpecimenNavigationDrawer() => SizedBox(
       sections: const [
         MinimalNavigationSection(destinations: _places),
         MinimalNavigationSection(
-          title: 'Your teams',
-          destinations: [MinimalNavItem(LucideIcons.hash, 'Design')],
+          title: Text('Your teams'),
+          destinations: [MinimalNavItem(Icon(LucideIcons.hash), 'Design')],
         ),
       ],
     ),

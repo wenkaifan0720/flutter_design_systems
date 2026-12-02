@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:ui_core/ui_core.dart' show RawDialogAction;
 
 import '../design/design.dart';
@@ -171,7 +170,7 @@ class _PlantScreenState extends State<PlantScreen> {
         title: adding ? 'New plant' : widget.plant!.name,
         actions: [
           TendIconButton(
-            icon: Icons.info_outline,
+            icon: TendGlyphs.info,
             semanticLabel: 'Care tips',
             onPressed: _careTips,
           ),
@@ -262,7 +261,7 @@ class _PlantScreenState extends State<PlantScreen> {
               alignment: AlignmentDirectional.centerStart,
               child: TendButton(
                 'Add a note',
-                icon: Icons.add,
+                icon: TendGlyphs.add,
                 variant: TendButtonVariant.outlined,
                 onPressed: _addNote,
               ),

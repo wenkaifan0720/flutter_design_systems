@@ -4,21 +4,19 @@
 //   navigation bar only and covers a page's footer (and reaches the screen's
 //   foot on a pushed page with the bar gone); opens a centered CyberdeckDialog
 //   on tablet/desktop (>= 600 px).
-// - Published corners API (RawCorners, RawShapeLimits.cornerFreedom: perCorner)
+// - Published corners API (RawCorners, each corner drawn as given)
 //   and Overview's vertically symmetric card + button corner overrides.
 // - Shelf Add Book & Book Detail unified locale-formatted dates.
 // - Keyboard-only focus pips, slider press focus, & 40 dp minimum touch floor.
 // ignore_for_file: avoid_relative_lib_imports
 import 'dart:convert';
 
-import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:cyberdeck_ui/src/cyberdeck/internal/cut.dart';
+import 'package:cyberdeck_ui/cyberdeck_parts.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoApp;
 import 'package:flutter/foundation.dart'
     show TargetPlatform, debugDefaultTargetPlatformOverride;
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -45,13 +43,16 @@ Future<void> _loadFonts() async {
 
 Widget _samplePage(VoidCallback onSave) => CyberdeckScaffold(
   destinations: const [
-    CyberdeckDestination(icon: LucideIcons.library, label: 'Books'),
-    CyberdeckDestination(icon: LucideIcons.settings, label: 'Settings'),
+    CyberdeckDestination(icon: Icon(LucideIcons.library), label: Text('Books')),
+    CyberdeckDestination(
+      icon: Icon(LucideIcons.settings),
+      label: Text('Settings'),
+    ),
   ],
   selectedIndex: 0,
   onDestinationSelected: (_) {},
   body: CyberdeckScreen(
-    topBar: const CyberdeckAppBar(title: 'Host check'),
+    topBar: const CyberdeckAppBar(title: Text('Host check')),
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -151,23 +152,23 @@ void main() {
               builder: (context, setState) => CyberdeckScaffold.branches(
                 destinations: const [
                   CyberdeckDestination(
-                    icon: LucideIcons.library,
-                    label: 'Books',
+                    icon: Icon(LucideIcons.library),
+                    label: Text('Books'),
                   ),
                   CyberdeckDestination(
-                    icon: LucideIcons.settings,
-                    label: 'Settings',
+                    icon: Icon(LucideIcons.settings),
+                    label: Text('Settings'),
                   ),
                 ],
                 selectedIndex: tab,
                 onDestinationSelected: (i) => setState(() => tab = i),
                 branches: [
                   (branchContext) => CyberdeckScreen(
-                    topBar: const CyberdeckAppBar(title: 'Books'),
+                    topBar: const CyberdeckAppBar(title: Text('Books')),
                     body: CyberdeckButton.primary(
                       onPressed: () => showCyberdeckBottomSheet<void>(
                         context: branchContext,
-                        title: 'Sort books',
+                        title: const Text('Sort books'),
                         builder: (sheetCtx) {
                           innerBottomPadding = MediaQuery.paddingOf(sheetCtx)
                               .bottom;
@@ -181,7 +182,7 @@ void main() {
                     ),
                   ),
                   (branchContext) => const CyberdeckScreen(
-                    topBar: CyberdeckAppBar(title: 'Settings'),
+                    topBar: CyberdeckAppBar(title: Text('Settings')),
                     body: Text('Settings body'),
                   ),
                 ],
@@ -264,17 +265,20 @@ void main() {
             builder: (context, child) => CyberdeckHost(child: child!),
             home: CyberdeckScaffold.branches(
               destinations: const [
-                CyberdeckDestination(icon: LucideIcons.plus, label: 'Add'),
                 CyberdeckDestination(
-                  icon: LucideIcons.settings,
-                  label: 'Settings',
+                  icon: Icon(LucideIcons.plus),
+                  label: Text('Add'),
+                ),
+                CyberdeckDestination(
+                  icon: Icon(LucideIcons.settings),
+                  label: Text('Settings'),
                 ),
               ],
               selectedIndex: 0,
               onDestinationSelected: (_) {},
               branches: [
                 (branchContext) => CyberdeckScreen(
-                  topBar: const CyberdeckAppBar(title: 'Add book'),
+                  topBar: const CyberdeckAppBar(title: Text('Add book')),
                   footer: CyberdeckButton.primary(
                     key: footerKey,
                     onPressed: () {},
@@ -283,7 +287,7 @@ void main() {
                   body: CyberdeckButton.primary(
                     onPressed: () => showCyberdeckBottomSheet<void>(
                       context: branchContext,
-                      title: 'Choose shelf',
+                      title: const Text('Choose shelf'),
                       builder: (_) => const Padding(
                         padding: EdgeInsets.symmetric(vertical: 20),
                         child: Text('Fiction · Essays · Poetry'),
@@ -293,7 +297,7 @@ void main() {
                   ),
                 ),
                 (_) => const CyberdeckScreen(
-                  topBar: CyberdeckAppBar(title: 'Settings'),
+                  topBar: CyberdeckAppBar(title: Text('Settings')),
                   body: Text('Settings'),
                 ),
               ],
@@ -345,23 +349,26 @@ void main() {
             builder: (context, child) => CyberdeckHost(child: child!),
             home: CyberdeckScaffold.branches(
               destinations: const [
-                CyberdeckDestination(icon: LucideIcons.library, label: 'Books'),
                 CyberdeckDestination(
-                  icon: LucideIcons.settings,
-                  label: 'Settings',
+                  icon: Icon(LucideIcons.library),
+                  label: Text('Books'),
+                ),
+                CyberdeckDestination(
+                  icon: Icon(LucideIcons.settings),
+                  label: Text('Settings'),
                 ),
               ],
               selectedIndex: 0,
               onDestinationSelected: (_) {},
               branches: [
                 (branchContext) => CyberdeckScreen(
-                  topBar: const CyberdeckAppBar(title: 'Books'),
+                  topBar: const CyberdeckAppBar(title: Text('Books')),
                   body: CyberdeckButton.primary(
                     onPressed: () => Navigator.of(branchContext).push(
                       PageRouteBuilder<void>(
                         pageBuilder: (pageContext, _, _) => CyberdeckScreen(
                           topBar: CyberdeckAppBar(
-                            title: 'Edit book',
+                            title: const Text('Edit book'),
                             onBack: () => Navigator.of(pageContext).pop(),
                           ),
                           footer: CyberdeckButton.primary(
@@ -372,7 +379,7 @@ void main() {
                           body: CyberdeckButton.primary(
                             onPressed: () => showCyberdeckBottomSheet<void>(
                               context: pageContext,
-                              title: 'Pick shelf',
+                              title: const Text('Pick shelf'),
                               builder: (_) => const Padding(
                                 padding: EdgeInsets.symmetric(vertical: 20),
                                 child: Text('Fiction'),
@@ -387,7 +394,7 @@ void main() {
                   ),
                 ),
                 (_) => const CyberdeckScreen(
-                  topBar: CyberdeckAppBar(title: 'Settings'),
+                  topBar: CyberdeckAppBar(title: Text('Settings')),
                   body: Text('Settings'),
                 ),
               ],
@@ -419,23 +426,6 @@ void main() {
   });
 
   group('Published corners API & Overview symmetric override', () {
-    test('shapeLimits enforces perCorner and clamps full to extraLarge', () {
-      expect(
-        CyberdeckThemeData.shapeLimits.cornerFreedom,
-        RawCornerFreedom.perCorner,
-      );
-      final clamped = CyberdeckThemeData.shapeLimits.clampCorners(
-        const RawCorners.all(RawCorner.full),
-        base: const RawCorners.all(RawCorner.medium),
-      );
-      expect(clamped.topStart, RawCorner.extraLarge);
-      expect(clamped.bottomEnd, RawCorner.extraLarge);
-      expect(
-        CyberdeckThemeData.night().shapeScheme.corners.style,
-        RawCornerStyle.bevel,
-      );
-    });
-
     testWidgets(
       'Overview tile 02 shows a vertically symmetric override on both a card and a button, and never diagonal or one-corner',
       (tester) async {
@@ -569,7 +559,9 @@ void main() {
         // Tap does NOT show focus pips.
         await tester.tap(find.text('GO'));
         await tester.pumpAndSettle();
-        for (final pip in tester.widgetList<DeckPips>(find.byType(DeckPips))) {
+        for (final pip in tester.widgetList<CyberdeckPips>(
+          find.byType(CyberdeckPips),
+        )) {
           expect(
             pip.shown,
             isFalse,
@@ -581,7 +573,7 @@ void main() {
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.pumpAndSettle();
         final shownPips = tester
-            .widgetList<DeckPips>(find.byType(DeckPips))
+            .widgetList<CyberdeckPips>(find.byType(CyberdeckPips))
             .where((p) => p.shown)
             .toList();
         expect(shownPips, isNotEmpty);

@@ -2,7 +2,6 @@
 // both look densities and larger text sizes.
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
@@ -201,10 +200,8 @@ void main() {
         "the box's centre, the same on macOS as on Android",
         tags: sweepUnless(everydayTurn(row, column, 3)),
         (tester) async {
-          final theme = ExpressiveThemeData.preset(
-            'baseline',
-            Brightness.light,
-          ).copyWith(density: density);
+          final theme = ExpressiveThemeData.baseline(Brightness.light)
+              .copyWith(density: density);
           final measured = <TargetPlatform, List<_Measure>>{};
           try {
             for (final platform in [

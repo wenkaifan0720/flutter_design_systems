@@ -1,7 +1,6 @@
 // One thing, whole, step by step. The star is `ComicStepPanel` in tiers: numbered panels with a drawn object and a sound effect, one of
 // them `long` where the wait is. A compact `ComicSplash` opens it and `ComicFigures` give the times. Copy it for a how-to, a recipe, a
 // setup, any detail page that has an order to it.
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -27,7 +26,7 @@ class _MethodPageState extends State<MethodPage> {
         leading: ComicAppBar.autoLeading(context),
         actions: [
           ComicIconButton(
-            LucideIcons.bookmark,
+            const Icon(LucideIcons.bookmark),
             semanticLabel: 'Save',
             onPressed: () {},
           ),
@@ -44,7 +43,7 @@ class _MethodPageState extends State<MethodPage> {
                 layout: ComicSplashLayout.titleHigh,
                 title: 'One big\npot',
                 caption: "Tonight's plan",
-                captionIcon: LucideIcons.flame,
+                captionIcon: Icon(LucideIcons.flame),
                 figure: Center(child: ComicMark(ComicMarks.pan, size: 150)),
                 sfx: 'Sizzle!',
                 burst: ComicCoverBurst('1 h', over: 'Ready in', under: 'or so'),
@@ -59,8 +58,8 @@ class _MethodPageState extends State<MethodPage> {
               ComicPanelStack(
                 children: [
                   const ComicPanel(
-                    caption: 'Time',
-                    captionIcon: LucideIcons.timer,
+                    caption: Text('Time'),
+                    captionIcon: Icon(LucideIcons.timer),
                     child: ComicFigures([
                       ('20 min', 'Prep'),
                       ('40 min', 'Cook'),
@@ -68,7 +67,7 @@ class _MethodPageState extends State<MethodPage> {
                     ], highlightLast: true),
                   ),
                   ComicPanel(
-                    caption: "You'll need",
+                    caption: const Text("You'll need"),
                     child: ComicColumn(
                       gap: 8,
                       children: [
@@ -104,7 +103,7 @@ class _MethodPageState extends State<MethodPage> {
               ),
             ],
           ),
-          const ComicSectionHeader('The steps', note: '6 of them'),
+          const ComicSectionHeader(Text('The steps'), note: Text('6 of them')),
           const ComicSegments(
             [8, 5, 2, 5, 25, 5],
             long: 4,
@@ -169,7 +168,7 @@ class _MethodPageState extends State<MethodPage> {
             phone: ComicTierLayout.stack,
             children: [
               ComicPanel(
-                caption: 'What it adds up to',
+                caption: Text('What it adds up to'),
                 child: ComicPieChart(
                   centre: '420',
                   unit: 'kcal',
@@ -181,23 +180,31 @@ class _MethodPageState extends State<MethodPage> {
                 ),
               ),
               ComicPanel(
-                caption: 'Per serving',
+                caption: Text('Per serving'),
                 child: ComicColumn(
                   children: [
                     ComicKvRow(
-                      'First part',
-                      '50 g',
-                      share: '19%',
+                      Text('First part'),
+                      Text('50 g'),
+                      share: Text('19%'),
                       isFirst: true,
                     ),
-                    ComicKvRow('Second part', '19 g', share: '38%'),
                     ComicKvRow(
-                      'The good part',
-                      '21 g',
-                      share: '70%',
+                      Text('Second part'),
+                      Text('19 g'),
+                      share: Text('38%'),
+                    ),
+                    ComicKvRow(
+                      Text('The good part'),
+                      Text('21 g'),
+                      share: Text('70%'),
                       selected: true,
                     ),
-                    ComicKvRow('The rest', '11 g', share: '16%'),
+                    ComicKvRow(
+                      Text('The rest'),
+                      Text('11 g'),
+                      share: Text('16%'),
+                    ),
                   ],
                 ),
               ),

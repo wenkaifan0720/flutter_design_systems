@@ -4,7 +4,6 @@
 // the first the eye and the thumb find.
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -31,19 +30,19 @@ void main() {
                       child: SizedBox(
                         width: 358,
                         child: BrutalDialog(
-                          title: 'Unsaved changes',
+                          title: const Text('Unsaved changes'),
                           content: const Text('Keep the edits to this task?'),
                           actions: [
                             BrutalDialogAction(
-                              label: 'Cancel',
+                              label: const Text('Cancel'),
                               onPressed: () {},
                             ),
                             BrutalDialogAction(
-                              label: 'Discard changes',
+                              label: const Text('Discard changes'),
                               onPressed: () {},
                             ),
                             BrutalDialogAction(
-                              label: 'Save the changes',
+                              label: const Text('Save the changes'),
                               isDefaultAction: true,
                               onPressed: () {},
                             ),

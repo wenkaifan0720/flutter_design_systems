@@ -3,14 +3,16 @@
 // so each runs on the round's head and on the commit before it alike.
 // ignore_for_file: avoid_relative_lib_imports
 import 'dart:convert';
+
+import 'palettes.dart';
+
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lacquer_ui/lacquer_ui.dart';
+import 'package:lacquer_ui/lacquer_parts.dart';
 
 /// Loads Lacquer's faces (and Lucide's) from the font manifest.
 Future<void> loadLacquerFonts() async {
@@ -177,7 +179,7 @@ Widget host(
 
 /// Each lacquer by night and by day.
 Iterable<(String, Brightness)> get everyLacquer sync* {
-  for (final p in LacquerThemeData.presets) {
+  for (final p in lacquerPresets) {
     for (final b in Brightness.values) {
       yield (p, b);
     }
@@ -211,7 +213,7 @@ List<(int, int)> changed(Shot a, Shot b, [Rect? area]) {
 Rect? faceOf(WidgetTester tester, Finder control) {
   final pads = find.descendant(
     of: control,
-    matching: find.byType(TapTargetPadding),
+    matching: find.byType(RawTapTargetPadding),
   );
   if (pads.evaluate().isEmpty) return null;
   final box = tester.renderObject<RenderBox>(pads.first);

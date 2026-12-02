@@ -2,7 +2,6 @@
 // dock's end, under the name on the rail, a worded key on the sidebar), a
 // pushed page's way out is a back glyph and a sheet's a close, and the
 // states and the plain field do what they say.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:clay_ui/clay_ui.dart';
 import 'package:clay_ui/clay_host.dart';
@@ -31,7 +30,7 @@ Widget _page(ClayPresentation presentation) => ClayPreview(
   child: Builder(
     builder: (context) => ClayScreen(
       topBar: ClayTopBar(
-        title: 'Drink water',
+        title: const Text('Drink water'),
         leading: ClayTopBar.autoLeading(context, key: _out),
       ),
       body: const Text('Eight glasses a day.'),
@@ -118,7 +117,7 @@ void main() {
     },
   );
 
-  testWidgets('the error state retries; the plain field hides a password', (
+  testWidgets('the error state retries; a field hides a password', (
     tester,
   ) async {
     var tries = 0;
@@ -129,12 +128,18 @@ void main() {
         child: ClayScreen(
           body: Column(
             children: [
-              ClayErrorState(
-                title: 'Could not load',
-                message: 'Check your connection.',
-                onRetry: () => tries++,
+              ClayStateView(
+                state: ClayState.error,
+                title: const Text('Could not load'),
+                message: const Text('Check your connection.'),
+                actions: [
+                  ClayButton(
+                    onPressed: () => tries++,
+                    child: const Text('Try again'),
+                  ),
+                ],
               ),
-              const ClayInput(labelText: 'Password', obscureText: true),
+              const ClayTextField(labelText: 'Password', obscureText: true),
             ],
           ),
         ),

@@ -10,10 +10,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_host.dart';
 
+import 'palette_fixtures.dart';
+
 const _width = 390.0;
 
-Widget _screen(RoutePresentation presentation, TextDirection direction) {
-  final theme = Fluent2ThemeData.preset('lapis', Brightness.light);
+Widget _screen(RawRoutePresentation presentation, TextDirection direction) {
+  final theme = testTheme('lapis', Brightness.light);
   return MaterialApp(
     debugShowCheckedModeBanner: false,
     builder: (context, route) =>
@@ -28,14 +30,14 @@ Widget _screen(RoutePresentation presentation, TextDirection direction) {
           onProfile: (_) {},
           onNotifications: (_) {},
         ),
-        child: RoutePresentationScope(
+        child: RawRoutePresentationScope(
           presentation: presentation,
           child: Fluent2Scaffold(
             topBar: Fluent2AppBar(
-              title: 'Files',
+              title: const Text('Files'),
               actions: [
                 Fluent2IconButton(
-                  Fluent2Icons.moreHorizontal,
+                  const Fluent2Icon(Fluent2Icons.moreHorizontal),
                   semanticLabel: 'More',
                   onPressed: () {},
                 ),
@@ -72,7 +74,7 @@ void main() {
             debugShowCheckedModeBanner: false,
             builder: (context, route) => Fluent2Host(child: route!),
             home: const Fluent2Scaffold(
-              topBar: Fluent2AppBar(title: 'Home'),
+              topBar: Fluent2AppBar(title: Text('Home')),
               body: SizedBox(key: ValueKey('column'), height: 40),
             ),
           ),
@@ -89,8 +91,8 @@ void main() {
 
   for (final platform in [TargetPlatform.android, TargetPlatform.macOS]) {
     for (final presentation in [
-      RoutePresentation.root,
-      RoutePresentation.pushed,
+      RawRoutePresentation.root,
+      RawRoutePresentation.pushed,
     ]) {
       for (final direction in TextDirection.values) {
         testWidgets('${platform.name}, ${presentation.name}, '
@@ -117,7 +119,7 @@ void main() {
             // The start: the avatar's face on a root, the back glyph on a
             // pushed page.
             final Rect first;
-            if (presentation == RoutePresentation.root) {
+            if (presentation == RawRoutePresentation.root) {
               final avatar = find.descendant(
                 of: bar,
                 matching: find.byType(Fluent2Avatar),
@@ -151,7 +153,7 @@ void main() {
             final last = t.getRect(
               find
                   .descendant(
-                    of: presentation == RoutePresentation.root
+                    of: presentation == RawRoutePresentation.root
                         ? find.byType(Fluent2Bell)
                         : find.byWidgetPredicate(
                             (w) =>
@@ -188,7 +190,7 @@ void main() {
             }
 
             // The bell's count rides its face, inside the screen.
-            if (presentation == RoutePresentation.root) {
+            if (presentation == RawRoutePresentation.root) {
               final count = t.getRect(find.text('3'));
               expect(count.left, greaterThanOrEqualTo(0));
               expect(count.right, lessThanOrEqualTo(_width - 2));

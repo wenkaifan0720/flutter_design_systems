@@ -5,8 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
 import 'package:retro_desktop_ui/src/retro_desktop/theme.dart'
     show retroDesktopThemeWith;
+
+import 'palettes.dart';
 
 Widget _host(Widget child) => MaterialApp(
   builder: (context, child) =>
@@ -27,7 +30,7 @@ void main() {
             width: 400,
             height: 400,
             child: RetroDesktopBottomSheet(
-              title: '12 comments',
+              title: const Text('12 comments'),
               onClose: () {},
               inPlace: inPlace,
               actions: [
@@ -77,17 +80,17 @@ void main() {
               width: 360,
               height: room,
               child: RetroDesktopBottomSheet(
-                title: 'New piece',
+                title: const Text('New piece'),
                 inPlace: true,
                 onClose: () {},
                 actions: [
                   RetroDesktopButton(
-                    'Save piece',
+                    const Text('Save piece'),
                     isDefaultAction: true,
                     onPressed: () {},
                   ),
                   RetroDesktopButton(
-                    'Discard',
+                    const Text('Discard'),
                     isDefaultAction: true,
                     onPressed: () {},
                   ),
@@ -148,12 +151,12 @@ void main() {
             width: 360,
             height: 320,
             child: RetroDesktopBottomSheet(
-              title: 'Comments',
+              title: const Text('Comments'),
               inPlace: true,
               onClose: () {},
               actions: [
                 RetroDesktopButton(
-                  'Post',
+                  const Text('Post'),
                   isDefaultAction: true,
                   onPressed: () {},
                 ),
@@ -188,12 +191,12 @@ void main() {
               width: width,
               child: SingleChildScrollView(
                 child: RetroDesktopBottomSheet(
-                  title: 'Crop',
+                  title: const Text('Crop'),
                   inPlace: true,
                   onClose: () {},
                   actions: [
                     RetroDesktopButton(
-                      'Done',
+                      const Text('Done'),
                       isDefaultAction: true,
                       onPressed: () {},
                     ),
@@ -274,8 +277,8 @@ void main() {
     await tester.pumpWidget(
       _host(
         const RetroDesktopDialog(
-          title: 'Confirm identity',
-          message: 'Continue after confirming your identity.',
+          title: Text('Confirm identity'),
+          message: Text('Continue after confirming your identity.'),
         ),
       ),
     );
@@ -321,7 +324,7 @@ void main() {
               width: 120,
               height: 340,
               child: RetroDesktopBottomSheet(
-                title: 'Choose a destination',
+                title: const Text('Choose a destination'),
                 onClose: () {},
                 inPlace: inPlace,
                 controller: controller,
@@ -334,7 +337,10 @@ void main() {
                   ),
                 ],
                 actions: [
-                  RetroDesktopButton('Confirm', onPressed: () => confirmed++),
+                  RetroDesktopButton(
+                    const Text('Confirm'),
+                    onPressed: () => confirmed++,
+                  ),
                 ],
               ),
             ),
@@ -365,7 +371,7 @@ void main() {
                 width: 320,
                 height: 360,
                 child: RetroDesktopBottomSheet(
-                  title: 'Details',
+                  title: const Text('Details'),
                   inPlace: true,
                   controller: controller,
                   slivers: [
@@ -376,7 +382,9 @@ void main() {
                       ),
                     ),
                   ],
-                  actions: [RetroDesktopButton('Confirm', onPressed: () {})],
+                  actions: [
+                    RetroDesktopButton(const Text('Confirm'), onPressed: () {}),
+                  ],
                 ),
               ),
             ),
@@ -400,26 +408,26 @@ void main() {
       (tester) async {
         final focus = FocusNode();
         addTearDown(focus.dispose);
-        String? seen;
+        RetroDesktopColors? seen;
         await tester.pumpWidget(
           _host(
             RetroDesktopTheme(
-              data: RetroDesktopThemeData.berry(),
+              data: berry.theme(),
               child: Builder(
                 builder: (context) => RetroDesktopPressable(
                   label: 'Open',
                   focusNode: focus,
                   onPressed: () {
                     Widget body(BuildContext raised) {
-                      seen = RetroDesktopTheme.of(raised).id;
+                      seen = RetroDesktopTheme.of(raised).colors;
                       return sheet
                           ? const RetroDesktopBottomSheet(
-                              title: 'Details',
+                              title: Text('Details'),
                               child: Text('Content'),
                             )
                           : const RetroDesktopDialog(
-                              title: 'Details',
-                              message: 'Content',
+                              title: Text('Details'),
+                              message: Text('Content'),
                             );
                     }
 
@@ -439,7 +447,7 @@ void main() {
         await tester.pump();
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
         await tester.pumpAndSettle();
-        expect(seen, 'berry');
+        expect(seen, berry.day);
         expect(find.text('Details'), findsOneWidget);
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
         await tester.pumpAndSettle();
@@ -456,17 +464,17 @@ void main() {
       _host(
         Builder(
           builder: (context) => RetroDesktopButton(
-            'Open',
+            const Text('Open'),
             wide: true,
             onPressed: () async {
               result = await showRetroDesktopDialog<bool>(
                 context,
                 barrierDismissible: false,
                 builder: (context) => RetroDesktopDialog(
-                  title: 'Confirm',
+                  title: const Text('Confirm'),
                   actions: [
                     RetroDesktopButton(
-                      'Yes',
+                      const Text('Yes'),
                       onPressed: () => Navigator.pop(context, true),
                     ),
                   ],
@@ -498,7 +506,7 @@ void main() {
       _host(
         Builder(
           builder: (context) => RetroDesktopButton(
-            'Open',
+            const Text('Open'),
             wide: true,
             onPressed: () async {
               result = await showRetroDesktopMenu<String>(
@@ -560,7 +568,7 @@ void main() {
           RetroDesktopTooltip(
             message: 'Search every document',
             child: RetroDesktopIconButton(
-              RetroDesktopGlyphs.search,
+              const Icon(RetroDesktopGlyphs.search),
               semanticLabel: 'Search',
               onPressed: () {},
             ),
@@ -665,7 +673,7 @@ void main() {
       _host(
         Builder(
           builder: (context) => RetroDesktopButton(
-            'Open',
+            const Text('Open'),
             wide: true,
             onPressed: () => showRetroDesktopMenu<String>(
               context,
@@ -692,13 +700,13 @@ void main() {
       _host(
         Builder(
           builder: (context) => RetroDesktopButton(
-            'Open',
+            const Text('Open'),
             wide: true,
             onPressed: () => showRetroDesktopDialog<void>(
               context,
               builder: (context) {
                 dialogContext = context;
-                return const RetroDesktopDialog(title: 'Dialog');
+                return const RetroDesktopDialog(title: Text('Dialog'));
               },
             ),
           ),
@@ -754,11 +762,20 @@ void main() {
                         locale: const Locale('en', 'GB'),
                         child: RetroDesktopTheme(
                           data: retroDesktopThemeWith(
-                            RetroDesktopThemeData.berry(),
+                            berry.theme(),
                             motion: const RetroDesktopMotion(
-                              raise: Duration(seconds: 1),
-                              leave: Duration(seconds: 1),
-                              move: Duration(seconds: 1),
+                              raise: RawMotion.timed(
+                                duration: Duration(seconds: 1),
+                                curve: Curves.linear,
+                              ),
+                              leave: RawMotion.timed(
+                                duration: Duration(seconds: 1),
+                                curve: Curves.linear,
+                              ),
+                              move: RawMotion.timed(
+                                duration: Duration(seconds: 1),
+                                curve: Curves.linear,
+                              ),
                             ),
                           ),
                           child: Directionality(
@@ -787,7 +804,7 @@ void main() {
             unawaited(
               showRetroDesktopDialog<void>(
                 source,
-                builder: (_) => const RetroDesktopDialog(title: 'Raised'),
+                builder: (_) => const RetroDesktopDialog(title: Text('Raised')),
               ),
             );
             face = find.byType(RetroDesktopDialog);
@@ -796,7 +813,7 @@ void main() {
               showRetroDesktopBottomSheet<void>(
                 source,
                 builder: (_) => const RetroDesktopBottomSheet(
-                  title: 'Raised',
+                  title: Text('Raised'),
                   child: Text('Content'),
                 ),
               ),
@@ -840,7 +857,7 @@ void main() {
         expect(Directionality.of(context), TextDirection.rtl);
         expect(Localizations.localeOf(context), const Locale('en', 'GB'));
         expect(ScrollConfiguration.of(context).getPlatform(context), platform);
-        expect(RetroDesktopTheme.of(context).id, 'berry');
+        expect(RetroDesktopTheme.of(context).colors, berry.day);
         expect(RetroDesktopMotion.of(context).move, Duration.zero);
         expect(find.byType(GlowingOverscrollIndicator), findsNothing);
         expect(find.byType(StretchingOverscrollIndicator), findsNothing);

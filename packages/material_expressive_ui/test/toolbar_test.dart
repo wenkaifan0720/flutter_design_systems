@@ -7,12 +7,10 @@ library;
 
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -27,7 +25,7 @@ Widget _app(Widget child, {bool hero = false}) => MaterialApp(
 );
 
 Widget _act(String label) => ExpressiveIconButton(
-  ExpressiveSymbols.edit,
+  const Icon(ExpressiveSymbols.edit),
   semanticLabel: label,
   onPressed: () {},
 );
@@ -45,7 +43,7 @@ Widget _fabWidget({
 }) => KeyedSubtree(
   key: _fab,
   child: ExpressiveToolbarFab(
-    icon: ExpressiveSymbols.add,
+    icon: const Icon(ExpressiveSymbols.add),
     semanticLabel: 'New',
     kind: kind,
     onPressed: () {},
@@ -330,7 +328,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('reports a FAB menu beside it', (tester) async {
+    testWidgets('stands beside a FAB menu', (tester) async {
       await tester.pumpWidget(
         _app(
           Column(
@@ -338,12 +336,12 @@ void main() {
             children: <Widget>[
               ExpressiveFloatingToolbar(children: _acts('a', 2)),
               ExpressiveFabMenu(
-                icon: ExpressiveSymbols.add,
+                icon: const Icon(ExpressiveSymbols.add),
                 items: <ExpressiveFabMenuItem>[
                   for (final label in ['Photo', 'Note'])
                     ExpressiveFabMenuItem(
-                      icon: ExpressiveSymbols.edit,
-                      label: label,
+                      icon: const Icon(ExpressiveSymbols.edit),
+                      label: Text(label),
                       onPressed: (_) {},
                     ),
                 ],
@@ -353,9 +351,7 @@ void main() {
           hero: true,
         ),
       );
-      final error = tester.takeException();
-      expect(error, isA<FlutterError>());
-      expect('$error', contains('ExpressiveFloatingToolbar sits beside'));
+      expect(tester.takeException(), isNull);
     });
   });
 

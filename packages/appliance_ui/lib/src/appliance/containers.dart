@@ -14,14 +14,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/corners.dart';
 import 'actions.dart';
 import 'button.dart';
 import 'choices.dart';
 import 'feedback.dart';
-import 'internal/spring_value.dart';
-import 'lists.dart';
+import 'finish.dart';
+import 'localizations.dart';
 import 'material.dart';
+import 'shared/corners.dart';
+import 'shared/glyphs.dart';
+import 'shared/slot.dart';
+import 'shared/spring_value.dart';
 import 'theme.dart';
 import 'wayfinding.dart';
 
@@ -48,12 +51,11 @@ class _Hinge extends StatelessWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return Transform.rotate(
       angle: (rtl ? -1 : 1) * turn * math.pi / 2,
-      child: Transform.flip(
-        flipX: rtl,
-        child: CustomPaint(
-          size: const Size.square(16),
-          painter: ApplianceChevronPainter(color),
-        ),
+      child: applianceGlyph(
+        context,
+        RawGlyph.chevronEnd,
+        size: 16,
+        color: color,
       ),
     );
   }
@@ -66,7 +68,7 @@ class _Hinge extends StatelessWidget {
 /// own, starting at [initiallyOpen].
 ///
 /// ```dart
-/// ApplianceDisclosure(title: 'Care and cleaning', child: const Text('Descale monthly.'))
+/// ApplianceDisclosure(title: const Text('Care and cleaning'), child: const Text('Descale monthly.'))
 /// ```
 class ApplianceDisclosure extends StatefulWidget {
   /// A disclosure headed [title] over [child].
@@ -82,10 +84,10 @@ class ApplianceDisclosure extends StatefulWidget {
   });
 
   /// The row's words.
-  final String title;
+  final Widget title;
 
   /// A second line under them.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// What the lid covers.
   final Widget child;
@@ -100,6 +102,10 @@ class ApplianceDisclosure extends StatefulWidget {
   final bool initiallyOpen;
 
   /// The row's style, over [ApplianceThemeData.listTileStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -109,7 +115,7 @@ class ApplianceDisclosure extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(DiagnosticsProperty<bool>('open', open, defaultValue: null));
   }
 }
@@ -133,7 +139,7 @@ class _ApplianceDisclosureState extends State<ApplianceDisclosure> {
     final open = _isOpen;
     return ApplianceSpringValue(
       value: open ? 1 : 0,
-      spring: ApplianceMotion.lid,
+      spring: applianceSpringOf(ApplianceTheme.of(context).motion.lid),
       builder: (context, v, _) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -141,8 +147,8 @@ class _ApplianceDisclosureState extends State<ApplianceDisclosure> {
           RawButton(
             onPressed: _toggle,
             expanded: open,
-            semanticLabel: widget.title,
-            excludeSemantics: true,
+            semanticLabel: applianceWordsOf(widget.title),
+            excludeSemantics: applianceWordsOf(widget.title) != null,
             builder: (context, states, _) {
               final layered = RawStyleOf([
                 widget.style,
@@ -150,7 +156,9 @@ class _ApplianceDisclosureState extends State<ApplianceDisclosure> {
               ], states);
               final pressed = states.contains(WidgetState.pressed);
               return ConstrainedBox(
-                constraints: BoxConstraints(minHeight: theme.controlHeight + 8),
+                constraints: layered.boxOf(
+                  BoxConstraints(minHeight: theme.controlHeight + 8),
+                ),
                 child: AnimatedApplianceSurface(
                   control: false,
                   face: layered.on(
@@ -183,21 +191,21 @@ class _ApplianceDisclosureState extends State<ApplianceDisclosure> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
+                              applianceSlot(
                                 widget.title,
-                                style: layered.text(
+                                layered.text(
                                   t.body.copyWith(
                                     color: c.print,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
+                                (words, style) => Text(words, style: style),
                               ),
-                              if (widget.subtitle != null)
-                                Text(
-                                  widget.subtitle!,
-                                  style: t.secondary.copyWith(
-                                    color: c.printMuted,
-                                  ),
+                              if (widget.subtitle case final subtitle?)
+                                applianceSlot(
+                                  subtitle,
+                                  t.secondary.copyWith(color: c.printMuted),
+                                  (words, style) => Text(words, style: style),
                                 ),
                             ],
                           ),
@@ -245,8 +253,9 @@ class ApplianceTableColumn {
   /// A column headed [label].
   const ApplianceTableColumn(this.label, {this.numeric = false, this.flex = 1});
 
-  /// Its heading.
-  final String label;
+  /// Its heading: a [Text] printed as a legend, in capitals, or any widget as
+  /// given.
+  final Widget label;
 
   /// Whether it holds figures: set to the end, in even widths.
   final bool numeric;
@@ -256,14 +265,20 @@ class ApplianceTableColumn {
 }
 
 /// The header row's legend.
-Widget _heading(BuildContext context, String label, {bool numeric = false}) {
+Widget _heading(BuildContext context, Widget label, {bool numeric = false}) {
   final theme = ApplianceTheme.of(context);
-  return Text(
-    label.toUpperCase(),
-    textAlign: numeric ? TextAlign.end : TextAlign.start,
+  return applianceSlot(
+    label,
+    theme.textTheme.legend.copyWith(color: theme.colors.printMuted),
+    (words, style) => Text(
+      words.toUpperCase(),
+      textAlign: numeric ? TextAlign.end : TextAlign.start,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: style,
+    ),
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
-    style: theme.textTheme.legend.copyWith(color: theme.colors.printMuted),
   );
 }
 
@@ -284,7 +299,7 @@ Widget _cell(BuildContext context, String text, {bool numeric = false}) {
 /// capitals over a seam, figures set to the end in even widths.
 ///
 /// ```dart
-/// ApplianceTable(columns: const [ApplianceTableColumn('Item'), ApplianceTableColumn('Price', numeric: true)], rows: const [['Kettle', '£48.00'], ['Toaster', '£36.00']])
+/// ApplianceTable(columns: const [ApplianceTableColumn(Text('Item')), ApplianceTableColumn(Text('Price'), numeric: true)], rows: const [['Kettle', '£48.00'], ['Toaster', '£36.00']])
 /// ```
 class ApplianceTable extends StatelessWidget {
   /// A table of [rows] in [columns].
@@ -292,16 +307,28 @@ class ApplianceTable extends StatelessWidget {
     super.key,
     required this.columns,
     required this.rows,
+    this.cellBuilder,
     this.style,
   });
 
   /// The columns.
   final List<ApplianceTableColumn> columns;
 
-  /// The rows, a text for each column.
+  /// The rows, a text for each column: drawn in Appliance's print unless
+  /// [cellBuilder] draws the cell.
   final List<List<String>> rows;
 
+  /// What the cell at [rows]' `row` and [columns]' `column` holds (a badge,
+  /// a lamp, words in two weights), laid out as given in the cell's padding
+  /// and print; null: the row's text.
+  final Widget Function(BuildContext context, int row, int column)? cellBuilder;
+
   /// Its style, over [ApplianceThemeData.tableStyle].
+  ///
+  /// `shape`, `borderRadius` and `corners` don't apply: a table has no face,
+  /// only rules between its rows.
+  ///
+  /// Reads only `side`, `padding` and `textStyle`.
   final ApplianceStyle? style;
 
   @override
@@ -342,17 +369,28 @@ class ApplianceTable extends StatelessWidget {
             decoration: BoxDecoration(
               border: r == rows.length - 1
                   ? null
-                  : Border(bottom: BorderSide(color: c.hairline)),
+                  : Border(
+                      bottom: layered.side ?? BorderSide(color: c.hairline),
+                    ),
             ),
             children: [
               for (final (i, col) in columns.indexed)
                 Padding(
                   padding: pad,
-                  child: _cell(
-                    context,
-                    i < row.length ? row[i] : '',
-                    numeric: col.numeric,
-                  ),
+                  child: switch (cellBuilder) {
+                    final build? => DefaultTextStyle.merge(
+                      style: layered.text(
+                        theme.textTheme.body.copyWith(color: c.print),
+                      ),
+                      textAlign: col.numeric ? TextAlign.end : TextAlign.start,
+                      child: build(context, r, i),
+                    ),
+                    null => _cell(
+                      context,
+                      i < row.length ? row[i] : '',
+                      numeric: col.numeric,
+                    ),
+                  },
                 ),
             ],
           ),
@@ -419,6 +457,7 @@ class ApplianceDataTable<R> extends StatelessWidget {
     super.key,
     required this.controller,
     required this.cellText,
+    this.cellBuilder,
     this.selectable = true,
     this.onActivate,
     this.rowLabel,
@@ -428,8 +467,14 @@ class ApplianceDataTable<R> extends StatelessWidget {
   /// The rows, columns, sort, selection and page; yours to dispose.
   final RawDataTableController<R> controller;
 
-  /// A cell's words.
+  /// A cell's words: drawn in Appliance's print unless [cellBuilder] draws
+  /// the cell, and read by a screen reader either way.
   final String Function(R row, RawDataColumn<R> column) cellText;
+
+  /// What a cell holds (a badge, a lamp, words in two weights), laid out as
+  /// given in the cell's padding; null: [cellText]'s words.
+  final Widget Function(BuildContext context, R row, RawDataColumn<R> column)?
+  cellBuilder;
 
   /// Whether rows are selected (a box at each row's start).
   final bool selectable;
@@ -441,6 +486,12 @@ class ApplianceDataTable<R> extends StatelessWidget {
   final String Function(R row)? rowLabel;
 
   /// Its style, over [ApplianceThemeData.tableStyle].
+  ///
+  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: its rows take
+  /// their cells' height and its columns share its width.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   static const double _box = 48;
@@ -449,6 +500,8 @@ class ApplianceDataTable<R> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
+    // The cells' room and words, at rest.
+    final cellStyle = RawStyleOf([style, theme.tableStyle], const {});
     Widget cells(List<Widget> cells, {Widget? lead}) => Row(
       children: [
         if (selectable) SizedBox(width: _box, child: lead),
@@ -478,7 +531,8 @@ class ApplianceDataTable<R> extends StatelessWidget {
                     RawDataTableSelection.all => true,
                   },
                   tristate: true,
-                  semanticLabel: 'Select every row on the page',
+                  semanticLabel: ApplianceLocalizations.of(context)
+                      .selectPageLabel,
                   onChanged: (_) => controller.togglePage(),
                 ),
               ),
@@ -491,7 +545,7 @@ class ApplianceDataTable<R> extends StatelessWidget {
           padding: const EdgeInsets.symmetric(
             horizontal: ApplianceSpacing.small,
           ),
-          child: _heading(context, column.label, numeric: column.numeric),
+          child: _heading(context, Text(column.label), numeric: column.numeric),
         );
         if (!column.sortable) return legend;
         final pressed = states.contains(WidgetState.pressed);
@@ -534,11 +588,25 @@ class ApplianceDataTable<R> extends StatelessWidget {
         );
       },
       cellBuilder: (context, row, column) => Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: ApplianceSpacing.small,
-          vertical: ApplianceSpacing.medium,
-        ),
-        child: _cell(context, cellText(row, column), numeric: column.numeric),
+        padding:
+            cellStyle.padding(Directionality.of(context)) ??
+            const EdgeInsets.symmetric(
+              horizontal: ApplianceSpacing.small,
+              vertical: ApplianceSpacing.medium,
+            ),
+        child: switch (cellBuilder) {
+          final build? => DefaultTextStyle.merge(
+            style: cellStyle.text(
+              theme.textTheme.body.copyWith(color: c.print),
+            ),
+            child: build(context, row, column),
+          ),
+          null => _cell(
+            context,
+            cellText(row, column),
+            numeric: column.numeric,
+          ),
+        },
       ),
       rowBuilder: (context, row, rowCells) {
         final layered = RawStyleOf([style, theme.tableStyle], row.states);
@@ -562,17 +630,14 @@ class ApplianceDataTable<R> extends StatelessWidget {
                     ? c.focus
                     : c.focus.withValues(alpha: 0),
               ),
-              // A lit row of a ruled table is a highlight, not a plate.
-              corners: false,
             ),
             child: cells(
               rowCells,
               lead: Center(
                 child: ApplianceCheckbox(
                   value: row.selected,
-                  semanticLabel: rowLabel == null
-                      ? 'Select row'
-                      : 'Select ${rowLabel!(row.row)}',
+                  semanticLabel: ApplianceLocalizations.of(context)
+                      .selectRowLabel(rowLabel?.call(row.row)),
                   onChanged: (_) => row.toggle(),
                 ),
               ),
@@ -603,6 +668,7 @@ class ApplianceScrollArea extends StatefulWidget {
     required this.child,
     this.axis = Axis.vertical,
     this.semanticLabel,
+    this.style,
   });
 
   /// [child]'s scroll controller, which [child] must scroll on too; yours
@@ -618,6 +684,16 @@ class ApplianceScrollArea extends StatefulWidget {
 
   /// Its name for a screen reader.
   final String? semanticLabel;
+
+  /// Its style, over [ApplianceThemeData.scrollAreaStyle]: the thumb's
+  /// `fill`, `edge` and corners, by its states.
+  ///
+  /// `padding`, `textStyle` and `iconSize` don't apply: it draws only its bar
+  /// beside what it scrolls.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `depth` and `shadows`.
+  final ApplianceStyle? style;
 
   @override
   State<ApplianceScrollArea> createState() => _ApplianceScrollAreaState();
@@ -668,7 +744,8 @@ class _ApplianceScrollAreaState extends State<ApplianceScrollArea> {
 
   @override
   Widget build(BuildContext context) {
-    final c = ApplianceTheme.of(context).colors;
+    final theme = ApplianceTheme.of(context);
+    final c = theme.colors;
     final controller = _controller;
     final axis = widget.axis;
     return RawScrollArea(
@@ -697,25 +774,31 @@ class _ApplianceScrollAreaState extends State<ApplianceScrollArea> {
           child: Padding(
             padding: const EdgeInsets.all(ApplianceSpacing.hair),
             child: ApplianceSurface(
-              face: applianceKeyFace(c, down: down, radius: 4),
+              face: RawStyleOf([
+                widget.style,
+                theme.scrollAreaStyle,
+              ], thumb.states).on(applianceKeyFace(c, down: down, radius: 4)),
               child: const SizedBox.expand(),
             ),
           ),
         );
       },
-      frameBuilder: (context, focused, area) => DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(
-            ApplianceTheme.of(context).radiusSmallKey,
+      frameBuilder: (context, states, area) {
+        final focused = states.contains(WidgetState.focused);
+        return DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(
+              ApplianceTheme.of(context).radiusSmallKey,
+            ),
+            border: Border.all(
+              color: focused ? c.focus : c.focus.withValues(alpha: 0),
+              width: ApplianceTheme.of(context).moulding.focusWidth,
+            ),
           ),
-          border: Border.all(
-            color: focused ? c.focus : c.focus.withValues(alpha: 0),
-            width: ApplianceMetrics.focusWidth,
-          ),
-        ),
-        child: area,
-      ),
+          child: area,
+        );
+      },
       child: _own == null
           ? widget.child
           : PrimaryScrollController(
@@ -746,7 +829,8 @@ class ApplianceSplitView extends StatelessWidget {
     this.onChanged,
     this.minFirst = 160,
     this.minSecond = 160,
-    this.semanticLabel = 'Resize panes',
+    this.semanticLabel,
+    this.style,
   });
 
   /// The first pane.
@@ -773,12 +857,25 @@ class ApplianceSplitView extends StatelessWidget {
   /// The second pane's least extent.
   final double minSecond;
 
-  /// The grip's name for a screen reader.
-  final String semanticLabel;
+  /// The grip's name for a screen reader; null reads the reader's word
+  /// ("Resize").
+  final String? semanticLabel;
+
+  /// Its style, over [ApplianceThemeData.splitViewStyle]: the grip's
+  /// `fill` and corners, the seam's and the ridges' `edge`, by the grip's
+  /// states.
+  ///
+  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: its panes share
+  /// the space it is given.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `depth` and `shadows`.
+  final ApplianceStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    final c = ApplianceTheme.of(context).colors;
+    final theme = ApplianceTheme.of(context);
+    final c = theme.colors;
     return RawSplitView(
       first: first,
       second: second,
@@ -796,23 +893,27 @@ class ApplianceSplitView extends StatelessWidget {
         final down =
             states.contains(WidgetState.pressed) ||
             states.contains(WidgetState.dragged);
+        final look = RawStyleOf([style, theme.splitViewStyle], states);
+        final seam = look.edge ?? c.seamShade;
         return Stack(
           alignment: Alignment.center,
           children: [
             Container(
               width: across ? 2 : double.infinity,
               height: across ? double.infinity : 2,
-              color: c.seamShade,
+              color: seam,
             ),
             SizedBox(
               width: across ? 10 : 36,
               height: across ? 36 : 10,
               child: AnimatedApplianceSurface(
-                face: applianceKeyFace(
-                  c,
-                  down: down,
-                  focused: states.contains(WidgetState.focused),
-                  radius: 4,
+                face: look.on(
+                  applianceKeyFace(
+                    c,
+                    down: down,
+                    focused: states.contains(WidgetState.focused),
+                    radius: 4,
+                  ),
                 ),
                 child: Center(
                   child: Flex(
@@ -824,7 +925,7 @@ class ApplianceSplitView extends StatelessWidget {
                         Container(
                           width: across ? 4 : 1.5,
                           height: across ? 1.5 : 4,
-                          color: c.seamShade,
+                          color: seam,
                         ),
                       ],
                     ],
@@ -888,6 +989,12 @@ class ApplianceCarousel extends StatelessWidget {
   /// Its style, over [ApplianceThemeData.displayStyle]: fill (the window),
   /// and corners or shape (the window's; the slides follow them, a
   /// window's inset in).
+  ///
+  /// `textStyle` and `iconSize` don't apply: its slides are the app's own.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
+  /// `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -899,6 +1006,7 @@ class ApplianceCarousel extends StatelessWidget {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final direction = Directionality.of(context);
+    final words = RawWidgetsLocalizations.of(context);
     final outer = applianceOuterCorners(
       theme,
       look,
@@ -916,21 +1024,26 @@ class ApplianceCarousel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            height: height,
+            height: look.sizeOf(Size(0, height)).height,
             child: ApplianceSurface(
-              face:
-                  ApplianceFace.well(
-                    c,
-                    fill: look.fill ?? c.trough,
-                    radius: theme.radiusWell,
-                  ).copyWith(
+              face: look
+                  .rimOn(
+                    ApplianceFace.well(
+                      c,
+                      fill: look.fill ?? c.trough,
+                      radius: theme.radiusWell,
+                    ),
+                  )
+                  .copyWith(
                     borderRadius: outer,
                     focus: controls.focused
                         ? c.focus
                         : c.focus.withValues(alpha: 0),
                   ),
               child: Padding(
-                padding: const EdgeInsets.all(ApplianceMetrics.windowInset),
+                padding:
+                    look.padding(direction) ??
+                    const EdgeInsets.all(ApplianceMetrics.windowInset),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(
                     theme.radiusWell - ApplianceMetrics.windowInset,
@@ -952,7 +1065,7 @@ class ApplianceCarousel extends StatelessWidget {
             children: [
               ApplianceIconButton(
                 icon: const _Arrow(back: true),
-                semanticLabel: 'Previous slide',
+                semanticLabel: words.previousPageTooltip,
                 onPressed: controls.previous,
               ),
               const SizedBox(width: ApplianceSpacing.small),
@@ -964,7 +1077,7 @@ class ApplianceCarousel extends StatelessWidget {
               const SizedBox(width: ApplianceSpacing.small),
               ApplianceIconButton(
                 icon: const _Arrow(),
-                semanticLabel: 'Next slide',
+                semanticLabel: words.nextPageTooltip,
                 onPressed: controls.next,
               ),
             ],
@@ -989,15 +1102,8 @@ class _Arrow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final icon = IconTheme.of(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    return Transform.flip(
-      flipX: back != rtl,
-      child: CustomPaint(
-        size: Size.square(icon.size ?? 20),
-        painter: ApplianceChevronPainter(icon.color ?? const Color(0xFF000000)),
-      ),
-    );
+    return ApplianceTheme.of(context).glyphs
+        .build(context, back ? RawGlyph.chevronStart : RawGlyph.chevronEnd);
   }
 }
 
@@ -1050,10 +1156,15 @@ class ApplianceReorderableList<T extends Object> extends StatelessWidget {
     required this.items,
     required this.onReorder,
     required this.labelOf,
-    required this.title,
+    this.title,
     this.subtitle,
+    this.itemBuilder,
     this.shrinkWrap = true,
-  });
+    this.style,
+  }) : assert(
+         title != null || itemBuilder != null,
+         'a row needs its title or an itemBuilder',
+       );
 
   /// The items, in order.
   final List<T> items;
@@ -1064,19 +1175,36 @@ class ApplianceReorderableList<T extends Object> extends StatelessWidget {
   /// An item's name for a screen reader.
   final String Function(T item) labelOf;
 
-  /// A row's words.
-  final String Function(T item) title;
+  /// A row's words, in Appliance's print; [itemBuilder] wins when given.
+  final String Function(T item)? title;
 
   /// A row's second line.
   final String? Function(T item)? subtitle;
 
+  /// What a row holds before its grip, laid out as given; null: [title] and
+  /// [subtitle].
+  final Widget Function(BuildContext context, T item)? itemBuilder;
+
   /// Whether it is as tall as its rows (inside another scroll view).
   final bool shrinkWrap;
+
+  /// Its style, over [ApplianceThemeData.reorderableListStyle]: a row's
+  /// `fill`, `foreground` (its title), `edge` (the rule between rows),
+  /// `padding` and `textStyle`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
+  final ApplianceStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
+    final look = RawStyleOf([style, theme.reorderableListStyle], const {});
+    final words = look
+        .text(theme.textTheme.body)
+        .copyWith(color: look.foreground ?? c.print);
     return RawReorderableList<T>(
       items: items,
       onReorder: onReorder,
@@ -1085,45 +1213,55 @@ class ApplianceReorderableList<T extends Object> extends StatelessWidget {
       proxyDecorator: (child, index, animation) => AnimatedBuilder(
         animation: animation,
         builder: (context, _) => ApplianceSurface(
-          face: ApplianceFace.key(
-            c,
-            radius: theme.radiusSmallKey,
-          ).copyWith(lift: 1 + animation.value * 1.5),
+          // The lifted row: a key in a style's corners, rim and shadows.
+          face: applianceCornersOn(
+            look.rimOn(ApplianceFace.key(c, radius: theme.radiusSmallKey)),
+            look,
+          ).copyWith(lift: (look.depth ?? 1) + animation.value * 1.5),
           child: child,
         ),
       ),
       itemBuilder: (context, item, reorder) {
-        final sub = subtitle?.call(item);
+        final sub = itemBuilder == null ? subtitle?.call(item) : null;
         return Container(
           decoration: BoxDecoration(
+            color: look.fill,
             border: reorder.index == reorder.count - 1
                 ? null
-                : Border(bottom: BorderSide(color: c.hairline)),
+                : Border(
+                    bottom:
+                        look.side ?? BorderSide(color: look.edge ?? c.hairline),
+                  ),
           ),
-          constraints: BoxConstraints(minHeight: theme.controlHeight + 8),
-          padding: const EdgeInsetsDirectional.only(
-            start: ApplianceSpacing.regular,
+          constraints: look.boxOf(
+            BoxConstraints(minHeight: theme.controlHeight + 8),
           ),
+          padding:
+              look.padding(Directionality.of(context)) ??
+              const EdgeInsetsDirectional.only(start: ApplianceSpacing.regular),
           child: Row(
             children: [
               Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title(item),
-                      style: theme.textTheme.body.copyWith(color: c.print),
-                    ),
-                    if (sub != null)
-                      Text(
-                        sub,
-                        style: theme.textTheme.secondary.copyWith(
-                          color: c.printMuted,
+                child: switch (itemBuilder) {
+                  final build? => DefaultTextStyle.merge(
+                    style: words,
+                    child: build(context, item),
+                  ),
+                  null => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title!(item), style: words),
+                      if (sub != null)
+                        Text(
+                          sub,
+                          style: theme.textTheme.secondary.copyWith(
+                            color: c.printMuted,
+                          ),
                         ),
-                      ),
-                  ],
-                ),
+                    ],
+                  ),
+                },
               ),
               reorder.handle(const _Grip()),
             ],
@@ -1140,16 +1278,38 @@ class ApplianceReorderableList<T extends Object> extends StatelessWidget {
   }
 }
 
+/// One key behind an [ApplianceSwipeActions] row.
+///
+/// ```dart
+/// ApplianceSwipeAction(label: const Text('Remove'), isDestructiveAction: true, onPressed: () {})
+/// ```
+@immutable
+class ApplianceSwipeAction {
+  /// A key reading [label] that does [onPressed].
+  const ApplianceSwipeAction({
+    required this.label,
+    required this.onPressed,
+    this.isDestructiveAction = false,
+  });
+
+  /// Its words: a [Text] in the key's lettering (said to a screen reader as
+  /// the row's action), or any widget as given.
+  final Widget label;
+
+  /// What it does.
+  final VoidCallback onPressed;
+
+  /// Whether it destroys something: a red key, as Appliance's dialogs mark
+  /// one.
+  final bool isDestructiveAction;
+}
+
 /// Swipe actions: a row slid aside to show the keys behind it, a
 /// destructive one red. Slid far enough, the nearest one runs. A screen
 /// reader finds them among the row's actions.
 ///
-/// Its actions are ui_core's [RawSwipeAction]s, whose red flag is
-/// `destructive: true`; Appliance's own keys and dialogs say
-/// `isDestructiveAction`.
-///
 /// ```dart
-/// ApplianceSwipeActions(endActions: [RawSwipeAction(label: 'Remove', destructive: true, onPressed: () {})], child: const ApplianceListTile(title: 'Kettle'))
+/// ApplianceSwipeActions(endActions: [ApplianceSwipeAction(label: const Text('Remove'), isDestructiveAction: true, onPressed: () {})], child: const ApplianceListTile(title: Text('Kettle')))
 /// ```
 class ApplianceSwipeActions extends StatelessWidget {
   /// [child], with [startActions] and [endActions] behind it.
@@ -1158,51 +1318,80 @@ class ApplianceSwipeActions extends StatelessWidget {
     required this.child,
     this.startActions = const [],
     this.endActions = const [],
+    this.style,
   });
 
   /// The row.
   final Widget child;
 
   /// The keys a swipe toward the end shows.
-  final List<RawSwipeAction> startActions;
+  final List<ApplianceSwipeAction> startActions;
 
   /// The keys a swipe toward the start shows.
-  final List<RawSwipeAction> endActions;
+  final List<ApplianceSwipeAction> endActions;
+
+  /// Its style, over [ApplianceThemeData.swipeActionsStyle]: a key's
+  /// `fill`, `foreground` and `textStyle`, by its states (a destructive
+  /// key keeps its danger plastic).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `textStyle`, `depth` and `shadows`.
+  final ApplianceStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
+    RawSwipeAction wrap(ApplianceSwipeAction a) => RawSwipeAction(
+      label: applianceWordsOf(a.label) ?? '',
+      labelWidget: a.label,
+      onPressed: a.onPressed,
+      isDestructiveAction: a.isDestructiveAction,
+      data: a,
+    );
     return RawSwipeActions(
-      startActions: startActions,
-      endActions: endActions,
+      startActions: [for (final a in startActions) wrap(a)],
+      endActions: [for (final a in endActions) wrap(a)],
       actionExtent: 88,
       actionBuilder: (context, action, details) {
         final pressed = details.states.contains(WidgetState.pressed);
-        final destructive = action.destructive;
-        final top = destructive ? c.danger : c.keyDownTop;
+        final destructive = action.isDestructiveAction;
+        final look = RawStyleOf([
+          style,
+          theme.swipeActionsStyle,
+        ], details.states);
+        final top = destructive ? c.danger : look.fill ?? c.keyDownTop;
         final bottom = destructive
             ? Color.lerp(c.danger, c.shade, 0.12)!
-            : c.keyDownBottom;
-        final ink = destructive ? c.onDanger : c.print;
+            : look.fill ?? c.keyDownBottom;
+        final ink = destructive ? c.onDanger : look.foreground ?? c.print;
         return AnimatedApplianceSurface(
-          face: ApplianceFace(
-            top: pressed ? bottom : top,
-            bottom: bottom,
-            lift: pressed ? -0.5 : 0,
-            radius: BorderRadius.zero,
-            foreground: ink,
-            focus: details.states.contains(WidgetState.focused)
-                ? c.focus
-                : c.focus.withValues(alpha: 0),
+          // A style's corners, rim and relief on each action's face.
+          face: applianceCornersOn(
+            look.rimOn(
+              ApplianceFace(
+                top: pressed ? bottom : top,
+                bottom: bottom,
+                lift: pressed ? -0.5 : 0,
+                radius: BorderRadius.zero,
+                foreground: ink,
+                focus: details.states.contains(WidgetState.focused)
+                    ? c.focus
+                    : c.focus.withValues(alpha: 0),
+              ),
+            ),
+            look,
           ),
           child: Center(
-            child: Text(
-              action.label,
-              style: theme.textTheme.label.copyWith(
-                color: ink,
-                fontWeight: details.armed ? FontWeight.w700 : null,
-              ),
+            child: applianceSlot(
+              action.labelWidget ?? Text(action.label),
+              look
+                  .text(theme.textTheme.label)
+                  .copyWith(
+                    color: ink,
+                    fontWeight: details.armed ? FontWeight.w700 : null,
+                  ),
+              (words, style) => Text(words, style: style),
             ),
           ),
         );
@@ -1225,6 +1414,7 @@ class ApplianceRefresh extends StatelessWidget {
     super.key,
     required this.onRefresh,
     required this.child,
+    this.style,
   });
 
   /// Refreshes; the ring turns until it completes.
@@ -1233,9 +1423,21 @@ class ApplianceRefresh extends StatelessWidget {
   /// The scroll view.
   final Widget child;
 
+  /// Its style, over [ApplianceThemeData.refreshStyle]: the dial's `fill`
+  /// and `edge`, its lamp's `foreground`.
+  ///
+  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: it takes the
+  /// size of the list it holds.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `depth` and `shadows`.
+  final ApplianceStyle? style;
+
   @override
   Widget build(BuildContext context) {
-    final c = ApplianceTheme.of(context).colors;
+    final theme = ApplianceTheme.of(context);
+    final c = theme.colors;
+    final look = RawStyleOf([style, theme.refreshStyle], const {});
     return RawRefreshIndicator(
       onRefresh: onRefresh,
       indicatorBuilder: (context, details) {
@@ -1250,7 +1452,8 @@ class ApplianceRefresh extends StatelessWidget {
           child: SizedBox.square(
             dimension: 40,
             child: ApplianceSurface(
-              face: ApplianceFace.key(c, circle: true),
+              // Round, until a style gives the dial a shape.
+              face: look.on(ApplianceFace.key(c, circle: true)),
               child: Center(
                 child: Stack(
                   alignment: Alignment.center,
@@ -1260,9 +1463,15 @@ class ApplianceRefresh extends StatelessWidget {
                       size: 26,
                       stroke: 3,
                     ),
+                    // A pill or a bar keeps within the ring.
                     ApplianceLamp(
                       lit: mode == RawRefreshIndicatorMode.armed || turning,
-                      size: 6,
+                      size: applianceLampFit(
+                        theme.lamp.form,
+                        6,
+                        26 - 2 * 3 - 2 * ApplianceSpacing.tight,
+                      ),
+                      color: look.foreground,
                     ),
                   ],
                 ),
@@ -1289,6 +1498,7 @@ class ApplianceTree<T extends Object> extends StatelessWidget {
     super.key,
     required this.controller,
     required this.labelOf,
+    this.itemBuilder,
     this.onActivate,
     this.semanticLabel,
     this.style,
@@ -1297,8 +1507,14 @@ class ApplianceTree<T extends Object> extends StatelessWidget {
   /// The nodes, and which are open and chosen; yours to dispose.
   final RawTreeController<T> controller;
 
-  /// A node's words.
+  /// A node's words: drawn in Appliance's print unless [itemBuilder] draws
+  /// the row, and read by a screen reader and the type-ahead either way.
   final String Function(T node) labelOf;
+
+  /// What a node's row holds after its hinge, in its `states` (selected when
+  /// chosen), laid out as given; null: [labelOf]'s words.
+  final Widget Function(BuildContext context, T node, Set<WidgetState> states)?
+  itemBuilder;
 
   /// Opens a node (Enter, a press).
   final ValueChanged<T>? onActivate;
@@ -1306,13 +1522,19 @@ class ApplianceTree<T extends Object> extends StatelessWidget {
   /// Its name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style, over [ApplianceThemeData.tableStyle]: foreground.
+  /// Its style, over [ApplianceThemeData.treeStyle] and then
+  /// [ApplianceThemeData.tableStyle]: foreground.
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final look = RawStyleOf([
       style,
+      ApplianceTheme.of(context).treeStyle,
       ApplianceTheme.of(context).tableStyle,
     ], const {});
     final theme = ApplianceTheme.of(context);
@@ -1328,59 +1550,97 @@ class ApplianceTree<T extends Object> extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: ApplianceSpacing.hair),
           child: AnimatedApplianceSurface(
             control: false,
-            face: ApplianceFace(
-              top: lit ? c.keyDownTop : c.keyDownTop.withValues(alpha: 0),
-              bottom: lit
-                  ? c.keyDownBottom
-                  : c.keyDownBottom.withValues(alpha: 0),
-              lift: lit ? -0.5 : 0,
-              radius: BorderRadius.circular(theme.radiusSmallKey),
-              foreground: look.foreground ?? c.print,
-              focus: item.states.contains(WidgetState.focused)
-                  ? c.focus
-                  : c.focus.withValues(alpha: 0),
+            // A style's corners, rim and relief on each row's highlight.
+            face: applianceCornersOn(
+              look.rimOn(
+                ApplianceFace(
+                  top: lit ? c.keyDownTop : c.keyDownTop.withValues(alpha: 0),
+                  bottom: lit
+                      ? c.keyDownBottom
+                      : c.keyDownBottom.withValues(alpha: 0),
+                  lift: lit ? -0.5 : 0,
+                  radius: BorderRadius.circular(theme.radiusSmallKey),
+                  foreground: look.foreground ?? c.print,
+                  focus: item.states.contains(WidgetState.focused)
+                      ? c.focus
+                      : c.focus.withValues(alpha: 0),
+                ),
+              ),
+              look,
             ),
-            child: SizedBox(
-              height: theme.controlHeight - 4,
-              child: Row(
-                children: [
-                  SizedBox(width: item.row.depth * 20.0),
-                  SizedBox(
-                    width: 36,
-                    child: item.hasChildren
-                        ? GestureDetector(
-                            onTap: item.toggle,
-                            behavior: HitTestBehavior.opaque,
-                            child: Center(
-                              child: ApplianceSpringValue(
-                                value: item.expanded ? 1 : 0,
-                                spring: ApplianceMotion.lid,
-                                builder: (context, v, _) =>
-                                    _Hinge(turn: v, color: c.printMuted),
+            // Every depth the same height: a control's, growing with large
+            // text so the words stay inside the row and its highlight.
+            child: ConstrainedBox(
+              constraints: look.boxOf(
+                BoxConstraints(minHeight: theme.controlHeight - 4),
+              ),
+              child: Padding(
+                padding:
+                    look.padding(Directionality.of(context)) ??
+                    const EdgeInsets.symmetric(
+                      vertical: ApplianceSpacing.tight,
+                    ),
+                child: Row(
+                  children: [
+                    SizedBox(width: item.row.depth * 20.0),
+                    SizedBox(
+                      width: 36,
+                      child: item.hasChildren
+                          ? GestureDetector(
+                              onTap: item.toggle,
+                              behavior: HitTestBehavior.opaque,
+                              child: Center(
+                                child: ApplianceSpringValue(
+                                  value: item.expanded ? 1 : 0,
+                                  spring: applianceSpringOf(
+                                    ApplianceTheme.of(context).motion.lid,
+                                  ),
+                                  builder: (context, v, _) =>
+                                      _Hinge(turn: v, color: c.printMuted),
+                                ),
+                              ),
+                            )
+                          : null,
+                    ),
+                    Expanded(
+                      child: switch (itemBuilder) {
+                        final build? => DefaultTextStyle.merge(
+                          style: look.text(
+                            theme.textTheme.body.copyWith(
+                              color: c.print,
+                              fontWeight: item.selected
+                                  ? FontWeight.w600
+                                  : null,
+                            ),
+                          ),
+                          child: build(context, item.row.node, {
+                            if (item.selected) WidgetState.selected,
+                          }),
+                        ),
+                        null => RawCapCenter(
+                          capHeightFactor: theme.capHeightFactor,
+                          child: Text(
+                            labelOf(item.row.node),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: look.text(
+                              theme.textTheme.body.copyWith(
+                                color: c.print,
+                                fontWeight: item.selected
+                                    ? FontWeight.w600
+                                    : null,
                               ),
                             ),
-                          )
-                        : null,
-                  ),
-                  Expanded(
-                    child: RawCapCenter(
-                      capHeightFactor: theme.capHeightFactor,
-                      child: Text(
-                        labelOf(item.row.node),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.body.copyWith(
-                          color: c.print,
-                          fontWeight: item.selected ? FontWeight.w600 : null,
+                          ),
                         ),
-                      ),
+                      },
                     ),
-                  ),
-                  if (item.selected) ...[
-                    const ApplianceLamp(lit: true),
-                    const SizedBox(width: ApplianceSpacing.medium),
+                    if (item.selected) ...[
+                      const ApplianceLamp(lit: true),
+                      const SizedBox(width: ApplianceSpacing.medium),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -1413,14 +1673,14 @@ class ApplianceTimelineEntry {
     this.state = ApplianceTimelineState.done,
   });
 
-  /// Its heading.
-  final String title;
+  /// Its heading: a [Text] in Appliance's print, or any widget as given.
+  final Widget title;
 
   /// A line under it.
-  final String? detail;
+  final Widget? detail;
 
-  /// When, in words ("Mon 16 Nov, 09:40").
-  final String? time;
+  /// When ("Mon 16 Nov, 09:40"), set at the heading's end.
+  final Widget? time;
 
   /// Where it stands.
   final ApplianceTimelineState state;
@@ -1431,7 +1691,7 @@ class ApplianceTimelineEntry {
 /// tracking reads as one.
 ///
 /// ```dart
-/// ApplianceTimeline(entries: const [ApplianceTimelineEntry(title: 'Ordered', time: 'Mon 09:40'), ApplianceTimelineEntry(title: 'Out for delivery', state: ApplianceTimelineState.current)])
+/// ApplianceTimeline(entries: const [ApplianceTimelineEntry(title: Text('Ordered'), time: Text('Mon 09:40')), ApplianceTimelineEntry(title: Text('Out for delivery'), state: ApplianceTimelineState.current)])
 /// ```
 class ApplianceTimeline extends StatelessWidget {
   /// A timeline of [entries], the first at the top.
@@ -1443,6 +1703,11 @@ class ApplianceTimeline extends StatelessWidget {
   static const double _rail = 28;
 
   /// Its style, over [ApplianceThemeData.listTileStyle]: textStyle (titles).
+  ///
+  /// `depth` and `shadows` don't apply: its rings are printed on the panel.
+  ///
+  /// Reads only `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ApplianceStyle? style;
 
   @override
@@ -1451,6 +1716,15 @@ class ApplianceTimeline extends StatelessWidget {
       style,
       ApplianceTheme.of(context).listTileStyle,
     ], const {});
+    // Each entry's ring: round, 22 across, unless a style sizes or shapes
+    // it.
+    final ring = look.squareOf(22);
+    final outer = applianceOuterCorners(
+      ApplianceTheme.of(context),
+      look,
+      ring / 2,
+      Directionality.of(context),
+    );
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final t = theme.textTheme;
@@ -1462,9 +1736,9 @@ class ApplianceTimeline extends StatelessWidget {
           Semantics(
             container: true,
             label: [
-              e.title,
-              ?e.detail,
-              ?e.time,
+              ?applianceWordsOf(e.title),
+              ?applianceWordsOf(e.detail),
+              ?applianceWordsOf(e.time),
               switch (e.state) {
                 ApplianceTimelineState.done => 'done',
                 ApplianceTimelineState.current => 'under way',
@@ -1507,22 +1781,30 @@ class ApplianceTimeline extends StatelessWidget {
                               ),
                             ),
                           Container(
-                            width: 22,
-                            height: 22,
+                            width: ring,
+                            height: ring,
                             decoration: BoxDecoration(
-                              shape: BoxShape.circle,
+                              shape: outer == null
+                                  ? BoxShape.circle
+                                  : BoxShape.rectangle,
+                              borderRadius: outer,
                               color: c.face,
                               border: Border.all(
                                 color: e.state == ApplianceTimelineState.current
-                                    ? c.signal
+                                    ? look.side?.color ?? c.signal
                                     : c.seamShade,
-                                width: 1.5,
+                                width: look.side?.width ?? 1.5,
                               ),
                             ),
                             alignment: Alignment.center,
+                            // A pill or a bar keeps within the ring.
                             child: ApplianceLamp(
                               lit: e.state != ApplianceTimelineState.upcoming,
-                              size: 10,
+                              size: applianceLampFit(
+                                ApplianceTheme.of(context).lamp.form,
+                                10 * ring / 22,
+                                ring - 2 * ApplianceSpacing.tight,
+                              ),
                             ),
                           ),
                         ],
@@ -1531,11 +1813,13 @@ class ApplianceTimeline extends StatelessWidget {
                     const SizedBox(width: ApplianceSpacing.medium),
                     Expanded(
                       child: Padding(
-                        padding: EdgeInsets.only(
-                          bottom: i == entries.length - 1
-                              ? 0
-                              : ApplianceSpacing.large,
-                        ),
+                        padding:
+                            look.padding(Directionality.of(context)) ??
+                            EdgeInsets.only(
+                              bottom: i == entries.length - 1
+                                  ? 0
+                                  : ApplianceSpacing.large,
+                            ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -1546,10 +1830,9 @@ class ApplianceTimeline extends StatelessWidget {
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 spacing: ApplianceSpacing.small,
                                 children: [
-                                  Text(
+                                  applianceSlot(
                                     e.title,
-                                    strutStyle: headingStrut,
-                                    style: look
+                                    look
                                         .text(t.body)
                                         .copyWith(
                                           color:
@@ -1564,24 +1847,30 @@ class ApplianceTimeline extends StatelessWidget {
                                               ? FontWeight.w600
                                               : FontWeight.w400,
                                         ),
-                                  ),
-                                  if (e.time != null)
-                                    Text(
-                                      e.time!,
+                                    (words, style) => Text(
+                                      words,
                                       strutStyle: headingStrut,
-                                      style: t.secondary.copyWith(
-                                        color: c.printMuted,
+                                      style: style,
+                                    ),
+                                  ),
+                                  if (e.time case final time?)
+                                    applianceSlot(
+                                      time,
+                                      t.secondary.copyWith(color: c.printMuted),
+                                      (words, style) => Text(
+                                        words,
+                                        strutStyle: headingStrut,
+                                        style: style,
                                       ),
                                     ),
                                 ],
                               ),
                             ),
-                            if (e.detail != null)
-                              Text(
-                                e.detail!,
-                                style: t.secondary.copyWith(
-                                  color: c.printMuted,
-                                ),
+                            if (e.detail case final detail?)
+                              applianceSlot(
+                                detail,
+                                t.secondary.copyWith(color: c.printMuted),
+                                (words, style) => Text(words, style: style),
                               ),
                           ],
                         ),

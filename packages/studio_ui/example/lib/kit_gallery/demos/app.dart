@@ -1,16 +1,18 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 import '../kit.dart';
 
 const _places = [
-  StudioTab(LucideIcons.house, 'Home'),
-  StudioTab(LucideIcons.libraryBig, 'Library'),
-  StudioTab(LucideIcons.slidersHorizontal, 'Settings'),
+  StudioDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+  StudioDestination(icon: Icon(LucideIcons.libraryBig), label: Text('Library')),
+  StudioDestination(
+    icon: Icon(LucideIcons.slidersHorizontal),
+    label: Text('Settings'),
+  ),
 ];
 
-/// The app frame: a page, the app's places and act round a root, a page
-/// waiting or failed, and the plain field.
+/// The app frame: a page, the app's places and act round a root, and a page
+/// waiting or failed.
 Widget kitAppDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'App frame',
@@ -38,11 +40,6 @@ Widget kitAppDemo(Brightness brightness) => kitScreen(
         SizedBox(height: 200, child: kitSpecimenLoadingState()),
         kitSpecimenErrorState(),
       ],
-    ),
-    KitSection(
-      title: 'The plain field',
-      note: 'A field with only a hint; on a page of your own, a text field.',
-      children: [kitSpecimenInput()],
     ),
   ],
 );
@@ -86,7 +83,7 @@ Widget kitSpecimenScreen() => Builder(
     final t = context.studioTheme;
     return StudioScreen(
       topBar: StudioAppBar(
-        title: 'Episode',
+        title: Text('Episode'),
         leading: StudioIconButton(
           icon: const Icon(LucideIcons.chevronLeft),
           tooltip: 'Back',
@@ -94,7 +91,7 @@ Widget kitSpecimenScreen() => Builder(
         ),
       ),
       footer: StudioButton.lit(
-        'Play episode',
+        Text('Play episode'),
         icon: const Icon(LucideIcons.play),
         onPressed: () => kitFeedback(context, 'Playing from the start.'),
       ),
@@ -114,7 +111,7 @@ Widget kitSpecimenScreen() => Builder(
               style: t.textTheme.headline.copyWith(color: t.colors.onDisplay),
             ),
             const SizedBox(height: StudioSpacing.medium),
-            const StudioReadout('38:12', unit: 'min'),
+            const StudioReadout('38:12', unit: Text('min')),
           ],
         ),
       ),
@@ -125,12 +122,12 @@ Widget kitSpecimenScreen() => Builder(
 Widget kitSpecimenAppShell() => kitState<int>(
   0,
   (context, index, change) => StudioAppShell(
-    tabs: _places,
+    destinations: _places,
     selectedIndex: index,
     onSelected: change,
-    brand: 'Roomtone',
+    brand: Text('Roomtone'),
     action: StudioShellAction(
-      icon: LucideIcons.mic,
+      icon: const Icon(LucideIcons.mic),
       label: 'New recording',
       onPressed: (context) => kitFeedback(context, 'Recording starts here.'),
     ),
@@ -141,7 +138,7 @@ Widget kitSpecimenAppShell() => kitState<int>(
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
+              StudioWords(
                 _places[index].label,
                 style: t.textTheme.headline.copyWith(color: t.colors.legend),
               ),
@@ -161,15 +158,8 @@ Widget kitSpecimenLoadingState() => const StudioLoadingState();
 
 Widget kitSpecimenErrorState() => Builder(
   builder: (context) => StudioErrorState(
-    title: 'Could not load the library',
-    message: 'Check your connection, then try again.',
+    title: Text('Could not load the library'),
+    message: Text('Check your connection, then try again.'),
     onRetry: () => kitFeedback(context, 'Trying again.'),
-  ),
-);
-
-Widget kitSpecimenInput() => Builder(
-  builder: (context) => StudioInput(
-    hintText: 'Search episodes',
-    onSubmitted: (text) => kitFeedback(context, 'Searching for "$text".'),
   ),
 );

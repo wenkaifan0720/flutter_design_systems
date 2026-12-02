@@ -12,7 +12,7 @@ import 'token_types.g.dart';
 /// Compose's `SuggestionChipTokens`.
 abstract final class SuggestionChipTokens {
   /// md.comp.suggestion-chip.container.height
-  static const Dp containerHeight = Dp(32.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(32.0);
 
   /// md.comp.suggestion-chip.container.shape
   static const ExpressiveShapeKey containerShape =
@@ -84,7 +84,7 @@ abstract final class SuggestionChipTokens {
       ExpressiveColorRole.outlineVariant;
 
   /// md.comp.suggestion-chip.flat.outline.width
-  static const Dp flatOutlineWidth = Dp(1.0);
+  static const ExpressiveDp flatOutlineWidth = ExpressiveDp(1.0);
 
   /// md.comp.suggestion-chip.focus.indicator.color
   static const ExpressiveColorRole focusIndicatorColor =
@@ -133,7 +133,7 @@ abstract final class SuggestionChipTokens {
       ExpressiveColorRole.primary;
 
   /// md.comp.suggestion-chip.with-leading-icon.leading-icon.size
-  static const Dp leadingIconSize = Dp(18.0);
+  static const ExpressiveDp leadingIconSize = ExpressiveDp(18.0);
 
   /// md.comp.suggestion-chip.with-leading-icon.pressed.leading-icon.color
   static const ExpressiveColorRole pressedLeadingIconColor =

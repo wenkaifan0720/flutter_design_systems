@@ -2,13 +2,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/choice_face.dart';
-import '../../internal/field_frame.dart';
-import '../../internal/list_option.dart';
-import '../../internal/paint.dart';
-import '../../internal/list_open.dart';
+import '../../parts/choice_face.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/glyph_slot.dart';
+import '../../parts/list_open.dart';
+import '../../parts/list_option.dart';
+import '../../parts/paint.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
 
@@ -101,6 +102,13 @@ class CivicMultiSelect<T extends Object> extends StatelessWidget {
   final bool enabled;
 
   /// Overrides for the field's look.
+  ///
+  /// `tapTargetSize` doesn't apply: its chosen answers are chips, whose targets
+  /// [CivicThemeData.chipStyle] sets.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   String _say(T option) =>
@@ -233,7 +241,8 @@ class _ChosenState extends State<_Chosen> {
       if (enabled && _pressed) WidgetState.pressed,
       if (widget.tag.focused) WidgetState.focused,
     };
-    return TapTargetPadding(
+    return RawTapTargetPadding(
+      minSize: civicTapTarget(context, RawStyleOf(widget.styles, const {})),
       child: MouseRegion(
         cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
         onEnter: (_) => setState(() => _hovered = true),
@@ -272,7 +281,11 @@ class _ChosenState extends State<_Chosen> {
                 spacing: CivicSpacing.s8,
                 children: [
                   Flexible(child: Text(widget.label)),
-                  const Icon(LucideIcons.x, size: 18, applyTextScaling: true),
+                  CivicGlyph(
+                    RawGlyph.close,
+                    size: RawStyleOf(widget.styles, const {}).iconSize ?? 18,
+                    applyTextScaling: true,
+                  ),
                 ],
               ),
             ),

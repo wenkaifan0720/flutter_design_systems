@@ -5,7 +5,6 @@
 /// and the segmented control (a joined filled-circular TabList), each live.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import '../kit.dart';
@@ -35,9 +34,21 @@ const _views = [
 ];
 
 const _filters = [
-  Fluent2ButtonSegment('all', 'All files', icon: Fluent2Icons.document),
-  Fluent2ButtonSegment('shared', 'Shared', icon: Fluent2Icons.people),
-  Fluent2ButtonSegment('starred', 'Starred', icon: Fluent2Icons.star),
+  Fluent2ButtonSegment(
+    'all',
+    'All files',
+    icon: Fluent2Icon(Fluent2Icons.document),
+  ),
+  Fluent2ButtonSegment(
+    'shared',
+    'Shared',
+    icon: Fluent2Icon(Fluent2Icons.people),
+  ),
+  Fluent2ButtonSegment(
+    'starred',
+    'Starred',
+    icon: Fluent2Icon(Fluent2Icons.star),
+  ),
 ];
 
 Widget kitSelectionDemo(Brightness brightness) => kitScreen(
@@ -60,7 +71,7 @@ Widget kitSelectionDemo(Brightness brightness) => kitScreen(
             children: [
               Fluent2Checkbox(
                 value: all,
-                label: 'Share with every team',
+                label: Text('Share with every team'),
                 onChanged: (v) => setPicked(v ? teams.toSet() : <String>{}),
               ),
               for (final team in teams)
@@ -70,7 +81,7 @@ Widget kitSelectionDemo(Brightness brightness) => kitScreen(
                   ),
                   child: Fluent2Checkbox(
                     value: picked.contains(team),
-                    label: team,
+                    label: Text(team),
                     onChanged: (v) => setPicked(
                       v ? {...picked, team} : picked.difference({team}),
                     ),
@@ -94,7 +105,7 @@ Widget kitSelectionDemo(Brightness brightness) => kitScreen(
               at == Fluent2LabelPosition.after,
               (v, set) => Fluent2Checkbox(
                 value: v,
-                label: kitSay(at),
+                label: Text(kitSay(at)),
                 labelPosition: at,
                 onChanged: set,
               ),
@@ -111,14 +122,14 @@ Widget kitSelectionDemo(Brightness brightness) => kitScreen(
         _Live<String>(
           'm',
           (v, set) => Fluent2RadioGroup<String>(
-            label: 'Thumbnail size',
+            label: Text('Thumbnail size'),
             value: v,
             onChanged: set,
             layout: Fluent2RadioLayout.horizontalStacked,
             options: const [
-              Fluent2Radio('s', 'Small'),
-              Fluent2Radio('m', 'Medium'),
-              Fluent2Radio('l', 'Large'),
+              Fluent2Radio('s', Text('Small')),
+              Fluent2Radio('m', Text('Medium')),
+              Fluent2Radio('l', Text('Large')),
             ],
           ),
         ),
@@ -132,7 +143,7 @@ Widget kitSelectionDemo(Brightness brightness) => kitScreen(
           true,
           (v, set) => Fluent2Switch(
             value: v,
-            label: v ? 'Notifications on' : 'Notifications off',
+            label: Text(v ? 'Notifications on' : 'Notifications off'),
             onChanged: set,
           ),
         ),
@@ -140,7 +151,7 @@ Widget kitSelectionDemo(Brightness brightness) => kitScreen(
           false,
           (v, set) => Fluent2Switch(
             value: v,
-            label: 'Show me as away',
+            label: Text('Show me as away'),
             labelPosition: Fluent2LabelPosition.before,
             size: Fluent2SwitchSize.small,
             onChanged: set,
@@ -150,7 +161,7 @@ Widget kitSelectionDemo(Brightness brightness) => kitScreen(
           false,
           (v, set) => Fluent2Switch(
             value: v,
-            label: 'Mute the Design channel for an hour',
+            label: Text('Mute the Design channel for an hour'),
             labelPosition: Fluent2LabelPosition.above,
             onChanged: set,
           ),
@@ -181,29 +192,29 @@ Widget kitSelectionDemo(Brightness brightness) => kitScreen(
 );
 
 Widget kitSpecimenCheckboxStates() => kitRow([
-  Fluent2Checkbox(value: false, label: 'Unchecked', onChanged: (_) {}),
-  Fluent2Checkbox(value: true, label: 'Checked', onChanged: (_) {}),
-  Fluent2Checkbox(value: null, label: 'Mixed', onChanged: (_) {}),
-  const Fluent2Checkbox(value: true, label: 'Disabled', onChanged: null),
-  const Fluent2Checkbox(value: false, label: 'Disabled', onChanged: null),
+  Fluent2Checkbox(value: false, label: Text('Unchecked'), onChanged: (_) {}),
+  Fluent2Checkbox(value: true, label: Text('Checked'), onChanged: (_) {}),
+  Fluent2Checkbox(value: null, label: Text('Mixed'), onChanged: (_) {}),
+  const Fluent2Checkbox(value: true, label: Text('Disabled'), onChanged: null),
+  const Fluent2Checkbox(value: false, label: Text('Disabled'), onChanged: null),
 ]);
 
 Widget kitSpecimenCheckboxShapes() => kitRow([
   Fluent2Checkbox(
     value: true,
-    label: 'Circular',
+    label: Text('Circular'),
     shape: Fluent2CheckboxShape.circular,
     onChanged: (_) {},
   ),
   Fluent2Checkbox(
     value: true,
-    label: 'Large',
+    label: Text('Large'),
     size: Fluent2CheckboxSize.large,
     onChanged: (_) {},
   ),
   Fluent2Checkbox(
     value: null,
-    label: 'Large mixed',
+    label: Text('Large mixed'),
     size: Fluent2CheckboxSize.large,
     onChanged: (_) {},
   ),
@@ -295,14 +306,14 @@ Widget kitSpecimenCompletionCheck() => Builder(
 Widget kitSpecimenRadioGroup() => _Live<String>(
   'weekly',
   (v, set) => Fluent2RadioGroup<String>(
-    label: 'Digest',
+    label: Text('Digest'),
     value: v,
     onChanged: set,
     options: const [
-      Fluent2Radio('daily', 'Daily digest'),
-      Fluent2Radio('weekly', 'Weekly digest'),
-      Fluent2Radio('never', 'Never'),
-      Fluent2Radio('live', 'As it happens', enabled: false),
+      Fluent2Radio('daily', Text('Daily digest')),
+      Fluent2Radio('weekly', Text('Weekly digest')),
+      Fluent2Radio('never', Text('Never')),
+      Fluent2Radio('live', Text('As it happens'), enabled: false),
     ],
   ),
 );
@@ -310,23 +321,23 @@ Widget kitSpecimenRadioGroup() => _Live<String>(
 Widget kitSpecimenRadioRow() => _Live<String>(
   'team',
   (v, set) => Fluent2RadioGroup<String>(
-    label: 'Who can see this file',
+    label: Text('Who can see this file'),
     value: v,
     onChanged: set,
     layout: Fluent2RadioLayout.horizontal,
     options: const [
-      Fluent2Radio('me', 'Only me'),
-      Fluent2Radio('team', 'Northwind'),
-      Fluent2Radio('link', 'Anyone with the link'),
+      Fluent2Radio('me', Text('Only me')),
+      Fluent2Radio('team', Text('Northwind')),
+      Fluent2Radio('link', Text('Anyone with the link')),
     ],
   ),
 );
 
 Widget kitSpecimenSwitchStates() => kitRow([
-  Fluent2Switch(value: false, label: 'Off', onChanged: (_) {}),
-  Fluent2Switch(value: true, label: 'On', onChanged: (_) {}),
-  const Fluent2Switch(value: true, label: 'Disabled', onChanged: null),
-  const Fluent2Switch(value: false, label: 'Disabled', onChanged: null),
+  Fluent2Switch(value: false, label: Text('Off'), onChanged: (_) {}),
+  Fluent2Switch(value: true, label: Text('On'), onChanged: (_) {}),
+  const Fluent2Switch(value: true, label: Text('Disabled'), onChanged: null),
+  const Fluent2Switch(value: false, label: Text('Disabled'), onChanged: null),
 ]);
 
 Widget kitSpecimenSegmented() => _Live<String>(

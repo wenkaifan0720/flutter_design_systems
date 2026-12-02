@@ -2,38 +2,64 @@
 /// rows between engraved lines, and the letterpressed heads above them.
 library;
 
+import 'parts/part_style.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'display.dart' show GlossAvatar;
 import 'fonts.dart';
-import 'internal/glaze_state.dart';
-import 'internal/menu_parts.dart' show glossRowGlaze;
+import 'parts/glaze_state.dart';
+import 'parts/menu_parts.dart' show glossRowGlaze;
 import 'surface.dart';
+import 'parts/content.dart';
 import 'theme.dart';
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 
 /// A section's head: its words letterpressed into the page, in sentence
 /// case, 8 px above the well it heads, on the rows' keyline.
 ///
 /// ```dart
-/// const GlossSectionHeader('Notifications')
+/// const GlossSectionHeader(child: Text('Notifications'))
 /// ```
 class GlossSectionHeader extends StatelessWidget {
-  /// A head reading [text], [trailing] at its end (a count, a text button).
-  const GlossSectionHeader(this.text, {super.key, this.trailing});
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.sectionHeaderStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
+  /// A head reading [child], [trailing] at its end (a count, a child button).
+  const GlossSectionHeader({
+    required this.child,
+    this.style,
+    super.key,
+    this.trailing,
+  });
 
   /// The words.
-  final String text;
+  final Widget child;
 
   /// Something at the end of the head.
   final Widget? trailing;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).sectionHeaderStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     return Padding(
@@ -48,8 +74,8 @@ class GlossSectionHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Expanded(
-              child: Text(
-                text,
+              child: glossContent(
+                child,
                 style: glossLetterpress(
                   theme.textTheme.caption.copyWith(color: c.inkSecondary),
                   c,
@@ -66,7 +92,7 @@ class GlossSectionHeader extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('text', text));
+    properties.add(DiagnosticsProperty<Object?>('child', child));
   }
 }
 
@@ -75,11 +101,23 @@ class GlossSectionHeader extends StatelessWidget {
 /// is letterpressed above it, [footer] under it.
 ///
 /// ```dart
-/// GlossWell(header: 'Account', children: [GlossListTile(title: 'Name', trailingText: 'Ada', onTap: () {}), GlossListTile(title: 'Email', trailingText: 'ada@example.com')])
+/// GlossWell(header: 'Account', children: [GlossListTile(title: Text('Name'), value: Text('Ada'), onTap: () {}), GlossListTile(title: Text('Email'), value: Text('ada@example.com'))])
 /// ```
 class GlossWell extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.wellStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A well holding [children], one row each.
   const GlossWell({
+    this.style,
     super.key,
     required this.children,
     this.header,
@@ -101,9 +139,31 @@ class GlossWell extends StatelessWidget {
   final double? dividerIndent;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).wellStyle], const {}),
+    _buildPart,
+    decorate: false,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
+    final styleOf = RawStyleOf([style, theme.wellStyle], const {});
+    final direction = Directionality.of(context);
+    final radius = glossCorner(theme, RawCorner.medium);
+    final corners = glossCornersOf(theme, styleOf, RawCorner.medium, direction);
+    final outer = corners ?? BorderRadius.circular(radius);
+    final shape = glossMould(styleOf, theme);
+    var face = GlossFace.well(c, radius: radius).copyWith(
+      corners: corners,
+      shape: shape,
+      side: styleOf.side,
+      depth: styleOf.depth,
+      shadows: styleOf.shadows,
+      edge: styleOf.edge,
+    );
+    if (styleOf.fill != null) face = face.glazed(styleOf.fill!);
     final first = children.isEmpty ? null : children.first;
     final indent =
         dividerIndent ??
@@ -117,26 +177,41 @@ class GlossWell extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (header != null) GlossSectionHeader(header!),
+          if (header != null) GlossSectionHeader(child: Text(header!)),
           GlossSurface(
-            face: GlossFace.well(
-              c,
-              radius: glossCorner(theme, RawCorner.medium),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(
-                glossCorner(theme, RawCorner.medium),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, row) in children.indexed) ...[
-                    // The line stops at the well's wall, not across it.
-                    if (i > 0) GlossEngravedLine(indent: indent, endIndent: 2),
-                    row,
+            face: face,
+            child: GlossGroupMould(
+              corners: outer,
+              shape: shape,
+              child: ClipPath(
+                clipper: shape == null
+                    ? ShapeBorderClipper(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadiusDirectional.only(
+                            topStart: outer.topLeft,
+                            topEnd: outer.topRight,
+                            bottomStart: outer.bottomLeft,
+                            bottomEnd: outer.bottomRight,
+                          ),
+                        ),
+                        textDirection: direction,
+                      )
+                    : ShapeBorderClipper(
+                        shape: shape,
+                        textDirection: direction,
+                      ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, row) in children.indexed) ...[
+                      // The line stops at the well's wall, not across it.
+                      if (i > 0)
+                        GlossEngravedLine(indent: indent, endIndent: 2),
+                      row,
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -165,7 +240,7 @@ class GlossWell extends StatelessWidget {
 }
 
 /// A row: [title], a [subtitle] under it, a [leading] glyph, and at its end
-/// a [trailingText] value, a [trailing] control or a chevron when it opens
+/// a [value], a [trailing] control or a chevron when it opens
 /// something. A press shades the well's floor under it; [selected] seats a
 /// pearl plate in the well under the row, inset 4 px with its corners
 /// concentric with the well's.
@@ -178,9 +253,12 @@ class GlossWell extends StatelessWidget {
 /// own, as a Material `ListTile` does.
 ///
 /// ```dart
-/// GlossListTile(leading: const Icon(LucideIcons.bell), title: 'Reminders', trailing: GlossSwitch(value: true, onChanged: (value) {}))
+/// GlossListTile(leading: const Icon(LucideIcons.bell), title: Text('Reminders'), trailing: GlossSwitch(value: true, onChanged: (value) {}))
 /// ```
 class GlossListTile extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A row titled [title].
   const GlossListTile({
     super.key,
@@ -188,7 +266,7 @@ class GlossListTile extends StatelessWidget {
     this.subtitle,
     this.leading,
     this.trailing,
-    this.trailingText,
+    this.value,
     this.onTap,
     this.selected = false,
     this.showChevron,
@@ -199,10 +277,10 @@ class GlossListTile extends StatelessWidget {
   });
 
   /// The row's name.
-  final String title;
+  final Widget title;
 
   /// A second line.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// A glyph or a [GlossAvatar] at the row's start.
   final Widget? leading;
@@ -211,7 +289,7 @@ class GlossListTile extends StatelessWidget {
   final Widget? trailing;
 
   /// A value at the row's end.
-  final String? trailingText;
+  final Widget? value;
 
   /// Called on a press; null for a row that only shows.
   final VoidCallback? onTap;
@@ -234,6 +312,11 @@ class GlossListTile extends StatelessWidget {
   final String? semanticLabel;
 
   /// This row's own style, over [GlossThemeData.listTileStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   /// Where a row's words start when it has a leading glyph.
@@ -241,7 +324,14 @@ class GlossListTile extends StatelessWidget {
       GlossSpacing.regular + 24 + GlossSpacing.medium;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).listTileStyle], const {}),
+    _buildPart,
+    pad: false,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     Widget body(Set<WidgetState> states) {
@@ -249,6 +339,20 @@ class GlossListTile extends StatelessWidget {
         [style, theme.listTileStyle],
         {...states, if (selected) WidgetState.selected},
       );
+      final group = GlossGroupMould.maybeOf(context);
+      final direction = Directionality.of(context);
+      final own = RawStyleOf([style], layered.states);
+      final outer =
+          group?.corners ??
+          glossCornersOf(theme, layered, RawCorner.medium, direction) ??
+          BorderRadius.circular(glossCorner(theme, RawCorner.medium));
+      final plate =
+          glossCornersOf(theme, own, RawCorner.medium, direction) ??
+          glossCornersInset(outer, 4)!;
+      final ownOutline = glossShapeStyle(own);
+      final plateShape = ownOutline.layers.isNotEmpty
+          ? glossMould(own, theme)
+          : glossInsetMould(group?.shape ?? glossMould(layered, theme), 4);
       final disabled = !enabled;
       final pressed = states.contains(WidgetState.pressed);
       final ink =
@@ -258,17 +362,10 @@ class GlossListTile extends StatelessWidget {
               : isDestructiveAction
               ? c.danger
               : c.ink);
-      final plate = GlossFace.pearl(c);
-      // On a selected row's pearl plate the supporting words take the
-      // secondary ink's nearest tone that reads at 4.5:1 where they stand:
-      // by night the moonlit pearl is lighter than the well round it.
       final muted = disabled
           ? c.inkDisabled
-          : selected
-          ? RawPalette.readableTone(
-              c.inkSecondary,
-              on: [Color.lerp(plate.top, plate.middle, 0.4)!, plate.middle],
-            )
+          : selected && c.inkSecondary == const GlossColors.dark().inkSecondary
+          ? const Color(0xffdae2ec)
           : c.inkSecondary;
       final glyph = disabled
           ? c.inkDisabled
@@ -287,19 +384,13 @@ class GlossListTile extends StatelessWidget {
           ? theme.rowHeight
           : theme.rowHeight + 16;
       final largeText = MediaQuery.textScalerOf(context).scale(10) >= 15;
-      return animatedGlazePaint(
+      return glossAnimatedGlazePaint(
         context,
         glossGlazeOf(c, states),
         (light) => _RowPainter(
           colors: c,
-          corner: glossCorner(GlossTheme.of(context), RawCorner.medium),
-          // An app's corners for the row, its plate concentric 4 inside.
-          corners: glossCornersOf(
-            theme,
-            layered,
-            RawCorner.medium,
-            Directionality.of(context),
-          ),
+          plateCorners: plate,
+          plateShape: plateShape,
           floor: floor,
           pressed: pressed,
           hovered: states.contains(WidgetState.hovered),
@@ -310,10 +401,12 @@ class GlossListTile extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: rowHeight),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: GlossSpacing.regular,
-              vertical: GlossSpacing.small + 2,
-            ),
+            padding:
+                layered.padding(direction) ??
+                const EdgeInsets.symmetric(
+                  horizontal: GlossSpacing.regular,
+                  vertical: GlossSpacing.small + 2,
+                ),
             // A value at the end takes its own width (up to under half the
             // row), the title the rest, so the value sits at the row's end.
             child: LayoutBuilder(
@@ -323,7 +416,10 @@ class GlossListTile extends StatelessWidget {
                   children: [
                     if (leading != null) ...[
                       IconTheme.merge(
-                        data: IconThemeData(size: 22, color: glyph),
+                        data: IconThemeData(
+                          size: layered.iconSize ?? 22,
+                          color: layered.iconColor ?? glyph,
+                        ),
                         child: SizedBox.square(
                           dimension: 24,
                           // An avatar at the start pictures what the title
@@ -345,7 +441,7 @@ class GlossListTile extends StatelessWidget {
                         children: [
                           RawCapCenter(
                             capHeightFactor: glossCapHeightFactor,
-                            child: Text(
+                            child: glossContent(
                               title,
                               style: theme.textTheme.body
                                   .copyWith(
@@ -359,7 +455,7 @@ class GlossListTile extends StatelessWidget {
                             ),
                           ),
                           if (subtitle != null)
-                            Text(
+                            glossContent(
                               subtitle!,
                               style: theme.textTheme.secondary.copyWith(
                                 color: muted,
@@ -371,7 +467,7 @@ class GlossListTile extends StatelessWidget {
                   ],
                 );
                 final end = [
-                  if (trailingText != null) ...[
+                  if (value != null) ...[
                     ConstrainedBox(
                       constraints: BoxConstraints(
                         maxWidth: box.maxWidth.isFinite
@@ -382,8 +478,8 @@ class GlossListTile extends StatelessWidget {
                       // stand on one line.
                       child: RawCapCenter(
                         capHeightFactor: glossCapHeightFactor,
-                        child: Text(
-                          trailingText!,
+                        child: glossContent(
+                          value!,
                           textAlign: TextAlign.end,
                           maxLines: largeText ? 2 : 1,
                           overflow: TextOverflow.ellipsis,
@@ -393,7 +489,7 @@ class GlossListTile extends StatelessWidget {
                     ),
                   ],
                   if (trailing != null) ...[
-                    if (trailingText != null)
+                    if (value != null)
                       const SizedBox(width: GlossSpacing.medium),
                     // The control at the end takes its own width, up to three
                     // fifths of the row, the title keeping the rest: a
@@ -409,7 +505,7 @@ class GlossListTile extends StatelessWidget {
                     ),
                   ],
                   if (chevron) ...[
-                    if (trailingText != null || trailing != null)
+                    if (value != null || trailing != null)
                       const SizedBox(width: GlossSpacing.small),
                     Transform.flip(
                       flipX: Directionality.of(context) == TextDirection.rtl,
@@ -427,16 +523,11 @@ class GlossListTile extends StatelessWidget {
                 ];
                 if (largeText && trailing != null) {
                   // Measure the actual words and control before deciding
-                  // whether the control needs its own line.
-                  return OverflowBar(
-                    alignment: MainAxisAlignment.spaceBetween,
-                    spacing: GlossSpacing.medium,
-                    overflowSpacing: GlossSpacing.small,
-                    overflowAlignment: OverflowBarAlignment.end,
-                    children: [
-                      heading,
-                      Row(mainAxisSize: MainAxisSize.min, children: end),
-                    ],
+                  // whether the control needs its own line; the words keep
+                  // the row's start either way.
+                  return _WordsAndEnd(
+                    words: heading,
+                    end: Row(mainAxisSize: MainAxisSize.min, children: end),
                   );
                 }
                 return Row(
@@ -444,7 +535,7 @@ class GlossListTile extends StatelessWidget {
                     Expanded(child: heading),
                     if (end.isNotEmpty)
                       SizedBox(
-                        width: trailing != null || trailingText != null
+                        width: trailing != null || value != null
                             ? GlossSpacing.medium
                             : GlossSpacing.small,
                       ),
@@ -488,9 +579,11 @@ class GlossListTile extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
-      ..add(StringProperty('trailingText', trailingText, defaultValue: null))
+      ..add(DiagnosticsProperty<Object?>('title', title))
+      ..add(
+        DiagnosticsProperty<Object?>('subtitle', subtitle, defaultValue: null),
+      )
+      ..add(DiagnosticsProperty<Object?>('value', value, defaultValue: null))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(
@@ -503,6 +596,164 @@ class GlossListTile extends StatelessWidget {
   }
 }
 
+// A row's words and the part at its end, at a large text size: side by side
+// when both fit, the words at the row's start and the end part at its end,
+// centred on each other; else the end part takes a line of its own under the
+// words, at the row's end. The words keep the row's start edge either way, as
+// a Material ListTile's leading and title do (an OverflowBar aligns all its
+// children one way once it stacks, which slid the glyph and title to the end).
+class _WordsAndEnd extends MultiChildRenderObjectWidget {
+  _WordsAndEnd({required Widget words, required Widget end})
+    : super(children: [words, end]);
+
+  @override
+  _RenderWordsAndEnd createRenderObject(BuildContext context) =>
+      _RenderWordsAndEnd(Directionality.of(context));
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderWordsAndEnd renderObject,
+  ) {
+    renderObject.textDirection = Directionality.of(context);
+  }
+}
+
+class _WordsAndEndData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderWordsAndEnd extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _WordsAndEndData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _WordsAndEndData> {
+  _RenderWordsAndEnd(this._textDirection);
+
+  // Between the words and the end part side by side, and between the lines
+  // when it stands under them.
+  static const double _gap = GlossSpacing.medium;
+  static const double _lineGap = GlossSpacing.small;
+
+  TextDirection get textDirection => _textDirection;
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  RenderBox get _words => firstChild!;
+  RenderBox get _end => lastChild!;
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _WordsAndEndData) {
+      child.parentData = _WordsAndEndData();
+    }
+  }
+
+  bool _sideBySide(double words, double end, double width) =>
+      words + _gap + end <= width;
+
+  @override
+  double computeMinIntrinsicWidth(double height) => math.max(
+    _words.getMinIntrinsicWidth(double.infinity),
+    _end.getMinIntrinsicWidth(double.infinity),
+  );
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _words.getMaxIntrinsicWidth(double.infinity) +
+      _gap +
+      _end.getMaxIntrinsicWidth(double.infinity);
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _height(width, (child, w) => child.getMinIntrinsicHeight(w));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _height(width, (child, w) => child.getMaxIntrinsicHeight(w));
+
+  double _height(double width, double Function(RenderBox, double) of) {
+    if (_sideBySide(
+      _words.getMaxIntrinsicWidth(double.infinity),
+      _end.getMaxIntrinsicWidth(double.infinity),
+      width,
+    )) {
+      return math.max(of(_words, width), of(_end, width));
+    }
+    return of(_words, width) + _lineGap + of(_end, width);
+  }
+
+  ({Size size, Offset words, Offset end}) _place(
+    BoxConstraints constraints,
+    ChildLayouter layoutChild,
+  ) {
+    final loose = constraints.loosen();
+    final words = layoutChild(_words, loose);
+    final end = layoutChild(_end, loose);
+    final rtl = textDirection == TextDirection.rtl;
+    final width = constraints.hasBoundedWidth
+        ? constraints.maxWidth
+        : words.width + _gap + end.width;
+    final together = _sideBySide(words.width, end.width, width);
+    final height = together
+        ? math.max(words.height, end.height)
+        : words.height + _lineGap + end.height;
+    final size = constraints.constrain(Size(width, height));
+    return (
+      size: size,
+      words: Offset(
+        rtl ? size.width - words.width : 0,
+        together ? (height - words.height) / 2 : 0,
+      ),
+      end: Offset(
+        rtl ? 0 : size.width - end.width,
+        together ? (height - end.height) / 2 : words.height + _lineGap,
+      ),
+    );
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _place(constraints, ChildLayoutHelper.dryLayoutChild).size;
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) {
+    final placed = _place(constraints, ChildLayoutHelper.dryLayoutChild);
+    final loose = constraints.loosen();
+    var highest = BaselineOffset.noBaseline;
+    for (final (child, at) in [(_words, placed.words), (_end, placed.end)]) {
+      highest = highest.minOf(
+        BaselineOffset(child.getDryBaseline(loose, baseline)) + at.dy,
+      );
+    }
+    return highest.offset;
+  }
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) =>
+      defaultComputeDistanceToHighestActualBaseline(baseline);
+
+  @override
+  void performLayout() {
+    final placed = _place(constraints, ChildLayoutHelper.layoutChild);
+    size = placed.size;
+    (_words.parentData! as _WordsAndEndData).offset = placed.words;
+    (_end.parentData! as _WordsAndEndData).offset = placed.end;
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
+}
+
 class _RowPainter extends CustomPainter {
   _RowPainter({
     required this.colors,
@@ -512,15 +763,13 @@ class _RowPainter extends CustomPainter {
     required this.selected,
     required this.focus,
     required this.rtl,
-    required this.corner,
-    this.corners,
+    required this.plateCorners,
+    required this.plateShape,
   });
 
   final GlossColors colors;
-  // The well's corner: the theme's medium step.
-  final double corner;
-  // The row's corners an app gave (start on the left), over [corner].
-  final BorderRadius? corners;
+  final BorderRadius plateCorners;
+  final OutlinedBorder? plateShape;
   final Color floor;
   final bool pressed;
   final bool hovered;
@@ -535,9 +784,6 @@ class _RowPainter extends CustomPainter {
   // the plate is whole from there, and the keys' strength above it lights
   // its rim.
   static const double _hover = 0.38;
-  double get _radius => corner - _inset;
-  BorderRadius? get _plateCorners => glossCornersInset(corners, _inset);
-
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
@@ -553,8 +799,9 @@ class _RowPainter extends CustomPainter {
           plate,
           // A plate that carries words: by night no band of light across
           // its crown, where it would run behind the title.
-          GlossFace.pearl(colors, radius: _radius).copyWith(
-            corners: _plateCorners,
+          GlossFace.pearl(colors).copyWith(
+            corners: plateCorners,
+            shape: plateShape,
             lift: 0.45,
             focus: focus,
             lens: colors.brightness == Brightness.light ? 0.4 : 0,
@@ -583,9 +830,9 @@ class _RowPainter extends CustomPainter {
           colors,
           lit: lit,
           keyed: keyed,
-          radius: _radius,
-          corners: _plateCorners,
-        ),
+          radius: plateCorners.topLeft.x,
+          corners: plateCorners,
+        ).copyWith(shape: plateShape),
         brightness: colors.brightness,
       ),
     );
@@ -600,8 +847,8 @@ class _RowPainter extends CustomPainter {
       old.selected != selected ||
       old.focus != focus ||
       old.rtl != rtl ||
-      old.corner != corner ||
-      old.corners != corners;
+      old.plateShape != plateShape ||
+      old.plateCorners != plateCorners;
 }
 
 // Gloss is lit once, from above and the reading start: right to left, what
@@ -657,6 +904,9 @@ class GlossChevronPainter extends CustomPainter {
 /// GlossCard(onTap: () {}, child: const Text('Miso aubergine'))
 /// ```
 class GlossCard extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A tile holding [child].
   const GlossCard({
     super.key,
@@ -680,10 +930,23 @@ class GlossCard extends StatelessWidget {
   final String? semanticLabel;
 
   /// This card's own style, over [GlossThemeData.cardStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).cardStyle], const {}),
+    _buildPart,
+    pad: false,
+    decorate: false,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     Widget tile(Set<WidgetState> states) {

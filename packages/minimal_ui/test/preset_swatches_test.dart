@@ -1,6 +1,6 @@
 // ignore_for_file: avoid_relative_lib_imports
-// The Foundations page names every preset the look ships, each by day and
-// by night: a tile on the preset's own ground, its ink and its accent.
+// The Foundations page names the palette the package ships, by day and by
+// night: a tile on the palette's own ground, its ink and its accent.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
@@ -8,6 +8,7 @@ import 'package:minimal_ui/minimal_ui.dart';
 import '../example/lib/kit_gallery/demos/foundations.dart';
 import '../example/lib/kit_gallery/kit.dart';
 import 'flutter_test_config.dart' show longWalkLeakTesting;
+import 'support/palettes.dart';
 
 void main() {
   // Decoded marks stay in the image cache past their test: cleared, so leak
@@ -18,7 +19,7 @@ void main() {
       ..clearLiveImages(),
   );
   testWidgets(
-    'the Foundations page shows every preset by day and by night',
+    "the Foundations page shows Minimal's palette by day and by night",
     experimentalLeakTesting: longWalkLeakTesting,
     (tester) async {
       tester.view
@@ -41,15 +42,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('PRESETS'), findsOneWidget);
-      expect([
-        for (final palette in MinimalThemeData.palettes) palette.id,
-      ], hasLength(greaterThanOrEqualTo(3)));
-      for (final id in [
-        for (final palette in MinimalThemeData.palettes) palette.id,
-      ]) {
+      for (final id in const ['standard']) {
         expect(find.text(id), findsOneWidget, reason: id);
         for (final b in Brightness.values) {
-          final preset = MinimalThemeData.preset(id, b);
+          final preset = minimalPaletteTheme(id, b);
           final tile = find.bySemanticsLabel(
             '$id, ${b == Brightness.dark ? 'night' : 'day'}',
           );

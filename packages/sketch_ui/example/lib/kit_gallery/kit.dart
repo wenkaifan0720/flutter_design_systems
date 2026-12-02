@@ -3,7 +3,6 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
 import 'theme.dart';
@@ -14,10 +13,22 @@ String kitShownPreset = kitPreset;
 /// A theme the gallery shows instead of the preset (a brand's).
 SketchThemeData Function(Brightness brightness)? kitShownTheme;
 
+/// The inks the gallery's Settings offers, each by its name with its
+/// swatches; with only Sketch's own, Settings offers no choice.
+const List<RawNamedPalette> kitPalettes = [];
+
+/// Preset [id]'s theme by [brightness]: in the package's gallery, Sketch's
+/// own.
+SketchThemeData kitPresetTheme(
+  String id,
+  Brightness brightness, {
+  SketchDensity? density,
+}) => SketchThemeData.of(brightness, density: density);
+
 /// The theme a gallery page wears.
 SketchThemeData kitTheme(Brightness brightness) =>
     kitShownTheme?.call(brightness) ??
-    SketchThemeData.preset(kitShownPreset, brightness);
+    kitPresetTheme(kitShownPreset, brightness);
 
 /// Marks a page as shown inside the gallery's own app, so it builds no app
 /// of its own.
@@ -37,23 +48,12 @@ class KitGalleryScope extends InheritedWidget {
 Widget kitApp({required Brightness brightness, required Widget home}) =>
     Semantics(
       container: true,
-      child: MaterialApp(
+      child: SketchApp(
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: sketchPageTransitions,
-          ),
-        ),
-        localizationsDelegates: const [
-          RawWidgetsLocalizations.delegate,
-          DefaultMaterialLocalizations.delegate,
-          DefaultWidgetsLocalizations.delegate,
-        ],
+        theme: kitTheme(Brightness.light),
+        darkTheme: kitTheme(Brightness.dark),
+        brightness: brightness,
         supportedLocales: RawWidgetsLocalizations.supportedLocales,
-        builder: (context, child) => SketchTheme(
-          data: kitTheme(brightness),
-          child: SketchToaster(child: child ?? const SizedBox.shrink()),
-        ),
         home: home,
       ),
     );
@@ -82,7 +82,7 @@ class _KitPage extends StatelessWidget {
     final route = ModalRoute.of(context);
     return SketchScreen(
       topBar: SketchAppBar(
-        title: title,
+        title: Text(title),
         onBack: route?.canPop ?? false
             ? () => Navigator.of(context).maybePop()
             : null,
@@ -152,7 +152,7 @@ class KitSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SketchSectionHeader(title),
+          SketchSectionHeader(Text(title)),
           if (note != null)
             Padding(
               padding: const EdgeInsets.only(bottom: SketchSpacing.medium),

@@ -11,7 +11,6 @@ import 'dart:ui' show CheckedState, Tristate;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:material_ui/material_ui.dart' show InkResponse, MaterialApp;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
@@ -22,7 +21,7 @@ import 'support/tiers.dart';
 Widget _host(Widget child) => MaterialApp(
   debugShowCheckedModeBanner: false,
   home: ExpressiveHost(
-    theme: ExpressiveThemeData.preset('baseline', Brightness.light),
+    theme: ExpressiveThemeData.baseline(Brightness.light),
     brightness: Brightness.light,
     // A help cursor around the part: a part that defers shows it.
     child: MouseRegion(

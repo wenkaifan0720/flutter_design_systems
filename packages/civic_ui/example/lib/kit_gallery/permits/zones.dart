@@ -3,7 +3,6 @@
 // from 1024 wide, above them below), the results five to a page with
 // pagination, and the page's empty and unavailable states. Street names
 // are proper names: they stay as they are in Arabic.
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 import 'account.dart';
@@ -135,9 +134,11 @@ class _PermitsZonesPageState extends State<PermitsZonesPage> {
       main: [
         if (found.isEmpty)
           CivicEmptyState(
-            title: context
-                .say('No streets match “Quillon”')
-                .replaceAll('Quillon', state.query.trim()),
+            title: Text(
+              context
+                  .say('No streets match “Quillon”')
+                  .replaceAll('Quillon', state.query.trim()),
+            ),
             announce: true,
             children: [
               Text(context.say('To find more streets:')),

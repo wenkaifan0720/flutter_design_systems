@@ -4,7 +4,6 @@ library;
 
 import 'dart:ui' show PointerDeviceKind;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:comic_ui/comic_ui.dart';
 
@@ -130,7 +129,7 @@ Widget kitSpecimenSplitButton() => Builder(
   builder: (context) => Align(
     alignment: AlignmentDirectional.centerStart,
     child: ComicSplitButton(
-      kitSay(context, 'Save'),
+      Text(kitSay(context, 'Save')),
       onPressed: () {},
       actions: [
         ComicSplitAction(kitSay(context, 'Save as copy'), onPressed: () {}),
@@ -242,7 +241,7 @@ Widget kitSpecimenDivider() => Builder(
     gap: 8,
     children: [
       ComicDivider(),
-      ComicDivider(label: kitSay(context, 'Or')),
+      ComicDivider(label: Text(kitSay(context, 'Or'))),
     ],
   ),
 );
@@ -251,17 +250,17 @@ Widget kitSpecimenTimeline() => Builder(
   builder: (context) => ComicTimeline(
     entries: [
       ComicTimelineEntry(
-        kitSay(context, 'Pencilled'),
-        time: kitSay(context, 'Monday'),
+        Text(kitSay(context, 'Pencilled')),
+        time: Text(kitSay(context, 'Monday')),
       ),
       ComicTimelineEntry(
-        kitSay(context, 'Inked'),
-        time: kitSay(context, 'Today'),
+        Text(kitSay(context, 'Inked')),
+        time: Text(kitSay(context, 'Today')),
         step: ComicTimelineStatus.current,
       ),
       ComicTimelineEntry(
-        kitSay(context, 'At the printer'),
-        time: kitSay(context, 'Friday'),
+        Text(kitSay(context, 'At the printer')),
+        time: Text(kitSay(context, 'Friday')),
         step: ComicTimelineStatus.upcoming,
       ),
     ],
@@ -272,14 +271,14 @@ Widget kitSpecimenDescriptionList() => Builder(
   builder: (context) => ComicDescriptionList(
     entries: [
       ComicDescriptionItem(
-        kitSay(context, 'Writer'),
-        kitSay(context, 'Ana Ruiz'),
+        Text(kitSay(context, 'Writer')),
+        Text(kitSay(context, 'Ana Ruiz')),
       ),
       ComicDescriptionItem(
-        kitSay(context, 'Inks'),
-        kitSay(context, 'Nia Walker'),
+        Text(kitSay(context, 'Inks')),
+        Text(kitSay(context, 'Nia Walker')),
       ),
-      ComicDescriptionItem(kitSay(context, 'Pages'), '24'),
+      ComicDescriptionItem(Text(kitSay(context, 'Pages')), Text('24')),
     ],
   ),
 );
@@ -307,15 +306,15 @@ Widget kitSpecimenStatusView() => Builder(
             semanticLabel: kitSay(context, 'Fetching your issues'),
           ),
           1 => ComicStatusView.empty(
-            title: kitSay(context, 'No issues on this shelf'),
+            title: Text(kitSay(context, 'No issues on this shelf')),
           ),
           2 => ComicStatusView.error(
-            title: kitSay(context, 'The issue did not load'),
+            title: Text(kitSay(context, 'The issue did not load')),
             onRetry: () => change(0),
           ),
           _ => ComicStatusView.success(
-            title: kitSay(context, 'Sent to the printer'),
-            message: kitSay(context, 'It goes out on Friday.'),
+            title: Text(kitSay(context, 'Sent to the printer')),
+            message: Text(kitSay(context, 'It goes out on Friday.')),
           ),
         },
       ],
@@ -329,7 +328,7 @@ Widget kitSpecimenActionSheet() => Builder(
       gap: 12,
       children: [
         ComicActionSheet<String>(
-          title: kitSay(context, 'Issue 12'),
+          title: Text(kitSay(context, 'Issue 12')),
           actions: [
             ComicSheetAction(kitSay(context, 'Share'), value: 'share'),
             ComicSheetAction(kitSay(context, 'Duplicate'), value: 'copy'),
@@ -337,15 +336,15 @@ Widget kitSpecimenActionSheet() => Builder(
           onSelected: (_) {},
         ),
         ComicButton(
-          kitSay(context, 'Open as a sheet'),
           onPressed: () => showComicActionSheet<String>(
             context,
-            title: kitSay(context, 'Issue 12'),
+            title: Text(kitSay(context, 'Issue 12')),
             actions: [
               ComicSheetAction(kitSay(context, 'Share'), value: 'share'),
               ComicSheetAction(kitSay(context, 'Duplicate'), value: 'copy'),
             ],
           ),
+          child: Text(kitSay(context, 'Open as a sheet')),
         ),
       ],
     ),
@@ -471,9 +470,9 @@ Widget kitSpecimenCommand() => Builder(
     children: [
       ComicCommand(commands: _commands(context)),
       ComicButton(
-        kitSay(context, 'Open over the page'),
         onPressed: () =>
             showComicCommand(context, commands: _commands(context)),
+        child: Text(kitSay(context, 'Open over the page')),
       ),
     ],
   ),
@@ -616,29 +615,29 @@ Widget kitSpecimenSwipeActions() => Builder(
           RawSwipeAction(
             label: kitSay(context, 'Delete'),
             data: ComicGlyphs.delete,
-            destructive: true,
+            isDestructiveAction: true,
             onPressed: () {},
           ),
         ],
         // A row slid open shows its end beside the actions: give it one, as a list row has.
         child: ComicListTile(
-          title: kitSay(context, 'Issue 12'),
-          subtitle: kitSay(context, 'Slide left'),
-          trailing: ComicTag(kitSay(context, 'Unread')),
+          title: Text(kitSay(context, 'Issue 12')),
+          subtitle: Text(kitSay(context, 'Slide left')),
+          trailing: ComicTag(Text(kitSay(context, 'Unread'))),
         ),
       ),
       ComicSwipeActions(
         endActions: [
           RawSwipeAction(
             label: kitSay(context, 'Delete'),
-            destructive: true,
+            isDestructiveAction: true,
             onPressed: () {},
           ),
         ],
         child: ComicListTile(
-          title: kitSay(context, 'Issue 13'),
-          subtitle: kitSay(context, 'Slide left'),
-          trailing: ComicTag(kitSay(context, 'Read')),
+          title: Text(kitSay(context, 'Issue 13')),
+          subtitle: Text(kitSay(context, 'Slide left')),
+          trailing: ComicTag(Text(kitSay(context, 'Read'))),
         ),
       ),
     ],
@@ -650,9 +649,8 @@ Widget kitRefresh() => Builder(
     height: 200,
     // A mouse may pull it too, here where there is no finger.
     child: ScrollConfiguration(
-      behavior: const MaterialScrollBehavior().copyWith(
-        dragDevices: PointerDeviceKind.values.toSet(),
-      ),
+      behavior: ScrollConfiguration.of(context)
+          .copyWith(dragDevices: PointerDeviceKind.values.toSet()),
       child: ComicRefreshIndicator(
         onRefresh: () => Future<void>.delayed(const Duration(seconds: 1)),
         child: ListView(
@@ -660,9 +658,9 @@ Widget kitRefresh() => Builder(
             parent: BouncingScrollPhysics(),
           ),
           children: [
-            ComicListTile(title: kitSay(context, 'Pull this list down')),
-            ComicListTile(title: kitSay(context, 'Issue 12')),
-            ComicListTile(title: kitSay(context, 'Issue 13')),
+            ComicListTile(title: Text(kitSay(context, 'Pull this list down'))),
+            ComicListTile(title: Text(kitSay(context, 'Issue 12'))),
+            ComicListTile(title: Text(kitSay(context, 'Issue 13'))),
           ],
         ),
       ),
@@ -725,11 +723,14 @@ Widget kitSpecimenSideSheet() => Builder(
             child: SizedBox(
               width: 320,
               child: ComicSheet(
-                title: kitSay(context, 'Filters'),
+                title: Text(kitSay(context, 'Filters')),
                 showClose: true,
                 onClose: () {},
                 actions: [
-                  ComicButton(kitSay(context, 'Apply'), onPressed: () {}),
+                  ComicButton(
+                    onPressed: () {},
+                    child: Text(kitSay(context, 'Apply')),
+                  ),
                 ],
                 child: Text(
                   kitSay(context, 'Only unread issues, newest first.'),
@@ -750,31 +751,31 @@ Widget kitOpenSideSheet() => Builder(
       runSpacing: 8,
       children: [
         ComicButton(
-          kitSay(context, 'From the end'),
           onPressed: () => showComicSheet<void>(
             context,
             builder: (context) => ComicSheet(
-              title: kitSay(context, 'Filters'),
+              title: Text(kitSay(context, 'Filters')),
               actions: [
                 ComicButton(
-                  kitSay(context, 'Apply'),
                   onPressed: () => Navigator.of(context).pop(),
+                  child: Text(kitSay(context, 'Apply')),
                 ),
               ],
               child: Text(kitSay(context, 'Only unread issues, newest first.')),
             ),
           ),
+          child: Text(kitSay(context, 'From the end')),
         ),
         ComicButton(
-          kitSay(context, 'From the start'),
           onPressed: () => showComicSheet<void>(
             context,
             edge: RawSheetEdge.start,
             builder: (context) => ComicSheet(
-              title: kitSay(context, 'The run'),
+              title: Text(kitSay(context, 'The run')),
               child: Text(kitSay(context, 'Twelve issues so far.')),
             ),
           ),
+          child: Text(kitSay(context, 'From the start')),
         ),
       ],
     ),
@@ -786,13 +787,15 @@ Widget kitPopover() => Builder(
     alignment: AlignmentDirectional.centerStart,
     child: ComicPopover(
       semanticLabel: kitSay(context, 'Filters'),
-      anchorBuilder: (context, anchor) =>
-          ComicButton(kitSay(context, 'Filter'), onPressed: anchor.toggle),
+      anchorBuilder: (context, anchor) => ComicButton(
+        onPressed: anchor.toggle,
+        child: Text(kitSay(context, 'Filter')),
+      ),
       builder: (context, close) => ComicColumn(
         gap: 8,
         children: [
           Text(kitSay(context, 'Show only the issues you have not read.')),
-          ComicButton(kitSay(context, 'Apply'), onPressed: close),
+          ComicButton(onPressed: close, child: Text(kitSay(context, 'Apply'))),
         ],
       ),
     ),
@@ -805,7 +808,7 @@ Widget kitHoverCard() => Builder(
     child: ComicHoverCard(
       semanticLabel: kitSay(context, 'About Ada Okafor'),
       card: Text(kitSay(context, 'Ada Okafor inks the run from issue 12 on.')),
-      child: ComicLink(kitSay(context, 'Ada Okafor'), onPressed: () {}),
+      child: ComicLink(Text(kitSay(context, 'Ada Okafor')), onPressed: () {}),
     ),
   ),
 );
@@ -816,7 +819,6 @@ Widget kitToastStack() => Builder(
     (context, next, change) => Align(
       alignment: AlignmentDirectional.centerStart,
       child: ComicButton(
-        kitSay(context, 'Raise a notice'),
         onPressed: () {
           showComicSnackBar(
             context,
@@ -829,6 +831,7 @@ Widget kitToastStack() => Builder(
           );
           change(next + 1);
         },
+        child: Text(kitSay(context, 'Raise a notice')),
       ),
     ),
   ),

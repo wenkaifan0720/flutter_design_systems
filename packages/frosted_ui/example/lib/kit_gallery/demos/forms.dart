@@ -4,7 +4,6 @@
 /// in its tile and bare on a sheet.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -79,28 +78,28 @@ Widget kitFormsDemo(Brightness brightness) => kitScreen(
 Widget kitSpecimenSwitchRows() => _Toggles(
   initial: const [true, true, true, false],
   builder: (values, flip) => FrostedSettingsGroup(
-    title: kitSay('Notifications'),
+    title: Text(kitSay('Notifications')),
     children: [
       FrostedSwitchRow(
-        label: kitSay('Bills'),
-        note: kitSay('A few days before each is due'),
+        label: Text(kitSay('Bills')),
+        note: Text(kitSay('A few days before each is due')),
         value: values[0],
         onChanged: (v) => flip(0, v),
       ),
       FrostedSwitchRow(
-        label: kitSay('Budgets'),
-        note: kitSay('When a category goes over'),
+        label: Text(kitSay('Budgets')),
+        note: Text(kitSay('When a category goes over')),
         value: values[1],
         onChanged: (v) => flip(1, v),
       ),
       FrostedSwitchRow(
-        label: kitSay(r'Large purchases over $200'),
+        label: Text(kitSay(r'Large purchases over $200')),
         value: values[2],
         onChanged: (v) => flip(2, v),
       ),
       FrostedSwitchRow(
-        label: kitSay('Weekly summary'),
-        note: kitSay('Every Sunday evening'),
+        label: Text(kitSay('Weekly summary')),
+        note: Text(kitSay('Every Sunday evening')),
         value: values[3],
         onChanged: (v) => flip(3, v),
       ),
@@ -112,14 +111,14 @@ Widget kitSpecimenSwitchRow() => Column(
   crossAxisAlignment: CrossAxisAlignment.stretch,
   children: [
     FrostedSwitchRow(
-      label: kitSay('Bills'),
-      note: kitSay('A few days before each is due'),
+      label: Text(kitSay('Bills')),
+      note: Text(kitSay('A few days before each is due')),
       value: true,
       onChanged: (_) {},
     ),
     FrostedSwitchRow(
-      label: kitSay('Weekly summary'),
-      note: kitSay('Every Sunday evening'),
+      label: Text(kitSay('Weekly summary')),
+      note: Text(kitSay('Every Sunday evening')),
       value: false,
       onChanged: null,
     ),
@@ -129,11 +128,11 @@ Widget kitSpecimenSwitchRow() => Column(
 Widget kitSpecimenValueRow() => Column(
   crossAxisAlignment: CrossAxisAlignment.stretch,
   children: [
-    FrostedValueRow(title: kitSay('Change passcode'), onPressed: () {}),
+    FrostedValueRow(title: Text(kitSay('Change passcode')), onPressed: () {}),
     FrostedValueRow(
-      title: kitSay('Monthly spending limit'),
-      subtitle: kitSay(r'$1,259.82 spent in October'),
-      value: r'$2,000',
+      title: Text(kitSay('Monthly spending limit')),
+      subtitle: Text(kitSay(r'$1,259.82 spent in October')),
+      value: Text(r'$2,000'),
       enabled: false,
       onPressed: () {},
     ),
@@ -141,19 +140,19 @@ Widget kitSpecimenValueRow() => Column(
 );
 
 Widget kitSpecimenValueRows() => FrostedSettingsGroup(
-  title: kitSay('Security'),
+  title: Text(kitSay('Security')),
   children: [
     FrostedSwitchRow(
-      label: 'Face ID',
-      note: kitSay('To open the app and approve payments'),
+      label: Text('Face ID'),
+      note: Text(kitSay('To open the app and approve payments')),
       value: true,
       onChanged: (_) {},
     ),
-    FrostedValueRow(title: kitSay('Change passcode'), onPressed: () {}),
+    FrostedValueRow(title: Text(kitSay('Change passcode')), onPressed: () {}),
     FrostedValueRow(
-      title: kitSay('Monthly spending limit'),
-      subtitle: kitSay(r'$1,259.82 spent in October'),
-      value: r'$2,000',
+      title: Text(kitSay('Monthly spending limit')),
+      subtitle: Text(kitSay(r'$1,259.82 spent in October')),
+      value: Text(r'$2,000'),
       enabled: false,
       onPressed: () {},
     ),
@@ -161,30 +160,30 @@ Widget kitSpecimenValueRows() => FrostedSettingsGroup(
 );
 
 Widget kitSpecimenFormRowValue() => FrostedSettingsGroup(
-  title: kitSay('Account'),
+  title: Text(kitSay('Account')),
   children: [
     FrostedFormRow(
-      label: kitSay('Currency'),
-      leading: LucideIcons.coins,
-      value: kitSay('USD'),
+      label: Text(kitSay('Currency')),
+      leading: Icon(LucideIcons.coins),
+      value: Text(kitSay('USD')),
       onPressed: () {},
     ),
     FrostedFormRow(
-      label: kitSay('Member since'),
-      leading: LucideIcons.calendar,
+      label: Text(kitSay('Member since')),
+      leading: Icon(LucideIcons.calendar),
       // The profile's own year (controls.dart): one person, one date.
-      value: kitSay('October 2023'),
+      value: Text(kitSay('October 2023')),
     ),
   ],
 );
 
 Widget kitSpecimenFormRowControl() => FrostedSettingsGroup(
-  title: kitSay('Harbor Card'),
+  title: Text(kitSay('Harbor Card')),
   children: [
     FrostedFormRow(
-      label: kitSay('Round-ups'),
-      detail: kitSay('Save the change from Harbor Card'),
-      leading: LucideIcons.piggyBank,
+      label: Text(kitSay('Round-ups')),
+      detail: Text(kitSay('Save the change from Harbor Card')),
+      leading: Icon(LucideIcons.piggyBank),
       trailing: FrostedSwitch(
         value: true,
         onChanged: (_) {},
@@ -192,8 +191,8 @@ Widget kitSpecimenFormRowControl() => FrostedSettingsGroup(
       ),
     ),
     FrostedFormRow(
-      label: kitSay('Card freeze'),
-      leading: LucideIcons.snowflake,
+      label: Text(kitSay('Card freeze')),
+      leading: Icon(LucideIcons.snowflake),
       trailing: FrostedSwitch(
         value: false,
         onChanged: (_) {},
@@ -204,23 +203,23 @@ Widget kitSpecimenFormRowControl() => FrostedSettingsGroup(
 );
 
 Widget kitSpecimenFormRowChevron() => FrostedSettingsGroup(
-  title: kitSay('Data'),
+  title: Text(kitSay('Data')),
   children: [
     FrostedFormRow(
-      label: kitSay('Linked accounts'),
-      leading: LucideIcons.link,
+      label: Text(kitSay('Linked accounts')),
+      leading: Icon(LucideIcons.link),
       onPressed: () {},
     ),
     FrostedFormRow(
-      label: kitSay('Export statements'),
-      leading: LucideIcons.download,
+      label: Text(kitSay('Export statements')),
+      leading: Icon(LucideIcons.download),
       onPressed: () {},
     ),
   ],
 );
 
 Widget kitSpecimenFormSection() => FrostedFormSection(
-  title: kitSay('New goal'),
+  title: Text(kitSay('New goal')),
   children: [
     FrostedTextField(
       labelText: kitSay('Name'),
@@ -237,12 +236,12 @@ Widget kitSpecimenFormSection() => FrostedFormSection(
     ),
     FrostedIconPicker(
       icons: [
-        FrostedIconChoice(LucideIcons.plane, kitSay('Plane')),
-        FrostedIconChoice(LucideIcons.shield, kitSay('Shield')),
-        FrostedIconChoice(LucideIcons.bike, kitSay('Bike')),
-        FrostedIconChoice(LucideIcons.house, kitSay('Home')),
-        FrostedIconChoice(LucideIcons.car, kitSay('Car')),
-        FrostedIconChoice(LucideIcons.gift, kitSay('Gift')),
+        FrostedIconChoice(Icon(LucideIcons.plane), kitSay('Plane')),
+        FrostedIconChoice(Icon(LucideIcons.shield), kitSay('Shield')),
+        FrostedIconChoice(Icon(LucideIcons.bike), kitSay('Bike')),
+        FrostedIconChoice(Icon(LucideIcons.house), kitSay('Home')),
+        FrostedIconChoice(Icon(LucideIcons.car), kitSay('Car')),
+        FrostedIconChoice(Icon(LucideIcons.gift), kitSay('Gift')),
       ],
       value: kitSay('Plane'),
       onChanged: (_) {},
@@ -261,9 +260,9 @@ Widget kitSpecimenFormBare() => FrostedFormSection(
     ),
     FrostedSegmentedButton(
       segments: [
-        FrostedButtonSegment('today', kitSay('Today')),
-        FrostedButtonSegment('tomorrow', kitSay('Tomorrow')),
-        FrostedButtonSegment('date', kitSay('Choose a date')),
+        FrostedButtonSegment('today', Text(kitSay('Today'))),
+        FrostedButtonSegment('tomorrow', Text(kitSay('Tomorrow'))),
+        FrostedButtonSegment('date', Text(kitSay('Choose a date'))),
       ],
       value: 'today',
       onChanged: (_) {},

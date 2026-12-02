@@ -2,7 +2,6 @@
 /// link and keys, each on brass and lacquer.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -18,27 +17,27 @@ Widget kitActionsDemo(Brightness brightness) => kitScreen(
       children: [
         LacquerButtonGroup(
           items: [
-            LacquerButtonGroupItem(label: 'Cover', onPressed: () {}),
-            LacquerButtonGroupItem(label: 'Spine', onPressed: () {}),
-            LacquerButtonGroupItem(label: 'Notes', onPressed: () {}),
+            LacquerButtonGroupItem(label: Text('Cover'), onPressed: () {}),
+            LacquerButtonGroupItem(label: Text('Spine'), onPressed: () {}),
+            LacquerButtonGroupItem(label: Text('Notes'), onPressed: () {}),
           ],
         ),
         LacquerButtonGroup(
           iconsOnly: true,
           items: [
             LacquerButtonGroupItem(
-              label: 'Previous chapter',
-              icon: LucideIcons.chevronsLeft,
+              label: Text('Previous chapter'),
+              icon: const Icon(LucideIcons.chevronsLeft),
               onPressed: () {},
             ),
             LacquerButtonGroupItem(
-              label: 'Bookmark',
-              icon: LucideIcons.bookmark,
+              label: Text('Bookmark'),
+              icon: const Icon(LucideIcons.bookmark),
               onPressed: () {},
             ),
             LacquerButtonGroupItem(
-              label: 'Next chapter',
-              icon: LucideIcons.chevronsRight,
+              label: Text('Next chapter'),
+              icon: const Icon(LucideIcons.chevronsRight),
               onPressed: () {},
             ),
           ],
@@ -58,18 +57,18 @@ Widget kitActionsDemo(Brightness brightness) => kitScreen(
             toggles: const [
               LacquerToggle(
                 value: 'bold',
-                label: 'Bold',
-                icon: LucideIcons.bold,
+                label: Text('Bold'),
+                icon: Icon(LucideIcons.bold),
               ),
               LacquerToggle(
                 value: 'italic',
-                label: 'Italic',
-                icon: LucideIcons.italic,
+                label: Text('Italic'),
+                icon: Icon(LucideIcons.italic),
               ),
               LacquerToggle(
                 value: 'underline',
-                label: 'Underline',
-                icon: LucideIcons.underline,
+                label: Text('Underline'),
+                icon: Icon(LucideIcons.underline),
               ),
             ],
           ),
@@ -86,18 +85,18 @@ Widget kitActionsDemo(Brightness brightness) => kitScreen(
             toggles: const [
               LacquerToggle(
                 value: 'left',
-                label: 'Align start',
-                icon: LucideIcons.textAlignStart,
+                label: Text('Align start'),
+                icon: Icon(LucideIcons.textAlignStart),
               ),
               LacquerToggle(
                 value: 'center',
-                label: 'Centre',
-                icon: LucideIcons.textAlignCenter,
+                label: Text('Centre'),
+                icon: Icon(LucideIcons.textAlignCenter),
               ),
               LacquerToggle(
                 value: 'right',
-                label: 'Align end',
-                icon: LucideIcons.textAlignEnd,
+                label: Text('Align end'),
+                icon: Icon(LucideIcons.textAlignEnd),
               ),
             ],
           ),
@@ -110,7 +109,7 @@ Widget kitActionsDemo(Brightness brightness) => kitScreen(
         KitRow(
           children: [
             LacquerSplitButton.primary(
-              label: 'Save',
+              label: Text('Save'),
               onPressed: () {},
               actions: [
                 LacquerSplitAction(label: 'Save a copy', onPressed: () {}),
@@ -118,7 +117,7 @@ Widget kitActionsDemo(Brightness brightness) => kitScreen(
               ],
             ),
             LacquerSplitButton(
-              label: 'Export',
+              label: Text('Export'),
               onPressed: () {},
               actions: [
                 LacquerSplitAction(label: 'As a PDF', onPressed: () {}),
@@ -132,13 +131,13 @@ Widget kitActionsDemo(Brightness brightness) => kitScreen(
     KitSection(
       title: 'Link and keys',
       children: [
-        LacquerLink('Reading terms', onPressed: () {}),
+        LacquerLink(Text('Reading terms'), onPressed: () {}),
         const KitRow(
           children: [
-            LacquerKbd('⌘'),
-            LacquerKbd('K'),
-            LacquerKbd('Esc'),
-            LacquerKbd('⇧', semanticLabel: 'Shift'),
+            LacquerKbd(Text('⌘')),
+            LacquerKbd(Text('K')),
+            LacquerKbd(Text('Esc')),
+            LacquerKbd(Text('⇧'), semanticLabel: 'Shift'),
           ],
         ),
       ],

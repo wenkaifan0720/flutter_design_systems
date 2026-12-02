@@ -2,9 +2,10 @@
 // width too. A text field takes part in a form (TextFormField parity): its
 // validator's message stands under the well in ruby, saving hands the words
 // over and resetting brings the first words back.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
+
+import 'palette_fixtures.dart';
 
 Future<void> _show(WidgetTester t, double width, Widget body) async {
   t.view.devicePixelRatio = 1;
@@ -18,7 +19,7 @@ Future<void> _show(WidgetTester t, double width, Widget body) async {
         initialEntries: [
           OverlayEntry(
             builder: (context) => GlossTheme(
-              data: GlossThemeData.preset('jade', Brightness.light),
+              data: testTheme('jade', Brightness.light),
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(
@@ -46,8 +47,8 @@ void main() {
           helperText: 'The colour of the gel in every place',
           value: 'jade',
           items: const [
-            GlossSelectItem(value: 'jade', label: 'Jade'),
-            GlossSelectItem(value: 'rose', label: 'Rose'),
+            GlossSelectItem(value: 'jade', label: Text('Jade')),
+            GlossSelectItem(value: 'rose', label: Text('Rose')),
           ],
           onChanged: (_) {},
         ),

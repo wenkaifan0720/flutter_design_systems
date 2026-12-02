@@ -8,9 +8,9 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+import 'package:studio_ui/src/studio/parts/fonts.dart';
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -50,9 +50,9 @@ Future<void> _shot(WidgetTester tester, String name) async {
 }
 
 const _places = [
-  StudioDestination(icon: Icon(LucideIcons.house), label: 'Home'),
-  StudioDestination(icon: Icon(LucideIcons.library), label: 'Library'),
-  StudioDestination(icon: Icon(LucideIcons.mic), label: 'Record'),
+  StudioDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+  StudioDestination(icon: Icon(LucideIcons.library), label: Text('Library')),
+  StudioDestination(icon: Icon(LucideIcons.mic), label: Text('Record')),
 ];
 
 // The bench: an app with its places, and on its page the keys that open
@@ -77,9 +77,9 @@ class _BenchState extends State<_Bench> {
     selectedIndex: place,
     onDestinationSelected: (i) => setState(() => place = i),
     appBar: StudioAppBar(
-      title: 'Bench',
+      title: const Text('Bench'),
       bottom: StudioTabBar(
-        tabs: const ['Notes', 'Chapters', 'Transcript'],
+        tabs: const [Text('Notes'), Text('Chapters'), Text('Transcript')],
         selectedIndex: tab,
         onChanged: (i) => setState(() => tab = i),
       ),
@@ -92,20 +92,20 @@ class _BenchState extends State<_Bench> {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           StudioButton(
-            'Dialog',
+            const Text('Dialog'),
             onPressed: () => showStudioDialog<void>(
               context: context,
               isAlert: true,
               builder: (context) => StudioDialog(
-                title: 'Discard this take?',
+                title: const Text('Discard this take?'),
                 content: const Text('The 7 minutes you recorded will be gone.'),
                 actions: [
                   StudioButton(
-                    'Keep',
+                    const Text('Keep'),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   StudioButton.lit(
-                    'Discard',
+                    const Text('Discard'),
                     isDestructiveAction: true,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
@@ -114,7 +114,7 @@ class _BenchState extends State<_Bench> {
             ),
           ),
           StudioButton(
-            'Sheet',
+            const Text('Sheet'),
             onPressed: () => showStudioBottomSheet<void>(
               context: context,
               title: 'Export',
@@ -125,14 +125,14 @@ class _BenchState extends State<_Bench> {
             ),
           ),
           StudioButton(
-            'Actions',
+            const Text('Actions'),
             onPressed: () => showStudioActionSheet<String>(
               context: context,
               title: 'Take 3',
               actions: const [
-                StudioSheetAction(label: 'Rename', value: 'rename'),
+                StudioSheetAction(label: Text('Rename'), value: 'rename'),
                 StudioSheetAction(
-                  label: 'Delete',
+                  label: Text('Delete'),
                   value: 'delete',
                   isDestructiveAction: true,
                 ),
@@ -140,7 +140,7 @@ class _BenchState extends State<_Bench> {
             ),
           ),
           StudioButton(
-            'Side',
+            const Text('Side'),
             onPressed: () => showStudioSideSheet<void>(
               context: context,
               title: 'Details',

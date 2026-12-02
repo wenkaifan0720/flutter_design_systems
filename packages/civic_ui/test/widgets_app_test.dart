@@ -4,7 +4,6 @@
 // night, with nothing thrown and no localizations of the app's own.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -57,7 +56,7 @@ void main() {
             home: StatefulBuilder(
               builder: (context, setState) => CivicScaffold(
                 body: CivicPageBody(
-                  title: 'Your details',
+                  title: const Text('Your details'),
                   children: [
                     CivicTextField(
                       labelText: 'Full name',
@@ -72,7 +71,7 @@ void main() {
                       onPressed: () => showCivicDialog<void>(
                         context: context,
                         builder: (context) => CivicDialog(
-                          title: 'Send your application?',
+                          title: const Text('Send your application?'),
                           content: const Text('You cannot change it after.'),
                           actions: [
                             CivicButton(

@@ -1,30 +1,29 @@
-// ui_core_test 0.6.0's package checks, run on Civic: the status tones stand apart in every palette, the docs speak
+// ui_core_review's package checks, run on Civic: the status tones stand apart in every palette, the docs speak
 // to the people who use the package, the README works as an adopter follows it, and the example resolves from pub.dev.
 import 'dart:io';
 
 import 'package:civic_ui/civic_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core_test/ui_core_test.dart';
+import 'package:ui_core_review/ui_core_review.dart';
+
+import 'palettes.dart';
 
 void main() {
   test(
     'the status tones stand apart in every palette, by day and by night',
     () {
       const DesignToneCheck(look: 'Civic').check([
-        for (final palette in CivicThemeData.palettes)
+        for (final palette in civicPalettes)
           for (final brightness in Brightness.values)
             DesignToneSet(
               palette: palette.label,
               brightness: brightness,
               tones: {
                 for (final tone in CivicTone.values)
-                  tone.name:
-                      (brightness == Brightness.dark
-                              ? CivicThemeData.dark(palette: palette)
-                              : CivicThemeData.light(palette: palette))
-                          .toneOf(tone)
-                          .$2,
+                  tone.name: (CivicThemeData.fromPalette(
+                    palette,
+                    brightness,
+                  )).toneOf(tone).$2,
               },
             ),
       ]).verify();

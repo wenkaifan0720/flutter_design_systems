@@ -1,5 +1,5 @@
-// What a window lists: sorted columns, icons of folders and files, a tree with its shares, a checklist, a table, a document.
-// Each stands flush in a window and brings its own well, so a window that holds one has nothing to pad.
+// What a window lists: sorted columns, icons of folders and files, a tree with its shares, a checklist, a table, a
+// document. Each stands flush in a window and brings its own well, so a window that holds one has nothing to pad.
 import 'package:flutter/foundation.dart';
 
 import 'dart:math' as math;
@@ -15,9 +15,9 @@ import '../glyphs.dart';
 
 import '../controls.dart';
 import '../frames.dart';
-import '../internal/face.dart' show RetroDesktopFaceScale, retroDesktopFace;
-import '../internal/modal.dart' show RetroDesktopModalWatch;
-import '../layout.dart';
+import '../parts/face.dart' show RetroDesktopFaceScale, retroDesktopFace;
+import '../parts/modal.dart' show RetroDesktopModalWatch;
+import '../parts/layout.dart';
 import '../acts.dart' show RetroDesktopButtonSize;
 import '../pixels.dart';
 import '../show.dart' show RetroDesktopDivider;
@@ -25,8 +25,11 @@ import '../theme.dart';
 import '../localizations.dart';
 import '../component_themes.dart';
 import '../wayfinding.dart';
-import '../internal/caps.dart';
+import '../parts/caps.dart';
 import '../tokens.dart';
+import '../parts/glyph.dart';
+import '../parts/words.dart';
+import '../parts/face.dart' show retroDesktopPartStyled;
 
 // Keep specified columns readable on narrow screens by scrolling the full table, with the look's scroll bar under it:
 // clipped at the frame with no bar, its last column read as cut off mid-word rather than as more to the side.
@@ -49,7 +52,8 @@ class _TableViewport extends StatefulWidget {
 
 class _TableViewportState extends State<_TableViewport> {
   final _scroll = ScrollController();
-  // Bumped when the scroll view's extent is known or changes, which moves no pixels and so tells the controller nothing.
+  // Bumped when the scroll view's extent is known or changes, which moves no pixels and so tells the controller
+  // nothing.
   final _metrics = ValueNotifier(0);
   @override
   void dispose() {
@@ -242,7 +246,7 @@ class RetroDesktopListTableRow {
   const RetroDesktopListTableRow({
     required this.title,
     this.subtitle,
-    this.icon = RetroDesktopGlyphs.fileText,
+    this.icon = const Icon(RetroDesktopGlyphs.fileText),
     this.selected = false,
     this.cells = const [],
     this.onPressed,
@@ -256,7 +260,7 @@ class RetroDesktopListTableRow {
   final String? subtitle;
 
   /// The glyph shown with the content.
-  final IconData icon;
+  final Widget icon;
 
   /// The icon takes the highlight: pinned, starred, playing.
   final bool selected;
@@ -407,7 +411,6 @@ class _ColumnHeadState extends State<_ColumnHead> {
             gap: 6,
             children: [
               RetroDesktopCaps(
-                style: t.textTheme.chrome,
                 Text(
                   label,
                   style: t.textTheme.chrome.copyWith(
@@ -432,8 +435,8 @@ class _ColumnHeadState extends State<_ColumnHead> {
   }
 }
 
-/// A scroll bar's look: both arrows, a track, a thumb sized for how much is shown. Its bevel, stripes and thumb are drawn on
-/// the device's grid.
+/// A scroll bar's look: both arrows, a track, a thumb sized for how much is shown. Its bevel, stripes and thumb are
+/// drawn on the device's grid.
 class _ScrollBarPainter extends RetroDesktopPixelPainter {
   const _ScrollBarPainter(this.c, this.shown, this.rtl);
   final RetroDesktopColors c;
@@ -554,14 +557,17 @@ class _CellTint extends RetroDesktopPixelPainter {
   return rtl ? (width - to, width - from) : (from, to);
 }
 
-/// A list in sorted columns: named heads, the sorted one darker with its triangle, rows of an icon, a name and a line, then
-/// figures. On a desktop, when [total] says it holds more than it shows, a scroll bar stands at its end. Give it a window's
-/// whole height: it brings its well.
+/// A list in sorted columns: named heads, the sorted one darker with its triangle, rows of an icon, a name and a line,
+/// then figures. On a desktop, when [total] says it holds more than it shows, a scroll bar stands at its end. Give it a
+/// window's whole height: it brings its well.
 ///
-/// Give it [onSelected] and it is a list you choose from, as the period's were: one row is [selected] and lit across every
-/// column; a press selects, a second press soon after or Return opens ([onOpen]), the arrows move the selection while the
-/// list has focus, and on a phone a press opens at once. Give it [onSort] and its heads press: the sorted one again turns
-/// the order over, which [ascending] shows.
+/// Give it [onSelected] and it is a list you choose from, as the period's were: one row is [selected] and lit across
+/// every column; a press selects, a second press soon after or Return opens ([onOpen]), the arrows move the selection
+/// while the list has focus, and on a phone a press opens at once. Give it [onSort] and its heads press: the sorted one
+/// again turns the order over, which [ascending] shows.
+///
+/// Which table: this one for a file-browser list of items, one chosen and opened; `RetroDesktopDataTable` for records
+/// sorted, selected several at a time and paged by a controller; [RetroDesktopTable] for figures that only read.
 ///
 /// ```dart
 /// RetroDesktopListTable(columns: const [RetroDesktopListTableColumn('Name'), RetroDesktopListTableColumn('Edited', width: 100, sorted: true)], rows: [RetroDesktopListTableRow(title: 'A note', subtitle: 'Where it is', cells: const [('09:14', 'today')])], total: 40)
@@ -585,6 +591,12 @@ class RetroDesktopListTable extends StatefulWidget
        assert(selected == null || selected >= 0);
 
   /// The enclosing well's shape, rim, fill and spacing over its component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The columns displayed in order.
@@ -642,6 +654,22 @@ class RetroDesktopListTable extends StatefulWidget
 
 class _RetroDesktopListTableState extends State<RetroDesktopListTable> {
   final _focus = FocusNode(debugLabel: 'RetroDesktopListTable');
+  // The ring shows while the keyboard brought the focus, as ui_core's parts decide it: a press that takes the focus
+  // draws none.
+  bool _ring = false;
+  late final RawFocusShown _shown = RawFocusShown((on) {
+    if (mounted && on != _ring) setState(() => _ring = on);
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    // Heard from the start, so the press that brings the focus counts.
+    _shown.value;
+    _focus.addListener(_focusMoved);
+  }
+
+  void _focusMoved() => _shown.onFocusChange(_focus.hasFocus);
   int? _lastRow;
   Duration? _lastAt;
   Duration? _down;
@@ -660,7 +688,10 @@ class _RetroDesktopListTableState extends State<RetroDesktopListTable> {
 
   @override
   void dispose() {
-    _focus.dispose();
+    _focus
+      ..removeListener(_focusMoved)
+      ..dispose();
+    _shown.dispose();
     super.dispose();
   }
 
@@ -841,7 +872,7 @@ class _RetroDesktopListTableState extends State<RetroDesktopListTable> {
                   ),
                   child: Row(
                     children: [
-                      Icon(
+                      retroDesktopGlyph(
                         r.icon,
                         size: 16,
                         color:
@@ -971,13 +1002,9 @@ class _RetroDesktopListTableState extends State<RetroDesktopListTable> {
       child: Focus(
         focusNode: _focus,
         onKeyEvent: _key,
-        child: ListenableBuilder(
-          listenable: _focus,
-          builder: (context, child) => RetroDesktopHighlight(
-            shape: const RoundedRectangleBorder(),
-            focused: _focus.hasFocus,
-            child: child,
-          ),
+        child: RetroDesktopHighlight(
+          shape: const RoundedRectangleBorder(),
+          focused: _ring,
           child: well,
         ),
       ),
@@ -985,8 +1012,8 @@ class _RetroDesktopListTableState extends State<RetroDesktopListTable> {
   }
 }
 
-/// A column of a `RetroDesktopTable`. Give a [width], or a share of what's left as [flex]. [figures] sets it in mono. [end] stands
-/// it at its column's end: amounts line up there.
+/// A column of a `RetroDesktopTable`. Give a [width], or a share of what's left as [flex]. [figures] sets it in mono.
+/// [end] stands it at its column's end: amounts line up there.
 class RetroDesktopTableColumn {
   /// Creates a [RetroDesktopTableColumn].
   const RetroDesktopTableColumn(
@@ -1017,8 +1044,9 @@ class RetroDesktopTableColumn {
   final bool end;
 }
 
-/// A table: heads in the system face, the first column tinted and heavier, a total row. Nothing wraps: a cell too long ends
-/// in an ellipsis. Give it a window's whole width: it brings its well.
+/// A table: heads in the system face, the first column tinted and heavier, a total row. Nothing wraps: a cell too long
+/// ends in an ellipsis. Give it a window's whole width: it brings its well. It only reads: a list to choose from is a
+/// [RetroDesktopListTable], records to sort, select and page a `RetroDesktopDataTable`.
 ///
 /// ```dart
 /// RetroDesktopTable(columns: const [RetroDesktopTableColumn('Part'), RetroDesktopTableColumn('Qty', width: 40, figures: true)], rows: const [['Leg', '4'], ['Wedge', '8']], total: const ['Total', '12'])
@@ -1030,11 +1058,18 @@ class RetroDesktopTable extends StatelessWidget implements RetroDesktopFlush {
     this.style,
     required this.columns,
     required this.rows,
+    this.cellBuilder,
     this.total,
     this.due,
   });
 
   /// The enclosing well's shape, rim, fill and spacing over its component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The columns displayed in order.
@@ -1043,17 +1078,28 @@ class RetroDesktopTable extends StatelessWidget implements RetroDesktopFlush {
   /// The rows displayed in order.
   final List<List<String>> rows;
 
+  /// A body cell as a widget, by its row and column in [rows], drawn in the cell in its words' place (a [Text] in
+  /// the column's type, one line); the words in [rows] stay what the table's widths and a screen reader read.
+  final Widget Function(BuildContext context, int row, int column)? cellBuilder;
+
   /// The total value displayed after the items.
   final List<String>? total;
 
-  /// The amount to pay, set apart at the foot under a double rule: its label at the start, its figure larger at the end.
-  /// Pass the figure formatted, with its currency.
+  /// The amount to pay, set apart at the foot under a double rule: its label at the start, its figure larger at the
+  /// end. Pass the figure formatted, with its currency.
   final (String, String)? due;
 
   // Measured again when a font arrives: on the web a script's fallback font loads after the first frame, and a head
   // measured without it ("עותקים", Copies) was cut to an ellipsis once it drew.
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: RetroDesktopTheme.of(context).tableTheme,
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) => ListenableBuilder(
     listenable: PaintingBinding.instance.systemFonts,
     builder: (context, _) => _build(context),
   );
@@ -1163,6 +1209,7 @@ class RetroDesktopTable extends StatelessWidget implements RetroDesktopFlush {
             String word, {
             bool head = false,
             bool sum = false,
+            int? row,
           }) {
             final col = columns[k];
             final style = sum
@@ -1183,8 +1230,11 @@ class RetroDesktopTable extends StatelessWidget implements RetroDesktopFlush {
                   RetroDesktopSpacing.s8,
                   RetroDesktopSpacing.s6 + RetroDesktopSpacing.px,
                 ),
-                child: Text(
-                  word,
+                child: RetroDesktopWords(
+                  switch ((row, cellBuilder)) {
+                    (final row?, final build?) => build(context, row, k),
+                    _ => Text(word),
+                  },
                   style: style,
                   textAlign: col.end ? TextAlign.end : TextAlign.start,
                   maxLines: 1,
@@ -1207,10 +1257,10 @@ class RetroDesktopTable extends StatelessWidget implements RetroDesktopFlush {
             box.maxWidth,
             rtl: rtl,
           );
-          Widget line(List<String> words, {bool sum = false}) {
+          Widget line(List<String> words, {bool sum = false, int? row}) {
             final cells = [
               for (var k = 0; k < columns.length; k++)
-                cell(k, k < words.length ? words[k] : '', sum: sum),
+                cell(k, k < words.length ? words[k] : '', sum: sum, row: row),
             ];
             return RetroDesktopPixelPaint(
               painter: _CellTint(
@@ -1246,7 +1296,7 @@ class RetroDesktopTable extends StatelessWidget implements RetroDesktopFlush {
                     ),
                 ],
               ),
-              for (final row in rows) line(row),
+              for (final (i, row) in rows.indexed) line(row, row: i),
               if (total != null) line(total!, sum: true),
             ],
           );
@@ -1268,6 +1318,12 @@ class RetroDesktopTable extends StatelessWidget implements RetroDesktopFlush {
       )
       ..add(IterableProperty<RetroDesktopTableColumn>('columns', columns))
       ..add(IterableProperty<List<String>>('rows', rows))
+      ..add(
+        ObjectFlagProperty<Widget Function(BuildContext, int, int)>.has(
+          'cellBuilder',
+          cellBuilder,
+        ),
+      )
       ..add(IterableProperty<String>('total', total, defaultValue: null))
       ..add(
         DiagnosticsProperty<(String, String)>('due', due, defaultValue: null),
@@ -1363,7 +1419,7 @@ class RetroDesktopFolder {
   final String name;
 
   /// The glyph shown with the content.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Any app-supplied image or drawing; the fallback is a folder glyph.
   final Widget? art;
@@ -1381,11 +1437,11 @@ class RetroDesktopFolder {
   final Key? key;
 }
 
-/// Folders in an icon view: a drawn folder with your icon on it, its name, a count under it, as many to a row as fit. The
-/// selected one's name takes the highlight; an app's own [RetroDesktopFolder.art] may show it on the folder too.
+/// Folders in an icon view: a drawn folder with your icon on it, its name, a count under it, as many to a row as fit.
+/// The selected one's name takes the highlight; an app's own [RetroDesktopFolder.art] may show it on the folder too.
 ///
 /// ```dart
-/// RetroDesktopFolderGrid(items: const [RetroDesktopFolder('Workshop', icon: RetroDesktopGlyphs.hammer, subtitle: '9 notes', selected: true)])
+/// RetroDesktopFolderGrid(items: const [RetroDesktopFolder('Workshop', icon: Icon(RetroDesktopGlyphs.hammer), subtitle: '9 notes', selected: true)])
 /// ```
 class RetroDesktopFolderGrid extends StatelessWidget
     implements RetroDesktopFlush {
@@ -1393,6 +1449,12 @@ class RetroDesktopFolderGrid extends StatelessWidget
   const RetroDesktopFolderGrid({super.key, this.style, required this.items});
 
   /// The enclosing well's shape, rim, fill and spacing over its component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The items displayed in their supplied order.
@@ -1424,8 +1486,8 @@ class RetroDesktopFolderGrid extends StatelessWidget
               height: 44,
               child:
                   f.art ??
-                  Icon(
-                    f.icon ?? RetroDesktopGlyphs.folder,
+                  retroDesktopGlyph(
+                    f.icon ?? const Icon(RetroDesktopGlyphs.folder),
                     size: 36,
                     color: c.text,
                   ),
@@ -1555,8 +1617,8 @@ class RetroDesktopFile {
   final Key? key;
 }
 
-/// Files as icons: a drawn page with its corner folded, a tab with its kind, a name that may break anywhere, a small line. As
-/// many to a row as fit.
+/// Files as icons: a drawn page with its corner folded, a tab with its kind, a name that may break anywhere, a small
+/// line. As many to a row as fit.
 ///
 /// ```dart
 /// RetroDesktopFileGrid(items: const [RetroDesktopFile('plan.pdf', kind: 'PDF', subtitle: '2 pages')])
@@ -1567,6 +1629,12 @@ class RetroDesktopFileGrid extends StatelessWidget
   const RetroDesktopFileGrid({super.key, this.style, required this.items});
 
   /// The enclosing well's shape, rim, fill and spacing over its component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The items displayed in their supplied order.
@@ -1845,15 +1913,17 @@ class RetroDesktopTreeRow {
   final bool? isExpanded;
 }
 
-/// What takes the room: a tree of names, each with a hatched bar for its share and its figure at the end, a total under them.
+/// What takes the room: a tree of names, each with a hatched bar for its share and its figure at the end, a total under
+/// them.
 ///
 /// ```dart
-/// RetroDesktopTreeBars(rows: const [RetroDesktopTreeRow('Pictures', '538 MB', share: .39, isExpanded: true), RetroDesktopTreeRow('Scans', '412 MB', share: .3, level: 1)], totalName: 'Total', total: '950 MB')
+/// RetroDesktopTreeBars(rows: const [RetroDesktopTreeRow('Pictures', '538 MB', share: .39, isExpanded: true), RetroDesktopTreeRow('Scans', '412 MB', share: .3, level: 1)], totalName: Text('Total'), total: '950 MB')
 /// ```
 class RetroDesktopTreeBars extends StatelessWidget {
   /// Creates a [RetroDesktopTreeBars].
   const RetroDesktopTreeBars({
     super.key,
+    this.style,
     required this.rows,
     this.totalName,
     this.total,
@@ -1863,12 +1933,26 @@ class RetroDesktopTreeBars extends StatelessWidget {
   final List<RetroDesktopTreeRow> rows;
 
   /// The label describing the total.
-  final String? totalName;
+  final Widget? totalName;
 
   /// The total value displayed after the items.
   final String? total;
+
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: const RetroDesktopStyle(),
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -1993,7 +2077,14 @@ class RetroDesktopTreeBars extends StatelessWidget {
                   gap: 3,
                   children: [
                     const RetroDesktopDivider.etched(),
-                    row(totalName ?? '', total!, null, 0, null, sum: true),
+                    row(
+                      retroDesktopPlainText(totalName) ?? '',
+                      total!,
+                      null,
+                      0,
+                      null,
+                      sum: true,
+                    ),
                   ],
                 ),
               ),
@@ -2006,9 +2097,22 @@ class RetroDesktopTreeBars extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(IterableProperty<RetroDesktopTreeRow>('rows', rows))
-      ..add(StringProperty('totalName', totalName, defaultValue: null))
+      ..add(
+        StringProperty(
+          'totalName',
+          retroDesktopPlainText(totalName),
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('total', total, defaultValue: null));
   }
 }
@@ -2066,10 +2170,11 @@ class _NextPainter extends RetroDesktopPixelPainter {
       o.rule != rule || o.fill != fill || o.shape != shape;
 }
 
-/// A checklist in a group box: its count and progress worked out from the items, the next one lit, what's done gone quiet.
+/// A checklist in a group box: its count and progress worked out from the items, the next one lit, what's done gone
+/// quiet.
 ///
 /// ```dart
-/// RetroDesktopChecklist(title: 'Checklist', items: const [RetroDesktopCheckItem('Cut the legs', value: true), RetroDesktopCheckItem('Glue up', isCurrent: true, chips: ['today 14:00'], selectedChip: 'today 14:00')])
+/// RetroDesktopChecklist(title: Text('Checklist'), items: const [RetroDesktopCheckItem('Cut the legs', value: true), RetroDesktopCheckItem('Glue up', isCurrent: true, chips: ['today 14:00'], selectedChip: 'today 14:00')])
 /// ```
 class RetroDesktopChecklist extends StatelessWidget {
   /// Creates a [RetroDesktopChecklist].
@@ -2078,17 +2183,24 @@ class RetroDesktopChecklist extends StatelessWidget {
     this.style,
     required this.title,
     required this.items,
-    this.icon = RetroDesktopGlyphs.listChecks,
+    this.icon = const Icon(RetroDesktopGlyphs.listChecks),
   });
 
   /// Overrides the enclosing group box's card theme.
+  ///
+  /// `depth` and `shadows` don't apply: the list stands in a group box's flat etched frame, and each item's box
+  /// draws as a checkbox's.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final RetroDesktopStyle? style;
 
   /// The heading displayed above the content.
-  final String title;
+  final Widget title;
 
   /// The glyph shown with the content.
-  final IconData icon;
+  final Widget icon;
 
   /// The items displayed in their supplied order.
   final List<RetroDesktopCheckItem> items;
@@ -2144,10 +2256,12 @@ class RetroDesktopChecklist extends StatelessWidget {
     final share = items.isEmpty ? 0.0 : done / items.length;
     return RetroDesktopGroupBox(
       style: style,
-      title: title,
+      title: RetroDesktopWords(title),
       icon: icon,
-      count: RetroDesktopLocalizations.of(context)
-          .completedCount(done, items.length),
+      count: Text(
+        RetroDesktopLocalizations.of(context)
+            .completedCount(done, items.length),
+      ),
       child: RetroDesktopColumn(
         gap: 8,
         children: [
@@ -2155,7 +2269,10 @@ class RetroDesktopChecklist extends StatelessWidget {
             fill: 0,
             gap: 10,
             children: [
-              RetroDesktopLinearProgressIndicator(value: share, label: title),
+              RetroDesktopLinearProgressIndicator(
+                value: share,
+                label: RetroDesktopWords(title),
+              ),
               Text(
                 RetroDesktopLocalizations.of(context).formatPercent(share),
                 style: t.textTheme.pixel(18, 16),
@@ -2183,9 +2300,9 @@ class RetroDesktopChecklist extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('title', title))
+      ..add(StringProperty('title', retroDesktopPlainText(title)))
       ..add(
-        DiagnosticsProperty<IconData>(
+        DiagnosticsProperty<Widget>(
           'icon',
           icon,
           defaultValue: RetroDesktopGlyphs.listChecks,
@@ -2218,10 +2335,10 @@ class _CheckLine extends StatelessWidget {
             children: [
               for (final chip in item.chips)
                 RetroDesktopChip(
-                  chip,
+                  Text(chip),
                   size: RetroDesktopButtonSize.small,
                   icon: chip == item.selectedChip
-                      ? RetroDesktopGlyphs.bell
+                      ? const Icon(RetroDesktopGlyphs.bell)
                       : null,
                   selected: chip == item.selectedChip,
                 ),
@@ -2309,11 +2426,11 @@ class _CheckLine extends StatelessWidget {
 const _deskPageMargins = EdgeInsets.fromLTRB(46, 34, 46, 38);
 const _phonePageMargins = EdgeInsets.fromLTRB(16, 20, 16, 22);
 
-/// A document on paper: where it lives, a big title, its dates, tags, paragraphs set to read, then what you add. It brings its
-/// well; a phone tightens its margins. `(label, value)` for [meta], the value heavier.
+/// A document on paper: where it lives, a big title, its dates, tags, paragraphs set to read, then what you add. It
+/// brings its well; a phone tightens its margins. `(label, value)` for [meta], the value heavier.
 ///
 /// ```dart
-/// RetroDesktopDocument(path: const ['Notes', 'Workshop'], title: 'Build plan', meta: const [('Edited', 'today 09:14')], tags: const ['walnut'], paragraphs: const ['Seat first, then the legs.'])
+/// RetroDesktopDocument(path: const ['Notes', 'Workshop'], title: Text('Build plan'), meta: const [('Edited', 'today 09:14')], tags: const ['walnut'], paragraphs: const ['Seat first, then the legs.'])
 /// ```
 class RetroDesktopDocument extends StatelessWidget
     implements RetroDesktopFlush {
@@ -2331,10 +2448,16 @@ class RetroDesktopDocument extends StatelessWidget
   });
 
   /// The enclosing well's shape, rim, fill and spacing over its component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The heading displayed above the content.
-  final String title;
+  final Widget title;
 
   /// The displayed path or breadcrumb.
   final List<String> path;
@@ -2375,7 +2498,10 @@ class RetroDesktopDocument extends StatelessWidget
             RetroDesktopBreadcrumb(
               items: [for (final p in path) RetroDesktopBreadcrumbItem(p)],
             ),
-          RetroDesktopBalancedText(title, style: t.textTheme.title),
+          RetroDesktopBalancedText(
+            (retroDesktopPlainText(title) ?? ''),
+            style: t.textTheme.title,
+          ),
           if (meta.isNotEmpty)
             Wrap(
               spacing: RetroDesktopSpacing.s12,
@@ -2407,11 +2533,11 @@ class RetroDesktopDocument extends StatelessWidget
               runSpacing: RetroDesktopSpacing.s6,
               children: [
                 for (final tag in tags)
-                  RetroDesktopChip(tag, leading: const Text('#')),
+                  RetroDesktopChip(Text(tag), leading: const Text('#')),
                 if (addTag != null)
                   RetroDesktopChip.outlined(
-                    addTag!,
-                    icon: RetroDesktopGlyphs.plus,
+                    Text(addTag!),
+                    icon: const Icon(RetroDesktopGlyphs.plus),
                   ),
               ],
             ),
@@ -2444,7 +2570,7 @@ class RetroDesktopDocument extends StatelessWidget
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('title', title))
+      ..add(StringProperty('title', retroDesktopPlainText(title)))
       ..add(IterableProperty<String>('path', path, defaultValue: const []))
       ..add(IterableProperty<String>('tags', tags, defaultValue: const []))
       ..add(

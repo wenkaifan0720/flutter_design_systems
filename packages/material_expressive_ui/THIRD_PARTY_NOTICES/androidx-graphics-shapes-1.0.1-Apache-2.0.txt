@@ -1,7 +1,7 @@
 androidx graphics-shapes 1.0.1 (https://developer.android.com/jetpack/androidx/releases/graphics)
 Copyright The Android Open Source Project
 
-lib/design_system/expressive/internal/shape/graphics/ is a Dart port of it
+lib/design_system/expressive/parts/shape/graphics/ is a Dart port of it
 (via material_new_shapes 1.0.0, MIT, see its notice beside this one).
 
 

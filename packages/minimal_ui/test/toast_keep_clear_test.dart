@@ -4,8 +4,8 @@ import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
 
 Widget _host(Widget child) => MinimalHost(
-  light: MinimalThemeData.preset('standard', Brightness.light),
-  dark: MinimalThemeData.preset('standard', Brightness.dark),
+  light: MinimalThemeData.standard(Brightness.light),
+  dark: MinimalThemeData.standard(Brightness.dark),
   brightness: Brightness.light,
   child: child,
 );
@@ -35,14 +35,14 @@ void main() {
               const Expanded(child: MinimalScaffold(body: Text('Agenda'))),
               if (shown)
                 MinimalNavigationBar(
-                  items: const [
-                    MinimalNavItem(
-                      Icons.today,
+                  items: [
+                    const MinimalNavItem(
+                      Icon(Icons.today),
                       'Today',
                       ValueKey<String>('today'),
                     ),
-                    MinimalNavItem(
-                      Icons.settings,
+                    const MinimalNavItem(
+                      Icon(Icons.settings),
                       'Settings',
                       ValueKey<String>('settings'),
                     ),
@@ -81,10 +81,14 @@ void main() {
           children: [
             const Expanded(child: MinimalScaffold(body: Text('Agenda'))),
             MinimalNavigationBar(
-              items: const [
-                MinimalNavItem(Icons.today, 'Today', ValueKey<String>('today')),
-                MinimalNavItem(
-                  Icons.settings,
+              items: [
+                const MinimalNavItem(
+                  Icon(Icons.today),
+                  'Today',
+                  ValueKey<String>('today'),
+                ),
+                const MinimalNavItem(
+                  Icon(Icons.settings),
                   'Settings',
                   ValueKey<String>('settings'),
                 ),
@@ -133,12 +137,12 @@ void main() {
       MaterialPageRoute<void>(
         builder: (context) => MinimalScaffold(
           footer: MinimalButton(
-            'Save',
             expand: true,
             onPressed: () {
               showMinimalSnackBar(context, 'Saved');
               Navigator.of(context).pop();
             },
+            child: const Text('Save'),
           ),
           body: const Text('Form'),
         ),

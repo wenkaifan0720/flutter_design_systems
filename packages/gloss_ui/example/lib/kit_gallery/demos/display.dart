@@ -2,7 +2,6 @@
 /// faces, ruby badges, tags, media, skeletons and the gauge.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -20,13 +19,13 @@ Widget kitDisplayDemo(Brightness brightness) => kitScreen(
           GlossDisclosureGroup(
             children: [
               GlossDisclosure(
-                title: 'Storage',
+                title: Text('Storage'),
                 initiallyExpanded: true,
                 child: Text('Keeps three days in the fridge.'),
               ),
               GlossDisclosure(
-                title: 'Freezing',
-                subtitle: 'Up to a month',
+                title: Text('Freezing'),
+                subtitle: Text('Up to a month'),
                 child: Text('Freeze before adding the lemon.'),
               ),
             ],
@@ -40,8 +39,8 @@ Widget kitDisplayDemo(Brightness brightness) => kitScreen(
         _Narrow(
           GlossTable(
             columns: [
-              GlossTableColumn('Ingredient', flex: 2),
-              GlossTableColumn('Grams', numeric: true),
+              GlossTableColumn(Text('Ingredient'), flex: 2),
+              GlossTableColumn(Text('Grams'), numeric: true),
             ],
             rows: [
               ['Arborio rice', '320'],
@@ -53,9 +52,9 @@ Widget kitDisplayDemo(Brightness brightness) => kitScreen(
         _Narrow(
           GlossDescriptionList(
             entries: [
-              GlossDescription('Serves', '4'),
-              GlossDescription('Takes', '35 min'),
-              GlossDescription('Keeps', '3 days'),
+              GlossDescription(Text('Serves'), Text('4')),
+              GlossDescription(Text('Takes'), Text('35 min')),
+              GlossDescription(Text('Keeps'), Text('3 days')),
             ],
           ),
         ),
@@ -68,17 +67,20 @@ Widget kitDisplayDemo(Brightness brightness) => kitScreen(
           GlossTimeline(
             entries: [
               GlossTimelineEntry(
-                title: 'Toast the rice',
-                time: '18:05',
+                title: Text('Toast the rice'),
+                time: Text('18:05'),
                 done: true,
               ),
               GlossTimelineEntry(
-                title: 'Add the stock',
-                time: '18:10',
-                body: 'A ladle at a time, stirring.',
+                title: Text('Add the stock'),
+                time: Text('18:10'),
+                body: Text('A ladle at a time, stirring.'),
                 done: true,
               ),
-              GlossTimelineEntry(title: 'Stir in the lemon', time: '18:30'),
+              GlossTimelineEntry(
+                title: Text('Stir in the lemon'),
+                time: Text('18:30'),
+              ),
             ],
           ),
         ),
@@ -127,9 +129,9 @@ Widget kitDisplayDemo(Brightness brightness) => kitScreen(
         ),
         KitRow(
           children: [
-            GlossTag('Quick'),
-            GlossTag('Vegetarian', tone: GlossTagTone.accent),
-            GlossTag('Contains nuts', tone: GlossTagTone.danger),
+            GlossTag(Text('Quick')),
+            GlossTag(Text('Vegetarian'), tone: GlossTagTone.accent),
+            GlossTag(Text('Contains nuts'), tone: GlossTagTone.danger),
           ],
         ),
       ],
@@ -159,13 +161,17 @@ Widget kitDisplayDemo(Brightness brightness) => kitScreen(
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              GlossMeter(value: 0.62, label: 'Pantry', valueText: '62%'),
+              GlossMeter(
+                value: 0.62,
+                label: Text('Pantry'),
+                valueText: Text('62%'),
+              ),
               SizedBox(height: GlossSpacing.regular),
               GlossMeter(
                 value: 0.92,
                 high: 0.8,
-                label: 'Freezer',
-                valueText: 'Nearly full',
+                label: Text('Freezer'),
+                valueText: Text('Nearly full'),
               ),
               SizedBox(height: GlossSpacing.large),
               GlossDivider(),

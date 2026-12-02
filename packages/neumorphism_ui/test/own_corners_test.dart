@@ -1,7 +1,7 @@
-// A part's own corners (cornerFreedom perCorner) and the theme's shapes (shapeScheme within Neumorphism's bands): every
-// shaped part takes its style's corners over its own, mirrored right to left and held round (a square corner goes to the
-// least, 6), a style's shape winning; a strip of cells takes them on its ends; a menu's first and last rows stand
-// concentric with its corners; a change of corners, or of the theme's scale, eases with no snap.
+// A part's corners and the theme's shapes, drawn as given: every shaped part takes the corners its style gives, each
+// corner its own (a square one square, start and end mirrored right to left); a style's shape wins and is drawn as
+// given; a strip's bank and a menu's rows follow the step; a change of corners, or of the theme's scale, eases with no
+// snap.
 import 'dart:typed_data';
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
@@ -12,10 +12,10 @@ import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 const _shotKey = ValueKey('shot');
 
-// Only the top start corner large; the others as square as the look goes.
-const _start = RawCorners.only(topStart: RawCorner.large);
+// Every corner square.
+const _square = RawCorners.all(RawCorner.none);
 
-// The top start and the bottom end square (held to the least); the other two the part's own.
+// Two corners square and two the part's own: corners that differ, each drawn its own.
 const _diagonal = RawCorners(
   topStart: RawCorner.none,
   bottomEnd: RawCorner.none,
@@ -77,114 +77,81 @@ Iterable<Element> _outlines() => find
 OutlinedBorder? _shapeOf(Element e) =>
     (e.widget as AnimatedNeumorphicShape).shape;
 
-// An outline drawn to an app's corners: a part's own, or a cell of a bank drawn to them.
-BorderRadius? _cornersOf(OutlinedBorder? shape) => switch (shape) {
-  NeumorphicRoundedBorder(:final borderRadius) => borderRadius,
-  NeumorphicCellBorder(:final bank) => _cornersOf(bank),
+// The radius an outline is drawn at: a part's own, or the bank a cell is cut from; null when its corners differ.
+double? _radiusOf(OutlinedBorder? shape) => switch (shape) {
+  NeumorphicRoundedBorder(borderRadius: null, :final radius) => radius,
+  NeumorphicCellBorder(:final bank) => _radiusOf(bank),
   _ => null,
 };
 
-List<Element> _given() => [
-  for (final e in _outlines())
-    if (_cornersOf(_shapeOf(e)) != null) e,
-];
+// Each corner of a rounded outline, read in [direction].
+BorderRadius? _cornersOf(OutlinedBorder? shape, TextDirection direction) =>
+    switch (shape) {
+      NeumorphicRoundedBorder(:final borderRadius?) => borderRadius.resolve(
+        direction,
+      ),
+      NeumorphicRoundedBorder(:final radius) => BorderRadius.circular(radius),
+      _ => null,
+    };
+
+List<OutlinedBorder?> _shapes() => [for (final e in _outlines()) _shapeOf(e)];
 
 Rect _rectOf(Element e) {
   final box = e.renderObject! as RenderBox;
   return box.localToGlobal(Offset.zero) & box.size;
 }
 
-// Which screen corners (top left, top right, bottom left, bottom right) are held to the least corner.
-List<bool> _tight(BorderRadius r) => [
-  r.topLeft,
-  r.topRight,
-  r.bottomLeft,
-  r.bottomRight,
-].map((x) => (x.x - NeumorphicRadii.least).abs() < .01).toList();
-
-// The tight screen corners [cut] makes in [direction].
-List<bool> _expected(RawCorners cut, TextDirection direction) {
-  final ltr = direction == TextDirection.ltr;
-  if (cut == _start) return [!ltr, ltr, true, true];
-  return [ltr, !ltr, !ltr, ltr];
-}
-
-// Each shaped part, built with a style; whether its own corner is the least (so only [_start] tells).
-final Map<String, (Widget Function(NeumorphicStyle s), bool)> _parts = {
-  'button': (
-    (s) => NeumorphicButton('Share', onPressed: _none, style: s),
-    false,
+// Each shaped part, built with a style.
+final Map<String, Widget Function(NeumorphicStyle s)> _parts = {
+  'button': (s) =>
+      NeumorphicButton(onPressed: _none, style: s, child: const Text('Share')),
+  'act': (s) => NeumorphicButton.filled(
+    onPressed: _none,
+    style: s,
+    child: const Text('Save'),
   ),
-  'act': (
-    (s) => NeumorphicButton.filled('Save', onPressed: _none, style: s),
-    false,
+  'chip': (s) => NeumorphicChip(
+    label: const Text('Vegetarian'),
+    onPressed: _none,
+    style: s,
   ),
-  'chip': (
-    (s) => NeumorphicChip('Vegetarian', onPressed: _none, style: s),
-    false,
+  'card': (s) => SizedBox(
+    width: 260,
+    child: NeumorphicCard(title: const Text('On pace'), style: s),
   ),
-  'card': (
-    (s) => SizedBox(
-      width: 260,
-      child: NeumorphicCard(title: 'On pace', style: s),
-    ),
-    false,
+  'well': (s) => SizedBox(
+    width: 260,
+    child: NeumorphicWell(style: s, child: const Text('On pace')),
   ),
-  'well': (
-    (s) => SizedBox(
-      width: 260,
-      child: NeumorphicWell(style: s, child: const Text('On pace')),
-    ),
-    false,
+  'text field': (s) => SizedBox(
+    width: 260,
+    child: NeumorphicTextField(labelText: 'Name', onChanged: _ignore, style: s),
   ),
-  'text field': (
-    (s) => SizedBox(
-      width: 260,
-      child: NeumorphicTextField(
-        labelText: 'Name',
-        onChanged: _ignore,
-        style: s,
-      ),
-    ),
-    false,
-  ),
-  'select': (
-    (s) => SizedBox(
-      width: 260,
-      child: NeumorphicSelect<String>(
-        labelText: 'Space',
-        options: const [NeumorphicMenuItem('quiet', 'Quiet room')],
-        value: 'quiet',
-        onChanged: _ignore,
-        style: s,
-      ),
-    ),
-    false,
-  ),
-  'badge': (
-    (s) => NeumorphicBadge(
-      3,
-      semanticLabel: '3 unread',
-      style: s,
-      child: const Icon(NeumorphicGlyphs.bell),
-    ),
-    false,
-  ),
-  'checkbox': (
-    (s) => NeumorphicCheckbox(
-      value: true,
-      semanticLabel: 'Walk',
+  'select': (s) => SizedBox(
+    width: 260,
+    child: NeumorphicSelect<String>(
+      labelText: 'Space',
+      options: const [NeumorphicMenuItem('quiet', label: Text('Quiet room'))],
+      value: 'quiet',
       onChanged: _ignore,
       style: s,
     ),
-    true,
   ),
-  'snack bar': (
-    (s) => SizedBox(
-      width: 340,
-      child: NeumorphicSnackBar('Saved to Drafts', style: s),
-    ),
-    false,
+  'badge': (s) => NeumorphicBadge(
+    3,
+    semanticLabel: '3 unread',
+    style: s,
+    child: const Icon(NeumorphicGlyphs.bell),
+  ),
+  'checkbox': (s) => NeumorphicCheckbox(
+    value: true,
+    semanticLabel: 'Walk',
+    onChanged: _ignore,
+    style: s,
+  ),
+  'snack bar': (s) => SizedBox(
+    width: 340,
+    child: NeumorphicSnackBar(message: const Text('Saved to Drafts'), style: s),
   ),
 };
 
@@ -235,55 +202,71 @@ Future<double> _cornerDepth(WidgetTester tester, Rect rect) async {
 
 void main() {
   test(
-    'every corner of a Neumorphism part may take its own step, held round',
+    "a theme's corners are drawn as given; the ranges only name the look's own",
     () {
-      final limits = NeumorphicThemeData.shapeLimits;
-      expect(limits.cornerFreedom, RawCornerFreedom.perCorner);
+      const own = NeumorphicThemeData.defaultShapeScheme;
+      expect(NeumorphicThemeData.shapeRanges.contains(own), isTrue);
+      final square = own.copyWith(
+        corners: const RawCornerScale(
+          extraSmall: 0,
+          small: 0,
+          medium: 0,
+          large: 0,
+          extraLarge: 0,
+        ),
+      );
       expect(
-        limits.clampCorners(
-          const RawCorners(
-            topStart: RawCorner.full,
-            topEnd: RawCorner.none,
-            bottomEnd: RawCorner.extraLarge,
-          ),
-          base: const RawCorners.all(RawCorner.medium),
-          look: 'Neumorphism',
-        ),
-        const RawCorners(
-          topStart: RawCorner.full,
-          // A moulded surface has no point: square goes to the least corner.
-          topEnd: RawCorner.extraSmall,
-          bottomStart: RawCorner.medium,
-          // Extra large is open, with large's band.
-          bottomEnd: RawCorner.extraLarge,
-        ),
+        NeumorphicThemeData.porcelain()
+            .copyWith(shapeScheme: square)
+            .shapeScheme,
+        square,
       );
     },
   );
 
-  for (final MapEntry(key: name, value: (build, least)) in _parts.entries) {
-    testWidgets("a $name takes its style's corners, mirrored right to left", (
+  for (final MapEntry(key: name, value: build) in _parts.entries) {
+    testWidgets("a $name takes the corners its style gives, each its own", (
       tester,
     ) async {
       for (final direction in TextDirection.values) {
         await _show(tester, build(const NeumorphicStyle()), direction);
-        expect(_given(), isEmpty, reason: 'its own corners, ${direction.name}');
-        for (final cut in [_start, if (!least) _diagonal]) {
-          await _show(tester, build(_cut(cut)), direction);
-          final given = _given();
-          expect(given, isNotEmpty, reason: '$cut, ${direction.name}');
-          for (final e in given) {
-            expect(
-              _tight(_cornersOf(_shapeOf(e))!),
-              _expected(cut, direction),
-              reason: '$cut, ${direction.name}',
-            );
-          }
-          // Its press, its focus and its face are drawn to one outline.
+        final own = _shapes();
+        await _show(tester, build(_cut(_square)), direction);
+        final square = [
+          for (final s in _shapes())
+            if (!own.contains(s)) s,
+        ];
+        expect(square, isNotEmpty, reason: direction.name);
+        for (final s in square) {
+          expect(_radiusOf(s), 0, reason: '$s, ${direction.name}');
+        }
+        // Its press, its focus and its face are drawn to one outline.
+        expect(square.toSet(), hasLength(1), reason: direction.name);
+        await _show(tester, build(_cut(_diagonal)), direction);
+        final diagonal = [
+          for (final s in _shapes())
+            if (!own.contains(s)) s,
+        ];
+        expect(
+          diagonal,
+          isNotEmpty,
+          reason: 'corners that differ, ${direction.name}',
+        );
+        final ltr = direction == TextDirection.ltr;
+        for (final s in diagonal) {
+          final r = _cornersOf(s, direction)!;
+          // The top start and the bottom end square, the other two the part's own round, mirrored right to left.
+          expect(ltr ? r.topLeft : r.topRight, Radius.zero, reason: '$s');
+          expect(ltr ? r.bottomRight : r.bottomLeft, Radius.zero, reason: '$s');
           expect(
-            given.map((e) => _shapeOf(e)).toSet(),
-            hasLength(1),
-            reason: '$cut, ${direction.name}',
+            (ltr ? r.topRight : r.topLeft).x,
+            greaterThan(0),
+            reason: '$s',
+          );
+          expect(
+            (ltr ? r.bottomLeft : r.bottomRight).x,
+            greaterThan(0),
+            reason: '$s',
           );
         }
       }
@@ -303,7 +286,7 @@ void main() {
     (
       'round key',
       (NeumorphicStyle s) => NeumorphicRoundButton(
-        NeumorphicGlyphs.info,
+        const Icon(NeumorphicGlyphs.info),
         semanticLabel: 'Share',
         onPressed: _none,
         style: s,
@@ -313,33 +296,30 @@ void main() {
     testWidgets("a $name keeps its own round: its geometry is the part", (
       tester,
     ) async {
-      await _show(tester, part(_cut(_diagonal)), TextDirection.ltr);
-      expect(_given(), isEmpty);
+      await _show(tester, part(const NeumorphicStyle()), TextDirection.ltr);
+      final own = _shapes();
+      await _show(tester, part(_cut(_square)), TextDirection.ltr);
+      expect(_shapes(), own);
     });
   }
 
   testWidgets("a part's face is painted to its corners", (tester) async {
-    for (final direction in TextDirection.values) {
-      await _show(
-        tester,
-        const SizedBox(
-          width: 260,
-          child: NeumorphicCard(
-            title: 'On pace',
-            style: NeumorphicStyle(
-              fill: WidgetStatePropertyAll(_opaque),
-              corners: WidgetStatePropertyAll(_diagonal),
-            ),
-          ),
+    Widget card(RawCorners? corners) => SizedBox(
+      width: 260,
+      child: NeumorphicCard(
+        title: const Text('On pace'),
+        style: NeumorphicStyle(
+          fill: const WidgetStatePropertyAll(_opaque),
+          corners: corners == null ? null : WidgetStatePropertyAll(corners),
         ),
-        direction,
-      );
-      final rect = _rectOf(_given().first);
+      ),
+    );
+    for (final (corners, inked) in [(null, false), (_square, true)]) {
+      await _show(tester, card(corners), TextDirection.ltr);
+      final rect = _rectOf(_outlines().first);
       // The face's own ink, not the dark relief its fill casts beside it.
       final ink = await _inkOf(tester, within: 12);
-      final ltr = direction == TextDirection.ltr;
-      // 2.5 in from each screen corner: the face's ink where the corner is held to the least, the wall where it is
-      // the card's own round.
+      // 2.5 in from each corner: the face's ink where the corners are square, the wall at the card's own round.
       const d = 2.5;
       expect(
         [
@@ -348,8 +328,8 @@ void main() {
           ink(rect.bottomLeft + const Offset(d, -d)),
           ink(rect.bottomRight + const Offset(-d, -d)),
         ],
-        [ltr, !ltr, !ltr, ltr],
-        reason: direction.name,
+        List.filled(4, inked),
+        reason: '$corners',
       );
     }
   });
@@ -358,7 +338,7 @@ void main() {
     tester,
   ) async {
     for (final name in ['button', 'act', 'chip', 'text field', 'select']) {
-      final (build, _) = _parts[name]!;
+      final build = _parts[name]!;
       Rect words() => tester.getRect(
         find
             .descendant(
@@ -370,7 +350,7 @@ void main() {
       Size size() => tester.getSize(find.byKey(_shotKey));
       await _show(tester, build(const NeumorphicStyle()), TextDirection.ltr);
       final (ownWords, ownSize) = (words(), size());
-      await _show(tester, build(_cut(_diagonal)), TextDirection.ltr);
+      await _show(tester, build(_cut(_square)), TextDirection.ltr);
       expect(words(), ownWords, reason: name);
       expect(size(), ownSize, reason: name);
     }
@@ -381,17 +361,32 @@ void main() {
     await _show(
       tester,
       const NeumorphicButton(
-        'Save',
         onPressed: _none,
         style: NeumorphicStyle(
           shape: WidgetStatePropertyAll(shape),
-          corners: WidgetStatePropertyAll(_diagonal),
+          corners: WidgetStatePropertyAll(_square),
         ),
+        child: Text('Save'),
       ),
       TextDirection.ltr,
     );
-    expect(_given(), isEmpty);
-    expect(_outlines().map(_shapeOf), contains(shape));
+    expect(_shapes(), contains(shape));
+    expect(_shapes().map(_radiusOf), isNot(contains(0)));
+  });
+
+  testWidgets("a style's sharp shape is drawn as given", (tester) async {
+    await _show(
+      tester,
+      const NeumorphicButton(
+        onPressed: _none,
+        style: NeumorphicStyle(
+          shape: WidgetStatePropertyAll(NeumorphicRoundedBorder(radius: 2)),
+        ),
+        child: Text('Save'),
+      ),
+      TextDirection.ltr,
+    );
+    expect(_shapes().map(_radiusOf), contains(2));
   });
 
   testWidgets("an app's corners are drawn in the theme's scale", (
@@ -406,24 +401,24 @@ void main() {
     );
     await _show(
       tester,
-      NeumorphicButton('Save', onPressed: _none, style: _cut(_start)),
+      NeumorphicButton(
+        onPressed: _none,
+        style: _cut(const RawCorners.all(RawCorner.large)),
+        child: const Text('Save'),
+      ),
       TextDirection.ltr,
       theme: theme,
     );
-    final r = _cornersOf(_shapeOf(_given().first))!;
-    expect(r.topLeft, const Radius.circular(28));
-    expect(r.bottomRight, const Radius.circular(NeumorphicRadii.least));
+    expect(_shapes().map(_radiusOf), contains(28));
   });
 
-  testWidgets("a strip's ends take its corners; the seams stay", (
-    tester,
-  ) async {
+  testWidgets("a strip's bank takes the step; the seams stay", (tester) async {
     Widget strip({NeumorphicStyle? style}) => NeumorphicSegmentedButton<String>(
       semanticLabel: 'Range',
       segments: const [
-        NeumorphicButtonSegment('a', 'Day'),
-        NeumorphicButtonSegment('b', 'Week'),
-        NeumorphicButtonSegment('c', 'Month'),
+        NeumorphicButtonSegment('a', label: Text('Day')),
+        NeumorphicButtonSegment('b', label: Text('Week')),
+        NeumorphicButtonSegment('c', label: Text('Month')),
       ],
       value: 'b',
       onChanged: _ignore,
@@ -443,11 +438,11 @@ void main() {
     }
 
     for (final direction in TextDirection.values) {
-      await _show(tester, strip(style: _cut(_diagonal)), direction);
+      await _show(tester, strip(style: _cut(_square)), direction);
       expect(cells(), hasLength(3), reason: direction.name);
       for (final (_, cell) in cells()) {
-        // Every cell is cut from the bank, which takes the corners.
-        expect(_tight(_cornersOf(cell)!), _expected(_diagonal, direction));
+        // Every cell is cut from the bank, which takes the step.
+        expect(_radiusOf(cell), 0);
       }
       final size = _rectOf(cells()[1].$1).size;
       final cut = middle(direction);
@@ -464,101 +459,56 @@ void main() {
     }
   });
 
-  testWidgets(
-    "a menu's first and last rows stand concentric with its corners",
-    (tester) async {
-      final theme = NeumorphicThemeData.porcelain().copyWith(
-        menuTheme: _cut(_diagonal),
-      );
-      for (final direction in TextDirection.values) {
-        final ltr = direction == TextDirection.ltr;
-        await _show(
-          tester,
-          const NeumorphicMenu<String>(
-            items: [
-              NeumorphicMenuItem('a', 'Rename'),
-              NeumorphicMenuItem('b', 'Move'),
-              NeumorphicMenuItem('c', 'Delete'),
-            ],
-            onSelected: _ignore,
-          ),
-          direction,
-          theme: theme,
-        );
-        final given = _given();
-        final menu = given.reduce(
-          (a, b) => _rectOf(a).height >= _rectOf(b).height ? a : b,
-        );
-        expect(
-          _tight(_cornersOf(_shapeOf(menu))!),
-          _expected(_diagonal, direction),
-        );
-        final rows = given.where((e) => _shapeOf(e) != _shapeOf(menu)).toList();
-        final mid = _rectOf(menu).center.dy;
-        // The first row takes the menu's top start corner, the last its bottom end; the middle row keeps its own.
-        expect(rows.where((r) => _rectOf(r).top < mid), isNotEmpty);
-        expect(rows.where((r) => _rectOf(r).top > mid), isNotEmpty);
-        expect(
-          rows.where(
-            (r) =>
-                _rectOf(r).center.dy > _rectOf(menu).top + 60 &&
-                _rectOf(r).center.dy < _rectOf(menu).bottom - 60,
-          ),
-          isEmpty,
-          reason: 'the middle row is its own',
-        );
-        final outer = _cornersOf(_shapeOf(menu))!;
-        for (final row in rows) {
-          final first = _rectOf(row).top < mid;
-          final inner = _cornersOf(_shapeOf(row))!;
-          expect(
-            _tight(inner),
-            first
-                ? (ltr
-                      ? [true, false, false, false]
-                      : [false, true, false, false])
-                : (ltr
-                      ? [false, false, false, true]
-                      : [false, false, true, false]),
-            reason: '${first ? 'first' : 'last'} row, ${direction.name}',
-          );
-          // Concentric: a row's round corners are the menu's, its inset less.
-          final (a, b) = first
-              ? (ltr
-                    ? (inner.topRight, outer.topRight)
-                    : (inner.topLeft, outer.topLeft))
-              : (ltr
-                    ? (inner.bottomLeft, outer.bottomLeft)
-                    : (inner.bottomRight, outer.bottomRight));
-          expect(a.x, lessThan(b.x));
-        }
-      }
-    },
-  );
-
-  test('a change of corners lerps corner by corner, no snap', () {
-    const own = NeumorphicRoundedBorder(radius: 12);
-    const given = NeumorphicRoundedBorder(
-      radius: 12,
-      borderRadius: BorderRadius.only(
-        topLeft: Radius.circular(6),
-        topRight: Radius.circular(12),
-        bottomLeft: Radius.circular(12),
-        bottomRight: Radius.circular(24),
-      ),
+  testWidgets("a menu's rows stand concentric with its corners", (
+    tester,
+  ) async {
+    final theme = NeumorphicThemeData.porcelain().copyWith(
+      menuStyle: _cut(const RawCorners.all(RawCorner.large)),
     );
+    await _show(
+      tester,
+      const NeumorphicMenu<String>(
+        items: [
+          NeumorphicMenuItem('a', label: Text('Rename')),
+          NeumorphicMenuItem('b', label: Text('Move')),
+          NeumorphicMenuItem('c', label: Text('Delete')),
+        ],
+        onSelected: _ignore,
+      ),
+      TextDirection.ltr,
+      theme: theme,
+    );
+    final outlines = _outlines().toList();
+    final menu = outlines.reduce(
+      (a, b) => _rectOf(a).height >= _rectOf(b).height ? a : b,
+    );
+    final outer = _radiusOf(_shapeOf(menu))!;
+    expect(outer, NeumorphicThemeData.defaultShapeScheme.corners.large);
+    final rows = [
+      for (final e in outlines)
+        if (!identical(e, menu) && _radiusOf(_shapeOf(e)) != null) e,
+    ];
+    expect(rows, isNotEmpty);
+    // Concentric: a row's corners are the menu's, its inset less, all round.
+    for (final row in rows) {
+      expect(_radiusOf(_shapeOf(row)), lessThan(outer));
+    }
+  });
+
+  test('a change of radius lerps, no snap', () {
+    const own = NeumorphicRoundedBorder(radius: 12);
+    const given = NeumorphicRoundedBorder(radius: 24);
     final mid = OutlinedBorder.lerp(own, given, .5)! as NeumorphicRoundedBorder;
-    expect(mid.borderRadius!.topLeft.x, 9);
-    expect(mid.borderRadius!.bottomRight.x, 18);
+    expect(mid.radius, 18);
     final back =
         OutlinedBorder.lerp(given, own, .25)! as NeumorphicRoundedBorder;
-    expect(back.borderRadius!.topLeft.x, 7.5);
+    expect(back.radius, 21);
   });
 
   testWidgets("a face moves between its own corners and an app's, no snap", (
     tester,
   ) async {
-    // Hovered, the key holds every corner to the least; it eases there.
+    // Hovered, the key turns every corner square; it eases there.
     final style = NeumorphicStyle(
       fill: const WidgetStatePropertyAll(_opaque),
       corners: WidgetStateProperty.resolveWith(
@@ -571,7 +521,11 @@ void main() {
       tester,
       SizedBox(
         width: 200,
-        child: NeumorphicButton.filled('Save', onPressed: _none, style: style),
+        child: NeumorphicButton.filled(
+          onPressed: _none,
+          style: style,
+          child: const Text('Save'),
+        ),
       ),
       TextDirection.ltr,
     );
@@ -589,7 +543,7 @@ void main() {
     }
     await tester.pumpAndSettle();
     final held = await _cornerDepth(tester, rect);
-    expect(held, lessThan(rest - 1), reason: 'the least once hovered');
+    expect(held, lessThan(rest - 1), reason: 'square once hovered');
     final most = (rest - held) * .45 + .5;
     for (var i = 1; i < depths.length; i++) {
       expect(
@@ -636,7 +590,7 @@ void main() {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                NeumorphicCard(title: 'On pace'),
+                NeumorphicCard(title: Text('On pace')),
                 SizedBox(height: 16),
                 NeumorphicTextField(labelText: 'Name'),
               ],
@@ -664,7 +618,10 @@ void main() {
       for (final depth in [.5, 1.5]) {
         await _show(
           tester,
-          const SizedBox(width: 260, child: NeumorphicCard(title: 'On pace')),
+          const SizedBox(
+            width: 260,
+            child: NeumorphicCard(title: Text('On pace')),
+          ),
           TextDirection.ltr,
           theme: NeumorphicThemeData.porcelain().copyWith(
             shapeScheme: NeumorphicThemeData.defaultShapeScheme.copyWith(
@@ -684,55 +641,56 @@ void main() {
       expect(shade[1.5]!, greaterThan(shade[.5]! * 1.2), reason: '$shade');
     });
 
-    testWidgets('a theme switched from one band end to the other eases', (
-      tester,
-    ) async {
-      Widget card(RawCornerScale scale) => _app(
-        const SizedBox(
-          width: 260,
-          child: NeumorphicCard(
-            title: 'On pace',
-            style: NeumorphicStyle(fill: WidgetStatePropertyAll(_opaque)),
+    testWidgets(
+      "a theme switched from one end of the look's range to the other eases",
+      (tester) async {
+        Widget card(RawCornerScale scale) => _app(
+          const SizedBox(
+            width: 260,
+            child: NeumorphicCard(
+              title: Text('On pace'),
+              style: NeumorphicStyle(fill: WidgetStatePropertyAll(_opaque)),
+            ),
           ),
-        ),
-        TextDirection.ltr,
-        theme: NeumorphicThemeData.porcelain().copyWith(
-          shapeScheme: NeumorphicThemeData.defaultShapeScheme.copyWith(
-            corners: scale,
+          TextDirection.ltr,
+          theme: NeumorphicThemeData.porcelain().copyWith(
+            shapeScheme: NeumorphicThemeData.defaultShapeScheme.copyWith(
+              corners: scale,
+            ),
           ),
-        ),
-      );
-      tester.view.physicalSize = const Size(720, 640);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(card(least));
-      await tester.pumpAndSettle();
-      final rect = _rectOf(_outlines().first);
-      final from = await _cornerDepth(tester, rect);
-      await tester.pumpWidget(card(most));
-      final depths = <double>[from];
-      for (var i = 0; i < 30; i++) {
-        await tester.pump(const Duration(milliseconds: 16));
-        expect(tester.takeException(), isNull);
-        depths.add(await _cornerDepth(tester, rect));
-      }
-      await tester.pumpAndSettle();
-      final to = await _cornerDepth(tester, rect);
-      // A card's corner is the slab: from 14 to 28.
-      expect(to, greaterThan(from + 2.5), reason: 'from 14 to 28');
-      final step = (to - from) * .45 + .5;
-      for (var i = 1; i < depths.length; i++) {
-        expect(depths[i], greaterThanOrEqualTo(depths[i - 1] - .5));
-        expect(
-          depths[i] - depths[i - 1],
-          lessThanOrEqualTo(step),
-          reason: 'frame $i of $depths',
         );
-      }
-      expect(
-        depths.where((d) => d > from + .2 && d < to - .2).length,
-        greaterThan(1),
-      );
-    });
+        tester.view.physicalSize = const Size(720, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(card(least));
+        await tester.pumpAndSettle();
+        final rect = _rectOf(_outlines().first);
+        final from = await _cornerDepth(tester, rect);
+        await tester.pumpWidget(card(most));
+        final depths = <double>[from];
+        for (var i = 0; i < 30; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+          expect(tester.takeException(), isNull);
+          depths.add(await _cornerDepth(tester, rect));
+        }
+        await tester.pumpAndSettle();
+        final to = await _cornerDepth(tester, rect);
+        // A card's corner is the slab: from 14 to 28.
+        expect(to, greaterThan(from + 2.5), reason: 'from 14 to 28');
+        final step = (to - from) * .45 + .5;
+        for (var i = 1; i < depths.length; i++) {
+          expect(depths[i], greaterThanOrEqualTo(depths[i - 1] - .5));
+          expect(
+            depths[i] - depths[i - 1],
+            lessThanOrEqualTo(step),
+            reason: 'frame $i of $depths',
+          );
+        }
+        expect(
+          depths.where((d) => d > from + .2 && d < to - .2).length,
+          greaterThan(1),
+        );
+      },
+    );
   });
 }

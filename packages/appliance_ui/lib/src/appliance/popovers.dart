@@ -9,12 +9,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/corners.dart';
-import 'internal/glyphs.dart';
-import 'internal/menu_paint.dart';
+import 'finish.dart';
 import 'material.dart';
 import 'menus.dart';
 import 'select.dart';
+import 'shared/corners.dart';
+import 'shared/glyphs.dart';
+import 'shared/menu_paint.dart';
+import 'shared/slot.dart';
+import 'shared/window.dart';
 import 'theme.dart';
 
 // The ui_core types this part's API takes, through the look's barrel.
@@ -46,13 +49,17 @@ class _Plate extends StatelessWidget {
           ),
         ),
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxHeight ?? double.infinity),
+          constraints: layered.boxOf(
+            BoxConstraints(maxHeight: maxHeight ?? double.infinity),
+          ),
           child: SingleChildScrollView(
             padding:
                 layered.padding(Directionality.of(context)) ??
                 const EdgeInsets.all(ApplianceSpacing.regular),
             child: DefaultTextStyle.merge(
-              style: theme.textTheme.body.copyWith(color: c.print),
+              style: layered.text(
+                theme.textTheme.body.copyWith(color: c.print),
+              ),
               child: child,
             ),
           ),
@@ -67,7 +74,7 @@ class _Plate extends StatelessWidget {
 /// (press it to toggle); Escape or a press outside closes it.
 ///
 /// ```dart
-/// AppliancePopover(semanticLabel: 'Delivery note', builder: (context, anchor) => ApplianceButton('Note', onPressed: anchor.toggle), content: (context, close) => const Text('Leave by the back door.'))
+/// AppliancePopover(semanticLabel: 'Delivery note', builder: (context, anchor) => ApplianceButton(onPressed: anchor.toggle, child: const Text('Note')), content: (context, close) => const Text('Leave by the back door.'))
 /// ```
 class AppliancePopover extends StatelessWidget {
   /// A popover opened from [builder]'s widget.
@@ -93,6 +100,10 @@ class AppliancePopover extends StatelessWidget {
   final double width;
 
   /// The plate's style, over [ApplianceThemeData.popoverStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -105,8 +116,10 @@ class AppliancePopover extends StatelessWidget {
       maxWidth: width,
       preferredExtent: 240,
     ),
-    dampingRatio: ApplianceMotion.lid.dampingRatio,
-    stiffness: ApplianceMotion.lid.stiffness,
+    dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+        .dampingRatio,
+    stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+        .stiffness,
     anchorBuilder: builder,
     overlayBuilder: (context, info) => ApplianceMenuReveal(
       animation: info.animation,
@@ -155,6 +168,10 @@ class ApplianceHoverCard extends StatelessWidget {
   final double width;
 
   /// The plate's style, over [ApplianceThemeData.popoverStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -167,8 +184,10 @@ class ApplianceHoverCard extends StatelessWidget {
       matchAnchorWidth: false,
       maxWidth: width,
     ),
-    dampingRatio: ApplianceMotion.lid.dampingRatio,
-    stiffness: ApplianceMotion.lid.stiffness,
+    dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+        .dampingRatio,
+    stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+        .stiffness,
     anchorBuilder: (context, anchor) => child,
     overlayBuilder: (context, info) => ApplianceMenuReveal(
       animation: info.animation,
@@ -189,7 +208,7 @@ class ApplianceHoverCard extends StatelessWidget {
 /// press. The pointer may move onto it; Escape hides it; one shows at a
 /// time. A screen reader hears [message] as [child]'s tooltip.
 ///
-/// Built on Flutter's RawTooltip, with ui_core's RawTooltipFocusFix (it
+/// Built on Flutter's RawTooltip, with ui_core's RawTooltipFocusTrigger (it
 /// shows on the keyboard's focus) and RawTooltipPlacement (above [child],
 /// below where there is no room); Appliance paints the window, fading it
 /// in and out with the tooltip.
@@ -213,6 +232,12 @@ class ApplianceTooltip extends StatelessWidget {
   final Widget child;
 
   /// Its style, over [ApplianceThemeData.tooltipStyle].
+  ///
+  /// `depth` doesn't apply: a tooltip's glass is flat.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -241,7 +266,7 @@ class ApplianceTooltip extends StatelessWidget {
             opacity: animation,
             // The window's widest; the placement keeps it on the screen.
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 260),
+              constraints: layered.boxOf(const BoxConstraints(maxWidth: 260)),
               child: Container(
                 padding:
                     layered.padding(Directionality.of(context)) ??
@@ -259,19 +284,24 @@ class ApplianceTooltip extends StatelessWidget {
                     theme.radiusSmallKey - 2,
                     Directionality.of(context),
                   ),
+                  side: layered.side,
+                  shadows: layered.shadows,
                 ),
-                child: Text(
-                  message,
-                  style: layered.text(
-                    theme.textTheme.secondary.copyWith(
-                      color: layered.foreground ?? c.onDisplay,
+                child: applianceWindowFigures(
+                  theme,
+                  Text(
+                    message,
+                    style: layered.text(
+                      theme.textTheme.secondary.copyWith(
+                        color: layered.foreground ?? c.onDisplay,
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
           ),
-          child: RawTooltipFocusFix(child: child),
+          child: RawTooltipFocusTrigger(child: child),
         ),
       ),
     );
@@ -292,14 +322,19 @@ Decoration _tooltipGlass(
   ApplianceColors c,
   Color glass,
   double radius,
-  BorderRadiusGeometry? radii,
-) {
+  BorderRadiusGeometry? radii, {
+  BorderSide? side,
+  List<BoxShadow>? shadows,
+}) {
   final lcd = glass.computeLuminance() > 0.4;
-  final bezel = BorderSide(
-    color: lcd ? Color.lerp(glass, c.onDisplay, 0.55)! : c.metalDark,
-    width: 1.5,
-  );
-  final shadows = lcd
+  // A style's side and shadows over the glass's own bezel and shade.
+  final bezel =
+      side ??
+      BorderSide(
+        color: lcd ? Color.lerp(glass, c.onDisplay, 0.55)! : c.metalDark,
+        width: 1.5,
+      );
+  shadows ??= lcd
       ? [
           BoxShadow(
             color: c.shade.withValues(alpha: 0.22),
@@ -369,7 +404,7 @@ class _MenuRows extends StatelessWidget {
                       excludeSemantics: true,
                       builder: (context, states, _) => ApplianceMenuRow(
                         style: style,
-                        label: entry.label,
+                        label: Text(entry.label),
                         states: states,
                         enabled: entry.onPressed != null,
                         selected: entry.checked,
@@ -416,6 +451,10 @@ class ApplianceMenu extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style, over [ApplianceThemeData.menuStyle]: fill, foreground, textStyle (the rows).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -428,8 +467,10 @@ class ApplianceMenu extends StatelessWidget {
       matchAnchorWidth: false,
       maxWidth: 320,
     ),
-    dampingRatio: ApplianceMotion.lid.dampingRatio,
-    stiffness: ApplianceMotion.lid.stiffness,
+    dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+        .dampingRatio,
+    stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+        .stiffness,
     anchorBuilder: builder,
     overlayBuilder: (context, info) =>
         _MenuRows(entries: entries, info: info, style: style),
@@ -472,14 +513,20 @@ class ApplianceContextMenu extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style, over [ApplianceThemeData.menuStyle]: fill, foreground, textStyle (the rows).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
   Widget build(BuildContext context) => RawContextMenu(
     menuChildren: entries,
     semanticLabel: semanticLabel,
-    dampingRatio: ApplianceMotion.lid.dampingRatio,
-    stiffness: ApplianceMotion.lid.stiffness,
+    dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+        .dampingRatio,
+    stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+        .stiffness,
     itemBuilder: (context, entry, level, states) =>
         applianceMenuEntryRow(context, entry, states, style: style),
     surfaceBuilder: (context, info, items) =>
@@ -517,7 +564,7 @@ enum ApplianceBannerTone {
 /// what it is about, a key to act on it and a key to close it.
 ///
 /// ```dart
-/// ApplianceBanner(title: 'Card expiring', message: 'Your card on file runs out this month.', action: ApplianceButton.text('Update', onPressed: () {}))
+/// ApplianceBanner(title: const Text('Card expiring'), message: const Text('Your card on file runs out this month.'), action: ApplianceButton.text(onPressed: () {}, child: const Text('Update')))
 /// ```
 class ApplianceBanner extends StatelessWidget {
   /// A banner headed [title].
@@ -528,15 +575,15 @@ class ApplianceBanner extends StatelessWidget {
     this.tone = ApplianceBannerTone.info,
     this.action,
     this.onClose,
-    this.closeLabel = 'Dismiss',
+    this.closeLabel,
     this.style,
   });
 
-  /// The heading.
-  final String title;
+  /// The heading: a [Text] in the banner's print, or any widget as given.
+  final Widget title;
 
   /// What it is about.
-  final String? message;
+  final Widget? message;
 
   /// What it reports.
   final ApplianceBannerTone tone;
@@ -547,10 +594,15 @@ class ApplianceBanner extends StatelessWidget {
   /// Closes it; null: no close key.
   final VoidCallback? onClose;
 
-  /// The close key's name for a screen reader.
-  final String closeLabel;
+  /// The close key's name for a screen reader; null reads the reader's word
+  /// ("Close").
+  final String? closeLabel;
 
   /// Its style, over [ApplianceThemeData.bannerStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -571,108 +623,113 @@ class ApplianceBanner extends StatelessWidget {
     return Semantics(
       container: true,
       liveRegion: tone == ApplianceBannerTone.danger,
-      child: ApplianceSurface(
-        face: layered.on(
-          ApplianceFace.well(
-            c,
-            radius: theme.radiusTrough,
-            fill: c.trough,
-          ).copyWith(
-            edge: tone == ApplianceBannerTone.danger ? c.danger : null,
+      child: layered.constrain(
+        ApplianceSurface(
+          face: layered.on(
+            ApplianceFace.well(
+              c,
+              radius: theme.radiusTrough,
+              fill: c.trough,
+            ).copyWith(
+              edge: tone == ApplianceBannerTone.danger ? c.danger : null,
+            ),
           ),
-        ),
-        child: Padding(
-          padding:
-              layered.padding(Directionality.of(context)) ??
-              EdgeInsetsDirectional.fromSTEB(
-                ApplianceSpacing.regular,
-                verticalInset,
-                keyInset,
-                verticalInset,
-              ),
-          child: Row(
-            crossAxisAlignment: singleLine
-                ? CrossAxisAlignment.center
-                : CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: EdgeInsets.only(
-                  top: singleLine ? 0 : ApplianceSpacing.tight,
+          child: Padding(
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                EdgeInsetsDirectional.fromSTEB(
+                  ApplianceSpacing.regular,
+                  verticalInset,
+                  keyInset,
+                  verticalInset,
                 ),
-                child: ApplianceLamp(lit: true, color: lamp, size: 10),
-              ),
-              const SizedBox(width: ApplianceSpacing.medium),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: layered.text(
-                        t.body.copyWith(
-                          color: c.print,
-                          fontWeight: FontWeight.w600,
+            child: Row(
+              crossAxisAlignment: singleLine
+                  ? CrossAxisAlignment.center
+                  : CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: EdgeInsets.only(
+                    top: singleLine ? 0 : ApplianceSpacing.tight,
+                  ),
+                  child: ApplianceLamp(lit: true, color: lamp, size: 10),
+                ),
+                const SizedBox(width: ApplianceSpacing.medium),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      applianceSlot(
+                        title,
+                        layered.text(
+                          t.body.copyWith(
+                            color: c.print,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
+                        (words, style) => Text(words, style: style),
                       ),
-                    ),
-                    if (message != null)
-                      Text(
-                        message!,
-                        style: t.secondary.copyWith(color: c.printMuted),
-                      ),
-                    if (action != null) ...[
-                      const SizedBox(height: ApplianceSpacing.small),
-                      action!,
+                      if (message case final message?)
+                        applianceSlot(
+                          message,
+                          t.secondary.copyWith(color: c.printMuted),
+                          (words, style) => Text(words, style: style),
+                        ),
+                      if (action != null) ...[
+                        const SizedBox(height: ApplianceSpacing.small),
+                        action!,
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              if (close != null)
-                RawButton(
-                  onPressed: close,
-                  semanticLabel: closeLabel,
-                  excludeSemantics: true,
-                  builder: (context, states, _) {
-                    final pressed = states.contains(WidgetState.pressed);
-                    return AnimatedApplianceSurface(
-                      face: ApplianceFace(
-                        top: pressed
-                            ? c.keyDownTop
-                            : c.keyDownTop.withValues(alpha: 0),
-                        bottom: pressed
-                            ? c.keyDownBottom
-                            : c.keyDownBottom.withValues(alpha: 0),
-                        radius: BorderRadius.circular(
-                          theme.radiusTrough - keyInset,
+                if (close != null)
+                  RawButton(
+                    onPressed: close,
+                    semanticLabel:
+                        closeLabel ??
+                        RawWidgetsLocalizations.of(context).closeButtonLabel,
+                    excludeSemantics: true,
+                    builder: (context, states, _) {
+                      final pressed = states.contains(WidgetState.pressed);
+                      return AnimatedApplianceSurface(
+                        face: ApplianceFace(
+                          top: pressed
+                              ? c.keyDownTop
+                              : c.keyDownTop.withValues(alpha: 0),
+                          bottom: pressed
+                              ? c.keyDownBottom
+                              : c.keyDownBottom.withValues(alpha: 0),
+                          radius: BorderRadius.circular(
+                            theme.radiusTrough - keyInset,
+                          ),
+                          lift: pressed ? -.6 : 0,
+                          focus: states.contains(WidgetState.focused)
+                              ? c.focus
+                              : c.focus.withValues(alpha: 0),
                         ),
-                        lift: pressed ? -.6 : 0,
-                        focus: states.contains(WidgetState.focused)
-                            ? c.focus
-                            : c.focus.withValues(alpha: 0),
-                      ),
-                      child: TapTargetPadding(
-                        child: SizedBox.square(
-                          dimension: 32,
-                          child: Center(
-                            child: IconTheme(
-                              data: IconThemeData(
+                        child: applianceTapTarget(
+                          context,
+                          layered,
+                          child: SizedBox.square(
+                            dimension: 32,
+                            child: Center(
+                              child: applianceGlyph(
+                                context,
+                                RawGlyph.clear,
                                 size: 16,
                                 color: states.contains(WidgetState.pressed)
                                     ? c.print
                                     : c.printMuted,
                               ),
-                              child: const ApplianceGlyph(
-                                ApplianceCrossPainter.new,
-                              ),
                             ),
                           ),
                         ),
-                      ),
-                    );
-                  },
-                ),
-            ],
+                      );
+                    },
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -683,7 +740,7 @@ class ApplianceBanner extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(EnumProperty<ApplianceBannerTone>('tone', tone));
   }
 }

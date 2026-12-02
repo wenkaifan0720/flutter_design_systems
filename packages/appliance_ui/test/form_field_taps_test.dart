@@ -2,7 +2,6 @@
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/semantics.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Form extends StatefulWidget {
@@ -34,9 +33,9 @@ class _FormState extends State<_Form> {
         child: ApplianceSegmentedButton<String>(
           semanticLabel: 'Priority',
           segments: const [
-            ApplianceSegment(value: 'low', label: 'Low'),
-            ApplianceSegment(value: 'normal', label: 'Normal'),
-            ApplianceSegment(value: 'high', label: 'High'),
+            ApplianceSegment(value: 'low', label: Text('Low')),
+            ApplianceSegment(value: 'normal', label: Text('Normal')),
+            ApplianceSegment(value: 'high', label: Text('High')),
           ],
           value: _priority,
           onChanged: (v) {
@@ -52,7 +51,7 @@ class _FormState extends State<_Form> {
           children: [
             for (final l in ['Planning', 'Review', 'Fieldwork'])
               ApplianceChip(
-                l,
+                Text(l),
                 selected: _labels.contains(l),
                 onSelected: (_) {
                   _say('label $l');
@@ -156,7 +155,7 @@ const _taken = [
 void main() {
   setUpAll(applianceLoadFonts);
 
-  Finder increase() => find.bySemanticsLabel(RegExp('^Increase'));
+  Finder increase() => find.bySemanticsLabel('Estimate +15');
 
   testWidgets('each control in a field takes the pointer\'s tap', (
     tester,
@@ -187,7 +186,7 @@ void main() {
     for (final (control, name) in [
       (find.text('High'), 'High'),
       (find.text('Review'), 'Review'),
-      (increase(), 'Increase'),
+      (increase(), 'Estimate +15'),
       (find.byType(ApplianceSwitch), 'Reminder'),
       (find.byType(ApplianceCheckbox), 'Done'),
       (find.text('PM'), 'PM'),

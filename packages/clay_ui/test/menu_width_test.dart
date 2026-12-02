@@ -1,7 +1,6 @@
 // A key's menu is as wide as its widest row, within a menu's measures, on a
 // phone and on a desk: it never spreads across the window.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -29,10 +28,10 @@ void main() {
               child: ClayMenu(
                 semanticLabel: 'Habit',
                 items: [
-                  ClayMenuItem(label: 'Edit', onPressed: () {}),
-                  ClayMenuItem(label: 'Pause', onPressed: () {}),
+                  ClayMenuItem(label: const Text('Edit'), onPressed: () {}),
+                  ClayMenuItem(label: const Text('Pause'), onPressed: () {}),
                   ClayMenuItem(
-                    label: 'Delete',
+                    label: const Text('Delete'),
                     onPressed: () {},
                     isDestructiveAction: true,
                   ),

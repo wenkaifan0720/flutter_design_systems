@@ -10,8 +10,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
 
 import 'support.dart';
+import 'palettes.dart';
 
 const appearances = <String, RetroDesktopAppearance>{
   'chisel': RetroDesktopAppearance.chisel,
@@ -45,7 +47,7 @@ void main() {
             child: MaterialApp(
               debugShowCheckedModeBanner: false,
               builder: (context, page) => RetroDesktopTheme(
-                data: RetroDesktopThemeData.preset(
+                data: paletteTheme(
                   'classic',
                   Brightness.light,
                 ).copyWith(appearance: appearance).atWidth(width),
@@ -166,7 +168,7 @@ void main() {
             child: MaterialApp(
               debugShowCheckedModeBanner: false,
               builder: (context, page) => RetroDesktopTheme(
-                data: RetroDesktopThemeData.preset(
+                data: paletteTheme(
                   'classic',
                   Brightness.light,
                 ).copyWith(appearance: appearance).atWidth(width),
@@ -182,7 +184,7 @@ void main() {
                       child: SizedBox(
                         width: 320,
                         child: RetroDesktopCard(
-                          title: 'Where to keep it',
+                          title: const Text('Where to keep it'),
                           children: [
                             RetroDesktopSelect<String>(
                               labelText: 'Save new documents to',
@@ -201,8 +203,10 @@ void main() {
                                 RetroDesktopMenuItem('open', 'Open'),
                                 RetroDesktopMenuItem('rename', 'Rename'),
                               ],
-                              builder: (context, open) =>
-                                  RetroDesktopButton('More', onPressed: open),
+                              builder: (context, open) => RetroDesktopButton(
+                                const Text('More'),
+                                onPressed: open,
+                              ),
                               onSelected: (_) {},
                             ),
                           ],
@@ -303,7 +307,7 @@ void main() {
               child: SizedBox(
                 width: 340,
                 child: RetroDesktopTheme(
-                  data: RetroDesktopThemeData.preset(
+                  data: paletteTheme(
                     'classic',
                     Brightness.light,
                   ).copyWith(appearance: appearance.value).atWidth(view),

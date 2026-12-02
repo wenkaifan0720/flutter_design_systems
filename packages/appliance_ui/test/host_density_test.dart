@@ -4,6 +4,8 @@ import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'palettes.dart';
+
 Future<ApplianceThemeData> _theme(
   WidgetTester tester, {
   required double width,
@@ -55,7 +57,7 @@ void main() {
     final other = await _theme(
       tester,
       width: 1440,
-      palette: ApplianceThemeData.palettes[2],
+      palette: butter.named,
       density: RawDensity.comfortable,
     );
     expect(other.density, RawDensity.comfortable);

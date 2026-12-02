@@ -1,72 +1,104 @@
-// A brand's Lacquer holds the laws whatever its colour: LacquerColors.from
-// tones a brand's brass until it reads 3:1 as a mark on the lacquer and 4.5:1
-// under its own words, and derives a brass ink 4.5:1 on the ground. A navy
-// brand by night drew a disclosure's chevron at 1.74:1, a pastel one by day
-// at 1.51:1 (the contrast sweep's five briefs).
-import 'package:flutter/widgets.dart';
+// A lacquer of an app's own uses the colours it is given: LacquerColors.from
+// takes a brand's brass, lacquer and ground as given, carries the cards, the
+// dialogs and the hairlines in the ground's hue, and moves the words and the
+// status inks with the page in their own hues. Nothing is toned to a number.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
-import 'law_support.dart';
+import 'palettes.dart';
 
 const _brands = <String, Color>{
   'navy': Color(0xFF1F3A68),
   'pastel': Color(0xFFF4A7B9),
   'gold': Color(0xFFC9A227),
   'purple': Color(0xFF6D28D9),
-  'green': Color(0xFF2E7D32),
   'white': Color(0xFFFFFFFF),
   'black': Color(0xFF000000),
 };
 
+// Grounds by night and by day: dark, coloured, light, the extremes.
+const _grounds = <String, (Color, Color)>{
+  'navy': (Color(0xFF14213D), Color(0xFFE3E7EE)),
+  'oxblood': (Color(0xFF3A0D0A), Color(0xFFF3E1DC)),
+  'saturated': (Color(0xFF3B0A6B), Color(0xFFFFD8F0)),
+  'extreme': (Color(0xFF000000), Color(0xFFFFFFFF)),
+};
+
 void main() {
-  for (final base in LacquerThemeData.presets) {
-    for (final b in Brightness.values) {
-      for (final MapEntry(key: name, value: brand) in _brands.entries) {
-        test('a $name brand on $base by ${b.name} holds brass to the laws', () {
-          final c = LacquerColors.from(brightness: b, metal: brand, base: base);
-          for (final (what, ground) in [
-            ('ground', c.ground),
-            ('surface', c.surface),
-            ('raised', c.raised),
-          ]) {
-            expect(
-              contrast(c.metal, ground),
-              greaterThanOrEqualTo(3),
-              reason: 'brass as a mark on the $what',
-            );
-          }
-          expect(
-            contrast(c.onMetal, c.metal),
-            greaterThanOrEqualTo(4.5),
-            reason: 'words on a brass fill',
-          );
-          expect(
-            contrast(c.accent, c.ground),
-            greaterThanOrEqualTo(4.5),
-            reason: 'brass ink on the ground',
-          );
-        });
-      }
+  for (final b in Brightness.values) {
+    for (final MapEntry(key: name, value: brand) in _brands.entries) {
+      test('a $name brand by ${b.name} is used as given', () {
+        final c = LacquerColors.from(
+          brightness: b,
+          metal: brand,
+          lacquer: brand,
+        );
+        expect(c.metal, brand);
+        expect(c.accent, brand);
+        expect(c.lacquer, brand);
+        // The words on each fill are one of the look's own light and dark inks.
+        expect([
+          (b == Brightness.dark ? LacquerColors.dark : LacquerColors.light)
+              .onLacquer,
+          LacquerColors.light.ink,
+        ], contains(c.onLacquer));
+        expect([
+          LacquerColors.dark.onMetal,
+          LacquerColors.light.onMetal,
+        ], contains(c.onMetal));
+      });
     }
   }
 
-  test('no brand is the lacquer itself', () {
-    for (final base in LacquerThemeData.presets) {
-      for (final b in Brightness.values) {
-        expect(
-          LacquerColors.from(brightness: b, base: base),
-          LacquerColors.preset(base, b),
-        );
-      }
+  for (final MapEntry(key: name, value: (night, day)) in _grounds.entries) {
+    for (final b in Brightness.values) {
+      test('a $name ground by ${b.name} carries every role', () {
+        final ground = b == Brightness.dark ? night : day;
+        final c = LacquerColors.from(brightness: b, ground: ground);
+        expect(c.ground, ground);
+        expect(c.brightness, b);
+        // The lacquers and the hairlines are the ground's own, each a step
+        // from it; at white or black the lacquers above it stay there, and
+        // the hairline still shows.
+        expect(c.line, isNot(c.ground));
+        if (name != 'extreme') {
+          expect(
+            {c.ground, c.surface, c.raised, c.sunk, c.line}.length,
+            greaterThan(3),
+          );
+        }
+      });
     }
-  });
+  }
 
-  test('a brand that already holds keeps its colour', () {
-    const brass = Color(0xFFC9A44C);
+  for (final palette in lacquerPalettes) {
+    for (final b in Brightness.values) {
+      test(
+        "${palette.label} as an app's own palette by ${b.name} is used as given",
+        () {
+          final c = LacquerThemeData.fromPalette(palette, b).colors;
+          final inks = palette.swatchesFor(b);
+          expect(c.ground, inks[0]);
+          if (palette != LacquerThemeData.defaultPalette) {
+            expect(c.metal, inks[1]);
+            expect(c.lacquer, inks[2]);
+          }
+        },
+      );
+    }
+  }
+
+  test('no colour given is Laque noire itself', () {
+    expect(LacquerColors.from(brightness: Brightness.dark), LacquerColors.dark);
     expect(
-      LacquerColors.from(brightness: Brightness.dark, metal: brass).metal,
-      brass,
+      LacquerColors.from(brightness: Brightness.light),
+      LacquerColors.light,
     );
+    for (final b in Brightness.values) {
+      expect(
+        LacquerThemeData.fromPalette(LacquerThemeData.defaultPalette, b).colors,
+        LacquerThemeData.of(b).colors,
+      );
+    }
   });
 }

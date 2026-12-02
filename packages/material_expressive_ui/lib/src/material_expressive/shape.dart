@@ -8,12 +8,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/shape/graphics/graphics.dart';
-import 'internal/shape/library.dart';
+import 'parts/shape/graphics/graphics.dart';
+import 'parts/shape/library.dart';
 import 'internal/shape/library_shapes.g.dart';
 import 'internal/tokens/keys.g.dart';
 
 export 'internal/shape/library_shapes.g.dart' show ExpressiveMaterialShape;
+export 'internal/tokens/keys.g.dart' show ExpressiveShapeKey;
 
 /// The steps of the corner scale, smallest first.
 enum ExpressiveCorner {
@@ -113,14 +114,20 @@ class ExpressiveCornerBorder extends OutlinedBorder {
     this.topEnd = ExpressiveCornerSize.zero,
     this.bottomEnd = ExpressiveCornerSize.zero,
     this.bottomStart = ExpressiveCornerSize.zero,
+    this.style = RawCornerStyle.round,
+    this.keepsBody = false,
   });
 
   /// Every corner [corner].
-  const ExpressiveCornerBorder.all(ExpressiveCornerSize corner, {super.side})
-    : topStart = corner,
-      topEnd = corner,
-      bottomEnd = corner,
-      bottomStart = corner;
+  const ExpressiveCornerBorder.all(
+    ExpressiveCornerSize corner, {
+    super.side,
+    this.style = RawCornerStyle.round,
+    this.keepsBody = false,
+  }) : topStart = corner,
+       topEnd = corner,
+       bottomEnd = corner,
+       bottomStart = corner;
 
   /// The size of the top start corner.
   final ExpressiveCornerSize topStart;
@@ -133,6 +140,20 @@ class ExpressiveCornerBorder extends OutlinedBorder {
 
   /// The size of the bottom start corner.
   final ExpressiveCornerSize bottomStart;
+
+  /// How each corner is cut: Material's quarter circle by default, or any
+  /// of ui_core's corner styles (continuous, bevel, notch, ...) at the same
+  /// sizes. A theme's `shapeScheme.corners.style` sets it on every step.
+  final RawCornerStyle style;
+
+  /// Whether an inward cut ([RawCornerStyle.notch], [RawCornerStyle.step],
+  /// [RawCornerStyle.concave]) stops at a third of the shorter side, so the
+  /// part keeps a body between its cuts. The steps a theme derives from its
+  /// scheme do ([ExpressiveShapes.fromScheme]): that is the look's law in
+  /// its defaults. A border an app builds draws each cut as given, up to
+  /// half the shorter side, even where the cuts meet and split the part (a
+  /// switch's thumb, an avatar).
+  final bool keepsBody;
 
   /// Only the top corners kept; the bottom ones [bottom] (Compose's
   /// `CornerBasedShape.top()`).
@@ -162,6 +183,8 @@ class ExpressiveCornerBorder extends OutlinedBorder {
     ExpressiveCornerSize? bottomEnd,
     ExpressiveCornerSize? bottomStart,
   }) => ExpressiveCornerBorder(
+    style: style,
+    keepsBody: keepsBody,
     side: side ?? this.side,
     topStart: topStart ?? this.topStart,
     topEnd: topEnd ?? this.topEnd,
@@ -172,7 +195,17 @@ class ExpressiveCornerBorder extends OutlinedBorder {
   /// The corner radii on [rect], clamped, start and end placed by
   /// [textDirection] (left-to-right when null).
   BorderRadius radiiOn(Rect rect, [TextDirection? textDirection]) {
-    final limit = rect.shortestSide * 0.5;
+    // Half the shorter side; an inward cut (notch, step, concave) of a
+    // theme's own step a third, so the part keeps a body between its cuts
+    // ([keepsBody]).
+    final limit =
+        rect.shortestSide *
+        switch (style) {
+          RawCornerStyle.notch ||
+          RawCornerStyle.step ||
+          RawCornerStyle.concave when keepsBody => 1 / 3,
+          _ => 0.5,
+        };
     Radius r(ExpressiveCornerSize corner) =>
         Radius.circular(math.min(corner.resolve(rect.size), limit));
     return BorderRadiusDirectional.only(
@@ -183,11 +216,17 @@ class ExpressiveCornerBorder extends OutlinedBorder {
     ).resolve(textDirection ?? TextDirection.ltr);
   }
 
-  RoundedRectangleBorder _on(Rect rect, TextDirection? textDirection) =>
-      RoundedRectangleBorder(
-        side: side,
-        borderRadius: radiiOn(rect, textDirection),
-      );
+  OutlinedBorder _on(Rect rect, TextDirection? textDirection) =>
+      style == RawCornerStyle.round
+      ? RoundedRectangleBorder(
+          side: side,
+          borderRadius: radiiOn(rect, textDirection),
+        )
+      : RawCornerBorder(
+          side: side,
+          style: style,
+          borderRadius: radiiOn(rect, textDirection),
+        );
 
   @override
   EdgeInsetsGeometry get dimensions => EdgeInsets.all(side.strokeInset);
@@ -197,6 +236,8 @@ class ExpressiveCornerBorder extends OutlinedBorder {
 
   @override
   ExpressiveCornerBorder scale(double t) => ExpressiveCornerBorder(
+    style: style,
+    keepsBody: keepsBody,
     side: side.scale(t),
     topStart: topStart.scale(t),
     topEnd: topEnd.scale(t),
@@ -226,6 +267,9 @@ class ExpressiveCornerBorder extends OutlinedBorder {
     ExpressiveCornerBorder b,
     double t,
   ) => ExpressiveCornerBorder(
+    // Corner styles do not interpolate: the nearer end's.
+    style: t < .5 ? a.style : b.style,
+    keepsBody: t < .5 ? a.keepsBody : b.keepsBody,
     side: BorderSide.lerp(a.side, b.side, t),
     topStart: ExpressiveCornerSize.lerp(a.topStart, b.topStart, t),
     topEnd: ExpressiveCornerSize.lerp(a.topEnd, b.topEnd, t),
@@ -268,15 +312,26 @@ class ExpressiveCornerBorder extends OutlinedBorder {
       other.topStart == topStart &&
       other.topEnd == topEnd &&
       other.bottomEnd == bottomEnd &&
-      other.bottomStart == bottomStart;
+      other.bottomStart == bottomStart &&
+      other.style == style &&
+      other.keepsBody == keepsBody;
 
   @override
-  int get hashCode =>
-      Object.hash(side, topStart, topEnd, bottomEnd, bottomStart);
+  int get hashCode => Object.hash(
+    side,
+    topStart,
+    topEnd,
+    bottomEnd,
+    bottomStart,
+    style,
+    keepsBody,
+  );
 
   @override
   String toString() =>
-      'ExpressiveCornerBorder($topStart, $topEnd, $bottomEnd, $bottomStart)';
+      'ExpressiveCornerBorder($topStart, $topEnd, $bottomEnd, $bottomStart'
+      '${style == RawCornerStyle.round ? '' : ', ${style.name}'}'
+      '${keepsBody ? ', keeps body' : ''})';
 }
 
 /// Which of a part's corners an app's own corners reach (a style's
@@ -400,14 +455,30 @@ class ExpressiveShapes with Diagnosticable {
   });
 
   /// The scale of [scheme]'s five steps (`RawShapeScheme.corners`), each
-  /// corner round, with the steps M3 Expressive derives from them: large
-  /// increased is large plus 4, extra large increased extra large plus 4,
-  /// and extra extra large extra large times 12/7 (Compose's 20, 32 and 48
-  /// over 16 and 28). Full is half the shorter side.
+  /// corner in the scheme's corner style, with the steps M3 Expressive
+  /// derives from them: large increased is large plus 4, extra large
+  /// increased extra large plus 4, and extra extra large extra large times
+  /// 12/7 (Compose's 20, 32 and 48 over 16 and 28). Full is half the shorter
+  /// side.
+  ///
+  /// These are the look's own steps, so they keep the look's law
+  /// ([ExpressiveCornerBorder.keepsBody]): an inward cut stops at a third of
+  /// the side, and the full step stays round in every style, so indicators,
+  /// pills, switches and avatars keep their form while cards, sheets,
+  /// dialogs, fields and buttons below full take the style. A shape an app
+  /// gives a part or a step draws as given.
   factory ExpressiveShapes.fromScheme(RawShapeScheme scheme) {
     final c = scheme.corners;
-    ExpressiveCornerBorder at(double dp) =>
-        ExpressiveCornerBorder.all(ExpressiveCornerSize.dp(dp));
+    ExpressiveCornerBorder at(double dp) => ExpressiveCornerBorder.all(
+      ExpressiveCornerSize.dp(dp),
+      style: c.style,
+      keepsBody: true,
+    );
+    // A pill or a circle (an indicator, a switch's thumb, an avatar, a chip
+    // set to full) keeps its round form in every corner style: a bevel turns
+    // a pill into a long hexagon, an inward cut at half the side splits it.
+    // The style goes to the containers, the steps below full.
+    final fullMax = c.fullMaxRadius;
     return ExpressiveShapes(
       none: const ExpressiveCornerBorder(),
       extraSmall: at(c.extraSmall),
@@ -418,7 +489,14 @@ class ExpressiveShapes with Diagnosticable {
       extraLarge: at(c.extraLarge),
       extraLargeIncreased: at(c.extraLarge + 4),
       extraExtraLarge: at(c.extraLarge * 12 / 7),
-      full: const ExpressiveCornerBorder.all(ExpressiveCornerSize.fraction(.5)),
+      // Half the shorter side; at most [RawCornerScale.fullMaxRadius] when
+      // the scheme caps it (a dp corner stops at half the side anyway).
+      full: ExpressiveCornerBorder.all(
+        fullMax == null
+            ? const ExpressiveCornerSize.fraction(.5)
+            : ExpressiveCornerSize.dp(fullMax),
+        keepsBody: true,
+      ),
     );
   }
 

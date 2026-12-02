@@ -3,7 +3,13 @@
 // face rides from one state to the next.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawCornerBorder;
+import 'package:ui_core/ui_core.dart' show RawTapTargetScope, RawTapTargets;
 
+import 'parts/corners.dart' show fluent2RadiusOutline;
+import 'parts/signal.dart' show fluent2StateRim;
+import 'parts/sizes.dart' show fluent2Sized;
+import 'parts/windows.dart';
 import 'theme.dart';
 
 /// Builds [builder] with [shape], easing to each new shape over Fluent's `durationNormal` (a cut under Reduce
@@ -38,8 +44,11 @@ class AnimatedFluent2Shape extends StatelessWidget {
     if (shape == null) return builder(context, null);
     return TweenAnimationBuilder<ShapeBorder?>(
       tween: _ShapeTween(end: shape),
-      duration: Fluent2Motion.of(context, Fluent2Motion.normal),
-      curve: Fluent2Motion.easyEase,
+      duration: Fluent2Motion.of(
+        context,
+        Fluent2Theme.of(context).motion.normal,
+      ),
+      curve: Fluent2Theme.of(context).motion.easyEase,
       builder: (context, now, _) =>
           builder(context, now is OutlinedBorder ? now : shape),
     );
@@ -62,7 +71,8 @@ class AnimatedFluent2Shape extends StatelessWidget {
 
 /// Builds [builder] with [value], easing to each new value as Fluent's
 /// controls ease their fill, stroke and inks: over [duration] (Fluent's
-/// `durationFaster` unless set) on [curve] (`curveEasyEase` unless set). A
+/// `durationFaster` unless set; on Windows, WinUI's 83 ms
+/// `BrushTransition` in its place) on [curve] (`curveEasyEase` unless set). A
 /// change that comes mid-way turns from where the value stands, with no jump
 /// back; under Reduce Motion each change is a cut.
 ///
@@ -147,10 +157,11 @@ class _Fluent2EasedState<T> extends State<Fluent2Eased<T>>
   );
   late T _from = widget.value;
   late T _to = widget.value;
+  late Curve _curve = widget.curve;
 
   T get _now => _run.value >= 1
       ? _to
-      : widget.lerp(_from, _to, widget.curve.transform(_run.value));
+      : widget.lerp(_from, _to, _curve.transform(_run.value));
 
   bool _same(T a, T b) => widget.same?.call(a, b) ?? a == b;
 
@@ -158,7 +169,21 @@ class _Fluent2EasedState<T> extends State<Fluent2Eased<T>>
   void didUpdateWidget(Fluent2Eased<T> old) {
     super.didUpdateWidget(old);
     if (_same(widget.value, _to)) return;
-    final duration = Fluent2Motion.of(context, widget.duration);
+    final theme = Fluent2Theme.maybeOf(context);
+    // The default ease follows the theme's motion tokens.
+    final own = widget.duration == Fluent2Motion.faster;
+    final windows = own && theme != null && fluent2OnWindows(theme);
+    final duration = Fluent2Motion.of(
+      context,
+      windows && theme.motion == Fluent2MotionTokens.standard
+          ? Fluent2WinMetrics.faster
+          : own
+          ? theme?.motion.faster ?? widget.duration
+          : widget.duration,
+    );
+    _curve = widget.curve == Fluent2Motion.easyEase
+        ? theme?.motion.easyEase ?? widget.curve
+        : widget.curve;
     _from = _now;
     _to = widget.value;
     if (duration == Duration.zero) {
@@ -358,11 +383,13 @@ double fluent2CornerOf(OutlinedBorder? shape, double height, double fallback) =>
       ContinuousRectangleBorder(:final borderRadius) =>
         borderRadius.resolve(TextDirection.ltr).topLeft.x / 2,
       StadiumBorder() || CircleBorder() => height / 2,
+      RawCornerBorder(:final full, :final borderRadius) =>
+        full ? height / 2 : borderRadius.resolve(TextDirection.ltr).topLeft.x,
       _ => fallback,
     };
 
 /// The rim a styled part draws: the look's `side` when set, else its `edge` (or
-/// [fallback]) at the theme's regular stroke.
+/// [fallback]) at [own] (the theme's thin stroke unless given).
 ///
 /// ```dart
 /// final look = Fluent2StyleOf([style, theme.cardTheme], const {});
@@ -372,5 +399,178 @@ BorderSide fluent2Rim(
   Fluent2ThemeData theme,
   Fluent2StyleOf look,
   Color fallback, [
-  double own = 1,
-]) => look.side ?? BorderSide(color: look.edge ?? fallback, width: own);
+  double? own,
+]) => fluent2StateRim(look, fallback, own ?? theme.strokes.thin);
+
+/// What the nearest part's style asks of the words and icons the part sets
+/// itself (`fluent2Words`, `fluent2IconSlot`): [words] over the part's own
+/// type and ink, [iconColor] and [iconSize] over its icons'. Plumbing of
+/// [Fluent2Styled]; a part with no style of its own clears it for its words.
+class Fluent2PartInk extends InheritedWidget {
+  /// The style's asks over [child]'s own words and icons.
+  const Fluent2PartInk({
+    super.key,
+    this.words,
+    this.iconColor,
+    this.iconSize,
+    required super.child,
+  });
+
+  /// Over the part's own words' style.
+  final TextStyle? words;
+
+  /// Over the part's own icons' ink.
+  final Color? iconColor;
+
+  /// Over the part's own icons' size.
+  final double? iconSize;
+
+  /// The nearest part's asks, if a style above set any.
+  static Fluent2PartInk? maybeOf(BuildContext context) {
+    final ink = context.dependOnInheritedWidgetOfExactType<Fluent2PartInk>();
+    if (ink == null ||
+        ink.words == null && ink.iconColor == null && ink.iconSize == null) {
+      return null;
+    }
+    return ink;
+  }
+
+  @override
+  bool updateShouldNotify(Fluent2PartInk oldWidget) =>
+      words != oldWidget.words ||
+      iconColor != oldWidget.iconColor ||
+      iconSize != oldWidget.iconSize;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<TextStyle>('words', words, defaultValue: null))
+      ..add(ColorProperty('iconColor', iconColor, defaultValue: null))
+      ..add(DoubleProperty('iconSize', iconSize, defaultValue: null));
+  }
+}
+
+/// A part's `style:` and component theme where the part draws no face of its
+/// own to hand them to: [layers] in order (the part's style, then its
+/// component theme), resolved for [states], drawn round [child]. Its slots:
+///
+/// | slot | what it sets |
+/// |---|---|
+/// | `fill` | a plate under the whole part |
+/// | `side`, `edge` | the plate's rim (`edge` at the theme's thin stroke) |
+/// | `shape`, `borderRadius`, `corners` | the plate's outline (square unless given) |
+/// | `padding` | room between the plate and the part |
+/// | `minimumSize`, `maximumSize`, `fixedSize` | the least, the most and the size the whole part stands, as a Material button's |
+/// | `tapTargetSize` | the least tap area of each control in the part, raised over the platform's floor, never lowered |
+/// | `foreground`, `textStyle`, `iconSize` | the part's words and icons: its own over their type and ink, an app's own widgets in its slots |
+///
+/// Empty layers build [child] as it is, so an untouched part draws exactly
+/// as it did.
+///
+/// ```dart
+/// Fluent2Styled(
+///   layers: [style, context.fluent2Theme.components.rating],
+///   child: stars,
+/// )
+/// ```
+class Fluent2Styled extends StatelessWidget {
+  /// [child] in [layers].
+  const Fluent2Styled({
+    super.key,
+    required this.layers,
+    required this.child,
+    this.states = const <WidgetState>{},
+  });
+
+  /// The part's style, then its component theme.
+  final List<Fluent2Style?> layers;
+
+  /// The states the slots resolve for.
+  final Set<WidgetState> states;
+
+  /// The part.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (layers.every((l) => l == null || l.isEmpty)) {
+      // A part inside a styled one sets its own words as it does unstyled.
+      return Fluent2PartInk.maybeOf(context) == null
+          ? child
+          : Fluent2PartInk(child: child);
+    }
+    final t = context.fluent2Theme;
+    final look = Fluent2StyleOf(layers, states);
+    Widget out = child;
+    final asked = look.tapTargetSize;
+    if (asked != null) {
+      final floors = RawTapTargets.of(context);
+      Size up(Size floor) => Size(
+        asked.width > floor.width ? asked.width : floor.width,
+        asked.height > floor.height ? asked.height : floor.height,
+      );
+      out = RawTapTargetScope(
+        targets: floors.copyWith(
+          touch: up(floors.touch),
+          pointer: up(floors.pointer),
+        ),
+        child: out,
+      );
+    }
+    final ink = look.foreground;
+    final words = look.textStyle;
+    final icon = look.iconSize;
+    out = Fluent2PartInk(
+      words: ink == null && words == null
+          ? null
+          : (words ?? const TextStyle()).copyWith(color: ink),
+      iconColor: ink,
+      iconSize: icon,
+      child: out,
+    );
+    if (ink != null || words != null) {
+      out = DefaultTextStyle.merge(
+        style: (words ?? const TextStyle()).copyWith(color: ink),
+        child: out,
+      );
+    }
+    if (ink != null || icon != null) {
+      out = IconTheme.merge(
+        data: IconThemeData(color: ink, size: icon),
+        child: out,
+      );
+    }
+    final padding = look.padding(Directionality.of(context));
+    if (padding != null) out = Padding(padding: padding, child: out);
+    final fill = look.fill;
+    final edge = look.edge;
+    final side =
+        look.side ??
+        (edge == null ? null : BorderSide(color: edge, width: t.strokes.thin));
+    final corners = look.corners;
+    final shape =
+        look.shape ??
+        fluent2RadiusOutline(t, look.borderRadius) ??
+        (corners == null ? null : t.shapeScheme.corners.borderOf(corners));
+    if (fill != null || side != null || shape != null) {
+      final outline = shape ?? const RoundedRectangleBorder();
+      out = DecoratedBox(
+        decoration: ShapeDecoration(
+          color: fill,
+          shape: side == null ? outline : outline.copyWith(side: side),
+        ),
+        child: out,
+      );
+    }
+    return fluent2Sized(look, out);
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<Fluent2Style?>('layers', layers))
+      ..add(IterableProperty<WidgetState>('states', states));
+  }
+}

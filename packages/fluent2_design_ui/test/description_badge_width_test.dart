@@ -2,7 +2,6 @@
 // keeps its own width at the start of the value's column; it stretched across
 // the whole row.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -26,7 +25,7 @@ void main() {
                   Fluent2DescriptionItem(
                     'Status',
                     'Want to read',
-                    child: Fluent2LabelBadge(label: 'Want to read'),
+                    child: Fluent2LabelBadge(label: Text('Want to read')),
                   ),
                 ],
               ),

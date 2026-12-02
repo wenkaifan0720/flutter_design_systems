@@ -1,5 +1,4 @@
 // A disabled row dims its words and keeps its rule.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
@@ -62,7 +61,13 @@ void main() {
     testWidgets('MinimalChoiceRow', (tester) async {
       await check(
         tester,
-        const MinimalChoiceRow(title: 'Every day', selected: false),
+        const MinimalSelectionGroup<String>(
+          value: null,
+          onChanged: null,
+          children: [
+            MinimalChoiceRow(value: 'daily', title: Text('Every day')),
+          ],
+        ),
         'Every day',
       );
     });

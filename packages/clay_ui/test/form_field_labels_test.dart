@@ -3,7 +3,6 @@
 // field sets its own, and the help under a slider stands there too. They
 // started at the control's edge, a column of their own 16 px out.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -25,8 +24,8 @@ void main() {
               errorText: 'Pick one',
               child: ClaySegmentedButton<String>(
                 segments: const [
-                  ClaySegment(value: 'read', label: 'Read'),
-                  ClaySegment(value: 'done', label: 'Done'),
+                  ClaySegment(value: 'read', label: Text('Read')),
+                  ClaySegment(value: 'done', label: Text('Done')),
                 ],
                 selected: 'read',
                 onChanged: (_) {},

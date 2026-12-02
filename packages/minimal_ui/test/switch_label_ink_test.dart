@@ -23,7 +23,7 @@ void main() {
         _app(
           MinimalSwitch(
             value: on,
-            label: 'Favourite',
+            label: const Text('Favourite'),
             showLabel: true,
             onChanged: (_) {},
           ),
@@ -38,7 +38,11 @@ void main() {
   testWidgets('disabled, the words take the quiet ink', (tester) async {
     await tester.pumpWidget(
       _app(
-        const MinimalSwitch(value: false, label: 'Favourite', showLabel: true),
+        const MinimalSwitch(
+          value: false,
+          label: Text('Favourite'),
+          showLabel: true,
+        ),
       ),
     );
     await tester.pumpAndSettle();

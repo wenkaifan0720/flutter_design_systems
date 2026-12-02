@@ -17,11 +17,11 @@ part of '../alignment.dart';
 ///   state`.
 ///
 /// It reads the semantics tree, which a widget test has unless it turns it
-/// off ([WidgetTester.ensureSemantics] turns it on). A test pumps a screen,
+/// off (`tester.ensureSemantics()` turns it on). A test pumps a screen,
 /// then:
 ///
 /// ```dart
-/// const DesignCheckableCheck(look: 'Comic')
+/// const DesignCheckableCheck(look: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
@@ -34,10 +34,10 @@ class DesignCheckableCheck {
   final String look;
 
   /// Checks every checkbox, radio and switch shown under [context].
-  DesignAlignmentReport check(BuildContext context) {
+  DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null || root is! RenderBox || !root.hasSize) {
-      return DesignAlignmentReport(look, const []);
+      return DesignReport(look, const []);
     }
     final semantics = root.owner?.semanticsOwner?.rootSemanticsNode;
     if (semantics == null || !SemanticsBinding.instance.semanticsEnabled) {
@@ -49,7 +49,7 @@ class DesignCheckableCheck {
     }
     final ratio = View.of(context).devicePixelRatio;
     final area = _global(root).inflate(1);
-    return DesignAlignmentReport(look, [
+    return DesignReport(look, [
       for (final (node, rect) in _placedNodes(semantics, ratio))
         if (!node.isMergedIntoParent && area.contains(rect.center))
           ?_checkableProblem(node.getSemanticsData()),

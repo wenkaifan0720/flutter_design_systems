@@ -4,12 +4,10 @@
 /// too (٢٠ نوفمبر ٢٠٢٦). English keeps 20 and "20 Nov 2026".
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -59,7 +57,7 @@ Widget _calendar() => Center(
 Widget _rangeOpener() => Center(
   child: Builder(
     builder: (context) => ExpressiveTextButton(
-      'Stay',
+      child: const Text('Stay'),
       onPressed: () => showExpressiveDateRangePicker(
         context: context,
         initialStart: DateTime(2026, 11, 20),
@@ -75,7 +73,7 @@ Widget _rangeOpener() => Center(
 Widget _opener() => Center(
   child: Builder(
     builder: (context) => ExpressiveTextButton(
-      'Due',
+      child: const Text('Due'),
       onPressed: () => showExpressiveDatePicker(
         context: context,
         initialDate: DateTime(2026, 11, 20),

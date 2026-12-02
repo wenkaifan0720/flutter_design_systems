@@ -1,7 +1,6 @@
 // What each entry field does: the text area, the search, the password,
 // the add-ons, the code, the number, the combobox, the tags and the file
 // drop, and the spinner.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_parts.dart' show SketchFieldBox;
 import 'package:sketch_ui/sketch_ui.dart';
@@ -99,11 +98,13 @@ void main() {
   testWidgets('a wrong code draws every well in the danger ink', (
     tester,
   ) async {
-    await pumpSketch(tester, const SketchOtpField(isError: true));
+    await pumpSketch(tester, const SketchOtpField(errorText: 'Wrong code'));
     expect(
       find.byWidgetPredicate((w) => w is SketchFieldBox && w.isError),
       findsNWidgets(6),
     );
+    // What is wrong stands under the boxes, as under every field.
+    expect(find.text('Wrong code'), findsOneWidget);
   });
 
   testWidgets('a number steps with its keys and stops at its bounds', (
@@ -197,7 +198,8 @@ void main() {
       tester,
       SketchFileUpload(
         labelText: 'Cover',
-        message: 'A JPEG, up to 5 MB',
+        message: const Text('A JPEG, up to 5 MB'),
+        buttonLabel: const Text('Choose a file'),
         files: const ['cover.jpg'],
         onPressed: () => chose++,
         onRemoved: (i) => removed = i,

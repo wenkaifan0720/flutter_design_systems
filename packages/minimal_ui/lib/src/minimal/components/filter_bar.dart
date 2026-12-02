@@ -1,13 +1,18 @@
+import 'dart:ui' show SemanticsRole;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/cap_label.dart';
-import '../internal/controls.dart';
-import '../internal/edge_fade.dart';
-import '../internal/styled.dart';
-import '../internal/tap_band.dart';
+import '../component_themes.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
+import '../helpers/edge_fade.dart';
+import '../helpers/styled.dart';
+import '../helpers/tap_band.dart';
 import '../shapes.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
@@ -22,10 +27,12 @@ abstract final class _FilterMetrics {
 /// all.
 ///
 /// A set of them lives in a [MinimalFilterBar], one selected at a time, the
-/// page holding the index.
+/// page holding the index. A screen reader meets the bar as a radio group and
+/// each filter as a radio of it, checked when selected, as ui_core's
+/// `RawSegmentedButton` says a single choice.
 ///
 /// ```dart
-/// MinimalFilter('Open', count: 2, selected: view == 1, onPressed: () => setView(1))
+/// MinimalFilter(const Text('Open'), count: 2, selected: view == 1, onPressed: () => setView(1))
 /// ```
 class MinimalFilter extends StatelessWidget {
   /// A filter saying [label].
@@ -39,17 +46,18 @@ class MinimalFilter extends StatelessWidget {
     this.onPressed,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// What it filters by.
-  final String label;
+  final Widget label;
 
   /// How many records the filter keeps, printed in mono after the label;
   /// null prints none.
   final int? count;
 
   /// A glyph before the label, for filters by kind.
-  final IconData? icon;
+  final Widget? icon;
 
   /// A drawn mark before the label in place of [icon] — a filter by status
   /// leads with the state's own glyph:
@@ -71,6 +79,16 @@ class MinimalFilter extends StatelessWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
+  /// The filter's style, over `components.filter`, for its state
+  /// (`selected`, `hovered`, `pressed`, `focused`, `disabled`): `fill` its
+  /// face (the hover tint unless given), `side` (or `edge`) its rim (the
+  /// ink's hairline while selected, unless given), `shape`, `borderRadius`
+  /// and `corners` its outline, `shadows` and `depth` a lift, `padding`
+  /// its room, `minimumSize`, `maximumSize` and `fixedSize` its size,
+  /// `foreground` and `textStyle` the label's ink and type, `iconColor`
+  /// and `iconSize` the glyph, and `tapTargetSize` the press target.
+  final MinimalStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
@@ -78,72 +96,121 @@ class MinimalFilter extends StatelessWidget {
     final icon = this.icon;
     final leading = this.leading;
     final ink = selected ? t.foreground : t.mutedForeground;
+    final base = RawStyleOf(
+      [style, t.components.filter],
+      {
+        if (selected) WidgetState.selected,
+        if (onPressed == null) WidgetState.disabled,
+      },
+    );
+    final outline = base.outlineOr(
+      t,
+      RawCorner.small,
+      MinimalShapes.inset(t.shapes.small, 1),
+    );
     return MinimalPressable(
       focusNode: focusNode,
       autofocus: autofocus,
       onPressed: onPressed,
       enabled: onPressed != null,
-      selected: selected,
-      shape: MinimalShapes.inset(t.shapes.small, 1),
-      semanticLabel: count == null ? label : '$label, $count',
-      builder: (context, states) => ExcludeSemantics(
-        child: AnimatedContainer(
-          duration: context.minimalStill ? Duration.zero : MinimalMotion.fast,
-          curve: MinimalMotion.out,
-          // A small control's height at the theme's density, level with a
-          // small button or icon button beside the strip.
-          constraints: BoxConstraints(
-            minHeight: minimalGrownHeight(context, t.density.height(height)),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: _FilterMetrics.pad),
-          decoration: minimalFrame(
-            MinimalShapes.inset(t.shapes.small, 1),
-            fill: t.foreground.withValues(
-              alpha: states.contains(WidgetState.hovered) ? 0.07 : 0,
-            ),
-            // Every filter keeps the hairline's width so selecting one
-            // never shifts its neighbours; only the selected one shows it,
-            // in the ink, as a chosen chip's does (no tinted pill).
-            side: BorderSide(
-              color: selected
-                  ? t.foreground
-                  : t.foreground.withValues(alpha: 0),
-              width: t.hairline,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (leading != null) ...[
-                leading,
-                const MinimalGap(MinimalChromeMetrics.iconGap),
-              ] else if (icon != null) ...[
-                MinimalIcon(icon, size: MinimalIconSize.i14, color: ink),
-                const MinimalGap(MinimalChromeMetrics.iconGap),
-              ],
-              minimalCapLabel(
-                Text(
-                  label,
-                  style: (selected ? t.bodySmall.medium : t.bodySmall).c(ink),
-                  maxLines: 1,
+      checked: selected,
+      inMutuallyExclusiveGroup: true,
+      shape: outline,
+      style: base.press,
+      semanticLabel: switch (minimalSlotText(label)) {
+        final words? when count != null => '$words, $count',
+        final words => words,
+      },
+      builder: (context, states) {
+        final so = RawStyleOf(
+          [style, t.components.filter],
+          {...states, if (selected) WidgetState.selected},
+        );
+        return ExcludeSemantics(
+          child: AnimatedContainer(
+            duration: MinimalMotion.of(context).fast,
+            curve: MinimalMotion.of(context).curve,
+            // A small control's height at the theme's density, level with a
+            // small button or icon button beside the strip.
+            constraints: so.faceBox(
+              BoxConstraints(
+                minHeight: minimalGrownHeight(
+                  context,
+                  t.density.height(height),
                 ),
               ),
-              if (count != null) ...[
-                const MinimalGap(MinimalChromeMetrics.iconGap),
+            ),
+            padding:
+                so.paddingIn(context) ??
+                const EdgeInsets.symmetric(horizontal: _FilterMetrics.pad),
+            decoration: minimalFrame(
+              outline,
+              fill:
+                  so.fill ??
+                  t.foreground.withValues(
+                    alpha: states.contains(WidgetState.hovered) ? 0.07 : 0,
+                  ),
+              // Every filter keeps the hairline's width so selecting one
+              // never shifts its neighbours; only the selected one shows it,
+              // in the ink, as a chosen chip's does (no tinted pill).
+              side:
+                  so.side ??
+                  minimalLineSide(
+                    so.edge ??
+                        (selected
+                            ? t.foreground
+                            : t.foreground.withValues(alpha: 0)),
+                    t.hairline,
+                  ),
+              shadows: so.lift(t, null),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (leading != null) ...[
+                  leading,
+                  const SizedBox.square(
+                    dimension: MinimalChromeMetrics.iconGap,
+                  ),
+                ] else if (icon != null) ...[
+                  minimalGlyph(
+                    icon,
+                    size: so.iconSize ?? MinimalIconSize.i14,
+                    color: so.iconColor ?? ink,
+                  ),
+                  const SizedBox.square(
+                    dimension: MinimalChromeMetrics.iconGap,
+                  ),
+                ],
                 minimalCapLabel(
-                  Text(
-                    '$count',
-                    // A count is data: the secondary ink, which clears AA,
-                    // never the tertiary.
-                    style: t.countFigure.c(t.mutedForeground),
+                  minimalWords(
+                    label,
+                    style: so.text(
+                      selected ? t.bodySmall.medium : t.bodySmall,
+                      so.foreground ?? ink,
+                    ),
                     maxLines: 1,
                   ),
                 ),
+                if (count != null) ...[
+                  const SizedBox.square(
+                    dimension: MinimalChromeMetrics.iconGap,
+                  ),
+                  minimalCapLabel(
+                    Text(
+                      '$count',
+                      // A count is data: the secondary ink, which clears AA,
+                      // never the tertiary.
+                      style: t.countFigure.c(t.mutedForeground),
+                      maxLines: 1,
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -151,9 +218,9 @@ class MinimalFilter extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(IntProperty('count', count, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
@@ -163,7 +230,10 @@ class MinimalFilter extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -174,7 +244,7 @@ class MinimalFilter extends StatelessWidget {
 /// list below never moves.
 ///
 /// ```dart
-/// MinimalFilterBar(children: [for (final (i, f) in filters.indexed) MinimalFilter(f.label, count: f.count, selected: i == view, onPressed: () => setView(i))])
+/// MinimalFilterBar(children: [for (final (i, f) in filters.indexed) MinimalFilter(Text(f.label), count: f.count, selected: i == view, onPressed: () => setView(i))])
 /// ```
 class MinimalFilterBar extends StatelessWidget {
   /// A row of filters.
@@ -183,7 +253,8 @@ class MinimalFilterBar extends StatelessWidget {
     required this.children,
     this.trailing,
     this.divider = true,
-    this.padding = defaultPadding,
+    this.padding,
+    this.style,
   });
 
   /// The filters, usually [MinimalFilter]s.
@@ -197,8 +268,18 @@ class MinimalFilterBar extends StatelessWidget {
   final bool divider;
 
   /// The strip's inset, start and end in reading order: the trailing
-  /// control keeps [EdgeInsetsDirectional.end] on its far side.
-  final EdgeInsetsDirectional padding;
+  /// control keeps [EdgeInsetsDirectional.end] on its far side. Null takes
+  /// the style's `padding`, else [defaultPadding].
+  final EdgeInsetsDirectional? padding;
+
+  /// The strip's style, over `components.filterBar`: `fill` its band (none
+  /// unless given), `side` (or `edge`) the rule under it (with [divider]),
+  /// `shadows` and `depth` a lift, `padding` its inset, and
+  /// `minimumSize`, `maximumSize` and `fixedSize` its size. A full-bleed
+  /// band with no words or glyph of its own: `shape`, `borderRadius`,
+  /// `corners`, `foreground`, `textStyle`, `iconColor` and `iconSize` do
+  /// not apply (each filter reads its own style).
+  final MinimalStyle? style;
 
   /// The strip's inset: the gutter, so the first filter's frame stands on
   /// the page's keyline with the rows under it.
@@ -212,9 +293,25 @@ class MinimalFilterBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
     final trailing = this.trailing;
+    final so = RawStyleOf([style, t.components.filterBar], const {});
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final EdgeInsetsDirectional padding =
+        this.padding ??
+        switch (so.paddingIn(context)) {
+          final r? => EdgeInsetsDirectional.fromSTEB(
+            rtl ? r.right : r.left,
+            r.top,
+            rtl ? r.left : r.right,
+            r.bottom,
+          ),
+          null => defaultPadding,
+        };
     return Container(
+      constraints: so.faceBox(),
       decoration: BoxDecoration(
-        border: divider ? Border(bottom: t.rule) : null,
+        color: so.fill,
+        border: divider ? Border(bottom: so.rule(t.rule)) : null,
+        boxShadow: so.lift(t, null),
       ),
       child: Row(
         children: [
@@ -226,14 +323,21 @@ class MinimalFilterBar extends StatelessWidget {
                   end: trailing == null ? padding.end : MinimalSpacing.s8,
                 ),
                 // Each 28 px filter is laid out at the tap floor, the strip
-                // as tall as their targets.
-                child: Row(
-                  children: [
-                    for (final (i, child) in children.indexed) ...[
-                      if (i > 0) const MinimalGap(MinimalSpacing.s4),
-                      child,
+                // as tall as their targets. One filter of them is on: a
+                // radio group to a screen reader.
+                child: Semantics(
+                  container: true,
+                  role: SemanticsRole.radioGroup,
+                  explicitChildNodes: true,
+                  child: Row(
+                    children: [
+                      for (final (i, child) in children.indexed) ...[
+                        if (i > 0)
+                          const SizedBox.square(dimension: MinimalSpacing.s4),
+                        child,
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -260,8 +364,11 @@ class MinimalFilterBar extends StatelessWidget {
         DiagnosticsProperty<EdgeInsetsDirectional>(
           'padding',
           padding,
-          defaultValue: defaultPadding,
+          defaultValue: null,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
 }

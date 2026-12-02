@@ -52,7 +52,7 @@ Widget _pressables(String? chosen, ValueChanged<String?> choose) => Column(
   ],
 );
 
-Future<DesignAlignmentReport> _check(
+Future<DesignReport> _check(
   WidgetTester tester,
   Widget Function(String? chosen, ValueChanged<String?> choose) group, {
   String? chosen = 'B',
@@ -116,7 +116,7 @@ Widget _segments(
 // spot behind a control (the Lobo pilot's schedule chips under its
 // new-class sheet): the page's group, behind the route's barrier, is out
 // of the semantics tree.
-Future<(DesignAlignmentReport, DesignAlignmentReport)> _covered(
+Future<(DesignReport, DesignReport)> _covered(
   WidgetTester tester,
   double scale,
 ) async {
@@ -213,7 +213,7 @@ Future<(DesignAlignmentReport, DesignAlignmentReport)> _covered(
 
   expect(read('All'), isFalse);
   expect(read('Boxing'), isTrue);
-  Future<DesignAlignmentReport> check(String key, FocusNode before) =>
+  Future<DesignReport> check(String key, FocusNode before) =>
       const DesignRadioGroupCheck(look: 'Test').check(
         tester.element(find.byKey(ValueKey(key))),
         before: before,

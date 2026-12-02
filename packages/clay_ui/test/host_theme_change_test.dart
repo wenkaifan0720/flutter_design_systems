@@ -2,7 +2,6 @@
 // to night and one palette to another, at once under Reduce Motion. It
 // switched at once.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

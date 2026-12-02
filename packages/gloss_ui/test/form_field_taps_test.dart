@@ -5,9 +5,9 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
+import 'package:gloss_ui/src/gloss/fonts.dart' show glossRegisteredFamily;
 
 // Gloss's own faces.
 Future<void> _loadFonts() async {
@@ -55,9 +55,9 @@ class _FormState extends State<_Form> {
         child: GlossSegmentedButton<String>(
           semanticLabel: 'Priority',
           segments: const [
-            GlossSegment(value: 'low', label: 'Low'),
-            GlossSegment(value: 'normal', label: 'Normal'),
-            GlossSegment(value: 'high', label: 'High'),
+            GlossSegment(value: 'low', label: Text('Low')),
+            GlossSegment(value: 'normal', label: Text('Normal')),
+            GlossSegment(value: 'high', label: Text('High')),
           ],
           selected: _priority,
           onChanged: (v) {
@@ -73,7 +73,7 @@ class _FormState extends State<_Form> {
           children: [
             for (final l in ['Planning', 'Review', 'Fieldwork'])
               GlossChip(
-                label: l,
+                label: Text(l),
                 selected: _labels.contains(l),
                 onSelected: (_) {
                   _say('label $l');

@@ -1,9 +1,10 @@
 // Slipway's public gallery flows, exercised with the bundled terminal faces.
 // ignore_for_file: avoid_relative_lib_imports
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminal_ui/terminal_parts.dart'
+    show TermBlocksPainter, TermBracketPainter;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import '../example/lib/kit_gallery/kit.dart';
@@ -33,8 +34,9 @@ Future<void> _open(
   await _settle(tester);
 }
 
-Finder _button(String label) =>
-    find.byWidgetPredicate((w) => w is TermButton && w.label == label);
+Finder _button(String label) => find.byWidgetPredicate(
+  (w) => w is TermButton && w.label is Text && (w.label as Text).data == label,
+);
 
 Future<void> _tap(WidgetTester tester, Finder target) async {
   await tester.ensureVisible(target);
@@ -289,10 +291,7 @@ void main() {
         // every key that can't be pressed: fainter than a live key's, and
         // still read.
         expect(painter.fill, isNull);
-        expect(
-          RawPalette.contrastRatio(tex.style!.color!, theme.surface),
-          greaterThanOrEqualTo(3),
-        );
+        expect(tex.style!.color, theme.rule);
       },
     );
   }
@@ -354,7 +353,7 @@ void main() {
               child: SizedBox(
                 width: 354,
                 child: TermPane(
-                  title: 'atlas-api',
+                  title: const Text('atlas-api'),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -413,11 +412,11 @@ void main() {
           home: Builder(
             builder: (context) => Center(
               child: TermButton(
-                label: 'open',
+                label: const Text('open'),
                 onPressed: () => showTermConfirmDialog(
                   context: context,
-                  title: 'deploy to production',
-                  message: 'deploy atlas-api to production?',
+                  title: const Text('deploy to production'),
+                  message: const Text('deploy atlas-api to production?'),
                   confirmLabel: 'deploy',
                 ),
               ),

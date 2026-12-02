@@ -1,12 +1,13 @@
-// ui_core_test 0.6.0's package checks on comic_ui: the README works as an adopter follows it (its install line, what its
+// ui_core_review's package checks on comic_ui: the README works as an adopter follows it (its install line, what its
 // blocks import, each block compiling), the example resolves from pub.dev alone, the public docs speak to the people
 // who use the package, and the four status tones stay apart in each palette by day and by night.
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
-import 'package:ui_core_test/ui_core_test.dart';
+import 'package:ui_core_review/ui_core_review.dart';
+
+import 'palettes.dart';
 
 void main() {
   test('the README works as an adopter follows it', () async {
@@ -45,7 +46,7 @@ void main() {
 
   test('the status tones stay apart in each palette', () {
     const DesignToneCheck(look: 'Comic').check([
-      for (final palette in ComicThemeData.palettes)
+      for (final palette in printRunPalettes)
         for (final brightness in Brightness.values)
           if (ComicThemeData(
                 palette: palette,

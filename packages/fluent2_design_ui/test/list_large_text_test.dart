@@ -35,9 +35,9 @@ Future<RenderParagraph> _subtitle(
           child: Fluent2ListGroup(
             children: [
               Fluent2ListItem(
-                icon: Fluent2Icons.info,
-                title: 'Stint',
-                subtitle: subtitle,
+                icon: const Fluent2Icon(Fluent2Icons.info),
+                title: const Text('Stint'),
+                subtitle: Text(subtitle),
               ),
             ],
           ),

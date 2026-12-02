@@ -14,8 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -164,7 +163,7 @@ void main() {
       ],
       body: (context) => Center(
         child: ExpressiveFilledButton(
-          'Open',
+          child: const Text('Open'),
           onPressed: () => showExpressiveDatePicker(
             context: context,
             initialDate: DateTime(2026, 11, 20),

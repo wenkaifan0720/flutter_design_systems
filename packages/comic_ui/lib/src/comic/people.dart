@@ -1,6 +1,9 @@
 // People: initials or a caller-supplied portrait, a compact row and a cast standing in a line.
 import 'package:flutter/foundation.dart';
 
+import 'component_themes.dart';
+import 'parts/style_guard.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
@@ -53,6 +56,7 @@ class ComicPerson extends StatelessWidget {
   /// Creates a [ComicPerson].
   const ComicPerson({
     super.key,
+    this.style,
     this.initials,
     this.portrait,
     this.slotId,
@@ -62,6 +66,12 @@ class ComicPerson extends StatelessWidget {
     this.semanticLabel,
     this.fillIndex = 0,
   });
+
+  /// This person's style, over [ComicComponentThemes.avatarStyle]: fill (the head), side or edge (the ring), text style and foreground (the initials).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding` and
+  /// `textStyle`.
+  final ComicStyle? style;
 
   /// Uses the first letters of the name as a monogram.
   factory ComicPerson.seeded(
@@ -116,26 +126,31 @@ class ComicPerson extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.avatarStyle], const {});
     final c = t.colors;
     // The ring's weight goes by the size asked for; the head grows with the reader's text.
     final ring = this.size <= 30 ? t.rule(2) : t.rim(2.5);
     final size = sizeIn(context);
-    final fill = isCurrentUser ? c.currentUserHead : c.head;
-    final monoFill = switch (fillIndex % 3) {
-      0 => c.caption,
-      1 => c.monogramSecondary,
-      _ => c.monogramTertiary,
-    };
+    final fill = look.fill ?? (isCurrentUser ? c.currentUserHead : c.head);
+    final monoFill =
+        look.fill ??
+        switch (fillIndex % 3) {
+          0 => c.caption,
+          1 => c.monogramSecondary,
+          _ => c.monogramTertiary,
+        };
     // The letters keep inside the square the round head holds, so large text shrinks them there rather than over
     // the ring.
     final monogram = Center(
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          size * .15,
-          size * .15 + 1,
-          size * .15,
-          size * .15,
-        ),
+        padding:
+            look.padding(Directionality.of(context)) ??
+            EdgeInsets.fromLTRB(
+              size * .15,
+              size * .15 + 1,
+              size * .15,
+              size * .15,
+            ),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
@@ -143,11 +158,14 @@ class ComicPerson extends StatelessWidget {
             maxLines: 1,
             // The head has grown with the reader's text already; its letters keep their share of it.
             textScaler: TextScaler.noScaling,
-            style: t.type.letter(
-              size * .44,
-              lineHeight: 1,
-              color: c.onCaption,
-              tracking: .04,
+            style: comicWordsStyle(
+              t.type.letter(
+                size * .44,
+                lineHeight: 1,
+                color: c.onCaption,
+                tracking: .04,
+              ),
+              look,
             ),
           ),
         ),
@@ -162,7 +180,10 @@ class ComicPerson extends StatelessWidget {
         : portrait != null
         ? ColoredBox(color: fill, child: portrait!)
         : ColoredBox(color: monoFill, child: monogram);
-    final ringInk = isCurrentUser ? c.currentUserHeadRing : c.headRing;
+    final ringInk =
+        look.edge ??
+        look.side?.color ??
+        (isCurrentUser ? c.currentUserHeadRing : c.headRing);
     final head = CustomPaint(
       foregroundPainter: _RingPainter(ringInk, ring, out),
       child: ClipOval(child: inside),
@@ -188,6 +209,7 @@ class ComicPerson extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('initials', initials, defaultValue: null))
       ..add(StringProperty('slotId', slotId, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
@@ -216,9 +238,17 @@ class ComicPeople extends StatelessWidget {
   const ComicPeople(
     this.people, {
     super.key,
+    this.style,
     this.max = 5,
     this.overlap = false,
   }) : assert(max > 0, 'a row of people shows at least one');
+
+  /// This people's style, over [ComicComponentThemes.avatarStyle]: text style and foreground (the count of the rest).
+  ///
+  /// `padding` doesn't apply: its faces overlap in a row, with no room of the row's own.
+  ///
+  /// Reads only `foreground` and `textStyle`.
+  final ComicStyle? style;
 
   /// People displayed beside this content.
   final List<ComicPerson> people;
@@ -232,6 +262,7 @@ class ComicPeople extends StatelessWidget {
   Widget build(BuildContext context) {
     if (people.isEmpty) return const SizedBox.shrink();
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.avatarStyle], const {});
     final shown = people.take(max).toList();
     final more = people.length - shown.length;
     return FittedBox(
@@ -260,11 +291,9 @@ class ComicPeople extends StatelessWidget {
               ),
               child: Text(
                 '+$more',
-                style: t.type.text(
-                  12,
-                  1,
-                  weight: FontWeight.w800,
-                  tracking: .04,
+                style: comicWordsStyle(
+                  t.type.text(12, 1, weight: FontWeight.w800, tracking: .04),
+                  look,
                 ),
               ),
             ),
@@ -277,6 +306,7 @@ class ComicPeople extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IterableProperty<ComicPerson>('people', people))
       ..add(IntProperty('max', max, defaultValue: 5))
       ..add(
@@ -345,7 +375,15 @@ class _Figure extends StatelessWidget {
 /// ```
 class ComicLineup extends StatelessWidget {
   /// Creates a [ComicLineup].
-  const ComicLineup(this.cast, {super.key});
+  const ComicLineup(this.cast, {super.key, this.style});
+
+  /// This part's style, over [ComicComponentThemes.cardStyle]: fill (each place but the reader's), side or edge (the rules), text style and foreground (the names).
+  ///
+  /// `shape`, `borderRadius` and `corners` don't apply: its people stand in a strip between rules, with no outline.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
+  final ComicStyle? style;
 
   /// The people shown in the lineup, in order.
   final List<ComicCast> cast;
@@ -353,82 +391,111 @@ class ComicLineup extends StatelessWidget {
   Widget build(BuildContext context) {
     if (cast.isEmpty) return const SizedBox.shrink();
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.cardStyle], const {});
     final c = t.colors;
     final sized = t.desk ? 20.0 : 16.0;
     final over = t.desk ? 1.0 : 1.16;
-    return ComicEqualRow(
-      flex: List.filled(cast.length, 1),
-      children: [
-        for (var i = 0; i < cast.length; i++)
-          LayoutBuilder(
-            builder: (context, box) {
-              final w = box.maxWidth;
-              final who = cast[i];
-              return ComicColumn(
-                children: [
-                  const ComicGrow(child: SizedBox.shrink()),
-                  comicOwnSize(
-                    width: w,
-                    height: w * over,
-                    child: OverflowBox(
-                      maxWidth: w * over,
-                      maxHeight: w * over,
-                      child: _Figure(who),
-                    ),
-                  ),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: who.isCurrentUser ? c.primary : c.paper,
-                      border: BorderDirectional(
-                        top: BorderSide(color: c.outline, width: t.rim(3)),
-                        start: i == 0
-                            ? BorderSide.none
-                            : BorderSide(color: c.outline, width: t.rule(1.5)),
-                        end: i == cast.length - 1
-                            ? BorderSide.none
-                            : BorderSide(color: c.outline, width: t.rule(1.5)),
+    return comicSized(
+      look,
+      ComicEqualRow(
+        flex: List.filled(cast.length, 1),
+        children: [
+          for (var i = 0; i < cast.length; i++)
+            LayoutBuilder(
+              builder: (context, box) {
+                final w = box.maxWidth;
+                final who = cast[i];
+                return ComicColumn(
+                  children: [
+                    const ComicGrow(child: SizedBox.shrink()),
+                    comicOwnSize(
+                      width: w,
+                      height: w * over,
+                      child: OverflowBox(
+                        maxWidth: w * over,
+                        maxHeight: w * over,
+                        child: _Figure(who),
                       ),
                     ),
-                    child: Padding(
-                      padding: t.desk
-                          ? const EdgeInsets.fromLTRB(
-                              ComicSpace.fine,
-                              ComicSpace.close,
-                              ComicSpace.fine,
-                              ComicSpace.tight,
-                            )
-                          : const EdgeInsets.fromLTRB(
-                              ComicSpace.fine,
-                              ComicSpace.close,
-                              ComicSpace.fine,
-                              ComicSpace.nib,
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: who.isCurrentUser
+                            ? c.primary
+                            : (look.fill ?? c.paper),
+                        border: BorderDirectional(
+                          top:
+                              look.side ??
+                              BorderSide(
+                                color: look.edge ?? c.outline,
+                                width: t.rim(3),
+                              ),
+                          start: i == 0
+                              ? BorderSide.none
+                              : look.side ??
+                                    BorderSide(
+                                      color: look.edge ?? c.outline,
+                                      width: t.rule(1.5),
+                                    ),
+                          end: i == cast.length - 1
+                              ? BorderSide.none
+                              : look.side ??
+                                    BorderSide(
+                                      color: look.edge ?? c.outline,
+                                      width: t.rule(1.5),
+                                    ),
+                        ),
+                      ),
+                      child: Padding(
+                        padding:
+                            look.padding(Directionality.of(context)) ??
+                            (t.desk
+                                ? const EdgeInsets.fromLTRB(
+                                    ComicSpace.fine,
+                                    ComicSpace.close,
+                                    ComicSpace.fine,
+                                    ComicSpace.tight,
+                                  )
+                                : const EdgeInsets.fromLTRB(
+                                    ComicSpace.fine,
+                                    ComicSpace.close,
+                                    ComicSpace.fine,
+                                    ComicSpace.nib,
+                                  )),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            who.name.toUpperCase(),
+                            maxLines: 1,
+                            style: comicWordsStyle(
+                              t.type.letter(
+                                sized,
+                                lineHeight: 1,
+                                color: who.isCurrentUser
+                                    ? c.onPrimary
+                                    : c.onPaper,
+                                tracking: .06,
+                              ),
+                              look,
                             ),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          who.name.toUpperCase(),
-                          maxLines: 1,
-                          style: t.type.letter(
-                            sized,
-                            lineHeight: 1,
-                            color: who.isCurrentUser ? c.onPrimary : c.onPaper,
-                            tracking: .06,
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
-              );
-            },
-          ),
-      ],
+                  ],
+                );
+              },
+            ),
+        ],
+      ),
     );
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null),
+    );
     properties.add(IterableProperty<ComicCast>('cast', cast));
   }
 }

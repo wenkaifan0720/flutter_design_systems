@@ -5,12 +5,14 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawCorner;
 
 import '../../chrome_metrics.dart';
-import '../../internal/face.dart';
-import '../../internal/footer_band.dart';
 import '../../localizations.dart';
+import '../../parts/face.dart';
+import '../../parts/footer_band.dart';
+import '../../parts/measure.dart';
 import '../../theme.dart';
-import '../../internal/measure.dart';
 import '../button/button.dart';
+import '../../parts/styled.dart';
+import '../../parts/words.dart';
 
 /// The page's persistent footer: a [summary] figure with its [detail] under
 /// it at the start and the one act ([label], a [FrostedButton] in the ink) at
@@ -24,7 +26,7 @@ import '../button/button.dart';
 /// as it changes. Without a summary the act takes the whole width.
 ///
 /// ```dart
-/// FrostedActionBar(summary: '\$500.00', detail: 'To Maren Holt · arrives Thursday', label: 'Transfer', onPressed: transfer)
+/// FrostedActionBar(summary: Text('\$500.00'), detail: Text('To Maren Holt · arrives Thursday'), label: Text('Transfer'), onPressed: transfer)
 /// ```
 class FrostedActionBar extends StatelessWidget {
   /// Creates a [FrostedActionBar].
@@ -35,20 +37,21 @@ class FrostedActionBar extends StatelessWidget {
     this.detail,
     this.busy = false,
     this.floating = false,
+    this.style,
     super.key,
   });
 
   /// The act's word.
-  final String label;
+  final Widget label;
 
   /// What the act does; null draws it disabled.
   final VoidCallback? onPressed;
 
   /// A total, a count or a time, in the figure type.
-  final String? summary;
+  final Widget? summary;
 
   /// A quiet line under the summary.
-  final String? detail;
+  final Widget? detail;
 
   /// Whether the act is under way.
   final bool busy;
@@ -56,8 +59,22 @@ class FrostedActionBar extends StatelessWidget {
   /// Whether the bar stands off the edges on a tile.
   final bool floating;
 
+  /// This part's style, over the theme's `components.actionBar`: its own face's
+  /// fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [style, FrostedTheme.of(context).components.actionBar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final inset = MediaQuery.paddingOf(context).bottom;
     final scaled =
@@ -73,9 +90,11 @@ class FrostedActionBar extends StatelessWidget {
         child: ExcludeFocus(
           excluding: busy,
           child: FrostedButton(
-            busy ? FrostedLocalizations.of(context).working : label,
             expand: summary == null,
             onPressed: busy ? _atWork : onPressed,
+            child: busy
+                ? Text(FrostedLocalizations.of(context).working)
+                : label,
           ),
         ),
       ),
@@ -86,13 +105,15 @@ class FrostedActionBar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              frostedWords(
+                context,
                 summary!,
+                t.textTheme.amount.tabular,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: t.textTheme.amount.tabular,
               ),
-              if (detail != null) Text(detail!, style: t.textTheme.bodyMedium),
+              if (detail != null)
+                frostedWords(context, detail!, t.textTheme.bodyMedium),
             ],
           );
     final content = LayoutBuilder(
@@ -170,11 +191,14 @@ class FrostedActionBar extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
-      ..add(StringProperty('summary', summary, defaultValue: null))
-      ..add(StringProperty('detail', detail, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('summary', summary, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('detail', detail, defaultValue: null))
       ..add(FlagProperty('busy', value: busy, ifTrue: 'busy'))
       ..add(FlagProperty('floating', value: floating, ifTrue: 'floating'));
   }

@@ -3,7 +3,6 @@
 /// sending into a Northwind chat, live.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import '../kit.dart';
@@ -105,7 +104,7 @@ Widget kitSpecimenComposerAssistant() => Fluent2Composer(
   onAttach: () {},
   actions: [
     Fluent2IconButton(
-      Fluent2Icons.sparkle,
+      Fluent2Icon(Fluent2Icons.sparkle),
       semanticLabel: kitW('Prompts'),
       size: Fluent2ButtonSize.small,
       onPressed: () {},

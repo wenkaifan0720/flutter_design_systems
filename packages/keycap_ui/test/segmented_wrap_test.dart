@@ -5,8 +5,8 @@
 // Standard) wrapped three and one, the first row short of the edge.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart' show RenderParagraph;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keycap_ui/keycap_parts.dart' show KeycapRowKey;
 import 'package:keycap_ui/keycap_ui.dart';
 
 const _density = ['Auto', 'Compact', 'Comfortable', 'Standard'];
@@ -41,7 +41,8 @@ Future<void> _phone(
               child: KeycapSegmentedButton<String>(
                 key: const ValueKey('row'),
                 segments: [
-                  for (final l in labels) KeycapSegment(value: l, label: l),
+                  for (final l in labels)
+                    KeycapSegment(value: l, label: Text(l)),
                 ],
                 selected: {labels.first},
                 onSelectionChanged: (_) {},

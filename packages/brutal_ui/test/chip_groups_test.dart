@@ -4,7 +4,6 @@
 // the spacing and the targets' room both. In a Wrap, tags 28 tall in 44
 // targets stood 18 apart run to run.
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _pump(
@@ -125,8 +124,8 @@ void main() {
           BrutalBreadcrumb(
             crumbs: [
               for (final name in const ['Events', 'Spring', 'Hall 4', 'Doors'])
-                BrutalCrumb(name, onPressed: () {}),
-              const BrutalCrumb('Low Tide'),
+                BrutalCrumb(Text(name), onPressed: () {}),
+              const BrutalCrumb(Text('Low Tide')),
             ],
           ),
           width: 150,
@@ -175,7 +174,7 @@ void main() {
     await _pump(
       tester,
       RawTapTargetScope(
-        targets: BrutalTheme.tapTargets.copyWith(touch: const Size.square(48)),
+        targets: RawTapTargets.fallback.copyWith(touch: const Size.square(48)),
         child: BrutalTagInput<String>(
           labelText: 'Kinds',
           values: const ['Choral', 'Organ', 'Brass'],
@@ -201,8 +200,8 @@ void main() {
         BrutalBreadcrumb(
           crumbs: [
             for (final name in const ['Events', 'Spring', 'Hall 4', 'Doors'])
-              BrutalCrumb(name, onPressed: () {}),
-            const BrutalCrumb('Low Tide'),
+              BrutalCrumb(Text(name), onPressed: () {}),
+            const BrutalCrumb(Text('Low Tide')),
           ],
         ),
         width: 150,
@@ -215,7 +214,7 @@ void main() {
             find
                 .ancestor(
                   of: find.text(name),
-                  matching: find.byType(TapTargetPadding),
+                  matching: find.byType(RawTapTargetPadding),
                 )
                 .first,
           ),

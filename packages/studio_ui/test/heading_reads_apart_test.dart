@@ -4,7 +4,6 @@
 // would merge the two.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/semantics.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 
@@ -19,7 +18,7 @@ const _body = 'Three new this week.';
 final _pages = <String, Widget>{
   'a section header': const Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [StudioSectionHeader(_heading), Text(_body)],
+    children: [StudioSectionHeader(Text(_heading)), Text(_body)],
   ),
   'a heading of its own': Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -122,11 +121,11 @@ void main() {
               destinations: const [
                 StudioDestination(
                   icon: SizedBox.square(dimension: 20),
-                  label: 'Home',
+                  label: Text('Home'),
                 ),
                 StudioDestination(
                   icon: SizedBox.square(dimension: 20),
-                  label: 'Library',
+                  label: Text('Library'),
                 ),
               ],
               onDestinationSelected: (_) {},

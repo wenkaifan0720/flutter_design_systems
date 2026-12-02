@@ -8,12 +8,14 @@ import 'package:flutter/widgets.dart';
 
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/figure.dart';
-import '../../internal/key_focus.dart';
-import '../../internal/measure.dart';
+import '../../parts/relief.dart';
 import '../../localizations.dart';
+import '../../parts/figure.dart';
+import '../../parts/key_focus.dart';
+import '../../parts/measure.dart';
 import '../../theme.dart';
 import 'charts.dart';
+import '../../styled.dart';
 
 /// One line or area of a [Fluent2LineChart] or [Fluent2AreaChart].
 ///
@@ -77,6 +79,7 @@ class _Plot extends StatelessWidget {
     required this.label,
     required this.valueLabel,
     required this.ground,
+    required this.style,
   });
 
   final List<Fluent2ChartSeries> series;
@@ -86,6 +89,9 @@ class _Plot extends StatelessWidget {
   final String? label;
   final String Function(double value)? valueLabel;
   final Color? ground;
+
+  /// The chart's own style, read by its crosshair's card.
+  final Fluent2Style? style;
 
   String _say(BuildContext context, double v) =>
       valueLabel?.call(v) ?? fluent2Figure(context, v);
@@ -107,7 +113,7 @@ class _Plot extends StatelessWidget {
     final top = _niceTop(high);
     final scaler = MediaQuery.textScalerOf(context);
     final dir = Directionality.of(context);
-    final tick = t.caption1.tabular.c(t.textTertiary);
+    final tick = t.caption1.figuresIn(t).c(t.textTertiary);
     double widthOf(String words, TextStyle style) {
       final p = TextPainter(
         text: TextSpan(text: words, style: style),
@@ -133,7 +139,7 @@ class _Plot extends StatelessWidget {
           textScaler: scaler,
           textDirection: dir,
         ) +
-        Fluent2Spacing.s;
+        t.spacing.s;
     final direct = series.length >= 2 && series.length <= 4;
     final summary = [
       for (final s in series)
@@ -149,15 +155,15 @@ class _Plot extends StatelessWidget {
           // The chart says its series' names itself.
           ExcludeSemantics(
             child: Padding(
-              padding: const EdgeInsets.only(bottom: Fluent2Spacing.s),
+              padding: EdgeInsets.only(bottom: t.spacing.s),
               child: Wrap(
-                spacing: Fluent2Spacing.m,
-                runSpacing: Fluent2Spacing.xxs,
+                spacing: t.spacing.m,
+                runSpacing: t.spacing.xxs,
                 children: [
                   for (final (i, s) in series.indexed)
                     Row(
                       mainAxisSize: MainAxisSize.min,
-                      spacing: Fluent2Spacing.xs,
+                      spacing: t.spacing.xs,
                       children: [
                         _Swatch(colors[i]),
                         Text(s.name, style: t.caption1.c(t.textSecondary)),
@@ -178,9 +184,9 @@ class _Plot extends StatelessWidget {
                       series
                               .map((s) => widthOf(s.name, t.caption1))
                               .reduce(math.max) +
-                          Fluent2Spacing.s,
+                          t.spacing.s,
                     )
-                  : Fluent2Spacing.xs;
+                  : t.spacing.xs;
               // ui_core's chart picks the point (a pointer along the run, a
               // finger's scrub, a tap held, the keys) and says it; Fluent's
               // painter draws the run, its value axis, the crosshair and
@@ -241,12 +247,13 @@ class _Plot extends StatelessWidget {
                               name: t.caption1.c(t.textSecondary),
                               scaler: scaler,
                               direction: dir,
-                              direct: room > Fluent2Spacing.xs,
+                              direct: room > t.spacing.xs,
                             ),
                           ),
                         ),
                         if (at != null && at < labels.length)
                           _Card(
+                            style: style,
                             x: _xOf(at, width, left, room, dir),
                             width: width,
                             title: labels[at],
@@ -288,11 +295,14 @@ class _Plot extends StatelessWidget {
 
 class _Card extends StatelessWidget {
   const _Card({
+    required this.style,
     required this.x,
     required this.width,
     required this.title,
     required this.lines,
   });
+
+  final Fluent2Style? style;
 
   final double x;
   final double width;
@@ -302,10 +312,10 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
-    const padding = Fluent2Spacing.s;
-    const swatchAndGaps = 8 + 2 * Fluent2Spacing.xs;
+    final padding = t.spacing.s;
+    final swatchAndGaps = 8 + 2 * t.spacing.xs;
     final nameStyle = t.caption1.c(t.textSecondary);
-    final valueStyle = t.caption1.tabular;
+    final valueStyle = t.caption1.figuresIn(t);
     final rowWidths = [
       for (final (_, name, value) in lines)
         swatchAndGaps +
@@ -316,13 +326,13 @@ class _Card extends StatelessWidget {
       fluent2WordsWidth(context, [title], t.caption1Strong),
       ...rowWidths,
     ].reduce(math.max);
-    const insets = 2 * (padding + 1); // Padding and the card's border.
+    final insets = 2 * (padding + 1); // Padding and the card's border.
     final cardWidth = math.min(width, math.max(150.0, contentWidth + insets));
     // Beside the crosshair, past it in the reading direction where there is
     // the room (right to left, to its left), else before it.
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final right = x + Fluent2Spacing.s;
-    final left = x - Fluent2Spacing.s - cardWidth;
+    final right = x + t.spacing.s;
+    final left = x - t.spacing.s - cardWidth;
     final at = rtl
         ? (left >= 0 ? left : right)
         : (right + cardWidth <= width ? right : left);
@@ -332,7 +342,7 @@ class _Card extends StatelessWidget {
       width: cardWidth,
       child: IgnorePointer(
         child: Container(
-          padding: const EdgeInsets.all(padding),
+          padding: EdgeInsets.all(padding),
           decoration: BoxDecoration(
             color: t.colors.neutralBackground1,
             borderRadius: BorderRadius.circular(t.radiusMedium),
@@ -341,12 +351,15 @@ class _Card extends StatelessWidget {
                   ? t.colors.neutralStroke2
                   : t.colors.transparentStroke,
             ),
-            boxShadow: t.shadows.shadow8,
+            boxShadow: fluent2Shadows(
+              Fluent2StyleOf([style, t.components.charts], const {}),
+              t.shadows.shadow8,
+            ),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Fluent2Spacing.xxs,
+            spacing: t.spacing.xxs,
             children: [
               Text(title, style: t.caption1Strong),
               for (final (i, (color, name, value)) in lines.indexed)
@@ -354,7 +367,7 @@ class _Card extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Row(
-                      spacing: Fluent2Spacing.xs,
+                      spacing: t.spacing.xs,
                       children: [
                         _Swatch(color),
                         Expanded(child: Text(name, style: nameStyle)),
@@ -584,6 +597,7 @@ class _PlotPainter extends CustomPainter {
 class Fluent2LineChart extends StatelessWidget {
   /// A chart of [series] over [labels].
   const Fluent2LineChart({
+    this.style,
     super.key,
     required this.series,
     required this.labels,
@@ -611,8 +625,23 @@ class Fluent2LineChart extends StatelessWidget {
   /// The colour it stands on (the marks' ring); null is the surface.
   final Color? ground;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.charts]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) => _Plot(
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.charts],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) => _Plot(
     series: series,
     labels: labels,
     area: false,
@@ -620,11 +649,15 @@ class Fluent2LineChart extends StatelessWidget {
     label: semanticLabel,
     valueLabel: valueLabel,
     ground: ground,
+    style: style,
   );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<Fluent2ChartSeries>('series', series))
       ..add(IterableProperty<String>('labels', labels))
@@ -649,6 +682,7 @@ class Fluent2LineChart extends StatelessWidget {
 class Fluent2AreaChart extends StatelessWidget {
   /// A chart of [series] over [labels].
   const Fluent2AreaChart({
+    this.style,
     super.key,
     required this.series,
     required this.labels,
@@ -676,8 +710,23 @@ class Fluent2AreaChart extends StatelessWidget {
   /// The colour it stands on (the marks' ring); null is the surface.
   final Color? ground;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.charts]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) => _Plot(
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.charts],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) => _Plot(
     series: series,
     labels: labels,
     area: true,
@@ -685,11 +734,15 @@ class Fluent2AreaChart extends StatelessWidget {
     label: semanticLabel,
     valueLabel: valueLabel,
     ground: ground,
+    style: style,
   );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<Fluent2ChartSeries>('series', series))
       ..add(IterableProperty<String>('labels', labels))
@@ -740,6 +793,7 @@ class Fluent2PieSlice {
 class Fluent2PieChart extends StatefulWidget {
   /// A donut of [slices].
   const Fluent2PieChart({
+    this.style,
     super.key,
     required this.slices,
     this.semanticLabel,
@@ -767,12 +821,25 @@ class Fluent2PieChart extends StatefulWidget {
   /// The colour it stands on; null is the surface.
   final Color? ground;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.charts]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
   State<Fluent2PieChart> createState() => _Fluent2PieChartState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<Fluent2PieSlice>('slices', slices))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
@@ -797,7 +864,12 @@ class _Fluent2PieChartState extends State<Fluent2PieChart> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [widget.style, context.fluent2Theme.components.charts],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final parts = _parts(Fluent2Localizations.of(context).other);
     final colors = [
@@ -849,7 +921,7 @@ class _Fluent2PieChartState extends State<Fluent2PieChart> {
                 SizedBox.square(
                   dimension: math.max(
                     0,
-                    (widget.size - 2 * (widget.thickness + Fluent2Spacing.xs)) /
+                    (widget.size - 2 * (widget.thickness + t.spacing.xs)) /
                         math.sqrt2,
                   ),
                   child: FittedBox(
@@ -860,7 +932,7 @@ class _Fluent2PieChartState extends State<Fluent2PieChart> {
                             children: [
                               Text(
                                 _text(parts[at]),
-                                style: t.subtitle2.tabular,
+                                style: t.subtitle2.figuresIn(t),
                               ),
                               Text(
                                 parts[at].label,
@@ -882,11 +954,11 @@ class _Fluent2PieChartState extends State<Fluent2PieChart> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Fluent2Spacing.xs,
+        spacing: t.spacing.xs,
         children: [
           for (final (i, s) in parts.indexed)
             Row(
-              spacing: Fluent2Spacing.s,
+              spacing: t.spacing.s,
               children: [
                 _Swatch(colors[i]),
                 Expanded(
@@ -897,7 +969,7 @@ class _Fluent2PieChartState extends State<Fluent2PieChart> {
                     style: t.caption1.c(t.textSecondary),
                   ),
                 ),
-                Text(_text(s), style: t.caption1.tabular),
+                Text(_text(s), style: t.caption1.figuresIn(t)),
               ],
             ),
         ],
@@ -916,7 +988,7 @@ class _Fluent2PieChartState extends State<Fluent2PieChart> {
           return Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Fluent2Spacing.m,
+            spacing: t.spacing.m,
             children: [
               Center(child: donut),
               legend,
@@ -924,7 +996,7 @@ class _Fluent2PieChartState extends State<Fluent2PieChart> {
           );
         }
         return Row(
-          spacing: Fluent2Spacing.xl,
+          spacing: t.spacing.xl,
           children: [
             donut,
             Expanded(child: legend),

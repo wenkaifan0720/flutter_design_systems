@@ -3,7 +3,6 @@
 /// its four registers; and the press feedback a composed surface borrows.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -20,10 +19,10 @@ Widget kitButtonDemo(Brightness brightness) => kitScreen(
           kitRow([
             for (final variant in MinimalButtonVariant.values)
               MinimalButton(
-                _label(variant),
                 variant: variant,
                 size: size,
                 onPressed: () {},
+                child: Text(_label(variant)),
               ),
           ]),
         ],
@@ -32,18 +31,22 @@ Widget kitButtonDemo(Brightness brightness) => kitScreen(
       'With a glyph',
       children: [
         kitRow([
-          MinimalButton('New habit', icon: LucideIcons.plus, onPressed: () {}),
           MinimalButton(
-            'Filter',
-            icon: LucideIcons.listFilter,
-            variant: MinimalButtonVariant.secondary,
+            icon: Icon(LucideIcons.plus),
             onPressed: () {},
+            child: Text('New habit'),
           ),
           MinimalButton(
-            'Export',
-            icon: LucideIcons.download,
+            icon: Icon(LucideIcons.listFilter),
+            variant: MinimalButtonVariant.secondary,
+            onPressed: () {},
+            child: Text('Filter'),
+          ),
+          MinimalButton(
+            icon: Icon(LucideIcons.download),
             variant: MinimalButtonVariant.ghost,
             onPressed: () {},
+            child: Text('Export'),
           ),
         ]),
       ],
@@ -53,14 +56,18 @@ Widget kitButtonDemo(Brightness brightness) => kitScreen(
       children: [
         kitRow([
           for (final variant in MinimalButtonVariant.values)
-            MinimalButton(_label(variant), variant: variant),
+            MinimalButton(variant: variant, child: Text(_label(variant))),
         ]),
       ],
     ),
     kitSection(
       'Expanded',
       children: [
-        MinimalButton('Create habit', expand: true, onPressed: () {}),
+        MinimalButton(
+          expand: true,
+          onPressed: () {},
+          child: Text('Create habit'),
+        ),
         kitNote(
           'It spans a phone\'s column; from a tablet up it stops at '
           '320 px, on its start.',
@@ -108,9 +115,11 @@ Widget _iconButtons({
 }) => kitRow([
   for (final variant in MinimalIconButtonVariant.values)
     MinimalIconButton(
-      variant == MinimalIconButtonVariant.primary
-          ? LucideIcons.plus
-          : LucideIcons.search,
+      Icon(
+        variant == MinimalIconButtonVariant.primary
+            ? LucideIcons.plus
+            : LucideIcons.search,
+      ),
       semanticLabel: variant == MinimalIconButtonVariant.primary
           ? 'New habit'
           : 'Search',
@@ -159,7 +168,7 @@ class _PressableTileState extends State<_PressableTile> {
             MinimalStatusIcon(
               _done ? MinimalTaskStatus.done : MinimalTaskStatus.todo,
             ),
-            const MinimalGap(10),
+            const SizedBox.square(dimension: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -200,7 +209,7 @@ class _FavouriteState extends State<_Favourite> {
   ];
 
   Widget _star(int i) => MinimalIconButton(
-    LucideIcons.star,
+    Icon(LucideIcons.star),
     semanticLabel: 'Favourite',
     variant: _variants[i ~/ 2],
     selected: _on[i],
@@ -232,10 +241,10 @@ class _FavouriteState extends State<_Favourite> {
 
 /// The one thing to act on, full width at the large size.
 Widget kitSpecimenButtonPrimaryLarge() => MinimalButton(
-  'Create habit',
   size: MinimalButtonSize.large,
   expand: true,
   onPressed: () {},
+  child: Text('Create habit'),
 );
 
 /// The bordered neutral beside it, with a leading glyph.
@@ -243,10 +252,10 @@ Widget kitSpecimenButtonSecondary() => Row(
   mainAxisAlignment: MainAxisAlignment.center,
   children: [
     MinimalButton(
-      'Filter',
-      icon: LucideIcons.listFilter,
+      icon: Icon(LucideIcons.listFilter),
       variant: MinimalButtonVariant.secondary,
       onPressed: () {},
+      child: Text('Filter'),
     ),
   ],
 );
@@ -256,10 +265,10 @@ Widget kitSpecimenButtonGhostSmall() => Row(
   mainAxisAlignment: MainAxisAlignment.center,
   children: [
     MinimalButton(
-      'Skip today',
       variant: MinimalButtonVariant.ghost,
       size: MinimalButtonSize.small,
       onPressed: () {},
+      child: Text('Skip today'),
     ),
   ],
 );
@@ -269,10 +278,10 @@ Widget kitSpecimenButtonDanger() => Row(
   mainAxisAlignment: MainAxisAlignment.center,
   children: [
     MinimalButton(
-      'Delete habit',
-      icon: LucideIcons.trash2,
+      icon: Icon(LucideIcons.trash2),
       variant: MinimalButtonVariant.destructive,
       onPressed: () {},
+      child: Text('Delete habit'),
     ),
   ],
 );
@@ -282,14 +291,14 @@ Widget kitSpecimenIconButtonOutline() => Row(
   mainAxisAlignment: MainAxisAlignment.center,
   children: [
     MinimalIconButton(
-      LucideIcons.search,
+      Icon(LucideIcons.search),
       semanticLabel: 'Search',
       variant: MinimalIconButtonVariant.outline,
       onPressed: () {},
     ),
-    const MinimalGap(MinimalSpacing.s8),
+    const SizedBox.square(dimension: MinimalSpacing.s8),
     MinimalIconButton(
-      LucideIcons.slidersHorizontal,
+      Icon(LucideIcons.slidersHorizontal),
       semanticLabel: 'Filters',
       variant: MinimalIconButtonVariant.outline,
       onPressed: () {},
@@ -302,7 +311,7 @@ Widget kitSpecimenIconButtonSolid() => Row(
   mainAxisAlignment: MainAxisAlignment.center,
   children: [
     MinimalIconButton(
-      LucideIcons.plus,
+      Icon(LucideIcons.plus),
       semanticLabel: 'New habit',
       variant: MinimalIconButtonVariant.primary,
       onPressed: () {},
@@ -315,15 +324,15 @@ Widget kitSpecimenIconButtonGhost() => Row(
   mainAxisAlignment: MainAxisAlignment.center,
   children: [
     MinimalIconButton(
-      LucideIcons.star,
+      Icon(LucideIcons.star),
       semanticLabel: 'Favourite',
       variant: MinimalIconButtonVariant.ghost,
       selected: true,
       onPressed: () {},
     ),
-    const MinimalGap(MinimalSpacing.s8),
+    const SizedBox.square(dimension: MinimalSpacing.s8),
     MinimalIconButton(
-      LucideIcons.ellipsis,
+      Icon(LucideIcons.ellipsis),
       semanticLabel: 'More',
       variant: MinimalIconButtonVariant.ghost,
       onPressed: () {},

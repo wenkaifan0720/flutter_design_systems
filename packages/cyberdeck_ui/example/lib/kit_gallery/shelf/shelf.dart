@@ -7,10 +7,6 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoLocalizations, DefaultCupertinoLocalizations;
-import 'package:flutter/foundation.dart' show SynchronousFuture;
-import 'package:material_ui/material_ui.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -24,6 +20,18 @@ import 'overview.dart';
 import 'settings.dart';
 
 export 'l10n.dart';
+
+/// The palettes Settings offers: Cyberdeck's own and one of an app's own.
+const List<RawNamedPalette> shelfPalettes = [
+  CyberdeckThemeData.defaultPalette,
+  kitOwnPalette,
+];
+
+/// The palette in [shelfPalettes] whose id is [id]; the first when none is.
+RawNamedPalette shelfPalette(String id) => shelfPalettes.firstWhere(
+  (p) => p.id == id,
+  orElse: () => shelfPalettes.first,
+);
 
 /// Shelf's places, in its navigation's order.
 enum ShelfPlace {
@@ -78,7 +86,7 @@ class ShelfPrefs extends ChangeNotifier {
                ? const Locale('ar')
                : const Locale('en')),
        direction = locale?.languageCode == 'ar' ? TextDirection.rtl : direction,
-       palette = palette ?? CyberdeckThemeData.presets.first;
+       palette = palette ?? CyberdeckThemeData.defaultPalette.id;
 
   /// Night or day; null: the platform's.
   Brightness? brightness;
@@ -89,7 +97,7 @@ class ShelfPrefs extends ChangeNotifier {
   /// The reading direction.
   TextDirection direction;
 
-  /// The palette's id, one of [CyberdeckThemeData.presets].
+  /// The palette's id: one of [shelfPalettes].
   String palette;
 
   /// Which decorative HUD layers are painted.
@@ -151,6 +159,7 @@ class ShelfApp extends StatefulWidget {
     this.textScale,
     this.parts = const [],
     this.initialPart,
+    this.theme,
   });
 
   /// The place it opens on.
@@ -162,7 +171,7 @@ class ShelfApp extends StatefulWidget {
   /// Night or day at first; null: the device's.
   final Brightness? initialBrightness;
 
-  /// The palette at first, one of [CyberdeckThemeData.presets].
+  /// The palette at first, one of [shelfPalettes]' ids.
   final String? initialPalette;
 
   /// The effects preset at first; defaults to [CyberdeckEffects.full].
@@ -175,8 +184,7 @@ class ShelfApp extends StatefulWidget {
   /// else `en`.
   final Locale? initialLocale;
 
-  /// Optional override for `MaterialApp.localizationsDelegates` (the standalone
-  /// package gallery passes `GlobalMaterialLocalizations.delegates` here).
+  /// The app's localizations, in place of Shelf's own words alone.
   final List<LocalizationsDelegate<Object?>>? localizationsDelegates;
 
   /// The words' scale.
@@ -187,6 +195,10 @@ class ShelfApp extends StatefulWidget {
 
   /// A part page to open over the Overview.
   final int? initialPart;
+
+  /// The theme by night and by day, in place of the palette's: a style
+  /// preset's.
+  final CyberdeckThemeData Function(Brightness brightness)? theme;
 
   @override
   State<ShelfApp> createState() => _ShelfAppState();
@@ -210,47 +222,29 @@ class _ShelfAppState extends State<ShelfApp> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _prefs,
-    builder: (context, _) => MaterialApp(
+    builder: (context, _) => CyberdeckApp(
       title: ShelfLocalizations.forLocale(_prefs.locale).appTitle,
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: cyberdeckPageTransitions,
-        ),
-      ),
+      theme: widget.theme?.call(Brightness.light),
+      darkTheme: widget.theme?.call(Brightness.dark),
+      palette: shelfPalette(_prefs.palette),
+      brightness: _prefs.brightness,
+      effects: _prefs.effects,
       locale: _prefs.locale,
       localizationsDelegates:
-          widget.localizationsDelegates ??
-          const [
-            ShelfLocalizations.delegate,
-            RawWidgetsLocalizations.delegate,
-            _ShelfMaterialFallbackDelegate(),
-            _ShelfCupertinoFallbackDelegate(),
-            _ShelfWidgetsFallbackDelegate(),
-          ],
+          widget.localizationsDelegates ?? const [ShelfLocalizations.delegate],
       supportedLocales: const [
         ...ShelfLocalizations.supportedLocales,
         Locale('en', 'GB'),
       ],
       builder: (context, child) {
-        final media = MediaQuery.of(context);
         final scale = widget.textScale;
-        final brightness = _prefs.brightness ?? media.platformBrightness;
-        Widget app = _PrefsScope(
-          prefs: _prefs,
-          child: AnimatedCyberdeckTheme(
-            data: CyberdeckThemeData.preset(
-              _prefs.palette,
-              brightness,
-              effects: _prefs.effects,
-            ),
-            child: CyberdeckToaster(child: child!),
-          ),
-        );
+        Widget app = _PrefsScope(prefs: _prefs, child: child!);
         app = Directionality(textDirection: _prefs.direction, child: app);
         if (scale != null) {
           app = MediaQuery(
-            data: media.copyWith(textScaler: TextScaler.linear(scale)),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(scale)),
             child: app,
           );
         }
@@ -358,7 +352,7 @@ class ShelfFrameState extends State<ShelfFrame> {
     var chosen = sortOrder;
     await showCyberdeckBottomSheet<void>(
       context: sheetContext,
-      title: l10n.sortBooks,
+      title: Text(l10n.sortBooks),
       builder: (context) => StatefulBuilder(
         builder: (context, setModal) => CyberdeckRadioGroup<String>(
           options: const ['title', 'author', 'progress'],
@@ -447,7 +441,7 @@ class ShelfFrameState extends State<ShelfFrame> {
     });
     unawaited(
       navigator.push(
-        MaterialPageRoute<void>(builder: (context) => BookPage(book: book)),
+        CyberdeckPageRoute<void>(builder: (context) => BookPage(book: book)),
       ),
     );
   }
@@ -459,7 +453,7 @@ class ShelfFrameState extends State<ShelfFrame> {
     if (navigator == null) return;
     unawaited(
       navigator.push(
-        MaterialPageRoute<void>(
+        CyberdeckPageRoute<void>(
           builder: (context) => KitGalleryScope(child: part.build(brightness)),
         ),
       ),
@@ -478,7 +472,7 @@ class ShelfFrameState extends State<ShelfFrame> {
         builder: (context, setModal) {
           final theme = context.cyberdeckTheme;
           return CyberdeckDialog(
-            title: l10n.updateProgress,
+            title: Text(l10n.updateProgress),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -563,7 +557,7 @@ class ShelfFrameState extends State<ShelfFrame> {
       }
       _booksVersion++;
     });
-    showCyberdeckToast(context, l10n.updatedToast(l10n.bookTitle(book)));
+    showCyberdeckToast(context, Text(l10n.updatedToast(l10n.bookTitle(book))));
   }
 
   /// Asks whether to delete [book]; a yes takes it off the shelf, pops its
@@ -578,8 +572,8 @@ class ShelfFrameState extends State<ShelfFrame> {
     final yes = await showCyberdeckDialog<bool>(
       context: context,
       builder: (context) => CyberdeckDialog(
-        title: l10n.deleteDialogTitle(displayTitle),
-        isDestructive: true,
+        title: Text(l10n.deleteDialogTitle(displayTitle)),
+        isDestructiveAction: true,
         content: Text(l10n.deleteDialogBody(book.notes)),
         actions: [
           CyberdeckButton(
@@ -616,8 +610,8 @@ class ShelfFrameState extends State<ShelfFrame> {
     });
     showCyberdeckToast(
       context,
-      l10n.deletedToast(l10n.bookTitle(book)),
-      actionLabel: l10n.undo,
+      Text(l10n.deletedToast(l10n.bookTitle(book))),
+      actionLabel: Text(l10n.undo),
       duration: null,
       onAction: () => setState(() {
         final insertAt = math.max(0, math.min(at, books.length));
@@ -668,26 +662,32 @@ class ShelfFrameState extends State<ShelfFrame> {
           child: CyberdeckStatusStrip(
             items: [
               CyberdeckReadout(
-                label: l10n.readoutBooks,
-                value: l10n.code(books.length),
+                label: Text(l10n.readoutBooks),
+                value: Text(l10n.code(books.length)),
               ),
               CyberdeckReadout(
-                label: l10n.readoutBuild,
-                value: l10n.digits('0.1'),
+                label: Text(l10n.readoutBuild),
+                value: Text(l10n.digits('0.1')),
               ),
             ],
           ),
         ),
         destinations: [
           CyberdeckDestination(
-            icon: LucideIcons.layoutGrid,
-            label: l10n.navDeck,
+            icon: Icon(LucideIcons.layoutGrid),
+            label: Text(l10n.navDeck),
           ),
-          CyberdeckDestination(icon: LucideIcons.library, label: l10n.navBooks),
-          CyberdeckDestination(icon: LucideIcons.plus, label: l10n.navAdd),
           CyberdeckDestination(
-            icon: LucideIcons.settings,
-            label: l10n.navSettings,
+            icon: Icon(LucideIcons.library),
+            label: Text(l10n.navBooks),
+          ),
+          CyberdeckDestination(
+            icon: Icon(LucideIcons.plus),
+            label: Text(l10n.navAdd),
+          ),
+          CyberdeckDestination(
+            icon: Icon(LucideIcons.settings),
+            label: Text(l10n.navSettings),
           ),
         ],
         selectedIndex: _place.index,
@@ -750,8 +750,11 @@ class ShelfPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CyberdeckScreen(
     topBar: CyberdeckAppBar(
-      title: title,
-      subtitle: subtitle,
+      title: Text(title),
+      subtitle: switch (subtitle) {
+        final words? => Text(words),
+        null => null,
+      },
       readouts: readouts,
       onBack: onBack,
       backLabel:
@@ -765,60 +768,4 @@ class ShelfPage extends StatelessWidget {
       children: children,
     ),
   );
-}
-
-class _ShelfMaterialFallbackDelegate
-    extends LocalizationsDelegate<MaterialLocalizations> {
-  const _ShelfMaterialFallbackDelegate();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<MaterialLocalizations> load(Locale locale) =>
-      DefaultMaterialLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_ShelfMaterialFallbackDelegate old) => false;
-}
-
-class _ShelfCupertinoFallbackDelegate
-    extends LocalizationsDelegate<CupertinoLocalizations> {
-  const _ShelfCupertinoFallbackDelegate();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<CupertinoLocalizations> load(Locale locale) =>
-      DefaultCupertinoLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_ShelfCupertinoFallbackDelegate old) => false;
-}
-
-class _ShelfWidgetsFallbackDelegate
-    extends LocalizationsDelegate<WidgetsLocalizations> {
-  const _ShelfWidgetsFallbackDelegate();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<WidgetsLocalizations> load(Locale locale) =>
-      SynchronousFuture<WidgetsLocalizations>(
-        _ShelfWidgetsLocalizations(
-          locale.languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
-        ),
-      );
-
-  @override
-  bool shouldReload(_ShelfWidgetsFallbackDelegate old) => false;
-}
-
-class _ShelfWidgetsLocalizations extends DefaultWidgetsLocalizations {
-  const _ShelfWidgetsLocalizations(this.textDirection);
-
-  @override
-  final TextDirection textDirection;
 }

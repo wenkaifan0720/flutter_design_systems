@@ -1,9 +1,10 @@
 // The host moves to a new theme as MaterialApp does: day to night (or one
 // palette to another) eases through the colours between, and under Reduce
 // Motion it changes at once.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
+
+import 'palette_fixtures.dart';
 
 Color? _page;
 
@@ -24,8 +25,8 @@ Widget _app(Brightness b, {bool still = false}) => MediaQuery(
 );
 
 void main() {
-  final day = GlossThemeData.preset('jade', Brightness.light).colors.page;
-  final night = GlossThemeData.preset('jade', Brightness.dark).colors.page;
+  final day = testTheme('jade', Brightness.light).colors.page;
+  final night = testTheme('jade', Brightness.dark).colors.page;
 
   testWidgets('day to night eases through the colours between', (t) async {
     await t.pumpWidget(_app(Brightness.light));

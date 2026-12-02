@@ -15,6 +15,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
 
 void _noop() {}
@@ -43,14 +46,14 @@ NestedPart _n(String name, Widget Function() build, {int tabs = 1}) =>
 Widget _w(double width, Widget child) => SizedBox(width: width, child: child);
 
 const _three = <FrostedButtonSegment<String>>[
-  FrostedButtonSegment('d', 'Day'),
-  FrostedButtonSegment('w', 'Week'),
-  FrostedButtonSegment('m', 'Month'),
+  FrostedButtonSegment('d', Text('Day')),
+  FrostedButtonSegment('w', Text('Week')),
+  FrostedButtonSegment('m', Text('Month')),
 ];
 
 const _sizes = <FrostedSelectOption<String>>[
-  FrostedSelectOption('s', 'Small'),
-  FrostedSelectOption('m', 'Medium'),
+  FrostedSelectOption('s', Text('Small')),
+  FrostedSelectOption('m', Text('Medium')),
 ];
 
 /// The parts polish3 §2 names, in Frosted's widgets.
@@ -83,20 +86,20 @@ final List<NestedPart> nestedParts = [
     _n(
       'Button · ${glass ? 'glass' : 'ink'}',
       () => glass
-          ? const FrostedButton.glass('Book', onPressed: _noop)
-          : const FrostedButton('Book', onPressed: _noop),
+          ? const FrostedButton.glass(onPressed: _noop, child: Text('Book'))
+          : const FrostedButton(onPressed: _noop, child: Text('Book')),
     ),
   _n(
     'Icon button',
     () => const FrostedIconButton(
-      FrostedGlyphs.add,
+      Icon(FrostedGlyphs.add),
       semanticLabel: 'Add',
       onPressed: _noop,
     ),
   ),
   _n(
     'Chip',
-    () => const FrostedChip('Vegan', onPressed: _noop, selected: true),
+    () => const FrostedChip(Text('Vegan'), onPressed: _noop, selected: true),
   ),
   _n(
     'Checkbox',
@@ -111,7 +114,10 @@ final List<NestedPart> nestedParts = [
     () => const FrostedRadioGroup<String>(
       labelText: 'Plan',
       value: 'a',
-      options: [FrostedRadio('a', 'Monthly'), FrostedRadio('b', 'Yearly')],
+      options: [
+        FrostedRadio('a', Text('Monthly')),
+        FrostedRadio('b', Text('Yearly')),
+      ],
       onChanged: _drop,
     ),
   ),
@@ -146,7 +152,7 @@ final List<NestedPart> nestedParts = [
       () => _w(
         320,
         FrostedTabBar(
-          tabs: const ['Day', 'Week', 'Month'],
+          tabs: const [Text('Day'), Text('Week'), Text('Month')],
           selectedIndex: i,
           onChanged: _drop,
         ),
@@ -157,7 +163,11 @@ final List<NestedPart> nestedParts = [
       'Step progress · $place',
       () => _w(
         320,
-        FrostedStepProgress(count: 3, currentStep: i, name: 'Details'),
+        FrostedStepProgress(
+          count: 3,
+          currentStep: i,
+          name: const Text('Details'),
+        ),
       ),
       tabs: 0,
     ),
@@ -177,8 +187,8 @@ final List<NestedPart> nestedParts = [
       240,
       const FrostedMenu<String>(
         items: [
-          FrostedMenuItem('rename', 'Rename'),
-          FrostedMenuItem('share', 'Share'),
+          FrostedMenuItem('rename', Text('Rename')),
+          FrostedMenuItem('share', Text('Share')),
         ],
         onSelected: _drop,
       ),
@@ -192,9 +202,9 @@ final List<NestedPart> nestedParts = [
         320,
         const FrostedSettingsGroup(
           children: [
-            FrostedValueRow(title: 'Wi-Fi', onPressed: _noop),
-            FrostedValueRow(title: 'Bluetooth', onPressed: _noop),
-            FrostedValueRow(title: 'Battery', onPressed: _noop),
+            FrostedValueRow(title: Text('Wi-Fi'), onPressed: _noop),
+            FrostedValueRow(title: Text('Bluetooth'), onPressed: _noop),
+            FrostedValueRow(title: Text('Battery'), onPressed: _noop),
           ],
         ),
       ),
@@ -226,10 +236,10 @@ final List<NestedPart> nestedParts = [
     () => _w(
       340,
       const FrostedDialog(
-        title: 'Discard draft?',
-        message: 'Your words go with it.',
-        confirmLabel: 'Discard',
-        cancelLabel: 'Keep',
+        title: Text('Discard draft?'),
+        message: Text('Your words go with it.'),
+        confirmLabel: Text('Discard'),
+        cancelLabel: Text('Keep'),
         onConfirm: _noop,
         onCancel: _noop,
       ),
@@ -253,7 +263,7 @@ Future<void> pumpNested(
   NestedSetting setting, {
   Brightness brightness = Brightness.light,
 }) async {
-  final theme = FrostedThemeData.preset('opal', brightness);
+  final theme = testTheme('opal', brightness);
   await tester.pumpWidget(SizedBox(key: ValueKey('${part.name} gap')));
   await tester.pumpWidget(
     MaterialApp(

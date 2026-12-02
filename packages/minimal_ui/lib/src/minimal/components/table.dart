@@ -1,14 +1,19 @@
+import '../helpers/slots.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/cap_label.dart';
-import '../internal/column_plan.dart';
-import '../internal/controls.dart';
-import '../internal/edge_fade.dart';
+import '../component_themes.dart';
+import '../glyphs.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/column_plan.dart';
+import '../helpers/controls.dart';
+import '../helpers/edge_fade.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'pressable.dart';
@@ -140,10 +145,14 @@ class MinimalCell {
   final bool badge;
 }
 
+/// How strong a faded row prints: faint, its quietest words still at 2.6:1
+/// on the page by day and by night (at half strength they read under 2:1).
+const double _faded = 0.7;
+
 /// One row of a [MinimalTable]: its cells, one per column, and its state.
 ///
-/// [faded] is the settled row that stays for reference (picked up, closed)
-/// at half strength; [selected] is the row the page is acting on, on the
+/// [faded] is the settled row that stays for reference (picked up, closed),
+/// drawn fainter with its quietest words still read; [selected] is the row the page is acting on, on the
 /// selection fill. [onPressed] overrides
 /// the table's [MinimalTable.onRowPressed] for this row.
 ///
@@ -221,6 +230,7 @@ class MinimalTable extends StatelessWidget {
     this.onSort,
     this.emptyLabel,
     this.minWidth,
+    this.style,
   }) : _sliver = false;
 
   /// The table as a sliver, for a `CustomScrollView`: its header pins while
@@ -236,6 +246,7 @@ class MinimalTable extends StatelessWidget {
     this.onSort,
     this.emptyLabel,
     this.minWidth,
+    this.style,
   }) : _sliver = true;
 
   /// The columns, start to end.
@@ -258,13 +269,26 @@ class MinimalTable extends StatelessWidget {
   final void Function(int column, bool ascending)? onSort;
 
   /// The quiet line a table with no rows prints under its header.
-  final String? emptyLabel;
+  final Widget? emptyLabel;
 
   /// The narrowest the table lays out before it scrolls sideways. It is
   /// never less than the columns need uncut: each fixed column's content
   /// (all of a widget column's width), each shared column's words up to
   /// 72 px and its badges whole, 8 px between columns.
   final double? minWidth;
+
+  /// The table's style, over `components.table`. For each row's state
+  /// (`selected`), `fill` is the row's face (the selection wash when
+  /// selected, none otherwise); `side` (or `edge`) is the rules between the
+  /// rows and round the header band; `shape`, `borderRadius` and `corners`
+  /// outline a row's face and the sortable headers' press wash; `padding` is
+  /// the inset at either end of a row and the cells' room above and below;
+  /// `minimumSize`, `maximumSize` and `fixedSize` hold a row's height (the
+  /// header band keeps its 30 px); `foreground` inks the plain cells (an id,
+  /// a figure or a toned cell keeps its ink) and `textStyle` merges over
+  /// every text cell's type, measured as drawn. `iconSize` sizes the sorted
+  /// column's arrow. The header keeps its register.
+  final MinimalStyle? style;
 
   final bool _sliver;
 
@@ -278,7 +302,7 @@ class MinimalTable extends StatelessWidget {
   /// to its content. A widget cell is not measured, so a column with one
   /// keeps its width. A shared column wants its widest words, and is cut to
   /// no less than 72 px of them and never into a badge.
-  List<MinimalPlanColumn> _plan(BuildContext context) {
+  List<MinimalPlanColumn> _plan(BuildContext context, RawStyleOf so) {
     final t = context.minimalTheme;
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
@@ -313,7 +337,7 @@ class MinimalTable extends StatelessWidget {
       var words =
           measure(column.label.toUpperCase(), _headerType(t)) +
           (column.sortable
-              ? _TableMetrics.sortGap + _TableMetrics.sortGlyph
+              ? _TableMetrics.sortGap + (so.iconSize ?? _TableMetrics.sortGlyph)
               : 0);
       var badges = 0.0;
       var widgets = false;
@@ -332,7 +356,10 @@ class MinimalTable extends StatelessWidget {
                   2 * t.hairline,
             );
           case MinimalCell(:final text?):
-            words = math.max(words, measure(text, _cellStyle(t, column, cell)));
+            words = math.max(
+              words,
+              measure(text, _cellStyle(t, column, cell, so)),
+            );
         }
       }
       final content = math.max(words, badges);
@@ -374,8 +401,17 @@ class MinimalTable extends StatelessWidget {
       rows.every((row) => row.cells.length == columns.length),
       'every MinimalTableRow has one cell per MinimalColumn',
     );
-    final plan = _plan(context);
-    const insets = 2 * _TableMetrics.inset;
+    final t = context.minimalTheme;
+    final styles = [style, t.components.table];
+    final so = RawStyleOf(styles, const {});
+    final inset =
+        so.paddingIn(context) ??
+        const EdgeInsets.symmetric(
+          horizontal: _TableMetrics.inset,
+          vertical: _TableMetrics.cellPad,
+        );
+    final plan = _plan(context, so);
+    final insets = inset.horizontal;
     // The width it scrolls at: the least that cuts nothing that must stay
     // whole, or [minWidth].
     final need = math.max(minWidth ?? 0, minimalLeastExtent(plan) + insets);
@@ -387,18 +423,24 @@ class MinimalTable extends StatelessWidget {
     Widget headerAt(_Layout layout) => _HeaderRow(
       columns: columns,
       layout: layout,
+      styles: [style, t.components.table],
       sortColumn: sortColumn,
       sortAscending: sortAscending,
       onSort: onSort,
     );
     List<Widget> bodyAt(_Layout layout) => [
       if (rows.isEmpty)
-        _EmptyRow(label: emptyLabel ?? MinimalLocalizations.of(context).noRows)
+        _EmptyRow(
+          label: emptyLabel ?? Text(MinimalLocalizations.of(context).noRows),
+          layout: layout,
+          styles: [style, t.components.table],
+        )
       else
         for (final (i, row) in rows.indexed)
           _BodyRow(
             columns: columns,
             layout: layout,
+            styles: [style, t.components.table],
             row: row,
             last: i == rows.length - 1,
             onPressed:
@@ -409,6 +451,7 @@ class MinimalTable extends StatelessWidget {
     _Layout layoutAt(double width) => (
       plan: minimalPlanColumns(plan, width - insets),
       fill: fill < 0 ? null : fill,
+      inset: inset,
     );
 
     final sorts = onSort != null && columns.any((c) => c.sortable);
@@ -542,8 +585,17 @@ class MinimalTable extends StatelessWidget {
           onSort,
         ),
       )
-      ..add(StringProperty('emptyLabel', emptyLabel, defaultValue: null))
-      ..add(DoubleProperty('minWidth', minWidth, defaultValue: null));
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'emptyLabel',
+          emptyLabel,
+          defaultValue: null,
+        ),
+      )
+      ..add(DoubleProperty('minWidth', minWidth, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -559,22 +611,24 @@ TextStyle _cellStyle(
   MinimalThemeData t,
   MinimalColumn column,
   MinimalCell cell,
+  RawStyleOf so,
 ) {
   final mono = column.numeric || column.mono;
   final tone = cell.tone;
-  final style = (mono ? t.mono : t.bodySmall).c(
+  final style = so.text(
+    mono ? t.mono : t.bodySmall,
     tone != null
         ? t.tone(tone).foreground
         : mono && !cell.strong
         ? t.mutedForeground
-        : t.foreground,
+        : so.foreground ?? t.foreground,
   );
   return cell.strong ? style.medium : style;
 }
 
 /// The table's columns laid out for one width: the plan's widths and gaps,
 /// and the column (the last shared one) that takes what rounding leaves.
-typedef _Layout = ({MinimalColumnPlan plan, int? fill});
+typedef _Layout = ({MinimalColumnPlan plan, int? fill, EdgeInsets inset});
 
 /// Lays [cells] out on the table's grid: each column at its planned width,
 /// the planned gaps between, the inset at both ends. Cells are centred on
@@ -585,7 +639,10 @@ Widget _grid(_Layout layout, List<Widget> cells, {bool lend = false}) {
   final n = cells.length;
   (double, double) side(int i) => lend ? _lent(layout, i, n) : (0.0, 0.0);
   return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: _TableMetrics.inset),
+    padding: EdgeInsets.only(
+      left: layout.inset.left,
+      right: layout.inset.right,
+    ),
     child: Row(
       children: [
         for (final (i, cell) in cells.indexed) ...[
@@ -622,10 +679,12 @@ class _HeaderRow extends StatelessWidget {
     required this.sortColumn,
     required this.sortAscending,
     required this.onSort,
+    required this.styles,
   });
 
   final List<MinimalColumn> columns;
   final _Layout layout;
+  final List<MinimalStyle?> styles;
   final int? sortColumn;
   final bool sortAscending;
   final void Function(int column, bool ascending)? onSort;
@@ -638,7 +697,13 @@ class _HeaderRow extends StatelessWidget {
     // On a sideways table's ground the ground draws the band and its rules
     // across the frame; the row keeps the rules' room.
     final grounded = MinimalTableGround.of(context);
-    final rule = grounded ? t.rule.copyWith(color: _clear) : t.rule;
+    final so = RawStyleOf(styles, const {});
+    final own = so.rule(t.rule);
+    final rule = grounded ? own.copyWith(color: _clear) : own;
+    final wash =
+        so.shape != null || so.borderRadius != null || so.corners != null
+        ? so.outline(t, RawCorner.extraSmall)
+        : t.shapes.mark;
     final band = Container(
       // A band whose headers sort stands at least the tap floor.
       constraints: BoxConstraints(
@@ -659,6 +724,8 @@ class _HeaderRow extends StatelessWidget {
             type: type,
             active: sortColumn == i,
             ascending: sortAscending,
+            shape: wash,
+            glyphSize: so.iconSize ?? _TableMetrics.sortGlyph,
             onPressed: column.sortable && onSort != null
                 ? () => onSort(i, sortColumn == i ? !sortAscending : true)
                 : null,
@@ -669,8 +736,8 @@ class _HeaderRow extends StatelessWidget {
     return MinimalTableGroundRow(
       header: true,
       fill: t.muted,
-      top: t.rule,
-      bottom: t.rule,
+      top: own,
+      bottom: own,
       child: band,
     );
   }
@@ -687,9 +754,13 @@ class _HeaderCell extends StatelessWidget {
     required this.active,
     required this.ascending,
     required this.onPressed,
+    required this.shape,
+    required this.glyphSize,
   });
 
   final MinimalColumn column;
+  final OutlinedBorder shape;
+  final double glyphSize;
 
   /// The gaps' halves at its start and end the cell takes ([_lent]).
   final (double, double) lent;
@@ -717,13 +788,13 @@ class _HeaderCell extends StatelessWidget {
     // after its label; an idle sortable header prints its label alone (a
     // touch screen has no hover to reveal a glyph with).
     final glyph = column.sortable && active
-        ? MinimalIcon(
-            ascending ? LucideIcons.arrowUp : LucideIcons.arrowDown,
-            size: _TableMetrics.sortGlyph,
+        ? MinimalGlyph(
+            ascending ? RawGlyph.sortAscending : RawGlyph.sortDescending,
+            size: glyphSize,
             color: t.mutedForeground,
           )
         : null;
-    const gap = MinimalGap(_TableMetrics.sortGap);
+    const gap = SizedBox.square(dimension: _TableMetrics.sortGap);
     final content = Padding(
       padding: EdgeInsetsDirectional.only(start: lent.$1, end: lent.$2),
       child: Row(
@@ -750,11 +821,14 @@ class _HeaderCell extends StatelessWidget {
     );
     return MinimalPressable(
       onPressed: onPressed,
-      shape: t.shapes.mark,
+      shape: shape,
       selected: active,
-      semanticLabel: active
-          ? '${column.label}, sorted ${ascending ? 'ascending' : 'descending'}'
-          : '${column.label}, sort',
+      semanticLabel:
+          '${column.label}, ${!active
+              ? MinimalLocalizations.of(context).sort
+              : ascending
+              ? MinimalLocalizations.of(context).sortedAscending
+              : MinimalLocalizations.of(context).sortedDescending}',
       child: ExcludeSemantics(child: cell),
     );
   }
@@ -790,6 +864,7 @@ class _BodyRow extends StatelessWidget {
     required this.layout,
     required this.row,
     required this.last,
+    required this.styles,
     this.onPressed,
   });
 
@@ -799,6 +874,7 @@ class _BodyRow extends StatelessWidget {
 
   /// The table's last row, drawn without the rule under it.
   final bool last;
+  final List<MinimalStyle?> styles;
   final VoidCallback? onPressed;
 
   @override
@@ -807,32 +883,43 @@ class _BodyRow extends StatelessWidget {
     // On a sideways table's ground the ground draws the wash and the rule
     // across the frame.
     final grounded = MinimalTableGround.of(context);
+    final so = RawStyleOf(styles, {if (row.selected) WidgetState.selected});
+    final fill = so.fill ?? (row.selected ? t.selection : null);
+    final rule = so.rule(t.rule);
+    final OutlinedBorder? face =
+        so.shape != null || so.borderRadius != null || so.corners != null
+        ? so.outline(t, RawCorner.none)
+        : null;
     Widget content = Container(
       // A row that opens stands at least the tap floor (40 at a finger).
-      constraints: BoxConstraints(
-        minHeight: math.max(
-          _TableMetrics.row,
-          onPressed == null ? 0 : minimalTapFloor(context),
+      constraints: so.faceBox(
+        BoxConstraints(
+          minHeight: math.max(
+            _TableMetrics.row,
+            onPressed == null ? 0 : minimalTapFloor(context),
+          ),
         ),
       ),
       alignment: AlignmentDirectional.centerStart,
       // The selected row is said by the selection's wash alone: the one
       // wash the look allows, and no bar of the accent beside it.
-      decoration: row.selected && !grounded
-          ? BoxDecoration(color: t.selection)
-          : null,
+      decoration: fill == null || grounded
+          ? null
+          : face == null
+          ? BoxDecoration(color: fill)
+          : minimalFrame(face, fill: fill),
       // The rule is painted over the row's foot, so the cells are centred
       // on the whole row, the rule's pixel with it. The last row has none:
       // the table's end, or its card's edge, divides it from what follows.
       foregroundDecoration: last || grounded
           ? null
-          : BoxDecoration(border: Border(bottom: t.rule)),
+          : BoxDecoration(border: Border(bottom: rule)),
       child: _grid(layout, [
         for (final (i, column) in columns.indexed)
-          _Cell(column: column, cell: row.cells[i]),
+          _Cell(column: column, cell: row.cells[i], layout: layout, so: so),
       ]),
     );
-    if (row.faded) content = Opacity(opacity: 0.5, child: content);
+    if (row.faded) content = Opacity(opacity: _faded, child: content);
     // A row with its own announcement says that instead of its cells.
     if (row.semanticLabel != null) content = ExcludeSemantics(child: content);
     final Widget pressed = onPressed == null
@@ -844,26 +931,34 @@ class _BodyRow extends StatelessWidget {
           )
         : MinimalPressable(
             onPressed: onPressed,
-            radius: 0,
+            radius: face == null ? 0 : null,
+            shape: face,
             selected: row.selected ? true : null,
             semanticLabel: row.semanticLabel,
             child: content,
           );
     if (!grounded) return pressed;
     return MinimalTableGroundRow(
-      fill: row.selected ? t.selection : null,
-      bottom: last ? BorderSide.none : t.rule,
-      opacity: row.faded ? 0.5 : 1,
+      fill: fill,
+      bottom: last ? BorderSide.none : rule,
+      opacity: row.faded ? _faded : 1,
       child: pressed,
     );
   }
 }
 
 class _Cell extends StatelessWidget {
-  const _Cell({required this.column, required this.cell});
+  const _Cell({
+    required this.column,
+    required this.cell,
+    required this.layout,
+    required this.so,
+  });
 
   final MinimalColumn column;
   final MinimalCell cell;
+  final _Layout layout;
+  final RawStyleOf so;
 
   @override
   Widget build(BuildContext context) {
@@ -878,17 +973,20 @@ class _Cell extends StatelessWidget {
       return Align(
         alignment: align,
         child: MinimalStatusBadge(
-          text ?? '',
+          Text(text ?? ''),
           tone: cell.tone ?? MinimalTone.neutral,
         ),
       );
     }
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: _TableMetrics.cellPad),
+      padding: EdgeInsets.only(
+        top: layout.inset.top,
+        bottom: layout.inset.bottom,
+      ),
       child: minimalCapLabel(
         Text(
           text ?? '',
-          style: _cellStyle(t, column, cell),
+          style: _cellStyle(t, column, cell, so),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           textAlign: column._end ? TextAlign.end : TextAlign.start,
@@ -899,18 +997,33 @@ class _Cell extends StatelessWidget {
 }
 
 class _EmptyRow extends StatelessWidget {
-  const _EmptyRow({required this.label});
+  const _EmptyRow({
+    required this.label,
+    required this.layout,
+    required this.styles,
+  });
 
-  final String label;
+  final Widget label;
+  final _Layout layout;
+  final List<MinimalStyle?> styles;
 
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final so = RawStyleOf(styles, const {});
     return Container(
-      constraints: const BoxConstraints(minHeight: _TableMetrics.row),
+      constraints: so.faceBox(
+        const BoxConstraints(minHeight: _TableMetrics.row),
+      ),
       alignment: AlignmentDirectional.centerStart,
-      padding: const EdgeInsets.symmetric(horizontal: _TableMetrics.inset),
-      child: Text(label, style: t.bodySmall.c(t.mutedForeground)),
+      padding: EdgeInsets.only(
+        left: layout.inset.left,
+        right: layout.inset.right,
+      ),
+      child: minimalWords(
+        label,
+        style: so.text(t.bodySmall, t.mutedForeground),
+      ),
     );
   }
 }

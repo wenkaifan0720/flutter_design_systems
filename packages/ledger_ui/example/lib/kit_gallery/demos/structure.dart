@@ -13,10 +13,10 @@
 /// stands at the width the source's board gives it.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../kit_format.dart';
 import '../kit.dart';
 
 Widget kitStructureDemo(Brightness brightness) => kitScreen(
@@ -97,14 +97,14 @@ Widget kitSpecimenHeads() => Column(
   crossAxisAlignment: CrossAxisAlignment.stretch,
   spacing: LedgerSpacing.s24,
   children: [
-    const LedgerHead('Accounts', note: 'Balance'),
+    const LedgerHead(Text('Accounts'), note: Text('Balance')),
     LedgerHead(
-      'Upcoming · 15 days',
-      note: 'All bills',
+      Text('Upcoming · 15 days'),
+      note: Text('All bills'),
       linkLabel: 'All bills',
       onTap: () {},
     ),
-    LedgerHead('Goals', note: '${kitGoals.length} active'),
+    LedgerHead(Text('Goals'), note: Text('${kitGoals.length} active')),
   ],
 );
 
@@ -112,8 +112,8 @@ Widget kitSpecimenHeads() => Column(
 Widget kitSpecimenHeroHead() => KitChosen<String>(
   kitRange,
   (range, choose) => LedgerHead.hero(
-    'Net worth',
-    footnote: '1',
+    Text('Net worth'),
+    footnote: Text('1'),
     trailing: LedgerSegmentedControl(
       options: kitRanges,
       value: range,
@@ -124,15 +124,15 @@ Widget kitSpecimenHeroHead() => KitChosen<String>(
 
 /// The net worth's change this month, under its figure.
 Widget kitSpecimenDelta() => LedgerDelta(
-  rise: LedgerFormat.money(kitNetWorthChange),
-  words: const ['this month'],
-  pill: const LedgerPill(kitNetWorthChangePct),
+  rise: Text(KitFormat.money(kitNetWorthChange)),
+  words: const [Text('this month')],
+  pill: const LedgerPill(Text(kitNetWorthChangePct)),
 );
 
 /// Home's accounts: each led by its glyph, its balance on the leader, its
 /// sub line under, then the double rule and the net worth they sum to.
 Widget kitSpecimenAccounts() => LedgerSection(
-  head: const LedgerHead('Accounts', note: 'Balance'),
+  head: const LedgerHead(Text('Accounts'), note: Text('Balance')),
   child: Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -141,12 +141,12 @@ Widget kitSpecimenAccounts() => LedgerSection(
         children: [
           for (final a in kitAccounts)
             LedgerRow(
-              leading: LedgerGlyph(a.icon),
-              title: a.name,
+              leading: LedgerGlyph(Icon(a.icon)),
+              title: Text(a.name),
               value: LedgerAmount(a.amount),
-              subtitle: a.subStart,
+              subtitle: Text(a.subStart),
               subtitleMonospace: a.subStartMono,
-              trailingSubtitle: a.subEnd.isEmpty ? null : a.subEnd,
+              trailingSubtitle: a.subEnd.isEmpty ? null : Text(a.subEnd),
               trailingSubtitleTone: a.subEndGreen
                   ? LedgerTone.moneyIn
                   : LedgerTone.plain,
@@ -154,7 +154,7 @@ Widget kitSpecimenAccounts() => LedgerSection(
             ),
         ],
       ),
-      const LedgerStatementTotal(title: 'Net worth', amount: kitNetWorth),
+      const LedgerStatementTotal(title: Text('Net worth'), amount: kitNetWorth),
     ],
   ),
 );
@@ -163,8 +163,8 @@ Widget kitSpecimenAccounts() => LedgerSection(
 /// note in the green.
 Widget kitSpecimenUpcoming() => LedgerSection(
   head: LedgerHead(
-    'Upcoming · 15 days',
-    note: 'All bills',
+    Text('Upcoming · 15 days'),
+    note: Text('All bills'),
     linkLabel: 'All bills',
     onTap: () {},
   ),
@@ -173,9 +173,9 @@ Widget kitSpecimenUpcoming() => LedgerSection(
       for (final b in kitUpcoming)
         LedgerRow(
           leading: LedgerDateTab(b.due),
-          title: b.name,
+          title: Text(b.name),
           value: LedgerAmount(b.amount),
-          subtitle: b.status,
+          subtitle: Text(b.status),
           subtitleTone: b.autopay ? LedgerTone.moneyIn : LedgerTone.plain,
           onTap: () {},
         ),
@@ -188,7 +188,7 @@ Widget kitSpecimenUpcoming() => LedgerSection(
 Widget kitSpecimenQuickActions() => LedgerQuickActions(
   actions: [
     for (final (icon, label) in kitActs)
-      LedgerQuickAction(icon, label, onTap: () {}),
+      LedgerQuickAction(Icon(icon), label, onTap: () {}),
   ],
 );
 
@@ -198,22 +198,22 @@ Widget kitSpecimenNotes() =>
 
 /// October's flag: the one category over its budget.
 Widget kitSpecimenFlag() => LedgerFlag(
-  '$kitOverName is **over by ${LedgerFormat.money(kitOverBy)}**',
+  Text('$kitOverName is **over by ${KitFormat.money(kitOverBy)}**'),
   onTap: () {},
 );
 
 /// Everyday's head: its glyph in the record's ring, the serif name, the
 /// account's kind and mask.
 Widget kitSpecimenRecordHead() => const LedgerRecordHead(
-  leading: LedgerGlyph(LucideIcons.wallet, size: LedgerGlyphSize.record),
-  name: 'Everyday',
-  subtitle: kitEverydaySub,
+  leading: LedgerGlyph(Icon(LucideIcons.wallet), size: LedgerGlyphSize.record),
+  name: Text('Everyday'),
+  subtitle: Text(kitEverydaySub),
 );
 
 /// Spending's month at a glance: left, against September, money in and
 /// the pace, two across on a phone, one under another in the margin.
 Widget kitSpecimenFacts() => LedgerSection(
-  head: const LedgerHead('The month', note: 'At a glance'),
+  head: const LedgerHead(Text('The month'), note: Text('At a glance')),
   child: LedgerFacts(facts: [for (final f in kitMonthFacts) kitFact(f)]),
 );
 
@@ -239,24 +239,28 @@ Widget kitSpecimenFactsPair() => LedgerFacts(
 
 /// Everyday's details, each on its leader; the masks in the mono.
 Widget kitSpecimenDetails() => LedgerSection(
-  head: const LedgerHead('Details', note: 'Checking'),
+  head: const LedgerHead(Text('Details'), note: Text('Checking')),
   child: Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       for (final (name, value) in kitEverydayDetails)
-        LedgerKeyValue(name, value, monospace: value.startsWith('··')),
+        LedgerKeyValue(
+          Text(name),
+          Text(value),
+          monospace: value.startsWith('··'),
+        ),
     ],
   ),
 );
 
 /// The register's rule where September begins, under October's days.
 Widget kitSpecimenMonthRule() =>
-    LedgerMonthRule(kitSpentByMonth[1].$1, note: 'Last month');
+    LedgerMonthRule(Text(kitSpentByMonth[1].$1), note: Text('Last month'));
 
 /// The link under a merchant's month beside its receipt:
 /// See all its visits, in the green capitals with the chevron.
 Widget kitSpecimenMoreLink() => Align(
   alignment: AlignmentDirectional.centerStart,
-  child: LedgerMoreLink('See all $kitVisitCount visits', onTap: () {}),
+  child: LedgerMoreLink(Text('See all $kitVisitCount visits'), onTap: () {}),
 );

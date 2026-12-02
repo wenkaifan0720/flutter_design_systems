@@ -1,5 +1,6 @@
 // Each name minimal_ui 0.5.0 renamed, used once; dart fix renames it (minimal_ui.dart.expect).
-import 'package:flutter/widgets.dart';
+// 2.0.0 takes label, hint, helper and error widgets on the text fields again, and a
+// style on the composer: their 0.5.0 renames run on 0.10 only.
 import 'package:minimal_ui/minimal_ui.dart';
 
 dynamic any;
@@ -36,30 +37,21 @@ void constructors() {
     helper: any,
     error: any,
   );
-  MinimalTextField(
-    onFocusChanged: any,
-    label: any,
-    hint: any,
-    helper: any,
-    error: any,
-  );
+  MinimalTextField(onFocusChanged: any);
   MinimalSearchField(onFocusChanged: any, hint: any);
   MinimalDisclosure(title: any, child: any, onChanged: any, leading: any);
   MinimalPageDots(count: any, selectedIndex: any, onChanged: any);
-  MinimalComposer(style: any, hint: any);
+  MinimalComposer(hint: any);
   MinimalFormField(child: any, help: any, label: any, error: any);
   MinimalRadioOption(value: any, label: any, description: any);
   MinimalMenuItem(any, destructive: any);
-  MinimalTextArea(label: any, hint: any, helper: any, error: any);
   MinimalInputGroup(label: any, hint: any, helper: any, error: any);
-  MinimalPasswordField(label: any, hint: any, helper: any, error: any);
   MinimalInputOtp(label: any, error: any);
   MinimalInputRow(label: any, hint: any, error: any);
   MinimalTimePicker(value: any, label: any);
-  MinimalSelect(value: any, options: any, label: any, prompt: any);
+  MinimalSelect(value: any, options: any, prompt: any);
   MinimalNumberField(value: any, min: any, max: any, label: any);
   MinimalCommand(actions: any, hint: any);
-  MinimalComposerAction(style: any);
 }
 
 Object? f0(MinimalToggleGroup w) => [w.onChanged, w.multiple, w.allowEmpty];
@@ -80,30 +72,21 @@ Object? f5(MinimalMultiSelect w) => [
   w.helper,
   w.error,
 ];
-Object? f6(MinimalTextField w) => [
-  w.onFocusChanged,
-  w.label,
-  w.hint,
-  w.helper,
-  w.error,
-];
+Object? f6(MinimalTextField w) => [w.onFocusChanged];
 Object? f7(MinimalSearchField w) => [w.onFocusChanged, w.hint];
 Object? f8(MinimalDisclosure w) => [w.onChanged, w.leading];
 Object? f9(MinimalPageDots w) => [w.count, w.selectedIndex, w.onChanged];
-Object? f10(MinimalComposer w) => [w.style, w.hint];
+Object? f10(MinimalComposer w) => [w.hint];
 Object? f11(MinimalFormField w) => [w.help, w.label, w.error];
 Object? f12(MinimalRadioOption w) => [w.description];
 Object? f13(MinimalMenuItem w) => [w.destructive];
-Object? f14(MinimalTextArea w) => [w.label, w.hint, w.helper, w.error];
 Object? f15(MinimalInputGroup w) => [w.label, w.hint, w.helper, w.error];
-Object? f16(MinimalPasswordField w) => [w.label, w.hint, w.helper, w.error];
 Object? f17(MinimalInputOtp w) => [w.label, w.error];
 Object? f18(MinimalInputRow w) => [w.label, w.hint, w.error];
 Object? f19(MinimalTimePicker w) => [w.label];
-Object? f20(MinimalSelect w) => [w.label, w.prompt];
+Object? f20(MinimalSelect w) => [w.prompt];
 Object? f21(MinimalNumberField w) => [w.label];
 Object? f22(MinimalCommand w) => [w.hint];
-Object? f23(MinimalComposerAction w) => [w.style];
 
 MinimalComposerStyle? v0 = MinimalComposerStyle.messages;
 MinimalTextTheme v1 = MinimalTextTheme.of(any);
@@ -155,3 +138,11 @@ Object? s15(MinimalScrollArea w) => w.label;
 Object? s16(MinimalResizable w) => w.label;
 Object? s17(MinimalRating w) => w.label;
 Object? s18(MinimalSegmentedButton w) => w.label;
+
+// minimal_ui 1.0.0: a form's callback after a good submit is onSubmitted, as
+// ui_core's RawForm names it.
+void form() {
+  MinimalForm(child: any, onSubmit: any);
+}
+
+Object? o0(MinimalForm w) => w.onSubmit;

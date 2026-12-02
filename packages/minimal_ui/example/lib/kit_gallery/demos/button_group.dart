@@ -2,7 +2,6 @@
 /// link's three uses.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -33,13 +32,13 @@ Widget kitButtonGroupDemo(Brightness brightness) => kitScreen(
           expand: true,
           items: [
             MinimalButtonGroupItem(
-              label: 'Previous',
-              icon: LucideIcons.chevronLeftDir,
+              label: Text('Previous'),
+              icon: Icon(LucideIcons.chevronLeftDir),
               onPressed: () {},
             ),
             MinimalButtonGroupItem(
-              label: 'Next',
-              icon: LucideIcons.chevronRightDir,
+              label: Text('Next'),
+              icon: Icon(LucideIcons.chevronRightDir),
               iconTrails: true,
               onPressed: () {},
             ),
@@ -58,13 +57,13 @@ Widget kitButtonGroupDemo(Brightness brightness) => kitScreen(
 Widget kitSpecimenButtonGroupRange() => MinimalButtonGroup(
   items: [
     MinimalButtonGroupItem(
-      icon: LucideIcons.chevronLeftDir,
+      icon: Icon(LucideIcons.chevronLeftDir),
       semanticLabel: 'Previous week',
       onPressed: () {},
     ),
-    MinimalButtonGroupItem(label: 'Today', onPressed: () {}),
+    MinimalButtonGroupItem(label: Text('Today'), onPressed: () {}),
     MinimalButtonGroupItem(
-      icon: LucideIcons.chevronRightDir,
+      icon: Icon(LucideIcons.chevronRightDir),
       semanticLabel: 'Next week',
       onPressed: () {},
     ),
@@ -76,22 +75,22 @@ Widget kitSpecimenButtonGroupRange() => MinimalButtonGroup(
 Widget kitSpecimenButtonGroupFormat() => MinimalButtonGroup(
   items: [
     MinimalButtonGroupItem(
-      icon: LucideIcons.undo2Dir,
+      icon: Icon(LucideIcons.undo2Dir),
       semanticLabel: 'Undo',
       onPressed: () {},
     ),
     MinimalButtonGroupItem(
-      icon: LucideIcons.redo2Dir,
+      icon: Icon(LucideIcons.redo2Dir),
       semanticLabel: 'Redo',
       onPressed: () {},
     ),
     MinimalButtonGroupItem(
-      icon: LucideIcons.copy,
+      icon: Icon(LucideIcons.copy),
       semanticLabel: 'Copy',
       onPressed: () {},
     ),
     MinimalButtonGroupItem(
-      icon: LucideIcons.link,
+      icon: Icon(LucideIcons.link),
       semanticLabel: 'Add a link',
       onPressed: () {},
     ),
@@ -112,13 +111,13 @@ Widget kitSpecimenLinkInline() => Builder(
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text('No account?', style: t.body.c(t.mutedForeground)),
-            MinimalLink('Create one', onPressed: () {}),
+            MinimalLink(Text('Create one'), onPressed: () {}),
           ],
         ),
-        const MinimalGap(MinimalSpacing.s12),
-        MinimalLink('Forgot password?', onPressed: () {}),
-        const MinimalGap(MinimalSpacing.s12),
-        MinimalLink('Terms of service', external: true, onPressed: () {}),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
+        MinimalLink(Text('Forgot password?'), onPressed: () {}),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
+        MinimalLink(Text('Terms of service'), external: true, onPressed: () {}),
       ],
     );
   },

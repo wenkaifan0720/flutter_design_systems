@@ -3,7 +3,6 @@
 // links in words.
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -129,25 +128,25 @@ class _IconButtons extends StatelessWidget {
         spacing: CivicSpacing.s8,
         children: [
           CivicIconButton(
-            icon: LucideIcons.menu,
+            icon: Icon(LucideIcons.menu),
             semanticLabel: 'Menu',
             onPressed: () {},
           ),
           CivicIconButton(
-            icon: LucideIcons.printer,
+            icon: Icon(LucideIcons.printer),
             semanticLabel: 'Print this page',
             onPressed: () {},
           ),
           KitFocused(
             builder: (c) => CivicIconButton(
-              icon: LucideIcons.x,
+              icon: Icon(LucideIcons.x),
               semanticLabel: 'Close',
               statesController: c,
               onPressed: () {},
             ),
           ),
           const CivicIconButton(
-            icon: LucideIcons.trash2,
+            icon: Icon(LucideIcons.trash2),
             semanticLabel: 'Remove',
             onPressed: null,
           ),

@@ -1,5 +1,4 @@
 // A grouped list's rows are parted by rules: between rows, never above the first, which the card's rim already closes.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
@@ -21,9 +20,12 @@ void main() {
         neumorphicApp(
           NeumorphicListSection(
             children: [
-              NeumorphicListTile(title: 'Stoner', onPressed: () {}),
-              const NeumorphicListTile(title: 'Pachinko'),
-              const NeumorphicKvRow('Author', 'Min Jin Lee'),
+              NeumorphicListTile(title: const Text('Stoner'), onPressed: () {}),
+              const NeumorphicListTile(title: Text('Pachinko')),
+              const NeumorphicKvRow(
+                label: Text('Author'),
+                value: Text('Min Jin Lee'),
+              ),
             ],
           ),
         ),
@@ -43,10 +45,10 @@ void main() {
     await tester.pumpWidget(
       neumorphicApp(
         const NeumorphicListSection(
-          label: 'Shelf',
+          label: Text('Shelf'),
           children: [
-            NeumorphicListTile(title: 'Stoner'),
-            NeumorphicListTile(title: 'Pachinko'),
+            NeumorphicListTile(title: Text('Stoner')),
+            NeumorphicListTile(title: Text('Pachinko')),
           ],
         ),
       ),

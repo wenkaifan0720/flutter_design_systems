@@ -12,13 +12,13 @@ import 'token_types.g.dart';
 /// Compose's `FabMediumTokens`.
 abstract final class FabMediumTokens {
   /// md.comp.fab.medium.container.height
-  static const Dp containerHeight = Dp(80.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(80.0);
 
   /// md.comp.fab.medium.container.width
-  static const Dp containerWidth = Dp(80.0);
+  static const ExpressiveDp containerWidth = ExpressiveDp(80.0);
 
   /// md.comp.fab.medium.icon.size
-  static const Dp iconSize = Dp(28.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(28.0);
 
   /// md.comp.fab.medium.container.shape — commented out in the jar; completed
   /// from the DB (fill.yaml).

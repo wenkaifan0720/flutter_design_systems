@@ -9,7 +9,7 @@ void main() {
   const content = Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      ApplianceSectionHeader('Delivery'),
+      ApplianceSectionHeader(Text('Delivery')),
       Text('Tuesday, between 8 and 10'),
     ],
   );

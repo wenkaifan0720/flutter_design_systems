@@ -5,16 +5,16 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/host.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/side_inset.dart';
+import '../parts/side_inset.dart';
 import '../theme.dart';
+import 'account.dart';
 import 'host.dart';
 import 'nav_bar.dart';
 import 'routes.dart';
-import 'account.dart';
 import 'sheet_page.dart';
 import 'side_bar.dart';
 
-export 'package:ui_core/host.dart' show PreviewPlatform, RoutePresentation;
+export 'package:ui_core/host.dart' show PreviewPlatform, RawRoutePresentation;
 export 'package:ui_core/host.dart' show PreviewDevice, PreviewPlatformDevice;
 
 /// How a previewed page stands in the app: as a nav root over the shell's
@@ -56,7 +56,6 @@ class FrostedPreview extends StatelessWidget {
     this.presentation = FrostedPresentation.root,
     this.tabs = const <FrostedNavItem>[],
     this.selectedIndex = 0,
-    this.action,
     this.brand,
     this.drawer = false,
     this.fullScreen = false,
@@ -86,9 +85,6 @@ class FrostedPreview extends StatelessWidget {
 
   /// The current tab, on a root.
   final int selectedIndex;
-
-  /// The shell's act, the ink pill in the bar's middle.
-  final ShellAction? action;
 
   /// The sidebar's wordmark at desktop width.
   final String? brand;
@@ -149,7 +145,6 @@ class FrostedPreview extends StatelessWidget {
           FrostedPresentation.root => _Root(
             tabs: tabs,
             activeIndex: selectedIndex,
-            action: action,
             brand: brand,
             location: location,
             child: child,
@@ -165,7 +160,6 @@ class FrostedPreview extends StatelessWidget {
             child: _Beside(
               tabs: tabs,
               activeIndex: selectedIndex,
-              action: action,
               brand: brand,
               location: location,
               child: child,
@@ -219,9 +213,6 @@ class FrostedPreview extends StatelessWidget {
         ),
       )
       ..add(IntProperty('selectedIndex', selectedIndex, defaultValue: 0))
-      ..add(
-        DiagnosticsProperty<ShellAction>('action', action, defaultValue: null),
-      )
       ..add(StringProperty('brand', brand, defaultValue: null))
       ..add(FlagProperty('drawer', value: drawer, ifTrue: 'drawer'))
       ..add(FlagProperty('fullScreen', value: fullScreen, ifTrue: 'fullScreen'))
@@ -251,7 +242,6 @@ class _Root extends StatelessWidget {
   const _Root({
     required this.tabs,
     required this.activeIndex,
-    required this.action,
     required this.brand,
     required this.location,
     required this.child,
@@ -259,7 +249,6 @@ class _Root extends StatelessWidget {
 
   final List<FrostedNavItem> tabs;
   final int activeIndex;
-  final ShellAction? action;
   final String? brand;
   final String? location;
   final Widget child;
@@ -267,14 +256,11 @@ class _Root extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (tabs.isEmpty) return child;
-    final media =
-        activeIndex < tabs.length &&
-        tabs[activeIndex].ground == ChromeGround.media;
+    final media = ChromeGround.of(context) == ChromeGround.media;
     if (FrostedBreakpoints.isWide(context)) {
       return _Beside(
         tabs: tabs,
         activeIndex: activeIndex,
-        action: action,
         brand: brand,
         location: location,
         child: child,
@@ -285,7 +271,6 @@ class _Root extends StatelessWidget {
     final Widget bottom = FrostedNavigationBar(
       items: tabs,
       selectedIndex: activeIndex,
-      action: action,
       // An isolated page cannot switch roots; the bar stays put.
       onDestinationSelected: (_) {},
       solid: media,
@@ -326,7 +311,6 @@ class _Beside extends StatelessWidget {
   const _Beside({
     required this.tabs,
     required this.activeIndex,
-    required this.action,
     required this.brand,
     required this.location,
     required this.child,
@@ -334,7 +318,6 @@ class _Beside extends StatelessWidget {
 
   final List<FrostedNavItem> tabs;
   final int activeIndex;
-  final ShellAction? action;
   final String? brand;
   final String? location;
   final Widget child;
@@ -342,15 +325,12 @@ class _Beside extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (tabs.isEmpty || !FrostedBreakpoints.isWide(context)) return child;
-    final media =
-        activeIndex < tabs.length &&
-        tabs[activeIndex].ground == ChromeGround.media;
+    final media = ChromeGround.of(context) == ChromeGround.media;
     final side = FrostedNavigationDrawer(
       items: tabs,
       selectedIndex: activeIndex,
       // An isolated page cannot switch roots; the sidebar stays put.
       onDestinationSelected: (_) {},
-      action: action,
       brand: brand,
       profileCurrent: switch (location) {
         final at? =>

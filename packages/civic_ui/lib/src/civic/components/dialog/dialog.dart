@@ -2,9 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/dialog_actions.dart';
-import '../../internal/paint.dart';
+import '../../knobs.dart' show civicSpringOf;
+import '../../parts/content.dart';
+import '../../parts/corners.dart';
+import '../../parts/dialog_actions.dart';
+import '../../parts/paint.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// Opens [builder]'s [CivicDialog] over the page, on a scrim of ink, and
@@ -21,7 +24,7 @@ import '../../theme.dart';
 /// final cancel = await showCivicDialog<bool>(
 ///   context: context,
 ///   builder: (context) => CivicDialog(
-///     title: 'Cancel your application?',
+///     title: Text('Cancel your application?'),
 ///     content: const Text('You will lose the answers you have given.'),
 ///     actions: [
 ///       CivicButton(isDestructiveAction: true, onPressed: () => Navigator.of(context).pop(true), child: const Text('Cancel application')),
@@ -48,8 +51,8 @@ Future<T?> showCivicDialog<T>({
           : const Color(0xFF0C1116).withValues(alpha: 0.6),
       // The scrim comes up on Civic's panel spring; the dialog itself does
       // not move.
-      dampingRatio: CivicMotion.panel.dampingRatio,
-      stiffness: CivicMotion.panel.stiffness,
+      dampingRatio: civicSpringOf(context.civicTheme.motion.panel).dampingRatio,
+      stiffness: civicSpringOf(context.civicTheme.motion.panel).stiffness,
       builder: (context, _) => CivicTheme(
         data: t,
         // One that must be answered: neither Escape nor back closes it.
@@ -71,7 +74,7 @@ Future<T?> showCivicDialog<T>({
 /// on the raised surface, not on the darker page under the scrim.
 ///
 /// Reads [CivicStyle]'s fill, edge, foreground, padding, textStyle (the
-/// question) and corners (or shape): its `style:`, then [CivicThemeData.dialogStyle]. The edge's
+/// question), corners (or shape) and shadows: its `style:`, then [CivicThemeData.dialogStyle]. The edge's
 /// width is the look's.
 ///
 /// [showCivicDialog] opens one; its example builds a dialog with its
@@ -87,7 +90,7 @@ class CivicDialog extends StatelessWidget {
   });
 
   /// The question.
-  final String title;
+  final Widget title;
 
   /// What else to know.
   final Widget? content;
@@ -96,6 +99,10 @@ class CivicDialog extends StatelessWidget {
   final List<Widget> actions;
 
   /// Overrides for this dialog's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `shadows`.
   final CivicStyle? style;
 
   /// The widest a dialog stands.
@@ -128,60 +135,65 @@ class CivicDialog extends StatelessWidget {
             child: Semantics(
               namesRoute: true,
               explicitChildNodes: true,
-              label: title,
-              child: DecoratedBox(
-                // A card over the scrim, its corners a card's; by night it
-                // stands on the raised band, apart from the page under it.
-                decoration: civicFloating(
-                  face: face,
-                  hairline: so.edge ?? t.rule,
-                  dark: t.isDark,
-                  shape: civicShape(t, so, RawCorner.medium),
-                ),
-                child: CivicTheme(
-                  data: t.copyWith(background: face),
-                  child: SingleChildScrollView(
-                    // The room under the last button matches the room the
-                    // title's line leaves over its words.
-                    padding:
-                        so.padding(Directionality.of(context)) ??
-                        (narrow
-                            ? const EdgeInsets.fromLTRB(
-                                CivicSpacing.s20,
-                                CivicSpacing.s20,
-                                CivicSpacing.s20,
-                                CivicSpacing.s24,
-                              )
-                            : const EdgeInsets.fromLTRB(
-                                CivicSpacing.s32,
-                                CivicSpacing.s32,
-                                CivicSpacing.s32,
-                                CivicSpacing.s40,
-                              )),
-                    child: DefaultTextStyle(
-                      style: words,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              title,
-                              style: text.headingM
-                                  .copyWith(color: so.foreground)
-                                  .merge(so.textStyle),
+              label: civicWordsOf(title),
+              child: civicSized(
+                so,
+                DecoratedBox(
+                  // A card over the scrim, its corners a card's; by night it
+                  // stands on the raised band, apart from the page under it.
+                  decoration: civicFloating(
+                    face: face,
+                    hairline: so.edge ?? t.floatingEdge,
+                    dark: t.isDark,
+                    shape: civicShape(t, so, RawCorner.medium),
+                    shadows: so.shadows,
+                    side: so.side,
+                  ),
+                  child: CivicTheme(
+                    data: t.copyWith(background: face),
+                    child: SingleChildScrollView(
+                      // The room under the last button matches the room the
+                      // title's line leaves over its words.
+                      padding:
+                          so.padding(Directionality.of(context)) ??
+                          (narrow
+                              ? const EdgeInsets.fromLTRB(
+                                  CivicSpacing.s20,
+                                  CivicSpacing.s20,
+                                  CivicSpacing.s20,
+                                  CivicSpacing.s24,
+                                )
+                              : const EdgeInsets.fromLTRB(
+                                  CivicSpacing.s32,
+                                  CivicSpacing.s32,
+                                  CivicSpacing.s32,
+                                  CivicSpacing.s40,
+                                )),
+                      child: DefaultTextStyle(
+                        style: words,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Semantics(
+                              header: true,
+                              child: civicText(
+                                title,
+                                text.headingM
+                                    .copyWith(color: so.foreground)
+                                    .merge(so.textStyle),
+                              ),
                             ),
-                          ),
-                          if (body != null) ...[
-                            const SizedBox(height: CivicSpacing.s16),
-                            body,
+                            if (body != null) ...[
+                              const SizedBox(height: CivicSpacing.s16),
+                              body,
+                            ],
+                            if (actions.isNotEmpty) ...[
+                              const SizedBox(height: CivicSpacing.s32),
+                              CivicDialogActions(actions: actions),
+                            ],
                           ],
-                          if (actions.isNotEmpty) ...[
-                            const SizedBox(height: CivicSpacing.s32),
-                            CivicDialogActions(actions: actions),
-                          ],
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -198,7 +210,7 @@ class CivicDialog extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(IntProperty('actions', actions.length))
       ..add(
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),

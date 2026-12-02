@@ -1,7 +1,7 @@
 name: studio_ui
 description: >-
   Flutter controls for audio and media apps, with brushed studio panels, dimmable readouts, faders, transport keys, and coordinated light and dark themes.
-version: 0.8.0
+version: 2.1.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/studio_ui
 issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
@@ -10,18 +10,16 @@ topics:
   - widgets
   - ui
   - theme
-  - audio
+  - skeuomorphism
 screenshots:
-  - description: "Roomtone, Studio's example podcast app, by day - its home at 1440 px beside the same page on a 390 px phone."
-    path: screenshots/hero_home_day.webp
-  - description: "The library at 1440 px by night, the episodes beside the player's glass readouts, transport keys and speeds."
-    path: screenshots/library_1440_night.webp
-  - description: "The recorder on a 390 px phone by night - level meters behind dark glass, the gain fader and a knob."
-    path: screenshots/record_390_night.webp
-  - description: "Settings on a phone by day - switches thrown in their slots, a select, the key bank under the page."
-    path: screenshots/settings_390_day.webp
-  - description: "The example's overview at 1440 px by day, the side panel of places and the live player beside the screens."
-    path: screenshots/overview_1440_day.webp
+  - description: "Studio on a 1024 × 768 desktop by day: a podcast's episodes on a pane of glass beside the open episode's form, on brushed silver, an amber-lit Save."
+    path: screenshots/desktop_light.webp
+  - description: "Studio on a 375 × 812 phone by day: the episodes list with status tags on brushed silver, above a bank of keys for the destinations."
+    path: screenshots/phone_light.webp
+  - description: "Studio on a 1024 × 768 desktop by night: the same episodes and form on graphite metal, amber lamps lit."
+    path: screenshots/desktop_dark.webp
+  - description: "Studio on a 375 × 812 phone by night: the episodes list and the bank of keys on graphite metal."
+    path: screenshots/phone_dark.webp
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -32,7 +30,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^0.8.8
+  ui_core: ^2.0.0
   material_ui: ^1.9.0
   cupertino_ui: ^1.0.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
@@ -42,7 +40,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^0.6.3
+  ui_core_test: ^2.0.0
+  # The layout review, in the repository alone (publish_to: none).
+  ui_core_review: ^0.3.0
 
 flutter:
   fonts:

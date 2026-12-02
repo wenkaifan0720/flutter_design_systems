@@ -67,8 +67,8 @@ class _DetailState extends State<_Detail> {
                 value: _room,
                 onChanged: (v) => setState(() => _room = v),
                 options: const [
-                  FrostedSelectOption('k', 'Kitchen'),
-                  FrostedSelectOption('s', 'Study'),
+                  FrostedSelectOption('k', Text('Kitchen')),
+                  FrostedSelectOption('s', Text('Study')),
                 ],
               ),
             ),
@@ -81,9 +81,9 @@ class _DetailState extends State<_Detail> {
             ),
             FrostedPopover(
               builder: (context, controller, _) => FrostedButton.glass(
-                'Filter',
                 focusNode: _filter,
                 onPressed: controller.open,
+                child: const Text('Filter'),
               ),
               content: const Text('Only unread'),
             ),
@@ -134,8 +134,8 @@ void main() {
           page,
           anchor: tester.element(find.text('Detail')),
           items: const [
-            FrostedMenuItem('a', 'Archive'),
-            FrostedMenuItem('d', 'Delete'),
+            FrostedMenuItem('a', Text('Archive')),
+            FrostedMenuItem('d', Text('Delete')),
           ],
         ),
       );

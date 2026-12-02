@@ -1,7 +1,6 @@
 // A trailing value uses its measured width and leaves the rest of the row for the title.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _show(WidgetTester tester, String value) async {
@@ -17,13 +16,13 @@ Future<void> _show(WidgetTester tester, String value) async {
         child: Padding(
           padding: const EdgeInsets.all(ApplianceSpacing.regular),
           child: ApplianceListGroup(
-            header: 'Up next',
+            header: const Text('Up next'),
             children: [
               ApplianceListTile(
-                title: 'Proof the studio map',
-                subtitle: 'Open studio',
+                title: const Text('Proof the studio map'),
+                subtitle: const Text('Open studio'),
                 leading: const ApplianceLamp(lit: true),
-                trailingText: value,
+                trailing: Text(value),
                 onTap: () {},
               ),
             ],

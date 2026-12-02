@@ -4,7 +4,6 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/material_expressive_host.dart';
 
@@ -77,38 +76,30 @@ class _EverydayHost extends StatelessWidget {
     // only what it paints, never the gallery around it.
     return Semantics(
       container: true,
-      child: MaterialApp(
+      child: ExpressiveApp(
         debugShowCheckedModeBanner: false,
-        theme: kitAppTheme,
-        localizationsDelegates: const [
-          RawWidgetsLocalizations.delegate,
-          DefaultMaterialLocalizations.delegate,
-          DefaultWidgetsLocalizations.delegate,
-        ],
+        theme: kitTheme(Brightness.light),
+        darkTheme: kitTheme(Brightness.dark),
+        brightness: brightness,
         // The trip planner reads in the page's direction (its own app's
         // English locale would turn a right-to-left page left to right).
         builder: (inner, _) => Directionality(
           textDirection:
               Directionality.maybeOf(context) ?? Directionality.of(inner),
-          child: ExpressiveHost(
-            theme: kitTheme(Brightness.light),
-            darkTheme: kitTheme(Brightness.dark),
-            brightness: brightness,
-            // Its own navigator, not its app's: on the web an app's navigator
-            // lets Tab leave the window at the page's last control, and the
-            // gallery's bars and rail around it were never reached.
-            child: Navigator(
-              clipBehavior: Clip.none,
-              routeTraversalEdgeBehavior: TraversalEdgeBehavior.parentScope,
-              // The page stands in its route without a transition: a pushed
-              // route's Cupertino slide (iOS) keeps its edge shadow
-              // painted beside the page, a grey band over the gallery's rail.
-              onGenerateRoute: (settings) => PageRouteBuilder<void>(
-                settings: settings,
-                transitionDuration: Duration.zero,
-                reverseTransitionDuration: Duration.zero,
-                pageBuilder: (_, _, _) => child,
-              ),
+          // Its own navigator, not its app's: on the web an app's navigator
+          // lets Tab leave the window at the page's last control, and the
+          // gallery's bars and rail around it were never reached.
+          child: Navigator(
+            clipBehavior: Clip.none,
+            routeTraversalEdgeBehavior: TraversalEdgeBehavior.parentScope,
+            // The page stands in its route without a transition: a pushed
+            // route's Cupertino slide (iOS) keeps its edge shadow
+            // painted beside the page, a grey band over the gallery's rail.
+            onGenerateRoute: (settings) => PageRouteBuilder<void>(
+              settings: settings,
+              transitionDuration: Duration.zero,
+              reverseTransitionDuration: Duration.zero,
+              pageBuilder: (_, _, _) => child,
             ),
           ),
         ),
@@ -153,7 +144,7 @@ class _Frame extends StatelessWidget {
     // margin, on the start edge.
     if (KitLiveViewport.of(context)) {
       return ExpressiveScaffold(
-        title: 'Trip planner',
+        title: Text('Trip planner'),
         topBar: ExpressiveAppBar.none,
         padding: const EdgeInsets.fromLTRB(
           ExpressiveChromeMetrics.margin,
@@ -165,7 +156,7 @@ class _Frame extends StatelessWidget {
       );
     }
     return ExpressiveScaffold(
-      title: 'Trip planner',
+      title: Text('Trip planner'),
       topBar: MediaQuery(
         data: media.copyWith(
           padding: media.padding.copyWith(
@@ -173,7 +164,7 @@ class _Frame extends StatelessWidget {
             right: media.padding.right + barInset,
           ),
         ),
-        child: const ExpressiveAppBar(title: 'Trip planner'),
+        child: const ExpressiveAppBar(title: Text('Trip planner')),
       ),
       padding: const EdgeInsets.fromLTRB(_margin, 24, _margin, 40),
       body: _column(context, t, Alignment.topCenter),
@@ -224,11 +215,11 @@ class _DialogState extends State<_Dialog> {
     final archived = await showExpressiveDialog<bool>(
       context: context,
       builder: (context) => ExpressiveDialog(
-        title: w.archiveTitle,
-        text: w.archiveText,
+        title: Text(w.archiveTitle),
+        text: Text(w.archiveText),
         actions: [
-          ExpressiveDialogAction(w.keepTrip, value: false),
-          ExpressiveDialogAction(w.archive, value: true, filled: true),
+          ExpressiveDialogAction(Text(w.keepTrip), value: false),
+          ExpressiveDialogAction(Text(w.archive), value: true, filled: true),
         ],
       ),
     );
@@ -257,12 +248,14 @@ class _DialogState extends State<_Dialog> {
           title: Text(w.portoInMay),
           subtitle: Text(w.portoLine),
           leading: const Icon(ExpressiveSymbols.flight),
-          contentPadding: const EdgeInsets.symmetric(vertical: 10),
+          style: const ExpressiveComponentThemeData(
+            padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 10)),
+          ),
         ),
         ExpressiveOutlinedButton(
-          w.archiveTrip,
           key: const ValueKey('everyday-open-dialog'),
           onPressed: _archive,
+          child: Text(w.archiveTrip),
         ),
         if (_result != null) Semantics(liveRegion: true, child: Text(_result!)),
       ],
@@ -294,15 +287,15 @@ class _TabsState extends State<_Tabs> {
           variant: ExpressiveTabBarVariant.secondary,
           tabs: [
             ExpressiveTab(
-              label: w.upcoming,
+              label: Text(w.upcoming),
               key: const ValueKey('everyday-tab-upcoming'),
             ),
             ExpressiveTab(
-              label: w.saved,
+              label: Text(w.saved),
               key: const ValueKey('everyday-tab-saved'),
             ),
             ExpressiveTab(
-              label: w.past,
+              label: Text(w.past),
               key: const ValueKey('everyday-tab-past'),
             ),
           ],

@@ -638,7 +638,7 @@ void main() {
     await tester.pumpWidget(
       harness(
         RawForm(
-          onSubmit: () => submitted++,
+          onSubmitted: () => submitted++,
           child: Builder(
             builder: (context) {
               form = RawForm.of(context);

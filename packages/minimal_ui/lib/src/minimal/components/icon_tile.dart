@@ -1,7 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
-import '../internal/styled.dart';
+import '../helpers/styled.dart';
+import '../component_themes.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'tag.dart';
 
@@ -13,7 +16,7 @@ import 'tag.dart';
 /// Decorative: the row beside it says the words.
 ///
 /// ```dart
-/// MinimalListTile(title: 'Notifications', leading: MinimalIconTile(LucideIcons.bell))
+/// MinimalListTile(title: Text('Notifications'), leading: MinimalIconTile(Icon(LucideIcons.bell)))
 /// ```
 class MinimalIconTile extends StatelessWidget {
   /// [icon] on a tinted square.
@@ -21,24 +24,36 @@ class MinimalIconTile extends StatelessWidget {
     this.icon, {
     super.key,
     this.tone = MinimalTone.neutral,
-    this.size = 28,
+    this.size,
+    this.style,
   });
 
   /// The glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// The tint and the glyph's ink.
   final MinimalTone tone;
 
-  /// The square's side: 24, 28 (the default), 32 or 40. The glyph steps
-  /// with it.
-  final double size;
+  /// The square's side: 24, 28, 32 or 40; null takes the style's size, else
+  /// 28. The glyph steps with it.
+  final double? size;
+
+  /// The tile's style, over `components.iconTile`: `fill` the square (the
+  /// tone's tint unless given), `side` (or `edge`) its rim, `shape`,
+  /// `borderRadius` and `corners` its outline, `shadows` and `depth` a
+  /// lift, `minimumSize`, `maximumSize` and `fixedSize` its side (the
+  /// shorter one) where [size] is null, and `iconColor` and `iconSize` the
+  /// glyph.
+  final MinimalStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final so = RawStyleOf([style, t.components.iconTile], const {});
     final colors = t.tone(tone);
     final neutral = tone == MinimalTone.neutral;
+    final size = this.size ?? so.faceSize(const Size.square(28)).shortestSide;
+    final edge = so.edge;
     final glyph = size >= 40
         ? MinimalIconSize.i20
         : size >= 32
@@ -51,16 +66,22 @@ class MinimalIconTile extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       decoration: minimalFrame(
-        size >= 40 ? t.shapes.small : t.shapes.mark,
-        fill: neutral ? t.card : colors.background,
-        side: neutral
-            ? BorderSide(color: t.border, width: t.hairline)
-            : BorderSide.none,
+        size >= 40
+            ? so.outlineOr(t, RawCorner.small, t.shapes.small)
+            : so.outlineOr(t, RawCorner.extraSmall, t.shapes.mark),
+        fill: so.fill ?? (neutral ? t.card : colors.background),
+        side:
+            so.side ??
+            (neutral || edge != null
+                ? minimalLineSide(edge ?? t.border, t.hairline)
+                : BorderSide.none),
+        shadows: so.lift(t, null),
       ),
-      child: MinimalIcon(
+      child: minimalGlyph(
         icon,
-        size: glyph,
-        color: neutral ? t.mutedForeground : colors.foreground,
+        size: so.iconSize ?? glyph,
+        color:
+            so.iconColor ?? (neutral ? t.mutedForeground : colors.foreground),
       ),
     );
   }
@@ -69,7 +90,7 @@ class MinimalIconTile extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IconDataProperty('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(
         EnumProperty<MinimalTone>(
           'tone',
@@ -77,6 +98,9 @@ class MinimalIconTile extends StatelessWidget {
           defaultValue: MinimalTone.neutral,
         ),
       )
-      ..add(DoubleProperty('size', size, defaultValue: 28));
+      ..add(DoubleProperty('size', size, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }

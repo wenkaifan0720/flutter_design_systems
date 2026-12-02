@@ -25,38 +25,44 @@ Finder _in(Type part, Type face) =>
     find.descendant(of: find.byType(part), matching: find.byType(face)).first;
 final _cases = <String, _Case>{
   'act': _Case(
-    (s) => ComicButton.filled('Go', onPressed: () {}, style: s),
+    (s) =>
+        ComicButton.filled(onPressed: () {}, style: s, child: const Text('Go')),
     () => _in(ComicButton, DecoratedBox),
-    (t, s) => t.copyWith(filledButtonTheme: s),
+    (t, s) =>
+        t.copyWith(components: ComicComponentThemes(filledButtonStyle: s)),
     const Offset(0.5, 0.15),
   ),
   'line': _Case(
-    (s) => ComicButton('Go', onPressed: () {}, style: s),
+    (s) => ComicButton(onPressed: () {}, style: s, child: const Text('Go')),
     () => _in(ComicButton, DecoratedBox),
-    (t, s) => t.copyWith(buttonTheme: s),
+    (t, s) => t.copyWith(components: ComicComponentThemes(buttonStyle: s)),
     const Offset(0.5, 0.15),
   ),
   'quiet': _Case(
-    (s) => ComicButton.text('Later', onPressed: () {}, style: s),
+    (s) => ComicButton.text(
+      onPressed: () {},
+      style: s,
+      child: const Text('Later'),
+    ),
     () => _in(ComicButton, DecoratedBox),
-    (t, s) => t.copyWith(textButtonTheme: s),
+    (t, s) => t.copyWith(components: ComicComponentThemes(textButtonStyle: s)),
     const Offset(0.5, 0.1),
   ),
   'icon': _Case(
     (s) => ComicIconButton(
-      ComicGlyphs.search,
+      const Icon(ComicGlyphs.search),
       semanticLabel: 'Search',
       onPressed: () {},
       style: s,
     ),
     () => _in(ComicIconButton, DecoratedBox),
-    (t, s) => t.copyWith(iconButtonTheme: s),
+    (t, s) => t.copyWith(components: ComicComponentThemes(iconButtonStyle: s)),
     const Offset(0.2, 0.5),
   ),
   'send': _Case(
     (s) => ComicSendButton(onPressed: () {}, style: s),
     () => _in(ComicSendButton, DecoratedBox),
-    (t, s) => t.copyWith(iconButtonTheme: s),
+    (t, s) => t.copyWith(components: ComicComponentThemes(iconButtonStyle: s)),
     const Offset(0.2, 0.5),
   ),
   'checkbox': _Case(
@@ -67,7 +73,7 @@ final _cases = <String, _Case>{
       style: s,
     ),
     () => _in(ComicCheckbox, DecoratedBox),
-    (t, s) => t.copyWith(checkboxTheme: s),
+    (t, s) => t.copyWith(components: ComicComponentThemes(checkboxStyle: s)),
     const Offset(0.5, 0.5),
   ),
   'radio': _Case(
@@ -78,31 +84,31 @@ final _cases = <String, _Case>{
       style: s,
     ),
     () => _in(ComicRadioGroup<int>, Container),
-    (t, s) => t.copyWith(radioTheme: s),
+    (t, s) => t.copyWith(components: ComicComponentThemes(radioStyle: s)),
     const Offset(0.5, 0.5),
   ),
   'switch': _Case(
     (s) => ComicSwitch(value: true, onChanged: (_) {}, style: s),
     () => _painted('_SwitchPainter'),
-    (t, s) => t.copyWith(switchTheme: s),
+    (t, s) => t.copyWith(components: ComicComponentThemes(switchStyle: s)),
     const Offset(0.2, 0.5),
   ),
   'field': _Case(
     (s) => ComicTextField(hintText: 'Name', style: s),
     () => _in(ComicTextField, DecoratedBox),
-    (t, s) => t.copyWith(textFieldTheme: s),
+    (t, s) => t.copyWith(components: ComicComponentThemes(textFieldStyle: s)),
     const Offset(0.9, 0.5),
   ),
   'chip': _Case(
-    (s) => ComicChip('Paper', onPressed: () {}, style: s),
+    (s) => ComicChip(const Text('Paper'), onPressed: () {}, style: s),
     () => _in(ComicChip, DecoratedBox),
-    (t, s) => t.copyWith(chipTheme: s),
+    (t, s) => t.copyWith(components: ComicComponentThemes(chipStyle: s)),
     const Offset(0.1, 0.5),
   ),
   'slider': _Case(
     (s) => ComicSlider(label: 'Level', value: .7, onChanged: (_) {}, style: s),
     () => _painted('_SliderInk'),
-    (t, s) => t.copyWith(sliderTheme: s),
+    (t, s) => t.copyWith(components: ComicComponentThemes(sliderStyle: s)),
     const Offset(0.25, 0.5),
   ),
   'segments': _Case(
@@ -117,38 +123,39 @@ final _cases = <String, _Case>{
       style: s,
     ),
     () => _in(ComicSegmentedButton<int>, DecoratedBox),
-    (t, s) => t.copyWith(segmentedButtonTheme: s),
+    (t, s) =>
+        t.copyWith(components: ComicComponentThemes(segmentedButtonStyle: s)),
     const Offset(0.5, 0.1),
   ),
   'card': _Case(
     (s) => ComicCard(
-      title: 'Issue',
+      title: const Text('Issue'),
       style: s,
       children: const [SizedBox(height: 40)],
     ),
     () => _in(ComicCard, DecoratedBox),
-    (t, s) => t.copyWith(cardTheme: s),
+    (t, s) => t.copyWith(components: ComicComponentThemes(cardStyle: s)),
     const Offset(0.5, 0.9),
   ),
   'dialog': _Case(
     (s) => ComicDialog(
-      title: 'Issue',
+      title: const Text('Issue'),
       content: const [SizedBox(height: 40)],
       style: s,
     ),
     () => _in(ComicDialog, DecoratedBox),
-    (t, s) => t.copyWith(dialogTheme: s),
+    (t, s) => t.copyWith(components: ComicComponentThemes(dialogStyle: s)),
     const Offset(0.5, 0.9),
   ),
   'picture card': _Case(
     (s) => ComicPictureCard(
       slotId: 'unused-with-supplied-image',
       image: const SizedBox.expand(),
-      title: 'Issue',
+      title: const Text('Issue'),
       style: s,
     ),
     () => _in(ComicPictureCard, DecoratedBox),
-    (t, s) => t.copyWith(cardTheme: s),
+    (t, s) => t.copyWith(components: ComicComponentThemes(cardStyle: s)),
     const Offset(0.5, 0.15),
   ),
   'sheet': _Case(
@@ -158,7 +165,7 @@ final _cases = <String, _Case>{
       child: const SizedBox(height: 100),
     ),
     () => _in(ComicBottomSheet, DecoratedBox),
-    (t, s) => t.copyWith(sheetTheme: s),
+    (t, s) => t.copyWith(components: ComicComponentThemes(sheetStyle: s)),
     const Offset(0.5, 0.6),
   ),
   'menu': _Case(
@@ -168,31 +175,31 @@ final _cases = <String, _Case>{
       style: s,
     ),
     () => _in(ComicMenu<String>, DecoratedBox),
-    (t, s) => t.copyWith(menuTheme: s),
+    (t, s) => t.copyWith(components: ComicComponentThemes(menuStyle: s)),
     const Offset(0.015, 0.5),
   ),
   'snack': _Case(
-    (s) => ComicSnackBar('Saved', style: s),
+    (s) => ComicSnackBar(const Text('Saved'), style: s),
     () => _in(ComicSnackBar, DecoratedBox),
-    (t, s) => t.copyWith(snackBarTheme: s),
+    (t, s) => t.copyWith(components: ComicComponentThemes(snackBarStyle: s)),
     const Offset(0.02, 0.5),
   ),
   'tooltip': _Case(
     (s) => ComicTooltipFace(message: 'Save this issue', style: s),
     () => _painted('_BalloonPainter'),
-    (t, s) => t.copyWith(tooltipTheme: s),
+    (t, s) => t.copyWith(components: ComicComponentThemes(tooltipStyle: s)),
     const Offset(0.5, 0.15),
   ),
   'badge': _Case(
     (s) => ComicBadge(5, style: s),
     () => _in(ComicBadge, Container),
-    (t, s) => t.copyWith(badgeTheme: s),
+    (t, s) => t.copyWith(components: ComicComponentThemes(badgeStyle: s)),
     const Offset(0.2, 0.5),
   ),
   'avatar': _Case(
     (s) => ComicAvatar('AB', style: s),
     () => _in(ComicAvatar, DecoratedBox),
-    (t, s) => t.copyWith(avatarTheme: s),
+    (t, s) => t.copyWith(components: ComicComponentThemes(avatarStyle: s)),
     const Offset(0.5, 0.82),
   ),
   'option': _Case(
@@ -202,13 +209,13 @@ final _cases = <String, _Case>{
       child: const SizedBox(width: 100, height: 40),
     ),
     () => _in(ComicChoiceBox, DecoratedBox),
-    (t, s) => t.copyWith(optionTheme: s),
+    (t, s) => t.copyWith(components: ComicComponentThemes(optionStyle: s)),
     const Offset(0.5, 0.5),
   ),
   'stepper': _Case(
     (s) => ComicNumberField(value: 3, onChanged: (_) {}, style: s),
     () => _in(ComicNumberField, DecoratedBox),
-    (t, s) => t.copyWith(stepperTheme: s),
+    (t, s) => t.copyWith(components: ComicComponentThemes(stepperStyle: s)),
     // The trough's fill above the count: from 600 up the stepper keeps to its count, so a fifth of its width
     // falls on the minus glyph.
     const Offset(0.5, 0.12),
@@ -228,7 +235,7 @@ final _cases = <String, _Case>{
           matching: find.byType(Container),
         )
         .first,
-    (t, s) => t.copyWith(datePickerTheme: s),
+    (t, s) => t.copyWith(components: ComicComponentThemes(datePickerStyle: s)),
     const Offset(0.15, 0.3),
   ),
   'time': _Case(
@@ -238,7 +245,7 @@ final _cases = <String, _Case>{
       style: s,
     ),
     () => _in(ComicTimePicker, DecoratedBox),
-    (t, s) => t.copyWith(timePickerTheme: s),
+    (t, s) => t.copyWith(components: ComicComponentThemes(timePickerStyle: s)),
     const Offset(0.5, 0.1),
   ),
 };
@@ -432,7 +439,10 @@ void main() {
         overlay: const WidgetStatePropertyAll(Color(0x00000000)),
       );
       await tester.pumpWidget(
-        _host(base, ComicChip('Press', onPressed: () {}, style: style)),
+        _host(
+          base,
+          ComicChip(const Text('Press'), onPressed: () {}, style: style),
+        ),
       );
       await tester.pumpAndSettle();
       final face = _in(ComicChip, DecoratedBox);
@@ -463,7 +473,11 @@ void main() {
             data: const MediaQueryData(disableAnimations: true),
             child: ComicTheme(
               data: base,
-              child: ComicChip('Press', onPressed: () {}, style: style),
+              child: ComicChip(
+                const Text('Press'),
+                onPressed: () {},
+                style: style,
+              ),
             ),
           ),
         ),
@@ -490,8 +504,8 @@ void main() {
           _host(
             theme,
             RawTapTargetScope(
-              targets: ComicTapTarget.targets.copyWith(input: reach),
-              child: ComicButton('Go', onPressed: () {}),
+              targets: comicTapTargets.copyWith(input: reach),
+              child: ComicButton(onPressed: () {}, child: const Text('Go')),
             ),
           ),
         );
@@ -508,7 +522,7 @@ void main() {
       final (lower, _) = await heights(compact, pointer);
       expect(lower, lessThan(own));
       final (face, whole) = await heights(compact, touch);
-      final floor = ComicTapTarget.targets.touch.height;
+      final floor = comicTapTargets.touch.height;
       expect(face, greaterThanOrEqualTo(floor));
       expect(whole, greaterThanOrEqualTo(floor));
     },

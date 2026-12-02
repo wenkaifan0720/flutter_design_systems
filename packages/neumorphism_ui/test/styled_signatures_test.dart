@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
@@ -14,8 +13,8 @@ void main() {
     (
       'rail link',
       () => NeumorphicRailLink(
-        label: 'Room',
-        figure: '21',
+        label: const Text('Room'),
+        figure: const Text('21'),
         selected: true,
         onPressed: () {},
       ),
@@ -24,18 +23,21 @@ void main() {
       'photo placeholder',
       () => const NeumorphicMedia(
         semanticLabel: 'A room',
-        glyph: NeumorphicGlyphs.house,
+        glyph: Icon(NeumorphicGlyphs.house),
       ),
     ),
     (
       'success state',
-      () => const NeumorphicSuccessState(title: 'Saved', message: 'Ready'),
+      () => const NeumorphicSuccessState(
+        title: Text('Saved'),
+        message: Text('Ready'),
+      ),
     ),
     (
       'error state',
       () => NeumorphicErrorState(
-        title: 'Try again',
-        message: 'Disconnected',
+        title: const Text('Try again'),
+        message: const Text('Disconnected'),
         onRetry: () {},
       ),
     ),
@@ -87,7 +89,7 @@ void main() {
           ]),
         ],
         ground: [
-          NeumorphicGroundNote('All quiet', icon: NeumorphicGlyphs.house),
+          NeumorphicGroundNote('All quiet', icon: Icon(NeumorphicGlyphs.house)),
         ],
       ),
     ),

@@ -2,7 +2,6 @@
 /// pastel clay, and sparklines beside a figure.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 import '../kit.dart';

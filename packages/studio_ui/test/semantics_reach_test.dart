@@ -1,17 +1,16 @@
 // A screen reader reaches the whole page. A Navigator or an app nested in
 // another puts a modal barrier in the semantics tree that hides whatever was
 // painted before it in the same semantics container, unless it stands in a
-// container of its own: StudioPreview's app does, and so does Roomtone's desk
-// (a Navigator in StudioScaffold's body), so every section heading of every
-// gallery page is read, and on a desk the app's places beside it.
+// container of its own: Roomtone's desk (a Navigator in StudioScaffold's
+// body) does, so every section heading of every gallery page is read, and on
+// a desk the app's places beside it.
 // ignore_for_file: avoid_relative_lib_imports
 import 'dart:convert';
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+import 'package:studio_ui/src/studio/parts/fonts.dart';
 
 import '../example/lib/gallery_pages.dart';
 import '../example/lib/kit_gallery/kit.dart';
@@ -39,44 +38,6 @@ Finder _said(String words) =>
 
 void main() {
   setUpAll(_loadFonts);
-
-  // StudioPreview stands a page in an app of its own: set in a page of
-  // another app, it hides nothing painted before it.
-  for (final presentation in StudioPresentation.values) {
-    testWidgets('a ${presentation.name} StudioPreview hides nothing above it', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-      tester.view.physicalSize = const Size(800, 1200);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        MaterialApp(
-          debugShowCheckedModeBanner: false,
-          builder: (context, app) => StudioHost(child: app!),
-          home: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Semantics(header: true, child: const Text('Above the preview')),
-              SizedBox(
-                height: 900,
-                child: StudioPreview(
-                  presentation: presentation,
-                  child: const StudioScreen(
-                    body: Text('Recorded in one take.'),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(_said('Above the preview'), findsWidgets);
-      expect(_said('Recorded in one take.'), findsWidgets);
-      semantics.dispose();
-    });
-  }
 
   for (final width in const [390.0, 1440.0]) {
     for (final (i, page) in galleryPages.indexed) {

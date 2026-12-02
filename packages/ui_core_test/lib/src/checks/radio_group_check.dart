@@ -23,12 +23,20 @@ part of '../alignment.dart';
 /// reach and passes unread. Focus outside the group's widgets is outside
 /// the group, whatever lies under it on screen. The check moves the focus and sends keys, so the
 /// group's `onChanged` must hold the choice, as an app's does (a
-/// [StatefulBuilder] round it in a test). [before] is a focusable control
-/// just before the group, and the check takes the tester's
-/// `sendKeyEvent` and `pump`:
+/// [StatefulBuilder] round it in a test). `before` is the focus node of the
+/// control just before the group, attached (held by that control's [Focus]):
+/// a node no [Focus] holds fails the check, saying so. A control that keeps
+/// its node to itself (most do) gives it through its context, the [Focus]
+/// nearest above its words:
 ///
 /// ```dart
-/// final report = await const DesignRadioGroupCheck(look: 'Comic').check(
+/// final before = Focus.of(tester.element(find.text('Notifications')));
+/// ```
+///
+/// The check takes the tester's `sendKeyEvent` and `pump`:
+///
+/// ```dart
+/// final report = await const DesignRadioGroupCheck(look: 'Mine').check(
 ///   tester.element(find.byKey(const ValueKey('plan'))),
 ///   before: before,
 ///   sendKeyEvent: tester.sendKeyEvent,
@@ -48,7 +56,7 @@ class DesignRadioGroupCheck {
   final String look;
 
   /// Checks the radios under [group], starting from [before].
-  Future<DesignAlignmentReport> check(
+  Future<DesignReport> check(
     BuildContext group, {
     required FocusNode before,
     required Future<bool> Function(LogicalKeyboardKey key) sendKeyEvent,
@@ -60,9 +68,19 @@ class DesignRadioGroupCheck {
     final reader = _RadioReader(group);
     var radios = reader.radios();
     if (radios.length < 2) {
-      if (reader.outOfTree) return DesignAlignmentReport(look, const []);
-      return DesignAlignmentReport(look, [
+      if (reader.outOfTree) return DesignReport(look, const []);
+      return DesignReport(look, [
         'a group of ${radios.length} radios: a group holds two or more',
+      ]);
+    }
+    // A node no Focus widget holds takes no focus: Tab from it starts from
+    // nowhere, and every key after reads as the group's fault.
+    if (before.context == null) {
+      return DesignReport(look, [
+        'before is a FocusNode that no Focus widget holds (it is not '
+            'attached), so the check cannot start before the group: give the '
+            "node of the control just before it, as Focus.of(tester.element("
+            "find.text('Previous'))) finds it",
       ]);
     }
     for (final r in radios) {
@@ -144,7 +162,7 @@ class DesignRadioGroupCheck {
         );
       }
     }
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 
   static String _where(List<_Radio> radios, int at) =>

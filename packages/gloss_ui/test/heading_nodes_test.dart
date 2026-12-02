@@ -3,7 +3,6 @@
 // set round the app and its panes (F6 between panes) add no node of their own
 // for the two to merge into.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:gloss_ui/gloss_ui.dart';
@@ -33,7 +32,10 @@ SemanticsNode _node(String words) {
 
 void main() {
   for (final (name, heading) in [
-    ('the look\'s section header', const GlossSectionHeader('Tide tables')),
+    (
+      'the look\'s section header',
+      const GlossSectionHeader(child: Text('Tide tables')),
+    ),
     (
       'a header the app marks',
       Semantics(header: true, child: const Text('Tide tables')),
@@ -50,13 +52,13 @@ void main() {
                 GlossHost(theme: GlossThemeData.light(), child: child!),
             home: GlossAppShell(
               destinations: const [
-                RawNavigationDestination(
-                  icon: LucideIcons.house,
-                  label: 'Today',
+                GlossDestination(
+                  icon: Icon(LucideIcons.house),
+                  label: Text('Today'),
                 ),
-                RawNavigationDestination(
-                  icon: LucideIcons.bookOpen,
-                  label: 'Recipes',
+                GlossDestination(
+                  icon: Icon(LucideIcons.bookOpen),
+                  label: Text('Recipes'),
                 ),
               ],
               onDestinationSelected: (_) {},

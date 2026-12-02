@@ -23,8 +23,11 @@ Future<void> _pump(WidgetTester t, {String? value = 'EUR'}) async {
   await t.pumpWidget(
     MaterialApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, page) =>
-          LedgerHost(brightness: Brightness.light, child: page!),
+      builder: (context, page) => LedgerHost(
+        currency: 'USD',
+        brightness: Brightness.light,
+        child: page!,
+      ),
       home: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: LedgerSelect<String>(

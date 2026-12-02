@@ -18,8 +18,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
 
 import 'support.dart';
+import 'palettes.dart';
 
 const appearances = <String, RetroDesktopAppearance>{
   'chisel': RetroDesktopAppearance.chisel,
@@ -60,7 +62,7 @@ Future<_Shot> _take(WidgetTester tester) => tester
     .then((shot) => shot!);
 
 RetroDesktopThemeData _theme(RetroDesktopAppearance a, Brightness b) =>
-    RetroDesktopThemeData.preset('classic', b).copyWith(appearance: a);
+    paletteTheme('classic', b).copyWith(appearance: a);
 
 Future<void> _host(
   WidgetTester tester,
@@ -227,7 +229,7 @@ void main() {
             width,
             Builder(
               builder: (context) => RetroDesktopButton(
-                'Details',
+                const Text('Details'),
                 wide: true,
                 onPressed: () => showRetroDesktopSheet<void>(
                   context,

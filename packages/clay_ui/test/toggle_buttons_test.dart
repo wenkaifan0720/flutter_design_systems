@@ -4,7 +4,6 @@
 // selected.
 import 'package:material_ui/material_ui.dart'
     show IconButton, Material, MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:clay_ui/clay_ui.dart';
 
@@ -50,8 +49,8 @@ void main() {
       final semantics = tester.ensureSemantics();
       final flutter = await _iconButtonFlags(tester, selected);
       await tester.pumpWidget(
-        ClayPreview(
-          child: Center(
+        ClayApp(
+          home: Center(
             child: ClayIconButton(
               onPressed: () {},
               icon: const Icon(IconData(0x41)),
@@ -71,10 +70,10 @@ void main() {
       final semantics = tester.ensureSemantics();
       final flutter = await _iconButtonFlags(tester, selected);
       await tester.pumpWidget(
-        ClayPreview(
-          child: Center(
+        ClayApp(
+          home: Center(
             child: ClayChip(
-              label: 'Walks',
+              label: const Text('Walks'),
               selected: selected,
               onSelected: (_) {},
             ),

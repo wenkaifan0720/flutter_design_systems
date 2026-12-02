@@ -321,25 +321,25 @@ enum ExpressiveMotionKey {
 /// An elevation level (Compose's `ElevationTokens`) and its height.
 enum ExpressiveElevationLevel {
   /// md.sys.elevation.level0
-  level0(Dp(0.0)),
+  level0(ExpressiveDp(0.0)),
 
   /// md.sys.elevation.level1
-  level1(Dp(1.0)),
+  level1(ExpressiveDp(1.0)),
 
   /// md.sys.elevation.level2
-  level2(Dp(3.0)),
+  level2(ExpressiveDp(3.0)),
 
   /// md.sys.elevation.level3
-  level3(Dp(6.0)),
+  level3(ExpressiveDp(6.0)),
 
   /// md.sys.elevation.level4
-  level4(Dp(8.0)),
+  level4(ExpressiveDp(8.0)),
 
   /// md.sys.elevation.level5
-  level5(Dp(12.0));
+  level5(ExpressiveDp(12.0));
 
   const ExpressiveElevationLevel(this.dp);
 
   /// The level's height.
-  final Dp dp;
+  final ExpressiveDp dp;
 }

@@ -13,6 +13,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
 
 import 'highlight_shape_test.dart' show nodeOf;
 import 'shape_fit_test.dart' show shapeSpecimens;
@@ -258,7 +259,7 @@ List<(String, Path, List<RecordedInvocation>, Color, Color?)> rings(
       final Color? inside = kind == '_HighlightPainter'
           ? p.insideColor as Color?
           : null;
-      out.add((kind, face, canvas.invocations, ring.color, inside));
+      out.add((kind, face, canvas.invocations, ring.color!, inside));
     }
   }
   return out;

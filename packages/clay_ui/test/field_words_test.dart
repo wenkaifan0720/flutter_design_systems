@@ -3,7 +3,6 @@
 // beside it (DesignFieldWordsCheck); a select, a picker or a switch in a form
 // field has them as the hint of its one node, named by its label.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core_test/ui_core_test.dart';
@@ -75,8 +74,8 @@ void main() {
       (h, e) => ClaySelect<int>(
         labelText: 'Repeat',
         items: const [
-          ClaySelectItem(value: 1, label: 'Daily'),
-          ClaySelectItem(value: 7, label: 'Weekly'),
+          ClaySelectItem(value: 1, label: Text('Daily')),
+          ClaySelectItem(value: 7, label: Text('Weekly')),
         ],
         value: 1,
         onChanged: (_) {},

@@ -1,7 +1,6 @@
 // A text field with a glyph before its words starts them as close to the
 // glyph as the search field does: one gap from glyph to words in every
 // Gloss well, in either reading direction (the text field's was 8 wider).
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

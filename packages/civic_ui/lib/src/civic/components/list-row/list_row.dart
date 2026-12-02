@@ -4,21 +4,26 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/option.dart';
-import '../avatar/avatar.dart';
-import '../../internal/paint.dart';
-import '../../internal/row_hover.dart';
-import '../../internal/spring.dart';
+import '../../parts/content.dart';
+import '../../parts/corners.dart';
+import '../../parts/glyph_slot.dart';
+import '../../parts/option.dart';
+import '../../parts/paint.dart';
+import '../../parts/row_hover.dart';
+import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
+import '../avatar/avatar.dart';
 
 /// A row of a list: its [title] in bold ink, a [subtitle] (its meta line)
 /// under it, a [leading] glyph before them, a [trailing] status (a
-/// [CivicTag]). On a wide row the status stands at the end while the title
-/// and the meta line each still fit on one line beside it; on a phone's row
-/// (every row of the list alike), or when they would not fit, it stands on a
-/// line of its own under the title, so neither breaks for the status.
+/// [CivicTag]). On a phone (a window narrower than [CivicLayout.medium]) the
+/// status stands on a line of its own under the title, every row of the list
+/// alike. On a wider window it stands at the end, however narrow the list's
+/// column, the title and the meta line wrapping beside it between their
+/// words; only a status wider than two fifths of the row, or a word too wide
+/// for the room beside it, stands under the title there.
 /// A row that goes somewhere ([onTap]) is pressed whole, at least 56 high,
 /// and ends in a chevron in the action colour pointing the way the words
 /// read; never an underlined link. A pointer over it greys the row, a press
@@ -41,7 +46,7 @@ import '../../theme.dart';
 ///     CivicListRow(
 ///       title: const Text('Resident permit, Zone B'),
 ///       subtitle: const Text('BRM-4821-K · Sent 3 November'),
-///       trailing: const CivicTag(label: 'In review', tone: CivicTone.info),
+///       trailing: const CivicTag(label: Text('In review'), tone: CivicTone.info),
 ///       onTap: () => openApplication('BRM-4821-K'),
 ///     ),
 ///   ],
@@ -102,7 +107,7 @@ class CivicListRow extends StatelessWidget {
   /// The glyph the row ends in in place of the chevron that points the way
   /// the words read: a row that opens something in place (a fold of
   /// filters) ends in a chevron down, or up while it is open.
-  final IconData? endIcon;
+  final Widget? endIcon;
 
   /// Whether its record stands open beside the list.
   final bool selected;
@@ -115,6 +120,10 @@ class CivicListRow extends StatelessWidget {
   final String? semanticValue;
 
   /// Overrides for this row's look.
+  ///
+  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// `iconSize`.
   final CivicStyle? style;
 
   /// {@macro civic.focusNode}
@@ -129,13 +138,14 @@ class CivicListRow extends StatelessWidget {
     final text = context.civicText;
     final acts = onTap != null;
     final grouped = _GroupScope.of(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final heard = leading != null && !_onlyRepeats(leading!);
     // A row that names itself keeps its own words out of its node; a leading
     // that is heard stays in the tree beside them.
     Widget named(Widget words) => acts && heard && semanticLabel != null
         ? ExcludeSemantics(child: words)
         : words;
+    // The row's style at rest: its rule, its outline and its size.
+    final rest = RawStyleOf([style, t.listRowStyle], const {});
     Widget body(Set<WidgetState> states, double focus) {
       final so = RawStyleOf([style, t.listRowStyle], states);
       final titleInk = Color.lerp(
@@ -147,8 +157,11 @@ class CivicListRow extends StatelessWidget {
       final lead = leading;
       final end = trailing;
       final sub = subtitle;
+      final least = acts ? minHeight : 0.0;
       return ConstrainedBox(
-        constraints: BoxConstraints(minHeight: acts ? minHeight : 0),
+        constraints: civicAsksSize(so)
+            ? civicAskedBox(so, own: Size(0, least))
+            : BoxConstraints(minHeight: least),
         child: Padding(
           padding:
               so.padding(Directionality.of(context)) ??
@@ -164,7 +177,7 @@ class CivicListRow extends StatelessWidget {
                 : IconTheme.merge(
                     data: IconThemeData(
                       color: Color.lerp(t.action, t.onFocus, focus),
-                      size: 24,
+                      size: so.iconSize ?? 24,
                     ),
                     // Out of the row's name: a glyph or a monogram only
                     // repeats the title; a status goes in [trailing]. A
@@ -174,7 +187,10 @@ class CivicListRow extends StatelessWidget {
             words: named(
               _Beside(
                 gap: CivicSpacing.s12,
-                textScale: MediaQuery.textScalerOf(context).scale(16) / 16,
+                phone:
+                    (MediaQuery.maybeSizeOf(context)?.width ??
+                        CivicLayout.medium) <
+                    CivicLayout.medium,
                 title: DefaultTextStyle.merge(
                   style: text.label
                       .merge(so.textStyle)
@@ -192,14 +208,11 @@ class CivicListRow extends StatelessWidget {
             ),
             end: !(acts && showChevron)
                 ? null
-                : Transform.flip(
-                    flipX: rtl && endIcon == null,
-                    child: Icon(
-                      endIcon ?? LucideIcons.chevronRight,
-                      size: 24,
-                      applyTextScaling: true,
-                      color: Color.lerp(t.action, t.onFocus, focus),
-                    ),
+                : CivicGlyphSlot(
+                    endIcon ?? const CivicGlyph(RawGlyph.chevronEnd),
+                    size: so.iconSize ?? 24,
+                    applyTextScaling: true,
+                    color: Color.lerp(t.action, t.onFocus, focus),
                   ),
           ),
         ),
@@ -232,43 +245,51 @@ class CivicListRow extends StatelessWidget {
                         !CivicRowHover.inRow(context)
                   ? 0.5
                   : 0,
-              spring: CivicMotion.press,
+              role: CivicMotionRole.press,
               effects: true,
-              builder: (context, touch, _) => CustomPaint(
-                foregroundPainter: selected
-                    ? _StartMark(
-                        color: t.action,
-                        direction: Directionality.of(context),
-                      )
-                    : null,
-                child: ColoredBox(
-                  color: selected
-                      ? Color.lerp(
-                          t.secondaryFill,
-                          t.secondaryEdge,
-                          0.5 * touch.clamp(0.0, 1.0),
-                        )!
-                      : Color.lerp(
-                          t.surface.withValues(alpha: 0),
-                          Color.lerp(t.surface, t.rule, 0.6)!,
-                          touch.clamp(0.0, 1.0),
-                        )!,
-                  child: CivicSpringValue(
-                    value: states.contains(WidgetState.focused) ? 1 : 0,
-                    spring: CivicMotion.focus,
-                    effects: true,
-                    builder: (context, focus, _) => CustomPaint(
-                      painter: CivicFacePainter(
-                        fill: t.focus.withValues(alpha: 0),
-                        outset: grouped ? 0 : CivicSpacing.s8,
-                        edgeColor: t.onFocus,
-                        edgeHeight: 0,
-                        press: 0,
-                        focus: focus,
-                        focusColor: t.focus,
-                        barColor: t.focusBar,
+              builder: (context, touch, _) => _clipped(
+                context,
+                // In a group, only the row's own style shapes it: the group's
+                // corners clip it, concentric.
+                grouped
+                    ? civicNestedOutline(t, style, const {})
+                    : civicGivenOutlineOnly(t, rest),
+                CustomPaint(
+                  foregroundPainter: selected
+                      ? _StartMark(
+                          color: t.action,
+                          direction: Directionality.of(context),
+                        )
+                      : null,
+                  child: ColoredBox(
+                    color: selected
+                        ? Color.lerp(
+                            t.secondaryFill,
+                            t.secondaryEdge,
+                            0.5 * touch.clamp(0.0, 1.0),
+                          )!
+                        : Color.lerp(
+                            t.surface.withValues(alpha: 0),
+                            Color.lerp(t.surface, t.rule, 0.6)!,
+                            touch.clamp(0.0, 1.0),
+                          )!,
+                    child: CivicSpringValue(
+                      value: states.contains(WidgetState.focused) ? 1 : 0,
+                      role: CivicMotionRole.focus,
+                      effects: true,
+                      builder: (context, focus, _) => CustomPaint(
+                        painter: CivicFacePainter(
+                          fill: t.focus.withValues(alpha: 0),
+                          outset: grouped ? 0 : CivicSpacing.s8,
+                          edgeColor: t.onFocus,
+                          edgeHeight: 0,
+                          press: 0,
+                          focus: focus,
+                          focusColor: t.focus,
+                          barColor: t.focusBar,
+                        ),
+                        child: body(states, focus),
                       ),
-                      child: body(states, focus),
                     ),
                   ),
                 ),
@@ -279,11 +300,19 @@ class CivicListRow extends StatelessWidget {
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: t.rule)),
+        border: Border(bottom: rest.side ?? BorderSide(color: t.rule)),
       ),
       child: row,
     );
   }
+
+  // A row's face in an app's outline (its hover, press and chosen fill);
+  // as it is without one.
+  static Widget _clipped(
+    BuildContext context,
+    OutlinedBorder? outline,
+    Widget face,
+  ) => outline == null ? face : ClipPath.shape(shape: outline, child: face);
 
   // A glyph, a picture or a monogram: what it means is in the row's words.
   static bool _onlyRepeats(Widget leading) =>
@@ -344,9 +373,13 @@ class _StartMark extends CustomPainter {
 /// what they are. A list of things (applications, tasks, settings, search
 /// results) stands in one, as an app's lists do.
 ///
+/// Reads [CivicStyle]'s fill, side and shape or corners (the card): its
+/// `style:`, then [CivicThemeData.listGroupStyle], then
+/// [CivicThemeData.cardStyle].
+///
 /// ```dart
 /// CivicListGroup(
-///   title: 'Your applications',
+///   title: Text('Your applications'),
 ///   children: [
 ///     CivicListRow(
 ///       title: const Text('Visitor permits, 10 days'),
@@ -357,26 +390,51 @@ class _StartMark extends CustomPainter {
 /// ```
 class CivicListGroup extends StatelessWidget {
   /// A group of [children], most often [CivicListRow]s.
-  const CivicListGroup({super.key, required this.children, this.title});
+  const CivicListGroup({
+    super.key,
+    required this.children,
+    this.title,
+    this.style,
+  });
 
   /// The rows.
   final List<Widget> children;
 
   /// What the rows are, over the card.
-  final String? title;
+  final Widget? title;
+
+  /// Overrides for this group's card.
+  ///
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  final CivicStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final t = context.civicTheme;
     final text = context.civicText;
     final head = title;
-    final card = ClipPath.shape(
-      shape: t.shapeScheme.corners.border(RawCorner.medium),
-      child: ColoredBox(
-        color: t.background,
-        child: _GroupScope(
-          child: CivicCardScope(
-            child: _Ruled(color: t.hairline, children: children),
+    // A group is a card: its own style's fill, side and corners, then the
+    // group's theme style, then the card's.
+    final so = RawStyleOf([style, t.listGroupStyle, t.cardStyle], const {});
+    final shape = civicShape(t, so, RawCorner.medium);
+    final side = so.side;
+    final card = civicSized(
+      so,
+      DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: ShapeDecoration(
+          shape: shape.copyWith(side: side ?? BorderSide.none),
+        ),
+        child: ClipPath.shape(
+          shape: shape,
+          child: ColoredBox(
+            color: so.fill ?? t.background,
+            child: _GroupScope(
+              child: CivicCardScope(
+                child: _Ruled(color: t.hairline, children: children),
+              ),
+            ),
           ),
         ),
       ),
@@ -386,7 +444,7 @@ class CivicListGroup extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Semantics(header: true, child: Text(head, style: text.headingS)),
+        Semantics(header: true, child: civicText(head, text.headingS)),
         const SizedBox(height: CivicSpacing.s12),
         card,
       ],
@@ -397,8 +455,11 @@ class CivicListGroup extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(IntProperty('children', children.length));
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(IntProperty('children', children.length))
+      ..add(
+        DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -801,17 +862,17 @@ class _RenderRowLine extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
-/// A row's title, its meta line and its status. Side by side (the title over
-/// the meta line, the status at the end) only on a wide row where each line
-/// of words fits beside the status on one line; otherwise the status stands on
-/// its own line under the title, at the start, and the meta line under it, so
-/// neither the title nor the meta line breaks for the status. A phone's rows
-/// (narrower than [_RenderBeside._narrowest] at the text size) always stack,
-/// every row of a list alike.
+/// A row's title, its meta line and its status. On a phone ([phone]) the
+/// status stands on its own line under the title, at the start, and the meta
+/// line under it, every row of a list alike. On a wider window they stand
+/// side by side (the title over the meta line, the status at the end), the
+/// words wrapping between their words beside the status; they stack there
+/// too only when the status would take more than [_RenderBeside._share] of
+/// the row or a word would not fit beside it.
 class _Beside extends MultiChildRenderObjectWidget {
   _Beside({
     required this.gap,
-    required this.textScale,
+    required this.phone,
     required Widget title,
     Widget? subtitle,
     Widget? status,
@@ -820,14 +881,16 @@ class _Beside extends MultiChildRenderObjectWidget {
        super(children: [title, ?subtitle, ?status]);
 
   final double gap;
-  final double textScale;
+
+  /// Whether the window is a phone's: the status stands under the title.
+  final bool phone;
   final bool hasSubtitle;
   final bool hasStatus;
 
   @override
   _RenderBeside createRenderObject(BuildContext context) => _RenderBeside(
     gap,
-    textScale,
+    phone,
     Directionality.of(context),
     hasSubtitle,
     hasStatus,
@@ -837,7 +900,7 @@ class _Beside extends MultiChildRenderObjectWidget {
   void updateRenderObject(BuildContext context, _RenderBeside renderObject) {
     renderObject
       ..gap = gap
-      ..textScale = textScale
+      ..phone = phone
       ..textDirection = Directionality.of(context)
       ..hasSubtitle = hasSubtitle
       ..hasStatus = hasStatus;
@@ -852,7 +915,7 @@ class _RenderBeside extends RenderBox
         RenderBoxContainerDefaultsMixin<RenderBox, _BesideData> {
   _RenderBeside(
     this._gap,
-    this._textScale,
+    this._phone,
     this._textDirection,
     this._hasSubtitle,
     this._hasStatus,
@@ -861,21 +924,16 @@ class _RenderBeside extends RenderBox
   /// The most of the row's width the status takes beside the words.
   static const double _share = 0.4;
 
-  /// The narrowest row, in points at the body's own size, that stands its
-  /// status beside the words: below it (a phone, a list pane) the status
-  /// stands under the title, the same in every row of a list.
-  static const double _narrowest = 440;
-
   /// Between the title and the meta line.
   static const double _lines = CivicSpacing.s4;
 
   /// Round the status when it stands under the title.
   static const double _round = CivicSpacing.s8;
 
-  double _textScale;
-  set textScale(double value) {
-    if (value == _textScale) return;
-    _textScale = value;
+  bool _phone;
+  set phone(bool value) {
+    if (value == _phone) return;
+    _phone = value;
     markNeedsLayout();
   }
 
@@ -919,16 +977,19 @@ class _RenderBeside extends RenderBox
   double get _statusWidth =>
       _status?.getMaxIntrinsicWidth(double.infinity) ?? 0;
 
-  /// Whether the status stands under the title in a row [width] wide.
+  /// Whether the status stands under the title in a row [width] wide: on a
+  /// phone, or where it would take more than its share of the row or a word
+  /// of the title or the meta line would not fit beside it. Beside it the
+  /// words wrap between their words.
   bool _stacks(double width) {
     if (_status == null || !width.isFinite) return false;
-    if (width / _textScale < _narrowest) return true;
+    if (_phone) return true;
     final status = _statusWidth;
     if (status > width * _share) return true;
     final room = width - status - _gap;
     final sub = _sub;
-    return _title.getMaxIntrinsicWidth(double.infinity) > room ||
-        (sub != null && sub.getMaxIntrinsicWidth(double.infinity) > room);
+    return _title.getMinIntrinsicWidth(double.infinity) > room ||
+        (sub != null && sub.getMinIntrinsicWidth(double.infinity) > room);
   }
 
   @override

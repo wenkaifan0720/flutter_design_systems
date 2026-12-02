@@ -44,7 +44,7 @@ void main() {
       await pump(
         tester,
         w,
-        NeumorphicButton.filled('Pay now', onPressed: () {}),
+        NeumorphicButton.filled(onPressed: () {}, child: const Text('Pay now')),
       );
       centred(tester, find.byType(NeumorphicButton), find.text('Pay now'));
     });
@@ -52,19 +52,23 @@ void main() {
       await pump(
         tester,
         w,
-        NeumorphicButton('Back', wide: true, onPressed: () {}),
+        NeumorphicButton(
+          wide: true,
+          onPressed: () {},
+          child: const Text('Back'),
+        ),
       );
       centred(tester, find.byType(NeumorphicButton), find.text('Back'));
     });
     testWidgets('chip @$w', (tester) async {
-      await pump(tester, w, const NeumorphicChip('Taxi'));
+      await pump(tester, w, const NeumorphicChip(label: Text('Taxi')));
       centred(tester, find.byType(NeumorphicChip), find.text('Taxi'));
     });
     testWidgets('select field @$w', (tester) async {
       await pump(
         tester,
         w,
-        const NeumorphicSelectField(value: 'Current ··3108'),
+        const NeumorphicSelectField(value: Text('Current ··3108')),
       );
       centred(
         tester,
@@ -97,7 +101,7 @@ void main() {
       );
     });
     testWidgets('tag @$w', (tester) async {
-      await pump(tester, w, const NeumorphicTag('Fish'));
+      await pump(tester, w, const NeumorphicTag(label: Text('Fish')));
       centred(
         tester,
         find.byType(NeumorphicTag),

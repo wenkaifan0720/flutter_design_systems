@@ -12,7 +12,7 @@ import 'token_types.g.dart';
 /// Compose's `ButtonXSmallTokens`.
 abstract final class ButtonXSmallTokens {
   /// md.comp.button.xsmall.container.height
-  static const Dp containerHeight = Dp(32.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(32.0);
 
   /// md.comp.button.xsmall.container.shape.round
   static const ExpressiveShapeKey containerShapeRound =
@@ -24,17 +24,17 @@ abstract final class ButtonXSmallTokens {
 
   /// md.comp.button.xsmall.icon-label-space — the DB's value, over the jar's
   /// n:8 (overrides.yaml xsmall-button-icon-spacing).
-  static const Dp iconLabelSpace = Dp(4.0);
+  static const ExpressiveDp iconLabelSpace = ExpressiveDp(4.0);
 
   /// md.comp.button.xsmall.icon.size
-  static const Dp iconSize = Dp(20.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(20.0);
 
   /// md.comp.button.xsmall.leading-space — the DB's value, over the jar's n:16
   /// (overrides.yaml xsmall-button-padding).
-  static const Dp leadingSpace = Dp(12.0);
+  static const ExpressiveDp leadingSpace = ExpressiveDp(12.0);
 
   /// md.comp.button.xsmall.outlined.outline.width
-  static const Dp outlinedOutlineWidth = Dp(1.0);
+  static const ExpressiveDp outlinedOutlineWidth = ExpressiveDp(1.0);
 
   /// md.comp.button.xsmall.pressed.container.shape
   static const ExpressiveShapeKey pressedContainerShape =
@@ -53,5 +53,5 @@ abstract final class ButtonXSmallTokens {
 
   /// md.comp.button.xsmall.trailing-space — the DB's value, over the jar's n:16
   /// (overrides.yaml xsmall-button-padding).
-  static const Dp trailingSpace = Dp(12.0);
+  static const ExpressiveDp trailingSpace = ExpressiveDp(12.0);
 }

@@ -4,9 +4,13 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
-import '../internal/cap_label.dart';
-import '../internal/styled.dart';
+import '../component_themes.dart';
+
+import '../helpers/cap_label.dart';
+import '../helpers/styled.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 
 /// Semantic colors for statuses, badges, tags and changes in a metric.
@@ -97,11 +101,11 @@ extension MinimalToneTheme on MinimalThemeData {
 /// for states that need the eye.
 ///
 /// ```dart
-/// MinimalTag('Overdue', tone: MinimalTone.destructive)
+/// MinimalTag(Text('Overdue'), tone: MinimalTone.destructive)
 /// ```
 ///
 /// ```dart
-/// MinimalTag('Bug', dot: MinimalTone.destructive)
+/// MinimalTag(Text('Bug'), dot: MinimalTone.destructive)
 /// ```
 class MinimalTag extends StatelessWidget {
   /// A tag saying [label].
@@ -111,10 +115,11 @@ class MinimalTag extends StatelessWidget {
     this.tone = MinimalTone.neutral,
     this.icon,
     this.dot,
+    this.style,
   });
 
   /// What it says.
-  final String label;
+  final Widget label;
 
   /// Its tint.
   final MinimalTone tone;
@@ -125,7 +130,17 @@ class MinimalTag extends StatelessWidget {
 
   /// A 12 px glyph before the label, in the tone's ink; it grows with the
   /// reader's text, as the label does.
-  final IconData? icon;
+  final Widget? icon;
+
+  /// The pill's style, over `components.tag`: `fill` is the pill (the
+  /// tone's tint unless given), `side` (or `edge`) its rim (the neutral
+  /// tag's hairline unless given), `shape`, `borderRadius` and `corners`
+  /// its outline, `depth` and `shadows` lift it, `padding` is its room,
+  /// `minimumSize`, `maximumSize` and `fixedSize` its size, `foreground`
+  /// inks the words and glyph, `textStyle` merges over the words, and
+  /// `iconColor` and `iconSize` set the glyph. The label register's dot
+  /// keeps its tone.
+  final MinimalStyle? style;
 
   /// The tag's height at the default text scale.
   static const double height = 20;
@@ -136,26 +151,37 @@ class MinimalTag extends StatelessWidget {
     final mark = dot;
     final neutral = mark != null || tone == MinimalTone.neutral;
     final colors = t.tone(mark == null ? tone : MinimalTone.neutral);
-    final ink = mark == null ? colors.foreground : t.foreground;
+    final so = RawStyleOf([style, t.components.tag], const {});
+    final ink =
+        so.foreground ?? (mark == null ? colors.foreground : t.foreground);
     final glyph = icon;
+    final shape = so.outline(t, RawCorner.extraSmall);
+    final edge =
+        so.side ??
+        (so.edge != null || neutral
+            ? minimalLineSide(so.edge ?? t.border, t.hairline)
+            : null);
     // The glyph grows with the reader's text, as the words do; the dot is a
     // mark of colour and keeps its 6 px.
     final scale = MediaQuery.textScalerOf(context);
     return Container(
-      constraints: const BoxConstraints(minHeight: height),
-      padding: const EdgeInsets.symmetric(
-        horizontal: _padX,
-        vertical: MinimalSpacing.s2,
+      constraints: so.faceBox(const BoxConstraints(minHeight: height)),
+      padding:
+          so.paddingIn(context) ??
+          const EdgeInsets.symmetric(
+            horizontal: _padX,
+            vertical: MinimalSpacing.s2,
+          ),
+      decoration: minimalFrame(
+        shape,
+        fill: so.fill ?? colors.background,
+        shadows: so.lift(t, null),
       ),
-      decoration: minimalFrame(t.shapes.mark, fill: colors.background),
       // The neutral tag's hairline, inside its edge, so it stands as tall
       // and as tight as a toned tag.
-      foregroundDecoration: neutral
-          ? minimalFrame(
-              t.shapes.mark,
-              side: BorderSide(color: t.border, width: t.hairline),
-            )
-          : null,
+      foregroundDecoration: edge == null
+          ? null
+          : minimalFrame(shape, side: edge),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -168,16 +194,20 @@ class MinimalTag extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
             ),
-            const MinimalGap(MinimalSpacing.s4 + 1),
+            const SizedBox.square(dimension: MinimalSpacing.s4 + 1),
           ] else if (glyph != null) ...[
-            MinimalIcon(glyph, size: scale.scale(_glyph), color: ink),
-            const MinimalGap(MinimalSpacing.s4),
+            minimalGlyph(
+              glyph,
+              size: scale.scale(so.iconSize ?? _glyph),
+              color: so.iconColor ?? ink,
+            ),
+            const SizedBox.square(dimension: MinimalSpacing.s4),
           ],
           Flexible(
             child: minimalCapLabel(
-              Text(
+              minimalWords(
                 label,
-                style: t.caption.medium.c(ink),
+                style: so.text(t.caption.medium, ink),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -201,7 +231,7 @@ class MinimalTag extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(
         EnumProperty<MinimalTone>(
           'tone',
@@ -210,6 +240,9 @@ class MinimalTag extends StatelessWidget {
         ),
       )
       ..add(EnumProperty<MinimalTone>('dot', dot, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null));
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }

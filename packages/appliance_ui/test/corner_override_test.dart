@@ -1,26 +1,33 @@
 // An app's corners on one part: a style's `corners` name a step per
-// corner, held to Appliance's steps (a moulded corner is never sharp: a cut
-// holds at extra small; a capsule end is allowed) and drawn in the theme's
-// scale, start and end as the part reads; a style's `shape` wins as given.
-// A part made of keys takes them on its outer corners only: the keys at its
-// ends follow, concentric, and the joins stay as Appliance draws them. A
+// corner, drawn as given in the theme's scale (a cut square, a capsule end
+// round), start and end as the part reads; a style's `shape` wins as given.
+// A part made of keys takes them on its outer corners. Keys in a frame (a
+// toggle group's strip, a selector's block) stand concentric with them on
+// every corner (family rule 8); keys side by side (a stepper, a split
+// button) take them at their ends, the joins as Appliance draws them. A
 // sheet takes its top corners, a side sheet its inner edge's; the edges on
 // the screen's side stay square. What a part holds is clipped to the
 // corners it is drawn with.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 typedef _Part = Widget Function(ApplianceStyle? style);
 
 final Map<String, _Part> _parts = {
-  'ApplianceButton': (s) => ApplianceButton('Save', style: s, onPressed: () {}),
-  'ApplianceButton.filled': (s) =>
-      ApplianceButton.filled('Add', style: s, onPressed: () {}),
-  'ApplianceButton.text': (s) =>
-      ApplianceButton.text('Update', style: s, onPressed: () {}),
+  'ApplianceButton': (s) =>
+      ApplianceButton(style: s, onPressed: () {}, child: const Text('Save')),
+  'ApplianceButton.filled': (s) => ApplianceButton.filled(
+    style: s,
+    onPressed: () {},
+    child: const Text('Add'),
+  ),
+  'ApplianceButton.text': (s) => ApplianceButton.text(
+    style: s,
+    onPressed: () {},
+    child: const Text('Update'),
+  ),
   'ApplianceIconButton': (s) => ApplianceIconButton(
     icon: const Icon(LucideIcons.search),
     semanticLabel: 'Search',
@@ -47,15 +54,15 @@ final Map<String, _Part> _parts = {
     semanticLabel: 'Programme',
     style: s,
     options: const [
-      ApplianceToggleOption(value: 'eco', label: 'Eco'),
-      ApplianceToggleOption(value: 'quick', label: 'Quick'),
-      ApplianceToggleOption(value: 'deep', label: 'Deep'),
+      ApplianceToggleOption(value: 'eco', label: Text('Eco')),
+      ApplianceToggleOption(value: 'quick', label: Text('Quick')),
+      ApplianceToggleOption(value: 'deep', label: Text('Deep')),
     ],
     selected: const {'eco'},
     onSelectionChanged: (_) {},
   ),
   'ApplianceSplitButton': (s) => ApplianceSplitButton(
-    label: 'Save',
+    label: const Text('Save'),
     style: s,
     onPressed: () {},
     actions: [RawSplitAction(label: 'Save a copy', onPressed: () {})],
@@ -76,9 +83,9 @@ final Map<String, _Part> _parts = {
     semanticLabel: 'View',
     style: s,
     segments: const [
-      ApplianceSegment(value: 'grid', label: 'Grid'),
-      ApplianceSegment(value: 'list', label: 'List'),
-      ApplianceSegment(value: 'map', label: 'Map'),
+      ApplianceSegment(value: 'grid', label: Text('Grid')),
+      ApplianceSegment(value: 'list', label: Text('List')),
+      ApplianceSegment(value: 'map', label: Text('Map')),
     ],
     value: 'grid',
     onChanged: (_) {},
@@ -91,10 +98,14 @@ final Map<String, _Part> _parts = {
     style: s,
     onChanged: (_) {},
   ),
-  'ApplianceTag': (s) => ApplianceTag('In stock', style: s),
-  'ApplianceChip': (s) =>
-      ApplianceChip('Vegan', selected: true, style: s, onSelected: (_) {}),
-  'ApplianceKbd': (s) => ApplianceKbd('Esc', style: s),
+  'ApplianceTag': (s) => ApplianceTag(const Text('In stock'), style: s),
+  'ApplianceChip': (s) => ApplianceChip(
+    const Text('Vegan'),
+    selected: true,
+    style: s,
+    onSelected: (_) {},
+  ),
+  'ApplianceKbd': (s) => ApplianceKbd(const Text('Esc'), style: s),
   'ApplianceTextField': (s) =>
       ApplianceTextField(labelText: 'Full name', style: s),
   'ApplianceSearchField': (s) =>
@@ -121,57 +132,63 @@ final Map<String, _Part> _parts = {
     labelText: 'Shelf',
     value: 'a',
     style: s,
-    items: const [ApplianceSelectItem(value: 'a', label: 'Cookware')],
+    items: const [ApplianceSelectItem(value: 'a', label: Text('Cookware'))],
     onChanged: (_) {},
   ),
   'ApplianceOtpField': (s) => ApplianceOtpField(style: s),
   'ApplianceDropZone': (s) => ApplianceDropZone(
-    label: 'Drop a photo',
-    hint: 'PNG',
+    label: const Text('Drop a photo'),
+    buttonLabel: 'Choose a file',
+    hint: const Text('PNG'),
     style: s,
     onPressed: () {},
   ),
   'AppliancePanel': (s) =>
       AppliancePanel(style: s, child: const SizedBox(width: 200, height: 80)),
   'ApplianceListTile': (s) => ApplianceListTile(
-    title: 'Order 2041',
-    subtitle: 'On its way',
+    title: const Text('Order 2041'),
+    subtitle: const Text('On its way'),
     style: s,
     onTap: () {},
   ),
   'ApplianceTable': (s) => ApplianceTable(
     style: s,
-    columns: const [ApplianceTableColumn('Item'), ApplianceTableColumn('Qty')],
+    columns: const [
+      ApplianceTableColumn(Text('Item')),
+      ApplianceTableColumn(Text('Qty')),
+    ],
     rows: const [
       ['Kettle', '1'],
     ],
   ),
   'ApplianceDisclosure': (s) => ApplianceDisclosure(
-    title: 'Care',
+    title: const Text('Care'),
     style: s,
     child: const Text('Descale monthly.'),
   ),
   'ApplianceCalendar': (s) => ApplianceCalendar(style: s),
   'ApplianceMeter': (s) =>
-      ApplianceMeter(value: 0.6, label: 'Storage', style: s),
+      ApplianceMeter(value: 0.6, label: const Text('Storage'), style: s),
   'ApplianceStatusView': (s) => ApplianceStatusView(
     status: ApplianceStatus.error,
-    title: 'Payment failed',
+    title: const Text('Payment failed'),
     style: s,
   ),
   'ApplianceProgressBar': (s) =>
       ApplianceProgressBar(value: 0.4, semanticLabel: 'Up', style: s),
   'ApplianceSkeleton': (s) =>
       ApplianceSkeleton(width: 120, height: 40, style: s),
-  'ApplianceBanner': (s) =>
-      ApplianceBanner(title: 'Card expiring', style: s, onClose: () {}),
+  'ApplianceBanner': (s) => ApplianceBanner(
+    title: const Text('Card expiring'),
+    style: s,
+    onClose: () {},
+  ),
   'ApplianceTooltip': (s) => ApplianceTooltip(
     message: 'Keeps warm',
     style: s,
     child: const Text('Keep warm'),
   ),
   'ApplianceMedia': (s) => ApplianceMedia(
-    slotId: 'kettle',
     semanticLabel: 'A kettle',
     aspectRatio: 4 / 3,
     style: s,
@@ -179,33 +196,37 @@ final Map<String, _Part> _parts = {
   ),
   'ApplianceAvatar': (s) => ApplianceAvatar(name: 'Ada Lovelace', style: s),
   'ApplianceDialog': (s) => ApplianceDialog(
-    title: 'Remove?',
+    title: const Text('Remove?'),
     style: s,
     content: const Text('It goes back.'),
-    actions: [ApplianceButton('Keep it', onPressed: () {})],
+    actions: [ApplianceButton(onPressed: () {}, child: const Text('Keep it'))],
   ),
-  'ApplianceSheet': (s) =>
-      ApplianceSheet(title: 'Basket', style: s, child: const Text('Kettle')),
+  'ApplianceSheet': (s) => ApplianceSheet(
+    title: const Text('Basket'),
+    style: s,
+    child: const Text('Kettle'),
+  ),
   'ApplianceSideSheet': (s) => ApplianceSideSheet(
-    title: 'Filters',
+    title: const Text('Filters'),
     style: s,
     child: const Text('Kettle'),
   ),
   'ApplianceBreadcrumb': (s) => ApplianceBreadcrumb(
     style: s,
     crumbs: [
-      ApplianceCrumb('Shop', onPressed: () {}),
-      const ApplianceCrumb('Kettles'),
+      ApplianceCrumb(const Text('Shop'), onPressed: () {}),
+      const ApplianceCrumb(Text('Kettles')),
     ],
   ),
-  'ApplianceLink': (s) => ApplianceLink('Delivery', style: s, onPressed: () {}),
+  'ApplianceLink': (s) =>
+      ApplianceLink(const Text('Delivery'), style: s, onPressed: () {}),
   'ApplianceSlider': (s) =>
       ApplianceSlider(value: 0.5, style: s, onChanged: (_) {}),
   'ApplianceRadio': (s) => ApplianceRadio<int>(value: 1, style: s),
   'ApplianceTabBar': (s) => ApplianceTabBar<int>(
     tabs: const [
-      ApplianceSegment(value: 0, label: 'A'),
-      ApplianceSegment(value: 1, label: 'B'),
+      ApplianceSegment(value: 0, label: Text('A')),
+      ApplianceSegment(value: 1, label: Text('B')),
     ],
     value: 0,
     style: s,
@@ -245,6 +266,9 @@ const _ownForm = {
 const _cutA = RawCorners(topStart: RawCorner.none, bottomEnd: RawCorner.none);
 const _cutB = RawCorners(topEnd: RawCorner.none, bottomStart: RawCorner.none);
 const _topStart = RawCorners.only(topStart: RawCorner.large);
+
+// Top-start large, the other corners the part's own.
+const _topStartOwn = RawCorners(topStart: RawCorner.large);
 
 ApplianceStyle _with(RawCorners c) =>
     ApplianceStyle(corners: WidgetStatePropertyAll(c));
@@ -337,39 +361,16 @@ void main() {
   setUpAll(applianceLoadFonts);
   final theme = ApplianceThemeData.light();
   final scale = theme.shapeScheme.corners;
-  // A step as Appliance holds it: a cut stays a moulded corner, extra small;
-  // a capsule end is a round one.
+  // A step in the theme's scale: a cut is square, a capsule end round.
   double px(RawCorner s) => switch (s) {
-    RawCorner.none || RawCorner.extraSmall => scale.extraSmall,
+    RawCorner.none => 0,
+    RawCorner.extraSmall => scale.extraSmall,
     RawCorner.small => scale.small,
     RawCorner.medium => scale.medium,
     RawCorner.large => scale.large,
     RawCorner.extraLarge => scale.extraLarge,
     RawCorner.full => double.infinity,
   };
-
-  testWidgets('a corner held to a step says so once, in debug', (tester) async {
-    final lines = <String>[];
-    final print = debugPrint;
-    debugPrint = (m, {wrapWidth}) => lines.add(m ?? '');
-    try {
-      await _show(
-        tester,
-        ApplianceButton('Save', style: _with(_cutA), onPressed: () {}),
-        TextDirection.ltr,
-      );
-      final first = lines.where((l) => l.startsWith('Appliance holds')).length;
-      expect(first, greaterThan(0));
-      await _show(
-        tester,
-        AppliancePanel(style: _with(_cutA), child: const SizedBox(height: 40)),
-        TextDirection.ltr,
-      );
-      expect(lines.where((l) => l.startsWith('Appliance holds')).length, first);
-    } finally {
-      debugPrint = print;
-    }
-  });
 
   for (final MapEntry(key: name, value: build) in _parts.entries) {
     if (_ownForm.contains(name)) continue;
@@ -409,13 +410,9 @@ void main() {
   }
 
   for (final d in TextDirection.values) {
-    testWidgets("a toggle group's end keys follow its outer corners, "
-        'concentric, ${d.name}', (tester) async {
+    testWidgets("a toggle group's keys stand concentric with its outer "
+        'corners, ${d.name}', (tester) async {
       final build = _parts['ApplianceToggleGroup']!;
-      final plain = await _show(tester, build(null), d);
-      final plainFrame = _outer(plain);
-      final plainKeys = _inReading(plain.where((f) => f != plainFrame), d);
-      final own = _reading(plainKeys[1].$2, d)[0];
       final faces = await _show(tester, build(_with(_topStart)), d);
       final frame = _outer(faces);
       final keys = _inReading(faces.where((f) => f != frame), d);
@@ -429,31 +426,23 @@ void main() {
         px(RawCorner.none),
       ]);
       double less(double r) => (r - inset).clamp(0, double.infinity);
-      expect(_reading(keys.first.$2, d), [
-        less(outer[0]),
-        own,
-        less(outer[2]),
-        own,
-      ]);
-      expect(_reading(keys.last.$2, d), [
-        own,
-        less(outer[1]),
-        own,
-        less(outer[3]),
-      ]);
-      expect(_reading(keys[1].$2, d), [own, own, own, own]);
+      // Every key, the middle one too: each corner the strip's, less the
+      // inset.
+      for (final key in keys) {
+        expect(_reading(key.$2, d), [for (final r in outer) less(r)]);
+      }
     });
 
-    testWidgets("a selector's block stands concentric at either end, "
-        'its own corners between, ${d.name}', (tester) async {
+    testWidgets("a selector's block stands concentric wherever it is, "
+        '${d.name}', (tester) async {
       Widget at(String value, ApplianceStyle? s) =>
           ApplianceSegmentedButton<String>(
             semanticLabel: 'View',
             style: s,
             segments: const [
-              ApplianceSegment(value: 'grid', label: 'Grid'),
-              ApplianceSegment(value: 'list', label: 'List'),
-              ApplianceSegment(value: 'map', label: 'Map'),
+              ApplianceSegment(value: 'grid', label: Text('Grid')),
+              ApplianceSegment(value: 'list', label: Text('List')),
+              ApplianceSegment(value: 'map', label: Text('Map')),
             ],
             value: value,
             onChanged: (_) {},
@@ -480,14 +469,12 @@ void main() {
       final (outer, first, inset) = await block('grid');
       double less(double r) => (r - inset).clamp(0, double.infinity);
       expect(outer[0], px(RawCorner.none));
-      expect(first[0], closeTo(less(outer[0]), 0.01));
-      expect(first[3], greaterThan(less(outer[3])));
-      final (_, last, _) = await block('map');
-      expect(last[3], closeTo(less(outer[3]), 0.01));
-      expect(last[0], greaterThan(less(outer[0])));
-      final (_, middle, _) = await block('list');
-      expect(middle[0], middle[1]);
-      expect(middle[2], middle[3]);
+      for (final value in ['grid', 'list', 'map']) {
+        final (_, face, _) = await block(value);
+        for (var i = 0; i < 4; i++) {
+          expect(face[i], closeTo(less(outer[i]), 0.01), reason: value);
+        }
+      }
     });
 
     testWidgets("a stepper's keys take its start and end corners, "
@@ -583,7 +570,11 @@ void main() {
     );
     final faces = await _show(
       tester,
-      ApplianceButton('Save', style: style, onPressed: () {}),
+      ApplianceButton(
+        style: style,
+        onPressed: () {},
+        child: const Text('Save'),
+      ),
       TextDirection.ltr,
     );
     expect(_reading(_outer(faces).$2, TextDirection.ltr), [1, 1, 1, 1]);
@@ -611,11 +602,16 @@ void main() {
     );
     final faces = await _show(
       tester,
-      ApplianceButton('Save', style: _with(_topStart), onPressed: () {}),
+      ApplianceButton(
+        style: _with(_topStart),
+        onPressed: () {},
+        child: const Text('Save'),
+      ),
       TextDirection.ltr,
       theme: rounder,
     );
-    expect(_reading(_outer(faces).$2, TextDirection.ltr), [14, 5, 5, 5]);
+    // The others square, as BorderRadius.only makes them.
+    expect(_reading(_outer(faces).$2, TextDirection.ltr), [14, 0, 0, 0]);
   });
 
   RRect clipUnder(WidgetTester tester, Finder of) {
@@ -646,7 +642,11 @@ void main() {
     ]) {
       testWidgets('$name: what its well holds follows its corners, '
           'concentric, ${d.name}', (tester) async {
-        final faces = await _show(tester, _parts[name]!(_with(_topStart)), d);
+        final faces = await _show(
+          tester,
+          _parts[name]!(_with(_topStartOwn)),
+          d,
+        );
         final well = _outer(faces);
         final r = clipUnder(tester, find.byKey(_part));
         final ltr = d == TextDirection.ltr;
@@ -662,7 +662,11 @@ void main() {
     }
 
     testWidgets("a tag's plate takes its corners, ${d.name}", (tester) async {
-      await _show(tester, ApplianceTag('In stock', style: _with(_cutA)), d);
+      await _show(
+        tester,
+        ApplianceTag(const Text('In stock'), style: _with(_cutA)),
+        d,
+      );
       final box = tester
           .widgetList<DecoratedBox>(
             find.descendant(
@@ -676,13 +680,13 @@ void main() {
         const Rect.fromLTWH(0, 0, 100, 24),
         textDirection: d,
       );
-      // A point 1.2 in from a corner lies inside a corner of 3 (the tag's
-      // own) and outside one of 6 (a cut, held at extra small).
-      const near = Offset(1.2, 1.2);
-      const far = Offset(98.8, 1.2);
+      // A point 0.3 in from a corner lies inside a cut (square) corner and
+      // outside a corner of 3 (the tag's own).
+      const near = Offset(0.3, 0.3);
+      const far = Offset(99.7, 0.3);
       final ltr = d == TextDirection.ltr;
-      expect(path.contains(ltr ? near : far), isFalse, reason: 'top-start');
-      expect(path.contains(ltr ? far : near), isTrue, reason: 'top-end');
+      expect(path.contains(ltr ? near : far), isTrue, reason: 'top-start');
+      expect(path.contains(ltr ? far : near), isFalse, reason: 'top-end');
     });
   }
 
@@ -698,7 +702,11 @@ void main() {
     );
     await _show(
       tester,
-      ApplianceButton('Save', style: style, onPressed: () {}),
+      ApplianceButton(
+        style: style,
+        onPressed: () {},
+        child: const Text('Save'),
+      ),
       TextDirection.ltr,
     );
     double tl() => _outer(_faces(tester)).$2.topLeft.x;

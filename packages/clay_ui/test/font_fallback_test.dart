@@ -3,7 +3,6 @@
 // say) is drawn in the app's face and not the platform's. The app's faces
 // keep their own names: only Clay's own face carries its package.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 List<TextStyle> _styles(ClayTextTheme t) => [
@@ -18,15 +17,19 @@ List<TextStyle> _styles(ClayTextTheme t) => [
 
 void main() {
   const fallback = ['Noto Sans JP', 'Noto Sans Arabic'];
+  final face = RawTypeface(
+    family: ClayThemeData.rubik.family,
+    package: ClayThemeData.rubik.package,
+    fallback: fallback,
+    capHeight: ClayThemeData.rubik.capHeight,
+  );
 
   final themes = {
-    'light': ClayThemeData.light(fontFamilyFallback: fallback),
-    'dark': ClayThemeData.dark(fontFamilyFallback: fallback),
-    'clay': ClayThemeData.clay(Brightness.dark, fontFamilyFallback: fallback),
-    'from': ClayThemeData.from(
-      accent: const Color(0xFF1F3A68),
-      fontFamilyFallback: fallback,
-    ),
+    'light': ClayThemeData.light(typeface: face),
+    'dark': ClayThemeData.dark(typeface: face),
+    'clay': ClayThemeData.clay(Brightness.dark, typeface: face),
+    'from': ClayThemeData.from(accent: const Color(0xFF1F3A68), typeface: face),
+    'copyWith': ClayThemeData.light().copyWith(typeface: face),
   };
   for (final MapEntry(key: name, value: theme) in themes.entries) {
     test("$name: every style falls back to the app's faces, unprefixed", () {
@@ -41,8 +44,7 @@ void main() {
     final t = ClayTextTheme.from(
       ink: const Color(0xFF000000),
       secondaryInk: const Color(0xFF444444),
-      family: 'Inter',
-      fontFamilyFallback: fallback,
+      typeface: const RawTypeface(family: 'Inter', fallback: fallback),
     );
     for (final style in _styles(t)) {
       expect(style.fontFamily, 'Inter');

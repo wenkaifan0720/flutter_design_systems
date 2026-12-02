@@ -3,7 +3,6 @@
 /// form.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -149,7 +148,7 @@ class _FormState extends State<_Form> {
 
   @override
   Widget build(BuildContext context) => MinimalForm(
-    onSubmit: () => showMinimalSnackBar(context, 'Workspace created'),
+    onSubmitted: () => showMinimalSnackBar(context, 'Workspace created'),
     child: Builder(
       builder: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -167,17 +166,17 @@ class _FormState extends State<_Form> {
               onChanged: (_) => setState(() {}),
             ),
           ),
-          const MinimalGap(MinimalSpacing.s16),
+          const SizedBox.square(dimension: MinimalSpacing.s16),
           // The form's act stands at its end, as a dialog's and a sheet's
           // do (the create-habit form above puts its own there too).
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: MinimalButton(
-              'Create workspace',
               onPressed: () {
                 setState(() => _tried = true);
                 MinimalForm.submit(context);
               },
+              child: Text('Create workspace'),
             ),
           ),
         ],

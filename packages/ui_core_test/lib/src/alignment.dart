@@ -4,15 +4,19 @@
 /// label on its face's middle, tap targets, cursors, a text field's name, a
 /// tooltip on its control's node, a list opening below while below holds
 /// it) and breakage (words clipped or broken
-/// mid-word, a shadow cut off by a clip, content overflowing its box).
+/// mid-word, a shadow cut off by a clip, content overflowing its box), with
+/// contrast measured on request and any check run over named variants
+/// ([DesignSweep]).
 ///
 /// Test support, nothing an app runs. Each check reports what it finds as a
-/// [DesignAlignmentReport], and says in its doc whether it reads layout
+/// [DesignReport], and says in its doc whether it reads layout
 /// boxes and semantics or, where only they show it, the drawn pixels. A
 /// look's own grid and taste (its rows, keylines, widths and spacing) are
 /// not checked here: every design is different.
 library;
 
+import 'dart:async' show FutureOr;
+import 'dart:convert' show jsonDecode;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'dart:ui' show CheckedState, SemanticsInputType, Tristate;
@@ -35,36 +39,33 @@ part 'checks/face_inset_check.dart';
 part 'checks/field_nodes_check.dart';
 part 'checks/field_semantics_check.dart';
 part 'checks/field_words_check.dart';
+part 'checks/font_manifest.dart';
 part 'checks/list_side_check.dart';
 part 'checks/node_check.dart';
 part 'checks/overflow_check.dart';
 part 'checks/overlay_check.dart';
-part 'checks/package_check.dart';
 part 'checks/radio_group_check.dart';
 part 'checks/shadow_clip_check.dart';
 part 'checks/shared/reading.dart';
 part 'checks/shared/shape.dart';
+part 'checks/sweep.dart';
 part 'checks/tap_target_check.dart';
 part 'checks/text_field_name_check.dart';
+part 'checks/tone_check.dart';
 part 'checks/tooltip_node_check.dart';
 
 /// Puts [child] where a look's page would have it: under the look's theme
-/// and, for a Material look, a `Material`.
-typedef DesignAlignmentTheme = Widget Function(
-  BuildContext context,
-  Widget child,
-);
+/// and, for a Material look, a `Material`. (1.x's `DesignAlignmentTheme`.)
+typedef DesignThemeWrap = Widget Function(BuildContext context, Widget child);
 
 /// What a check found: one line per problem, and the advisories a check
-/// reports without failing (a rule still learning its cases).
+/// reports without failing (a rule still learning its cases, or a reading
+/// such as [DesignContrastCheck]'s ratios). Every check returns one, and
+/// [DesignSweep] joins one per variant. (1.x's `DesignAlignmentReport`.)
 @immutable
-class DesignAlignmentReport {
+class DesignReport {
   /// A report on [look] listing [problems], and [advisories] beside them.
-  const DesignAlignmentReport(
-    this.look,
-    this.problems, {
-    this.advisories = const [],
-  });
+  const DesignReport(this.look, this.problems, {this.advisories = const []});
 
   /// The look checked.
   final String look;
@@ -77,23 +78,23 @@ class DesignAlignmentReport {
   /// [verify].
   final List<String> advisories;
 
-  /// Whether nothing is out of line.
+  /// Whether the check found no problem.
   bool get isAligned => problems.isEmpty;
 
-  /// Throws a [DesignAlignmentError] listing the problems, if there are any.
+  /// Throws a [DesignCheckError] listing the problems, if there are any.
   /// [advisories] never throw.
   void verify() {
-    if (problems.isNotEmpty) throw DesignAlignmentError(look, problems);
+    if (problems.isNotEmpty) throw DesignCheckError(look, problems);
   }
 }
 
-/// A look's controls out of line, as [DesignAlignmentReport.verify] throws
-/// it.
-class DesignAlignmentError extends Error {
+/// A check's problems, as [DesignReport.verify] throws them. (1.x's
+/// `DesignAlignmentError`.)
+class DesignCheckError extends Error {
   /// An error listing [problems].
-  DesignAlignmentError(this.look, this.problems);
+  DesignCheckError(this.look, this.problems);
 
-  /// The look whose controls they are.
+  /// The look checked.
   final String look;
 
   /// One line per problem.
@@ -101,7 +102,7 @@ class DesignAlignmentError extends Error {
 
   @override
   String toString() =>
-      '$look alignment: ${problems.length} problem(s)\n${problems.join('\n')}';
+      '$look: ${problems.length} problem(s)\n${problems.join('\n')}';
 }
 
 /// Whether the words and the icon each control on a screen shows sit on
@@ -196,7 +197,7 @@ class DesignAlignmentError extends Error {
 /// A test pumps a screen (a gallery page, an app screen), then:
 ///
 /// ```dart
-/// final report = await const DesignLabelCheck(look: 'Comic').check(
+/// final report = await const DesignLabelCheck(look: 'Mine').check(
 ///   tester.element(find.byType(SettingsScreen)),
 ///   runAsync: tester.runAsync,
 /// );
@@ -211,7 +212,7 @@ class DesignAlignmentError extends Error {
 /// each and names the density with each problem:
 ///
 /// ```dart
-/// final report = await const DesignLabelCheck(look: 'Comic').checkDensities(
+/// final report = await const DesignLabelCheck(look: 'Mine').checkDensities(
 ///   densities: densities,
 ///   screen: (context) => const SettingsScreen(),
 ///   pump: tester.pumpWidget,
@@ -271,12 +272,12 @@ class DesignLabelCheck {
   /// Checks every control under [context] (on screen, under a repaint
   /// boundary as every route is). A test passes its tester's `runAsync`
   /// (reading pixels takes real time); null reads them directly.
-  Future<DesignAlignmentReport> check(
+  Future<DesignReport> check(
     BuildContext context, {
     Future<T?> Function<T>(Future<T> Function() work)? runAsync,
   }) async {
     final root = context.findRenderObject();
-    if (root == null) return DesignAlignmentReport(look, const []);
+    if (root == null) return DesignReport(look, const []);
     final marked = _markedFaces(context);
     final (:held, :marks, :entries) = _controlsIn(root);
     final pixels = <RenderRepaintBoundary, DrawnPixels>{};
@@ -301,9 +302,9 @@ class DesignLabelCheck {
       fallback.addAll(reader.fallback);
     }
     if (fallback.isNotEmpty) {
-      return DesignAlignmentReport(look, [_testFontProblem(fallback)]);
+      return DesignReport(look, [_testFontProblem(fallback)]);
     }
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 
   /// Puts [screen] on screen under each of [densities] and checks it as
@@ -315,8 +316,8 @@ class DesignLabelCheck {
   /// passes its tester's
   /// `pumpWidget` as [pump] and `runAsync` as [runAsync] (reading pixels
   /// takes real time).
-  Future<DesignAlignmentReport> checkDensities({
-    required Map<String, DesignAlignmentTheme> densities,
+  Future<DesignReport> checkDensities({
+    required Map<String, DesignThemeWrap> densities,
     required WidgetBuilder screen,
     required Future<void> Function(Widget widget) pump,
     required Future<T?> Function<T>(Future<T> Function() work) runAsync,
@@ -339,7 +340,7 @@ class DesignLabelCheck {
       final report = await check(key.currentContext!, runAsync: runAsync);
       found.addAll([for (final problem in report.problems) '$name · $problem']);
     }
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 }
 
@@ -405,7 +406,7 @@ _controlsIn(RenderObject root) {
 /// runs at, then:
 ///
 /// ```dart
-/// const DesignWordBreakCheck(look: 'Comic')
+/// const DesignWordBreakCheck(look: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
@@ -420,9 +421,9 @@ class DesignWordBreakCheck {
   final String look;
 
   /// Checks every paragraph under [context] that is laid out and painted.
-  DesignAlignmentReport check(BuildContext context) {
+  DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
-    if (root == null) return DesignAlignmentReport(look, const []);
+    if (root == null) return DesignReport(look, const []);
     final found = <String>[];
     void visit(RenderObject node) {
       if (node is RenderParagraph && node.hasSize && !node.size.isEmpty) {
@@ -432,7 +433,7 @@ class DesignWordBreakCheck {
     }
 
     visit(root);
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 
   // Each word [p] draws on more than one line.
@@ -502,7 +503,7 @@ class DesignWordBreakCheck {
 /// runs at, then:
 ///
 /// ```dart
-/// const DesignClipCheck(look: 'Comic')
+/// const DesignClipCheck(look: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
@@ -521,11 +522,11 @@ class DesignClipCheck {
 
   /// Checks every control and every line of words under [context] that is
   /// laid out and painted.
-  DesignAlignmentReport check(BuildContext context) {
+  DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
-    if (root == null) return DesignAlignmentReport(look, const []);
+    if (root == null) return DesignReport(look, const []);
     final reader = _DrawnReader(null, null, _markedFaces(context));
-    return DesignAlignmentReport(look, _cutsUnder(root, reader));
+    return DesignReport(look, _cutsUnder(root, reader));
   }
 
   // Every control and line of words under [root] cut by a clip round it.

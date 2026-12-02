@@ -5,7 +5,6 @@
 // a browser's restarted input takes no typing (the field looks focused, the
 // letters go nowhere); so these fields take Enter in onEditingComplete alone.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 

@@ -1,31 +1,31 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
 
 import '../../glyphs.dart';
 
 import '../../chrome_metrics.dart';
+import '../../parts/dim.dart';
+import '../../parts/flush_end.dart';
+import '../../parts/hit_slop.dart';
+import '../../parts/row_height.dart';
 import '../../theme.dart';
 import '../controls/controls.dart';
 import '../marks/marks.dart';
 import '../pressable/pressable.dart';
 import '../structure/structure.dart';
-import 'forms.dart';
-import '../../internal/dim.dart';
-import '../../internal/flush_end.dart';
-import '../../internal/hit_slop.dart';
-import '../../internal/row_height.dart';
-import '../../internal/cap.dart';
+import '../../parts/styled.dart';
+import '../../parts/words.dart';
 
 /// A tile's head: the title at 20 point, at least 24 tall, [gap] over what
 /// follows (4 on a settings tile, 16 on a form tile).
 class _TileHead extends StatelessWidget {
   const _TileHead(this.title, {required this.gap});
 
-  final String title;
+  final Widget title;
   final double gap;
 
   @override
@@ -41,7 +41,7 @@ class _TileHead extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: Semantics(
             header: true,
-            child: Text(title, style: t.textTheme.titleLarge),
+            child: frostedWords(context, title, t.textTheme.titleLarge),
           ),
         ),
       ),
@@ -76,8 +76,8 @@ class _SetRow extends StatelessWidget {
     this.excludeWords = false,
   });
 
-  final String title;
-  final String? sub;
+  final Widget title;
+  final Widget? sub;
   final List<Widget> end;
 
   /// Whether the words stay out of the semantics tree: a switch row reads
@@ -95,9 +95,9 @@ class _SetRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: FrostedChromeMetrics.settingLineGap,
       children: [
-        frostedCapCentred(Text(title, style: t.textTheme.titleMedium)),
+        frostedWords(context, title, t.textTheme.titleMedium, cap: true),
         if (sub case final sub?)
-          Text(sub, style: t.textTheme.bodySmall.line(15.6)),
+          frostedWords(context, sub, t.textTheme.bodySmall.line(15.6)),
       ],
     );
     // At least 52 with its hairline (a row under another), 8 inside it.
@@ -149,7 +149,7 @@ class _SetRow extends StatelessWidget {
 /// the hint.
 ///
 /// ```dart
-/// FrostedSwitchRow(label: 'Face ID', note: 'To open the app and approve payments', value: faceId, onChanged: (v) => setState(() => faceId = v))
+/// FrostedSwitchRow(label: Text('Face ID'), note: Text('To open the app and approve payments'), value: faceId, onChanged: (v) => setState(() => faceId = v))
 /// ```
 class FrostedSwitchRow extends StatelessWidget {
   /// Creates a [FrostedSwitchRow].
@@ -161,14 +161,15 @@ class FrostedSwitchRow extends StatelessWidget {
     this.readOnly = false,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
   /// The row's words.
-  final String label;
+  final Widget label;
 
   /// The quiet line under the label (To open the app and approve payments).
-  final String? note;
+  final Widget? note;
 
   /// Whether it is on.
   final bool value;
@@ -185,8 +186,21 @@ class FrostedSwitchRow extends StatelessWidget {
   /// Reports the setting without taking input; see [FrostedSwitch.readOnly].
   final bool readOnly;
 
+  /// This part's style, over the theme's `components.form`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.form],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final live = onChanged != null;
     // Off to use, the row dims as one thing: its words with its switch.
     final row = FrostedDim(
@@ -201,7 +215,7 @@ class FrostedSwitchRow extends StatelessWidget {
             autofocus: autofocus,
             value: value,
             onChanged: onChanged,
-            semanticLabel: label,
+            semanticLabel: frostedPlainWords(label) ?? '',
             readOnly: readOnly,
           ),
         ],
@@ -211,7 +225,7 @@ class FrostedSwitchRow extends StatelessWidget {
     // does; the words merge into the switch's one node, off with it.
     return MergeSemantics(
       child: Semantics(
-        hint: note,
+        hint: frostedPlainWords(note),
         enabled: live || readOnly ? null : false,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -228,9 +242,12 @@ class FrostedSwitchRow extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('label', label))
-      ..add(StringProperty('note', note, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label))
+      ..add(DiagnosticsProperty<Widget>('note', note, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('value', value))
       ..add(ObjectFlagProperty<ValueChanged<bool>>.has('onChanged', onChanged))
       ..add(
@@ -254,7 +271,7 @@ class FrostedSwitchRow extends StatelessWidget {
 /// [value].
 ///
 /// ```dart
-/// FrostedValueRow(title: 'Monthly spending limit', subtitle: r'$1,259.82 spent in October', value: r'$2,000', onPressed: openLimit)
+/// FrostedValueRow(title: Text('Monthly spending limit'), subtitle: Text(r'$1,259.82 spent in October'), value: Text(r'$2,000'), onPressed: openLimit)
 /// ```
 class FrostedValueRow extends StatelessWidget {
   /// Creates a [FrostedValueRow].
@@ -266,17 +283,18 @@ class FrostedValueRow extends StatelessWidget {
     this.enabled = true,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
   /// The row's words.
-  final String title;
+  final Widget title;
 
   /// The quiet line under the title.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// The setting's current value, at the end.
-  final String? value;
+  final Widget? value;
 
   /// What a press does; null leaves it still.
   final VoidCallback? onPressed;
@@ -290,8 +308,21 @@ class FrostedValueRow extends StatelessWidget {
   /// Whether the row takes taps; false dims it to .45.
   final bool enabled;
 
+  /// This part's style, over the theme's `components.form`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.form],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     Widget row = _SetRow(
       title: title,
@@ -302,14 +333,14 @@ class FrostedValueRow extends StatelessWidget {
         //   words (.set-m { flex: 1 }) take the rest, so a title wraps only
         //   when the value leaves it no room.
         if (value case final value?)
-          frostedCapCentred(
-            Text(
-              value,
-              maxLines: 1,
-              softWrap: false,
-              textAlign: TextAlign.end,
-              style: t.textTheme.bodyMedium.line(18.2),
-            ),
+          frostedWords(
+            context,
+            value,
+            t.textTheme.bodyMedium.line(18.2),
+            maxLines: 1,
+            textAlign: TextAlign.end,
+            softWrap: false,
+            cap: true,
           ),
         const _Chevron(),
       ],
@@ -319,8 +350,8 @@ class FrostedValueRow extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       onPressed: enabled ? onPressed : null,
-      semanticLabel: title,
-      value: value,
+      semanticLabel: frostedPlainWords(title),
+      value: frostedPlainWords(value),
       role: FrostedPressRole.link,
       radius: t.corner(RawCorner.medium, FrostedCorners.r14),
       // A row lights from inside its edge, its plate bleeding past the row
@@ -338,10 +369,15 @@ class FrostedValueRow extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
-      ..add(StringProperty('value', value, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(
+        DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
+      )
+      ..add(DiagnosticsProperty<Widget>('value', value, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -360,20 +396,38 @@ class FrostedValueRow extends StatelessWidget {
 /// Takes [FrostedSwitchRow]s and [FrostedValueRow]s in order.
 ///
 /// ```dart
-/// FrostedSettingsGroup(title: 'Security', children: [FrostedSwitchRow(label: 'Face ID', note: 'To open the app and approve payments', value: faceId, onChanged: setFaceId), FrostedValueRow(title: 'Change passcode', onPressed: openPasscode)])
+/// FrostedSettingsGroup(title: Text('Security'), children: [FrostedSwitchRow(label: Text('Face ID'), note: Text('To open the app and approve payments'), value: faceId, onChanged: setFaceId), FrostedValueRow(title: Text('Change passcode'), onPressed: openPasscode)])
 /// ```
 class FrostedSettingsGroup extends StatelessWidget {
   /// Creates a [FrostedSettingsGroup].
-  const FrostedSettingsGroup({required this.children, this.title, super.key});
+  const FrostedSettingsGroup({
+    required this.children,
+    this.title,
+    this.style,
+    super.key,
+  });
 
   /// The rows, in order.
   final List<Widget> children;
 
   /// The group's name in the tile's head (Security, Notifications).
-  final String? title;
+  final Widget? title;
+
+  /// This part's style, over the theme's `components.form`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedCard(
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.form],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) => FrostedCard(
     // As much under the last row's content as over the head.
     child: FrostedFlushEnd(
       child: Column(
@@ -392,7 +446,12 @@ class FrostedSettingsGroup extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('title', title, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
+    properties.add(
+      DiagnosticsProperty<Widget>('title', title, defaultValue: null),
+    );
   }
 }
 
@@ -409,7 +468,7 @@ class FrostedSettingsGroup extends StatelessWidget {
 /// when it opens.
 ///
 /// ```dart
-/// FrostedFormRow(label: 'Currency', value: 'USD', onPressed: pickCurrency)
+/// FrostedFormRow(label: Text('Currency'), value: Text('USD'), onPressed: pickCurrency)
 /// ```
 class FrostedFormRow extends StatelessWidget {
   /// Creates a [FrostedFormRow].
@@ -422,20 +481,21 @@ class FrostedFormRow extends StatelessWidget {
     this.onPressed,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
   /// The row's words.
-  final String label;
+  final Widget label;
 
   /// A quieter line under the label.
-  final String? detail;
+  final Widget? detail;
 
   /// A glyph before the label, from the Lucide set.
-  final IconData? leading;
+  final Widget? leading;
 
   /// The setting's current value, at the end.
-  final String? value;
+  final Widget? value;
 
   /// A control at the end (a [FrostedSwitch]).
   final Widget? trailing;
@@ -449,8 +509,21 @@ class FrostedFormRow extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
+  /// This part's style, over the theme's `components.form`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.form],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     // .set-row { gap: 12px; min-height: 52px; padding: 8px 0 }
     // .set-t { font: 500 16px/1.25 }  .set-s { font: 400 12px/1.3; ink-3 }
@@ -460,9 +533,9 @@ class FrostedFormRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: FrostedChromeMetrics.settingLineGap,
       children: [
-        frostedCapCentred(Text(label, style: t.textTheme.titleMedium)),
+        frostedWords(context, label, t.textTheme.titleMedium, cap: true),
         if (detail case final detail?)
-          Text(detail, style: t.textTheme.bodySmall.line(15.6)),
+          frostedWords(context, detail, t.textTheme.bodySmall.line(15.6)),
       ],
     );
     final row = ConstrainedBox(
@@ -498,14 +571,14 @@ class FrostedFormRow extends StatelessWidget {
               // The value keeps its own width (nowrap); the words take the
               // rest.
               if (value case final value?)
-                frostedCapCentred(
-                  Text(
-                    value,
-                    maxLines: 1,
-                    softWrap: false,
-                    textAlign: TextAlign.end,
-                    style: t.textTheme.bodyMedium.line(18.2),
-                  ),
+                frostedWords(
+                  context,
+                  value,
+                  t.textTheme.bodyMedium.line(18.2),
+                  maxLines: 1,
+                  textAlign: TextAlign.end,
+                  softWrap: false,
+                  cap: true,
                 ),
               if (onPressed != null && trailing == null) const _Chevron(),
             ],
@@ -518,8 +591,8 @@ class FrostedFormRow extends StatelessWidget {
         focusNode: focusNode,
         autofocus: autofocus,
         onPressed: onPressed,
-        semanticLabel: label,
-        value: value,
+        semanticLabel: frostedPlainWords(label),
+        value: frostedPlainWords(value),
         role: FrostedPressRole.link,
         radius: t.corner(RawCorner.medium, FrostedCorners.r14),
         // Lit from inside, as a settings row is.
@@ -537,13 +610,14 @@ class FrostedFormRow extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('label', label))
-      ..add(StringProperty('detail', detail, defaultValue: null))
-      ..add(
-        DiagnosticsProperty<IconData>('leading', leading, defaultValue: null),
-      )
-      ..add(StringProperty('value', value, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label))
+      ..add(DiagnosticsProperty<Widget>('detail', detail, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('leading', leading, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('value', value, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -564,7 +638,7 @@ class FrostedFormRow extends StatelessWidget {
 /// ```
 class FrostedFieldPair extends StatelessWidget {
   /// Creates a [FrostedFieldPair].
-  const FrostedFieldPair(this.first, this.second, {super.key});
+  const FrostedFieldPair(this.first, this.second, {this.style, super.key});
 
   /// The field at the start.
   final Widget first;
@@ -572,8 +646,21 @@ class FrostedFieldPair extends StatelessWidget {
   /// The field at the end.
   final Widget second;
 
+  /// This part's style, over the theme's `components.form`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) => Row(
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.form],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: FrostedChromeMetrics.fieldsGap,
     children: [
@@ -581,15 +668,21 @@ class FrostedFieldPair extends StatelessWidget {
       Expanded(child: second),
     ],
   );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
+  }
 }
 
 /// A form: its fields, rows and pickers 16 apart in a column, in a tile with
-/// [title] in its head 16 over them, or [bare] on a sheet's body. A
-/// [FrostedSwapButton] among the children is the gap between its two pickers:
-/// none is added round it.
+/// [title] in its head 16 over them, or [bare] on a sheet's body.
 ///
 /// ```dart
-/// FrostedFormSection(title: 'New goal', children: [name, FrostedFieldPair(target, date), icons])
+/// FrostedFormSection(title: Text('New goal'), children: [name, FrostedFieldPair(target, date), icons])
 /// ```
 class FrostedFormSection extends StatelessWidget {
   /// Creates a [FrostedFormSection].
@@ -597,6 +690,7 @@ class FrostedFormSection extends StatelessWidget {
     required this.children,
     this.title,
     this.bare = false,
+    this.style,
     super.key,
   });
 
@@ -604,13 +698,33 @@ class FrostedFormSection extends StatelessWidget {
   final List<Widget> children;
 
   /// The form's name in the tile's head.
-  final String? title;
+  final Widget? title;
 
   /// No tile: the form stands on the page or a sheet's body.
   final bool bare;
 
+  /// This part's style, over the theme's `components.form`: its tile's
+  /// fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs; a [bare]
+  /// form, with no tile, takes it on a plate round it ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => bare
+      ? FrostedStyled(
+          layers: [style, FrostedTheme.of(context).components.form],
+          child: _buildPart(context),
+        )
+      : FrostedStyled.face(
+          layers: [style, FrostedTheme.of(context).components.form],
+          child: _buildPart(context),
+        );
+
+  Widget _buildPart(BuildContext context) {
     final column = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -619,10 +733,7 @@ class FrostedFormSection extends StatelessWidget {
         if (title case final title? when !bare)
           _TileHead(title, gap: FrostedChromeMetrics.formGap),
         for (var i = 0; i < children.length; i++) ...[
-          if (i > 0 &&
-              children[i] is! FrostedSwapButton &&
-              children[i - 1] is! FrostedSwapButton)
-            const SizedBox(height: FrostedChromeMetrics.formGap),
+          if (i > 0) const SizedBox(height: FrostedChromeMetrics.formGap),
           children[i],
         ],
       ],
@@ -633,8 +744,11 @@ class FrostedFormSection extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(FlagProperty('bare', value: bare, ifTrue: 'bare'));
   }
 }
@@ -657,8 +771,8 @@ class _Chevron extends StatelessWidget {
         alignment: AlignmentDirectional.centerStart,
         minWidth: size,
         maxWidth: size,
-        child: Icon(
-          FrostedGlyphs.forward,
+        child: FrostedGlyph(
+          RawGlyph.chevronEnd,
           size: size,
           color: context.frostedTheme.colorScheme.textTertiary,
         ),

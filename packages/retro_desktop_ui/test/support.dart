@@ -8,6 +8,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
+import 'palettes.dart';
+
 /// The tag of a matrix's other cases (dart_test.yaml), beside `goldens`. Every day the tests run
 /// `flutter test --exclude-tags goldens,sweep`: each matrix keeps its representative cases there (each size, each mode,
 /// each direction and each platform family at least once), so a fault of every kind is still caught on every run. The
@@ -64,6 +66,8 @@ Future<void> loadRetroDesktopFonts() async {
     }
     await loader.load();
   }
+  // The glyphs' face too, so a shot shows the icons an app shows rather than the test's boxes.
+  await loadRetroDesktopGlyphFace();
 }
 
 /// Loads the glyphs' own face from its package, as an app bundles it: the test's stand-in face draws a box that sits
@@ -124,10 +128,7 @@ Widget retroDesktopApp(
   double width = 390,
   double scale = 1,
 }) {
-  final base = RetroDesktopThemeData.preset(
-    preset,
-    dark ? Brightness.dark : Brightness.light,
-  );
+  final base = paletteTheme(preset, dark ? Brightness.dark : Brightness.light);
   return MaterialApp(
     debugShowCheckedModeBanner: false,
     builder: (context, child) => RetroDesktopTheme(

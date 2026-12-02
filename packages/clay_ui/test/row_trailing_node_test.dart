@@ -7,7 +7,6 @@ import 'dart:ui' show CheckedState;
 
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter/rendering.dart' show SemanticsNode;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -32,8 +31,8 @@ void main() {
     await _show(
       tester,
       ClayListTile(
-        title: 'Middlemarch',
-        subtitle: 'George Eliot',
+        title: const Text('Middlemarch'),
+        subtitle: const Text('George Eliot'),
         onTap: () {},
         trailing: ClayIconButton.plain(
           onPressed: () {},
@@ -61,7 +60,7 @@ void main() {
     await _show(
       tester,
       ClayListTile(
-        title: 'Drink water',
+        title: const Text('Drink water'),
         checked: true,
         onTap: () {},
         trailing: ClayCheckbox(value: true, onChanged: (_) {}),

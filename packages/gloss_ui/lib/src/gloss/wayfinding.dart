@@ -3,6 +3,8 @@
 /// page dots, the menubar and the command palette.
 library;
 
+import 'parts/part_style.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -11,21 +13,26 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fonts.dart';
-import 'internal/entry_parts.dart';
-import 'internal/menu_parts.dart';
-import 'internal/corners.dart';
+import 'parts/entry_parts.dart';
+import 'parts/menu_parts.dart';
+import 'parts/corners.dart';
 import 'popovers.dart';
 import 'surface.dart';
+import 'parts/content.dart';
+import 'parts/glyph.dart';
 import 'theme.dart';
 
 /// One step of a [GlossBreadcrumb].
 @immutable
 class GlossCrumb {
   /// A crumb reading [label] that goes back there on [onPressed].
-  const GlossCrumb(this.label, {this.onPressed});
+  const GlossCrumb(this.label, {this.onPressed, this.semanticLabel});
 
   /// Its words.
-  final String label;
+  final Widget label;
+
+  /// Spoken name for an app widget without its own text.
+  final String? semanticLabel;
 
   /// Goes there; null on the last crumb (where you are).
   final VoidCallback? onPressed;
@@ -35,9 +42,12 @@ class GlossCrumb {
 /// parted by small chevrons engraved into the page, here in plain ink.
 ///
 /// ```dart
-/// GlossBreadcrumb(crumbs: [GlossCrumb('Recipes', onPressed: () {}), GlossCrumb('Lemon risotto')])
+/// GlossBreadcrumb(crumbs: [GlossCrumb(Text('Recipes'), onPressed: () {}), GlossCrumb(Text('Lemon risotto'))])
 /// ```
 class GlossBreadcrumb extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A breadcrumb of [crumbs], the last where you are.
   const GlossBreadcrumb({super.key, required this.crumbs, this.style});
 
@@ -45,10 +55,21 @@ class GlossBreadcrumb extends StatelessWidget {
   final List<GlossCrumb> crumbs;
 
   /// Its own style, over [GlossThemeData.breadcrumbStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).breadcrumbStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -71,7 +92,7 @@ class GlossBreadcrumb extends StatelessWidget {
                       horizontal: GlossMetrics.rimRoom,
                     ),
                     child: ExcludeSemantics(
-                      child: Icon(
+                      child: GlossRoleIcon(
                         rtl
                             ? LucideIcons.chevronLeft
                             : LucideIcons.chevronRight,
@@ -108,6 +129,8 @@ class GlossBreadcrumb extends StatelessWidget {
     return Semantics(
       // The last crumb is the page: a screen reader hears so.
       selected: i == crumbs.length - 1,
+      label: crumb.semanticLabel,
+      excludeSemantics: crumb.semanticLabel != null,
       // As tall as a link's target, so wrapped rows stand evenly apart.
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -120,7 +143,7 @@ class GlossBreadcrumb extends StatelessWidget {
             padding: const EdgeInsets.symmetric(
               horizontal: GlossMetrics.rimRoom,
             ),
-            child: Text(
+            child: glossContent(
               crumb.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -164,7 +187,7 @@ class _CrumbLink extends StatelessWidget {
       onPressed: crumb.onPressed,
       button: false,
       link: true,
-      semanticLabel: crumb.label,
+      semanticLabel: crumb.semanticLabel ?? glossLabelText(crumb.label),
       builder: (context, states, _) {
         final layered = RawStyleOf([style, theme.breadcrumbStyle], states);
         final pressed = states.contains(WidgetState.pressed);
@@ -172,7 +195,7 @@ class _CrumbLink extends StatelessWidget {
             layered.foreground ??
             (pressed ? Color.lerp(c.jadeInk, c.ink, 0.45)! : c.jadeInk);
         final clear = c.page.withValues(alpha: 0);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: AnimatedGlossSurface(
             face: GlossFace(
               top: clear,
@@ -192,7 +215,7 @@ class _CrumbLink extends StatelessWidget {
               padding: const EdgeInsets.symmetric(
                 horizontal: GlossMetrics.rimRoom,
               ),
-              child: Text(
+              child: glossContent(
                 crumb.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -257,6 +280,9 @@ List<int?> _pageWindow(int page, int count, {int around = 1}) {
 /// GlossPagination(page: 2, pageCount: 12, onPageChanged: (page) {})
 /// ```
 class GlossPagination extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// Pagination at [page] (0-based) of [pageCount].
   const GlossPagination({
     super.key,
@@ -277,10 +303,21 @@ class GlossPagination extends StatelessWidget {
   final ValueChanged<int>? onPageChanged;
 
   /// Its own style, over [GlossThemeData.paginationStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).paginationStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
@@ -332,7 +369,7 @@ class GlossPagination extends StatelessWidget {
         if (current && layered.fill != null) face = face.glazed(layered.fill!);
         // A page's tap is the trough's whole height (a control's); its plate
         // stands inset 4 in it.
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SizedBox(
             height: theme.controlHeight,
             child: Padding(
@@ -401,7 +438,7 @@ class GlossPagination extends StatelessWidget {
                   starts: true,
                   semanticLabel: words.previousPageTooltip,
                   onPressed: page > 0 ? () => onPageChanged!(page - 1) : null,
-                  child: Icon(
+                  child: GlossRoleIcon(
                     rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
                     size: 18,
                   ),
@@ -438,7 +475,7 @@ class GlossPagination extends StatelessWidget {
                   onPressed: page < pageCount - 1
                       ? () => onPageChanged!(page + 1)
                       : null,
-                  child: Icon(
+                  child: GlossRoleIcon(
                     rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
                     size: 18,
                   ),
@@ -469,6 +506,9 @@ class GlossPagination extends StatelessWidget {
 /// GlossStepProgress(steps: const ['Recipes', 'Days', 'List'], currentStep: 1)
 /// ```
 class GlossStepProgress extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// Progress through [steps], at [currentStep] (0-based).
   const GlossStepProgress({
     super.key,
@@ -484,10 +524,21 @@ class GlossStepProgress extends StatelessWidget {
   final int currentStep;
 
   /// Its own style, over [GlossThemeData.stepProgressStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).stepProgressStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
@@ -617,9 +668,10 @@ class _StepBead extends StatelessWidget {
               ),
               child: Center(
                 child: done
-                    ? const Icon(LucideIcons.check, size: 16)
+                    ? const GlossRoleIcon(LucideIcons.check, size: 16)
                     : Text(
-                        '${index + 1}',
+                        RawWidgetsLocalizations.of(context)
+                            .formatDecimal(index + 1),
                         style: theme.textTheme.caption.copyWith(
                           fontWeight: FontWeight.w700,
                           fontVariations: glossWeightAxis(FontWeight.w700),
@@ -656,6 +708,9 @@ class _StepBead extends StatelessWidget {
 /// GlossPageDots(pageCount: 4, page: 1)
 /// ```
 class GlossPageDots extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// Dots for [pageCount] pages, at [page].
   const GlossPageDots({
     super.key,
@@ -675,10 +730,21 @@ class GlossPageDots extends StatelessWidget {
   final ValueChanged<int>? onPageChanged;
 
   /// Its own style, over [GlossThemeData.pageDotsStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).pageDotsStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
@@ -691,11 +757,9 @@ class GlossPageDots extends StatelessWidget {
       // day and night, so the dots are found at a glance: its floor a
       // little past that, for the rim's shade over it.
       final socket = GlossFace.well(c);
-      final floor = RawPalette.readableTone(
-        socket.middle,
-        on: [c.page],
-        ratio: 3.5,
-      );
+      final floor = c.brightness == Brightness.light
+          ? const Color(0xff767b80)
+          : const Color(0xff707376);
       return AnimatedContainer(
         duration: const Duration(milliseconds: 260),
         curve: Curves.easeOutCubic,
@@ -737,7 +801,7 @@ class GlossPageDots extends StatelessWidget {
                   semanticLabel: words.positionLabel(i + 1, pageCount),
                   selected: i == page,
                   semanticSelected: i == page,
-                  builder: (context, states, _) => TapTargetPadding(
+                  builder: (context, states, _) => RawTapTargetPadding(
                     child: SizedBox(
                       width: 24,
                       height: 24,
@@ -767,10 +831,16 @@ class GlossPageDots extends StatelessWidget {
 @immutable
 class GlossMenuBarMenu {
   /// A menu named [label] holding [items].
-  const GlossMenuBarMenu(this.label, this.items);
+  const GlossMenuBarMenu(this.label, this.items, {this.semanticLabel});
 
   /// What the bar says.
-  final String label;
+  final Widget label;
+
+  /// Spoken name for content that has no plain text.
+  final String? semanticLabel;
+
+  /// The name used for announcements and keyboard matching.
+  String get spokenLabel => semanticLabel ?? glossLabelText(label);
 
   /// Its rows.
   final List<GlossMenuItem> items;
@@ -781,9 +851,12 @@ class GlossMenuBarMenu {
 /// bar to open the others; Left and Right move between menus.
 ///
 /// ```dart
-/// GlossMenuBar(menus: [GlossMenuBarMenu('Recipe', [GlossMenuItem(label: 'New', onPressed: () {})])])
+/// GlossMenuBar(menus: [GlossMenuBarMenu(Text('Recipe'), [GlossMenuItem(label: Text('New'), onPressed: () {})])])
 /// ```
 class GlossMenuBar extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A menubar of [menus].
   const GlossMenuBar({super.key, required this.menus, this.style});
 
@@ -791,10 +864,22 @@ class GlossMenuBar extends StatelessWidget {
   final List<GlossMenuBarMenu> menus;
 
   /// Its own style, over [GlossThemeData.menuBarStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).menuBarStyle], const {}),
+    _buildPart,
+    pad: false,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final layers = [style, theme.menuBarStyle];
@@ -814,11 +899,13 @@ class GlossMenuBar extends StatelessWidget {
       menus: [
         for (final menu in menus)
           RawMenuEntry(
-            label: menu.label,
+            label: menu.spokenLabel,
+            labelWidget: menu.label,
             children: [
               for (final item in menu.items)
                 RawMenuEntry(
-                  label: item.label,
+                  label: item.spokenLabel,
+                  labelWidget: item.label,
                   onPressed: item.onPressed,
                   shortcut: item.shortcut,
                   data: item,
@@ -850,7 +937,7 @@ class GlossMenuBar extends StatelessWidget {
         if (level == RawMenuLevel.menu) {
           final item = entry.data as GlossMenuItem?;
           return GlossMenuRow(
-            label: entry.label,
+            label: entry.labelWidget ?? Text(entry.label),
             icon: item?.icon,
             isDestructiveAction: entry.isDestructiveAction,
             states: states,
@@ -923,6 +1010,7 @@ class GlossCommand {
   /// A command named [label] that does [onPressed].
   const GlossCommand({
     required this.label,
+    this.semanticLabel,
     required this.onPressed,
     this.group,
     this.icon,
@@ -931,7 +1019,13 @@ class GlossCommand {
   });
 
   /// What it says.
-  final String label;
+  final Widget label;
+
+  /// Spoken name for content that has no plain text.
+  final String? semanticLabel;
+
+  /// The name used for announcements and keyboard matching.
+  String get spokenLabel => semanticLabel ?? glossLabelText(label);
 
   /// What it does; null disables it.
   final VoidCallback? onPressed;
@@ -939,8 +1033,9 @@ class GlossCommand {
   /// The heading it lists under.
   final String? group;
 
-  /// Its glyph.
-  final IconData? icon;
+  /// Its glyph: an [Icon] (sized and inked by the row), an SVG, a painted
+  /// mark.
+  final Widget? icon;
 
   /// The keys that do it too.
   final String? shortcut;
@@ -954,9 +1049,12 @@ class GlossCommand {
 /// focus staying in the well.
 ///
 /// ```dart
-/// GlossCommandPalette(commands: [GlossCommand(label: 'New recipe', onPressed: () {})])
+/// GlossCommandPalette(commands: [GlossCommand(label: Text('New recipe'), onPressed: () {})])
 /// ```
 class GlossCommandPalette extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A palette of [commands].
   const GlossCommandPalette({
     super.key,
@@ -984,6 +1082,11 @@ class GlossCommandPalette extends StatelessWidget {
   final bool autofocus;
 
   /// Its own style, over [GlossThemeData.commandPaletteStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   RawCommandPalette _body(BuildContext context, ValueChanged<RawCommand>? run) {
@@ -995,7 +1098,8 @@ class GlossCommandPalette extends StatelessWidget {
       commands: [
         for (final command in commands)
           RawCommand(
-            label: command.label,
+            label: command.spokenLabel,
+            labelWidget: command.label,
             onPressed: command.onPressed,
             group: command.group,
             keywords: command.keywords,
@@ -1017,7 +1121,7 @@ class GlossCommandPalette extends StatelessWidget {
             face: glossEntryFace(theme, {
               if (field.focusNode.hasFocus) WidgetState.focused,
             }),
-            leading: const Icon(LucideIcons.search),
+            leading: const GlossRoleIcon(LucideIcons.search),
             // Enter runs the lit command in onEditingComplete alone: the well
             // keeps the focus, and with no onSubmitted Flutter does not
             // restart its text input (a browser's restarted input takes no
@@ -1106,6 +1210,10 @@ Widget _palettePanel(BuildContext context, GlossStyle? style, Widget child) {
         c,
         radius: glossCorner(theme, RawCorner.extraLarge, 20),
       ).copyWith(
+        shape: glossMould(layered, theme),
+        side: layered.side,
+        depth: layered.depth,
+        shadows: layered.shadows,
         corners: glossCornersOf(
           theme,
           layered,
@@ -1115,14 +1223,24 @@ Widget _palettePanel(BuildContext context, GlossStyle? style, Widget child) {
       );
   if (layered.fill != null) face = face.glazed(layered.fill!);
   return ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 560),
+    constraints: glossConstraints(
+      layered,
+      maximum: const Size(560, double.infinity),
+    ),
     child: GlossSurface(
       face: face,
       child: Padding(
         padding:
             layered.padding(Directionality.of(context)) ??
             const EdgeInsets.all(GlossSpacing.small),
-        child: child,
+        child: glossPartBody(
+          context,
+          layered,
+          (_) => child,
+          decorate: false,
+          pad: false,
+          size: false,
+        ),
       ),
     ),
   );
@@ -1131,8 +1249,13 @@ Widget _palettePanel(BuildContext context, GlossStyle? style, Widget child) {
 /// Opens the command palette over the page, a little above its middle,
 /// closing when a command runs, on Escape or on a press outside.
 ///
+/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `side`,
+/// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+/// `shadows` and `tapTargetSize`.
+///
 /// ```dart
-/// showGlossCommandPalette(context, commands: [GlossCommand(label: 'New recipe', onPressed: () {})])
+/// showGlossCommandPalette(context, commands: [GlossCommand(label: Text('New recipe'), onPressed: () {})])
 /// ```
 Future<void> showGlossCommandPalette(
   BuildContext context, {

@@ -6,7 +6,6 @@
 // empty state and its unavailable one.
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -119,9 +118,11 @@ Widget permitsFilterFold(
             CivicListRow(
               leading: const Icon(LucideIcons.listFilter),
               title: Text(filterTitle),
-              endIcon: state.filtersOpen
-                  ? LucideIcons.chevronUp
-                  : LucideIcons.chevronDown,
+              endIcon: Icon(
+                state.filtersOpen
+                    ? LucideIcons.chevronUp
+                    : LucideIcons.chevronDown,
+              ),
               onTap: () {
                 state.filtersOpen = !state.filtersOpen;
                 state.changed();
@@ -134,7 +135,7 @@ Widget permitsFilterFold(
               ),
           ],
         )
-      : CivicDetails(title: filterTitle, child: filters);
+      : CivicDetails(title: Text(filterTitle), child: filters);
 }
 
 /// A page with a filter column and a reading column: side by side when the
@@ -193,7 +194,7 @@ Widget permitsFilteredBody(
     ],
   );
   return CivicPageBody(
-    title: title,
+    title: Text(title),
     backLink: backLink,
     maxWidth: CivicLayout.pageWidth,
     children: [
@@ -245,7 +246,7 @@ class PermitsUnavailable extends StatelessWidget {
       backLink: backLink,
       children: [
         CivicEmptyState(
-          title: context.say(title),
+          title: Text(context.say(title)),
           isPageHeading: true,
           announce: true,
           // Trying again first, as the page's one button; the other way
@@ -300,10 +301,10 @@ class PermitsApplicationsPage extends StatelessWidget {
     final title = context.say('Your applications');
     if (state.condition == PermitsCondition.empty) {
       return CivicPageBody(
-        title: title,
+        title: Text(title),
         children: [
           CivicEmptyState(
-            title: context.say('You have no applications yet'),
+            title: Text(context.say('You have no applications yet')),
             actions: [
               CivicButton(
                 onPressed: () => state.go(PermitsPage.start),
@@ -394,7 +395,7 @@ List<Widget> _applicationsList(BuildContext context, {String? selected}) {
           for (final (id, label, _) in _statuses)
             if (state.statuses.contains(id))
               CivicChip.removable(
-                label: context.say(label),
+                label: Text(context.say(label)),
                 onDeleted: () {
                   state.statuses.remove(id);
                   state.changed();
@@ -408,7 +409,7 @@ List<Widget> _applicationsList(BuildContext context, {String? selected}) {
       Padding(
         padding: const EdgeInsets.symmetric(vertical: CivicSpacing.s24),
         child: CivicEmptyState(
-          title: context.say('No applications match'),
+          title: Text(context.say('No applications match')),
           announce: true,
           children: [
             Text(context.say('Clear the filters to see every application.')),
@@ -430,7 +431,7 @@ List<Widget> _applicationsList(BuildContext context, {String? selected}) {
                 ),
               ),
               trailing: CivicTag(
-                label: context.say(_statusLabel(a.status)),
+                label: Text(context.say(_statusLabel(a.status))),
                 tone: _statusTone(a.status),
               ),
               selected: a.reference == selected,
@@ -556,7 +557,7 @@ Widget _record(
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      CivicSectionHeader(title: context.say('What you can do')),
+      CivicSectionHeader(title: Text(context.say('What you can do'))),
       CivicLink(
         onPressed: () {},
         child: Text(context.say('Contact the parking team')),
@@ -571,7 +572,7 @@ Widget _record(
             final withdraw = await showCivicDialog<bool>(
               context: context,
               builder: (dialog) => CivicDialog(
-                title: dialog.say('Withdraw this application?'),
+                title: Text(dialog.say('Withdraw this application?')),
                 content: Text(
                   dialog.say(
                     'You will need to apply again to park in your zone.',
@@ -622,7 +623,7 @@ Widget _record(
     Align(
       alignment: AlignmentDirectional.centerStart,
       child: CivicTag(
-        label: context.say(_statusLabel(a.status)),
+        label: Text(context.say(_statusLabel(a.status))),
         tone: _statusTone(a.status),
       ),
     ),
@@ -645,7 +646,7 @@ Widget _record(
     ),
   ];
   final papers = <Widget>[
-    CivicSectionHeader(title: context.say('Documents')),
+    CivicSectionHeader(title: Text(context.say('Documents'))),
     // Links a line apart, as the confirmation's, so wrapped they still
     // read as more than one.
     for (final (i, name) in a.documents.indexed) ...[
@@ -660,7 +661,7 @@ Widget _record(
       ),
     ],
     SizedBox(height: CivicSpacing.s48 - room),
-    CivicSectionHeader(title: context.say('History')),
+    CivicSectionHeader(title: Text(context.say('History'))),
     CivicTimeline(
       entries: [
         for (final e in a.history)
@@ -678,7 +679,10 @@ Widget _record(
   // undone last of all.
   return CivicPageBody(
     backLink: backLink,
-    title: pane ? null : context.say(a.title),
+    title: switch (pane ? null : context.say(a.title)) {
+      final words? => Text(words),
+      null => null,
+    },
     children: [
       if (pane) ...[
         Semantics(
@@ -713,11 +717,11 @@ class _PermitsSettingsPageState extends State<PermitsSettingsPage> {
   Widget build(BuildContext context) {
     final state = context.permits;
     return CivicPageBody(
-      title: context.say('Settings'),
+      title: Text(context.say('Settings')),
       children: [
         if (_saved) ...[
           CivicNotificationBanner(
-            title: context.say('Success'),
+            title: Text(context.say('Success')),
             tone: CivicTone.success,
             child: Text(context.say('Your settings have been saved')),
           ),

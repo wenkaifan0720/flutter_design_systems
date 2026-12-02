@@ -9,7 +9,7 @@ import 'package:ledger_ui/ledger_ui.dart';
 const _page = Column(
   mainAxisSize: MainAxisSize.min,
   children: <Widget>[
-    LedgerDivider(label: 'Accounts'),
+    LedgerDivider(label: Text('Accounts')),
     Text('Five accounts, two shared'),
   ],
 );
@@ -24,9 +24,12 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         inPage
-            ? const MaterialApp(home: LedgerHost(child: _page))
+            ? const MaterialApp(
+                home: LedgerHost(currency: 'USD', child: _page),
+              )
             : MaterialApp(
-                builder: (context, child) => LedgerHost(child: child!),
+                builder: (context, child) =>
+                    LedgerHost(currency: 'USD', child: child!),
                 home: _page,
               ),
       );

@@ -2,7 +2,6 @@
 // before `dart fix --apply`, removed_0_7.dart.expect as after.
 // ignore_for_file: unused_local_variable
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:flutter/widgets.dart';
 
 void calls() {
   final ratio = brutalContrast(

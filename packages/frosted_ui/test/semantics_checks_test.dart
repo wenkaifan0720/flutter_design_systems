@@ -2,10 +2,10 @@
 // own, a field's label is read once, and the places stay in reach, each taking a tap, with a book's page pushed.
 import 'dart:convert';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
+import 'package:frosted_ui/frosted_ui.dart';
 
 // ignore_for_file: avoid_relative_lib_imports
 import '../example/lib/main.dart';
@@ -67,7 +67,12 @@ void main() {
         await t.tap(find.text('Middlemarch'));
         await t.pumpAndSettle();
         problems.addAll(_read(t, 'a book'));
-        await t.tap(find.text('Delete'));
+        // On a wide window the book opens beside the list, its Delete in the
+        // book's bar; on a phone its page has Delete in the footer.
+        final bar = find.byWidgetPredicate(
+          (w) => w is FrostedIconButton && w.semanticLabel == 'Delete',
+        );
+        await t.tap(bar.evaluate().isEmpty ? find.text('Delete') : bar);
         await t.pumpAndSettle();
         problems.addAll(_read(t, 'the delete dialog'));
         await _shelf(t, width);

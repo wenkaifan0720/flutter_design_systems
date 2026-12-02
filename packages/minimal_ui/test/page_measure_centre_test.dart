@@ -21,9 +21,9 @@ void main() {
         builder: (context, app) =>
             MinimalHost(brightness: Brightness.light, child: app!),
         home: MinimalAppShell.branches(
-          destinations: const [
-            MinimalNavItem(LucideIcons.libraryBig, 'Books'),
-            MinimalNavItem(LucideIcons.settings, 'Settings'),
+          destinations: [
+            const MinimalNavItem(Icon(LucideIcons.libraryBig), 'Books'),
+            const MinimalNavItem(Icon(LucideIcons.settings), 'Settings'),
           ],
           selectedIndex: 0,
           onDestinationSelected: (_) {},
@@ -37,16 +37,18 @@ void main() {
                   const SizedBox(key: _body, height: 40),
                   Builder(
                     builder: (context) => MinimalButton(
-                      'Saved',
                       onPressed: () =>
                           showMinimalSnackBar(context, 'Book saved'),
+                      child: const Text('Saved'),
                     ),
                   ),
                 ],
               ),
               footer: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
-                children: [MinimalButton('Edit', onPressed: () {})],
+                children: [
+                  MinimalButton(onPressed: () {}, child: const Text('Edit')),
+                ],
               ),
             ),
             (context) => const SizedBox(),

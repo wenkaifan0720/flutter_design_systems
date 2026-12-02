@@ -128,7 +128,7 @@ void main() {
         CivicListRow(
           title: const Text('Resident permit'),
           trailing: const CivicTag(
-            label: 'Waiting for proof of address from the council office',
+            label: Text('Waiting for proof of address from the council office'),
           ),
           onTap: () {},
         ),
@@ -160,7 +160,10 @@ void main() {
       CivicListRow(
         leading: const CivicAvatar(name: 'Ana Ruiz'),
         title: const Text('Ana Ruiz'),
-        trailing: const CivicTag(label: 'Approved', tone: CivicTone.success),
+        trailing: const CivicTag(
+          label: Text('Approved'),
+          tone: CivicTone.success,
+        ),
         onTap: () {},
       ),
     );

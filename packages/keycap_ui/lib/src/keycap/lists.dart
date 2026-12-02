@@ -9,43 +9,56 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'cap.dart';
-import 'internal/row_toggle.dart';
-import 'internal/spring_value.dart';
+import 'parts/row_toggle.dart';
+import 'parts/spring_value.dart';
 import 'theme.dart';
 
 /// The capitals printed on the case over a group, as a keyboard prints a
 /// cluster's name; a screen reader hears it as a heading.
 ///
 /// ```dart
-/// const KeycapSectionHeader('Editor')
+/// const KeycapSectionHeader(Text('Editor'))
 /// ```
 class KeycapSectionHeader extends StatelessWidget {
   /// A header reading [text].
-  const KeycapSectionHeader(this.text, {super.key, this.trailing, this.style});
+  const KeycapSectionHeader(
+    this.text, {
+    super.key,
+    this.trailing,
+    this.semanticLabel,
+    this.style,
+  });
 
-  /// The header's words (printed in capitals).
-  final String text;
+  /// The header's words: a [Text] is printed in capitals; any other widget
+  /// is laid out as given.
+  final Widget text;
+
+  /// What a screen reader hears: [text]'s words when it is a [Text].
+  final String? semanticLabel;
 
   /// A text key or a count at its end.
   final Widget? trailing;
 
   /// Overrides: [RawStyle.foreground], [RawStyle.textStyle],
   /// [RawStyle.padding].
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final layered = RawStyleOf([style], const {});
+    final words = semanticLabel ?? keycapWordsOf(text);
     final legend = Semantics(
       header: true,
-      label: text,
-      excludeSemantics: true,
-      child: Text(
-        text.toUpperCase(),
+      label: words,
+      excludeSemantics: words != null,
+      child: keycapWords(
+        keycapCaps(text),
         // One line, two at a larger text size, as a list row's title.
         maxLines: MediaQuery.textScalerOf(context).scale(16) > 16 ? 2 : 1,
         overflow: TextOverflow.ellipsis,
@@ -54,34 +67,37 @@ class KeycapSectionHeader extends StatelessWidget {
             .copyWith(color: layered.foreground),
       ),
     );
-    return Padding(
-      padding:
-          layered.padding(Directionality.of(context)) ??
-          EdgeInsetsDirectional.only(
-            start: KeycapSpacing.regular,
-            // A printed key's words (12 in from its edge) end on the rows'.
-            end: trailing == null
-                ? KeycapSpacing.regular
-                : KeycapSpacing.regular - 12,
-            top: KeycapSpacing.small,
-            bottom: KeycapSpacing.small,
-          ),
-      child: trailing == null
-          ? legend
-          : Row(
-              children: [
-                Expanded(child: legend),
-                const SizedBox(width: KeycapSpacing.small),
-                trailing!,
-              ],
+    return keycapSized(
+      layered,
+      Padding(
+        padding:
+            layered.padding(Directionality.of(context)) ??
+            EdgeInsetsDirectional.only(
+              start: KeycapSpacing.regular,
+              // A printed key's words (12 in from its edge) end on the rows'.
+              end: trailing == null
+                  ? KeycapSpacing.regular
+                  : KeycapSpacing.regular - 12,
+              top: KeycapSpacing.small,
+              bottom: KeycapSpacing.small,
             ),
+        child: trailing == null
+            ? legend
+            : Row(
+                children: [
+                  Expanded(child: legend),
+                  const SizedBox(width: KeycapSpacing.small),
+                  trailing!,
+                ],
+              ),
+      ),
     );
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('text', text));
+    properties.add(DiagnosticsProperty<Widget>('text', text));
   }
 }
 
@@ -97,6 +113,7 @@ class KeycapDivider extends StatelessWidget {
     this.indent = 0,
     this.endIndent = 0,
     this.vertical = false,
+    this.style,
   });
 
   /// Room before it.
@@ -108,18 +125,41 @@ class KeycapDivider extends StatelessWidget {
   /// Whether it stands upright, between columns.
   final bool vertical;
 
+  /// Overrides, over [KeycapThemeData.dividerStyle]: [RawStyle.edge] the
+  /// rule's colour, [RawStyle.side] its colour and width.
+  ///
+  /// Reads only `edge`, `side`, `padding`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
+  final KeycapStyle? style;
+
   @override
   Widget build(BuildContext context) {
-    final c = KeycapTheme.of(context).colors;
+    final theme = KeycapTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf([style, theme.dividerStyle], const {});
     final contrast = MediaQuery.maybeHighContrastOf(context) ?? false;
-    final color = contrast ? c.inkMuted : c.hairline;
+    final side = layered.side;
+    final color =
+        layered.edge ?? side?.color ?? (contrast ? c.inkMuted : c.hairline);
+    final width = side?.width ?? 1;
     return Padding(
-      padding: vertical
-          ? EdgeInsets.only(top: indent, bottom: endIndent)
-          : EdgeInsetsDirectional.only(start: indent, end: endIndent),
-      child: vertical
-          ? SizedBox(width: 1, child: ColoredBox(color: color))
-          : SizedBox(height: 1, child: ColoredBox(color: color)),
+      padding:
+          layered.padding(Directionality.of(context)) ??
+          (vertical
+              ? EdgeInsets.only(top: indent, bottom: endIndent)
+              : EdgeInsetsDirectional.only(start: indent, end: endIndent)),
+      child: keycapSized(
+        layered,
+        vertical
+            ? SizedBox(
+                width: width,
+                child: ColoredBox(color: color),
+              )
+            : SizedBox(
+                height: width,
+                child: ColoredBox(color: color),
+              ),
+      ),
     );
   }
 
@@ -156,7 +196,7 @@ class _RowPlace extends InheritedWidget {
 /// printed over it and a [footer] under it.
 ///
 /// ```dart
-/// KeycapListGroup(header: 'Account', children: [KeycapListTile(title: 'Name', trailingText: 'Mira Okafor')])
+/// KeycapListGroup(header: const Text('Account'), children: const [KeycapListTile(title: Text('Name'), trailingText: Text('Mira Okafor'))])
 /// ```
 class KeycapListGroup extends StatelessWidget {
   /// A group of [children].
@@ -173,20 +213,45 @@ class KeycapListGroup extends StatelessWidget {
   final List<Widget> children;
 
   /// The capitals over the group.
-  final String? header;
+  final Widget? header;
 
   /// A key at the header's end.
   final Widget? headerTrailing;
 
   /// A note under the group.
-  final String? footer;
+  final Widget? footer;
 
   /// Overrides for the well, over [KeycapThemeData.wellStyle].
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding` and `textStyle`.
   final KeycapStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
+    final layered = RawStyleOf([style, theme.wellStyle], const {});
+    final pad = layered.padding(Directionality.of(context));
+    // A well the style shapes holds its rows concentric: a lit row's floor
+    // and a focused row's band take the well's corners less their inset.
+    final radii = layered.borderRadius;
+    final steps = layered.corners;
+    final outline =
+        layered.shape ??
+        (steps != null
+            ? theme.shapeScheme.corners.borderOf(
+                steps.over(const RawCorners.all(RawCorner.medium)),
+              )
+            : radii != null
+            ? theme.shapeFor(radii) ??
+                  RoundedRectangleBorder(borderRadius: radii)
+            : null);
+    Widget nest(Widget rows) => outline == null
+        ? rows
+        : KeycapNest(
+            outline: keycapInset(outline, pad ?? EdgeInsets.zero),
+            child: rows,
+          );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -196,28 +261,31 @@ class KeycapListGroup extends StatelessWidget {
         KeycapWell(
           page: true,
           style: style,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (i, row) in children.indexed) ...[
-                if (i > 0)
-                  // Beside a lit row the rule runs from wall to wall, as the
-                  // tint does, so the tint never stands over a step of the
-                  // floor at its ends.
-                  _lit(children[i - 1]) || _lit(row)
-                      ? const KeycapDivider()
-                      : const KeycapDivider(
-                          indent: KeycapSpacing.regular,
-                          endIndent: KeycapSpacing.regular,
-                        ),
-                _RowPlace(
-                  first: i == 0,
-                  last: i == children.length - 1,
-                  child: row,
-                ),
+          padding: pad ?? EdgeInsets.zero,
+          child: nest(
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, row) in children.indexed) ...[
+                  if (i > 0)
+                    // Beside a lit row the rule runs from wall to wall, as the
+                    // tint does, so the tint never stands over a step of the
+                    // floor at its ends.
+                    _lit(children[i - 1]) || _lit(row)
+                        ? const KeycapDivider()
+                        : const KeycapDivider(
+                            indent: KeycapSpacing.regular,
+                            endIndent: KeycapSpacing.regular,
+                          ),
+                  _RowPlace(
+                    first: i == 0,
+                    last: i == children.length - 1,
+                    child: row,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
         if (footer != null)
@@ -227,7 +295,10 @@ class KeycapListGroup extends StatelessWidget {
               end: KeycapSpacing.regular,
               top: KeycapSpacing.small,
             ),
-            child: Text(footer!, style: theme.textTheme.secondary),
+            child: keycapWords(
+              footer!,
+              style: theme.textTheme.secondary.merge(layered.textStyle),
+            ),
           ),
       ],
     );
@@ -240,7 +311,7 @@ class KeycapListGroup extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('header', header, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('header', header, defaultValue: null))
       ..add(IntProperty('rows', children.length));
   }
 }
@@ -251,7 +322,7 @@ class KeycapListGroup extends StatelessWidget {
 /// the modifier tint.
 ///
 /// ```dart
-/// KeycapListTile(title: 'Shortcuts', leading: const Icon(LucideIcons.keyboard), onTap: openShortcuts)
+/// KeycapListTile(title: const Text('Shortcuts'), leading: const Icon(LucideIcons.keyboard), onTap: openShortcuts)
 /// ```
 class KeycapListTile extends StatelessWidget {
   /// A row.
@@ -275,7 +346,7 @@ class KeycapListTile extends StatelessWidget {
   });
 
   /// The row's words.
-  final String title;
+  final Widget title;
 
   /// The most lines [title] wraps to; when null, one (cut with an
   /// ellipsis, as the subtitle is), and two once the reader has made text
@@ -283,7 +354,7 @@ class KeycapListTile extends StatelessWidget {
   final int? maxTitleLines;
 
   /// A supporting line.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// A glyph at its start.
   final Widget? leading;
@@ -293,13 +364,13 @@ class KeycapListTile extends StatelessWidget {
 
   /// A value at its end, printed on the row (a time, a count, a status
   /// such as "Just now"): read, not pressed.
-  final String? trailingText;
+  final Widget? trailingText;
 
   /// The value a row that opens a choice holds ("Inbox", "Every minute"),
   /// printed on a small alpha cap at its end ([KeycapValueCap]) that goes
   /// down as the row is pressed. Only for a row whose [onTap] opens a
   /// choice; a row that navigates or shows a status uses [trailingText].
-  final String? value;
+  final Widget? value;
 
   /// Called when the row is pressed; null for a row that is only read.
   final VoidCallback? onTap;
@@ -323,6 +394,10 @@ class KeycapListTile extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [KeycapThemeData.listTileStyle].
+  ///
+  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize` and `mouseCursor`.
   final KeycapStyle? style;
 
   @override
@@ -350,8 +425,7 @@ class KeycapListTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           RawCapCenter(
-            capHeightFactor: theme.capHeightFactor,
-            child: Text(
+            child: keycapWords(
               title,
               maxLines:
                   maxTitleLines ??
@@ -366,7 +440,7 @@ class KeycapListTile extends StatelessWidget {
             ),
           ),
           if (subtitle != null)
-            Text(
+            keycapWords(
               subtitle!,
               maxLines: maxSubtitleLines,
               overflow: TextOverflow.ellipsis,
@@ -377,20 +451,25 @@ class KeycapListTile extends StatelessWidget {
         ],
       );
       return ConstrainedBox(
-        constraints: BoxConstraints(minHeight: theme.controlHeight + 8),
+        constraints: keycapConstraints(
+          layered,
+          minHeight: theme.controlHeight + 8,
+        ),
         child: Padding(
-          padding: const EdgeInsetsDirectional.only(
-            start: pad,
-            end: pad,
-            top: KeycapSpacing.small + 2,
-            bottom: KeycapSpacing.small + 2,
-          ),
+          padding:
+              layered.padding(Directionality.of(context)) ??
+              const EdgeInsetsDirectional.only(
+                start: pad,
+                end: pad,
+                top: KeycapSpacing.small + 2,
+                bottom: KeycapSpacing.small + 2,
+              ),
           child: Row(
             children: [
               if (leading != null) ...[
                 IconTheme.merge(
                   data: IconThemeData(
-                    size: 20,
+                    size: layered.iconSize ?? 20,
                     color: off
                         ? c.inkDisabled
                         : isDestructiveAction
@@ -417,7 +496,7 @@ class KeycapListTile extends StatelessWidget {
                 const SizedBox(width: KeycapSpacing.medium),
                 Flexible(
                   flex: 0,
-                  child: Text(
+                  child: keycapWords(
                     trailingText!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -434,10 +513,9 @@ class KeycapListTile extends StatelessWidget {
               if (chevron) ...[
                 const SizedBox(width: KeycapSpacing.small),
                 // Toward the row's end: the left in right-to-left.
-                Icon(
-                  Directionality.of(context) == TextDirection.rtl
-                      ? LucideIcons.chevronLeft
-                      : LucideIcons.chevronRight,
+                keycapGlyph(
+                  context,
+                  RawGlyph.chevronEnd,
                   size: 18,
                   color: off ? c.inkDisabled : c.inkMuted,
                 ),
@@ -467,30 +545,51 @@ class KeycapListTile extends StatelessWidget {
           : selected
           ? lit
           : down.withValues(alpha: 0);
-      final outer = KeycapMetrics.wellRadius - KeycapMetrics.focusWidth;
+      final outer = theme.radius(RawCorner.medium) - KeycapMetrics.focusWidth;
       const inner = 4.0;
       final first = place?.first ?? true;
       final last = place?.last ?? true;
+      final direction = Directionality.of(context);
+      // A shape on the row's own style draws its floor and band; in a group
+      // the app shapes, the ends run concentric with the group, square
+      // between. The band runs concentric inside the floor.
+      final rowStyle = RawStyleOf([style, theme.listTileStyle], states);
+      final own = keycapStyledOutline(theme, rowStyle);
+      final nest = KeycapNest.of(context);
+      final placed =
+          own ?? (nest == null ? null : _rowIn(nest, direction, first, last));
+      // A side the style gives runs round the floor, in its outline.
+      final side = rowStyle.side;
+      final shape = side == null
+          ? placed
+          : (placed ?? const RoundedRectangleBorder()).copyWith(side: side);
+      final band = BorderRadius.vertical(
+        top: Radius.circular(first ? outer : inner),
+        bottom: Radius.circular(last ? outer : inner),
+      );
       return KeycapSpringValue(
         value: focused ? 1 : 0,
-        spring: KeycapMotion.colour,
+        spring: KeycapTheme.of(context).motion.colour,
         spatial: false,
         builder: (context, f, child) => CustomPaint(
           foregroundPainter: _RowFocus(
             c.focus.withValues(alpha: c.focus.a * f.clamp(0.0, 1.0)),
-            BorderRadius.vertical(
-              top: Radius.circular(first ? outer : inner),
-              bottom: Radius.circular(last ? outer : inner),
-            ),
+            band,
+            placed,
+            direction,
           ),
           child: child,
         ),
         child: KeycapSpringColor(
           color: color,
-          darken: KeycapMotion.press,
-          lighten: KeycapMotion.release,
-          builder: (context, color, child) =>
-              ColoredBox(color: color, child: child),
+          darken: KeycapTheme.of(context).motion.press,
+          lighten: KeycapTheme.of(context).motion.release,
+          builder: (context, color, child) => shape == null
+              ? ColoredBox(color: color, child: child)
+              : DecoratedBox(
+                  decoration: ShapeDecoration(color: color, shape: shape),
+                  child: child,
+                ),
           child: child,
         ),
       );
@@ -506,11 +605,12 @@ class KeycapListTile extends StatelessWidget {
       );
     }
     return RawButton(
+      mouseCursor: keycapCursor([style, theme.listTileStyle]),
       onPressed: onTap,
       selected: selected,
       semanticSelected: selected ? true : null,
       semanticLabel: label,
-      semanticValue: value,
+      semanticValue: keycapWordsOf(value),
       // A switch row says it is on or off, not that it is a button.
       toggled: KeycapRowToggle.of(context),
       builder: (context, states, _) => floor(states, row(states)),
@@ -521,36 +621,60 @@ class KeycapListTile extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(
+        DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
+      )
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));
   }
 }
 
 class _RowFocus extends CustomPainter {
-  _RowFocus(this.color, this.radius);
+  _RowFocus(
+    this.color,
+    this.radius, [
+    this.shape,
+    this.direction = TextDirection.ltr,
+  ]);
 
   final Color color;
   final BorderRadius radius;
+
+  // The row's outline when an app shapes it (its own or its group's): the
+  // band runs concentric inside it.
+  final OutlinedBorder? shape;
+  final TextDirection direction;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (color.a == 0) return;
     const w = KeycapMetrics.focusWidth;
     final rect = (Offset.zero & size).deflate(w + w / 2);
-    canvas.drawRRect(
-      radius.toRRect(rect),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w
-        ..color = color,
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w
+      ..color = color;
+    final outline = shape;
+    if (outline == null) {
+      canvas.drawRRect(radius.toRRect(rect), paint);
+      return;
+    }
+    canvas.drawPath(
+      keycapInset(
+        outline,
+        const EdgeInsets.all(w + w / 2),
+      ).getOuterPath(rect, textDirection: direction),
+      paint,
     );
   }
 
   @override
   bool shouldRepaint(_RowFocus old) =>
-      old.color != color || old.radius != radius;
+      old.color != color ||
+      old.radius != radius ||
+      old.shape != shape ||
+      old.direction != direction;
 }
 
 /// A card: a well cut into the case, holding one thing (a note, a
@@ -584,6 +708,9 @@ class KeycapCard extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [KeycapThemeData.wellStyle].
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding` and `mouseCursor`.
   final KeycapStyle? style;
 
   /// The room inside a card.
@@ -612,6 +739,7 @@ class KeycapCard extends StatelessWidget {
 
     if (onTap == null) return well(const {});
     return RawButton(
+      mouseCursor: keycapCursor([style, theme.selectStyle]),
       onPressed: onTap,
       semanticLabel: semanticLabel,
       builder: (context, states, _) => well(states),
@@ -633,7 +761,7 @@ class KeycapCard extends StatelessWidget {
 /// cap is what says the row is a key to press.
 ///
 /// ```dart
-/// KeycapValueCap(label: 'Inbox', pressed: states.contains(WidgetState.pressed))
+/// KeycapValueCap(label: const Text('Inbox'), pressed: states.contains(WidgetState.pressed))
 /// ```
 class KeycapValueCap extends StatelessWidget {
   /// A cap reading [label].
@@ -642,10 +770,19 @@ class KeycapValueCap extends StatelessWidget {
     required this.label,
     this.pressed = false,
     this.enabled = true,
+    this.style,
   });
 
   /// The value.
-  final String label;
+  final Widget label;
+
+  /// Overrides, over [KeycapThemeData.selectStyle], as a key's: fill (the
+  /// cap's top), foreground (its words), edge, side and shape.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `motion`.
+  final KeycapStyle? style;
 
   /// Whether its row is held down.
   final bool pressed;
@@ -659,54 +796,70 @@ class KeycapValueCap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
-    final face = keycapKeyFace(theme, KeycapKind.alpha, {
+    final states = {
       if (pressed) WidgetState.pressed,
       if (!enabled) WidgetState.disabled,
-    }).copyWith(radius: KeycapMetrics.smallKeyRadius);
-    final tall = KeycapMetrics.grown(
-      context,
-      height,
-      theme.textTheme.secondary,
+    };
+    final layered = RawStyleOf([style, theme.selectStyle], states);
+    final face = layered.on(
+      keycapKeyFace(
+        theme,
+        KeycapKind.alpha,
+        states,
+      ).copyWith(radius: theme.radius(RawCorner.extraSmall)),
+      theme.shapeScheme.corners,
     );
-    final walls = KeycapMetrics.walls(tall);
+    final tall = keycapFaceSize(
+      layered,
+      Size(0, KeycapMetrics.grown(context, height, theme.textTheme.secondary)),
+    ).height;
+    final walls = theme.profile.walls(tall);
     return ExcludeSemantics(
-      child: SizedBox(
-        height: tall,
-        child: AnimatedKeycapCap(
-          face: face,
-          walls: walls,
-          child: Padding(
-            padding: const EdgeInsetsDirectional.only(
-              start: KeycapSpacing.small + 2,
-              end: KeycapSpacing.small,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: RawCapCenter(
-                    capHeightFactor: theme.capHeightFactor,
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.secondary.copyWith(
-                        color: face.legend,
-                        fontWeight: FontWeight.w500,
+      child: keycapSized(
+        layered,
+        SizedBox(
+          height: tall,
+          child: AnimatedKeycapCap(
+            motion: layered.motion,
+            face: face,
+            walls: walls,
+            child: Padding(
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsetsDirectional.only(
+                    start: KeycapSpacing.small + 2,
+                    end: KeycapSpacing.small,
+                  ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: RawCapCenter(
+                      child: keycapWords(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.secondary
+                            .merge(layered.textStyle)
+                            .copyWith(
+                              color: face.legend,
+                              fontWeight: FontWeight.w500,
+                            ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: KeycapSpacing.tight),
-                // The select's sign: what opens a choice ends in it.
-                Icon(
-                  LucideIcons.chevronDown,
-                  size: 14,
-                  color: enabled
-                      ? theme.colors.inkMuted
-                      : theme.colors.inkDisabled,
-                ),
-              ],
+                  const SizedBox(width: KeycapSpacing.tight),
+                  // The select's sign: what opens a choice ends in it.
+                  keycapGlyph(
+                    context,
+                    RawGlyph.dropdown,
+                    size: 14,
+                    color: enabled
+                        ? theme.colors.inkMuted
+                        : theme.colors.inkDisabled,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -718,7 +871,7 @@ class KeycapValueCap extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(FlagProperty('pressed', value: pressed, ifTrue: 'pressed'));
   }
 }
@@ -875,4 +1028,28 @@ class _RenderWordsAndValue extends RenderBox
   @override
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
       defaultHitTestChildren(result, position: position);
+}
+
+// A row's outline in a group shaped [nest]: the group's corners (less the
+// group's inset, which [nest] carries) at the ends it holds, square between.
+OutlinedBorder _rowIn(
+  OutlinedBorder nest,
+  TextDirection direction,
+  bool first,
+  bool last,
+) {
+  final r = keycapRadii(nest, direction);
+  final radii = BorderRadius.only(
+    topLeft: first ? r.topLeft : Radius.zero,
+    topRight: first ? r.topRight : Radius.zero,
+    bottomLeft: last ? r.bottomLeft : Radius.zero,
+    bottomRight: last ? r.bottomRight : Radius.zero,
+  );
+  return switch (nest) {
+    final RawCornerBorder corner => corner.copyWith(
+      full: false,
+      borderRadius: radii,
+    ),
+    _ => RoundedRectangleBorder(borderRadius: radii),
+  };
 }

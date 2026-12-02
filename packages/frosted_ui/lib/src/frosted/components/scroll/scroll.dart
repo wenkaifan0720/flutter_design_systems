@@ -3,13 +3,14 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../glyphs.dart';
-import '../../internal/face.dart';
 import '../../localizations.dart';
+import '../../parts/face.dart';
 import '../../theme.dart';
 import '../icon-button/round_button.dart';
 import '../move/move.dart';
 import '../pressable/pressable.dart';
 import '../progress/progress.dart';
+import '../../parts/styled.dart';
 
 // ---------------------------------------------------------------------------
 // Scroll area
@@ -38,6 +39,7 @@ class FrostedScrollArea extends StatelessWidget {
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
@@ -65,8 +67,21 @@ class FrostedScrollArea extends StatelessWidget {
   /// What a screen reader calls the area.
   final String? semanticLabel;
 
+  /// This part's style, over the theme's `components.scrollArea`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.scrollArea],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final motion = FrostedMotion.of(context);
     return RawScrollArea(
@@ -79,8 +94,11 @@ class FrostedScrollArea extends StatelessWidget {
       visibility: alwaysShown
           ? RawScrollbarVisibility.always
           : RawScrollbarVisibility.auto,
-      frameBuilder: (context, focused, area) =>
-          FrostedFocusRing(shown: focused, radius: 8, child: area),
+      frameBuilder: (context, states, area) => FrostedFocusRing(
+        shown: states.contains(WidgetState.focused),
+        radius: 8,
+        child: area,
+      ),
       trackBuilder: (context, thumb) => AnimatedOpacity(
         opacity:
             thumb.states.contains(WidgetState.hovered) ||
@@ -125,13 +143,21 @@ class FrostedScrollArea extends StatelessWidget {
           ),
         );
       },
-      child: child,
+      // The area draws its own bar: the one the app's scroll behaviour
+      // would add on a desktop stays off, so one bar shows.
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+        child: child,
+      ),
     );
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -184,6 +210,7 @@ class FrostedResizable extends StatelessWidget {
     this.minSecond = 0,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   }) : assert(
          initialFraction >= 0 && initialFraction <= 1,
@@ -229,8 +256,21 @@ class FrostedResizable extends StatelessWidget {
   /// The second pane's least extent.
   final double minSecond;
 
+  /// This part's style, over the theme's `components.scrollArea`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.scrollArea],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     return RawSplitView(
       first: first,
@@ -286,6 +326,9 @@ class FrostedResizable extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -337,6 +380,7 @@ class FrostedCarouselView extends StatelessWidget {
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   }) : itemCount = null,
        itemBuilder = null;
@@ -353,6 +397,7 @@ class FrostedCarouselView extends StatelessWidget {
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   }) : children = null;
 
@@ -390,8 +435,21 @@ class FrostedCarouselView extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
+  /// This part's style, over the theme's `components.carousel`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.carousel],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final words = FrostedLocalizations.of(context);
     final shared = RawWidgetsLocalizations.of(context);
@@ -411,7 +469,10 @@ class FrostedCarouselView extends StatelessWidget {
       // Null names: RawWidgetsLocalizations' carouselLabel and
       // carouselSlideLabel ("Slide 2 of 5").
       semanticLabel: semanticLabel,
-      duration: FrostedMotion.of(context).base,
+      motion: RawMotion.timed(
+        duration: FrostedMotion.of(context).base,
+        curve: Curves.easeInOutCubic,
+      ),
       // A peeking slide keeps its own corners. A whole slide is held by the
       // frame alone: with its own corners too, the sliver of a slide coming
       // in was cut at both ends into an almond.
@@ -429,7 +490,7 @@ class FrostedCarouselView extends StatelessWidget {
             )
           : slide(context, i),
       layoutBuilder: (context, viewport, controls) {
-        Widget step(IconData glyph, String name, VoidCallback? go) =>
+        Widget step(Widget glyph, String name, VoidCallback? go) =>
             FrostedIconButton(
               glyph,
               semanticLabel: name,
@@ -469,7 +530,7 @@ class FrostedCarouselView extends StatelessWidget {
                   PositionedDirectional(
                     start: 8,
                     child: step(
-                      FrostedGlyphs.chevronLeft,
+                      const FrostedGlyph(RawGlyph.chevronStart),
                       words.previous,
                       back,
                     ),
@@ -477,7 +538,11 @@ class FrostedCarouselView extends StatelessWidget {
                 if (controls.next case final on?)
                   PositionedDirectional(
                     end: 8,
-                    child: step(FrostedGlyphs.forward, words.next, on),
+                    child: step(
+                      const FrostedGlyph(RawGlyph.chevronEnd),
+                      words.next,
+                      on,
+                    ),
                   ),
               ],
             ),
@@ -501,9 +566,11 @@ class FrostedCarouselView extends StatelessWidget {
                   ),
                   if (controls.togglePlay case final toggle?)
                     step(
-                      controls.playing
-                          ? FrostedGlyphs.pause
-                          : FrostedGlyphs.play,
+                      Icon(
+                        controls.playing
+                            ? FrostedGlyphs.pause
+                            : FrostedGlyphs.play,
+                      ),
                       controls.playing ? words.pause : words.play,
                       toggle,
                     ),
@@ -518,6 +585,9 @@ class FrostedCarouselView extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<Widget>('children', children))
       ..add(IntProperty('itemCount', itemCount))
@@ -578,6 +648,7 @@ class FrostedReorderableListView<T extends Object> extends StatelessWidget {
     this.shrinkWrap = false,
     this.controller,
     this.padding,
+    this.style,
     super.key,
   });
 
@@ -606,8 +677,21 @@ class FrostedReorderableListView<T extends Object> extends StatelessWidget {
   /// The room round the rows.
   final EdgeInsetsGeometry? padding;
 
+  /// This part's style, over the theme's `components.listSection`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.listSection],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final words = FrostedLocalizations.of(context);
     return RawReorderableList<T>(
@@ -666,8 +750,8 @@ class FrostedReorderableListView<T extends Object> extends StatelessWidget {
                       child: SizedBox.square(
                         // The grip's target: the floor square.
                         dimension: FrostedBreakpoints.hitTargetOf(context),
-                        child: Icon(
-                          FrostedGlyphs.grip,
+                        child: FrostedGlyph(
+                          RawGlyph.dragHandle,
                           size: 18,
                           color: t.colorScheme.textTertiary,
                         ),
@@ -686,6 +770,9 @@ class FrostedReorderableListView<T extends Object> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<T>('items', items))
       ..add(
@@ -775,6 +862,7 @@ class FrostedRefreshIndicator extends StatelessWidget {
   const FrostedRefreshIndicator({
     required this.onRefresh,
     required this.child,
+    this.style,
     super.key,
   });
 
@@ -784,8 +872,23 @@ class FrostedRefreshIndicator extends StatelessWidget {
   /// The scroll view.
   final Widget child;
 
+  /// This part's style, over the theme's `components.progress`: its own face's
+  /// fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
+  /// `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [style, FrostedTheme.of(context).components.progress],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     // Its words (Refresh, Refreshing): RawWidgetsLocalizations'.
     return RawRefreshIndicator(
@@ -829,6 +932,9 @@ class FrostedRefreshIndicator extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties.add(
       ObjectFlagProperty<Future<void> Function()>.has('onRefresh', onRefresh),
     );

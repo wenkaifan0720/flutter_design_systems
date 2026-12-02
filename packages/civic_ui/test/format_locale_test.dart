@@ -5,9 +5,10 @@
 // day first in every locale. Each Of form in American English, British
 // English and Arabic (the locale's order, month words and digits), and a
 // page with the field and a CivicFormat date in each.
-import 'package:civic_ui/civic_parts.dart' show CivicDateSegment;
+
 import 'package:civic_ui/civic_ui.dart';
-import 'package:flutter/widgets.dart';
+import 'package:civic_ui/src/civic/parts/segment_well.dart'
+    show CivicDateSegment;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
     show GlobalMaterialLocalizations, MaterialApp;

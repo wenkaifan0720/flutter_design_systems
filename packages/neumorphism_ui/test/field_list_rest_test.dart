@@ -1,12 +1,11 @@
 // A field's own open list (a select's, a combobox's, a multi-select's) stands clear of the field, and while it is up the
 // field rests: the risen field's shadow never lands on the panel, the open list showing where the keys are. Once the
 // list shuts, a field that keeps the keys rises again.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:neumorphism_ui/src/neumorphism/internal/field_list.dart';
-import 'package:neumorphism_ui/src/neumorphism/internal/panel.dart'
+import 'package:neumorphism_ui/src/neumorphism/helpers/field_list.dart';
+import 'package:neumorphism_ui/src/neumorphism/helpers/panel.dart'
     show NeumorphicPanel;
 
 import 'support.dart';
@@ -17,7 +16,7 @@ final _fields = <String, Widget Function()>{
   'a select': () => NeumorphicSelect<String>(
     labelText: 'Room',
     value: 'Bedroom',
-    options: [for (final r in _rooms) NeumorphicMenuItem(r, r)],
+    options: [for (final r in _rooms) NeumorphicMenuItem(r, label: Text(r))],
     onChanged: (_) {},
   ),
   'a combobox': () => NeumorphicCombobox<String>(

@@ -1,10 +1,12 @@
-// The example app, as a reader copies it: the shelf pushes a book's page and its dialog removes the book; the form
+// The example app, as a reader copies it: the shelf opens a book (beside the list on a desk, on its own page
+// narrower) and a dialog removes it; the form
 // checks its fields, focuses the first wrong one, adds the book and clears; settings turn the appearance and the palette. At a
 // phone's width the places are the tab bar, at a tablet's a rail, at a desk's the masthead.
-import 'package:flutter/foundation.dart' show listEquals;
-import 'package:flutter/widgets.dart';
+import 'dart:async' show unawaited;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
+import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 
 // ignore_for_file: avoid_relative_lib_imports
 import '../example/lib/main.dart';
@@ -42,22 +44,33 @@ void main() {
       (tester) async {
         await openApp(tester, width);
         expect(ComicAppShell.modeFor(width), mode);
-        expect(words('Stoner'), findsOneWidget);
+        // On a desk the first book stands open beside the list, its Remove in
+        // the book's bar; narrower, a row pushes the book's page.
+        final beside = find.byType(BookForm).evaluate().isNotEmpty;
+        expect(words('Stoner'), beside ? findsWidgets : findsOneWidget);
         await tester.tap(words('Piranesi'));
         await settle(tester);
-        expect(words('Started 2 Oct 2026'), findsOneWidget);
-        await tester.tap(words('Remove from the shelf'));
+        final open = find.byWidgetPredicate(
+          (w) => w is BookForm && w.book.title == 'Piranesi',
+        );
+        final remove = beside
+            ? find.byWidgetPredicate(
+                (w) => w is ComicIconButton && w.semanticLabel == 'Remove',
+              )
+            : words('Remove from the shelf');
+        expect(beside ? open : words('Started Jul 14, 2026'), findsOneWidget);
+        await tester.tap(remove);
         await settle(tester);
         expect(find.byType(ComicDialog), findsOneWidget);
         await tester.tap(words('Keep'));
         await settle(tester);
         expect(find.byType(ComicDialog), findsNothing);
         expect(
-          words('Started 2 Oct 2026'),
+          beside ? open : words('Started Jul 14, 2026'),
           findsOneWidget,
-          reason: 'Keep keeps the page',
+          reason: 'Keep keeps the book open',
         );
-        await tester.tap(words('Remove from the shelf'));
+        await tester.tap(remove);
         await settle(tester);
         await tester.tap(words('Remove'));
         await settle(tester);
@@ -67,7 +80,7 @@ void main() {
           reason: 'Back on the shelf, the book gone',
         );
         expect(words('Removed Piranesi'), findsOneWidget);
-        expect(words('Stoner'), findsOneWidget);
+        expect(words('Stoner'), beside ? findsWidgets : findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
@@ -87,11 +100,11 @@ void main() {
       isTrue,
       reason: 'The first wrong field takes the focus',
     );
-    await tester.enterText(title, 'Middlemarch');
-    await tester.enterText(find.byType(EditableText).at(1), 'George Eliot');
+    await tester.enterText(title, 'Circe');
+    await tester.enterText(find.byType(EditableText).at(1), 'Madeline Miller');
     await tester.tap(words('Save'));
     await settle(tester);
-    expect(words('Added Middlemarch'), findsOneWidget);
+    expect(words('Added Circe'), findsOneWidget);
     expect(
       tester
           .widget<EditableText>(find.byType(EditableText).first)
@@ -102,8 +115,18 @@ void main() {
     );
     await tester.tap(find.bySemanticsLabel(RegExp('^Books')).first);
     await settle(tester);
-    expect(words('Middlemarch'), findsOneWidget);
-    expect(words('To read'), findsNWidgets(2));
+    expect(words('Circe'), findsOneWidget);
+    // The new book waits to be read.
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: words('Circe'),
+          matching: find.byType(ComicListTile),
+        ),
+        matching: words('To read'),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -111,13 +134,13 @@ void main() {
     await openApp(tester, 390);
     ComicThemeData shown() =>
         ComicTheme.of(tester.element(find.byType(ComicAppShell)));
-    expect(shown().id, ComicThemeData.palettes.first.id);
+    expect(shown().id, shelfPalettes.first.id);
     await tester.tap(find.bySemanticsLabel(RegExp('^Settings')).first);
     await settle(tester);
     await tester.tap(words('Dark'));
     await settle(tester);
     expect(shown().brightness, Brightness.dark);
-    final second = ComicThemeData.palettes[1];
+    final second = shelfPalettes[1];
     await tester.ensureVisible(words(second.label));
     await tester.tap(words(second.label));
     await settle(tester);
@@ -155,10 +178,20 @@ void main() {
     "on a desk a book's page has its way back beside its title, under the masthead",
     (tester) async {
       await openApp(tester, 1440);
-      await tester.tap(words('Piranesi'));
+      // On a desk a row opens its book beside the list; a book's page pushed
+      // over the desk still has its way back beside its title.
+      final form = find.byType(BookForm);
+      final book = tester.widget<BookForm>(form).book;
+      unawaited(
+        Navigator.of(tester.element(form)).push(
+          MaterialPageRoute<void>(
+            builder: (context) => BookPage(book: book, onRemove: (_) {}),
+          ),
+        ),
+      );
       await settle(tester);
       final back = tester.getRect(find.bySemanticsLabel(RegExp('^Back')).last);
-      final title = tester.getRect(words('Piranesi'));
+      final title = tester.getRect(words(book.title));
       expect(
         (back.center.dy - title.center.dy).abs(),
         lessThan(4),
@@ -195,7 +228,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel(RegExp('^Settings')).first);
     await settle(tester);
     final stripes = find.descendant(
-      of: find.byType(Swatches).first,
+      of: find.byType(ComicPaletteSwatch).first,
       matching: find.byType(ColoredBox),
     );
     expect(
@@ -232,11 +265,10 @@ void main() {
           await openApp(tester, width);
           await tester.tap(find.bySemanticsLabel(RegExp('^Settings')).first);
           await settle(tester);
-          for (final palette in ComicThemeData.palettes) {
+          for (final palette in shelfPalettes) {
             final name = words(palette.label);
             final swatch = find.byWidgetPredicate(
-              (w) =>
-                  w is Swatches && listEquals(w.colors, palette.swatchesFor(b)),
+              (w) => w is ComicPaletteSwatch && w.palette.id == palette.id,
             );
             expect(
               swatch,
@@ -256,7 +288,7 @@ void main() {
             expect((text.center.dy - square.center.dy).abs(), lessThan(4));
           }
           // A screen reader hears each palette's name once, as a radio.
-          final first = ComicThemeData.palettes.first.label;
+          final first = shelfPalettes.first.label;
           expect(find.bySemanticsLabel(first), findsOneWidget);
         }
       },

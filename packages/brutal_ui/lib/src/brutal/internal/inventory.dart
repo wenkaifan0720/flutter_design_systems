@@ -55,9 +55,12 @@ class _HeldState<T> extends State<_Held<T>> {
 }
 
 const _places = [
-  BrutalDestination(icon: LucideIcons.house, label: 'Home'),
-  BrutalDestination(icon: LucideIcons.calendarDays, label: 'Events'),
-  BrutalDestination(icon: LucideIcons.ticket, label: 'Tickets'),
+  BrutalDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+  BrutalDestination(
+    icon: Icon(LucideIcons.calendarDays),
+    label: Text('Events'),
+  ),
+  BrutalDestination(icon: Icon(LucideIcons.ticket), label: Text('Tickets')),
 ];
 
 final _first = DateTime(2026, 11);
@@ -77,7 +80,10 @@ RawInventory _registry() => RawInventory(
   look: 'Brutal',
   entries: [
     // Actions.
-    _row('Button', (_) => const BrutalButton('Get tickets', onPressed: _none)),
+    _row(
+      'Button',
+      (_) => const BrutalButton(onPressed: _none, child: Text('Get tickets')),
+    ),
     _row(
       'IconButton',
       (_) => const BrutalIconButton(
@@ -99,8 +105,8 @@ RawInventory _registry() => RawInventory(
       (_) => const BrutalButtonGroup(
         semanticLabel: 'Text',
         items: [
-          BrutalButtonGroupItem(onPressed: _none, label: 'Bold'),
-          BrutalButtonGroupItem(onPressed: _none, label: 'Italic'),
+          BrutalButtonGroupItem(onPressed: _none, label: Text('Bold')),
+          BrutalButtonGroupItem(onPressed: _none, label: Text('Italic')),
         ],
       ),
     ),
@@ -116,12 +122,12 @@ RawInventory _registry() => RawInventory(
     _row(
       'SplitButton',
       (_) => const BrutalSplitButton(
-        label: 'Share',
         onPressed: _none,
-        actions: [BrutalMenuItem(label: 'Copy link', onPressed: _none)],
+        actions: [BrutalMenuItem(label: Text('Copy link'), onPressed: _none)],
+        child: Text('Share'),
       ),
     ),
-    _row('Link', (_) => const BrutalLink('Terms', onPressed: _none)),
+    _row('Link', (_) => const BrutalLink(Text('Terms'), onPressed: _none)),
     _row(
       'Kbd',
       (_) => const BrutalKbd.shortcut(
@@ -159,8 +165,8 @@ RawInventory _registry() => RawInventory(
         value: 'shed',
         onChanged: _ignore,
         items: [
-          BrutalSelectItem(value: 'shed', label: 'The Shed'),
-          BrutalSelectItem(value: 'dock', label: 'Dock 4'),
+          BrutalSelectItem(value: 'shed', label: Text('The Shed')),
+          BrutalSelectItem(value: 'dock', label: Text('Dock 4')),
         ],
       ),
     ),
@@ -197,7 +203,7 @@ RawInventory _registry() => RawInventory(
         (chosen, change) => RadioGroup<int>(
           groupValue: chosen,
           onChanged: (value) => change(value!),
-          child: const RadioGroupKeyboardFix<int>(
+          child: const RawRadioGroupTraversal<int>(
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -241,16 +247,19 @@ RawInventory _registry() => RawInventory(
           value: chosen,
           onChanged: change,
           segments: const [
-            BrutalSegment(value: 0, label: 'Week'),
-            BrutalSegment(value: 1, label: 'Month'),
+            BrutalSegment(value: 0, label: Text('Week')),
+            BrutalSegment(value: 1, label: Text('Month')),
           ],
         ),
       ),
     ),
     _row(
       'Chip',
-      (_) =>
-          const BrutalChip(label: 'Free', selected: true, onSelected: _ignore),
+      (_) => const BrutalChip(
+        label: Text('Free'),
+        selected: true,
+        onSelected: _ignore,
+      ),
     ),
     _row(
       'Rating',
@@ -264,6 +273,7 @@ RawInventory _registry() => RawInventory(
       'FileUpload',
       (_) => const BrutalFileDrop(
         onChoose: _none,
+        buttonLabel: 'Choose a file',
         files: [BrutalFile(name: 'poster.png', bytes: 482000)],
       ),
     ),
@@ -329,7 +339,7 @@ RawInventory _registry() => RawInventory(
       ),
     ),
     // Navigation.
-    _row('AppBar', (_) => const BrutalAppBar(title: 'Events')),
+    _row('AppBar', (_) => const BrutalAppBar(title: Text('Events'))),
     _row(
       'NavigationBar',
       (_) => const BrutalNavigationBar(
@@ -364,7 +374,7 @@ RawInventory _registry() => RawInventory(
     _row(
       'TabBar',
       (_) => const BrutalTabBar(
-        tabs: ['Upcoming', 'Past'],
+        tabs: [Text('Upcoming'), Text('Past')],
         selectedIndex: 0,
         onTap: _ignore,
       ),
@@ -373,8 +383,8 @@ RawInventory _registry() => RawInventory(
       'Breadcrumb',
       (_) => const BrutalBreadcrumb(
         crumbs: [
-          BrutalCrumb('Events', onPressed: _none),
-          BrutalCrumb('Low Tide'),
+          BrutalCrumb(Text('Events'), onPressed: _none),
+          BrutalCrumb(Text('Low Tide')),
         ],
       ),
     ),
@@ -400,10 +410,10 @@ RawInventory _registry() => RawInventory(
       (_) => const BrutalMenuBar(
         menus: [
           BrutalMenuBarMenu('File', [
-            BrutalMenuItem(label: 'New', onPressed: _none),
+            BrutalMenuItem(label: Text('New'), onPressed: _none),
           ]),
           BrutalMenuBarMenu('Edit', [
-            BrutalMenuItem(label: 'Undo', onPressed: _none),
+            BrutalMenuItem(label: Text('Undo'), onPressed: _none),
           ]),
         ],
       ),
@@ -425,7 +435,7 @@ RawInventory _registry() => RawInventory(
       (_) => const SizedBox(
         height: 360,
         child: BrutalScaffold(
-          appBar: BrutalAppBar(title: 'Events'),
+          appBar: BrutalAppBar(title: Text('Events')),
           destinations: _places,
           onDestinationSelected: _ignore,
           body: SizedBox.expand(),
@@ -434,22 +444,22 @@ RawInventory _registry() => RawInventory(
     ),
     // Containers.
     _row('Card', (_) => const BrutalBlock(child: Text('Low Tide, Friday'))),
-    _row('ListTile', (_) => const BrutalListTile(title: 'Reminders')),
+    _row('ListTile', (_) => const BrutalListTile(title: Text('Reminders'))),
     _row(
       'ListSection',
       (_) => const BrutalListGroup(
-        header: 'Account',
+        header: Text('Account'),
         children: [
-          BrutalListTile(title: 'Name', trailingText: 'Ada Park'),
-          BrutalListTile(title: 'Email', trailingText: 'ada@example.com'),
+          BrutalListTile(title: Text('Name'), trailingText: 'Ada Park'),
+          BrutalListTile(title: Text('Email'), trailingText: 'ada@example.com'),
         ],
       ),
     ),
-    _row('SectionHeader', (_) => const BrutalSectionHeader('This week')),
+    _row('SectionHeader', (_) => const BrutalSectionHeader(Text('This week'))),
     _row(
       'Disclosure',
       (_) => const BrutalDisclosure(
-        title: 'Refunds',
+        title: Text('Refunds'),
         child: Text('Up to a day before.'),
       ),
     ),
@@ -489,12 +499,12 @@ RawInventory _registry() => RawInventory(
       (_) => const BrutalSwipeRow(
         endActions: [
           BrutalSwipeAction(
-            label: 'Delete',
+            label: Text('Delete'),
             isDestructiveAction: true,
             onPressed: _none,
           ),
         ],
-        child: BrutalListTile(title: 'Low Tide'),
+        child: BrutalListTile(title: Text('Low Tide')),
       ),
     ),
     _row(
@@ -504,7 +514,7 @@ RawInventory _registry() => RawInventory(
         child: BrutalPullToRefresh(
           onRefresh: () async {},
           child: ListView(
-            children: const [BrutalListTile(title: 'Pull me down')],
+            children: const [BrutalListTile(title: Text('Pull me down'))],
           ),
         ),
       ),
@@ -514,8 +524,8 @@ RawInventory _registry() => RawInventory(
       'Timeline',
       (_) => const BrutalTimeline(
         entries: [
-          BrutalTimelineEntry(title: 'Ordered', done: true),
-          BrutalTimelineEntry(title: 'Doors'),
+          BrutalTimelineEntry(title: Text('Ordered'), done: true),
+          BrutalTimelineEntry(title: Text('Doors')),
         ],
       ),
     ),
@@ -534,7 +544,10 @@ RawInventory _registry() => RawInventory(
       'Badge',
       (_) => const BrutalBadge(count: 3, child: Icon(LucideIcons.bell)),
     ),
-    _row('Tag', (_) => const BrutalTag('Few left', tone: BrutalTagTone.signal)),
+    _row(
+      'Tag',
+      (_) => const BrutalTag(Text('Few left'), tone: BrutalTagTone.signal),
+    ),
     _row(
       'Media',
       (_) => const BrutalMedia(image: null, semanticLabel: 'The stage'),
@@ -543,24 +556,24 @@ RawInventory _registry() => RawInventory(
       'EmptyState',
       (_) => const BrutalStateView(
         state: BrutalState.empty,
-        title: 'No tickets yet',
+        title: Text('No tickets yet'),
       ),
     ),
     _row(
       'DescriptionList',
       (_) => const BrutalDescriptionList(
-        entries: [BrutalDescription('Doors', '19:30')],
+        entries: [BrutalDescription(Text('Doors'), Text('19:30'))],
       ),
     ),
     // Overlays.
     _row(
       'Dialog',
       (_) => const BrutalDialog(
-        title: 'Cancel this ticket?',
+        title: Text('Cancel this ticket?'),
         actions: [
-          BrutalDialogAction(label: 'Keep', onPressed: _none),
+          BrutalDialogAction(label: Text('Keep'), onPressed: _none),
           BrutalDialogAction(
-            label: 'Cancel it',
+            label: Text('Cancel it'),
             onPressed: _none,
             isDestructiveAction: true,
           ),
@@ -570,41 +583,46 @@ RawInventory _registry() => RawInventory(
     _row(
       'BottomSheet',
       (context) => BrutalButton(
-        'Open a sheet',
-        onPressed: () => showBrutalBottomSheet<void>(
+        onPressed: () => showBrutalSheet<void>(
           context: context,
-          title: 'Filter',
-          builder: (context) => const Text('Venues'),
+          builder: (context) => BrutalSheet(
+            title: const Text('Filter'),
+            onClose: () => Navigator.of(context).maybePop(),
+            child: const Text('Venues'),
+          ),
         ),
+        child: const Text('Open a sheet'),
       ),
     ),
     _row(
       'Sheet',
       (context) => BrutalButton(
-        'Open a side sheet',
         onPressed: () => showBrutalSideSheet<void>(
           context: context,
           title: 'Filters',
           builder: (context) => const Text('Venues'),
         ),
+        child: const Text('Open a side sheet'),
       ),
     ),
     _row(
       'ActionSheet',
       (context) => BrutalButton(
-        'Ticket actions',
         onPressed: () => showBrutalActionSheet<String>(
           context: context,
           title: 'This ticket',
-          actions: const [BrutalSheetAction(label: 'Transfer', value: 't')],
+          actions: const [
+            BrutalSheetAction(label: Text('Transfer'), value: 't'),
+          ],
         ),
+        child: const Text('Ticket actions'),
       ),
     ),
     _row(
       'Popover',
       (_) => BrutalPopover(
         builder: (context, toggle, open) =>
-            BrutalButton('Share', onPressed: toggle),
+            BrutalButton(onPressed: toggle, child: const Text('Share')),
         content: (context, close) => const Text('Share Low Tide'),
       ),
     ),
@@ -612,7 +630,7 @@ RawInventory _registry() => RawInventory(
       'HoverCard',
       (_) => BrutalHoverCard(
         content: (context) => const Text('12 Quay Street'),
-        child: const BrutalLink('The Shed', onPressed: _none),
+        child: const BrutalLink(Text('The Shed'), onPressed: _none),
       ),
     ),
     _row(
@@ -629,19 +647,22 @@ RawInventory _registry() => RawInventory(
     _row(
       'Menu',
       (_) => BrutalMenu(
-        items: const [BrutalMenuItem(label: 'Share', onPressed: _none)],
+        items: const [BrutalMenuItem(label: Text('Share'), onPressed: _none)],
         builder: (context, toggle, open) =>
-            BrutalButton('More', onPressed: toggle),
+            BrutalButton(onPressed: toggle, child: const Text('More')),
       ),
     ),
     _row(
       'SnackBar',
       (context) => BrutalButton(
-        'Show a toast',
         onPressed: () => showBrutalToast(context, 'Ticket saved'),
+        child: const Text('Show a toast'),
       ),
     ),
-    _row('Banner', (_) => const BrutalNotice(title: 'Doors open at 19:00')),
+    _row(
+      'Banner',
+      (_) => const BrutalNotice(title: Text('Doors open at 19:00')),
+    ),
     // Feedback.
     _row(
       'LinearProgressIndicator',
@@ -656,10 +677,13 @@ RawInventory _registry() => RawInventory(
       'StatusView',
       (_) => const BrutalStateView(
         state: BrutalState.error,
-        title: 'The week did not load',
+        title: Text('The week did not load'),
       ),
     ),
-    _row('Meter', (_) => const BrutalMeter(value: 0.6, label: 'Capacity')),
+    _row(
+      'Meter',
+      (_) => const BrutalMeter(value: 0.6, label: Text('Capacity')),
+    ),
     // Charts.
     _row(
       'LineChart',
@@ -773,7 +797,7 @@ class _ScrollSpecimenState extends State<_ScrollSpecimen> {
       child: ListView(
         controller: _scroll,
         children: [
-          for (var i = 1; i <= 12; i++) BrutalListTile(title: 'Row $i'),
+          for (var i = 1; i <= 12; i++) BrutalListTile(title: Text('Row $i')),
         ],
       ),
     ),

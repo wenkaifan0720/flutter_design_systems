@@ -1,7 +1,6 @@
 // Sliders, ratings and colour: a value on a scale with its reading in
 // words, a range between two amounts, a score out of five said in words,
 // and a colour chosen by name first.
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 import '../kit.dart';

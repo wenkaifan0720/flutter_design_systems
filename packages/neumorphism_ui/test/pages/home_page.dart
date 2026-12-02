@@ -1,8 +1,9 @@
 // The look's home. Star: NeumorphicRelief, whole on a phone and a desktop: a set of grouped things as one casting, what's on lit, one
 // flagged. Copy it for the one page of an app that shows everything at a glance. Use the relief once in an app. Other pages take a
 // compact hero.
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+// ignore: unnecessary_import
+import 'package:neumorphism_ui/src/neumorphism/helpers/part_layout.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -11,15 +12,18 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     const head = NeumorphicPageHead(
-      overline: 'Wednesday, 20:10',
-      title: 'Good evening',
+      overline: Text('Wednesday, 20:10'),
+      title: Text('Good evening'),
       chips: [
         NeumorphicChip(
-          'All well',
-          icon: NeumorphicGlyphs.circleCheck,
+          label: Text('All well'),
+          icon: Icon(NeumorphicGlyphs.circleCheck),
           live: true,
         ),
-        NeumorphicChip('4 of 9 on', icon: NeumorphicGlyphs.layers),
+        NeumorphicChip(
+          label: Text('4 of 9 on'),
+          icon: Icon(NeumorphicGlyphs.layers),
+        ),
       ],
     );
     const relief = NeumorphicRelief(
@@ -39,7 +43,7 @@ class HomePage extends StatelessWidget {
             name: 'Meeting room',
             note: 'On, 80%',
             lit: .8,
-            flag: NeumorphicGlyphs.bell,
+            flag: Icon(NeumorphicGlyphs.bell),
           ),
           NeumorphicBay(figure: '9', name: 'Kitchen', note: 'Closed'),
         ]),
@@ -60,44 +64,47 @@ class HomePage extends StatelessWidget {
         ]),
       ],
       ground: [
-        NeumorphicGroundNote('Outside 7°', icon: NeumorphicGlyphs.trees),
-        NeumorphicGroundNote('Two doors open', icon: NeumorphicGlyphs.doorOpen),
+        NeumorphicGroundNote('Outside 7°', icon: Icon(NeumorphicGlyphs.trees)),
+        NeumorphicGroundNote(
+          'Two doors open',
+          icon: Icon(NeumorphicGlyphs.doorOpen),
+        ),
         NeumorphicGroundNote('9 areas, 23 items'),
       ],
     );
     final nudge = NeumorphicNudge(
-      title: 'The meeting room has been on since 16:10.',
-      note: 'Nobody is booked in.',
-      icon: NeumorphicGlyphs.bell,
+      title: const Text('The meeting room has been on since 16:10.'),
+      note: const Text('Nobody is booked in.'),
+      icon: const Icon(NeumorphicGlyphs.bell),
       action: NeumorphicButton.filled(
-        'Turn off',
-        icon: NeumorphicGlyphs.power,
+        icon: const Icon(NeumorphicGlyphs.power),
         onPressed: () {},
+        child: const Text('Turn off'),
       ),
     );
     const modes = NeumorphicWallSet(
-      title: 'Modes',
-      subtitle: 'Next at 22:30',
+      title: Text('Modes'),
+      subtitle: Text('Next at 22:30'),
       child: NeumorphicPushGroup(
         items: [
           NeumorphicPush(
-            icon: NeumorphicGlyphs.sunrise,
+            icon: Icon(NeumorphicGlyphs.sunrise),
             label: 'Open',
             note: 'Ran 06:45',
           ),
           NeumorphicPush(
-            icon: NeumorphicGlyphs.logOut,
+            icon: Icon(NeumorphicGlyphs.logOut),
             label: 'Away',
             note: 'Off 16:05',
           ),
           NeumorphicPush(
-            icon: NeumorphicGlyphs.users,
+            icon: Icon(NeumorphicGlyphs.users),
             label: 'Busy',
             note: 'Since 19:45',
             selected: true,
           ),
           NeumorphicPush(
-            icon: NeumorphicGlyphs.moonStar,
+            icon: Icon(NeumorphicGlyphs.moonStar),
             label: 'Closed',
             note: 'At 22:30',
           ),
@@ -105,8 +112,8 @@ class HomePage extends StatelessWidget {
       ),
     );
     const levels = NeumorphicWallSet(
-      title: 'Levels',
-      subtitle: 'Three in use',
+      title: Text('Levels'),
+      subtitle: Text('Three in use'),
       child: NeumorphicGridOf(
         columns: 3,
         gap: 8,
@@ -117,7 +124,7 @@ class HomePage extends StatelessWidget {
             figure: '68',
             name: 'Main',
             note: 'Rising to 72',
-            noteIcon: NeumorphicGlyphs.trendingUp,
+            noteIcon: Icon(NeumorphicGlyphs.trendingUp),
             live: true,
           ),
           NeumorphicGauge(
@@ -140,18 +147,18 @@ class HomePage extends StatelessWidget {
     return NeumorphicScaffold(
       rail: const [
         NeumorphicRailSet(
-          label: 'Who is in',
+          label: Text('Who is in'),
           children: [
             NeumorphicWhoRow(
               initials: 'AB',
-              name: 'A person',
-              note: 'In since 17:40',
+              name: Text('A person'),
+              note: Text('In since 17:40'),
               led: true,
             ),
             NeumorphicWhoRow(
               initials: 'CD',
-              name: 'Another person',
-              note: 'In since 18:52',
+              name: Text('Another person'),
+              note: Text('In since 18:52'),
               led: true,
             ),
           ],

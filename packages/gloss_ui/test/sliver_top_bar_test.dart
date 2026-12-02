@@ -1,6 +1,5 @@
 // A page that scrolls its own list heads it with the bar as a sliver: the
 // large title collapses into the bar as the list scrolls.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -22,7 +21,7 @@ void main() {
             controller: controller,
             slivers: [
               const GlossSliverTopBar(
-                bar: GlossTopBar(title: 'Books', large: true),
+                bar: GlossTopBar(title: Text('Books'), large: true),
               ),
               SliverList.list(
                 children: [
@@ -68,7 +67,7 @@ void main() {
           body: CustomScrollView(
             controller: controller,
             slivers: [
-              const GlossSliverTopBar(bar: GlossTopBar(title: 'Book')),
+              const GlossSliverTopBar(bar: GlossTopBar(title: Text('Book'))),
               SliverList.list(
                 children: [
                   for (var i = 0; i < 40; i++)

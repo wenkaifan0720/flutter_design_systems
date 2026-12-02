@@ -3,7 +3,6 @@
 // refresh and the tree.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -37,7 +36,8 @@ void main() {
       tester,
       LacquerDataTable<_Book>(
         controller: table,
-        cell: (b, column) => column == 'title' ? b.title : '${b.pages}',
+        cellBuilder: (context, b, column) =>
+            Text(column == 'title' ? b.title : '${b.pages}'),
       ),
     );
     await tester.tap(find.text('TITLE'));
@@ -105,7 +105,8 @@ void main() {
         itemCount: 3,
         semanticLabel: 'Plates',
         onPageChanged: turned.add,
-        itemBuilder: (context, i) => Center(child: Text('Plate ${i + 1}')),
+        itemBuilder: (context, i) =>
+            Center(child: Text('LacquerPlate ${i + 1}')),
       ),
     );
     await tester.tap(find.bySemanticsLabel('Next page'));
@@ -137,7 +138,7 @@ void main() {
       LacquerSwipeRow(
         endActions: [
           LacquerSwipeAction(
-            label: 'Remove',
+            label: const Text('Remove'),
             isDestructiveAction: true,
             onPressed: () => removed++,
           ),

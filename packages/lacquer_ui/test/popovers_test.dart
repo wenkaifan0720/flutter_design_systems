@@ -2,7 +2,6 @@
 // at the pointer, the popover, the hover card and the tooltip.
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
@@ -16,11 +15,11 @@ void main() {
       LacquerMenu(
         items: [
           LacquerMenuItem(
-            label: 'Rename',
+            label: const Text('Rename'),
             shortcut: '⌘R',
             onPressed: () => renamed++,
           ),
-          const LacquerMenuItem(label: 'Archive', onPressed: null),
+          const LacquerMenuItem(label: Text('Archive'), onPressed: null),
         ],
         builder: (context, toggle, open) =>
             LacquerButton(onPressed: toggle, child: const Text('More')),
@@ -44,7 +43,7 @@ void main() {
     await pumpLacquer(
       tester,
       LacquerMenu(
-        items: [LacquerMenuItem(label: 'Rename', onPressed: () {})],
+        items: [LacquerMenuItem(label: const Text('Rename'), onPressed: () {})],
         builder: (context, toggle, open) =>
             LacquerButton(onPressed: toggle, child: const Text('More')),
       ),
@@ -64,9 +63,12 @@ void main() {
       tester,
       LacquerContextMenu(
         items: [
-          LacquerMenuItem(label: 'Mark as read', onPressed: () => marked++),
           LacquerMenuItem(
-            label: 'Remove',
+            label: const Text('Mark as read'),
+            onPressed: () => marked++,
+          ),
+          LacquerMenuItem(
+            label: const Text('Remove'),
             isDestructiveAction: true,
             onPressed: () {},
           ),

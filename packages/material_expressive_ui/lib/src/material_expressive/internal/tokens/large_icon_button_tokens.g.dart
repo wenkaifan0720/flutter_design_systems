@@ -12,7 +12,7 @@ import 'token_types.g.dart';
 /// Compose's `LargeIconButtonTokens`.
 abstract final class LargeIconButtonTokens {
   /// md.comp.icon-button.large.container.height
-  static const Dp containerHeight = Dp(96.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(96.0);
 
   /// md.comp.icon-button.large.container.shape.round
   static const ExpressiveShapeKey containerShapeRound =
@@ -23,16 +23,16 @@ abstract final class LargeIconButtonTokens {
       ExpressiveShapeKey.cornerExtraLarge;
 
   /// md.comp.icon-button.large.icon.size
-  static const Dp iconSize = Dp(32.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(32.0);
 
   /// md.comp.icon-button.large.narrow.leading-space
-  static const Dp narrowLeadingSpace = Dp(16.0);
+  static const ExpressiveDp narrowLeadingSpace = ExpressiveDp(16.0);
 
   /// md.comp.icon-button.large.narrow.trailing-space
-  static const Dp narrowTrailingSpace = Dp(16.0);
+  static const ExpressiveDp narrowTrailingSpace = ExpressiveDp(16.0);
 
   /// md.comp.icon-button.large.outlined.outline.width
-  static const Dp outlinedOutlineWidth = Dp(2.0);
+  static const ExpressiveDp outlinedOutlineWidth = ExpressiveDp(2.0);
 
   /// md.comp.icon-button.large.pressed.container.shape
   static const ExpressiveShapeKey pressedContainerShape =
@@ -48,15 +48,15 @@ abstract final class LargeIconButtonTokens {
 
   /// LargeIconButtonTokens.kt line 54:
   /// `LargeIconButtonTokens.UniformLeadingSpace`, which no DB token names.
-  static const Dp uniformLeadingSpace = Dp(32.0);
+  static const ExpressiveDp uniformLeadingSpace = ExpressiveDp(32.0);
 
   /// LargeIconButtonTokens.kt line 57:
   /// `LargeIconButtonTokens.UniformTrailingSpace`, which no DB token names.
-  static const Dp uniformTrailingSpace = Dp(32.0);
+  static const ExpressiveDp uniformTrailingSpace = ExpressiveDp(32.0);
 
   /// md.comp.icon-button.large.wide.leading-space
-  static const Dp wideLeadingSpace = Dp(48.0);
+  static const ExpressiveDp wideLeadingSpace = ExpressiveDp(48.0);
 
   /// md.comp.icon-button.large.wide.trailing-space
-  static const Dp wideTrailingSpace = Dp(48.0);
+  static const ExpressiveDp wideTrailingSpace = ExpressiveDp(48.0);
 }

@@ -1,7 +1,6 @@
 // On a desk (a pointer's reach), a window that closes stands its title bar as tall as one that does not: the close
 // box's press spans the bar as it stands, so two windows side by side keep their titles, stripes and boxes level, and
 // the bar holds still as a closable window opens. A finger's reach still grows the bar (reach_test).
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
@@ -23,7 +22,7 @@ void main() {
                 child: Padding(
                   padding: const EdgeInsets.all(20),
                   child: RetroDesktopWindow(
-                    title: 'Task details',
+                    title: const Text('Task details'),
                     onClose: closes ? () => closed++ : null,
                     child: const Text('Inside'),
                   ),

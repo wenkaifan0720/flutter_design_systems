@@ -6,12 +6,14 @@ library;
 
 import 'package:material_ui/material_ui.dart' show ButtonStyle, MaterialApp;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+import 'package:material_expressive_ui/src/material_expressive/component_themes.dart'
+    show expressiveComponentStates;
 
-final ExpressiveThemeData _base = ExpressiveThemeData.preset(
-  'baseline',
+import 'palette_fixtures.dart';
+
+final ExpressiveThemeData _base = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -202,9 +204,9 @@ void main() {
   });
 
   test('every preset carries none, light and dark', () {
-    for (final id in ExpressiveThemeData.presets) {
+    for (final id in testThemeIds) {
       for (final brightness in Brightness.values) {
-        final theme = ExpressiveThemeData.preset(id, brightness);
+        final theme = testTheme(id, brightness);
         expect(theme.buttonTheme.isEmpty, isTrue);
         expect(theme.chipTheme.isEmpty, isTrue);
       }
@@ -277,20 +279,23 @@ void main() {
         (context) => Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            ExpressiveFilledButton('Save', onPressed: () {}),
-            ExpressiveOutlinedButton('Edit', onPressed: () {}),
+            ExpressiveFilledButton(child: const Text('Save'), onPressed: () {}),
+            ExpressiveOutlinedButton(
+              child: const Text('Edit'),
+              onPressed: () {},
+            ),
             ExpressiveFilledButton(
-              'Delete',
               style: ExpressiveFilledButton.styleFrom(
                 backgroundColor: context.expressiveTheme.colors.error,
                 foregroundColor: context.expressiveTheme.colors.onError,
               ),
               onPressed: () {},
+              child: const Text('Delete'),
             ),
             ExpressiveToggleButton(
               value: true,
               onChanged: (_) {},
-              label: 'Bold',
+              label: const Text('Bold'),
             ),
           ],
         ),
@@ -314,7 +319,7 @@ void main() {
     await tester.pumpWidget(
       _host(
         (context) => ExpressiveIconButton(
-          ExpressiveSymbols.close,
+          const Icon(ExpressiveSymbols.close),
           onPressed: () {},
           semanticLabel: 'Close',
         ),
@@ -332,8 +337,8 @@ void main() {
       _host(
         (context) => ExpressiveSegmentedButton<String>(
           segments: const <ExpressiveButtonSegment<String>>[
-            ExpressiveButtonSegment('day', 'Day'),
-            ExpressiveButtonSegment('week', 'Week'),
+            ExpressiveButtonSegment('day', Text('Day')),
+            ExpressiveButtonSegment('week', Text('Week')),
           ],
           value: 'day',
           onChanged: (_) {},
@@ -351,8 +356,12 @@ void main() {
       _host(
         (context) => Wrap(
           children: <Widget>[
-            ExpressiveChip('Assist', onPressed: () {}),
-            ExpressiveChip('Filter', selected: true, onPressed: () {}),
+            ExpressiveChip(const Text('Assist'), onPressed: () {}),
+            ExpressiveChip(
+              const Text('Filter'),
+              selected: true,
+              onPressed: () {},
+            ),
           ],
         ),
       ),
@@ -385,7 +394,9 @@ void main() {
             ),
             ExpressiveListTile(
               title: const Text('Own'),
-              tileColor: const Color(0xFF00FF00),
+              style: const ExpressiveComponentThemeData(
+                backgroundColor: WidgetStatePropertyAll(Color(0xFF00FF00)),
+              ),
               onTap: () {},
             ),
           ],
@@ -402,7 +413,7 @@ void main() {
 
   testWidgets('the app bar paints its theme', (tester) async {
     await tester.pumpWidget(
-      _host((context) => const ExpressiveAppBar(title: 'Inbox')),
+      _host((context) => const ExpressiveAppBar(title: Text('Inbox'))),
     );
     await tester.pumpAndSettle();
     expect(_ink(tester, 'Inbox'), _appBar.content);
@@ -422,7 +433,7 @@ void main() {
       _host(
         (context) => ExpressiveMenu(
           entries: <ExpressiveMenuEntry>[
-            ExpressiveMenuItem('Rename', onPressed: () {}),
+            ExpressiveMenuItem(const Text('Rename'), onPressed: () {}),
           ],
           child: const Text('Open'),
         ),
@@ -436,7 +447,7 @@ void main() {
 
   testWidgets('the snackbar paints its theme', (tester) async {
     await tester.pumpWidget(
-      _host((context) => const ExpressiveSnackBar('Saved')),
+      _host((context) => const ExpressiveSnackBar(Text('Saved'))),
     );
     expect(_surfaces(tester, 'Saved').first, _snackBar.container);
     expect(_ink(tester, 'Saved'), _snackBar.content);
@@ -446,9 +457,11 @@ void main() {
     await tester.pumpWidget(
       _host(
         (context) => const ExpressiveDialog(
-          title: 'Rename',
-          text: 'Pick a new name.',
-          actions: <ExpressiveDialogAction>[ExpressiveDialogAction('Done')],
+          title: Text('Rename'),
+          text: Text('Pick a new name.'),
+          actions: <ExpressiveDialogAction>[
+            ExpressiveDialogAction(Text('Done')),
+          ],
         ),
       ),
     );
@@ -491,12 +504,74 @@ void main() {
   testWidgets('an empty theme leaves every part as it was', (tester) async {
     await tester.pumpWidget(
       _host(
-        (context) => ExpressiveFilledButton('Save', onPressed: () {}),
+        (context) =>
+            ExpressiveFilledButton(child: const Text('Save'), onPressed: () {}),
         theme: _base,
       ),
     );
     final plain = _pressable(tester, 'Save');
     expect(plain.color, isNot(_button.container));
     expect(plain.color, _base.colors.primary);
+  });
+
+  testWidgets("a kind's button theme sits over the buttons' theme", (
+    tester,
+  ) async {
+    const red = Color(0xFFB3261E);
+    const green = Color(0xFF386A20);
+    const blue = Color(0xFF00658E);
+    final theme = _base.copyWith(
+      buttonTheme: const ExpressiveComponentThemeData(
+        backgroundColor: WidgetStatePropertyAll(green),
+        foregroundColor: WidgetStatePropertyAll(blue),
+      ),
+      filledButtonTheme: const ExpressiveComponentThemeData(
+        backgroundColor: WidgetStatePropertyAll(red),
+      ),
+      textButtonTheme: const ExpressiveComponentThemeData(
+        foregroundColor: WidgetStatePropertyAll(red),
+      ),
+    );
+    await tester.pumpWidget(
+      _host(
+        (context) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ExpressiveFilledButton(
+              onPressed: () {},
+              child: const Text('Filled'),
+            ),
+            ExpressiveFilledButton.tonal(
+              onPressed: () {},
+              child: const Text('Tonal'),
+            ),
+            ExpressiveTextButton(onPressed: () {}, child: const Text('Text')),
+          ],
+        ),
+        theme: theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+    // The kind's own slot wins; a slot it leaves is the buttons' theme's.
+    expect(_surfaces(tester, 'Filled'), contains(red));
+    expect(_ink(tester, 'Filled'), blue);
+    // A tonal button is its own kind: the filled theme stays off it.
+    expect(_surfaces(tester, 'Tonal'), contains(green));
+    expect(_ink(tester, 'Text'), red);
+    // An instance style sits over both.
+    await tester.pumpWidget(
+      _host(
+        (context) => ExpressiveFilledButton(
+          onPressed: () {},
+          style: const ExpressiveComponentThemeData(
+            backgroundColor: WidgetStatePropertyAll(blue),
+          ),
+          child: const Text('Own'),
+        ),
+        theme: theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(_surfaces(tester, 'Own'), contains(blue));
   });
 }

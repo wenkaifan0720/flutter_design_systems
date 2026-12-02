@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
@@ -12,13 +11,13 @@ void main() {
       centredHost(
         Builder(
           builder: (context) => MinimalButton(
-            'Archive',
             onPressed: () => showMinimalSnackBar(
               context,
               'Habit archived',
               actionLabel: 'Undo',
               onAction: () => undone += 1,
             ),
+            child: const Text('Archive'),
           ),
         ),
       ),

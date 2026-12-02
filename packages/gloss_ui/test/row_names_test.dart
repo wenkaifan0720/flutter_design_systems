@@ -7,7 +7,6 @@
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
@@ -41,9 +40,9 @@ void main() {
         children: [
           GlossListTile(
             leading: const GlossAvatar(name: 'Dune', size: 40),
-            title: 'Dune',
-            subtitle: 'Frank Herbert',
-            trailing: const GlossTag('Reading'),
+            title: const Text('Dune'),
+            subtitle: const Text('Frank Herbert'),
+            trailing: const GlossTag(Text('Reading')),
             onTap: () {},
           ),
         ],
@@ -65,7 +64,7 @@ void main() {
         builder: (context, set) => GlossWell(
           children: [
             GlossListTile(
-              title: 'Favourite',
+              title: const Text('Favourite'),
               trailing: GlossSwitch(
                 value: on,
                 onChanged: (v) => set(() => on = v),

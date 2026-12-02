@@ -59,21 +59,29 @@ void main() {
     await expectNoOverflowAtTextScale(
       t,
       _app([
-        FrostedButton(long, onPressed: () {}, expand: true),
-        FrostedButton(german, icon: FrostedGlyphs.check, onPressed: () {}),
+        FrostedButton(onPressed: () {}, expand: true, child: const Text(long)),
+        FrostedButton(
+          icon: const Icon(FrostedGlyphs.check),
+          onPressed: () {},
+          child: const Text(german),
+        ),
         FrostedListTile(
-          title: long,
-          meta: german,
+          title: const Text(long),
+          meta: const Text(german),
           leading: const Icon(FrostedGlyphs.house),
           onPressed: () {},
         ),
         const FrostedSwitchRow(
-          label: long,
-          note: german,
+          label: Text(long),
+          note: Text(german),
           value: true,
           onChanged: _drop,
         ),
-        const FrostedCheckRow(label: long, value: false, onChanged: _drop),
+        const FrostedCheckRow(
+          label: Text(long),
+          value: false,
+          onChanged: _drop,
+        ),
         const FrostedTextField(
           labelText: long,
           hintText: german,
@@ -84,11 +92,14 @@ void main() {
           value: 0,
           onChanged: _drop,
           segments: [
-            FrostedButtonSegment(0, 'Kontoauszüge'),
-            FrostedButtonSegment(1, 'Überweisungen'),
+            FrostedButtonSegment(0, Text('Kontoauszüge')),
+            FrostedButtonSegment(1, Text('Überweisungen')),
           ],
         ),
-        const FrostedTabBar(tabs: ['Ausgaben', 'Einnahmen'], onChanged: _drop),
+        const FrostedTabBar(
+          tabs: [Text('Ausgaben'), Text('Einnahmen')],
+          onChanged: _drop,
+        ),
       ]),
     );
   });
@@ -108,8 +119,12 @@ void main() {
       await t.pumpWidget(
         _app(direction: direction, [
           FrostedTextField(labelText: words, value: words, onChanged: _drop),
-          FrostedButton(words, onPressed: () {}),
-          FrostedListTile(title: words, meta: words, onPressed: () {}),
+          FrostedButton(onPressed: () {}, child: Text(words)),
+          FrostedListTile(
+            title: Text(words),
+            meta: Text(words),
+            onPressed: () {},
+          ),
         ]),
       );
       await t.pumpAndSettle();

@@ -3,7 +3,6 @@
 /// then both on one line, as a config file writes them.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import '../kit.dart';
@@ -18,7 +17,7 @@ Widget kitFieldsDemo(Brightness brightness) => kitScreen(
         const TermTextField(
           labelText: 'branch',
           hintText: 'main',
-          prompt: '\u{E0A0}',
+          prompt: Text('\u{E0A0}'),
         ),
         const TermTextField(
           labelText: 'timeout',

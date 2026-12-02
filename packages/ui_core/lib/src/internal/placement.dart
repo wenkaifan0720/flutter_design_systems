@@ -365,7 +365,7 @@ class RawOverlayLayout extends SingleChildLayoutDelegate {
 }
 
 /// Told a surface's own extent along its side's axis, as measured in the
-/// larger of the rooms on its two sides, and whether [layout]'s side is
+/// larger of the rooms on its two sides, and whether the layout's side is
 /// wrong for it ([rawResolveSide] with that extent picks the other).
 typedef RawExtentCallback = void Function(double extent, bool wrongSide);
 

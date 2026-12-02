@@ -1,4 +1,4 @@
-import '../internal/well.dart';
+import '../parts/well.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -6,14 +6,17 @@ import 'package:flutter/widgets.dart';
 import '../chrome_metrics.dart';
 import '../icons.dart';
 import '../localizations.dart';
+import '../parts/nav_faces.dart';
 import '../theme.dart';
 import 'account.dart';
 import 'app_shell.dart';
 import 'avatar/avatar.dart';
 import 'button/button.dart';
 import 'nav_bar.dart';
-import '../internal/nav_faces.dart';
 import 'pressable/pressable.dart';
+import '../styled.dart';
+import 'icon/icon.dart';
+import '../parts/words.dart';
 
 /// The desktop nav pane, Fluent 2's `NavDrawer` standing on the window's
 /// ground: the hamburger and the app's [brand] at its head (the hamburger
@@ -30,7 +33,7 @@ import 'pressable/pressable.dart';
 /// tablet, a narrow window); a page never composes navigation.
 ///
 /// ```dart
-/// Fluent2NavigationDrawer(items: tabs, selectedIndex: 0, onDestinationSelected: select, brand: 'Northwind')
+/// Fluent2NavigationDrawer(items: tabs, selectedIndex: 0, onDestinationSelected: select, brand: Text('Northwind'))
 /// ```
 class Fluent2NavigationDrawer extends StatelessWidget {
   /// A desktop navigation pane of [items].
@@ -45,6 +48,7 @@ class Fluent2NavigationDrawer extends StatelessWidget {
     this.profileCurrent = false,
     this.noneCurrent = false,
     this.solid = false,
+    this.style,
     super.key,
   });
 
@@ -61,7 +65,7 @@ class Fluent2NavigationDrawer extends StatelessWidget {
   final Fluent2ShellAction? action;
 
   /// The app's name at the head.
-  final String? brand;
+  final Widget? brand;
 
   /// Folded to the rail of glyphs.
   final bool collapsed;
@@ -83,8 +87,23 @@ class Fluent2NavigationDrawer extends StatelessWidget {
       ? Fluent2ChromeMetrics.paneRail
       : Fluent2ChromeMetrics.paneWidth;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.navigationDrawer]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.navigationDrawer],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final account = Fluent2AccountScope.maybeOf(context);
     final act = action;
@@ -96,7 +115,7 @@ class Fluent2NavigationDrawer extends StatelessWidget {
         children: [
           if (toggle != null)
             Fluent2IconButton(
-              Fluent2Icons.navigation,
+              const Fluent2Icon(Fluent2Icons.navigation),
               semanticLabel: collapsed
                   ? words.expandNavigation
                   : words.collapseNavigation,
@@ -106,10 +125,8 @@ class Fluent2NavigationDrawer extends StatelessWidget {
           if (!collapsed && brand != null)
             Expanded(
               child: Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  start: Fluent2Spacing.s,
-                ),
-                child: Text(
+                padding: EdgeInsetsDirectional.only(start: t.spacing.s),
+                child: fluent2Words(
                   brand!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -126,7 +143,7 @@ class Fluent2NavigationDrawer extends StatelessWidget {
       if (toggle != null || (!collapsed && brand != null)) head,
       if (act != null)
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: Fluent2Spacing.s),
+          padding: EdgeInsets.symmetric(vertical: t.spacing.s),
           child: collapsed
               ? Fluent2IconButton(
                   act.icon,
@@ -139,7 +156,6 @@ class Fluent2NavigationDrawer extends StatelessWidget {
                   onPressed: () => act.onPressed(context),
                 )
               : Fluent2Button(
-                  act.label ?? words.create,
                   key: act.key,
                   icon: act.icon,
                   appearance: act.accent
@@ -148,9 +164,10 @@ class Fluent2NavigationDrawer extends StatelessWidget {
                   size: Fluent2ButtonSize.large,
                   expand: true,
                   onPressed: () => act.onPressed(context),
+                  child: act.labelWidget ?? Text(act.label ?? words.create),
                 ),
         ),
-      const SizedBox(height: Fluent2Spacing.xs),
+      SizedBox(height: t.spacing.xs),
       for (final (i, item) in items.indexed)
         Fluent2NavigationDrawerItem(
           key: item.key,
@@ -190,12 +207,14 @@ class Fluent2NavigationDrawer extends StatelessWidget {
               side,
               Fluent2ChromeMetrics.paneInset,
               side,
-              Fluent2Spacing.s,
+              t.spacing.s,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Fluent2Spacing.xxs,
-              children: children,
+            child: Fluent2PaneTrack(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: t.spacing.xxs,
+                children: children,
+              ),
             ),
           ),
         ),
@@ -206,6 +225,9 @@ class Fluent2NavigationDrawer extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<Fluent2NavItem>('items', items))
       ..add(IntProperty('selectedIndex', selectedIndex))
@@ -222,7 +244,7 @@ class Fluent2NavigationDrawer extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('brand', brand, defaultValue: null))
+      ..add(fluent2WidgetProperty('brand', brand, defaultValue: null))
       ..add(FlagProperty('collapsed', value: collapsed, ifTrue: 'collapsed'))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onToggle', onToggle))
       ..add(
@@ -246,11 +268,12 @@ class Fluent2NavigationDrawer extends StatelessWidget {
 /// selected or not.
 ///
 /// ```dart
-/// Fluent2NavigationDrawerItem(icon: Fluent2Icons.folder, selectedIcon: Fluent2Icons.folderFilled, label: 'Files', selected: true, onPressed: open)
+/// Fluent2NavigationDrawerItem(icon: Fluent2Icon(Fluent2Icons.folder), selectedIcon: Fluent2Icon(Fluent2Icons.folderFilled), label: 'Files', selected: true, onPressed: open)
 /// ```
 class Fluent2NavigationDrawerItem extends StatelessWidget {
   /// One row of the navigation pane showing [icon] and [label].
   const Fluent2NavigationDrawerItem({
+    this.labelWidget,
     required this.icon,
     required this.label,
     required this.selected,
@@ -260,18 +283,23 @@ class Fluent2NavigationDrawerItem extends StatelessWidget {
     this.trailing,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
   /// The row's glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// The glyph while selected; null wears [icon]'s filled twin, which it
   /// also wears under the pointer.
-  final IconData? selectedIcon;
+  final Widget? selectedIcon;
 
   /// The row's words.
   final String label;
+
+  /// [label] as a widget of the app's own, drawn in its place; [label]
+  /// still names it (for a screen reader, search and type-ahead).
+  final Widget? labelWidget;
 
   /// Whether this is the current destination.
   final bool selected;
@@ -291,8 +319,23 @@ class Fluent2NavigationDrawerItem extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.navigationDrawer]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) => Fluent2Pressable(
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.navigationDrawer],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) => Fluent2Pressable(
     focusNode: focusNode,
     autofocus: autofocus,
     onPressed: onPressed,
@@ -301,6 +344,7 @@ class Fluent2NavigationDrawerItem extends StatelessWidget {
     builder: (context, states) => Fluent2PaneItemFace(
       icon: icon,
       selectedIcon: selectedIcon,
+      content: labelWidget,
       label: label,
       selected: selected,
       collapsed: collapsed,
@@ -312,14 +356,20 @@ class Fluent2NavigationDrawerItem extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Widget>(
+        'labelWidget',
+        labelWidget,
+        defaultValue: null,
+      ),
+    );
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(fluent2WidgetProperty('icon', icon))
       ..add(
-        DiagnosticsProperty<IconData>(
-          'selectedIcon',
-          selectedIcon,
-          defaultValue: null,
-        ),
+        fluent2WidgetProperty('selectedIcon', selectedIcon, defaultValue: null),
       )
       ..add(StringProperty('label', label))
       ..add(DiagnosticsProperty<bool>('selected', selected))
@@ -356,9 +406,9 @@ class _AccountFoot extends StatelessWidget {
       semanticLabel: '${account.name}, profile and settings',
       selected: current,
       builder: (context, states) => Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Fluent2Spacing.xs,
-          vertical: Fluent2Spacing.xs,
+        padding: EdgeInsets.symmetric(
+          horizontal: t.spacing.xs,
+          vertical: t.spacing.xs,
         ),
         decoration: BoxDecoration(
           color: current
@@ -372,7 +422,7 @@ class _AccountFoot extends StatelessWidget {
           borderRadius: BorderRadius.circular(t.radiusMedium),
         ),
         child: Row(
-          spacing: Fluent2Spacing.s,
+          spacing: t.spacing.s,
           children: [
             // The collapsed rail's width is fixed: its avatar keeps its
             // size at any text size, as a rail's glyphs do.

@@ -2,7 +2,6 @@
 /// a balloon, one burst where attention already is. A comics reader and shop: Library, Shop, Account and Settings.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import 'kit.dart';
@@ -35,7 +34,6 @@ Widget _act(BuildContext context, String label, String done) {
     alignment: AlignmentDirectional.centerStart,
     child: Builder(
       builder: (context) => ComicButton.filled(
-        label,
         wide: phone,
         onPressed: () {
           final errors = Form.of(context).validateGranularly();
@@ -50,6 +48,7 @@ Widget _act(BuildContext context, String label, String done) {
             });
           }
         },
+        child: Text(label),
       ),
     ),
   );
@@ -164,7 +163,7 @@ Widget gateAccount() => kitState(
   (context, delivery, deliver) => kitState(true, (context, updates, update) {
     String say(String en) => kitSay(context, en);
     final form = ComicPanel(
-      caption: say('Where do we send it?'),
+      caption: Text(say('Where do we send it?')),
       child: ComicColumn(
         gap: 20,
         children: [
@@ -210,7 +209,7 @@ Widget gateAccount() => kitState(
             ),
           ),
           ComicCheckRow(
-            label: say('Email me delivery updates'),
+            label: Text(say('Email me delivery updates')),
             value: updates,
             onChanged: update,
           ),
@@ -219,17 +218,23 @@ Widget gateAccount() => kitState(
       ),
     );
     final help = ComicPanel(
-      caption: say('On file'),
+      caption: Text(say('On file')),
       child: ComicColumn(
         gap: 20,
         children: [
-          ComicKvRow(say('Member since'), say('March 2024'), isFirst: true),
-          ComicKvRow(say('Orders'), '7'),
-          ComicKvRow(say('Plan'), say('Monthly, 4 issues')),
+          ComicKvRow(
+            Text(say('Member since')),
+            Text(say('March 2024')),
+            isFirst: true,
+          ),
+          ComicKvRow(Text(say('Orders')), Text('7')),
+          ComicKvRow(Text(say('Plan')), Text(say('Monthly, 4 issues'))),
           // The screen tells this; no one says it: a narrator's caption, not a balloon.
           ComicCaption(
-            say(
-              'We only use your address for this order and the ones after it.',
+            Text(
+              say(
+                'We only use your address for this order and the ones after it.',
+              ),
             ),
             free: true,
           ),
@@ -258,8 +263,8 @@ Widget gateSettings() => Builder(
           kitState(
             initial,
             (context, value, change) => ComicSwitchRow(
-              label: say(label),
-              note: say(note),
+              label: Text(say(label)),
+              note: Text(say(note)),
               value: value,
               isFirst: i == 0,
               onChanged: change,
@@ -275,7 +280,7 @@ Widget gateSettings() => Builder(
           phone: ComicTierLayout.stack,
           children: [
             ComicPanel(
-              caption: say('Tell me when'),
+              caption: Text(say('Tell me when')),
               child: rows(const [
                 ('A new issue is out', 'On the morning it comes out', true),
                 ('My order ships', 'With its tracking number', true),
@@ -283,7 +288,7 @@ Widget gateSettings() => Builder(
               ]),
             ),
             ComicPanel(
-              caption: say('Reading'),
+              caption: Text(say('Reading')),
               child: rows(const [
                 ('Download new issues', 'On Wi-Fi only', true),
                 ('Panel by panel', 'One panel at a time on a phone', false),
@@ -298,12 +303,12 @@ Widget gateSettings() => Builder(
           ComicTier(
             spans: const [6, 6],
             children: [
-              ComicCaption(say(_settingsRemark), free: true),
+              ComicCaption(Text(say(_settingsRemark)), free: true),
               const SizedBox.shrink(),
             ],
           )
         else
-          ComicCaption(say(_settingsRemark), free: true),
+          ComicCaption(Text(say(_settingsRemark)), free: true),
       ],
     );
   },
@@ -340,11 +345,11 @@ Widget gateLibrary() => kitState(0, (context, tab, change) {
           ground: number,
           leading: ComicMark(mark, onNight: number == 4),
         ),
-        title: say(title),
-        subtitle: '${say('Issue')} $number',
+        title: Text(say(title)),
+        subtitle: Text('${say('Issue')} $number'),
         // Each state its own ink: the warm lamp waits to be read, the second print colour is kept, paper is done.
         trailing: ComicTag(
-          say(state),
+          Text(say(state)),
           tone: switch (state) {
             'Ready to read' => ComicSpeaker.narrator,
             'Saved' => ComicSpeaker.group,
@@ -408,7 +413,7 @@ Widget gateShop() => kitState(
     };
     final total = 18 + shipping;
     final order = ComicPanel(
-      caption: say('Your order'),
+      caption: Text(say('Your order')),
       child: ComicColumn(
         gap: 0,
         children: [
@@ -428,17 +433,21 @@ Widget gateShop() => kitState(
             subtitle: say(delivery),
             value: shipping == 0 ? say('Free') : '€$shipping',
           ),
-          ComicTotalRow(say('To pay'), '€$total', note: say('VAT included')),
+          ComicTotalRow(
+            Text(say('To pay')),
+            Text('€$total'),
+            note: Text(say('VAT included')),
+          ),
         ],
       ),
     );
     final payment = ComicPanel(
-      caption: say('Delivery and payment'),
+      caption: Text(say('Delivery and payment')),
       child: ComicColumn(
         gap: 20,
         children: [
           ComicFormField(
-            say('Delivery'),
+            Text(say('Delivery')),
             child: ComicChoices(
               options: [
                 choice('Standard', '3 to 5 days, €3'),
@@ -450,7 +459,7 @@ Widget gateShop() => kitState(
             ),
           ),
           ComicFormField(
-            say('Pay with'),
+            Text(say('Pay with')),
             child: ComicChoices(
               options: [
                 choice('Card', 'Visa, Mastercard'),

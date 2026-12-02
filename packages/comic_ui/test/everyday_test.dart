@@ -1,6 +1,5 @@
 // The everyday parts survive a phone: the units that wrote their own rows crushed them at 390, so these parts must take
 // what a unit hands them, and a row written by hand beside them must keep its words.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -17,14 +16,14 @@ void main() {
     check(
       'long',
       () => ComicListTile(
-        title: long,
-        subtitle: longLine,
+        title: const Text(long),
+        subtitle: const Text(longLine),
         leading: const ComicPerson(initials: 'AC'),
-        trailing: const ComicTag(long),
-        action: ComicButton(long, onPressed: () {}),
+        trailing: const ComicTag(Text(long)),
+        action: ComicButton(onPressed: () {}, child: const Text(long)),
       ),
     );
-    check('plain', () => const ComicListTile(title: 'A row'));
+    check('plain', () => const ComicListTile(title: Text('A row')));
     check(
       'in a list',
       () => ComicList(
@@ -32,8 +31,8 @@ void main() {
           for (var i = 0; i < 5; i++)
             ComicListTile(
               isFirst: i == 0,
-              title: 'Row $i',
-              action: ComicButton('Open', onPressed: () {}),
+              title: Text('Row $i'),
+              action: ComicButton(onPressed: () {}, child: const Text('Open')),
             ),
         ],
       ),
@@ -41,14 +40,14 @@ void main() {
     check(
       'picture and action',
       () => ComicListTile(
-        title: longLine,
+        title: const Text(longLine),
         leading: const ComicMedia(
           slotId: 'x',
           aspect: 1,
           width: 56,
           semanticLabel: 'x',
         ),
-        action: ComicButton('Open', onPressed: () {}),
+        action: ComicButton(onPressed: () {}, child: const Text('Open')),
       ),
     );
   });
@@ -59,8 +58,8 @@ void main() {
     check(
       'row, long',
       () => ComicSwitchRow(
-        label: long,
-        note: longLine,
+        label: const Text(long),
+        note: const Text(longLine),
         value: true,
         onChanged: (_) {},
       ),
@@ -90,15 +89,18 @@ void main() {
   });
 
   group('ComicPictureCard', () {
-    check('plain', () => const ComicPictureCard(slotId: 'x', title: 'A piece'));
+    check(
+      'plain',
+      () => const ComicPictureCard(slotId: 'x', title: Text('A piece')),
+    );
     check(
       'long',
       () => ComicPictureCard(
         slotId: 'x',
-        title: long,
-        subtitle: longLine,
-        figure: '1,000,000',
-        trailing: const ComicTag(long),
+        title: const Text(long),
+        subtitle: const Text(longLine),
+        figure: const Text('1,000,000'),
+        trailing: const ComicTag(Text(long)),
         onPressed: () {},
       ),
     );
@@ -112,9 +114,9 @@ void main() {
           for (var i = 0; i < 3; i++)
             ComicPictureCard(
               slotId: 'p$i',
-              title: 'Piece $i',
-              figure: '$i',
-              trailing: const ComicTag('New'),
+              title: Text('Piece $i'),
+              figure: Text('$i'),
+              trailing: const ComicTag(Text('New')),
             ),
         ],
       ),
@@ -126,7 +128,7 @@ void main() {
       'an object and long words',
       () => ComicBeside(
         object: const ComicPerson(initials: 'X'),
-        child: const ComicKvRow(long, longLine, isFirst: true),
+        child: const ComicKvRow(Text(long), Text(longLine), isFirst: true),
       ),
     );
     check(
@@ -225,7 +227,7 @@ void main() {
         runSpacing: 6,
         children: [
           for (final w in const ['All', 'Kind A', long])
-            ComicChip(w, onPressed: () {}),
+            ComicChip(Text(w), onPressed: () {}),
         ],
       ),
     );
@@ -247,7 +249,7 @@ void main() {
   }
 
   testWidgets('a chip is as wide as its word', (tester) async {
-    await pump(tester, 390, const Wrap(children: [ComicChip('Kind A')]));
+    await pump(tester, 390, const Wrap(children: [ComicChip(Text('Kind A'))]));
     expect(tester.getSize(find.byType(ComicChip)).width, lessThan(120));
   });
 
@@ -262,7 +264,10 @@ void main() {
           const Expanded(
             child: Text('A title worth reading', key: ValueKey('title')),
           ),
-          ComicButton('A very long action label here', onPressed: () {}),
+          ComicButton(
+            onPressed: () {},
+            child: const Text('A very long action label here'),
+          ),
         ],
       ),
     );
@@ -273,7 +278,11 @@ void main() {
   });
 
   testWidgets('a line button given the whole width takes it', (tester) async {
-    await pump(tester, 390, ComicButton('Open', onPressed: () {}));
+    await pump(
+      tester,
+      390,
+      ComicButton(onPressed: () {}, child: const Text('Open')),
+    );
     expect(
       tester
           .getSize(
@@ -287,7 +296,7 @@ void main() {
   testWidgets('a selected box re-scopes its words onto the lamp', (
     tester,
   ) async {
-    final t = ComicTheme.preset('offset', Brightness.light);
+    final t = ComicThemeData.offset();
     await pump(
       tester,
       390,

@@ -52,7 +52,6 @@ final shapeSpecimens = <String, Widget Function()>{
   'kitSpecimenLoadingState': kitSpecimenLoadingState,
   'kitSpecimenErrorState': kitSpecimenErrorState,
   'kitSpecimenButton': kitSpecimenButton,
-  'kitSpecimenInput': kitSpecimenInput,
   'kitSpecimenScreen': kitSpecimenScreen,
   'kitSpecimenQuietButton': kitSpecimenQuietButton,
   'kitSpecimenDangerButton': kitSpecimenDangerButton,
@@ -184,6 +183,19 @@ final shapeSpecimens = <String, Widget Function()>{
   'kitSpecimenMeasures': kitSpecimenMeasures,
 };
 
+/// A gallery page as published: a host's own specimens, between a pair of `-only-begin` and `-only-end` marks (the
+/// generator's plain input, a RetroDesktopTextField the matrix covers), gone, and each `// published:` line its code.
+/// The published gallery has neither, so it reads as it is.
+String _asPublished(String source) => source
+    .replaceAll(
+      RegExp(r'// [a-z]+-only-begin.*?// [a-z]+-only-end', dotAll: true),
+      '',
+    )
+    .replaceAllMapped(
+      RegExp(r'^(\s*)// published: (.+)$', multiLine: true),
+      (m) => '${m[1]}${m[2]}',
+    );
+
 void main() {
   setUpAll(loadRetroDesktopFonts);
   test('the shape matrix includes every gallery specimen', () {
@@ -197,7 +209,7 @@ void main() {
           for (final match in RegExp(
             r'^Widget (kitSpecimen\w+)\(',
             multiLine: true,
-          ).allMatches(file.readAsStringSync()))
+          ).allMatches(_asPublished(file.readAsStringSync())))
             match[1]!,
     };
     final tested = shapeSpecimens.keys

@@ -3,12 +3,15 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
-import '../../internal/underline.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
+import '../../parts/underline.dart';
+import '../../parts/words.dart';
+import '../../localizations.dart';
 import '../../theme.dart';
+import '../../parts/glyph_slot.dart';
+import '../../parts/style_slots.dart';
 
 /// One section of a [CivicAccordion]: its [title] (a heading), a line of
 /// [summary] under it, and the [child] it shows when open.
@@ -75,10 +78,10 @@ class CivicAccordion extends StatefulWidget {
     this.expanded,
     this.onExpandedChanged,
     this.initiallyExpanded = const {},
-    this.showAllLabel = 'Show all sections',
-    this.hideAllLabel = 'Hide all sections',
-    this.showLabel = 'Show',
-    this.hideLabel = 'Hide',
+    this.showAllLabel,
+    this.hideAllLabel,
+    this.showLabel,
+    this.hideLabel,
     this.style,
   });
 
@@ -96,18 +99,34 @@ class CivicAccordion extends StatefulWidget {
   final Set<int> initiallyExpanded;
 
   /// The words over the sections while any is shut.
-  final String showAllLabel;
+  ///
+  /// Null says [CivicLocalizations.showAllSectionsLabel] ("Show all sections").
+  final String? showAllLabel;
 
   /// The words over the sections while all are open.
-  final String hideAllLabel;
+  ///
+  /// Null says [CivicLocalizations.hideAllSectionsLabel] ("Hide all sections").
+  final String? hideAllLabel;
 
   /// A shut section's words.
-  final String showLabel;
+  ///
+  /// Null says "Show" in English, ui_core's `collapsedIconTapHint` (Expand) in another language.
+  final String? showLabel;
 
   /// An open section's words.
-  final String hideLabel;
+  ///
+  /// Null says "Hide" in English, ui_core's `expandedIconTapHint` (Collapse) in another language.
+  final String? hideLabel;
 
   /// Overrides for this accordion's look.
+  ///
+  /// `shape`, `borderRadius` and `corners` don't apply: its sections stand
+  /// between rules, with no outline.
+  ///
+  /// Reads only `foreground`, `side`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`: the size slots size the
+  /// show-all line and each section's heading, whose targets stay at least
+  /// the floor.
   final CivicStyle? style;
 
   @override
@@ -152,6 +171,9 @@ class _CivicAccordionState extends State<CivicAccordion> {
     final all =
         widget.sections.isNotEmpty &&
         _open.containsAll([for (var i = 0; i < widget.sections.length; i++) i]);
+    // The rules between the sections: an app's side, else Civic's hairline.
+    final side = RawStyleOf([widget.style, t.accordionStyle], const {}).side;
+    final rule = side ?? BorderSide(color: t.rule);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -161,7 +183,11 @@ class _CivicAccordionState extends State<CivicAccordion> {
           child: Padding(
             padding: const EdgeInsets.only(bottom: CivicSpacing.s8),
             child: _ShowWords(
-              words: all ? widget.hideAllLabel : widget.showAllLabel,
+              words: all
+                  ? widget.hideAllLabel ??
+                        CivicLocalizations.of(context).hideAllSectionsLabel
+                  : widget.showAllLabel ??
+                        CivicLocalizations.of(context).showAllSectionsLabel,
               open: all,
               style: widget.style,
               onPressed: () => _set(
@@ -176,9 +202,9 @@ class _CivicAccordionState extends State<CivicAccordion> {
           DecoratedBox(
             decoration: BoxDecoration(
               border: Border(
-                top: BorderSide(color: t.rule),
+                top: rule,
                 bottom: i == widget.sections.length - 1
-                    ? BorderSide(color: t.rule)
+                    ? rule
                     : BorderSide.none,
               ),
             ),
@@ -186,8 +212,20 @@ class _CivicAccordionState extends State<CivicAccordion> {
               section: section,
               open: _open.contains(i),
               onToggle: () => _toggle(i),
-              showLabel: widget.showLabel,
-              hideLabel: widget.hideLabel,
+              showLabel:
+                  widget.showLabel ??
+                  civicWord(
+                    context,
+                    'Show',
+                    RawWidgetsLocalizations.of(context).collapsedIconTapHint,
+                  ),
+              hideLabel:
+                  widget.hideLabel ??
+                  civicWord(
+                    context,
+                    'Hide',
+                    RawWidgetsLocalizations.of(context).expandedIconTapHint,
+                  ),
               style: widget.style,
             ),
           ),
@@ -212,18 +250,30 @@ class _ShowWords extends StatelessWidget {
   final CivicStyle? style;
 
   @override
-  Widget build(BuildContext context) => RawButton(
-    onPressed: onPressed,
-    expanded: open,
-    semanticLabel: words,
-    excludeSemantics: true,
-    minimumSize: const Size(0, CivicMetrics.controlHeight),
-    mouseCursor: SystemMouseCursors.click,
-    builder: (context, states, _) => _Focusable(
-      states: states,
-      child: _Toggle(words: words, open: open, states: states, style: style),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final t = context.civicTheme;
+    final so = RawStyleOf([style, t.accordionStyle], const {});
+    // An app's size slots size the line (its style, then the theme's); Civic's own stands a control high.
+    final box = civicAskedBox(so, own: Size(0, t.controlHeight));
+    final line = RawButton(
+      onPressed: onPressed,
+      expanded: open,
+      semanticLabel: words,
+      excludeSemantics: true,
+      minimumSize: Size(box.minWidth, box.minHeight),
+      mouseCursor: SystemMouseCursors.click,
+      builder: (context, states, _) => _Focusable(
+        states: states,
+        child: _Toggle(words: words, open: open, states: states, style: style),
+      ),
+    );
+    if (!civicAsksSize(so) && so.tapTargetSize == null) return line;
+    // A line smaller than the floor keeps the floor's target.
+    return RawTapTargetPadding(
+      minSize: civicTapTarget(context, so),
+      child: ConstrainedBox(constraints: box, child: line),
+    );
+  }
 }
 
 /// A section: its heading as a button, its content folding under it.
@@ -251,58 +301,69 @@ class _Section extends StatelessWidget {
     final summary = section.summary;
     // The heading and its button are one node to a screen reader: a
     // heading that opens, saying whether it is open.
+    // An app's size slots size the heading's button (its style, then the theme's); Civic's own is as tall as its words.
+    final sized = RawStyleOf([style, t.accordionStyle], const {});
     final heading = MergeSemantics(
       child: Semantics(
         header: true,
-        child: RawButton(
-          onPressed: onToggle,
-          expanded: open,
-          semanticLabel: summary == null
-              ? section.title
-              : '${section.title}, $summary',
-          excludeSemantics: true,
-          mouseCursor: SystemMouseCursors.click,
-          builder: (context, states, _) {
-            final so = RawStyleOf([style, t.accordionStyle], states);
-            return _Focusable(
-              states: states,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: CivicSpacing.s12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: CivicSpacing.s4,
-                  children: [
-                    _Ink(
-                      states: states,
-                      rest: so.textStyle?.color ?? t.textPrimary,
-                      builder: (ink) => Text(
-                        section.title,
-                        style: text.headingS
-                            .merge(so.textStyle)
-                            .copyWith(color: ink),
-                      ),
-                    ),
-                    if (summary != null)
-                      _Ink(
-                        states: states,
-                        rest: t.textSecondary,
-                        builder: (ink) => Text(
-                          summary,
-                          style: text.body.copyWith(color: ink),
+        child: _sizedTrigger(
+          context,
+          sized,
+          RawButton(
+            onPressed: onToggle,
+            expanded: open,
+            semanticLabel: summary == null
+                ? section.title
+                : '${section.title}, $summary',
+            excludeSemantics: true,
+            mouseCursor: SystemMouseCursors.click,
+            builder: (context, states, _) {
+              final so = RawStyleOf([style, t.accordionStyle], states);
+              return _Focusable(
+                states: states,
+                child: _centredWhenSized(
+                  sized,
+                  Padding(
+                    padding:
+                        so.padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(vertical: CivicSpacing.s12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: CivicSpacing.s4,
+                      children: [
+                        _Ink(
+                          states: states,
+                          rest: so.textStyle?.color ?? t.textPrimary,
+                          builder: (ink) => Text(
+                            section.title,
+                            style: text.headingS
+                                .merge(so.textStyle)
+                                .copyWith(color: ink),
+                          ),
                         ),
-                      ),
-                    _Toggle(
-                      words: open ? hideLabel : showLabel,
-                      open: open,
-                      states: states,
-                      style: style,
+                        if (summary != null)
+                          _Ink(
+                            states: states,
+                            rest: t.textSecondary,
+                            builder: (ink) => Text(
+                              summary,
+                              style: text.body.copyWith(color: ink),
+                            ),
+                          ),
+                        _Toggle(
+                          words: open ? hideLabel : showLabel,
+                          open: open,
+                          states: states,
+                          style: style,
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -313,7 +374,7 @@ class _Section extends StatelessWidget {
         heading,
         CivicSpringValue(
           value: open ? 1 : 0,
-          spring: CivicMotion.panel,
+          role: CivicMotionRole.panel,
           child: Padding(
             padding: const EdgeInsets.only(bottom: CivicSpacing.s24),
             child: DefaultTextStyle.merge(
@@ -359,7 +420,7 @@ class _Focusable extends StatelessWidget {
     final t = context.civicTheme;
     return CivicSpringValue(
       value: states.contains(WidgetState.focused) ? 1 : 0,
-      spring: CivicMotion.focus,
+      role: CivicMotionRole.focus,
       effects: true,
       builder: (context, focus, _) => CustomPaint(
         painter: CivicFacePainter(
@@ -396,7 +457,7 @@ class _Ink extends StatelessWidget {
     final t = context.civicTheme;
     return CivicSpringValue(
       value: states.contains(WidgetState.focused) ? 1 : 0,
-      spring: CivicMotion.focus,
+      role: CivicMotionRole.focus,
       effects: true,
       builder: (context, focus, _) =>
           builder(Color.lerp(rest, t.onFocus, focus)!),
@@ -428,10 +489,10 @@ class _Toggle extends StatelessWidget {
     final over = held || states.contains(WidgetState.hovered);
     return CivicSpringValue(
       value: over ? 1 : 0,
-      spring: CivicMotion.press,
+      role: CivicMotionRole.press,
       builder: (context, press, _) => CivicSpringValue(
         value: states.contains(WidgetState.focused) ? 1 : 0,
-        spring: CivicMotion.focus,
+        role: CivicMotionRole.focus,
         effects: true,
         builder: (context, focus, _) {
           final ink = Color.lerp(
@@ -449,11 +510,11 @@ class _Toggle extends StatelessWidget {
             children: [
               CivicSpringValue(
                 value: open ? 1 : 0,
-                spring: CivicMotion.state,
+                role: CivicMotionRole.state,
                 builder: (context, turn, _) => Transform.rotate(
                   angle: turn * math.pi,
-                  child: Icon(
-                    LucideIcons.chevronDown,
+                  child: CivicGlyph(
+                    RawGlyph.expand,
                     size: 20,
                     color: ink,
                     applyTextScaling: true,
@@ -465,9 +526,10 @@ class _Toggle extends StatelessWidget {
                   style: text.body.copyWith(
                     color: ink,
                     decoration: TextDecoration.underline,
-                    decorationThickness: 1.2 + 1.8 * press,
+                    decorationThickness: t.underline.thicknessAt(press),
+                    decorationStyle: t.underline.style,
                     decorationColor: Color.lerp(
-                      ink,
+                      t.underline.colorAt(ink, press),
                       t.onFocus.withValues(alpha: 0),
                       focus,
                     ),
@@ -482,3 +544,22 @@ class _Toggle extends StatelessWidget {
     );
   }
 }
+
+// [trigger] in the box [so]'s size slots ask, its target the style's `tapTargetSize` and at least the floor; [trigger]
+// as it is when the style asks neither.
+Widget _sizedTrigger(BuildContext context, RawStyleOf so, Widget trigger) =>
+    civicAsksSize(so) || so.tapTargetSize != null
+    ? RawTapTargetPadding(
+        minSize: civicTapTarget(context, so),
+        child: ConstrainedBox(constraints: civicAskedBox(so), child: trigger),
+      )
+    : trigger;
+
+// [child] on the middle of a box taller than it, where [so] asks a size; [child] as it is otherwise.
+Widget _centredWhenSized(RawStyleOf so, Widget child) => civicAsksSize(so)
+    ? Align(
+        alignment: AlignmentDirectional.centerStart,
+        heightFactor: 1,
+        child: child,
+      )
+    : child;

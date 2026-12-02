@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
@@ -16,13 +15,15 @@ void main() {
           const label = 'Duplicate';
           final control = switch (kind) {
             'menu' => GlossMenuList(
-              items: [GlossMenuItem(label: label, onPressed: () {})],
+              items: [
+                GlossMenuItem(label: const Text(label), onPressed: () {}),
+              ],
               close: () {},
             ),
             'select' => GlossSelect<String>(
               value: null,
               hintText: 'Actions',
-              items: const [GlossSelectItem(value: 'copy', label: label)],
+              items: const [GlossSelectItem(value: 'copy', label: Text(label))],
               onChanged: (_) {},
             ),
             _ => GlossCombobox<String>(

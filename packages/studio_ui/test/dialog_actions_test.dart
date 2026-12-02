@@ -2,7 +2,6 @@
 // full width at one height, the main action first, when they do not; ui_core
 // reads them so too on phones from 320 to 390.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -33,15 +32,15 @@ Future<Map<String, Rect>> _show(
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: StudioDialog(
-            title: 'Unsaved changes',
+            title: const Text('Unsaved changes'),
             content: const Text('Save your changes before leaving this task?'),
             actions: [
               for (final (i, label) in labels.indexed)
                 i == 0 && labels.length > 2
-                    ? StudioButton.text(label, onPressed: _none)
+                    ? StudioButton.text(Text(label), onPressed: _none)
                     : i == labels.length - 1
-                    ? StudioButton.lit(label, onPressed: _none)
-                    : StudioButton(label, onPressed: _none),
+                    ? StudioButton.lit(Text(label), onPressed: _none)
+                    : StudioButton(Text(label), onPressed: _none),
             ],
           ),
         ),

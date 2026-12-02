@@ -2,10 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/corners.dart';
+import '../../parts/glyph_slot.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
 
@@ -80,6 +82,10 @@ class CivicSearchField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
 
   /// Overrides for the box's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   /// Overrides for the button's look.
@@ -166,6 +172,7 @@ class _CivicSearchFieldState extends State<CivicSearchField> {
         label: widget.buttonLabel ?? words,
         onPressed: widget.enabled && submit != null ? _search : null,
         style: widget.buttonStyle,
+        fieldStyle: widget.style,
       ),
     );
   }
@@ -180,11 +187,15 @@ class _SearchButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     required this.style,
+    required this.fieldStyle,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final CivicStyle? style;
+
+  // The field's own style: the button stands at its end, in its corners.
+  final CivicStyle? fieldStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -198,17 +209,28 @@ class _SearchButton extends StatelessWidget {
       builder: (context, states, _) {
         final disabled = states.contains(WidgetState.disabled);
         final so = RawStyleOf([style, t.searchButtonStyle], states);
+        // Over the field's end edge: the field's end corners, square at its
+        // start, unless its own style shapes it.
+        final field = RawStyleOf([fieldStyle, t.textFieldStyle], const {});
+        final shape =
+            civicNestedOutline(t, style, states) ??
+            (civicGivesOutline(field)
+                ? civicSeamed(
+                    civicShape(t, field, RawCorner.none),
+                    start: false,
+                  )
+                : null);
         return CivicSpringValue(
           value: states.contains(WidgetState.pressed)
               ? 1
               : states.contains(WidgetState.hovered)
               ? 0.5
               : 0,
-          spring: CivicMotion.press,
+          role: CivicMotionRole.press,
           effects: true,
           builder: (context, press, _) => CivicSpringValue(
             value: states.contains(WidgetState.focused) ? 1 : 0,
-            spring: CivicMotion.focus,
+            role: CivicMotionRole.focus,
             effects: true,
             builder: (context, focus, _) => CustomPaint(
               painter: CivicFacePainter(
@@ -223,11 +245,13 @@ class _SearchButton extends StatelessWidget {
                 focus: focus,
                 focusColor: t.focus,
                 barColor: t.focusBar,
+                shape: shape,
+                textDirection: Directionality.of(context),
               ),
               child: Center(
-                child: Icon(
-                  LucideIcons.search,
-                  size: _glyph,
+                child: CivicGlyph(
+                  RawGlyph.search,
+                  size: so.iconSize ?? _glyph,
                   color: Color.lerp(
                     so.foreground ?? (disabled ? t.textDisabled : t.onAction),
                     t.onFocus,

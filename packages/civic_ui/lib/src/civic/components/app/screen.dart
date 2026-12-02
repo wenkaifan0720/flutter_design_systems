@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/host.dart';
 
-import '../../internal/frame_scope.dart';
+import '../../parts/frame_scope.dart';
 import '../../theme.dart';
 import '../scaffold/scaffold.dart';
 
@@ -22,12 +22,12 @@ import '../scaffold/scaffold.dart';
 /// ```dart
 /// CivicScreen(
 ///   topBar: CivicTopBar(
-///     title: 'Your permit',
+///     title: Text('Your permit'),
 ///     leading: CivicTopBar.autoLeading(context),
 ///   ),
 ///   body: const Column(
 ///     crossAxisAlignment: CrossAxisAlignment.stretch,
-///     children: [CivicPageHeading('Your permit')],
+///     children: [CivicPageHeading(Text('Your permit'))],
 ///   ),
 /// )
 /// ```
@@ -77,7 +77,7 @@ class CivicScreen extends StatelessWidget {
     Widget column(Widget child) => Align(
       alignment: AlignmentDirectional.topStart,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: CivicLayout.readingWidth),
+        constraints: BoxConstraints(maxWidth: context.civicTheme.measure),
         child: child,
       ),
     );

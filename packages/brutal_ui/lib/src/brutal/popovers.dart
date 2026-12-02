@@ -7,13 +7,14 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'lists.dart';
 import 'overlays.dart';
+import 'shared/glyph_slot.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/slot.dart';
 
 /// A raised ruled box: the popover's and the hover card's. Reads [style]'s
 /// `fill`, `edge`, `foreground`, `padding` and `textStyle`, then
@@ -30,13 +31,13 @@ Widget _box(
   final face = layered.on(
     BrutalFace(
       fill: c.surface,
-      border: c.ink,
+      border: theme.ruleInk,
       foreground: c.ink,
-      shadow: c.ink,
+      shadow: theme.shadowInk,
     ),
   );
   return ConstrainedBox(
-    constraints: BoxConstraints(maxWidth: width),
+    constraints: layered.boxOf(BoxConstraints(maxWidth: width)),
     child: BrutalSurface(
       face: face,
       child: Padding(
@@ -62,7 +63,7 @@ Widget _box(
 /// `textStyle`, then [BrutalThemeData.popoverStyle]'s.
 ///
 /// ```dart
-/// BrutalPopover(builder: (context, toggle, open) => BrutalButton('Share', onPressed: toggle), content: (context, close) => BrutalButton('Copy the link', onPressed: close))
+/// BrutalPopover(builder: (context, toggle, open) => BrutalButton(onPressed: toggle, child: const Text('Share')), content: (context, close) => BrutalButton(onPressed: close, child: const Text('Copy the link')))
 /// ```
 class BrutalPopover extends StatelessWidget {
   /// A popover over [content], opened from [builder]'s anchor.
@@ -89,6 +90,11 @@ class BrutalPopover extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its box's style, over [BrutalThemeData.popoverStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -99,8 +105,8 @@ class BrutalPopover extends StatelessWidget {
       margin: BrutalSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: BrutalMotion.dampingRatio,
-    stiffness: BrutalMotion.overlayStiffness,
+    dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
+    stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
     anchorBuilder: (context, anchor) =>
         builder(context, anchor.toggle, anchor.isOpen),
     overlayBuilder: (context, info) => FadeTransition(
@@ -135,7 +141,7 @@ class BrutalPopover extends StatelessWidget {
 /// [BrutalThemeData.popoverStyle]'s.
 ///
 /// ```dart
-/// BrutalHoverCard(content: (context) => const Text('A warehouse on the river, 400 standing'), child: BrutalLink('The Shed', onPressed: open))
+/// BrutalHoverCard(content: (context) => const Text('A warehouse on the river, 400 standing'), child: BrutalLink(Text('The Shed'), onPressed: open))
 /// ```
 class BrutalHoverCard extends StatelessWidget {
   /// A hover card of [content] on [child].
@@ -157,6 +163,11 @@ class BrutalHoverCard extends StatelessWidget {
   final double width;
 
   /// Its box's style, over [BrutalThemeData.popoverStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -168,8 +179,8 @@ class BrutalHoverCard extends StatelessWidget {
       margin: BrutalSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: BrutalMotion.dampingRatio,
-    stiffness: BrutalMotion.overlayStiffness,
+    dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
+    stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
     anchorBuilder: (context, anchor) => child,
     overlayBuilder: (context, info) => FadeTransition(
       opacity: info.animation,
@@ -220,6 +231,9 @@ class BrutalTooltip extends StatelessWidget {
   final Widget child;
 
   /// Its style, over [BrutalThemeData.tooltipStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -239,7 +253,7 @@ class BrutalTooltip extends StatelessWidget {
             showing: animation,
             child: ExcludeSemantics(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 240),
+                constraints: layered.boxOf(const BoxConstraints(maxWidth: 240)),
                 child: ColoredBox(
                   color: layered.fill ?? c.ink,
                   child: Padding(
@@ -264,7 +278,7 @@ class BrutalTooltip extends StatelessWidget {
               ),
             ),
           ),
-          child: RawTooltipFocusFix(child: child),
+          child: RawTooltipFocusTrigger(child: child),
         ),
       ),
     );
@@ -369,6 +383,10 @@ class _TipFadeState extends State<_TipFade>
 /// the content) and `textStyle` (the title), then
 /// [BrutalThemeData.sideSheetStyle]'s.
 ///
+/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `side`,
+/// `shape`, `borderRadius`, `corners`, `padding`, `textStyle`, `depth`,
+/// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+///
 /// ```dart
 /// showBrutalSideSheet<void>(context: context, title: 'Filters', builder: (context) => filters)
 /// ```
@@ -422,7 +440,7 @@ class _SidePanel extends StatelessWidget {
     final pad = MediaQuery.paddingOf(context);
     final words = RawWidgetsLocalizations.of(context);
     final layered = RawStyleOf([style, theme.sideSheetStyle], const {});
-    final edge = layered.side?.color ?? layered.edge ?? c.ink;
+    final edge = layered.side?.color ?? layered.edge ?? theme.ruleInk;
     final ink0 = layered.foreground ?? c.ink;
     final rule = BorderSide(color: edge, width: theme.borderWidth);
     final onEnd = sheet.side == AxisDirection.right
@@ -477,12 +495,14 @@ class _SidePanel extends StatelessWidget {
                         final lit = states.contains(WidgetState.pressed);
                         final ink = lit ? c.paper : ink0;
                         return AnimatedBrutalSurface(
-                          stiffness: BrutalMotion.colorStiffness,
-                          face: BrutalFace(
-                            fill: lit ? c.ink : c.ink.withValues(alpha: 0),
-                            border: c.ink.withValues(alpha: 0),
-                            foreground: ink,
-                            borderWidth: 0,
+                          motion: BrutalTheme.of(context).motion.color,
+                          face: layered.form(
+                            BrutalFace(
+                              fill: lit ? c.ink : c.ink.withValues(alpha: 0),
+                              border: c.ink.withValues(alpha: 0),
+                              foreground: ink,
+                              borderWidth: 0,
+                            ),
                           ),
                           child: CustomPaint(
                             foregroundPainter:
@@ -490,7 +510,12 @@ class _SidePanel extends StatelessWidget {
                                 ? BrutalInsetFocusPainter(ink)
                                 : null,
                             child: Center(
-                              child: Icon(LucideIcons.x, size: 24, color: ink),
+                              child: brutalGlyph(
+                                context,
+                                RawGlyph.close,
+                                size: 24,
+                                color: ink,
+                              ),
                             ),
                           ),
                         );
@@ -534,13 +559,13 @@ class BrutalSheetAction<T> {
   });
 
   /// What it says.
-  final String label;
+  final Widget label;
 
   /// What the sheet answers when it is chosen.
   final T value;
 
   /// An icon before the label.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether it destroys: drawn in the danger colour.
   final bool isDestructiveAction;
@@ -548,120 +573,149 @@ class BrutalSheetAction<T> {
 
 /// Asks for one of [actions] from a sheet at the foot of the screen (a
 /// framed box from 600 wide): [message] over the choices, stacked on rules
-/// in one box, and a cancel button under them. Answers the chosen action's
-/// value, or null when cancelled.
+/// in one box, and a cancel button under them ([cancelLabel]; null says the
+/// reader's word, [RawWidgetsLocalizations.cancelButtonLabel]). Answers the
+/// chosen action's value, or null when cancelled.
 ///
 /// Its rows read [style]'s `fill` (the box), `edge` (its rules),
 /// `foreground` (in each row's states), `padding`, `minimumSize` (a row's
 /// height), `textStyle` and `iconSize`, then
 /// [BrutalThemeData.actionSheetStyle]'s; the sheet round them is a
-/// [showBrutalBottomSheet]'s.
+/// [BrutalSheet] with the [title] and a close cell.
+///
+/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `side`,
+/// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
+/// `iconSize`, `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder`
+/// and `foregroundBuilder`.
 ///
 /// ```dart
-/// final pick = await showBrutalActionSheet<String>(context: context, title: 'This ticket', actions: [BrutalSheetAction(label: 'Transfer', value: 'transfer')]);
+/// final pick = await showBrutalActionSheet<String>(context: context, title: 'This ticket', actions: [BrutalSheetAction(label: Text('Transfer'), value: 'transfer')]);
 /// ```
 Future<T?> showBrutalActionSheet<T>({
   required BuildContext context,
   required String title,
   required List<BrutalSheetAction<T>> actions,
   String? message,
-  String cancelLabel = 'Cancel',
+  String? cancelLabel,
   BrutalStyle? style,
-}) => showBrutalBottomSheet<T>(
+}) => showBrutalSheet<T>(
   context: context,
-  title: title,
-  builder: (context) {
-    final theme = BrutalTheme.of(context);
-    final c = theme.colors;
-    final layers = [style, theme.actionSheetStyle];
-    final box = RawStyleOf(layers, const {});
-    final edge = box.side?.color ?? box.edge ?? c.ink;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (message != null) ...[
-          Text(message, style: theme.textTheme.secondary),
-          const SizedBox(height: BrutalSpacing.regular),
-        ],
-        BrutalSurface(
-          face: BrutalFace(
-            fill: box.fill ?? c.surface,
-            border: edge,
-            foreground: c.ink,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final (i, a) in actions.indexed) ...[
-                if (i > 0) BrutalRule(color: edge),
-                RawButton(
-                  onPressed: () => Navigator.of(context).pop(a.value),
-                  semanticLabel: a.label,
-                  builder: (context, states, _) {
-                    final layered = RawStyleOf(layers, states);
-                    final lit = states.contains(WidgetState.pressed);
-                    final tone = a.isDestructiveAction ? c.danger : c.ink;
-                    final ink =
-                        layered.foreground ?? (lit ? c.onColor(tone) : tone);
-                    return AnimatedBrutalSurface(
-                      stiffness: BrutalMotion.colorStiffness,
-                      face: BrutalFace(
-                        fill: lit ? tone : tone.withValues(alpha: 0),
-                        border: tone.withValues(alpha: 0),
-                        foreground: ink,
-                        borderWidth: 0,
-                      ),
-                      child: CustomPaint(
-                        foregroundPainter: states.contains(WidgetState.focused)
-                            ? BrutalInsetFocusPainter(ink)
-                            : null,
-                        child: SizedBox(
-                          height:
-                              layered.minimumSize?.height ??
-                              theme.controlHeight + 8,
-                          child: Padding(
-                            padding:
-                                layered.padding(Directionality.of(context)) ??
-                                const EdgeInsets.symmetric(
-                                  horizontal: BrutalSpacing.regular,
-                                ),
-                            child: Row(
-                              children: [
-                                if (a.icon != null) ...[
-                                  Icon(
-                                    a.icon,
-                                    size: layered.iconSize ?? 20,
-                                    color: ink,
-                                  ),
-                                  const SizedBox(width: BrutalSpacing.medium),
-                                ],
-                                Expanded(
-                                  child: Text(
-                                    a.label,
-                                    style: layered.text(
-                                      theme.textTheme.label.copyWith(
-                                        color: ink,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
+  builder: (context) => BrutalSheet(
+    title: Text(title),
+    onClose: () => Navigator.of(context).maybePop(),
+    child: Builder(
+      builder: (context) {
+        final theme = BrutalTheme.of(context);
+        final c = theme.colors;
+        final layers = [style, theme.actionSheetStyle];
+        final box = RawStyleOf(layers, const {});
+        final edge = box.side?.color ?? box.edge ?? theme.ruleInk;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (message != null) ...[
+              Text(message, style: theme.textTheme.secondary),
+              const SizedBox(height: BrutalSpacing.regular),
+            ],
+            BrutalSurface(
+              face: box.form(
+                BrutalFace(
+                  fill: box.fill ?? c.surface,
+                  border: edge,
+                  foreground: c.ink,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (i, a) in actions.indexed) ...[
+                    if (i > 0) BrutalRule(color: edge),
+                    RawButton(
+                      mouseCursor: brutalCursor(layers),
+                      onPressed: () => Navigator.of(context).pop(a.value),
+                      semanticLabel: brutalWordsOf(a.label),
+                      builder: (context, states, _) {
+                        final layered = RawStyleOf(layers, states);
+                        final lit = states.contains(WidgetState.pressed);
+                        final tone = a.isDestructiveAction ? c.danger : c.ink;
+                        final ink =
+                            layered.foreground ??
+                            (lit ? c.onColor(tone) : tone);
+                        return AnimatedBrutalSurface(
+                          motion: BrutalTheme.of(context).motion.color,
+                          face: layered.form(
+                            BrutalFace(
+                              fill: lit ? tone : tone.withValues(alpha: 0),
+                              border: tone.withValues(alpha: 0),
+                              foreground: ink,
+                              borderWidth: 0,
                             ),
                           ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: BrutalSpacing.regular),
-        BrutalButton(cancelLabel, onPressed: () => Navigator.of(context).pop()),
-      ],
-    );
-  },
+                          child: CustomPaint(
+                            foregroundPainter:
+                                states.contains(WidgetState.focused)
+                                ? BrutalInsetFocusPainter(ink)
+                                : null,
+                            child: SizedBox(
+                              height:
+                                  layered.minimumSize?.height ??
+                                  theme.controlHeight + 8,
+                              child: Padding(
+                                padding:
+                                    layered.padding(
+                                      Directionality.of(context),
+                                    ) ??
+                                    const EdgeInsets.symmetric(
+                                      horizontal: BrutalSpacing.regular,
+                                    ),
+                                child: Row(
+                                  children: [
+                                    if (a.icon != null) ...[
+                                      BrutalGlyphSlot(
+                                        a.icon!,
+                                        size: layered.iconSize ?? 20,
+                                        color: ink,
+                                      ),
+                                      const SizedBox(
+                                        width: BrutalSpacing.medium,
+                                      ),
+                                    ],
+                                    Expanded(
+                                      child: brutalSlot(
+                                        a.label,
+                                        layered.text(
+                                          theme.textTheme.label.copyWith(
+                                            color: ink,
+                                          ),
+                                        ),
+                                        (w, s) => Text(w, style: s),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: BrutalSpacing.regular),
+            BrutalButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(
+                cancelLabel ??
+                    RawWidgetsLocalizations.of(context).cancelButtonLabel,
+              ),
+            ),
+          ],
+        );
+      },
+    ),
+  ),
 );

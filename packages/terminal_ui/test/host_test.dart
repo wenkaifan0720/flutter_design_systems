@@ -7,9 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'palettes.dart';
 
 RawNamedPalette _palette(String id) =>
-    TermThemeData.palettes.firstWhere((p) => p.id == id);
+    termPalettes.firstWhere((p) => p.id == id);
 
 Widget _app({
   Brightness? brightness,
@@ -22,8 +23,8 @@ Widget _app({
   ),
   home: Builder(
     builder: (context) => TermButton(
-      label: 'save',
-      onPressed: () => TermToaster.show(context, message: 'saved'),
+      label: const Text('save'),
+      onPressed: () => showTermToast(context, message: 'saved'),
     ),
   ),
 );
@@ -50,16 +51,21 @@ void main() {
     for (final b in Brightness.values) {
       await tester.pumpWidget(_app(brightness: b, palette: _palette('amber')));
       await tester.pumpAndSettle();
-      expect(
-        _theme(tester).background,
-        TermThemeData.preset('amber', b).background,
-      );
+      final want = TermThemeData.fromPalette(_palette('amber'), b);
+      expect(_theme(tester).background, want.background);
+      expect(_theme(tester).accent, want.accent);
     }
   });
 
   testWidgets('a change of palette blends; Reduce Motion cuts', (tester) async {
-    final from = TermThemeData.preset('standard', Brightness.dark).accent;
-    final to = TermThemeData.preset('dusk', Brightness.dark).accent;
+    final from = TermThemeData.fromPalette(
+      _palette('standard'),
+      Brightness.dark,
+    ).accent;
+    final to = TermThemeData.fromPalette(
+      _palette('dusk'),
+      Brightness.dark,
+    ).accent;
     await tester.pumpWidget(
       _app(brightness: Brightness.dark, palette: _palette('standard')),
     );
@@ -82,7 +88,7 @@ void main() {
     await tester.pump();
     expect(
       _theme(tester).accent,
-      TermThemeData.preset('harbor', Brightness.dark).accent,
+      TermThemeData.fromPalette(_palette('harbor'), Brightness.dark).accent,
     );
   });
 

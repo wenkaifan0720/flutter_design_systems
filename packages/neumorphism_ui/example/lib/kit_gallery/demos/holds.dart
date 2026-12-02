@@ -1,7 +1,6 @@
 /// Grouping rows and revealing detail.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import '../kit.dart';
@@ -17,32 +16,34 @@ Widget kitHoldsDemo(Brightness brightness) => kitScreen(
   ],
 );
 Widget kitSpecimenGroupedList() => NeumorphicListSection(
-  label: 'Account',
-  footer: 'Only you see these details.',
+  label: Text('Account'),
+  footer: Text('Only you see these details.'),
   children: [
     NeumorphicListTile(
-      title: 'Profile',
-      subtitle: 'Name and photo',
+      title: Text('Profile'),
+      subtitle: Text('Name and photo'),
       isFirst: true,
       onPressed: () {},
     ),
     NeumorphicListTile(
-      title: 'Notifications',
-      subtitle: 'Choose what reaches you',
+      title: Text('Notifications'),
+      subtitle: Text('Choose what reaches you'),
       onPressed: () {},
     ),
   ],
 );
-Widget kitSpecimenDisclosure() => const NeumorphicColumn(
+Widget kitSpecimenDisclosure() => const Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  mainAxisSize: MainAxisSize.min,
   children: [
     NeumorphicDisclosure(
-      title: 'What is included?',
+      title: Text('What is included?'),
       initiallyExpanded: true,
       isFirst: true,
       child: Text('Every space has room for your people and projects.'),
     ),
     NeumorphicDisclosure(
-      title: 'Can I change it later?',
+      title: Text('Can I change it later?'),
       child: Text('You can update these choices at any time.'),
     ),
   ],
@@ -50,9 +51,9 @@ Widget kitSpecimenDisclosure() => const NeumorphicColumn(
 Widget kitSpecimenTable() => NeumorphicTable(
   semanticLabel: 'Purchases',
   columns: const [
-    NeumorphicTableColumn('Item', flex: 2),
-    NeumorphicTableColumn('Quantity', numeric: true),
-    NeumorphicTableColumn('Total', numeric: true),
+    NeumorphicTableColumn(label: Text('Item'), flex: 2),
+    NeumorphicTableColumn(label: Text('Quantity'), numeric: true),
+    NeumorphicTableColumn(label: Text('Total'), numeric: true),
   ],
   rows: [
     NeumorphicTableRow(

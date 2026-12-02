@@ -9,6 +9,8 @@ import '../glyphs.dart';
 import '../localizations.dart';
 import 'avatar/avatar.dart';
 import 'icon-button/round_button.dart';
+import '../parts/styled.dart';
+import '../theme.dart';
 
 /// Who the app belongs to, as its chrome shows them: the [initials] in the
 /// avatar, the [name] and the quiet [meta] line ("Profile and settings") at the
@@ -22,7 +24,7 @@ import 'icon-button/round_button.dart';
 /// current, as Frosted's notifications do.
 ///
 /// ```dart
-/// FrostedAccount(name: 'Maren Holt', initials: 'MH', meta: 'Profile and settings', unread: 1, onProfile: (context) => Navigator.of(context).pushNamed('/profile'))
+/// FrostedAccount(name: Text('Maren Holt'), initials: 'MH', meta: Text('Profile and settings'), unread: 1, onProfile: (context) => Navigator.of(context).pushNamed('/profile'))
 /// ```
 @immutable
 class FrostedAccount {
@@ -39,13 +41,13 @@ class FrostedAccount {
   });
 
   /// The person's name, as the sidebar's foot prints it.
-  final String name;
+  final Widget name;
 
   /// One or two letters, the avatar's face.
   final String initials;
 
   /// The quiet line under the name.
-  final String? meta;
+  final Widget? meta;
 
   /// How many notifications are unread: the bell wears its dot while more
   /// than none.
@@ -135,7 +137,7 @@ class FrostedAccountScope extends InheritedWidget {
 /// its end on a root and on a desktop detail. Plumbing of the bars.
 ///
 /// ```dart
-/// FrostedAccountMarks(account: const FrostedAccount(name: 'Maya Chen', initials: 'MC'))
+/// FrostedAccountMarks(account: const FrostedAccount(name: Text('Maya Chen'), initials: 'MC'))
 /// ```
 class FrostedAccountMarks extends StatelessWidget {
   /// Creates a [FrostedAccountMarks].
@@ -145,6 +147,7 @@ class FrostedAccountMarks extends StatelessWidget {
     this.avatar = true,
     this.bellKey,
     this.avatarKey,
+    this.style,
     super.key,
   });
 
@@ -163,8 +166,21 @@ class FrostedAccountMarks extends StatelessWidget {
   /// A key for the avatar.
   final Key? avatarKey;
 
+  /// This part's style, over the theme's `components.appBar`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) => Row(
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.appBar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     spacing: FrostedChromeMetrics.barEndGap,
     children: [
@@ -176,6 +192,9 @@ class FrostedAccountMarks extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DiagnosticsProperty<FrostedAccount>('account', account))
       ..add(FlagProperty('bell', value: bell, ifFalse: 'bell: false'))
@@ -217,7 +236,12 @@ Widget _avatarOf(BuildContext context, FrostedAccount account, {Key? key}) {
 /// ```
 class FrostedBell extends StatelessWidget {
   /// Creates a [FrostedBell].
-  const FrostedBell({required this.unread, required this.onPressed, super.key});
+  const FrostedBell({
+    required this.unread,
+    required this.onPressed,
+    this.style,
+    super.key,
+  });
 
   /// How many notifications are unread.
   final int unread;
@@ -225,9 +249,22 @@ class FrostedBell extends StatelessWidget {
   /// Opens the notifications; null draws the bell inert.
   final VoidCallback? onPressed;
 
+  /// This part's style, over the theme's `components.appBar`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) => FrostedIconButton(
-    FrostedGlyphs.bell,
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.appBar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) => FrostedIconButton(
+    const Icon(FrostedGlyphs.bell),
     semanticLabel: FrostedLocalizations.of(context).unreadNotifications(unread),
     badge: unread > 0,
     onPressed: onPressed,
@@ -236,6 +273,9 @@ class FrostedBell extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IntProperty('unread', unread))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed));

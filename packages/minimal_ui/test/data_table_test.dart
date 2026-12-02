@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
@@ -31,9 +30,9 @@ void main() {
               MinimalDataColumn<List<String>>(
                 'Status',
                 value: (r) => r[2],
-                cell: (context, r) => Align(
+                cellBuilder: (context, r) => Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: MinimalStatusBadge(r[2]),
+                  child: MinimalStatusBadge(Text(r[2])),
                 ),
               ),
             ],

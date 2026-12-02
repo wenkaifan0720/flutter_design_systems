@@ -59,7 +59,7 @@ final List<_Kind> _kinds = [
   (
     name: 'property pill',
     build: (value, onChanged) => MinimalPropertyPill(
-      icon: Icons.repeat,
+      icon: const Icon(Icons.repeat),
       label: value ?? 'Repeats',
       name: 'Repeats',
       hasValue: value != null,
@@ -71,7 +71,7 @@ final List<_Kind> _kinds = [
   (
     name: 'property',
     build: (value, onChanged) => MinimalProperty(
-      icon: Icons.repeat,
+      icon: const Icon(Icons.repeat),
       label: 'Repeats',
       value: value,
       items: _items(value, onChanged),
@@ -82,8 +82,8 @@ final List<_Kind> _kinds = [
   (
     name: "an app bar's menu button",
     build: (value, onChanged) => MinimalMenu.button(
-      Icons.filter_list,
-      text: value ?? 'Any',
+      const Icon(Icons.filter_list),
+      text: Text(value ?? 'Any'),
       semanticLabel: 'Filter',
       items: _items(value, onChanged),
     ),
@@ -112,8 +112,8 @@ Widget _page(
   debugShowCheckedModeBanner: false,
   shortcuts: web ? _webShortcuts : null,
   builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.preset('standard', Brightness.light),
-    dark: MinimalThemeData.preset('standard', Brightness.dark),
+    light: MinimalThemeData.standard(Brightness.light),
+    dark: MinimalThemeData.standard(Brightness.dark),
     brightness: Brightness.light,
     child: navigator!,
   ),
@@ -196,7 +196,7 @@ void _expectControlFocused(_Kind kind, String why) =>
     expect(_focused(), [startsWith(kind.says)], reason: why);
 
 void main() {
-  final t = MinimalThemeData.preset('standard', Brightness.light);
+  final t = MinimalThemeData.standard(Brightness.light);
 
   for (final kind in _kinds) {
     group(kind.name, () {
@@ -352,7 +352,7 @@ void main() {
         (
           name: 'actions',
           build: (value, onChanged) => MinimalMenu.button(
-            Icons.more_horiz,
+            const Icon(Icons.more_horiz),
             semanticLabel: 'Actions',
             items: [
               const MinimalMenuItem('Rename'),

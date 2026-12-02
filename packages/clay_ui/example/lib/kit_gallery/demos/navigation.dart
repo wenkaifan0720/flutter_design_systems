@@ -2,17 +2,16 @@
 /// wayfinding, the menu bar and the command palette.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:clay_ui/clay_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../kit.dart';
 
 const _places = [
-  ClayDestination(icon: LucideIcons.sun, label: 'Today'),
-  ClayDestination(icon: LucideIcons.listChecks, label: 'Habits'),
-  ClayDestination(icon: LucideIcons.smile, label: 'Mood'),
-  ClayDestination(icon: LucideIcons.settings, label: 'Settings'),
+  ClayDestination(icon: Icon(LucideIcons.sun), label: Text('Today')),
+  ClayDestination(icon: Icon(LucideIcons.listChecks), label: Text('Habits')),
+  ClayDestination(icon: Icon(LucideIcons.smile), label: Text('Mood')),
+  ClayDestination(icon: Icon(LucideIcons.settings), label: Text('Settings')),
 ];
 
 /// The navigation page.
@@ -73,7 +72,7 @@ class _Bars extends StatelessWidget {
     context: context,
     removeTop: true,
     child: ClayTopBar(
-      title: 'Drink water',
+      title: Text('Drink water'),
       onBack: () {},
       actions: [
         ClayIconButton(
@@ -98,7 +97,7 @@ class _TabsState extends State<_Tabs> {
 
   @override
   Widget build(BuildContext context) => ClayTabBar(
-    tabs: const ['Week', 'Month', 'Year'],
+    tabs: const [Text('Week'), Text('Month'), Text('Year')],
     selectedIndex: _tab,
     onTap: (i) => setState(() => _tab = i),
   );
@@ -198,7 +197,7 @@ class _Frame extends StatelessWidget {
         data: MediaQuery.of(context)
             .copyWith(size: const Size(390, 300), padding: EdgeInsets.zero),
         child: ClayScaffold(
-          topBar: const ClayTopBar(title: 'Today'),
+          topBar: const ClayTopBar(title: Text('Today')),
           destinations: _places,
           onDestinationSelected: (_) {},
           body: const Center(child: Text('A page')),
@@ -217,9 +216,9 @@ class _Wayfinding extends StatelessWidget {
     children: [
       ClayBreadcrumb(
         crumbs: [
-          ClayCrumb(label: 'Habits', onPressed: () {}),
-          ClayCrumb(label: 'Health', onPressed: () {}),
-          const ClayCrumb(label: 'Drink water'),
+          ClayCrumb(label: Text('Habits'), onPressed: () {}),
+          ClayCrumb(label: Text('Health'), onPressed: () {}),
+          const ClayCrumb(label: Text('Drink water')),
         ],
       ),
       const SizedBox(height: ClaySpacing.large),
@@ -242,13 +241,13 @@ class _Wayfinding extends StatelessWidget {
             Row(
               children: [
                 ClayButton(
-                  'Back',
                   onPressed: step > 0 ? () => set(step - 1) : null,
+                  child: Text('Back'),
                 ),
                 const Spacer(),
                 ClayButton.filled(
-                  'Next',
                   onPressed: step < 2 ? () => set(step + 1) : null,
+                  child: Text('Next'),
                 ),
               ],
             ),
@@ -278,13 +277,13 @@ class _Commands extends StatelessWidget {
             label: 'Habit',
             items: [
               ClayMenuItem(
-                label: 'New habit',
-                icon: LucideIcons.plus,
+                label: Text('New habit'),
+                icon: const Icon(LucideIcons.plus),
                 onPressed: () {},
               ),
               ClayMenuItem(
-                label: 'Archive',
-                icon: LucideIcons.archive,
+                label: Text('Archive'),
+                icon: const Icon(LucideIcons.archive),
                 onPressed: () {},
               ),
             ],
@@ -292,8 +291,11 @@ class _Commands extends StatelessWidget {
           ClayMenuBarMenu(
             label: 'View',
             items: [
-              ClayMenuItem(label: 'Show archived', onPressed: () {}),
-              ClayMenuItem(label: 'Group by time of day', onPressed: () {}),
+              ClayMenuItem(label: Text('Show archived'), onPressed: () {}),
+              ClayMenuItem(
+                label: Text('Group by time of day'),
+                onPressed: () {},
+              ),
             ],
           ),
         ],
@@ -307,26 +309,26 @@ class _Commands extends StatelessWidget {
             ClayCommand(
               label: 'New habit',
               group: 'Habits',
-              icon: LucideIcons.plus,
+              icon: const Icon(LucideIcons.plus),
               onPressed: () {},
             ),
             ClayCommand(
               label: 'Log a glass of water',
               group: 'Habits',
-              icon: LucideIcons.glassWater,
+              icon: const Icon(LucideIcons.glassWater),
               keywords: const ['drink'],
               onPressed: () {},
             ),
             ClayCommand(
               label: 'Check in',
               group: 'Today',
-              icon: LucideIcons.smilePlus,
+              icon: const Icon(LucideIcons.smilePlus),
               onPressed: () {},
             ),
             ClayCommand(
               label: 'Settings',
               group: 'App',
-              icon: LucideIcons.settings,
+              icon: const Icon(LucideIcons.settings),
               onPressed: () {},
             ),
           ],

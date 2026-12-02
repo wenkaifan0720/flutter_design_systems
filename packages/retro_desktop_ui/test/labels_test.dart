@@ -26,6 +26,7 @@ import '../example/lib/kit_gallery/kit.dart';
 
 import 'misreads.dart';
 import 'support.dart';
+import 'palettes.dart';
 
 final _pages = <String, Widget Function(Brightness)>{
   'foundations': kitFoundationsDemo,
@@ -60,7 +61,7 @@ void main() {
         RetroDesktopDensity.compact,
       ]) {
         testWidgets('labels at $width in ${appearance.name}, '
-            '${density.name}', (tester) async {
+            '${density.share}', (tester) async {
           // Tall enough to hold most of a page: the check reads what is on
           // screen.
           // At the check's own pixel ratio, 3: the look's painters draw their
@@ -71,11 +72,10 @@ void main() {
           tester.view.devicePixelRatio = 3;
           tester.view.physicalSize = Size(width, width > 600 ? 1600 : 2400) * 3;
           addTearDown(tester.view.reset);
-          RetroDesktopThemeData theme(Brightness b) =>
-              RetroDesktopThemeData.preset(
-                kitShownPreset,
-                b,
-              ).copyWith(appearance: appearance, density: density);
+          RetroDesktopThemeData theme(Brightness b) => paletteTheme(
+            kitShownPreset,
+            b,
+          ).copyWith(appearance: appearance, density: density);
           kitShownTheme = theme;
           final problems = <String>[];
           Future<void> read(String screen) async {
@@ -97,7 +97,7 @@ void main() {
             ).check(tester.binding.rootElement!, runAsync: tester.runAsync);
             for (final p in report.problems) {
               debugPrint(
-                'LABELP $width ${appearance.name} ${density.name} $screen: $p',
+                'LABELP $width ${appearance.name} ${density.share} $screen: $p',
               );
               problems.add('$screen: $p');
             }
@@ -140,7 +140,7 @@ void main() {
             );
           }
           debugPrint(
-            'LABELS $width ${appearance.name} ${density.name}: '
+            'LABELS $width ${appearance.name} ${density.share}: '
             '${problems.length}',
           );
           final real = withoutMisreads('labels', problems, labelMisreads);

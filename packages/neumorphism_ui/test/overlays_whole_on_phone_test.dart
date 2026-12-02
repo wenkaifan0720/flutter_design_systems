@@ -43,7 +43,10 @@ void main() {
     'select': () => NeumorphicSelect<int>(
       labelText: 'Repeat every',
       value: 3,
-      options: [for (var i = 1; i <= 14; i++) NeumorphicMenuItem(i, '$i days')],
+      options: [
+        for (var i = 1; i <= 14; i++)
+          NeumorphicMenuItem(i, label: Text('$i days')),
+      ],
       onChanged: (_) {},
     ),
     'combobox': () => NeumorphicCombobox<String>(
@@ -59,12 +62,12 @@ void main() {
     ),
     'date picker': () => Builder(
       builder: (context) => NeumorphicButton(
-        'Arrival',
         onPressed: () => showNeumorphicDatePicker(
           context,
           value: DateTime(2026, 11, 20),
           currentDate: DateTime(2026, 11, 2),
         ),
+        child: const Text('Arrival'),
       ),
     ),
   };

@@ -1,11 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/link_target.dart';
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/glyph_slot.dart';
+import '../../parts/link_target.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../link/link.dart';
 
@@ -74,6 +75,9 @@ class CivicPagination extends StatelessWidget {
   final String? nextLabel;
 
   /// Overrides for the numbers' look.
+  ///
+  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final CivicStyle? style;
 
   /// The pages to show, from 0, with null for a fold: the first, the last,
@@ -102,12 +106,9 @@ class CivicPagination extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.civicTheme;
     final words = RawWidgetsLocalizations.of(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final go = onPageChanged;
-    Widget arrow(IconData icon) => Transform.flip(
-      flipX: rtl,
-      child: Icon(icon, size: _arrow, applyTextScaling: true),
-    );
+    Widget arrow(RawGlyph glyph) =>
+        CivicGlyph(glyph, size: _arrow, applyTextScaling: true);
     final previous = selectedIndex > 0
         ? CivicLink.quiet(
             onPressed: go == null ? null : () => go(selectedIndex - 1),
@@ -117,7 +118,7 @@ class CivicPagination extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: CivicSpacing.s4,
               children: [
-                arrow(LucideIcons.chevronLeft),
+                arrow(RawGlyph.chevronStart),
                 // Under large text the words wrap beside the arrow.
                 Flexible(
                   child: Text(previousLabel ?? words.previousPageTooltip),
@@ -136,7 +137,7 @@ class CivicPagination extends StatelessWidget {
               spacing: CivicSpacing.s4,
               children: [
                 Flexible(child: Text(nextLabel ?? words.nextPageTooltip)),
-                arrow(LucideIcons.chevronRight),
+                arrow(RawGlyph.chevronEnd),
               ],
             ),
           )
@@ -236,15 +237,21 @@ class _PageNumber extends StatelessWidget {
         RawStyleOf(styles, const {}).textStyle,
       ),
     );
+    // A page's square: the control height each way, or an app's size.
+    final rest = RawStyleOf(styles, const {});
     Widget square({required Color fill, required Widget child}) => ColoredBox(
       color: fill,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          minWidth: CivicMetrics.controlHeight,
-          minHeight: CivicMetrics.controlHeight,
-        ),
+        constraints: civicAsksSize(rest)
+            ? civicAskedBox(rest, own: Size.square(t.controlHeight))
+            : BoxConstraints(
+                minWidth: t.controlHeight,
+                minHeight: t.controlHeight,
+              ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: CivicSpacing.s8),
+          padding:
+              rest.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(horizontal: CivicSpacing.s8),
           child: Center(widthFactor: 1, heightFactor: 1, child: child),
         ),
       ),
@@ -268,7 +275,8 @@ class _PageNumber extends StatelessWidget {
     final address = url;
     final pressed = onPressed;
     Widget face(VoidCallback? onPressed, {required bool link}) =>
-        TapTargetPadding(
+        RawTapTargetPadding(
+          minSize: civicTapTarget(context, RawStyleOf(styles, const {})),
           child: RawButton(
             onPressed: onPressed,
             // A link to its page when it has an address; else a button.
@@ -283,10 +291,10 @@ class _PageNumber extends StatelessWidget {
               final disabled = states.contains(WidgetState.disabled);
               return CivicSpringValue(
                 value: states.contains(WidgetState.pressed) ? 1 : 0,
-                spring: CivicMotion.press,
+                role: CivicMotionRole.press,
                 builder: (context, press, _) => CivicSpringValue(
                   value: states.contains(WidgetState.focused) ? 1 : 0,
-                  spring: CivicMotion.focus,
+                  role: CivicMotionRole.focus,
                   effects: true,
                   builder: (context, focus, _) {
                     final so = RawStyleOf(styles, states);
@@ -322,11 +330,15 @@ class _PageNumber extends StatelessWidget {
                             decorationColor: disabled
                                 ? ink
                                 : Color.lerp(
-                                    so.foreground ?? t.action,
+                                    t.underline.colorAt(
+                                      so.foreground ?? t.action,
+                                      press,
+                                    ),
                                     t.onFocus.withValues(alpha: 0),
                                     focus,
                                   ),
-                            decorationThickness: 1.2 + 1.8 * press,
+                            decorationThickness: t.underline.thicknessAt(press),
+                            decorationStyle: t.underline.style,
                           ),
                         ),
                       ),

@@ -12,14 +12,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/src/frosted/internal/chosen_plate.dart';
-import 'package:frosted_ui/src/frosted/internal/face.dart';
-import 'package:frosted_ui/src/frosted/internal/panel.dart';
+import 'package:frosted_ui/src/frosted/parts/chosen_plate.dart';
+import 'package:frosted_ui/src/frosted/parts/face.dart';
+import 'package:frosted_ui/src/frosted/parts/panel.dart';
 
 const _options = [
-  FrostedSelectOption('k', 'Kitchen'),
-  FrostedSelectOption('s', 'Study'),
-  FrostedSelectOption('g', 'Garden', note: 'Outdoors'),
+  FrostedSelectOption('k', Text('Kitchen')),
+  FrostedSelectOption('s', Text('Study')),
+  FrostedSelectOption('g', Text('Garden'), note: Text('Outdoors')),
 ];
 
 Widget _host(
@@ -281,7 +281,7 @@ void main() {
         'pressed, the wash; both, the plate (menus_test: a resting pointer '
         'lights none)', (tester) async {
       Future<void> row(Set<WidgetState> states) => tester.pumpWidget(
-        _host(t, FrostedPanelRow(label: 'Lisbon', states: states)),
+        _host(t, FrostedPanelRow(label: const Text('Lisbon'), states: states)),
       );
       await row({});
       expect(_plate('Lisbon'), findsNothing);

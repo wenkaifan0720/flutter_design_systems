@@ -264,9 +264,9 @@ const _families = <String>['look'];
 const _strokes = <String, bool>{'relief': false, 'high contrast': true};
 
 List<NeumorphicButtonSegment<int>> _segments() => const [
-  NeumorphicButtonSegment(0, 'Day'),
-  NeumorphicButtonSegment(1, 'Week'),
-  NeumorphicButtonSegment(2, 'Month'),
+  NeumorphicButtonSegment(0, label: Text('Day')),
+  NeumorphicButtonSegment(1, label: Text('Week')),
+  NeumorphicButtonSegment(2, label: Text('Month')),
 ];
 
 /// The parts measured, each with how many Tab presses reach the mark (0: none, it is chosen).
@@ -278,27 +278,37 @@ final _parts = <String, (Widget Function(), int)>{
     () => NeumorphicSelect<int>(
       labelText: 'Country',
       value: 0,
-      options: const [NeumorphicMenuItem(0, 'Canada')],
+      options: const [NeumorphicMenuItem(0, label: Text('Canada'))],
       onChanged: (_) {},
     ),
     1,
   ),
-  'button': (() => const NeumorphicButton('Save', onPressed: _hit), 1),
+  'button': (
+    () => const NeumorphicButton(onPressed: _hit, child: Text('Save')),
+    1,
+  ),
   'act button': (
-    () => const NeumorphicButton.filled('Save', onPressed: _hit),
+    () => const NeumorphicButton.filled(onPressed: _hit, child: Text('Save')),
     1,
   ),
   'icon button': (
     () => const NeumorphicIconButton(
-      NeumorphicGlyphs.plus,
+      Icon(NeumorphicGlyphs.plus),
       semanticLabel: 'Add',
       onPressed: _hit,
     ),
     1,
   ),
-  'chip': (() => const NeumorphicChip('Quiet', onPressed: _hit), 1),
+  'chip': (
+    () => const NeumorphicChip(label: Text('Quiet'), onPressed: _hit),
+    1,
+  ),
   'chip, chosen': (
-    () => const NeumorphicChip('Quiet', selected: true, onPressed: _hit),
+    () => const NeumorphicChip(
+      label: Text('Quiet'),
+      selected: true,
+      onPressed: _hit,
+    ),
     1,
   ),
   'checkbox': (
@@ -314,8 +324,8 @@ final _parts = <String, (Widget Function(), int)>{
       semanticLabel: 'Delivery',
       value: 0,
       options: const [
-        NeumorphicRadio(0, 'Standard'),
-        NeumorphicRadio(1, 'Express'),
+        NeumorphicRadio(0, label: Text('Standard')),
+        NeumorphicRadio(1, label: Text('Express')),
       ],
       onChanged: (_) {},
     ),
@@ -346,7 +356,7 @@ final _parts = <String, (Widget Function(), int)>{
     ),
     'tab bar, $place chosen': (
       () => NeumorphicTabBar(
-        tabs: const ['Overview', 'Activity', 'Files'],
+        tabs: const [Text('Overview'), Text('Activity'), Text('Files')],
         selectedIndex: i,
         onChanged: (_) {},
       ),
@@ -355,9 +365,9 @@ final _parts = <String, (Widget Function(), int)>{
     'latches, $place chosen': (
       () => NeumorphicLatchGroup(
         options: const [
-          NeumorphicLatch('Auto'),
-          NeumorphicLatch('On'),
-          NeumorphicLatch('Off'),
+          NeumorphicLatch(label: Text('Auto')),
+          NeumorphicLatch(label: Text('On')),
+          NeumorphicLatch(label: Text('Off')),
         ],
         value: ['Auto', 'On', 'Off'][i],
         onChanged: (_) {},
@@ -377,9 +387,9 @@ final _parts = <String, (Widget Function(), int)>{
     () => NeumorphicMenu<int>(
       autofocus: true,
       items: const [
-        NeumorphicMenuItem(0, 'Rename'),
-        NeumorphicMenuItem(1, 'Move'),
-        NeumorphicMenuItem(2, 'Delete'),
+        NeumorphicMenuItem(0, label: Text('Rename')),
+        NeumorphicMenuItem(1, label: Text('Move')),
+        NeumorphicMenuItem(2, label: Text('Delete')),
       ],
       onSelected: (_) {},
     ),
@@ -388,18 +398,26 @@ final _parts = <String, (Widget Function(), int)>{
   'list row, first in a group': (
     () => const NeumorphicListSection(
       children: [
-        NeumorphicListTile(title: 'Profile', isFirst: true, onPressed: _hit),
-        NeumorphicListTile(title: 'Security', onPressed: _hit),
+        NeumorphicListTile(
+          title: Text('Profile'),
+          isFirst: true,
+          onPressed: _hit,
+        ),
+        NeumorphicListTile(title: Text('Security'), onPressed: _hit),
       ],
     ),
     1,
   ),
   'list row, last in a group': (
     () => const NeumorphicListSection(
-      label: 'Account',
+      label: Text('Account'),
       children: [
-        NeumorphicListTile(title: 'Profile', isFirst: true, onPressed: _hit),
-        NeumorphicListTile(title: 'Security', onPressed: _hit),
+        NeumorphicListTile(
+          title: Text('Profile'),
+          isFirst: true,
+          onPressed: _hit,
+        ),
+        NeumorphicListTile(title: Text('Security'), onPressed: _hit),
       ],
     ),
     2,
@@ -423,8 +441,8 @@ final _parts = <String, (Widget Function(), int)>{
   ),
   'dialog': (
     () => const NeumorphicDialog(
-      title: 'Save changes?',
-      actions: [NeumorphicButton.filled('Save', onPressed: _hit)],
+      title: Text('Save changes?'),
+      actions: [NeumorphicButton.filled(onPressed: _hit, child: Text('Save'))],
     ),
     1,
   ),
@@ -432,10 +450,12 @@ final _parts = <String, (Widget Function(), int)>{
     () => const SizedBox(
       height: 320,
       child: NeumorphicBottomSheet(
-        title: 'Options',
+        title: Text('Options'),
         inPlace: true,
         onClose: _hit,
-        actions: [NeumorphicButton.filled('Apply', onPressed: _hit)],
+        actions: [
+          NeumorphicButton.filled(onPressed: _hit, child: Text('Apply')),
+        ],
         child: Text('Choose'),
       ),
     ),
@@ -514,8 +534,12 @@ final _wholes = <String, _Whole>{
   'list row, plain': (
     build: () => const NeumorphicList(
       children: [
-        NeumorphicListTile(title: 'Profile', isFirst: true, onPressed: _hit),
-        NeumorphicListTile(title: 'Security', onPressed: _hit),
+        NeumorphicListTile(
+          title: Text('Profile'),
+          isFirst: true,
+          onPressed: _hit,
+        ),
+        NeumorphicListTile(title: Text('Security'), onPressed: _hit),
       ],
     ),
     tabs: 1,
@@ -524,7 +548,11 @@ final _wholes = <String, _Whole>{
   'list row, alone in a group': (
     build: () => const NeumorphicListSection(
       children: [
-        NeumorphicListTile(title: 'Profile', isFirst: true, onPressed: _hit),
+        NeumorphicListTile(
+          title: Text('Profile'),
+          isFirst: true,
+          onPressed: _hit,
+        ),
       ],
     ),
     tabs: 1,
@@ -533,8 +561,12 @@ final _wholes = <String, _Whole>{
   'list row, first in a group': (
     build: () => const NeumorphicListSection(
       children: [
-        NeumorphicListTile(title: 'Profile', isFirst: true, onPressed: _hit),
-        NeumorphicListTile(title: 'Security', onPressed: _hit),
+        NeumorphicListTile(
+          title: Text('Profile'),
+          isFirst: true,
+          onPressed: _hit,
+        ),
+        NeumorphicListTile(title: Text('Security'), onPressed: _hit),
       ],
     ),
     tabs: 1,
@@ -542,11 +574,15 @@ final _wholes = <String, _Whole>{
   ),
   'list row, middle of a group under its label': (
     build: () => const NeumorphicListSection(
-      label: 'Account',
+      label: Text('Account'),
       children: [
-        NeumorphicListTile(title: 'Profile', isFirst: true, onPressed: _hit),
-        NeumorphicListTile(title: 'Security', onPressed: _hit),
-        NeumorphicListTile(title: 'Devices', onPressed: _hit),
+        NeumorphicListTile(
+          title: Text('Profile'),
+          isFirst: true,
+          onPressed: _hit,
+        ),
+        NeumorphicListTile(title: Text('Security'), onPressed: _hit),
+        NeumorphicListTile(title: Text('Devices'), onPressed: _hit),
       ],
     ),
     tabs: 2,
@@ -555,8 +591,12 @@ final _wholes = <String, _Whole>{
   'list row, last in a group': (
     build: () => const NeumorphicListSection(
       children: [
-        NeumorphicListTile(title: 'Profile', isFirst: true, onPressed: _hit),
-        NeumorphicListTile(title: 'Security', onPressed: _hit),
+        NeumorphicListTile(
+          title: Text('Profile'),
+          isFirst: true,
+          onPressed: _hit,
+        ),
+        NeumorphicListTile(title: Text('Security'), onPressed: _hit),
       ],
     ),
     tabs: 2,
@@ -670,9 +710,9 @@ double _radiusAt(_Outline o, Offset corner) {
 }
 
 List<NeumorphicNavItem> _navItems() => const [
-  NeumorphicNavItem(label: 'Home', icon: NeumorphicGlyphs.house),
-  NeumorphicNavItem(label: 'Search', icon: NeumorphicGlyphs.search),
-  NeumorphicNavItem(label: 'Profile', icon: NeumorphicGlyphs.user),
+  NeumorphicNavItem(label: Text('Home'), icon: Icon(NeumorphicGlyphs.house)),
+  NeumorphicNavItem(label: Text('Search'), icon: Icon(NeumorphicGlyphs.search)),
+  NeumorphicNavItem(label: Text('Profile'), icon: Icon(NeumorphicGlyphs.user)),
 ];
 
 /// Each plate that stands in a rounded holder, with its holder, as a page shows them.
@@ -687,7 +727,7 @@ final _plates = <String, Widget Function()>{
   // corner of its bank to follow.
   for (final (i, place) in [(0, 'first'), (2, 'last')]) ...{
     'tab bar, $place chosen': () => NeumorphicTabBar(
-      tabs: const ['Overview', 'Activity', 'Files'],
+      tabs: const [Text('Overview'), Text('Activity'), Text('Files')],
       selectedIndex: i,
       onChanged: (_) {},
     ),
@@ -699,9 +739,9 @@ final _plates = <String, Widget Function()>{
     ),
     'latches, $place chosen': () => NeumorphicLatchGroup(
       options: const [
-        NeumorphicLatch('Auto'),
-        NeumorphicLatch('On'),
-        NeumorphicLatch('Off'),
+        NeumorphicLatch(label: Text('Auto')),
+        NeumorphicLatch(label: Text('On')),
+        NeumorphicLatch(label: Text('Off')),
       ],
       value: ['Auto', 'On', 'Off'][i],
       onChanged: (_) {},
@@ -721,19 +761,19 @@ final _plates = <String, Widget Function()>{
     onChanged: (_) {},
   ),
   'dialog': () => const NeumorphicDialog(
-    title: 'Save changes?',
+    title: Text('Save changes?'),
     actions: [
-      NeumorphicButton('Cancel', onPressed: _hit),
-      NeumorphicButton.filled('Save', onPressed: _hit),
+      NeumorphicButton(onPressed: _hit, child: Text('Cancel')),
+      NeumorphicButton.filled(onPressed: _hit, child: Text('Save')),
     ],
   ),
   'sheet': () => const SizedBox(
     height: 320,
     child: NeumorphicBottomSheet(
-      title: 'Options',
+      title: Text('Options'),
       inPlace: true,
       onClose: _hit,
-      actions: [NeumorphicButton.filled('Apply', onPressed: _hit)],
+      actions: [NeumorphicButton.filled(onPressed: _hit, child: Text('Apply'))],
       child: Text('Choose'),
     ),
   ),

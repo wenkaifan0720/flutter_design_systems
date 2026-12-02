@@ -4,9 +4,7 @@
 /// and the index of every part's page.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:sketch_ui/sketch_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'data.dart';
 import 'messages.dart';
@@ -43,12 +41,18 @@ class ShelfOverview extends StatelessWidget {
     final year = log.yearFinished(finished);
     final stats = [
       SketchStat(
-        value: l10n.number(year),
-        label: l10n.booksThisYear,
-        note: l10n.againstLastYear(year - log.lastYearFinished),
+        value: Text(l10n.number(year)),
+        label: Text(l10n.booksThisYear),
+        note: Text(l10n.againstLastYear(year - log.lastYearFinished)),
       ),
-      SketchStat(value: l10n.number(log.weekTotal), label: l10n.pagesThisWeek),
-      SketchStat(value: l10n.days(log.streakDays), label: l10n.readingStreak),
+      SketchStat(
+        value: Text(l10n.number(log.weekTotal)),
+        label: Text(l10n.pagesThisWeek),
+      ),
+      SketchStat(
+        value: Text(l10n.days(log.streakDays)),
+        label: Text(l10n.readingStreak),
+      ),
     ];
     return ShelfPage(
       title: l10n.overview,
@@ -65,7 +69,7 @@ class ShelfOverview extends StatelessWidget {
         ),
         shelfGroupGap,
         SketchSectionHeader(
-          l10n.readingNow,
+          Text(l10n.readingNow),
           trailing: SketchButton.text(
             small: true,
             onPressed: () => frame.go(ShelfPlace.books),
@@ -98,7 +102,7 @@ class ShelfOverview extends StatelessWidget {
                     ),
                     const SizedBox(width: SketchSpacing.medium),
                     SketchTag(
-                      label: l10n.format(b.format),
+                      label: Text(l10n.format(b.format)),
                       tone: SketchTone.neutral,
                     ),
                   ],
@@ -124,7 +128,7 @@ class ShelfOverview extends StatelessWidget {
         ],
         shelfGroupGap,
         SketchSectionHeader(
-          l10n.thisYear,
+          Text(l10n.thisYear),
           trailing: SketchButton.text(
             small: true,
             onPressed: frame.log,
@@ -146,11 +150,11 @@ class ShelfOverview extends StatelessWidget {
         else
           _StatSheet(stats: stats),
         shelfGroupGap,
-        SketchSectionHeader(l10n.today),
+        SketchSectionHeader(Text(l10n.today)),
         SketchCard(
           child: Row(
             children: [
-              Icon(LucideIcons.timer, color: theme.colors.accent),
+              SketchIcon(SketchIcons.timer, color: theme.colors.accent),
               const SizedBox(width: SketchSpacing.medium),
               Expanded(
                 child: Column(
@@ -172,13 +176,13 @@ class ShelfOverview extends StatelessWidget {
           ),
         ),
         shelfGroupGap,
-        SketchSectionHeader(l10n.cornersOfItsOwn),
+        SketchSectionHeader(Text(l10n.cornersOfItsOwn)),
         const _OwnCorners(),
         if (parts.isNotEmpty) ...[
           shelfGroupGap,
           SketchListGroup(
-            header: l10n.everyPart,
-            footer: l10n.everyPartNote,
+            header: Text(l10n.everyPart),
+            footer: Text(l10n.everyPartNote),
             children: [
               for (final p in parts)
                 SketchListTile(
@@ -225,24 +229,27 @@ class _StatSheet extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            s.label,
+                          DefaultTextStyle.merge(
                             style: theme.textTheme.label.copyWith(
                               color: theme.colors.inkMuted,
                             ),
+                            child: s.label,
                           ),
-                          if (s.note != null)
-                            Text(s.note!, style: theme.textTheme.bodySmall),
+                          if (s.note case final note?)
+                            DefaultTextStyle.merge(
+                              style: theme.textTheme.bodySmall,
+                              child: note,
+                            ),
                         ],
                       ),
                     ),
                     const SizedBox(width: SketchSpacing.medium),
-                    Text(
-                      s.value,
+                    DefaultTextStyle.merge(
                       style: theme.textTheme.figure.copyWith(
                         fontSize: 24,
                         fontWeight: FontWeight.w700,
                       ),
+                      child: s.value,
                     ),
                   ],
                 ),

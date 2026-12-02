@@ -2,7 +2,6 @@
 // cut mid-letter, its first line on the key's line so the dot leader runs
 // from the key to it; a mask that cannot stand whole ends in an ellipsis.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
@@ -27,6 +26,7 @@ Future<void> _pump(
       builder: (context, _) => Directionality(
         textDirection: direction,
         child: LedgerHost(
+          currency: 'USD',
           brightness: Brightness.light,
           theme: LedgerThemeData.light(density: LedgerDensity.standard),
           child: Align(
@@ -62,8 +62,8 @@ void main() {
       t,
     ) async {
       await _pump(t, const [
-        LedgerKeyValue('Title', _long),
-        LedgerKeyValue('Author', _author),
+        LedgerKeyValue(Text('Title'), Text(_long)),
+        LedgerKeyValue(Text('Author'), Text(_author)),
       ], direction: direction);
       final ltr = direction == TextDirection.ltr;
       for (final (key, value) in [('Title', _long), ('Author', _author)]) {
@@ -122,7 +122,7 @@ void main() {
 
   testWidgets('a mask that cannot stand whole ends in an ellipsis', (t) async {
     await _pump(t, const [
-      LedgerKeyValue('Accounts', _mask + _mask, monospace: true),
+      LedgerKeyValue(Text('Accounts'), Text(_mask + _mask), monospace: true),
     ]);
     final text = t.widget<Text>(find.text(_mask + _mask));
     expect(text.maxLines, 1);

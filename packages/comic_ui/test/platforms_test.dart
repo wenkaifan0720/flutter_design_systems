@@ -27,7 +27,7 @@ Widget _app(GlobalKey<NavigatorState> navigator) => MaterialApp(
 
 Route<void> _second() => MaterialPageRoute<void>(
   builder: (context) => const ComicScaffold(
-    topBar: ComicAppBar(title: 'The second page'),
+    topBar: ComicAppBar(title: Text('The second page')),
     body: Text('Its words'),
   ),
 );
@@ -47,12 +47,15 @@ Widget _controls() => ComicColumn(
   gap: 12,
   children: [
     for (final (name, control) in <(String, Widget)>[
-      ('button', ComicButton.filled('Save', onPressed: () {})),
-      ('off', const ComicButton.filled('Off', onPressed: null)),
+      (
+        'button',
+        ComicButton.filled(onPressed: () {}, child: const Text('Save')),
+      ),
+      ('off', const ComicButton.filled(onPressed: null, child: Text('Off'))),
       (
         'icon button',
         ComicIconButton(
-          ComicGlyphs.bell,
+          const Icon(ComicGlyphs.bell),
           semanticLabel: 'Alerts',
           onPressed: () {},
         ),
@@ -66,7 +69,7 @@ Widget _controls() => ComicColumn(
         ),
       ),
       ('switch', ComicSwitch(value: true, onChanged: (_) {})),
-      ('link', ComicLink('Read the issue', onPressed: () {})),
+      ('link', ComicLink(const Text('Read the issue'), onPressed: () {})),
       (
         'field',
         const SizedBox(
@@ -142,7 +145,7 @@ void main() {
           () => showComicSheet<void>(
             page,
             builder: (_) =>
-                const ComicSheet(title: 'Filters', child: Text('Raised')),
+                const ComicSheet(title: Text('Filters'), child: Text('Raised')),
           ).ignore(),
         ),
         (
@@ -188,7 +191,7 @@ void main() {
           .push(
             MaterialPageRoute<void>(
               builder: (context) => ComicScaffold(
-                topBar: const ComicAppBar(title: 'The second page'),
+                topBar: const ComicAppBar(title: Text('The second page')),
                 body: ComicColumn(
                   gap: 16,
                   children: [
@@ -205,9 +208,9 @@ void main() {
                       alignment: AlignmentDirectional.centerStart,
                       child: ComicPopover(
                         anchorBuilder: (context, a) => ComicButton(
-                          'Filter',
                           key: const ValueKey('filter'),
                           onPressed: a.toggle,
+                          child: const Text('Filter'),
                         ),
                         builder: (context, close) => const Text('Only unread'),
                       ),
@@ -328,9 +331,9 @@ void main() {
     (tester) async {
       await tester.pumpWidget(comicApp(_controls()));
       // One floor for a finger and a pointer alike: ui_core's finger floor, 40.
-      final floor = ComicTapTarget.targets.touch.shortestSide;
+      final floor = comicTapTargets.touch.shortestSide;
       expect(floor, 40);
-      expect(ComicTapTarget.targets.pointer, ComicTapTarget.targets.touch);
+      expect(comicTapTargets.pointer, comicTapTargets.touch);
       final icon = tester.getSize(find.byKey(const ValueKey('icon button')));
       expect(icon.shortestSide, floor, reason: 'the icon button');
       for (final name in ['button', 'checkbox', 'switch', 'link', 'select']) {

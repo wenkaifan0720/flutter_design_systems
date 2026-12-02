@@ -2,7 +2,6 @@
 /// live.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import '../kit.dart';
@@ -57,7 +56,7 @@ Widget _pane(BuildContext context, String title, String body) =>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title, style: context.minimalTheme.label),
-          const MinimalGap(MinimalSpacing.s8),
+          const SizedBox.square(dimension: MinimalSpacing.s8),
           Text(
             body,
             style: context.minimalTheme.bodySmall.c(

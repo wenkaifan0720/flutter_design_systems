@@ -5,6 +5,7 @@ export 'comic/balloons.dart'
     hide comicBalloonPath, ComicBurstFit, ComicBurstLedger;
 export 'comic/chrome.dart';
 export 'comic/nav.dart';
+export 'comic/app.dart';
 export 'comic/app_host.dart';
 export 'comic/controls.dart';
 export 'comic/frames.dart'
@@ -15,11 +16,11 @@ export 'comic/frames.dart'
         comicToneInks,
         comicPanelInset;
 export 'comic/heads.dart';
-export 'comic/layout.dart'
-    hide comicWidestWord, RenderComicBeside, comicOwnSize, ComicFill;
+export 'comic/layout.dart' hide comicWidestWord, comicOwnSize, ComicFill;
 export 'comic/people.dart';
 export 'comic/press.dart'
     hide
+        comicTargetOf,
         ComicStateDecoration,
         ComicStateLerp,
         comicStateCurve,
@@ -28,6 +29,7 @@ export 'comic/press.dart'
         ComicScreened;
 export 'comic/print.dart'
     hide ComicScreenGrid, ComicDotFade, RenderComicLettering;
+export 'comic/ink.dart' hide comicInked;
 export 'comic/rows.dart';
 export 'comic/signatures/charts.dart';
 export 'comic/signatures/cover.dart';
@@ -35,9 +37,9 @@ export 'comic/signatures/empty.dart';
 export 'comic/signatures/panels.dart';
 export 'comic/theme.dart'
     hide
-        comicThemeWith,
         ComicDarkPage,
         ComicDarkTheme,
+        comicOwnWords,
         comicLightTones,
         comicDarkTones,
         comicMaterialWords,
@@ -57,6 +59,8 @@ export 'comic/raised.dart'
         comicRaisedPlate,
         comicSearchFailed,
         comicSearchNote,
+        comicScrimPitch,
+        comicScrimRadius,
         ComicAppToaster;
 
 export 'comic/editing.dart';
@@ -70,14 +74,13 @@ export 'comic/tones.dart';
 export 'comic/tell.dart';
 export 'comic/shows.dart';
 
+export 'comic/palette_swatch.dart';
 export 'comic/pickers.dart';
 
 export 'comic/slider.dart';
 export 'comic/actions.dart';
 
 export 'comic/glyphs.dart';
-
-export 'comic/format.dart';
 
 export 'comic/chart.dart';
 
@@ -108,12 +111,18 @@ export 'package:ui_core/ui_core.dart'
     show
         RawBand,
         RawCorner,
-        RawCornerFreedom,
         RawCorners,
         RawCornerScale,
         RawCornerStyle,
-        RawShapeLimits,
         RawShapeScheme;
+export 'package:ui_core/ui_core.dart' show RawTypeface, RawTypefaceScope;
+export 'package:ui_core/ui_core.dart' show RawGlyph, RawGlyphs;
+export 'package:ui_core/ui_core.dart'
+    show RawThemeExtension, RawThemeExtensions;
+export 'package:ui_core/ui_core.dart'
+    show RawInput, RawTapTargets, RawTapTargetScope;
+export 'package:ui_core/ui_core.dart'
+    show RawMotion, RawMotionMode, RawMotionScope;
 export 'package:ui_core/ui_core.dart' show RawForm, RawFormState;
 export 'package:ui_core/ui_core.dart' show RawRangeValues;
 export 'package:ui_core/ui_core.dart' show RawScrollbarVisibility;
@@ -125,6 +134,7 @@ export 'package:ui_core/ui_core.dart' show RawTreeController;
 export 'comic/component_themes.dart' hide comicStates;
 export 'comic/styled.dart'
     hide
+        comicDisabledRowSide,
         comicCappedShape,
         comicCornerInset,
         comicInsetShape,

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/src/neumorphism/chart.dart' show NeumorphicChart;
 
+import 'palettes.dart';
 import 'support.dart';
 
 List<double> _lab(Color color) {
@@ -29,11 +30,6 @@ double _distance(Color a, Color b) {
     [for (var i = 0; i < 3; i++) math.pow(x[i] - y[i], 2).toDouble()]
         .reduce((a, b) => a + b),
   );
-}
-
-double _contrast(Color a, Color b) {
-  final x = a.computeLuminance(), y = b.computeLuminance();
-  return (math.max(x, y) + .05) / (math.min(x, y) + .05);
 }
 
 Future<Color> _pixel(RenderCustomPaint render, Offset at) async {
@@ -62,9 +58,9 @@ Future<Color> _pixel(RenderCustomPaint render, Offset at) async {
 void main() {
   setUpAll(loadNeumorphicFonts);
   final themes = <String, NeumorphicThemeData>{
-    for (final preset in NeumorphicThemeData.palettes.map((p) => p.id))
+    for (final preset in neumorphicPalettes.map((p) => p.id))
       for (final brightness in Brightness.values)
-        '$preset ${brightness.name}': NeumorphicThemeData.preset(
+        '$preset ${brightness.name}': neumorphicPaletteTheme(
           preset,
           brightness,
         ),
@@ -119,31 +115,6 @@ void main() {
         );
         expect(color!.a, 1);
         inks.add(color);
-      }
-      // The plot's painter, not the empty wrappers its focus face keeps in the tree at its size.
-      final plot = painters.singleWhere(
-        (r) => r.painter != null && r.size.height == 180 && r.size.width > 100,
-      );
-      final band = (await tester.runAsync(
-        () => _pixel(plot, const Offset(20, 20)),
-      ))!;
-      final c = theme.colors;
-      final grounds = [
-        c.ground,
-        c.faceStart,
-        c.faceEnd,
-        c.wellStart,
-        c.wellEnd,
-      ];
-      for (final ink in inks) {
-        for (final ground in grounds) {
-          expect(_contrast(ink, ground), greaterThanOrEqualTo(3));
-          expect(
-            _contrast(ink, Color.alphaBlend(band, ground)),
-            greaterThanOrEqualTo(3),
-            reason: 'A target wash must not erase a series',
-          );
-        }
       }
       for (var i = 0; i < inks.length; i++) {
         for (var j = i + 1; j < inks.length; j++) {

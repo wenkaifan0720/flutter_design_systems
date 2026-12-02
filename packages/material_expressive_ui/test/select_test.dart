@@ -10,10 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-final ExpressiveThemeData bloom = ExpressiveThemeData.preset(
-  'bloom',
-  Brightness.light,
-);
+import 'palette_fixtures.dart';
+
+final ExpressiveThemeData bloom = testTheme('bloom', Brightness.light);
 
 /// An app the way a generated app runs: Expressive's host around the
 /// router's navigator, a scrolling page.

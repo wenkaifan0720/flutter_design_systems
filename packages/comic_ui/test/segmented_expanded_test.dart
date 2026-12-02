@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 // ignore: implementation_imports
-import 'package:comic_ui/src/comic/internal/track.dart'
+import 'package:comic_ui/src/comic/parts/track.dart'
     show ComicTrack, ComicTrackFace;
 
 const _mode = ['System', 'Light', 'Dark'];
@@ -13,7 +13,7 @@ const _density = ['Compact', 'Comfortable', 'Standard'];
 
 Widget _choice(String label, List<String> labels, EdgeInsetsGeometry? insets) =>
     ComicFormField(
-      label,
+      Text(label),
       child: ComicSegmentedButton<int>(
         expandedInsets: insets,
         segments: [
@@ -50,7 +50,7 @@ Future<void> _settings(
             Directionality(textDirection: direction, child: child!),
         home: ComicHost(
           child: ComicScaffold(
-            topBar: const ComicAppBar(title: 'Settings'),
+            topBar: const ComicAppBar(title: Text('Settings')),
             maxWidth: 640,
             body: ComicColumn(
               children: [

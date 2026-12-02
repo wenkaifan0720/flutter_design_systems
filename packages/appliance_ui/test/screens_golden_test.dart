@@ -4,9 +4,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:appliance_ui/appliance_parts.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../example/lib/everyday_screens.dart';

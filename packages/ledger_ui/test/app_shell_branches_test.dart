@@ -15,9 +15,13 @@ import 'package:material_ui/material_ui.dart';
 const _keys = ['books', 'add', 'settings'];
 
 const _places = [
-  LedgerNavItem(LucideIcons.libraryBig, 'Books', ValueKey('books')),
-  LedgerNavItem(LucideIcons.plus, 'Add', ValueKey('add')),
-  LedgerNavItem(LucideIcons.settings, 'Settings', ValueKey('settings')),
+  LedgerNavItem(Icon(LucideIcons.libraryBig), 'Books', key: ValueKey('books')),
+  LedgerNavItem(Icon(LucideIcons.plus), 'Add', key: ValueKey('add')),
+  LedgerNavItem(
+    Icon(LucideIcons.settings),
+    'Settings',
+    key: ValueKey('settings'),
+  ),
 ];
 
 class _Shell extends StatefulWidget {
@@ -35,19 +39,22 @@ class _ShellState extends State<_Shell> {
     destinations: _places,
     selectedIndex: _index,
     onDestinationSelected: (i) => setState(() => _index = i),
-    brand: 'Shelf',
+    brand: const Text('Shelf'),
     branches: [
       (context) => LedgerScreen(
-        topBar: const LedgerTopBar(title: 'Books'),
+        topBar: const LedgerTopBar(title: Text('Books')),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             LedgerButton(
-              'Open Dune',
+              const Text('Open Dune'),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (context) => const LedgerScreen(
-                    topBar: LedgerTopBar(title: 'Dune', backLabel: 'Books'),
+                    topBar: LedgerTopBar(
+                      title: Text('Dune'),
+                      backLabel: 'Books',
+                    ),
                     body: Text('Frank Herbert'),
                   ),
                 ),
@@ -55,7 +62,7 @@ class _ShellState extends State<_Shell> {
             ),
             Builder(
               builder: (context) => LedgerButton(
-                'Save',
+                const Text('Save'),
                 onPressed: () => LedgerToast.show(context, 'Saved'),
               ),
             ),
@@ -63,11 +70,11 @@ class _ShellState extends State<_Shell> {
         ),
       ),
       (context) => const LedgerScreen(
-        topBar: LedgerTopBar(title: 'Add'),
+        topBar: LedgerTopBar(title: Text('Add')),
         body: Text('Add a book'),
       ),
       (context) => const LedgerScreen(
-        topBar: LedgerTopBar(title: 'Settings'),
+        topBar: LedgerTopBar(title: Text('Settings')),
         body: Text('Appearance'),
       ),
     ],
@@ -87,7 +94,10 @@ Future<void> _show(
       debugShowCheckedModeBanner: false,
       builder: (context, child) => Directionality(
         textDirection: direction,
-        child: LedgerHost(child: child ?? const SizedBox.shrink()),
+        child: LedgerHost(
+          currency: 'USD',
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
       home: const _Shell(),
     ),
@@ -223,8 +233,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
-        builder: (context, child) =>
-            LedgerHost(child: child ?? const SizedBox.shrink()),
+        builder: (context, child) => LedgerHost(
+          currency: 'USD',
+          child: child ?? const SizedBox.shrink(),
+        ),
         home: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

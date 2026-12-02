@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import 'tiers.dart';
+import 'palettes.dart';
 
 const long = 'Donaudampfschifffahrtsgesellschaftskapitänsmütze';
 const longLine =
@@ -44,10 +45,7 @@ Widget comicApp(
   TextDirection direction = TextDirection.ltr,
   double width = 390,
 }) {
-  final base = ComicTheme.preset(
-    preset,
-    dark ? Brightness.dark : Brightness.light,
-  );
+  final base = printRunTheme(preset, dark ? Brightness.dark : Brightness.light);
   return MaterialApp(
     debugShowCheckedModeBanner: false,
     builder: (context, child) => ComicTheme(

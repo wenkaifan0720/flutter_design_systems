@@ -4,9 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/corners.dart';
+import '../../parts/glyph_slot.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../tooltip/tooltip.dart';
 
@@ -30,7 +32,7 @@ import '../tooltip/tooltip.dart';
 ///
 /// ```dart
 /// CivicIconButton(
-///   icon: LucideIcons.x,
+///   icon: Icon(LucideIcons.x),
 ///   semanticLabel: 'Close',
 ///   tooltip: 'Close',
 ///   onPressed: () => Navigator.of(context).pop(),
@@ -53,7 +55,7 @@ class CivicIconButton extends StatelessWidget {
   });
 
   /// The glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// What it does, in words a screen reader says.
   final String semanticLabel;
@@ -62,6 +64,10 @@ class CivicIconButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   /// Overrides for this button's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `iconSize`, `depth`, `shadows` and `tapTargetSize`.
   final CivicStyle? style;
 
   /// {@macro civic.focusNode}
@@ -99,7 +105,11 @@ class CivicIconButton extends StatelessWidget {
 
   Widget _button(BuildContext context) {
     final t = context.civicTheme;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
+      minSize: civicTapTarget(
+        context,
+        RawStyleOf([style, t.iconButtonStyle], const {}),
+      ),
       child: RawButton(
         onPressed: onPressed,
         focusNode: focusNode,
@@ -126,12 +136,21 @@ class CivicIconButton extends StatelessWidget {
                     (on ? t.onAction : null) ??
                     IconTheme.of(context).color ??
                     t.textPrimary;
-          final asked =
-              so.minimumSize ?? const Size.square(CivicMetrics.controlHeight);
-          final size = Size(
-            math.max(asked.width, CivicMetrics.controlHeight),
-            math.max(asked.height, CivicMetrics.controlHeight),
-          );
+          // An app's size as given (RawTapTargetPadding keeps the floor's room
+          // to a tap round a smaller one); Civic's own is the control height.
+          final own = Size.square(t.controlHeight);
+          final size = so.fixedSize != null || so.maximumSize != null
+              ? civicAskedSize(so, own)
+              : switch (so.minimumSize) {
+                  final asked? => Size(
+                    math.max(asked.width, own.width),
+                    math.max(asked.height, own.height),
+                  ),
+                  null => own,
+                };
+          final shape = civicShape(t, so, RawCorner.small);
+          final room = so.padding(Directionality.of(context));
+          final depth = so.depth ?? 0;
           // A pointer over it veils the face lightly, a press deeper.
           final veil = disabled
               ? 0.0
@@ -142,40 +161,69 @@ class CivicIconButton extends StatelessWidget {
               : 0.0;
           return CivicSpringValue(
             value: veil,
-            spring: CivicMotion.press,
+            role: CivicMotionRole.press,
             effects: true,
             builder: (context, press, _) => CivicSpringValue(
               value: states.contains(WidgetState.focused) ? 1 : 0,
-              spring: CivicMotion.focus,
+              role: CivicMotionRole.focus,
               effects: true,
-              builder: (context, focus, _) => CustomPaint(
-                painter: CivicFacePainter(
-                  // The veil is the glyph's colour, so it shows on the page
-                  // and on the top bar's band alike.
-                  fill: Color.lerp(
-                    so.fill ??
-                        (on && !disabled ? t.action : ink.withValues(alpha: 0)),
-                    ink.withValues(alpha: 0.16),
-                    press,
-                  )!,
-                  edgeColor: t.onFocus,
-                  edgeHeight: 0,
-                  press: 0,
-                  focus: focus,
-                  focusColor: t.focus,
-                  barColor: t.focusBar,
-                  shape: civicShape(t, so, RawCorner.small),
-                  textDirection: Directionality.of(context),
-                ),
-                child: SizedBox.fromSize(
-                  size: size,
-                  child: Center(
-                    child: Icon(
-                      icon,
-                      size: so.iconSize ?? 24,
-                      color: Color.lerp(ink, t.onFocus, focus),
-                    ),
+              builder: (context, focus, _) => civicCast(
+                so.shadows,
+                shape,
+                CustomPaint(
+                  painter: CivicFacePainter(
+                    // The veil is the glyph's colour, so it shows on the page
+                    // and on the top bar's band alike.
+                    fill: Color.lerp(
+                      so.fill ??
+                          (on && !disabled
+                              ? t.action
+                              : ink.withValues(alpha: 0)),
+                      ink.withValues(alpha: 0.16),
+                      press,
+                    )!,
+                    edgeColor: depth > 0 ? (so.edge ?? t.border) : t.onFocus,
+                    edgeHeight: depth,
+                    press: depth > 0 ? press.clamp(0.0, 1.0) : 0,
+                    focus: focus,
+                    focusColor: t.focus,
+                    barColor: t.focusBar,
+                    side: so.side,
+                    shape: shape,
+                    textDirection: Directionality.of(context),
                   ),
+                  child: switch (room) {
+                    // An app's room round the glyph grows the face past its
+                    // size, never under it.
+                    final room? => ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minWidth: size.width,
+                        minHeight: size.height,
+                      ),
+                      child: Padding(
+                        padding: room,
+                        child: Center(
+                          widthFactor: 1,
+                          heightFactor: 1,
+                          child: CivicGlyphSlot(
+                            icon,
+                            size: so.iconSize ?? 24,
+                            color: Color.lerp(ink, t.onFocus, focus),
+                          ),
+                        ),
+                      ),
+                    ),
+                    null => SizedBox.fromSize(
+                      size: size,
+                      child: Center(
+                        child: CivicGlyphSlot(
+                          icon,
+                          size: so.iconSize ?? 24,
+                          color: Color.lerp(ink, t.onFocus, focus),
+                        ),
+                      ),
+                    ),
+                  },
                 ),
               ),
             ),
@@ -189,7 +237,7 @@ class CivicIconButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null))

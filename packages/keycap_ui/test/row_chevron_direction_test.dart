@@ -1,7 +1,6 @@
 // A row that opens something ends in a chevron pointing toward its end: to
 // the right left to right, to the left right to left (as Material's
 // Icons.chevron_right follows the reading direction).
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -20,10 +19,14 @@ bool _pointsLeft(WidgetTester tester) {
   );
   final icon = tester.widget<Icon>(chevron);
   var left = icon.icon!.codePoint == LucideIcons.chevronLeft.codePoint;
-  final flipped = find.descendant(
+  // The theme's glyphs mirror a directional role round its icon.
+  final flipped = find.ancestor(
     of: chevron,
-    matching: find.byWidgetPredicate(
-      (w) => w is Transform && w.transform.storage[0] < 0,
+    matching: find.descendant(
+      of: find.byType(KeycapListTile),
+      matching: find.byWidgetPredicate(
+        (w) => w is Transform && w.transform.storage[0] < 0,
+      ),
     ),
   );
   if (tester.any(flipped)) left = !left;
@@ -44,7 +47,9 @@ void main() {
           home: Directionality(
             textDirection: direction,
             child: Column(
-              children: [KeycapListTile(title: 'Inbox', onTap: () {})],
+              children: [
+                KeycapListTile(title: const Text('Inbox'), onTap: () {}),
+              ],
             ),
           ),
         ),

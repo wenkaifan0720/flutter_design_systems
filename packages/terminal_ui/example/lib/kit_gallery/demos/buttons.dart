@@ -2,8 +2,8 @@
 /// [TermIconButton], and the keys written beside them ([TermKey]).
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:terminal_ui/terminal_parts.dart' show termKeyLabel;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import '../kit.dart';
@@ -17,12 +17,12 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
       children: [
         kitRow([
           TermButton(
-            label: 'cancel',
+            label: Text('cancel'),
             shortcut: const SingleActivator(LogicalKeyboardKey.escape),
             onPressed: () {},
           ),
           TermButton.filled(
-            label: 'deploy',
+            label: Text('deploy'),
             shortcut: const SingleActivator(LogicalKeyboardKey.enter),
             onPressed: () {},
           ),
@@ -34,12 +34,12 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
       children: [
         kitRow([
           TermButton(
-            label: 'delete project',
+            label: Text('delete project'),
             isDestructiveAction: true,
             onPressed: () {},
           ),
           TermButton.filled(
-            label: 'delete',
+            label: Text('delete'),
             isDestructiveAction: true,
             onPressed: () {},
           ),
@@ -50,8 +50,8 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
       'not now',
       children: [
         kitRow([
-          const TermButton(label: 'rerun'),
-          const TermButton.filled(label: 'deploy'),
+          const TermButton(label: Text('rerun')),
+          const TermButton.filled(label: Text('deploy')),
         ]),
       ],
     ),
@@ -90,14 +90,14 @@ class _GlyphsState extends State<_Glyphs> {
 
   @override
   Widget build(BuildContext context) => kitRow([
-    TermIconButton(glyph: '/', semanticLabel: 'search', onPressed: () {}),
-    TermIconButton(glyph: '?', semanticLabel: 'help', onPressed: () {}),
+    TermIconButton(glyph: Text('/'), semanticLabel: 'search', onPressed: () {}),
+    TermIconButton(glyph: Text('?'), semanticLabel: 'help', onPressed: () {}),
     TermIconButton(
-      glyph: '↓',
+      glyph: Text('↓'),
       semanticLabel: 'follow the log',
       selected: _follow,
       onPressed: () => setState(() => _follow = !_follow),
     ),
-    const TermIconButton(glyph: '×', semanticLabel: 'close'),
+    const TermIconButton(glyph: Text('×'), semanticLabel: 'close'),
   ]);
 }

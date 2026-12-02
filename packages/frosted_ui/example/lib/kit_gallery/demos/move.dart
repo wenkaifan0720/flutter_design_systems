@@ -2,9 +2,7 @@
 /// [FrostedStepProgress] and [FrostedPageDots]: the ways through a place.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/frosted_host.dart';
 
 import '../kit.dart';
 
@@ -49,9 +47,9 @@ Widget kitMoveDemo(Brightness brightness) => kitScreen(
       children: [
         FrostedBreadcrumb(
           items: [
-            FrostedBreadcrumbItem('Home', onPressed: () {}),
-            FrostedBreadcrumbItem('Projects', onPressed: () {}),
-            const FrostedBreadcrumbItem('Launch plan'),
+            FrostedBreadcrumbItem(Text('Home'), onPressed: () {}),
+            FrostedBreadcrumbItem(Text('Projects'), onPressed: () {}),
+            const FrostedBreadcrumbItem(Text('Launch plan')),
           ],
         ),
       ],
@@ -80,8 +78,8 @@ Widget kitMoveDemo(Brightness brightness) => kitScreen(
         FrostedStepProgress(
           count: 4,
           currentStep: 1,
-          name: 'Shipping',
-          phase: 'Step 2 of 4',
+          name: Text('Shipping'),
+          phase: Text('Step 2 of 4'),
         ),
       ],
     ),
@@ -107,9 +105,9 @@ Widget kitMoveDemo(Brightness brightness) => kitScreen(
 /// The way to a card.
 Widget kitSpecimenBreadcrumb() => FrostedBreadcrumb(
   items: [
-    FrostedBreadcrumbItem('Home', onPressed: () {}),
-    FrostedBreadcrumbItem('Cards', onPressed: () {}),
-    const FrostedBreadcrumbItem('Everyday · 4821'),
+    FrostedBreadcrumbItem(Text('Home'), onPressed: () {}),
+    FrostedBreadcrumbItem(Text('Cards'), onPressed: () {}),
+    const FrostedBreadcrumbItem(Text('Everyday · 4821')),
   ],
 );
 
@@ -142,4 +140,4 @@ Widget kitSpecimenPagination() => Center(
 
 /// The first of four steps.
 Widget kitSpecimenStepProgress() =>
-    const FrostedStepProgress(count: 4, currentStep: 1, name: 'Amount');
+    const FrostedStepProgress(count: 4, currentStep: 1, name: Text('Amount'));

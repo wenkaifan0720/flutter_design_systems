@@ -12,6 +12,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminal_ui/terminal_parts.dart' show TermMenuRow;
 import 'package:terminal_ui/terminal_ui.dart';
 
 Widget _host(Widget child) => MaterialApp(
@@ -44,7 +45,7 @@ String? _focused(WidgetTester tester) {
     matching: find.byType(TermMenuRow),
   );
   if (row.evaluate().isNotEmpty) {
-    return tester.widget<TermMenuRow>(row.first).label;
+    return (tester.widget<TermMenuRow>(row.first).label as Text).data;
   }
   return '<${context.widget.runtimeType}>';
 }
@@ -71,14 +72,14 @@ bool _open(WidgetTester tester) => find.byType(TermPane).evaluate().isNotEmpty;
 // focus itself stays in the words).
 List<String> _rows() => [
   for (final e in find.byType(TermMenuRow).evaluate())
-    (e.widget as TermMenuRow).label,
+    ((e.widget as TermMenuRow).label as Text).data!,
 ];
 
 String? _keysOn() {
   final on = [
     for (final e in find.byType(TermMenuRow).evaluate())
       if ((e.widget as TermMenuRow).states.contains(WidgetState.focused))
-        (e.widget as TermMenuRow).label,
+        ((e.widget as TermMenuRow).label as Text).data!,
   ];
   return on.length == 1 ? on.single : null;
 }
@@ -87,7 +88,7 @@ Set<WidgetState> _statesOf(String label) => find
     .byType(TermMenuRow)
     .evaluate()
     .map((e) => e.widget as TermMenuRow)
-    .firstWhere((r) => r.label == label)
+    .firstWhere((r) => (r.label as Text).data == label)
     .states;
 
 Future<void> _press(WidgetTester tester, LogicalKeyboardKey key) async {
@@ -280,11 +281,11 @@ void main() {
             anchorBuilder: (context, anchor) => TermButton(
               focusNode: button,
               onPressed: anchor.toggle,
-              label: 'more',
+              label: const Text('more'),
             ),
             items: [
               for (final n in _names)
-                TermMenuItem(label: n, onPressed: () => pressed.add(n)),
+                TermMenuItem(label: Text(n), onPressed: () => pressed.add(n)),
             ],
           ),
         ),

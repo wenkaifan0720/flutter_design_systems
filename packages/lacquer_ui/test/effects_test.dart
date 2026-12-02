@@ -7,12 +7,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 import '../example/lib/kit_gallery/folio/folio.dart';
 import 'law_support.dart';
+import 'palettes.dart';
 
 const _keys = [
   'head',
@@ -31,7 +31,7 @@ Widget _sampler() => Padding(
   child: Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const LacquerSectionHeader('Details', key: ValueKey('head')),
+      const LacquerSectionHeader(Text('Details'), key: ValueKey('head')),
       Row(
         children: [
           LacquerButton.primary(
@@ -48,7 +48,7 @@ Widget _sampler() => Padding(
           const SizedBox(width: 16),
           LacquerChip(
             key: const ValueKey('chip'),
-            label: 'Essays',
+            label: const Text('Essays'),
             selected: true,
             onSelected: (_) {},
           ),
@@ -131,16 +131,16 @@ void main() {
 
   test('full is the default, and the presets are what they say', () {
     for (final (p, b) in everyLacquer) {
-      expect(LacquerThemeData.preset(p, b).ornament, LacquerOrnament.full);
+      expect(lacquerPreset(p, b).ornament, LacquerOrnament.full);
     }
     // ignore: use_named_constants, the default constructor is what is tested
     expect(LacquerOrnament.full, const LacquerOrnament());
     expect(LacquerOrnament.quiet.frame, LacquerFrame.plain);
     expect(LacquerOrnament.quiet.trim, LacquerTrim.restrained);
-    expect(LacquerOrnament.quiet.sectionRules, isTrue);
-    expect(LacquerOrnament.quiet.grain, isFalse);
+    expect(LacquerOrnament.quiet.rule, LacquerRule.speedLines);
+    expect(LacquerOrnament.quiet.grain, LacquerGrain.none);
     expect(LacquerOrnament.plain.trim, LacquerTrim.none);
-    expect(LacquerOrnament.plain.sectionRules, isFalse);
+    expect(LacquerOrnament.plain.rule, LacquerRule.none);
     expect(LacquerOrnament.plain.polish, 0);
     expect(LacquerOrnament.presets.keys, ['full', 'quiet', 'plain']);
   });
@@ -168,7 +168,7 @@ void main() {
       ).trim,
       LacquerTrim.none,
     );
-    final theme = LacquerThemeData.preset(
+    final theme = lacquerPreset(
       'noire',
       Brightness.dark,
       ornament: LacquerOrnament.quiet,
@@ -190,15 +190,23 @@ void main() {
     final names = props.properties.map((p) => p.name).toList();
     expect(
       names,
-      containsAll(['frame', 'trim', 'sectionRules', 'polish', 'grain']),
+      containsAll([
+        'frame',
+        'trim',
+        'rule',
+        'polish',
+        'grain',
+        'inlay',
+        'step',
+      ]),
     );
   });
 
   for (final b in Brightness.values) {
     for (final p in const ['noire', 'lapis']) {
-      LacquerThemeData base() => LacquerThemeData.preset(p, b);
+      LacquerThemeData base() => lacquerPreset(p, b);
       LacquerThemeData tuned(LacquerOrnament o) =>
-          LacquerThemeData.preset(p, b, ornament: o);
+          lacquerPreset(p, b, ornament: o);
 
       testWidgets(
         'full draws as a theme with no ornament given, $p by ${b.name}',
@@ -276,7 +284,7 @@ void main() {
           final (a, rects) = await _draw(tester, base());
           final (z, _) = await _draw(
             tester,
-            tuned(LacquerOrnament.full.copyWith(sectionRules: false)),
+            tuned(LacquerOrnament.full.copyWith(rule: LacquerRule.none)),
           );
           final moved = changed(a, z);
           expect(moved, isNotEmpty);
@@ -303,7 +311,7 @@ void main() {
         final (a, rects) = await _draw(tester, base());
         final (z, _) = await _draw(
           tester,
-          tuned(LacquerOrnament.full.copyWith(grain: false)),
+          tuned(LacquerOrnament.full.copyWith(grain: LacquerGrain.none)),
         );
         final moved = changed(a, z);
         expect(moved, isNotEmpty);
@@ -326,8 +334,8 @@ void main() {
             LacquerOrnament.plain.copyWith(
               frame: LacquerFrame.ribbed,
               trim: LacquerTrim.restrained,
-              sectionRules: true,
-              grain: true,
+              rule: LacquerRule.speedLines,
+              grain: LacquerGrain.ebonyGaluchat,
             ),
           ),
         );
@@ -367,7 +375,7 @@ void main() {
         'in $name, a press shows and keeps its words in $p by ${b.name}',
         (tester) async {
           window(tester, 400, 200);
-          final theme = LacquerThemeData.preset(p, b, ornament: ornament);
+          final theme = lacquerPreset(p, b, ornament: ornament);
           for (final (kind, key) in [('primary', 'p'), ('plain', 'b')]) {
             await tester.pumpWidget(
               host(
@@ -426,7 +434,7 @@ void main() {
         'in $name, focus stays a mark at 3:1 inside each control by ${b.name}',
         (tester) async {
           window(tester, 400, 200);
-          final theme = LacquerThemeData.preset('noire', b, ornament: ornament);
+          final theme = lacquerPreset('noire', b, ornament: ornament);
           final parts = <String, Widget Function(FocusNode)>{
             'button': (n) => LacquerButton(
               focusNode: n,

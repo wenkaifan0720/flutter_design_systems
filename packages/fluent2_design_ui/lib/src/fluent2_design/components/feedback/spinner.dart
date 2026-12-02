@@ -7,6 +7,9 @@ import '../../theme.dart';
 
 import 'package:ui_core/ui_core.dart';
 
+import '../../styled.dart';
+import '../../parts/words.dart';
+
 /// A spinner's size, Fluent's `size`: 16, 20, 24, 28, 32 (the default),
 /// 36, 40 and 44 across.
 enum Fluent2SpinnerSize {
@@ -56,7 +59,7 @@ enum Fluent2SpinnerSize {
 /// as its value.
 ///
 /// ```dart
-/// Fluent2Spinner(label: 'Loading files')
+/// Fluent2Spinner(label: Text('Loading files'))
 /// ```
 class Fluent2Spinner extends StatefulWidget {
   /// A spinner: work under way of unknown length.
@@ -66,6 +69,7 @@ class Fluent2Spinner extends StatefulWidget {
     this.below = true,
     this.inverted = false,
     this.value,
+    this.style,
     super.key,
   }) : assert(
          value == null || (value >= 0 && value <= 1),
@@ -77,7 +81,7 @@ class Fluent2Spinner extends StatefulWidget {
 
   /// The words beside it, also spoken; null says "Loading" in the app's
   /// language.
-  final String? label;
+  final Widget? label;
 
   /// The label under the ring; false sets it after.
   final bool below;
@@ -89,12 +93,25 @@ class Fluent2Spinner extends StatefulWidget {
   /// ring stops turning. Null turns.
   final double? value;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.spinner]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
   State<Fluent2Spinner> createState() => _Fluent2SpinnerState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         EnumProperty<Fluent2SpinnerSize>(
@@ -103,7 +120,7 @@ class Fluent2Spinner extends StatefulWidget {
           defaultValue: Fluent2SpinnerSize.medium,
         ),
       )
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(fluent2WidgetProperty('label', label, defaultValue: null))
       ..add(FlagProperty('below', value: below, ifFalse: 'below: false'))
       ..add(FlagProperty('inverted', value: inverted, ifTrue: 'inverted'))
       ..add(DoubleProperty('value', value, defaultValue: null));
@@ -133,7 +150,12 @@ class _Fluent2SpinnerState extends State<Fluent2Spinner>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [widget.style, context.fluent2Theme.components.spinner],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     _drive();
     final t = context.fluent2Theme;
     final track = widget.inverted
@@ -151,9 +173,9 @@ class _Fluent2SpinnerState extends State<Fluent2Spinner>
           ? TweenAnimationBuilder<double>(
               tween: Tween<double>(end: value),
               duration: Fluent2Motion.on(context)
-                  ? Fluent2Motion.normal
+                  ? t.motion.normal
                   : Duration.zero,
-              curve: Fluent2Motion.decelerateMid,
+              curve: t.motion.decelerateMid,
               builder: (context, shown, _) => CustomPaint(
                 painter: _RingPainter(
                   phase: 0.25,
@@ -179,7 +201,7 @@ class _Fluent2SpinnerState extends State<Fluent2Spinner>
     final label = widget.label;
     final words = label == null
         ? null
-        : Text(
+        : fluent2Words(
             label,
             textAlign: TextAlign.center,
             style: t.body1.c(
@@ -192,7 +214,9 @@ class _Fluent2SpinnerState extends State<Fluent2Spinner>
       // Work under way is announced as it starts; a meter is read when
       // reached, its share as its value.
       liveRegion: value == null,
-      label: label ?? RawWidgetsLocalizations.of(context).loadingLabel,
+      label:
+          fluent2PlainText(label) ??
+          RawWidgetsLocalizations.of(context).loadingLabel,
       value: value == null ? null : '${(value * 100).round()}%',
       excludeSemantics: true,
       child: words == null
@@ -200,12 +224,12 @@ class _Fluent2SpinnerState extends State<Fluent2Spinner>
           : widget.below
           ? Column(
               mainAxisSize: MainAxisSize.min,
-              spacing: Fluent2Spacing.s,
+              spacing: t.spacing.s,
               children: [ring, words],
             )
           : Row(
               mainAxisSize: MainAxisSize.min,
-              spacing: Fluent2Spacing.s,
+              spacing: t.spacing.s,
               children: [
                 ring,
                 Flexible(child: words),

@@ -4,15 +4,16 @@
 /// well, the chosen row on a plate across them).
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'cap.dart';
-import 'internal/spring_value.dart';
+import 'parts/spring_value.dart';
 import 'theme.dart';
 
 // The ui_core types these parts' APIs take, through the look's barrel.
@@ -126,23 +127,34 @@ class _SlotPainter extends CustomPainter {
 
 /// The small cap riding a slider's slot: down while it is held.
 class _Cap extends StatelessWidget {
-  const _Cap({required this.states, required this.held});
+  const _Cap({required this.states, required this.held, this.styles});
 
   final Set<WidgetState> states;
   final bool held;
+  // The slider's styles: the cap's size, outline, edge, depth and shadows
+  // (its fill is the slot's bar).
+  final List<KeycapStyle?>? styles;
 
   @override
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
-    final face = keycapKeyFace(theme, KeycapKind.alpha, {
-      ...states,
-      if (held) WidgetState.pressed,
-    }, radius: 6);
+    final down = {...states, if (held) WidgetState.pressed};
+    var face = keycapKeyFace(theme, KeycapKind.alpha, down, radius: 6);
+    final s = RawStyleOf(styles ?? const [], down);
+    final outline = keycapWellStyle(s);
+    if (outline != null) {
+      face = RawStyleOf([
+        outline,
+      ], down).on(face, theme.shapeScheme.corners, RawCorner.extraSmall);
+    }
+    if (s.depth case final deep?) face = face.copyWith(depth: deep);
+    if (s.shadows case final cast?) face = face.copyWith(shadows: cast);
+    final cap = keycapFaceSize(s, _capSize);
     return SizedBox.fromSize(
-      size: _capSize,
+      size: cap,
       child: AnimatedKeycapCap(
         face: face,
-        walls: KeycapMetrics.walls(_capSize.height),
+        walls: theme.profile.walls(cap.height),
         child: Center(
           child: SizedBox(
             width: 2,
@@ -217,6 +229,10 @@ class KeycapSlider extends StatefulWidget {
 
   /// Overrides, over [KeycapThemeData.sliderStyle]: [RawStyle.fill] the
   /// bar's plastic.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -298,7 +314,9 @@ class _KeycapSliderState extends State<KeycapSlider> {
               height: theme.controlHeight,
               child: KeycapSpringValue(
                 value: fraction,
-                spring: _dragging ? KeycapMotion.press : KeycapMotion.release,
+                spring: _dragging
+                    ? KeycapTheme.of(context).motion.press
+                    : KeycapTheme.of(context).motion.release,
                 builder: (context, f, _) {
                   final x =
                       _reach(context) / 2 +
@@ -358,6 +376,7 @@ class _KeycapSliderState extends State<KeycapSlider> {
                               held:
                                   _dragging ||
                                   states.contains(WidgetState.pressed),
+                              styles: [widget.style, theme.sliderStyle],
                             ),
                           ),
                         ),
@@ -379,7 +398,7 @@ class _KeycapSliderState extends State<KeycapSlider> {
 /// [minGap] apart. Built on ui_core's `RawRangeSlider`.
 ///
 /// ```dart
-/// KeycapRangeSlider(values: const RawRangeValues(200, 800), min: 0, max: 1000, onChanged: (v) => setState(() => words = v))
+/// KeycapRangeSlider(values: range, min: 0, max: 1000, onChanged: (v) => setState(() => range = v))
 /// ```
 class KeycapRangeSlider extends StatelessWidget {
   /// A range slider over [values].
@@ -393,7 +412,7 @@ class KeycapRangeSlider extends StatelessWidget {
     this.minGap = 0,
     this.startLabel,
     this.endLabel,
-    this.semanticFormatterCallback,
+    this.valueText,
     this.onChangeStart,
     this.onChangeEnd,
     this.style,
@@ -424,7 +443,7 @@ class KeycapRangeSlider extends StatelessWidget {
   final String? endLabel;
 
   /// A value in words, for a screen reader.
-  final String Function(double value)? semanticFormatterCallback;
+  final String Function(double value)? valueText;
 
   /// Called as a drag starts.
   final ValueChanged<RawRangeValues>? onChangeStart;
@@ -433,6 +452,10 @@ class KeycapRangeSlider extends StatelessWidget {
   final ValueChanged<RawRangeValues>? onChangeEnd;
 
   /// Overrides, over [KeycapThemeData.sliderStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -452,7 +475,7 @@ class KeycapRangeSlider extends StatelessWidget {
         minGap: minGap,
         startLabel: startLabel,
         endLabel: endLabel,
-        semanticFormatterCallback: semanticFormatterCallback ?? _plain,
+        semanticFormatterCallback: valueText ?? _plain,
         onChangeStart: onChangeStart,
         onChangeEnd: onChangeEnd,
         thumbSize: Size(_reach(context), theme.controlHeight),
@@ -476,6 +499,7 @@ class KeycapRangeSlider extends StatelessWidget {
             held:
                 states.contains(WidgetState.pressed) ||
                 states.contains(WidgetState.dragged),
+            styles: [style, theme.sliderStyle],
           ),
         ),
       ),
@@ -540,6 +564,9 @@ class KeycapRating extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.sliderStyle]: [RawStyle.fill] the
   /// filled stars' ink.
+  ///
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
   final KeycapStyle? style;
 
   @override
@@ -548,6 +575,13 @@ class KeycapRating extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.sliderStyle], const {});
     final on = layered.fill ?? c.accentInk;
+    final star = keycapFaceSize(layered, Size.square(size));
+    final room =
+        layered.padding(Directionality.of(context)) ??
+        const EdgeInsets.all(KeycapSpacing.tight);
+    // A star's focus band in the style's outline, its edge the style's side.
+    final outline = keycapStyledOutline(theme, layered, RawCorner.extraSmall);
+    final edge = layered.side;
     return RawRating(
       value: value,
       onChanged: onChanged,
@@ -573,11 +607,16 @@ class KeycapRating extends StatelessWidget {
             : on;
         final empty = off ? c.inkDisabled : c.inkMuted;
         final focused = d.states.contains(WidgetState.focused);
-        final star = SizedBox.square(
-          dimension: size,
+        final mark = SizedBox.fromSize(
+          size: star,
           child: Stack(
             children: [
-              Icon(LucideIcons.star, size: size, color: empty),
+              keycapGlyph(
+                context,
+                KeycapGlyph.rating,
+                size: size,
+                color: empty,
+              ),
               if (d.fill > 0)
                 ClipRect(
                   clipper: _Part(d.fill, Directionality.of(context)),
@@ -589,17 +628,36 @@ class KeycapRating extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.all(KeycapSpacing.hairline),
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(KeycapMetrics.smallKeyRadius),
-              border: Border.all(
-                color: focused ? c.focus : c.focus.withValues(alpha: 0),
-                width: KeycapMetrics.focusWidth,
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(KeycapSpacing.tight),
-              child: star,
-            ),
+            decoration: outline == null && edge == null
+                ? BoxDecoration(
+                    borderRadius: BorderRadius.circular(
+                      theme.radius(RawCorner.extraSmall),
+                    ),
+                    border: Border.all(
+                      color: focused ? c.focus : c.focus.withValues(alpha: 0),
+                      width: KeycapMetrics.focusWidth,
+                    ),
+                  )
+                : ShapeDecoration(
+                    shape:
+                        (outline ??
+                                RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    theme.radius(RawCorner.extraSmall),
+                                  ),
+                                ))
+                            .copyWith(
+                              side: focused || edge == null
+                                  ? BorderSide(
+                                      color: focused
+                                          ? c.focus
+                                          : c.focus.withValues(alpha: 0),
+                                      width: KeycapMetrics.focusWidth,
+                                    )
+                                  : edge,
+                            ),
+                  ),
+            child: Padding(padding: room, child: mark),
           ),
         );
       },
@@ -625,7 +683,7 @@ class _FilledStar extends StatelessWidget {
   Widget build(BuildContext context) => Stack(
     children: [
       CustomPaint(size: Size.square(size), painter: _StarFill(color)),
-      Icon(LucideIcons.star, size: size, color: color),
+      keycapGlyph(context, KeycapGlyph.rating, size: size, color: color),
     ],
   );
 }
@@ -693,7 +751,18 @@ class KeycapWheelPicker extends StatelessWidget {
     this.semanticLabel,
     this.separator,
     this.separatedColumns,
+    this.style,
   });
+
+  /// Overrides, over [KeycapThemeData.wheelPickerStyle]: [RawStyle.fill]
+  /// the plate across the chosen row; per row state (the chosen row is
+  /// selected) [RawStyle.foreground] its ink and [RawStyle.textStyle] its
+  /// style.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
+  final KeycapStyle? style;
 
   /// The columns for a selection.
   final List<RawPickerColumn> Function(List<int> selection) columns;
@@ -711,7 +780,7 @@ class KeycapWheelPicker extends StatelessWidget {
   final String? semanticLabel;
 
   /// Printed between the columns (":" between hours and minutes).
-  final String? separator;
+  final Widget? separator;
 
   /// How many of the first columns [separator] joins; every column when
   /// null. 2 joins hours and minutes and leaves a day period's column
@@ -725,22 +794,43 @@ class KeycapWheelPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
-    final plate = Color.lerp(
-      c.well,
-      c.modifier.top,
-      c.brightness == Brightness.light ? 0.45 : 0.9,
-    )!;
-    // A row grows with its words; the wheel shows as many rows.
-    final row = KeycapMetrics.grown(
-      context,
-      rowHeight,
-      theme.textTheme.figure.copyWith(fontSize: 18),
+    final layered = RawStyleOf([style, theme.wheelPickerStyle], const {});
+    final direction = Directionality.of(context);
+    final pad =
+        layered.padding(direction) ?? const EdgeInsets.all(KeycapSpacing.tight);
+    final inset = pad.resolve(direction);
+    // The plate and the focus band run concentric with the well.
+    final outline = keycapStyledOutline(theme, layered);
+    final inner = outline == null ? null : keycapInset(outline, pad);
+    final innerRadius = math.max(
+      0.0,
+      theme.radius(RawCorner.medium) - inset.top,
     );
+    final plate =
+        layered.fill ??
+        Color.lerp(
+          c.well,
+          c.modifier.top,
+          c.brightness == Brightness.light ? 0.45 : 0.9,
+        )!;
+    // A row grows with its words; the wheel shows as many rows.
+    final row = keycapFaceSize(
+      layered,
+      Size(
+        0,
+        KeycapMetrics.grown(
+          context,
+          rowHeight,
+          theme.textTheme.figure.copyWith(fontSize: 18),
+        ),
+      ),
+    ).height;
     final height = row * visibleItemCount;
     return SizedBox(
-      height: height + 2 * KeycapSpacing.tight,
+      height: height + inset.vertical,
       child: KeycapWell(
-        padding: const EdgeInsets.all(KeycapSpacing.tight),
+        style: keycapWellStyle(layered),
+        padding: pad,
         child: Stack(
           children: [
             // The plate across the chosen row, concentric with the well.
@@ -750,12 +840,12 @@ class KeycapWheelPicker extends StatelessWidget {
               top: (height - row) / 2,
               height: row,
               child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: plate,
-                  borderRadius: BorderRadius.circular(
-                    KeycapMetrics.wellRadius - KeycapSpacing.tight,
-                  ),
-                ),
+                decoration: inner == null
+                    ? BoxDecoration(
+                        color: plate,
+                        borderRadius: BorderRadius.circular(innerRadius),
+                      )
+                    : ShapeDecoration(color: plate, shape: inner),
               ),
             ),
             RawPicker(
@@ -778,7 +868,7 @@ class KeycapWheelPicker extends StatelessWidget {
                             const SizedBox(width: KeycapSpacing.small)
                           else if (i > 0)
                             ExcludeSemantics(
-                              child: Text(
+                              child: keycapWords(
                                 separator!,
                                 style: theme.textTheme.figure.copyWith(
                                   fontSize: 18,
@@ -792,35 +882,58 @@ class KeycapWheelPicker extends StatelessWidget {
                     ),
               columnBuilder: (context, d, wheel) {
                 final focused = d.states.contains(WidgetState.focused);
+                final ring = focused ? c.focus : c.focus.withValues(alpha: 0);
                 return DecoratedBox(
                   position: DecorationPosition.foreground,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(
-                      KeycapMetrics.wellRadius - KeycapSpacing.tight,
-                    ),
-                    border: Border.all(
-                      color: focused ? c.focus : c.focus.withValues(alpha: 0),
-                      width: KeycapMetrics.focusWidth,
-                    ),
-                  ),
+                  decoration: inner == null
+                      ? BoxDecoration(
+                          borderRadius: BorderRadius.circular(innerRadius),
+                          border: Border.all(
+                            color: ring,
+                            width: KeycapMetrics.focusWidth,
+                          ),
+                        )
+                      : ShapeDecoration(
+                          shape: inner.copyWith(
+                            side: BorderSide(
+                              color: ring,
+                              width: KeycapMetrics.focusWidth,
+                            ),
+                          ),
+                        ),
                   child: wheel,
                 );
               },
-              itemBuilder: (context, d) => Center(
-                child: Text(
-                  d.label,
-                  maxLines: 1,
-                  style: theme.textTheme.figure.copyWith(
-                    fontSize: 18,
-                    fontWeight: d.selected ? FontWeight.w600 : FontWeight.w400,
-                    color: !d.enabled
-                        ? c.inkDisabled
-                        : d.selected
-                        ? c.ink
-                        : c.inkMuted,
+              itemBuilder: (context, d) {
+                final s = RawStyleOf(
+                  [style, theme.wheelPickerStyle],
+                  {
+                    if (d.selected) WidgetState.selected,
+                    if (!d.enabled) WidgetState.disabled,
+                  },
+                );
+                return Center(
+                  child: Text(
+                    d.label,
+                    maxLines: 1,
+                    style: theme.textTheme.figure
+                        .copyWith(fontSize: 18)
+                        .merge(s.textStyle)
+                        .copyWith(
+                          fontWeight: d.selected
+                              ? FontWeight.w600
+                              : s.textStyle?.fontWeight ?? FontWeight.w400,
+                          color:
+                              s.foreground ??
+                              (!d.enabled
+                                  ? c.inkDisabled
+                                  : d.selected
+                                  ? c.ink
+                                  : c.inkMuted),
+                        ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
           ],
         ),

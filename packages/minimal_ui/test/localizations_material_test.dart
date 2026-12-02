@@ -4,7 +4,6 @@
 // machinery under a part (an editable, its text menu, a route) still needs
 // words, Cupertino's for the text menu on iOS; the look gives them in the
 // app's language, and nothing throws.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';

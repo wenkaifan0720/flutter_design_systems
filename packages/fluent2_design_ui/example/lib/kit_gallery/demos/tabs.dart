@@ -4,7 +4,6 @@
 /// its middle into a menu.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import '../kit.dart';
@@ -70,18 +69,18 @@ Widget kitTabsDemo(Brightness brightness) => kitScreen(
 List<Fluent2Tab> _pages({bool glyphs = false, bool many = false}) => [
   Fluent2Tab(
     'Posts',
-    icon: glyphs ? Fluent2Icons.chat : null,
-    selectedIcon: glyphs ? Fluent2Icons.chatFilled : null,
+    icon: glyphs ? const Fluent2Icon(Fluent2Icons.chat) : null,
+    selectedIcon: glyphs ? const Fluent2Icon(Fluent2Icons.chatFilled) : null,
   ),
   Fluent2Tab(
     'Files',
-    icon: glyphs ? Fluent2Icons.folder : null,
-    selectedIcon: glyphs ? Fluent2Icons.folderFilled : null,
+    icon: glyphs ? const Fluent2Icon(Fluent2Icons.folder) : null,
+    selectedIcon: glyphs ? const Fluent2Icon(Fluent2Icons.folderFilled) : null,
   ),
   Fluent2Tab(
     'Notes',
-    icon: glyphs ? Fluent2Icons.note : null,
-    selectedIcon: glyphs ? Fluent2Icons.noteFilled : null,
+    icon: glyphs ? const Fluent2Icon(Fluent2Icons.note) : null,
+    selectedIcon: glyphs ? const Fluent2Icon(Fluent2Icons.noteFilled) : null,
   ),
   if (many) ...[
     const Fluent2Tab('Meetings'),
@@ -147,7 +146,7 @@ Widget kitSpecimenBreadcrumb() => Fluent2Breadcrumb(
   items: [
     Fluent2BreadcrumbItem(
       'Northwind',
-      icon: Fluent2Icons.home,
+      icon: Fluent2Icon(Fluent2Icons.home),
       onPressed: () {},
     ),
     Fluent2BreadcrumbItem('Design', onPressed: () {}),

@@ -31,7 +31,7 @@ part of '../alignment.dart';
 ///
 /// ```dart
 /// const DesignDialogActionsCheck(
-///   look: 'Comic',
+///   look: 'Mine',
 ///   actions: ['Cancel', 'Discard', 'Save changes'],
 /// ).check(tester.element(find.byType(TaskForm))).verify();
 /// ```
@@ -57,8 +57,8 @@ class DesignDialogActionsCheck {
 
   /// Checks the actions open in the app [context] is in (a dialog is in an
   /// overlay over the screen).
-  DesignAlignmentReport check(BuildContext context) {
-    if (actions.length < 2) return DesignAlignmentReport(look, const []);
+  DesignReport check(BuildContext context) {
+    if (actions.length < 2) return DesignReport(look, const []);
     final boxes = <String, Rect>{};
     var top = context as Element;
     top.visitAncestorElements((up) {
@@ -85,7 +85,7 @@ class DesignDialogActionsCheck {
         if (!boxes.containsKey(a)) '"$a"',
     ];
     if (missing.isNotEmpty) {
-      return DesignAlignmentReport(look, [
+      return DesignReport(look, [
         '$named: ${missing.join(', ')} not found as a control saying it',
       ]);
     }
@@ -105,7 +105,7 @@ class DesignDialogActionsCheck {
         line.first.add(i);
       }
     }
-    if (lines.length == 1) return DesignAlignmentReport(look, const []);
+    if (lines.length == 1) return DesignReport(look, const []);
     final found = <String>[];
     final shared = lines.where((l) => l.length > 1).toList();
     if (shared.isNotEmpty) {
@@ -119,7 +119,7 @@ class DesignDialogActionsCheck {
         '${alone.isEmpty ? 'the rest' : alone.join(' and ')} on a line of '
         'their own; they stand in one row, or each on a line of its own',
       );
-      return DesignAlignmentReport(look, found);
+      return DesignReport(look, found);
     }
     final highest = rects.indexed
         .reduce((a, b) => b.$2.top < a.$2.top ? b : a)
@@ -142,7 +142,7 @@ class DesignDialogActionsCheck {
         'wide; a stack is one column of one width',
       );
     }
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 
   // The label [control]'s own node says.

@@ -1,7 +1,6 @@
 // iOS's Reduce Motion alone. Flutter 3.47 sets only dart:ui's reduceMotion there, never MediaQuery's
 // disableAnimations. Comic's motion reads ui_core's rawReduceMotionOf, so its cuts, its loops and its presses calm
 // with that flag alone, and a flip while a loop runs reaches the loop as a build.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
@@ -31,7 +30,7 @@ void main() {
       ),
     );
     expect(MediaQuery.disableAnimationsOf(context), isFalse);
-    expect(ComicMotion.of(context), ComicMotion.still);
+    expect(ComicMotion.of(context), ComicMotion.none);
     expect(
       ComicMotion.durationOf(context, const Duration(seconds: 1)),
       Duration.zero,
@@ -70,7 +69,14 @@ void main() {
         );
         _iosReduceMotion(tester, reduced);
         await tester.pumpWidget(
-          comicApp(Center(child: ComicButton.filled('Go', onPressed: () {}))),
+          comicApp(
+            Center(
+              child: ComicButton.filled(
+                onPressed: () {},
+                child: const Text('Go'),
+              ),
+            ),
+          ),
         );
         final press = await tester.startGesture(
           tester.getCenter(find.byType(ComicButton)),

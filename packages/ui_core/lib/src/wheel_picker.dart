@@ -19,8 +19,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'focus_shown.dart';
 import 'haptics.dart';
-import 'internal/focus_visible.dart';
 import 'motion.dart';
 
 /// One column of a [RawPicker]: its rows, their names and which of
@@ -257,6 +257,7 @@ class RawPicker extends StatefulWidget {
     this.autofocus = false,
     this.dampingRatio = 1,
     this.stiffness = 700,
+    this.mouseCursor,
   }) : assert(itemExtent > 0),
        assert(visibleItemCount > 0),
        assert(dampingRatio > 0 && stiffness > 0);
@@ -264,6 +265,10 @@ class RawPicker extends StatefulWidget {
   /// The columns for a selection: called with the selection a pick makes,
   /// so a column's rows can follow the others' (a month's days).
   final List<RawPickerColumn> Function(List<int> selection) columns;
+
+  /// The cursor over a column (disabled, hovered, dragged); a [WidgetStateMouseCursor] resolves per state.
+  /// Null: a grab cursor, grabbing while it turns, the basic one while it is off.
+  final MouseCursor? mouseCursor;
 
   /// The row chosen in each column, one per column.
   final List<int> selection;
@@ -334,6 +339,13 @@ class RawPicker extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(
         ObjectFlagProperty<List<RawPickerColumn> Function(List<int>)>.has(
@@ -789,14 +801,22 @@ class _RawWheelPickerState extends State<RawPicker> {
           enabled: enabled,
           focusNode: _nodes[c],
           autofocus: widget.autofocus && c == 0,
-          onFocusChange: _focus[c].focused,
+          onFocusChange: _focus[c].onFocusChange,
           // A mouse turns a wheel by dragging it: it grabs, and grabbing
           // while it turns.
-          mouseCursor: !enabled
-              ? SystemMouseCursors.basic
-              : _dragged[c]
-              ? SystemMouseCursors.grabbing
-              : SystemMouseCursors.grab,
+          mouseCursor: switch (widget.mouseCursor) {
+            null =>
+              !enabled
+                  ? SystemMouseCursors.basic
+                  : _dragged[c]
+                  ? SystemMouseCursors.grabbing
+                  : SystemMouseCursors.grab,
+            final cursor => WidgetStateProperty.resolveAs<MouseCursor>(cursor, {
+              if (!enabled) WidgetState.disabled,
+              if (_hovered[c]) WidgetState.hovered,
+              if (enabled && _dragged[c]) WidgetState.dragged,
+            }),
+          },
           child: MouseRegion(
             onEnter: (_) => setState(() => _hovered[c] = true),
             onExit: (_) => setState(() => _hovered[c] = false),

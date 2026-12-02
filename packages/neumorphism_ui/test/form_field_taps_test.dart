@@ -1,7 +1,6 @@
 // Controls in a NeumorphicFormField take a tap, each its own: a segmented button's segments, chips in a wrap, a switch
 // and a checkbox, by the pointer and through their semantics (a screen reader's double tap, a browser's click with
 // semantics on). Merged into the field's one node, a group's controls would give every tap to the first of them.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -34,9 +33,9 @@ class _FormState extends State<_Form> {
         child: NeumorphicSegmentedButton<String>(
           semanticLabel: 'Priority',
           segments: const [
-            NeumorphicButtonSegment('low', 'Low'),
-            NeumorphicButtonSegment('normal', 'Normal'),
-            NeumorphicButtonSegment('high', 'High'),
+            NeumorphicButtonSegment('low', label: Text('Low')),
+            NeumorphicButtonSegment('normal', label: Text('Normal')),
+            NeumorphicButtonSegment('high', label: Text('High')),
           ],
           value: _priority,
           onChanged: (v) {
@@ -52,7 +51,7 @@ class _FormState extends State<_Form> {
           children: [
             for (final l in ['Planning', 'Review', 'Fieldwork'])
               NeumorphicChip(
-                l,
+                label: Text(l),
                 selected: _labels.contains(l),
                 onPressed: () {
                   _say('label $l');

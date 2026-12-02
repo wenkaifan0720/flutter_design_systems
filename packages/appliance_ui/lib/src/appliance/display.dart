@@ -7,12 +7,12 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/host.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/corners.dart';
-import 'internal/state_plate.dart';
+import 'shared/corners.dart';
+import 'shared/state_plate.dart';
 import 'material.dart';
+import 'shared/slot.dart';
 import 'theme.dart';
 
 /// [image] filling its box, [fallback] standing in until its first frame
@@ -47,7 +47,6 @@ class ApplianceAvatar extends StatelessWidget {
     super.key,
     required this.name,
     this.image,
-    this.slotId,
     this.size = 40,
     this.style,
   });
@@ -55,19 +54,19 @@ class ApplianceAvatar extends StatelessWidget {
   /// Whose: their initials, and their name for a screen reader.
   final String name;
 
-  /// Their picture (a `NetworkImage`, an `AssetImage`); over [slotId] when
-  /// both are given. Null with no [slotId] shows the initials.
+  /// Their picture (a `NetworkImage`, an `AssetImage`); null shows the
+  /// initials.
   final ImageProvider? image;
-
-  /// Their picture's media slot (`assets/media/<slotId>.jpg`); null with no
-  /// [image] shows the initials.
-  final String? slotId;
 
   /// Its diameter.
   final double size;
 
-  /// Its style, over [ApplianceThemeData.avatarStyle]. An avatar stays a
-  /// round lens, as a lamp does: a style's corners leave it round.
+  /// Its style, over [ApplianceThemeData.avatarStyle]. An avatar is a round
+  /// lens unless a style gives it an outline of its own.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -78,9 +77,10 @@ class ApplianceAvatar extends StatelessWidget {
     // Up to 40, the size it takes in a row beside words, it grows with the
     // reader's text size as the words do; a larger one is a portrait and
     // keeps its size. The initials fill the disc at either.
-    final side = size <= 40
-        ? MediaQuery.textScalerOf(context).scale(size)
-        : size;
+    final side = layered.squareOf(
+      size <= 40 ? MediaQuery.textScalerOf(context).scale(size) : size,
+    );
+    final direction = Directionality.of(context);
     final initials = Center(
       child: Text(
         _initials(name),
@@ -94,14 +94,16 @@ class ApplianceAvatar extends StatelessWidget {
         ),
       ),
     );
-    final picture = image;
-    final slot = slotId;
+    final picture = _shown(initials);
     // The ring round the picture: two hairlines on a large one, one on a
     // small one.
     final ring = side >= 40 ? ApplianceSpacing.nudge : ApplianceSpacing.hair;
+    // A disc unless an app gives it an outline of its own; the picture
+    // clipped concentric with it.
+    final outer = applianceOuterCorners(theme, layered, side / 2, direction);
     return Semantics(
       label: name,
-      image: picture != null || slot != null,
+      image: picture != null,
       child: ExcludeSemantics(
         child: SizedBox.square(
           dimension: side,
@@ -112,18 +114,20 @@ class ApplianceAvatar extends StatelessWidget {
                 fill: c.trough,
                 radius: theme.radiusWell,
               ).copyWith(radius: BorderRadius.circular(side / 2)),
-              // An avatar is a disc, as a lamp is round.
-              corners: false,
             ),
             child: Padding(
-              padding: EdgeInsets.all(ring),
-              child: ClipOval(
-                child: picture != null
-                    ? _picture(picture, initials)
-                    : slot != null
-                    ? MediaSlotImage(slotId: slot, fallback: initials)
-                    : initials,
-              ),
+              padding: layered.padding(direction) ?? EdgeInsets.all(ring),
+              child: outer == null
+                  ? ClipOval(child: picture ?? initials)
+                  : ClipRRect(
+                      clipper: applianceWindowClip(
+                        outer,
+                        side / 2 - ring,
+                        inset: ring,
+                        direction: direction,
+                      ),
+                      child: picture ?? initials,
+                    ),
             ),
           ),
         ),
@@ -138,6 +142,13 @@ class ApplianceAvatar extends StatelessWidget {
       ..add(StringProperty('name', name))
       ..add(DoubleProperty('size', size, defaultValue: 40));
   }
+
+  // The picture: [image]'s; null, none.
+  Widget? _shown(Widget initials) {
+    final picture = image;
+    if (picture != null) return _picture(picture, initials);
+    return null;
+  }
 }
 
 /// An avatar group: portholes overlapping in a row, each ringed in the
@@ -151,7 +162,6 @@ class ApplianceAvatarGroup extends StatelessWidget {
   const ApplianceAvatarGroup({
     super.key,
     required this.names,
-    this.slotIds = const {},
     this.max = 4,
     this.size = 32,
     this.style,
@@ -160,9 +170,6 @@ class ApplianceAvatarGroup extends StatelessWidget {
   /// Whose, in order.
   final List<String> names;
 
-  /// Their pictures' media slots, by name.
-  final Map<String, String> slotIds;
-
   /// The most portholes, the last counting the rest.
   final int max;
 
@@ -170,6 +177,10 @@ class ApplianceAvatarGroup extends StatelessWidget {
   final double size;
 
   /// Its style, over [ApplianceThemeData.avatarStyle]: fill (the overflow badge).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -183,14 +194,38 @@ class ApplianceAvatarGroup extends StatelessWidget {
     final over = names.length > max;
     final shown = over ? names.take(max - 1).toList() : names;
     final rest = names.length - shown.length;
+    // The style's fill is the rings'; the rest is the portholes', over
+    // [ApplianceThemeData.avatarStyle].
+    final members = RawStyle(
+      side: style?.side,
+      shape: style?.shape,
+      borderRadius: style?.borderRadius,
+      corners: style?.corners,
+      padding: style?.padding,
+      minimumSize: style?.minimumSize,
+      maximumSize: style?.maximumSize,
+      fixedSize: style?.fixedSize,
+      textStyle: style?.textStyle,
+      depth: style?.depth,
+      shadows: style?.shadows,
+    );
+    final member = RawStyleOf([members, theme.avatarStyle], const {});
+    final size = member.squareOf(this.size);
+    final direction = Directionality.of(context);
     final step = size * 0.7;
     final count = shown.length + (over ? 1 : 0);
+    // A ring the porthole's outline, a hairline wider.
+    final outer = applianceOuterCorners(theme, member, size / 2, direction);
     Widget ringed(Widget child) => Container(
       padding: const EdgeInsets.all(ApplianceSpacing.nudge),
-      decoration: BoxDecoration(
-        color: look.fill ?? c.face,
-        shape: BoxShape.circle,
-      ),
+      decoration: outer == null
+          ? BoxDecoration(color: look.fill ?? c.face, shape: BoxShape.circle)
+          : ShapeDecoration(
+              color: look.fill ?? c.face,
+              shape: ApplianceCornerShape(
+                applianceNestedCorners(outer, inset: -ApplianceSpacing.nudge),
+              ),
+            ),
       child: child,
     );
     return Semantics(
@@ -205,11 +240,7 @@ class ApplianceAvatarGroup extends StatelessWidget {
                 PositionedDirectional(
                   start: step * i,
                   child: ringed(
-                    ApplianceAvatar(
-                      name: name,
-                      slotId: slotIds[name],
-                      size: size,
-                    ),
+                    ApplianceAvatar(name: name, size: size, style: members),
                   ),
                 ),
               if (over)
@@ -219,12 +250,12 @@ class ApplianceAvatarGroup extends StatelessWidget {
                     SizedBox.square(
                       dimension: size,
                       child: ApplianceSurface(
-                        face: ApplianceFace.key(c, circle: true),
+                        face: member.on(ApplianceFace.key(c, circle: true)),
                         child: Center(
                           child: Text(
                             '+$rest',
-                            style: theme.textTheme.legend.copyWith(
-                              color: c.print,
+                            style: member.text(
+                              theme.textTheme.legend.copyWith(color: c.print),
                             ),
                           ),
                         ),
@@ -268,7 +299,7 @@ enum ApplianceTagTone {
 /// on it. It only shows (a chip is the one you press).
 ///
 /// ```dart
-/// const ApplianceTag('In stock', tone: ApplianceTagTone.ready)
+/// const ApplianceTag(Text('In stock'), tone: ApplianceTagTone.ready)
 /// ```
 class ApplianceTag extends StatelessWidget {
   /// A tag reading [label].
@@ -279,13 +310,19 @@ class ApplianceTag extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
-  final String label;
+  /// Its words: a [Text] printed as a legend, in capitals (said as written),
+  /// or any widget as given.
+  final Widget label;
 
   /// What it says about its subject.
   final ApplianceTagTone tone;
 
   /// Its style, over [ApplianceThemeData.tagStyle].
+  ///
+  /// `depth` doesn't apply: a tag is printed flat on the panel.
+  ///
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -301,10 +338,14 @@ class ApplianceTag extends StatelessWidget {
     };
     // Said as written: printed capitals would be spelt out letter by
     // letter. Short of room, the words end in an ellipsis.
+    final words = applianceWordsOf(label);
+    final rule = layered.side ?? BorderSide(color: c.hairline);
     return Semantics(
-      label: label,
+      label: words,
       child: ExcludeSemantics(
+        excluding: words != null,
         child: Container(
+          constraints: layered.sizeConstraints,
           padding:
               layered.padding(Directionality.of(context)) ??
               const EdgeInsets.symmetric(
@@ -322,14 +363,13 @@ class ApplianceTag extends StatelessWidget {
             null => BoxDecoration(
               color: layered.fill ?? c.well,
               borderRadius: BorderRadius.circular(theme.radiusSmallKey / 2),
-              border: Border.all(color: c.hairline),
+              border: Border.fromBorderSide(rule),
+              boxShadow: layered.shadows,
             ),
             final radii => ShapeDecoration(
               color: layered.fill ?? c.well,
-              shape: ApplianceCornerShape(
-                radii,
-                side: BorderSide(color: c.hairline),
-              ),
+              shape: ApplianceCornerShape(radii, side: rule),
+              shadows: layered.shadows,
             ),
           },
           child: Row(
@@ -345,13 +385,17 @@ class ApplianceTag extends StatelessWidget {
                 const SizedBox(width: ApplianceSpacing.tight),
               ],
               Flexible(
-                child: Text(
-                  label.toUpperCase(),
+                child: applianceSlot(
+                  label,
+                  layered.text(theme.textTheme.legend.copyWith(color: ink)),
+                  (words, style) => Text(
+                    words.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: style,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: layered.text(
-                    theme.textTheme.legend.copyWith(color: ink),
-                  ),
                 ),
               ),
             ],
@@ -365,7 +409,7 @@ class ApplianceTag extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(EnumProperty<ApplianceTagTone>('tone', tone));
   }
 }
@@ -373,34 +417,26 @@ class ApplianceTag extends StatelessWidget {
 /// An image in a frame, with a placeholder until it loads.
 ///
 /// A picture behind a window: sunk in the panel with a thin frame, the
-/// picture ([image], or its media slot's) filling it; until it comes, the
+/// picture ([image]) filling it; until it comes, the
 /// window's floor and [placeholder] (a glyph) stand in.
 ///
 /// ```dart
-/// const ApplianceMedia(slotId: 'kettle', semanticLabel: 'A cream kettle', aspectRatio: 4 / 3)
+/// const ApplianceMedia(image: AssetImage('assets/kettle.jpg'), semanticLabel: 'A cream kettle', aspectRatio: 4 / 3, placeholder: Icon(LucideIcons.cookingPot))
 /// ```
 class ApplianceMedia extends StatelessWidget {
-  /// A window on [image], or on [slotId]'s picture.
+  /// A window on [image].
   const ApplianceMedia({
     super.key,
     this.image,
-    this.slotId,
     required this.semanticLabel,
     this.aspectRatio = 16 / 9,
     this.placeholder,
     this.style,
-  }) : assert(
-         image != null || slotId != null,
-         'ApplianceMedia needs an image or a slotId.',
-       );
+  });
 
-  /// The picture (a `NetworkImage`, an `AssetImage`); over [slotId] when
-  /// both are given.
+  /// The picture (a `NetworkImage`, an `AssetImage`); null, the window's
+  /// floor and [placeholder] stand alone.
   final ImageProvider? image;
-
-  /// The picture's media slot (`assets/media/<slotId>.jpg`), when there is
-  /// no [image].
-  final String? slotId;
 
   /// What it shows, for a screen reader.
   final String semanticLabel;
@@ -414,6 +450,11 @@ class ApplianceMedia extends StatelessWidget {
   /// Its style, over [ApplianceThemeData.panelStyle]: fill (the well), and
   /// corners or shape (the well's; the picture follows them, a window's
   /// inset in).
+  ///
+  /// `textStyle` doesn't apply: it shows a picture, no words.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `iconSize`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -436,7 +477,10 @@ class ApplianceMedia extends StatelessWidget {
       color: c.trough,
       child: Center(
         child: IconTheme.merge(
-          data: IconThemeData(size: 32, color: c.printDisabled),
+          data: IconThemeData(
+            size: look.iconSize ?? 32,
+            color: c.printDisabled,
+          ),
           child: placeholder ?? const SizedBox.shrink(),
         ),
       ),
@@ -448,13 +492,19 @@ class ApplianceMedia extends StatelessWidget {
         child: AspectRatio(
           aspectRatio: aspectRatio,
           child: ApplianceSurface(
-            face: ApplianceFace.well(
-              c,
-              fill: look.fill ?? c.trough,
-              radius: theme.radiusWell,
-            ).copyWith(borderRadius: outer),
+            face: look
+                .rimOn(
+                  ApplianceFace.well(
+                    c,
+                    fill: look.fill ?? c.trough,
+                    radius: theme.radiusWell,
+                  ),
+                )
+                .copyWith(borderRadius: outer),
             child: Padding(
-              padding: const EdgeInsets.all(ApplianceMetrics.windowInset),
+              padding:
+                  look.padding(direction) ??
+                  const EdgeInsets.all(ApplianceMetrics.windowInset),
               // The picture's clip stands concentric with the well's corners,
               // a window's inset in.
               child: ClipRRect(
@@ -465,15 +515,20 @@ class ApplianceMedia extends StatelessWidget {
                   inset: ApplianceMetrics.windowInset,
                   direction: direction,
                 ),
-                child: image != null
-                    ? _picture(image!, floor)
-                    : MediaSlotImage(slotId: slotId!, fallback: floor),
+                child: _window(floor),
               ),
             ),
           ),
         ),
       ),
     );
+  }
+
+  // The picture in the window: [image]'s, else the floor.
+  Widget _window(Widget floor) {
+    final picture = image;
+    if (picture != null) return _picture(picture, floor);
+    return floor;
   }
 
   @override
@@ -483,7 +538,6 @@ class ApplianceMedia extends StatelessWidget {
       ..add(
         DiagnosticsProperty<ImageProvider>('image', image, defaultValue: null),
       )
-      ..add(StringProperty('slotId', slotId, defaultValue: null))
       ..add(DoubleProperty('aspectRatio', aspectRatio));
   }
 }
@@ -493,7 +547,7 @@ class ApplianceMedia extends StatelessWidget {
 /// there.
 ///
 /// ```dart
-/// ApplianceEmptyState(title: 'Your basket is empty', message: 'Things you add stand here until you check out.')
+/// ApplianceEmptyState(title: const Text('Your basket is empty'), message: const Text('Things you add stand here until you check out.'))
 /// ```
 class ApplianceEmptyState extends StatelessWidget {
   /// An empty state headed [title].
@@ -506,11 +560,12 @@ class ApplianceEmptyState extends StatelessWidget {
     this.style,
   });
 
-  /// The heading.
-  final String title;
+  /// The heading: a [Text] in Appliance's heading face, or any widget as
+  /// given.
+  final Widget title;
 
   /// What goes here.
-  final String? message;
+  final Widget? message;
 
   /// The key that puts something here.
   final Widget? action;
@@ -519,6 +574,10 @@ class ApplianceEmptyState extends StatelessWidget {
   final String reading;
 
   /// Its style, over [ApplianceThemeData.displayStyle]: fill (the window), foreground and textStyle (the title).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -536,7 +595,7 @@ class ApplianceEmptyState extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('title', title));
+    properties.add(DiagnosticsProperty<Widget>('title', title));
   }
 }
 
@@ -557,6 +616,12 @@ class ApplianceDescriptionList extends StatelessWidget {
   final List<(String term, String value)> items;
 
   /// Its style, over [ApplianceThemeData.listTileStyle]: foreground, textStyle (values).
+  ///
+  /// `shape`, `borderRadius` and `corners` don't apply: the list has no face,
+  /// only rules between its rows.
+  ///
+  /// Reads only `foreground`, `side`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final ApplianceStyle? style;
 
   @override
@@ -571,18 +636,23 @@ class ApplianceDescriptionList extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final wide = box.maxWidth >= 480;
+        final rule = look.side ?? BorderSide(color: c.hairline);
+        final valueStyle = look
+            .text(t.body)
+            .copyWith(color: look.foreground ?? c.print);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final (i, (term, value)) in items.indexed)
               Container(
-                padding: const EdgeInsets.symmetric(
-                  vertical: ApplianceSpacing.medium,
-                ),
+                constraints: look.sizeConstraints,
+                padding:
+                    look.padding(Directionality.of(context)) ??
+                    const EdgeInsets.symmetric(
+                      vertical: ApplianceSpacing.medium,
+                    ),
                 decoration: BoxDecoration(
-                  border: i == items.length - 1
-                      ? null
-                      : Border(bottom: BorderSide(color: c.hairline)),
+                  border: i == items.length - 1 ? null : Border(bottom: rule),
                 ),
                 child: MergeSemantics(
                   child: Flex(
@@ -601,19 +671,9 @@ class ApplianceDescriptionList extends StatelessWidget {
                       ),
                       if (!wide) const SizedBox(height: ApplianceSpacing.nudge),
                       if (wide)
-                        Expanded(
-                          child: Text(
-                            value,
-                            style: t.body.copyWith(color: c.print),
-                          ),
-                        )
+                        Expanded(child: Text(value, style: valueStyle))
                       else
-                        Text(
-                          value,
-                          style: look
-                              .text(t.body)
-                              .copyWith(color: look.foreground ?? c.print),
-                        ),
+                        Text(value, style: valueStyle),
                     ],
                   ),
                 ),

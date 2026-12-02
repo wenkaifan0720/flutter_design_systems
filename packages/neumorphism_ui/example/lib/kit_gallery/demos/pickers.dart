@@ -1,7 +1,6 @@
 /// Calendar and clock values, inline and raised in the look's own sheets.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import '../kit.dart';
@@ -25,19 +24,19 @@ Widget kitPickersDemo(Brightness brightness) => kitScreen(
             runSpacing: 12,
             children: [
               NeumorphicButton(
-                'Choose a date',
                 onPressed: () => showNeumorphicDatePicker(
                   context,
                   value: DateTime(2026, 11, 6),
                   currentDate: kitPickerToday,
                 ),
+                child: Text('Choose a date'),
               ),
               NeumorphicButton(
-                'Choose a time',
                 onPressed: () => showNeumorphicTimePicker(
                   context,
                   value: const NeumorphicTime(9, 30),
                 ),
+                child: Text('Choose a time'),
               ),
             ],
           ),

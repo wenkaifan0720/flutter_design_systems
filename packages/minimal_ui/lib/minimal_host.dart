@@ -4,8 +4,6 @@
 /// `package:minimal_ui/minimal_ui.dart` does not need this library; the look's own chrome, example and tests import it
 /// beside that one.
 ///
-/// Outside semver: this library may change in any version, a patch included; the CHANGELOG says how to move.
-///
 /// {@canonicalFor chrome_metrics}
 /// {@canonicalFor chrome_metrics.MinimalChromeMetrics}
 /// {@canonicalFor hit_target}
@@ -14,9 +12,6 @@
 /// {@canonicalFor media_slots.MinimalMediaImage}
 /// {@canonicalFor media_slots.MinimalMediaReference}
 /// {@canonicalFor media_slots.MinimalMediaSource}
-/// {@canonicalFor pages}
-/// {@canonicalFor pages.MinimalPage}
-/// {@canonicalFor pages.MinimalSheetPage}
 /// {@canonicalFor preview}
 /// {@canonicalFor preview.MinimalPresentation}
 /// {@canonicalFor preview.MinimalPreview}
@@ -27,9 +22,6 @@
 /// {@canonicalFor ground}
 /// {@canonicalFor ground.MinimalGround}
 /// {@canonicalFor ground.MinimalGroundScope}
-/// {@canonicalFor inventory}
-/// {@canonicalFor inventory.MinimalInventoryGallery}
-/// {@canonicalFor inventory.minimalInventory}
 library;
 
 export 'package:ui_core/host.dart';
@@ -37,9 +29,7 @@ export 'package:ui_core/host.dart';
 export 'src/minimal/chrome_metrics.dart';
 export 'src/minimal/components/hit_target.dart';
 export 'src/minimal/components/media_slots.dart';
-export 'src/minimal/components/pages.dart';
 export 'src/minimal/components/preview.dart';
 export 'src/minimal/components/route_chrome.dart';
 export 'src/minimal/components/shell_frame.dart';
 export 'src/minimal/ground.dart';
-export 'src/minimal/inventory.dart';

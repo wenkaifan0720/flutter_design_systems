@@ -5,17 +5,17 @@ import 'package:ui_core/ui_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/host.dart';
 
-import 'glyphs.dart';
 import 'host.dart';
 import 'nav.dart';
+import 'parts/style_guard.dart';
 
 import 'balloons.dart';
 import 'controls.dart';
 import 'component_themes.dart';
 import 'frames.dart';
-import 'internal/footer_clear.dart';
-import 'internal/nav_faces.dart';
-import 'internal/geometry.dart';
+import 'parts/footer_clear.dart';
+import 'parts/nav_faces.dart';
+import 'parts/geometry.dart';
 import 'layout.dart';
 import 'people.dart';
 import 'print.dart';
@@ -23,9 +23,14 @@ import 'signatures/empty.dart';
 import 'theme.dart';
 import 'localizations.dart';
 import 'press.dart';
-import 'internal/cap_label.dart';
-import 'internal/lettering.dart' show comicDisplayFor;
+import 'parts/cap_label.dart';
+import 'parts/glyph_slot.dart';
+import 'parts/lettering.dart' show comicDisplayFor;
+import 'parts/content.dart';
 import 'knobs.dart' show ComicSpace;
+import 'parts/glyph.dart';
+
+import 'parts/corners.dart';
 
 class _NavTap extends StatelessWidget {
   const _NavTap({
@@ -63,26 +68,34 @@ class _NavTap extends StatelessWidget {
 /// ```
 class ComicLogo extends StatelessWidget {
   /// Creates a [ComicLogo].
-  const ComicLogo(this.name, {super.key});
+  const ComicLogo(this.name, {super.key, this.style});
+
+  /// This part's style, over [ComicComponentThemes.captionStyle]: fill (the plate the name is lettered on).
+  ///
+  /// Reads only `fill` and `padding`.
+  final ComicStyle? style;
 
   /// The displayed name of this record or person.
   final String name;
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.captionStyle], const {});
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        ComicSpace.fine,
-        ComicSpace.fine,
-        ComicSpace.close,
-        ComicSpace.tight,
-      ),
+      padding:
+          look.padding(Directionality.of(context)) ??
+          const EdgeInsetsDirectional.fromSTEB(
+            ComicSpace.fine,
+            ComicSpace.fine,
+            ComicSpace.close,
+            ComicSpace.tight,
+          ),
       child: ComicLettering(
         name,
         size: t.desk ? 46 : 34,
         lineHeight: 1,
         tracking: .04,
-        fill: t.colors.caption,
+        fill: look.fill ?? t.colors.caption,
         style: ComicLetteringStyle.logo,
       ),
     );
@@ -91,6 +104,9 @@ class ComicLogo extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null),
+    );
     properties.add(StringProperty('name', name));
   }
 }
@@ -105,11 +121,21 @@ class ComicGroupChip extends StatelessWidget {
   const ComicGroupChip(
     this.name, {
     super.key,
+    this.style,
     this.people = const [],
     this.onPressed,
     this.focusNode,
     this.autofocus = false,
   });
+
+  /// This group chip's style, over [ComicComponentThemes.chipStyle]: text style and foreground (its name and mark).
+  ///
+  /// `side` doesn't apply: the chip has no rim; its press and focus take its shape.
+  ///
+  /// Reads only `foreground`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// `tapTargetSize`.
+  final ComicStyle? style;
 
   /// The displayed name of this record or person.
   final String name;
@@ -133,38 +159,56 @@ class ComicGroupChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
-    return ComicPressable(
-      focusNode: focusNode,
-      autofocus: autofocus,
-      onPressed: onPressed,
-      semanticLabel: name,
-      button: onPressed != null,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (people.isNotEmpty) ...[
-            ComicPeople(people, overlap: true, max: 3),
-            const SizedBox(width: ComicSpace.close),
-          ],
-          Flexible(
-            child: CapLabel(
-              child: Text(
-                name.toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: t.type.letter(
-                  t.desk ? 24 : 20,
-                  lineHeight: 1,
-                  tracking: .05,
+    final look = comicStyleOf([style, t.components.chipStyle], const {});
+    return comicSized(
+      look,
+      ComicPressable(
+        look: look,
+        // An app's outline shapes the chip's press and focus; Comic's own otherwise.
+        outline: comicGivesOutline(look)
+            ? WidgetStatePropertyAll(
+                comicShapeOr(look, t.shapes.small, t, RawCorner.small),
+              )
+            : null,
+        focusNode: focusNode,
+        autofocus: autofocus,
+        onPressed: onPressed,
+        semanticLabel: name,
+        button: onPressed != null,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (people.isNotEmpty) ...[
+              ComicPeople(people, overlap: true, max: 3),
+              const SizedBox(width: ComicSpace.close),
+            ],
+            Flexible(
+              child: ComicCapLabel(
+                child: Text(
+                  name.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: comicWordsStyle(
+                    t.type.letter(
+                      t.desk ? 24 : 20,
+                      lineHeight: 1,
+                      tracking: .05,
+                    ),
+                    look,
+                  ),
                 ),
               ),
             ),
-          ),
-          if (onPressed != null) ...[
-            const SizedBox(width: ComicSpace.close),
-            Icon(ComicGlyphs.chevronDown, size: 18, color: t.colors.text),
+            if (onPressed != null) ...[
+              const SizedBox(width: ComicSpace.close),
+              ComicGlyph(
+                RawGlyph.dropdown,
+                size: 18,
+                color: look.foreground ?? t.colors.text,
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -173,6 +217,7 @@ class ComicGroupChip extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('name', name))
       ..add(
         IterableProperty<ComicPerson>('people', people, defaultValue: const []),
@@ -213,17 +258,26 @@ class _NavLink extends StatelessWidget {
 /// their tabs, their keys and their selected state; the bar alone is a row of buttons for a frame of the app's own.
 ///
 /// ```dart
-/// ComicNavigationBar(destinations: const [ComicNavItem(label: 'Home', short: 'Home', icon: ComicGlyphs.house)], selectedIndex: 0, onDestinationSelected: select)
+/// ComicNavigationBar(destinations: const [ComicNavItem(label: 'Home', short: 'Home', icon: Icon(ComicGlyphs.house))], selectedIndex: 0, onDestinationSelected: select)
 /// ```
 class ComicNavigationBar extends StatelessWidget {
   /// Creates a [ComicNavigationBar].
   const ComicNavigationBar({
     super.key,
+    this.style,
     required this.destinations,
     this.selectedIndex = 0,
     this.onDestinationSelected,
     this.action,
   });
+
+  /// This navigation bar's style, over [ComicComponentThemes.navigationBarStyle]: fill (the bar), side or edge (its top rule), padding.
+  ///
+  /// `depth` doesn't apply: a bar stands flat in the page, with no plate to scale.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `shadows`.
+  final ComicStyle? style;
 
   /// Items displayed in their supplied order.
   final List<ComicNavItem> destinations;
@@ -241,6 +295,10 @@ class ComicNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
     final c = t.colors;
+    final look = comicStyleOf([
+      style,
+      t.components.navigationBarStyle,
+    ], const {});
     final bottom = MediaQuery.paddingOf(context).bottom;
     Widget word(String w, Color ink) => comicTabWord(t, w, ink);
     Widget tab(int i) {
@@ -258,33 +316,46 @@ class ComicNavigationBar extends StatelessWidget {
       );
     }
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.card,
-        border: Border(
-          top: BorderSide(color: c.nightLine, width: t.rim(3)),
+    return comicSized(
+      look,
+      DecoratedBox(
+        decoration: comicBarDecoration(
+          look,
+          t,
+          BoxDecoration(
+            color: look.fill ?? c.card,
+            border: Border(
+              top:
+                  look.side ??
+                  BorderSide(color: look.edge ?? c.nightLine, width: t.rim(3)),
+            ),
+          ),
         ),
-      ),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          ComicSpace.close,
-          ComicSpace.close,
-          ComicSpace.close,
-          10 + bottom,
-        ),
-        child: Row(
-          crossAxisAlignment: action == null
-              ? CrossAxisAlignment.start
-              : CrossAxisAlignment.end,
-          children: [
-            for (var i = 0; i <= destinations.length; i++) ...[
-              if (action != null && i == (destinations.length + 1) ~/ 2)
-                Expanded(
-                  child: _TabAct(action: action!, word: word),
-                ),
-              if (i < destinations.length) tab(i),
+        child: Padding(
+          padding:
+              look
+                  .padding(Directionality.of(context))
+                  ?.add(EdgeInsets.only(bottom: bottom)) ??
+              EdgeInsets.fromLTRB(
+                ComicSpace.close,
+                ComicSpace.close,
+                ComicSpace.close,
+                10 + bottom,
+              ),
+          child: Row(
+            crossAxisAlignment: action == null
+                ? CrossAxisAlignment.start
+                : CrossAxisAlignment.end,
+            children: [
+              for (var i = 0; i <= destinations.length; i++) ...[
+                if (action != null && i == (destinations.length + 1) ~/ 2)
+                  Expanded(
+                    child: _TabAct(action: action!, word: word),
+                  ),
+                if (i < destinations.length) tab(i),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -294,6 +365,7 @@ class ComicNavigationBar extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IterableProperty<ComicNavItem>('destinations', destinations))
       ..add(IntProperty('selectedIndex', selectedIndex, defaultValue: 0))
       ..add(
@@ -348,7 +420,7 @@ class _TabAct extends StatelessWidget {
                     side: BorderSide(color: c.nightLine, width: t.rim(3)),
                   ),
                 ),
-                child: Icon(
+                child: ComicGlyphSlot(
                   action.icon,
                   size: 23,
                   color: action.accent
@@ -359,9 +431,9 @@ class _TabAct extends StatelessWidget {
                 ),
               ),
             ),
-            if (action.label.isNotEmpty) ...[
+            if (action.label.isNotEmpty || action.labelWidget != null) ...[
               const SizedBox(height: ComicSpace.nib),
-              word(action.label, c.text),
+              comicTabWord(t, action.label, c.text, action.labelWidget),
             ],
           ],
         ),
@@ -370,16 +442,21 @@ class _TabAct extends StatelessWidget {
   }
 }
 
+// ui_core's shell names a place by its label and asks Comic's faces to draw it: the place's own icon widget, so the
+// shell's glyph slot carries a blank.
+const Widget _drawnByThePlace = SizedBox.shrink();
+
 /// The app's one act beside its places (add, write, capture): a key in the act's colour in the middle of the phone's tab
 /// bar, at the rail's head, and a button at the masthead's end on a desktop. [accent] fills it with the act's colour; off, it is a plain square.
 ///
 /// ```dart
-/// ComicAppAction(icon: ComicGlyphs.plus, label: 'Add', onPressed: add)
+/// ComicAppAction(icon: Icon(ComicGlyphs.plus), label: 'Add', onPressed: add)
 /// ```
 @immutable
 class ComicAppAction with Diagnosticable {
   /// An act wearing [icon], called [label].
   const ComicAppAction({
+    this.labelWidget,
     required this.icon,
     required this.label,
     required this.onPressed,
@@ -387,8 +464,11 @@ class ComicAppAction with Diagnosticable {
     this.key,
   });
 
+  /// The label as a widget, drawn in its place: a [Text] is lettered as the string is; any other widget is laid out as given. The string stays what a screen reader, type-ahead and search read.
+  final Widget? labelWidget;
+
   /// Its glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// Its words: under it in the tab bar, beside its glyph on a desktop, and its name to a screen reader.
   final String label;
@@ -406,7 +486,7 @@ class ComicAppAction with Diagnosticable {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(StringProperty('label', label))
       ..add(
         FlagProperty(
@@ -433,7 +513,7 @@ class ComicAppAction with Diagnosticable {
 /// hides its tab bar.
 ///
 /// ```dart
-/// ComicAppShell.branches(destinations: const [ComicNavItem(label: 'Home', short: 'Home', icon: ComicGlyphs.house), ComicNavItem(label: 'Alerts', short: 'Alerts', icon: ComicGlyphs.bell)], selectedIndex: place, onDestinationSelected: (index) => setState(() => place = index), branches: [(context) => const Text('Home'), (context) => const Text('Alerts')])
+/// ComicAppShell.branches(destinations: const [ComicNavItem(label: 'Home', short: 'Home', icon: Icon(ComicGlyphs.house)), ComicNavItem(label: 'Alerts', short: 'Alerts', icon: Icon(ComicGlyphs.bell))], selectedIndex: place, onDestinationSelected: (index) => setState(() => place = index), branches: [(context) => const Text('Home'), (context) => const Text('Alerts')])
 /// ```
 class ComicAppShell extends StatefulWidget {
   /// The app's places round its own [body].
@@ -526,7 +606,8 @@ class ComicAppShell extends StatefulWidget {
       for (final d in destinations)
         RawNavigationDestination(
           label: d.badgeLabel == null ? d.label : '${d.label}, ${d.badgeLabel}',
-          icon: d.icon,
+          icon: _drawnByThePlace,
+          data: d,
         ),
     ];
     Widget destination(
@@ -833,7 +914,7 @@ class _ShellMasthead extends StatelessWidget {
                       ),
                     ),
                     if (act != null) ...[
-                      const SizedBox(width: 18),
+                      const SizedBox(width: ComicSpace.gap),
                       _ShellAct(action: act),
                     ],
                   ],
@@ -924,42 +1005,19 @@ class _ShellSide extends StatelessWidget {
   }
 }
 
-// --- What the generator's routes, previews and page stubs stand on. ---
-
-/// A tab with an icon, a label and an optional key for its tap target.
-///
-/// ```dart
-/// ComicTab(ComicGlyphs.house, 'Home', ValueKey('open-home'))
-/// ```
-@immutable
-class ComicTab {
-  /// Creates a [ComicTab].
-  const ComicTab(this.icon, this.label, [this.key]);
-
-  /// The optional glyph beside the words.
-  final IconData icon;
-
-  /// {@template comic.label}
-  /// The words drawn for it, which a screen reader reads as they are.
-  /// {@endtemplate}
-  final String label;
-
-  /// The key attached to the item's interactive target.
-  final Key? key;
-}
-
 /// A page: the top bar, then the page's column on newsprint with its gutter. It holds the screen's one burst (see
 /// `ComicBurst`). [body] is usually `ComicSections(children: [...])`. A place's first page under `ComicAppShell` gives its
 /// `ComicAppBar(title: ...)` too: a phone letters it in the bar, a desktop sets it at the head of the column under the
 /// masthead.
 ///
 /// ```dart
-/// ComicScaffold(topBar: ComicAppBar(title: 'Your stay'), body: ComicSections(children: [ComicTier(children: [a, b])]))
+/// ComicScaffold(topBar: ComicAppBar(title: Text('Your stay')), body: ComicSections(children: [ComicTier(children: [a, b])]))
 /// ```
 class ComicScaffold extends StatelessWidget {
   /// Creates a [ComicScaffold].
   const ComicScaffold({
     super.key,
+    this.style,
     required this.body,
     this.topBar,
     this.footer,
@@ -968,6 +1026,14 @@ class ComicScaffold extends StatelessWidget {
     this.maxWidth = readableWidth,
     this.scrollController,
   });
+
+  /// This scaffold's style, over [ComicComponentThemes.scaffoldStyle]: fill (the page's ground), padding (the page's inset), side or edge (the footer's rule).
+  ///
+  /// `depth` doesn't apply: its footer band stands flat in the page, with no plate to scale.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `shadows`.
+  final ComicStyle? style;
 
   /// The widest a page's content stands on a desktop: [maxWidth]'s default, a column that reads, from a list to a
   /// form.
@@ -1000,21 +1066,26 @@ class ComicScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
     final c = t.colors;
+    final look = comicStyleOf([style, t.components.scaffoldStyle], const {});
     final chrome = ComicChromeScope.maybeOf(context);
-    final sheet = RoutePresentation.of(context) == RoutePresentation.sheet;
-    final inset = t.desk
-        ? const EdgeInsets.fromLTRB(
-            ComicSpace.tier,
-            ComicSpace.room,
-            ComicSpace.tier,
-            ComicSpace.spread + ComicSpace.gap,
-          )
-        : const EdgeInsets.fromLTRB(
-            ComicSpace.near,
-            ComicSpace.near,
-            ComicSpace.near,
-            ComicSpace.room,
-          );
+    final sheet =
+        RawRoutePresentation.of(context) == RawRoutePresentation.sheet;
+    final ground = look.fill ?? (sheet ? c.card : c.background);
+    final inset =
+        look.padding(Directionality.of(context)) ??
+        (t.desk
+            ? const EdgeInsets.fromLTRB(
+                ComicSpace.tier,
+                ComicSpace.room,
+                ComicSpace.tier,
+                ComicSpace.spread + ComicSpace.gap,
+              )
+            : const EdgeInsets.fromLTRB(
+                ComicSpace.near,
+                ComicSpace.near,
+                ComicSpace.near,
+                ComicSpace.room,
+              ));
     final bar =
         topBar ?? (chrome != null && !sheet ? const ComicAppBar() : null);
     final bar0 = topBar;
@@ -1037,18 +1108,25 @@ class ComicScaffold extends StatelessWidget {
         : head.leading ?? ComicAppBar.autoLeading(context);
     final Widget? heading = title == null
         ? null
-        : Text(
-            title.toUpperCase(),
-            style: comicDisplayFor(title, t.type.section),
+        : comicText(
+            title,
+            comicDisplayFor(comicWordsOf(title) ?? '', t.type.section),
+            transform: _upper,
           );
     final Widget? headRow =
         head == null || (exit == null && head.actions.isEmpty)
         ? heading
         : Row(
             children: [
-              if (exit != null) ...[exit, const SizedBox(width: 18)],
+              if (exit != null) ...[
+                exit,
+                const SizedBox(width: ComicSpace.gap),
+              ],
               Expanded(child: heading ?? const SizedBox.shrink()),
-              for (final a in head.actions) ...[const SizedBox(width: 18), a],
+              for (final a in head.actions) ...[
+                const SizedBox(width: ComicSpace.gap),
+                a,
+              ],
             ],
           );
     final inner = headRow == null
@@ -1087,68 +1165,77 @@ class ComicScaffold extends StatelessWidget {
         : column;
     // Halftone belongs to editorial art. A form or settings page needs a quiet
     // ground so its fields, status and focus are the visual hierarchy.
-    final page = ColoredBox(
-      color: sheet ? c.card : c.background,
-      child: content,
-    );
+    final page = ColoredBox(color: ground, child: content);
     // A snack bar raised from the page stands above its footer.
-    return _FooterHost(
-      builder: (footerKey) => ComicBurstLedger(
-        child: ColoredBox(
-          color: sheet ? c.card : c.background,
-          child: Column(
-            mainAxisSize: sheet ? MainAxisSize.min : MainAxisSize.max,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (bar != null && head == null)
-                _PageMeasure(measure: measure, child: bar),
-              sheet ? Flexible(child: page) : Expanded(child: page),
-              // The tab bar draws its own rule and keeps clear of the home indicator: it stands bare. The app's toasts
-              // stand above the footer.
-              if (footer is ComicNavigationBar)
-                RawToasterKeepClear(
-                  child: KeyedSubtree(key: footerKey, child: footer!),
-                )
-              else if (footer != null)
-                RawToasterKeepClear(
-                  child: DecoratedBox(
-                    key: footerKey,
-                    decoration: BoxDecoration(
-                      color: c.card,
-                      border: Border(
-                        top: BorderSide(color: c.nightLine, width: t.rim(3)),
-                      ),
-                    ),
-                    child: SafeArea(
-                      top: false,
-                      // On a desktop the act ends where the page's column ends.
-                      child: _OnMeasure(
-                        measure: sheet ? double.infinity : measure,
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: t.desk && !sheet
-                                ? ComicSpace.tier
-                                : ComicSpace.near,
-                            vertical: ComicSpace.near,
+    return comicSized(
+      look,
+      _FooterHost(
+        builder: (footerKey) => ComicBurstLedger(
+          child: ColoredBox(
+            color: ground,
+            child: Column(
+              mainAxisSize: sheet ? MainAxisSize.min : MainAxisSize.max,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (bar != null && head == null)
+                  _PageMeasure(measure: measure, child: bar),
+                sheet ? Flexible(child: page) : Expanded(child: page),
+                // The tab bar draws its own rule and keeps clear of the home indicator: it stands bare. The app's toasts
+                // stand above the footer.
+                if (footer is ComicNavigationBar)
+                  RawToasterKeepClear(
+                    child: KeyedSubtree(key: footerKey, child: footer!),
+                  )
+                else if (footer != null)
+                  RawToasterKeepClear(
+                    child: DecoratedBox(
+                      key: footerKey,
+                      decoration: comicBarDecoration(
+                        look,
+                        t,
+                        BoxDecoration(
+                          color: c.card,
+                          border: Border(
+                            top:
+                                look.side ??
+                                BorderSide(
+                                  color: look.edge ?? c.nightLine,
+                                  width: t.rim(3),
+                                ),
                           ),
-                          child: t.desk && !sheet
-                              ? Align(
-                                  alignment: AlignmentDirectional.centerEnd,
-                                  heightFactor: 1,
-                                  child: ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      maxWidth: 360,
+                        ),
+                      ),
+                      child: SafeArea(
+                        top: false,
+                        // On a desktop the act ends where the page's column ends.
+                        child: _OnMeasure(
+                          measure: sheet ? double.infinity : measure,
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: t.desk && !sheet
+                                  ? ComicSpace.tier
+                                  : ComicSpace.near,
+                              vertical: ComicSpace.near,
+                            ),
+                            child: t.desk && !sheet
+                                ? Align(
+                                    alignment: AlignmentDirectional.centerEnd,
+                                    heightFactor: 1,
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        maxWidth: 360,
+                                      ),
+                                      child: footer!,
                                     ),
-                                    child: footer!,
-                                  ),
-                                )
-                              : footer!,
+                                  )
+                                : footer!,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -1159,6 +1246,7 @@ class ComicScaffold extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(
         FlagProperty(
           'scroll',
@@ -1189,7 +1277,7 @@ class ComicScaffold extends StatelessWidget {
 /// A page's tiers and heads, one under another on the page's gutter: 16 on a desktop, 10 on a phone.
 ///
 /// ```dart
-/// ComicSections(children: [ComicTier(children: [a, b]), const ComicSectionHeader('Coming up'), ComicTier(children: [c, d, e])])
+/// ComicSections(children: [ComicTier(children: [a, b]), const ComicSectionHeader(Text('Coming up')), ComicTier(children: [c, d, e])])
 /// ```
 class ComicSections extends StatelessWidget {
   /// Creates a [ComicSections].
@@ -1213,12 +1301,22 @@ class ComicBackButton extends StatelessWidget {
   /// Creates a [ComicBackButton].
   const ComicBackButton({
     super.key,
+    this.style,
     this.close = false,
     this.onPressed,
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
   });
+
+  /// This back button's style, over [ComicComponentThemes.iconButtonStyle]: handed to its [ComicIconButton], which reads it over its part theme.
+  ///
+  /// `padding` doesn't apply: it is an icon button, its glyph on the middle of its square.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
+  final ComicStyle? style;
 
   /// Overrides the localized back or close label.
   final String? semanticLabel;
@@ -1237,13 +1335,11 @@ class ComicBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return ComicIconButton(
+      style: style,
       focusNode: focusNode,
       autofocus: autofocus,
-      close
-          ? ComicGlyphs.x
-          : (rtl ? ComicGlyphs.arrowRight : ComicGlyphs.arrowLeft),
+      ComicGlyph(close ? RawGlyph.close : RawGlyph.back),
       semanticLabel:
           semanticLabel ??
           (close
@@ -1260,6 +1356,7 @@ class ComicBackButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         FlagProperty(
@@ -1295,20 +1392,32 @@ class ComicBackButton extends StatelessWidget {
 /// `ComicGroupChip`.
 ///
 /// ```dart
-/// ComicAppBar(title: 'The plan', leading: ComicAppBar.autoLeading(context, key: const ValueKey('back')), actions: [ComicIconButton(ComicGlyphs.share2, semanticLabel: 'Share')])
+/// ComicAppBar(title: Text('The plan'), leading: ComicAppBar.autoLeading(context, key: const ValueKey('back')), actions: [ComicIconButton(Icon(ComicGlyphs.share2), semanticLabel: 'Share')])
 /// ```
 class ComicAppBar extends StatelessWidget {
   /// Creates a [ComicAppBar].
   const ComicAppBar({
     super.key,
+    this.style,
     this.title,
     this.leading,
     this.logo,
     this.actions = const [],
   });
 
+  /// This app bar's style, over [ComicComponentThemes.appBarStyle]: fill (the bar), side or edge (its foot rule), foreground and textStyle (the title), padding (the room at its ends).
+  ///
+  /// `depth` doesn't apply: a bar stands flat in the page, with no plate to scale.
+  ///
+  /// `iconSize` doesn't apply: its actions are icon buttons, each sized by its own style (`iconButtonStyle`).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `shadows`.
+  final ComicStyle? style;
+
   /// The primary heading.
-  final String? title;
+  final Widget? title;
 
   /// Content before the main words.
   final Widget? leading;
@@ -1321,11 +1430,11 @@ class ComicAppBar extends StatelessWidget {
 
   /// The route's own exit: the way back on a pushed page, the close on a sheet, nothing on a root.
   static Widget? autoLeading(BuildContext context, {Key? key}) {
-    final register = RoutePresentation.of(context);
-    if (register == RoutePresentation.root) return null;
+    final register = RawRoutePresentation.of(context);
+    if (register == RawRoutePresentation.root) return null;
     return ComicBackButton(
       key: key,
-      close: register == RoutePresentation.sheet,
+      close: register == RawRoutePresentation.sheet,
       onPressed: () => Navigator.of(context).maybePop(),
     );
   }
@@ -1334,8 +1443,10 @@ class ComicAppBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
     final c = t.colors;
+    final look = comicStyleOf([style, t.components.appBarStyle], const {});
     final chrome = ComicChromeScope.maybeOf(context);
-    final sheet = RoutePresentation.of(context) == RoutePresentation.sheet;
+    final sheet =
+        RawRoutePresentation.of(context) == RawRoutePresentation.sheet;
     final exit = leading ?? autoLeading(context);
     final gap = t.desk ? 18.0 : 10.0;
     // Under ComicAppShell on a desktop the shell's masthead carries the app's name, its places and its act: the page's
@@ -1350,15 +1461,19 @@ class ComicAppBar extends StatelessWidget {
     final Widget? who = logo != null
         ? logo!
         : showTitle
-        ? CapLabel(
-            child: Text(
-              title!.toUpperCase(),
+        ? ComicCapLabel(
+            child: comicText(
+              title!,
+              comicWordsStyle(
+                comicDisplayFor(
+                  (comicWordsOf(title) ?? ''),
+                  t.type.letter(t.desk ? 34 : 26, lineHeight: 1),
+                ),
+                look,
+              ),
+              transform: _upper,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: comicDisplayFor(
-                title!,
-                t.type.letter(t.desk ? 34 : 26, lineHeight: 1),
-              ),
             ),
           )
         : name.isNotEmpty
@@ -1372,78 +1487,95 @@ class ComicAppBar extends StatelessWidget {
     final action = shellAction == null
         ? null
         : ComicAppAction(
-            icon: shellAction.icon,
+            icon: Icon(shellAction.icon),
             label: shellAction.label ?? '',
             accent: shellAction.accent,
             key: shellAction.key,
             onPressed: () => shellAction.onPressed(context),
           );
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.card,
-        border: Border(
-          bottom: BorderSide(color: c.nightLine, width: t.rim(3)),
+    return comicSized(
+      look,
+      DecoratedBox(
+        decoration: comicBarDecoration(
+          look,
+          t,
+          BoxDecoration(
+            color: look.fill ?? c.card,
+            border: Border(
+              bottom:
+                  look.side ??
+                  BorderSide(color: look.edge ?? c.nightLine, width: t.rim(3)),
+            ),
+          ),
         ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: ComicSpace.nib),
-          child: SizedBox(
-            height: t.desk && !underMasthead ? 75 : 57,
-            // On a desktop the bar's words keep to the page's column, as the title at its head does.
-            // A bar that carries the app's name is the app's masthead: it spans the desktop's frame, as the shell's does.
-            child: _OnMeasure(
-              measure: !t.desk
-                  ? double.infinity
-                  : logo != null
-                  ? _pageMeasure
-                  : _PageMeasure.of(context),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: t.desk ? ComicSpace.tier : ComicSpace.near,
-                ),
-                child: Row(
-                  children: [
-                    if (exit != null) ...[exit, SizedBox(width: gap)],
-                    if (who != null)
-                      masthead || logo == null && !showTitle
-                          ? Flexible(flex: 0, child: who)
-                          : Expanded(
-                              child: Align(
-                                alignment: AlignmentDirectional.centerStart,
-                                child: who,
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: ComicSpace.nib),
+            child: SizedBox(
+              height: t.desk && !underMasthead ? 75 : 57,
+              // On a desktop the bar's words keep to the page's column, as the title at its head does.
+              // A bar that carries the app's name is the app's masthead: it spans the desktop's frame, as the shell's does.
+              child: _OnMeasure(
+                measure: !t.desk
+                    ? double.infinity
+                    : logo != null
+                    ? _pageMeasure
+                    : _PageMeasure.of(context),
+                child: Padding(
+                  padding:
+                      look.padding(Directionality.of(context)) ??
+                      EdgeInsets.symmetric(
+                        horizontal: t.desk ? ComicSpace.tier : ComicSpace.near,
+                      ),
+                  child: Row(
+                    children: [
+                      if (exit != null) ...[exit, SizedBox(width: gap)],
+                      if (who != null)
+                        masthead || logo == null && !showTitle
+                            ? Flexible(flex: 0, child: who)
+                            : Expanded(
+                                child: Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: who,
+                                ),
                               ),
-                            ),
-                    if (masthead) ...[
-                      const SizedBox(width: ComicSpace.tier + ComicSpace.tight),
-                      Expanded(
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
+                      if (masthead) ...[
+                        const SizedBox(
+                          width: ComicSpace.tier + ComicSpace.tight,
+                        ),
+                        Expanded(
+                          child: Align(
                             alignment: AlignmentDirectional.centerStart,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                for (var i = 0; i < chrome.nav.length; i++) ...[
-                                  if (i > 0)
-                                    const SizedBox(width: ComicSpace.close),
-                                  _NavLink(chrome.nav[i], i == chrome.active),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  for (
+                                    var i = 0;
+                                    i < chrome.nav.length;
+                                    i++
+                                  ) ...[
+                                    if (i > 0)
+                                      const SizedBox(width: ComicSpace.close),
+                                    _NavLink(chrome.nav[i], i == chrome.active),
+                                  ],
                                 ],
-                              ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ] else if (who == null || (logo == null && !showTitle))
-                      const Spacer(),
-                    if (action != null) ...[
-                      SizedBox(width: gap),
-                      _ShellAct(action: action),
+                      ] else if (who == null || (logo == null && !showTitle))
+                        const Spacer(),
+                      if (action != null) ...[
+                        SizedBox(width: gap),
+                        _ShellAct(action: action),
+                      ],
+                      for (final a in actions) ...[SizedBox(width: gap), a],
                     ],
-                    for (final a in actions) ...[SizedBox(width: gap), a],
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -1457,7 +1589,8 @@ class ComicAppBar extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('leading', leading, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('logo', logo, defaultValue: null));
   }
@@ -1473,11 +1606,11 @@ class _ShellAct extends StatelessWidget {
     // The accent action: the filled button with its words, or, with none, the icon button in its fill.
     return action.accent && label.isNotEmpty
         ? ComicButton.filled(
-            label,
             key: action.key,
             icon: action.icon,
             size: ComicButtonSize.small,
             onPressed: action.onPressed,
+            child: Text(label),
           )
         : ComicIconButton(
             action.icon,
@@ -1494,102 +1627,6 @@ class _ShellAct extends StatelessWidget {
   }
 }
 
-/// A plain one-line text field; [ComicTextField] is the same field with a label, help and an error.
-///
-/// ```dart
-/// ComicInput(key: const ValueKey('name'), hintText: 'Your name', onChanged: (text) {})
-/// ```
-class ComicInput extends StatelessWidget {
-  /// Creates a [ComicInput].
-  const ComicInput({
-    super.key,
-    this.style,
-    this.hintText,
-    this.controller,
-    this.initialValue,
-    this.onChanged,
-    this.onSubmitted,
-    this.focusNode,
-    this.autofocus = false,
-  });
-
-  /// Placeholder text shown when the field is empty.
-  final String? hintText;
-
-  /// Initial text when no editing controller is supplied.
-  final String? initialValue;
-
-  /// The caller-owned editing controller.
-  final TextEditingController? controller;
-
-  /// Reports a new value; null disables changes.
-  final ValueChanged<String>? onChanged;
-
-  /// Reports text submitted from the keyboard.
-  final ValueChanged<String>? onSubmitted;
-
-  /// Per-state appearance forwarded to the public control.
-  final ComicStyle? style;
-
-  /// {@macro comic.focusNode}
-  final FocusNode? focusNode;
-
-  /// {@macro comic.autofocus}
-  final bool autofocus;
-
-  @override
-  Widget build(BuildContext context) => ComicTextField(
-    focusNode: focusNode,
-    autofocus: autofocus,
-    style: style,
-    hintText: hintText,
-    controller: controller,
-    initialValue: initialValue,
-    onChanged: onChanged,
-    onSubmitted: onSubmitted,
-  );
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(StringProperty('hintText', hintText, defaultValue: null))
-      ..add(StringProperty('initialValue', initialValue, defaultValue: null))
-      ..add(
-        DiagnosticsProperty<TextEditingController>(
-          'controller',
-          controller,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        ObjectFlagProperty<ValueChanged<String>>.has('onChanged', onChanged),
-      )
-      ..add(
-        ObjectFlagProperty<ValueChanged<String>>.has(
-          'onSubmitted',
-          onSubmitted,
-        ),
-      )
-      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
-      ..add(
-        DiagnosticsProperty<FocusNode>(
-          'focusNode',
-          focusNode,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        FlagProperty(
-          'autofocus',
-          value: autofocus,
-          ifTrue: 'autofocus',
-          defaultValue: false,
-        ),
-      );
-  }
-}
-
 class _NoPicturePainter extends CustomPainter {
   _NoPicturePainter(this.fill, this.line, this.small);
   final Color fill, line;
@@ -1598,11 +1635,13 @@ class _NoPicturePainter extends CustomPainter {
   void paint(Canvas canvas, Size s) {
     final w = small ? 26.0 : 72.0, h = small ? 22.0 : 60.0;
     canvas.translate((s.width - w) / 2, (s.height - h) / 2);
-    final star = polyPath(burstPoints(w, h, spikes: small ? 8 : 12, pad: 1));
-    canvas.drawPath(star, fillPaint(fill));
+    final star = comicPolyPath(
+      comicBurstPoints(w, h, spikes: small ? 8 : 12, pad: 1),
+    );
+    canvas.drawPath(star, comicFillPaint(fill));
     canvas.drawPath(
       star,
-      strokePaint(line, small ? 1.5 : 2.5)..strokeJoin = StrokeJoin.miter,
+      comicStrokePaint(line, small ? 1.5 : 2.5)..strokeJoin = StrokeJoin.miter,
     );
   }
 
@@ -1622,6 +1661,7 @@ class ComicMedia extends StatelessWidget {
   /// Creates a [ComicMedia].
   const ComicMedia({
     super.key,
+    this.style,
     required this.slotId,
     this.aspect = 4 / 3,
     this.semanticLabel,
@@ -1630,6 +1670,13 @@ class ComicMedia extends StatelessWidget {
     this.bare = false,
     this.image,
   });
+
+  /// This media's own style (it has no part theme): `fill` is the ground shown until the picture loads, `side` the
+  /// contour's line, and `shape`, `borderRadius` or `corners` its outline (the medium step unless given).
+  ///
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  final ComicStyle? style;
 
   /// The host image slot supplying this picture.
   final String slotId;
@@ -1655,9 +1702,11 @@ class ComicMedia extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
     final c = t.colors;
+    final look = comicStyleOf([style], const {});
     final small = width != null && width! < 72;
+    final outline = comicPartShape(t, look, RawCorner.medium);
     final fallback = ColoredBox(
-      color: c.inset,
+      color: look.fill ?? c.inset,
       child: ComicBenDay(
         color: c.dotTint,
         pitch: 10,
@@ -1678,17 +1727,21 @@ class ComicMedia extends StatelessWidget {
           decoration: bare
               ? BoxDecoration(
                   border: Border(
-                    bottom: BorderSide(color: c.nightLine, width: t.rim(3)),
+                    bottom:
+                        look.side ??
+                        BorderSide(color: c.nightLine, width: t.rim(3)),
                   ),
                 )
               : ShapeDecoration(
-                  shape: t.shapes.medium.copyWith(
-                    side: BorderSide(color: c.nightLine, width: small ? 2 : 3),
+                  shape: outline.copyWith(
+                    side:
+                        look.side ??
+                        BorderSide(color: c.nightLine, width: small ? 2 : 3),
                   ),
                 ),
           child: ClipPath(
             clipper: ShapeBorderClipper(
-              shape: bare ? const RoundedRectangleBorder() : t.shapes.medium,
+              shape: bare ? const RoundedRectangleBorder() : outline,
             ),
             child:
                 image ??
@@ -1697,15 +1750,19 @@ class ComicMedia extends StatelessWidget {
         ),
       ),
     );
-    return width == null
-        ? ComicFill(maxWidth: 1200, child: picture)
-        : comicOwnSize(width: width, child: picture);
+    return comicSized(
+      look,
+      width == null
+          ? ComicFill(maxWidth: 1200, child: picture)
+          : comicOwnSize(width: width, child: picture),
+    );
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('slotId', slotId))
       ..add(DoubleProperty('aspect', aspect, defaultValue: 4 / 3))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
@@ -1721,7 +1778,7 @@ class ComicMedia extends StatelessWidget {
 /// media slot. Lay them out in a `ComicTier`.
 ///
 /// ```dart
-/// ComicPictureCard(slotId: 'item-1', title: 'First piece', subtitle: 'Kind A', trailing: const ComicTag('New'), onPressed: () {})
+/// ComicPictureCard(slotId: 'item-1', title: Text('First piece'), subtitle: Text('Kind A'), trailing: const ComicTag(Text('New')), onPressed: () {})
 /// ```
 class ComicPictureCard extends StatelessWidget {
   /// Creates a [ComicPictureCard].
@@ -1747,16 +1804,20 @@ class ComicPictureCard extends StatelessWidget {
   final Widget? image;
 
   /// Appearance above the shared card component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The primary heading.
-  final String title;
+  final Widget title;
 
   /// Secondary information printed with the entry.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// A number that belongs to the piece, in the lettering.
-  final String? figure;
+  final Widget? figure;
 
   /// A `ComicTag`.
   final Widget? trailing;
@@ -1782,14 +1843,14 @@ class ComicPictureCard extends StatelessWidget {
       bleed: true,
       style: style,
       onPressed: onPressed,
-      semanticLabel: title,
+      semanticLabel: comicWordsOf(title),
       child: ComicColumn(
         children: [
           ComicMedia(
             slotId: slotId,
             image: image,
             aspect: aspect,
-            semanticLabel: title,
+            semanticLabel: comicWordsOf(title),
             bare: true,
           ),
           ComicGrow(
@@ -1802,8 +1863,8 @@ class ComicPictureCard extends StatelessWidget {
               ),
               child: ComicColumn(
                 children: [
-                  Text(title, style: t.type.title),
-                  if (subtitle != null) Text(subtitle!, style: t.type.meta),
+                  comicText(title, t.type.title),
+                  if (subtitle != null) comicText(subtitle!, t.type.meta),
                   if (figure != null || trailing != null) ...[
                     const SizedBox(height: ComicSpace.close),
                     // The figure and the tag stand at the card's foot, so a tier's cards keep them on one line whatever
@@ -1812,7 +1873,7 @@ class ComicPictureCard extends StatelessWidget {
                     ComicSplit(
                       start: figure == null
                           ? const SizedBox.shrink()
-                          : Text(figure!, style: t.type.number(24)),
+                          : comicText(figure!, t.type.number(24)),
                       end: trailing ?? const SizedBox.shrink(),
                       gap: 8,
                       runGap: 6,
@@ -1833,9 +1894,11 @@ class ComicPictureCard extends StatelessWidget {
     properties
       ..add(StringProperty('slotId', slotId))
       ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
-      ..add(StringProperty('figure', figure, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(
+        DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
+      )
+      ..add(DiagnosticsProperty<Widget>('figure', figure, defaultValue: null))
       ..add(DoubleProperty('aspect', aspect, defaultValue: 4 / 3))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
@@ -1863,26 +1926,41 @@ class ComicPictureCard extends StatelessWidget {
 /// ```
 class ComicLoadingState extends StatelessWidget {
   /// Creates a [ComicLoadingState].
-  const ComicLoadingState({super.key, this.semanticLabel});
+  const ComicLoadingState({super.key, this.style, this.semanticLabel});
+
+  /// This loading state's style, over [ComicComponentThemes.emptyStateStyle]: padding, foreground and textStyle (the thought's dots).
+  ///
+  /// Reads only `foreground`, `padding` and `textStyle`.
+  final ComicStyle? style;
 
   /// Overrides the localized loading announcement.
   final String? semanticLabel;
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.emptyStateStyle], const {});
     return Center(
       child: Semantics(
         label:
             semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel,
         child: Padding(
-          padding: const EdgeInsets.all(ComicSpace.spread),
+          padding:
+              look.padding(Directionality.of(context)) ??
+              const EdgeInsets.all(ComicSpace.spread),
           child: ComicThought(
-            '...',
-            style: t.type.letter(
-              28,
-              lineHeight: 1,
-              color: t.colors.onPaper,
-              tracking: .1,
+            const Text('...'),
+            style: ComicStyle(
+              textStyle: WidgetStatePropertyAll(
+                comicWordsStyle(
+                  t.type.letter(
+                    28,
+                    lineHeight: 1,
+                    color: t.colors.onPaper,
+                    tracking: .1,
+                  ),
+                  look,
+                ),
+              ),
             ),
           ),
         ),
@@ -1894,6 +1972,9 @@ class ComicLoadingState extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(
+      DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null),
+    );
+    properties.add(
       StringProperty('semanticLabel', semanticLabel, defaultValue: null),
     );
   }
@@ -1902,12 +1983,13 @@ class ComicLoadingState extends StatelessWidget {
 /// When a page's data could not load: what happened, and a way to try again.
 ///
 /// ```dart
-/// ComicErrorState(title: 'Could not load', message: 'Check your connection.', onRetry: () {})
+/// ComicErrorState(title: Text('Could not load'), message: Text('Check your connection.'), onRetry: () {})
 /// ```
 class ComicErrorState extends StatelessWidget {
   /// Creates a [ComicErrorState].
   const ComicErrorState({
     super.key,
+    this.style,
     required this.title,
     this.message,
     this.onRetry,
@@ -1915,11 +1997,17 @@ class ComicErrorState extends StatelessWidget {
     this.action,
   });
 
+  /// This error state's style, over [ComicComponentThemes.emptyStateStyle]: as [ComicEmptyState] reads it.
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
+  final ComicStyle? style;
+
   /// The primary heading.
-  final String title;
+  final Widget title;
 
   /// Supporting message displayed below the main heading.
-  final String? message;
+  final Widget? message;
 
   /// Repeats the failed operation.
   final VoidCallback? onRetry;
@@ -1932,6 +2020,7 @@ class ComicErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     child: ComicEmptyState(
+      style: style,
       title: title,
       body: message,
       action:
@@ -1939,8 +2028,10 @@ class ComicErrorState extends StatelessWidget {
           (onRetry == null
               ? null
               : ComicButton(
-                  retryLabel ?? ComicLocalizations.of(context).tryAgain,
                   onPressed: onRetry,
+                  child: Text(
+                    retryLabel ?? ComicLocalizations.of(context).tryAgain,
+                  ),
                 )),
     ),
   );
@@ -1949,8 +2040,9 @@ class ComicErrorState extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('message', message, defaultValue: null))
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onRetry', onRetry))
       ..add(StringProperty('retryLabel', retryLabel, defaultValue: null));
   }
@@ -2020,3 +2112,5 @@ class _FooterHostState extends State<_FooterHost> {
   Widget build(BuildContext context) =>
       ComicFooterClear(footer: _footer, child: widget.builder(_footer));
 }
+
+String _upper(String words) => words.toUpperCase();

@@ -4,7 +4,6 @@
 // same height under a pointer, as they were.
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter/semantics.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _pump(
@@ -47,8 +46,8 @@ Future<void> _pump(
 
 void main() {
   test("the finger's floor is 40, the pointer's 24", () {
-    expect(BrutalTheme.tapTargets.touch, const Size(40, 40));
-    expect(BrutalTheme.tapTargets.pointer, const Size(24, 24));
+    expect(BrutalThemeData.light().tapTargets.touch, const Size(40, 40));
+    expect(BrutalThemeData.light().tapTargets.pointer, const Size(24, 24));
     expect(BrutalChromeMetrics.touchTarget, 40);
   });
 

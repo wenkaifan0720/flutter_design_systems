@@ -19,7 +19,8 @@ import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart';
 import 'roving_focus.dart';
-import 'semantics_proxy.dart';
+import 'internal/semantics_proxy.dart';
+import 'roving_focus_intent.dart' show RawRovingFocusIntent;
 import 'tap_target.dart';
 
 /// Which tab is selected, and where a swipe or a change has got to: Material's
@@ -65,7 +66,7 @@ class RawTabController extends ChangeNotifier {
 
   // Told by a bar or a view: under Reduce Motion a change runs critically
   // damped.
-  bool _reduceMotion = false;
+  RawMotionMode _motion = RawMotionMode.full;
 
   /// The selected tab. Set, it jumps there; [animateTo] springs.
   int get index => _index;
@@ -115,7 +116,7 @@ class RawTabController extends ChangeNotifier {
     _animation
         .animateWith(
           rawSpringSimulation(
-            RawMotionPolicy(reduceMotion: _reduceMotion)
+            RawMotionPolicy(mode: _motion)
                 .spatial(dampingRatio: dampingRatio, stiffness: stiffness),
             from: _animation.value,
             to: value.toDouble(),
@@ -145,6 +146,7 @@ class RawTab {
   /// A tab named [label].
   const RawTab({
     required this.label,
+    this.labelWidget,
     this.icon,
     this.enabled = true,
     this.data,
@@ -153,8 +155,13 @@ class RawTab {
   /// Its name, and what a screen reader calls it.
   final String label;
 
-  /// A glyph a look may paint beside or instead of [label].
-  final IconData? icon;
+  /// What the look paints in place of [label] (a label with a badge, words
+  /// in two styles); null: [label]. [label] stays its name.
+  final Widget? labelWidget;
+
+  /// A glyph a look may paint beside or instead of the label: any widget (an
+  /// `Icon`, a picture, a glyph from the look's `RawGlyphs`).
+  final Widget? icon;
 
   /// Whether it can be chosen; a disabled tab is skipped by the arrows.
   final bool enabled;
@@ -204,7 +211,7 @@ class RawTabIndicatorDetails {
 
   /// The selected tab's face in the bar, moved and resized between tabs as
   /// the selection moves; the indicator is laid out in it. A tab's face is
-  /// what a [TapTargetPadding] in it holds, when its target stands larger
+  /// what a [RawTapTargetPadding] in it holds, when its target stands larger
   /// than its face (the target the hit area, the face its own size in it);
   /// otherwise the whole tab.
   final Rect rect;
@@ -502,11 +509,16 @@ class RawTabGroupTab<T> extends StatefulWidget {
     this.focusNode,
     this.statesController,
     this.order,
+    this.mouseCursor,
   });
 
   /// What it stands for: the group's [RawTabGroup.groupValue] while it is
   /// selected, and what [RawTabGroup.onChanged] gives as it is chosen.
   final T value;
+
+  /// The cursor over the tab; a [WidgetStateMouseCursor] resolves per state.
+  /// Null: a click cursor over what presses, the one under it over what does not.
+  final MouseCursor? mouseCursor;
 
   /// Paints the tab's face from its states.
   final RawButtonBuilder builder;
@@ -534,6 +546,13 @@ class RawTabGroupTab<T> extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(DiagnosticsProperty<T>('value', value))
       ..add(ObjectFlagProperty<RawButtonBuilder>.has('builder', builder))
@@ -631,6 +650,7 @@ class _RawTabGroupTabState<T> extends State<RawTabGroupTab<T>> {
       child: RawButton(
         focusNode: _node,
         statesController: widget.statesController,
+        mouseCursor: widget.mouseCursor,
         onPressed: enabled ? () => choose(value) : null,
         selected: selected,
         tab: true,
@@ -650,7 +670,7 @@ class _RawTabGroupTabState<T> extends State<RawTabGroupTab<T>> {
 /// [direction] vertical stacks them (a settings sidebar), each its own
 /// height. Across the bar every tab's face stands as tall as the tallest
 /// (as wide as the widest, in a column). A tab's face is the whole tab, or
-/// what a touch target ([TapTargetPadding]) in it holds when the target
+/// what a touch target ([RawTapTargetPadding]) in it holds when the target
 /// stands larger: the target is the tab's hit area, the face keeps its own
 /// size in it, and the indicator keeps to the face
 /// ([RawTabIndicatorDetails.rect]). A tab whose words grow where it
@@ -681,6 +701,7 @@ class RawTabBar extends StatefulWidget {
     this.selectionFollowsFocus = true,
     this.semanticLabel,
     this.indicatorPosition = DecorationPosition.background,
+    this.mouseCursor,
   });
 
   /// Which tab is selected; the caller's.
@@ -688,6 +709,10 @@ class RawTabBar extends StatefulWidget {
 
   /// The tabs, [RawTabController.length] of them.
   final List<RawTab> tabs;
+
+  /// The cursor over a tab; a [WidgetStateMouseCursor] resolves per state.
+  /// Null: a click cursor over what presses, the one under it over what does not.
+  final MouseCursor? mouseCursor;
 
   /// Paints a tab.
   final RawTabBuilder tabBuilder;
@@ -723,6 +748,13 @@ class RawTabBar extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(DiagnosticsProperty<RawTabController>('controller', controller))
       ..add(IterableProperty<String>('tabs', [for (final t in tabs) t.label]))
@@ -882,7 +914,7 @@ class _RawTabBarState extends State<RawTabBar>
       widget.tabs.length == _controller.length,
       'a RawTabBar has one tab per controller tab',
     );
-    _controller._reduceMotion = rawReduceMotionOf(context);
+    _controller._motion = RawMotionScope.of(context);
     final n = widget.tabs.length;
     while (_nodes.length < n) {
       _nodes.add(FocusNode(debugLabel: 'RawTabBar ${_nodes.length}'));
@@ -941,6 +973,7 @@ class _RawTabBarState extends State<RawTabBar>
       enabled: tab.enabled,
       focusNode: _nodes[i],
       statesController: _states[i],
+      mouseCursor: widget.mouseCursor,
       builder: (context, states, _) => Semantics(
         // As Material's TabBar: its name, then its place.
         label: '${tab.label}\n${words.tabLabel(tabIndex: i + 1, tabCount: n)}',
@@ -1598,9 +1631,9 @@ class _RawTabViewState extends State<RawTabBarView> {
       widget.children.length == _controller.length,
       'a RawTabBarView has one page per controller tab',
     );
-    final reduceMotion = rawReduceMotionOf(context);
-    _controller._reduceMotion = reduceMotion;
-    final spring = RawMotionPolicy(reduceMotion: reduceMotion).spatial(
+    final motion = RawMotionScope.of(context);
+    _controller._motion = motion;
+    final spring = RawMotionPolicy(mode: motion).spatial(
       dampingRatio: _controller.dampingRatio,
       stiffness: _controller.stiffness,
     );

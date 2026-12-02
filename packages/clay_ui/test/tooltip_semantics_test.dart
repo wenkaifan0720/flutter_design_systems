@@ -4,7 +4,6 @@
 // button's own tooltip names it, as Material's IconButton(tooltip:) is
 // named.
 import 'package:flutter/rendering.dart' show SemanticsNode;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:clay_ui/clay_ui.dart';
 
@@ -20,11 +19,14 @@ void main() {
   testWidgets("a tipped button's node carries the tooltip", (tester) async {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
-      ClayPreview(
-        child: Center(
+      ClayApp(
+        home: Center(
           child: ClayTooltip(
             message: 'Save to your recipes',
-            child: ClayButton.filled('Save', onPressed: () {}),
+            child: ClayButton.filled(
+              onPressed: () {},
+              child: const Text('Save'),
+            ),
           ),
         ),
       ),
@@ -48,8 +50,8 @@ void main() {
   testWidgets("an icon button's node carries its own tooltip", (tester) async {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
-      ClayPreview(
-        child: Center(
+      ClayApp(
+        home: Center(
           child: ClayIconButton(
             onPressed: () {},
             icon: const Icon(IconData(0x41)),

@@ -1,6 +1,5 @@
 // An error that turns up while a field is in use changes its edge and its note, never the field under them: the editor
 // keeps its words, its state and its focus, so the error is said on the field the reader is on.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 

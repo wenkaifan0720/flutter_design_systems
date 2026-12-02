@@ -19,6 +19,13 @@ import '../theme.dart';
 import 'buttons.dart';
 import 'icon_buttons.dart';
 import 'text_fields.dart';
+import '../parts/slots.dart';
+import '../parts/part_style.dart';
+import '../component_themes.dart';
+
+import 'package:ui_core/ui_core.dart';
+
+import '../glyphs.dart';
 
 /// A file chosen in an [ExpressiveFileUpload]: its [name] and an optional
 /// [detail] (its size, `2.4 MB`).
@@ -31,7 +38,7 @@ class ExpressiveChosenFile {
   final String name;
 
   /// A second line: its size or type; none when null.
-  final String? detail;
+  final Widget? detail;
 }
 
 /// A file input: a drop area on `surfaceContainerLow` at the large corner
@@ -64,8 +71,18 @@ class ExpressiveFileUpload extends StatelessWidget {
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
+
+  /// Stateful visual overrides before the file upload theme: the area's
+  /// ground and ink, edge (side), outline and padding, resolved for
+  /// [WidgetState.dragged] while [dragging] and [WidgetState.error] with
+  /// an [errorText].
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`, `side`,
+  /// `shape`, `padding` and `textStyle`.
+  final ExpressiveComponentThemeData? style;
 
   /// The browse button's focus node; one is made when null.
   final FocusNode? focusNode;
@@ -84,7 +101,7 @@ class ExpressiveFileUpload extends StatelessWidget {
   final VoidCallback? onBrowse;
 
   /// The button's words; `Choose files` when null.
-  final String? browseLabel;
+  final Widget? browseLabel;
 
   /// Whether a drag carrying files hovers over the area (the app's drop
   /// target sets it).
@@ -108,14 +125,24 @@ class ExpressiveFileUpload extends StatelessWidget {
     final t = context.expressiveTheme;
     final colors = t.colors;
     final strings = ExpressiveLocalizations.of(context);
-    final shape = t.shapes.large;
     final error = errorText != null;
-    final edge = error
-        ? colors.error
-        : dragging
-        ? colors.primary
-        : colors.outline;
-    final edgeWidth = error || dragging ? ExpressiveSpacing.s2 : 1.0;
+    final own = ExpressivePartStyle(t.fileUploadTheme, style, <WidgetState>{
+      if (dragging) WidgetState.dragged,
+      if (error) WidgetState.error,
+    });
+    final shape = own.shape ?? t.shapes.large;
+    final side = own.side;
+    final edge =
+        side?.color ??
+        own.outline ??
+        (error
+            ? colors.error
+            : dragging
+            ? colors.primary
+            : colors.outline);
+    final edgeWidth =
+        side?.width ?? (error || dragging ? ExpressiveSpacing.s2 : 1.0);
+    final ink = own.foreground;
     final area = Semantics(
       container: true,
       label: semanticLabel ?? strings.fileInput,
@@ -129,26 +156,30 @@ class ExpressiveFileUpload extends StatelessWidget {
         ),
         child: ExpressiveSurface(
           shape: shape,
-          color: dragging
-              ? colors.primaryContainer
-              : colors.surfaceContainerLow,
-          contentColor: dragging ? colors.onPrimaryContainer : colors.onSurface,
-          padding: const EdgeInsets.all(ExpressiveSpacing.s24),
+          color:
+              own.background ??
+              (dragging ? colors.primaryContainer : colors.surfaceContainerLow),
+          contentColor:
+              ink ?? (dragging ? colors.onPrimaryContainer : colors.onSurface),
+          padding: own.padding ?? const EdgeInsets.all(ExpressiveSpacing.s24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             spacing: ExpressiveSpacing.s8,
             children: <Widget>[
               ExcludeSemantics(
-                child: Icon(
-                  ExpressiveSymbols.upload,
+                child: ExpressiveGlyph(
+                  RawGlyph.upload,
                   size: ExpressiveSpacing.s32,
-                  color: dragging ? colors.onPrimaryContainer : colors.primary,
+                  color:
+                      ink ??
+                      (dragging ? colors.onPrimaryContainer : colors.primary),
                 ),
               ),
               Text(
                 labelText,
                 textAlign: TextAlign.center,
-                style: t.type.titleSmall.copyWith(
+                style: own.text(
+                  t.type.titleSmall,
                   color: dragging
                       ? colors.onPrimaryContainer
                       : colors.onSurface,
@@ -159,19 +190,21 @@ class ExpressiveFileUpload extends StatelessWidget {
                   text,
                   textAlign: TextAlign.center,
                   style: t.type.bodySmall.copyWith(
-                    color: dragging
-                        ? colors.onPrimaryContainer
-                        : colors.onSurfaceVariant,
+                    color:
+                        ink ??
+                        (dragging
+                            ? colors.onPrimaryContainer
+                            : colors.onSurfaceVariant),
                   ),
                 ),
               Padding(
                 padding: const EdgeInsets.only(top: ExpressiveSpacing.s8),
                 child: ExpressiveFilledButton.tonal(
-                  browseLabel ?? strings.chooseFiles,
-                  icon: ExpressiveSymbols.attachFile,
+                  icon: const Icon(ExpressiveSymbols.attachFile),
                   focusNode: focusNode,
                   autofocus: autofocus,
                   onPressed: onBrowse,
+                  child: browseLabel ?? Text(strings.chooseFiles),
                 ),
               ),
             ],
@@ -184,7 +217,7 @@ class ExpressiveFileUpload extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         area,
-        if (errorText case final message?) ExpressiveFieldError(message),
+        if (errorText case final message?) ExpressiveFieldError(Text(message)),
         for (var i = 0; i < files.length; i++)
           _FileRow(
             file: files[i],
@@ -209,7 +242,13 @@ class ExpressiveFileUpload extends StatelessWidget {
       ..add(StringProperty('labelText', labelText))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onBrowse', onBrowse))
-      ..add(StringProperty('browseLabel', browseLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'browseLabel',
+          browseLabel,
+          defaultValue: null,
+        ),
+      )
       ..add(FlagProperty('dragging', value: dragging, ifTrue: 'dragging'))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(
@@ -220,7 +259,14 @@ class ExpressiveFileUpload extends StatelessWidget {
         ),
       )
       ..add(ObjectFlagProperty<ValueChanged<int>?>.has('onRemove', onRemove))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -262,7 +308,7 @@ class _FileRow extends StatelessWidget {
                     style: t.type.bodyLarge.copyWith(color: t.colors.onSurface),
                   ),
                   if (file.detail case final detail?)
-                    Text(
+                    expressiveTextSlot(
                       detail,
                       maxLines: 1,
                       style: t.type.bodySmall.copyWith(
@@ -274,7 +320,7 @@ class _FileRow extends StatelessWidget {
             ),
             if (onRemove case final remove?)
               ExpressiveIconButton(
-                ExpressiveSymbols.close,
+                const ExpressiveGlyph(RawGlyph.close),
                 semanticLabel: strings.removeFile(file.name),
                 onPressed: remove,
               ),

@@ -5,19 +5,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
+import 'palettes.dart';
 import 'support.dart';
 
 void main() {
   setUpAll(loadNeumorphicFonts);
 
-  final day = NeumorphicThemeData.preset('porcelain', Brightness.light);
-  final night = NeumorphicThemeData.preset('porcelain', Brightness.dark);
+  final day = neumorphicPaletteTheme('porcelain', Brightness.light);
+  final night = neumorphicPaletteTheme('porcelain', Brightness.dark);
 
   test(
     'a theme is a value: equal when its parts are, and copyWith keeps the rest',
     () {
       expect(NeumorphicThemeData.porcelain(), same(day));
-      expect(NeumorphicThemeData.pompeii(Brightness.dark).id, 'pompeii');
+      expect(neumorphicPaletteTheme('pompeii', Brightness.dark).id, 'pompeii');
       expect(day.copyWith(), equals(day));
       expect(day.copyWith().hashCode, day.hashCode);
       expect(day, isNot(equals(night)));
@@ -101,12 +102,12 @@ void main() {
   });
 
   test('every preset lerps to every other without a fault', () {
-    for (final a in NeumorphicThemeData.palettes.map((p) => p.id)) {
-      for (final b in NeumorphicThemeData.palettes.map((p) => p.id)) {
+    for (final a in neumorphicPalettes.map((p) => p.id)) {
+      for (final b in neumorphicPalettes.map((p) => p.id)) {
         for (final t in [0.0, .5, 1.0]) {
           final m = NeumorphicThemeData.lerp(
-            NeumorphicThemeData.preset(a, Brightness.light),
-            NeumorphicThemeData.preset(b, Brightness.dark),
+            neumorphicPaletteTheme(a, Brightness.light),
+            neumorphicPaletteTheme(b, Brightness.dark),
             t,
           );
           expect(m.colors.ground.a, 1.0);
@@ -123,7 +124,7 @@ void main() {
   });
 
   test('the motion is zero under reduced motion', () {
-    const motion = NeumorphicMotion();
+    const motion = NeumorphicMotion.look;
     expect(motion.still.press, Duration.zero);
     expect(motion.still.raise, Duration.zero);
     expect(motion.press, isNot(Duration.zero));
@@ -201,7 +202,7 @@ void main() {
       await tester.pumpWidget(
         app(
           (context, child) => NeumorphicTheme(
-            data: NeumorphicThemeData.preset(
+            data: neumorphicPaletteTheme(
               'porcelain',
               MediaQuery.platformBrightnessOf(context),
             ),
@@ -212,7 +213,10 @@ void main() {
             child: Column(
               children: [
                 NeumorphicTextField(onChanged: (v) => typed = v),
-                NeumorphicButton.filled('Book', onPressed: () => pressed++),
+                NeumorphicButton.filled(
+                  onPressed: () => pressed++,
+                  child: const Text('Book'),
+                ),
               ],
             ),
           ),

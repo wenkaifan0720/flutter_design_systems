@@ -40,11 +40,11 @@ void main() {
                 valueListenable: custom,
                 builder: (context, value, _) => NeumorphicTheme(
                   data: NeumorphicTheme.of(context).copyWith(
-                    cardTheme: value ? _rounded : const NeumorphicStyle(),
+                    cardStyle: value ? _rounded : const NeumorphicStyle(),
                   ),
                   child: const Center(
                     child: NeumorphicCard(
-                      title: 'Preferences',
+                      title: Text('Preferences'),
                       children: [_Counter()],
                     ),
                   ),

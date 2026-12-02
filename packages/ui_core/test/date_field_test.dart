@@ -18,7 +18,7 @@ Set<WidgetState> _frame = {};
 // frame reporting its states.
 Widget _segment(BuildContext context, RawDateSegmentDetails d) {
   _painted.add(d);
-  return TapTargetPadding(
+  return RawTapTargetPadding(
     child: Text(
       d.text,
       key: ValueKey(d.type),

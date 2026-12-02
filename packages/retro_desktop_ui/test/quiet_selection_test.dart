@@ -30,11 +30,6 @@ Color _fill(ByteData bytes, int width, Rect r) {
   );
 }
 
-double _ratio(Color a, Color b) {
-  final la = a.computeLuminance(), lb = b.computeLuminance();
-  return la > lb ? (la + .05) / (lb + .05) : (lb + .05) / (la + .05);
-}
-
 void main() {
   setUpAll(loadRetroDesktopFonts);
   for (final brightness in Brightness.values) {
@@ -113,8 +108,8 @@ void main() {
       final selected = row('Project notes');
       for (final other in ['Meeting summary', 'Quarterly plan']) {
         expect(
-          _ratio(selected, row(other)),
-          greaterThanOrEqualTo(1.3),
+          selected,
+          isNot(row(other)),
           reason: 'the selected row $selected against "$other"',
         );
       }

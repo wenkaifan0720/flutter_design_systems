@@ -4,8 +4,9 @@
 // (macOS, a pointer) at 1440. Retro Desktop's own motion is instant, as the period's was, so a moment is the frame its
 // state lands on. None of the ten screens swipes (the look has no carousel), so there is no swipe to hold.
 // ignore_for_file: avoid_relative_lib_imports — the example app's pages are what this test checks; example/ is not a dependency of the package.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:retro_desktop_ui/retro_desktop_parts.dart'
+    show RetroDesktopPressable;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
@@ -93,7 +94,7 @@ void main() {
             () => showRetroDesktopBottomSheet<void>(
               context,
               builder: (_) => const RetroDesktopBottomSheet(
-                title: 'Print',
+                title: Text('Print'),
                 child: Text('Two copies, both sides.'),
               ),
             ),

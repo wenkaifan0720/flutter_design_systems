@@ -2,7 +2,6 @@
 /// examples.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';
@@ -18,15 +17,15 @@ const List<ExpressiveChoiceOption<String>> _sources =
     <ExpressiveChoiceOption<String>>[
       ExpressiveChoiceOption<String>(
         value: 'cuff',
-        title: 'Arm cuff',
-        supportingText: 'Readings arrive on their own',
-        icon: ExpressiveSymbols.sync,
+        title: Text('Arm cuff'),
+        supportingText: Text('Readings arrive on their own'),
+        icon: Icon(ExpressiveSymbols.sync),
       ),
       ExpressiveChoiceOption<String>(
         value: 'hand',
-        title: 'Enter by hand',
-        supportingText: 'Type each reading after you measure',
-        icon: ExpressiveSymbols.edit,
+        title: Text('Enter by hand'),
+        supportingText: Text('Type each reading after you measure'),
+        icon: Icon(ExpressiveSymbols.edit),
       ),
     ];
 
@@ -34,23 +33,23 @@ const List<ExpressiveChoiceOption<String>> _rooms =
     <ExpressiveChoiceOption<String>>[
       ExpressiveChoiceOption<String>(
         value: 'kitchen',
-        title: 'Kitchen',
-        icon: ExpressiveSymbols.localDining,
+        title: Text('Kitchen'),
+        icon: Icon(ExpressiveSymbols.localDining),
       ),
       ExpressiveChoiceOption<String>(
         value: 'living',
-        title: 'Living room',
-        icon: ExpressiveSymbols.movie,
+        title: Text('Living room'),
+        icon: Icon(ExpressiveSymbols.movie),
       ),
       ExpressiveChoiceOption<String>(
         value: 'bedroom',
-        title: 'Bedroom',
-        icon: ExpressiveSymbols.hotel,
+        title: Text('Bedroom'),
+        icon: Icon(ExpressiveSymbols.hotel),
       ),
       ExpressiveChoiceOption<String>(
         value: 'office',
-        title: 'Office',
-        icon: ExpressiveSymbols.laptop,
+        title: Text('Office'),
+        icon: Icon(ExpressiveSymbols.laptop),
       ),
     ];
 
@@ -118,23 +117,23 @@ class _TilesState extends State<_Tiles> {
     'A tile at rest, selected and disabled',
     children: <Widget>[
       ExpressiveChoiceTile(
-        title: 'Morning',
-        supportingText: '7:00 AM',
-        icon: ExpressiveSymbols.wbSunny,
+        title: Text('Morning'),
+        supportingText: Text('7:00 AM'),
+        icon: Icon(ExpressiveSymbols.wbSunny),
         selected: _selected == 'Morning',
         onPressed: () => setState(() => _selected = 'Morning'),
       ),
       ExpressiveChoiceTile(
-        title: 'Evening',
-        supportingText: '8:00 PM',
-        icon: ExpressiveSymbols.nightlight,
+        title: Text('Evening'),
+        supportingText: Text('8:00 PM'),
+        icon: Icon(ExpressiveSymbols.nightlight),
         selected: _selected == 'Evening',
         onPressed: () => setState(() => _selected = 'Evening'),
       ),
       const ExpressiveChoiceTile(
-        title: 'Midday',
-        supportingText: 'Not offered here',
-        icon: ExpressiveSymbols.schedule,
+        title: Text('Midday'),
+        supportingText: Text('Not offered here'),
+        icon: Icon(ExpressiveSymbols.schedule),
       ),
     ],
   );
@@ -142,18 +141,18 @@ class _TilesState extends State<_Tiles> {
 
 /// Enter by hand, chosen.
 Widget kitSpecimenChoiceTileSelected() => ExpressiveChoiceTile(
-  title: 'Enter by hand',
-  supportingText: 'Type each reading after you measure',
-  icon: ExpressiveSymbols.edit,
+  title: Text('Enter by hand'),
+  supportingText: Text('Type each reading after you measure'),
+  icon: Icon(ExpressiveSymbols.edit),
   selected: true,
   onPressed: () {},
 );
 
 /// Arm cuff, offered.
 Widget kitSpecimenChoiceTileIdle() => ExpressiveChoiceTile(
-  title: 'Arm cuff',
-  supportingText: 'Readings arrive on their own',
-  icon: ExpressiveSymbols.sync,
+  title: Text('Arm cuff'),
+  supportingText: Text('Readings arrive on their own'),
+  icon: Icon(ExpressiveSymbols.sync),
   onPressed: () {},
 );
 

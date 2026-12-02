@@ -4,7 +4,6 @@
 // reads as a list; an empty state's title is a heading.
 // ignore_for_file: avoid_relative_lib_imports
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -148,7 +147,7 @@ void main() {
     await _pump(
       tester,
       const CivicEmptyState(
-        title: 'You have no applications yet',
+        title: Text('You have no applications yet'),
         children: [Text('When you apply, it will show here.')],
       ),
     );

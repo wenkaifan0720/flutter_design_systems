@@ -65,3 +65,123 @@ transforms:
           method: 'contrastRatio'
           inClass: 'RawPalette'
           static: true
+
+  # 2.0.0: TermToggleGroup.selectFollowsFocus went with ui_core's: it changed nothing (one choice that may not be
+  # emptied chooses as the arrows move, as a radio group does; a group of many never does).
+  - title: "Remove 'selectFollowsFocus'"
+    date: 2026-12-01
+    element:
+      uris: ['terminal_ui.dart', 'terminal_parts.dart']
+      constructor: ''
+      inClass: 'TermToggleGroup'
+    changes:
+      - kind: 'removeParameter'
+        name: 'selectFollowsFocus'
+  # 2.0.0: TermStyleOf went; ui_core's RawStyleOf reads the same layers at the same states.
+  - title: "Rename to 'RawStyleOf'"
+    date: 2026-12-01
+    element:
+      uris: ['terminal_ui.dart', 'terminal_parts.dart']
+      class: 'TermStyleOf'
+    changes:
+      - kind: 'rename'
+        newName: 'RawStyleOf'
+  # 2.0.0: a frame's weight is the box set's: TermStroke.light and .heavy are TermBoxSet.light and .heavy, and the
+  # theme's stroke is its box. A rounded corner is the box set's too (TermBoxSet.rounded, or corners: on a set of
+  # your own); dart fix leaves a theme's corners: for you to fold in.
+  - title: "Rename to 'TermBoxSet'"
+    date: 2026-12-01
+    element:
+      uris: ['terminal_ui.dart', 'terminal_parts.dart']
+      enum: 'TermStroke'
+    changes:
+      - kind: 'rename'
+        newName: 'TermBoxSet'
+  - title: "Rename to 'box'"
+    date: 2026-12-01
+    element:
+      uris: ['terminal_ui.dart', 'terminal_parts.dart']
+      constructor: 'raw'
+      inClass: 'TermThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stroke'
+        newName: 'box'
+  - title: "Rename to 'box'"
+    date: 2026-12-01
+    element:
+      uris: ['terminal_ui.dart', 'terminal_parts.dart']
+      constructor: 'from'
+      inClass: 'TermThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stroke'
+        newName: 'box'
+  - title: "Rename to 'box'"
+    date: 2026-12-01
+    element:
+      uris: ['terminal_ui.dart', 'terminal_parts.dart']
+      constructor: 'dark'
+      inClass: 'TermThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stroke'
+        newName: 'box'
+  - title: "Rename to 'box'"
+    date: 2026-12-01
+    element:
+      uris: ['terminal_ui.dart', 'terminal_parts.dart']
+      constructor: 'light'
+      inClass: 'TermThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stroke'
+        newName: 'box'
+  - title: "Rename to 'box'"
+    date: 2026-12-01
+    element:
+      uris: ['terminal_ui.dart', 'terminal_parts.dart']
+      method: 'copyWith'
+      inClass: 'TermThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stroke'
+        newName: 'box'
+  - title: "Rename to 'box'"
+    date: 2026-12-01
+    element:
+      uris: ['terminal_ui.dart', 'terminal_parts.dart']
+      field: 'stroke'
+      inClass: 'TermThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'box'
+  # 2.0.0: brackets are TermBrackets (square, round, angle, none or glyphs of your own); a bracket painter's shape is
+  # its brackets.
+  - title: "Rename to 'TermBrackets'"
+    date: 2026-12-01
+    element:
+      uris: ['terminal_ui.dart', 'terminal_parts.dart']
+      enum: 'TermBracketShape'
+    changes:
+      - kind: 'rename'
+        newName: 'TermBrackets'
+  - title: "Rename to 'brackets'"
+    date: 2026-12-01
+    element:
+      uris: ['terminal_ui.dart', 'terminal_parts.dart']
+      constructor: ''
+      inClass: 'TermBracketPainter'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'shape'
+        newName: 'brackets'
+  - title: "Rename to 'brackets'"
+    date: 2026-12-01
+    element:
+      uris: ['terminal_ui.dart', 'terminal_parts.dart']
+      field: 'shape'
+      inClass: 'TermBracketPainter'
+    changes:
+      - kind: 'rename'
+        newName: 'brackets'

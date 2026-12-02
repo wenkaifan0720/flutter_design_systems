@@ -12,7 +12,7 @@ import 'token_types.g.dart';
 /// Compose's `ButtonXLargeTokens`.
 abstract final class ButtonXLargeTokens {
   /// md.comp.button.xlarge.container.height
-  static const Dp containerHeight = Dp(136.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(136.0);
 
   /// md.comp.button.xlarge.container.shape.round
   static const ExpressiveShapeKey containerShapeRound =
@@ -23,16 +23,16 @@ abstract final class ButtonXLargeTokens {
       ExpressiveShapeKey.cornerExtraLarge;
 
   /// md.comp.button.xlarge.icon-label-space
-  static const Dp iconLabelSpace = Dp(16.0);
+  static const ExpressiveDp iconLabelSpace = ExpressiveDp(16.0);
 
   /// md.comp.button.xlarge.icon.size
-  static const Dp iconSize = Dp(40.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(40.0);
 
   /// md.comp.button.xlarge.leading-space
-  static const Dp leadingSpace = Dp(64.0);
+  static const ExpressiveDp leadingSpace = ExpressiveDp(64.0);
 
   /// md.comp.button.xlarge.outlined.outline.width
-  static const Dp outlinedOutlineWidth = Dp(3.0);
+  static const ExpressiveDp outlinedOutlineWidth = ExpressiveDp(3.0);
 
   /// md.comp.button.xlarge.pressed.container.shape
   static const ExpressiveShapeKey pressedContainerShape =
@@ -50,5 +50,5 @@ abstract final class ButtonXLargeTokens {
       ExpressiveShapeKey.cornerExtraLarge;
 
   /// md.comp.button.xlarge.trailing-space
-  static const Dp trailingSpace = Dp(64.0);
+  static const ExpressiveDp trailingSpace = ExpressiveDp(64.0);
 }

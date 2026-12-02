@@ -20,8 +20,8 @@ const _options = [
 Widget _host(Widget child, Brightness brightness) => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.preset('standard', Brightness.light),
-    dark: MinimalThemeData.preset('standard', Brightness.dark),
+    light: MinimalThemeData.standard(Brightness.light),
+    dark: MinimalThemeData.standard(Brightness.dark),
     brightness: brightness,
     child: navigator!,
   ),
@@ -90,7 +90,7 @@ void main() {
   // Four checks by day and by night. The everyday tier takes each check
   // once, the two in turn; the sweep tier the rest.
   for (final brightness in Brightness.values) {
-    final t = MinimalThemeData.preset('standard', brightness);
+    final t = MinimalThemeData.standard(brightness);
     final at = brightness.name;
     String? tier(int check) => check % 2 == brightness.index ? null : 'sweep';
 
@@ -181,13 +181,14 @@ void main() {
     ) async {
       await tester.pumpWidget(
         _host(
-          MinimalSelectionGroup(
+          MinimalSelectionGroup<String>(
+            value: 'weekends',
+            onChanged: (_) {},
             children: [
               for (final option in _options)
                 MinimalChoiceRow(
-                  title: option.label,
-                  selected: option.value == 'weekends',
-                  onPressed: () {},
+                  value: option.value,
+                  title: Text(option.label),
                 ),
             ],
           ),
@@ -198,13 +199,14 @@ void main() {
       // With nothing chosen, every option keeps the full ink.
       await tester.pumpWidget(
         _host(
-          MinimalSelectionGroup(
+          MinimalSelectionGroup<String>(
+            value: null,
+            onChanged: (_) {},
             children: [
               for (final option in _options)
                 MinimalChoiceRow(
-                  title: option.label,
-                  selected: false,
-                  onPressed: () {},
+                  value: option.value,
+                  title: Text(option.label),
                 ),
             ],
           ),

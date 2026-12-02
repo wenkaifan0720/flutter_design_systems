@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
@@ -69,7 +68,7 @@ void main() {
       expect(semantics, isSemantics(isButton: true, isEnabled: true));
     });
 
-    testWidgets('a selected row announces it; a faded one is half strength', (
+    testWidgets('a selected row announces it; a faded one prints fainter', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -91,7 +90,8 @@ void main() {
           matching: find.byType(Opacity),
         ),
       );
-      expect(opacity.opacity, 0.5);
+      // Fainter, its quietest words still at 2.6:1 (at 0.5 they read 1.99).
+      expect(opacity.opacity, 0.7);
     });
 
     testWidgets('a sortable header reports the column and flips the way', (
@@ -245,7 +245,7 @@ void main() {
           const MinimalTable(
             columns: _columns,
             rows: [],
-            emptyLabel: 'No orders yet',
+            emptyLabel: Text('No orders yet'),
           ),
         ),
       );

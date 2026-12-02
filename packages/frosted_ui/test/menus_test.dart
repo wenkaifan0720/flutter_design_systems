@@ -15,8 +15,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/frosted_host.dart';
-import 'package:frosted_ui/src/frosted/internal/face.dart';
-import 'package:frosted_ui/src/frosted/internal/panel.dart';
+import 'package:frosted_ui/src/frosted/parts/face.dart';
+import 'package:frosted_ui/src/frosted/parts/panel.dart';
 
 Widget _host(FrostedThemeData t, Widget child) => MaterialApp(
   debugShowCheckedModeBanner: false,
@@ -56,9 +56,9 @@ class _RoomState extends State<_Room> {
     value: _value,
     onChanged: (v) => setState(() => _room = _value = v),
     options: const [
-      FrostedSelectOption('k', 'Kitchen'),
-      FrostedSelectOption('s', 'Study'),
-      FrostedSelectOption('g', 'Garden'),
+      FrostedSelectOption('k', Text('Kitchen')),
+      FrostedSelectOption('s', Text('Study')),
+      FrostedSelectOption('g', Text('Garden')),
     ],
   );
 }
@@ -107,7 +107,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     Widget menu() => FrostedMenu<String>(
-      title: 'Spent by month',
+      title: const Text('Spent by month'),
       semanticLabel: 'Months',
       items: [
         // Short amounts: the test font draws every glyph a whole em wide.
@@ -117,7 +117,7 @@ void main() {
         ])
           FrostedMenuItem(
             month,
-            month,
+            Text(month),
             trailing: Text(spent),
             checked: month == 'October 2026',
           ),
@@ -145,7 +145,7 @@ void main() {
 
     await pump(1);
     final rest = tester.getSize(find.byType(FrostedPressable).first).height;
-    expect(rest, FrostedBreakpoints.targets.touch.height);
+    expect(rest, FrostedThemeData.defaultTapTargets.touch.height);
     await pump(2);
     for (final month in ['August 2026', 'October 2026']) {
       final words = tester.renderObject<RenderParagraph>(find.text(month));
@@ -279,11 +279,11 @@ void main() {
         _host(
           t,
           FrostedSplitButton(
-            label: 'Save',
+            label: const Text('Save'),
             onPressed: () {},
             actions: [
               for (final r in rows)
-                FrostedSplitAction(label: r, onPressed: () {}),
+                FrostedSplitAction(label: Text(r), onPressed: () {}),
             ],
           ),
         ),
@@ -314,11 +314,11 @@ void main() {
         _host(
           t,
           FrostedSplitButton(
-            label: 'Save',
+            label: const Text('Save'),
             onPressed: () {},
             actions: [
               for (final r in rows)
-                FrostedSplitAction(label: r, onPressed: () {}),
+                FrostedSplitAction(label: Text(r), onPressed: () {}),
             ],
           ),
         ),
@@ -399,7 +399,7 @@ void main() {
     testWidgets('$night: a panel row: held, cleared; a resting pointer '
         'alone, nothing', (tester) async {
       Future<void> row(Set<WidgetState> states) => tester.pumpWidget(
-        _host(t, FrostedPanelRow(label: 'Lisbon', states: states)),
+        _host(t, FrostedPanelRow(label: const Text('Lisbon'), states: states)),
       );
       await row({WidgetState.focused});
       expect(_lit(tester, ['Lisbon']), ['Lisbon']);

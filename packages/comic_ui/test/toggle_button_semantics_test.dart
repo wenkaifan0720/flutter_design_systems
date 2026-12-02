@@ -72,7 +72,7 @@ void main() {
       comicApp(
         Center(
           child: ComicIconButton(
-            ComicGlyphs.bell,
+            const Icon(ComicGlyphs.bell),
             semanticLabel: 'Pin',
             isSelected: true,
             onPressed: () {},

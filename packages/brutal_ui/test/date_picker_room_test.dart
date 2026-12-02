@@ -4,7 +4,6 @@
 // screen's foot, and shrinks and scrolls only where neither side holds it.
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

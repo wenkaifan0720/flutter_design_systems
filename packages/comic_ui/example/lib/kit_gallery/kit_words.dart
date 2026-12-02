@@ -2,7 +2,6 @@
 library;
 
 import 'package:flutter/foundation.dart' show SynchronousFuture;
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 /// Which book the gallery's words come from, for everything under it.
@@ -86,6 +85,10 @@ const _arabic = <String, String>{
   'The side nav': 'التنقل الجانبي',
   'The rail': 'شريط التنقل الجانبي',
   'Tabs': 'علامات التبويب',
+  'A pane that changes': 'لوحة تتبدّل',
+  'Every issue on the shelf.': 'كل الأعداد على الرف.',
+  'The issues you kept for later.': 'الأعداد التي حفظتها لوقت لاحق.',
+  'The issues you have finished.': 'الأعداد التي أنهيت قراءتها.',
   'Breadcrumbs': 'مسار التنقل',
   'Pagination': 'ترقيم الصفحات',
   'A menu bar': 'شريط قوائم',

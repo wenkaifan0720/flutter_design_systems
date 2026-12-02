@@ -3,13 +3,13 @@
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
-import 'fonts.dart';
+import 'helpers/fonts.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
 /// How compact the controls stand, in Material's `VisualDensity` steps: each step of [vertical] takes 4 from a control's
-/// height and each step of [horizontal] 2 from its padding at either side, from -4 (tightest) to 4 (roomiest). The touch
+/// height and each step of [horizontal] 2 from its padding at either side, the look's own from -4 (tightest) to 4 (roomiest), any other drawn as given. The touch
 /// target does not move: the touch floor on every platform, whatever the density, so a compact face
 /// stands in the same target with room around it. A theme that sets none takes [adaptivePlatformDensity].
 ///
@@ -18,10 +18,8 @@ import 'package:flutter/painting.dart';
 /// ```
 @immutable
 class NeumorphicDensity with Diagnosticable {
-  /// Steps from the look's own, each between -4 and 4.
-  const NeumorphicDensity({this.horizontal = 0, this.vertical = 0})
-    : assert(horizontal >= -4 && horizontal <= 4),
-      assert(vertical >= -4 && vertical <= 4);
+  /// Steps from the look's own: -4 is the tightest the look's own presets go, 4 the roomiest; any step is drawn.
+  const NeumorphicDensity({this.horizontal = 0, this.vertical = 0});
 
   /// The look's own on touch.
   static const NeumorphicDensity standard = NeumorphicDensity();

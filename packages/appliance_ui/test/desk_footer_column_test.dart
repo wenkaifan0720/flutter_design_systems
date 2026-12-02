@@ -27,7 +27,7 @@ Future<void> _at(
       ),
       home: ApplianceScreen(
         maxWidth: maxWidth,
-        topBar: const ApplianceAppBar(title: 'New book'),
+        topBar: const ApplianceAppBar(title: Text('New book')),
         body: const ApplianceForm(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -39,7 +39,11 @@ Future<void> _at(
         ),
         footer: Align(
           alignment: AlignmentDirectional.centerEnd,
-          child: ApplianceButton.filled('Save', key: _save, onPressed: () {}),
+          child: ApplianceButton.filled(
+            key: _save,
+            onPressed: () {},
+            child: const Text('Save'),
+          ),
         ),
       ),
     ),

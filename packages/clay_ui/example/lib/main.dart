@@ -1,6 +1,6 @@
-// Shelf, a reading list built on Clay: one app you can copy. ClayHost over
-// MaterialApp (by day, by night or as the device is, in any of the six
-// palettes, at the reader's text size), ClayScaffold.branches with three
+// Shelf, a reading list built on Clay: one app you can copy. ClayApp (by
+// day, by night or as the device is, in Clay's palette or one of the app's
+// own, at the reader's text size), ClayScaffold.branches with three
 // places (the dock along a phone's foot, the rail from 600 wide and the
 // sidebar from 1024), each keeping its own pages; the list of books with a
 // pushed page for each, a form that checks its answers, a dialog that asks
@@ -9,7 +9,6 @@
 // `flutter run -t lib/gallery.dart`.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,6 +16,25 @@ Future<void> main() async {
   await clayLoadFonts();
   runApp(ShelfApp(shelf: Shelf.sample()));
 }
+
+/// The palettes a reader picks from: Clay's own, then two of Shelf's, each a
+/// key of its own on Clay's ground (ClayThemeData.fromPalette builds Clay
+/// round the first swatch).
+const shelfPalettes = [
+  ClayThemeData.defaultPalette,
+  RawNamedPalette(
+    id: 'teal',
+    label: 'Teal',
+    swatches: [Color(0xFF2F9E8F), Color(0xFFECEAF6)],
+    darkSwatches: [Color(0xFF3FB8A6), Color(0xFF17142A)],
+  ),
+  RawNamedPalette(
+    id: 'gold',
+    label: 'Gold',
+    swatches: [Color(0xFFE8B931), Color(0xFFECEAF6)],
+    darkSwatches: [Color(0xFFF0C24A), Color(0xFF17142A)],
+  ),
+];
 
 /// The app: Clay over the whole of it, in the reader's appearance, palette
 /// and text size.
@@ -30,20 +48,12 @@ class ShelfApp extends StatelessWidget {
     shelf: shelf,
     child: ListenableBuilder(
       listenable: shelf,
-      builder: (context, _) => MaterialApp(
+      builder: (context, _) => ClayApp(
         title: 'Shelf',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: clayPageTransitions,
-          ),
-        ),
-        // Clay's own words in 30 languages, and Material's: material_ui
-        // brings Flutter's translations, so no flutter_localizations.
-        localizationsDelegates: const [
-          RawWidgetsLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
+        brightness: shelf.appearance.brightness,
+        palette: shelf.palette,
+        // Clay's own words in ui_core's 30 languages.
         supportedLocales: RawWidgetsLocalizations.supportedLocales,
         builder: (context, child) {
           final media = MediaQuery.of(context);
@@ -51,11 +61,7 @@ class ShelfApp extends StatelessWidget {
             data: media.copyWith(
               textScaler: shelf.textSize.scale(media.textScaler),
             ),
-            child: ClayHost(
-              brightness: shelf.appearance.brightness,
-              palette: shelf.palette,
-              child: child!,
-            ),
+            child: child!,
           );
         },
         home: const ShelfShell(),
@@ -79,9 +85,12 @@ class _ShelfShellState extends State<ShelfShell> {
   @override
   Widget build(BuildContext context) => ClayScaffold.branches(
     destinations: const [
-      ClayDestination(icon: LucideIcons.bookOpen, label: 'Books'),
-      ClayDestination(icon: LucideIcons.plus, label: 'Add'),
-      ClayDestination(icon: LucideIcons.settings, label: 'Settings'),
+      ClayDestination(icon: Icon(LucideIcons.bookOpen), label: Text('Books')),
+      ClayDestination(icon: Icon(LucideIcons.plus), label: Text('Add')),
+      ClayDestination(
+        icon: Icon(LucideIcons.settings),
+        label: Text('Settings'),
+      ),
     ],
     selectedIndex: _place,
     onDestinationSelected: (place) => setState(() => _place = place),
@@ -118,13 +127,68 @@ class BooksPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final shelf = ShelfScope.of(context);
     final books = shelf.books;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Where there is room for both, the list keeps its column and the
+        // open book's form stands beside it; on a phone a row pushes the
+        // book's page.
+        final split = books.isNotEmpty && constraints.maxWidth >= splitWidth;
+        final open = !split
+            ? null
+            : shelf.byId(shelf.selected ?? '') ?? books.first;
+        final list = _list(context, shelf, books, open);
+        if (open == null) return list;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(width: listWidth, child: list),
+            Expanded(
+              child: BookFormPage(
+                key: ValueKey(open.id),
+                title: open.title,
+                saveLabel: 'Save changes',
+                initial: open,
+                cancellable: true,
+                // Beside the list the open book's Delete stands in its bar;
+                // on a phone the book's own page has it.
+                actions: [
+                  ClayIconButton(
+                    icon: const Icon(LucideIcons.trash2),
+                    tooltip: 'Delete book',
+                    onPressed: () => deleteBook(context, open),
+                  ),
+                ],
+                onSaved: (changed) {
+                  shelf.put(changed);
+                  showClayToast(context, 'Saved “${changed.title}”');
+                },
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// The width from which the list and the open book stand side by side.
+  static const double splitWidth = 720;
+
+  /// The list's column beside the open book.
+  static const double listWidth = 440;
+
+  Widget _list(
+    BuildContext context,
+    Shelf shelf,
+    List<Book> books,
+    Book? open,
+  ) {
     return ClayScreen(
       maxWidth: ClayMetrics.readingWidth,
-      topBar: const ClayTopBar(title: 'Books'),
+      topBar: const ClayTopBar(title: Text('Books')),
       body: ShelfColumn(
         children: [
           ClayMeter(
-            label: 'Reading goal for 2026',
+            label: Text('Reading goal for 2026'),
             value: shelf.finished.clamp(0, shelf.goal).toDouble(),
             max: shelf.goal.toDouble(),
             valueText: '${shelf.finished} of ${shelf.goal} finished',
@@ -132,27 +196,32 @@ class BooksPage extends StatelessWidget {
           if (books.isEmpty)
             const ClayStateView(
               state: ClayState.empty,
-              icon: LucideIcons.bookOpen,
-              title: 'No books yet',
-              message: 'Books you add show here.',
+              icon: Icon(LucideIcons.bookOpen),
+              title: Text('No books yet'),
+              message: Text('Books you add show here.'),
             )
           else
             ClayGroup(
-              header: books.length == 1 ? '1 book' : '${books.length} books',
+              header: Text(
+                books.length == 1 ? '1 book' : '${books.length} books',
+              ),
               children: [
                 for (final book in books)
                   ClayListTile(
                     key: ValueKey(book.id),
-                    title: book.title,
-                    subtitle: book.byline,
+                    title: Text(book.title),
+                    subtitle: Text(book.byline),
                     trailing: book.status.tag,
+                    selected: book.id == open?.id,
                     // A page pushed on the Books place: the rail or the
                     // sidebar stays beside it.
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (context) => BookPage(id: book.id),
-                      ),
-                    ),
+                    onTap: open != null
+                        ? () => shelf.select(book.id)
+                        : () => Navigator.of(context).push(
+                            ClayPageRoute<void>(
+                              builder: (context) => BookPage(id: book.id),
+                            ),
+                          ),
                   ),
               ],
             ),
@@ -175,7 +244,7 @@ class BookPage extends StatelessWidget {
     if (book == null) return const SizedBox.shrink();
     final words = RawWidgetsLocalizations.of(context);
     void edit() => Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      ClayPageRoute<void>(
         builder: (context) => BookFormPage(
           title: 'Change book',
           saveLabel: 'Save changes',
@@ -189,21 +258,21 @@ class BookPage extends StatelessWidget {
     );
     final keys = [
       ClayButton.filled(
-        'Change book',
         icon: const Icon(LucideIcons.pencil),
         onPressed: edit,
+        child: Text('Change book'),
       ),
       ClayButton(
-        'Delete book',
         icon: const Icon(LucideIcons.trash2),
         isDestructiveAction: true,
-        onPressed: () => deleteBook(context, book),
+        onPressed: () => deleteBook(context, book, leave: true),
+        child: Text('Delete book'),
       ),
     ];
     return ClayScreen(
       maxWidth: ClayMetrics.readingWidth,
       topBar: ClayTopBar(
-        title: book.title,
+        title: Text(book.title),
         leading: ClayTopBar.autoLeading(context),
       ),
       body: ShelfColumn(
@@ -211,17 +280,22 @@ class BookPage extends StatelessWidget {
           ClayDescriptionList(
             entries: [
               ClayDescription(
-                'Author',
-                book.author.isEmpty ? 'Not given' : book.author,
+                Text('Author'),
+                Text(book.author.isEmpty ? 'Not given' : book.author),
               ),
-              ClayDescription('Format', book.format.label),
-              ClayDescription('Status', book.status.label),
-              ClayDescription('Favourite', book.favourite ? 'Yes' : 'No'),
+              ClayDescription(Text('Format'), Text(book.format.label)),
+              ClayDescription(Text('Status'), Text(book.status.label)),
               ClayDescription(
-                'Date started',
-                book.started == null
-                    ? 'Not given'
-                    : words.formatMediumDate(book.started!),
+                Text('Favourite'),
+                Text(book.favourite ? 'Yes' : 'No'),
+              ),
+              ClayDescription(
+                Text('Date started'),
+                Text(
+                  book.started == null
+                      ? 'Not given'
+                      : words.formatMediumDate(book.started!),
+                ),
               ),
             ],
           ),
@@ -245,22 +319,26 @@ class BookPage extends StatelessWidget {
   }
 }
 
-/// Asks before deleting [book]; once it is gone, closes its page and says
-/// so in a toast whose Undo puts it back where it was.
-Future<void> deleteBook(BuildContext context, Book book) async {
+/// Asks before deleting [book]; once it is gone, says so in a toast whose
+/// Undo puts it back where it was, and with [leave] closes its page.
+Future<void> deleteBook(
+  BuildContext context,
+  Book book, {
+  bool leave = false,
+}) async {
   final shelf = ShelfScope.read(context);
   final delete = await showClayDialog<bool>(
     context: context,
     builder: (context) => ClayDialog(
-      title: 'Delete “${book.title}”?',
+      title: Text('Delete “${book.title}”?'),
       content: const Text('It comes off your list.'),
       actions: [
         ClayDialogAction(
-          label: 'Keep it',
+          label: Text('Keep it'),
           onPressed: () => Navigator.of(context).pop(false),
         ),
         ClayDialogAction(
-          label: 'Delete book',
+          label: Text('Delete book'),
           isDefaultAction: true,
           isDestructiveAction: true,
           onPressed: () => Navigator.of(context).pop(true),
@@ -276,7 +354,7 @@ Future<void> deleteBook(BuildContext context, Book book) async {
     actionLabel: 'Undo',
     onAction: () => shelf.insert(at, book),
   );
-  Navigator.of(context).pop();
+  if (leave) Navigator.of(context).pop();
 }
 
 /// The Add place: a new book's answers.
@@ -308,6 +386,8 @@ class BookFormPage extends StatefulWidget {
     required this.saveLabel,
     required this.onSaved,
     this.initial,
+    this.cancellable = false,
+    this.actions = const [],
   });
 
   final String title;
@@ -316,6 +396,13 @@ class BookFormPage extends StatefulWidget {
 
   /// The book being changed; null adds one.
   final Book? initial;
+
+  /// Whether a Cancel stands beside Save, putting every answer back to the
+  /// book as saved.
+  final bool cancellable;
+
+  /// The top bar's keys after the title.
+  final List<Widget> actions;
 
   @override
   State<BookFormPage> createState() => _BookFormPageState();
@@ -371,20 +458,44 @@ class _BookFormPageState extends State<BookFormPage> {
     }
   }
 
+  void _revert() {
+    final book = widget.initial;
+    _title.text = book?.title ?? '';
+    _author.text = book?.author ?? '';
+    setState(() {
+      _format = book?.format ?? BookFormat.paperback;
+      _status = book?.status ?? BookStatus.toRead;
+      _favourite = book?.favourite ?? false;
+      _started = book?.started;
+      _titleError = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final save = ClayButton.filled(widget.saveLabel, onPressed: _save);
-    // On a phone the key stands fixed at the page's foot, in the thumb's
-    // reach; from 600 wide it stands at the form's own foot, where the
-    // form's column ends.
-    final phone = MediaQuery.sizeOf(context).width < ClayMetrics.railBreakpoint;
     return ClayScreen(
       maxWidth: ClayMetrics.readingWidth,
       topBar: ClayTopBar(
-        title: widget.title,
+        title: Text(widget.title),
         leading: ClayTopBar.autoLeading(context),
+        actions: widget.actions,
       ),
-      footer: phone ? save : null,
+      // On a phone the key stands across the page's foot, in the thumb's
+      // reach; from 600 wide it follows the form, at its start. Beside the
+      // list, Cancel follows it and puts every answer back.
+      footer: widget.cancellable
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: ClaySpacing.medium,
+              children: [
+                ClayButton.filled(
+                  onPressed: _save,
+                  child: Text(widget.saveLabel),
+                ),
+                ClayButton(onPressed: _revert, child: Text('Cancel')),
+              ],
+            )
+          : ClayButton.filled(onPressed: _save, child: Text(widget.saveLabel)),
       body: ShelfColumn(
         children: [
           ClayTextField(
@@ -407,7 +518,7 @@ class _BookFormPageState extends State<BookFormPage> {
             value: _format,
             items: [
               for (final format in BookFormat.values)
-                ClaySelectItem(value: format, label: format.label),
+                ClaySelectItem(value: format, label: Text(format.label)),
             ],
             onChanged: (format) => setState(() => _format = format),
           ),
@@ -417,7 +528,7 @@ class _BookFormPageState extends State<BookFormPage> {
               expanded: true,
               segments: [
                 for (final status in BookStatus.values)
-                  ClaySegment(value: status, label: status.label),
+                  ClaySegment(value: status, label: Text(status.label)),
               ],
               selected: _status,
               onChanged: (status) => setState(() => _status = status),
@@ -426,8 +537,8 @@ class _BookFormPageState extends State<BookFormPage> {
           ClayGroup(
             children: [
               ClayListTile(
-                title: 'Favourite',
-                subtitle: 'Favourites are marked in your list.',
+                title: Text('Favourite'),
+                subtitle: Text('Favourites are marked in your list.'),
                 toggled: _favourite,
                 trailing: ClaySwitch(
                   value: _favourite,
@@ -445,8 +556,6 @@ class _BookFormPageState extends State<BookFormPage> {
             lastDate: DateTime(2100),
             onChanged: (day) => setState(() => _started = day),
           ),
-          if (!phone)
-            Align(alignment: AlignmentDirectional.centerEnd, child: save),
         ],
       ),
     );
@@ -462,44 +571,50 @@ class SettingsPage extends StatelessWidget {
     final shelf = ShelfScope.of(context);
     return ClayScreen(
       maxWidth: ClayMetrics.readingWidth,
-      topBar: const ClayTopBar(title: 'Settings'),
+      topBar: const ClayTopBar(title: Text('Settings')),
       body: ShelfColumn(
         children: [
+          // No text field on this page: each label starts at its control's
+          // edge.
           ClayFormField(
             labelText: 'Appearance',
             helperText: 'System follows your device.',
+            inset: false,
             child: ClaySegmentedButton<Appearance>(
               expanded: true,
               segments: [
                 for (final appearance in Appearance.values)
-                  ClaySegment(value: appearance, label: appearance.label),
+                  ClaySegment(value: appearance, label: Text(appearance.label)),
               ],
               selected: shelf.appearance,
               onChanged: (appearance) => shelf.appearance = appearance,
             ),
           ),
-          // The six palettes, each by its colour as it shows now and its
-          // name; an app stores the id. The label names the group.
-          // A radio group: a screen reader hears one choice of six.
+          // Clay's palette and the app's own, each by its colour as it
+          // shows now and its name; an app stores the id. The label names
+          // the group. A radio group: a screen reader hears one choice of
+          // three.
           ClayFormField(
             labelText: 'Colour',
+            inset: false,
             mergeSemantics: false,
             child: ClayRadioGroup<RawNamedPalette>(
-              options: ClayThemeData.palettes,
+              options: shelfPalettes,
               groupValue: shelf.palette,
               labelOf: (palette) => palette.label,
-              leadingOf: (palette) => PaletteSwatch(palette: palette),
+              leadingOf: ClayPaletteSwatch.new,
               onChanged: (palette) => shelf.palette = palette,
             ),
           ),
           ClayFormField(
             labelText: 'Text size',
             helperText: 'On top of your device’s own.',
+            inset: false,
             child: ClaySegmentedButton<TextSize>(
               expanded: true,
               segments: [
                 for (final size in TextSize.values)
-                  ClaySegment(value: size, label: size.label),
+                  ClaySegment(value: size, label: Text(size.label)),
               ],
               selected: shelf.textSize,
               onChanged: (size) => shelf.textSize = size,
@@ -508,6 +623,7 @@ class SettingsPage extends StatelessWidget {
           ClayFormField(
             labelText: 'Books to finish this year',
             helperText: '${shelf.goal} books',
+            inset: false,
             child: ClaySlider(
               value: shelf.goal.toDouble(),
               min: 4,
@@ -519,26 +635,6 @@ class SettingsPage extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// A palette's key colour as it shows now (by day or by night), beside its
-/// name: what the name stands for, seen.
-class PaletteSwatch extends StatelessWidget {
-  const PaletteSwatch({super.key, required this.palette});
-
-  final RawNamedPalette palette;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = ClayTheme.of(context).colors;
-    final [accent, ...] = palette.swatchesFor(colors.brightness);
-    return SizedBox.square(
-      dimension: 24,
-      child: ClaySurface(
-        face: ClayFace.raised(colors, color: accent, radius: 12),
       ),
     );
   }
@@ -558,8 +654,8 @@ enum BookStatus {
   /// Its tag in the list: the accent's while it is read; plain while it
   /// waits and once it is done.
   Widget get tag => switch (this) {
-    reading => ClayTag(label, tone: ClayTagTone.accent),
-    toRead || done => ClayTag(label),
+    reading => ClayTag(Text(label), tone: ClayTagTone.accent),
+    toRead || done => ClayTag(Text(label)),
   };
 }
 
@@ -665,6 +761,62 @@ class Shelf extends ChangeNotifier {
           author: 'Chinua Achebe',
           format: BookFormat.audiobook,
         ),
+        Book(
+          id: '6',
+          title: 'Stoner',
+          author: 'John Williams',
+          status: BookStatus.done,
+          favourite: true,
+          started: DateTime(2026, 9, 2),
+        ),
+        Book(
+          id: '7',
+          title: 'The Remains of the Day',
+          author: 'Kazuo Ishiguro',
+          format: BookFormat.hardback,
+          status: BookStatus.reading,
+          started: DateTime(2026, 11, 18),
+        ),
+        Book(
+          id: '8',
+          title: 'Pachinko',
+          author: 'Min Jin Lee',
+          format: BookFormat.ebook,
+          status: BookStatus.reading,
+          started: DateTime(2026, 11, 3),
+        ),
+        Book(
+          id: '9',
+          title: 'Piranesi',
+          author: 'Susanna Clarke',
+          format: BookFormat.hardback,
+          status: BookStatus.done,
+          favourite: true,
+          started: DateTime(2026, 7, 14),
+        ),
+        const Book(
+          id: '10',
+          title: 'The Overstory',
+          author: 'Richard Powers',
+          format: BookFormat.audiobook,
+        ),
+        const Book(
+          id: '11',
+          title: 'A Gentleman in Moscow',
+          author: 'Amor Towles',
+        ),
+        const Book(
+          id: '12',
+          title: 'Never Let Me Go',
+          author: 'Kazuo Ishiguro',
+          format: BookFormat.ebook,
+        ),
+        const Book(
+          id: '13',
+          title: 'Gilead',
+          author: 'Marilynne Robinson',
+          format: BookFormat.hardback,
+        ),
       ]);
 
   final List<Book> _books;
@@ -692,10 +844,21 @@ class Shelf extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The id of the book open beside the list, where the window has room for
+  /// both; null opens the first.
+  String? get selected => _selected;
+  String? _selected;
+
+  void select(String id) {
+    _selected = id;
+    notifyListeners();
+  }
+
   /// Takes the book with [id] off the list; returns where it stood.
   int remove(String id) {
     final at = _books.indexWhere((b) => b.id == id);
     if (at >= 0) _books.removeAt(at);
+    if (_selected == id) _selected = null;
     notifyListeners();
     return at;
   }
@@ -715,7 +878,7 @@ class Shelf extends ChangeNotifier {
   }
 
   RawNamedPalette get palette => _palette;
-  RawNamedPalette _palette = ClayThemeData.palettes.first;
+  RawNamedPalette _palette = ClayThemeData.defaultPalette;
   set palette(RawNamedPalette value) {
     _palette = value;
     notifyListeners();

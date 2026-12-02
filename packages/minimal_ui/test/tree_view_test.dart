@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
@@ -7,7 +6,7 @@ import 'support/page_host.dart';
 void main() {
   group('MinimalTreeView', () {
     testWidgets('rows stand in the ink until one is selected', (tester) async {
-      final t = MinimalThemeData.preset('standard', Brightness.light);
+      final t = MinimalThemeData.standard(Brightness.light);
       await tester.pumpWidget(
         pageApp(
           MinimalTreeView<String>(

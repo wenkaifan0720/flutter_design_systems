@@ -3,8 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/field_frame.dart';
 import '../../material.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/style_slots.dart';
+import '../../parts/words.dart';
 import '../../theme.dart';
 
 // A code's caller builds its controller and reads the code.
@@ -94,6 +96,9 @@ class CivicCodeField extends StatefulWidget {
   final List<TextInputFormatter> inputFormatters;
 
   /// Overrides for the well's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -144,13 +149,14 @@ class _CivicCodeFieldState extends State<CivicCodeField> {
             if (hasError) WidgetState.error,
           };
           final so = RawStyleOf([widget.style, t.textFieldStyle], states);
-          final figures = text.code.copyWith(
-            fontSize: text.headingM.fontSize,
-            height: 1.2,
-            color:
-                so.foreground ??
-                (widget.enabled ? t.textPrimary : t.textDisabled),
-          );
+          final figures = text.code
+              .copyWith(fontSize: text.headingM.fontSize, height: 1.2)
+              .merge(so.textStyle)
+              .copyWith(
+                color:
+                    so.foreground ??
+                    (widget.enabled ? t.textPrimary : t.textDisabled),
+              );
           return RawOtpField(
             length: widget.length,
             controller: widget.controller,
@@ -161,7 +167,13 @@ class _CivicCodeFieldState extends State<CivicCodeField> {
             obscureText: widget.obscureText,
             keyboardType: widget.keyboardType,
             inputFormatters: widget.inputFormatters,
-            semanticLabel: widget.labelText ?? 'Code',
+            semanticLabel:
+                widget.labelText ??
+                civicWord(
+                  context,
+                  'Code',
+                  RawWidgetsLocalizations.of(context).oneTimeCodeLabel,
+                ),
             onChanged: widget.onChanged,
             onCompleted: widget.onCompleted,
             onSubmitted: widget.onSubmitted,
@@ -169,29 +181,35 @@ class _CivicCodeFieldState extends State<CivicCodeField> {
                 _Place(slot: slot, style: figures, rule: t.textSecondary),
             layoutBuilder: (context, slots) => Align(
               alignment: AlignmentDirectional.centerStart,
-              child: CivicWell(
-                fill:
-                    so.fill ?? (widget.enabled ? t.background : t.disabledFill),
-                edgeColor:
-                    so.edge ??
-                    (hasError
-                        ? t.danger
-                        : widget.enabled
-                        ? t.border
-                        : t.textDisabled),
-                focused: _focus.hasFocus,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: CivicMetrics.edge + CivicSpacing.s12,
-                    vertical: CivicMetrics.edge + CivicSpacing.s8,
-                  ),
-                  child: Directionality(
-                    // A code reads left to right in every language.
-                    textDirection: TextDirection.ltr,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: CivicSpacing.s4,
-                      children: slots,
+              child: civicSized(
+                so,
+                CivicWell(
+                  fill:
+                      so.fill ??
+                      (widget.enabled ? t.background : t.disabledFill),
+                  edgeColor:
+                      so.edge ??
+                      (hasError
+                          ? t.danger
+                          : widget.enabled
+                          ? t.border
+                          : t.textDisabled),
+                  focused: _focus.hasFocus,
+                  child: Padding(
+                    padding:
+                        so.padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(
+                          horizontal: CivicMetrics.edge + CivicSpacing.s12,
+                          vertical: CivicMetrics.edge + CivicSpacing.s8,
+                        ),
+                    child: Directionality(
+                      // A code reads left to right in every language.
+                      textDirection: TextDirection.ltr,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: CivicSpacing.s4,
+                        children: slots,
+                      ),
                     ),
                   ),
                 ),

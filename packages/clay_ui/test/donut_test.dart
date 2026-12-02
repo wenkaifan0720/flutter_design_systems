@@ -7,10 +7,9 @@
 // coming to hold the whole ring.
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:clay_ui/clay_ui.dart';
-import 'package:clay_ui/src/clay/internal/slices.dart';
+import 'package:clay_ui/src/clay/shared/slices.dart';
 
 // The gallery's donut, 200 across: its ring's edges.
 const _outer = 92.0;
@@ -185,8 +184,8 @@ void main() {
     tester.view.physicalSize = const Size(400, 400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    Widget donut(List<double> values) => ClayPreview(
-      child: Center(
+    Widget donut(List<double> values) => ClayApp(
+      home: Center(
         child: ClayPieChart(
           semanticLabel: 'Minutes by habit',
           centerLabel: '5 h',

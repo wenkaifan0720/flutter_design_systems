@@ -5,7 +5,6 @@
 import 'package:comic_ui/comic_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // The deepest node whose label holds [words].
@@ -32,7 +31,10 @@ SemanticsNode _node(String words) {
 
 void main() {
   for (final (name, heading) in [
-    ('the look\'s section header', const ComicSectionHeader('Tide tables')),
+    (
+      'the look\'s section header',
+      const ComicSectionHeader(Text('Tide tables')),
+    ),
     (
       'a header the app marks',
       Semantics(header: true, child: const Text('Tide tables')),

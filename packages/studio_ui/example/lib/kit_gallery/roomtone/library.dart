@@ -3,7 +3,6 @@
 /// side by side, the open row's lamp lit.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 import 'data.dart';
@@ -57,9 +56,9 @@ class _RoomtoneLibraryState extends State<RoomtoneLibrary> {
       semanticLabel: 'Show',
       expand: true,
       segments: const [
-        StudioSegment(value: _Filter.all, label: 'All'),
-        StudioSegment(value: _Filter.unplayed, label: 'Unplayed'),
-        StudioSegment(value: _Filter.downloaded, label: 'Downloaded'),
+        StudioSegment(value: _Filter.all, label: Text('All')),
+        StudioSegment(value: _Filter.unplayed, label: Text('Unplayed')),
+        StudioSegment(value: _Filter.downloaded, label: Text('Downloaded')),
       ],
       value: _filter,
       onChanged: (v) => setState(() => _filter = v),
@@ -67,21 +66,21 @@ class _RoomtoneLibraryState extends State<RoomtoneLibrary> {
     final Widget list = shown.isEmpty
         ? StudioStatusView(
             icon: const Icon(LucideIcons.download),
-            title: switch (_filter) {
+            title: Text(switch (_filter) {
               _Filter.downloaded => 'Nothing downloaded',
               _ => 'All played',
-            },
-            message: switch (_filter) {
+            }),
+            message: Text(switch (_filter) {
               _Filter.downloaded =>
                 'Download an episode to play it with no connection. '
                     'Downloads use Wi-Fi unless Settings says otherwise.',
               _ => 'New episodes of the shows you follow arrive here.',
-            },
-            actionLabel: 'Show every episode',
+            }),
+            actionLabel: Text('Show every episode'),
             onAction: () => setState(() => _filter = _Filter.all),
           )
         : StudioListGroup(
-            header: RoomtoneWords.of(context).episodes(shown.length),
+            header: Text(RoomtoneWords.of(context).episodes(shown.length)),
             dividerIndent:
                 StudioSpacing.regular + StudioListTile.leadingExtent + 20,
             children: [
@@ -127,7 +126,7 @@ class _RoomtoneLibraryState extends State<RoomtoneLibrary> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          StudioAppBar(title: 'Library', actions: actions),
+          StudioAppBar(title: Text('Library'), actions: actions),
           Expanded(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,

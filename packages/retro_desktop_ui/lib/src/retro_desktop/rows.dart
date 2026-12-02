@@ -8,18 +8,20 @@ import 'package:flutter/widgets.dart';
 
 import 'press.dart';
 import 'component_themes.dart';
-import 'internal/face.dart';
-import 'internal/caps.dart';
+import 'parts/face.dart';
+import 'parts/caps.dart';
 
 import 'glyphs.dart';
 
 import 'controls.dart';
 import 'heads.dart';
 import 'holds_more.dart' show RetroDesktopTag;
-import 'layout.dart';
+import 'parts/layout.dart';
 import 'pixels.dart';
 import 'theme.dart';
 import 'tokens.dart';
+import 'parts/glyph.dart';
+import 'parts/words.dart';
 
 /// Tells the first row of a list that nothing stands above it.
 class _FirstRow extends InheritedWidget {
@@ -142,8 +144,9 @@ class _SunkenRow extends CustomPainter {
   bool shouldRepaint(_SunkenRow old) => old.c != c || old.rtl != rtl;
 }
 
-/// Rows in a well, one under another, a rule between them. With [share] the rows split the height a stretched window gives
-/// it, so a list that's short of a column's end stands open rather than stopping in a hole. A row knows it is the first.
+/// Rows in a well, one under another, a rule between them. With [share] the rows split the height a stretched window
+/// gives it, so a list that's short of a column's end stands open rather than stopping in a hole. A row knows it is the
+/// first.
 ///
 /// ```dart
 /// RetroDesktopWell(child: RetroDesktopList(children: rows))
@@ -189,11 +192,11 @@ class RetroDesktopList extends StatelessWidget {
 }
 
 /// A list row with its action: words at the start, a `RetroDesktopButton` at the end, or under the words on a phone.
-/// [leading] keeps its width; [trailing] is held to a share of the row; [figure] is one big number in the system face. The
-/// row is for a well, and takes the highlight when [selected].
+/// [leading] keeps its width; [trailing] is held to a share of the row; [figure] is one big number in the system face.
+/// The row is for a well, and takes the highlight when [selected].
 ///
 /// ```dart
-/// RetroDesktopListTile(title: 'Port Linden', subtitle: 'Cloudy', figure: '10°', leading: const Icon(RetroDesktopGlyphs.cloud), onPressed: () {})
+/// RetroDesktopListTile(title: Text('Port Linden'), subtitle: Text('Cloudy'), figure: Text('10°'), leading: const Icon(RetroDesktopGlyphs.cloud), onPressed: () {})
 /// ```
 class RetroDesktopListTile extends StatelessWidget {
   /// Creates a [RetroDesktopListTile].
@@ -217,6 +220,12 @@ class RetroDesktopListTile extends StatelessWidget {
   });
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// Whether a row that opens something ([onPressed] set) can be opened now;
@@ -225,16 +234,16 @@ class RetroDesktopListTile extends StatelessWidget {
   final bool enabled;
 
   /// The heading displayed above the content.
-  final String title;
+  final Widget title;
 
   /// Secondary information displayed with the main content.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// Supporting text shown with the main content.
-  final String? note;
+  final Widget? note;
 
   /// The main figure displayed by this part.
-  final String? figure;
+  final Widget? figure;
 
   /// The screen reader label. Defaults to [title] followed by [subtitle], if set.
   final String? semanticLabel;
@@ -265,7 +274,7 @@ class RetroDesktopListTile extends StatelessWidget {
 
   // What a trailing part says when the row is read with it: a tag's words, a figure's text.
   static String? _spoken(Widget? part) => switch (part) {
-    RetroDesktopTag(:final label) => label,
+    RetroDesktopTag(:final label) => retroDesktopPlainText(label),
     Text(:final data?) => data,
     _ => null,
   };
@@ -357,12 +366,15 @@ class RetroDesktopListTile extends StatelessWidget {
       selected: selected,
       enabled: enabled,
       onPressed: onPressed,
-      // A row's name reads its title, its subtitle and what a tag or words at its end say: "Piranesi, Susanna Clarke, Read".
+      // A row's name reads its title, its subtitle and what a tag or words at its end say: "Piranesi, Susanna Clarke,
+      // Read".
       label:
           semanticLabel ??
           [
-            title,
-            if (subtitle?.isNotEmpty ?? false) subtitle!,
+            retroDesktopPlainText(title) ?? '',
+            if (retroDesktopPlainText(subtitle) case final words?
+                when words.isNotEmpty)
+              words,
             ?_spoken(trailing),
           ].join(', '),
       child: Builder(
@@ -382,9 +394,12 @@ class RetroDesktopListTile extends StatelessWidget {
           // title's longest word keeps its line (the tile is already laid out
           // by its room, so this asks nothing more of a menu around it).
           final named = retroDesktopWholeWords(
-            title,
+            (retroDesktopPlainText(title) ?? ''),
             titleStyle,
-            RetroDesktopText(title, style: titleStyle),
+            RetroDesktopText(
+              (retroDesktopPlainText(title) ?? ''),
+              style: titleStyle,
+            ),
           );
           final words = Column(
             mainAxisSize: MainAxisSize.min,
@@ -393,15 +408,12 @@ class RetroDesktopListTile extends StatelessWidget {
               // A title alone is the row's label: its capitals on the row's
               // middle, beside the leading glyph's.
               if (subtitle == null && note == null)
-                RetroDesktopCaps(
-                  style: t.textTheme.text(16, 22, weight: FontWeight.w600),
-                  named,
-                )
+                RetroDesktopCaps(named)
               else
                 named,
               if (subtitle != null)
                 RetroDesktopText(
-                  subtitle!,
+                  (retroDesktopPlainText(subtitle!) ?? ''),
                   style: t.textTheme.meta
                       .merge(appearance)
                       .copyWith(color: ink),
@@ -409,7 +421,7 @@ class RetroDesktopListTile extends StatelessWidget {
               if (note != null) ...[
                 const SizedBox(height: RetroDesktopSpacing.s4),
                 RetroDesktopText(
-                  note!,
+                  (retroDesktopPlainText(note!) ?? ''),
                   style: t.textTheme.meta
                       .merge(appearance)
                       .copyWith(color: ink),
@@ -419,7 +431,7 @@ class RetroDesktopListTile extends StatelessWidget {
           );
           final big = figure == null
               ? null
-              : Text(
+              : RetroDesktopWords(
                   figure!,
                   style: t.textTheme.pixel(28, 24),
                   maxLines: 1,
@@ -525,10 +537,24 @@ class RetroDesktopListTile extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
-      ..add(StringProperty('note', note, defaultValue: null))
-      ..add(StringProperty('figure', figure, defaultValue: null))
+      ..add(StringProperty('title', retroDesktopPlainText(title)))
+      ..add(
+        StringProperty(
+          'subtitle',
+          retroDesktopPlainText(subtitle),
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        StringProperty('note', retroDesktopPlainText(note), defaultValue: null),
+      )
+      ..add(
+        StringProperty(
+          'figure',
+          retroDesktopPlainText(figure),
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(FlagProperty('isFirst', value: isFirst, ifTrue: 'isFirst'))
@@ -544,16 +570,18 @@ class RetroDesktopListTile extends StatelessWidget {
   }
 }
 
-/// A task: a checkbox, its name, when it's due, and its priority in bars. [overdue] is the inverted chip, [time] a clock time
-/// with an optional [bell], [flexibleTime] a quiet "any time". Done, it goes grey and struck through; [selected] is the highlight.
+/// A task: a checkbox, its name, when it's due, and its priority in bars. [overdue] is the inverted chip, [time] a
+/// clock time with an optional [bell], [flexibleTime] a quiet "any time". Done, it goes grey and struck through;
+/// [selected] is the highlight.
 ///
 /// ```dart
-/// RetroDesktopTaskRow(title: 'Renew the card', subtitle: 'Home · due Tue', overdue: '1 day late', priority: 3, onChanged: (v) {})
+/// RetroDesktopTaskRow(title: Text('Renew the card'), subtitle: Text('Home · due Tue'), overdue: '1 day late', priority: 3, onChanged: (v) {})
 /// ```
 class RetroDesktopTaskRow extends StatelessWidget {
   /// Creates a [RetroDesktopTaskRow].
   const RetroDesktopTaskRow({
     super.key,
+    this.style,
     required this.title,
     this.subtitle,
     this.overdue,
@@ -571,16 +599,16 @@ class RetroDesktopTaskRow extends StatelessWidget {
   });
 
   /// The heading displayed above the content.
-  final String title;
+  final Widget title;
 
   /// Secondary information displayed with the main content.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// How late the task is, such as '1 day late', shown in the inverted chip; null when it is on time.
   final String? overdue;
 
   /// The time label displayed with the item.
-  final String? time;
+  final Widget? time;
 
   /// The flexible-time label shown when no exact time is required.
   final String? flexibleTime;
@@ -612,21 +640,36 @@ class RetroDesktopTaskRow extends StatelessWidget {
   /// {@macro retro_desktop.autofocus}
   final bool autofocus;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// `depth` and `shadows` don't apply: a row lies flat on its list, and its box draws as a checkbox's.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: RetroDesktopTheme.of(context).listTileTheme,
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     // The checkbox keeps its own face in the chosen row.
     final outer = RetroDesktopTheme.of(context);
     return _RowFrame(
       isFirst: isFirst,
       selected: selected,
       onPressed: onPressed,
-      label: title,
+      label: retroDesktopPlainText(title),
       child: Builder(
         builder: (context) {
           final t = RetroDesktopTheme.of(context);
           final c = t.colors;
           final name = RetroDesktopText(
-            title,
+            (retroDesktopPlainText(title) ?? ''),
             style: value
                 ? t.textTheme.body.copyWith(
                     color: c.textTertiary,
@@ -640,7 +683,7 @@ class RetroDesktopTaskRow extends StatelessWidget {
           );
           final metaLine = subtitle == null
               ? null
-              : Text(
+              : RetroDesktopWords(
                   subtitle!,
                   style: t.textTheme.meta,
                   maxLines: 1,
@@ -648,14 +691,15 @@ class RetroDesktopTaskRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 );
           final due = <Widget>[
-            if (overdue != null) Flexible(child: RetroDesktopFlag(overdue!)),
+            if (overdue != null)
+              Flexible(child: RetroDesktopFlag(Text(overdue!))),
             if (bell)
               Icon(RetroDesktopGlyphs.bell, size: 13, color: c.textSecondary),
             if (bell && time != null)
               const SizedBox(width: RetroDesktopSpacing.s6),
             if (time != null)
               Flexible(
-                child: Text(
+                child: RetroDesktopWords(
                   time!,
                   style: t.textTheme.mono(
                     12,
@@ -761,7 +805,7 @@ class RetroDesktopTaskRow extends StatelessWidget {
                   onChanged: onChanged == null
                       ? null
                       : (value) => onChanged!(value ?? false),
-                  semanticLabel: title,
+                  semanticLabel: (retroDesktopPlainText(title) ?? ''),
                 );
                 return Row(
                   children: [
@@ -798,11 +842,26 @@ class RetroDesktopTaskRow extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
+      ..add(StringProperty('title', retroDesktopPlainText(title)))
+      ..add(
+        StringProperty(
+          'subtitle',
+          retroDesktopPlainText(subtitle),
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('overdue', overdue, defaultValue: null))
-      ..add(StringProperty('time', time, defaultValue: null))
+      ..add(
+        StringProperty('time', retroDesktopPlainText(time), defaultValue: null),
+      )
       ..add(StringProperty('flexibleTime', flexibleTime, defaultValue: null))
       ..add(FlagProperty('bell', value: bell, ifTrue: 'bell'))
       ..add(FlagProperty('value', value: value, ifTrue: 'value'))
@@ -839,7 +898,7 @@ class RetroDesktopFact {
   final String value;
 
   /// The glyph shown with the content.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether [value] is set in the fixed-width face, as a figure is.
   final bool figures;
@@ -873,17 +932,18 @@ class _Dotted extends RetroDesktopPixelPainter {
   bool shouldRepaint(_Dotted o) => o.color != color;
 }
 
-/// Facts in one quiet block: an info window's. By default the labels stand right and the values read from them; [leaders]
-/// runs a dotted line to a value set in mono at the end, for numbers to compare down a column.
+/// Facts in one quiet block: an info window's. By default the labels stand right and the values read from them;
+/// [leaders] runs a dotted line to a value set in mono at the end, for numbers to compare down a column.
 ///
 /// ```dart
-/// RetroDesktopDescriptionList(const [RetroDesktopFact('Wind', 'SW 24 km/h', icon: RetroDesktopGlyphs.wind)], leaders: true)
+/// RetroDesktopDescriptionList(const [RetroDesktopFact('Wind', 'SW 24 km/h', icon: Icon(RetroDesktopGlyphs.wind))], leaders: true)
 /// ```
 class RetroDesktopDescriptionList extends StatelessWidget {
   /// Creates a [RetroDesktopDescriptionList].
   const RetroDesktopDescriptionList(
     this.facts, {
     super.key,
+    this.style,
     this.leaders = false,
   });
 
@@ -892,8 +952,22 @@ class RetroDesktopDescriptionList extends StatelessWidget {
 
   /// Whether dotted leaders connect labels and values.
   final bool leaders;
+
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: const RetroDesktopStyle(),
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     final label = t.textTheme.caption;
@@ -928,7 +1002,11 @@ class RetroDesktopDescriptionList extends StatelessWidget {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           if (fact.icon != null)
-                            Icon(fact.icon, size: 14, color: c.textTertiary),
+                            retroDesktopGlyph(
+                              fact.icon,
+                              size: 14,
+                              color: c.textTertiary,
+                            ),
                           Text(fact.label, style: label),
                         ],
                       ),
@@ -962,7 +1040,11 @@ class RetroDesktopDescriptionList extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (f.icon != null) ...[
-                            Icon(f.icon, size: 14, color: c.textTertiary),
+                            retroDesktopGlyph(
+                              f.icon,
+                              size: 14,
+                              color: c.textTertiary,
+                            ),
                             const SizedBox(width: RetroDesktopSpacing.s6),
                           ],
                           Flexible(
@@ -1028,7 +1110,8 @@ class RetroDesktopDescriptionList extends StatelessWidget {
           children: [
             for (final f in facts)
               RetroDesktopGrow(
-                // The label and its value share a baseline: the label is smaller, so tops aligned left it below the value.
+                // The label and its value share a baseline: the label is smaller, so tops aligned left it below the
+                // value.
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
@@ -1048,7 +1131,11 @@ class RetroDesktopDescriptionList extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.baseline,
                               textBaseline: TextBaseline.alphabetic,
                               children: [
-                                Icon(f.icon, size: 14, color: c.textTertiary),
+                                retroDesktopGlyph(
+                                  f.icon,
+                                  size: 14,
+                                  color: c.textTertiary,
+                                ),
                                 const SizedBox(width: RetroDesktopSpacing.s6),
                                 Expanded(
                                   child: Text(
@@ -1082,6 +1169,13 @@ class RetroDesktopDescriptionList extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(IterableProperty<RetroDesktopFact>('facts', facts))
       ..add(FlagProperty('leaders', value: leaders, ifTrue: 'leaders'));
@@ -1113,23 +1207,42 @@ class _StatRule extends RetroDesktopPixelPainter {
       o.c != c || o.across != across || o.rtl != rtl;
 }
 
-/// Three or four figures in a row, the system face over a small label, under an etched line. A figure never breaks: if the
-/// row can't hold them they take two rows. `(label, value)`, or `(label, value, unit)`.
+/// Three or four figures in a row, the system face over a small label, under an etched line. A figure never breaks: if
+/// the row can't hold them they take two rows. `(label, value)`, or `(label, value, unit)`.
 ///
 /// ```dart
 /// RetroDesktopStats(const [('Open tasks', '18', null), ('Rain today', '6.4', 'mm')])
 /// ```
 class RetroDesktopStats extends StatelessWidget {
   /// Creates a [RetroDesktopStats].
-  const RetroDesktopStats(this.stats, {super.key, this.etched = true});
+  const RetroDesktopStats(
+    this.stats, {
+    super.key,
+    this.style,
+    this.etched = true,
+  });
 
   /// The statistics displayed in order.
   final List<(String, String, String?)> stats;
 
   /// An etched line above them.
   final bool etched;
+
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: const RetroDesktopStyle(),
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     Widget cell((String, String, String?) s) => Column(
@@ -1207,6 +1320,13 @@ class RetroDesktopStats extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(IterableProperty<(String, String, String?)>('stats', stats))
       ..add(FlagProperty('etched', value: etched, ifFalse: 'etched: false'));
@@ -1242,12 +1362,26 @@ double _widestLine(
 /// ```
 class RetroDesktopReadings extends StatelessWidget {
   /// Creates a [RetroDesktopReadings].
-  const RetroDesktopReadings(this.reads, {super.key});
+  const RetroDesktopReadings(this.reads, {super.key, this.style});
 
   /// The readings displayed in order.
   final List<(String, String, String?)> reads;
+
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: const RetroDesktopStyle(),
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     return LayoutBuilder(
@@ -1336,6 +1470,13 @@ class RetroDesktopReadings extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties.add(IterableProperty<(String, String, String?)>('reads', reads));
   }
 }
@@ -1386,14 +1527,33 @@ TextSpan _subscripted(String text, TextStyle style, TextStyle small) {
 /// ```
 class RetroDesktopMeasures extends StatelessWidget {
   /// Creates a [RetroDesktopMeasures].
-  const RetroDesktopMeasures(this.items, {super.key});
+  const RetroDesktopMeasures(this.items, {super.key, this.style});
 
   /// The items displayed in their supplied order.
   final List<(String, String, String?)> items;
+
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: const RetroDesktopStyle(),
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
+    final relief = style == null
+        ? null
+        : RetroDesktopStyle(depth: style!.depth, shadows: style!.shadows);
     // Two to a row while the widest reading stands whole in half the column; else one to a row (twice the text on a
     // phone cut every name and unit to a letter: "P… 6 µg…").
     double widthOf(String text, TextStyle style) {
@@ -1436,6 +1596,8 @@ class RetroDesktopMeasures extends StatelessWidget {
               component: t.wellTheme.over(
                 RetroDesktopStyle(fill: WidgetStatePropertyAll(c.paper)),
               ),
+              // The cells' relief is the style's: its depth and shadows.
+              style: relief,
               padding: EdgeInsets.zero,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -1494,15 +1656,22 @@ class RetroDesktopMeasures extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties.add(IterableProperty<(String, String, String?)>('items', items));
   }
 }
 
-/// What a window holds, one under another on the window's gap. A window stretched to its column's end has them spread over
-/// the height, so nothing leaves a hole at the foot.
+/// What a window holds, one under another on the window's gap. A window stretched to its column's end has them spread
+/// over the height, so nothing leaves a hole at the foot.
 ///
 /// ```dart
-/// RetroDesktopSections(children: [const RetroDesktopSectionHeader('Storage'), gauge, const RetroDesktopDivider.etched(), tree])
+/// RetroDesktopSections(children: [const RetroDesktopSectionHeader(Text('Storage')), gauge, const RetroDesktopDivider.etched(), tree])
 /// ```
 class RetroDesktopSections extends StatelessWidget {
   /// Creates a [RetroDesktopSections].

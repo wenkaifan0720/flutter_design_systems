@@ -5,7 +5,6 @@
 // 16 px out from the body at 1440, and the footer 17 px past it; then the
 // footer's keys stood at the column's far end, away from a narrower form.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -30,14 +29,23 @@ void main() {
               textDirection: direction,
               child: ClayScaffold(
                 destinations: const [
-                  ClayDestination(icon: IconData(0xe000), label: 'Books'),
-                  ClayDestination(icon: IconData(0xe001), label: 'Add'),
-                  ClayDestination(icon: IconData(0xe002), label: 'Settings'),
+                  ClayDestination(
+                    icon: Icon(IconData(0xe000)),
+                    label: Text('Books'),
+                  ),
+                  ClayDestination(
+                    icon: Icon(IconData(0xe001)),
+                    label: Text('Add'),
+                  ),
+                  ClayDestination(
+                    icon: Icon(IconData(0xe002)),
+                    label: Text('Settings'),
+                  ),
                 ],
                 onDestinationSelected: (_) {},
                 body: ClayScreen(
                   topBar: ClayTopBar(
-                    title: 'Middlemarch',
+                    title: const Text('Middlemarch'),
                     onBack: () {},
                     actions: [
                       ClayIconButton.plain(
@@ -48,14 +56,17 @@ void main() {
                     ],
                   ),
                   body: const ClayGroup(
-                    children: [ClayListTile(title: 'George Eliot')],
+                    children: [ClayListTile(title: Text('George Eliot'))],
                   ),
                   footer: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      ClayButton('Delete', onPressed: () {}),
+                      ClayButton(onPressed: () {}, child: const Text('Delete')),
                       const SizedBox(width: 12),
-                      ClayButton.filled('Edit', onPressed: () {}),
+                      ClayButton.filled(
+                        onPressed: () {},
+                        child: const Text('Edit'),
+                      ),
                     ],
                   ),
                 ),

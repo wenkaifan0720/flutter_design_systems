@@ -20,7 +20,7 @@ abstract final class BottomAppBarTokens {
       ExpressiveElevationLevel.level2;
 
   /// md.comp.bottom-app-bar.container.height
-  static const Dp containerHeight = Dp(80.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(80.0);
 
   /// md.comp.bottom-app-bar.container.shape
   static const ExpressiveShapeKey containerShape =

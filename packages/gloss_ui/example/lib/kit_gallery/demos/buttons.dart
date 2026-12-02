@@ -1,7 +1,6 @@
 /// Gloss's keys: gel, pearl, letterpressed words, and beads.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -18,39 +17,42 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
       children: [
         KitRow(
           children: [
-            GlossButton.filled('Plan the week', onPressed: () {}),
-            GlossButton('Shopping list', onPressed: () {}),
+            GlossButton.filled(
+              child: const Text('Plan the week'),
+              onPressed: () {},
+            ),
+            GlossButton(child: const Text('Shopping list'), onPressed: () {}),
           ],
         ),
         KitRow(
           children: [
             GlossButton.filled(
-              'Add to plan',
               icon: const Icon(LucideIcons.plus),
               onPressed: () {},
+              child: const Text('Add to plan'),
             ),
             GlossButton(
-              'Share',
               icon: const Icon(LucideIcons.share2),
               onPressed: () {},
+              child: const Text('Share'),
             ),
           ],
         ),
         KitRow(
           children: [
-            GlossButton.text('Skip', onPressed: () {}),
+            GlossButton.text(child: const Text('Skip'), onPressed: () {}),
             GlossButton.text(
-              'Print',
               icon: const Icon(LucideIcons.printer),
               onPressed: () {},
+              child: const Text('Print'),
             ),
           ],
         ),
         const KitRow(
           children: [
-            GlossButton.filled('Send the list', onPressed: null),
-            GlossButton('Share', onPressed: null),
-            GlossButton.text('Undo', onPressed: null),
+            GlossButton.filled(onPressed: null, child: Text('Send the list')),
+            GlossButton(onPressed: null, child: Text('Share')),
+            GlossButton.text(onPressed: null, child: Text('Undo')),
           ],
         ),
       ],
@@ -61,15 +63,19 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
         KitRow(
           children: [
             GlossButton.filled(
-              'Delete plan',
               isDestructiveAction: true,
               onPressed: () {},
+              child: const Text('Delete plan'),
             ),
-            GlossButton('Remove', isDestructiveAction: true, onPressed: () {}),
-            GlossButton.text(
-              'Sign out',
+            GlossButton(
               isDestructiveAction: true,
               onPressed: () {},
+              child: const Text('Remove'),
+            ),
+            GlossButton.text(
+              isDestructiveAction: true,
+              onPressed: () {},
+              child: const Text('Sign out'),
             ),
           ],
         ),
@@ -144,15 +150,15 @@ class _GroupsState extends State<_Groups> {
       GlossButtonGroup(
         items: [
           GlossButtonGroupItem(
-            label: 'Halve',
+            label: const Text('Halve'),
             onPressed: () => setState(() => _said = 'Halved'),
           ),
           GlossButtonGroupItem(
-            label: 'Double',
+            label: const Text('Double'),
             onPressed: () => setState(() => _said = 'Doubled'),
           ),
           GlossButtonGroupItem(
-            label: 'Reset',
+            label: const Text('Reset'),
             onPressed: () => setState(() => _said = ''),
           ),
         ],
@@ -161,9 +167,9 @@ class _GroupsState extends State<_Groups> {
       GlossToggleGroup<String>(
         semanticLabel: 'Diet',
         toggles: const [
-          GlossToggle(value: 'veg', label: 'Vegan'),
-          GlossToggle(value: 'gf', label: 'Gluten-free'),
-          GlossToggle(value: 'df', label: 'Dairy-free'),
+          GlossToggle(value: 'veg', label: Text('Vegan')),
+          GlossToggle(value: 'gf', label: Text('Gluten-free')),
+          GlossToggle(value: 'df', label: Text('Dairy-free')),
         ],
         selected: _diet,
         onSelectionChanged: (next) => setState(() => _diet = next),
@@ -175,7 +181,7 @@ class _GroupsState extends State<_Groups> {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           GlossSplitButton.filled(
-            label: 'Add to plan',
+            label: const Text('Add to plan'),
             onPressed: () => setState(() => _said = 'Added to tonight'),
             actions: [
               GlossSplitAction(
@@ -189,11 +195,11 @@ class _GroupsState extends State<_Groups> {
             ],
           ),
           GlossSplitButton(
-            label: 'Share',
+            label: const Text('Share'),
             onPressed: () {},
             actions: [GlossSplitAction(label: 'Copy link', onPressed: () {})],
           ),
-          GlossLink('Read the method', onPressed: () {}),
+          GlossLink(const Text('Read the method'), onPressed: () {}),
           const GlossKbd('Ctrl K'),
         ],
       ),

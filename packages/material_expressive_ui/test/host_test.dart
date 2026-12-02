@@ -12,17 +12,19 @@ import 'package:material_expressive_ui/material_expressive_host.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 
+import 'palette_fixtures.dart';
+
 void main() {
   for (final brightness in Brightness.values) {
     testWidgets('stands the page on the ${brightness.name} ground', (
       tester,
     ) async {
-      final t = ExpressiveThemeData.preset('bloom', brightness);
+      final t = testTheme('bloom', brightness);
       late BuildContext inside;
       await tester.pumpWidget(
         ExpressiveHost(
-          theme: ExpressiveThemeData.preset('bloom', Brightness.light),
-          darkTheme: ExpressiveThemeData.preset('bloom', Brightness.dark),
+          theme: testTheme('bloom', Brightness.light),
+          darkTheme: testTheme('bloom', Brightness.dark),
           brightness: brightness,
           child: Builder(
             builder: (context) {
@@ -107,11 +109,7 @@ void main() {
     }
 
     ExpressiveThemeData preset({double contrastLevel = 0}) =>
-        ExpressiveThemeData.preset(
-          ExpressiveThemeData.defaultPreset,
-          Brightness.light,
-          contrastLevel: contrastLevel,
-        );
+        ExpressiveThemeData.baseline(Brightness.light, contrastLevel);
 
     testWidgets('the default preset at high contrast when the platform asks', (
       tester,
@@ -157,8 +155,10 @@ void main() {
 
   testWidgets("a brand's typeface reaches Expressive's parts and Flutter's own "
       'widgets', (tester) async {
-    final base = ExpressiveThemeData.preset('baseline', Brightness.light);
-    final theme = base.copyWith(type: base.type.copyWith(textFamily: 'Inter'));
+    final base = ExpressiveThemeData.baseline(Brightness.light);
+    final theme = base.copyWith(
+      type: base.type.copyWith(text: const RawTypeface(family: 'Inter')),
+    );
     late BuildContext inside;
     await tester.pumpWidget(
       Directionality(
@@ -173,7 +173,10 @@ void main() {
                 inside = context;
                 return Column(
                   children: [
-                    ExpressiveFilledButton('Expressive', onPressed: () {}),
+                    ExpressiveFilledButton(
+                      child: const Text('Expressive'),
+                      onPressed: () {},
+                    ),
                     const ListTile(title: Text('Material')),
                   ],
                 );
@@ -201,8 +204,7 @@ void main() {
     );
     // From a package of the app's own.
     final packaged = base.type.copyWith(
-      textFamily: 'Inter',
-      fontPackage: 'brand_fonts',
+      text: const RawTypeface(family: 'Inter', package: 'brand_fonts'),
     );
     expect(packaged.bodyLarge.fontFamily, 'packages/brand_fonts/Inter');
     expect(
@@ -284,8 +286,8 @@ void main() {
   });
 
   test('the theme reaches every foundation', () {
-    final t = ExpressiveThemeData.preset('slate', Brightness.dark);
-    expect(t.states, ExpressiveStateLayers.tokens);
+    final t = testTheme('slate', Brightness.dark);
+    expect(t.stateLayers, ExpressiveStateLayers.tokens);
     expect(t.elevation.colors, t.colors);
     final calm = t.copyWith(expression: ExpressiveExpression.bold);
     expect(calm.expression, ExpressiveExpression.bold);

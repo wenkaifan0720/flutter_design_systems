@@ -8,14 +8,18 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'actions.dart';
 import 'lists.dart';
+import 'localizations.dart';
 import 'menu.dart';
+import 'shared/state_rule.dart';
 import 'surface.dart';
 import 'text_field.dart';
 import 'theme.dart';
+import 'shared/slot.dart';
+
+import 'shared/glyph_slot.dart';
 
 /// One place on a [BrutalBreadcrumb]'s path.
 @immutable
@@ -24,7 +28,7 @@ class BrutalCrumb {
   const BrutalCrumb(this.label, {this.onPressed});
 
   /// Its name.
-  final String label;
+  final Widget label;
 
   /// Goes there; null for the page you are on.
   final VoidCallback? onPressed;
@@ -34,18 +38,29 @@ class BrutalCrumb {
 /// page itself last in heavy words.
 ///
 /// ```dart
-/// BrutalBreadcrumb(crumbs: [BrutalCrumb('Events', onPressed: () => go(events)), const BrutalCrumb('Low Tide')])
+/// BrutalBreadcrumb(crumbs: [BrutalCrumb(Text('Events'), onPressed: () => go(events)), const BrutalCrumb(Text('Low Tide'))])
 /// ```
 class BrutalBreadcrumb extends StatelessWidget {
   /// A path of [crumbs], the current page last.
-  const BrutalBreadcrumb({super.key, required this.crumbs, this.style});
+  const BrutalBreadcrumb({
+    super.key,
+    required this.crumbs,
+    this.semanticLabel,
+    this.style,
+  });
 
   /// The places, the top first.
   final List<BrutalCrumb> crumbs;
 
+  /// What a screen reader calls the path as a whole; null says
+  /// [BrutalLocalizations.breadcrumbLabel] ("Breadcrumb").
+  final String? semanticLabel;
+
   /// Its style, over [BrutalThemeData.breadcrumbStyle]: `foreground` (the
   /// current page and the slashes) and `textStyle`. The links between read
   /// [BrutalThemeData.linkStyle].
+  ///
+  /// Reads only `foreground` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -58,7 +73,7 @@ class BrutalBreadcrumb extends StatelessWidget {
     );
     return Semantics(
       container: true,
-      label: 'Breadcrumb',
+      label: semanticLabel ?? BrutalLocalizations.of(context).breadcrumbLabel,
       // A chip group: each link's target takes the room between the words,
       // so the crumbs and their slashes stand the look's spacing apart.
       child: RawChipGroup(
@@ -80,16 +95,17 @@ class BrutalBreadcrumb extends StatelessWidget {
               // The page you are on. Its words are its face, in a slot as
               // tall as its links' targets, so a path that wraps keeps one
               // rhythm and one start when the page takes a line of its own.
-              TapTargetPadding(
+              RawTapTargetPadding(
                 minSize: Size(0, RawTapTargets.of(context).floorOn().height),
                 child: Semantics(
                   selected: i == crumbs.length - 1,
-                  child: Text(
+                  child: brutalSlot(
                     crumb.label,
-                    style: style.copyWith(
+                    style.copyWith(
                       fontWeight: FontWeight.w700,
                       color: layered.foreground,
                     ),
+                    (w, s) => Text(w, style: s),
                   ),
                 ),
               )
@@ -112,7 +128,9 @@ class BrutalBreadcrumb extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(IntProperty('crumbs', crumbs.length));
+    properties
+      ..add(IntProperty('crumbs', crumbs.length))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
 
@@ -137,10 +155,13 @@ class _StripCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
-    final side =
-        RawStyleOf(layers, const {}).minimumSize?.height ?? theme.controlHeight;
-    return TapTargetPadding(
+    final look = RawStyleOf(layers, const {});
+    final side = look.squareOf(look.minimumSize?.height ?? theme.controlHeight);
+    return brutalTapTarget(
+      context,
+      look,
       child: RawButton(
+        mouseCursor: brutalCursor(layers),
         onPressed: onPressed,
         selected: chosen,
         semanticLabel: semanticLabel,
@@ -208,23 +229,33 @@ class _StripCell extends StatelessWidget {
 Widget _strip(
   BrutalThemeData theme,
   List<BrutalStyle?> layers,
-  List<Widget> cells,
-) {
+  List<Widget> cells, {
+  required bool disabled,
+}) {
   final c = theme.colors;
-  final strip = RawStyleOf(layers, const {});
-  final rule = strip.side?.color ?? strip.edge ?? c.ink;
+  final strip = RawStyleOf(layers, {if (disabled) WidgetState.disabled});
+  final rule = strip.ruleColor(c) ?? theme.ruleInk;
   return Align(
     alignment: AlignmentDirectional.centerStart,
     widthFactor: 1,
     heightFactor: 1,
     child: BrutalSurface(
-      face: BrutalFace(
-        fill: strip.fill ?? c.surface,
-        border: rule,
-        foreground: c.ink,
+      // The end cells' ink (held, or the current page) takes the strip's
+      // corners.
+      clipBehavior: Clip.antiAlias,
+      face: strip.form(
+        BrutalFace(
+          fill: strip.fill ?? c.surface,
+          border: rule,
+          foreground: c.ink,
+        ),
       ),
       child: SizedBox(
-        height: strip.minimumSize?.height ?? theme.controlHeight,
+        height: strip
+            .sizeOf(
+              Size.square(strip.minimumSize?.height ?? theme.controlHeight),
+            )
+            .height,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -232,7 +263,7 @@ Widget _strip(
             for (final (i, cell) in cells.indexed) ...[
               if (i > 0)
                 SizedBox(
-                  width: theme.borderWidth,
+                  width: strip.ruleWidth(theme.borderWidth),
                   child: ColoredBox(color: rule),
                 ),
               cell,
@@ -263,11 +294,21 @@ class BrutalPagination extends StatelessWidget {
     required this.page,
     required this.pageCount,
     required this.onPageChanged,
+    this.semanticLabel,
     this.style,
   });
 
   /// Its style, over [BrutalThemeData.paginationStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
+
+  /// What a screen reader calls the strip as a whole; null says
+  /// [BrutalLocalizations.paginationLabel] ("Pages").
+  final String? semanticLabel;
 
   /// The current page, from 1.
   final int page;
@@ -283,7 +324,6 @@ class BrutalPagination extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final layers = [style, theme.paginationStyle];
     final words = RawWidgetsLocalizations.of(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     VoidCallback? go(int p) =>
         onPageChanged == null || p < 1 || p > pageCount || p == page
         ? null
@@ -305,8 +345,8 @@ class BrutalPagination extends StatelessWidget {
       ];
     }
 
-    final side =
-        RawStyleOf(layers, const {}).minimumSize?.height ?? theme.controlHeight;
+    final look = RawStyleOf(layers, const {});
+    final side = look.squareOf(look.minimumSize?.height ?? theme.controlHeight);
     // The strip's width for [pages] between back and next: square cells,
     // a narrow gap where pages are skipped, a rule between each two and
     // round them.
@@ -330,16 +370,14 @@ class BrutalPagination extends StatelessWidget {
         ].where((s) => !room.isFinite || widthOf(s) <= room).firstOrNull;
         return Semantics(
           container: true,
-          label: 'Pages',
+          label:
+              semanticLabel ?? BrutalLocalizations.of(context).paginationLabel,
           child: _strip(theme, layers, [
             _StripCell(
               onPressed: page > 1 ? go(page - 1) : null,
               semanticLabel: words.previousPageTooltip,
               layers: layers,
-              child: Transform.flip(
-                flipX: rtl,
-                child: const Icon(LucideIcons.chevronLeft),
-              ),
+              child: brutalGlyph(context, RawGlyph.chevronStart),
             ),
             if (shown == null)
               // Too narrow for pages to press: where it stands, in words.
@@ -386,12 +424,9 @@ class BrutalPagination extends StatelessWidget {
               onPressed: page < pageCount ? go(page + 1) : null,
               semanticLabel: words.nextPageTooltip,
               layers: layers,
-              child: Transform.flip(
-                flipX: rtl,
-                child: const Icon(LucideIcons.chevronRight),
-              ),
+              child: brutalGlyph(context, RawGlyph.chevronEnd),
             ),
-          ]),
+          ], disabled: onPageChanged == null),
         );
       },
     );
@@ -404,7 +439,8 @@ class BrutalPagination extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('page', page))
-      ..add(IntProperty('pageCount', pageCount));
+      ..add(IntProperty('pageCount', pageCount))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
 
@@ -429,6 +465,11 @@ class BrutalStepProgress extends StatelessWidget {
   });
 
   /// Its style, over [BrutalThemeData.stepProgressStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// Each step's name.
@@ -449,64 +490,70 @@ class BrutalStepProgress extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.stepProgressStyle], const {});
-    final rule = layered.side?.color ?? layered.edge ?? c.ink;
+    final rule = layered.side?.color ?? layered.edge ?? theme.ruleInk;
     if (steps.isEmpty) return const SizedBox.shrink();
-    return Semantics(
-      container: true,
-      label:
-          'Step ${(currentStep + 1).clamp(1, steps.length)} of ${steps.length}',
-      child: BrutalSurface(
-        face: BrutalFace(
-          fill: layered.fill ?? c.surface,
-          border: rule,
-          foreground: c.ink,
-        ),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final direction = Directionality.of(context);
-            final padding =
-                layered.padding(direction)?.horizontal ??
-                2 * BrutalSpacing.medium;
-            final width =
-                (constraints.maxWidth -
-                        theme.borderWidth * (steps.length - 1)) /
-                    steps.length -
-                padding;
-            final painter = TextPainter(
-              textDirection: direction,
-              textScaler: MediaQuery.textScalerOf(context),
-            );
-            final stack = steps.indexed.any((entry) {
-              painter.text = TextSpan(
-                text: entry.$2,
-                style: _nameStyle(theme, layered, entry.$1 == currentStep),
+    // Its sizes hold it.
+    return layered.constrain(
+      Semantics(
+        container: true,
+        label:
+            'Step ${(currentStep + 1).clamp(1, steps.length)} of ${steps.length}',
+        child: BrutalSurface(
+          clipBehavior: Clip.antiAlias,
+          face: layered.form(
+            BrutalFace(
+              fill: layered.fill ?? c.surface,
+              border: rule,
+              foreground: c.ink,
+            ),
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final direction = Directionality.of(context);
+              final padding =
+                  layered.padding(direction)?.horizontal ??
+                  2 * BrutalSpacing.medium;
+              final width =
+                  (constraints.maxWidth -
+                          theme.borderWidth * (steps.length - 1)) /
+                      steps.length -
+                  padding;
+              final painter = TextPainter(
+                textDirection: direction,
+                textScaler: MediaQuery.textScalerOf(context),
               );
-              painter.layout();
-              return painter.width > width;
-            });
-            painter.dispose();
-            final cells = <Widget>[
-              for (final (i, name) in steps.indexed) ...[
-                if (i > 0) BrutalRule(vertical: !stack, color: rule),
-                if (stack)
-                  _step(context, theme, layered, i, name, stacked: true)
-                else
-                  Expanded(child: _step(context, theme, layered, i, name)),
-              ],
-            ];
-            if (stack) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: cells,
+              final stack = steps.indexed.any((entry) {
+                painter.text = TextSpan(
+                  text: entry.$2,
+                  style: _nameStyle(theme, layered, entry.$1 == currentStep),
+                );
+                painter.layout();
+                return painter.width > width;
+              });
+              painter.dispose();
+              final cells = <Widget>[
+                for (final (i, name) in steps.indexed) ...[
+                  if (i > 0) BrutalRule(vertical: !stack, color: rule),
+                  if (stack)
+                    _step(context, theme, layered, i, name, stacked: true)
+                  else
+                    Expanded(child: _step(context, theme, layered, i, name)),
+                ],
+              ];
+              if (stack) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: cells,
+                );
+              }
+              return IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: cells,
+                ),
               );
-            }
-            return IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: cells,
-              ),
-            );
-          },
+            },
+          ),
         ),
       ),
     );
@@ -549,7 +596,7 @@ class BrutalStepProgress extends StatelessWidget {
         ),
         if (done) ...[
           const SizedBox(width: BrutalSpacing.tight),
-          Icon(LucideIcons.check, size: 14, color: ink),
+          brutalGlyph(context, RawGlyph.check, size: 14, color: ink),
         ],
       ],
     );
@@ -602,7 +649,7 @@ class BrutalStepProgress extends StatelessWidget {
                 bottom: 0,
                 height: BrutalSpacing.tight,
                 child: ColoredBox(
-                  color: layered.side?.color ?? layered.edge ?? c.ink,
+                  color: layered.side?.color ?? layered.edge ?? theme.ruleInk,
                 ),
               ),
           ],
@@ -641,6 +688,8 @@ class BrutalPageDots extends StatelessWidget {
   });
 
   /// Its style, over [BrutalThemeData.pageDotsStyle].
+  ///
+  /// Reads only `foreground`, `padding`, `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
   /// How many pages.
@@ -685,8 +734,11 @@ class BrutalPageDots extends StatelessWidget {
                 child: ExcludeSemantics(child: dot(i)),
               )
             else
-              TapTargetPadding(
+              brutalTapTarget(
+                context,
+                RawStyleOf(layers, const {}),
                 child: RawButton(
+                  mouseCursor: brutalCursor(layers),
                   onPressed: () => onPageChanged!(i),
                   selected: i == page,
                   semanticLabel: words.positionLabel(i + 1, pageCount),
@@ -695,7 +747,12 @@ class BrutalPageDots extends StatelessWidget {
                         ? BrutalInsetFocusPainter(c.ink)
                         : null,
                     child: Padding(
-                      padding: const EdgeInsets.all(BrutalSpacing.small),
+                      padding:
+                          RawStyleOf(
+                            layers,
+                            const {},
+                          ).padding(Directionality.of(context)) ??
+                          const EdgeInsets.all(BrutalSpacing.small),
                       child: dot(i),
                     ),
                   ),
@@ -777,7 +834,7 @@ class BrutalMenuBarMenu {
 /// [BrutalThemeData.menuStyle].
 ///
 /// ```dart
-/// BrutalMenuBar(menus: [BrutalMenuBarMenu('Ticket', [BrutalMenuItem(label: 'Print', onPressed: printTicket)])])
+/// BrutalMenuBar(menus: [BrutalMenuBarMenu('Ticket', [BrutalMenuItem(label: Text('Print'), onPressed: printTicket)])])
 /// ```
 class BrutalMenuBar extends StatelessWidget {
   /// A bar of [menus].
@@ -787,6 +844,11 @@ class BrutalMenuBar extends StatelessWidget {
   final List<BrutalMenuBarMenu> menus;
 
   /// Its style, over [BrutalThemeData.menuBarStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -795,7 +857,7 @@ class BrutalMenuBar extends StatelessWidget {
     final c = theme.colors;
     final layers = [style, theme.menuBarStyle];
     final bar = RawStyleOf(layers, const {});
-    final rule = bar.side?.color ?? bar.edge ?? c.ink;
+    final rule = bar.side?.color ?? bar.edge ?? theme.ruleInk;
     return RawMenuBar(
       menus: [
         for (final menu in menus)
@@ -804,7 +866,8 @@ class BrutalMenuBar extends StatelessWidget {
             children: [
               for (final item in menu.items)
                 RawMenuEntry(
-                  label: item.label,
+                  label: brutalWordsOf(item.label) ?? '',
+                  labelWidget: item.label,
                   onPressed: item.onPressed,
                   shortcut: item.shortcutLabel(context),
                   data: item,
@@ -817,13 +880,19 @@ class BrutalMenuBar extends StatelessWidget {
       // its window, its menus from the start; a rule closes each menu, but
       // the last where it meets the bar's own end rule.
       barBuilder: (context, items) => BrutalSurface(
-        face: BrutalFace(
-          fill: bar.fill ?? c.surface,
-          border: rule,
-          foreground: c.ink,
+        clipBehavior: Clip.antiAlias,
+        face: bar.form(
+          BrutalFace(
+            fill: bar.fill ?? c.surface,
+            border: rule,
+            foreground: c.ink,
+          ),
         ),
+        // Its sizes hold its height.
         child: SizedBox(
-          height: bar.minimumSize?.height ?? theme.controlHeight,
+          height: bar
+              .sizeOf(Size(0, bar.minimumSize?.height ?? theme.controlHeight))
+              .height,
           child: LayoutBuilder(
             builder: (context, constraints) {
               final room = constraints.maxWidth;
@@ -871,7 +940,7 @@ class BrutalMenuBar extends StatelessWidget {
         if (level == RawMenuLevel.menu) {
           final item = entry.data as BrutalMenuItem?;
           return BrutalMenuRow(
-            label: entry.label,
+            label: item?.label ?? Text(entry.label),
             icon: item?.icon,
             isDestructiveAction: entry.isDestructiveAction,
             states: states,
@@ -919,7 +988,7 @@ class BrutalMenuBar extends StatelessWidget {
       surfaceBuilder: (context, info, items) => FadeTransition(
         opacity: info.animation,
         child: BrutalMenuPanel(
-          maxHeight: info.maxSize.height - theme.shadowOffset,
+          maxHeight: info.maxSize.height - theme.shadowReach,
           children: items,
         ),
       ),
@@ -960,7 +1029,7 @@ class BrutalCommand {
   final String? group;
 
   /// A glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Its keys, shown at the row's end.
   final String? shortcut;
@@ -987,13 +1056,18 @@ class BrutalCommandPalette extends StatelessWidget {
     super.key,
     required this.commands,
     this.onSelected,
-    this.hintText = 'Type a command or search',
-    this.emptyText = 'No commands match',
+    this.hintText,
+    this.emptyText,
     this.autofocus = false,
     this.style,
   });
 
   /// Its style, over [BrutalThemeData.commandPaletteStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// What it finds.
@@ -1002,11 +1076,13 @@ class BrutalCommandPalette extends StatelessWidget {
   /// Takes the command chosen; null runs its own `onPressed`.
   final ValueChanged<BrutalCommand>? onSelected;
 
-  /// What the empty field says.
-  final String hintText;
+  /// What the empty field says; null says the reader's word for search
+  /// ([RawWidgetsLocalizations.searchFieldLabel], "Search").
+  final String? hintText;
 
-  /// What the list says when nothing matches.
-  final String emptyText;
+  /// What the list says when nothing matches; null says the reader's word
+  /// ([RawWidgetsLocalizations.noResultsLabel], "No results").
+  final String? emptyText;
 
   /// {@macro design.autofocus}
   final bool autofocus;
@@ -1029,9 +1105,11 @@ class BrutalCommandPalette extends StatelessWidget {
     fieldBuilder: (context, field) => BrutalTextField(
       controller: field.controller,
       focusNode: field.focusNode,
-      hintText: hintText,
-      semanticLabel: hintText,
-      prefixIcon: const Icon(LucideIcons.search),
+      hintText:
+          hintText ?? RawWidgetsLocalizations.of(context).searchFieldLabel,
+      semanticLabel:
+          hintText ?? RawWidgetsLocalizations.of(context).searchFieldLabel,
+      prefixIcon: brutalGlyph(context, RawGlyph.search),
       // Enter in onEditingComplete alone: the field keeps the keyboard, and
       // with no onSubmitted Flutter does not restart its text input (a
       // browser's restarted input takes no typing).
@@ -1040,7 +1118,7 @@ class BrutalCommandPalette extends StatelessWidget {
     itemBuilder: (context, command, states) {
       final c = command.data! as BrutalCommand;
       return BrutalMenuRow(
-        label: c.label,
+        label: Text(c.label),
         icon: c.icon,
         states: states,
         trailing: c.shortcut == null ? null : Text(c.shortcut!),
@@ -1054,7 +1132,7 @@ class BrutalCommandPalette extends StatelessWidget {
         BrutalSpacing.tight,
       ),
       child: Text(
-        group.toUpperCase(),
+        BrutalTheme.of(context).letters(group),
         style:
             RawStyleOf([
               style,
@@ -1068,7 +1146,7 @@ class BrutalCommandPalette extends StatelessWidget {
     emptyBuilder: (context) => Padding(
       padding: const EdgeInsets.all(BrutalSpacing.medium),
       child: Text(
-        emptyText,
+        emptyText ?? RawWidgetsLocalizations.of(context).noResultsLabel,
         style: BrutalTheme.of(context).textTheme.secondary,
       ),
     ),
@@ -1107,8 +1185,8 @@ class BrutalCommandPalette extends StatelessWidget {
           onSelected,
         ),
       )
-      ..add(StringProperty('hintText', hintText))
-      ..add(StringProperty('emptyText', emptyText))
+      ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(StringProperty('emptyText', emptyText, defaultValue: null))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
   }
 }
@@ -1118,22 +1196,28 @@ Widget _panel(BuildContext context, BrutalStyle? style, Widget child) {
   final theme = BrutalTheme.of(context);
   final c = theme.colors;
   final layered = RawStyleOf([style, theme.commandPaletteStyle], const {});
+  final padding =
+      layered.padding(Directionality.of(context)) ??
+      const EdgeInsets.all(BrutalSpacing.medium);
   return ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 560),
+    constraints: layered.boxOf(const BoxConstraints(maxWidth: 560)),
     child: BrutalSurface(
       face: layered.on(
         BrutalFace(
           fill: c.surface,
-          border: c.ink,
+          border: theme.ruleInk,
           foreground: c.ink,
-          shadow: c.ink,
+          shadow: theme.shadowInk,
         ),
       ),
       child: Padding(
-        padding:
-            layered.padding(Directionality.of(context)) ??
-            const EdgeInsets.all(BrutalSpacing.medium),
-        child: child,
+        padding: padding,
+        // Its rows' fills take its corners less their inset (family rule 8).
+        child: BrutalNest(
+          outer: layered.outlineIn(theme) ?? theme.shape,
+          inset: padding.add(EdgeInsets.all(theme.borderWidth)),
+          child: child,
+        ),
       ),
     ),
   );
@@ -1143,13 +1227,18 @@ Widget _panel(BuildContext context, BrutalStyle? style, Widget child) {
 /// the command chosen runs once it has closed. Escape or a press on the
 /// scrim closes it.
 ///
+/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `side`,
+/// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`, `backgroundBuilder`
+/// and `foregroundBuilder`.
+///
 /// ```dart
 /// showBrutalCommandPalette(context, commands: commands)
 /// ```
 Future<void> showBrutalCommandPalette(
   BuildContext context, {
   required List<BrutalCommand> commands,
-  String hintText = 'Type a command or search',
+  String? hintText,
   BrutalStyle? style,
 }) {
   final scrim = BrutalTheme.of(context).colors.scrim;

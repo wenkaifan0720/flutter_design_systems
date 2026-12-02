@@ -1,6 +1,5 @@
 // Density reaches a toggle group's pills and the filters' as it reaches
 // rows and fields: 32 at standard, 4 off each step; the tap floor holds.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
@@ -10,6 +9,7 @@ Future<double> _face(WidgetTester t, Widget part, LedgerDensity d) async {
       color: const Color(0xFF000000),
       localizationsDelegates: const [RawWidgetsLocalizations.delegate],
       builder: (context, _) => LedgerHost(
+        currency: 'USD',
         brightness: Brightness.light,
         theme: LedgerThemeData.light(density: d),
         child: Align(alignment: Alignment.topCenter, child: part),

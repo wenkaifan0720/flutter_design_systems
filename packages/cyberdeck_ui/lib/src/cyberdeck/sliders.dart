@@ -10,8 +10,8 @@ import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/cut.dart';
-import 'internal/label.dart';
+import 'cut.dart';
+import 'label.dart';
 import 'theme.dart';
 
 // The width a finger reaches the thumb by.
@@ -46,6 +46,7 @@ class CyberdeckSlider extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.style,
+    this.label,
   }) : assert(min < max, 'min is less than max');
 
   /// Where the thumb is.
@@ -69,6 +70,16 @@ class CyberdeckSlider extends StatefulWidget {
   /// The value as a screen reader says it.
   final String Function(double value)? valueText;
 
+  /// The value as it shows over the thumb while the thumb is held (dragged
+  /// or pressed), as Material's `Slider.label`: a plate of the fill ink,
+  /// any widget, set in the read-out face. Null shows none. A screen reader
+  /// hears [valueText] instead.
+  ///
+  /// ```dart
+  /// CyberdeckSlider(value: goal, min: 1, max: 52, divisions: 51, label: Text('${goal.round()} books'), onChanged: (v) => setState(() => goal = v))
+  /// ```
+  final Widget? label;
+
   /// Called when a drag starts.
   final ValueChanged<double>? onChangeStart;
 
@@ -81,7 +92,16 @@ class CyberdeckSlider extends StatefulWidget {
   /// Whether it takes focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [CyberdeckThemeData.sliderStyle].
+  /// Overrides, over [CyberdeckThemeData.sliderStyle]: `fill` for the
+  /// run and the thumb, `edge` or `side` for the track, `minimumSize`
+  /// height (the control height, 44 at least, by default), `textStyle` for
+  /// the value plate.
+  ///
+  /// `padding` doesn't apply: the track runs half the thumb's reach in from
+  /// each end, so the thumb meets both.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -93,7 +113,8 @@ class CyberdeckSlider extends StatefulWidget {
     properties
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('min', min))
-      ..add(DoubleProperty('max', max));
+      ..add(DoubleProperty('max', max))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null));
   }
 }
 
@@ -158,111 +179,213 @@ class _CyberdeckSliderState extends State<CyberdeckSlider> {
     final bar = !enabled
         ? c.edge
         : layered.fill ?? (night ? c.fill : c.fillEdge);
-    final trackLine = !enabled ? c.rule : layered.edge ?? c.edge;
-    final sliderHeight = math.max(theme.controlHeight, 44.0);
-    return LayoutBuilder(
-      builder: (context, box) {
-        final width = box.maxWidth.isFinite ? box.maxWidth : 240.0;
-        void drag(double dx) => widget.onChanged?.call(_at(dx, width, rtl));
-        final x =
-            _reach / 2 + (rtl ? 1 - fraction : fraction) * (width - _reach);
-        return MouseRegion(
-          cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            dragStartBehavior: DragStartBehavior.down,
-            onTapDown: enabled
-                ? (d) {
-                    _takeFocus();
-                    drag(d.localPosition.dx);
-                  }
-                : null,
-            onHorizontalDragStart: enabled
-                ? (d) {
-                    setState(() => _dragging = true);
-                    widget.onChangeStart?.call(widget.value);
-                    drag(d.localPosition.dx);
-                  }
-                : null,
-            onHorizontalDragUpdate: enabled
-                ? (d) => drag(d.localPosition.dx)
-                : null,
-            onHorizontalDragEnd: enabled
-                ? (_) {
-                    setState(() => _dragging = false);
-                    widget.onChangeEnd?.call(widget.value);
-                  }
-                : null,
-            child: SizedBox(
-              width: width,
-              height: sliderHeight,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned(
-                    left: _reach / 2,
-                    right: _reach / 2,
-                    top: 0,
-                    bottom: 0,
-                    child: CustomPaint(
-                      painter: _RulerPainter(
-                        line: trackLine,
-                        bar: bar,
-                        fraction: fraction,
-                        rtl: rtl,
-                        showTicks: theme.effects.rulerTicks,
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: x - _reach / 2,
-                    top: 0,
-                    width: _reach,
-                    height: sliderHeight,
-                    child: RawValueHandle(
-                      value: widget.value
-                          .clamp(widget.min, widget.max)
-                          .toDouble(),
-                      onChanged: widget.onChanged == null
-                          ? null
-                          : (v) => widget.onChanged!(_snap(v)),
-                      min: widget.min,
-                      max: widget.max,
-                      divisions: widget.divisions,
-                      step: widget.divisions == null ? span / 100 : null,
-                      dragging: _dragging,
-                      semanticLabel: widget.semanticLabel,
-                      semanticFormatterCallback: widget.valueText ?? _plain,
-                      focusNode: _node,
-                      autofocus: widget.autofocus,
-                      minimumSize: Size(_reach, sliderHeight),
-                      builder: (context, states) => Center(
-                        child: _Thumb(
-                          states: states,
-                          held:
-                              _dragging || states.contains(WidgetState.pressed),
-                          color: bar,
+    final trackLine = !enabled
+        ? c.rule
+        : layered.side?.color ?? layered.edge ?? c.edge;
+    final sliderHeight = cyberdeckFaceSize(
+      layered,
+      Size(
+        0,
+        layered.minimumSize?.height ?? math.max(theme.controlHeight, 44.0),
+      ),
+    ).height;
+    // The diamond unless the style gives a shape, a radius or corners.
+    final thumbShape =
+        layered.shape == null &&
+            layered.borderRadius == null &&
+            layered.corners == null
+        ? null
+        : cyberdeckCut(
+            theme,
+            RawCorner.small,
+            corners: layered.corners,
+            shape: layered.shape,
+            borderRadius: layered.borderRadius,
+          ).border;
+    return cyberdeckTarget(
+      layered,
+      cyberdeckSized(
+        layered,
+        LayoutBuilder(
+          builder: (context, box) {
+            final width = box.maxWidth.isFinite ? box.maxWidth : 240.0;
+            void drag(double dx) => widget.onChanged?.call(_at(dx, width, rtl));
+            final x =
+                _reach / 2 + (rtl ? 1 - fraction : fraction) * (width - _reach);
+            return MouseRegion(
+              cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                dragStartBehavior: DragStartBehavior.down,
+                onTapDown: enabled
+                    ? (d) {
+                        _takeFocus();
+                        drag(d.localPosition.dx);
+                      }
+                    : null,
+                onHorizontalDragStart: enabled
+                    ? (d) {
+                        setState(() => _dragging = true);
+                        widget.onChangeStart?.call(widget.value);
+                        drag(d.localPosition.dx);
+                      }
+                    : null,
+                onHorizontalDragUpdate: enabled
+                    ? (d) => drag(d.localPosition.dx)
+                    : null,
+                onHorizontalDragEnd: enabled
+                    ? (_) {
+                        setState(() => _dragging = false);
+                        widget.onChangeEnd?.call(widget.value);
+                      }
+                    : null,
+                child: SizedBox(
+                  width: width,
+                  height: sliderHeight,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned(
+                        left: _reach / 2,
+                        right: _reach / 2,
+                        top: 0,
+                        bottom: 0,
+                        child: CustomPaint(
+                          painter: _RulerPainter(
+                            line: trackLine,
+                            bar: bar,
+                            fraction: fraction,
+                            rtl: rtl,
+                            showTicks: theme.effects.rulerTicks,
+                          ),
                         ),
                       ),
-                    ),
+                      Positioned(
+                        left: x - _reach / 2,
+                        top: 0,
+                        width: _reach,
+                        height: sliderHeight,
+                        child: RawValueHandle(
+                          value: widget.value
+                              .clamp(widget.min, widget.max)
+                              .toDouble(),
+                          onChanged: widget.onChanged == null
+                              ? null
+                              : (v) => widget.onChanged!(_snap(v)),
+                          min: widget.min,
+                          max: widget.max,
+                          divisions: widget.divisions,
+                          step: widget.divisions == null ? span / 100 : null,
+                          dragging: _dragging,
+                          semanticLabel: widget.semanticLabel,
+                          semanticFormatterCallback: widget.valueText ?? _plain,
+                          focusNode: _node,
+                          autofocus: widget.autofocus,
+                          minimumSize: Size(_reach, sliderHeight),
+                          builder: (context, states) {
+                            final held =
+                                _dragging ||
+                                states.contains(WidgetState.pressed);
+                            final thumb = Center(
+                              child: _Thumb(
+                                states: states,
+                                held: held,
+                                color: bar,
+                                shape: thumbShape,
+                              ),
+                            );
+                            final label = widget.label;
+                            if (label == null || !held || !enabled) {
+                              return thumb;
+                            }
+                            return Stack(
+                              clipBehavior: Clip.none,
+                              alignment: Alignment.center,
+                              children: [
+                                thumb,
+                                Positioned(
+                                  bottom: sliderHeight / 2 + 18,
+                                  child: _ValuePlate(
+                                    label: label,
+                                    color: bar,
+                                    style: layered.textStyle,
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+// The value over a held thumb: a small cut plate of the fill ink.
+class _ValuePlate extends StatelessWidget {
+  const _ValuePlate({required this.label, required this.color, this.style});
+
+  final Widget label;
+  final Color color;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    return ExcludeSemantics(
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: color,
+          shape: cyberdeckBorder(theme, RawCorner.small),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: CyberdeckSpacing.small,
+            vertical: 3,
+          ),
+          child: cyberdeckWords(
+            context,
+            label,
+            maxLines: 1,
+            softWrap: false,
+            style: cyberdeckTextOf(
+              theme.textTheme.mono.copyWith(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: c.onFill,
+              ),
+              style,
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }
 
 class _Thumb extends StatelessWidget {
-  const _Thumb({required this.states, required this.held, required this.color});
+  const _Thumb({
+    required this.states,
+    required this.held,
+    required this.color,
+    this.shape,
+  });
 
   final Set<WidgetState> states;
   final bool held;
   final Color color;
+
+  // The style's outline; null draws the diamond.
+  final OutlinedBorder? shape;
 
   static const double _size = 22;
   static const _border = RawCornerBorder(
@@ -272,7 +395,7 @@ class _Thumb extends StatelessWidget {
   // Four focus triangles at the 22x22 diamond box corners (legs 7.5):
   // diagonal gap from triangle hypotenuse to diamond edge = (11 - 7.5)/sqrt(2) = 2.48 px,
   // close to the radio's ~2.8 px clearance.
-  static const _pipSpec = DeckPipSpec(gap: Offset.zero, legs: 7.5);
+  static const _pipSpec = CyberdeckPipSpec(gap: Offset.zero, legs: 7.5);
 
   @override
   Widget build(BuildContext context) {
@@ -281,31 +404,38 @@ class _Thumb extends StatelessWidget {
     final hovered = states.contains(WidgetState.hovered);
     final disabled = states.contains(WidgetState.disabled);
     final outer = hovered && !held && !disabled
-        ? deckMix(color, c.ink, 0.16)
+        ? cyberdeckMix(color, c.ink, 0.16)
         : color;
-    final duration = CyberdeckMotion.of(context, CyberdeckMotion.state);
-    return DeckPips(
+    final duration = RawMotion.durationOf(CyberdeckMotion.of(context).state);
+    final curve = RawMotion.curveOf(CyberdeckMotion.of(context).state);
+    final own = shape;
+    return CyberdeckPips(
       shown: states.contains(WidgetState.focused),
       color: c.focus,
-      border: _border,
-      spec: _pipSpec,
+      border: own ?? _border,
+      spec: own == null ? _pipSpec : const CyberdeckPipSpec.cut(4),
       child: AnimatedScale(
         scale: held ? 24 / _size : 1,
         duration: duration,
-        curve: CyberdeckMotion.curve,
+        curve: curve,
         child: SizedBox.square(
           dimension: _size,
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(end: held ? 1.0 : 0.0),
-            duration: duration,
-            builder: (context, t, _) => CustomPaint(
-              painter: _DiamondThumbPainter(
-                outer: outer,
-                core: c.ground,
-                solidProgress: t,
-              ),
-            ),
-          ),
+          child: own != null
+              ? DecoratedBox(
+                  decoration: ShapeDecoration(color: outer, shape: own),
+                )
+              : TweenAnimationBuilder<double>(
+                  tween: Tween(end: held ? 1.0 : 0.0),
+                  duration: duration,
+                  curve: curve,
+                  builder: (context, t, _) => CustomPaint(
+                    painter: _DiamondThumbPainter(
+                      outer: outer,
+                      core: c.ground,
+                      solidProgress: t,
+                    ),
+                  ),
+                ),
         ),
       ),
     );
@@ -437,7 +567,12 @@ class CyberdeckProgressBar extends StatelessWidget {
   /// The done segments' ink, in place of the fill ink (a status's).
   final Color? color;
 
-  /// Overrides, over [CyberdeckThemeData.progressStyle].
+  /// Overrides, over [CyberdeckThemeData.progressStyle]: `fill` for the
+  /// done segments, `edge` for the rest, `side` for the frame,
+  /// `minimumSize` height.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `motion`.
   final CyberdeckStyle? style;
 
   @override
@@ -450,20 +585,35 @@ class CyberdeckProgressBar extends StatelessWidget {
     return Semantics(
       label: semanticLabel,
       value: '${(v * 100).round()}%',
-      child: SizedBox(
-        height: CyberdeckMetrics.progressHeight + 8,
-        width: double.infinity,
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(end: v),
-          duration: CyberdeckMotion.of(context, CyberdeckMotion.travel),
-          builder: (context, t, _) => CustomPaint(
-            painter: _SegmentsPainter(
-              track: layered.edge ?? c.rule,
-              frame: c.edge.withValues(alpha: 0.65),
-              done: color ?? layered.fill ?? (night ? c.fill : c.fillEdge),
-              value: t,
-              rtl: Directionality.of(context) == TextDirection.rtl,
-              showTicks: theme.effects.rulerTicks,
+      child: cyberdeckSized(
+        layered,
+        SizedBox(
+          height: cyberdeckFaceSize(
+            layered,
+            Size(
+              0,
+              layered.minimumSize?.height ??
+                  CyberdeckMetrics.progressHeight + 8,
+            ),
+          ).height,
+          width: double.infinity,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: v),
+            duration: RawMotion.durationOf(
+              CyberdeckMotion.of(context, own: layered.motion).travel,
+            ),
+            curve: RawMotion.curveOf(
+              CyberdeckMotion.of(context, own: layered.motion).travel,
+            ),
+            builder: (context, t, _) => CustomPaint(
+              painter: _SegmentsPainter(
+                track: layered.edge ?? c.rule,
+                frame: layered.side?.color ?? c.edge.withValues(alpha: 0.65),
+                done: color ?? layered.fill ?? (night ? c.fill : c.fillEdge),
+                value: t,
+                rtl: Directionality.of(context) == TextDirection.rtl,
+                showTicks: theme.effects.rulerTicks,
+              ),
             ),
           ),
         ),
@@ -583,7 +733,12 @@ class CyberdeckRangeSlider extends StatelessWidget {
   /// Semantic label for the end thumb.
   final String? endLabel;
 
-  /// Overrides, over [CyberdeckThemeData.sliderStyle].
+  /// Overrides, over [CyberdeckThemeData.sliderStyle]: `fill` for the
+  /// run and the thumbs, `edge` or `side` for the track, `minimumSize`
+  /// height (44 by default).
+  ///
+  /// Reads only `fill`, `edge`, `side`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -594,50 +749,58 @@ class CyberdeckRangeSlider extends StatelessWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final layered = RawStyleOf([style, theme.sliderStyle], const {});
     final activeInk = layered.fill ?? (night ? c.fill : c.fillEdge);
-    return SizedBox(
-      height: 44,
-      child: RawRangeSlider(
-        values: values,
-        onChanged: onChanged,
-        min: min,
-        max: max,
-        divisions: divisions,
-        startLabel: startLabel,
-        endLabel: endLabel,
-        trackBuilder: (context, track) => CustomPaint(
-          painter: _RangeTrackPainter(
-            start: track.start,
-            end: track.end,
-            active: track.enabled ? activeInk : c.edge,
-            inactive: track.enabled ? (layered.edge ?? c.edge) : c.rule,
-            rtl: rtl,
-            showTicks: theme.effects.rulerTicks,
+    return cyberdeckSized(
+      layered,
+      SizedBox(
+        height: cyberdeckFaceSize(
+          layered,
+          Size(0, layered.minimumSize?.height ?? 44),
+        ).height,
+        child: RawRangeSlider(
+          values: values,
+          onChanged: onChanged,
+          min: min,
+          max: max,
+          divisions: divisions,
+          startLabel: startLabel,
+          endLabel: endLabel,
+          trackBuilder: (context, track) => CustomPaint(
+            painter: _RangeTrackPainter(
+              start: track.start,
+              end: track.end,
+              active: track.enabled ? activeInk : c.edge,
+              inactive: track.enabled
+                  ? (layered.side?.color ?? layered.edge ?? c.edge)
+                  : c.rule,
+              rtl: rtl,
+              showTicks: theme.effects.rulerTicks,
+            ),
           ),
-        ),
-        thumbBuilder: (context, index, states) {
-          final off = states.contains(WidgetState.disabled);
-          final pressed = states.contains(WidgetState.pressed);
-          final focused = states.contains(WidgetState.focused);
-          return Center(
-            child: DeckPips(
-              shown: focused,
-              color: c.focus,
-              border: const RawCornerBorder(
-                style: RawCornerStyle.bevel,
-                borderRadius: BorderRadius.all(Radius.circular(11)),
-              ),
-              spec: const DeckPipSpec(gap: Offset.zero, legs: 7.5),
-              child: CustomPaint(
-                size: const Size.square(22),
-                painter: _DiamondThumbPainter(
-                  outer: off ? c.edge : activeInk,
-                  core: off ? c.disabled : c.surface,
-                  solidProgress: pressed ? 1.0 : 0.0,
+          thumbBuilder: (context, index, states) {
+            final off = states.contains(WidgetState.disabled);
+            final pressed = states.contains(WidgetState.pressed);
+            final focused = states.contains(WidgetState.focused);
+            return Center(
+              child: CyberdeckPips(
+                shown: focused,
+                color: c.focus,
+                border: const RawCornerBorder(
+                  style: RawCornerStyle.bevel,
+                  borderRadius: BorderRadius.all(Radius.circular(11)),
+                ),
+                spec: const CyberdeckPipSpec(gap: Offset.zero, legs: 7.5),
+                child: CustomPaint(
+                  size: const Size.square(22),
+                  painter: _DiamondThumbPainter(
+                    outer: off ? c.edge : activeInk,
+                    core: off ? c.disabled : c.surface,
+                    solidProgress: pressed ? 1.0 : 0.0,
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
@@ -709,7 +872,8 @@ class CyberdeckRating extends StatelessWidget {
     this.itemCount = 5,
     this.allowHalf = false,
     this.readOnly = false,
-    this.semanticLabel = 'Rating',
+    this.semanticLabel,
+    this.style,
   });
 
   /// Current rating value.
@@ -727,14 +891,31 @@ class CyberdeckRating extends StatelessWidget {
   /// Whether the control is display-only.
   final bool readOnly;
 
-  /// Screen-reader label.
-  final String semanticLabel;
+  /// What a screen reader calls the rating.
+  ///
+  /// Null: the reader's word for it ([RawWidgetsLocalizations.ratingLabel]),
+  /// in any of ui_core's languages; a string is shown as given.
+  final String? semanticLabel;
+
+  /// Overrides, over [CyberdeckThemeData.ratingStyle]: `fill` for the
+  /// marks given, `edge` or `side` for their outline, `minimumSize` for a
+  /// mark (24 square by default).
+  ///
+  /// Reads only `fill`, `edge`, `side`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
+  final CyberdeckStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
-    final fillInk = c.brightness == Brightness.dark ? c.fill : c.fillEdge;
+    final layered = RawStyleOf([style, theme.ratingStyle], const {});
+    final fillInk =
+        layered.fill ?? (c.brightness == Brightness.dark ? c.fill : c.fillEdge);
+    final mark = cyberdeckFaceSize(
+      layered,
+      layered.minimumSize ?? const Size.square(24),
+    );
     return RawRating(
       value: value,
       onChanged: onChanged,
@@ -753,20 +934,21 @@ class CyberdeckRating extends StatelessWidget {
       ),
       itemBuilder: (context, details) {
         final focused = details.states.contains(WidgetState.focused);
-        final border = deckBorder(theme, RawCorner.extraSmall);
-        return TapTargetPadding(
-          child: DeckPips(
+        final border = cyberdeckBorder(theme, RawCorner.extraSmall);
+        return RawTapTargetPadding(
+          child: CyberdeckPips(
             shown: focused,
             color: c.focus,
             border: border,
-            spec: const DeckPipSpec.cut(4),
-            child: SizedBox.square(
-              dimension: 24,
+            spec: const CyberdeckPipSpec.cut(4),
+            child: SizedBox(
+              width: mark.width,
+              height: mark.height,
               child: CustomPaint(
                 painter: _RatingDiamondPainter(
                   fill: details.fill,
                   fillColor: fillInk,
-                  edgeColor: c.edge,
+                  edgeColor: layered.side?.color ?? layered.edge ?? c.edge,
                 ),
               ),
             ),
@@ -824,8 +1006,13 @@ class _RatingDiamondPainter extends CustomPainter {
 /// A segmented threshold gauge / meter with mono numeric readout and optional
 /// warning/danger thresholds. Reads [CyberdeckThemeData.progressStyle].
 ///
+/// It reads "more is worse", as storage does: the gauge turns to the warning
+/// ink at [warningAt] (0.7) and the danger ink at [dangerAt] (0.9). For a goal
+/// where more is better use [CyberdeckProgressBar], or keep the meter in the
+/// fill ink with thresholds past 1 (`warningAt: 2, dangerAt: 2`).
+///
 /// ```dart
-/// const CyberdeckMeter(label: 'Storage', value: 0.72, valueText: '72%')
+/// const CyberdeckMeter(label: Text('Storage'), value: 0.72, valueText: '72%')
 /// ```
 class CyberdeckMeter extends StatelessWidget {
   /// A meter measuring normalized [value] (`0` to `1`).
@@ -842,8 +1029,9 @@ class CyberdeckMeter extends StatelessWidget {
   /// Current meter level from 0 to 1.
   final double value;
 
-  /// Optional condensed label above the bar.
-  final String? label;
+  /// Optional label above the bar: a [Text] is set in condensed capitals;
+  /// any other widget is laid out as given.
+  final Widget? label;
 
   /// Optional right-aligned mono readout; defaults to percentage.
   final String? valueText;
@@ -854,13 +1042,21 @@ class CyberdeckMeter extends StatelessWidget {
   /// Threshold above which the gauge turns to [CyberdeckColors.danger].
   final double dangerAt;
 
-  /// Overrides, over [CyberdeckThemeData.progressStyle].
+  /// Overrides, over [CyberdeckThemeData.meterStyle] and
+  /// [CyberdeckThemeData.progressStyle]: the bar's slots as
+  /// [CyberdeckProgressBar.style], `foreground` for the label, `textStyle`
+  /// for the read-out.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle` and `motion`.
   final CyberdeckStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
+    final own = style?.merge(theme.meterStyle) ?? theme.meterStyle;
+    final layered = RawStyleOf([own], const {});
     final v = value.clamp(0.0, 1.0);
     final ink = v >= dangerAt
         ? c.danger
@@ -875,21 +1071,29 @@ class CyberdeckMeter extends StatelessWidget {
         if (label != null || valueText != null) ...[
           Row(
             children: [
-              if (label != null)
+              if (label case final words?)
                 Expanded(
-                  child: DefaultTextStyle(
-                    style: deckLabelStyle(
+                  child: cyberdeckWords(
+                    context,
+                    words,
+                    caps: true,
+                    inherit: false,
+                    style: cyberdeckLabelStyle(
                       context,
-                      theme.textTheme.caption.copyWith(color: c.inkMuted),
+                      theme.textTheme.caption.copyWith(
+                        color: layered.foreground ?? c.inkMuted,
+                      ),
                     ),
-                    child: deckCaps(context, Text(label!)),
                   ),
                 ),
               Text(
                 readout,
-                style: theme.textTheme.mono.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: c.ink,
+                style: cyberdeckTextOf(
+                  theme.textTheme.mono.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: c.ink,
+                  ),
+                  layered.textStyle,
                 ),
               ),
             ],
@@ -899,8 +1103,11 @@ class CyberdeckMeter extends StatelessWidget {
         CyberdeckProgressBar(
           value: v,
           color: ink,
-          semanticLabel: label == null ? readout : '$label: $readout',
-          style: style,
+          semanticLabel: switch (cyberdeckWordsOf(label)) {
+            final words? => '$words: $readout',
+            null => readout,
+          },
+          style: own,
         ),
       ],
     );

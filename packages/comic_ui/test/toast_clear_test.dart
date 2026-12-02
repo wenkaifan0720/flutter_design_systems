@@ -4,7 +4,6 @@
 import 'dart:async';
 
 import 'package:comic_ui/comic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
@@ -19,7 +18,10 @@ Future<GlobalKey> _page(WidgetTester tester, Key foot) async {
       ComicScaffold(
         footer: KeyedSubtree(
           key: foot,
-          child: ComicButton.filled('Add to pull list', onPressed: () {}),
+          child: ComicButton.filled(
+            onPressed: () {},
+            child: const Text('Add to pull list'),
+          ),
         ),
         body: SizedBox(key: page, height: 200),
       ),

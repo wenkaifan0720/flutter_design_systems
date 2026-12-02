@@ -1,7 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:neumorphism_ui/src/neumorphism/internal/reach.dart'
+import 'package:neumorphism_ui/src/neumorphism/helpers/reach.dart'
     show NeumorphicReach;
 
 import 'styled_controls_test.dart' show mount;
@@ -77,9 +76,9 @@ void main() {
     await mount(
       tester,
       NeumorphicLevelRow(
-        icon: NeumorphicGlyphs.lamp,
-        title: 'Desk lamp',
-        state: 'On',
+        icon: const Icon(NeumorphicGlyphs.lamp),
+        title: const Text('Desk lamp'),
+        state: const Text('On'),
         value: true,
         onChanged: (_) {},
       ),

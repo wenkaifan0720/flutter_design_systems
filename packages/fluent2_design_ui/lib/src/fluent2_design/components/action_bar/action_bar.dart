@@ -3,9 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../internal/footer_band.dart';
+import '../../parts/footer_band.dart';
 import '../../theme.dart';
 import '../button/button.dart';
+import '../../styled.dart';
+import '../../parts/words.dart';
 
 /// The acts pinned at a page's foot in Fluent 2's idiom: the [primaryLabel] act
 /// (the brand's button, the one the page exists for) and an optional
@@ -20,7 +22,7 @@ import '../button/button.dart';
 /// buttons.
 ///
 /// ```dart
-/// Fluent2BottomActionBar(primaryLabel: 'Send invite', onPrimaryPressed: send, secondaryLabel: 'Cancel', onSecondaryPressed: cancel)
+/// Fluent2BottomActionBar(primaryLabel: Text('Send invite'), onPrimaryPressed: send, secondaryLabel: Text('Cancel'), onSecondaryPressed: cancel)
 /// ```
 class Fluent2BottomActionBar extends StatelessWidget {
   /// A bar of a page's acts pinned at its foot.
@@ -32,32 +34,48 @@ class Fluent2BottomActionBar extends StatelessWidget {
     this.primaryIcon,
     this.summary,
     this.detail,
+    this.style,
     super.key,
   });
 
   /// The primary act's words.
-  final String primaryLabel;
+  final Widget primaryLabel;
 
   /// What it does; null draws it disabled (a form not yet complete).
   final VoidCallback? onPrimaryPressed;
 
   /// The secondary act's words.
-  final String? secondaryLabel;
+  final Widget? secondaryLabel;
 
   /// Called by the second act; null shows none.
   final VoidCallback? onSecondaryPressed;
 
   /// A glyph before the primary act's words.
-  final IconData? primaryIcon;
+  final Widget? primaryIcon;
 
   /// A figure or a line the acts stand by (3 people invited).
-  final String? summary;
+  final Widget? summary;
 
   /// The quiet line under the summary.
-  final String? detail;
+  final Widget? detail;
+
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.toolbar]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.toolbar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final summary = this.summary;
     final detail = this.detail;
@@ -70,20 +88,20 @@ class Fluent2BottomActionBar extends StatelessWidget {
             ? Fluent2ButtonSize.large
             : Fluent2ButtonSize.medium;
         final first = Fluent2Button(
-          primaryLabel,
           appearance: Fluent2ButtonAppearance.primary,
           size: size,
           icon: primaryIcon,
           expand: narrow,
           onPressed: onPrimaryPressed,
+          child: primaryLabel,
         );
         final second = secondaryLabel == null
             ? null
             : Fluent2Button(
-                secondaryLabel,
                 size: size,
                 expand: narrow,
                 onPressed: onSecondaryPressed,
+                child: secondaryLabel,
               );
         final words = summary == null
             ? null
@@ -91,14 +109,14 @@ class Fluent2BottomActionBar extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  fluent2Words(
                     summary,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: t.body1Strong,
                   ),
                   if (detail != null)
-                    Text(
+                    fluent2Words(
                       detail,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -110,11 +128,11 @@ class Fluent2BottomActionBar extends StatelessWidget {
           return Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Fluent2Spacing.s,
+            spacing: t.spacing.s,
             children: [
               if (words != null)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: Fluent2Spacing.xs),
+                  padding: EdgeInsets.only(bottom: t.spacing.xs),
                   child: words,
                 ),
               first,
@@ -123,7 +141,7 @@ class Fluent2BottomActionBar extends StatelessWidget {
           );
         }
         return Row(
-          spacing: Fluent2Spacing.s,
+          spacing: t.spacing.s,
           children: [
             Expanded(child: words ?? const SizedBox.shrink()),
             ?second,
@@ -145,9 +163,9 @@ class Fluent2BottomActionBar extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             side,
-            Fluent2Spacing.m,
+            t.spacing.m,
             side,
-            math.max(Fluent2Spacing.m, mq.viewPadding.bottom),
+            math.max(t.spacing.m, mq.viewPadding.bottom),
           ),
           child: Fluent2FooterBand(child: content),
         ),
@@ -158,8 +176,11 @@ class Fluent2BottomActionBar extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('primaryLabel', primaryLabel))
+      ..add(fluent2WidgetProperty('primaryLabel', primaryLabel))
       ..add(
         ObjectFlagProperty<VoidCallback?>.has(
           'onPrimaryPressed',
@@ -167,7 +188,11 @@ class Fluent2BottomActionBar extends StatelessWidget {
         ),
       )
       ..add(
-        StringProperty('secondaryLabel', secondaryLabel, defaultValue: null),
+        fluent2WidgetProperty(
+          'secondaryLabel',
+          secondaryLabel,
+          defaultValue: null,
+        ),
       )
       ..add(
         ObjectFlagProperty<VoidCallback?>.has(
@@ -176,13 +201,9 @@ class Fluent2BottomActionBar extends StatelessWidget {
         ),
       )
       ..add(
-        DiagnosticsProperty<IconData>(
-          'primaryIcon',
-          primaryIcon,
-          defaultValue: null,
-        ),
+        fluent2WidgetProperty('primaryIcon', primaryIcon, defaultValue: null),
       )
-      ..add(StringProperty('summary', summary, defaultValue: null))
-      ..add(StringProperty('detail', detail, defaultValue: null));
+      ..add(fluent2WidgetProperty('summary', summary, defaultValue: null))
+      ..add(fluent2WidgetProperty('detail', detail, defaultValue: null));
   }
 }

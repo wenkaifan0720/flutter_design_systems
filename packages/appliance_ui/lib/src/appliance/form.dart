@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'text_field.dart';
+import 'theme.dart';
 
 /// The fields of a form, checked together, as Flutter's `Form` is: a
 /// submit that finds a wrong field shows every error, moves focus to the
@@ -23,20 +24,20 @@ import 'text_field.dart';
 /// The behaviour is ui_core's (`RawForm`); it paints nothing.
 ///
 /// ```dart
-/// ApplianceForm(onSubmit: save, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: [ApplianceTextFormField(labelText: 'Name', validator: (value) => (value ?? '').trim().isEmpty ? 'Enter a name' : null)]))
+/// ApplianceForm(onSubmitted: save, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: [ApplianceTextFormField(labelText: 'Name', validator: (value) => (value ?? '').trim().isEmpty ? 'Enter a name' : null)]))
 /// ```
 class ApplianceForm extends StatelessWidget {
   /// A form round [child].
-  const ApplianceForm({super.key, required this.child, this.onSubmit});
+  const ApplianceForm({super.key, required this.child, this.onSubmitted});
 
   /// The fields, laid out as the page likes.
   final Widget child;
 
   /// Called by [submit] when every field is fine, after each field's
   /// `onSaved`.
-  final VoidCallback? onSubmit;
+  final VoidCallback? onSubmitted;
 
-  /// Checks the form round [context]: true, and [onSubmit] called, when
+  /// Checks the form round [context]: true, and [onSubmitted] called, when
   /// every field is fine.
   static bool submit(BuildContext context) => RawForm.of(context).submit();
 
@@ -45,12 +46,14 @@ class ApplianceForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      RawForm(onSubmit: onSubmit, child: child);
+      RawForm(onSubmitted: onSubmitted, child: child);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(ObjectFlagProperty<VoidCallback>.has('onSubmit', onSubmit));
+    properties.add(
+      ObjectFlagProperty<VoidCallback>.has('onSubmitted', onSubmitted),
+    );
   }
 }
 
@@ -90,6 +93,9 @@ class ApplianceTextFormField extends StatefulWidget {
     this.labelText,
     this.hintText,
     this.helperText,
+    this.label,
+    this.hint,
+    this.helper,
     this.leading,
     this.trailing,
     this.keyboardType,
@@ -103,6 +109,7 @@ class ApplianceTextFormField extends StatefulWidget {
     this.autofocus = false,
     this.maxLines = 1,
     this.minLines,
+    this.style,
   }) : assert(
          initialValue == null || controller == null,
          'the words come from initialValue or from controller, not both',
@@ -144,6 +151,19 @@ class ApplianceTextFormField extends StatefulWidget {
   /// Help under the well; the error replaces it.
   final String? helperText;
 
+  /// The label as a widget, drawn over [labelText]: a [Text] keeps the
+  /// label's lettering, any other widget is drawn as given. A [Text]'s words
+  /// name the field when [labelText] is null.
+  final Widget? label;
+
+  /// The hint as a widget, drawn over [hintText] while the field is empty: a
+  /// [Text] in the hint's print, any other widget as given.
+  final Widget? hint;
+
+  /// The help as a widget, drawn over [helperText]: a [Text] in the help's
+  /// print, any other widget as given.
+  final Widget? helper;
+
   /// A glyph at the well's start.
   final Widget? leading;
 
@@ -182,6 +202,14 @@ class ApplianceTextFormField extends StatefulWidget {
 
   /// The fewest lines the well shows.
   final int? minLines;
+
+  /// The well's style, over [ApplianceThemeData.textFieldStyle], as an
+  /// [ApplianceTextField]'s.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  final ApplianceStyle? style;
 
   @override
   State<ApplianceTextFormField> createState() => _ApplianceTextFormFieldState();
@@ -352,8 +380,11 @@ class _ApplianceTextFormFieldState extends State<ApplianceTextFormField> {
         controller: _controller,
         focusNode: _focus,
         labelText: widget.labelText,
+        label: widget.label,
         hintText: widget.hintText,
+        hint: widget.hint,
         helperText: widget.helperText,
+        helper: widget.helper,
         errorText: field.errorText,
         leading: widget.leading,
         trailing: widget.trailing,
@@ -368,6 +399,7 @@ class _ApplianceTextFormFieldState extends State<ApplianceTextFormField> {
         autofocus: widget.autofocus,
         maxLines: widget.maxLines,
         minLines: widget.minLines,
+        style: widget.style,
         onChanged: widget.onChanged,
         onSubmitted: widget.onFieldSubmitted,
       );

@@ -4,17 +4,17 @@ library;
 
 import 'package:material_ui/material_ui.dart' show InkResponse, MaterialApp;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/material_expressive_host.dart';
+import 'package:material_expressive_ui/src/material_expressive/components/overlays.dart'
+    show expressiveSettleTime;
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/search_bar_tokens.g.dart';
 
 import 'support/pressable.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -64,7 +64,7 @@ void main() {
         minimumSize: const WidgetStatePropertyAll(Size(0, 100)),
         textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 24)),
       );
-      final bar = ExpressiveAppBar(title: 'Inbox', style: style);
+      final bar = ExpressiveAppBar(title: const Text('Inbox'), style: style);
       await tester.pumpWidget(_app(bar));
       await tester.pumpAndSettle();
       expect(_containerColor(tester), rest);
@@ -76,7 +76,7 @@ void main() {
       await tester.pumpWidget(
         _app(
           ExpressiveAppBar(
-            title: 'Inbox',
+            title: const Text('Inbox'),
             style: style,
             scroll: const ExpressiveAppBarScroll(contentOffset: -120),
           ),
@@ -91,7 +91,9 @@ void main() {
     testWidgets('is 64dp: title 16dp in, or after the navigation icon', (
       tester,
     ) async {
-      await tester.pumpWidget(_app(const ExpressiveAppBar(title: 'Inbox')));
+      await tester.pumpWidget(
+        _app(const ExpressiveAppBar(title: Text('Inbox'))),
+      );
       expect(tester.getSize(find.byType(ExpressiveAppBar)).height, 64);
       // TopAppBarTitleInset (12) + the title box's 4dp.
       expect(tester.getTopLeft(find.text('Inbox')).dx, 16);
@@ -99,15 +101,15 @@ void main() {
       await tester.pumpWidget(
         _app(
           const ExpressiveAppBar(
-            title: 'Inbox',
+            title: Text('Inbox'),
             leading: ExpressiveIconButton(
-              ExpressiveSymbols.menu,
+              Icon(ExpressiveSymbols.menu),
               onPressed: _noop,
               semanticLabel: 'Menu',
             ),
             actions: <Widget>[
               ExpressiveAppBarAction(
-                ExpressiveSymbols.search,
+                Icon(ExpressiveSymbols.search),
                 label: 'Search',
                 onPressed: _noop,
               ),
@@ -129,7 +131,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        _app(const ExpressiveAppBar(title: 'Photos', centered: true)),
+        _app(const ExpressiveAppBar(title: Text('Photos'), centered: true)),
       );
       expect(tester.getCenter(find.text('Photos')).dx, closeTo(206, 0.01));
     });
@@ -141,10 +143,10 @@ void main() {
       await tester.pumpWidget(
         _app(
           const ExpressiveAppBar(
-            title: title,
+            title: Text(title),
             actions: <Widget>[
               ExpressiveAppBarAction(
-                ExpressiveSymbols.share,
+                Icon(ExpressiveSymbols.share),
                 label: 'Share',
                 onPressed: _noop,
               ),
@@ -163,7 +165,7 @@ void main() {
       await tester.pumpWidget(
         _app(
           ExpressiveAppBar(
-            title: 'New message',
+            title: const Text('New message'),
             leading: GestureDetector(onTap: () {}, child: const Text('Cancel')),
           ),
         ),
@@ -177,12 +179,14 @@ void main() {
     testWidgets('fills with surfaceContainer once content passes under it', (
       tester,
     ) async {
-      await tester.pumpWidget(_app(const ExpressiveAppBar(title: 'Inbox')));
+      await tester.pumpWidget(
+        _app(const ExpressiveAppBar(title: Text('Inbox'))),
+      );
       expect(_containerColor(tester), _c.surface);
       await tester.pumpWidget(
         _app(
           const ExpressiveAppBar(
-            title: 'Inbox',
+            title: Text('Inbox'),
             scroll: ExpressiveAppBarScroll(contentOffset: -8),
           ),
         ),
@@ -198,20 +202,20 @@ void main() {
       await tester.pumpWidget(
         _app(
           ExpressiveAppBar(
-            title: 'Review',
+            title: const Text('Review'),
             actions: <Widget>[
               const ExpressiveAppBarAction(
-                ExpressiveSymbols.edit,
+                Icon(ExpressiveSymbols.edit),
                 label: 'Edit',
                 onPressed: _noop,
               ),
               const ExpressiveAppBarAction(
-                ExpressiveSymbols.share,
+                Icon(ExpressiveSymbols.share),
                 label: 'Share',
                 onPressed: _noop,
               ),
               ExpressiveAppBarAction(
-                ExpressiveSymbols.print,
+                const Icon(ExpressiveSymbols.print),
                 label: 'Print',
                 onPressed: () => printed++,
               ),
@@ -242,7 +246,11 @@ void main() {
       for (final (size, subtitle, height) in cases) {
         await tester.pumpWidget(
           _app(
-            ExpressiveAppBar(title: 'Journal', subtitle: subtitle, size: size),
+            ExpressiveAppBar(
+              title: const Text('Journal'),
+              subtitle: subtitle == null ? null : Text(subtitle),
+              size: size,
+            ),
           ),
         );
         expect(
@@ -259,7 +267,7 @@ void main() {
       Future<void> pump(double offset) => tester.pumpWidget(
         _app(
           ExpressiveAppBar(
-            title: 'Journal',
+            title: const Text('Journal'),
             large: true,
             scroll: ExpressiveAppBarScroll(heightOffset: offset),
           ),
@@ -279,7 +287,7 @@ void main() {
     testWidgets('announces one title at a time', (tester) async {
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(
-        _app(const ExpressiveAppBar(title: 'Journal', large: true)),
+        _app(const ExpressiveAppBar(title: Text('Journal'), large: true)),
       );
       expect(find.bySemanticsLabel('Journal'), findsOneWidget);
       semantics.dispose();
@@ -290,13 +298,15 @@ void main() {
     testWidgets('the back arrow on a pushed page, nothing on a root', (
       tester,
     ) async {
-      await tester.pumpWidget(_app(const ExpressiveAppBar(title: 'Home')));
+      await tester.pumpWidget(
+        _app(const ExpressiveAppBar(title: Text('Home'))),
+      );
       expect(find.byType(ExpressiveIconButton), findsNothing);
       final navigator = tester.state<NavigatorState>(find.byType(Navigator));
       navigator.push(
         PageRouteBuilder<void>(
           pageBuilder: (context, _, _) =>
-              const ExpressiveAppBar(title: 'Detail'),
+              const ExpressiveAppBar(title: Text('Detail')),
         ),
       );
       await tester.pumpAndSettle();
@@ -312,7 +322,7 @@ void main() {
       navigator.push(
         const ExpressiveSheetPage<void>(
           drawer: true,
-          child: ExpressiveAppBar(title: 'New entry'),
+          child: ExpressiveAppBar(title: Text('New entry')),
         ).createRoute(tester.element(find.byType(SizedBox).first)),
       );
       await tester.pumpAndSettle();
@@ -326,7 +336,7 @@ void main() {
         _app(
           const ExpressiveAppBar.search(
             leading: ExpressiveIconButton(
-              ExpressiveSymbols.menu,
+              Icon(ExpressiveSymbols.menu),
               onPressed: _noop,
               semanticLabel: 'Menu',
             ),
@@ -435,7 +445,7 @@ void main() {
           ExpressiveSearchBar(
             results: (context, query) => Center(
               child: ExpressiveSplitButton(
-                'Filter',
+                const Text('Filter'),
                 onPressed: _noop,
                 menu: (context, close) => const Text('Save this search'),
               ),
@@ -527,7 +537,7 @@ void main() {
           hintText: 'Search notes',
           trailing: <Widget>[
             ExpressiveIconButton(
-              ExpressiveSymbols.sort,
+              const Icon(ExpressiveSymbols.sort),
               onPressed: onSort ?? _noop,
               semanticLabel: 'View and sort',
             ),
@@ -591,7 +601,7 @@ void main() {
           (find.byType(ExpressiveIconButton), false),
           (find.byKey(avatar), false),
           (find.text('Search notes'), true),
-          (find.byType(ExpressiveIcon).first, true),
+          (find.byType(ExpressiveGlyph).first, true),
         ]) {
           final gesture = await tester.startGesture(tester.getCenter(at));
           await tester.pump(const Duration(milliseconds: 500));

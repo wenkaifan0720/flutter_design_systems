@@ -1,10 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/link_face.dart';
-import '../../internal/link_target.dart';
+import '../../parts/content.dart';
+import '../../parts/glyph_slot.dart';
+import '../../parts/link_face.dart';
+import '../../parts/link_target.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// Words that go somewhere: underlined, in the action colour. A press
@@ -102,6 +104,9 @@ class CivicLink extends StatelessWidget {
   final WidgetStatesController? statesController;
 
   /// Overrides for this link's look.
+  ///
+  /// Reads only `foreground`, `padding`, `textStyle`, `iconSize` and
+  /// `tapTargetSize`.
   final CivicStyle? style;
 
   @override
@@ -121,17 +126,25 @@ class CivicLink extends StatelessWidget {
     if (address == null) {
       // A link that only runs a callback is a button to a screen reader:
       // on the web an anchor with no address is read as plain words.
-      return _pressable(onPressed, link: false);
+      return _pressable(context, onPressed, link: false);
     }
     return CivicLinkTarget(
       url: address,
       onPressed: onPressed,
-      builder: (context, press) => _pressable(press, link: true),
+      builder: (context, press) => _pressable(context, press, link: true),
     );
   }
 
-  Widget _pressable(VoidCallback? onPressed, {required bool link}) {
-    return TapTargetPadding(
+  Widget _pressable(
+    BuildContext context,
+    VoidCallback? onPressed, {
+    required bool link,
+  }) {
+    return RawTapTargetPadding(
+      minSize: civicTapTarget(
+        context,
+        RawStyleOf([style, context.civicTheme.linkStyle], const {}),
+      ),
       alignment: AlignmentDirectional.centerStart,
       child: RawButton(
         onPressed: onPressed,
@@ -196,6 +209,10 @@ class CivicLink extends StatelessWidget {
 /// reader's language), in ink, underlined. The chevron points the way back
 /// in either reading direction.
 ///
+/// Reads [CivicStyle]'s foreground (the words' ink at rest) and textStyle
+/// (the words): its `style:`, then [CivicThemeData.backLinkStyle]; the
+/// link's other slots are [CivicThemeData.linkStyle]'s.
+///
 /// ```dart
 /// CivicBackLink(onPressed: () => Navigator.of(context).maybePop())
 /// ```
@@ -206,13 +223,20 @@ class CivicBackLink extends StatelessWidget {
     required this.onPressed,
     this.label,
     this.focusNode,
+    this.style,
   });
 
   /// Called on a press.
   final VoidCallback? onPressed;
 
-  /// The words; null says "Back" in the reader's language.
-  final String? label;
+  /// The words, most often a [Text]; null says "Back" in the reader's
+  /// language.
+  final Widget? label;
+
+  /// Overrides for this link's look.
+  ///
+  /// Reads only `foreground` and `textStyle`.
+  final CivicStyle? style;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
@@ -220,27 +244,22 @@ class CivicBackLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.civicTheme;
+    final so = RawStyleOf([style, t.backLinkStyle], const {});
     final words =
-        label ?? RawWidgetsLocalizations.of(context).backButtonTooltip;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
+        label ?? Text(RawWidgetsLocalizations.of(context).backButtonTooltip);
     return CivicLink.quiet(
       onPressed: onPressed,
       focusNode: focusNode,
-      textStyle: context.civicText.bodySmall.copyWith(color: t.textPrimary),
-      semanticLabel: words,
+      textStyle: context.civicText.bodySmall
+          .copyWith(color: so.foreground ?? t.textPrimary)
+          .merge(so.textStyle),
+      semanticLabel: civicWordsOf(words),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: CivicSpacing.s4,
         children: [
-          Transform.flip(
-            flipX: rtl,
-            child: const Icon(
-              LucideIcons.chevronLeft,
-              size: 18,
-              applyTextScaling: true,
-            ),
-          ),
-          Text(words),
+          const CivicGlyph(RawGlyph.back, size: 18, applyTextScaling: true),
+          Flexible(child: words),
         ],
       ),
     );
@@ -251,13 +270,16 @@ class CivicBackLink extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(
         DiagnosticsProperty<FocusNode>(
           'focusNode',
           focusNode,
           defaultValue: null,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
       );
   }
 }

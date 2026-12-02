@@ -1,7 +1,6 @@
 // Figures are set in the reader's digits: a stepper's window and a chart's
 // scale read Arabic-Indic digits on an Arabic page.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 

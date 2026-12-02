@@ -4,18 +4,17 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 void main() {
   test('every public widget describes every public field it is built with', () {
-    // Comic's lib and, in an app that vendors it, ui_core's beside it
-    // (design_system/ and design_kit/); the package's lib is Comic's alone.
-    // Such an app lays its own code and kit parts in lib too, which are
+    // Comic's lib alone: the package's lib, or design_system/ in an app that
+    // vendors Comic. ui_core's parts beside it (design_kit/) are ui_core's
+    // diagnostics test's, and the app's own code and kit parts in lib are
     // neither's.
     final roots = [
-      for (final dir in const ['lib/design_system', 'lib/design_kit'])
+      for (final dir in const ['lib/design_system'])
         if (Directory(dir).existsSync()) Directory(dir),
     ];
     final missing = <String>[];
@@ -24,7 +23,7 @@ void main() {
       for (final lib in roots.isEmpty ? [Directory('lib')] : roots)
         ...lib.listSync(recursive: true),
     ].whereType<File>()) {
-      if (!file.path.endsWith('.dart') || file.path.contains('/internal/')) {
+      if (!file.path.endsWith('.dart') || file.path.contains('/parts/')) {
         continue;
       }
       final source = file.readAsStringSync();
@@ -49,6 +48,10 @@ void main() {
         if (fields.isEmpty) continue;
         widgets++;
         for (final field in fields) {
+          // ComicApp hands WidgetsApp's own fields on untouched; it describes its own, as MaterialApp does.
+          if (m.group(1) == 'ComicApp' && _widgetsAppFields.contains(field)) {
+            continue;
+          }
           if (!body.contains("'$field'")) missing.add('${m.group(1)}.$field');
         }
       }
@@ -58,19 +61,21 @@ void main() {
   });
 
   test('a button says what it is built with, its defaults hidden', () {
-    expect(_description(const ComicButton('Save')), ['label: "Save"']);
+    expect(_description(const ComicButton(child: Text('Save'))), [
+      'child: Text',
+    ]);
     expect(
       _description(
         ComicButton.filled(
-          'Delete',
           onPressed: () {},
           size: ComicButtonSize.large,
           busy: true,
           isDestructiveAction: true,
+          child: const Text('Delete'),
         ),
       ),
       [
-        'label: "Delete"',
+        'child: Text',
         'has onPressed',
         'size: large',
         'busy',
@@ -109,6 +114,37 @@ void main() {
     }
   });
 }
+
+/// The fields ComicApp takes from WidgetsApp and hands on to it.
+const _widgetsAppFields = {
+  'navigatorKey',
+  'routes',
+  'initialRoute',
+  'onGenerateRoute',
+  'onGenerateInitialRoutes',
+  'onUnknownRoute',
+  'navigatorObservers',
+  'routeInformationProvider',
+  'routeInformationParser',
+  'routerDelegate',
+  'backButtonDispatcher',
+  'routerConfig',
+  'builder',
+  'title',
+  'onGenerateTitle',
+  'color',
+  'locale',
+  'localizationsDelegates',
+  'localeListResolutionCallback',
+  'localeResolutionCallback',
+  'supportedLocales',
+  'showPerformanceOverlay',
+  'showSemanticsDebugger',
+  'debugShowCheckedModeBanner',
+  'shortcuts',
+  'actions',
+  'restorationScopeId',
+};
 
 final _widgetSupers = RegExp(
   r'\b(StatelessWidget|StatefulWidget|RenderObjectWidget|'

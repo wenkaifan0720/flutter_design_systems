@@ -22,9 +22,15 @@ void _size(WidgetTester tester, Size size) {
 }
 
 const _places = [
-  ApplianceDestination(icon: Icons.home_outlined, label: 'Home'),
-  ApplianceDestination(icon: Icons.shopping_bag_outlined, label: 'Shop'),
-  ApplianceDestination(icon: Icons.settings_outlined, label: 'Settings'),
+  ApplianceDestination(icon: Icon(Icons.home_outlined), label: Text('Home')),
+  ApplianceDestination(
+    icon: Icon(Icons.shopping_bag_outlined),
+    label: Text('Shop'),
+  ),
+  ApplianceDestination(
+    icon: Icon(Icons.settings_outlined),
+    label: Text('Settings'),
+  ),
 ];
 
 void main() {
@@ -64,8 +70,13 @@ void main() {
     unawaited(
       showApplianceBottomSheet<void>(
         context: page,
-        title: 'Filter',
-        footer: [ApplianceButton.filled('Show 12', onPressed: () {})],
+        title: const Text('Filter'),
+        footer: [
+          ApplianceButton.filled(
+            onPressed: () {},
+            child: const Text('Show 12'),
+          ),
+        ],
         builder: (context) => const Text('In stock only'),
       ),
     );
@@ -106,7 +117,7 @@ void main() {
     unawaited(
       showApplianceBottomSheet<void>(
         context: page,
-        title: 'Filter',
+        title: const Text('Filter'),
         builder: (context) => const Text('In stock only'),
       ),
     );

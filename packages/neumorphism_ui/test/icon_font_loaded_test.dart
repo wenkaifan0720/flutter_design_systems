@@ -3,7 +3,6 @@
 // the test font, whose glyphs are filled squares; once Lucide is loaded, its minus is a thin bar.
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

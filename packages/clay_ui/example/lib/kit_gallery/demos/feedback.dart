@@ -1,7 +1,6 @@
 /// Clay's feedback: bars, rings, the spinner, banners and whole-card states.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 import '../kit.dart';
@@ -73,27 +72,27 @@ class _Banners extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       const ClayBanner(
-        title: 'Reminders are off',
-        message: 'Turn them on in Settings to be nudged.',
+        title: Text('Reminders are off'),
+        message: Text('Turn them on in Settings to be nudged.'),
         tone: ClayBannerTone.warning,
       ),
       const SizedBox(height: ClaySpacing.regular),
       ClayBanner(
-        title: 'Sync failed',
-        message: 'Your ticks are safe on this phone.',
+        title: Text('Sync failed'),
+        message: Text('Your ticks are safe on this phone.'),
         tone: ClayBannerTone.danger,
-        actions: [ClayButton('Try again', onPressed: () {})],
+        actions: [ClayButton(onPressed: () {}, child: Text('Try again'))],
       ),
       const SizedBox(height: ClaySpacing.regular),
       const ClayBanner(
-        title: 'A week kept',
-        message: 'Seven days of water in a row.',
+        title: Text('A week kept'),
+        message: Text('Seven days of water in a row.'),
         tone: ClayBannerTone.success,
       ),
       const SizedBox(height: ClaySpacing.regular),
       const ClayBanner(
-        title: 'New: check-ins',
-        message: 'Log how the day feels beside your habits.',
+        title: Text('New: check-ins'),
+        message: Text('Log how the day feels beside your habits.'),
       ),
     ],
   );
@@ -107,21 +106,26 @@ class _States extends StatelessWidget {
     final views = [
       ClayStateView(
         state: ClayState.empty,
-        title: 'No habits yet',
-        message: 'Start with one small thing.',
-        actions: [ClayButton.filled('New habit', onPressed: () {})],
+        title: Text('No habits yet'),
+        message: Text('Start with one small thing.'),
+        actions: [
+          ClayButton.filled(onPressed: () {}, child: Text('New habit')),
+        ],
       ),
       ClayStateView(
         state: ClayState.error,
-        title: 'Sync failed',
-        message: 'Your habits are safe on this phone.',
-        actions: [ClayButton('Try again', onPressed: () {})],
+        title: Text('Sync failed'),
+        message: Text('Your habits are safe on this phone.'),
+        actions: [ClayButton(onPressed: () {}, child: Text('Try again'))],
       ),
-      const ClayStateView(state: ClayState.loading, title: 'Loading your week'),
+      const ClayStateView(
+        state: ClayState.loading,
+        title: Text('Loading your week'),
+      ),
       const ClayStateView(
         state: ClayState.success,
-        title: 'All done today',
-        message: 'Every habit ticked. See you tomorrow.',
+        title: Text('All done today'),
+        message: Text('Every habit ticked. See you tomorrow.'),
       ),
     ];
     return LayoutBuilder(

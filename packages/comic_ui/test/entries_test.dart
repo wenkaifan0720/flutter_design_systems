@@ -3,11 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:comic_ui/comic_ui.dart';
-import 'package:comic_ui/src/comic/internal/reach.dart' show ComicOutward;
+import 'package:comic_ui/src/comic/parts/reach.dart' show ComicOutward;
 
 import 'support.dart';
-
-import 'package:comic_ui/src/comic/theme.dart' show comicThemeWith;
 
 void main() {
   setUpAll(loadComicFonts);
@@ -75,7 +73,7 @@ void main() {
     await tester.pumpWidget(
       comicApp(
         const ComicFormField(
-          'Your name',
+          Text('Your name'),
           helperText: 'As it should be on the list',
           child: ComicTextField(),
         ),
@@ -571,7 +569,7 @@ void main() {
     await tester.pumpWidget(
       comicApp(
         ComicCheckRow(
-          label: 'Keep a copy',
+          label: const Text('Keep a copy'),
           value: false,
           onChanged: changes.add,
         ),
@@ -590,13 +588,10 @@ void main() {
         tester.view.physicalSize = const Size(390, 1000);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        final theme = comicThemeWith(
-          ComicThemeData.offset().copyWith(
-            shapeScheme: comicShapeScheme.copyWith(stroke: 4),
-            density: ComicDensity.compact,
-          ),
-          shapes: comicRounded(8),
-        );
+        final theme = (ComicThemeData.offset().copyWith(
+          shapeScheme: comicShapeScheme.copyWith(stroke: 4),
+          density: ComicDensity.compact,
+        )).copyWith(shapes: comicRounded(8));
         await tester.pumpWidget(
           MaterialApp(
             home: ComicTheme(
@@ -643,7 +638,9 @@ void main() {
         expect(target.right, lessThanOrEqualTo(viewport.right + .001));
         expect(
           tester.getSemantics(day(8)).rect.width,
-          greaterThanOrEqualTo(ComicTapTarget.targetOf(tester.element(day(8)))),
+          greaterThanOrEqualTo(
+            RawTapTargets.of(tester.element(day(8))).floorOn().shortestSide,
+          ),
         );
         expect(
           tester.widget<ComicPressable>(day(8)).focusNode!.hasFocus,

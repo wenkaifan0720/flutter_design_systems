@@ -1,7 +1,6 @@
 // Words in a right-to-left script (Arabic, Hebrew) are set in the text face wherever Comic letters a part: the lettering
 // face has none of their letters, and with it first in the family list an engine draws them as its missing-glyph boxes
 // (the docs' Stint in Arabic showed its page title and its buttons as solid boxes). Latin words keep the lettering.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
@@ -29,9 +28,9 @@ void main() {
                 theme = ComicTheme.of(context);
                 return Column(
                   children: [
-                    const ComicAppBar(title: 'اليوم'),
-                    ComicButton('إيقاف', onPressed: () {}),
-                    ComicButton('Stop', onPressed: () {}),
+                    const ComicAppBar(title: Text('اليوم')),
+                    ComicButton(onPressed: () {}, child: const Text('إيقاف')),
+                    ComicButton(onPressed: () {}, child: const Text('Stop')),
                   ],
                 );
               },
@@ -40,17 +39,17 @@ void main() {
         ),
       );
       final latin = _styleOf(tester, (t) => t.toUpperCase() == 'STOP');
-      expect(latin.fontFamily, endsWith(theme.typeface.display));
+      expect(latin.fontFamily, endsWith(theme.typeface.display.family!));
       for (final word in ['اليوم', 'إيقاف']) {
         final arabic = _styleOf(tester, (t) => _arabic(t) && t.contains(word));
         expect(
           arabic.fontFamily,
-          endsWith(theme.typeface.text),
+          endsWith(theme.typeface.text.family!),
           reason: '"$word" in the text face',
         );
         expect(
           (arabic.fontFamilyFallback ?? const []).where(
-            (f) => f.endsWith(theme.typeface.display),
+            (f) => f.endsWith(theme.typeface.display.family!),
           ),
           isEmpty,
           reason: '"$word" never falls to the lettering face',

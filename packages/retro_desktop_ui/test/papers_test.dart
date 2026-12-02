@@ -15,6 +15,7 @@ import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import '../example/lib/kit_gallery/demos/papers.dart';
 
 import 'support.dart';
+import 'palettes.dart';
 
 bool _isBlock(Widget w) {
   final name = w.runtimeType.toString().split('<').first;
@@ -42,7 +43,7 @@ Rect _rect(WidgetTester tester, Element e) =>
 List<String> keylineFaults(WidgetTester tester) {
   final faults = <String>[];
   for (final window in find.byType(RetroDesktopWindow).evaluate()) {
-    final title = (window.widget as RetroDesktopWindow).title;
+    final title = ((window.widget as RetroDesktopWindow).title as Text).data!;
     final inWindow = find.descendant(
       of: find.byElementPredicate((x) => identical(x, window)),
       matching: find.byWidgetPredicate(_isBlock),
@@ -127,7 +128,7 @@ Future<void> _pump(
   tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final base = RetroDesktopThemeData.preset(
+  final base = paletteTheme(
     'classic',
     dark ? Brightness.dark : Brightness.light,
   ).copyWith(appearance: appearance, density: density);
@@ -216,9 +217,13 @@ void main() {
   // behind shows its title bar whole, or hides its title wholly under the
   // window in front: never words cut by another bar.
   for (final appearance in RetroDesktopAppearance.values) {
-    for (final density in RetroDesktopDensity.values) {
+    for (final density in const [
+      RetroDesktopDensity.standard,
+      RetroDesktopDensity.comfortable,
+      RetroDesktopDensity.compact,
+    ]) {
       testWidgets('at 1440 a window behind shows its title bar whole '
-          '(${appearance.name}, ${density.name})', (tester) async {
+          '(${appearance.name}, ${density.share})', (tester) async {
         final faults = <String>[];
         for (final front in [
           KitPapersWindow.details,
@@ -234,7 +239,8 @@ void main() {
           );
           final windows = find.byType(RetroDesktopWindow).evaluate().toList();
           for (var i = 0; i < windows.length; i++) {
-            final title = (windows[i].widget as RetroDesktopWindow).title;
+            final title =
+                ((windows[i].widget as RetroDesktopWindow).title as Text).data!;
             final window = find.byElementPredicate(
               (x) => identical(x, windows[i]),
             );
@@ -262,7 +268,7 @@ void main() {
               if (!hidden) {
                 faults.add(
                   '${front.name}: "$title" ($bar) is cut by '
-                  '"${(later.widget as RetroDesktopWindow).title}" at $over',
+                  '"${((later.widget as RetroDesktopWindow).title as Text).data}" at $over',
                 );
               }
             }

@@ -3,7 +3,6 @@
 // Arabic, never Latin digits in an Arabic sentence.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -60,7 +59,7 @@ void main() {
   });
 
   testWidgets('a meter writes its percentage in Arabic digits', (tester) async {
-    await _show(tester, const ClayMeter(value: 0.72, label: 'Storage'));
+    await _show(tester, const ClayMeter(value: 0.72, label: Text('Storage')));
     final words = _painted(tester, find.byType(ClayMeter)).join(' ');
     expect(words, contains('٧٢'));
     expect(words, isNot(contains(_latin)));

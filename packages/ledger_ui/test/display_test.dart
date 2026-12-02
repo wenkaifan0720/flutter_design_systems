@@ -10,8 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ledger_ui/ledger_host.dart';
+import 'package:ledger_ui/ledger_parts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 // --- The frame ---------------------------------------------------------------
@@ -24,7 +23,8 @@ const Key _frame = ValueKey<String>('frame');
 /// as wide as the column, free to grow down.
 Widget _host(Widget child, Brightness brightness) => MaterialApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, page) => LedgerHost(brightness: brightness, child: page!),
+  builder: (context, page) =>
+      LedgerHost(currency: 'USD', brightness: brightness, child: page!),
   home: Builder(
     builder: (context) => SingleChildScrollView(
       padding: EdgeInsets.symmetric(
@@ -290,53 +290,6 @@ final List<(DateTime, String, String, double, String, bool)> _bills = [
 ];
 const double _billsTotal = 2541.4;
 
-const List<(IconData, String, double, double, String, String, bool, String)>
-_goals = [
-  (
-    LucideIcons.plane,
-    'Lisbon in May',
-    2840,
-    4000,
-    'by May 2027',
-    'Behind',
-    true,
-    'At \$150 a month you reach \$3,890 by May 1. Add \$110 to stay on track.',
-  ),
-  (
-    LucideIcons.shield,
-    'Emergency fund',
-    20860,
-    24000,
-    'reaches May 2027',
-    'On track',
-    false,
-    'Six months of essentials. At \$400 a month plus Savings interest you get there in May 2027.',
-  ),
-  (
-    LucideIcons.bike,
-    'New bike',
-    640,
-    1800,
-    'by Oct 2027',
-    'On track',
-    false,
-    'On track for next October at \$100 a month.',
-  ),
-];
-
-const List<(String, double, double, String, String)> _categories = [
-  ('Rent & home', 1150, 1150, '100% of \$1,150', 'Paid Oct 1'),
-  ('Groceries', 412.36, 450, '92% of \$450', '8% less than Sept'),
-  ('Dining out', 286.4, 250, 'Budget \$250', 'Over by \$36.40'),
-  ('Shopping', 214.75, 300, '72% of \$300', ''),
-  ('Fun', 143.45, 200, '72% of \$200', ''),
-  ('Transport', 118.2, 160, '74% of \$160', ''),
-  ('Health', 96, 120, '80% of \$120', ''),
-  ('Subscriptions', 64.96, 70, '93% of \$70', ''),
-];
-const int _day = 28;
-const int _daysInMonth = 31;
-
 const List<(IconData, String, String, String, bool)> _notes = [
   (
     LucideIcons.receipt,
@@ -480,12 +433,9 @@ const _Tx _paycheck = (
   false,
 );
 
-const List<String> _cardNumber = ['4242', '4242', '4242', '7730'];
-const List<String> _debitNumber = ['4242', '4242', '4242', '3907'];
-
 const List<(String, double, LedgerStackTone)> _allocation = [
   ('Stocks', 39432.6, LedgerStackTone.ink),
-  ('Bonds', 7336.1, LedgerStackTone.green),
+  ('Bonds', 7336.1, LedgerStackTone.accent),
   ('Cash', 2152, LedgerStackTone.pale),
 ];
 
@@ -496,11 +446,11 @@ LedgerTransactionRow _txRow(
 }) {
   final (title, lead, category, time, day, account, amount, pending) = tx;
   return LedgerTransactionRow(
-    title: title,
+    title: Text(title),
     initials: lead,
-    category: category,
-    when: withDay ? '$day, $time' : time,
-    account: account,
+    category: Text(category),
+    when: Text(withDay ? '$day, $time' : time),
+    account: Text(account),
     amount: amount,
     pending: pending,
     onTap: onTap == null ? null : () => onTap(title),
@@ -509,8 +459,11 @@ LedgerTransactionRow _txRow(
 
 LedgerDayGroup _dayGroup((String, String?, double, List<_Tx>) d) =>
     LedgerDayGroup(
-      d.$1,
-      note: d.$2,
+      Text(d.$1),
+      note: switch (d.$2) {
+        final words? => Text(words),
+        null => null,
+      },
       net: d.$3,
       rows: [for (final tx in d.$4) _txRow(tx, onTap: (_) {})],
     );
@@ -526,19 +479,20 @@ void main() {
     testWidgets('a head reads its rubric as a heading, its note as words', (
       t,
     ) async {
-      await _everywhere(t, const LedgerHead('Accounts', note: 'Balance'), (
-        wide,
-        theme,
-      ) {
-        expect(
-          t.getSemantics(find.text('ACCOUNTS')),
-          isSemantics(label: 'ACCOUNTS', isHeader: true),
-        );
-        expect(
-          t.getSemantics(find.text('BALANCE')),
-          isSemantics(label: 'BALANCE', isLink: false, hasTapAction: false),
-        );
-      });
+      await _everywhere(
+        t,
+        const LedgerHead(Text('Accounts'), note: Text('Balance')),
+        (wide, theme) {
+          expect(
+            t.getSemantics(find.text('ACCOUNTS')),
+            isSemantics(label: 'ACCOUNTS', isHeader: true),
+          );
+          expect(
+            t.getSemantics(find.text('BALANCE')),
+            isSemantics(label: 'BALANCE', isLink: false, hasTapAction: false),
+          );
+        },
+      );
     });
 
     testWidgets('a head with onTap makes its note a link', (t) async {
@@ -546,8 +500,8 @@ void main() {
       await _everywhere(
         t,
         LedgerHead(
-          'Upcoming · 15 days',
-          note: 'All bills',
+          const Text('Upcoming · 15 days'),
+          note: const Text('All bills'),
           onTap: () => opened += 1,
         ),
         (wide, theme) =>
@@ -564,8 +518,8 @@ void main() {
       await _everywhere(
         t,
         LedgerHead.hero(
-          'Net worth',
-          footnote: '1',
+          const Text('Net worth'),
+          footnote: const Text('1'),
           trailing: LedgerSegmentedControl(
             options: _ranges,
             value: '1Y',
@@ -592,35 +546,6 @@ void main() {
     });
   });
 
-  testWidgets('LedgerSection stands its child 8 under its head', (t) async {
-    await _everywhere(
-      t,
-      LedgerSection(
-        head: const LedgerHead('Goals', note: '3 active'),
-        child: LedgerRows(
-          children: [
-            for (final g in _goals)
-              LedgerGoalLine(
-                icon: g.$1,
-                name: g.$2,
-                saved: g.$3,
-                target: g.$4,
-                by: g.$5,
-              ),
-          ],
-        ),
-      ),
-      (wide, theme) {
-        expect(
-          t.getRect(find.byType(LedgerRows)).top -
-              t.getRect(find.byType(LedgerHead)).bottom,
-          LedgerChromeMetrics.headAfter,
-        );
-        expect(find.text('3 ACTIVE'), findsOneWidget);
-      },
-    );
-  });
-
   group('LedgerRows and LedgerRow', () {
     testWidgets('the hairline between each row, none after the last', (
       t,
@@ -630,8 +555,8 @@ void main() {
         children: [
           for (final a in _accounts)
             LedgerRow(
-              leading: LedgerGlyph(a.$1),
-              title: a.$2,
+              leading: LedgerGlyph(Icon(a.$1)),
+              title: Text(a.$2),
               value: LedgerAmount(a.$3),
             ),
         ],
@@ -660,10 +585,10 @@ void main() {
       await _everywhere(
         t,
         const LedgerRow(
-          leading: LedgerGlyph(LucideIcons.wallet),
-          title: 'Everyday',
+          leading: LedgerGlyph(Icon(LucideIcons.wallet)),
+          title: Text('Everyday'),
           value: LedgerAmount(6248.30),
-          subtitle: 'Checking ··4821',
+          subtitle: Text('Checking ··4821'),
           subtitleMonospace: true,
         ),
         (wide, theme) => expect(
@@ -681,12 +606,12 @@ void main() {
           children: [
             for (final a in _accounts)
               LedgerRow(
-                leading: LedgerGlyph(a.$1),
-                title: a.$2,
+                leading: LedgerGlyph(Icon(a.$1)),
+                title: Text(a.$2),
                 value: LedgerAmount(a.$3),
-                subtitle: a.$4,
+                subtitle: Text(a.$4),
                 subtitleMonospace: true,
-                trailingSubtitle: a.$5.isEmpty ? null : a.$5,
+                trailingSubtitle: a.$5.isEmpty ? null : Text(a.$5),
                 trailingSubtitleTone: _greenEnds.contains(a.$2)
                     ? LedgerTone.moneyIn
                     : LedgerTone.plain,
@@ -714,9 +639,9 @@ void main() {
             for (final b in _bills.take(3))
               LedgerRow(
                 leading: LedgerDateTab(b.$1),
-                title: b.$2,
+                title: Text(b.$2),
                 value: LedgerAmount(b.$4),
-                subtitle: b.$5,
+                subtitle: Text(b.$5),
                 subtitleTone: b.$6 ? LedgerTone.moneyIn : LedgerTone.plain,
               ),
           ],
@@ -736,9 +661,13 @@ void main() {
         t,
         Column(
           children: [
-            const LedgerKeyValue('Status', 'Pending'),
+            const LedgerKeyValue(Text('Status'), Text('Pending')),
             for (final (name, value) in _everydayDetails)
-              LedgerKeyValue(name, value, monospace: value.startsWith('··')),
+              LedgerKeyValue(
+                Text(name),
+                Text(value),
+                monospace: value.startsWith('··'),
+              ),
           ],
         ),
         (wide, theme) {
@@ -765,10 +694,10 @@ void main() {
       await _everywhere(
         t,
         LedgerKeyValue(
-          'Category',
-          'Dining out',
+          const Text('Category'),
+          const Text('Dining out'),
           action: LedgerButton(
-            'Change',
+            const Text('Change'),
             size: LedgerButtonSize.small,
             onPressed: () => changed += 1,
           ),
@@ -900,19 +829,19 @@ void main() {
         children: [
           LedgerRecordHead(
             leading: LedgerGlyph(
-              LucideIcons.wallet,
+              Icon(LucideIcons.wallet),
               size: LedgerGlyphSize.record,
             ),
-            name: 'Everyday',
-            subtitle: 'Checking ··4821',
+            name: Text('Everyday'),
+            subtitle: Text('Checking ··4821'),
           ),
           LedgerRecordHead(
             leading: LedgerGlyph(
-              LucideIcons.landmark,
+              Icon(LucideIcons.landmark),
               size: LedgerGlyphSize.record,
             ),
-            name: 'Savings',
-            subtitle: '4.10% APY',
+            name: Text('Savings'),
+            subtitle: Text('4.10% APY'),
             mono: '··9015',
           ),
         ],
@@ -957,7 +886,7 @@ void main() {
   testWidgets('LedgerMonthRule heads the month it runs back into', (t) async {
     await _everywhere(
       t,
-      const LedgerMonthRule('September 2026', note: 'Last month'),
+      const LedgerMonthRule(Text('September 2026'), note: Text('Last month')),
       (wide, theme) {
         expect(
           t.getSemantics(find.text('SEPTEMBER 2026')),
@@ -974,7 +903,7 @@ void main() {
       await _everywhere(
         t,
         LedgerFlag(
-          'Dining out is **over by \$36.40**',
+          const Text('Dining out is **over by \$36.40**'),
           onTap: () => opened += 1,
         ),
         (wide, theme) {
@@ -1001,7 +930,10 @@ void main() {
     });
 
     testWidgets('with no onTap it is announced disabled', (t) async {
-      await _pump(t, const LedgerFlag('Dining out is **over by \$36.40**'));
+      await _pump(
+        t,
+        const LedgerFlag(Text('Dining out is **over by \$36.40**')),
+      );
       expect(_node(t, 'Dining out is over by \$36.40'), _inert());
     });
   });
@@ -1016,7 +948,7 @@ void main() {
         LedgerQuickActions(
           actions: [
             for (final (icon, label) in _acts)
-              LedgerQuickAction(icon, label, onTap: () => went = label),
+              LedgerQuickAction(Icon(icon), label, onTap: () => went = label),
           ],
         ),
         (wide, theme) {
@@ -1041,7 +973,7 @@ void main() {
       await _pump(
         t,
         const LedgerQuickActions(
-          actions: [LedgerQuickAction(LucideIcons.split, 'Split')],
+          actions: [LedgerQuickAction(Icon(LucideIcons.split), 'Split')],
         ),
       );
       expect(_node(t, 'Split'), _inert(label: 'Split'));
@@ -1052,9 +984,9 @@ void main() {
     await _everywhere(
       t,
       const LedgerDelta(
-        rise: '\$2,904.18',
-        words: ['this month'],
-        pill: LedgerPill('+3.86%'),
+        rise: Text('\$2,904.18'),
+        words: [Text('this month')],
+        pill: LedgerPill(Text('+3.86%')),
       ),
       (wide, theme) {
         expect(
@@ -1077,17 +1009,17 @@ void main() {
         t,
         Wrap(
           children: [
-            for (final a in _accounts) LedgerGlyph(a.$1),
+            for (final a in _accounts) LedgerGlyph(Icon(a.$1)),
             const LedgerGlyph(
-              LucideIcons.arrowRightLeft,
+              Icon(LucideIcons.arrowRightLeft),
               tone: LedgerGlyphTone.move,
             ),
             const LedgerGlyph(
-              LucideIcons.receipt,
+              Icon(LucideIcons.receipt),
               tone: LedgerGlyphTone.moneyIn,
             ),
             const LedgerGlyph(
-              LucideIcons.ban,
+              Icon(LucideIcons.ban),
               tone: LedgerGlyphTone.inked,
               size: LedgerGlyphSize.dense,
             ),
@@ -1101,7 +1033,7 @@ void main() {
             ),
             for (final b in _bills.take(3)) LedgerDateTab(b.$1),
             // The one mark here that speaks.
-            const LedgerPill('+3.86%'),
+            const LedgerPill(Text('+3.86%')),
           ],
         ),
         (wide, theme) => expect(_spoken(t), ['+3.86%']),
@@ -1117,7 +1049,7 @@ void main() {
             children: [
               for (final size in LedgerGlyphSize.values)
                 LedgerGlyph(
-                  LucideIcons.wallet,
+                  const Icon(LucideIcons.wallet),
                   size: size,
                   key: ValueKey(size),
                 ),
@@ -1181,16 +1113,16 @@ void main() {
         const Wrap(
           spacing: 8,
           children: [
-            LedgerPill('+3.86%'),
-            LedgerPill('−6% vs September'),
+            LedgerPill(Text('+3.86%')),
+            LedgerPill(Text('−6% vs September')),
             LedgerPill(
-              'Behind',
-              tone: LedgerPillTone.plain,
+              Text('Behind'),
+              tone: LedgerSealTone.plain,
               size: LedgerPillSize.small,
             ),
-            LedgerPill('Over', tone: LedgerPillTone.over),
-            LedgerTag('Pending'),
-            LedgerTag('New', tone: LedgerTagTone.unread),
+            LedgerPill(Text('Over'), tone: LedgerSealTone.over),
+            LedgerTag(Text('Pending')),
+            LedgerTag(Text('New'), tone: LedgerTagTone.unread),
           ],
         ),
         (wide, theme) {
@@ -1218,14 +1150,14 @@ void main() {
         const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            LedgerPill('Autopay on'),
+            LedgerPill(Text('Autopay on')),
             Text.rich(
               TextSpan(
                 text: 'Blue Fern Coffee ',
                 children: [
                   WidgetSpan(
                     alignment: PlaceholderAlignment.middle,
-                    child: LedgerTag('Pending'),
+                    child: LedgerTag(Text('Pending')),
                   ),
                 ],
               ),
@@ -1320,13 +1252,13 @@ void main() {
           children: [
             LedgerFigure(
               3412.50,
-              tone: LedgerFigureTone.moneyIn,
+              tone: LedgerTone.moneyIn,
               showSign: true,
               size: LedgerFigureSize.receipt,
             ),
             LedgerFigure(
               286.40,
-              tone: LedgerFigureTone.over,
+              tone: LedgerTone.over,
               size: LedgerFigureSize.hero,
             ),
           ],
@@ -1372,7 +1304,7 @@ void main() {
       await _everywhere(
         t,
         const LedgerStatementTotal(
-          title: 'November total',
+          title: Text('November total'),
           amount: _billsTotal,
         ),
         (wide, theme) {
@@ -1397,10 +1329,10 @@ void main() {
           children: [
             for (final n in _notes)
               LedgerNoteRow(
-                icon: n.$1,
-                title: n.$2,
-                body: n.$3,
-                when: n.$4,
+                icon: Icon(n.$1),
+                title: Text(n.$2),
+                body: Text(n.$3),
+                when: Text(n.$4),
                 unread: n.$5,
                 onTap: () => opened = n.$2,
               ),
@@ -1427,7 +1359,12 @@ void main() {
       final n = _notes[1];
       await _pump(
         t,
-        LedgerNoteRow(icon: n.$1, title: n.$2, body: n.$3, when: n.$4),
+        LedgerNoteRow(
+          icon: Icon(n.$1),
+          title: Text(n.$2),
+          body: Text(n.$3),
+          when: Text(n.$4),
+        ),
       );
       expect(_node(t, 'Paycheck landed'), _inert(label: 'Paycheck landed'));
     });
@@ -1437,9 +1374,9 @@ void main() {
     await _everywhere(
       t,
       const LedgerEffect(
-        icon: LucideIcons.ban,
-        title: 'Declined',
-        text: 'New purchases and cash withdrawals.',
+        icon: Icon(LucideIcons.ban),
+        title: Text('Declined'),
+        text: Text('New purchases and cash withdrawals.'),
         blocking: true,
       ),
       (wide, theme) =>
@@ -1455,7 +1392,7 @@ void main() {
         t,
         const LedgerSlip(
           padding: EdgeInsets.all(20),
-          child: LedgerKeyValue('Status', 'Pending'),
+          child: LedgerKeyValue(Text('Status'), Text('Pending')),
         ),
         (wide, theme) {
           final box = t.widget<Container>(
@@ -1479,7 +1416,7 @@ void main() {
     ) async {
       await _everywhere(
         t,
-        const Column(children: [LedgerStub(), LedgerPill('+3.86%')]),
+        const Column(children: [LedgerStub(), LedgerPill(Text('+3.86%'))]),
         (wide, theme) {
           final stub = t.getSize(find.byType(LedgerStub));
           expect(stub.height, 18);
@@ -1498,27 +1435,27 @@ void main() {
       await _everywhere(
         t,
         const LedgerReceipt(
-          kind: 'Wren · Transaction',
-          number: 'No. T280812BLUE',
+          kind: Text('Wren · Transaction'),
+          number: Text('No. T280812BLUE'),
           leading: LedgerMonogram(
             'Blue Fern Café',
             size: LedgerMonogramSize.record,
           ),
-          name: 'Blue Fern Café',
-          subtitle: 'Dining out · Wren Card ··7730',
+          name: Text('Blue Fern Café'),
+          subtitle: Text('Dining out · Wren Card ··7730'),
           figure: LedgerFigure(-6.75),
           seal: LedgerSeal(
-            kicker: 'Wren Card',
-            value: 'Pending',
-            foot: 'Oct 28',
+            kicker: Text('Wren Card'),
+            value: Text('Pending'),
+            foot: Text('Oct 28'),
             tone: LedgerSealTone.plain,
           ),
           details: [
-            LedgerKeyValue('Status', 'Pending'),
-            LedgerKeyValue('Date', 'Wednesday, October 28, 2026'),
-            LedgerKeyValue('Time', '8:12 AM'),
-            LedgerKeyValue('Card', 'Wren Card ··7730'),
-            LedgerKeyValue('Category', 'Dining out'),
+            LedgerKeyValue(Text('Status'), Text('Pending')),
+            LedgerKeyValue(Text('Date'), Text('Wednesday, October 28, 2026')),
+            LedgerKeyValue(Text('Time'), Text('8:12 AM')),
+            LedgerKeyValue(Text('Card'), Text('Wren Card ··7730')),
+            LedgerKeyValue(Text('Category'), Text('Dining out')),
           ],
         ),
         (wide, theme) {
@@ -1556,31 +1493,31 @@ void main() {
       await _everywhere(
         t,
         LedgerReceipt(
-          kind: 'Wren · Money in',
-          number: 'No. X230630EVER',
+          kind: const Text('Wren · Money in'),
+          number: const Text('No. X230630EVER'),
           leading: LedgerMonogram(
             _paycheck.$1,
             tone: LedgerMonogramTone.moneyIn,
             size: LedgerMonogramSize.record,
           ),
-          name: _paycheck.$1,
-          subtitle: 'Paycheck · Everyday ··4821',
+          name: Text(_paycheck.$1),
+          subtitle: const Text('Paycheck · Everyday ··4821'),
           figure: const LedgerFigure(
             3412.50,
-            tone: LedgerFigureTone.moneyIn,
+            tone: LedgerTone.moneyIn,
             showSign: true,
           ),
           seal: const LedgerSeal(
-            kicker: 'Everyday',
-            value: 'Received',
-            foot: 'Oct 23',
+            kicker: Text('Everyday'),
+            value: Text('Received'),
+            foot: Text('Oct 23'),
           ),
           details: const [
-            LedgerKeyValue('Status', 'Posted'),
-            LedgerKeyValue('Date', 'Friday, October 23, 2026'),
-            LedgerKeyValue('Time', '6:30 AM'),
-            LedgerKeyValue('From', 'Northwind Studio'),
-            LedgerKeyValue('To', 'Everyday ··4821'),
+            LedgerKeyValue(Text('Status'), Text('Posted')),
+            LedgerKeyValue(Text('Date'), Text('Friday, October 23, 2026')),
+            LedgerKeyValue(Text('Time'), Text('6:30 AM')),
+            LedgerKeyValue(Text('From'), Text('Northwind Studio')),
+            LedgerKeyValue(Text('To'), Text('Everyday ··4821')),
           ],
         ),
         (wide, theme) {
@@ -1607,154 +1544,9 @@ void main() {
         },
       );
     });
-
-    testWidgets('a cheque prints its lines, its micr line silent', (t) async {
-      await _everywhere(
-        t,
-        const LedgerCheque(
-          kind: 'Wren · Transfer',
-          date: 'Wed, Oct 28, 2026',
-          micr: '··0119 ··4821 ··9015',
-          lines: [
-            LedgerPickLine(
-              label: 'From',
-              icon: LucideIcons.wallet,
-              name: 'Everyday',
-              mask: '··4821',
-            ),
-            LedgerPickLine(
-              label: 'To',
-              icon: LucideIcons.landmark,
-              name: 'Savings',
-              mask: '··9015',
-            ),
-            LedgerChequeAmount(
-              labelText: 'Amount',
-              words: 'Five hundred and 00/100',
-              unit: 'dollars',
-              amount: 500,
-            ),
-          ],
-        ),
-        (wide, theme) {
-          expect(find.text('WREN · TRANSFER'), findsOneWidget);
-          expect(find.text('WED, OCT 28, 2026'), findsOneWidget);
-          expect(find.text('··0119 ··4821 ··9015'), findsOneWidget);
-          final spoken = _spoken(t);
-          expect(spoken.where((w) => w.contains('··0119')), isEmpty);
-          expect(spoken, contains('From:\nEveryday\n··4821'));
-          expect(spoken, contains('Amount\n\$500.00'));
-          expect(find.byType(LedgerStub), findsOneWidget);
-        },
-      );
-    });
   });
 
   // --- card face -------------------------------------------------------------
-
-  group('LedgerCardFace', () {
-    testWidgets('reads as its kind and last four, masked but the last', (
-      t,
-    ) async {
-      await _everywhere(
-        t,
-        _atStart(
-          const LedgerCardFace(
-            brand: 'Wren',
-            kind: 'Credit',
-            number: _cardNumber,
-            holder: 'MAREN HOLT',
-            account: 'Wren Card',
-          ),
-        ),
-        (wide, theme) {
-          expect(_spoken(t), ['Credit card ending 7730']);
-          expect(find.text('••••'), findsNWidgets(3));
-          expect(find.text('7730'), findsOneWidget);
-          expect(find.text('WREN CARD'), findsOneWidget);
-          expect(
-            t.getSize(find.byType(LedgerCardFace)),
-            wide ? const Size(400, 252) : const Size(390 - 48, 216),
-          );
-        },
-      );
-    });
-
-    testWidgets('the debit card on its paper, small', (t) async {
-      await _everywhere(
-        t,
-        _atStart(
-          const LedgerCardFace(
-            brand: 'Wren',
-            kind: 'Debit',
-            number: _debitNumber,
-            holder: 'MAREN HOLT',
-            account: 'Everyday',
-            stock: LedgerCardStock.debit,
-            size: LedgerCardSize.small,
-          ),
-        ),
-        (wide, theme) {
-          expect(_spoken(t), ['Debit card ending 3907']);
-          expect(
-            t.getSize(find.byType(LedgerCardFace)),
-            wide ? const Size(280, 176) : const Size(264, 166),
-          );
-        },
-      );
-    });
-
-    testWidgets('frozen: the account dropped, the seal pressed on its corner', (
-      t,
-    ) async {
-      await _everywhere(
-        t,
-        _atStart(
-          const LedgerCardFace(
-            brand: 'Wren',
-            kind: 'Credit',
-            number: _cardNumber,
-            holder: 'MAREN HOLT',
-            account: 'Wren Card',
-            frozen: true,
-            seal: LedgerSeal(
-              kicker: 'Wren Card',
-              value: 'Frozen',
-              foot: 'Oct 28',
-              tone: LedgerSealTone.plain,
-            ),
-          ),
-        ),
-        (wide, theme) {
-          expect(_spoken(t), [
-            'Credit card ending 7730, frozen',
-            'Wren Card, Frozen, Oct 28',
-          ]);
-          // The account is dropped from the face's foot: its words stand
-          // only on the seal, as its kicker.
-          expect(find.text('WREN CARD'), findsOneWidget);
-          expect(
-            find.descendant(
-              of: find.byType(LedgerSeal),
-              matching: find.text('WREN CARD'),
-            ),
-            findsOneWidget,
-          );
-          final card = t.getRect(
-            find.descendant(
-              of: find.byType(LedgerCardFace),
-              matching: find.bySemanticsLabel(
-                'Credit card ending 7730, frozen',
-              ),
-            ),
-          );
-          final seal = t.getRect(find.byType(LedgerSeal));
-          expect(seal.bottom, greaterThan(card.bottom));
-          expect(seal.right, greaterThan(card.right - seal.width));
-        },
-      );
-    });
-  });
 
   // --- seal --------------------------------------------------------------------
 
@@ -1768,9 +1560,9 @@ void main() {
           children: [
             for (final size in LedgerSealSize.values)
               LedgerSeal(
-                kicker: 'Search',
-                value: 'No\nentries',
-                foot: 'October',
+                kicker: const Text('Search'),
+                value: const Text('No\nentries'),
+                foot: const Text('October'),
                 tone: LedgerSealTone.plain,
                 size: size,
                 key: ValueKey(size),
@@ -1814,20 +1606,20 @@ void main() {
         Wrap(
           children: [
             LedgerSeal(
-              kicker: 'October',
-              value: 'Within\nbudget',
-              foot: '${LedgerFormat.percent(2486.12, 2700)}% spent',
+              kicker: const Text('October'),
+              value: const Text('Within\nbudget'),
+              foot: Text('${LedgerFormat.percent(2486.12, 2700)}% spent'),
             ),
-            LedgerSeal(
-              kicker: 'October',
-              value: 'Over',
-              foot: '+${LedgerFormat.money(36.40)}',
+            const LedgerSeal(
+              kicker: Text('October'),
+              value: Text('Over'),
+              foot: Text(r'+$36.40'),
               tone: LedgerSealTone.over,
             ),
             const LedgerSeal(
-              kicker: 'Search',
-              value: 'No\nentries',
-              foot: 'October',
+              kicker: Text('Search'),
+              value: Text('No\nentries'),
+              foot: Text('October'),
               tone: LedgerSealTone.plain,
             ),
           ],
@@ -1843,179 +1635,6 @@ void main() {
 
   // --- goals -------------------------------------------------------------------
 
-  group('LedgerGoalLine', () {
-    testWidgets('one link read as its name, share and date', (t) async {
-      String? opened;
-      await _everywhere(
-        t,
-        LedgerRows(
-          children: [
-            for (final g in _goals)
-              LedgerGoalLine(
-                icon: g.$1,
-                name: g.$2,
-                saved: g.$3,
-                target: g.$4,
-                by: g.$5,
-                onTap: () => opened = g.$2,
-              ),
-          ],
-        ),
-        (wide, theme) {
-          expect(
-            _node(t, 'Lisbon in May, 71%, by May 2027'),
-            _live(label: 'Lisbon in May, 71%, by May 2027'),
-          );
-          expect(_node(t, 'Emergency fund, 87%, reaches May 2027'), _live());
-          expect(_node(t, 'New bike, 36%, by Oct 2027'), _live());
-          expect(find.text('71%'), findsOneWidget);
-          expect(find.text('\$2,840 of \$4,000'), findsOneWidget);
-        },
-      );
-      await t.tap(find.text('New bike'));
-      expect(opened, 'New bike');
-    });
-
-    testWidgets('with no onTap it is announced disabled', (t) async {
-      final g = _goals.first;
-      await _pump(
-        t,
-        LedgerGoalLine(
-          icon: g.$1,
-          name: g.$2,
-          saved: g.$3,
-          target: g.$4,
-          by: g.$5,
-        ),
-      );
-      expect(_node(t, 'Lisbon in May, 71%, by May 2027'), _inert());
-    });
-  });
-
-  group('LedgerGoalCard', () {
-    testWidgets('its note under it on a phone, beside it on the desktop', (
-      t,
-    ) async {
-      String? opened;
-      await _everywhere(
-        t,
-        LedgerRows(
-          children: [
-            for (final g in _goals)
-              LedgerGoalCard(
-                icon: g.$1,
-                name: g.$2,
-                saved: g.$3,
-                target: g.$4,
-                by: g.$5,
-                status: g.$6,
-                behindSchedule: g.$7,
-                note: g.$8,
-                onTap: () => opened = g.$2,
-              ),
-          ],
-        ),
-        (wide, theme) {
-          expect(
-            _node(t, 'Lisbon in May, 71%, by May 2027, Behind'),
-            _live(label: 'Lisbon in May, 71%, by May 2027, Behind'),
-          );
-          expect(
-            _node(t, 'Emergency fund, 87%, reaches May 2027, On track'),
-            _live(),
-          );
-          final note = t.getRect(find.text(_goals.first.$8));
-          final gauge = t.getRect(find.byType(LedgerGauge).first);
-          if (wide) {
-            expect(note.left, greaterThan(gauge.right));
-            expect(note.width, lessThanOrEqualTo(264));
-          } else {
-            expect(note.top, greaterThan(gauge.bottom));
-          }
-        },
-      );
-      await t.tap(find.text('Emergency fund'));
-      expect(opened, 'Emergency fund');
-    });
-
-    testWidgets('with no onTap it is announced disabled', (t) async {
-      final g = _goals.last;
-      await _pump(
-        t,
-        LedgerGoalCard(
-          icon: g.$1,
-          name: g.$2,
-          saved: g.$3,
-          target: g.$4,
-          by: g.$5,
-          status: g.$6,
-          note: g.$8,
-        ),
-      );
-      expect(_node(t, 'New bike, 36%, by Oct 2027, On track'), _inert());
-    });
-  });
-
-  group('LedgerCategoryLine', () {
-    testWidgets('each category one link, the one over its budget vermilion', (
-      t,
-    ) async {
-      String? opened;
-      await _everywhere(
-        t,
-        LedgerRows(
-          children: [
-            for (final c in _categories)
-              LedgerCategoryLine(
-                name: c.$1,
-                spent: c.$2,
-                budget: c.$3,
-                pace: _day / _daysInMonth,
-                subtitle: c.$4,
-                trailingSubtitle: c.$5.isEmpty ? null : c.$5,
-                onTap: () => opened = c.$1,
-              ),
-          ],
-        ),
-        (wide, theme) {
-          expect(
-            _node(t, 'Dining out, \$286.40, Budget \$250, Over by \$36.40'),
-            _live(label: 'Dining out, \$286.40, Budget \$250, Over by \$36.40'),
-          );
-          expect(_node(t, 'Fun, \$143.45, 72% of \$200'), _live());
-          expect(
-            t.widget<Text>(find.text('Dining out')).style?.color,
-            theme.over,
-          );
-          expect(
-            t.widget<Text>(find.text('Groceries')).style?.color,
-            theme.textPrimary,
-          );
-        },
-      );
-      await t.tap(find.text('Groceries'));
-      expect(opened, 'Groceries');
-    });
-
-    testWidgets('with no onTap it is announced disabled', (t) async {
-      final c = _categories[2];
-      await _pump(
-        t,
-        LedgerCategoryLine(
-          name: c.$1,
-          spent: c.$2,
-          budget: c.$3,
-          subtitle: c.$4,
-          trailingSubtitle: c.$5,
-        ),
-      );
-      expect(
-        _node(t, 'Dining out, \$286.40, Budget \$250, Over by \$36.40'),
-        _inert(),
-      );
-    });
-  });
-
   // --- gauge -------------------------------------------------------------------
 
   group('gauge', () {
@@ -2028,9 +1647,9 @@ void main() {
           ratio: 2486.12 / 2700,
           pace: 28 / 31,
           tick: false,
-          paceLabel: 'Pace · day 28',
-          startLabel: '\$0',
-          endLabel: '\$2,700',
+          paceLabel: Text('Pace · day 28'),
+          startLabel: Text('\$0'),
+          endLabel: Text('\$2,700'),
         ),
         (wide, theme) {
           expect(_spoken(t), ['Spent', '92%']);
@@ -2058,7 +1677,7 @@ void main() {
             LedgerGauge(
               ratio: 2840 / 4000,
               tick: false,
-              tone: LedgerGaugeTone.green,
+              tone: LedgerGaugeTone.accent,
               semanticLabel: 'Saved',
             ),
             LedgerGauge(
@@ -2083,28 +1702,6 @@ void main() {
         (wide, theme) {
           expect(_spoken(t), ['Allocation']);
           expect(t.getSize(find.byType(LedgerStackBar)).height, 22);
-        },
-      );
-    });
-
-    testWidgets('the budget rule reads its three sums', (t) async {
-      await _everywhere(
-        t,
-        const LedgerBudgetRule(spent: 286.40, budget: 250, suggested: 275),
-        (wide, theme) {
-          expect(
-            t.getSemantics(find.byType(LedgerBudgetRule)),
-            isSemantics(
-              label: 'Budget',
-              value: '\$286.40 spent, budget \$250, suggested \$275',
-            ),
-          );
-          final rule = t.getSize(find.byType(LedgerBudgetRule));
-          // Its ratio's height, held to the whole pixel (LedgerWholeAspect).
-          expect(
-            rule.height,
-            closeTo((rule.width * 30 / 432).roundToDouble(), .01),
-          );
         },
       );
     });
@@ -2168,7 +1765,7 @@ void main() {
                 height: 80,
                 child: LedgerPerforation(vertical: true),
               ),
-              const LedgerPill('+3.86%'),
+              const LedgerPill(Text('+3.86%')),
             ],
           ),
         ),
@@ -2198,12 +1795,15 @@ void main() {
           await t.pumpWidget(
             MaterialApp(
               debugShowCheckedModeBanner: false,
-              builder: (context, page) =>
-                  LedgerHost(brightness: brightness, child: page!),
+              builder: (context, page) => LedgerHost(
+                currency: 'USD',
+                brightness: brightness,
+                child: page!,
+              ),
               home: const LedgerScreen(
                 topBar: LedgerTopBar.none,
                 backdrop: LedgerWatermark(),
-                body: LedgerPill('+3.86%'),
+                body: LedgerPill(Text('+3.86%')),
               ),
             ),
           );
@@ -2269,7 +1869,10 @@ void main() {
         LedgerRegister(
           children: [
             _dayGroup(_days.first),
-            const LedgerMonthRule('September 2026', note: 'Last month'),
+            const LedgerMonthRule(
+              Text('September 2026'),
+              note: Text('Last month'),
+            ),
           ],
         ),
         (wide, theme) => expect(
@@ -2446,7 +2049,7 @@ void main() {
           children: [
             _dayGroup(_days.first),
             LedgerDayGroup(
-              'Fri, Oct 23',
+              const Text('Fri, Oct 23'),
               net: 3409.6,
               rows: [_txRow(_paycheck, onTap: (_) {})],
             ),
@@ -2477,8 +2080,11 @@ void main() {
         LedgerRegister(
           children: [
             LedgerDayGroup(
-              _days.first.$1,
-              note: _days.first.$2,
+              Text(_days.first.$1),
+              note: switch (_days.first.$2) {
+                final words? => Text(words),
+                null => null,
+              },
               net: _days.first.$3,
               rows: [
                 for (final tx in _days.first.$4)
@@ -2508,12 +2114,12 @@ void main() {
           children: [
             _txRow(_paycheck, onTap: (_) {}),
             LedgerTransactionRow(
-              title: 'To Savings',
-              category: 'Transfer',
-              when: 'Today',
-              account: 'Everyday',
+              title: const Text('To Savings'),
+              category: const Text('Transfer'),
+              when: const Text('Today'),
+              account: const Text('Everyday'),
               amount: -500,
-              glyph: LucideIcons.arrowRightLeft,
+              glyph: const Icon(LucideIcons.arrowRightLeft),
               onTap: () {},
             ),
           ],
@@ -2546,73 +2152,6 @@ void main() {
         _node(t, 'Blue Fern Café, Pending, Dining out, 8:12 AM, −\$6.75'),
         _inert(),
       );
-    });
-  });
-
-  group('LedgerBillList and LedgerBillRow', () {
-    testWidgets("November's bills, the heads' columns on the desktop", (
-      t,
-    ) async {
-      String? opened;
-      await _everywhere(
-        t,
-        LedgerBillList(
-          heads: const ['Due', 'Payee', 'Account', 'Status', 'Amount'],
-          children: [
-            for (final b in _bills)
-              LedgerBillRow(
-                due: b.$1,
-                name: b.$2,
-                account: b.$3,
-                amount: b.$4,
-                status: b.$5,
-                autopay: b.$6,
-                onTap: () => opened = b.$2,
-              ),
-          ],
-        ),
-        (wide, theme) {
-          for (final head in ['DUE', 'PAYEE', 'ACCOUNT', 'STATUS', 'AMOUNT']) {
-            expect(find.text(head), wide ? findsOneWidget : findsNothing);
-          }
-          expect(
-            _node(t, 'Rent, \$1,150.00, Nov 1'),
-            _live(label: 'Rent, \$1,150.00, Nov 1'),
-          );
-          expect(_node(t, 'Wren Card payment, \$1,326.44, Nov 12'), _live());
-          expect(
-            t.widget<Text>(find.text('Autopay on')).style?.color,
-            theme.moneyIn,
-          );
-          expect(
-            t.widget<Text>(find.text('In 4 days')).style?.color,
-            wide ? theme.textSecondary : theme.textTertiary,
-          );
-          if (wide) {
-            expect(
-              t.getRect(find.text('In 4 days')).left,
-              t.getRect(find.text('STATUS')).left,
-            );
-          }
-        },
-      );
-      await t.tap(find.text('Kite Mobile'));
-      expect(opened, 'Kite Mobile');
-    });
-
-    testWidgets('a bill with no onTap is announced disabled', (t) async {
-      final b = _bills.first;
-      await _pump(
-        t,
-        LedgerBillRow(
-          due: b.$1,
-          name: b.$2,
-          account: b.$3,
-          amount: b.$4,
-          status: b.$5,
-        ),
-      );
-      expect(_node(t, 'Rent, \$1,150.00, Nov 1'), _inert());
     });
   });
 }

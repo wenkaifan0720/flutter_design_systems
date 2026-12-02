@@ -1,7 +1,6 @@
 // How much of a whole is taken, and by what: a gauge standing against its limit, then the parts as a tree of bars and a table
 // with a total. Its stars are RetroDesktopGaugeBlock in the active window and RetroDesktopTreeBars. Copy it for a budget, a quota, a
 // stock level, hours on a contract, anything counted against a limit. Set figures in a table's own mono columns.
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -11,7 +10,7 @@ class TablePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const RetroDesktopScaffold(
-      appBar: RetroDesktopAppBar(title: 'This month'),
+      appBar: RetroDesktopAppBar(title: Text('This month')),
       body: RetroDesktopDesktop(
         active: 'This month',
         tiles: [
@@ -19,22 +18,22 @@ class TablePage extends StatelessWidget {
             span: 5,
             windows: [
               RetroDesktopWindow(
-                title: 'This month',
-                icon: LucideIcons.gauge,
-                status: ['*640* of 1,000 used'],
+                title: Text('This month'),
+                icon: Icon(LucideIcons.gauge),
+                status: [Text('*640* of 1,000 used')],
                 child: RetroDesktopSections(
                   children: [
                     RetroDesktopSectionHeader(
-                      'Where it stands',
-                      subtitle: 'Counted to the 14th',
+                      Text('Where it stands'),
+                      subtitle: Text('Counted to the 14th'),
                     ),
                     RetroDesktopGaugeBlock(
                       value: '640',
                       of: 'of 1,000',
                       share: .64,
-                      endLabel: '64%',
-                      footStart: 'Used',
-                      footEnd: '360 left',
+                      endLabel: Text('64%'),
+                      footStart: Text('Used'),
+                      footEnd: Text('360 left'),
                     ),
                     RetroDesktopDivider.etched(),
                     RetroDesktopTreeBars(
@@ -60,15 +59,15 @@ class TablePage extends StatelessWidget {
                         RetroDesktopTreeRow('Second part', '220', share: .34),
                         RetroDesktopTreeRow('Third part', '110', share: .17),
                       ],
-                      totalName: 'Total',
+                      totalName: Text('Total'),
                       total: '640',
                     ),
                   ],
                 ),
               ),
               RetroDesktopWindow(
-                title: 'Limits',
-                icon: LucideIcons.ruler,
+                title: Text('Limits'),
+                icon: Icon(LucideIcons.ruler),
                 child: RetroDesktopDescriptionList([
                   RetroDesktopFact('Each month', '1,000'),
                   RetroDesktopFact('Each week', '250'),
@@ -81,10 +80,10 @@ class TablePage extends StatelessWidget {
             span: 7,
             windows: [
               RetroDesktopWindow(
-                title: 'Every entry',
-                icon: LucideIcons.table,
-                info: '5 entries',
-                infoEnd: '640 in all',
+                title: Text('Every entry'),
+                icon: Icon(LucideIcons.table),
+                info: Text('5 entries'),
+                infoEnd: Text('640 in all'),
                 child: RetroDesktopTable(
                   columns: [
                     RetroDesktopTableColumn('What', flex: 1.4),
@@ -109,8 +108,8 @@ class TablePage extends StatelessWidget {
                 ),
               ),
               RetroDesktopWindow(
-                title: 'Week by week',
-                icon: LucideIcons.chartColumn,
+                title: Text('Week by week'),
+                icon: Icon(LucideIcons.chartColumn),
                 child: RetroDesktopDayBars(
                   values: [120, 190, 210, 120],
                   labels: ['Wk\n1', 'Wk\n2', 'Wk\n3', 'Wk\n4'],

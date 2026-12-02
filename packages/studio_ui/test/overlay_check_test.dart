@@ -3,7 +3,6 @@
 // and a tag input's suggestions, a date picker's and a date range picker's
 // calendar, a menu and a popover, each opened from an anchor high, in the
 // middle and low on a 390 x 844 screen; and each dialog and sheet.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -88,16 +87,16 @@ final _anchored =
       'menu': (
         StudioMenu(
           items: const [
-            StudioMenuItem(label: 'Rename', onPressed: _none),
-            StudioMenuItem(label: 'Duplicate', onPressed: _none),
+            StudioMenuItem(label: Text('Rename'), onPressed: _none),
+            StudioMenuItem(label: Text('Duplicate'), onPressed: _none),
             StudioMenuItem(
-              label: 'Delete',
+              label: Text('Delete'),
               onPressed: _none,
               isDestructiveAction: true,
             ),
           ],
           builder: (context, toggle, open) =>
-              StudioButton('More', onPressed: toggle),
+              StudioButton(const Text('More'), onPressed: toggle),
         ),
         (tester) => tester.tap(find.text('More')),
         'Rename',
@@ -105,7 +104,7 @@ final _anchored =
       'popover': (
         StudioPopover(
           builder: (context, toggle, open) =>
-              StudioButton('Speed', onPressed: toggle),
+              StudioButton(const Text('Speed'), onPressed: toggle),
           content: (context, close) => const Text('Playback at one and a half'),
         ),
         (tester) => tester.tap(find.text('Speed')),
@@ -118,13 +117,13 @@ final _modal = <String, void Function(BuildContext)>{
   'dialog': (context) => showStudioDialog<void>(
     context: context,
     builder: (context) => const StudioDialog(
-      title: 'Discard this take?',
+      title: Text('Discard this take?'),
       content: Text('The 4 minutes you recorded will be gone.'),
       actions: [
-        StudioButton.text('Cancel', onPressed: _none),
-        StudioButton('Keep', onPressed: _none),
+        StudioButton.text(Text('Cancel'), onPressed: _none),
+        StudioButton(Text('Keep'), onPressed: _none),
         StudioButton.lit(
-          'Discard',
+          Text('Discard'),
           isDestructiveAction: true,
           onPressed: _none,
         ),
@@ -145,9 +144,9 @@ final _modal = <String, void Function(BuildContext)>{
     context: context,
     title: 'This take',
     actions: const [
-      StudioSheetAction(label: 'Keep', value: 'keep'),
+      StudioSheetAction(label: Text('Keep'), value: 'keep'),
       StudioSheetAction(
-        label: 'Discard',
+        label: Text('Discard'),
         value: 'discard',
         isDestructiveAction: true,
       ),
@@ -201,8 +200,10 @@ void main() {
           brightness: Brightness.light,
           home: Center(
             child: Builder(
-              builder: (context) =>
-                  StudioButton('Open', onPressed: () => show(context)),
+              builder: (context) => StudioButton(
+                const Text('Open'),
+                onPressed: () => show(context),
+              ),
             ),
           ),
         ),

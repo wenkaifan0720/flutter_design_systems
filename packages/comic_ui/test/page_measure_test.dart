@@ -1,7 +1,6 @@
 // A desktop page keeps a readable column: on a wide window a page's panels and fields stand no
 // wider than the column, on the masthead's start keyline, and its title's actions and its footer end where the column
 // ends. A phone's page keeps its whole width; a full-bleed page takes the window.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
@@ -14,8 +13,8 @@ const _delete = ValueKey('delete');
 const _save = ValueKey('save');
 
 const _places = [
-  ComicNavItem(label: 'Books', short: 'Books', icon: ComicGlyphs.house),
-  ComicNavItem(label: 'Settings', short: 'Me', icon: ComicGlyphs.person),
+  ComicNavItem(label: 'Books', short: 'Books', icon: Icon(ComicGlyphs.house)),
+  ComicNavItem(label: 'Settings', short: 'Me', icon: Icon(ComicGlyphs.person)),
 ];
 
 Widget _page({
@@ -25,16 +24,16 @@ Widget _page({
   double maxWidth = ComicScaffold.readableWidth,
 }) => ComicScaffold(
   topBar: ComicAppBar(
-    title: 'Stoner',
+    title: const Text('Stoner'),
     actions: [
       ComicIconButton(
-        ComicGlyphs.edit,
+        const Icon(ComicGlyphs.edit),
         key: _edit,
         semanticLabel: 'Edit',
         onPressed: () {},
       ),
       ComicIconButton(
-        ComicGlyphs.trash2,
+        const Icon(ComicGlyphs.trash2),
         key: _delete,
         semanticLabel: 'Delete',
         onPressed: () {},
@@ -45,11 +44,19 @@ Widget _page({
   scroll: scroll,
   maxWidth: maxWidth,
   footer: footer
-      ? ComicButton.filled('Save', key: _save, onPressed: () {})
+      ? ComicButton.filled(
+          key: _save,
+          onPressed: () {},
+          child: const Text('Save'),
+        )
       : null,
   body: const ComicSections(
     children: [
-      ComicPanel(key: _panel, caption: 'Details', child: Text('John Williams')),
+      ComicPanel(
+        key: _panel,
+        caption: Text('Details'),
+        child: Text('John Williams'),
+      ),
       ComicTextField(key: _field, labelText: 'Title'),
     ],
   ),
@@ -136,7 +143,11 @@ void main() {
       tester,
       _shell(
         const ComicScaffold(
-          body: ComicPanel(key: _panel, caption: 'Details', child: Text('x')),
+          body: ComicPanel(
+            key: _panel,
+            caption: Text('Details'),
+            child: Text('x'),
+          ),
         ),
       ),
     );

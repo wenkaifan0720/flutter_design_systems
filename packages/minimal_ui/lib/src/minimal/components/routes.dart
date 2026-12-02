@@ -54,12 +54,10 @@ class MinimalPageTransitions extends PageTransitionsBuilder {
   const MinimalPageTransitions();
 
   @override
-  Duration get transitionDuration =>
-      MinimalMotion.animate ? MinimalChromeMetrics.push : Duration.zero;
+  Duration get transitionDuration => MinimalChromeMetrics.push;
 
   @override
-  Duration get reverseTransitionDuration =>
-      MinimalMotion.animate ? MinimalChromeMetrics.pop : Duration.zero;
+  Duration get reverseTransitionDuration => MinimalChromeMetrics.pop;
 
   @override
   Widget buildTransitions<T>(
@@ -73,7 +71,9 @@ class MinimalPageTransitions extends PageTransitionsBuilder {
     if (context.minimalStill) return child;
     // A driven tween, not a CurvedAnimation: nothing to dispose, so a
     // rebuilt transition leaks nothing.
-    final eased = animation.drive(CurveTween(curve: MinimalMotion.out));
+    final eased = animation.drive(
+      CurveTween(curve: MinimalMotion.of(context).curve),
+    );
     final width = MediaQuery.sizeOf(context).width;
     final shift = width == 0 ? 0.0 : MinimalChromeMetrics.pushSlide / width;
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -107,12 +107,10 @@ class MinimalFadeRoute<T> extends PageRoute<T> {
   final WidgetBuilder builder;
 
   @override
-  Duration get transitionDuration =>
-      MinimalMotion.animate ? MinimalChromeMetrics.fadeIn : Duration.zero;
+  Duration get transitionDuration => MinimalChromeMetrics.fadeIn;
 
   @override
-  Duration get reverseTransitionDuration =>
-      MinimalMotion.animate ? MinimalChromeMetrics.fadeOut : Duration.zero;
+  Duration get reverseTransitionDuration => MinimalChromeMetrics.fadeOut;
 
   @override
   Color? get barrierColor => null;
@@ -149,7 +147,9 @@ class MinimalFadeRoute<T> extends PageRoute<T> {
   ) => context.minimalStill
       ? child
       : FadeTransition(
-          opacity: animation.drive(CurveTween(curve: MinimalMotion.out)),
+          opacity: animation.drive(
+            CurveTween(curve: MinimalMotion.of(context).curve),
+          ),
           child: child,
         );
 }

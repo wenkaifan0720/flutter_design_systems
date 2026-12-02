@@ -1,7 +1,6 @@
 /// What a person presses, types or picks. The ones you can latch say so three ways, so they read with no shadow: a pigment mark, bold words, a pressed face.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import '../kit.dart';
@@ -29,42 +28,42 @@ Widget kitControlsDemo(Brightness brightness) => kitScreen(
     kitSection('A switch with its words', children: [kitSpecimenSwitchRow()]),
     kitSection('A slider', children: [kitSpecimenSlider()]),
     kitSection('A progress line', children: [kitSpecimenProgress()]),
-    kitSection('A check', children: [kitSpecimenCheck()]),
   ],
 );
 
 Widget kitSpecimenActButton() => NeumorphicButton.filled(
-  'Turn off',
-  icon: NeumorphicGlyphs.power,
+  icon: const Icon(NeumorphicGlyphs.power),
   onPressed: () {},
+  child: Text('Turn off'),
 );
 
 Widget kitSpecimenLineButton() => NeumorphicButton(
-  'Open',
-  icon: NeumorphicGlyphs.arrowRight,
+  icon: const Icon(NeumorphicGlyphs.arrowRight),
   onPressed: () {},
+  child: Text('Open'),
 );
 
-Widget kitSpecimenTextLink() => NeumorphicLink('A link', onPressed: () {});
+Widget kitSpecimenTextLink() =>
+    NeumorphicLink(onPressed: () {}, child: Text('A link'));
 
 Widget kitSpecimenRoundButton() => Wrap(
   spacing: 16,
   children: [
     NeumorphicRoundButton(
-      NeumorphicGlyphs.moon,
+      const Icon(NeumorphicGlyphs.moon),
       semanticLabel: 'Off',
       onPressed: () {},
     ),
     NeumorphicRoundButton(
-      NeumorphicGlyphs.clapperboard,
+      const Icon(NeumorphicGlyphs.clapperboard),
       semanticLabel: 'On',
       selected: true,
       onPressed: () {},
     ),
     NeumorphicRoundButton(
-      NeumorphicGlyphs.inbox,
+      const Icon(NeumorphicGlyphs.inbox),
       semanticLabel: 'Inbox',
-      badge: '2',
+      badge: Text('2'),
       onPressed: () {},
     ),
   ],
@@ -74,28 +73,33 @@ Widget kitSpecimenChip() => Wrap(
   spacing: 10,
   runSpacing: 10,
   children: [
-    const NeumorphicChip('A fact', icon: NeumorphicGlyphs.zap),
     const NeumorphicChip(
-      'A live fact',
-      icon: NeumorphicGlyphs.shieldCheck,
+      label: Text('A fact'),
+      icon: Icon(NeumorphicGlyphs.zap),
+    ),
+    const NeumorphicChip(
+      label: Text('A live fact'),
+      icon: Icon(NeumorphicGlyphs.shieldCheck),
       live: true,
     ),
-    NeumorphicChip('Chosen', selected: true, onPressed: () {}),
+    NeumorphicChip(label: Text('Chosen'), selected: true, onPressed: () {}),
   ],
 );
 
 Widget kitSpecimenLatches() => NeumorphicLatchGroup(
   options: const [
-    NeumorphicLatch('Run', icon: NeumorphicGlyphs.play),
-    NeumorphicLatch('Eco', icon: NeumorphicGlyphs.leaf),
-    NeumorphicLatch('Off', icon: NeumorphicGlyphs.power),
+    NeumorphicLatch(label: Text('Run'), icon: Icon(NeumorphicGlyphs.play)),
+    NeumorphicLatch(label: Text('Eco'), icon: Icon(NeumorphicGlyphs.leaf)),
+    NeumorphicLatch(label: Text('Off'), icon: Icon(NeumorphicGlyphs.power)),
   ],
   value: 'Run',
   onChanged: (_) {},
 );
 
-Widget kitSpecimenTextField() => const NeumorphicColumn(
-  gap: 12,
+Widget kitSpecimenTextField() => const Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  mainAxisSize: MainAxisSize.min,
+  spacing: 12,
   children: [
     NeumorphicTextField(hintText: 'A name'),
     NeumorphicTextField(hintText: 'A longer note', maxLines: 3),
@@ -103,12 +107,12 @@ Widget kitSpecimenTextField() => const NeumorphicColumn(
 );
 
 Widget kitSpecimenSelectField() =>
-    NeumorphicSelectField(value: 'A town', onPressed: () {});
+    NeumorphicSelectField(value: Text('A town'), onPressed: () {});
 
 Widget kitSpecimenChoices() => NeumorphicChoices(
   options: const [
-    NeumorphicChoice('The first', note: 'A small note'),
-    NeumorphicChoice('The second', note: 'A small note'),
+    NeumorphicChoice(label: Text('The first'), note: Text('A small note')),
+    NeumorphicChoice(label: Text('The second'), note: Text('A small note')),
   ],
   value: 'The first',
   onChanged: (_) {},
@@ -118,7 +122,7 @@ Widget kitSpecimenStepper() => NeumorphicNumberField(
   value: 2,
   min: 1,
   max: 12,
-  unit: 'people',
+  unit: Text('people'),
   helperText: 'Up to 12',
   onChanged: (_) {},
 );
@@ -145,8 +149,8 @@ Widget kitSpecimenSwitch() {
 }
 
 Widget kitSpecimenSwitchRow() => NeumorphicSwitchRow(
-  label: 'Reminders',
-  subtitle: 'On, at 09:00',
+  label: Text('Reminders'),
+  subtitle: Text('On, at 09:00'),
   value: true,
   onChanged: (_) {},
 );
@@ -154,58 +158,63 @@ Widget kitSpecimenSwitchRow() => NeumorphicSwitchRow(
 Widget kitSpecimenSlider() =>
     NeumorphicSlider(semanticLabel: 'Level', value: .3, onChanged: (_) {});
 
-Widget kitSpecimenProgress() =>
-    const NeumorphicProgress(value: .21, start: '0:25:12', end: '1:58:00');
+Widget kitSpecimenProgress() => const NeumorphicProgress(
+  value: .21,
+  start: Text('0:25:12'),
+  end: Text('1:58:00'),
+);
 
 // Each check stands at its target (the 40 touch floor), its 28 face at the start: the targets' own air and 8 between
 // them set the faces 20 apart.
-Widget kitSpecimenCheck() => const Wrap(
-  spacing: 8,
-  children: [NeumorphicRoundCheckbox(), NeumorphicRoundCheckbox(value: true)],
-);
-
 Widget kitSpecimenIconButton() => Wrap(
   spacing: 12,
   children: [
     NeumorphicIconButton(
-      NeumorphicGlyphs.plus,
+      const Icon(NeumorphicGlyphs.plus),
       semanticLabel: 'Add',
       onPressed: () {},
     ),
     NeumorphicIconButton(
-      NeumorphicGlyphs.bell,
+      const Icon(NeumorphicGlyphs.bell),
       semanticLabel: 'Notifications',
       selected: true,
-      badge: '2',
+      badge: Text('2'),
       onPressed: () {},
     ),
-    const NeumorphicIconButton(NeumorphicGlyphs.lock, semanticLabel: 'Locked'),
+    const NeumorphicIconButton(
+      Icon(NeumorphicGlyphs.lock),
+      semanticLabel: 'Locked',
+    ),
   ],
 );
 
 Widget kitSpecimenQuietButton() =>
-    NeumorphicButton.text('Skip for now', onPressed: () {});
+    NeumorphicButton.text(onPressed: () {}, child: Text('Skip for now'));
 Widget kitSpecimenDangerButton() => NeumorphicButton(
-  'Delete file',
   isDestructiveAction: true,
   onPressed: () {},
+  child: Text('Delete file'),
 );
 Widget kitButtonStates() => Wrap(
   spacing: 14,
   runSpacing: 14,
   children: [
     for (final size in NeumorphicButtonSize.values)
-      NeumorphicButton('Save', size: size, onPressed: () {}),
-    const NeumorphicButton.filled('Saving', busy: true),
-    const NeumorphicButton('Unavailable'),
+      NeumorphicButton(size: size, onPressed: () {}, child: Text('Save')),
+    const NeumorphicButton.filled(busy: true, child: Text('Saving')),
+    const NeumorphicButton(child: Text('Unavailable')),
   ],
 );
 Widget kitRemovableChips() => Wrap(
   spacing: 12,
   runSpacing: 12,
   children: [
-    NeumorphicChip('Studio', onPressed: () {}, onDeleted: () {}),
-    NeumorphicChip('Selected', selected: true, onDeleted: () {}),
-    NeumorphicChip('Unavailable', isEnabled: false, onDeleted: () {}),
+    NeumorphicChip(label: Text('Studio'), onPressed: () {}, onDeleted: () {}),
+    NeumorphicChip(label: Text('Selected'), selected: true, onDeleted: () {}),
+    NeumorphicChip(
+      label: Text('Unavailable'),
+      isEnabled: false,
+      onDeleted: () {},
+    ),
   ],
 );

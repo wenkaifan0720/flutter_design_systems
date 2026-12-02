@@ -105,7 +105,7 @@ void main() {
           Fluent2Popover(
             semanticLabel: 'Sharing',
             trigger: (context, toggle) =>
-                Fluent2Button('Share', onPressed: toggle),
+                Fluent2Button(onPressed: toggle, child: const Text('Share')),
             content: const Text('Shared with 4 people'),
           ),
           theme: themed,

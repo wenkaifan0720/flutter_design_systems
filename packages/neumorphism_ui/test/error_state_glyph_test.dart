@@ -1,5 +1,4 @@
 // A failed state's dome takes a glyph that says what failed.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
@@ -12,8 +11,8 @@ void main() {
     await tester.pumpWidget(
       neumorphicApp(
         const NeumorphicErrorState(
-          title: 'Offline',
-          icon: NeumorphicGlyphs.circleAlert,
+          title: Text('Offline'),
+          icon: Icon(NeumorphicGlyphs.circleAlert),
         ),
       ),
     );

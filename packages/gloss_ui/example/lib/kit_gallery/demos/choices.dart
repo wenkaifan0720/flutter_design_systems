@@ -2,10 +2,10 @@
 /// latching chips.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 import '../kit.dart';
+import '../plural.dart';
 
 /// The choices page.
 Widget kitChoicesDemo(Brightness brightness) => kitScreen(
@@ -122,9 +122,9 @@ class _AllState extends State<_All> {
         const SizedBox(height: GlossSpacing.large),
         GlossSegmentedButton<String>(
           segments: const [
-            GlossSegment(value: 'day', label: 'Day'),
-            GlossSegment(value: 'week', label: 'Week'),
-            GlossSegment(value: 'month', label: 'Month'),
+            GlossSegment(value: 'day', label: Text('Day')),
+            GlossSegment(value: 'week', label: Text('Week')),
+            GlossSegment(value: 'month', label: Text('Month')),
           ],
           selected: _segment,
           onChanged: (v) => setState(() => _segment = v),
@@ -137,12 +137,8 @@ class _AllState extends State<_All> {
               min: 1,
               max: 12,
               semanticLabel: 'Servings',
-              format: (v) => glossPlural(
-                context,
-                v,
-                one: '1 serving',
-                other: '$v servings',
-              ),
+              format: (v) =>
+                  kitPlural(context, v, one: '1 serving', other: '$v servings'),
               onChanged: (v) => setState(() => _servings = v),
             ),
             const GlossStepper(value: 2, onChanged: null),
@@ -162,13 +158,13 @@ class _AllState extends State<_All> {
           children: [
             for (final d in ['Vegetarian', 'Vegan', 'Gluten-free', 'Quick'])
               GlossChip(
-                label: d,
+                label: Text(d),
                 selected: _diets.contains(d),
                 onSelected: (on) =>
                     setState(() => on ? _diets.add(d) : _diets.remove(d)),
               ),
             const GlossChip(
-              label: 'Sold out',
+              label: Text('Sold out'),
               selected: false,
               onSelected: null,
             ),
@@ -219,6 +215,7 @@ class _MoreState extends State<_More> {
       GlossFileDrop(
         labelText: 'Photos and notes',
         hintText: 'A photo of the dish, or the method',
+        chooseLabel: 'Choose files',
         onChoose: () {},
         files: _files,
         onRemove: (f) => setState(() => _files = [..._files]..remove(f)),

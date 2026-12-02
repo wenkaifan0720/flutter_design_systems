@@ -61,7 +61,7 @@ double _floor(double? touch) =>
         .floorOn()
         .height;
 
-/// The face [target] (a TapTargetPadding) lays out inside its tap target,
+/// The face [target] (a RawTapTargetPadding) lays out inside its tap target,
 /// in global coordinates.
 Rect _face(WidgetTester tester, Finder target) {
   final box = tester.renderObject<RenderTapTargetPadding>(target);
@@ -125,7 +125,7 @@ void main() {
       await _show(
         tester,
         MinimalSlider(
-          label: 'Volume',
+          label: const Text('Volume'),
           value: 0.5,
           showLabel: false,
           onChanged: (_) {},
@@ -142,7 +142,7 @@ void main() {
       await _show(
         tester,
         MinimalRangeSlider(
-          label: 'Price',
+          label: const Text('Price'),
           values: const RawRangeValues(0.2, 0.8),
           showLabel: false,
           onChanged: (_) {},
@@ -178,7 +178,7 @@ void main() {
       MinimalChipRow(
         children: [
           for (final f in const ['Planning', 'Design', 'Review', 'Launch'])
-            MinimalChip(f, onPressed: () {}),
+            MinimalChip(Text(f), onPressed: () {}),
         ],
       ),
     ),
@@ -188,7 +188,7 @@ void main() {
         pills: [
           for (final f in const ['Every evening', 'Goal', 'Reminder', 'Area'])
             MinimalPropertyPill(
-              icon: LucideIcons.repeat,
+              icon: const Icon(LucideIcons.repeat),
               label: f,
               onPressed: () {},
             ),
@@ -204,7 +204,7 @@ void main() {
         await _show(tester, group, width: 180);
         final pressables = find.descendant(
           of: find.byWidget(group),
-          matching: find.byType(TapTargetPadding),
+          matching: find.byType(RawTapTargetPadding),
         );
         final faces = [
           for (var i = 0; i < pressables.evaluate().length; i++)
@@ -230,7 +230,7 @@ void main() {
       unawaited(
         showMinimalBottomSheet<void>(
           context,
-          title: 'Comments',
+          title: const Text('Comments'),
           builder: (_) => const SizedBox(height: 120),
         ),
       );

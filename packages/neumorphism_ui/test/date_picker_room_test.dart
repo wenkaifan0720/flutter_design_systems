@@ -2,7 +2,6 @@
 // a sheet from the phone's foot (showNeumorphicDatePicker) and in a dialog (showNeumorphicDateRangePicker), not beside
 // the field, so where the field sits must not matter: the month lies within the screen, at the height it has when
 // called up from the top. August 2026 runs over six weeks however the week starts, the tallest a month stands.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
@@ -62,8 +61,10 @@ void main() {
             children: [
               SizedBox(height: above),
               Builder(
-                builder: (context) =>
-                    NeumorphicButton('Due', onPressed: () => open(context)),
+                builder: (context) => NeumorphicButton(
+                  onPressed: () => open(context),
+                  child: const Text('Due'),
+                ),
               ),
             ],
           ),

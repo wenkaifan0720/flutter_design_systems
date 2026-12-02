@@ -9,7 +9,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -141,8 +140,8 @@ void main() {
               children: [
                 for (final title in ['Dune', 'Middlemarch', 'Beloved'])
                   GlossListTile(
-                    title: title,
-                    subtitle: 'Mary Ann Evans',
+                    title: Text(title),
+                    subtitle: const Text('Mary Ann Evans'),
                     onTap: () {},
                   ),
               ],
@@ -220,7 +219,7 @@ void main() {
           brightness,
           TextDirection.ltr,
           const GlossDisclosure(
-            title: 'Storage',
+            title: Text('Storage'),
             child: Text('Keeps three days in the fridge.'),
           ),
         ),

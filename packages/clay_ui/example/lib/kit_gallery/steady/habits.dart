@@ -4,13 +4,13 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:clay_ui/clay_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'data.dart';
 import 'editor.dart';
 import 'steady.dart';
+import '../kit.dart';
 
 /// The habit list's filters.
 enum SteadyFilter {
@@ -129,7 +129,7 @@ class _SteadyHabitsState extends State<SteadyHabits> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const ClayTopBar(title: 'Habits'),
+                  const ClayTopBar(title: Text('Habits')),
                   Expanded(
                     child: MediaQuery.removePadding(
                       context: context,
@@ -209,7 +209,7 @@ class _HabitList extends StatelessWidget {
             children: [
               for (final f in SteadyFilter.values)
                 ClayChip(
-                  label: f.label,
+                  label: Text(f.label),
                   selected: f == filter,
                   onSelected: (_) => onFilter(f),
                 ),
@@ -220,51 +220,57 @@ class _HabitList extends StatelessWidget {
           ClayCard(
             child: ClayStateView(
               state: ClayState.empty,
-              icon: searching ? LucideIcons.searchX : LucideIcons.sprout,
-              title: searching
-                  ? 'No habits match \u201c$query\u201d'
-                  : filter == SteadyFilter.paused
-                  ? 'Nothing paused'
-                  : 'No ${filter.label.toLowerCase()} habits',
-              message: searching
-                  ? 'Try another word, or add it as a new habit.'
-                  : filter == SteadyFilter.paused
-                  ? 'A paused habit keeps its streak until you start again.'
-                  : 'Give a habit this time of day in its editor.',
+              icon: Icon(searching ? LucideIcons.searchX : LucideIcons.sprout),
+              title: Text(
+                searching
+                    ? 'No habits match \u201c$query\u201d'
+                    : filter == SteadyFilter.paused
+                    ? 'Nothing paused'
+                    : 'No ${filter.label.toLowerCase()} habits',
+              ),
+              message: Text(
+                searching
+                    ? 'Try another word, or add it as a new habit.'
+                    : filter == SteadyFilter.paused
+                    ? 'A paused habit keeps its streak until you start again.'
+                    : 'Give a habit this time of day in its editor.',
+              ),
               actions: [
                 if (searching)
                   ClayButton(
-                    'Clear search',
                     icon: const Icon(LucideIcons.x),
                     onPressed: search.clear,
+                    child: Text('Clear search'),
                   ),
               ],
             ),
           )
         else
           ClayGroup(
-            header: searching
-                ? clayPlural(
-                    context,
-                    habits.length,
-                    one: '1 result',
-                    other: '${habits.length} results',
-                  )
-                : clayPlural(
-                    context,
-                    habits.length,
-                    one: '1 habit',
-                    other: '${habits.length} habits',
-                  ),
+            header: Text(
+              searching
+                  ? kitCount(
+                      habits.length,
+                      one: '1 result',
+                      other: '${habits.length} results',
+                    )
+                  : kitCount(
+                      habits.length,
+                      one: '1 habit',
+                      other: '${habits.length} habits',
+                    ),
+            ),
             children: [
               for (final h in habits)
                 ClayListTile(
                   key: ValueKey('habit-${h.id}'),
                   leading: ClayIconTile(tint: h.tint, child: Icon(h.icon)),
-                  title: h.name,
-                  subtitle: h.paused
-                      ? 'Paused'
-                      : '${steadyRepeats[h.repeat]} · ${h.time.label}',
+                  title: Text(h.name),
+                  subtitle: Text(
+                    h.paused
+                        ? 'Paused'
+                        : '${steadyRepeats[h.repeat]} · ${h.time.label}',
+                  ),
                   trailingText: h.streak == 0 ? null : '${h.streak} days',
                   selected: h.id == chosen,
                   onTap: () => onOpen(h),
@@ -301,14 +307,16 @@ class _SteadyHabitPageState extends State<SteadyHabitPage> {
     final theme = context.clayTheme;
     final c = theme.colors;
     final edit = ClayButton(
-      'Edit habit',
       icon: const Icon(LucideIcons.pencil),
       onPressed: () => frame.push(SteadyEditor(habit: h)),
+      child: Text('Edit habit'),
     );
     final tick = ClayButton.filled(
-      h.done ? 'Done today' : (h.goal == 1 ? 'Mark done' : 'Log one'),
       icon: const Icon(LucideIcons.check),
       onPressed: () => setState(() => frame.tick(h)),
+      child: Text(
+        h.done ? 'Done today' : (h.goal == 1 ? 'Mark done' : 'Log one'),
+      ),
     );
     return SteadyPage(
       title: h.name,
@@ -372,7 +380,7 @@ class _SteadyHabitPageState extends State<SteadyHabitPage> {
         ),
         steadyGroupGap,
         ClayTabBar(
-          tabs: const ['November', 'Five weeks'],
+          tabs: const [Text('November'), Text('Five weeks')],
           selectedIndex: _range,
           onTap: (i) => setState(() => _range = i),
         ),
@@ -383,7 +391,7 @@ class _SteadyHabitPageState extends State<SteadyHabitPage> {
         if (h.note.isNotEmpty) ...[
           steadyGroupGap,
           ClayGroup(
-            header: 'Why it matters',
+            header: Text('Why it matters'),
             children: [
               Padding(
                 padding: const EdgeInsets.all(ClaySpacing.roomy),

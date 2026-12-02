@@ -2,7 +2,6 @@
 // controller, its initial value is the controller's text when it was last
 // built, so reset() alone brings the typed words back. reset() and then
 // clearing the controllers empties the form, with no error showing.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

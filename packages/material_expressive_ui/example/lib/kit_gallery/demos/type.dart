@@ -3,7 +3,6 @@
 /// in its baseline and its emphasized form, with its size and line height.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';
@@ -45,7 +44,7 @@ class _ScriptsSection extends StatelessWidget {
         runSpacing: ExpressiveSpacing.s8,
         children: <Widget>[
           for (final (_, words) in _samples)
-            ExpressiveFilledButton(words, onPressed: () {}),
+            ExpressiveFilledButton(child: Text(words), onPressed: () {}),
         ],
       ),
       for (final (script, words) in _samples)

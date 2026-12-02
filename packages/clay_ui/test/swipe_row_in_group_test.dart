@@ -10,7 +10,6 @@ import 'dart:ui' as ui;
 
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core_test/ui_core_test.dart';
@@ -48,20 +47,20 @@ Widget _app(Brightness brightness, TextDirection direction, {Widget? only}) =>
                             ClaySwipeRow(
                               startActions: [
                                 ClaySwipeAction(
-                                  label: 'Done',
+                                  label: const Text('Done'),
                                   onPressed: () {},
                                 ),
                               ],
                               endActions: [
                                 ClaySwipeAction(
-                                  label: 'Delete',
+                                  label: const Text('Delete'),
                                   isDestructiveAction: true,
                                   onPressed: () {},
                                 ),
                               ],
                               child: ClayListTile(
-                                title: title,
-                                subtitle: author,
+                                title: Text(title),
+                                subtitle: Text(author),
                                 onTap: () {},
                               ),
                             ),
@@ -203,12 +202,12 @@ void main() {
         only: ClaySwipeRow(
           endActions: [
             ClaySwipeAction(
-              label: 'Delete',
+              label: const Text('Delete'),
               isDestructiveAction: true,
               onPressed: () {},
             ),
           ],
-          child: const ClayListTile(title: 'Pride and Prejudice'),
+          child: const ClayListTile(title: Text('Pride and Prejudice')),
         ),
       ),
     );

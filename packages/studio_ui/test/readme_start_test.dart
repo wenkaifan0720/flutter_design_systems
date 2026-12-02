@@ -23,11 +23,11 @@ void main() {
     expect(block.trim().split('\n'), hasLength(lessThanOrEqualTo(12)));
   });
 
-  testWidgets('the start runs: its glass stands in the theme', (tester) async {
+  testWidgets('the start runs: its row stands in the theme', (tester) async {
     start.main();
     await tester.pump();
-    expect(find.text('Rooms that sound right, 38 min.'), findsOneWidget);
-    final theme = StudioTheme.of(tester.element(find.byType(StudioDisplay)));
+    expect(find.text('Room tone'), findsOneWidget);
+    final theme = StudioTheme.of(tester.element(find.byType(StudioListTile)));
     expect(theme.colors.indicator, StudioThemeData.light().colors.indicator);
   });
 }

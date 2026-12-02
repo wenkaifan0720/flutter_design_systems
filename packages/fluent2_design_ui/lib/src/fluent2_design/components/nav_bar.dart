@@ -3,16 +3,19 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../parts/relief.dart';
 import '../chrome_metrics.dart';
-import '../internal/measure.dart';
-import '../internal/well.dart';
 import '../localizations.dart';
+import '../parts/measure.dart';
+import '../parts/nav_faces.dart';
+import '../parts/well.dart';
 import '../styled.dart';
 import '../theme.dart';
 import 'acrylic.dart';
 import 'app_shell.dart';
-import '../internal/nav_faces.dart';
 import 'pressable/pressable.dart';
+import 'icon/icon.dart';
+import '../parts/words.dart';
 
 /// A destination in the tab bar or navigation pane. [label] provides the
 /// visible name and screen reader label. [key] identifies its hit target.
@@ -20,22 +23,32 @@ import 'pressable/pressable.dart';
 /// the filled variant of [icon] when available.
 ///
 /// ```dart
-/// Fluent2NavItem(Fluent2Icons.home, 'Home', ValueKey('open-home'))
+/// Fluent2NavItem(Fluent2Icon(Fluent2Icons.home), 'Home', ValueKey('open-home'))
 /// ```
 @immutable
 class Fluent2NavItem {
   /// A destination showing [icon] and [label].
-  const Fluent2NavItem(this.icon, this.label, [this.key, this.selectedIcon]);
+  const Fluent2NavItem(
+    this.icon,
+    this.label, [
+    this.key,
+    this.selectedIcon,
+    this.labelWidget,
+  ]);
 
   /// The destination's glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// The destination's word, under the glyph and spoken.
   final String label;
 
+  /// [label] as a widget of the app's own, drawn in its place; [label]
+  /// still names it (for a screen reader, search and type-ahead).
+  final Widget? labelWidget;
+
   /// The glyph while selected (Fluent's filled design); null wears
   /// [icon]'s filled twin.
-  final IconData? selectedIcon;
+  final Widget? selectedIcon;
 
   /// The key on its hit target, for tests and walkthroughs.
   final Key? key;
@@ -68,6 +81,7 @@ class Fluent2NavigationBar extends StatelessWidget {
     this.accessory,
     this.action,
     this.solid = false,
+    this.style,
     super.key,
   });
 
@@ -99,8 +113,23 @@ class Fluent2NavigationBar extends StatelessWidget {
   static const double actionRise =
       Fluent2ChromeMetrics.fab + Fluent2ChromeMetrics.fabInset;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.navigationBar]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.navigationBar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final inset = MediaQuery.paddingOf(context).bottom;
     final bar = Fluent2Acrylic(
@@ -166,7 +195,9 @@ class Fluent2NavigationBar extends StatelessWidget {
               child: Fluent2FloatingActionButton(
                 key: act.key,
                 icon: act.icon,
-                label: act.label,
+                label:
+                    act.labelWidget ??
+                    (act.label == null ? null : Text(act.label!)),
                 onPressed: () => act.onPressed(context),
               ),
             ),
@@ -192,6 +223,9 @@ class Fluent2NavigationBar extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<Fluent2NavItem>('items', items))
       ..add(IntProperty('selectedIndex', selectedIndex))
@@ -236,6 +270,7 @@ class _Tab extends StatelessWidget {
     builder: (context, states) => Fluent2TabFace(
       icon: item.icon,
       selectedIcon: item.selectedIcon,
+      content: item.labelWidget,
       label: item.label,
       selected: selected,
       scale: scale,
@@ -250,7 +285,7 @@ class _Tab extends StatelessWidget {
 /// before the words. Read as a button named [label] (or [semanticLabel]).
 ///
 /// ```dart
-/// Fluent2FloatingActionButton(icon: Fluent2Icons.edit, label: 'New message', onPressed: compose)
+/// Fluent2FloatingActionButton(icon: Fluent2Icon(Fluent2Icons.edit), label: Text('New message'), onPressed: compose)
 /// ```
 class Fluent2FloatingActionButton extends StatelessWidget {
   /// A floating action button showing [icon].
@@ -261,17 +296,18 @@ class Fluent2FloatingActionButton extends StatelessWidget {
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
   /// The glyph on its face.
-  final IconData icon;
+  final Widget icon;
 
   /// Called when it is pressed.
   final VoidCallback? onPressed;
 
   /// The words of the extended button; null draws the disc.
-  final String? label;
+  final Widget? label;
 
   /// What a screen reader says; null says [label].
   final String? semanticLabel;
@@ -282,11 +318,26 @@ class Fluent2FloatingActionButton extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.fab]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.fab],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final words = label;
-    final extended = words != null && words.isNotEmpty;
+    final extended = words != null && fluent2PlainText(words) != '';
     final h = extended
         ? Fluent2ChromeMetrics.fabExtended
         : Fluent2ChromeMetrics.fab;
@@ -297,7 +348,9 @@ class Fluent2FloatingActionButton extends StatelessWidget {
       autofocus: autofocus,
       onPressed: onPressed,
       semanticLabel:
-          semanticLabel ?? words ?? Fluent2Localizations.of(context).create,
+          semanticLabel ??
+          fluent2PlainText(words) ??
+          Fluent2Localizations.of(context).create,
       radius: h / 2,
       builder: (context, states) {
         // Disabled, it is Fluent's disabled primary button: the grey fill,
@@ -322,23 +375,32 @@ class Fluent2FloatingActionButton extends StatelessWidget {
               height: h,
               width: extended ? null : h,
               padding: extended
-                  ? const EdgeInsets.symmetric(horizontal: Fluent2Spacing.l)
+                  ? EdgeInsets.symmetric(horizontal: t.spacing.l)
                   : null,
               decoration: BoxDecoration(
                 color: fabFill,
                 borderRadius: BorderRadius.circular(h / 2),
-                boxShadow: off ? null : t.brandShadows.shadow8,
+                boxShadow: off
+                    ? null
+                    : fluent2Shadows(
+                        Fluent2StyleOf([style, t.components.fab], states),
+                        t.brandShadows.shadow8,
+                      ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
-                spacing: Fluent2Spacing.s,
+                spacing: t.spacing.s,
                 children: [
-                  Icon(icon, size: Fluent2ChromeMetrics.fabGlyph, color: ink),
+                  fluent2IconSlot(
+                    icon,
+                    size: Fluent2ChromeMetrics.fabGlyph,
+                    color: ink,
+                  ),
                   if (extended)
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 200),
-                      child: Text(
+                      child: fluent2Words(
                         words,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -363,10 +425,13 @@ class Fluent2FloatingActionButton extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(fluent2WidgetProperty('icon', icon))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onPressed', onPressed))
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(fluent2WidgetProperty('label', label, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         DiagnosticsProperty<FocusNode>(

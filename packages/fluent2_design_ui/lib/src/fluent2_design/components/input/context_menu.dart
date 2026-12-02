@@ -6,8 +6,9 @@ import 'package:material_ui/material_ui.dart'
 import 'package:flutter/widgets.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/menu_lead.dart';
 import '../../localizations.dart';
+import '../../parts/menu_lead.dart';
+import '../../parts/windows.dart';
 import '../../theme.dart';
 import '../menu/menu.dart';
 import '../pressable/pressable.dart';
@@ -85,17 +86,17 @@ class Fluent2FieldContextMenu extends StatelessWidget {
     if (items.isEmpty) return const SizedBox.shrink();
     final t = context.fluent2Theme;
     final padding = MediaQuery.paddingOf(context);
-    const gap = Fluent2Spacing.s;
+    final gap = t.spacing.s;
     final shift = Offset(gap, padding.top + gap);
     return Padding(
       padding: EdgeInsets.fromLTRB(gap, padding.top + gap, gap, gap),
       child: CustomSingleChildLayout(
         delegate: TextSelectionToolbarLayoutDelegate(
-          anchorAbove: anchors.primaryAnchor - shift - const Offset(0, gap),
+          anchorAbove: anchors.primaryAnchor - shift - Offset(0, gap),
           anchorBelow:
               (anchors.secondaryAnchor ?? anchors.primaryAnchor) -
               shift +
-              const Offset(0, gap),
+              Offset(0, gap),
         ),
         child: Material(
           type: MaterialType.transparency,
@@ -105,21 +106,11 @@ class Fluent2FieldContextMenu extends StatelessWidget {
               maxWidth: Fluent2ChromeMetrics.menuMaxWidth,
             ),
             child: IntrinsicWidth(
-              child: Container(
-                padding: const EdgeInsets.all(Fluent2ChromeMetrics.menuPadding),
-                decoration: BoxDecoration(
-                  color: t.colors.neutralBackground1,
-                  borderRadius: BorderRadius.circular(t.radiusMedium),
-                  border: Border.all(
-                    color: t.isDark
-                        ? t.colors.neutralStroke2
-                        : t.colors.transparentStroke,
-                  ),
-                  boxShadow: t.shadows.shadow16,
-                ),
+              child: _plate(
+                t,
                 // A pointer opens it, the focus left in the field: no row
                 // lights until the pointer moves ([Fluent2MenuLead]).
-                child: Fluent2MenuLead(
+                Fluent2MenuLead(
                   keys: false,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -157,3 +148,26 @@ class Fluent2FieldContextMenu extends StatelessWidget {
       ..add(IterableProperty<ContextMenuButtonItem>('items', items));
   }
 }
+
+// The menu's plate: Fluent's surface, or on Windows a MenuFlyout's acrylic
+// ([Fluent2WinSurface]).
+Widget _plate(Fluent2ThemeData t, Widget child) => fluent2OnWindows(t)
+    ? Fluent2WinSurface(
+        padding: const EdgeInsets.all(Fluent2ChromeMetrics.menuPadding),
+        shadows: t.shadows.shadow16,
+        child: child,
+      )
+    : Container(
+        padding: const EdgeInsets.all(Fluent2ChromeMetrics.menuPadding),
+        decoration: BoxDecoration(
+          color: t.colors.neutralBackground1,
+          borderRadius: BorderRadius.circular(t.radiusMedium),
+          border: Border.all(
+            color: t.isDark
+                ? t.colors.neutralStroke2
+                : t.colors.transparentStroke,
+          ),
+          boxShadow: t.shadows.shadow16,
+        ),
+        child: child,
+      );

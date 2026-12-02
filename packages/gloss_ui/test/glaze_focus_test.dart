@@ -6,10 +6,11 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:gloss_ui/src/gloss/fonts.dart' show glossRegisteredFamily;
+import 'package:gloss_ui/src/gloss/surface.dart' show glossOutline;
 
 import '../example/lib/kit_gallery/kit.dart';
 
@@ -255,9 +256,9 @@ void main() {
               data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
               child: Center(
                 child: GlossButton.filled(
-                  'Save',
                   focusNode: focus,
                   onPressed: _none,
+                  child: const Text('Save'),
                 ),
               ),
             ),
@@ -296,25 +297,25 @@ void main() {
   final parts = [
     const _Part(
       'button',
-      GlossButton('Share', onPressed: _none),
+      GlossButton(onPressed: _none, child: Text('Share')),
       GlossButton,
       words: 'Share',
     ),
     const _Part(
       'filled button',
-      GlossButton.filled('Cook this', onPressed: _none),
+      GlossButton.filled(onPressed: _none, child: Text('Cook this')),
       GlossButton,
       words: 'Cook this',
     ),
     const _Part(
       'text button',
-      GlossButton.text('Later', onPressed: _none),
+      GlossButton.text(onPressed: _none, child: Text('Later')),
       GlossButton,
       words: 'Later',
     ),
     const _Part(
       'link',
-      GlossLink('See all', onPressed: _none),
+      GlossLink(Text('See all'), onPressed: _none),
       GlossLink,
       words: 'See all',
     ),
@@ -340,7 +341,7 @@ void main() {
     ),
     _Part(
       'chip',
-      GlossChip(label: 'Quick', selected: true, onSelected: (_) {}),
+      GlossChip(label: const Text('Quick'), selected: true, onSelected: (_) {}),
       GlossChip,
       words: 'Quick',
     ),
@@ -348,8 +349,8 @@ void main() {
       'segmented button',
       GlossSegmentedButton<String>(
         segments: const [
-          GlossSegment(value: 'day', label: 'Day'),
-          GlossSegment(value: 'week', label: 'Week'),
+          GlossSegment(value: 'day', label: Text('Day')),
+          GlossSegment(value: 'week', label: Text('Week')),
         ],
         selected: 'week',
         onChanged: (_) {},
@@ -362,8 +363,8 @@ void main() {
       'chosen segment',
       GlossSegmentedButton<String>(
         segments: const [
-          GlossSegment(value: 'day', label: 'Day'),
-          GlossSegment(value: 'week', label: 'Week'),
+          GlossSegment(value: 'day', label: Text('Day')),
+          GlossSegment(value: 'week', label: Text('Week')),
         ],
         selected: 'day',
         onChanged: (_) {},
@@ -378,8 +379,8 @@ void main() {
         child: GlossWell(
           children: [
             GlossListTile(
-              title: 'Lemon risotto',
-              subtitle: '35 min',
+              title: Text('Lemon risotto'),
+              subtitle: Text('35 min'),
               onTap: _none,
             ),
           ],
@@ -393,7 +394,9 @@ void main() {
       SizedBox(
         width: 240,
         child: GlossMenuList(
-          items: [GlossMenuItem(label: 'Duplicate', onPressed: () {})],
+          items: [
+            GlossMenuItem(label: const Text('Duplicate'), onPressed: () {}),
+          ],
           close: () {},
         ),
       ),
@@ -413,7 +416,7 @@ void main() {
       SizedBox(
         width: 240,
         child: GlossTabBar(
-          tabs: const ['Today', 'Week'],
+          tabs: const [Text('Today'), Text('Week')],
           selectedIndex: 0,
           onTap: (_) {},
         ),

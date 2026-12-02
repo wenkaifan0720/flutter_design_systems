@@ -1,7 +1,6 @@
 /// Gloss's wells, rows and cards.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -39,7 +38,7 @@ class _RowsState extends State<_Rows> {
         children: [
           GlossListTile(
             leading: const Icon(LucideIcons.bell),
-            title: 'Cooking reminders',
+            title: const Text('Cooking reminders'),
             trailing: GlossSwitch(
               value: _reminders,
               onChanged: (v) => setState(() => _reminders = v),
@@ -47,14 +46,14 @@ class _RowsState extends State<_Rows> {
           ),
           GlossListTile(
             leading: const Icon(LucideIcons.calendarDays),
-            title: 'Plan the week on',
-            trailingText: 'Sunday',
+            title: const Text('Plan the week on'),
+            value: const Text('Sunday'),
             onTap: () {},
           ),
           GlossListTile(
             leading: const Icon(LucideIcons.shoppingBasket),
-            title: 'Shopping day',
-            subtitle: 'Your list is ready the evening before',
+            title: const Text('Shopping day'),
+            subtitle: const Text('Your list is ready the evening before'),
             onTap: () {},
           ),
         ],
@@ -65,7 +64,7 @@ class _RowsState extends State<_Rows> {
         children: [
           for (final (i, name) in ['Monday', 'Tuesday', 'Wednesday'].indexed)
             GlossListTile(
-              title: name,
+              title: Text(name),
               selected: i == _chosen,
               onTap: () => setState(() => _chosen = i),
             ),
@@ -75,14 +74,14 @@ class _RowsState extends State<_Rows> {
       GlossWell(
         children: [
           GlossListTile(
-            title: 'Delete account',
+            title: const Text('Delete account'),
             isDestructiveAction: true,
             onTap: () {},
           ),
           const GlossListTile(
-            title: 'Shared pantry',
+            title: Text('Shared pantry'),
             enabled: false,
-            trailingText: 'Not set up',
+            value: Text('Not set up'),
           ),
         ],
       ),
@@ -237,22 +236,22 @@ class _CollectionsState extends State<_Collections> {
               GlossSwipeRow(
                 startActions: [
                   GlossSwipeAction(
-                    label: 'Plan',
-                    icon: LucideIcons.calendarPlus,
+                    label: const Text('Plan'),
+                    icon: const Icon(LucideIcons.calendarPlus),
                     onPressed: () {},
                   ),
                 ],
                 endActions: [
                   GlossSwipeAction(
-                    label: 'Delete',
-                    icon: LucideIcons.trash2,
+                    label: const Text('Delete'),
+                    icon: const Icon(LucideIcons.trash2),
                     isDestructiveAction: true,
                     onPressed: () {},
                   ),
                 ],
                 child: const GlossListTile(
-                  title: 'Lemon risotto',
-                  subtitle: 'Swipe either way',
+                  title: Text('Lemon risotto'),
+                  subtitle: Text('Swipe either way'),
                 ),
               ),
             ],
@@ -281,9 +280,11 @@ class _CollectionsState extends State<_Collections> {
                     child: GlossTree<_Shelf>(
                       controller: _tree,
                       labelOf: (s) => s.name,
-                      iconOf: (s) => s.children.isEmpty
-                          ? LucideIcons.package
-                          : LucideIcons.folder,
+                      iconOf: (s) => Icon(
+                        s.children.isEmpty
+                            ? LucideIcons.package
+                            : LucideIcons.folder,
+                      ),
                     ),
                   ),
                   second: GlossScrollArea(
@@ -324,9 +325,9 @@ class _CollectionsState extends State<_Collections> {
                 children: const [
                   GlossWell(
                     children: [
-                      GlossListTile(title: 'Pull down to sync'),
-                      GlossListTile(title: 'Lemon risotto'),
-                      GlossListTile(title: 'Green curry'),
+                      GlossListTile(title: Text('Pull down to sync')),
+                      GlossListTile(title: Text('Lemon risotto')),
+                      GlossListTile(title: Text('Green curry')),
                     ],
                   ),
                 ],

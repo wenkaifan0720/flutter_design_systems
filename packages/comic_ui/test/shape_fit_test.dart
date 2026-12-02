@@ -8,34 +8,35 @@ import 'support.dart';
 import 'shape_fit_support.dart';
 import 'tiers.dart';
 
-import 'package:comic_ui/src/comic/theme.dart' show comicThemeWith;
-
 final _parts = <String, Widget Function()>{
-  'act': () => ComicButton.filled('Save', onPressed: () {}),
-  'small act': () =>
-      ComicButton.filled('Save', size: ComicButtonSize.small, onPressed: () {}),
-  'wide act': () => ComicButton.filled(
-    'Save issue',
-    wide: true,
-    icon: ComicGlyphs.plus,
+  'act': () => ComicButton.filled(onPressed: () {}, child: const Text('Save')),
+  'small act': () => ComicButton.filled(
+    size: ComicButtonSize.small,
     onPressed: () {},
+    child: const Text('Save'),
   ),
-  'line': () => ComicButton('Share', onPressed: () {}),
-  'danger': () => ComicButton(
-    'Delete',
-    isDestructiveAction: true,
-    icon: ComicGlyphs.trash2,
+  'wide act': () => ComicButton.filled(
+    wide: true,
+    icon: const Icon(ComicGlyphs.plus),
     onPressed: () {},
+    child: const Text('Save issue'),
+  ),
+  'line': () => ComicButton(onPressed: () {}, child: const Text('Share')),
+  'danger': () => ComicButton(
+    isDestructiveAction: true,
+    icon: const Icon(ComicGlyphs.trash2),
+    onPressed: () {},
+    child: const Text('Delete'),
   ),
   'icon': () => ComicIconButton(
-    ComicGlyphs.search,
+    const Icon(ComicGlyphs.search),
     semanticLabel: 'Search',
     onPressed: () {},
   ),
   'checkbox': () =>
       ComicCheckbox(semanticLabel: 'Keep', value: true, onChanged: (_) {}),
   'check row': () =>
-      ComicCheckRow(label: 'Keep', value: true, onChanged: (_) {}),
+      ComicCheckRow(label: const Text('Keep'), value: true, onChanged: (_) {}),
   'radio': () => ComicRadioGroup(
     labelText: 'Edition',
     groupValue: 1,
@@ -55,8 +56,12 @@ final _parts = <String, Widget Function()>{
     onChanged: (_) {},
   ),
   'value': () => ComicSelectField(value: 'Thursday', onPressed: () {}),
-  'chip': () => ComicChip('Print', icon: ComicGlyphs.search, onPressed: () {}),
-  'remove chip': () => ComicChip('Print', onDeleted: () {}),
+  'chip': () => ComicChip(
+    const Text('Print'),
+    icon: const Icon(ComicGlyphs.search),
+    onPressed: () {},
+  ),
+  'remove chip': () => ComicChip(const Text('Print'), onDeleted: () {}),
   'option': () =>
       ComicChoiceBox(onPressed: () {}, child: const Text('Your content')),
   'segments': () => ComicSegmentedButton(
@@ -70,7 +75,7 @@ final _parts = <String, Widget Function()>{
   ),
   'stepper': () => ComicNumberField(value: 3, onChanged: (_) {}),
   'slider': () => ComicSlider(label: 'Level', value: .5, onChanged: (_) {}),
-  'caption': () => const ComicCaption('Narration', free: true),
+  'caption': () => const ComicCaption(Text('Narration'), free: true),
   'badge': () => const ComicBadge(12),
   'avatar': () => const ComicColumn(
     children: [
@@ -80,31 +85,37 @@ final _parts = <String, Widget Function()>{
   ),
   'grouped key values': () => const ComicListSection(
     children: [
-      ComicKvRow('Pages', '24', isFirst: true),
-      ComicKvRow('Print run', '500'),
+      ComicKvRow(Text('Pages'), Text('24'), isFirst: true),
+      ComicKvRow(Text('Print run'), Text('500')),
     ],
   ),
   'grouped list rows': () => const ComicListSection(
     children: [
-      ComicListTile(title: 'First', subtitle: 'Issue', isFirst: true),
-      ComicListTile(title: 'Second', trailing: Text('24')),
+      ComicListTile(
+        title: Text('First'),
+        subtitle: Text('Issue'),
+        isFirst: true,
+      ),
+      ComicListTile(title: Text('Second'), trailing: Text('24')),
     ],
   ),
   'table cells': () => const ComicTable(
-    columns: ['Issue', 'Pages'],
+    columns: [Text('Issue'), Text('Pages')],
     rows: [
-      ['Twelve', '24'],
-      ['Thirteen', '32'],
+      [Text('Twelve'), Text('24')],
+      [Text('Thirteen'), Text('32')],
     ],
   ),
   'panel': () => const ComicPanel(child: Text('A short issue.')),
   'well': () => const ComicWell(child: Text('A short issue.')),
   'card': () =>
-      const ComicCard(title: 'Issue', children: [Text('A short issue.')]),
-  'dialog': () =>
-      const ComicDialog(title: 'Issue', message: 'Keep this issue?'),
+      const ComicCard(title: Text('Issue'), children: [Text('A short issue.')]),
+  'dialog': () => const ComicDialog(
+    title: Text('Issue'),
+    message: Text('Keep this issue?'),
+  ),
   'sheet': () => const ComicBottomSheet(
-    title: 'Issue',
+    title: Text('Issue'),
     showClose: false,
     child: Text('A short issue.'),
   ),
@@ -112,7 +123,7 @@ final _parts = <String, Widget Function()>{
     items: const [ComicMenuItem('save', 'Save')],
     onSelected: (_) {},
   ),
-  'snack': () => const ComicSnackBar('Issue saved'),
+  'snack': () => const ComicSnackBar(Text('Issue saved')),
   'tooltip': () => const ComicTooltipFace(message: 'Save this issue'),
   'date': () => ComicDatePicker(
     value: DateTime(2026, 11, 6),
@@ -147,10 +158,9 @@ void main() {
             testWidgets(
               '$name / $set / $width / ${density.vertical} / $scale',
               (tester) async {
-                final theme = comicThemeWith(
-                  ComicThemeData.offset().copyWith(density: density),
-                  shapes: shapes,
-                );
+                final theme = (ComicThemeData.offset().copyWith(
+                  density: density,
+                )).copyWith(shapes: shapes);
                 await tester.pumpWidget(
                   MaterialApp(
                     home: ComicTheme(

@@ -3,8 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/frame_scope.dart';
-import '../../internal/places.dart';
+import '../../parts/frame_scope.dart';
+import '../../parts/places.dart';
 import '../../theme.dart';
 
 /// One place a [CivicNavigationBar] or a [CivicSideNavigation] goes.
@@ -14,19 +14,25 @@ class CivicNavigationDestination {
   const CivicNavigationDestination({
     required this.icon,
     required this.label,
+    this.labelWidget,
     this.selectedIcon,
     this.key,
   });
 
   /// Its glyph, in the [CivicNavigationBar] (the side navigation is words
   /// alone).
-  final IconData icon;
+  final Widget icon;
 
   /// Its glyph while it is the current place; null keeps [icon].
-  final IconData? selectedIcon;
+  final Widget? selectedIcon;
 
   /// Its name, always shown.
   final String label;
+
+  /// What stands in place of [label]'s words (a label with a count, words in
+  /// two styles); null shows [label], which stays its name to a screen
+  /// reader.
+  final Widget? labelWidget;
 
   /// The key its control carries, so a test can find it and press it.
   final Key? key;
@@ -52,8 +58,8 @@ class CivicNavigationDestination {
 ///   selectedIndex: index,
 ///   onDestinationSelected: (i) => setState(() => index = i),
 ///   destinations: const [
-///     CivicNavigationDestination(icon: LucideIcons.house, label: 'Home'),
-///     CivicNavigationDestination(icon: LucideIcons.fileText, label: 'Applications'),
+///     CivicNavigationDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+///     CivicNavigationDestination(icon: Icon(LucideIcons.fileText), label: 'Applications'),
 ///   ],
 /// )
 /// ```
@@ -77,6 +83,8 @@ class CivicNavigationBar extends StatelessWidget {
   final ValueChanged<int>? onDestinationSelected;
 
   /// Overrides for these places' look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge` and `textStyle`.
   final CivicStyle? style;
 
   /// Minimum height of a destination row, excluding the safe area.
@@ -106,6 +114,7 @@ class CivicNavigationBar extends StatelessWidget {
             icon: d.icon,
             selectedIcon: d.selectedIcon,
             label: d.label,
+            labelWidget: d.labelWidget,
             states: states,
             selected: i == selectedIndex,
             rail: rail,
@@ -184,6 +193,9 @@ class CivicSideNavigation extends StatelessWidget {
   final ValueChanged<int>? onDestinationSelected;
 
   /// Overrides for these places' look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
+  /// `corners` and `textStyle`.
   final CivicStyle? style;
 
   /// What stands above the places.
@@ -216,6 +228,7 @@ class CivicSideNavigation extends StatelessWidget {
             builder: (context, states, _) => CivicSidePlace(
               styles: styles,
               label: d.label,
+              labelWidget: d.labelWidget,
               states: states,
               selected: i == selectedIndex,
             ),

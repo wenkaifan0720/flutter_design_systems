@@ -13,9 +13,8 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:studio_ui/studio_ui.dart';
+import 'package:studio_ui/studio_parts.dart';
 
 final _frame = GlobalKey();
 
@@ -243,8 +242,8 @@ void main() {
   setUpAll(studioLoadFonts);
 
   final parts = <String, Widget>{
-    'key': const StudioButton('Save', onPressed: _none),
-    'lit key': const StudioButton.lit('Publish', onPressed: _none),
+    'key': const StudioButton(Text('Save'), onPressed: _none),
+    'lit key': const StudioButton.lit(Text('Publish'), onPressed: _none),
     'icon key': const StudioIconButton(
       icon: Icon(LucideIcons.heart),
       tooltip: 'Save',
@@ -265,13 +264,17 @@ void main() {
       semanticLabel: 'Auto',
       onChanged: (_) {},
     ),
-    'chip': StudioChip(label: 'Interviews', selected: true, onSelected: (_) {}),
+    'chip': StudioChip(
+      label: const Text('Interviews'),
+      selected: true,
+      onSelected: (_) {},
+    ),
     'selector': StudioSegmentedButton<int>(
       semanticLabel: 'Speed',
       segments: const [
-        StudioSegment(value: 0, label: '1×'),
-        StudioSegment(value: 1, label: '1.5×'),
-        StudioSegment(value: 2, label: '2×'),
+        StudioSegment(value: 0, label: Text('1×')),
+        StudioSegment(value: 1, label: Text('1.5×')),
+        StudioSegment(value: 2, label: Text('2×')),
       ],
       value: 0,
       onChanged: (_) {},
@@ -314,7 +317,7 @@ void main() {
       ),
     ),
     'tab': StudioTabBar(
-      tabs: const ['Episodes', 'About'],
+      tabs: const [Text('Episodes'), Text('About')],
       selectedIndex: 0,
       onChanged: (_) {},
     ),
@@ -363,9 +366,9 @@ void main() {
   final lit = <String, Widget>{
     'latched key in a bank': StudioSegmentedButton<int>(
       segments: const [
-        StudioSegment(value: 0, label: '1×'),
-        StudioSegment(value: 1, label: '1.5×'),
-        StudioSegment(value: 2, label: '2×'),
+        StudioSegment(value: 0, label: Text('1×')),
+        StudioSegment(value: 1, label: Text('1.5×')),
+        StudioSegment(value: 2, label: Text('2×')),
       ],
       value: 0,
       onChanged: (_) {},
@@ -382,12 +385,12 @@ void main() {
       selected: true,
       onPressed: _none,
     ),
-    'lit key': const StudioButton.lit('Publish', onPressed: _none),
+    'lit key': const StudioButton.lit(Text('Publish'), onPressed: _none),
     'lit split key': const StudioSplitKey(
-      label: 'Export',
+      label: Text('Export'),
       lit: true,
       onPressed: _none,
-      actions: [StudioMenuItem(label: 'Export WAV', onPressed: _none)],
+      actions: [StudioMenuItem(label: Text('Export WAV'), onPressed: _none)],
     ),
     'playing transport key': const StudioTransportKey(
       icon: Icon(LucideIcons.pause),
@@ -396,12 +399,12 @@ void main() {
       onPressed: _none,
     ),
     'destructive key': const StudioButton(
-      'Discard',
+      Text('Discard'),
       isDestructiveAction: true,
       onPressed: _none,
     ),
     'destructive capless key': const StudioButton.text(
-      'Discard',
+      Text('Discard'),
       isDestructiveAction: true,
       onPressed: _none,
     ),
@@ -412,11 +415,14 @@ void main() {
       onChanged: (_) {},
     ),
     'selected chip': StudioChip(
-      label: 'Interviews',
+      label: const Text('Interviews'),
       selected: true,
       onSelected: (_) {},
     ),
-    'chip, not selected': StudioChip(label: 'Music', onSelected: (_) {}),
+    'chip, not selected': StudioChip(
+      label: const Text('Music'),
+      onSelected: (_) {},
+    ),
     'switch, on': StudioSwitch(
       value: true,
       semanticLabel: 'Auto',
@@ -428,11 +434,11 @@ void main() {
         destinations: const [
           StudioDestination(
             icon: SizedBox.square(dimension: 18),
-            label: 'Home',
+            label: Text('Home'),
           ),
           StudioDestination(
             icon: SizedBox.square(dimension: 18),
-            label: 'Library',
+            label: Text('Library'),
           ),
         ],
         selectedIndex: 0,
@@ -445,11 +451,11 @@ void main() {
         destinations: const [
           StudioDestination(
             icon: SizedBox.square(dimension: 18),
-            label: 'Home',
+            label: Text('Home'),
           ),
           StudioDestination(
             icon: SizedBox.square(dimension: 18),
-            label: 'Library',
+            label: Text('Library'),
           ),
         ],
         selectedIndex: 0,
@@ -552,9 +558,13 @@ void main() {
         Wrap(
           spacing: StudioSpacing.small,
           children: [
-            StudioChip(label: 'Music', onSelected: (_) {}),
-            StudioChip(label: 'Interviews', selected: true, onSelected: (_) {}),
-            StudioChip(label: 'News', onSelected: (_) {}),
+            StudioChip(label: const Text('Music'), onSelected: (_) {}),
+            StudioChip(
+              label: const Text('Interviews'),
+              selected: true,
+              onSelected: (_) {},
+            ),
+            StudioChip(label: const Text('News'), onSelected: (_) {}),
           ],
         ),
         brightness,
@@ -660,7 +670,7 @@ void main() {
           tester,
           SizedBox(
             width: 210,
-            child: StudioMenuRow(label: 'Download', states: states),
+            child: StudioMenuRow(label: const Text('Download'), states: states),
           ),
           brightness,
         );

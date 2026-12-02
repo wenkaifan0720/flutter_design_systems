@@ -1,7 +1,6 @@
 /// The look's moment: a whole place cast in the wall, its floors and bays. A bay's window draws its state with no words in it; the words stand on the wall under it. One a screen, and the look's home.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import '../kit.dart';
@@ -31,7 +30,7 @@ Widget kitSpecimenRelief() => kitHeldPart(
           figure: '31',
           note: 'On, 80%',
           lit: .8,
-          flag: NeumorphicGlyphs.bell,
+          flag: Icon(NeumorphicGlyphs.bell),
         ),
         NeumorphicBay(name: 'Office', figure: '7', note: 'Free'),
       ]),
@@ -51,6 +50,8 @@ Widget kitSpecimenRelief() => kitHeldPart(
         ),
       ]),
     ],
-    ground: [NeumorphicGroundNote('Outside 7°', icon: NeumorphicGlyphs.trees)],
+    ground: [
+      NeumorphicGroundNote('Outside 7°', icon: Icon(NeumorphicGlyphs.trees)),
+    ],
   ),
 );

@@ -3,9 +3,8 @@
 // switches the appearance, and every page takes the theme the panel sets. Each page stacks the gallery's own demos.
 // Run it with `flutter run -t lib/gallery.dart`; lib/main.dart is the example app.
 import 'package:flutter/foundation.dart' show SynchronousFuture;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:minimal_ui/minimal_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'gallery_pages.dart';
@@ -15,7 +14,6 @@ import 'kit_gallery/apps/issues_app.dart';
 import 'kit_gallery/apps/orders_app.dart';
 import 'kit_gallery/kit.dart';
 import 'kit_gallery/kit_words.dart';
-import 'kit_gallery/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -162,16 +160,7 @@ final List<ExamplePage> examplePages = [
   ),
 ];
 
-/// The inventory of every part against the kit's list, linked as
-/// `?page=inventory`, out of the navigation.
-final ExamplePage inventoryPage = (
-  name: 'Inventory',
-  icon: LucideIcons.listChecks,
-  about: 'Every part the kit names, and Minimal\'s',
-  shows: [_group('inventory')],
-);
-
-/// MinimalPreview's three presentations and a nested MinimalHost: for a
+/// The preview's three presentations and a nested MinimalHost: for a
 /// tool that previews one page of an app, linked as `?page=host-and-preview`,
 /// out of the navigation (the apps show the shell itself).
 final ExamplePage previewPage = (
@@ -240,7 +229,7 @@ class GalleryApp extends StatefulWidget {
   /// `?app=habits` opens that app, filling the window, and `&screen=habit`
   /// opens it at that screen (everyday_screens.dart lists them); `&dir=rtl`
   /// reads it right to left and `&text=2` shows it at the largest text size
-  /// Minimal lays out (MinimalChromeMetrics.maxTextScale, 200%).
+  /// Minimal lays out (200%).
   factory GalleryApp.at(Uri address) {
     final q = address.queryParameters;
     final page = galleryPagesAll.indexWhere(
@@ -289,11 +278,7 @@ class GalleryApp extends StatefulWidget {
 
 /// Every page a link can open: the navigation's, then the inventory and the
 /// preview.
-final List<ExamplePage> galleryPagesAll = [
-  ...examplePages,
-  inventoryPage,
-  previewPage,
-];
+final List<ExamplePage> galleryPagesAll = [...examplePages, previewPage];
 
 class _GalleryAppState extends State<GalleryApp> {
   late var _page = widget.initialPage;
@@ -311,7 +296,7 @@ class _GalleryAppState extends State<GalleryApp> {
 
   void _customize(BuildContext context) => showMinimalBottomSheet<void>(
     context,
-    title: 'Customize',
+    title: Text('Customize'),
     builder: (_) => CustomizePanel(knobs: () => _knobs, onChanged: _setKnobs),
   );
 
@@ -337,28 +322,21 @@ class _GalleryAppState extends State<GalleryApp> {
     // Right to left, the gallery speaks Arabic: the apps' words and the
     // words Minimal says on its own.
     kitArabic = _knobs.direction == TextDirection.rtl;
-    return MaterialApp(
+    return MinimalApp(
       title: 'Minimal',
-      // Minimal's page motion for the routes the apps push.
-      theme: kitAppTheme,
       // The app's language, of the 30 ui_core speaks, as an ordinary app
-      // opts in: ui_core's words and Flutter's own. Minimal gives its
-      // Material and Cupertino words itself, in the app's language.
-      localizationsDelegates: const [
-        RawWidgetsLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
+      // opts in: Flutter's own words beside ui_core's, which MinimalApp
+      // adds. Minimal gives its Material and Cupertino words itself.
+      localizationsDelegates: const [GlobalWidgetsLocalizations.delegate],
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
       debugShowCheckedModeBanner: false,
+      light: kitTheme(Brightness.light),
+      dark: kitTheme(Brightness.dark),
+      brightness: _brightness,
       builder: (context, child) {
         Widget host = Directionality(
           textDirection: _knobs.direction,
-          child: MinimalHost(
-            light: kitTheme(Brightness.light),
-            dark: kitTheme(Brightness.dark),
-            brightness: _brightness,
-            child: child!,
-          ),
+          child: child!,
         );
         if (kitArabic) {
           host = Localizations.override(
@@ -426,24 +404,24 @@ class _GalleryAppState extends State<GalleryApp> {
       leading: wide
           ? null
           : MinimalIconButton(
-              LucideIcons.menu,
+              Icon(LucideIcons.menu),
               semanticLabel: 'Pages',
               onPressed: () => _openDrawer(context),
             ),
       actions: [
         MinimalIconButton(
-          LucideIcons.slidersHorizontal,
+          Icon(LucideIcons.slidersHorizontal),
           semanticLabel: 'Customize',
           onPressed: () => _customize(context),
         ),
         if (wide) ...[
-          const MinimalGap(MinimalSpacing.s8),
+          const SizedBox.square(dimension: MinimalSpacing.s8),
           SizedBox(
             width: 132,
             child: MinimalSegmentedButton<Brightness>(
               segments: const [
-                MinimalButtonSegment(Brightness.light, 'Light'),
-                MinimalButtonSegment(Brightness.dark, 'Dark'),
+                MinimalButtonSegment(Brightness.light, Text('Light')),
+                MinimalButtonSegment(Brightness.dark, Text('Dark')),
               ],
               value: _brightness,
               semanticLabel: 'Appearance',
@@ -452,7 +430,7 @@ class _GalleryAppState extends State<GalleryApp> {
           ),
         ] else
           MinimalIconButton(
-            dark ? LucideIcons.sun : LucideIcons.moon,
+            Icon(dark ? LucideIcons.sun : LucideIcons.moon),
             semanticLabel: dark ? 'Light appearance' : 'Dark appearance',
             onPressed: () => setState(
               () => _brightness = dark ? Brightness.light : Brightness.dark,
@@ -472,7 +450,7 @@ class _GalleryAppState extends State<GalleryApp> {
       barrierColor: t.overlay,
       transitionDuration: context.minimalStill
           ? Duration.zero
-          : MinimalMotion.base,
+          : MinimalMotion.of(context).base,
       pageBuilder: (drawer, _, _) => Align(
         alignment: AlignmentDirectional.centerStart,
         child: ExampleNavigation(
@@ -488,13 +466,16 @@ class _GalleryAppState extends State<GalleryApp> {
         ),
       ),
       transitionBuilder: (_, motion, _, child) => SlideTransition(
-        position: Tween(
-          begin: Offset(
-            Directionality.of(context) == TextDirection.rtl ? 1 : -1,
-            0,
-          ),
-          end: Offset.zero,
-        ).chain(CurveTween(curve: MinimalMotion.out)).animate(motion),
+        position:
+            Tween(
+                  begin: Offset(
+                    Directionality.of(context) == TextDirection.rtl ? 1 : -1,
+                    0,
+                  ),
+                  end: Offset.zero,
+                )
+                .chain(CurveTween(curve: MinimalMotion.of(context).curve))
+                .animate(motion),
         child: child,
       ),
     );
@@ -523,7 +504,7 @@ class ExampleNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    MinimalNavItem item(ExamplePage p) => MinimalNavItem(p.icon, p.name);
+    MinimalNavItem item(ExamplePage p) => MinimalNavItem(Icon(p.icon), p.name);
     final pages = examplePages.length;
     return ColoredBox(
       color: t.background,
@@ -543,13 +524,14 @@ class ExampleNavigation extends StatelessWidget {
           ),
           sections: [
             MinimalNavigationSection(
-              title: 'Components',
+              title: Text('Components'),
               destinations: [for (final p in examplePages) item(p)],
             ),
             MinimalNavigationSection(
-              title: 'Apps',
+              title: Text('Apps'),
               destinations: [
-                for (final a in exampleApps) MinimalNavItem(a.icon, a.name),
+                for (final a in exampleApps)
+                  MinimalNavItem(Icon(a.icon), a.name),
               ],
             ),
           ],
@@ -599,30 +581,6 @@ class ExamplePageView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final overview = identical(page, examplePages.first);
-    // The inventory is a page-long list that scrolls itself: it stands as
-    // the page, on the page's measure, rather than in a phone's window.
-    if (identical(page, inventoryPage)) {
-      return MinimalScaffold(
-        topBar: bar,
-        scroll: false,
-        body: Align(
-          alignment: AlignmentDirectional.topStart,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: measure + 2 * MinimalChromeMetrics.gutter,
-            ),
-            child: const MinimalInventoryGallery(
-              padding: EdgeInsets.fromLTRB(
-                MinimalChromeMetrics.gutter,
-                0,
-                MinimalChromeMetrics.gutter,
-                MinimalSpacing.s48,
-              ),
-            ),
-          ),
-        ),
-      );
-    }
     return MinimalScaffold(
       topBar: bar,
       body: Align(
@@ -637,10 +595,10 @@ class ExamplePageView extends StatelessWidget {
               if (overview)
                 _Overview(onOpen: onOpen, onOpenApp: onOpenApp ?? (_) {}),
               for (final (i, show) in page.shows.indexed) ...[
-                if (i > 0) const MinimalGap(MinimalSpacing.s48),
+                if (i > 0) const SizedBox.square(dimension: MinimalSpacing.s48),
                 _windowed(show(brightness)),
               ],
-              const MinimalGap(MinimalSpacing.s48),
+              const SizedBox.square(dimension: MinimalSpacing.s48),
             ],
           ),
         ),
@@ -695,26 +653,29 @@ class _Overview extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Semantics(header: true, child: Text('Minimal', style: t.h1)),
-        const MinimalGap(MinimalSpacing.s8),
+        const SizedBox.square(dimension: MinimalSpacing.s8),
         Text(
           'A precise, quiet look for Flutter apps: hairline edges, one accent '
           'and dense controls, on a phone, a tablet and a laptop.',
           style: t.body.c(t.mutedForeground),
         ),
-        const MinimalGap(MinimalSpacing.s20),
+        const SizedBox.square(dimension: MinimalSpacing.s20),
         Wrap(
           spacing: MinimalSpacing.s8,
           runSpacing: MinimalSpacing.s8,
           children: [
-            MinimalButton('Open Ritual', onPressed: () => onOpenApp(0)),
             MinimalButton(
-              'Browse the parts',
+              onPressed: () => onOpenApp(0),
+              child: Text('Open Ritual'),
+            ),
+            MinimalButton(
               variant: MinimalButtonVariant.secondary,
               onPressed: () => onOpen(1),
+              child: Text('Browse the parts'),
             ),
           ],
         ),
-        const MinimalGap(MinimalSpacing.s32),
+        const SizedBox.square(dimension: MinimalSpacing.s32),
         _heading(context, 'Apps'),
         // The bare register: the page is padded already, so the rows keep
         // the column's edges, as the headings, words and buttons do.
@@ -723,15 +684,15 @@ class _Overview extends StatelessWidget {
           children: [
             for (final (i, a) in exampleApps.indexed)
               MinimalListTile(
-                icon: a.icon,
-                title: a.name,
+                icon: Icon(a.icon),
+                title: Text(a.name),
                 below: _about(a.about),
                 chevron: true,
                 onTap: () => onOpenApp(i),
               ),
           ],
         ),
-        const MinimalGap(MinimalSpacing.s40),
+        const SizedBox.square(dimension: MinimalSpacing.s40),
         _heading(context, 'In the package'),
         // Two to a line where the column has the room for two.
         LayoutBuilder(
@@ -750,7 +711,7 @@ class _Overview extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(title, style: t.body.semibold.c(t.foreground)),
-                        const MinimalGap(MinimalSpacing.s2),
+                        const SizedBox.square(dimension: MinimalSpacing.s2),
                         Text(line, style: t.bodySmall.c(t.mutedForeground)),
                       ],
                     ),
@@ -762,21 +723,21 @@ class _Overview extends StatelessWidget {
       ],
     );
     final parts = [
-      const MinimalGap(MinimalSpacing.s40),
+      const SizedBox.square(dimension: MinimalSpacing.s40),
       _heading(context, 'Parts'),
       Text(
         'The bar\'s Customize panel sets the corner radius, density and '
         'colour of every page and app.',
         style: t.bodySmall.c(t.mutedForeground),
       ),
-      const MinimalGap(MinimalSpacing.s8),
+      const SizedBox.square(dimension: MinimalSpacing.s8),
       MinimalListSection(
         gutter: false,
         children: [
           for (final (i, p) in examplePages.indexed.skip(1))
             MinimalListTile(
-              icon: p.icon,
-              title: p.name,
+              icon: Icon(p.icon),
+              title: Text(p.name),
               below: _about(p.about),
               chevron: true,
               onTap: () => onOpen(i),
@@ -799,7 +760,7 @@ class _Overview extends StatelessWidget {
                   children: [pitch, ...parts],
                 ),
               ),
-              const MinimalGap(MinimalSpacing.s48),
+              const SizedBox.square(dimension: MinimalSpacing.s48),
               // Ritual itself, at a phone's size: mark a habit, open one.
               SizedBox(
                 width: 390,
@@ -900,7 +861,7 @@ class Knobs {
   /// The theme these knobs make in [brightness].
   MinimalThemeData theme(Brightness brightness) {
     final base = accent == null
-        ? MinimalThemeData.preset(kitPreset, brightness)
+        ? MinimalThemeData.standard(brightness)
         : MinimalThemeData.from(primary: accent!, brightness: brightness);
     return base.copyWith(
       shapeScheme: MinimalShapes(radius: radius).scheme,
@@ -963,7 +924,7 @@ class _CustomizePanelState extends State<CustomizePanel> {
         _natural(
           3,
           MinimalSlider(
-            label: 'Corner radius',
+            label: Text('Corner radius'),
             value: k.radius,
             min: 0,
             max: 16,
@@ -977,9 +938,9 @@ class _CustomizePanelState extends State<CustomizePanel> {
           child: _choices(
             MinimalSegmentedButton<Density>(
               segments: const [
-                MinimalButtonSegment(Density.platform, 'Platform'),
-                MinimalButtonSegment(Density.compact, 'Compact'),
-                MinimalButtonSegment(Density.standard, 'Standard'),
+                MinimalButtonSegment(Density.platform, Text('Platform')),
+                MinimalButtonSegment(Density.compact, Text('Compact')),
+                MinimalButtonSegment(Density.standard, Text('Standard')),
               ],
               value: k.density,
               semanticLabel: 'Density',
@@ -993,7 +954,7 @@ class _CustomizePanelState extends State<CustomizePanel> {
             children: [
               for (final (name, colour) in _accents)
                 MinimalChip(
-                  name,
+                  Text(name),
                   selected: k.accent == colour,
                   onPressed: () => _set(
                     colour == null
@@ -1009,8 +970,8 @@ class _CustomizePanelState extends State<CustomizePanel> {
           child: _choices(
             MinimalSegmentedButton<TextDirection>(
               segments: const [
-                MinimalButtonSegment(TextDirection.ltr, 'Left to right'),
-                MinimalButtonSegment(TextDirection.rtl, 'Right to left'),
+                MinimalButtonSegment(TextDirection.ltr, Text('Left to right')),
+                MinimalButtonSegment(TextDirection.rtl, Text('Right to left')),
               ],
               value: k.direction,
               semanticLabel: 'Direction',
@@ -1024,10 +985,10 @@ class _CustomizePanelState extends State<CustomizePanel> {
             MinimalSegmentedButton<double>(
               segments: const [
                 // MinimalHost lays text out at most at maxTextScale (200%).
-                MinimalButtonSegment(1.0, '100%'),
-                MinimalButtonSegment(1.3, '130%'),
-                MinimalButtonSegment(1.6, '160%'),
-                MinimalButtonSegment(2.0, '200%'),
+                MinimalButtonSegment(1.0, Text('100%')),
+                MinimalButtonSegment(1.3, Text('130%')),
+                MinimalButtonSegment(1.6, Text('160%')),
+                MinimalButtonSegment(2.0, Text('200%')),
               ],
               value: k.textScale,
               semanticLabel: 'Text size',
@@ -1035,11 +996,11 @@ class _CustomizePanelState extends State<CustomizePanel> {
             ),
           ),
         ),
-        const MinimalGap(MinimalSpacing.s8),
+        const SizedBox.square(dimension: MinimalSpacing.s8),
         MinimalButton(
-          'Reset',
           variant: MinimalButtonVariant.secondary,
           onPressed: k == const Knobs() ? null : () => _set(const Knobs()),
+          child: Text('Reset'),
         ),
       ],
     );
@@ -1070,7 +1031,13 @@ Widget _choices<T>(MinimalSegmentedButton<T> group) => _natural(
       );
       var widest = 0.0;
       for (final segment in group.segments) {
-        measure.text = TextSpan(text: segment.label, style: style);
+        measure.text = TextSpan(
+          text: switch (segment.label) {
+            Text(:final data) => data,
+            _ => null,
+          },
+          style: style,
+        );
         measure.layout();
         if (measure.width > widest) widest = measure.width;
       }

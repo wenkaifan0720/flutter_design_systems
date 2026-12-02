@@ -1,17 +1,19 @@
+import '../helpers/slots.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
-import '../internal/centred_sheet_route.dart';
-import '../internal/kit_paint.dart';
-import '../internal/sheet_header.dart';
-import '../internal/styled.dart';
+import '../glyphs.dart';
+import '../helpers/centred_sheet_route.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/sheet_header.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'button.dart';
@@ -25,7 +27,7 @@ import 'icon_button.dart';
 /// [MinimalSheetAction.cancel] dismisses the sheet.
 ///
 /// ```dart
-/// MinimalSheetAction('Create habit', onPressed: create, isDefaultAction: true)
+/// MinimalSheetAction(Text('Create habit'), onPressed: create, isDefaultAction: true)
 /// ```
 @immutable
 class MinimalSheetAction {
@@ -40,7 +42,7 @@ class MinimalSheetAction {
   /// `Navigator.maybePop` does.
   ///
   /// ```dart
-  /// MinimalSheetAction.cancel('Cancel')
+  /// MinimalSheetAction.cancel(Text('Cancel'))
   /// ```
   const MinimalSheetAction.cancel(this.label)
     : onPressed = null,
@@ -48,7 +50,7 @@ class MinimalSheetAction {
       _dismisses = true;
 
   /// What it says.
-  final String label;
+  final Widget label;
 
   /// What the button performs; null turns it off.
   final VoidCallback? onPressed;
@@ -71,7 +73,7 @@ class MinimalSheetAction {
 /// [MinimalSheetAction.cancel] dismisses the sheet.
 ///
 /// ```dart
-/// MinimalScaffold(topBar: const MinimalAppBar(title: 'New habit'), footer: MinimalSheetFooter(accessory: MinimalSwitch(value: another, onChanged: setAnother, label: 'Create another', showLabel: true), leading: const MinimalSheetAction.cancel('Cancel'), trailing: MinimalSheetAction('Create habit', onPressed: create, isDefaultAction: true)), body: form)
+/// MinimalScaffold(topBar: const MinimalAppBar(title: 'New habit'), footer: MinimalSheetFooter(accessory: MinimalSwitch(value: another, onChanged: setAnother, label: Text('Create another'), showLabel: true), leading: const MinimalSheetAction.cancel(Text('Cancel')), trailing: MinimalSheetAction(Text('Create habit'), onPressed: create, isDefaultAction: true)), body: form)
 /// ```
 class MinimalSheetFooter extends StatelessWidget {
   /// A sheet's footer line.
@@ -96,13 +98,13 @@ class MinimalSheetFooter extends StatelessWidget {
     final leading = this.leading;
     final trailing = this.trailing;
     Widget action(MinimalSheetAction a) => MinimalButton(
-      a.label,
       variant: a.isDefaultAction
           ? MinimalButtonVariant.primary
           : MinimalButtonVariant.secondary,
       onPressed: a._dismisses
           ? () => Navigator.of(context).maybePop()
           : a.onPressed,
+      child: a.label,
     );
     return _footer(
       accessory: accessory,
@@ -169,7 +171,7 @@ class MinimalSheetFooter extends StatelessWidget {
 /// corners only). The header, the actions and the content keep their own.
 ///
 /// ```dart
-/// MinimalBottomSheet(title: 'New habit', subtitle: 'Habits', floating: true, trailing: MinimalSheetAction('Create habit', onPressed: create, isDefaultAction: true), child: form)
+/// MinimalBottomSheet(title: Text('New habit'), subtitle: Text('Habits'), floating: true, trailing: MinimalSheetAction(Text('Create habit'), onPressed: create, isDefaultAction: true), child: form)
 /// ```
 class MinimalBottomSheet extends StatelessWidget {
   /// A sheet card around [child].
@@ -189,11 +191,11 @@ class MinimalBottomSheet extends StatelessWidget {
 
   /// What the sheet is: after a [subtitle] pill, the header's quiet crumb;
   /// alone, in the ink at medium weight.
-  final String? title;
+  final Widget? title;
 
   /// What the sheet acts in (a project, a team), printed as the header's
   /// pill before the title.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// The sheet's content.
   final Widget child;
@@ -224,6 +226,9 @@ class MinimalBottomSheet extends StatelessWidget {
   final Widget? accessory;
 
   /// This card's style, over `components.bottomSheet`.
+  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
+  /// `shadows`.
   final MinimalStyle? style;
 
   /// The card's outline: [style]'s, else `components.bottomSheet`'s, else
@@ -234,7 +239,7 @@ class MinimalBottomSheet extends StatelessWidget {
     required bool floating,
     MinimalStyle? style,
   }) {
-    final so = MinimalStyleOf([style, t.components.bottomSheet], const {});
+    final so = RawStyleOf([style, t.components.bottomSheet], const {});
     // A style's own corners: all four on a floating card, the top two on a
     // drawer, whose foot stands square on the screen's edge.
     final held = so.heldCorners(t, RawCorner.large);
@@ -245,7 +250,7 @@ class MinimalBottomSheet extends StatelessWidget {
             : RawCorners(topStart: held.topStart, topEnd: held.topEnd),
       );
     }
-    final shape = so.shape ?? t.shapes.large;
+    final shape = so.shape ?? so.radiusOutline(t) ?? t.shapes.large;
     return floating ? shape : _topOnly(shape);
   }
 
@@ -257,12 +262,12 @@ class MinimalBottomSheet extends StatelessWidget {
     required bool floating,
     MinimalStyle? style,
   }) {
-    final so = MinimalStyleOf([style, t.components.bottomSheet], const {});
+    final so = RawStyleOf([style, t.components.bottomSheet], const {});
     return minimalFrame(
       shapeOf(t, floating: floating, style: style),
       fill: so.fill ?? t.card,
       side: so.rim(t.border, t.rim),
-      shadows: t.shadowLg,
+      shadows: so.lift(t, t.shadowLg),
     );
   }
 
@@ -279,7 +284,7 @@ class MinimalBottomSheet extends StatelessWidget {
       shapeOf(t, floating: floating, style: style),
       child: MinimalGroundFill(
         fill:
-            MinimalStyleOf([style, t.components.bottomSheet], const {}).fill ??
+            RawStyleOf([style, t.components.bottomSheet], const {}).fill ??
             t.card,
         child: child,
       ),
@@ -307,25 +312,23 @@ class MinimalBottomSheet extends StatelessWidget {
       final RoundedSuperellipseBorder s => s.copyWith(
         borderRadius: top(s.borderRadius),
       ),
+      final RawCornerBorder s => s.copyWith(borderRadius: top(s.borderRadius)),
       _ => shape,
     };
   }
 
   /// The timed motion of a sheet raised on Flutter's own
   /// `ModalBottomSheetRoute` (a kit's own sheet): a hard decelerate up, a
-  /// quick accelerate away — and nothing at all with [MinimalMotion.animate]
-  /// off (and, through [motionOf], under the platform's reduce-motion
-  /// setting). Minimal's own sheets ([showMinimalBottomSheet], [pageRoute],
+  /// quick accelerate away — and, through [motionOf], nothing at all under
+  /// the platform's reduce-motion setting. Minimal's own sheets ([showMinimalBottomSheet], [pageRoute],
   /// [showMinimalActionSheet]) move on ui_core's spring instead
   /// ([MinimalChromeMetrics.sheetStiffness]), settling in about as long.
-  static AnimationStyle get motion => MinimalMotion.animate
-      ? const AnimationStyle(
-          duration: MinimalChromeMetrics.sheetIn,
-          curve: Curves.easeOutCubic,
-          reverseDuration: MinimalChromeMetrics.sheetOut,
-          reverseCurve: Curves.easeInCubic,
-        )
-      : AnimationStyle.noAnimation;
+  static const AnimationStyle motion = AnimationStyle(
+    duration: MinimalChromeMetrics.sheetIn,
+    curve: Curves.easeOutCubic,
+    reverseDuration: MinimalChromeMetrics.sheetOut,
+    reverseCurve: Curves.easeInCubic,
+  );
 
   /// [motion] as the presenting [context] sees it: nothing at all under the
   /// platform's reduce-motion setting too.
@@ -475,12 +478,16 @@ class MinimalBottomSheet extends StatelessWidget {
     final accessory = this.accessory;
     final hasFooter = leading != null || trailing != null || accessory != null;
 
+    final so = RawStyleOf([style, t.components.bottomSheet], const {});
     final body = Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: MinimalChromeMetrics.sheetPad,
-      ),
+      padding:
+          so.paddingIn(context) ??
+          const EdgeInsets.symmetric(horizontal: MinimalChromeMetrics.sheetPad),
       child: child,
     );
+    // A style's `minimumSize`, `fixedSize` and `maximumSize` hold the
+    // card; else it spans what holds it.
+    final box = so.faceBox();
 
     // Bounded (a modal card under its cap), the content takes what the
     // header and footer leave and scrolls inside; composed in a scrolling
@@ -489,13 +496,13 @@ class MinimalBottomSheet extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const MinimalGap(MinimalSpacing.s4),
+        const SizedBox.square(dimension: MinimalSpacing.s4),
         MinimalSheetHeader(
           title: title,
           scope: subtitle,
           close: closable
               ? MinimalIconButton(
-                  LucideIcons.x,
+                  const MinimalGlyph(RawGlyph.close),
                   semanticLabel: MinimalLocalizations.of(context).close,
                   variant: MinimalIconButtonVariant.ghost,
                   onPressed: () => Navigator.of(context).maybePop(),
@@ -522,7 +529,7 @@ class MinimalBottomSheet extends StatelessWidget {
             ),
           )
         else
-          const MinimalGap(MinimalChromeMetrics.sheetPad),
+          const SizedBox.square(dimension: MinimalChromeMetrics.sheetPad),
       ],
     );
 
@@ -533,6 +540,7 @@ class MinimalBottomSheet extends StatelessWidget {
       type: MaterialType.transparency,
       child: Container(
         width: double.infinity,
+        constraints: box == const BoxConstraints() ? null : box,
         decoration: card(t, floating: floating, style: style),
         child: SafeArea(
           top: false,
@@ -550,8 +558,10 @@ class MinimalBottomSheet extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
+      )
       ..add(FlagProperty('safe', value: safe, ifTrue: 'safe'))
       ..add(FlagProperty('floating', value: floating, ifTrue: 'floating'))
       ..add(
@@ -595,12 +605,12 @@ class MinimalBottomSheet extends StatelessWidget {
 /// is ui_core's ([RawBottomSheetRoute]); Minimal paints the card.
 ///
 /// ```dart
-/// await showMinimalBottomSheet<void>(context, title: 'New habit', subtitle: 'Habits', trailing: MinimalSheetAction('Create habit', onPressed: create, isDefaultAction: true), builder: (context) => form);
+/// await showMinimalBottomSheet<void>(context, title: const Text('New habit'), subtitle: const Text('Habits'), trailing: MinimalSheetAction(const Text('Create habit'), onPressed: create, isDefaultAction: true), builder: (context) => form);
 /// ```
 Future<T?> showMinimalBottomSheet<T>(
   BuildContext context, {
-  String? title,
-  String? subtitle,
+  Widget? title,
+  Widget? subtitle,
   required WidgetBuilder builder,
   bool floating = true,
   MinimalSheetAction? leading,
@@ -618,7 +628,7 @@ Future<T?> showMinimalBottomSheet<T>(
     RawBottomSheetRoute<T>(
       barrierColor: t.overlay,
       barrierLabel: MinimalLocalizations.of(context).dismiss,
-      semanticLabel: title,
+      semanticLabel: minimalSlotText(title),
       dampingRatio: MinimalChromeMetrics.routeDamping,
       stiffness: MinimalChromeMetrics.sheetStiffness,
       // The cap applies to the card inside its bottom gap, exactly as

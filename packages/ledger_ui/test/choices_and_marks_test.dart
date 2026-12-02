@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ledger_ui/ledger_parts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 // --- The frame (display_test.dart) -------------------------------------------
@@ -21,7 +21,8 @@ const Key _frame = ValueKey<String>('frame');
 
 Widget _host(Widget child, Brightness brightness) => MaterialApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, page) => LedgerHost(brightness: brightness, child: page!),
+  builder: (context, page) =>
+      LedgerHost(currency: 'USD', brightness: brightness, child: page!),
   home: Builder(
     builder: (context) => SingleChildScrollView(
       padding: EdgeInsets.symmetric(
@@ -191,7 +192,7 @@ void main() {
         t,
         _atStart(
           const LedgerGlyph(
-            LucideIcons.utensils,
+            Icon(LucideIcons.utensils),
             tone: LedgerGlyphTone.selected,
             size: LedgerGlyphSize.pick,
           ),
@@ -206,7 +207,10 @@ void main() {
           final box = d.decoration as BoxDecoration;
           expect(box.color, theme.accentSubtle);
           expect((box.border! as Border).top.color, theme.accent);
-          expect(t.widget<Icon>(find.byType(Icon)).color, theme.accent);
+          expect(
+            IconTheme.of(t.element(find.byType(Icon))).color,
+            theme.accent,
+          );
           expect(t.getSize(find.byType(LedgerGlyph)), const Size(36, 36));
         },
       );
@@ -256,23 +260,24 @@ void main() {
       await _everywhere(
         t,
         _atStart(
-          LedgerMenu(
-            head: 'Spent by month',
+          LedgerMenu<String>(
+            head: const Text('Spent by month'),
             semanticLabel: 'Months',
+            value: _months.first.$1,
+            onChanged: (month) => picked = month,
             items: [
               for (final (i, m) in _months.indexed)
                 LedgerMenuItem(
-                  m.$1,
+                  value: m.$1,
+                  label: m.$1,
                   amount: m.$2,
-                  selected: i == 0,
-                  onTap: () => picked = m.$1,
                   key: i == 0 ? const ValueKey('keep-month') : null,
                 ),
             ],
           ),
         ),
         (wide, theme) {
-          expect(t.getSize(find.byType(LedgerMenu)).width, 300);
+          expect(t.getSize(find.byType(LedgerMenu<String>)).width, 300);
           expect(find.text('SPENT BY MONTH'), findsOneWidget);
           final item = find.ancestor(
             of: find.text('September 2026'),
@@ -305,7 +310,9 @@ void main() {
         t,
         LedgerSuggestion(
           amount: 275,
-          text: 'Your September and October average, rounded to \$5.',
+          text: const Text(
+            'Your September and October average, rounded to \$5.',
+          ),
           onTap: () => used++,
         ),
         (wide, theme) {
@@ -324,56 +331,6 @@ void main() {
       expect(used, 1);
     });
 
-    testWidgets('category tiles: two to a line, 8 apart, over in vermilion', (
-      t,
-    ) async {
-      await _everywhere(
-        t,
-        LedgerCategoryTiles(
-          tiles: [
-            // Four, so no tile stands alone on its line (`ledgerPerLine`
-            // sets three one to a line on a phone).
-            for (final c in [
-              ..._categories,
-              (LucideIcons.bus, 'Transport', 96.0, 120.0),
-            ])
-              LedgerCategoryTile(
-                icon: c.$1,
-                name: c.$2,
-                spent: c.$3,
-                overBudget: c.$3 > c.$4,
-                onTap: () {},
-              ),
-          ],
-        ),
-        (wide, theme) {
-          final tiles = find.byType(LedgerCategoryTile);
-          final a = t.getRect(tiles.at(0)), b = t.getRect(tiles.at(1));
-          expect(b.left - a.right, 8);
-          expect(a.height, b.height);
-          final c = t.getRect(tiles.at(2));
-          if (c.top > a.top) {
-            expect(c.top - a.bottom, 8);
-          } else {
-            expect(c.left - b.right, 8);
-          }
-          expect(
-            t.getSize(
-              find.descendant(
-                of: tiles.first,
-                matching: find.byType(LedgerGlyph),
-              ),
-            ),
-            const Size(32, 32),
-          );
-          final rent = t.getRect(find.byType(LedgerGlyph).first);
-          // `.cat-tile`: 14 inside its 1 px rule.
-          expect(rent.left - a.left, 15);
-          expect(_node(t, r'Dining out, $286.40'), isSemantics(isLink: true));
-        },
-      );
-    });
-
     testWidgets('an option: its glyph, its name, the chosen one checked', (
       t,
     ) async {
@@ -384,8 +341,8 @@ void main() {
           children: [
             for (final c in _categories)
               LedgerOption(
-                icon: c.$1,
-                label: c.$2,
+                icon: Icon(c.$1),
+                label: Text(c.$2),
                 selected: c.$2 == 'Dining out',
                 onTap: () => chosen = c.$2,
               ),
@@ -404,49 +361,6 @@ void main() {
       expect(chosen, 'Groceries');
     });
 
-    testWidgets('the category mini: line, gauge 10 under, sub 6 under', (
-      t,
-    ) async {
-      await _everywhere(
-        t,
-        Column(
-          children: [
-            LedgerCategoryMini(
-              name: 'Dining out',
-              spent: 286.4,
-              budget: 250,
-              pace: 28 / 31,
-              subtitle: r'Budget $250',
-              trailingSubtitle: r'Over by $36.40',
-              onTap: () {},
-            ),
-            const LedgerCategoryMini(
-              name: 'Groceries',
-              spent: 389.12,
-              subtitle: 'Spent in September',
-            ),
-          ],
-        ),
-        (wide, theme) {
-          expect(find.byType(LedgerGauge), findsOneWidget);
-          final gauge = t.getRect(find.byType(LedgerGauge));
-          final line = t.getRect(find.byType(LedgerLeaderLine).first);
-          expect(gauge.top - line.bottom, 10);
-          expect(
-            t.getRect(find.text(r'Budget $250')).top - gauge.bottom,
-            closeTo(6, .01),
-          );
-          expect(
-            t.widget<Text>(find.text(r'Over by $36.40')).style?.color,
-            theme.over,
-          );
-          // One shape at every width: the gauge under the line.
-          expect(gauge.left, line.left);
-          expect(_node(t, RegExp('^Dining out')), isSemantics(isLink: true));
-        },
-      );
-    });
-
     testWidgets('the icon picker: five 48 rounds to a line, spread on a phone, '
         'packed from 600, the chosen ringed', (t) async {
       var picked = -1;
@@ -463,8 +377,9 @@ void main() {
         t,
         LedgerIconPicker(
           choices: icons,
-          selectedIndex: 0,
-          onSelected: (i) => picked = i,
+          value: LucideIcons.plane,
+          onChanged: (glyph) =>
+              picked = icons.indexWhere((c) => c.icon == glyph),
         ),
         (wide, theme) {
           final plane = t.getRect(find.byIcon(LucideIcons.plane));
@@ -484,7 +399,14 @@ void main() {
             // end.
             expect(car.center.dx, closeTo(picker.right - 24, .01));
           }
-          expect(_node(t, 'Icon: plane'), isSemantics(isSelected: true));
+          expect(
+            _node(t, 'Icon: plane'),
+            isSemantics(
+              hasCheckedState: true,
+              isChecked: true,
+              isInMutuallyExclusiveGroup: true,
+            ),
+          );
           expect(find.bySemanticsLabel('Icon: graduation cap'), findsOne);
           expect(_spoken(t), contains('Icon'));
         },
@@ -506,7 +428,12 @@ void main() {
               (LucideIcons.piggyBank, 'Add to goal', 'Lisbon is behind'),
               (LucideIcons.split, 'Split', 'Share a purchase'),
             ])
-              LedgerWay(icon: w.$1, title: w.$2, text: w.$3, onTap: () {}),
+              LedgerWay(
+                icon: Icon(w.$1),
+                title: w.$2,
+                text: w.$3,
+                onTap: () {},
+              ),
           ],
         ),
         (wide, theme) {
@@ -542,15 +469,15 @@ void main() {
           children: [
             LedgerAllocationRow(
               tone: LedgerStackTone.ink,
-              name: 'Stocks',
+              name: Text('Stocks'),
               amount: 39432.6,
-              share: '80.6%',
+              share: Text('80.6%'),
             ),
             LedgerAllocationRow(
               tone: LedgerStackTone.pale,
-              name: 'Cash',
+              name: Text('Cash'),
               amount: 2152,
-              share: '4.4%',
+              share: Text('4.4%'),
             ),
           ],
         ),
@@ -575,69 +502,18 @@ void main() {
       );
     });
 
-    testWidgets('a holding: two lines on a phone, one row of columns wide', (
-      t,
-    ) async {
-      await _everywhere(
-        t,
-        const LedgerHoldings(
-          rows: [
-            LedgerHoldingRow(
-              name: 'Wren Total Market',
-              symbol: 'WTMX',
-              kind: 'Stocks',
-              shares: '182.4 shares',
-              value: 26410.2,
-              today: 262.1,
-            ),
-            LedgerHoldingRow(
-              name: 'Cash',
-              symbol: 'CASH',
-              kind: 'Cash',
-              shares: 'Settled cash',
-              value: 2152,
-              today: 0,
-            ),
-          ],
-        ),
-        (wide, theme) {
-          final row = t.getRect(find.byType(LedgerHoldingRow).first);
-          // The live `.holding` at 390: 14, the title's 20, the sub's
-          // 21.75, 14 (its rule outside it): 69.75; here the sub's line is
-          // the whole 22, so 70.
-          expect(row.height, closeTo(wide ? 64 : 70, .01));
-          expect(find.text('FUND'), wide ? findsOneWidget : findsNothing);
-          expect(find.text('Stocks'), wide ? findsOneWidget : findsNothing);
-          final today = find.bySemanticsLabel(RegExp(r'\+\$262\.10 today'));
-          expect(today, findsOneWidget);
-          final todayText = find.descendant(
-            of: find.byType(LedgerHoldingRow).first,
-            matching: find.byWidgetPredicate(
-              (w) => w is RichText && w.text.toPlainText() == r'+$262.10',
-            ),
-          );
-          // Text.rich wraps its span in the ambient style: read its own.
-          final outer = t.widget<RichText>(todayText).text as TextSpan;
-          final style = outer.children!.first.style;
-          // `.holding .h-today .amt { font-size: 12px }`, green as it rose.
-          expect(style?.fontSize, 12);
-          expect(style?.color, theme.moneyIn);
-        },
-      );
-    });
-
     testWidgets('two acts share the row, 12 apart', (t) async {
       final row = LedgerButtonRow(
         children: [
           LedgerButton.filled(
-            'Back to Home',
-            icon: LucideIcons.house,
+            const Text('Back to Home'),
+            icon: const Icon(LucideIcons.house),
             expand: true,
             onPressed: () {},
           ),
           LedgerButton(
-            'View transfer',
-            icon: LucideIcons.receipt,
+            const Text('View transfer'),
+            icon: const Icon(LucideIcons.receipt),
             expand: true,
             onPressed: () {},
           ),
@@ -658,54 +534,6 @@ void main() {
         expect(b.left - a.right, 12);
         expect(a.width, b.width);
       }
-    });
-
-    testWidgets('the member card: band, head, inked disc, seal, name, rule', (
-      t,
-    ) async {
-      await _everywhere(
-        t,
-        const LedgerMemberCard(
-          kind: 'Wren · Account holder',
-          since: 'Since Mar 2023',
-          name: 'Maren Holt',
-          initials: 'MH',
-          subtitle: 'Member since March 2023',
-          seal: LedgerSeal(kicker: 'Wren', value: 'Member', foot: 'Since 2023'),
-          details: [
-            LedgerKeyValue('Email', 'maren.holt@example.com'),
-            LedgerKeyValue('Phone', '(•••) •••-4410'),
-          ],
-        ),
-        (wide, theme) {
-          expect(find.byType(LedgerSlipBand), findsOneWidget);
-          expect(find.text('WREN · ACCOUNT HOLDER'), findsOneWidget);
-          expect(
-            t.getSize(find.byType(LedgerMonogram)),
-            Size.square(wide ? 84 : 72),
-          );
-          expect(
-            t.getSize(find.byType(LedgerSeal)),
-            Size.square(wide ? 112 : 96),
-          );
-          final name = t.getRect(find.text('Maren Holt'));
-          final disc = t.getRect(find.byType(LedgerMonogram));
-          if (wide) {
-            // "mg id seal": the name 22 after the disc.
-            expect(name.left - disc.right, 22);
-          } else {
-            // "mg . seal" over "id id id".
-            expect(name.left, disc.left);
-            expect(name.top, greaterThan(disc.bottom));
-          }
-          expect(
-            t.widget<Text>(find.text('Maren Holt')).style?.fontSize,
-            wide ? 44 : 40,
-          );
-          expect(_node(t, 'Maren Holt'), isSemantics(isHeader: true));
-          expect(find.text('maren.holt@example.com'), findsOneWidget);
-        },
-      );
     });
   });
 }

@@ -6,6 +6,7 @@
 library;
 
 import 'dart:math' as math;
+import 'dart:ui' as ui show Gradient;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
@@ -13,7 +14,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/sprites.dart';
+import 'shared/sprites.dart';
 import 'theme.dart';
 
 /// One piece of clay: its [color], its corner [radius], how far it stands
@@ -45,6 +46,9 @@ class ClayFace with Diagnosticable {
     this.lightOpacity = 0.8,
     this.shadeOpacity = 0.3,
     this.shadowOpacity = 0.32,
+    this.shape,
+    this.side,
+    this.shadows,
   });
 
   /// A raised volume of [color] (neutral clay when null).
@@ -152,6 +156,30 @@ class ClayFace with Diagnosticable {
   /// How strong its drop shadow is, 0 to 1.
   final double shadowOpacity;
 
+  /// Its outline, when not Clay's own corner of [radius]: any
+  /// [OutlinedBorder], its light, shade and shadow following it. Corners
+  /// that differ one to another take a [RoundedSuperellipseBorder], the
+  /// continuous corner Clay's own is drawn with. Null, the default: Clay's
+  /// own corner.
+  ///
+  /// ```dart
+  /// face.copyWith(shape: const RoundedSuperellipseBorder(borderRadius: BorderRadiusDirectional.only(topStart: Radius.circular(24), bottomEnd: Radius.circular(24))))
+  /// ```
+  final OutlinedBorder? shape;
+
+  /// The line round it, inside its edge; null, the theme's
+  /// ([ClayThemeData.edge], none by Clay's design).
+  final BorderSide? side;
+
+  /// Shadows of an app's own, cast along the outline in place of the clay's
+  /// drop shadow (its light and shade inside stay); null, the default: the
+  /// clay's own, in its shade.
+  ///
+  /// ```dart
+  /// face.copyWith(shadows: const [BoxShadow(color: Color(0x33000000), offset: Offset(0, 6), blurRadius: 12)])
+  /// ```
+  final List<BoxShadow>? shadows;
+
   /// How far, in logical pixels, a press or a lift moves the face: a press
   /// sinks it 1.5 into the ground, whatever lifted it first.
   double get travel =>
@@ -172,6 +200,9 @@ class ClayFace with Diagnosticable {
     double? lightOpacity,
     double? shadeOpacity,
     double? shadowOpacity,
+    OutlinedBorder? shape,
+    BorderSide? side,
+    List<BoxShadow>? shadows,
   }) => ClayFace(
     color: color ?? this.color,
     shade: shade ?? this.shade,
@@ -186,6 +217,9 @@ class ClayFace with Diagnosticable {
     lightOpacity: lightOpacity ?? this.lightOpacity,
     shadeOpacity: shadeOpacity ?? this.shadeOpacity,
     shadowOpacity: shadowOpacity ?? this.shadowOpacity,
+    shape: shape ?? this.shape,
+    side: side ?? this.side,
+    shadows: shadows ?? this.shadows,
   );
 
   /// This face moulded in [color] instead, its shade following ([colors]
@@ -216,7 +250,33 @@ class ClayFace with Diagnosticable {
       lightOpacity: l(a.lightOpacity, b.lightOpacity),
       shadeOpacity: l(a.shadeOpacity, b.shadeOpacity),
       shadowOpacity: l(a.shadowOpacity, b.shadowOpacity),
+      shape: _lerpShape(a, b, t),
+      side: a.side == null && b.side == null
+          ? null
+          : BorderSide.lerp(
+              a.side ?? BorderSide.none,
+              b.side ?? BorderSide.none,
+              t,
+            ),
+      shadows: a.shadows == null && b.shadows == null
+          ? null
+          : BoxShadow.lerpList(a.shadows, b.shadows, t),
     );
+  }
+
+  // Between two outlines; Clay's own corner of a radius is a continuous
+  // corner of it on the way.
+  static OutlinedBorder? _lerpShape(ClayFace a, ClayFace b, double t) {
+    if (a.shape == null && b.shape == null) return null;
+    if (t == 0) return a.shape;
+    if (t == 1) return b.shape;
+    OutlinedBorder own(ClayFace f) =>
+        f.shape ??
+        RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(f.radius),
+        );
+    final between = ShapeBorder.lerp(own(a), own(b), t);
+    return between is OutlinedBorder ? between : (t < 0.5 ? a.shape : b.shape);
   }
 
   @override
@@ -234,7 +294,10 @@ class ClayFace with Diagnosticable {
       other.focusInset == focusInset &&
       other.lightOpacity == lightOpacity &&
       other.shadeOpacity == shadeOpacity &&
-      other.shadowOpacity == shadowOpacity;
+      other.shadowOpacity == shadowOpacity &&
+      other.shape == shape &&
+      other.side == side &&
+      listEquals(other.shadows, shadows);
 
   @override
   int get hashCode => Object.hash(
@@ -251,19 +314,27 @@ class ClayFace with Diagnosticable {
     lightOpacity,
     shadeOpacity,
     shadowOpacity,
+    shape,
+    side,
+    shadows == null ? null : Object.hashAll(shadows!),
   );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(IterableProperty<BoxShadow>('shadows', shadows, defaultValue: null))
       ..add(ColorProperty('color', color))
       ..add(ColorProperty('shade', shade))
       ..add(DoubleProperty('radius', radius))
       ..add(DoubleProperty('elevation', elevation))
       ..add(DoubleProperty('press', press, defaultValue: 0.0))
       ..add(DoubleProperty('lift', lift, defaultValue: 0.0))
-      ..add(DoubleProperty('focus', focus, defaultValue: 0.0));
+      ..add(DoubleProperty('focus', focus, defaultValue: 0.0))
+      ..add(
+        DiagnosticsProperty<OutlinedBorder>('shape', shape, defaultValue: null),
+      )
+      ..add(DiagnosticsProperty<BorderSide>('side', side, defaultValue: null));
   }
 }
 
@@ -298,8 +369,8 @@ double clayRadiusOf(OutlinedBorder? shape, double fallback) {
 /// The clay a chosen part is moulded in when it is not the screen's one
 /// action (a chip turned on, a toggle held on): by day the clay warmed toward
 /// the accent; by night the clay lifted toward the light, barely warm (a
-/// night accent mixed in turns maroon, which reads as an error), 2:1 from the
-/// clay beside it. The ink stands at least 6:1 on it, by day and by night.
+/// night accent mixed in turns maroon, which reads as an error), apart from
+/// the clay beside it, with the ink reading on it, by day and by night.
 ///
 /// ```dart
 /// clayChosenFill(ClayTheme.of(context).colors)
@@ -312,16 +383,27 @@ Color clayChosenFill(ClayColors colors) => colors.brightness == Brightness.dark
       )!
     : Color.lerp(colors.clay, colors.accent, 0.24)!;
 
-/// The rim a focused part of [fill] takes: the look's focus colour, or the
-/// ink where the focus colour would not stand 3:1 from the fill.
+/// Whether [fill] is one of the palette's strong colours (the accent, the
+/// danger, the success, the inverse), or by night the pale ball a slider and
+/// a switch roll, on which the focus colour, itself strong and by night as
+/// pale, would sink: a part of such a fill takes its words' ink as its rim.
+bool _strongFill(ClayColors colors, Color fill) =>
+    fill == colors.accent ||
+    fill == colors.danger ||
+    fill == colors.success ||
+    fill == colors.inverse ||
+    (colors.brightness == Brightness.dark && fill == colors.knob);
+
+/// The rim a focused part of [fill] takes: the look's focus colour, or on a
+/// strong fill the fill's own ink.
 Color _rimFor(ClayColors colors, Color fill) =>
-    clayContrast(colors.focus, fill) >= 3 ? colors.focus : colors.onColor(fill);
+    _strongFill(colors, fill) ? colors.onColor(fill) : colors.focus;
 
 /// How far inside the edge of a part of [fill] its rim runs: 3 px where the
 /// rim is the fill's ink (beside a dark night ground a dark rim at the edge
 /// would read as the edge itself), else 1.
 double _rimInset(ClayColors colors, Color fill) =>
-    clayContrast(colors.focus, fill) >= 3 ? 1 : 3;
+    _strongFill(colors, fill) ? 3 : 1;
 
 /// A volume of clay drawn as [face], holding [child] on its face. Its shadow
 /// and light are painted from cached masks, so a scroll or a press never
@@ -350,10 +432,19 @@ class ClaySurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = ClayTheme.maybeOf(context);
+    // How the theme cuts a corner; Clay's own is continuous.
+    final corners =
+        theme?.shapeScheme.corners.style ?? RawCornerStyle.continuous;
     Widget? content = child;
     if (content != null && clipBehavior != Clip.none) {
       content = ClipPath(
-        clipper: _ShapeClip(face.radius),
+        clipper: _ShapeClip(
+          face.radius,
+          face.shape,
+          Directionality.maybeOf(context),
+          corners,
+        ),
         clipBehavior: clipBehavior,
         child: content,
       );
@@ -361,23 +452,46 @@ class ClaySurface extends StatelessWidget {
     // The theme's depth deepens or flattens the relief: its shadow, its
     // light and shade, and how far a press sinks. It moves in sixteenths,
     // so a theme change on its way across reuses the cached masks.
-    final depth =
-        ((ClayTheme.maybeOf(context)?.shapeScheme.depth ?? 1) * 16)
-            .roundToDouble() /
-        16;
-    final travel = face.travel * depth;
+    final depth = ((theme?.shapeScheme.depth ?? 1) * 16).roundToDouble() / 16;
+    final press = theme?.press ?? ClayPress.sink;
+    final sinks = press == ClayPress.sink;
+    // Only a sinking press moves the part down; a lift moves it up whatever.
+    final travel =
+        (sinks ? face.travel : face.copyWith(press: 0).travel) * depth;
     if (content != null && travel != 0) {
       content = Transform.translate(offset: Offset(0, travel), child: content);
     }
-    return _ClayPaint(
+    final direction = Directionality.maybeOf(context);
+    final lit = _litFrom(
+      theme?.light ?? ClayLight.topStart,
+      direction ?? TextDirection.ltr,
+    );
+    Widget painted = _ClayPaint(
       painter: _ClayPainter(
         face: face,
         depth: depth,
-        mirrored: Directionality.maybeOf(context) == TextDirection.rtl,
+        travel: travel,
+        mirrored: lit.mirrored,
+        lean: lit.lean,
+        textDirection: direction,
+        press: press,
+        relief: theme?.relief ?? ClayRelief.standard,
+        sheen: theme?.sheen ?? ClaySheen.satin,
+        shadow: (theme?.shadowTint ?? ClayShadowTint.ofFill).of(face.shade),
+        edge: theme?.edge ?? BorderSide.none,
+        corners: corners,
         pixelRatio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 2,
       ),
       child: content,
     );
+    if (press == ClayPress.squash && face.elevation > 0 && face.press > 0) {
+      // A squash: the part shrinks a little where it stands.
+      painted = Transform.scale(
+        scale: 1 - 0.04 * face.press.clamp(0.0, 1.0),
+        child: painted,
+      );
+    }
+    return painted;
   }
 
   @override
@@ -414,19 +528,139 @@ class _RenderClayPaint extends RenderCustomPaint {
 }
 
 class _ShapeClip extends CustomClipper<Path> {
-  const _ShapeClip(this.radius);
+  const _ShapeClip(this.radius, this.shape, this.textDirection, this.corners);
 
   final double radius;
+  final OutlinedBorder? shape;
+  final TextDirection? textDirection;
+  final RawCornerStyle corners;
 
   @override
   Path getClip(Size size) {
+    final box = Offset.zero & size;
+    if (shape ?? clayStyleOutline(corners, radius, size) case final shape?) {
+      return shape.getOuterPath(box, textDirection: textDirection);
+    }
     final path = Path();
-    clayAddShape(path, Offset.zero & size, radius);
+    clayAddShape(path, box, radius);
     return path;
   }
 
   @override
-  bool shouldReclip(_ShapeClip old) => old.radius != radius;
+  bool shouldReclip(_ShapeClip old) =>
+      old.radius != radius ||
+      old.shape != shape ||
+      old.textDirection != textDirection ||
+      old.corners != corners;
+}
+
+/// The outline the theme's corner [style] cuts a face with corners of
+/// [radius] to, on a box of [size]: null for Clay's own continuous corner,
+/// and for a face round end to end (its radius half its shorter side or
+/// more), which stays a stadium or a circle whatever the style.
+///
+/// ```dart
+/// clayStyleOutline(RawCornerStyle.bevel, 12, const Size(120, 40))
+/// ```
+OutlinedBorder? clayStyleOutline(
+  RawCornerStyle style,
+  double radius,
+  Size size,
+) {
+  final r = math.max(0.0, radius);
+  if (style == RawCornerStyle.continuous || clayIsRound(size, r)) return null;
+  return RawCornerBorder(
+    style: style,
+    borderRadius: BorderRadius.all(Radius.circular(r)),
+  );
+}
+
+/// [child] cut to the outline of a face with corners of [radius] (or to
+/// [shape], when a style gives the face one), in the theme's corner style
+/// as [ClaySurface] draws it: rows that stand to a slab's edge, or what
+/// sits in a well, keep to its corners however an app cuts them.
+///
+/// ```dart
+/// ClayCornerClip(radius: 20, child: Image.asset('cover.png'))
+/// ```
+class ClayCornerClip extends StatelessWidget {
+  /// [child] cut to corners of [radius], or to [shape].
+  const ClayCornerClip({
+    super.key,
+    required this.radius,
+    this.shape,
+    required this.child,
+  });
+
+  /// The corner radius of the outline.
+  final double radius;
+
+  /// The outline a style gives the face, when it isn't a corner of
+  /// [radius].
+  final OutlinedBorder? shape;
+
+  /// What is cut.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final corners =
+        ClayTheme.maybeOf(context)?.shapeScheme.corners.style ??
+        RawCornerStyle.continuous;
+    if (shape == null && corners == RawCornerStyle.continuous) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(math.max(0, radius)),
+        child: child,
+      );
+    }
+    return ClipPath(
+      clipper: _ShapeClip(
+        math.max(0, radius),
+        shape,
+        Directionality.maybeOf(context),
+        corners,
+      ),
+      child: child,
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('radius', radius))
+      ..add(
+        DiagnosticsProperty<OutlinedBorder>('shape', shape, defaultValue: null),
+      );
+  }
+}
+
+/// Light from [light], seen from the start side in [direction]: whether the
+/// masks mirror (light from the end side) and which way the inner bands and
+/// the glaze are cast (`lean`, a share of their offset on each axis).
+///
+/// The angle is taken in whole degrees, so a light swinging across reuses
+/// its masks. The bands are cast about 1.4 offsets: one on each axis from a
+/// corner, 1.4 straight down from the top.
+({bool mirrored, Offset lean}) _litFrom(
+  ClayLight light,
+  TextDirection direction,
+) {
+  final at = light.direction.resolve(direction);
+  // A light straight above (or at the centre) mirrors with the text, as
+  // Clay's own did; it draws the same either way.
+  final mirrored = at.x > 0 || (at.x == 0 && direction == TextDirection.rtl);
+  final degrees = at.x == 0 && at.y == 0
+      ? 0.0
+      : (math.atan2(at.x.abs(), -at.y) * 180 / math.pi).roundToDouble();
+  final angle = degrees * math.pi / 180;
+  final turn = math.sin(2 * angle);
+  final reach = 1.4 + (math.sqrt2 - 1.4) * turn * turn;
+  double snap(double v) => (v * 1e9).roundToDouble() / 1e9;
+  return (
+    mirrored: mirrored,
+    lean: Offset(snap(math.sin(angle) * reach), snap(math.cos(angle) * reach)),
+  );
 }
 
 /// The size scale of a part's shading: a small part casts a smaller, tighter
@@ -440,7 +674,16 @@ class _ClayPainter extends CustomPainter {
   _ClayPainter({
     required this.face,
     required this.depth,
+    required this.travel,
     required this.mirrored,
+    required this.lean,
+    required this.textDirection,
+    required this.press,
+    required this.relief,
+    required this.sheen,
+    required this.shadow,
+    required this.edge,
+    required this.corners,
     required this.pixelRatio,
   });
 
@@ -448,7 +691,27 @@ class _ClayPainter extends CustomPainter {
 
   // The theme's relief, 1 by Clay's design.
   final double depth;
+
+  // How far the face has moved down (a press) or up (a lift).
+  final double travel;
+  // The light from the end side: the masks mirror.
   final bool mirrored;
+
+  // Which way the inner light and shade are cast, as a share of their
+  // offset on each axis (from the start side).
+  final Offset lean;
+
+  final TextDirection? textDirection;
+  final ClayPress press;
+  final ClayRelief relief;
+  final ClaySheen sheen;
+
+  // The drop shadow's colour (the theme's shadow tint of the face's shade).
+  final Color shadow;
+  final BorderSide edge;
+
+  // How the theme cuts a corner the face doesn't outline itself.
+  final RawCornerStyle corners;
   final double pixelRatio;
 
   // A shadow at each whole level: (how far down, how soft, how strong).
@@ -469,13 +732,38 @@ class _ClayPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final f = face;
     final whole = Offset.zero & size;
+    final soft = relief.softness;
     final k = _scaleFor(size) * depth;
-    final rect = whole.translate(0, f.travel * depth);
+    final rect = whole.translate(0, travel);
     final radius = math.min(f.radius, math.min(size.width, size.height) / 2);
+    final pressed = f.press.clamp(0.0, 1.0);
+    final sinks = press == ClayPress.sink;
     // A press sinks the part into the ground: its shadow tightens and fades,
-    // and is gone once it is all the way in.
-    final sunk = f.press.clamp(0.0, 1.0);
-    if (f.elevation > 0 && f.shadowOpacity > 0 && sunk < 1) {
+    // and is gone once it is all the way in. A squash only tightens it.
+    final sunk = sinks
+        ? pressed
+        : (press == ClayPress.squash ? pressed * 0.5 : 0.0);
+    // A sinking part's light and shade go as it sinks.
+    final fade = sinks ? pressed : 0.0;
+    final matte = sheen.kind == ClaySheenKind.matte;
+    // An outline of the app's own; its line is drawn below, as the theme's.
+    final outline = (f.shape ?? clayStyleOutline(corners, radius, size))
+        ?.copyWith(side: BorderSide.none);
+    if (f.shadows case final own?) {
+      // The app's own shadows, along the outline, as given.
+      for (final s in own) {
+        final box = whole.shift(s.offset).inflate(s.spreadRadius);
+        final paint = s.toPaint();
+        if (outline != null) {
+          canvas.drawPath(
+            outline.getOuterPath(box, textDirection: textDirection),
+            paint,
+          );
+        } else {
+          clayDrawShape(canvas, box, radius + s.spreadRadius, paint);
+        }
+      }
+    } else if (f.elevation > 0 && f.shadowOpacity > 0 && sunk < 1) {
       // The shadow between its two nearest levels, cross-faded: a press
       // tightens it smoothly from two cached masks.
       final e =
@@ -487,7 +775,7 @@ class _ClayPainter extends CustomPainter {
         if (weight <= 0.001) continue;
         final (down, blur, strength) = _level(
           level,
-          k,
+          k * soft,
           math.min(size.width, size.height),
         );
         clayPaintSprite(
@@ -497,46 +785,79 @@ class _ClayPainter extends CustomPainter {
           radius: radius,
           blur: blur,
           offset: down,
-          color: f.shade.withValues(
-            alpha: f.shade.a * f.shadowOpacity * strength * weight * (1 - sunk),
+          color: shadow.withValues(
+            alpha:
+                shadow.a *
+                f.shadowOpacity *
+                relief.shadow *
+                strength *
+                weight *
+                (1 - sunk),
           ),
           pixelRatio: pixelRatio,
+          shape: outline,
+          textDirection: textDirection,
         );
       }
     }
-    clayDrawShape(canvas, rect, radius, Paint()..color = f.color);
+    if (outline == null) {
+      clayDrawShape(canvas, rect, radius, Paint()..color = f.color);
+    } else {
+      canvas.drawPath(
+        outline.getOuterPath(rect, textDirection: textDirection),
+        Paint()
+          ..color = f.color
+          ..isAntiAlias = true,
+      );
+    }
     final inner =
         (math.min(size.width, size.height) * 0.09).clamp(2.0, 8.0) * depth;
     final raised = f.elevation >= 0;
     // A raised part's light and shade go as it sinks; the dent's come up
-    // below.
-    final lightAlpha = f.lightOpacity * (raised ? 1 - sunk : 1) * f.light.a;
-    final shadeAlpha = f.shadeOpacity * (raised ? 1 - sunk : 1) * f.shade.a;
+    // below. A matte face's light spreads wide and dim.
+    final lightAlpha =
+        f.lightOpacity *
+        (raised ? 1 - fade : 1) *
+        f.light.a *
+        relief.light *
+        (matte ? 0.35 : 1);
+    final shadeAlpha =
+        f.shadeOpacity * (raised ? 1 - fade : 1) * f.shade.a * relief.shade;
     canvas.save();
-    clayClipShape(canvas, rect, radius);
+    if (outline == null) {
+      clayClipShape(canvas, rect, radius);
+    } else {
+      canvas.clipPath(outline.getOuterPath(rect, textDirection: textDirection));
+    }
     clayPaintSprite(
       canvas,
       kind: raised ? ClaySpriteKind.insetStart : ClaySpriteKind.insetEnd,
       rect: rect,
       radius: radius,
-      blur: inner * 1.1,
+      blur: inner * 1.1 * soft * (matte ? 1.5 : 1),
       offset: inner,
       color: f.light.withValues(alpha: lightAlpha),
       pixelRatio: pixelRatio,
       mirrored: mirrored,
+      lean: lean,
+      shape: outline,
+      textDirection: textDirection,
     );
     clayPaintSprite(
       canvas,
       kind: raised ? ClaySpriteKind.insetEnd : ClaySpriteKind.insetStart,
       rect: rect,
       radius: radius,
-      blur: inner * (raised ? 1.25 : 0.9),
+      blur: inner * (raised ? 1.25 : 0.9) * soft,
       offset: inner * (raised ? 1.1 : 0.8),
       color: f.shade.withValues(alpha: shadeAlpha),
       pixelRatio: pixelRatio,
       mirrored: mirrored,
+      lean: lean,
+      shape: outline,
+      textDirection: textDirection,
     );
-    if (raised && sunk > 0.001) {
+    if (raised && sinks && pressed > 0.001) {
       // Pressed, the clay dents, lit as a well is: a shade comes up inside
       // its top-leading edge, where the light was, and its lower trailing
       // lip catches the light.
@@ -548,41 +869,148 @@ class _ClayPainter extends CustomPainter {
         kind: ClaySpriteKind.insetStart,
         rect: rect,
         radius: radius,
-        blur: inner * 0.9,
+        blur: inner * 0.9 * soft,
         offset: inner * 1.1,
         color: f.shade.withValues(
-          alpha: f.shade.a * math.min(0.6, f.shadeOpacity * 1.6) * sunk,
+          alpha:
+              f.shade.a *
+              math.min(0.6, f.shadeOpacity * 1.6) *
+              pressed *
+              relief.shade,
         ),
         pixelRatio: pixelRatio,
         mirrored: mirrored,
+        lean: lean,
+        shape: outline,
+        textDirection: textDirection,
       );
       clayPaintSprite(
         canvas,
         kind: ClaySpriteKind.insetEnd,
         rect: rect,
         radius: radius,
-        blur: inner * 0.9,
+        blur: inner * 0.9 * soft,
         offset: inner * 0.8,
         color: f.light.withValues(
-          alpha: f.light.a * math.max(0.18, f.lightOpacity * 0.2) * sunk,
+          alpha:
+              f.light.a *
+              math.max(0.18, f.lightOpacity * 0.2) *
+              pressed *
+              relief.light,
         ),
         pixelRatio: pixelRatio,
         mirrored: mirrored,
+        lean: lean,
+        shape: outline,
+        textDirection: textDirection,
+      );
+    }
+    if (sheen.kind == ClaySheenKind.gloss && f.elevation > 0) {
+      // A glaze: a band along the lit edge, following the outline (its
+      // corners, its curve), bright at the edge and falling off softly
+      // inward. Its depth goes with the face's corner and height, so a key
+      // takes a thin band and a card one no deeper than its corner.
+      final w = rect.width, h = rect.height;
+      final side = math.min(w, h);
+      final depth = math.min(side * 0.3, math.max(6.0, radius * 0.9));
+      final inset = math.min(2.0, side * 0.06);
+      // Away from the light, in the frame the canvas draws in.
+      final away = Offset(mirrored ? -lean.dx : lean.dx, lean.dy);
+      final unit = away / away.distance;
+      final shift = unit * depth;
+      final face = rect.deflate(inset);
+      Path shapeAt(Rect box) {
+        if (outline != null) {
+          return outline.getOuterPath(box, textDirection: textDirection);
+        }
+        final path = Path();
+        clayAddShape(path, box, math.max(0, radius - inset));
+        return path;
+      }
+
+      // The face less the face moved away from the light, as the two
+      // outlines filled even-odd: the moved one's own part lies past the
+      // gradient's end and draws nothing. (Paths are not combined: Flutter's
+      // web renderer fills some combined paths whole.)
+      final band = Path()
+        ..fillType = PathFillType.evenOdd
+        ..addPath(shapeAt(face), Offset.zero)
+        ..addPath(shapeAt(face.shift(shift)), Offset.zero);
+      // As bright as the face's own light lets it be: a glint by day, a
+      // faint sheen by night.
+      final alpha =
+          (sheen.strength * f.lightOpacity * relief.light * (1 - fade)).clamp(
+            0.0,
+            1.0,
+          ) *
+          f.light.a;
+      final reach =
+          (unit.dx.abs() * face.width + unit.dy.abs() * face.height) / 2;
+      final from = face.center - unit * reach;
+      canvas.drawPath(
+        band,
+        Paint()
+          ..isAntiAlias = true
+          ..maskFilter = MaskFilter.blur(
+            BlurStyle.normal,
+            Shadow.convertRadiusToSigma(math.max(0.5, depth * 0.18)),
+          )
+          ..shader = ui.Gradient.linear(
+            from,
+            from + shift,
+            [
+              f.light.withValues(alpha: alpha),
+              f.light.withValues(alpha: alpha * 0.35),
+              f.light.withValues(alpha: 0),
+            ],
+            const [0, 0.45, 1],
+          ),
       );
     }
     canvas.restore();
+    final line = f.side ?? edge;
+    if (line.style != BorderStyle.none && line.width > 0) {
+      // The face's line round the clay (else the theme's), inside its edge.
+      if (outline == null) {
+        clayDrawShape(
+          canvas,
+          rect.deflate(line.width / 2),
+          math.max(0, radius - line.width / 2),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = line.width
+            ..color = line.color,
+        );
+      } else {
+        outline
+            .copyWith(
+              side: line.copyWith(strokeAlign: BorderSide.strokeAlignInside),
+            )
+            .paint(canvas, rect, textDirection: textDirection);
+      }
+    }
     if (f.focus > 0.001 && f.focusColor.a > 0) {
       // The focused part's rim: a band of the focus colour 2 px wide just
       // inside its edge, concentric with it.
-      clayDrawShape(
-        canvas,
-        rect.deflate(f.focusInset),
-        math.max(0, radius - f.focusInset),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = f.focusColor.withValues(alpha: f.focusColor.a * f.focus),
-      );
+      final rim = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = f.focusColor.withValues(alpha: f.focusColor.a * f.focus);
+      if (outline == null) {
+        clayDrawShape(
+          canvas,
+          rect.deflate(f.focusInset),
+          math.max(0, radius - f.focusInset),
+          rim,
+        );
+      } else {
+        canvas.drawPath(
+          outline
+              .copyWith(side: BorderSide(width: f.focusInset))
+              .getInnerPath(rect, textDirection: textDirection),
+          rim,
+        );
+      }
     }
   }
 
@@ -590,7 +1018,16 @@ class _ClayPainter extends CustomPainter {
   bool shouldRepaint(_ClayPainter old) =>
       old.face != face ||
       old.depth != depth ||
+      old.travel != travel ||
       old.mirrored != mirrored ||
+      old.lean != lean ||
+      old.textDirection != textDirection ||
+      old.press != press ||
+      old.relief != relief ||
+      old.sheen != sheen ||
+      old.shadow != shadow ||
+      old.edge != edge ||
+      old.corners != corners ||
       old.pixelRatio != pixelRatio;
 }
 
@@ -608,7 +1045,7 @@ class AnimatedClaySurface extends StatefulWidget {
     required this.face,
     this.child,
     this.clipBehavior = Clip.none,
-    this.stiffness = ClayMotion.pressStiffness,
+    this.stiffness,
   });
 
   /// The clay to arrive at.
@@ -620,8 +1057,9 @@ class AnimatedClaySurface extends StatefulWidget {
   /// Whether [child] is cut to the clay's outline.
   final Clip clipBehavior;
 
-  /// The spring's stiffness (critically damped: it arrives and stops).
-  final double stiffness;
+  /// The spring's stiffness (critically damped: it arrives and stops);
+  /// null: the theme's press ([ClayMotion.press]).
+  final double? stiffness;
 
   @override
   State<AnimatedClaySurface> createState() => _AnimatedClaySurfaceState();
@@ -651,11 +1089,14 @@ class _AnimatedClaySurfaceState extends State<AnimatedClaySurface>
     _from = ClayFace.lerp(_from, old.face, _t.value);
     _t.value = 0;
     final policy = RawMotionPolicy.of(context);
+    final press = ClayTheme.of(context).motion.pressSpring;
+    final damping = widget.stiffness == null ? press.dampingRatio : 1.0;
+    final stiffness = widget.stiffness ?? press.stiffness;
     _t.springTo(
       1,
       policy.reduceMotion
-          ? policy.effects(dampingRatio: 1, stiffness: widget.stiffness)
-          : policy.spatial(dampingRatio: 1, stiffness: widget.stiffness),
+          ? policy.effects(dampingRatio: damping, stiffness: stiffness)
+          : policy.spatial(dampingRatio: damping, stiffness: stiffness),
     );
   }
 

@@ -1,9 +1,9 @@
 // Shelf: a small reading list on Appliance, the whole app in one file. The
 // host over the navigator (light, dark or the platform's, and the toasts),
 // the frame with three places, a list with a pushed detail, a form that
-// checks itself, a dialog popped with its answer, and settings with the six
-// palettes. Copy it, rename it, and grow it.
-import 'package:material_ui/material_ui.dart';
+// checks itself, a dialog popped with its answer, and settings with three
+// palettes: Appliance's own and two of the app's. Copy it, rename it, and
+// grow it.
 import 'package:appliance_ui/appliance_ui.dart';
 
 Future<void> main() async {
@@ -32,6 +32,7 @@ class Book {
     this.status = Status.wanted,
     this.started,
     this.favourite = false,
+    this.notes = '',
   });
 
   String title;
@@ -39,6 +40,7 @@ class Book {
   Status status;
   DateTime? started;
   bool favourite;
+  String notes;
 }
 
 /// The books, and the app's appearance: what every page reads and changes.
@@ -50,6 +52,7 @@ class Library extends ChangeNotifier {
       status: Status.finished,
       started: DateTime(2026, 9, 2),
       favourite: true,
+      notes: 'A quiet life, told without a wasted word. Lend it to Sam.',
     ),
     Book(
       title: 'The Remains of the Day',
@@ -64,11 +67,49 @@ class Library extends ChangeNotifier {
       status: Status.reading,
       started: DateTime(2026, 11, 3),
     ),
+    Book(
+      title: 'Piranesi',
+      author: 'Susanna Clarke',
+      status: Status.finished,
+      started: DateTime(2026, 7, 14),
+      favourite: true,
+    ),
+    Book(title: 'The Overstory', author: 'Richard Powers'),
+    Book(
+      title: 'Beloved',
+      author: 'Toni Morrison',
+      status: Status.finished,
+      started: DateTime(2026, 5, 21),
+    ),
+    Book(title: 'A Gentleman in Moscow', author: 'Amor Towles'),
+    Book(
+      title: 'Small Things Like These',
+      author: 'Claire Keegan',
+      status: Status.reading,
+      started: DateTime(2026, 11, 24),
+    ),
+    Book(title: 'Never Let Me Go', author: 'Kazuo Ishiguro'),
+    Book(
+      title: 'The Left Hand of Darkness',
+      author: 'Ursula K. Le Guin',
+      status: Status.finished,
+      started: DateTime(2026, 3, 9),
+    ),
+    Book(title: 'Gilead', author: 'Marilynne Robinson'),
+    Book(title: 'The Dispossessed', author: 'Ursula K. Le Guin'),
   ];
 
-  /// The palette, one of [ApplianceThemeData.palettes]; an app would store
-  /// its id and find it again in the list.
-  RawNamedPalette palette = ApplianceThemeData.palettes.first;
+  /// The book open beside the list, where the window has room for both.
+  Book? selected;
+
+  void select(Book book) {
+    selected = book;
+    notifyListeners();
+  }
+
+  /// The palette, one of [shelfPalettes]; an app would store its id and find
+  /// it again in the list.
+  RawNamedPalette palette = ApplianceThemeData.defaultPalette;
 
   /// Light or dark; null follows the platform.
   Brightness? brightness;
@@ -80,6 +121,7 @@ class Library extends ChangeNotifier {
 
   void delete(Book book) {
     books.remove(book);
+    if (selected == book) selected = null;
     notifyListeners();
   }
 
@@ -96,6 +138,24 @@ class Library extends ChangeNotifier {
 
 // ── The app ─────────────────────────────────────────────────────────────────
 
+/// Shelf's palettes: Appliance's own, warm, and two of the app's own, each a
+/// signal and a plastic (`ApplianceThemeData.fromPalette`).
+const shelfPalettes = [
+  ApplianceThemeData.defaultPalette,
+  RawNamedPalette(
+    id: 'sea',
+    label: 'Sea',
+    swatches: [Color(0xFF1F6FA8), Color(0xFFE3EEF6)],
+    darkSwatches: [Color(0xFF1F6FA8), Color(0xFF32373C)],
+  ),
+  RawNamedPalette(
+    id: 'indigo',
+    label: 'Indigo',
+    swatches: [Color(0xFF4B4FA8), Color(0xFFE9E8F6)],
+    darkSwatches: [Color(0xFF4B4FA8), Color(0xFF35353E)],
+  ),
+];
+
 class ShelfApp extends StatelessWidget {
   ShelfApp({super.key});
 
@@ -104,28 +164,15 @@ class ShelfApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
-    builder: (context, _) => MaterialApp(
+    // The app: the theme by day and by night in the palette chosen (easing
+    // between them and between palettes), the toasts, Appliance's page
+    // change and the shared words in 30 languages.
+    builder: (context, _) => ApplianceApp(
       title: 'Shelf',
       debugShowCheckedModeBanner: false,
-      // Appliance's push and pop for the pages the app pushes.
-      theme: ThemeData(
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: appliancePageTransitions,
-        ),
-      ),
-      // The shared words (30 languages) and Material's.
-      localizationsDelegates: const [
-        RawWidgetsLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
+      palette: library.palette,
+      brightness: library.brightness,
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
-      // The one mount: the theme by day and by night (easing between them
-      // and between palettes), and the toasts.
-      builder: (context, child) => ApplianceHost(
-        palette: library.palette,
-        brightness: library.brightness,
-        child: child!,
-      ),
       home: Shell(library: library),
     ),
   );
@@ -147,9 +194,18 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) => ApplianceScaffold.branches(
     header: Text('Shelf', style: ApplianceTheme.of(context).textTheme.heading),
     destinations: const [
-      ApplianceDestination(icon: LucideIcons.libraryBig, label: 'Books'),
-      ApplianceDestination(icon: LucideIcons.bookOpen, label: 'Reading'),
-      ApplianceDestination(icon: LucideIcons.settings, label: 'Settings'),
+      ApplianceDestination(
+        icon: Icon(LucideIcons.libraryBig),
+        label: Text('Books'),
+      ),
+      ApplianceDestination(
+        icon: Icon(LucideIcons.bookOpen),
+        label: Text('Reading'),
+      ),
+      ApplianceDestination(
+        icon: Icon(LucideIcons.settings),
+        label: Text('Settings'),
+      ),
     ],
     selectedIndex: _place,
     onSelected: (index) => setState(() => _place = index),
@@ -180,50 +236,130 @@ class BooksPage extends StatelessWidget {
           if (only == null || book.status == only) book,
       ];
       final title = only?.label ?? 'Books';
-      return ApplianceScreen(
-        topBar: ApplianceAppBar(
-          title: title,
-          actions: [
-            ApplianceIconButton(
-              icon: const Icon(LucideIcons.plus),
-              semanticLabel: 'Add a book',
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (context) => BookForm(library: library),
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          // Where there is room for both, the list keeps its column and the
+          // open book's form stands beside it; on a phone a row pushes the
+          // book's page.
+          final split = books.isNotEmpty && constraints.maxWidth >= splitWidth;
+          final open = !split
+              ? null
+              : books.contains(library.selected)
+              ? library.selected!
+              : books.first;
+          final list = _list(context, title, books, open);
+          if (open == null) return list;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(width: listWidth, child: list),
+              Expanded(
+                child: BookForm(
+                  key: ObjectKey(open),
+                  library: library,
+                  book: open,
+                  beside: true,
                 ),
               ),
-            ),
-          ],
-        ),
-        body: books.isEmpty
-            ? const ApplianceEmptyState(
-                title: 'Nothing here yet',
-                message: 'Books you add stand here.',
-              )
-            : ApplianceListGroup(
-                children: [
-                  for (final book in books)
-                    ApplianceListTile(
-                      title: book.title,
-                      subtitle: book.author,
-                      // A tag at the end is part of the row's name.
-                      trailing: ApplianceTag(
-                        book.status.label,
-                        tone: book.status.tone,
-                      ),
-                      showChevron: true,
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (context) =>
-                              BookPage(library: library, book: book),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+            ],
+          );
+        },
       );
     },
   );
+
+  /// The width from which the list and the open book stand side by side.
+  static const double splitWidth = 720;
+
+  /// The list's column beside the open book.
+  static const double listWidth = 440;
+
+  Widget _list(
+    BuildContext context,
+    String title,
+    List<Book> books,
+    Book? open,
+  ) => ApplianceScreen(
+    topBar: ApplianceAppBar(
+      title: Text(title),
+      actions: [
+        ApplianceIconButton(
+          icon: const Icon(LucideIcons.plus),
+          semanticLabel: 'Add a book',
+          onPressed: () => Navigator.of(context).push(
+            AppliancePageRoute<void>(
+              builder: (context) => BookForm(library: library),
+            ),
+          ),
+        ),
+      ],
+    ),
+    body: books.isEmpty
+        ? const ApplianceEmptyState(
+            title: Text('Nothing here yet'),
+            message: Text('Books you add stand here.'),
+          )
+        : ApplianceListGroup(
+            children: [
+              for (final book in books)
+                ApplianceListTile(
+                  title: Text(book.title),
+                  subtitle: Text(book.author),
+                  // A tag at the end is part of the row's name.
+                  trailing: ApplianceTag(
+                    Text(book.status.label),
+                    tone: book.status.tone,
+                  ),
+                  showChevron: open == null,
+                  selected: book == open,
+                  onTap: open != null
+                      ? () => library.select(book)
+                      : () => Navigator.of(context).push(
+                          AppliancePageRoute<void>(
+                            builder: (context) =>
+                                BookPage(library: library, book: book),
+                          ),
+                        ),
+                ),
+            ],
+          ),
+  );
+}
+
+/// Asks first, then deletes [book] and says so; [leave] pops the book's own
+/// page after.
+Future<void> deleteBook(
+  BuildContext context,
+  Library library,
+  Book book, {
+  bool leave = false,
+}) async {
+  // The dialog pops with the answer: true to delete, false or null to keep.
+  // An alert: a screen reader hears it ask, and a stray tap on the scrim
+  // answers nothing.
+  final sure = await showApplianceDialog<bool>(
+    context: context,
+    isAlert: true,
+    builder: (context) => ApplianceDialog(
+      title: Text('Delete "${book.title}"?'),
+      content: const Text('It leaves your shelf. This cannot be undone.'),
+      actions: [
+        ApplianceButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Keep'),
+        ),
+        ApplianceButton.filled(
+          isDestructiveAction: true,
+          onPressed: () => Navigator.of(context).pop(true),
+          child: const Text('Delete'),
+        ),
+      ],
+    ),
+  );
+  if (sure != true || !context.mounted) return;
+  library.delete(book);
+  if (leave) Navigator.of(context).pop();
+  showApplianceToast(context, 'Deleted "${book.title}"');
 }
 
 class BookPage extends StatelessWidget {
@@ -232,35 +368,6 @@ class BookPage extends StatelessWidget {
   final Library library;
   final Book book;
 
-  Future<void> _delete(BuildContext context) async {
-    // The dialog pops with the answer: true to delete, false or null to keep.
-    // An alert: a screen reader hears it ask, and a stray tap on the scrim
-    // answers nothing.
-    final sure = await showApplianceDialog<bool>(
-      context: context,
-      isAlert: true,
-      builder: (context) => ApplianceDialog(
-        title: 'Delete "${book.title}"?',
-        content: const Text('It leaves your shelf. This cannot be undone.'),
-        actions: [
-          ApplianceButton(
-            'Keep',
-            onPressed: () => Navigator.of(context).pop(false),
-          ),
-          ApplianceButton.filled(
-            'Delete',
-            isDestructiveAction: true,
-            onPressed: () => Navigator.of(context).pop(true),
-          ),
-        ],
-      ),
-    );
-    if (sure != true || !context.mounted) return;
-    library.delete(book);
-    Navigator.of(context).pop();
-    showApplianceToast(context, 'Deleted "${book.title}"');
-  }
-
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
@@ -268,14 +375,14 @@ class BookPage extends StatelessWidget {
       final started = book.started;
       return ApplianceScreen(
         topBar: ApplianceAppBar(
-          title: book.title,
+          title: Text(book.title),
           leading: ApplianceAppBar.autoLeading(context),
           actions: [
             ApplianceIconButton(
               icon: const Icon(LucideIcons.pencil),
               semanticLabel: 'Edit',
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
+                AppliancePageRoute<void>(
                   builder: (context) => BookForm(library: library, book: book),
                 ),
               ),
@@ -297,9 +404,9 @@ class BookPage extends StatelessWidget {
           ],
         ),
         footer: ApplianceButton.filled(
-          'Delete',
           isDestructiveAction: true,
-          onPressed: () => _delete(context),
+          onPressed: () => deleteBook(context, library, book, leave: true),
+          child: const Text('Delete'),
         ),
       );
     },
@@ -309,12 +416,21 @@ class BookPage extends StatelessWidget {
 // ── A form ──────────────────────────────────────────────────────────────────
 
 class BookForm extends StatefulWidget {
-  const BookForm({super.key, required this.library, this.book});
+  const BookForm({
+    super.key,
+    required this.library,
+    this.book,
+    this.beside = false,
+  });
 
   final Library library;
 
   /// The book to edit; null adds one.
   final Book? book;
+
+  /// Whether the form stands beside the list (saving keeps it open) rather
+  /// than on a page of its own (saving goes back).
+  final bool beside;
 
   @override
   State<BookForm> createState() => _BookFormState();
@@ -328,6 +444,13 @@ class _BookFormState extends State<BookForm> {
     started: widget.book?.started,
     favourite: widget.book?.favourite ?? false,
   );
+  late final _notes = TextEditingController(text: widget.book?.notes);
+
+  @override
+  void dispose() {
+    _notes.dispose();
+    super.dispose();
+  }
 
   void _save() {
     final book = widget.book ?? Book(title: '', author: '');
@@ -336,20 +459,51 @@ class _BookFormState extends State<BookForm> {
       ..author = _draft.author
       ..status = _draft.status
       ..started = _draft.started
-      ..favourite = _draft.favourite;
+      ..favourite = _draft.favourite
+      ..notes = _notes.text.trim();
     widget.library.save(book);
-    Navigator.of(context).pop();
+    if (!widget.beside) Navigator.of(context).pop();
     showApplianceToast(context, 'Saved "${book.title}"');
+  }
+
+  /// Puts every field back to the book as saved.
+  void _revert(BuildContext context) {
+    final book = widget.book!;
+    ApplianceForm.reset(context);
+    _notes.text = book.notes;
+    setState(() {
+      _draft
+        ..status = book.status
+        ..started = book.started
+        ..favourite = book.favourite;
+    });
   }
 
   @override
   Widget build(BuildContext context) => ApplianceForm(
     // Called once every field is fine, after each field's onSaved.
-    onSubmit: _save,
+    onSubmitted: _save,
     child: ApplianceScreen(
       topBar: ApplianceAppBar(
-        title: widget.book == null ? 'New book' : 'Edit',
-        leading: ApplianceAppBar.autoLeading(context),
+        title: Text(
+          widget.beside
+              ? widget.book!.title
+              : widget.book == null
+              ? 'New book'
+              : 'Edit',
+        ),
+        leading: widget.beside ? null : ApplianceAppBar.autoLeading(context),
+        // Beside the list the open book's Delete stands in its bar; on a phone
+        // the book's own page has it.
+        actions: [
+          if (widget.beside)
+            ApplianceIconButton(
+              icon: const Icon(LucideIcons.trash2),
+              semanticLabel: 'Delete',
+              onPressed: () =>
+                  deleteBook(context, widget.library, widget.book!),
+            ),
+        ],
       ),
       // The form column: every field at the column's width, 16 apart.
       body: Column(
@@ -375,7 +529,7 @@ class _BookFormState extends State<BookForm> {
             value: _draft.status,
             items: [
               for (final status in Status.values)
-                ApplianceSelectItem(value: status, label: status.label),
+                ApplianceSelectItem(value: status, label: Text(status.label)),
             ],
             onChanged: (value) => setState(() => _draft.status = value),
           ),
@@ -394,15 +548,36 @@ class _BookFormState extends State<BookForm> {
               onChanged: (value) => setState(() => _draft.favourite = value),
             ),
           ),
+          ApplianceTextField(
+            labelText: 'Notes',
+            controller: _notes,
+            minLines: 3,
+            maxLines: 6,
+          ),
         ],
       ),
       // Under the form: submit checks every field, shows what is wrong and
       // moves focus to the first, or saves.
       footer: Builder(
-        builder: (context) => ApplianceButton.filled(
-          'Save',
-          onPressed: () => ApplianceForm.submit(context),
-        ),
+        builder: (context) => widget.beside
+            ? Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                spacing: 8,
+                children: [
+                  ApplianceButton(
+                    onPressed: () => _revert(context),
+                    child: const Text('Cancel'),
+                  ),
+                  ApplianceButton.filled(
+                    onPressed: () => ApplianceForm.submit(context),
+                    child: const Text('Save'),
+                  ),
+                ],
+              )
+            : ApplianceButton.filled(
+                onPressed: () => ApplianceForm.submit(context),
+                child: const Text('Save'),
+              ),
       ),
     ),
   );
@@ -419,7 +594,7 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
     builder: (context, _) => ApplianceScreen(
-      topBar: const ApplianceAppBar(title: 'Settings'),
+      topBar: const ApplianceAppBar(title: Text('Settings')),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 24,
@@ -428,9 +603,9 @@ class SettingsPage extends StatelessWidget {
             labelText: 'Appearance',
             child: ApplianceSegmentedButton<String>(
               segments: const [
-                ApplianceSegment(value: 'system', label: 'System'),
-                ApplianceSegment(value: 'light', label: 'Light'),
-                ApplianceSegment(value: 'dark', label: 'Dark'),
+                ApplianceSegment(value: 'system', label: Text('System')),
+                ApplianceSegment(value: 'light', label: Text('Light')),
+                ApplianceSegment(value: 'dark', label: Text('Dark')),
               ],
               value: library.brightness?.name ?? 'system',
               onChanged: (value) => value == 'system'
@@ -444,11 +619,11 @@ class SettingsPage extends StatelessWidget {
             labelText: 'Palette',
             mergeSemantics: false,
             child: ApplianceRadioGroup<RawNamedPalette>(
-              options: ApplianceThemeData.palettes,
+              options: shelfPalettes,
               value: library.palette,
               labelOf: (palette) => palette.label,
-              // Each palette's colours right beside its name.
-              secondaryOf: PaletteSwatches.new,
+              // Each palette's finish sample right beside its name.
+              secondaryOf: AppliancePaletteSwatch.new,
               onChanged: (value) => library.setAppearance(palette: value),
             ),
           ),
@@ -456,48 +631,4 @@ class SettingsPage extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// [palette]'s colours in the brightness on screen, beside its name in the
-/// picker: its accent on a tile of its ground.
-class PaletteSwatches extends StatelessWidget {
-  /// [palette]'s swatches.
-  const PaletteSwatches(this.palette, {super.key});
-
-  /// The palette they show.
-  final RawNamedPalette palette;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = ApplianceTheme.of(context);
-    final swatches = palette.swatchesFor(theme.brightness);
-    // The last swatch is the palette's ground: a small tile of it, ringed in
-    // the hairline, with the others as dots on it, so a ground as pale as
-    // the page reads as a page and not as an empty ring.
-    final ground = swatches.length > 1 ? swatches.last : null;
-    final dots = ground == null
-        ? swatches
-        : swatches.sublist(0, swatches.length - 1);
-    return Container(
-      margin: const EdgeInsetsDirectional.only(start: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-      decoration: BoxDecoration(
-        color: ground,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: theme.colors.hairline),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 3,
-        children: [
-          for (final color in dots)
-            Container(
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            ),
-        ],
-      ),
-    );
-  }
 }

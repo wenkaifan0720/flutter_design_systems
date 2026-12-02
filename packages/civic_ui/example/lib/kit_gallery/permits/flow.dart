@@ -1,7 +1,6 @@
 // The application: the start page, the task list of what it takes, one
 // question per page, the reader's details with the error summary, the
 // answers checked, the confirmation.
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -23,7 +22,7 @@ class PermitsStartPage extends StatelessWidget {
       child: Text(context.say('Start now')),
     );
     return CivicPageBody(
-      title: context.say('Apply for a resident parking permit'),
+      title: Text(context.say('Apply for a resident parking permit')),
       action: app ? go : null,
       children: [
         Text(
@@ -35,7 +34,7 @@ class PermitsStartPage extends StatelessWidget {
         // A visitor's vehicle parks on another permit: the start page says
         // who counts as one, beside the question.
         CivicPopover(
-          title: context.say('Who counts as a visitor'),
+          title: Text(context.say('Who counts as a visitor')),
           content: Text(
             context.say(
               'Anyone staying less than 14 days who does not live at your address. Their vehicle parks with a visitor permit, not this one.',
@@ -68,7 +67,7 @@ class PermitsStartPage extends StatelessWidget {
         ],
         const SizedBox(height: CivicSpacing.s40),
         CivicListGroup(
-          title: context.say('You will need'),
+          title: Text(context.say('You will need')),
           children: [
             CivicListRow(
               leading: const Icon(LucideIcons.house),
@@ -83,7 +82,7 @@ class PermitsStartPage extends StatelessWidget {
         ),
         const SizedBox(height: CivicSpacing.s40),
         CivicListGroup(
-          title: context.say('Not sure of your zone?'),
+          title: Text(context.say('Not sure of your zone?')),
           children: [
             CivicListRow(
               leading: const Icon(LucideIcons.mapPin),
@@ -161,11 +160,11 @@ class PermitsTasksPage extends StatelessWidget {
     Widget status(_Task task) => switch (task) {
       _Task.done => Text(context.say('Completed'), style: text.body),
       _Task.started => CivicTag(
-        label: context.say('In progress'),
+        label: Text(context.say('In progress')),
         tone: CivicTone.info,
       ),
       _Task.todo => CivicTag(
-        label: context.say('Not yet started'),
+        label: Text(context.say('Not yet started')),
         tone: CivicTone.info,
       ),
       _Task.blocked => Text(
@@ -182,7 +181,7 @@ class PermitsTasksPage extends StatelessWidget {
         );
     return CivicPageBody(
       backLink: context.backLinkTo(PermitsPage.start),
-      title: context.say('Your permit application'),
+      title: Text(context.say('Your permit application')),
       children: [
         Text(
           context
@@ -192,7 +191,7 @@ class PermitsTasksPage extends StatelessWidget {
         const SizedBox(height: CivicSpacing.s32),
         // Each part's tasks on a card under its name, a row each.
         CivicListGroup(
-          title: context.say('1. Prepare your application'),
+          title: Text(context.say('1. Prepare your application')),
           children: [
             task(
               'Vehicle',
@@ -210,7 +209,7 @@ class PermitsTasksPage extends StatelessWidget {
         ),
         const SizedBox(height: CivicSpacing.s32),
         CivicListGroup(
-          title: context.say('2. Apply'),
+          title: Text(context.say('2. Apply')),
           children: [
             task(
               'Check and send',
@@ -257,7 +256,7 @@ class _PermitsVehiclePageState extends State<PermitsVehiclePage> {
       errorSummary: error == null
           ? null
           : CivicErrorSummary(
-              title: context.say('There is a problem'),
+              title: Text(context.say('There is a problem')),
               submission: _sends,
               errors: [
                 CivicErrorSummaryItem(
@@ -267,7 +266,7 @@ class _PermitsVehiclePageState extends State<PermitsVehiclePage> {
                 ),
               ],
             ),
-      caption: context.say('Step 1 of 3'),
+      caption: Text(context.say('Step 1 of 3')),
       action: CivicButton(
         onPressed: () {
           if (state.vehicle == null) {
@@ -438,7 +437,7 @@ class _PermitsDetailsPageState extends State<PermitsDetailsPage> {
       errorSummary: problems.isEmpty
           ? null
           : CivicErrorSummary(
-              title: context.say('There is a problem'),
+              title: Text(context.say('There is a problem')),
               submission: _sends,
               errors: [
                 for (final (field, words, node) in problems)
@@ -449,8 +448,8 @@ class _PermitsDetailsPageState extends State<PermitsDetailsPage> {
                   ),
               ],
             ),
-      caption: context.say('Step 2 of 3'),
-      title: context.say('Your details'),
+      caption: Text(context.say('Step 2 of 3')),
+      title: Text(context.say('Your details')),
       // Kept in reach at an app's foot while the questions scroll.
       action: CivicButton(
         onPressed: () {
@@ -609,8 +608,10 @@ class PermitsCheckPage extends StatelessWidget {
     ].join(' ');
     return CivicPageBody(
       backLink: context.backLinkTo(PermitsPage.details),
-      caption: context.say('Step 3 of 3'),
-      title: context.say('Check your answers before sending your application'),
+      caption: Text(context.say('Step 3 of 3')),
+      title: Text(
+        context.say('Check your answers before sending your application'),
+      ),
       children: [
         CivicSummaryList(
           rows: [
@@ -634,7 +635,9 @@ class PermitsCheckPage extends StatelessWidget {
           ],
         ),
         const SizedBox(height: CivicSpacing.s48),
-        CivicSectionHeader(title: context.say('Now send your application')),
+        CivicSectionHeader(
+          title: Text(context.say('Now send your application')),
+        ),
         Text(
           context.say(
             'By sending this application you confirm that, to the best of your knowledge, the details you are providing are correct.',
@@ -662,7 +665,7 @@ class PermitsSentPage extends StatelessWidget {
     return CivicPageBody(
       children: [
         CivicConfirmationPanel(
-          title: context.say('Application sent'),
+          title: Text(context.say('Application sent')),
           child: Column(
             children: [
               Text(context.say('Your reference number')),
@@ -689,7 +692,7 @@ class PermitsSentPage extends StatelessWidget {
         const SizedBox(height: CivicSpacing.s32),
         Text(context.say('We have sent you a confirmation email.')),
         const SizedBox(height: CivicSpacing.s32),
-        CivicSectionHeader(title: context.say('What happens next')),
+        CivicSectionHeader(title: Text(context.say('What happens next'))),
         Text(
           context.say(
             'We will check your proof of address and decide within 5 working days. We will email you when we have decided.',
@@ -727,7 +730,7 @@ class _FeedbackState extends State<_Feedback> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       CivicSectionHeader(
-        title: context.say('What did you think of this service?'),
+        title: Text(context.say('What did you think of this service?')),
       ),
       CivicRating(
         labelText: context.say('How easy was it to apply?'),

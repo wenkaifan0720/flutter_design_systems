@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart' show timeDilation;
+import 'package:retro_desktop_ui/retro_desktop_parts.dart'
+    show RetroDesktopPressable;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:retro_desktop_ui/retro_desktop_host.dart';
 
@@ -22,9 +23,6 @@ import 'kit_gallery/kit.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await retroDesktopLoadFonts();
-  // Flutter's own Material, Cupertino and Widgets words in each of the gallery's 30 languages, beside ui_core's: an
-  // ordinary app's line. The look gives its parts their Material and Cupertino words itself.
-  kitHostWords = GlobalMaterialLocalizations.delegates;
   runApp(const GalleryApp());
 }
 
@@ -90,7 +88,6 @@ final List<ExamplePage> examplePages = [
     build: _page('Text fields', [
       ('A text box', () => [kitSpecimenTextBox()]),
       ('A labelled field', () => [kitSpecimenLabelled()]),
-      ('The plain input', () => [kitSpecimenInput()]),
       ('Search', () => [kitSpecimenSearchField()]),
       ('A code field', () => [kitSpecimenCodeField()]),
       ('Several lines', () => [kitSpecimenTextArea()]),
@@ -196,8 +193,6 @@ final List<ExamplePage> examplePages = [
         ],
       ),
       ('A document', () => [kitSpecimenDocument()]),
-      ('Cards on the grid', () => [const _GridRow()]),
-      ('Columns as wide as their words', () => [const _AutoRow()]),
     ]),
   ),
   (
@@ -260,16 +255,6 @@ final List<ExamplePage> examplePages = [
       ('Amounts', () => [kitSpecimenAmount(), kitSpecimenMeter()]),
       ('A legend', () => [kitSpecimenLegend()]),
     ]),
-  ),
-  (
-    name: 'All components',
-    // Every part on one page.
-    icon: RetroDesktopGlyphs.hammer,
-    build: (brightness) => kitFilledScreen(
-      brightness: brightness,
-      title: 'All components',
-      body: const RetroDesktopInventoryGallery(),
-    ),
   ),
   (
     name: 'Type and colour',
@@ -455,7 +440,7 @@ class _MenuBarSampleState extends State<_MenuBarSample> {
           ),
       ],
       child: RetroDesktopScaffold(
-        appBar: RetroDesktopAppBar(title: kitTabs[_active].label),
+        appBar: RetroDesktopAppBar(title: Text(kitTabs[_active].label)),
         body: Text('The ${kitTabs[_active].label} page, under the menu bar.'),
       ),
     ),
@@ -477,39 +462,6 @@ class _BackSamples extends StatelessWidget {
   );
 }
 
-/// Two cards on the 12-column grid: side by side from 1024 wide, stacked
-/// below that.
-class _GridRow extends StatelessWidget {
-  const _GridRow();
-  @override
-  Widget build(BuildContext context) => const RetroDesktopRow(
-    spans: [7, 5],
-    children: [
-      RetroDesktopCard(
-        title: 'This week',
-        child: Text('Notes for the week ahead, kept beside the calendar.'),
-      ),
-      RetroDesktopCard(
-        title: 'Due Friday',
-        child: Text('Three tasks, one of them shared.'),
-      ),
-    ],
-  );
-}
-
-/// Columns as wide as their words; a long one wraps when they don't fit.
-class _AutoRow extends StatelessWidget {
-  const _AutoRow();
-  @override
-  Widget build(BuildContext context) => const RetroDesktopAutoRow(
-    children: [
-      Text('Project notes'),
-      Text('Meeting notes and next steps, shared with the design group'),
-      Text('12 KB'),
-    ],
-  );
-}
-
 /// A part whose theme moves to new colours over a third of a second.
 class _ThemeChange extends StatefulWidget {
   const _ThemeChange();
@@ -522,7 +474,12 @@ class _ThemeChangeState extends State<_ThemeChange> {
   @override
   Widget build(BuildContext context) {
     final base = RetroDesktopTheme.of(context);
-    final berry = RetroDesktopThemeData.berry(base.colors.brightness).colors;
+    // A plum highlight of the app's own, its colours derived (RetroDesktopThemeData.from).
+    final night = base.colors.brightness == Brightness.dark;
+    final berry = RetroDesktopThemeData.from(
+      primary: night ? const Color(0xFFFF8FBC) : const Color(0xFFA81C57),
+      brightness: base.colors.brightness,
+    ).colors;
     // At once (its default), as every state of the look changes: a colour that fades between two themes
     // half-animates.
     return AnimatedRetroDesktopTheme(
@@ -533,7 +490,7 @@ class _ThemeChangeState extends State<_ThemeChange> {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           RetroDesktopButton(
-            _berry ? 'Back to these colours' : 'Change to berry',
+            Text(_berry ? 'Back to these colours' : 'Change to berry'),
             isDefaultAction: true,
             onPressed: () => setState(() => _berry = !_berry),
           ),
@@ -554,15 +511,21 @@ class _PagePreview extends StatelessWidget {
     return SizedBox(
       height: 420,
       child: RetroDesktopPreview(
-        light: kitTheme(Brightness.light),
-        dark: kitTheme(Brightness.dark),
+        theme: kitTheme(Brightness.light),
+        darkTheme: kitTheme(Brightness.dark),
         brightness: t.colors.brightness,
         child: const RetroDesktopScaffold(
-          appBar: RetroDesktopAppBar(title: 'Notes'),
+          appBar: RetroDesktopAppBar(title: Text('Notes')),
           body: Column(
             children: [
-              RetroDesktopListTile(title: 'Project notes', subtitle: 'Today'),
-              RetroDesktopListTile(title: 'Reading list', subtitle: 'Monday'),
+              RetroDesktopListTile(
+                title: Text('Project notes'),
+                subtitle: Text('Today'),
+              ),
+              RetroDesktopListTile(
+                title: Text('Reading list'),
+                subtitle: Text('Monday'),
+              ),
             ],
           ),
         ),
@@ -598,10 +561,10 @@ class GalleryCustom {
   final RetroDesktopDensity? density;
   final GalleryColours? colours;
 
-  RetroDesktopThemeData theme(String preset, Brightness brightness) {
+  RetroDesktopThemeData theme(Brightness brightness) {
     final pair = colours;
     final base = pair == null
-        ? RetroDesktopThemeData.preset(preset, brightness)
+        ? RetroDesktopThemeData.classic(brightness)
         : RetroDesktopThemeData.from(
             primary: pair.primary,
             surface: pair.surface,
@@ -631,7 +594,7 @@ const double gallerySideNavWidth = 900;
 /// shows as a specimen.
 const galleryNavKey = ValueKey('gallery-pages');
 
-/// Every page, preset and theme setting in one application.
+/// Every page and theme setting in one application.
 class GalleryApp extends StatefulWidget {
   const GalleryApp({super.key});
   @override
@@ -640,7 +603,6 @@ class GalleryApp extends StatefulWidget {
 
 class _GalleryAppState extends State<GalleryApp> {
   var _page = 0;
-  var _preset = kitShownPreset;
   var _brightness = Brightness.light;
   var _custom = const GalleryCustom();
   var _customizing = false;
@@ -697,35 +659,29 @@ class _GalleryAppState extends State<GalleryApp> {
 
   @override
   Widget build(BuildContext context) {
-    kitShownPreset = _preset;
-    kitShownTheme = (brightness) => _custom.theme(_preset, brightness);
+    kitShownTheme = _custom.theme;
     // The example's own app bar and side navigation are the chrome; a page
     // doesn't add the sample menu bar of places that lead nowhere.
     kitShownChrome = false;
     kitShownDirection = _custom.direction;
     final page = examplePages[_page];
-    final retro = _custom.theme(_preset, _brightness);
-    return MaterialApp(
+    final retro = _custom.theme(_brightness);
+    // A page the app pushes changes in place, as the look's own do (RetroDesktopPageRoute).
+    return RetroDesktopApp(
       debugShowCheckedModeBanner: false,
       title: 'Retro Desktop',
-      // A page the app pushes changes in place, as the look's own do, on every platform (the README's "Pages").
-      theme: ThemeData(
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: retroDesktopPageTransitions,
-        ),
-      ),
       // ui_core's words in the app's language, one of 30.
       localizationsDelegates: kitWords(),
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
+      theme: retro,
+      darkTheme: retro,
+      brightness: _brightness,
       builder: (context, child) => MediaQuery(
         data: _textScale == null
             ? MediaQuery.of(context)
             : MediaQuery.of(context)
                   .copyWith(textScaler: TextScaler.linear(_textScale!)),
-        child: Directionality(
-          textDirection: _custom.direction,
-          child: RetroDesktopTheme(data: retro, child: child!),
-        ),
+        child: Directionality(textDirection: _custom.direction, child: child!),
       ),
       home: Builder(
         builder: (context) {
@@ -746,7 +702,7 @@ class _GalleryAppState extends State<GalleryApp> {
                   ),
                   // Night keeps the app's windows where they are.
                   child: KeyedSubtree(
-                    key: ValueKey('${page.name}/$_preset'),
+                    key: ValueKey(page.name),
                     child: page.build(_brightness),
                   ),
                 ),
@@ -765,12 +721,16 @@ class _GalleryAppState extends State<GalleryApp> {
             onDestinationSelected: _open,
             items: [
               for (final p in examplePages)
-                RetroDesktopNavItem(label: p.name, short: p.name, icon: p.icon),
+                RetroDesktopNavItem(
+                  label: p.name,
+                  short: p.name,
+                  icon: Icon(p.icon),
+                ),
             ],
           );
           final dayNight = RetroDesktopSegmentedButton<Brightness>(
             showLabel: false,
-            label: 'Day and night',
+            label: Text('Day and night'),
             value: _brightness,
             segments: const [
               RetroDesktopButtonSegment(Brightness.light, 'Day'),
@@ -785,20 +745,20 @@ class _GalleryAppState extends State<GalleryApp> {
           void togglePages() => setState(() => _drawer = !_drawer);
           void customize() => setState(() => _customizing = !_customizing);
           final bar = RetroDesktopAppBar(
-            title: 'Retro Desktop',
+            title: Text('Retro Desktop'),
             leading: side
                 ? null
                 : Padding(
                     padding: const EdgeInsetsDirectional.only(end: 8),
                     child: tight
                         ? RetroDesktopIconButton(
-                            RetroDesktopGlyphs.menu,
+                            const Icon(RetroDesktopGlyphs.menu),
                             semanticLabel: 'Pages',
                             onPressed: togglePages,
                           )
                         : RetroDesktopButton(
-                            'Pages',
-                            icon: RetroDesktopGlyphs.menu,
+                            Text('Pages'),
+                            icon: const Icon(RetroDesktopGlyphs.menu),
                             onPressed: togglePages,
                           ),
                   ),
@@ -814,15 +774,17 @@ class _GalleryAppState extends State<GalleryApp> {
               ],
               if (tight)
                 RetroDesktopIconButton(
-                  _customizing
-                      ? RetroDesktopGlyphs.check
-                      : RetroDesktopGlyphs.key,
+                  Icon(
+                    _customizing
+                        ? RetroDesktopGlyphs.check
+                        : RetroDesktopGlyphs.key,
+                  ),
                   semanticLabel: _customizing ? 'Done' : 'Customize',
                   onPressed: customize,
                 )
               else
                 RetroDesktopButton(
-                  _customizing ? 'Done' : 'Customize',
+                  Text(_customizing ? 'Done' : 'Customize'),
                   onPressed: customize,
                 ),
             ],
@@ -840,17 +802,15 @@ class _GalleryAppState extends State<GalleryApp> {
                     child: CustomizePanel(
                       custom: _custom,
                       onChanged: (value) => setState(() => _custom = value),
-                      preset: _preset,
-                      onPreset: (value) => setState(() => _preset = value),
                       dayNight: roomy ? null : dayNight,
                     ),
                   ),
                 ),
               Expanded(
                 child: KeyedSubtree(
-                  // A new page, preset or day/night builds the page afresh; the
+                  // A new page or day/night builds the page afresh; the
                   // Customize knobs update its existing elements.
-                  key: ValueKey('${page.name}/$_preset/${_brightness.name}'),
+                  key: ValueKey('${page.name}/${_brightness.name}'),
                   child: page.build(_brightness),
                 ),
               ),
@@ -929,16 +889,10 @@ class CustomizePanel extends StatelessWidget {
     super.key,
     required this.custom,
     required this.onChanged,
-    this.preset,
-    this.onPreset,
     this.dayNight,
   });
   final GalleryCustom custom;
   final ValueChanged<GalleryCustom> onChanged;
-
-  /// The preset shown, and where a new one goes; no preset control without.
-  final String? preset;
-  final ValueChanged<String>? onPreset;
 
   /// Day and night, when the app bar has no room for them.
   final Widget? dayNight;
@@ -950,26 +904,13 @@ class CustomizePanel extends StatelessWidget {
         spacing: 24,
         runSpacing: 12,
         children: [
-          if (preset != null && onPreset != null)
-            SizedBox(
-              width: 200,
-              child: RetroDesktopSelect<String>(
-                labelText: 'Preset',
-                value: preset,
-                options: [
-                  for (final id in RetroDesktopThemeData.presets)
-                    RetroDesktopOption(id, id),
-                ],
-                onChanged: onPreset,
-              ),
-            ),
           if (dayNight case final dayNight?)
             _Labelled('Day and night', dayNight),
           _Labelled(
             'Appearance',
             RetroDesktopSegmentedButton<RetroDesktopAppearance>(
               showLabel: false,
-              label: 'Appearance',
+              label: Text('Appearance'),
               value: c.appearance,
               segments: const [
                 RetroDesktopButtonSegment(
@@ -988,7 +929,7 @@ class CustomizePanel extends StatelessWidget {
             'Reading direction',
             RetroDesktopSegmentedButton<TextDirection>(
               showLabel: false,
-              label: 'Reading direction',
+              label: Text('Reading direction'),
               value: c.direction,
               segments: const [
                 RetroDesktopButtonSegment(TextDirection.ltr, 'Left to right'),
@@ -1001,7 +942,7 @@ class CustomizePanel extends StatelessWidget {
             'Density',
             RetroDesktopSegmentedButton<RetroDesktopDensity>(
               showLabel: false,
-              label: 'Density',
+              label: Text('Density'),
               // Until one is chosen, the platform's.
               value: c.density ?? RetroDesktopDensity.adaptivePlatformDensity,
               segments: const [
@@ -1027,7 +968,7 @@ class CustomizePanel extends StatelessWidget {
               labelText: 'Your own colours',
               value: c.colours?.name ?? '',
               options: [
-                const RetroDesktopOption('', 'The preset'),
+                const RetroDesktopOption('', "Retro Desktop's own"),
                 for (final pair in galleryColours)
                   RetroDesktopOption(pair.name, pair.name),
               ],

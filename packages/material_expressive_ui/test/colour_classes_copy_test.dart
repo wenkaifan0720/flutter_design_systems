@@ -3,7 +3,6 @@
 /// alike are equal with one hash.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
@@ -24,10 +23,7 @@ void main() {
   });
 
   test('ExpressiveCardColors copies and keeps what it is not given', () {
-    final scheme = ExpressiveThemeData.preset(
-      'baseline',
-      Brightness.light,
-    ).colors;
+    final scheme = ExpressiveThemeData.baseline(Brightness.light).colors;
     final a = ExpressiveCardColors.of(ExpressiveCardVariant.outlined, scheme);
     final b = a.copyWith(container: const Color(0xFF101010));
     expect(b.container, const Color(0xFF101010));
@@ -38,7 +34,7 @@ void main() {
   });
 
   test('ExpressiveStatusColors copies one group and keeps the other', () {
-    final a = ExpressiveThemeData.preset('baseline', Brightness.light).status;
+    final a = ExpressiveThemeData.baseline(Brightness.light).status;
     final b = a.copyWith(success: a.warning);
     expect(b.success, a.warning);
     expect(b.warning, a.warning);

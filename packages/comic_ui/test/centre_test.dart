@@ -64,28 +64,28 @@ void main() {
                     children: [
                       switch (kind) {
                         'outlined' => ComicButton(
-                          'Cancel',
                           key: first,
                           onPressed: () {},
+                          child: const Text('Cancel'),
                         ),
                         'quiet' => ComicButton.text(
-                          'Cancel',
                           key: first,
                           onPressed: () {},
+                          child: const Text('Cancel'),
                         ),
                         _ => ComicButton(
-                          'Cancel',
                           isDestructiveAction: true,
-                          icon: ComicGlyphs.trash2,
+                          icon: const Icon(ComicGlyphs.trash2),
                           key: first,
                           onPressed: () {},
+                          child: const Text('Cancel'),
                         ),
                       },
                       const SizedBox(width: 8),
                       ComicButton.filled(
-                        'Keep them',
                         key: second,
                         onPressed: () {},
+                        child: const Text('Keep them'),
                       ),
                     ],
                   ),
@@ -124,11 +124,11 @@ void main() {
                   child: Directionality(
                     textDirection: direction,
                     child: ComicListTile(
-                      title: 'Alex Morgan',
-                      subtitle: 'Project owner',
+                      title: const Text('Alex Morgan'),
+                      subtitle: const Text('Project owner'),
                       leading: const ComicAvatar('AM'),
                       action: ComicIconButton(
-                        ComicGlyphs.more,
+                        const Icon(ComicGlyphs.more),
                         semanticLabel: 'Options',
                         onPressed: () {},
                       ),
@@ -172,7 +172,11 @@ void main() {
 
   for (final w in const [390.0, 1440.0]) {
     testWidgets('act button @$w', (tester) async {
-      await pump(tester, w, ComicButton.filled('Pay now', onPressed: () {}));
+      await pump(
+        tester,
+        w,
+        ComicButton.filled(onPressed: () {}, child: const Text('Pay now')),
+      );
       centred(
         tester,
         find.byWidgetPredicate((w) => '${w.runtimeType}' == '_Filled'),
@@ -181,7 +185,11 @@ void main() {
       );
     });
     testWidgets('line button @$w', (tester) async {
-      await pump(tester, w, ComicButton('Back', onPressed: () {}));
+      await pump(
+        tester,
+        w,
+        ComicButton(onPressed: () {}, child: const Text('Back')),
+      );
       centred(
         tester,
         find.byWidgetPredicate((w) => '${w.runtimeType}' == '_Outlined'),
@@ -189,7 +197,7 @@ void main() {
       );
     });
     testWidgets('chip @$w', (tester) async {
-      await pump(tester, w, const ComicChip('Taxi'));
+      await pump(tester, w, const ComicChip(Text('Taxi')));
       centred(tester, find.byType(ComicChip), find.text('Taxi'));
     });
     testWidgets('select field @$w', (tester) async {
@@ -218,7 +226,7 @@ void main() {
       );
     });
     testWidgets('tag @$w', (tester) async {
-      await pump(tester, w, const ComicTag('Fish'));
+      await pump(tester, w, const ComicTag(Text('Fish')));
       centred(tester, find.byType(ComicTag), find.text('FISH'), tolerance: 1.5);
     });
   }

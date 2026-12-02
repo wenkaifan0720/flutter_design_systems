@@ -2,7 +2,6 @@
 // day's figures shrink to keep inside their cell (its touch target
 // overhangs a narrow month's seventh), so "14" and "13" never run together
 // into one number (the gallery's card printed "14131211109").
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

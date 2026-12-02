@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../format.dart';
+import '../../theme.dart';
+import '../../parts/words.dart';
 
 /// A currency an amount is in: its [symbol] on the page, and its names
 /// for a screen reader, so "€62.50" is read whole as "62 euros 50 cents".
@@ -60,16 +62,18 @@ class CivicCurrency {
   /// More than one hundredth, read: "cents".
   final String minorMany;
 
-  /// [minorUnits] as a screen reader should hear it: "62 euros 50 cents",
-  /// "minus 5 euros".
-  String read(int minorUnits) {
+  /// [minorUnits] as a screen reader should hear it, its counts in the
+  /// reader's digits: "62 euros 50 cents", "minus 5 euros" (a minus sign
+  /// before the words in another language).
+  String read(BuildContext context, int minorUnits) {
     final whole = minorUnits.abs() ~/ 100;
     final part = minorUnits.abs() % 100;
     final words = [
-      if (whole > 0 || part == 0) CivicFormat.plural(whole, one, many),
-      if (part > 0) CivicFormat.plural(part, minorOne, minorMany),
+      if (whole > 0 || part == 0) CivicFormat.plural(context, whole, one, many),
+      if (part > 0) CivicFormat.plural(context, part, minorOne, minorMany),
     ].join(' ');
-    return minorUnits < 0 ? 'minus $words' : words;
+    if (minorUnits >= 0) return words;
+    return civicEnglish(context) ? 'minus $words' : '−$words';
   }
 
   @override
@@ -91,7 +95,9 @@ class CivicCurrency {
 /// reader's digits and separators (Arabic's "€٦٢٫٥٠"), kept in their order
 /// inside right-to-left words.
 ///
-/// Its style is the words' around it; [textStyle] over that.
+/// Its style is the words' around it; [CivicStyle]'s foreground and
+/// textStyle over that (its `style:`, then [CivicThemeData.amountStyle]),
+/// then [textStyle].
 ///
 /// ```dart
 /// CivicAmount(6250)
@@ -104,6 +110,7 @@ class CivicAmount extends StatelessWidget {
     this.currency = CivicCurrency.euro,
     this.cents = false,
     this.textStyle,
+    this.style,
   });
 
   /// The amount in hundredths: 6250 is €62.50.
@@ -115,33 +122,26 @@ class CivicAmount extends StatelessWidget {
   /// Whether a whole amount still shows its cents: "€60.00".
   final bool cents;
 
-  /// The figures' style, over the words' around it.
+  /// The figures' style, over the words' around it and [style]'s.
   final TextStyle? textStyle;
 
-  /// [minorUnits] as the page shows it: "€62.50", "−€5"; with [words], in
-  /// the reader's digits and separators.
+  /// Overrides for this amount's look.
+  ///
+  /// Reads only `foreground` and `textStyle`.
+  final CivicStyle? style;
+
+  /// [minorUnits] as the page shows it, in the reader's digits and
+  /// separators ([words]): "€62.50", "−€5".
   static String show(
     int minorUnits, {
+    required RawWidgetsLocalizations words,
     CivicCurrency currency = CivicCurrency.euro,
     bool cents = false,
-    RawWidgetsLocalizations? words,
   }) {
     final magnitude = minorUnits.abs();
-    final String shown;
-    if (words == null) {
-      shown = CivicFormat.money(
-        magnitude,
-        symbol: currency.symbol,
-        cents: cents,
-      );
-    } else {
-      final places = cents || magnitude % 100 != 0 ? 2 : 0;
-      final figure = words.formatDecimal(
-        magnitude / 100,
-        fractionDigits: places,
-      );
-      shown = '${currency.symbol}$figure';
-    }
+    final places = cents || magnitude % 100 != 0 ? 2 : 0;
+    final figure = words.formatDecimal(magnitude / 100, fractionDigits: places);
+    final shown = '${currency.symbol}$figure';
     return minorUnits < 0 ? '−$shown' : shown;
   }
 
@@ -153,14 +153,17 @@ class CivicAmount extends StatelessWidget {
       cents: cents,
       words: RawWidgetsLocalizations.of(context),
     );
+    final so = RawStyleOf([style, context.civicTheme.amountStyle], const {});
     return Semantics(
-      label: currency.read(minorUnits),
+      label: currency.read(context, minorUnits),
       excludeSemantics: true,
       child: Text(
         // Isolated, so the sign, the symbol and the figure keep their
         // order in right-to-left words.
         '\u2068$shown\u2069',
         style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()])
+            .copyWith(color: so.foreground)
+            .merge(so.textStyle)
             .merge(textStyle),
       ),
     );
@@ -172,6 +175,9 @@ class CivicAmount extends StatelessWidget {
     properties
       ..add(IntProperty('minorUnits', minorUnits))
       ..add(StringProperty('currency', currency.symbol))
-      ..add(FlagProperty('cents', value: cents, ifTrue: 'cents'));
+      ..add(FlagProperty('cents', value: cents, ifTrue: 'cents'))
+      ..add(
+        DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
+      );
   }
 }

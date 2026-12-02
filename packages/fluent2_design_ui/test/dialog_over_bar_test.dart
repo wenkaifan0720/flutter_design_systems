@@ -4,7 +4,6 @@
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
@@ -22,27 +21,27 @@ void main() {
         home: Fluent2AppShell.branches(
           header: const Text('Shelf'),
           destinations: const [
-            Fluent2NavItem(Fluent2Icons.book, 'Books'),
-            Fluent2NavItem(Fluent2Icons.settings, 'Settings'),
+            Fluent2NavItem(Fluent2Icon(Fluent2Icons.book), 'Books'),
+            Fluent2NavItem(Fluent2Icon(Fluent2Icons.settings), 'Settings'),
           ],
           selectedIndex: 0,
           onDestinationSelected: (_) {},
           branches: [
             (context) => Fluent2Scaffold(
-              topBar: const Fluent2AppBar(title: 'Books'),
+              topBar: const Fluent2AppBar(title: Text('Books')),
               body: Builder(
                 builder: (context) => Fluent2Button(
-                  'Delete',
                   onPressed: () => showFluent2Dialog<bool>(
                     context,
                     builder: (context) =>
-                        const Fluent2Dialog(title: 'Delete the book?'),
+                        const Fluent2Dialog(title: Text('Delete the book?')),
                   ),
+                  child: const Text('Delete'),
                 ),
               ),
             ),
             (context) => const Fluent2Scaffold(
-              topBar: Fluent2AppBar(title: 'Settings'),
+              topBar: Fluent2AppBar(title: Text('Settings')),
               body: SizedBox(),
             ),
           ],

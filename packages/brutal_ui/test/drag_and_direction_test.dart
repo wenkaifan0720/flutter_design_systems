@@ -11,7 +11,6 @@ import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // The direction over the whole app, the overlay a drag lifts a row into

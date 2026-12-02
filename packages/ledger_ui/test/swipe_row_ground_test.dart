@@ -4,10 +4,11 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
+
+import 'palette_fixtures.dart';
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -45,8 +46,8 @@ Future<void> _pump(WidgetTester t, LedgerThemeData theme, Color ground) =>
                           LedgerSwipeAction('Archive', onPressed: () {}),
                         ],
                         child: LedgerRow(
-                          title: 'Route note',
-                          subtitle: 'Unread',
+                          title: const Text('Route note'),
+                          subtitle: const Text('Unread'),
                           onTap: () {},
                         ),
                       ),
@@ -70,7 +71,7 @@ void main() {
       t.view.devicePixelRatio = 2;
       t.view.physicalSize = const Size(780, 400);
       addTearDown(t.view.reset);
-      final theme = LedgerThemeData.preset('quire', b);
+      final theme = testTheme('quire', b);
       for (final ground in [theme.surface, theme.surfaceAlt]) {
         await _pump(t, theme, ground);
         await t.pumpAndSettle();

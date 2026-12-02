@@ -3,7 +3,6 @@
 // field, a dialog and a toast work under each.
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoApp;
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
@@ -12,7 +11,7 @@ class _LibraryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SketchScreen(
-    topBar: const SketchAppBar(title: 'Library'),
+    topBar: const SketchAppBar(title: Text('Library')),
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -22,7 +21,7 @@ class _LibraryPage extends StatelessWidget {
           onPressed: () => showSketchDialog<void>(
             context: context,
             builder: (context) => SketchDialog(
-              title: 'Remove Orlando?',
+              title: const Text('Remove Orlando?'),
               content: const Text('Its notes stay in Notes.'),
               actions: [
                 SketchButton(

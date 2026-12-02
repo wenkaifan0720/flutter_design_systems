@@ -5,15 +5,14 @@
 // clear of the key bank and the act stands over first pages only.
 import 'package:material_ui/material_ui.dart'
     show MaterialApp, MaterialPageRoute;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 const _places = [
-  StudioTab(LucideIcons.disc3, 'Books'),
-  StudioTab(LucideIcons.plus, 'Add'),
-  StudioTab(LucideIcons.settings, 'Settings'),
+  StudioDestination(icon: Icon(LucideIcons.disc3), label: Text('Books')),
+  StudioDestination(icon: Icon(LucideIcons.plus), label: Text('Add')),
+  StudioDestination(icon: Icon(LucideIcons.settings), label: Text('Settings')),
 ];
 
 class _Shell extends StatefulWidget {
@@ -30,23 +29,23 @@ class _ShellState extends State<_Shell> {
 
   @override
   Widget build(BuildContext context) => StudioAppShell.branches(
-    tabs: _places,
+    destinations: _places,
     selectedIndex: _place,
     onSelected: (index) => setState(() => _place = index),
     action: widget.action,
-    brand: 'Shelf',
+    brand: const Text('Shelf'),
     branches: [
       (context) => StudioScreen(
-        topBar: const StudioAppBar(title: 'Books'),
+        topBar: const StudioAppBar(title: Text('Books')),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             StudioButton(
-              'Open',
+              const Text('Open'),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (context) => const StudioScreen(
-                    topBar: StudioAppBar(title: 'Stoner'),
+                    topBar: StudioAppBar(title: Text('Stoner')),
                     body: Text('Detail body'),
                   ),
                 ),
@@ -54,7 +53,7 @@ class _ShellState extends State<_Shell> {
             ),
             Builder(
               builder: (context) => StudioButton(
-                'Toast',
+                const Text('Toast'),
                 onPressed: () => showStudioToast(context, 'Saved'),
               ),
             ),
@@ -102,7 +101,7 @@ void _placesReachable(WidgetTester tester) =>
         .verify();
 
 StudioShellAction _act(List<String> log) => StudioShellAction(
-  icon: LucideIcons.plus,
+  icon: const Icon(LucideIcons.plus),
   label: 'New book',
   onPressed: (context) => log.add('act'),
 );

@@ -5,7 +5,6 @@
 /// page its rhythm — standing on the ground, not in a card.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -55,12 +54,12 @@ Widget kitCardsDemo(Brightness brightness) => kitScreen(
         // On the ground, as the sections with rows above.
         MinimalSection(
           title: 'Weekends',
-          count: '0',
+          count: Text('0'),
           child: MinimalEmptyState(
-            icon: LucideIcons.calendarOff,
-            title: 'Nothing on weekends',
-            body: 'Habits you schedule for Saturday or Sunday show here.',
-            actionLabel: 'Add a habit',
+            icon: Icon(LucideIcons.calendarOff),
+            title: Text('Nothing on weekends'),
+            body: Text('Habits you schedule for Saturday or Sunday show here.'),
+            actionLabel: Text('Add a habit'),
             onAction: () {},
           ),
         ),
@@ -83,7 +82,7 @@ class _HabitCard extends StatelessWidget {
           Row(
             children: [
               const MinimalStatusIcon(MinimalTaskStatus.done),
-              const MinimalGap(MinimalSpacing.s8),
+              const SizedBox.square(dimension: MinimalSpacing.s8),
               Expanded(
                 child: Text(
                   'Morning run',
@@ -95,28 +94,28 @@ class _HabitCard extends StatelessWidget {
               Text('HAB-4', style: t.mono.c(t.mutedForeground)),
             ],
           ),
-          const MinimalGap(MinimalSpacing.s4),
+          const SizedBox.square(dimension: MinimalSpacing.s4),
           Text(
             'Out the door before 8. Any distance counts.',
             style: t.bodySmall.c(t.mutedForeground),
           ),
-          const MinimalGap(MinimalSpacing.s12),
+          const SizedBox.square(dimension: MinimalSpacing.s12),
           Wrap(
             spacing: MinimalSpacing.s8,
             runSpacing: MinimalSpacing.s8,
             children: [
               MinimalButton(
-                'Undo today',
                 variant: MinimalButtonVariant.secondary,
                 size: MinimalButtonSize.small,
                 onPressed: () {},
+                child: Text('Undo today'),
               ),
               MinimalButton(
-                'Open',
                 variant: MinimalButtonVariant.ghost,
                 size: MinimalButtonSize.small,
-                icon: LucideIcons.arrowUpRightDir,
+                icon: Icon(LucideIcons.arrowUpRightDir),
                 onPressed: () {},
+                child: Text('Open'),
               ),
             ],
           ),
@@ -138,24 +137,24 @@ class _HabitSettings extends StatelessWidget {
       inset: true,
       children: [
         MinimalListTile(
-          icon: LucideIcons.repeat,
-          title: 'Repeats',
+          icon: Icon(LucideIcons.repeat),
+          title: Text('Repeats'),
           trailing: Text('Every day', style: t.bodySmall.c(t.mutedForeground)),
           chevron: true,
           onTap: () {},
         ),
         MinimalListTile(
-          icon: LucideIcons.bell,
-          title: 'Reminder',
-          meta: '07:00',
+          icon: Icon(LucideIcons.bell),
+          title: Text('Reminder'),
+          meta: Text('07:00'),
           chevron: true,
           onTap: () {},
         ),
         const MinimalListTile(
-          icon: LucideIcons.flame,
-          title: 'Streak',
-          subtitle: 'Best 21d',
-          meta: '12d',
+          icon: Icon(LucideIcons.flame),
+          title: Text('Streak'),
+          subtitle: Text('Best 21d'),
+          meta: Text('12d'),
         ),
       ],
     );
@@ -185,7 +184,7 @@ class _StreakPanel extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        const MinimalGap(MinimalSpacing.s4),
+        const SizedBox.square(dimension: MinimalSpacing.s4),
         Text(f.$2, style: t.figure),
         Text(
           f.$3,
@@ -196,7 +195,7 @@ class _StreakPanel extends StatelessWidget {
       ],
     );
     return MinimalCard(
-      flat: true,
+      treatment: MinimalCardTreatment.flat,
       padding: MinimalInsets.all12,
       child: LayoutBuilder(
         builder: (context, c) {
@@ -220,7 +219,8 @@ class _StreakPanel extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (final (i, f) in facts.indexed) ...[
-                  if (i > 0) const MinimalGap(MinimalSpacing.s12),
+                  if (i > 0)
+                    const SizedBox.square(dimension: MinimalSpacing.s12),
                   Expanded(child: fact(f)),
                 ],
               ],
@@ -230,7 +230,7 @@ class _StreakPanel extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final (i, f) in facts.indexed) ...[
-                if (i > 0) const MinimalGap(MinimalSpacing.s12),
+                if (i > 0) const SizedBox.square(dimension: MinimalSpacing.s12),
                 fact(f),
               ],
             ],
@@ -265,7 +265,7 @@ class _PlanPickerState extends State<_PlanPicker> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (i, (name, time, detail, icon)) in _options.indexed) ...[
-          if (i > 0) const MinimalGap(MinimalSpacing.s8),
+          if (i > 0) const SizedBox.square(dimension: MinimalSpacing.s8),
           MinimalCard(
             selected: i == _picked,
             padding: MinimalInsets.horizontal12Vertical8,
@@ -277,7 +277,7 @@ class _PlanPickerState extends State<_PlanPicker> {
                   icon,
                   color: i == _picked ? t.foreground : t.mutedForeground,
                 ),
-                const MinimalGap(MinimalSpacing.s12),
+                const SizedBox.square(dimension: MinimalSpacing.s12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -297,13 +297,13 @@ class _PlanPickerState extends State<_PlanPicker> {
                     ],
                   ),
                 ),
-                const MinimalGap(MinimalSpacing.s8),
+                const SizedBox.square(dimension: MinimalSpacing.s8),
                 Text(time, style: t.mono.c(t.mutedForeground)),
               ],
             ),
           ),
         ],
-        const MinimalGap(MinimalSpacing.s8),
+        const SizedBox.square(dimension: MinimalSpacing.s8),
         kitNote(
           'Reminder: ${_options[_picked].$1} — tap a card to choose. '
           'Every option announces whether it is the selected one; the '
@@ -346,34 +346,34 @@ class _SectionSpecimensState extends State<_SectionSpecimens> {
       children: [
         MinimalSection(
           title: 'Morning',
-          count: '2/3',
+          count: Text('2/3'),
           child: MinimalListSection(
             gutter: false,
             children: [
               const MinimalListTile(
                 leading: MinimalStatusIcon(MinimalTaskStatus.done),
-                title: 'Meditate',
+                title: Text('Meditate'),
                 muted: true,
-                meta: '4d',
+                meta: Text('4d'),
               ),
               const MinimalListTile(
                 leading: MinimalStatusIcon(MinimalTaskStatus.done),
-                title: 'Morning run',
+                title: Text('Morning run'),
                 muted: true,
-                meta: '12d',
+                meta: Text('12d'),
               ),
               const MinimalListTile(
                 leading: MinimalStatusIcon(MinimalTaskStatus.todo),
-                title: 'Drink water',
-                meta: '10d',
+                title: Text('Drink water'),
+                meta: Text('10d'),
               ),
             ],
           ),
         ),
         MinimalSection(
           title: 'Activity',
-          count: '${_log.length}',
-          actionLabel: _all ? 'Show less' : 'View all',
+          count: Text('${_log.length}'),
+          actionLabel: Text(_all ? 'Show less' : 'View all'),
           onAction: () => setState(() => _all = !_all),
           child: Column(
             children: [
@@ -398,7 +398,7 @@ class _SectionSpecimensState extends State<_SectionSpecimens> {
         // under it is a hint in the quiet ink, not content.
         MinimalSection(
           title: 'Notes',
-          actionLabel: 'Export',
+          actionLabel: Text('Export'),
           child: Text(
             'Add a note to export this habit\'s history.',
             style: t.bodySmall.c(t.mutedForeground),
@@ -420,7 +420,7 @@ Widget kitSpecimenCardPanel() =>
 
 /// The quiet panel: three facts side by side on the well's fill.
 Widget kitSpecimenCardFlat() => const MinimalCard(
-  flat: true,
+  treatment: MinimalCardTreatment.flat,
   padding: MinimalInsets.all12,
   child: _CardFacts(),
 );
@@ -442,7 +442,7 @@ Widget kitSpecimenCardSelected() => Column(
         picked: true,
       ),
     ),
-    const MinimalGap(MinimalSpacing.s8),
+    const SizedBox.square(dimension: MinimalSpacing.s8),
     MinimalCard(
       selected: false,
       padding: MinimalInsets.horizontal12Vertical8,
@@ -464,8 +464,8 @@ Widget kitSpecimenSectionAction() => _Body(
       final t = context.minimalTheme;
       return MinimalSection(
         title: 'Activity',
-        count: '6',
-        actionLabel: 'View all',
+        count: Text('6'),
+        actionLabel: Text('View all'),
         onAction: () {},
         child: Column(
           children: [
@@ -494,26 +494,26 @@ Widget kitSpecimenSectionRows() => const _Body(
   bleed: true,
   child: MinimalSection(
     title: 'Morning',
-    count: '2/3',
+    count: Text('2/3'),
     gutter: true,
     child: MinimalListSection(
       children: [
         MinimalListTile(
           leading: MinimalStatusIcon(MinimalTaskStatus.done),
-          title: 'Meditate',
+          title: Text('Meditate'),
           muted: true,
-          meta: '4d',
+          meta: Text('4d'),
         ),
         MinimalListTile(
           leading: MinimalStatusIcon(MinimalTaskStatus.done),
-          title: 'Morning run',
+          title: Text('Morning run'),
           muted: true,
-          meta: '12d',
+          meta: Text('12d'),
         ),
         MinimalListTile(
           leading: MinimalStatusIcon(MinimalTaskStatus.todo),
-          title: 'Drink water',
-          meta: '10d',
+          title: Text('Drink water'),
+          meta: Text('10d'),
         ),
       ],
     ),
@@ -534,7 +534,7 @@ class _CardSummary extends StatelessWidget {
         Row(
           children: [
             const MinimalStatusIcon(MinimalTaskStatus.done),
-            const MinimalGap(MinimalSpacing.s8),
+            const SizedBox.square(dimension: MinimalSpacing.s8),
             Expanded(
               child: Text(
                 'Morning run',
@@ -546,28 +546,28 @@ class _CardSummary extends StatelessWidget {
             Text('HAB-4', style: t.mono.c(t.mutedForeground)),
           ],
         ),
-        const MinimalGap(MinimalSpacing.s4),
+        const SizedBox.square(dimension: MinimalSpacing.s4),
         Text(
           'Out the door before 8. Any distance counts.',
           style: t.bodySmall.c(t.mutedForeground),
         ),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         Wrap(
           spacing: MinimalSpacing.s8,
           runSpacing: MinimalSpacing.s8,
           children: [
             MinimalButton(
-              'Undo today',
               variant: MinimalButtonVariant.secondary,
               size: MinimalButtonSize.small,
               onPressed: () {},
+              child: Text('Undo today'),
             ),
             MinimalButton(
-              'Open',
               variant: MinimalButtonVariant.ghost,
               size: MinimalButtonSize.small,
-              icon: LucideIcons.arrowUpRightDir,
+              icon: Icon(LucideIcons.arrowUpRightDir),
               onPressed: () {},
+              child: Text('Open'),
             ),
           ],
         ),
@@ -589,7 +589,7 @@ class _CardFacts extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label.toUpperCase(), style: t.label, maxLines: 1),
-          const MinimalGap(MinimalSpacing.s4),
+          const SizedBox.square(dimension: MinimalSpacing.s4),
           Text(value, style: t.figure, maxLines: 1),
           Text(detail, style: t.caption, maxLines: 1),
         ],
@@ -598,9 +598,9 @@ class _CardFacts extends StatelessWidget {
     return Row(
       children: [
         fact('Streak', '12d', 'best 21d'),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         fact('August', '23/28', 'days kept'),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         fact('Started', '2026-06-02', 'day one'),
       ],
     );
@@ -629,7 +629,7 @@ class _CardOption extends StatelessWidget {
     return Row(
       children: [
         MinimalIcon(icon, color: picked ? t.foreground : t.mutedForeground),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         Expanded(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -644,7 +644,7 @@ class _CardOption extends StatelessWidget {
             ],
           ),
         ),
-        const MinimalGap(MinimalSpacing.s8),
+        const SizedBox.square(dimension: MinimalSpacing.s8),
         Text(time, style: t.mono.c(t.mutedForeground)),
       ],
     );

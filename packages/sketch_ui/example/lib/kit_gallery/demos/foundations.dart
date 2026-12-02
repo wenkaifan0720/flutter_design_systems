@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
 import '../kit.dart';
@@ -42,19 +41,24 @@ class _Palettes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final b = SketchTheme.of(context).colors.brightness;
+    final own = SketchTheme.of(context).colors;
+    // Drip's presets where it offers them; else the theme's own inks.
+    final inks = kitPalettes.isEmpty
+        ? [
+            ('Blue', [own.accent, own.pencil, own.paper]),
+          ]
+        : [
+            for (final p in kitPalettes)
+              (p.label, [...p.swatchesFor(own.brightness).take(3)]),
+          ];
     return KitSection(
-      title: 'Palettes',
+      title: kitPalettes.isEmpty ? 'Colour' : 'Palettes',
       gap: SketchSpacing.small,
       children: [
-        for (final p in SketchThemeData.palettes)
+        for (final (label, swatches) in inks)
           Row(
             children: [
-              for (final c in [
-                SketchColors.preset(p.id, b).accent,
-                SketchColors.preset(p.id, b).pencil,
-                SketchColors.preset(p.id, b).paper,
-              ])
+              for (final c in swatches)
                 Padding(
                   padding: const EdgeInsetsDirectional.only(
                     end: SketchSpacing.tight,
@@ -71,7 +75,7 @@ class _Palettes extends StatelessWidget {
                   ),
                 ),
               const SizedBox(width: SketchSpacing.small),
-              Text(p.label, style: SketchTheme.of(context).textTheme.label),
+              Text(label, style: SketchTheme.of(context).textTheme.label),
             ],
           ),
       ],

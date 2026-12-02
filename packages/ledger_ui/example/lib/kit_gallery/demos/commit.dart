@@ -5,7 +5,6 @@
 /// stationery studio's books, not the sample bank's.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:ledger_ui/ledger_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -109,26 +108,26 @@ class _LiveState extends State<_Live> {
     spacing: LedgerSpacing.s12,
     children: [
       LedgerButton(
-        'Archive October',
+        Text('Archive October'),
         onPressed: () =>
             _ask(LedgerDialogType.confirm, 'Archive October?', 'Archive'),
       ),
       LedgerButton(
-        'Delete the entry',
+        Text('Delete the entry'),
         onPressed: () =>
             _ask(LedgerDialogType.destructive, 'Delete this entry?', 'Delete'),
       ),
       LedgerButton(
-        'Read the notice',
+        Text('Read the notice'),
         onPressed: () =>
             _ask(LedgerDialogType.acknowledge, 'Books closed', null),
       ),
       Text(_said, style: context.ledgerTheme.meta),
       LedgerActionBar(
         floating: true,
-        summary: '\$1,240.00',
-        detail: 'Due Nov 1',
-        label: 'Pay now',
+        summary: Text('\$1,240.00'),
+        detail: Text('Due Nov 1'),
+        label: Text('Pay now'),
         busy: _busy,
         onTap: () {
           setState(() => _busy = true);
@@ -177,9 +176,9 @@ Widget _scrimmed(Widget dialog) => Builder(
 /// Archive, with its cancel.
 Widget kitSpecimenDialogConfirm() => _scrimmed(
   LedgerDialog(
-    title: 'Archive October?',
-    body: _body(LedgerDialogType.confirm),
-    confirmLabel: 'Archive',
+    title: Text('Archive October?'),
+    body: Text(_body(LedgerDialogType.confirm)),
+    confirmLabel: Text('Archive'),
     onConfirmPressed: () {},
     onCancelPressed: () {},
   ),
@@ -188,8 +187,8 @@ Widget kitSpecimenDialogConfirm() => _scrimmed(
 /// Delete, in the vermilion.
 Widget kitSpecimenDialogDestructive() => _scrimmed(
   LedgerDialog(
-    title: 'Delete this entry?',
-    body: _body(LedgerDialogType.destructive),
+    title: Text('Delete this entry?'),
+    body: Text(_body(LedgerDialogType.destructive)),
     type: LedgerDialogType.destructive,
     onConfirmPressed: () {},
     onCancelPressed: () {},
@@ -199,8 +198,8 @@ Widget kitSpecimenDialogDestructive() => _scrimmed(
 /// One act, nothing to decide.
 Widget kitSpecimenDialogAcknowledge() => _scrimmed(
   LedgerDialog(
-    title: 'Books closed',
-    body: _body(LedgerDialogType.acknowledge),
+    title: Text('Books closed'),
+    body: Text(_body(LedgerDialogType.acknowledge)),
     type: LedgerDialogType.acknowledge,
     onConfirmPressed: () {},
   ),
@@ -208,16 +207,16 @@ Widget kitSpecimenDialogAcknowledge() => _scrimmed(
 
 /// The total beside the act, docked as a pushed page's footer.
 Widget kitSpecimenActionBarDocked() => LedgerActionBar(
-  summary: '\$1,240.00',
-  detail: 'Due Nov 1',
-  label: 'Pay now',
+  summary: Text('\$1,240.00'),
+  detail: Text('Due Nov 1'),
+  label: Text('Pay now'),
   onTap: () {},
 );
 
 /// The act alone, across the width.
 Widget kitSpecimenActionBarAlone() => LedgerActionBar(
-  label: 'Send the invoice',
-  icon: LucideIcons.send,
+  label: Text('Send the invoice'),
+  icon: const Icon(LucideIcons.send),
   onTap: () {},
 );
 
@@ -230,8 +229,8 @@ Widget kitSpecimenActionBarFloating() => LedgerActionBar(
       return Text('3 entries chosen', style: t.rowTitle.colored(t.textPrimary));
     },
   ),
-  label: 'File them',
-  icon: LucideIcons.archive,
+  label: Text('File them'),
+  icon: const Icon(LucideIcons.archive),
   onTap: () {},
 );
 
@@ -256,12 +255,16 @@ Widget kitSpecimenComposerDrafted() => KitTyped(
 
 /// The ask box over its toolbar of the page's own chips.
 Widget kitSpecimenComposerAssistant() => LedgerComposer(
-  style: LedgerComposerStyle.assistant,
+  kind: LedgerComposerKind.assistant,
   hintText: 'Ask about the books',
   onAttachPressed: () {},
   onSubmitted: () {},
   toolbar: [
-    LedgerChip('This month', icon: LucideIcons.calendar, onTap: () {}),
-    LedgerChip('Invoices', onTap: () {}),
+    LedgerChip(
+      Text('This month'),
+      icon: const Icon(LucideIcons.calendar),
+      onTap: () {},
+    ),
+    LedgerChip(Text('Invoices'), onTap: () {}),
   ],
 );

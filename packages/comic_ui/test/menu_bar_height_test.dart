@@ -1,7 +1,6 @@
 // The menu bar keeps its own height under a parent that hands it a tall loose one (an Align, a Stack, a page's body):
 // its items centred their words in all the height they were given, so the bar grew to the page and its menus opened
 // under the page's bottom edge, out of reach.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
@@ -45,7 +44,7 @@ void main() {
       final bar = tester.getRect(find.byType(ComicMenuBar));
       expect(
         bar.height,
-        lessThan(ComicTapTarget.targets.pointer.height * 2),
+        lessThan(comicTapTargets.pointer.height * 2),
         reason: 'the bar is $bar',
       );
       await tester.tap(find.text('File'));

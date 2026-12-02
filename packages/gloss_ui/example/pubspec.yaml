@@ -8,13 +8,12 @@ environment:
 resolution: workspace
 
 dependencies:
-  material_ui: ^1.9.0
   flutter:
     sdk: flutter
   gloss_ui:
     path: ../
   # An example imports the foundation itself too (its inventory, say).
-  ui_core: ^0.8.8
+  ui_core: ^2.0.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:
@@ -25,3 +24,7 @@ dev_dependencies:
     sdk: flutter
   integration_test:
     sdk: flutter
+
+flutter:
+  assets:
+    - assets/

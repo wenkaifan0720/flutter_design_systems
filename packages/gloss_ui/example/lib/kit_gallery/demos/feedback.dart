@@ -2,7 +2,6 @@
 /// and progress bars filling with jade gel.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -19,26 +18,32 @@ Widget kitFeedbackDemo(Brightness brightness) => kitScreen(
       children: [
         const _Narrow(
           GlossBanner(
-            title: 'Sync is paused',
-            message: 'Changes stay on this device until you are online.',
+            title: Text('Sync is paused'),
+            message: Text('Changes stay on this device until you are online.'),
           ),
         ),
         const _Narrow(
-          GlossBanner(title: 'Plan saved', tone: GlossBannerTone.success),
+          GlossBanner(title: Text('Plan saved'), tone: GlossBannerTone.success),
         ),
         _Narrow(
           GlossBanner(
-            title: 'Two recipes use the same pan',
-            message: 'Thursday has the risotto and the curry at 18:30.',
+            title: const Text('Two recipes use the same pan'),
+            message: const Text(
+              'Thursday has the risotto and the curry at 18:30.',
+            ),
             tone: GlossBannerTone.warning,
-            actions: [GlossButton.text('Move one', onPressed: () {})],
+            actions: [
+              GlossButton.text(child: const Text('Move one'), onPressed: () {}),
+            ],
           ),
         ),
         _Narrow(
           GlossBanner(
-            title: 'The week did not sync',
+            title: const Text('The week did not sync'),
             tone: GlossBannerTone.danger,
-            actions: [GlossButton('Try again', onPressed: () {})],
+            actions: [
+              GlossButton(child: const Text('Try again'), onPressed: () {}),
+            ],
           ),
         ),
       ],
@@ -54,32 +59,39 @@ Widget kitFeedbackDemo(Brightness brightness) => kitScreen(
               width: 300,
               child: GlossStateView(
                 state: GlossState.empty,
-                title: 'Nothing planned yet',
-                message: 'Drag a recipe onto a day.',
-                actions: [GlossButton.filled('Find recipes', onPressed: () {})],
+                title: const Text('Nothing planned yet'),
+                message: const Text('Drag a recipe onto a day.'),
+                actions: [
+                  GlossButton.filled(
+                    child: const Text('Find recipes'),
+                    onPressed: () {},
+                  ),
+                ],
               ),
             ),
             SizedBox(
               width: 300,
               child: GlossStateView(
                 state: GlossState.error,
-                title: 'The week did not load',
+                title: const Text('The week did not load'),
                 icon: const Icon(LucideIcons.cloudOff),
-                actions: [GlossButton('Try again', onPressed: () {})],
+                actions: [
+                  GlossButton(child: const Text('Try again'), onPressed: () {}),
+                ],
               ),
             ),
             const SizedBox(
               width: 300,
               child: GlossStateView(
                 state: GlossState.loading,
-                title: 'Loading the week',
+                title: Text('Loading the week'),
               ),
             ),
             const SizedBox(
               width: 300,
               child: GlossStateView(
                 state: GlossState.success,
-                title: 'All bought',
+                title: Text('All bought'),
               ),
             ),
           ],

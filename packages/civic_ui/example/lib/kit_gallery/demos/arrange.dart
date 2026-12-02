@@ -1,7 +1,6 @@
 // Arranging a page's things: a region that scrolls with a scrollbar always
 // in sight, two panes and the grip between them, a list put in order three
 // ways, rows with actions a swipe away and in sight, and a tree of places.
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 import '../kit.dart';
@@ -44,9 +43,9 @@ class _ArrangeState extends State<_Arrange> {
 
   @override
   Widget build(BuildContext context) => CivicScaffold(
-    topBar: const CivicTopBar(title: 'Civic', emblem: KitEmblem()),
+    topBar: const CivicTopBar(title: Text('Civic'), emblem: KitEmblem()),
     body: CivicPageBody(
-      title: 'Scrolling, panes, ordering & trees',
+      title: const Text('Scrolling, panes, ordering & trees'),
       maxWidth: CivicLayout.maxContentWidth,
       children: [
         KitSection(

@@ -2,7 +2,6 @@
 // tags push it to a line of its own: under a finger's 48 its node stood 46,
 // held off the tags above it and the box's rule under it.
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _pump(
@@ -52,7 +51,7 @@ void main() {
     expect(box.top, greaterThan(tag.bottom));
     expect(
       entry.rect.height,
-      greaterThanOrEqualTo(BrutalTheme.tapTargets.touch.height),
+      greaterThanOrEqualTo(RawTapTargets.fallback.touch.height),
     );
     semantics.dispose();
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));

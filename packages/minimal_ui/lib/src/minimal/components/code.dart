@@ -7,10 +7,12 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/edge_fade.dart';
-import '../internal/controls.dart';
-import '../internal/styled.dart';
-import '../internal/tap_band.dart';
+import '../component_themes.dart';
+import '../helpers/edge_fade.dart';
+import '../glyphs.dart';
+import '../helpers/controls.dart';
+import '../helpers/styled.dart';
+import '../helpers/tap_band.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'button.dart';
@@ -50,6 +52,7 @@ class MinimalCodeBlock extends StatelessWidget {
     this.copiedMessage,
     this.wrap = false,
     this.lineNumbers = false,
+    this.style,
   });
 
   /// The code, as it prints.
@@ -73,13 +76,23 @@ class MinimalCodeBlock extends StatelessWidget {
   /// Whether it numbers its lines.
   final bool lineNumbers;
 
+  /// The block's style, over `components.codeBlock`: `fill` the well (the
+  /// sunken fill unless given), `side` (or `edge`) its rim, `shape`,
+  /// `borderRadius` and `corners` its outline, `shadows` and `depth` a
+  /// lift, `padding` the code's room (12 round it unless given; a copy
+  /// action keeps its corner clear), `minimumSize`, `maximumSize` and
+  /// `fixedSize` the well's size, `foreground` and `textStyle` the code's
+  /// ink and type (the mono grid keeps its line height unless given), and
+  /// `iconColor` and `iconSize` the copy glyph.
+  final MinimalStyle? style;
+
   Future<void> _copy(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: code));
     if (!context.mounted) return;
     showMinimalSnackBar(
       context,
       copiedMessage ?? MinimalLocalizations.of(context).copied,
-      icon: LucideIcons.check,
+      icon: const MinimalGlyph(RawGlyph.check),
     );
     onCopy?.call();
   }
@@ -87,13 +100,20 @@ class MinimalCodeBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final so = RawStyleOf([this.style, t.components.codeBlock], const {});
     // Code keeps the mono grid: a space is a full cell here, so
     // indentation lines up (the running-text mono's narrower word gap is
     // for dates and stamps).
-    final style = t.mono.copyWith(
+    final grid = t.mono.copyWith(
       height: _CodeMetrics.lineHeight / t.mono.fontSize!,
       wordSpacing: 0,
     );
+    final layered = so.textStyle;
+    final style = (layered == null ? grid : grid.merge(layered)).copyWith(
+      color: so.foreground,
+    );
+    final room = so.paddingIn(context);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     final lines = code.split('\n');
     final label = this.label;
     // One line of code's height at the text scale.
@@ -126,11 +146,12 @@ class MinimalCodeBlock extends StatelessWidget {
           ),
         ),
       );
-      const gap = MinimalGap(MinimalSpacing.s12);
+      const gap = SizedBox.square(dimension: MinimalSpacing.s12);
       text = wrap
           // Wrapped, each line is its own row, so a number stays beside
           // the line it counts.
           ? Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final (i, line) in lines.indexed)
@@ -158,20 +179,28 @@ class MinimalCodeBlock extends StatelessWidget {
     }
     // Leave the copy action's corner clear when it floats over line 1.
     final clearCorner = label == null && copyable;
-    const side = MinimalSpacing.s12;
+    final side = room == null
+        ? MinimalSpacing.s12
+        : (rtl ? room.right : room.left);
+    final sideEnd = room == null
+        ? MinimalSpacing.s12
+        : (rtl ? room.left : room.right);
+    final top =
+        room?.top ?? (label == null ? MinimalSpacing.s12 : MinimalSpacing.s8);
+    final bottom = room?.bottom ?? MinimalSpacing.s12;
     // A scrolling line runs to the well's own edge and fades there, so a
     // line longer than the block reads as going on; its air at each end
     // scrolls with it.
     final scrollAir = EdgeInsetsDirectional.only(
       start: side,
-      end: clearCorner ? 0 : side,
+      end: clearCorner ? 0 : sideEnd,
     ).resolve(Directionality.of(context));
     final body = Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
         wrap ? side : 0,
-        label == null ? MinimalSpacing.s12 : MinimalSpacing.s8,
-        clearCorner ? MinimalSpacing.s40 : (wrap ? side : 0),
-        MinimalSpacing.s12,
+        top,
+        clearCorner ? MinimalSpacing.s40 : (wrap ? sideEnd : 0),
+        bottom,
       ),
       // Code reads left to right in every language; the frame around it
       // (the copy action's corner) still follows the page.
@@ -193,7 +222,7 @@ class MinimalCodeBlock extends StatelessWidget {
         ? MinimalTapAlignment(
             alignment: AlignmentDirectional.centerEnd,
             child: MinimalIconButton(
-              LucideIcons.copy,
+              Icon(LucideIcons.copy, size: so.iconSize, color: so.iconColor),
               semanticLabel: MinimalLocalizations.of(context).copy,
               size: MinimalButtonSize.small,
               variant: MinimalIconButtonVariant.ghost,
@@ -204,13 +233,16 @@ class MinimalCodeBlock extends StatelessWidget {
 
     final well = Container(
       width: double.infinity,
+      constraints: so.faceBox(),
       decoration: minimalFrame(
-        t.shapes.small,
-        fill: t.sunken,
-        side: BorderSide(color: t.border, width: t.hairline),
+        so.outlineOr(t, RawCorner.small, t.shapes.small),
+        fill: so.fill ?? t.sunken,
+        side: so.side ?? minimalLineSide(so.edge ?? t.border, t.hairline),
+        shadows: so.lift(t, null),
       ),
       child: label != null
           ? Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
@@ -264,7 +296,7 @@ class MinimalCodeBlock extends StatelessWidget {
                 well,
                 PositionedDirectional(
                   top: math.max(
-                    t.hairline + MinimalSpacing.s12 + lineBox / 2,
+                    t.hairline + top + lineBox / 2,
                     minimalTapFloor(context) / 2,
                   ),
                   end: t.hairline + MinimalSpacing.s4,
@@ -292,6 +324,9 @@ class MinimalCodeBlock extends StatelessWidget {
       ..add(FlagProperty('wrap', value: wrap, ifTrue: 'wrap'))
       ..add(
         FlagProperty('lineNumbers', value: lineNumbers, ifTrue: 'lineNumbers'),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
 }
@@ -310,11 +345,12 @@ class MinimalCodeBlock extends StatelessWidget {
 /// ```
 class MinimalKbd extends StatelessWidget {
   /// A key cap saying [keyLabel].
-  const MinimalKbd(this.keyLabel, {super.key});
+  const MinimalKbd(this.keyLabel, {super.key, this.style});
 
   /// A chord of space-separated keys (`'⌘ ⇧ P'`) as caps side by side,
-  /// announced once as `Shortcut Command Shift P`.
-  static Widget chord(String keys, {Key? key}) => _Chord(keys, key: key);
+  /// announced once as `Shortcut Command Shift P`; [style] dresses each cap.
+  static Widget chord(String keys, {Key? key, MinimalStyle? style}) =>
+      _Chord(keys, key: key, style: style);
 
   /// A keyboard shortcut's keys as caps side by side, in the platform's
   /// order and the reader's words, as Flutter's own menus print them
@@ -324,11 +360,22 @@ class MinimalKbd extends StatelessWidget {
   /// ```dart
   /// MinimalKbd.shortcut(const SingleActivator(LogicalKeyboardKey.keyK, meta: true))
   /// ```
-  static Widget shortcut(MenuSerializableShortcut keys, {Key? key}) =>
-      _Shortcut(keys, key: key);
+  static Widget shortcut(
+    MenuSerializableShortcut keys, {
+    Key? key,
+    MinimalStyle? style,
+  }) => _Shortcut(keys, key: key, style: style);
 
   /// What the cap prints.
   final String keyLabel;
+
+  /// The cap's style, over `components.kbd`: `fill` its face (the quiet fill
+  /// unless given), `side` (or `edge`) its rim, `shape`, `borderRadius`
+  /// and `corners` its outline, `shadows` and `depth` a lift, `padding`
+  /// its room, `minimumSize`, `maximumSize` and `fixedSize` its size (a
+  /// 20 px square at least unless given), `foreground` and `textStyle` the
+  /// key's ink and type, and `iconColor` and `iconSize` a modifier's glyph.
+  final MinimalStyle? style;
 
   /// How a screen reader names [key]: the modifier symbols by their names
   /// (`⌘` is `Command`), any other key as it prints.
@@ -344,21 +391,37 @@ class MinimalKbd extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final so = RawStyleOf([style, t.components.kbd], const {});
     final modifier = _modifiers[keyLabel];
-    final ink = t.mutedForeground;
-    final type = t.mono.copyWith(fontSize: _CodeMetrics.kbdType).medium.c(ink);
+    final ink = so.foreground ?? t.mutedForeground;
+    final type = so.text(
+      t.mono.copyWith(fontSize: _CodeMetrics.kbdType).medium,
+      ink,
+    );
+    final edge = so.edge;
     return Semantics(
       label: spokenName(keyLabel),
       child: ExcludeSemantics(
         child: Container(
-          constraints: const BoxConstraints(
-            minWidth: _CodeMetrics.kbdHeight,
-            minHeight: _CodeMetrics.kbdHeight,
+          constraints: so.faceBox(
+            const BoxConstraints(
+              minWidth: _CodeMetrics.kbdHeight,
+              minHeight: _CodeMetrics.kbdHeight,
+            ),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: _CodeMetrics.kbdPad),
+          padding:
+              so.paddingIn(context) ??
+              const EdgeInsets.symmetric(horizontal: _CodeMetrics.kbdPad),
           // The cap on the mark step: flat, a hairline all round. No light
           // falls on Minimal, so no edge is heavier than another.
-          decoration: minimalFrame(t.shapes.mark, fill: t.muted, side: t.rule),
+          decoration: minimalFrame(
+            so.outlineOr(t, RawCorner.extraSmall, t.shapes.mark),
+            fill: so.fill ?? t.muted,
+            side:
+                so.side ??
+                (edge == null ? t.rule : t.rule.copyWith(color: edge)),
+            shadows: so.lift(t, null),
+          ),
           // Shrink to the label, centred in the cap's least square.
           child: Center(
             widthFactor: 1,
@@ -366,9 +429,11 @@ class MinimalKbd extends StatelessWidget {
             child: modifier != null
                 ? MinimalIcon(
                     modifier.$1,
-                    size: MediaQuery.textScalerOf(context)
-                        .scale(_CodeMetrics.kbdType),
-                    color: ink,
+                    size:
+                        so.iconSize ??
+                        MediaQuery.textScalerOf(context)
+                            .scale(_CodeMetrics.kbdType),
+                    color: so.iconColor ?? ink,
                   )
                 : Text(
                     keyLabel,
@@ -385,15 +450,20 @@ class MinimalKbd extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('keyLabel', keyLabel));
+    properties
+      ..add(StringProperty('keyLabel', keyLabel))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
 /// A chord's caps side by side, announced as one shortcut.
 class _Chord extends StatelessWidget {
-  const _Chord(this.keys, {super.key});
+  const _Chord(this.keys, {super.key, this.style});
 
   final String keys;
+  final MinimalStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -408,8 +478,8 @@ class _Chord extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final (i, key) in caps.indexed) ...[
-            if (i > 0) const MinimalGap(MinimalSpacing.s2),
-            MinimalKbd(key),
+            if (i > 0) const SizedBox.square(dimension: MinimalSpacing.s2),
+            MinimalKbd(key, style: style),
           ],
         ],
       ),
@@ -419,9 +489,10 @@ class _Chord extends StatelessWidget {
 
 /// A shortcut's caps side by side ([MinimalKbd.shortcut]).
 class _Shortcut extends StatelessWidget {
-  const _Shortcut(this.keys, {super.key});
+  const _Shortcut(this.keys, {super.key, this.style});
 
   final MenuSerializableShortcut keys;
+  final MinimalStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -436,8 +507,8 @@ class _Shortcut extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final (i, key) in caps.indexed) ...[
-            if (i > 0) const MinimalGap(MinimalSpacing.s2),
-            MinimalKbd(key),
+            if (i > 0) const SizedBox.square(dimension: MinimalSpacing.s2),
+            MinimalKbd(key, style: style),
           ],
         ],
       ),

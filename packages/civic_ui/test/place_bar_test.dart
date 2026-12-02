@@ -7,9 +7,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 const _places = [
-  CivicNavItem(LucideIcons.house, 'Today', ValueKey('today')),
-  CivicNavItem(LucideIcons.fileText, 'Tasks', ValueKey('tasks')),
-  CivicNavItem(LucideIcons.circleUser, 'Time', ValueKey('time')),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.house),
+    label: 'Today',
+    key: ValueKey('today'),
+  ),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.fileText),
+    label: 'Tasks',
+    key: ValueKey('tasks'),
+  ),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.circleUser),
+    label: 'Time',
+    key: ValueKey('time'),
+  ),
 ];
 
 void main() {

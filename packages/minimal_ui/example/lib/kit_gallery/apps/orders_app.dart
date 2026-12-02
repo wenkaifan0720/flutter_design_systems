@@ -5,7 +5,6 @@
 /// (what the counter sells today, each one switched off when it sells out).
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -32,11 +31,17 @@ class KitOrdersApp extends StatelessWidget {
     initial: screen == 'products' ? 1 : 0,
     destinations: [
       (
-        item: MinimalNavItem(LucideIcons.receiptText, ar('Orders', 'الطلبات')),
+        item: MinimalNavItem(
+          Icon(LucideIcons.receiptText),
+          ar('Orders', 'الطلبات'),
+        ),
         root: (context) => KitOrdersPage(leading: KitApp.leading(context)),
       ),
       (
-        item: MinimalNavItem(LucideIcons.croissant, ar('Products', 'المنتجات')),
+        item: MinimalNavItem(
+          Icon(LucideIcons.croissant),
+          ar('Products', 'المنتجات'),
+        ),
         root: (_) => const _Products(),
       ),
     ],
@@ -89,14 +94,17 @@ class _ProductsState extends State<_Products> {
             children: [
               for (final p in _products)
                 MinimalListTile(
-                  title: p.name,
-                  subtitle:
-                      '${MinimalFormat.money(p.cents, symbol: '€')} · '
-                      '${_soldOut.contains(p.name) ? ar('Sold out', 'نفد') : ar('${p.baked} baked', 'خُبز ${p.baked}')}',
+                  title: Text(p.name),
+                  subtitle: Text(
+                    '${MinimalFormat.money(context, p.cents, symbol: '€')} · '
+                    '${_soldOut.contains(p.name) ? ar('Sold out', 'نفد') : ar('${p.baked} baked', 'خُبز ${p.baked}')}',
+                  ),
                   muted: _soldOut.contains(p.name),
                   trailing: MinimalSwitch(
                     value: !_soldOut.contains(p.name),
-                    label: ar('${p.name} on sale', '«${p.name}» معروض للبيع'),
+                    label: Text(
+                      ar('${p.name} on sale', '«${p.name}» معروض للبيع'),
+                    ),
                     onChanged: (on) => setState(
                       () => on ? _soldOut.remove(p.name) : _soldOut.add(p.name),
                     ),

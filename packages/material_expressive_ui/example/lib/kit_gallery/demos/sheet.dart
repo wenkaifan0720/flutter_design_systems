@@ -7,7 +7,7 @@
 /// swiped down.
 library;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/material_expressive_host.dart';
 
@@ -104,7 +104,7 @@ class _NotesState extends State<_Notes> {
 
   @override
   Widget build(BuildContext context) {
-    final platform = Theme.of(context).platform;
+    final platform = defaultTargetPlatform;
     return KitPage(
       title: 'Field notes',
       children: <Widget>[
@@ -318,15 +318,16 @@ class _TrailLog extends StatelessWidget {
 final ValueNotifier<double> _tint = ValueNotifier<double>(0);
 
 /// The tinted sheet's theme: the navigator's, its colours [_tint] of the
-/// way from slate's to bloom's (`ExpressiveColorScheme.lerp`).
+/// way from slate's to bloom's (`ExpressiveColorScheme.lerp`): the presets
+/// where the build carries them, else themes from their seeds.
 ExpressiveThemeData _tintedTheme(BuildContext context) {
   final theme = context.expressiveTheme;
-  ExpressiveColorScheme colors(String preset) =>
-      ExpressiveThemeData.preset(preset, theme.brightness).colors;
+  ExpressiveColorScheme colors(String preset, Color seed) =>
+      ExpressiveThemeData.from(seed: seed, brightness: theme.brightness).colors;
   return theme.copyWith(
     colors: ExpressiveColorScheme.lerp(
-      colors('slate'),
-      colors('bloom'),
+      colors('slate', const Color(0xFF52667A)),
+      colors('bloom', const Color(0xFFB5487A)),
       _tint.value,
     ),
   );
@@ -376,7 +377,10 @@ class _TintedSheetState extends State<_TintedSheet>
             style: t.type.bodyMedium.copyWith(color: t.colors.onSurfaceVariant),
           ),
           const SizedBox(height: ExpressiveSpacing.s16),
-          ExpressiveFilledButton.tonal('Swap the tint', onPressed: _swap),
+          ExpressiveFilledButton.tonal(
+            onPressed: _swap,
+            child: Text('Swap the tint'),
+          ),
         ],
       ),
     );

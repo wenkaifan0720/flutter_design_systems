@@ -1,15 +1,16 @@
 // The example app in motion: every state change it shows (a press, the focus, a place, a pushed page, a dialog, a
 // field's error, the date's calendar, the appearance and the palette) moves through frames between its two states;
 // none snaps. A probe takes the app's picture before, a few frames in, and settled: the middle frame differs from both.
+import 'dart:async' show unawaited;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
+import 'package:material_ui/material_ui.dart'
+    show MaterialApp, MaterialPageRoute;
 import 'package:brutal_ui/brutal_ui.dart';
 
 // ignore_for_file: avoid_relative_lib_imports
@@ -111,10 +112,33 @@ void main() {
           press = await tester.startGesture(row);
           await tester.pump();
         }, into: const Duration(milliseconds: 140));
-        await probe(tester, 'releasing a row (the page pushed)', () async {
-          await press.up();
-          await tester.pump();
-        });
+        // On a desk a row opens its book beside the list; there a book's page
+        // pushed over the desk moves in as a row's does on a phone.
+        final beside = find.byType(BookForm).evaluate().isNotEmpty;
+        await probe(
+          tester,
+          beside
+              ? 'releasing a row (the book opened beside)'
+              : 'releasing a row (the page pushed)',
+          () async {
+            await press.up();
+            await tester.pump();
+          },
+        );
+        if (beside) {
+          final form = find.byType(BookForm);
+          final book = tester.widget<BookForm>(form).book;
+          await probe(tester, 'a page pushed', () async {
+            unawaited(
+              Navigator.of(tester.element(form)).push(
+                MaterialPageRoute<void>(
+                  builder: (context) => BookPage(book: book, onRemove: (_) {}),
+                ),
+              ),
+            );
+            await tester.pump();
+          });
+        }
         await probe(tester, 'the dialog opening', () async {
           await tester.tap(words('Remove from the shelf'));
           await tester.pump();
@@ -175,19 +199,18 @@ void main() {
         await tester.tap(words('Dark'));
         await tester.pump();
       }, within: ground);
+      // A palette of the app's own moves the signal and the lead block, not the page: the whole screen is read.
       await probe(tester, 'another palette', () async {
-        await tester.tap(words(BrutalThemeData.palettes[2].label));
+        await tester.tap(words(shelfPalettes[2].label));
         await tester.pump();
-      }, within: ground);
+      });
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: Offset.zero);
       addTearDown(mouse.removePointer);
       await tester.pump();
       // A pointer over a part changes nothing but the cursor, by the look's law: nothing to move.
       final still = await _picture(tester);
-      await mouse.moveTo(
-        tester.getCenter(words(BrutalThemeData.palettes[4].label)),
-      );
+      await mouse.moveTo(tester.getCenter(words(shelfPalettes[1].label)));
       await settle(tester);
       expect(listEquals(await _picture(tester), still), isTrue);
     });
@@ -256,7 +279,7 @@ class _PartsState extends State<_Parts> {
         onChanged: (v) => setState(() => checked = v ?? false),
       ),
       const BrutalDisclosure(
-        title: 'More',
+        title: Text('More'),
         child: Text('Inside the disclosure'),
       ),
     ],

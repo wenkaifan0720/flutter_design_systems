@@ -1,17 +1,19 @@
-// ui_core_test's package checks over gloss_ui: the status tones keep apart in each palette, by day and by night; the
+// ui_core_review's package checks over gloss_ui: the status tones keep apart in each palette, by day and by night; the
 // docs speak to the people who use the package; the README works as an adopter follows it; the example resolves from
 // pub.dev alone.
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:ui_core_test/ui_core_test.dart';
+import 'package:ui_core_review/ui_core_review.dart';
+import 'package:gloss_ui/src/gloss/feedback.dart' show glossToneInk;
+
+import 'palette_fixtures.dart';
 
 void main() {
   test('the status tones keep apart in each palette, by day and by night', () {
     const DesignToneCheck(look: 'Gloss').check([
-      for (final palette in GlossThemeData.palettes)
+      for (final palette in testPalettes)
         for (final brightness in Brightness.values)
           DesignToneSet(
             palette: palette.label,
@@ -19,7 +21,7 @@ void main() {
             tones: {
               for (final tone in GlossBannerTone.values)
                 tone.name: glossToneInk(
-                  GlossThemeData.preset(palette.id, brightness).colors,
+                  testTheme(palette.id, brightness).colors,
                   tone,
                 ),
             },

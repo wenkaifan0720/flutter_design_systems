@@ -4,12 +4,13 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// One hero moment: the scope a hero widget requires. Wrap the one place on
-/// a page that spends the app's expression — the primary action's L/XL
-/// button, a shaped hero image, the FAB menu — and nothing else.
-///
-/// Heroes do not nest (one moment is one moment); a page's heroes are
-/// counted on its route ([countOn]).
+/// One hero moment: an optional grouping round the one place on a page that
+/// spends the app's expression — the primary action's L/XL button, a shaped
+/// hero image, the FAB menu. Material's guidance is one moment per page and
+/// no more per app than the theme's [ExpressiveExpression] allows; that is
+/// advice for the app's design, not a check: a hero part draws the same in a
+/// moment or out of one, and moments may nest. A page's moments are counted
+/// on its route ([countOn]) for an app's own lint.
 class ExpressiveHeroMoment extends StatefulWidget {
   /// A hero scope around [child].
   const ExpressiveHeroMoment({required this.child, this.label, super.key});
@@ -27,34 +28,6 @@ class ExpressiveHeroMoment extends StatefulWidget {
 
   /// Whether [context] is inside a hero moment.
   static bool isInside(BuildContext context) => maybeOf(context) != null;
-
-  /// Asserts, in debug builds, that [widget] (a hero widget's name, such as
-  /// `ExpressiveButton (XL)`) renders inside an [ExpressiveHeroMoment]. Call it
-  /// from the hero widget's `build`: `assert(ExpressiveHeroMoment.debugCheck(
-  /// context, 'ExpressiveButton (XL)'));`. Always true in release.
-  static bool debugCheck(BuildContext context, String widget) {
-    assert(() {
-      if (maybeOf(context) == null) {
-        throw FlutterError.fromParts(<DiagnosticsNode>[
-          ErrorSummary(
-            '$widget is a hero widget outside an ExpressiveHeroMoment.',
-          ),
-          ErrorDescription(
-            'Hero widgets spend the app\'s expression budget: '
-            'at most one hero moment per page, and no more per app than the '
-            'theme\'s expression allows.',
-          ),
-          ErrorHint(
-            'Wrap the one hero moment on this page in ExpressiveHeroMoment, or use '
-            'the non-hero variant.',
-          ),
-          context.describeElement('The hero widget was'),
-        ]);
-      }
-      return true;
-    }());
-    return true;
-  }
 
   static final Expando<List<_HeroEntry>> _heroesByRoute =
       Expando<List<_HeroEntry>>('ExpressiveHeroMoment');
@@ -108,18 +81,6 @@ class _ExpressiveHeroMomentState extends State<ExpressiveHeroMoment> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    assert(() {
-      if (ExpressiveHeroMoment.maybeOf(context) != null) {
-        throw FlutterError.fromParts(<DiagnosticsNode>[
-          ErrorSummary(
-            'ExpressiveHeroMoment inside another ExpressiveHeroMoment.',
-          ),
-          ErrorDescription('One hero moment is one ExpressiveHeroMoment.'),
-          context.describeElement('The inner ExpressiveHeroMoment was'),
-        ]);
-      }
-      return true;
-    }());
     final route = ModalRoute.of(context);
     if (_counted && route == _route) return;
     _uncount();

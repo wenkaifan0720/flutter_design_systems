@@ -140,7 +140,7 @@ void main() {
   );
 
   test('rows: the open nodes in order, with depth, parent and place', () {
-    final c = _controller()..setExpanded('src', true);
+    final c = _controller()..expand('src');
     expect(
       [for (final r in c.rows) r.node],
       ['src', 'lib', 'main.dart', 'test', 'README.md'],
@@ -152,8 +152,16 @@ void main() {
     );
     c.expandAll();
     expect(c.rows, hasLength(8));
-    c.setExpanded('README.md', true);
+    c.expand('README.md');
     expect(c.isExpanded('README.md'), isFalse, reason: 'a leaf');
+    var told = 0;
+    c.addListener(() => told++);
+    c.collapse('src');
+    expect(c.isExpanded('src'), isFalse);
+    c.collapse('src');
+    expect(told, 1, reason: 'closing a closed node is no change');
+    c.toggle('src');
+    expect(c.isExpanded('src'), isTrue);
     c.collapseAll();
     expect(c.rows, hasLength(3));
   });
@@ -233,7 +241,7 @@ void main() {
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    final c = _controller()..setExpanded('src', true);
+    final c = _controller()..expand('src');
     addTearDown(c.dispose);
     await tester.pumpWidget(_tree(c));
     expect(

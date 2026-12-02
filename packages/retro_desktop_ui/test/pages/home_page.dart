@@ -1,9 +1,8 @@
 // The look's home, and the only page that keeps its star whole on a phone: a day tile, what's left of the day and its tasks,
 // in the one active window, with the month, the recent list and the folders tiled beside it. Its star is RetroDesktopHeroHeader on a
 // RetroDesktopDayTile, in folder tabs. Copy it for the one screen a person opens to see where everything stands.
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
-import 'package:retro_desktop_ui/retro_desktop_host.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/parts/layout.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 // The demo art is the example's; a test or page that draws it reads it from there.
@@ -22,12 +21,12 @@ class HomePage extends StatelessWidget {
       utility: const [
         RetroDesktopUtility(
           'Saved 09:18',
-          icon: LucideIcons.cloudCheck,
+          icon: Icon(LucideIcons.cloudCheck),
           highlighted: true,
         ),
         RetroDesktopUtility('Wed 09:20'),
       ],
-      appBar: const RetroDesktopAppBar(title: 'Today'),
+      appBar: const RetroDesktopAppBar(title: Text('Today')),
       body: RetroDesktopDesktop(
         active: 'Today',
         whole: true,
@@ -42,11 +41,11 @@ class HomePage extends StatelessWidget {
           items: [
             RetroDesktopStripItem(
               'Saved 09:18',
-              icon: LucideIcons.cloudCheck,
+              icon: Icon(LucideIcons.cloudCheck),
               highlighted: true,
             ),
-            RetroDesktopStripItem('Laptop', icon: LucideIcons.laptop),
-            RetroDesktopStripItem('Phone', icon: LucideIcons.smartphone),
+            RetroDesktopStripItem('Laptop', icon: Icon(LucideIcons.laptop)),
+            RetroDesktopStripItem('Phone', icon: Icon(LucideIcons.smartphone)),
           ],
         ),
         tiles: [
@@ -54,83 +53,83 @@ class HomePage extends StatelessWidget {
             span: 3,
             windows: [
               RetroDesktopWindow(
-                title: 'Folders',
-                icon: LucideIcons.folder,
-                info: '6 items',
-                infoEnd: '18 open',
+                title: const Text('Folders'),
+                icon: const Icon(LucideIcons.folder),
+                info: const Text('6 items'),
+                infoEnd: const Text('18 open'),
                 child: RetroDesktopFolderGrid(
                   items: [
                     RetroDesktopFolder(
                       'First folder',
-                      icon: LucideIcons.star,
+                      icon: const Icon(LucideIcons.star),
                       subtitle: '12 items',
                       onPressed: onOpen,
                       art: const RetroDesktopFolderArt(
                         selected: false,
-                        icon: LucideIcons.star,
+                        icon: Icon(LucideIcons.star),
                       ),
                     ),
                     RetroDesktopFolder(
                       'Second folder',
-                      icon: LucideIcons.hammer,
+                      icon: const Icon(LucideIcons.hammer),
                       subtitle: '9 items',
                       selected: true,
                       onPressed: onOpen,
                       art: const RetroDesktopFolderArt(
                         selected: true,
-                        icon: LucideIcons.hammer,
+                        icon: Icon(LucideIcons.hammer),
                       ),
                     ),
                     RetroDesktopFolder(
                       'Third folder',
-                      icon: LucideIcons.mail,
+                      icon: const Icon(LucideIcons.mail),
                       subtitle: '7 items',
                       onPressed: onOpen,
                       art: const RetroDesktopFolderArt(
                         selected: false,
-                        icon: LucideIcons.mail,
+                        icon: Icon(LucideIcons.mail),
                       ),
                     ),
                     RetroDesktopFolder(
                       'Fourth folder',
-                      icon: LucideIcons.bookOpen,
+                      icon: const Icon(LucideIcons.bookOpen),
                       subtitle: '5 items',
                       onPressed: onOpen,
                       art: const RetroDesktopFolderArt(
                         selected: false,
-                        icon: LucideIcons.bookOpen,
+                        icon: Icon(LucideIcons.bookOpen),
                       ),
                     ),
                     RetroDesktopFolder(
                       'Fifth folder',
-                      icon: LucideIcons.house,
+                      icon: const Icon(LucideIcons.house),
                       subtitle: '4 items',
                       onPressed: onOpen,
                       art: const RetroDesktopFolderArt(
                         selected: false,
-                        icon: LucideIcons.house,
+                        icon: Icon(LucideIcons.house),
                       ),
                     ),
                     RetroDesktopFolder(
                       'Sixth folder',
-                      icon: LucideIcons.pencil,
+                      icon: const Icon(LucideIcons.pencil),
                       subtitle: '3 items',
                       onPressed: onOpen,
                       art: const RetroDesktopFolderArt(
                         selected: false,
-                        icon: LucideIcons.pencil,
+                        icon: Icon(LucideIcons.pencil),
                       ),
                     ),
                   ],
                 ),
               ),
               RetroDesktopWindow(
-                title: 'Storage',
+                title: const Text('Storage'),
                 child: RetroDesktopSections(
                   children: [
                     const RetroDesktopSectionHeader(
-                      'Your files',
-                      subtitle: 'All changes saved',
+                      Text('Your files'),
+                      subtitle: Text('All changes saved'),
                       leading: RetroDesktopDeskArt(
                         RetroDesktopDeskMark.disk,
                         size: 40,
@@ -140,9 +139,9 @@ class HomePage extends StatelessWidget {
                       value: '1.4 GB',
                       of: 'of 5 GB',
                       share: .28,
-                      endLabel: '28%',
-                      footStart: 'Used',
-                      footEnd: '3.6 GB free',
+                      endLabel: Text('28%'),
+                      footStart: Text('Used'),
+                      footEnd: Text('3.6 GB free'),
                     ),
                     if (t.desk) const RetroDesktopDivider.etched(),
                     if (t.desk)
@@ -152,7 +151,7 @@ class HomePage extends StatelessWidget {
                           RetroDesktopTreeRow('Papers', '410 MB', share: .3),
                           RetroDesktopTreeRow('Other', '140 MB', share: .1),
                         ],
-                        totalName: 'Total',
+                        totalName: Text('Total'),
                         total: '1,370 MB',
                       ),
                   ],
@@ -164,9 +163,9 @@ class HomePage extends StatelessWidget {
             span: 5,
             windows: [
               RetroDesktopWindow(
-                title: 'Today',
-                icon: LucideIcons.calendarCheck,
-                status: const ['5 open', '2 done this week'],
+                title: const Text('Today'),
+                icon: const Icon(LucideIcons.calendarCheck),
+                status: const [Text('5 open'), Text('2 done this week')],
                 padding: EdgeInsets.zero,
                 toolbar: RetroDesktopToolbar(
                   children: [
@@ -178,9 +177,9 @@ class HomePage extends StatelessWidget {
                       ),
                     ),
                     RetroDesktopButton(
-                      'New',
+                      const Text('New'),
                       isDefaultAction: true,
-                      icon: LucideIcons.plus,
+                      icon: const Icon(LucideIcons.plus),
                       iconOnPhone: true,
                       onPressed: onOpen,
                     ),
@@ -190,13 +189,13 @@ class HomePage extends StatelessWidget {
                   children: [
                     const RetroDesktopHeroHeader(
                       object: RetroDesktopDayTile(
-                        month: 'MAR',
+                        month: Text('MAR'),
                         year: '2026',
                         day: '14',
-                        weekday: 'Saturday',
+                        weekday: Text('Saturday'),
                       ),
-                      eyebrow: 'Good morning',
-                      title: '3 left today',
+                      eyebrow: Text('Good morning'),
+                      title: Text('3 left today'),
                       progress: .4,
                       progressLabel: '2 of 5 done',
                       flag: '1 overdue',
@@ -209,7 +208,11 @@ class HomePage extends StatelessWidget {
                     ),
                     RetroDesktopGrow(
                       child: RetroDesktopTabBar(
-                        tabs: const ['Today', 'Soon', 'Later'],
+                        tabs: const [
+                          Text('Today'),
+                          Text('Soon'),
+                          Text('Later'),
+                        ],
                         onChanged: (_) {},
                         selectedIndex: 0,
                         counts: ['3', '4', '5'],
@@ -218,42 +221,42 @@ class HomePage extends StatelessWidget {
                             share: true,
                             children: [
                               RetroDesktopTaskRow(
-                                title: 'The first thing to do',
+                                title: const Text('The first thing to do'),
                                 overdue: '1 day late',
-                                subtitle: 'First folder',
+                                subtitle: const Text('First folder'),
                                 priority: 1,
                                 onChanged: (_) {},
                                 onPressed: onOpen,
                               ),
                               RetroDesktopTaskRow(
-                                title: 'The next thing to do',
+                                title: const Text('The next thing to do'),
                                 bell: true,
-                                time: '14:00',
-                                subtitle: 'Second folder',
+                                time: const Text('14:00'),
+                                subtitle: const Text('Second folder'),
                                 priority: 1,
                                 selected: true,
                                 onChanged: (_) {},
                                 onPressed: onOpen,
                               ),
                               RetroDesktopTaskRow(
-                                title: 'Something for the evening',
-                                time: '19:00',
-                                subtitle: 'Third folder',
+                                title: const Text('Something for the evening'),
+                                time: const Text('19:00'),
+                                subtitle: const Text('Third folder'),
                                 priority: 2,
                                 onChanged: (_) {},
                                 onPressed: onOpen,
                               ),
                               RetroDesktopTaskRow(
-                                title: 'Any time before bed',
+                                title: const Text('Any time before bed'),
                                 flexibleTime: 'any time',
-                                subtitle: 'Fourth folder',
+                                subtitle: const Text('Fourth folder'),
                                 priority: 3,
                                 onChanged: (_) {},
                                 onPressed: onOpen,
                               ),
                               RetroDesktopTaskRow(
-                                title: 'Done this morning',
-                                subtitle: 'Done 09:05',
+                                title: const Text('Done this morning'),
+                                subtitle: const Text('Done 09:05'),
                                 priority: 3,
                                 value: true,
                                 onChanged: (_) {},
@@ -268,8 +271,8 @@ class HomePage extends StatelessWidget {
                 ),
               ),
               RetroDesktopWindowShade(
-                title: 'Inbox · 4 new',
-                icon: LucideIcons.inbox,
+                title: const Text('Inbox · 4 new'),
+                icon: const Icon(LucideIcons.inbox),
                 onPressed: onOpen,
               ),
             ],
@@ -278,14 +281,14 @@ class HomePage extends StatelessWidget {
             span: 4,
             windows: [
               RetroDesktopWindow(
-                title: 'Calendar',
-                icon: LucideIcons.calendarDays,
-                status: const ['*14* dated · 9 open'],
+                title: const Text('Calendar'),
+                icon: const Icon(LucideIcons.calendarDays),
+                status: const [Text('*14* dated · 9 open')],
                 padding: EdgeInsets.zero,
                 child: RetroDesktopColumn(
                   children: [
                     RetroDesktopMonthHead(
-                      'March 2026',
+                      const Text('March 2026'),
                       onPrevious: () {},
                       onToday: () {},
                       onNext: () {},
@@ -306,10 +309,10 @@ class HomePage extends StatelessWidget {
                 ),
               ),
               RetroDesktopWindow(
-                title: 'Recent',
-                icon: LucideIcons.fileText,
-                info: '4 of 40',
-                infoEnd: '1 pinned',
+                title: const Text('Recent'),
+                icon: const Icon(LucideIcons.fileText),
+                info: const Text('4 of 40'),
+                infoEnd: const Text('1 pinned'),
                 child: RetroDesktopListTable(
                   total: 40,
                   columns: const [
@@ -324,7 +327,7 @@ class HomePage extends StatelessWidget {
                     RetroDesktopListTableRow(
                       title: 'A pinned item',
                       subtitle: 'First folder',
-                      icon: LucideIcons.pin,
+                      icon: const Icon(LucideIcons.pin),
                       selected: true,
                       cells: const [('Pinned', null)],
                       onPressed: onOpen,

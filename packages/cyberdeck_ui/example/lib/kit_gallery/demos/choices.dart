@@ -1,7 +1,6 @@
 // Selection: the cut checkbox, the diamond radio, the cut switch with grip
 // ticks, chips that invert, a segmented control, the tick-ruler slider and
 // the segmented progress bar.
-import 'package:material_ui/material_ui.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 import '../kit.dart';
@@ -58,7 +57,7 @@ class _ChoicesState extends State<_Choices> {
             ],
           ),
           CyberdeckCheckboxListTile(
-            title: 'Borrowed from the library',
+            title: const Text('Borrowed from the library'),
             value: lent,
             onChanged: (v) => setState(() => lent = v!),
           ),
@@ -80,13 +79,13 @@ class _ChoicesState extends State<_Choices> {
         title: 'Switches',
         children: [
           CyberdeckSwitchListTile(
-            title: 'Sync to the cloud',
-            subtitle: 'Every 15 minutes',
+            title: const Text('Sync to the cloud'),
+            subtitle: const Text('Every 15 minutes'),
             value: sync,
             onChanged: (v) => setState(() => sync = v),
           ),
           CyberdeckSwitchListTile(
-            title: 'Reading reminders',
+            title: const Text('Reading reminders'),
             value: remind,
             onChanged: (v) => setState(() => remind = v),
           ),
@@ -113,13 +112,13 @@ class _ChoicesState extends State<_Choices> {
         children: [
           CyberdeckSegmentedButton<String>(
             segments: const [
-              CyberdeckSegment(value: 'fiction', label: 'Fiction'),
-              CyberdeckSegment(value: 'essays', label: 'Essays'),
-              CyberdeckSegment(value: 'poetry', label: 'Poetry'),
+              CyberdeckSegment(value: 'fiction', label: Text('Fiction')),
+              CyberdeckSegment(value: 'essays', label: Text('Essays')),
+              CyberdeckSegment(value: 'poetry', label: Text('Poetry')),
             ],
-            selected: shelf,
+            value: shelf,
             semanticLabel: 'Shelf',
-            onSelectionChanged: (v) => setState(() => shelf = v),
+            onChanged: (v) => setState(() => shelf = v),
           ),
         ],
       ),

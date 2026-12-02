@@ -4,7 +4,6 @@
 // action sheet; the bar, rail and side column of places. Buttons are found
 // by what a screen reader hears, not by their painted capitals.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -12,9 +11,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'support/host.dart';
 
 const _places = [
-  LacquerDestination(icon: LucideIcons.bookOpen, label: 'Books'),
-  LacquerDestination(icon: LucideIcons.library, label: 'Shelves'),
-  LacquerDestination(icon: LucideIcons.settings, label: 'Settings'),
+  LacquerDestination(icon: Icon(LucideIcons.bookOpen), label: Text('Books')),
+  LacquerDestination(icon: Icon(LucideIcons.library), label: Text('Shelves')),
+  LacquerDestination(icon: Icon(LucideIcons.settings), label: Text('Settings')),
 ];
 
 Future<void> _shell(WidgetTester tester, double width) async {
@@ -33,7 +32,7 @@ Future<void> _shell(WidgetTester tester, double width) async {
             child: LacquerButton(
               onPressed: () => showLacquerBottomSheet<void>(
                 context: context,
-                title: 'Move to shelf',
+                title: const Text('Move to shelf'),
                 builder: (context) => const Text('Poetry'),
               ),
               child: const Text('Move'),
@@ -72,7 +71,7 @@ void main() {
         builder: (context) => LacquerButton(
           onPressed: () => showLacquerBottomSheet<void>(
             context: context,
-            title: 'Move to shelf',
+            title: const Text('Move to shelf'),
             builder: (context) => const Text('Poetry'),
           ),
           child: const Text('Move'),
@@ -96,7 +95,7 @@ void main() {
             body: LacquerButton(
               onPressed: () => showLacquerBottomSheet<void>(
                 context: context,
-                title: 'Move to shelf',
+                title: const Text('Move to shelf'),
                 builder: (context) => const Text('Poetry'),
               ),
               child: const Text('Move'),
@@ -151,7 +150,7 @@ void main() {
                   child: LacquerButton(
                     onPressed: () => showLacquerBottomSheet<void>(
                       context: context,
-                      title: 'Move to shelf',
+                      title: const Text('Move to shelf'),
                       builder: (context) => const Text('Poetry'),
                     ),
                     child: const Text('Move'),
@@ -177,7 +176,7 @@ void main() {
         builder: (context) => LacquerButton(
           onPressed: () => showLacquerSideSheet<void>(
             context: context,
-            title: 'Filters',
+            title: const Text('Filters'),
             builder: (context) => const Text('Every shelf'),
           ),
           child: const Text('Open filters'),
@@ -202,11 +201,11 @@ void main() {
         builder: (context) => LacquerButton(
           onPressed: () async => chosen = await showLacquerActionSheet<String>(
             context: context,
-            title: 'Orlando',
+            title: const Text('Orlando'),
             actions: const [
-              LacquerSheetAction(label: 'Move to shelf', value: 'move'),
+              LacquerSheetAction(label: Text('Move to shelf'), value: 'move'),
               LacquerSheetAction(
-                label: 'Remove',
+                label: Text('Remove'),
                 value: 'remove',
                 isDestructiveAction: true,
               ),
@@ -235,7 +234,9 @@ void main() {
           onPressed: () async {
             chosen = await showLacquerActionSheet<String>(
               context: context,
-              actions: const [LacquerSheetAction(label: 'Move', value: 'move')],
+              actions: const [
+                LacquerSheetAction(label: Text('Move'), value: 'move'),
+              ],
             );
             answered = true;
           },

@@ -68,7 +68,7 @@ void main() {
           alignment: Alignment.topCenter,
           child: SizedBox(
             width: 336,
-            child: RetroDesktopDocument(title: title),
+            child: RetroDesktopDocument(title: Text(title)),
           ),
         ),
         direction: TextDirection.rtl,
@@ -88,7 +88,7 @@ void main() {
     testWidgets(
       'segment labels and URL parts keep the requested text size at 390 in $dir',
       (tester) async {
-        String chosen = 'PC';
+        String chosen = 'chisel';
         await _show(
           tester,
           Align(
@@ -99,13 +99,16 @@ void main() {
                 builder: (context, update) => Column(
                   children: [
                     RetroDesktopSegmentedButton<String>(
-                      label: 'Appearance',
+                      label: const Text('Appearance'),
                       value: chosen,
                       segments: const [
-                        RetroDesktopButtonSegment('PC', 'Chisel (95-era PC)'),
                         RetroDesktopButtonSegment(
-                          'Mac',
-                          'Platinum (classic Mac)',
+                          'chisel',
+                          'Chisel (mid-90s PC)',
+                        ),
+                        RetroDesktopButtonSegment(
+                          'platinum',
+                          'Platinum (late-90s desk)',
                         ),
                       ],
                       onChanged: (value) => update(() => chosen = value),
@@ -124,15 +127,15 @@ void main() {
           scale: 2,
           direction: dir,
         );
-        final first = find.text('Chisel (95-era PC)'),
-            last = find.text('Platinum (classic Mac)');
+        final first = find.text('Chisel (mid-90s PC)'),
+            last = find.text('Platinum (late-90s desk)');
         expect(
           tester.getTopLeft(last).dy,
           greaterThan(tester.getBottomLeft(first).dy),
         );
         for (final label in [
-          'Chisel (95-era PC)',
-          'Platinum (classic Mac)',
+          'Chisel (mid-90s PC)',
+          'Platinum (late-90s desk)',
           'https://',
           '.example.com',
         ]) {
@@ -141,7 +144,7 @@ void main() {
           expect(p.textScaler.scale(14), 28);
         }
         await _press(tester, last);
-        expect(chosen, 'Mac');
+        expect(chosen, 'platinum');
         final editor = find.byType(EditableText);
         expect(
           tester.getBottomLeft(find.text('https://')).dy,
@@ -330,19 +333,19 @@ void main() {
         Column(
           children: [
             RetroDesktopListTile(
-              title: 'Invoice',
-              subtitle: 'Due Friday',
+              title: const Text('Invoice'),
+              subtitle: const Text('Due Friday'),
               onPressed: () {},
             ),
             RetroDesktopListTile(
-              title: 'Attachment',
-              subtitle: 'Personal',
+              title: const Text('Attachment'),
+              subtitle: const Text('Personal'),
               semanticLabel: 'Open file',
               onPressed: () {},
             ),
             Builder(
               builder: (context) => RetroDesktopButton(
-                'Details',
+                const Text('Details'),
                 onPressed: () => showRetroDesktopSheet<void>(
                   context,
                   title: 'File details',

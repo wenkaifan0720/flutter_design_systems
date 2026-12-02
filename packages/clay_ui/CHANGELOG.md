@@ -1,3 +1,255 @@
+## 2.1.0
+
+- **Every part honours its style, as Material's do.** Each part reads its `style:`, then its theme slot, then
+  Clay's own, for every slot it draws: `fixedSize`, `minimumSize` and `maximumSize`; `shape`, `borderRadius`
+  and `corners`; `side`, `depth` and `shadows`; `padding`, `textStyle` and `iconSize`. A `fixedSize` is held
+  within the style's own `minimumSize` and `maximumSize`, so a key, a field or a choice may draw smaller than a
+  finger while its target stays 40 by 40; `tapTargetSize` raises it. A slot a part can't draw is named in its
+  `style` doc. Charts, the rating's stars and the progress parts take `depth` and `shadows` as the clay does.
+  Left alone, every part draws as before.
+- **Nested fills follow their group's corners.** Under an outline a group's style gives it, a fill inside the group
+  keeps the group's corners less its inset: a segmented button's thumb, a switch's ball, a button or toggle group's
+  cells, a progress bar's fill, a slider's fill, a list group's, a menu's and a command palette's rows, a data table's
+  rows, a pagination's keys, a menu bar's items, the dock's destinations and a disclosure's header in a group. Only a
+  shape on the nested part's own `style:` overrides it. Under a shaped theme a list group's chosen row now follows the
+  group's corners; Clay's own look is unchanged.
+
+## 2.0.0
+
+- **2.0: make Clay yours.** Every value Clay draws is open, and a widget goes wherever words did. An app that sets
+  nothing draws exactly as on 1.0.
+- **The look's signature, as options on the theme.** `relief: ClayRelief(light:, shade:, shadow:, softness:)`; `sheen:
+  ClaySheen.satin`, `.matte` or `.gloss` (`ClaySheen(kind:, strength:)`); `shadowTint: ClayShadowTint.ofFill`,
+  `.neutral` or `.color(color)`; `light:` from any direction, a `ClayLight(alignment)` or `ClayLight.angle(radians)`,
+  with `ClayLight.topStart`, `.top` and `.topEnd` kept; `press: ClayPress.sink`, `.squash` or `.none`; and `edge:`, a
+  line round every piece of clay. Each lerps and takes part in `copyWith` and equality, and `ClaySurface` draws every
+  part, and parts of an app's own, under them. The README's Make it yours shows them.
+- **Words as widgets.** Every label, title and message takes a widget: a `Text` is drawn in Clay's type, centred on its
+  pill; any other widget as given, in the part's text style and icon colour. A button's words are its `child:`
+  (`ClayButton`, `.filled`, `.text`, `ClayButtonFace`); `ClayTabBar.tabs` is a `List<Widget>`; the labels, titles,
+  subtitles and messages of the button group, toggle, split button, link, segment, chip, swipe action, disclosure,
+  description list, timeline, tag, meter, banner, state view, section header, group, list tile, top bar, destination,
+  dialog and its actions, sheet action, menu item, select item, field label and crumb are widgets.
+- **Field words as widgets.** The text field, text area, password field, input group, combobox, tag input, form
+  field, search field, select, date pickers, time field, field decorator and field message add `label:`, `hint:`,
+  `helper:` and `error:` widgets beside their strings, and pass them on.
+- **Cells and items as widgets.** `ClayDataTable(cellBuilder:)`, `ClayTable(cellBuilder:)` and
+  `ClayTree(itemBuilder:)` draw a cell or an item as any widget, in the row's words and ink.
+- **Nothing is held to a band.** `ClayThemeData.shapeScheme` is drawn as given: any corner steps (square ones
+  included), any corner style and any depth (1.x held them to bands and to continuous corners). A style's `corners`
+  may be square. `ClayThemeData.from` keeps the accent it is given for the key, with Clay's ink or its light on it,
+  whichever stands further; its text ink and focus rim are the accent's hue at the tone of Clay's own accent ink (1.x
+  moved the key and walked both until they read at set ratios). The look's laws live in its defaults and presets.
+- **Colours as given.** A colour an app sets is drawn as it is; nothing walks a tone at draw time. The few tones Clay's
+  own palettes set for what they sit on are now `ClayColors` roles: `chosenInkSecondary` (a chosen row's second
+  words), `risenInkSecondary` (a time's colon), `inkQuiet` (a calendar's days of the months beside),
+  `wellAccentInk` (a menu's chosen words on its well) and `tagInks` (a tag's words by tone). Each falls back to its
+  base colour in a palette of an app's own.
+- **Tap targets on the theme.** `ClayThemeData(tapTargets:)`, 40 by 40 for a finger and 24 by 24 for a pointer
+  unless given, reaches every part.
+- **Any outline.** `ClayFace(shape:)` takes any `OutlinedBorder`, its light, shade and shadow following it, and
+  `ClayFace(side:)` a line of its own (the theme's `edge` stays the default). A part's `style:` reaches it: a
+  `shape` one radius can't draw (a bevel, a circular corner, a continuous rectangle) is drawn as given, `corners`
+  that differ corner to corner draw a continuous corner of each step, and `side` (or the shape's own side) is the
+  part's line.
+- **Typeface, glyphs, motion and your own values on the theme.** `ClayThemeData(typeface:)` (and `from`, `clay`,
+  `light`, `dark`) takes ui_core's `RawTypeface(family:, package:, fallback:, capHeight:)`, Rubik
+  (`ClayThemeData.rubik`) unless given. `glyphs:` draws every part's glyph by role, Lucide (`ClayThemeData.lucide`)
+  unless given, with Clay's own roles in `ClayGlyph`. `motion: ClayMotion(press:, lift:, slide:, color:, panel:)` holds
+  Clay's springs as `RawMotion`s, `ClayMotion.off` none; Reduce Motion still wins. `extensions:` carries an app's own
+  `RawThemeExtension`s, lerped with the theme and read with `ClayTheme.of(context).extension<T>()`.
+- **The theme's corner style reaches every face.** `shapeScheme.corners.style` (round, bevel, notch, step, concave;
+  continuous is Clay's own) cuts every piece of clay that doesn't outline itself, its light, shade and shadow following;
+  a face round end to end (a ball, a pill, the dock) stays round. `ClayCornerClip` cuts what stands to a slab's edge or
+  sits in a well the same way, so a framed group's first and last fills keep inside its outline, left to right and right
+  to left.
+- **A style's depth, shadows, cursor and sizes.** Every part that takes its clay from its style reads `depth` (0 lies
+  flat, 1 as drawn, below 0 a well; `clayAtDepth`) and `shadows` (cast in place of the clay's own;
+  `ClayFace(shadows:)`). The keys and the icon button read `mouseCursor`, `maximumSize`, `fixedSize`, `alignment` and
+  `tapTargetSize` too, and the icon button its style's `shape`, `side`, `depth` and `shadows`.
+  `ClayButton.styleFrom(fill:, foreground:, depth:, shadows:, shape:, ...)` makes a style from single values; its
+  colours hold in every state, as Clay answers a press with its relief.
+- **Five presets as code**, each a style and its own colours by day and by night: Matte stone (warm grey stone, low and
+  matte), Puffy toy (royal blue on sky, the deepest and roundest), Studio lavender, Glossy candy (sugar pink on pale
+  pink, glazed) and Paper cut (white card on cream paper, crisp dark shadows). `preset.theme(brightness)` draws one in
+  its own colours and `preset.style(colors)` in any others, a brand's included; they live in the example
+  (`example/lib/presets/clay_presets.dart`) and the README.
+- **Each part says what its style reads.** Every `style` doc ends with the slots that part reads, and no other slot is
+  read. A menu's `style` and `ClayThemeData.menuStyle` now reach the panel: `fill` tints it, as on a context menu
+  (1.x read neither), and a select's open list takes `menuStyle` too.
+
+### Moving from 1.x
+
+Most of these change a type, which the analyzer points to. `dart fix --apply` makes the one move it can
+(`ClayTheme.tapTargets`) and still makes the earlier releases' renames, but for 0.3.0's `label` to `labelText` (and
+`hint`, `helper`, `error`) on the fields: those names are now the widget slots.
+
+- **Words are widgets.** Wrap a string in `Text`: `ClayButton('Save', onPressed: save)` becomes
+  `ClayButton(onPressed: save, child: const Text('Save'))`, `ClayListTile(title: 'Stoner')` becomes
+  `ClayListTile(title: const Text('Stoner'))`, `ClayTabBar(tabs: ['Day', 'Week'])` becomes
+  `ClayTabBar(tabs: const [Text('Day'), Text('Week')])`, and `ClaySectionHeader('Today')` becomes
+  `ClaySectionHeader(Text('Today'))`, its words now read as `label` (was `text`), as `ClayFieldLabel`'s are. A
+  field's `label:` string from before 0.3.0 is `labelText:` (`hintText:`, `helperText:`, `errorText:`).
+- **`ClayLight` is a direction, not an enum.** `ClayLight.topStart`, `.top` and `.topEnd` read as before; a `switch`
+  over them, `ClayLight.values` or `.name` go: compare with `==` or read `light.direction`.
+- **A style's `shape` is drawn as given.** 1.x drew a `RoundedRectangleBorder` or a `ContinuousRectangleBorder` as
+  Clay's continuous corner of its top radius, and any other outline as Clay's own; give a
+  `RoundedSuperellipseBorder` (or a radius alone) for Clay's corner.
+- **`ClayTheme.tapTargets` is gone:** read `ClayTheme.of(context).tapTargets`, or set `ClayThemeData(tapTargets:)`.
+  `dart fix --apply` moves a read of the constant to `RawTapTargets.fallback`, its value.
+- **`ClayThemeData.shapeLimits` is gone**, with the bands it held: a scheme is drawn as given. A scheme past 1.x's
+  bands, or a style's square corners, now draws as written; take out what you relied on being held.
+- **`ClayThemeData.from` keeps the accent.** A brand colour that 1.x moved (a brick, say) now fills the key as it is,
+  and its text ink and focus rim take Clay's ink tone in its hue. Give `ClayColors`'s `copyWith(accent:, onAccent:,
+  accentInk:, focus:)` for other tones.
+- **An app's own colours are drawn as given.** 1.x lifted some of them where they sat (a chosen row's second words, a
+  tag's words, a calendar's days of the months beside, a time's colon, a menu's chosen words, a night chart's lines
+  and the chosen glyph of a sidebar) until they read at set ratios; set the new roles, or the colours themselves, to
+  the tones you want.
+- **A focused part's rim.** On the palette's strong colours (the accent, the danger, the success, the inverse) and
+  the night ball, a focused part takes its words' ink as its rim; elsewhere the focus colour. Clay's own palettes draw
+  as 1.0; 1.x chose by a contrast ratio for an app's own.
+- **Typeface.** `ClayThemeData.from(fontFamily:, fontPackage:, fontFamilyFallback:, capHeightFactor:)`, the
+  `fontFamilyFallback:` of `ClayThemeData.light`, `.dark` and `.clay`, and `ClayTextTheme.from(family:, package:,
+  fontFamilyFallback:)` take one `typeface: RawTypeface(family:, package:, fallback:, capHeight:)`.
+  `ClayThemeData.capHeightFactor` stays, read from it.
+- **`ClayMotion` is the theme's.** Its constants (`pressStiffness`, `liftDamping` and the rest) go: read
+  `ClayTheme.of(context).motion.press` (a `RawMotion`; `pressSpring` gives its damping and stiffness), or set
+  `ClayThemeData(motion:)`.
+- **A disabled key keeps its style's fill**, lying flat; 1.x drew it in plain clay whatever its style.
+
+## 1.0.0
+
+- **1.0.** Clay's API is stable: from 1.0.0 a change that breaks an app comes only in a major release. This release
+  needs ui_core 1.0.1, whose API is stable too.
+- **`ClayApp`: Clay's own app widget**, on Flutter's `WidgetsApp` as `CupertinoApp` is, with its parameters
+  (`home`, `routes`, `ClayApp.router`, `locale`, `builder` and the rest) and Clay's own: `theme`, `darkTheme`,
+  `palette`, `brightness` (null follows the device) and `density`. It mounts `ClayHost`, gives every route Clay's
+  page change (`ClayPageRoute`, now public, for `Navigator.push`), Clay's scroll bar, the default text style,
+  ui_core's words, the direction of the app's language, and the Material and Cupertino words a text field's menu
+  reads. An app needs no MaterialApp and no material_ui import: the README installs `clay_ui` alone. `MaterialApp`,
+  `CupertinoApp` or `WidgetsApp` with `ClayHost` in its `builder` works as before.
+- **One scroll bar, Clay's.** `ClayScrollBehavior`, which `ClayTheme` installs, gives an app's own scroll views a thin
+  bar in Clay's ink on a desktop and the stretch on Android, never Material's bar or Flutter's grey one, under any app
+  widget.
+- **One palette and your own.** The package carries Clay's own palette, `ClayThemeData.defaultPalette`, and the ways
+  to build yours: `ClayThemeData.from(accent:)` for a brand's key, `ClayColors.light()` or `.dark()` with `copyWith`
+  for every colour, and `ClayThemeData.fromPalette` for an app's own `RawNamedPalette`s in a palette menu. The five
+  other palettes (mint, sky, butter, peach, lavender) are code to copy on the docs site; the suite keeps checking them
+  as custom palettes. The README's Palettes section is now Colour.
+- **Icons are widgets**, as Flutter's `NavigationDestination` and `MenuItemButton` take them: `ClayDestination(icon:,
+  selectedIcon:)`, `ClayButtonGroupItem.icon`, `ClayToggle.icon`, `ClaySwipeAction.icon`, `ClayTree(iconOf:)`,
+  `ClayTag.icon`, `ClayBanner.icon`, `ClayStateView.icon`, `ClaySheetAction.icon`, `ClayMenuItem.icon` and
+  `ClayCommand.icon` take a `Widget` (an `Icon`, an image, a mark of the app's own), drawn at the part's icon size in
+  its ink. `ClayTab`, the host library's list of places, keeps its `IconData`.
+- **A frequent control never lags a finger.** A check or a radio fills on `ClayMotion.colorStiffness` (2200, was 900
+  and unused; they filled on the hover lift's 700), and a switch's or a tab's thumb slides on `slideStiffness` 1800
+  (was 560): each settles within 150 ms, as a press already did; the suite holds all three.
+- **`ClayDialog(icon:)`**: a glyph over the title, in the accent's ink, as Material's `AlertDialog.icon` stands.
+- **A typeface's cap height.** `ClayThemeData.capHeightFactor` (and `from(capHeightFactor:)`, `copyWith`) is the face's
+  cap height over its size, Rubik's 0.70 by default, which every label and title is centred by; give another face's
+  so the words stay in the middle of their pills.
+- **A toast stays long enough to act on.** `showClayToast` stands 4 seconds, 10 with an action (time to reach its
+  key), unless given a `duration`; `persist: true` keeps it until it is dismissed.
+- **A press settles within 150 ms** (`ClayMotion.pressStiffness` 2000, was 1100), so a quick run of presses never
+  meets a key still squashing back.
+- **A part turned off still reads.** By day `ClayColors.inkDisabled` is a step darker (`0xFF89869C`, was
+  `0xFF9D99B2`), so a turned-off field's label and a turned-off key's words stand 2.6:1 on the ground, the clay and
+  the well, as Material's turned-off words do on its surfaces; they read 2.1:1 on the well before. By night it
+  already did.
+- **Lit and chosen rows keep their words at 4.5:1.** A chosen list row's plate keeps its light faint by night, so
+  its words stand clear of the lit edge (4.2:1 there before), and a select's chosen option keeps its accent words
+  readable on the well that comes up under the pointer or the keys (4.4:1 before by day).
+- **`ClayColorPicker.onChanged` is nullable**: null disables the picker, as it does the other controls.
+- **A palette swatch.** `ClayPaletteSwatch(palette)` draws `ClayThemeData.defaultPalette` (or an app's own
+  `RawNamedPalette`) beside its name in a settings choice: a ball of raised clay in the palette's accent, as it shows
+  by day or by night. It is lit, shaded and casts its shadow as a key does, so it keeps its round on the page's clay by
+  day and its lit edge stands apart from the dark ground by night. It takes an icon's size where it stands (the
+  ambient `IconTheme`), so it goes in a `ClayRadioGroup`'s `leadingOf` (`leadingOf: ClayPaletteSwatch.new`), a
+  menu row's or a list tile's `leading` or a segment's `icon`, and a screen reader hears the name beside it. The
+  example's settings use it (they drew their own ball) and the README's palettes section names it.
+- **The text input types come with the main library.** It re-exports `SmartDashesType`, `SmartQuotesType`,
+  `TextCapitalization`, `TextInputAction` and `TextInputType` from `package:flutter/services.dart`, as material_ui's
+  and cupertino_ui's text fields do. A file that imported services for these alone may drop that import
+  (`unnecessary_import`).
+- **Words in the reader's language.** `ClayOtpField` with no `semanticLabel` is heard as ui_core's
+  `oneTimeCodeLabel` (it was "One-time code" in every language); a progress bar's and a ring's value as the reader's
+  percentage ("42 %" in French; it was "42%"); and `ClayPageDots` as ui_core's `positionLabel`, its group "3 of 5"
+  and each dot "2 of 5" (they were "Page 3 of 5" and "Page 2").
+- **Words ui_core has none for come from `ClayLocalizations`**, English by default, which an app in another language
+  gives through its `localizationsDelegates`: a file tray's key (`chooseFilesLabel`, "Choose files", under
+  `ClayFileDrop.chooseLabel`, now `String?`) and an app shell's act given no words (`newActionLabel`, "New").
+  They were English in every app.
+- Every choice control announces as ui_core's `RawSegmentedButton` does, and a test holds each to it: a segmented
+  button and a one-choice toggle group read as radios in a group (checked, one of a mutually exclusive group), a
+  many-choice toggle group and a chip as toggle buttons (selected or not).
+- **A many-choice toggle group took only one choice.** `ClayToggleGroup` with `multiSelectionEnabled` (its default)
+  turned the toggle that was on off when another was pressed, and read as radios. Each toggle now turns on and off on
+  its own, beside the others, as the bold and italic of an editor's toolbar do.
+- The README answers the questions the last adopter test asked: how a page two deep goes back to its place's first
+  page (`popUntil` on the branch's own navigator), what an empty list shows (`ClayStateView`), how a page lays out
+  two keys, and when a yes-or-no answer on a form is a list tile with a switch rather than a `ClayFormField`.
+- **Breaking:** the icons above are `Widget`s, and `showClayToast(duration: null)` is the default time (`persist: true`
+  keeps a toast).
+- **Breaking:** `ClayFileDrop.chooseLabel` is `String?`. Passing words is unchanged; code that reads the field
+  handles null.
+- **Breaking: the main library is the parts an app places.** The five palettes, the preview harness, a page
+  generator's glue, the plural engine and the helpers a copied component uses leave it; "Moving from 0.7" lists each
+  with what to use instead.
+
+### Moving from 0.7
+
+1. Raise the constraint to `clay_ui: ^1.0.0`, and `ui_core: ^1.0.1` where the app names ui_core itself. No `dart fix`
+   is needed.
+2. An app in a language other than English gives Clay's own words: a `LocalizationsDelegate<ClayLocalizations>`
+   whose class overrides `chooseFilesLabel` and `newActionLabel`. Under English nothing changes.
+3. A test that found a part by an old English default finds the reader's word: `ClayPageDots` reads "3 of 5" (was
+   "Page 3 of 5") and each dot "2 of 5" (was "Page 2").
+4. A file that imported `package:flutter/services.dart` only for the text input types may drop it.
+5. An app on `MaterialApp` with `ClayHost` in its `builder` may move to `ClayApp` (the same parameters, and
+   `theme`, `darkTheme`, `palette`, `brightness`, `density`) and drop material_ui; it need not.
+6. The palettes: `ClayThemeData.presets`, `ClayThemeData.palettes`, `ClayThemeData.preset(name, brightness)` and
+   `ClayColors.preset(name, brightness)` are gone. Clay's own is `ClayThemeData.defaultPalette`,
+   `ClayThemeData.clay(brightness)` and `ClayColors.light()`/`.dark()`. For mint, sky, butter, peach or lavender,
+   copy its `ClayColors` from the docs site (Clay's own with `copyWith`) and pass `ClayThemeData(colors:)` by day and
+   by night to `ClayApp(theme:, darkTheme:)`; a stored palette id the app no longer offers falls back to
+   `ClayThemeData.defaultPalette`.
+7. `ClayPreview` and `ClayPresentation` (one page alone, in a preview frame) moved to `package:clay_ui/clay_host.dart`.
+8. `ClayInput`, `ClayLoadingState` and `ClayErrorState` are gone: write `ClayTextField`,
+   `ClayStateView(state: ClayState.loading)` and `ClayStateView(state: ClayState.error, ...)`.
+9. `clayPlural`, `clayPluralCategory` and `ClayPluralCategory` are gone: give each counted phrase its plural forms
+   in the app's own localizations (`intl`'s `Intl.plural` or ARB plurals).
+10. The helpers a copied component uses moved to `package:clay_ui/clay_parts.dart`: `clayRegisteredFamily`,
+    `clayCapHeightFactor`, `clayRadiusOf`, `clayChosenFill`, `clayContrast` (or ui_core's
+    `RawPalette.contrastRatio`), `claySliceColor`, `claySeriesColor`, `ClayChevronRightPainter`, `ClayMenuReveal`,
+    `ClayCheckMark`, `ClayRadioMark`, `ClayButtonFace`, `ClayPressDepth`, `ClayPageTransition` and `ClayGlyphSlot`. Import
+    `clay_parts.dart` where a file names one.
+11. `ClayColorPicker(onChanged:)` is nullable; code that reads the field handles null.
+12. An icon given to a destination, a toolbar key, a toggle, a swipe action, a tag, a banner, a status view, a sheet
+    action, a menu item or a command is a widget: write `icon: Icon(LucideIcons.sun)` where it said
+    `icon: LucideIcons.sun`, and `iconOf: (node) => Icon(node.glyph)` for a tree.
+13. `showClayToast(duration: null)` kept a toast until dismissed; write `persist: true`.
+
+## 0.7.0
+
+- **Requires ui_core 0.9.0**, the release that fixes ui_core's API for 1.0. The ui_core names this library passes on follow it: `RawRadioGroupTraversal` (was `RadioGroupKeyboardFix`), `RawTooltipFocusTrigger` (was `RawTooltipFocusFix`), `RawTapTargetPadding` (was `TapTargetPadding`), `RawRoutePresentation` and `RawRoutePresentationScope` (were `RoutePresentation` and `RoutePresentationScope`), `RawForm(onSubmitted:)` (was `onSubmit:`), so `ClayForm(onSubmitted:)` too, and `RawFocusShown.onFocusChange` (was `focused`). `clay_host.dart` no longer passes on `MediaSlot` or `DisplayFormat`. ui_core's CHANGELOG lists the rest.
+- **One import draws an app**: `package:clay_ui/clay_ui.dart` carries Flutter's widgets library (`package:flutter/widgets.dart`), as material_ui and cupertino_ui do, so a page needs no import of its own for `Widget`, `StatelessWidget` or `Text`.
+- **`clay_parts.dart` and `clay_host.dart` follow semantic versioning** with the main library, as ui_core 0.9.0's `host.dart` and `inventory.dart` do: a component copied out on the parts library keeps building on every 0.7.x.
+- A status `ClayTag` whose fill shares the key's hue family (within 30° in CIELAB hue) carries its glyph before its word, a check for `success` and an alert for `danger`, which a screen reader does not hear: Mint's success, by day and by night, and Clay's danger beside its coral key. Its fill had differed from the key's tag mostly in depth (Mint's "Done" beside "Reading" by day, 4° apart in hue), so the two read as one green. A tag's own `icon` stands in for the glyph, and a key of your own (`ClayThemeData.from`) gives a status its glyph wherever its hue meets the status's. Sky, Butter, Peach and Lavender's tags are as before.
+- At standard and comfortable density a sidebar's brand stands on the top bar's line, level with the page's title, as at compact: it had stood 4 px above it at standard and 2 px at comfortable. The places under it move down twice as far, 8 px at standard and 4 px at comfortable, as the brand now stands centred in a place's height.
+
+### Moving from 0.6
+
+1. Raise the constraint to `clay_ui: ^0.7.0` and run `dart fix --apply`: it renames ui_core's five classes, `RawForm(onSubmit:)` and `ClayForm(onSubmit:)`, and `RawFocusShown.focused` where a file imports `clay_ui.dart`, `clay_parts.dart` or `clay_host.dart`. ui_core's "Moving from 0.8" lists what it leaves to you (a name in a `show` list, a `const` creation, a builder of your own on `RawSplitButton` or `RawScrollArea`, `DisplayFormat`).
+2. A file that imports `package:flutter/widgets.dart` beside `clay_ui.dart` may drop it: the analyzer calls it unnecessary (`unnecessary_import`).
+
+## 0.6.5
+
+- `ClayScreen`'s `footer` takes the page's width on a phone, as its docs said: an `Align` had let a single key stand at its own width at the foot's start (Save was 128 of 358 px at 390). From 600 wide, beside a rail or a sidebar, its keys keep their own width at the start of the page's column, as before, and now follow the body, as a form's submit follows its fields: right under the body's end while the body is shorter than the window (44 px under a form's last line), at the window's foot, with the page fading above them, once it is taller. At 1440 a short form's Save had stood 272 px under its last line, at the window's foot. With `scroll: false` the footer stays at the foot at every width; a sheet's is as before. A toast stands above a footer at the window's foot, and at the window's foot under one that follows a short body. The example's form takes its Save as the `footer` at every width.
+- On a page with no text field, such as Settings, a `ClayFormField` takes `inset: false`, so its label and help start at its control's edge: the README's palette picker and the example's Settings do. Their labels had started 16 px in, where a text field's words start. `ClayFormField`'s docs and the README's forms section say when to use which; the default keeps a form's labels on one line with its fields' words, as before.
+- Every two of `ClayTag`'s four tones stand at least 15 apart in CIEDE2000 (ΔE00) in all six palettes, by day and by night, and a law test holds it. Mint by day had drawn Done (`success`) and To read (`neutral`) 8.1 apart, and Reading (`accent`) and Done 6.5 apart, close enough to read as one; the closest pair of any palette had been 6.5, and is 15.0. 15 is nearly twice the 8.1 that read as one. The neutral fill keeps a quarter of the ground's colour, and accent, success and danger deepen from the well toward their hue until each stands 15 from the tones before it. The words stay at 4.5:1 or more on every fill.
+- A `ClayIconTile` given no `tint` is moulded in its palette's own pastel, `ClayColors.paletteTint` (new): lilac in Clay's own and in Lavender; mint, sky, butter and peach in theirs; and for `ClayThemeData.from(accent:)`, the pastel nearest the accent's hue. It had stayed lilac under every palette. A tile given a tint keeps it, and `ClayIconTile.tint` still reads lilac for a tile given none.
+
 ## 0.6.4
 
 - `ClayScreen.maxWidth` holds a page to a column of its own, from the start of the page's column: `ClayMetrics.readingWidth` (640) for a list or a form. Its `ClayTopBar` (the title, the actions, a large title and what stands under the bar) and its `footer` keep to the same column, and toasts keep clear of the footer there, so at 1440 the bar's actions end where the body ends, left to right and right to left. The bar had stood on the 1080 page column over a body the README and the example held to 640, and a detail page's Delete stood about 350 px past the content. Null keeps the page's column, as before, and a `fullBleed` page leaves it out. The example's pages and the README's form use it, in place of a 640 box in the body.

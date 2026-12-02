@@ -5,15 +5,17 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/measure.dart';
-import '../internal/nav_faces.dart';
 import '../localizations.dart';
+import '../parts/measure.dart';
+import '../parts/nav_faces.dart';
+import '../parts/windows.dart';
 import '../theme.dart';
 import 'acrylic.dart';
 import 'button/button.dart';
 import 'nav_bar.dart';
 import 'pressable/pressable.dart';
 import 'tooltip/tooltip.dart';
+import '../parts/words.dart';
 
 /// The frame of an app: its places in a tab bar along the foot of a phone,
 /// in the nav pane's rail on a tablet, in the nav pane on a desktop, and its
@@ -45,7 +47,7 @@ import 'tooltip/tooltip.dart';
 /// head.
 ///
 /// ```dart
-/// Fluent2AppShell.branches(destinations: const [Fluent2NavItem(Fluent2Icons.home, 'Home'), Fluent2NavItem(Fluent2Icons.settings, 'Settings')], selectedIndex: place, onDestinationSelected: (index) => setState(() => place = index), branches: [(context) => const HomePage(), (context) => const SettingsPage()])
+/// Fluent2AppShell.branches(destinations: const [Fluent2NavItem(Fluent2Icon(Fluent2Icons.home), 'Home'), Fluent2NavItem(Fluent2Icon(Fluent2Icons.settings), 'Settings')], selectedIndex: place, onDestinationSelected: (index) => setState(() => place = index), branches: [(context) => const HomePage(), (context) => const SettingsPage()])
 /// ```
 class Fluent2AppShell extends StatelessWidget {
   /// A shell round the app's own [body].
@@ -143,7 +145,9 @@ class Fluent2AppShell extends StatelessWidget {
         for (final item in destinations)
           RawNavigationDestination(
             label: item.label,
-            icon: item.icon,
+            // ui_core draws no destination's icon of its own: the face
+            // draws the item's widget.
+            icon: const SizedBox.shrink(),
             data: item,
           ),
       ];
@@ -195,6 +199,7 @@ class Fluent2AppShell extends StatelessWidget {
       RawNavigationMode.bar || RawNavigationMode.top => Fluent2TabFace(
         icon: item.icon,
         selectedIcon: item.selectedIcon,
+        content: item.labelWidget,
         label: item.label,
         selected: selected,
         scale: scale,
@@ -208,6 +213,7 @@ class Fluent2AppShell extends StatelessWidget {
         child: Fluent2PaneItemFace(
           icon: item.icon,
           selectedIcon: item.selectedIcon,
+          content: item.labelWidget,
           label: item.label,
           selected: selected,
           collapsed: true,
@@ -217,6 +223,7 @@ class Fluent2AppShell extends StatelessWidget {
       RawNavigationMode.sidebar => Fluent2PaneItemFace(
         icon: item.icon,
         selectedIcon: item.selectedIcon,
+        content: item.labelWidget,
         label: item.label,
         selected: selected,
         states: states,
@@ -282,33 +289,39 @@ class Fluent2AppShell extends StatelessWidget {
     return Container(
       width: Fluent2ChromeMetrics.paneRail,
       decoration: BoxDecoration(color: t.background),
-      foregroundDecoration: BoxDecoration(
-        border: BorderDirectional(
-          end: BorderSide(color: t.colors.neutralStroke2),
-        ),
-      ),
+      // On Windows the pane stands on the ground with no edge of its own:
+      // the content layer's hairline parts them.
+      foregroundDecoration: fluent2OnWindows(t)
+          ? null
+          : BoxDecoration(
+              border: BorderDirectional(
+                end: BorderSide(color: t.colors.neutralStroke2),
+              ),
+            ),
       child: SafeArea(
         left: !rtl,
         right: rtl,
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: touch ? 0 : Fluent2Spacing.xs,
-            vertical: Fluent2Spacing.xs,
+            horizontal: touch ? 0 : t.spacing.xs,
+            vertical: t.spacing.xs,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (act != null)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: Fluent2Spacing.s),
+                  padding: EdgeInsets.only(bottom: t.spacing.s),
                   child: Center(child: _ActButton(action: act, compact: true)),
                 ),
               Expanded(
                 child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: Fluent2Spacing.xxs,
-                    children: details.destinations,
+                  child: Fluent2PaneTrack(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: t.spacing.xxs,
+                      children: details.destinations,
+                    ),
                   ),
                 ),
               ),
@@ -327,20 +340,24 @@ class Fluent2AppShell extends StatelessWidget {
     return Container(
       width: sidebarWidth,
       decoration: BoxDecoration(color: t.background),
-      foregroundDecoration: BoxDecoration(
-        border: BorderDirectional(
-          end: BorderSide(color: t.colors.neutralStroke2),
-        ),
-      ),
+      // On Windows the pane stands on the ground with no edge of its own:
+      // the content layer's hairline parts them.
+      foregroundDecoration: fluent2OnWindows(t)
+          ? null
+          : BoxDecoration(
+              border: BorderDirectional(
+                end: BorderSide(color: t.colors.neutralStroke2),
+              ),
+            ),
       child: SafeArea(
         left: !rtl,
         right: rtl,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             Fluent2ChromeMetrics.paneInset,
             Fluent2ChromeMetrics.paneInset,
             Fluent2ChromeMetrics.paneInset,
-            Fluent2Spacing.s,
+            t.spacing.s,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -351,9 +368,7 @@ class Fluent2AppShell extends StatelessWidget {
                 SizedBox(
                   height: Fluent2ChromeMetrics.paneHead,
                   child: Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: Fluent2Spacing.s,
-                    ),
+                    padding: EdgeInsetsDirectional.only(start: t.spacing.s),
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: DefaultTextStyle.merge(
@@ -367,18 +382,18 @@ class Fluent2AppShell extends StatelessWidget {
                 ),
               if (act != null)
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: Fluent2Spacing.s,
-                  ),
+                  padding: EdgeInsets.symmetric(vertical: t.spacing.s),
                   child: _ActButton(action: act, compact: false),
                 ),
-              const SizedBox(height: Fluent2Spacing.xs),
+              SizedBox(height: t.spacing.xs),
               Expanded(
                 child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: Fluent2Spacing.xxs,
-                    children: details.destinations,
+                  child: Fluent2PaneTrack(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: t.spacing.xxs,
+                      children: details.destinations,
+                    ),
                   ),
                 ),
               ),
@@ -401,7 +416,7 @@ class Fluent2AppShell extends StatelessWidget {
           onDestinationSelected,
         ),
       )
-      ..add(DiagnosticsProperty<Widget>('body', body, defaultValue: null))
+      ..add(fluent2WidgetProperty('body', body, defaultValue: null))
       ..add(
         IterableProperty<WidgetBuilder>(
           'branches',
@@ -430,7 +445,7 @@ class Fluent2AppShell extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(DiagnosticsProperty<Widget>('header', header, defaultValue: null))
+      ..add(fluent2WidgetProperty('header', header, defaultValue: null))
       ..add(
         DoubleProperty(
           'sidebarWidth',
@@ -448,13 +463,14 @@ class Fluent2AppShell extends StatelessWidget {
 /// not.
 ///
 /// ```dart
-/// Fluent2ShellAction(icon: Fluent2Icons.edit, label: 'New message', accent: true, onPressed: (context) => Navigator.of(context).push(compose))
+/// Fluent2ShellAction(icon: Fluent2Icon(Fluent2Icons.edit), label: 'New message', accent: true, onPressed: (context) => Navigator.of(context).push(compose))
 /// ```
 @immutable
 class Fluent2ShellAction with Diagnosticable {
   /// The act: [icon], [label], [onPressed] with a context under the app's
   /// navigator.
   const Fluent2ShellAction({
+    this.labelWidget,
     required this.icon,
     required this.onPressed,
     this.label,
@@ -463,13 +479,17 @@ class Fluent2ShellAction with Diagnosticable {
   });
 
   /// The glyph it wears.
-  final IconData icon;
+  final Widget icon;
 
   /// What it does, run with a context under the app's navigator.
   final void Function(BuildContext context) onPressed;
 
   /// Its words; null says the localized "Create".
   final String? label;
+
+  /// [label] as a widget of the app's own, drawn in its place; [label]
+  /// still names it (for a screen reader, search and type-ahead).
+  final Widget? labelWidget;
 
   /// Whether it wears the brand (the primary button) rather than the
   /// secondary one.
@@ -481,8 +501,15 @@ class Fluent2ShellAction with Diagnosticable {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Widget>(
+        'labelWidget',
+        labelWidget,
+        defaultValue: null,
+      ),
+    );
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(fluent2WidgetProperty('icon', icon))
       ..add(
         ObjectFlagProperty<void Function(BuildContext)>.has(
           'onPressed',
@@ -536,7 +563,9 @@ class _ActOverPage extends StatelessWidget {
             builder: (context) => Fluent2FloatingActionButton(
               key: act.key,
               icon: act.icon,
-              label: act.label,
+              label:
+                  act.labelWidget ??
+                  (act.label == null ? null : Text(act.label!)),
               onPressed: () => act.onPressed(context),
             ),
           ),
@@ -570,13 +599,13 @@ class _ActButton extends StatelessWidget {
             onPressed: () => action.onPressed(context),
           )
         : Fluent2Button(
-            action.label ?? words.create,
             key: action.key,
             icon: action.icon,
             appearance: appearance,
             size: Fluent2ButtonSize.large,
             expand: true,
             onPressed: () => action.onPressed(context),
+            child: action.labelWidget ?? Text(action.label ?? words.create),
           );
   }
 }

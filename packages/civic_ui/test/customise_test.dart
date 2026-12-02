@@ -1,79 +1,40 @@
-// What an app can change and what it cannot: a brand colour is held to 7:1
-// on the ground and on a card by day and by night, keeping its hue; a focus plate that
-// cannot carry ink words and a tap floor under 40 are refused; a part's
-// own style wins over its theme slot, which wins over the look; the face
-// reaches Flutter's own widgets under Civic.
+// What an app can change: its brand colours are drawn as given, by day and
+// by night; any focus plate and any tap floor are taken; a part's own style
+// wins over its theme slot, which wins over the look; the face reaches
+// Flutter's own widgets under Civic.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// Hue and tone as ui_core's RawPalette keeps and walks them (HCT, Material's
-// own colour space).
-double _hue(Color c) => RawHct.fromColor(c).hue;
-double _tone(Color c) => RawHct.fromColor(c).tone;
-
 void main() {
   group('the brand factory', () {
     const green = Color(0xFF0A7D4F);
 
-    test('holds an action colour to 7:1 by day, darker, its hue kept', () {
-      final t = CivicThemeData.from(
-        brightness: Brightness.light,
-        action: green,
-      );
-      // By day the ground is the darker of the two the words stand on.
-      final ratio = RawPalette.contrastRatio(t.action, t.ground);
-      expect(ratio, greaterThanOrEqualTo(7));
-      expect(ratio, lessThan(7.4), reason: 'darkened no further than needed');
-      expect(
-        RawPalette.contrastRatio(t.action, t.background),
-        greaterThanOrEqualTo(7),
-      );
-      expect(_hue(t.action), closeTo(_hue(green), 2));
-      expect(_tone(t.action), lessThan(_tone(green)));
+    test('draws an action colour as given, by day and by night', () {
+      for (final b in Brightness.values) {
+        final t = CivicThemeData.from(brightness: b, action: green);
+        expect(t.action, green);
+        // Its words are white or Civic's deep ink, whichever reads better.
+        expect(
+          t.onAction,
+          anyOf(const Color(0xFFFFFFFF), const Color(0xFF0A1A2B)),
+        );
+        // A solid button stands in it as given, by night too.
+        expect(t.buttonFill, green);
+      }
     });
 
-    test('lightens it by night', () {
-      final t = CivicThemeData.from(brightness: Brightness.dark, action: green);
-      expect(
-        RawPalette.contrastRatio(t.action, t.background),
-        greaterThanOrEqualTo(7),
-      );
-      expect(_hue(t.action), closeTo(_hue(green), 2));
-      expect(_tone(t.action), greaterThan(_tone(green)));
-    });
-
-    test('holds danger and success the same way', () {
+    test('draws danger and success as given', () {
       for (final b in Brightness.values) {
         final t = CivicThemeData.from(
           brightness: b,
           danger: const Color(0xFFFF4D4D),
           success: const Color(0xFF33CC66),
         );
-        for (final c in [t.danger, t.success]) {
-          expect(
-            RawPalette.contrastRatio(c, t.background),
-            greaterThanOrEqualTo(7),
-          );
-        }
-      }
-    });
-
-    test("keeps a button's words at 4.5:1 on any action colour", () {
-      for (final seed in const [
-        Color(0xFF0A7D4F),
-        Color(0xFF6A1B9A),
-        Color(0xFFE65100),
-        Color(0xFF00838F),
-      ]) {
-        for (final b in Brightness.values) {
-          final t = CivicThemeData.from(brightness: b, action: seed);
-          expect(
-            RawPalette.contrastRatio(t.onAction, t.action),
-            greaterThanOrEqualTo(4.5),
-          );
-        }
+        expect(t.danger, const Color(0xFFFF4D4D));
+        expect(t.success, const Color(0xFF33CC66));
+        expect(t.destructiveFill, const Color(0xFFFF4D4D));
       }
     });
 
@@ -86,59 +47,38 @@ void main() {
           );
           expect(theme.focusBar, const Color(0xFF0C1116));
           expect(theme.focusBar, theme.onFocus);
-          expect(
-            RawPalette.contrastRatio(theme.focusBar, theme.focus),
-            greaterThanOrEqualTo(7),
-          );
           const ink = Color(0xFF101820);
           expect(theme.copyWith(onFocus: ink).focusBar, ink);
         }
       }
     });
 
-    test('refuses a focus plate that cannot carry ink words', () {
-      expect(
-        () => CivicThemeData.from(
-          brightness: Brightness.light,
-          focus: const Color(0xFF1F5FBF),
-        ),
-        throwsAssertionError,
-      );
-      // A lighter, warmer plate is fine.
-      CivicThemeData.from(
+    test('takes any focus plate', () {
+      final t = CivicThemeData.from(
         brightness: Brightness.light,
-        focus: const Color(0xFFFFB84D),
+        focus: const Color(0xFF1F5FBF),
       );
+      expect(t.focus, const Color(0xFF1F5FBF));
     });
 
-    test('refuses a tap floor under 40 for a finger or 24 for a pointer', () {
+    test('takes any tap floor, smaller ones too', () {
       final t = CivicThemeData.light();
-      expect(
-        () =>
-            t.copyWith(tapTargets: const RawTapTargets(touch: Size.square(39))),
-        throwsAssertionError,
+      const small = RawTapTargets(
+        touch: Size.square(32),
+        pointer: Size.square(20),
       );
-      expect(
-        () => t.copyWith(
-          tapTargets: const RawTapTargets(pointer: Size.square(20)),
-        ),
-        throwsAssertionError,
+      expect(t.copyWith(tapTargets: small).tapTargets, small);
+      const large = RawTapTargets(
+        touch: Size.square(56),
+        pointer: Size.square(32),
       );
-      // ui_core's own floors hold.
-      t.copyWith(tapTargets: RawTapTargets.fallback);
-      // A floor can rise.
-      t.copyWith(
-        tapTargets: const RawTapTargets(
-          touch: Size.square(56),
-          pointer: Size.square(32),
-        ),
-      );
+      expect(t.copyWith(tapTargets: large).tapTargets, large);
     });
 
     test('sets the face for the ramp, keeping figures in code', () {
       final t = CivicThemeData.from(
         brightness: Brightness.light,
-        fontFamily: 'Serif',
+        typeface: const RawTypeface(family: 'Serif'),
       );
       expect(t.text.body.fontFamily, 'Serif');
       expect(t.compactText.headingXL.fontFamily, 'Serif');
@@ -158,7 +98,7 @@ void main() {
           home: CivicTheme(
             data: base.copyWith(tagStyle: slot),
             child: Center(
-              child: CivicTag(label: 'Sent', style: style),
+              child: CivicTag(label: const Text('Sent'), style: style),
             ),
           ),
         ),
@@ -210,7 +150,7 @@ void main() {
             'a chip',
             (t, s) => t.copyWith(chipStyle: s),
             (s) => CivicChip(
-              label: 'Open now',
+              label: const Text('Open now'),
               selected: true,
               onSelected: (_) {},
               style: s,
@@ -259,7 +199,11 @@ void main() {
           (
             'a card',
             (t, s) => t.copyWith(cardStyle: s),
-            (s) => CivicCard(title: 'Permit', style: s, child: const Text('B')),
+            (s) => CivicCard(
+              title: const Text('Permit'),
+              style: s,
+              child: const Text('B'),
+            ),
           ),
           (
             'a step indicator',
@@ -355,7 +299,12 @@ void main() {
           (
             'a badge',
             (t, s) => t.copyWith(badgeStyle: s),
-            (s) => CivicBadge(count: 3, noun: 'update', style: s),
+            (s) => CivicBadge(
+              count: 3,
+              noun: 'update',
+              nouns: 'updates',
+              style: s,
+            ),
           ),
           (
             'a picture',
@@ -462,7 +411,7 @@ void main() {
                 style: const CivicStyle(
                   minimumSize: WidgetStatePropertyAll(Size.square(24)),
                 ),
-                icon: Icons.close,
+                icon: const Icon(Icons.close),
               ),
             ),
           ),
@@ -481,7 +430,7 @@ void main() {
           home: CivicTheme(
             data: CivicThemeData.from(
               brightness: Brightness.light,
-              fontFamily: 'Serif',
+              typeface: const RawTypeface(family: 'Serif'),
             ),
             child: Builder(
               builder: (context) => Text(
@@ -522,7 +471,11 @@ void main() {
           (
             'a key figure',
             (t, s) => t.copyWith(keyFigureStyle: s),
-            (s) => CivicKeyFigure(label: 'Issued', value: '1,240', style: s),
+            (s) => CivicKeyFigure(
+              label: const Text('Issued'),
+              value: const Text('1,240'),
+              style: s,
+            ),
           ),
         ]) {
       testWidgets('$name: its style over its slot, its slot over the look', (
@@ -628,7 +581,7 @@ void main() {
               showCivicBottomSheet<void>(
                 context: tester.element(find.text('Page')),
                 style: style,
-                title: 'Filters',
+                title: const Text('Filters'),
                 builder: (_) => const Text('Status'),
               ).ignore();
             },
@@ -681,7 +634,11 @@ void main() {
             (t, s) => t.copyWith(progressBarStyle: s),
             (s) => SizedBox(
               width: 300,
-              child: CivicProgressBar(label: 'Uploading', value: 0.4, style: s),
+              child: CivicProgressBar(
+                label: const Text('Uploading'),
+                value: 0.4,
+                style: s,
+              ),
             ),
             fill,
           ),
@@ -690,7 +647,12 @@ void main() {
             (t, s) => t.copyWith(meterStyle: s),
             (s) => SizedBox(
               width: 300,
-              child: CivicMeter(label: 'Days', value: 3, max: 5, style: s),
+              child: CivicMeter(
+                label: const Text('Days'),
+                value: 3,
+                max: 5,
+                style: s,
+              ),
             ),
             fill,
           ),
@@ -709,7 +671,7 @@ void main() {
             (s) => SizedBox(
               width: 400,
               child: CivicLineChart(
-                title: 'Issued',
+                title: const Text('Issued'),
                 labels: const ['Jan', 'Feb'],
                 series: const [
                   CivicChartSeries('Resident', [1, 2]),
@@ -735,7 +697,7 @@ void main() {
             (s) => SizedBox(
               width: 600,
               child: CivicPieChart(
-                title: 'Kinds',
+                title: const Text('Kinds'),
                 slices: const [CivicPieSlice('A', 1), CivicPieSlice('B', 2)],
                 style: s,
               ),

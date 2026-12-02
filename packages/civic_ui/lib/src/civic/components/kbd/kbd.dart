@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/paint.dart';
+import '../../parts/corners.dart';
+import '../../parts/paint.dart';
 import '../../theme.dart';
 
 /// A key on the keyboard, named in help and in a list of shortcuts: its
@@ -49,6 +49,9 @@ class CivicKbd extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides for the caps' look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -117,6 +120,7 @@ class _Cap extends StatelessWidget {
         focus: 0,
         focusColor: t.focus,
         barColor: t.focusBar,
+        side: so.side,
         shape: civicShape(t, so, RawCorner.small),
         textDirection: Directionality.of(context),
       ),

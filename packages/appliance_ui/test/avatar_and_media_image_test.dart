@@ -1,12 +1,10 @@
 // An avatar and a media window show a picture an app hands them as an
-// ImageProvider (a network or an asset image), over a media slot when both
-// are given, and a media window needs no slot with one.
+// ImageProvider (a network or an asset image); with none, an avatar shows
+// the initials and a media window its floor and placeholder.
 import 'dart:typed_data';
 
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:appliance_ui/appliance_host.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // A one-pixel transparent PNG.
@@ -41,9 +39,7 @@ ImageProvider _shown(WidgetTester tester, Type part) => tester
 void main() {
   setUpAll(applianceLoadFonts);
 
-  testWidgets('an avatar shows the image it is given, over its slot', (
-    tester,
-  ) async {
+  testWidgets('an avatar shows the image it is given', (tester) async {
     final semantics = tester.ensureSemantics();
     final picture = MemoryImage(_png);
     await _show(tester, ApplianceAvatar(name: 'Ada Brook', image: picture));
@@ -54,38 +50,31 @@ void main() {
     );
     semantics.dispose();
 
-    await _show(
-      tester,
-      ApplianceAvatar(name: 'Ada Brook', image: picture, slotId: 'ada'),
-    );
-    expect(_shown(tester, ApplianceAvatar), same(picture));
-    expect(find.byType(MediaSlotImage), findsNothing);
+    await _show(tester, const ApplianceAvatar(name: 'Ada Brook'));
+    expect(find.text('AB'), findsOneWidget);
+    expect(find.byType(Image), findsNothing);
   });
 
-  testWidgets('a media window shows the image it is given, with no slot', (
-    tester,
-  ) async {
+  testWidgets('a media window shows the image it is given', (tester) async {
     final picture = MemoryImage(_png);
     await _show(
       tester,
       ApplianceMedia(image: picture, semanticLabel: 'A cream kettle'),
     );
     expect(_shown(tester, ApplianceMedia), same(picture));
-
-    await _show(
-      tester,
-      ApplianceMedia(
-        image: picture,
-        slotId: 'kettle',
-        semanticLabel: 'A cream kettle',
-      ),
-    );
-    expect(_shown(tester, ApplianceMedia), same(picture));
-    expect(find.byType(MediaSlotImage), findsNothing);
   });
 
-  test('a media window needs an image or a slot', () {
-    final label = 'A cream kettle'.trim();
-    expect(() => ApplianceMedia(semanticLabel: label), throwsAssertionError);
+  testWidgets('a media window with no image shows its placeholder', (
+    tester,
+  ) async {
+    await _show(
+      tester,
+      const ApplianceMedia(
+        semanticLabel: 'A cream kettle',
+        placeholder: Icon(LucideIcons.cookingPot),
+      ),
+    );
+    expect(find.byIcon(LucideIcons.cookingPot), findsOneWidget);
+    expect(find.byType(Image), findsNothing);
   });
 }

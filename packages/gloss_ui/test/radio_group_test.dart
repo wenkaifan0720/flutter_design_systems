@@ -15,7 +15,6 @@ import 'package:material_ui/material_ui.dart'
     show Checkbox, Material, Radio, RadioGroup;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -193,9 +192,9 @@ void main() {
                 valueListenable: span,
                 builder: (context, value, _) => GlossSegmentedButton<String>(
                   segments: const [
-                    GlossSegment(value: 'Day', label: 'Day'),
-                    GlossSegment(value: 'Week', label: 'Week'),
-                    GlossSegment(value: 'Month', label: 'Month'),
+                    GlossSegment(value: 'Day', label: Text('Day')),
+                    GlossSegment(value: 'Week', label: Text('Week')),
+                    GlossSegment(value: 'Month', label: Text('Month')),
                   ],
                   selected: value,
                   onChanged: (v) => span.value = v,
@@ -295,7 +294,11 @@ void main() {
           builder: (context, setState) => Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              GlossButton('Before', focusNode: before, onPressed: () {}),
+              GlossButton(
+                focusNode: before,
+                onPressed: () {},
+                child: const Text('Before'),
+              ),
               SizedBox(
                 key: _group,
                 width: 360,
@@ -308,7 +311,11 @@ void main() {
                   onChanged: (f) => setState(() => chosen = f),
                 ),
               ),
-              GlossButton('After', focusNode: after, onPressed: () {}),
+              GlossButton(
+                focusNode: after,
+                onPressed: () {},
+                child: const Text('After'),
+              ),
             ],
           ),
         ),
@@ -401,7 +408,11 @@ void main() {
               builder: (context, setState) => Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  GlossButton('Before', focusNode: before, onPressed: () {}),
+                  GlossButton(
+                    focusNode: before,
+                    onPressed: () {},
+                    child: const Text('Before'),
+                  ),
                   SizedBox(
                     key: const ValueKey('radios'),
                     width: 310,
@@ -415,7 +426,7 @@ void main() {
                       onChanged: (v) => setState(() => chosen = v),
                     ),
                   ),
-                  GlossButton('After', onPressed: () {}),
+                  GlossButton(child: const Text('After'), onPressed: () {}),
                 ],
               ),
             ),
@@ -450,7 +461,11 @@ void main() {
         builder: (context, setState) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            GlossButton('Before', focusNode: before, onPressed: () {}),
+            GlossButton(
+              focusNode: before,
+              onPressed: () {},
+              child: const Text('Before'),
+            ),
             SizedBox(
               key: _group,
               width: 360,
@@ -505,22 +520,30 @@ void main() {
           builder: (context, setState) => Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              GlossButton('Before', focusNode: before, onPressed: () {}),
+              GlossButton(
+                focusNode: before,
+                onPressed: () {},
+                child: const Text('Before'),
+              ),
               SizedBox(
                 key: const ValueKey('segments'),
                 width: 360,
                 child: GlossSegmentedButton<String>(
                   segments: const [
-                    GlossSegment(value: 'day', label: 'Day'),
-                    GlossSegment(value: 'week', label: 'Week'),
-                    GlossSegment(value: 'month', label: 'Month'),
+                    GlossSegment(value: 'day', label: Text('Day')),
+                    GlossSegment(value: 'week', label: Text('Week')),
+                    GlossSegment(value: 'month', label: Text('Month')),
                   ],
                   selected: chosen,
                   semanticLabel: 'Period',
                   onChanged: (v) => setState(() => chosen = v),
                 ),
               ),
-              GlossButton('After', focusNode: after, onPressed: () {}),
+              GlossButton(
+                focusNode: after,
+                onPressed: () {},
+                child: const Text('After'),
+              ),
             ],
           ),
         ),
@@ -586,21 +609,25 @@ void main() {
         builder: (context, setState) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            GlossButton('Before', focusNode: before, onPressed: () {}),
+            GlossButton(
+              focusNode: before,
+              onPressed: () {},
+              child: const Text('Before'),
+            ),
             SizedBox(
               key: const ValueKey('segments'),
               width: 360,
               child: GlossSegmentedButton<String>(
                 segments: const [
-                  GlossSegment(value: 'day', label: 'Day'),
-                  GlossSegment(value: 'week', label: 'Week'),
-                  GlossSegment(value: 'month', label: 'Month'),
+                  GlossSegment(value: 'day', label: Text('Day')),
+                  GlossSegment(value: 'week', label: Text('Week')),
+                  GlossSegment(value: 'month', label: Text('Month')),
                 ],
                 selected: chosen,
                 onChanged: (v) => setState(() => chosen = v),
               ),
             ),
-            GlossButton('After', onPressed: () {}),
+            GlossButton(child: const Text('After'), onPressed: () {}),
           ],
         ),
       ),
@@ -700,7 +727,11 @@ void main() {
       Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          GlossButton('Before', focusNode: before, onPressed: () {}),
+          GlossButton(
+            focusNode: before,
+            onPressed: () {},
+            child: const Text('Before'),
+          ),
           SizedBox(
             width: 380,
             child: GlossDataTable<(String, String, int)>(

@@ -1,5 +1,4 @@
 // The example's controls change the mounted gallery at phone and desktop widths.
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart' show JSONMethodCodec, MethodCall;
 import 'package:flutter_test/flutter_test.dart';
@@ -112,7 +111,7 @@ void main() {
                 kitState(
                   false,
                   (context, value, change) => ComicCheckRow(
-                    label: 'Remember selection',
+                    label: const Text('Remember selection'),
                     value: value,
                     onChanged: change,
                   ),
@@ -200,11 +199,12 @@ void main() {
               sections: [
                 Builder(
                   builder: (context) => ComicButton.filled(
-                    'Open details',
                     onPressed: () => result = showComicDialog<bool>(
                       context,
-                      builder: (_) => const ComicDialog(title: 'Page details'),
+                      builder: (_) =>
+                          const ComicDialog(title: Text('Page details')),
                     ),
+                    child: const Text('Open details'),
                   ),
                 ),
               ],

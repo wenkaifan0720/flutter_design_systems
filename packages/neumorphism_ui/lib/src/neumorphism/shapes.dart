@@ -20,7 +20,7 @@ abstract class NeumorphicBorder extends OutlinedBorder {
   /// The printed edge, independent of the relief shadows.
   const NeumorphicBorder({super.side});
 
-  RRect _outline(Rect rect);
+  RRect _outline(Rect rect, [TextDirection? textDirection]);
 
   /// Resolves size-dependent insets. Rounded and capped stadium borders already
   /// have an upper bound; a circle's inset follows the square mark's diameter.
@@ -28,17 +28,17 @@ abstract class NeumorphicBorder extends OutlinedBorder {
 
   @override
   Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
-      Path()..addRRect(_outline(rect));
+      Path()..addRRect(_outline(rect, textDirection));
 
   @override
   Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
-      Path()..addRRect(_outline(rect).deflate(side.strokeInset));
+      Path()..addRRect(_outline(rect, textDirection).deflate(side.strokeInset));
 
   @override
   void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
     if (side.style == BorderStyle.none || side.width == 0) return;
     canvas.drawRRect(
-      _outline(rect).inflate(side.strokeOffset / 2),
+      _outline(rect, textDirection).inflate(side.strokeOffset / 2),
       side.toPaint(),
     );
   }
@@ -60,13 +60,15 @@ abstract class NeumorphicBorder extends OutlinedBorder {
     if (t == 1) return b;
     final side = BorderSide.lerp(a.side, b.side, t);
     if (a is NeumorphicRoundedBorder && b is NeumorphicRoundedBorder) {
-      // Corner by corner when either gives its corners their own radii, so a part whose corners change never snaps.
-      final corners = a.borderRadius == null && b.borderRadius == null
-          ? null
-          : BorderRadius.lerp(a._corners, b._corners, t);
+      if (a.borderRadius == null && b.borderRadius == null) {
+        return NeumorphicRoundedBorder(
+          radius: lerpDouble(a.radius, b.radius, t)!,
+          side: side,
+        );
+      }
       return NeumorphicRoundedBorder(
         radius: lerpDouble(a.radius, b.radius, t)!,
-        borderRadius: corners,
+        borderRadius: BorderRadiusGeometry.lerp(a._corners, b._corners, t),
         side: side,
       );
     }
@@ -88,62 +90,68 @@ abstract class NeumorphicBorder extends OutlinedBorder {
 
 double _cut(double radius) => radius * (1 - math.sqrt(.5));
 
-/// A rounded rectangle with a capped radius, for any content height.
+/// A rounded rectangle for any content height, each corner capped at half the shortest side: [radius] on every corner
+/// (`NeumorphicRoundedBorder(radius: 20)`), or [borderRadius], every corner its own (a square one too). Neumorphism's
+/// own parts keep one radius on every corner (the one light reads a slab whose corners differ as tilted); an app's
+/// corners are drawn as given.
 ///
 /// ```dart
-/// const NeumorphicRoundedBorder(radius: 20)
+/// const NeumorphicRoundedBorder(
+///   borderRadius: BorderRadiusDirectional.only(topStart: Radius.circular(20), bottomEnd: Radius.circular(8)),
+/// )
 /// ```
 class NeumorphicRoundedBorder extends NeumorphicBorder {
-  /// Rounds each corner by [radius] (or by its own in [borderRadius]), capped at half the shortest side.
+  /// Rounds every corner by [radius], or each by [borderRadius] when it is given.
   const NeumorphicRoundedBorder({
     super.side,
     this.radius = 12,
     this.borderRadius,
   }) : assert(radius >= 0);
 
-  /// The maximum corner radius in logical pixels: the part's own corner.
+  /// The radius on every corner, in logical pixels: the part's own corner. [borderRadius] wins over it.
   final double radius;
 
-  /// Each corner's own radius, left and right as drawn, where an app's style gives a part's corners steps of their
-  /// own (`NeumorphicStyle.corners`); null rounds all four by [radius]. Each is capped at half the shortest side.
-  final BorderRadius? borderRadius;
+  /// Each corner's radius, start and end resolved by the reading direction; null: [radius] on every corner.
+  final BorderRadiusGeometry? borderRadius;
 
-  BorderRadius get _corners =>
-      borderRadius ?? BorderRadius.all(Radius.circular(radius));
+  BorderRadiusGeometry get _corners =>
+      borderRadius ?? BorderRadius.circular(radius);
 
-  // The roundest corner, which the content's safe inset keeps clear of.
-  double get _most {
-    final r = borderRadius;
+  // The roundest corner, for the room a rectangular child keeps inside the corners.
+  double get _largest {
+    final r = borderRadius?.resolve(TextDirection.ltr);
     if (r == null) return radius;
     return [
-      r.topLeft.x,
-      r.topRight.x,
-      r.bottomLeft.x,
-      r.bottomRight.x,
-    ].reduce(math.max);
+      r.topLeft,
+      r.topRight,
+      r.bottomLeft,
+      r.bottomRight,
+    ].map((x) => math.max(x.x, x.y)).reduce(math.max);
   }
 
   @override
   EdgeInsetsGeometry get dimensions =>
-      EdgeInsets.all(_cut(_most) + side.strokeInset);
+      EdgeInsets.all(_cut(_largest.isFinite ? _largest : 0) + side.strokeInset);
 
   @override
-  RRect _outline(Rect rect) {
-    final cap = rect.shortestSide / 2;
-    final r = borderRadius;
-    if (r == null) {
+  RRect _outline(Rect rect, [TextDirection? textDirection]) {
+    final most = rect.shortestSide / 2;
+    final given = borderRadius;
+    if (given == null) {
       return RRect.fromRectAndRadius(
         rect,
-        Radius.circular(math.min(radius, cap)),
+        Radius.circular(math.min(radius, most)),
       );
     }
-    Radius held(Radius x) => Radius.circular(math.min(x.x, cap));
+    final r = given.resolve(textDirection ?? TextDirection.ltr);
+    Radius cap(Radius x) =>
+        Radius.elliptical(math.min(x.x, most), math.min(x.y, most));
     return RRect.fromRectAndCorners(
       rect,
-      topLeft: held(r.topLeft),
-      topRight: held(r.topRight),
-      bottomLeft: held(r.bottomLeft),
-      bottomRight: held(r.bottomRight),
+      topLeft: cap(r.topLeft),
+      topRight: cap(r.topRight),
+      bottomLeft: cap(r.bottomLeft),
+      bottomRight: cap(r.bottomRight),
     );
   }
 
@@ -151,11 +159,13 @@ class NeumorphicRoundedBorder extends NeumorphicBorder {
   NeumorphicRoundedBorder copyWith({
     BorderSide? side,
     double? radius,
-    BorderRadius? borderRadius,
+    BorderRadiusGeometry? borderRadius,
   }) => NeumorphicRoundedBorder(
     side: side ?? this.side,
     radius: radius ?? this.radius,
-    borderRadius: borderRadius ?? this.borderRadius,
+    borderRadius: radius != null && borderRadius == null
+        ? null
+        : borderRadius ?? this.borderRadius,
   );
 
   @override
@@ -195,10 +205,11 @@ class NeumorphicStadiumBorder extends NeumorphicBorder {
       EdgeInsets.all(_cut(maxRadius) + side.strokeInset);
 
   @override
-  RRect _outline(Rect rect) => RRect.fromRectAndRadius(
-    rect,
-    Radius.circular(math.min(maxRadius, rect.shortestSide / 2)),
-  );
+  RRect _outline(Rect rect, [TextDirection? textDirection]) =>
+      RRect.fromRectAndRadius(
+        rect,
+        Radius.circular(math.min(maxRadius, rect.shortestSide / 2)),
+      );
 
   @override
   NeumorphicStadiumBorder copyWith({BorderSide? side, double? maxRadius}) =>
@@ -246,10 +257,11 @@ class NeumorphicCircleBorder extends NeumorphicBorder {
       copyWith(diameter: size.shortestSide);
 
   @override
-  RRect _outline(Rect rect) => RRect.fromRectAndRadius(
-    Rect.fromCircle(center: rect.center, radius: rect.shortestSide / 2),
-    Radius.circular(rect.shortestSide / 2),
-  );
+  RRect _outline(Rect rect, [TextDirection? textDirection]) =>
+      RRect.fromRectAndRadius(
+        Rect.fromCircle(center: rect.center, radius: rect.shortestSide / 2),
+        Radius.circular(rect.shortestSide / 2),
+      );
 
   @override
   NeumorphicCircleBorder copyWith({BorderSide? side, double? diameter}) =>
@@ -281,8 +293,11 @@ class _RoundedBlend extends NeumorphicBorder {
   final double t;
 
   @override
-  RRect _outline(Rect rect) =>
-      RRect.lerp(a._outline(rect), b._outline(rect), t)!;
+  RRect _outline(Rect rect, [TextDirection? textDirection]) => RRect.lerp(
+    a._outline(rect, textDirection),
+    b._outline(rect, textDirection),
+    t,
+  )!;
 
   @override
   EdgeInsetsGeometry get dimensions =>
@@ -528,34 +543,27 @@ class NeumorphicShapes {
       inset(border, -gap);
 
   /// A concentric inner face, whose radius is the outer radius minus [inset] around the same centres, never below
-  /// the look's least corner ([NeumorphicRadii.least]): a moulded surface has no sharp corner. A corner a theme made
-  /// square stays square, inside or out.
-  static OutlinedBorder inset(OutlinedBorder border, double inset) {
+  /// [least]: the look's least corner ([NeumorphicRadii.least]) for its own parts, since a moulded surface has no sharp
+  /// corner. A corner made square stays square, inside or out.
+  static OutlinedBorder inset(
+    OutlinedBorder border,
+    double inset, {
+    double least = NeumorphicRadii.least,
+  }) {
     if (border is NeumorphicCellBorder) return border.inset(inset);
     if (border is NeumorphicRoundedBorder) {
       final corners = border.borderRadius;
       if (corners != null) {
-        // Corner by corner: each moves by [inset] around its own centre.
-        Radius move(Radius x) =>
-            x == Radius.zero ? x : Radius.circular(_least(x.x, inset));
-        return border.copyWith(
-          radius: border.radius == 0 ? 0 : _least(border.radius, inset),
-          borderRadius: BorderRadius.only(
-            topLeft: move(corners.topLeft),
-            topRight: move(corners.topRight),
-            bottomLeft: move(corners.bottomLeft),
-            bottomRight: move(corners.bottomRight),
-          ),
-        );
+        return border.copyWith(borderRadius: _moved(corners, inset, least));
       }
       return border.radius == 0
           ? border
-          : border.copyWith(radius: _least(border.radius, inset));
+          : border.copyWith(radius: _least(border.radius, inset, least));
     }
     if (border is NeumorphicStadiumBorder) {
       return border.maxRadius == 0
           ? border
-          : border.copyWith(maxRadius: _least(border.maxRadius, inset));
+          : border.copyWith(maxRadius: _least(border.maxRadius, inset, least));
     }
     if (border is NeumorphicCircleBorder) {
       return border.copyWith(
@@ -563,26 +571,65 @@ class NeumorphicShapes {
       );
     }
     if (border is RoundedRectangleBorder) {
-      // Corner by corner: a square corner stays square, a rounded one moves by [inset] around its centre.
-      final r = border.borderRadius.resolve(TextDirection.ltr);
-      Radius move(Radius x) => x == Radius.zero
-          ? x
-          : Radius.elliptical(_least(x.x, inset), _least(x.y, inset));
       return border.copyWith(
-        borderRadius: BorderRadius.only(
-          topLeft: move(r.topLeft),
-          topRight: move(r.topRight),
-          bottomLeft: move(r.bottomLeft),
-          bottomRight: move(r.bottomRight),
-        ),
+        borderRadius: _moved(border.borderRadius, inset, least),
       );
     }
     return border;
   }
 
-  /// [radius] moved in by [inset], held at the least corner (or at [radius] itself, if that was smaller). Moved out,
-  /// it simply grows.
-  static double _least(double radius, double inset) => inset <= 0
+  /// A nested fill inside [outer], [inset] in from it: each corner the outer one less [inset], never below 0, so the
+  /// gap between them is even round every corner. For an app's corners (a theme's or a group's style); the look's own
+  /// nest by [inset], which holds at its least corner.
+  ///
+  /// A 12 radius nested 4 in is an 8:
+  ///
+  /// ```dart
+  /// final cell = NeumorphicShapes.nested(const NeumorphicRoundedBorder(radius: 12), 4);
+  /// ```
+  static OutlinedBorder nested(OutlinedBorder outer, double inset) =>
+      NeumorphicShapes.inset(outer, inset, least: 0);
+
+  // Corner by corner: a square corner stays square, a rounded one moves by [inset] around its centre.
+  static BorderRadiusGeometry _moved(
+    BorderRadiusGeometry corners,
+    double inset,
+    double least,
+  ) {
+    Radius move(Radius x) => x == Radius.zero
+        ? x
+        : Radius.elliptical(
+            _least(x.x, inset, least),
+            _least(x.y, inset, least),
+          );
+    return switch (corners) {
+      BorderRadiusDirectional(
+        :final topStart,
+        :final topEnd,
+        :final bottomStart,
+        :final bottomEnd,
+      ) =>
+        BorderRadiusDirectional.only(
+          topStart: move(topStart),
+          topEnd: move(topEnd),
+          bottomStart: move(bottomStart),
+          bottomEnd: move(bottomEnd),
+        ),
+      _ => () {
+        final r = corners.resolve(TextDirection.ltr);
+        return BorderRadius.only(
+          topLeft: move(r.topLeft),
+          topRight: move(r.topRight),
+          bottomLeft: move(r.bottomLeft),
+          bottomRight: move(r.bottomRight),
+        );
+      }(),
+    };
+  }
+
+  /// [radius] moved in by [inset], held at [least] (or at [radius] itself, if that was smaller). Moved out, it simply
+  /// grows.
+  static double _least(double radius, double inset, double least) => inset <= 0
       ? radius - inset
-      : math.max(radius - inset, math.min(radius, NeumorphicRadii.least));
+      : math.max(radius - inset, math.min(radius, least));
 }

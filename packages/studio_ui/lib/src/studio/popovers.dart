@@ -8,13 +8,14 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 import 'button.dart';
 import 'overlays.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'lettering.dart';
+import 'glyphs.dart';
 
 // A raised panel with a shadow under it, for whatever an overlay holds.
 Widget _panel(
@@ -26,7 +27,7 @@ Widget _panel(
   final theme = StudioTheme.of(context);
   final c = theme.colors;
   final night = c.brightness == Brightness.dark;
-  final layered = RawStyleOf([style, theme.popoverStyle], const {});
+  final layered = RawStyleOf([style, theme.components.popover], const {});
   final outer = studioOuterCorners(
     theme,
     layered,
@@ -37,7 +38,7 @@ Widget _panel(
     c.panelFace.copyWith(radius: theme.radiusPanel, brushed: true),
   );
   return ConstrainedBox(
-    constraints: BoxConstraints(maxWidth: width),
+    constraints: layered.within(BoxConstraints(maxWidth: width)),
     child: DecoratedBox(
       decoration: studioShadowed(
         radii: outer,
@@ -73,10 +74,10 @@ Widget _panel(
 /// Built on ui_core's RawPopover.
 ///
 /// Reads [style]'s `fill` and `padding`, then
-/// [StudioThemeData.popoverStyle].
+/// [StudioComponentThemes.popover].
 ///
 /// ```dart
-/// StudioPopover(builder: (context, toggle, open) => StudioButton('Speed', onPressed: toggle), content: (context, close) => speedControls)
+/// StudioPopover(builder: (context, toggle, open) => StudioButton(Text('Speed'), onPressed: toggle), content: (context, close) => speedControls)
 /// ```
 class StudioPopover extends StatelessWidget {
   /// A popover opened by [builder]'s key.
@@ -102,7 +103,11 @@ class StudioPopover extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
-  /// Its style, over [StudioThemeData.popoverStyle].
+  /// Its style, over [StudioComponentThemes.popover].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final StudioStyle? style;
 
   @override
@@ -113,8 +118,8 @@ class StudioPopover extends StatelessWidget {
       margin: StudioSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: StudioMotion.dampingRatio,
-    stiffness: StudioMotion.overlayStiffness,
+    dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
+    stiffness: StudioTheme.of(context).motion.overlay.stiffness,
     anchorBuilder: (context, anchor) =>
         builder(context, anchor.toggle, anchor.isOpen),
     overlayBuilder: (context, info) => FadeTransition(
@@ -137,7 +142,7 @@ class StudioPopover extends StatelessWidget {
 /// Built on ui_core's RawPopover.
 ///
 /// ```dart
-/// StudioHoverCard(content: (context) => hostDetails, child: StudioLink('Noor Haddad', onPressed: openHost))
+/// StudioHoverCard(content: (context) => hostDetails, child: StudioLink(Text('Noor Haddad'), onPressed: openHost))
 /// ```
 class StudioHoverCard extends StatelessWidget {
   /// A hover card over [child].
@@ -158,7 +163,11 @@ class StudioHoverCard extends StatelessWidget {
   /// Its widest.
   final double width;
 
-  /// Its style, over [StudioThemeData.popoverStyle].
+  /// Its style, over [StudioComponentThemes.popover].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final StudioStyle? style;
 
   @override
@@ -170,8 +179,8 @@ class StudioHoverCard extends StatelessWidget {
       margin: StudioSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: StudioMotion.dampingRatio,
-    stiffness: StudioMotion.overlayStiffness,
+    dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
+    stiffness: StudioTheme.of(context).motion.overlay.stiffness,
     anchorBuilder: (context, anchor) => child,
     overlayBuilder: (context, info) => FadeTransition(
       opacity: info.animation,
@@ -194,13 +203,13 @@ class StudioHoverCard extends StatelessWidget {
 /// it stays; Escape hides it; one shows at a time. A screen reader hears
 /// [message] as the thing's tooltip.
 ///
-/// Built on Flutter's RawTooltip, with ui_core's RawTooltipFocusFix (it
+/// Built on Flutter's RawTooltip, with ui_core's RawTooltipFocusTrigger (it
 /// shows on the keyboard's focus) and RawTooltipPlacement (above the thing,
 /// below where there is no room); Studio paints the readout, fading it in
 /// and out with the tooltip.
 ///
-/// Reads [style]'s `fill`, `foreground` and `textStyle`, then
-/// [StudioThemeData.tooltipStyle].
+/// Reads [style]'s `fill`, `foreground` and `textStyle`, its outline (`side`, `shape`, `borderRadius`,
+/// `corners`), `padding`, sizes, `iconSize` and `shadows`, then [StudioComponentThemes.tooltip].
 ///
 /// ```dart
 /// StudioTooltip(message: 'Skip back 15 seconds', child: skipBackKey)
@@ -211,23 +220,34 @@ class StudioTooltip extends StatelessWidget {
     super.key,
     required this.message,
     required this.child,
+    this.content,
     this.style,
   });
 
-  /// What it says.
+  /// What it says, and what a screen reader hears.
   final String message;
+
+  /// What the tip shows in [message]'s place: a [Text] in the tip's lettering, or any widget (a shortcut's keys, a
+  /// glyph beside words). A screen reader still hears [message].
+  final Widget? content;
 
   /// What it names.
   final Widget child;
 
-  /// Its style, over [StudioThemeData.tooltipStyle].
+  /// Its style, over [StudioComponentThemes.tooltip].
+  ///
+  /// `depth` doesn't apply: a tip is a flat readout floating over the panel, with no relief to stand in.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `shadows`.
   final StudioStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([style, theme.tooltipStyle], const {});
+    final layered = RawStyleOf([style, theme.components.tooltip], const {});
     final outer = studioOuterCorners(
       theme,
       layered,
@@ -254,19 +274,22 @@ class StudioTooltip extends StatelessWidget {
           tooltipBuilder: (context, animation) => FadeTransition(
             opacity: animation,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 240),
+              constraints: layered.within(const BoxConstraints(maxWidth: 240)),
               child: DecoratedBox(
                 decoration: studioShadowed(
                   color: layered.fill ?? c.readout,
                   radii: outer,
                   own: BorderRadius.circular(theme.radiusSmall),
-                  shadows: [
-                    BoxShadow(
-                      color: c.shadow.withValues(alpha: 0.3),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
+                  side: layered.side,
+                  shadows:
+                      layered.shadows ??
+                      [
+                        BoxShadow(
+                          color: c.shadow.withValues(alpha: 0.3),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
                 ),
                 child: Padding(
                   padding:
@@ -275,11 +298,17 @@ class StudioTooltip extends StatelessWidget {
                         horizontal: StudioSpacing.small,
                         vertical: 6,
                       ),
-                  child: Text(
-                    message,
-                    style: layered.text(
-                      theme.textTheme.caption.copyWith(
-                        color: layered.foreground ?? c.onReadout,
+                  child: IconTheme.merge(
+                    data: IconThemeData(
+                      color: layered.foreground ?? c.onReadout,
+                      size: layered.iconSize ?? StudioIconSizes.small,
+                    ),
+                    child: StudioWords(
+                      content ?? Text(message),
+                      style: layered.text(
+                        theme.textTheme.caption.copyWith(
+                          color: layered.foreground ?? c.onReadout,
+                        ),
                       ),
                     ),
                   ),
@@ -287,7 +316,7 @@ class StudioTooltip extends StatelessWidget {
               ),
             ),
           ),
-          child: RawTooltipFocusFix(child: child),
+          child: RawTooltipFocusTrigger(child: child),
         ),
       ),
     );
@@ -296,7 +325,11 @@ class StudioTooltip extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('message', message));
+    properties
+      ..add(StringProperty('message', message))
+      ..add(
+        DiagnosticsProperty<Widget>('content', content, defaultValue: null),
+      );
   }
 }
 
@@ -306,6 +339,10 @@ class StudioTooltip extends StatelessWidget {
 /// back closes it.
 ///
 /// Built on ui_core's RawSideSheetRoute.
+///
+/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `side`,
+/// `shape`, `borderRadius`, `corners`, `padding`, `textStyle`, `depth` and
+/// `shadows`.
 ///
 /// ```dart
 /// showStudioSideSheet<void>(context: context, title: 'Filters', builder: (context) => filters)
@@ -327,8 +364,8 @@ Future<T?> showStudioSideSheet<T>({
       barrierColor: theme.colors.scrim,
       barrierLabel: words.modalBarrierDismissLabel,
       semanticLabel: title,
-      dampingRatio: StudioMotion.dampingRatio,
-      stiffness: StudioMotion.overlayStiffness * 0.8,
+      dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
+      stiffness: StudioTheme.of(context).motion.overlay.stiffness * 0.8,
       builder: (context, sheet) => StudioTheme(
         data: theme,
         child: _SidePanel(
@@ -361,7 +398,7 @@ class _SidePanel extends StatelessWidget {
     final c = theme.colors;
     final pad = MediaQuery.paddingOf(context);
     final words = RawWidgetsLocalizations.of(context);
-    final layered = RawStyleOf([style, theme.sideSheetStyle], const {});
+    final layered = RawStyleOf([style, theme.components.sideSheet], const {});
     final night = c.brightness == Brightness.dark;
     final body =
         layered.padding(Directionality.of(context)) ??
@@ -405,7 +442,7 @@ class _SidePanel extends StatelessWidget {
                         ),
                       ),
                       StudioIconButton(
-                        icon: const Icon(LucideIcons.x),
+                        icon: const StudioGlyph(RawGlyph.close),
                         tooltip: words.closeButtonLabel,
                         onPressed: sheet.close,
                       ),
@@ -446,7 +483,7 @@ class StudioSheetAction<T> {
   });
 
   /// Its legend.
-  final String label;
+  final Widget label;
 
   /// What choosing it gives.
   final T value;
@@ -464,7 +501,7 @@ class StudioSheetAction<T> {
 /// null.
 ///
 /// ```dart
-/// showStudioActionSheet<String>(context: context, title: 'This take', actions: const [StudioSheetAction(label: 'Keep', value: 'keep'), StudioSheetAction(label: 'Discard', value: 'discard', isDestructiveAction: true)])
+/// showStudioActionSheet<String>(context: context, title: 'This take', actions: const [StudioSheetAction(label: Text('Keep'), value: 'keep'), StudioSheetAction(label: Text('Discard'), value: 'discard', isDestructiveAction: true)])
 /// ```
 Future<T?> showStudioActionSheet<T>({
   required BuildContext context,
@@ -494,7 +531,7 @@ Future<T?> showStudioActionSheet<T>({
           SizedBox(
             height: theme.controlHeight + 4,
             child: StudioButton(
-              a.label,
+              StudioWords(a.label),
               icon: a.icon,
               isDestructiveAction: a.isDestructiveAction,
               onPressed: () => Navigator.of(context).pop(a.value),
@@ -505,7 +542,7 @@ Future<T?> showStudioActionSheet<T>({
         SizedBox(
           height: theme.controlHeight + 4,
           child: StudioButton.text(
-            cancelLabel,
+            Text(cancelLabel),
             onPressed: () => Navigator.of(context).pop(),
           ),
         ),

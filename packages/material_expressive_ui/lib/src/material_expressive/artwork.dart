@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'color.dart';
-import 'internal/color/baked_colors.dart';
+import 'parts/color/baked_colors.dart';
 import 'theme.dart';
 
 /// A picture’s light and dark colour roles at a given contrast.

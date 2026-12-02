@@ -1,0 +1,32 @@
+# cyberdeck_ui's data-driven fixes: `dart fix --apply` moves a caller off what 2.0.0 removes where one call does
+# what it did. test_fixes/ holds their before and after (`dart fix --compare-to-golden test_fixes`).
+version: 1
+transforms:
+
+  - title: "Replace with 'RawPalette.contrastRatio'"
+    date: 2026-11-30
+    element:
+      uris: ['cyberdeck_ui.dart', 'cyberdeck_parts.dart']
+      function: 'cyberdeckContrast'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['cyberdeck_ui.dart', 'cyberdeck_parts.dart']
+          method: 'contrastRatio'
+          inClass: 'RawPalette'
+          static: true
+
+  - title: "Replace with 'RawTapTargets.fallback'"
+    date: 2026-11-30
+    element:
+      uris: ['cyberdeck_ui.dart', 'cyberdeck_parts.dart']
+      field: 'tapTargets'
+      inClass: 'CyberdeckTheme'
+      static: true
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['cyberdeck_ui.dart', 'cyberdeck_parts.dart']
+          field: 'fallback'
+          inClass: 'RawTapTargets'
+          static: true

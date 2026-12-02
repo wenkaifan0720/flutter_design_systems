@@ -46,7 +46,7 @@ class StudioForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      RawForm(onSubmit: onSubmit, child: child);
+      RawForm(onSubmitted: onSubmit, child: child);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -87,6 +87,9 @@ class StudioTextFormField extends StatefulWidget {
     this.labelText,
     this.hintText,
     this.helperText,
+    this.label,
+    this.hint,
+    this.helper,
     this.prefixIcon,
     this.enabled = true,
     this.readOnly = false,
@@ -138,6 +141,16 @@ class StudioTextFormField extends StatefulWidget {
 
   /// A quiet line under the field.
   final String? helperText;
+
+  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
+  /// widget as given.
+  final Widget? label;
+
+  /// The hint as a widget, in [hintText]'s place (the widget wins).
+  final Widget? hint;
+
+  /// The note under it as a widget, in [helperText]'s place (the widget wins).
+  final Widget? helper;
 
   /// A glyph at the window's start.
   final Widget? prefixIcon;
@@ -290,6 +303,9 @@ class _StudioTextFormFieldState extends State<StudioTextFormField> {
         hintText: widget.hintText,
         helperText: widget.helperText,
         errorText: field.errorText,
+        label: widget.label,
+        hint: widget.hint,
+        helper: widget.helper,
         prefixIcon: widget.prefixIcon,
         onChanged: widget.onChanged,
         onSubmitted: widget.onFieldSubmitted,

@@ -4,10 +4,11 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import '../internal/face.dart';
-import '../internal/light_frame.dart';
 import '../materials.dart';
+import '../parts/face.dart';
+import '../parts/light_frame.dart';
 import '../theme.dart';
+import '../parts/styled.dart';
 
 /// A surface of glass, or of paint: [child] on [material], cut to [shape]
 /// (or [borderRadius]). Over the page it blurs what is behind; on another
@@ -24,6 +25,7 @@ class FrostedSurface extends StatelessWidget {
     this.shape,
     this.padding = EdgeInsets.zero,
     this.child,
+    this.style,
     super.key,
   });
 
@@ -42,8 +44,22 @@ class FrostedSurface extends StatelessWidget {
   /// What stands on it.
   final Widget? child;
 
+  /// This part's style, over the theme's `components.surface`: its own face's
+  /// fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) => FrostedFace(
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [style, FrostedTheme.of(context).components.surface],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) => FrostedFace(
     material: material,
     radius: borderRadius.resolve(Directionality.maybeOf(context)),
     shape: shape,
@@ -55,6 +71,9 @@ class FrostedSurface extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(EnumProperty<FrostedMaterial>('material', material))
       ..add(
@@ -117,6 +136,9 @@ class FrostedBackdropView extends StatelessWidget {
       FrostedBackdropKind.plain => ColoredBox(
         color: b.color ?? t.colorScheme.background,
       ),
+      FrostedBackdropKind.decoration => FrostedAnchoredLight(
+        decoration: b.decoration!,
+      ),
     };
     return IgnorePointer(
       child: ExcludeSemantics(
@@ -135,6 +157,268 @@ class FrostedBackdropView extends StatelessWidget {
         defaultValue: null,
       ),
     );
+  }
+}
+
+/// Where words stand straight on [backdrop] (the theme's when null): a page's
+/// own words, a heading, a field's label, a bare row, a tab bar's other tabs.
+/// They take the ink of the appearance that reads on it: over the night sky,
+/// a dark picture or a dark decoration by day, the night's light ink; over a
+/// light one by night, the day's dark ink. Words on a face with a fill (glass,
+/// a chosen plate) keep the theme's own, and a backdrop of the theme's own
+/// appearance keeps the theme's own throughout. [FrostedScaffold] puts it
+/// round its page; an app that paints a [FrostedBackdropView] of its own puts
+/// it round what stands on it.
+///
+/// A picture is measured once it is decoded, its colours over the theme's
+/// ground; until then, and for a picture neither clearly light nor clearly
+/// dark (its words read about as well in either ink), the theme's ink stands.
+/// `FrostedBackdrop.image(picture, brightness: Brightness.dark)` says which
+/// it is.
+///
+/// ```dart
+/// Stack(children: [const Positioned.fill(child: FrostedBackdropView()), FrostedPageInk(child: Center(child: Text('Recent')))])
+/// ```
+class FrostedPageInk extends StatefulWidget {
+  /// [child]'s words straight on [backdrop] in the ink that reads on it.
+  const FrostedPageInk({this.backdrop, required this.child, super.key});
+
+  /// What the words stand on; null is the theme's.
+  final FrostedBackdrop? backdrop;
+
+  /// What stands on it.
+  final Widget child;
+
+  /// How much better the other appearance's ink must read on a measured
+  /// backdrop before the words take it: a picture of mixed light keeps the
+  /// theme's.
+  static const double clearly = 1.25;
+
+  @override
+  State<FrostedPageInk> createState() => _FrostedPageInkState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedBackdrop>(
+        'backdrop',
+        backdrop,
+        defaultValue: null,
+      ),
+    );
+  }
+}
+
+class _FrostedPageInkState extends State<FrostedPageInk> {
+  // Each picture as measured: its colours at 16 by 16, straight RGBA. A few
+  // at most; pages over one backdrop share its measure.
+  static final Map<ImageProvider, Uint8List> _measured = {};
+  static const int _side = 16;
+
+  ImageProvider? _picture;
+  ImageStream? _stream;
+  ImageStreamListener? _listener;
+
+  static ImageProvider? _pictureOf(FrostedBackdrop b) => b.brightness != null
+      ? null
+      : switch (b.kind) {
+          FrostedBackdropKind.image => b.image,
+          FrostedBackdropKind.decoration => switch (b.decoration) {
+            BoxDecoration(image: final DecorationImage picture) =>
+              picture.image,
+            _ => null,
+          },
+          _ => null,
+        };
+
+  void _watch(ImageProvider? picture) {
+    if (picture == _picture) return;
+    _stop();
+    _picture = picture;
+    if (picture == null || _measured.containsKey(picture)) return;
+    late final ImageStreamListener listener;
+    listener = ImageStreamListener((info, _) {
+      if (!identical(_listener, listener)) {
+        info.dispose();
+        return;
+      }
+      _stop();
+      _measure(picture, info);
+    }, onError: (_, _) => _stop());
+    _listener = listener;
+    _stream = picture.resolve(createLocalImageConfiguration(context))
+      ..addListener(listener);
+  }
+
+  void _stop() {
+    final (stream, listener) = (_stream, _listener);
+    _stream = null;
+    _listener = null;
+    if (stream != null && listener != null) stream.removeListener(listener);
+  }
+
+  Future<void> _measure(ImageProvider picture, ImageInfo info) async {
+    try {
+      final image = info.image;
+      final recorder = ui.PictureRecorder();
+      Canvas(recorder).drawImageRect(
+        image,
+        Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
+        Offset.zero & const Size.square(_side + .0),
+        Paint()..filterQuality = FilterQuality.medium,
+      );
+      final drawn = recorder.endRecording();
+      final small = drawn.toImageSync(_side, _side);
+      drawn.dispose();
+      final bytes = await small.toByteData(
+        format: ui.ImageByteFormat.rawStraightRgba,
+      );
+      small.dispose();
+      if (bytes == null) return;
+      if (_measured.length >= 8) _measured.remove(_measured.keys.first);
+      _measured[picture] = bytes.buffer.asUint8List();
+    } finally {
+      info.dispose();
+    }
+    if (mounted && _picture == picture) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _stop();
+    super.dispose();
+  }
+
+  /// The backdrop's light, as relative luminance: its colours' geometric
+  /// mean (so a dark half and a light half meet in the middle, as the words'
+  /// contrast does), over the theme's [ground]. Null where it is not known.
+  static double? _toneOf(FrostedBackdrop b, Color ground) {
+    double over(Color c) => Color.alphaBlend(c, ground).computeLuminance();
+    double mean(Iterable<double> tones) {
+      var (sum, n) = (0.0, 0);
+      for (final l in tones) {
+        sum += math.log(l + .05);
+        n++;
+      }
+      return n == 0 ? double.nan : math.exp(sum / n) - .05;
+    }
+
+    final picture = _pictureOf(b);
+    final pixels = picture == null ? null : _measured[picture];
+    if (pixels != null) {
+      final under = switch (b.decoration) {
+        BoxDecoration(:final color?) => Color.alphaBlend(color, ground),
+        _ => ground,
+      };
+      return mean([
+        for (var i = 0; i + 3 < pixels.length; i += 4)
+          Color.alphaBlend(
+            Color.fromARGB(
+              pixels[i + 3],
+              pixels[i],
+              pixels[i + 1],
+              pixels[i + 2],
+            ),
+            under,
+          ).computeLuminance(),
+      ]);
+    }
+    if (picture != null) return null;
+    final colours = switch (b.decoration) {
+      BoxDecoration(:final color, :final gradient) => [
+        ?color,
+        ...?gradient?.colors,
+      ],
+      ShapeDecoration(:final color, :final gradient) => [
+        ?color,
+        ...?gradient?.colors,
+      ],
+      _ => const <Color>[],
+    };
+    final tone = mean(colours.map(over));
+    return tone.isNaN ? null : tone;
+  }
+
+  /// The night sky's middle: its deep blue lit by its glows.
+  static const Color _night = Color(0xFF26407E);
+
+  /// [b]'s colour as the words see it: a plain one's own, the night sky's
+  /// middle, else a grey as light as its measure (as given: the far end).
+  static Color _groundOf(FrostedBackdrop b, Color ground) {
+    if (b.kind == FrostedBackdropKind.night) return _night;
+    if (b.kind == FrostedBackdropKind.plain) {
+      return Color.alphaBlend(b.color ?? ground, ground);
+    }
+    final tone =
+        _toneOf(b, ground) ??
+        switch (b.brightness) {
+          Brightness.dark => _night.computeLuminance(),
+          _ => ground.computeLuminance(),
+        };
+    final v = tone <= .0031308
+        ? 12.92 * tone
+        : 1.055 * math.pow(tone, 1 / 2.4) - .055;
+    return Color.from(alpha: 1, red: v, green: v, blue: v);
+  }
+
+  /// Whether the words straight on [b] take [other]'s ink over [base]'s.
+  static bool _takesOther(
+    FrostedThemeData base,
+    FrostedThemeData other,
+    FrostedBackdrop b,
+  ) {
+    if (other.isDark == base.isDark) return false;
+    final given =
+        b.brightness ??
+        (b.kind == FrostedBackdropKind.night ? Brightness.dark : null);
+    if (given != null) return given != base.brightness;
+    final ground = base.colorScheme.background;
+    final tone = switch (b.kind) {
+      FrostedBackdropKind.dawn || FrostedBackdropKind.night => null,
+      FrostedBackdropKind.plain => Color.alphaBlend(
+        b.color ?? ground,
+        ground,
+      ).computeLuminance(),
+      FrostedBackdropKind.image ||
+      FrostedBackdropKind.decoration => _toneOf(b, ground),
+    };
+    if (tone == null) return false;
+    double reads(Color ink) {
+      final l = ink.computeLuminance();
+      return (math.max(l, tone) + .05) / (math.min(l, tone) + .05);
+    }
+
+    return reads(other.colorScheme.textPrimary) >=
+        FrostedPageInk.clearly * reads(base.colorScheme.textPrimary);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final base = FrostedTheme.of(context);
+    final backdrop = widget.backdrop ?? base.backdrop;
+    _watch(_pictureOf(backdrop));
+    var other = base.isDark
+        ? FrostedTheme.lightOf(context)
+        : FrostedTheme.darkOf(context);
+    // An app may name one theme for both appearances.
+    if (other.isDark == base.isDark) {
+      other = base.isDark ? base.lightTwin : base.darkTwin;
+    }
+    if (_takesOther(base, other, backdrop)) {
+      return FrostedPageInkScope.pageOf(
+        context,
+        base: base,
+        other: other,
+        ground: _groundOf(backdrop, base.colorScheme.background),
+        child: widget.child,
+      );
+    }
+    // A page over the theme's own backdrop inside one over another keeps the
+    // theme's ink.
+    return FrostedPageInkScope.maybeOf(context) == null
+        ? widget.child
+        : FrostedPageInkScope.own(base: base, child: widget.child);
   }
 }
 

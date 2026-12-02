@@ -1,6 +1,5 @@
 import 'dart:ui' show Tristate;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
@@ -254,7 +253,7 @@ void main() {
           ),
         ),
       );
-      final t = MinimalThemeData.preset('standard', Brightness.light);
+      final t = MinimalThemeData.standard(Brightness.light);
       expect(tester.widget<Text>(find.text('21')).style!.color, t.foreground);
       expect(
         tester.getCenter(find.text('HOUR')).dx,

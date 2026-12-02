@@ -1,13 +1,15 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawFocusShown;
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
-import '../internal/controls.dart';
-import '../internal/field.dart';
-import '../internal/styled.dart';
+import '../helpers/controls.dart';
+import '../helpers/field.dart';
+import '../helpers/styled.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 
 /// Continuous or stepped adjustment on a thin track: a 4 px hairline-weight
@@ -38,13 +40,13 @@ import '../theme.dart';
 /// disc whatever `shapes` says; `t.focusWidth` is its focus ring.
 ///
 /// ```dart
-/// MinimalSlider(label: 'Daily reading goal', value: pages, min: 10, max: 50, divisions: 8, unit: 'pages', onChanged: setPages)
+/// MinimalSlider(label: Text('Daily reading goal'), value: pages, min: 10, max: 50, divisions: 8, unit: 'pages', onChanged: setPages)
 /// ```
 class MinimalSlider extends StatefulWidget {
   /// A slider setting [value].
   const MinimalSlider({
     super.key,
-    required this.label,
+    this.label,
     required this.value,
     this.onChanged,
     this.onChangeEnd,
@@ -65,8 +67,9 @@ class MinimalSlider extends StatefulWidget {
        assert(value >= min && value <= max);
 
   /// What the slider sets: printed over the track unless [showLabel] is
-  /// false, and always announced.
-  final String label;
+  /// false, and announced. Empty (the default), the slider has no name of its
+  /// own: in a labelled `MinimalFormField` the field's label names it.
+  final Widget? label;
 
   /// Whether the label prints over the track.
   final bool showLabel;
@@ -104,12 +107,15 @@ class MinimalSlider extends StatefulWidget {
   final String? unit;
 
   /// Glyphs at the track's ends (a quiet speaker, a loud one).
-  final IconData? leadingIcon;
+  final Widget? leadingIcon;
 
   /// A glyph after the track.
-  final IconData? trailingIcon;
+  final Widget? trailingIcon;
 
   /// This slider's style, over `components.slider`.
+  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// `iconSize`.
   final MinimalStyle? style;
 
   /// {@macro minimal.focusNode}
@@ -125,7 +131,7 @@ class MinimalSlider extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: ''))
       ..add(
         FlagProperty(
           'showLabel',
@@ -152,14 +158,14 @@ class MinimalSlider extends StatefulWidget {
       )
       ..add(StringProperty('unit', unit, defaultValue: null))
       ..add(
-        DiagnosticsProperty<IconData>(
+        DiagnosticsProperty<Widget>(
           'leadingIcon',
           leadingIcon,
           defaultValue: null,
         ),
       )
       ..add(
-        DiagnosticsProperty<IconData>(
+        DiagnosticsProperty<Widget>(
           'trailingIcon',
           trailingIcon,
           defaultValue: null,
@@ -252,13 +258,18 @@ class _MinimalSliderState extends State<MinimalSlider> {
     final t = context.minimalTheme;
     final enabled = widget.onChanged != null;
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final rest = RawStyleOf([widget.style, t.components.slider], const {});
+    // The thumb: 16 px, or as a style's `minimumSize`, `fixedSize` and
+    // `maximumSize` hold it; the 4 px track keeps its thickness.
+    final knob = rest.faceSize(const Size.square(_thumb)).shortestSide;
     // The strip the track stands in: the tap floor in force, so a finger
-    // or a pointer lands on it above and below the 4 px track.
-    final strip = minimalTapFloor(context);
+    // or a pointer lands on it above and below the 4 px track, and tall
+    // enough for the thumb and its halo.
+    final strip = math.max(minimalTapFloor(context), knob + 8);
     final v = _drag ?? widget.value;
     final f = ((v - widget.min) / _span).clamp(0.0, 1.0);
     final unit = widget.unit;
-    final so = MinimalStyleOf([
+    final so = RawStyleOf([
       widget.style,
       t.components.slider,
     ], minimalStates(enabled: enabled, pressed: _down, focused: _focus));
@@ -280,9 +291,9 @@ class _MinimalSliderState extends State<MinimalSlider> {
 
     final track = LayoutBuilder(
       builder: (context, c) {
-        final travel = (c.maxWidth - _thumb).clamp(1.0, double.infinity);
+        final travel = (c.maxWidth - knob).clamp(1.0, double.infinity);
         double at(double x) {
-          final along = ((x - _thumb / 2) / travel).clamp(0.0, 1.0);
+          final along = ((x - knob / 2) / travel).clamp(0.0, 1.0);
           return widget.min + (rtl ? 1 - along : along) * _span;
         }
 
@@ -322,6 +333,8 @@ class _MinimalSliderState extends State<MinimalSlider> {
               ring: _focus ? t.ring : null,
               ringWidth: t.focusWidth,
               slot: so.outline(t, RawCorner.full),
+              knob: knob,
+              knobRim: so.side,
             ),
           ),
         );
@@ -334,21 +347,24 @@ class _MinimalSliderState extends State<MinimalSlider> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.showLabel)
+        // Without a label of its own the row still prints the value.
+        if (widget.showLabel && (widget.label != null || valueLabel != null))
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
               Expanded(
-                child: Text(
-                  widget.label,
-                  style: t.body,
+                child: minimalWords(
+                  widget.label ?? const Text(''),
+                  style: so.textStyle == null
+                      ? t.body
+                      : t.body.merge(so.textStyle),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               if (valueLabel != null) ...[
-                const MinimalGap(MinimalSpacing.s8),
+                const SizedBox.square(dimension: MinimalSpacing.s8),
                 Text.rich(
                   TextSpan(
                     children: [
@@ -373,13 +389,16 @@ class _MinimalSliderState extends State<MinimalSlider> {
           child: Row(
             children: [
               if (leading != null) ...[
-                MinimalIcon(leading, size: MinimalIconSize.i16),
-                const MinimalGap(MinimalSpacing.s12),
+                minimalGlyph(leading, size: so.iconSize ?? MinimalIconSize.i16),
+                const SizedBox.square(dimension: MinimalSpacing.s12),
               ],
               Expanded(child: track),
               if (trailing != null) ...[
-                const MinimalGap(MinimalSpacing.s12),
-                MinimalIcon(trailing, size: MinimalIconSize.i16),
+                const SizedBox.square(dimension: MinimalSpacing.s12),
+                minimalGlyph(
+                  trailing,
+                  size: so.iconSize ?? MinimalIconSize.i16,
+                ),
               ],
             ],
           ),
@@ -391,7 +410,7 @@ class _MinimalSliderState extends State<MinimalSlider> {
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       enabled: enabled,
-      onFocusChange: _shown.focused,
+      onFocusChange: _shown.onFocusChange,
       // A slider drags: the open hand, closed while it holds the thumb.
       mouseCursor: !enabled
           ? SystemMouseCursors.basic
@@ -432,7 +451,7 @@ class _MinimalSliderState extends State<MinimalSlider> {
         container: true,
         slider: true,
         enabled: enabled,
-        label: widget.label,
+        label: minimalSlotText(widget.label),
         // The reader announces the value a step reaches BEFORE the parent
         // rebuilds, so it must be in the same units as the value itself.
         value: spoken(v),
@@ -442,8 +461,8 @@ class _MinimalSliderState extends State<MinimalSlider> {
         onDecrease: enabled && v > widget.min ? () => _adjust(-_step) : null,
         child: ExcludeSemantics(
           child: AnimatedOpacity(
-            opacity: enabled ? 1 : 0.45,
-            duration: MinimalMotion.fast,
+            opacity: enabled ? 1 : t.disabledOpacity,
+            duration: MinimalMotion.of(context).fast,
             child: body,
           ),
         ),
@@ -474,6 +493,8 @@ class _TrackPainter extends CustomPainter {
     required this.ring,
     required this.ringWidth,
     required this.slot,
+    required this.knob,
+    required this.knobRim,
   });
 
   final double fraction;
@@ -496,11 +517,17 @@ class _TrackPainter extends CustomPainter {
   /// The track's outline; null, a capsule.
   final OutlinedBorder? slot;
 
+  /// The thumb's diameter.
+  final double knob;
+
+  /// The thumb's rim; null, 1.5 px of [fill].
+  final BorderSide? knobRim;
+
   @override
   void paint(Canvas canvas, Size size) {
     final cy = size.height / 2;
-    final travel = size.width - _thumb;
-    double x(double f) => _thumb / 2 + (rtl ? 1 - f : f) * travel;
+    final travel = size.width - knob;
+    double x(double f) => knob / 2 + (rtl ? 1 - f : f) * travel;
     final cx = x(fraction);
     const r = Radius.circular(_track / 2);
     void bar(double left, double right, Color colour) {
@@ -538,21 +565,24 @@ class _TrackPainter extends CustomPainter {
 
     final centre = Offset(cx, cy);
     if (halo != null) {
-      canvas.drawCircle(centre, _thumb / 2 + 4, Paint()..color = halo!);
+      canvas.drawCircle(centre, knob / 2 + 4, Paint()..color = halo!);
     }
-    canvas.drawCircle(centre, _thumb / 2, Paint()..color = thumb);
-    canvas.drawCircle(
-      centre,
-      _thumb / 2 - 0.75,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5
-        ..color = fill,
-    );
+    canvas.drawCircle(centre, knob / 2, Paint()..color = thumb);
+    final rimWidth = knobRim?.width ?? 1.5;
+    if (rimWidth > 0) {
+      canvas.drawCircle(
+        centre,
+        knob / 2 - rimWidth / 2,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = rimWidth
+          ..color = knobRim?.color ?? fill,
+      );
+    }
     if (ring != null) {
       canvas.drawCircle(
         centre,
-        _thumb / 2 + 2 + ringWidth / 2,
+        knob / 2 + 2 + ringWidth / 2,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = ringWidth
@@ -573,5 +603,7 @@ class _TrackPainter extends CustomPainter {
       old.halo != halo ||
       old.ring != ring ||
       old.ringWidth != ringWidth ||
-      old.slot != slot;
+      old.slot != slot ||
+      old.knob != knob ||
+      old.knobRim != knobRim;
 }

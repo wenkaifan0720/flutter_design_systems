@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/frosted_host.dart';
 
 void _drop(Object? _) {}
 
@@ -123,8 +122,8 @@ void main() {
       ),
       const FrostedColorPicker(value: Color(0xFF3366FF), onChanged: _drop),
       const FrostedNavAction(
-        icon: FrostedGlyphs.arrowRightLeft,
-        label: 'Move',
+        icon: Icon(FrostedGlyphs.arrowRightLeft),
+        label: Text('Move'),
         onPressed: _none,
       ),
       SizedBox(
@@ -139,8 +138,8 @@ void main() {
       const FrostedSwipeActions(
         trailing: [
           FrostedSwipeAction(
-            label: 'Delete',
-            icon: FrostedGlyphs.delete,
+            label: Text('Delete'),
+            icon: Icon(FrostedGlyphs.delete),
             onPressed: _none,
           ),
         ],
@@ -151,8 +150,8 @@ void main() {
         initiallyOpen: true,
         trailing: [
           FrostedSwipeAction(
-            label: 'Archive',
-            icon: FrostedGlyphs.delete,
+            label: Text('Archive'),
+            icon: Icon(FrostedGlyphs.delete),
             onPressed: _none,
           ),
         ],
@@ -219,12 +218,15 @@ void main() {
     await _pump(width: 390, t, [
       const FrostedNavigationBar(
         items: [
-          FrostedNavItem(FrostedGlyphs.house, 'Home'),
-          FrostedNavItem(FrostedGlyphs.person, 'You'),
+          FrostedNavItem(Icon(FrostedGlyphs.house), Text('Home')),
+          FrostedNavItem(Icon(FrostedGlyphs.person), Text('You')),
         ],
         onDestinationSelected: _drop,
       ),
-      const FrostedSheetShell(title: 'Add money', children: [Text('Amount')]),
+      const FrostedSheetShell(
+        title: Text('Add money'),
+        children: [Text('Amount')],
+      ),
     ]);
     final mouse = await _mouse(t);
     expect(

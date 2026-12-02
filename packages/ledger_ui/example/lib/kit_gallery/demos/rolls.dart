@@ -4,7 +4,6 @@
 /// words are a stationery studio's books, not the sample bank's.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 import '../kit.dart';
@@ -36,7 +35,10 @@ class _LiveState extends State<_Live> {
     // The button leads: the counter's figure stands centred in its places,
     // in from the column's edge.
     children: [
-      LedgerButton('Add a day', onPressed: () => setState(() => _streak += 1)),
+      LedgerButton(
+        Text('Add a day'),
+        onPressed: () => setState(() => _streak += 1),
+      ),
       LedgerCounter(_streak),
     ],
   );

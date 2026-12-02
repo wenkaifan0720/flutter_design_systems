@@ -1,7 +1,6 @@
 // What a page shows: rows of a list, statuses, section headings, help
 // folded under its title, a rule, the inset rule and the warning, the
 // confirmation panel and the banner.
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -18,19 +17,28 @@ Widget kitContentDemo(Brightness brightness) => kitScreen(
         CivicListRow(
           title: const Text('Resident permit, Zone B'),
           subtitle: const Text('BRM-4821-K, sent 3 November'),
-          trailing: const CivicTag(label: 'In review', tone: CivicTone.info),
+          trailing: const CivicTag(
+            label: Text('In review'),
+            tone: CivicTone.info,
+          ),
           onTap: () {},
         ),
         CivicListRow(
           title: const Text('Visitor permits, 10 days'),
           subtitle: const Text('BRM-3307-A, sent 12 October'),
-          trailing: const CivicTag(label: 'Approved', tone: CivicTone.success),
+          trailing: const CivicTag(
+            label: Text('Approved'),
+            tone: CivicTone.success,
+          ),
           onTap: () {},
         ),
         CivicListRow(
           title: const Text('Second permit, Zone B'),
           subtitle: const Text('BRM-2914-C, sent 2 September'),
-          trailing: const CivicTag(label: 'Refused', tone: CivicTone.error),
+          trailing: const CivicTag(
+            label: Text('Refused'),
+            tone: CivicTone.error,
+          ),
           onTap: () {},
         ),
         const CivicListRow(
@@ -47,11 +55,11 @@ Widget kitContentDemo(Brightness brightness) => kitScreen(
           spacing: CivicSpacing.s8,
           runSpacing: CivicSpacing.s8,
           children: [
-            CivicTag(label: 'Not started'),
-            CivicTag(label: 'In progress', tone: CivicTone.info),
-            CivicTag(label: 'Completed', tone: CivicTone.success),
-            CivicTag(label: 'Action needed', tone: CivicTone.warning),
-            CivicTag(label: 'Cannot start yet', tone: CivicTone.error),
+            CivicTag(label: Text('Not started')),
+            CivicTag(label: Text('In progress'), tone: CivicTone.info),
+            CivicTag(label: Text('Completed'), tone: CivicTone.success),
+            CivicTag(label: Text('Action needed'), tone: CivicTone.warning),
+            CivicTag(label: Text('Cannot start yet'), tone: CivicTone.error),
           ],
         ),
       ],
@@ -60,7 +68,7 @@ Widget kitContentDemo(Brightness brightness) => kitScreen(
       title: 'Section headers',
       children: [
         CivicSectionHeader(
-          title: 'Your permits',
+          title: const Text('Your permits'),
           action: CivicLink(onPressed: () {}, child: const Text('View all')),
         ),
       ],
@@ -70,14 +78,14 @@ Widget kitContentDemo(Brightness brightness) => kitScreen(
       caption: 'Help most readers will not need, folded under its title.',
       children: [
         CivicDetails(
-          title: 'Help with proof of address',
+          title: Text('Help with proof of address'),
           child: Text(
             'A council tax bill or a tenancy agreement from the last three '
             'months, as a PDF or a photo.',
           ),
         ),
         CivicDetails(
-          title: 'If you do not have a vehicle yet',
+          title: Text('If you do not have a vehicle yet'),
           initiallyExpanded: true,
           child: Text(
             'Apply when you have its registration number: a permit names '
@@ -110,7 +118,7 @@ Widget kitContentDemo(Brightness brightness) => kitScreen(
       title: 'Panels',
       children: [
         CivicConfirmationPanel(
-          title: 'Application sent',
+          title: Text('Application sent'),
           child: Column(
             children: [
               Text('Your reference number'),
@@ -128,23 +136,23 @@ Widget kitContentDemo(Brightness brightness) => kitScreen(
           ),
         ),
         CivicNotificationBanner(
-          title: 'Important',
+          title: Text('Important'),
           child: Text('Permits for Zone C are paused until 1 December.'),
         ),
         CivicNotificationBanner(
-          title: 'Success',
+          title: Text('Success'),
           tone: CivicTone.success,
           child: Text('Your contact preferences have been saved.'),
         ),
         CivicNotificationBanner(
-          title: 'Warning',
+          title: Text('Warning'),
           tone: CivicTone.warning,
           child: Text(
             'Your permit runs out in 5 days. Renew it to keep parking.',
           ),
         ),
         CivicNotificationBanner(
-          title: 'There is a problem',
+          title: Text('There is a problem'),
           tone: CivicTone.error,
           child: Text(
             'We could not take your payment. You have not been charged.',

@@ -2,7 +2,6 @@
 // control on a press or the keys, never on a hover alone, each action also
 // in sight on the page.
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -46,7 +45,7 @@ class _MenusState extends State<_Menus> {
                 CivicMenuItem(
                   value: 'Print your answers',
                   label: 'Print your answers',
-                  icon: LucideIcons.printer,
+                  icon: Icon(LucideIcons.printer),
                   // The browser's own print keys, as the platform names them.
                   trailing: switch (defaultTargetPlatform) {
                     TargetPlatform.macOS || TargetPlatform.iOS => '⌘ P',
@@ -56,7 +55,7 @@ class _MenusState extends State<_Menus> {
                 const CivicMenuItem(
                   value: 'Download a copy',
                   label: 'Download a copy',
-                  icon: LucideIcons.download,
+                  icon: Icon(LucideIcons.download),
                 ),
                 const CivicMenuItem(
                   value: 'Change your vehicle',
@@ -73,9 +72,11 @@ class _MenusState extends State<_Menus> {
               onSelected: (action) => setState(() => _done = action),
               builder: (context, anchor) => CivicButton.secondary(
                 onPressed: anchor.toggle,
-                icon: anchor.isOpen
-                    ? LucideIcons.chevronUp
-                    : LucideIcons.chevronDown,
+                icon: Icon(
+                  anchor.isOpen
+                      ? LucideIcons.chevronUp
+                      : LucideIcons.chevronDown,
+                ),
                 child: const Text('Actions'),
               ),
             ),
@@ -110,7 +111,7 @@ class _SplitState extends State<_Split> {
           'like it. Two buttons, two tab stops.',
       children: [
         CivicSplitButton(
-          label: 'Send application',
+          label: const Text('Send application'),
           onPressed: () => _say('Send application'),
           actions: [
             CivicSplitAction(
@@ -119,13 +120,13 @@ class _SplitState extends State<_Split> {
             ),
             CivicSplitAction(
               'Print your answers',
-              icon: LucideIcons.printer,
+              icon: Icon(LucideIcons.printer),
               onPressed: () => _say('Print your answers'),
             ),
           ],
         ),
         CivicSplitButton.secondary(
-          label: 'Download',
+          label: const Text('Download'),
           menuLabel: 'More ways to download',
           onPressed: () => _say('Download'),
           actions: [
@@ -154,7 +155,7 @@ class _Popover extends StatelessWidget {
         'when it closes. Nothing opens on a hover.',
     children: [
       CivicPopover(
-        title: 'Who counts as a visitor',
+        title: const Text('Who counts as a visitor'),
         content: const Text(
           'Anyone staying less than 14 days who does not live at the '
           'address. A carer is not a visitor: apply for a carer’s permit.',
@@ -184,13 +185,13 @@ class _Tips extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           CivicIconButton(
-            icon: LucideIcons.printer,
+            icon: Icon(LucideIcons.printer),
             semanticLabel: 'Print this page',
             tooltip: 'Print this page',
             onPressed: () {},
           ),
           CivicIconButton(
-            icon: LucideIcons.share2,
+            icon: Icon(LucideIcons.share2),
             semanticLabel: 'Share this page',
             tooltip: 'Share this page',
             onPressed: () {},

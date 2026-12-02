@@ -3,7 +3,6 @@
 // bar's row; scrolled, it slides under the row, the row's own title comes
 // in, and the page's words keep pace with the finger.
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -12,7 +11,7 @@ Widget _page(ScrollController controller) => MaterialApp(
   builder: (context, child) => GlossHost(child: child!),
   home: GlossScreen(
     scrollController: controller,
-    topBar: const GlossTopBar(title: 'Books', large: true),
+    topBar: const GlossTopBar(title: Text('Books'), large: true),
     body: Column(
       children: [
         for (var i = 0; i < 40; i++)

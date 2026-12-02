@@ -4,7 +4,6 @@
 // - a key-value row keeps "Member since" whole; a tier of picture cards stacks rather than break their titles;
 // - a toggle group letters every label at one size; the time picker keeps "Minute" whole;
 // - a field can hold its own direction, so a member number's groups keep their order in a right-to-left app.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
@@ -68,7 +67,7 @@ void main() {
   setUpAll(loadComicFonts);
 
   testWidgets('a thought grows its cloud from its words at 2x', (tester) async {
-    await _large(tester, const ComicThought('Still thinking it over'));
+    await _large(tester, const ComicThought(Text('Still thinking it over')));
     final p = tester.renderObject<RenderParagraph>(
       find.descendant(
         of: find.byType(ComicThought),
@@ -115,7 +114,7 @@ void main() {
   testWidgets('a key-value row keeps its label whole at 2x', (tester) async {
     await _large(
       tester,
-      const ComicKvRow('Member since', 'March 2024', isFirst: true),
+      const ComicKvRow(Text('Member since'), Text('March 2024'), isFirst: true),
     );
     _wordsWhole(tester, find.byType(ComicKvRow));
   });

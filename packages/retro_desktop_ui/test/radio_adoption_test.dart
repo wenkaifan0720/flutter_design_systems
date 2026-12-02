@@ -2,7 +2,6 @@
 // and both text directions: one Tab stop on the chosen option (or the first enabled one), arrows that choose as they
 // move, wrap at the ends and skip an option out of use, Left advancing in right-to-left text, and a second Tab leaving
 // the group, a disabled option chosen included. A toggle button reads as a button that is selected.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -80,13 +79,13 @@ void main() {
               mainAxisSize: MainAxisSize.min,
               children: [
                 RetroDesktopIconButton(
-                  RetroDesktopGlyphs.add,
+                  const Icon(RetroDesktopGlyphs.add),
                   semanticLabel: 'Pin',
                   selected: true,
                   onPressed: () {},
                 ),
                 RetroDesktopIconButton(
-                  RetroDesktopGlyphs.add,
+                  const Icon(RetroDesktopGlyphs.add),
                   semanticLabel: 'Mute',
                   selected: false,
                   onPressed: () {},

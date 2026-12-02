@@ -67,7 +67,7 @@ class LedgerCounter extends StatelessWidget {
               style: type,
               width: _isDigit(text[i]) ? digit : null,
               height: line,
-              duration: LedgerMotion.of(context, LedgerMotion.slow),
+              duration: LedgerMotion.of(context).slowDuration,
             ),
         ],
       ),
@@ -116,8 +116,8 @@ class _Place extends StatelessWidget {
     height: height,
     child: AnimatedSwitcher(
       duration: duration,
-      switchInCurve: LedgerMotion.out,
-      switchOutCurve: LedgerMotion.out.flipped,
+      switchInCurve: LedgerMotion.of(context).slowCurve,
+      switchOutCurve: LedgerMotion.of(context).slowCurve.flipped,
       layoutBuilder: (current, previous) =>
           Stack(alignment: Alignment.center, children: [...previous, ?current]),
       child: Text(

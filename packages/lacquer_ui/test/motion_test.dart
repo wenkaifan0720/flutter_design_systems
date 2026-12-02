@@ -2,12 +2,12 @@
 // keeps its words 4.5:1; a page arrives at its place (the light moves
 // across it, the page does not slide).
 // ignore_for_file: avoid_relative_lib_imports
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 import '../example/lib/kit_gallery/folio/folio.dart';
 import 'law_support.dart';
+import 'palettes.dart';
 
 Widget _folio({
   FolioPlace place = FolioPlace.library,
@@ -28,12 +28,12 @@ Widget _folio({
 void main() {
   setUpAll(loadLacquerFonts);
 
-  for (final p in LacquerThemeData.presets) {
+  for (final p in lacquerPresets) {
     testWidgets('by day a primary press polishes toward brass in $p', (
       tester,
     ) async {
       window(tester, 400, 200);
-      final theme = LacquerThemeData.preset(p, Brightness.light);
+      final theme = lacquerPreset(p, Brightness.light);
       await tester.pumpWidget(
         host(
           theme,

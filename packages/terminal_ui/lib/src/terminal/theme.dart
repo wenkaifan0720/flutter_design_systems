@@ -17,6 +17,13 @@ import 'fonts.dart';
 import 'grid.dart';
 import 'palette.dart';
 import 'style.dart';
+import 'box_set.dart';
+import 'brackets.dart';
+import 'crt.dart';
+import 'glyphs.dart';
+import 'cursor.dart';
+import 'progress_glyphs.dart';
+import 'component_themes.dart';
 
 /// One of the sixteen ANSI slots of a [TermPalette]: which one is the
 /// accent ([TermThemeData.from]'s `accentSlot`).
@@ -90,37 +97,23 @@ enum TermAnsi {
   };
 }
 
-/// The weight of the box lines: box drawing's two, light (`─ │ ┌`) and
-/// heavy (`━ ┃ ┏`). A width between them would read as a web border.
-enum TermStroke {
-  /// Light lines, one logical pixel at the normal size: Terminal's own.
-  light(1),
-
-  /// Heavy lines, two logical pixels at the normal size.
-  heavy(2);
-
-  const TermStroke(this.width);
-
-  /// The line's width at the normal text size, in logical pixels.
-  final double width;
-}
-
 /// How Terminal looks: a [palette] and the roles drawn from it, the [face]
-/// and the cell [grid], the [stroke] every box line is drawn at, and a
+/// and the cell [grid], the [box] drawing every frame and rule is drawn in, and a
 /// style for each part.
 ///
 /// [TermThemeData.dark] (the night palette, Terminal's default) and
-/// [TermThemeData.light] (paper) are its own; [TermThemeData.preset] names
-/// six palettes, each by day and by night; [TermThemeData.from] takes
-/// any [TermPalette], which ANSI slot is the accent or a brand colour for
-/// it, a face and a stroke, and holds the palette's contrast. Read the
+/// [TermThemeData.light] (paper) are its own, [TermThemeData.defaultPalette]
+/// by night and by day; [TermThemeData.fromPalette] takes an app's own
+/// palette by day and by night, its first swatch the accent;
+/// [TermThemeData.from] takes any [TermPalette], which ANSI slot is the accent or a brand colour for
+/// it, a face and a box set, each as given. Read the
 /// theme in force with [TermTheme.of].
 ///
 /// A part's style sits in two layers, as Material's buttons do: the theme's
-/// slot for that part ([buttonStyle], [paneStyle], ...) restyles every one
-/// of them, and the part's own `style:` restyles one. Both read only colour
-/// and weight ([TermStyle]): the grid, the brackets and the box lines are
-/// the look.
+/// slot for that part in [components] ([TermComponentThemes.button],
+/// [TermComponentThemes.pane], ...) restyles every one of them, and the
+/// part's own `style:` restyles one. [copyWith] takes each slot by its flat
+/// name (`buttonStyle:`) too.
 ///
 /// ```dart
 /// final theme = TermThemeData.from(
@@ -149,78 +142,36 @@ class TermThemeData with Diagnosticable {
     required this.danger,
     required this.warning,
     required this.info,
+    Color? dimOnShade,
+    Color? dimOnFill,
+    this.tapTargets,
     TermGrid grid = const TermGrid(),
     this.face = TermFace.jetBrainsMono,
-    this.stroke = TermStroke.light,
-    this.buttonStyle,
-    this.filledButtonStyle,
-    this.destructiveButtonStyle,
-    this.iconButtonStyle,
-    this.linkStyle,
-    this.toggleGroupStyle,
-    this.splitButtonStyle,
-    this.chipStyle,
-    this.tagStyle,
-    this.badgeStyle,
-    this.keyStyle,
-    this.textFieldStyle,
-    this.selectStyle,
-    this.checkboxStyle,
-    this.radioStyle,
-    this.switchStyle,
-    this.sliderStyle,
-    this.ratingStyle,
-    this.otpFieldStyle,
-    this.calendarStyle,
-    this.colorPickerStyle,
-    this.topBarStyle,
-    this.tabBarStyle,
-    this.navigationBarStyle,
-    this.sideBarStyle,
-    this.statusLineStyle,
-    this.breadcrumbStyle,
-    this.paginationStyle,
-    this.stepsStyle,
-    this.menuBarStyle,
-    this.paneStyle,
-    this.listTileStyle,
-    this.sectionHeaderStyle,
-    this.disclosureStyle,
-    this.tableStyle,
-    this.treeStyle,
-    this.timelineStyle,
-    this.avatarStyle,
-    this.dividerStyle,
-    this.scrollbarStyle,
-    this.splitViewStyle,
-    this.descriptionListStyle,
-    this.emptyStateStyle,
-    this.mediaStyle,
-    this.menuStyle,
-    this.dialogStyle,
-    this.sheetStyle,
-    this.popoverStyle,
-    this.tooltipStyle,
-    this.toastStyle,
-    this.bannerStyle,
-    this.progressStyle,
-    this.spinnerStyle,
-    this.meterStyle,
-    this.skeletonStyle,
-    this.chartStyle,
-  }) : _grid = grid; // ignore: prefer_initializing_formals, the public name is grid, which reads the face too
+    this.box = TermBoxSet.light,
+    this.brackets = TermBracketSet.standard,
+    this.cursor = TermCursor.block,
+    this.spinner = TermSpinnerFrames.braille,
+    this.bars = TermBarGlyphs.blocks,
+    this.crt = TermCrt.off,
+    this.glyphs = TermGlyphs.standard,
+    this.motion = TermMotion.standard,
+    this.extensions = RawThemeExtensions.empty,
+    this.components = const TermComponentThemes(),
+  }) : // The public names read past the fields: grid reads the face, the
+       // two dim inks fall back to dim.
+       // ignore: prefer_initializing_formals
+       _grid = grid,
+       // ignore: prefer_initializing_formals
+       _dimOnShade = dimOnShade,
+       // ignore: prefer_initializing_formals
+       _dimOnFill = dimOnFill;
 
   /// The roles drawn from [palette] for [brightness]: the accent is the
-  /// ANSI [accentSlot] (cyan by default) or a brand [accent], with the words
-  /// on it picked for contrast; success green, danger red, warning yellow,
-  /// info blue; dim words are bright black; a frame's line is a step
-  /// between dim and the background, still 3:1 on it, as an edge must be.
-  ///
-  /// The accent is drawn as words on the background and on [surface], so
-  /// it reads at 4.5:1 on both: an accent that falls short is stepped
-  /// lighter (on a dark palette) or darker in its own hue until it does, as
-  /// [RawPalette.readableTone] steps a colour. The words on it are the
-  /// background's colour or the words', whichever reads better.
+  /// ANSI [accentSlot] (cyan by default) or a brand [accent], as given;
+  /// success green, danger red, warning yellow, info blue; dim words are
+  /// bright black; a frame's line is most of the way from the background to
+  /// dim. The words on the accent are the background's colour or the
+  /// words', whichever stands out more on it.
   factory TermThemeData.from(
     TermPalette palette, {
     Brightness brightness = Brightness.dark,
@@ -228,35 +179,37 @@ class TermThemeData with Diagnosticable {
     Color? accent,
     TermGrid grid = const TermGrid(),
     TermFace face = TermFace.jetBrainsMono,
-    TermStroke stroke = TermStroke.light,
+    TermBoxSet box = TermBoxSet.light,
+    TermBracketSet brackets = TermBracketSet.standard,
   }) {
     final dark = brightness == Brightness.dark;
     final bg = palette.background;
     final Color surface;
     final Color rule;
+    // Terminal's own screens carry their dim words on a shade and on a
+    // turned-off fill, a step toward the words; another palette's are its
+    // dim words as given.
+    Color? dimOnShade;
+    Color? dimOnFill;
     if (palette == TermPalette.night) {
       surface = const Color(0xFF171A1F);
       rule = const Color(0xFF626A76);
+      dimOnShade = const Color(0xFF9097A2);
+      dimOnFill = const Color(0xFF979EA9);
     } else if (palette == TermPalette.paper) {
       surface = const Color(0xFFEDE9DF);
       rule = const Color(0xFF8A8476);
+      dimOnShade = const Color(0xFF55575D);
+      dimOnFill = const Color(0xFF515358);
     } else {
       // Another palette: the surface a step off the ground toward the
-      // words, the rule a step toward the dim words, raised to 3:1.
+      // words, the rule most of the way toward the dim words.
       surface = _surfaceOf(palette, dark: dark);
-      rule = RawPalette.readableTone(
-        Color.lerp(bg, palette.brightBlack, 0.7)!,
-        on: [bg, surface],
-        ratio: 3,
-      );
+      rule = Color.lerp(bg, palette.brightBlack, 0.7)!;
     }
-    final ink = RawPalette.readableTone(
-      accent ?? accentSlot.of(palette),
-      on: [bg, surface],
-    );
+    final ink = accent ?? accentSlot.of(palette);
     // The words on the accent: the palette's ground or its words, whichever
-    // reads better. The accent reads at 4.5:1 on the ground, so the ground
-    // reads at 4.5:1 on it.
+    // stands out more on it.
     final onAccent =
         RawPalette.contrastRatio(bg, ink) >=
             RawPalette.contrastRatio(palette.foreground, ink)
@@ -276,9 +229,12 @@ class TermThemeData with Diagnosticable {
       danger: palette.red,
       warning: palette.yellow,
       info: palette.blue,
+      dimOnShade: dimOnShade,
+      dimOnFill: dimOnFill,
       grid: grid,
       face: face,
-      stroke: stroke,
+      box: box,
+      brackets: brackets,
     );
   }
 
@@ -288,14 +244,16 @@ class TermThemeData with Diagnosticable {
     Color? accent,
     TermGrid grid = const TermGrid(),
     TermFace face = TermFace.jetBrainsMono,
-    TermStroke stroke = TermStroke.light,
+    TermBoxSet box = TermBoxSet.light,
+    TermBracketSet brackets = TermBracketSet.standard,
   }) => TermThemeData.from(
     TermPalette.night,
     accentSlot: accentSlot,
     accent: accent,
     grid: grid,
     face: face,
-    stroke: stroke,
+    box: box,
+    brackets: brackets,
   );
 
   /// The paper palette: ink on a warm light ground.
@@ -304,7 +262,8 @@ class TermThemeData with Diagnosticable {
     Color? accent,
     TermGrid grid = const TermGrid(),
     TermFace face = TermFace.jetBrainsMono,
-    TermStroke stroke = TermStroke.light,
+    TermBoxSet box = TermBoxSet.light,
+    TermBracketSet brackets = TermBracketSet.standard,
   }) => TermThemeData.from(
     TermPalette.paper,
     brightness: Brightness.light,
@@ -312,91 +271,43 @@ class TermThemeData with Diagnosticable {
     accent: accent,
     grid: grid,
     face: face,
-    stroke: stroke,
+    box: box,
+    brackets: brackets,
   );
 
-  /// One ink on one ground, as a monochrome terminal draws: the accent and
-  /// every tone are the words' own ink, so a state reads from its shape
-  /// alone (a doubled line, filled brackets, inverse video, a glyph), never
-  /// from a hue.
-  factory TermThemeData.monochrome({
-    Brightness brightness = Brightness.dark,
-    TermGrid grid = const TermGrid(),
-    TermFace face = TermFace.jetBrainsMono,
-  }) => TermThemeData.from(
-    brightness == Brightness.dark ? TermPalette.night : TermPalette.paper,
-    brightness: brightness,
-    grid: grid,
-    face: face,
-  )._inOneInk();
+  /// Terminal's own palette, `standard`, by day and by night: the paper and
+  /// night screens with a cyan accent, as [TermThemeData.light] and
+  /// [TermThemeData.dark] draw them, the default of `TermHost` and
+  /// `TermApp`. A palette picker offers it beside the app's own, each drawn
+  /// by `TermPaletteSwatch`; its swatches are its accent and its screen.
+  static const RawNamedPalette defaultPalette = RawNamedPalette(
+    id: 'standard',
+    label: 'standard',
+    swatches: [Color(0xFF0B6870), Color(0xFFF6F3EB)],
+    darkSwatches: [Color(0xFF6CCFD8), Color(0xFF0E1013)],
+  );
 
-  /// Terminal's six palettes, each by day and by night, for an app's
-  /// palette picker; the first, `standard`, is the default. Their labels
-  /// are lower case, as every word Terminal shows. `standard` is
-  /// Terminal's own ([TermThemeData.dark] by night, [TermThemeData.light] by
-  /// day, a cyan accent); `harbor` a navy screen with a blue accent; `dusk`
-  /// a plum screen with a magenta accent; and three draw in one ink, as a
-  /// monochrome terminal does: `mono` ([TermThemeData.monochrome]),
-  /// `phosphor` (green) and `amber`. Each one's swatches are its accent
-  /// and its screen.
+  /// The theme of [palette] in [brightness]: [defaultPalette] is
+  /// [TermThemeData.light] by day and [TermThemeData.dark] by night; an
+  /// app's own is [TermThemeData.from] Terminal's own palette for the
+  /// brightness with its first swatch the accent (by day from
+  /// [RawNamedPalette.swatches], by night from
+  /// [RawNamedPalette.darkSwatches]), as given.
   ///
   /// ```dart
-  /// TermHost(
-  ///   palette: TermThemeData.palettes.firstWhere((p) => p.id == paletteId),
-  ///   child: app,
-  /// )
+  /// const forest = RawNamedPalette(
+  ///   id: 'forest',
+  ///   label: 'forest',
+  ///   swatches: [Color(0xFF1F6B3A), Color(0xFFF6F3EB)],
+  ///   darkSwatches: [Color(0xFF8BD6A4), Color(0xFF0E1013)],
+  /// );
+  /// final theme = TermThemeData.fromPalette(forest, Brightness.dark);
   /// ```
-  static const List<RawNamedPalette> palettes = [
-    RawNamedPalette(
-      id: 'standard',
-      label: 'standard',
-      swatches: [Color(0xFF0B6870), Color(0xFFF6F3EB)],
-      darkSwatches: [Color(0xFF6CCFD8), Color(0xFF0E1013)],
-    ),
-    RawNamedPalette(
-      id: 'harbor',
-      label: 'harbor',
-      swatches: [Color(0xFF1F55B8), Color(0xFFF3F2F9)],
-      darkSwatches: [Color(0xFF7FA9F5), Color(0xFF151B29)],
-    ),
-    RawNamedPalette(
-      id: 'dusk',
-      label: 'dusk',
-      swatches: [Color(0xFF8A3399), Color(0xFFFAF1F6)],
-      darkSwatches: [Color(0xFFD195E6), Color(0xFF221824)],
-    ),
-    RawNamedPalette(
-      id: 'mono',
-      label: 'mono',
-      swatches: [Color(0xFF1D1E21), Color(0xFFF6F3EB)],
-      darkSwatches: [Color(0xFFD9DCE1), Color(0xFF0E1013)],
-    ),
-    RawNamedPalette(
-      id: 'phosphor',
-      label: 'phosphor',
-      swatches: [Color(0xFF0D4D20), Color(0xFFEFF5EA)],
-      darkSwatches: [Color(0xFFABEBAF), Color(0xFF0B110B)],
-    ),
-    RawNamedPalette(
-      id: 'amber',
-      label: 'amber',
-      swatches: [Color(0xFF653E00), Color(0xFFFFF1E6)],
-      darkSwatches: [Color(0xFFFFB149), Color(0xFF160E06)],
-    ),
-  ];
-
-  /// The theme of [palette] in [brightness]: one of [palettes] is that
-  /// palette's preset; an app's own is [TermThemeData.from] Terminal's own
-  /// palette for the brightness with its first swatch the accent (by day
-  /// from [RawNamedPalette.swatches], by night from
-  /// [RawNamedPalette.darkSwatches]).
   factory TermThemeData.fromPalette(
     RawNamedPalette palette,
     Brightness brightness,
   ) {
-    if (palettes.any((p) => p.id == palette.id && p == palette)) {
-      return TermThemeData.preset(palette.id, brightness);
-    }
+    if (palette == defaultPalette) return TermThemeData.of(brightness);
     final swatches = palette.swatchesFor(brightness);
     return TermThemeData.from(
       brightness == Brightness.dark ? TermPalette.night : TermPalette.paper,
@@ -405,157 +316,12 @@ class TermThemeData with Diagnosticable {
     );
   }
 
-  /// The palette [id], one of [palettes]' ids, for [brightness].
-  ///
-  /// ```dart
-  /// TermTheme(
-  ///   data: TermThemeData.preset('amber', MediaQuery.platformBrightnessOf(context)),
-  ///   child: child,
-  /// )
-  /// ```
-  factory TermThemeData.preset(
-    String id,
-    Brightness brightness, {
-    TermGrid grid = const TermGrid(),
-    TermFace face = TermFace.jetBrainsMono,
-    TermStroke stroke = TermStroke.light,
-  }) {
-    final dark = brightness == Brightness.dark;
-    final own = dark ? TermPalette.night : TermPalette.paper;
-    TermThemeData of(TermPalette palette, TermAnsi accent) =>
-        TermThemeData.from(
-          palette,
-          brightness: brightness,
-          accentSlot: accent,
-          grid: grid,
-          face: face,
-          stroke: stroke,
-        );
-    return switch (id) {
-      'standard' => of(own, TermAnsi.cyan),
-      'harbor' => of(
-        _screen(
-          own,
-          dark: dark,
-          hue: const Color(0xFF2F6FD6),
-          ground: dark ? 14 : 6,
-          groundTone: dark ? 10 : null,
-          words: 6,
-        ),
-        TermAnsi.blue,
-      ),
-      'dusk' => of(
-        _screen(
-          own,
-          dark: dark,
-          hue: const Color(0xFF9B4DB8),
-          ground: dark ? 12 : 5,
-          groundTone: dark ? 10 : null,
-          words: 6,
-        ),
-        TermAnsi.magenta,
-      ),
-      'mono' => of(own, TermAnsi.cyan)._inOneInk(),
-      'phosphor' => of(
-        _screen(
-          own,
-          dark: dark,
-          hue: const Color(0xFF3FBF5F),
-          ground: 8,
-          words: 40,
-          wordsTone: dark ? null : 28,
-        ),
-        TermAnsi.green,
-      )._inOneInk(),
-      'amber' => of(
-        _screen(
-          own,
-          dark: dark,
-          hue: const Color(0xFFF0A030),
-          ground: 8,
-          words: 50,
-          wordsTone: dark ? 78 : 30,
-        ),
-        TermAnsi.yellow,
-      )._inOneInk(),
-      _ => throw ArgumentError.value(
-        id,
-        'id',
-        'not one of ${palettes.map((p) => p.id).join(', ')}',
-      ),
-    };
-  }
-
-  // This theme drawn in its words' one ink: the accent and every tone.
-  TermThemeData _inOneInk() => copyWith(
-    accent: foreground,
-    onAccent: background,
-    success: foreground,
-    danger: foreground,
-    warning: foreground,
-    info: foreground,
-  );
-
   // The surface of a palette Terminal didn't design: a step off the ground
   // toward the words.
   static Color _surfaceOf(TermPalette palette, {required bool dark}) =>
       Color.lerp(palette.background, palette.foreground, dark ? 0.05 : 0.06)!;
 
-  // [own]'s screen in [hue]: its ground and its words at their own tones (or
-  // [groundTone] and [wordsTone]) with [ground] and [words] chroma, the dim words between,
-  // and every colour stepped until it reads at 4.5:1 on the new ground and
-  // its surface.
-  static TermPalette _screen(
-    TermPalette own, {
-    required bool dark,
-    required Color hue,
-    required double ground,
-    required double words,
-    double? groundTone,
-    double? wordsTone,
-  }) {
-    final h = RawHct.fromColor(hue);
-    Color at(Color c, double chroma, [double? tone]) => h
-        .withChroma(chroma)
-        .withTone(tone ?? RawHct.fromColor(c).tone)
-        .toColor();
-    final bg = at(own.background, ground, groundTone);
-    final fg = RawPalette.readableTone(
-      at(own.foreground, words, wordsTone),
-      on: [bg],
-      ratio: 7,
-    );
-    final grounds = [
-      bg,
-      _surfaceOf(
-        TermPalette.night.copyWith(background: bg, foreground: fg),
-        dark: dark,
-      ),
-    ];
-    Color fit(Color c) => RawPalette.readableTone(c, on: grounds);
-    return own.copyWith(
-      background: bg,
-      foreground: fg,
-      black: at(own.black, ground),
-      red: fit(own.red),
-      green: fit(own.green),
-      yellow: fit(own.yellow),
-      blue: fit(own.blue),
-      magenta: fit(own.magenta),
-      cyan: fit(own.cyan),
-      white: fit(at(own.white, words / 2)),
-      brightBlack: fit(at(own.brightBlack, words / 3)),
-      brightRed: fit(own.brightRed),
-      brightGreen: fit(own.brightGreen),
-      brightYellow: fit(own.brightYellow),
-      brightBlue: fit(own.brightBlue),
-      brightMagenta: fit(own.brightMagenta),
-      brightCyan: fit(own.brightCyan),
-      brightWhite: fit(at(own.brightWhite, words / 2)),
-    );
-  }
-
-  /// The preset for [brightness]: [TermThemeData.light] or
+  /// Terminal's own theme for [brightness]: [TermThemeData.light] or
   /// [TermThemeData.dark].
   factory TermThemeData.of(Brightness brightness) =>
       brightness == Brightness.dark
@@ -591,6 +357,21 @@ class TermThemeData with Diagnosticable {
   /// Words on an [accent] fill.
   final Color onAccent;
 
+  /// Secondary words on a row's shade (a chosen row in a pane without the
+  /// keyboard, a picture before it loads); [dim] unless set.
+  Color get dimOnShade => _dimOnShade ?? dim;
+  final Color? _dimOnShade;
+
+  /// The words of a turned-off filled button, on its faded fill; [dim]
+  /// unless set.
+  Color get dimOnFill => _dimOnFill ?? dim;
+  final Color? _dimOnFill;
+
+  /// The tap areas every control reaches to, used as given; null: Terminal's
+  /// own, two lines for a finger and one for a pointer, each rounded up to
+  /// whole cells.
+  final RawTapTargets? tapTargets;
+
   /// Passed, done, on.
   final Color success;
 
@@ -613,183 +394,54 @@ class TermThemeData with Diagnosticable {
   /// The monospace face every word is set in, with its advance.
   final TermFace face;
 
-  /// The weight of the box lines: light or heavy.
-  final TermStroke stroke;
+  /// The box drawing every frame and rule is drawn in: its weight, single,
+  /// doubled or dashed lines, square or rounded corners, or characters.
+  final TermBoxSet box;
 
   /// The width of a single box line, in logical pixels at the normal text
-  /// size ([stroke]'s); a double line is two of them.
-  double get strokeWidth => stroke.width;
+  /// size ([box]'s weight); a double line is two of them.
+  double get strokeWidth => box.weight;
 
-  // Part styles: each part's `style:` sits over its slot here, state by
-  // state (TermStyleOf). A null slot is the look's own.
+  /// The brackets each kind of control stands in: `[ ]` for a button, `( )`
+  /// for a radio, or any pair of the app's own.
+  final TermBracketSet brackets;
 
-  /// The style of [TermButton] (bracketed), under each one's own `style:`. Reads fill (the press), foreground, edge (the brackets), textStyle.
-  final TermStyle? buttonStyle;
+  /// The cursor every caret and the keyboard's focus on a control are drawn
+  /// as: a blinking block by default.
+  final TermCursor cursor;
 
-  /// The style of [TermButton.filled], the screen's primary action, under each one's own `style:`. Reads fill, foreground, edge, textStyle.
-  final TermStyle? filledButtonStyle;
+  /// The cursor's colour: [TermCursor.color], or the [accent].
+  Color get cursorColor => cursor.color ?? accent;
 
-  /// The style of either button with `isDestructiveAction`, over its kind's slot, under each one's own `style:`. Reads fill, foreground, edge, textStyle.
-  final TermStyle? destructiveButtonStyle;
+  /// The frames [TermSpinner] steps through: braille by default.
+  final TermSpinnerFrames spinner;
 
-  /// The style of [TermIconButton], and the steppers of a [TermNumberField], under each one's own `style:`. Reads fill, foreground, edge, textStyle.
-  final TermStyle? iconButtonStyle;
+  /// What progress bars and meters are drawn in: painted blocks by default.
+  final TermBarGlyphs bars;
 
-  /// The style of [TermLink], under each one's own `style:`. Reads fill (focus and press), foreground.
-  final TermStyle? linkStyle;
+  /// A cathode-ray screen's look over the whole app ([TermHost] and
+  /// [TermApp] draw it): off by default.
+  final TermCrt crt;
 
-  /// The style of [TermToggleGroup], under each one's own `style:`. Reads fill (the chosen cells), foreground, edge (the brackets).
-  final TermStyle? toggleGroupStyle;
+  /// The characters the parts draw by role: a check, a cross, a chevron, a
+  /// disclosure's state ([TermGlyphs]).
+  final TermGlyphs glyphs;
 
-  /// The style of [TermSplitButton]'s two halves, under each one's own `style:`. Reads fill, foreground, edge, textStyle.
-  final TermStyle? splitButtonStyle;
+  /// How the parts move: a press, a focus doubling a line, a menu's reveal,
+  /// a screen's fade, the caret's blink ([TermMotion]). Reduce Motion still
+  /// stills them.
+  final TermMotion motion;
 
-  /// The style of [TermChip], under each one's own `style:`. Reads fill (chosen), foreground, edge (the round brackets).
-  final TermStyle? chipStyle;
+  /// An app's own tokens on the theme, found by type
+  /// (`theme.extension<BrandGlow>()`) and lerped with it.
+  final RawThemeExtensions extensions;
 
-  /// The style of [TermTag], and a [TermTagInput]'s tags, under each one's own `style:`. Reads fill (the ground), foreground.
-  final TermStyle? tagStyle;
+  /// The one of [extensions] of type [T], or null.
+  T? extension<T>() => extensions.get<T>();
 
-  /// The style of [TermBadge], under each one's own `style:`. Reads fill (the block), foreground.
-  final TermStyle? badgeStyle;
-
-  /// The style of [TermKey], under each one's own `style:`. Reads foreground, edge.
-  final TermStyle? keyStyle;
-
-  /// The style of [TermTextField], the fields of [TermPasswordField], [TermCombobox], [TermTagInput] and [TermTimeField], and [TermFileField]'s frame, under each one's own `style:`. Reads edge (the frame), foreground (the words typed), textStyle.
-  final TermStyle? textFieldStyle;
-
-  /// The style of [TermSelect], and the fields of [TermDatePicker] and [TermDateRangePicker], under each one's own `style:`. Reads edge, foreground, textStyle.
-  final TermStyle? selectStyle;
-
-  /// The style of [TermCheckbox], under each one's own `style:`. Reads fill (the mark), foreground (the label), edge (the brackets).
-  final TermStyle? checkboxStyle;
-
-  /// The style of [TermRadio], under each one's own `style:`. Reads fill, foreground, edge.
-  final TermStyle? radioStyle;
-
-  /// The style of [TermSwitch], under each one's own `style:`. Reads fill (the on side), foreground, edge.
-  final TermStyle? switchStyle;
-
-  /// The style of [TermSlider] and [TermRangeSlider], under each one's own `style:`. Reads fill (the heavy part), foreground (the block), edge (the rule).
-  final TermStyle? sliderStyle;
-
-  /// The style of [TermRating], under each one's own `style:`. Reads fill (the marks given), foreground (the marks left), edge (the focus brackets).
-  final TermStyle? ratingStyle;
-
-  /// The style of [TermOtpField], under each one's own `style:`. Reads foreground (the characters), edge (the brackets).
-  final TermStyle? otpFieldStyle;
-
-  /// The style of [TermCalendar], and the calendars of the date pickers, under each one's own `style:`. Reads fill (a chosen day), foreground (the days), edge (the keyboard's day).
-  final TermStyle? calendarStyle;
-
-  /// The style of [TermColorPicker], under each one's own `style:`. Reads edge (the frames and the ring), foreground (the hex).
-  final TermStyle? colorPickerStyle;
-
-  /// The style of [TermTopBar], under each one's own `style:`. Reads fill (the ground), foreground (the title), edge (the rule under it).
-  final TermStyle? topBarStyle;
-
-  /// The style of [TermTabBar], under each one's own `style:`. Reads fill (the current tab), foreground, edge.
-  final TermStyle? tabBarStyle;
-
-  /// The style of [TermNavigationBar], under each one's own `style:`. Reads fill (the current item), foreground, edge (the rule over it).
-  final TermStyle? navigationBarStyle;
-
-  /// The style of [TermSideBar] and [TermNavigationRail], under each one's own `style:`. Reads fill (the current item), foreground, edge (the rule beside it).
-  final TermStyle? sideBarStyle;
-
-  /// The style of [TermStatusLine], under each one's own `style:`. Reads fill (the ground), foreground.
-  final TermStyle? statusLineStyle;
-
-  /// The style of [TermBreadcrumb], under each one's own `style:`. Reads foreground (the path), edge (the separators).
-  final TermStyle? breadcrumbStyle;
-
-  /// The style of [TermPagination] and [TermPageDots], under each one's own `style:`. Reads fill (the current page), foreground.
-  final TermStyle? paginationStyle;
-
-  /// The style of [TermSteps], under each one's own `style:`. Reads fill (the current step's mark), foreground, edge (the rule between).
-  final TermStyle? stepsStyle;
-
-  /// The style of [TermMenuBar]'s titles, under each one's own `style:`. Reads fill (an open title), foreground.
-  final TermStyle? menuBarStyle;
-
-  /// The style of [TermPane], and every part drawn in one, under each one's own `style:`. Reads fill (the ground), foreground (the title), edge (the box lines).
-  final TermStyle? paneStyle;
-
-  /// The style of [TermListTile], and [TermReorderableList]'s rows, under each one's own `style:`. Reads fill (selected, pressed), foreground, edge.
-  final TermStyle? listTileStyle;
-
-  /// The style of [TermSectionHeader], under each one's own `style:`. Reads foreground, edge (the rule).
-  final TermStyle? sectionHeaderStyle;
-
-  /// The style of [TermDisclosure], under each one's own `style:`. Reads foreground (the title), edge (the marker).
-  final TermStyle? disclosureStyle;
-
-  /// The style of [TermTable] and [TermDataTable], under each one's own `style:`. Reads fill (a selected row), foreground, edge (the rules).
-  final TermStyle? tableStyle;
-
-  /// The style of [TermTree], under each one's own `style:`. Reads fill (the keyboard's row), foreground, edge (the guides).
-  final TermStyle? treeStyle;
-
-  /// The style of [TermTimeline], under each one's own `style:`. Reads foreground, edge (the line and its marks).
-  final TermStyle? timelineStyle;
-
-  /// The style of [TermAvatar] and [TermAvatarGroup], under each one's own `style:`. Reads fill (the block), foreground (the initials).
-  final TermStyle? avatarStyle;
-
-  /// The style of [TermDivider], under each one's own `style:`. Reads edge (the rule), foreground (its label).
-  final TermStyle? dividerStyle;
-
-  /// The style of [TermScrollArea]'s bar, under each one's own `style:`. Reads fill (the thumb), edge (the track).
-  final TermStyle? scrollbarStyle;
-
-  /// The style of [TermSplitView]'s divider, under each one's own `style:`. Reads edge (the rule), fill (the grip while held).
-  final TermStyle? splitViewStyle;
-
-  /// The style of [TermDescriptionList], under each one's own `style:`. Reads foreground (the values), edge (the leaders).
-  final TermStyle? descriptionListStyle;
-
-  /// The style of [TermEmptyState] and [TermStatusView], under each one's own `style:`. Reads foreground (the title), edge (the glyph).
-  final TermStyle? emptyStateStyle;
-
-  /// The style of [TermMedia], under each one's own `style:`. Reads fill (the shade before it loads), edge (the frame), foreground (the alt text).
-  final TermStyle? mediaStyle;
-
-  /// The style of every menu's rows: [TermSelect]'s, [TermSplitButton]'s, [TermCombobox]'s, [TermMenu]'s, [TermMenuBar]'s, [TermActionSheet]'s and [TermCommandPalette]'s, under each one's own `style:`. Reads fill (the lit row), foreground.
-  final TermStyle? menuStyle;
-
-  /// The style of [TermDialog] and [TermConfirmDialog], under each one's own `style:`. Reads fill (the ground), foreground (the title), edge (the box lines).
-  final TermStyle? dialogStyle;
-
-  /// The style of [TermSheet], [TermSideSheet] and [TermActionSheet], under each one's own `style:`. Reads fill, foreground, edge.
-  final TermStyle? sheetStyle;
-
-  /// The style of [TermPopover] and [TermHoverCard], under each one's own `style:`. Reads fill, foreground, edge.
-  final TermStyle? popoverStyle;
-
-  /// The style of [TermTooltip], under each one's own `style:`. Reads fill (the ground), foreground.
-  final TermStyle? tooltipStyle;
-
-  /// The style of [TermToast], under each one's own `style:`. Reads fill, foreground, edge.
-  final TermStyle? toastStyle;
-
-  /// The style of [TermBanner], under each one's own `style:`. Reads fill (the ground), edge (the bar).
-  final TermStyle? bannerStyle;
-
-  /// The style of [TermProgressBar], under each one's own `style:`. Reads fill (the blocks), edge (the dots left).
-  final TermStyle? progressStyle;
-
-  /// The style of [TermSpinner], and [TermPullToRefresh]'s line, under each one's own `style:`. Reads foreground (the dots).
-  final TermStyle? spinnerStyle;
-
-  /// The style of [TermMeter], under each one's own `style:`. Reads fill (the blocks, over the tone), edge (the dots left).
-  final TermStyle? meterStyle;
-
-  /// The style of [TermSkeleton], under each one's own `style:`. Reads fill (the shade).
-  final TermStyle? skeletonStyle;
-
-  /// The style of [TermSparkline], [TermBarChart], [TermLineChart] and [TermAreaChart], under each one's own `style:`. Reads foreground (the marks), edge (the axes).
-  final TermStyle? chartStyle;
+  /// Every part's style under its own `style:`, as `ThemeData` holds
+  /// Material's component themes; empty: Terminal's own throughout.
+  final TermComponentThemes components;
 
   /// The base words: the [face], the size and the line of the grid, in
   /// [foreground]. Every style in Terminal is this one, changed only in
@@ -836,9 +488,20 @@ class TermThemeData with Diagnosticable {
     Color? danger,
     Color? warning,
     Color? info,
+    Color? dimOnShade,
+    Color? dimOnFill,
+    RawTapTargets? tapTargets,
     TermGrid? grid,
     TermFace? face,
-    TermStroke? stroke,
+    TermBoxSet? box,
+    TermBracketSet? brackets,
+    TermCursor? cursor,
+    TermSpinnerFrames? spinner,
+    TermBarGlyphs? bars,
+    TermCrt? crt,
+    TermGlyphs? glyphs,
+    TermMotion? motion,
+    RawThemeExtensions? extensions,
     TermStyle? buttonStyle,
     TermStyle? filledButtonStyle,
     TermStyle? destructiveButtonStyle,
@@ -888,6 +551,9 @@ class TermThemeData with Diagnosticable {
     TermStyle? sheetStyle,
     TermStyle? popoverStyle,
     TermStyle? tooltipStyle,
+    TermStyle? buttonGroupStyle,
+    TermStyle? caretStyle,
+    TermStyle? contextMenuStyle,
     TermStyle? toastStyle,
     TermStyle? bannerStyle,
     TermStyle? progressStyle,
@@ -895,6 +561,7 @@ class TermThemeData with Diagnosticable {
     TermStyle? meterStyle,
     TermStyle? skeletonStyle,
     TermStyle? chartStyle,
+    TermComponentThemes? components,
   }) => TermThemeData.raw(
     brightness: brightness ?? this.brightness,
     palette: palette ?? this.palette,
@@ -909,75 +576,89 @@ class TermThemeData with Diagnosticable {
     danger: danger ?? this.danger,
     warning: warning ?? this.warning,
     info: info ?? this.info,
+    dimOnShade: dimOnShade ?? _dimOnShade,
+    dimOnFill: dimOnFill ?? _dimOnFill,
+    tapTargets: tapTargets ?? this.tapTargets,
     grid: grid ?? _grid,
     face: face ?? this.face,
-    stroke: stroke ?? this.stroke,
-    buttonStyle: buttonStyle ?? this.buttonStyle,
-    filledButtonStyle: filledButtonStyle ?? this.filledButtonStyle,
-    destructiveButtonStyle:
-        destructiveButtonStyle ?? this.destructiveButtonStyle,
-    iconButtonStyle: iconButtonStyle ?? this.iconButtonStyle,
-    linkStyle: linkStyle ?? this.linkStyle,
-    toggleGroupStyle: toggleGroupStyle ?? this.toggleGroupStyle,
-    splitButtonStyle: splitButtonStyle ?? this.splitButtonStyle,
-    chipStyle: chipStyle ?? this.chipStyle,
-    tagStyle: tagStyle ?? this.tagStyle,
-    badgeStyle: badgeStyle ?? this.badgeStyle,
-    keyStyle: keyStyle ?? this.keyStyle,
-    textFieldStyle: textFieldStyle ?? this.textFieldStyle,
-    selectStyle: selectStyle ?? this.selectStyle,
-    checkboxStyle: checkboxStyle ?? this.checkboxStyle,
-    radioStyle: radioStyle ?? this.radioStyle,
-    switchStyle: switchStyle ?? this.switchStyle,
-    sliderStyle: sliderStyle ?? this.sliderStyle,
-    ratingStyle: ratingStyle ?? this.ratingStyle,
-    otpFieldStyle: otpFieldStyle ?? this.otpFieldStyle,
-    calendarStyle: calendarStyle ?? this.calendarStyle,
-    colorPickerStyle: colorPickerStyle ?? this.colorPickerStyle,
-    topBarStyle: topBarStyle ?? this.topBarStyle,
-    tabBarStyle: tabBarStyle ?? this.tabBarStyle,
-    navigationBarStyle: navigationBarStyle ?? this.navigationBarStyle,
-    sideBarStyle: sideBarStyle ?? this.sideBarStyle,
-    statusLineStyle: statusLineStyle ?? this.statusLineStyle,
-    breadcrumbStyle: breadcrumbStyle ?? this.breadcrumbStyle,
-    paginationStyle: paginationStyle ?? this.paginationStyle,
-    stepsStyle: stepsStyle ?? this.stepsStyle,
-    menuBarStyle: menuBarStyle ?? this.menuBarStyle,
-    paneStyle: paneStyle ?? this.paneStyle,
-    listTileStyle: listTileStyle ?? this.listTileStyle,
-    sectionHeaderStyle: sectionHeaderStyle ?? this.sectionHeaderStyle,
-    disclosureStyle: disclosureStyle ?? this.disclosureStyle,
-    tableStyle: tableStyle ?? this.tableStyle,
-    treeStyle: treeStyle ?? this.treeStyle,
-    timelineStyle: timelineStyle ?? this.timelineStyle,
-    avatarStyle: avatarStyle ?? this.avatarStyle,
-    dividerStyle: dividerStyle ?? this.dividerStyle,
-    scrollbarStyle: scrollbarStyle ?? this.scrollbarStyle,
-    splitViewStyle: splitViewStyle ?? this.splitViewStyle,
-    descriptionListStyle: descriptionListStyle ?? this.descriptionListStyle,
-    emptyStateStyle: emptyStateStyle ?? this.emptyStateStyle,
-    mediaStyle: mediaStyle ?? this.mediaStyle,
-    menuStyle: menuStyle ?? this.menuStyle,
-    dialogStyle: dialogStyle ?? this.dialogStyle,
-    sheetStyle: sheetStyle ?? this.sheetStyle,
-    popoverStyle: popoverStyle ?? this.popoverStyle,
-    tooltipStyle: tooltipStyle ?? this.tooltipStyle,
-    toastStyle: toastStyle ?? this.toastStyle,
-    bannerStyle: bannerStyle ?? this.bannerStyle,
-    progressStyle: progressStyle ?? this.progressStyle,
-    spinnerStyle: spinnerStyle ?? this.spinnerStyle,
-    meterStyle: meterStyle ?? this.meterStyle,
-    skeletonStyle: skeletonStyle ?? this.skeletonStyle,
-    chartStyle: chartStyle ?? this.chartStyle,
+    box: box ?? this.box,
+    brackets: brackets ?? this.brackets,
+    cursor: cursor ?? this.cursor,
+    spinner: spinner ?? this.spinner,
+    bars: bars ?? this.bars,
+    crt: crt ?? this.crt,
+    glyphs: glyphs ?? this.glyphs,
+    motion: motion ?? this.motion,
+    extensions: extensions ?? this.extensions,
+    components: (components ?? this.components).copyWith(
+      button: buttonStyle,
+      filledButton: filledButtonStyle,
+      destructiveButton: destructiveButtonStyle,
+      iconButton: iconButtonStyle,
+      link: linkStyle,
+      toggleGroup: toggleGroupStyle,
+      splitButton: splitButtonStyle,
+      chip: chipStyle,
+      tag: tagStyle,
+      badge: badgeStyle,
+      key: keyStyle,
+      textField: textFieldStyle,
+      select: selectStyle,
+      checkbox: checkboxStyle,
+      radio: radioStyle,
+      switchTheme: switchStyle,
+      slider: sliderStyle,
+      rating: ratingStyle,
+      otpField: otpFieldStyle,
+      calendar: calendarStyle,
+      colorPicker: colorPickerStyle,
+      topBar: topBarStyle,
+      tabBar: tabBarStyle,
+      navigationBar: navigationBarStyle,
+      sideBar: sideBarStyle,
+      statusLine: statusLineStyle,
+      breadcrumb: breadcrumbStyle,
+      pagination: paginationStyle,
+      steps: stepsStyle,
+      menuBar: menuBarStyle,
+      pane: paneStyle,
+      listTile: listTileStyle,
+      sectionHeader: sectionHeaderStyle,
+      disclosure: disclosureStyle,
+      table: tableStyle,
+      tree: treeStyle,
+      timeline: timelineStyle,
+      avatar: avatarStyle,
+      divider: dividerStyle,
+      scrollbar: scrollbarStyle,
+      splitView: splitViewStyle,
+      descriptionList: descriptionListStyle,
+      emptyState: emptyStateStyle,
+      media: mediaStyle,
+      menu: menuStyle,
+      dialog: dialogStyle,
+      sheet: sheetStyle,
+      popover: popoverStyle,
+      tooltip: tooltipStyle,
+      buttonGroup: buttonGroupStyle,
+      caret: caretStyle,
+      contextMenu: contextMenuStyle,
+      toast: toastStyle,
+      banner: bannerStyle,
+      progress: progressStyle,
+      spinner: spinnerStyle,
+      meter: meterStyle,
+      skeleton: skeletonStyle,
+      chart: chartStyle,
+    ),
   );
 
   /// The theme [t] of the way from [a] to [b]: colours blend, the grid
-  /// moves, the brightness, the face and the stroke change half way, the
+  /// moves, the brightness, the face and the box set change half way, the
   /// part styles blend slot by slot.
   static TermThemeData lerp(TermThemeData a, TermThemeData b, double t) {
     if (identical(a, b)) return a;
     Color c(Color x, Color y) => Color.lerp(x, y, t)!;
-    TermStyle? s(TermStyle? x, TermStyle? y) => TermStyle.lerp(x, y, t);
     return TermThemeData.raw(
       brightness: t < 0.5 ? a.brightness : b.brightness,
       palette: TermPalette.lerp(a.palette, b.palette, t),
@@ -992,68 +673,21 @@ class TermThemeData with Diagnosticable {
       danger: c(a.danger, b.danger),
       warning: c(a.warning, b.warning),
       info: c(a.info, b.info),
+      dimOnShade: c(a.dimOnShade, b.dimOnShade),
+      dimOnFill: c(a.dimOnFill, b.dimOnFill),
+      tapTargets: t < 0.5 ? a.tapTargets : b.tapTargets,
       grid: TermGrid.lerp(a._grid, b._grid, t),
       face: t < 0.5 ? a.face : b.face,
-      stroke: t < 0.5 ? a.stroke : b.stroke,
-      buttonStyle: s(a.buttonStyle, b.buttonStyle),
-      filledButtonStyle: s(a.filledButtonStyle, b.filledButtonStyle),
-      destructiveButtonStyle: s(
-        a.destructiveButtonStyle,
-        b.destructiveButtonStyle,
-      ),
-      iconButtonStyle: s(a.iconButtonStyle, b.iconButtonStyle),
-      linkStyle: s(a.linkStyle, b.linkStyle),
-      toggleGroupStyle: s(a.toggleGroupStyle, b.toggleGroupStyle),
-      splitButtonStyle: s(a.splitButtonStyle, b.splitButtonStyle),
-      chipStyle: s(a.chipStyle, b.chipStyle),
-      tagStyle: s(a.tagStyle, b.tagStyle),
-      badgeStyle: s(a.badgeStyle, b.badgeStyle),
-      keyStyle: s(a.keyStyle, b.keyStyle),
-      textFieldStyle: s(a.textFieldStyle, b.textFieldStyle),
-      selectStyle: s(a.selectStyle, b.selectStyle),
-      checkboxStyle: s(a.checkboxStyle, b.checkboxStyle),
-      radioStyle: s(a.radioStyle, b.radioStyle),
-      switchStyle: s(a.switchStyle, b.switchStyle),
-      sliderStyle: s(a.sliderStyle, b.sliderStyle),
-      ratingStyle: s(a.ratingStyle, b.ratingStyle),
-      otpFieldStyle: s(a.otpFieldStyle, b.otpFieldStyle),
-      calendarStyle: s(a.calendarStyle, b.calendarStyle),
-      colorPickerStyle: s(a.colorPickerStyle, b.colorPickerStyle),
-      topBarStyle: s(a.topBarStyle, b.topBarStyle),
-      tabBarStyle: s(a.tabBarStyle, b.tabBarStyle),
-      navigationBarStyle: s(a.navigationBarStyle, b.navigationBarStyle),
-      sideBarStyle: s(a.sideBarStyle, b.sideBarStyle),
-      statusLineStyle: s(a.statusLineStyle, b.statusLineStyle),
-      breadcrumbStyle: s(a.breadcrumbStyle, b.breadcrumbStyle),
-      paginationStyle: s(a.paginationStyle, b.paginationStyle),
-      stepsStyle: s(a.stepsStyle, b.stepsStyle),
-      menuBarStyle: s(a.menuBarStyle, b.menuBarStyle),
-      paneStyle: s(a.paneStyle, b.paneStyle),
-      listTileStyle: s(a.listTileStyle, b.listTileStyle),
-      sectionHeaderStyle: s(a.sectionHeaderStyle, b.sectionHeaderStyle),
-      disclosureStyle: s(a.disclosureStyle, b.disclosureStyle),
-      tableStyle: s(a.tableStyle, b.tableStyle),
-      treeStyle: s(a.treeStyle, b.treeStyle),
-      timelineStyle: s(a.timelineStyle, b.timelineStyle),
-      avatarStyle: s(a.avatarStyle, b.avatarStyle),
-      dividerStyle: s(a.dividerStyle, b.dividerStyle),
-      scrollbarStyle: s(a.scrollbarStyle, b.scrollbarStyle),
-      splitViewStyle: s(a.splitViewStyle, b.splitViewStyle),
-      descriptionListStyle: s(a.descriptionListStyle, b.descriptionListStyle),
-      emptyStateStyle: s(a.emptyStateStyle, b.emptyStateStyle),
-      mediaStyle: s(a.mediaStyle, b.mediaStyle),
-      menuStyle: s(a.menuStyle, b.menuStyle),
-      dialogStyle: s(a.dialogStyle, b.dialogStyle),
-      sheetStyle: s(a.sheetStyle, b.sheetStyle),
-      popoverStyle: s(a.popoverStyle, b.popoverStyle),
-      tooltipStyle: s(a.tooltipStyle, b.tooltipStyle),
-      toastStyle: s(a.toastStyle, b.toastStyle),
-      bannerStyle: s(a.bannerStyle, b.bannerStyle),
-      progressStyle: s(a.progressStyle, b.progressStyle),
-      spinnerStyle: s(a.spinnerStyle, b.spinnerStyle),
-      meterStyle: s(a.meterStyle, b.meterStyle),
-      skeletonStyle: s(a.skeletonStyle, b.skeletonStyle),
-      chartStyle: s(a.chartStyle, b.chartStyle),
+      box: t < 0.5 ? a.box : b.box,
+      brackets: t < 0.5 ? a.brackets : b.brackets,
+      cursor: t < 0.5 ? a.cursor : b.cursor,
+      spinner: t < 0.5 ? a.spinner : b.spinner,
+      bars: t < 0.5 ? a.bars : b.bars,
+      crt: TermCrt.lerp(a.crt, b.crt, t),
+      glyphs: t < 0.5 ? a.glyphs : b.glyphs,
+      motion: t < 0.5 ? a.motion : b.motion,
+      extensions: RawThemeExtensions.lerp(a.extensions, b.extensions, t),
+      components: TermComponentThemes.lerp(a.components, b.components, t),
     );
   }
 
@@ -1073,65 +707,21 @@ class TermThemeData with Diagnosticable {
       other.danger == danger &&
       other.warning == warning &&
       other.info == info &&
+      other.dimOnShade == dimOnShade &&
+      other.dimOnFill == dimOnFill &&
+      other.tapTargets == tapTargets &&
       other._grid == _grid &&
       other.face == face &&
-      other.stroke == stroke &&
-      other.buttonStyle == buttonStyle &&
-      other.filledButtonStyle == filledButtonStyle &&
-      other.destructiveButtonStyle == destructiveButtonStyle &&
-      other.iconButtonStyle == iconButtonStyle &&
-      other.linkStyle == linkStyle &&
-      other.toggleGroupStyle == toggleGroupStyle &&
-      other.splitButtonStyle == splitButtonStyle &&
-      other.chipStyle == chipStyle &&
-      other.tagStyle == tagStyle &&
-      other.badgeStyle == badgeStyle &&
-      other.keyStyle == keyStyle &&
-      other.textFieldStyle == textFieldStyle &&
-      other.selectStyle == selectStyle &&
-      other.checkboxStyle == checkboxStyle &&
-      other.radioStyle == radioStyle &&
-      other.switchStyle == switchStyle &&
-      other.sliderStyle == sliderStyle &&
-      other.ratingStyle == ratingStyle &&
-      other.otpFieldStyle == otpFieldStyle &&
-      other.calendarStyle == calendarStyle &&
-      other.colorPickerStyle == colorPickerStyle &&
-      other.topBarStyle == topBarStyle &&
-      other.tabBarStyle == tabBarStyle &&
-      other.navigationBarStyle == navigationBarStyle &&
-      other.sideBarStyle == sideBarStyle &&
-      other.statusLineStyle == statusLineStyle &&
-      other.breadcrumbStyle == breadcrumbStyle &&
-      other.paginationStyle == paginationStyle &&
-      other.stepsStyle == stepsStyle &&
-      other.menuBarStyle == menuBarStyle &&
-      other.paneStyle == paneStyle &&
-      other.listTileStyle == listTileStyle &&
-      other.sectionHeaderStyle == sectionHeaderStyle &&
-      other.disclosureStyle == disclosureStyle &&
-      other.tableStyle == tableStyle &&
-      other.treeStyle == treeStyle &&
-      other.timelineStyle == timelineStyle &&
-      other.avatarStyle == avatarStyle &&
-      other.dividerStyle == dividerStyle &&
-      other.scrollbarStyle == scrollbarStyle &&
-      other.splitViewStyle == splitViewStyle &&
-      other.descriptionListStyle == descriptionListStyle &&
-      other.emptyStateStyle == emptyStateStyle &&
-      other.mediaStyle == mediaStyle &&
-      other.menuStyle == menuStyle &&
-      other.dialogStyle == dialogStyle &&
-      other.sheetStyle == sheetStyle &&
-      other.popoverStyle == popoverStyle &&
-      other.tooltipStyle == tooltipStyle &&
-      other.toastStyle == toastStyle &&
-      other.bannerStyle == bannerStyle &&
-      other.progressStyle == progressStyle &&
-      other.spinnerStyle == spinnerStyle &&
-      other.meterStyle == meterStyle &&
-      other.skeletonStyle == skeletonStyle &&
-      other.chartStyle == chartStyle;
+      other.box == box &&
+      other.brackets == brackets &&
+      other.cursor == cursor &&
+      other.spinner == spinner &&
+      other.bars == bars &&
+      other.crt == crt &&
+      other.glyphs == glyphs &&
+      other.motion == motion &&
+      other.extensions == extensions &&
+      other.components == components;
 
   @override
   int get hashCode => Object.hashAll([
@@ -1148,65 +738,21 @@ class TermThemeData with Diagnosticable {
     danger,
     warning,
     info,
+    dimOnShade,
+    dimOnFill,
+    tapTargets,
     _grid,
     face,
-    stroke,
-    buttonStyle,
-    filledButtonStyle,
-    destructiveButtonStyle,
-    iconButtonStyle,
-    linkStyle,
-    toggleGroupStyle,
-    splitButtonStyle,
-    chipStyle,
-    tagStyle,
-    badgeStyle,
-    keyStyle,
-    textFieldStyle,
-    selectStyle,
-    checkboxStyle,
-    radioStyle,
-    switchStyle,
-    sliderStyle,
-    ratingStyle,
-    otpFieldStyle,
-    calendarStyle,
-    colorPickerStyle,
-    topBarStyle,
-    tabBarStyle,
-    navigationBarStyle,
-    sideBarStyle,
-    statusLineStyle,
-    breadcrumbStyle,
-    paginationStyle,
-    stepsStyle,
-    menuBarStyle,
-    paneStyle,
-    listTileStyle,
-    sectionHeaderStyle,
-    disclosureStyle,
-    tableStyle,
-    treeStyle,
-    timelineStyle,
-    avatarStyle,
-    dividerStyle,
-    scrollbarStyle,
-    splitViewStyle,
-    descriptionListStyle,
-    emptyStateStyle,
-    mediaStyle,
-    menuStyle,
-    dialogStyle,
-    sheetStyle,
-    popoverStyle,
-    tooltipStyle,
-    toastStyle,
-    bannerStyle,
-    progressStyle,
-    spinnerStyle,
-    meterStyle,
-    skeletonStyle,
-    chartStyle,
+    box,
+    brackets,
+    cursor,
+    spinner,
+    bars,
+    crt,
+    glyphs,
+    motion,
+    extensions,
+    components,
   ]);
 
   @override
@@ -1226,6 +772,15 @@ class TermThemeData with Diagnosticable {
       ..add(ColorProperty('danger', danger))
       ..add(ColorProperty('warning', warning))
       ..add(ColorProperty('info', info))
+      ..add(ColorProperty('dimOnShade', dimOnShade))
+      ..add(ColorProperty('dimOnFill', dimOnFill))
+      ..add(
+        DiagnosticsProperty<RawTapTargets>(
+          'tapTargets',
+          tapTargets,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<TermGrid>('grid', grid))
       ..add(
         DiagnosticsProperty<TermFace>(
@@ -1235,402 +790,67 @@ class TermThemeData with Diagnosticable {
         ),
       )
       ..add(
-        EnumProperty<TermStroke>(
-          'stroke',
-          stroke,
-          defaultValue: TermStroke.light,
+        DiagnosticsProperty<TermBoxSet>(
+          'box',
+          box,
+          defaultValue: TermBoxSet.light,
         ),
       )
       ..add(
-        DiagnosticsProperty<TermStyle>(
-          'buttonStyle',
-          buttonStyle,
-          defaultValue: null,
+        DiagnosticsProperty<TermBracketSet>(
+          'brackets',
+          brackets,
+          defaultValue: TermBracketSet.standard,
         ),
       )
       ..add(
-        DiagnosticsProperty<TermStyle>(
-          'filledButtonStyle',
-          filledButtonStyle,
-          defaultValue: null,
+        DiagnosticsProperty<TermCursor>(
+          'cursor',
+          cursor,
+          defaultValue: TermCursor.block,
         ),
       )
       ..add(
-        DiagnosticsProperty<TermStyle>(
-          'destructiveButtonStyle',
-          destructiveButtonStyle,
-          defaultValue: null,
+        DiagnosticsProperty<TermSpinnerFrames>(
+          'spinner',
+          spinner,
+          defaultValue: TermSpinnerFrames.braille,
         ),
       )
       ..add(
-        DiagnosticsProperty<TermStyle>(
-          'iconButtonStyle',
-          iconButtonStyle,
-          defaultValue: null,
+        DiagnosticsProperty<TermBarGlyphs>(
+          'bars',
+          bars,
+          defaultValue: TermBarGlyphs.blocks,
+        ),
+      )
+      ..add(DiagnosticsProperty<TermCrt>('crt', crt, defaultValue: TermCrt.off))
+      ..add(
+        DiagnosticsProperty<TermGlyphs>(
+          'glyphs',
+          glyphs,
+          defaultValue: TermGlyphs.standard,
         ),
       )
       ..add(
-        DiagnosticsProperty<TermStyle>(
-          'linkStyle',
-          linkStyle,
-          defaultValue: null,
+        DiagnosticsProperty<TermMotion>(
+          'motion',
+          motion,
+          defaultValue: TermMotion.standard,
         ),
       )
       ..add(
-        DiagnosticsProperty<TermStyle>(
-          'toggleGroupStyle',
-          toggleGroupStyle,
-          defaultValue: null,
+        DiagnosticsProperty<RawThemeExtensions>(
+          'extensions',
+          extensions,
+          defaultValue: RawThemeExtensions.empty,
         ),
       )
       ..add(
-        DiagnosticsProperty<TermStyle>(
-          'splitButtonStyle',
-          splitButtonStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'chipStyle',
-          chipStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'tagStyle',
-          tagStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'badgeStyle',
-          badgeStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'keyStyle',
-          keyStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'textFieldStyle',
-          textFieldStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'selectStyle',
-          selectStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'checkboxStyle',
-          checkboxStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'radioStyle',
-          radioStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'switchStyle',
-          switchStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'sliderStyle',
-          sliderStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'ratingStyle',
-          ratingStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'otpFieldStyle',
-          otpFieldStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'calendarStyle',
-          calendarStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'colorPickerStyle',
-          colorPickerStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'topBarStyle',
-          topBarStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'tabBarStyle',
-          tabBarStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'navigationBarStyle',
-          navigationBarStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'sideBarStyle',
-          sideBarStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'statusLineStyle',
-          statusLineStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'breadcrumbStyle',
-          breadcrumbStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'paginationStyle',
-          paginationStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'stepsStyle',
-          stepsStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'menuBarStyle',
-          menuBarStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'paneStyle',
-          paneStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'listTileStyle',
-          listTileStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'sectionHeaderStyle',
-          sectionHeaderStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'disclosureStyle',
-          disclosureStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'tableStyle',
-          tableStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'treeStyle',
-          treeStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'timelineStyle',
-          timelineStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'avatarStyle',
-          avatarStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'dividerStyle',
-          dividerStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'scrollbarStyle',
-          scrollbarStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'splitViewStyle',
-          splitViewStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'descriptionListStyle',
-          descriptionListStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'emptyStateStyle',
-          emptyStateStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'mediaStyle',
-          mediaStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'menuStyle',
-          menuStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'dialogStyle',
-          dialogStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'sheetStyle',
-          sheetStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'popoverStyle',
-          popoverStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'tooltipStyle',
-          tooltipStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'toastStyle',
-          toastStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'bannerStyle',
-          bannerStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'progressStyle',
-          progressStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'spinnerStyle',
-          spinnerStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'meterStyle',
-          meterStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'skeletonStyle',
-          skeletonStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<TermStyle>(
-          'chartStyle',
-          chartStyle,
-          defaultValue: null,
+        DiagnosticsProperty<TermComponentThemes>(
+          'components',
+          components,
+          defaultValue: const TermComponentThemes(),
         ),
       );
   }
@@ -1640,45 +860,105 @@ class TermThemeData with Diagnosticable {
 /// it takes focus, a switch's thumb), steps for what ticks (the caret's
 /// blink, the spinner's frames), and for structure, no travel at all: a
 /// screen changes in a cut or a very short fade, and a menu opens where it
-/// stays, under its field.
-abstract final class TermMotion {
-  /// A press filling in and letting go: quick, no bounce.
-  static const ({double dampingRatio, double stiffness}) press = (
-    dampingRatio: 1,
-    stiffness: 1600,
-  );
+/// stays, under its field. On [TermThemeData.motion]; Reduce Motion still
+/// critically damps every spring and turns fades into cuts.
+///
+/// ```dart
+/// TermThemeData.dark().copyWith(
+///   motion: TermMotion.standard.copyWith(screen: Duration.zero),
+/// )
+/// ```
+@immutable
+class TermMotion with Diagnosticable {
+  /// Terminal's motion, each token replaceable.
+  const TermMotion({
+    this.press = (dampingRatio: 1, stiffness: 2200),
+    this.move = (dampingRatio: 0.9, stiffness: 1600),
+    this.reveal = (dampingRatio: 1, stiffness: 2200),
+    this.screen = const Duration(milliseconds: 120),
+    this.surface = (dampingRatio: 1, stiffness: 5900),
+    this.caretHalfPeriod = const Duration(milliseconds: 530),
+  });
+
+  /// Terminal's own.
+  static const TermMotion standard = TermMotion();
+
+  /// A press filling in and letting go: quick, no bounce; it settles in
+  /// about 140 ms (to within 1%), under the 150 ms a control used many
+  /// times a day may take.
+  final ({double dampingRatio, double stiffness}) press;
 
   /// A frame's line doubling as it takes focus, a thumb or an indicator
-  /// moving between cells: a short glide that settles without a bounce.
-  static const ({double dampingRatio, double stiffness}) move = (
-    dampingRatio: 0.9,
-    stiffness: 700,
-  );
+  /// moving between cells: a short glide that settles without a bounce,
+  /// in about 130 ms (to within 1%).
+  final ({double dampingRatio, double stiffness}) move;
 
   /// A menu opening under its field: a short reveal from its top line, the
   /// menu already where it stays; no bounce.
-  static const ({double dampingRatio, double stiffness}) reveal = (
-    dampingRatio: 1,
-    stiffness: 1600,
-  );
+  final ({double dampingRatio, double stiffness}) reveal;
 
   /// A screen, a dialog or a toast coming up: a very short fade in place.
-  static const Duration screen = Duration(milliseconds: 120);
+  final Duration screen;
 
   /// A dialog, a sheet or a side sheet coming up and going, on ui_core's
   /// route spring: critically damped, it settles in about [screen]'s 120 ms
   /// (to within `rawSpringTolerance`), a very short fade in place.
-  static const ({double dampingRatio, double stiffness}) surface = (
-    dampingRatio: 1,
-    stiffness: 5900,
-  );
+  final ({double dampingRatio, double stiffness}) surface;
 
   /// Half the caret's blink: on for this long, then off for as long, as a
-  /// terminal's cursor does.
-  static const Duration caretHalfPeriod = Duration(milliseconds: 530);
+  /// terminal's cursor does. A [TermCursor]'s own `blink` wins.
+  final Duration caretHalfPeriod;
 
-  /// One frame of the braille spinner.
-  static const Duration spinnerFrame = Duration(milliseconds: 80);
+  /// This motion with the given tokens replaced.
+  TermMotion copyWith({
+    ({double dampingRatio, double stiffness})? press,
+    ({double dampingRatio, double stiffness})? move,
+    ({double dampingRatio, double stiffness})? reveal,
+    Duration? screen,
+    ({double dampingRatio, double stiffness})? surface,
+    Duration? caretHalfPeriod,
+  }) => TermMotion(
+    press: press ?? this.press,
+    move: move ?? this.move,
+    reveal: reveal ?? this.reveal,
+    screen: screen ?? this.screen,
+    surface: surface ?? this.surface,
+    caretHalfPeriod: caretHalfPeriod ?? this.caretHalfPeriod,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TermMotion &&
+          other.press == press &&
+          other.move == move &&
+          other.reveal == reveal &&
+          other.screen == screen &&
+          other.surface == surface &&
+          other.caretHalfPeriod == caretHalfPeriod;
+
+  @override
+  int get hashCode =>
+      Object.hash(press, move, reveal, screen, surface, caretHalfPeriod);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    const d = standard;
+    properties
+      ..add(DiagnosticsProperty('press', press, defaultValue: d.press))
+      ..add(DiagnosticsProperty('move', move, defaultValue: d.move))
+      ..add(DiagnosticsProperty('reveal', reveal, defaultValue: d.reveal))
+      ..add(DiagnosticsProperty('screen', screen, defaultValue: d.screen))
+      ..add(DiagnosticsProperty('surface', surface, defaultValue: d.surface))
+      ..add(
+        DiagnosticsProperty(
+          'caretHalfPeriod',
+          caretHalfPeriod,
+          defaultValue: d.caretHalfPeriod,
+        ),
+      );
+  }
 }
 
 class _TermScope extends InheritedTheme {
@@ -1747,6 +1027,11 @@ class _TermFontsState extends State<_TermFonts> {
 ///
 /// Put it in an app's `builder:`, so routes and overlays stand inside it.
 ///
+/// One inside another of the other brightness (a night pane on a paper
+/// page) paints its own background under [child], so its words never stand
+/// on the other's ground. That ground is a box: put such a [TermTheme]
+/// inside an `Expanded` or a `Positioned`, not around one.
+///
 /// ```dart
 /// MaterialApp(
 ///   builder: (context, child) =>
@@ -1778,6 +1063,7 @@ class TermTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.maybeOf(context);
+    final around = maybeOf(context);
     final base = data.grid.fontSize;
     // The reader's text scale at the one size Terminal sets, applied to
     // everything below as one factor, so a word, its cell and its line
@@ -1836,7 +1122,7 @@ class TermTheme extends StatelessWidget {
         labelSmall: words,
       ),
       textSelectionTheme: TextSelectionThemeData(
-        cursorColor: data.accent,
+        cursorColor: data.cursorColor,
         selectionColor: data.accent.withValues(alpha: 0.35),
         selectionHandleColor: data.accent,
       ),
@@ -1867,18 +1153,24 @@ class TermTheme extends StatelessWidget {
       child: Theme(
         data: material,
         child: RawTapTargetScope(
-          targets: RawTapTargets(
-            touch: Size.square(data.grid.lines(2)),
-            pointer: Size.square(data.grid.lines(1)),
-          ),
+          targets:
+              data.tapTargets ??
+              RawTapTargets(
+                touch: Size.square(data.grid.lines(2)),
+                pointer: Size.square(data.grid.lines(1)),
+              ),
           child: RawSpacingScope(
             spacing: const RawSpacing(grid: 3),
             child: DefaultTextStyle(
               style: data.textStyle,
               child: DefaultSelectionStyle(
-                cursorColor: data.accent,
+                cursorColor: data.cursorColor,
                 selectionColor: data.accent.withValues(alpha: 0.35),
-                child: under,
+                // Words of one brightness on the other's ground would not
+                // read: a theme that crosses over brings its own ground.
+                child: around != null && around.brightness != data.brightness
+                    ? ColoredBox(color: data.background, child: under)
+                    : under,
               ),
             ),
           ),
@@ -1903,7 +1195,7 @@ class TermTheme extends StatelessWidget {
 
 /// A [TermTheme] that blends to a new [data] over [duration] (a preset
 /// switch, light to dark), as Material's `AnimatedTheme` does. The face and
-/// the stroke change half way; under Reduce Motion it cuts.
+/// the box set change half way; under Reduce Motion it cuts.
 ///
 /// ```dart
 /// AnimatedTermTheme(
@@ -1968,48 +1260,13 @@ extension TermGridContext on BuildContext {
   /// The theme in force ([TermTheme.of]).
   TermThemeData get termTheme => TermTheme.of(this);
 
+  /// The theme's glyphs: `TermTheme.of(context).glyphs`.
+  TermGlyphs get termGlyphs => TermTheme.of(this).glyphs;
+
   /// The cell grid in force: the theme's, grown by the reader's text scale.
   TermGrid get termGrid => TermGrid.of(this, TermTheme.of(this).grid);
 
   /// The motion policy in force (Reduce Motion critically damps every
   /// spring and stops what blinks).
   RawMotionPolicy get termMotion => RawMotionPolicy.of(this);
-}
-
-/// Lays [child] out [cols] cells wide and [lines] lines tall on the grid in
-/// force; either left null takes the child's own size.
-///
-/// ```dart
-/// const TermCells(cols: 20, lines: 1, child: Text('ready'));
-/// ```
-class TermCells extends StatelessWidget {
-  /// A box of whole cells round [child].
-  const TermCells({super.key, this.cols, this.lines, this.child});
-
-  /// The width in cells, or null for the child's.
-  final num? cols;
-
-  /// The height in lines, or null for the child's.
-  final num? lines;
-
-  /// What stands in the cells.
-  final Widget? child;
-
-  @override
-  Widget build(BuildContext context) {
-    final grid = context.termGrid;
-    return SizedBox(
-      width: cols == null ? null : grid.cols(cols!),
-      height: lines == null ? null : grid.lines(lines!),
-      child: child,
-    );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DiagnosticsProperty<num>('cols', cols, defaultValue: null))
-      ..add(DiagnosticsProperty<num>('lines', lines, defaultValue: null));
-  }
 }

@@ -63,15 +63,18 @@ class RawTreeController<T extends Object> extends ChangeNotifier {
   /// Whether [node] is open.
   bool isExpanded(T node) => _expanded.contains(node);
 
-  /// Opens or closes [node].
-  void setExpanded(T node, bool open) {
-    if (!hasChildren(node)) return;
-    final changed = open ? _expanded.add(node) : _expanded.remove(node);
-    if (changed) refresh();
+  /// Opens [node]; a leaf has nothing to open.
+  void expand(T node) {
+    if (hasChildren(node) && _expanded.add(node)) refresh();
+  }
+
+  /// Closes [node].
+  void collapse(T node) {
+    if (_expanded.remove(node)) refresh();
   }
 
   /// Opens [node] when closed, closes it when open.
-  void toggle(T node) => setExpanded(node, !isExpanded(node));
+  void toggle(T node) => isExpanded(node) ? collapse(node) : expand(node);
 
   /// Opens every node.
   void expandAll() {
@@ -214,11 +217,16 @@ class RawTree<T extends Object> extends StatefulWidget {
     this.onActivate,
     this.levelHint,
     this.semanticLabel,
+    this.mouseCursor,
   });
 
   /// The nodes, and which are open and selected. The caller
   /// makes it, keeps it across rebuilds and disposes it.
   final RawTreeController<T> controller;
+
+  /// The cursor over a row; a [WidgetStateMouseCursor] resolves per state.
+  /// Null: a click cursor over what presses, the one under it over what does not.
+  final MouseCursor? mouseCursor;
 
   /// Paints a row (indent it by [RawTreeRow.depth]).
   final Widget Function(BuildContext context, RawTreeItem<T> item) rowBuilder;
@@ -242,6 +250,13 @@ class RawTree<T extends Object> extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(DiagnosticsProperty<RawTreeController<T>>('controller', controller))
       ..add(
@@ -337,14 +352,14 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>> {
     } else if (key == into) {
       if (!c.hasChildren(node)) return KeyEventResult.handled;
       if (!c.isExpanded(node)) {
-        c.setExpanded(node, true);
+        c.expand(node);
       } else {
         _focus(c.rows[index + 1].node);
       }
     } else if (key == out) {
       final parent = row.parent;
       if (c.isExpanded(node)) {
-        c.setExpanded(node, false);
+        c.collapse(node);
       } else if (parent != null) {
         _focus(parent);
       }
@@ -360,7 +375,7 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>> {
       final parent = row.parent;
       final siblings = parent == null ? c.roots : c.childrenOf(parent);
       for (final s in siblings) {
-        c.setExpanded(s, true);
+        c.expand(s);
       }
     } else {
       return KeyEventResult.ignored;
@@ -408,6 +423,7 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>> {
           key: ValueKey<Object>(node),
           focusNode: focus,
           onPressed: () => _press(row),
+          mouseCursor: widget.mouseCursor,
           onKeyEvent: (n, event) => _key(row, i, event),
           selected: c.isSelected(node),
           semanticSelected: c.isSelected(node),

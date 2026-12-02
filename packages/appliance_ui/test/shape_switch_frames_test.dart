@@ -4,7 +4,6 @@
 // change with no swing past its end (ui_core's effects policy: critically
 // damped, settled within 150 ms).
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

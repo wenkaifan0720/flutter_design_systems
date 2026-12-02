@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:ui_core/host.dart'
-    show ChromeGround, RoutePresentation, ShellInsets;
+    show ChromeGround, RawRoutePresentation, ShellInsets;
 
 import '../chrome_metrics.dart';
 import '../internal/tokens/behavior.g.dart';
@@ -17,6 +17,9 @@ import '../spacing.dart';
 import '../theme.dart';
 import 'app_bar.dart';
 import 'host.dart';
+import '../parts/part_style.dart';
+import '../component_themes.dart';
+import '../parts/slots.dart';
 
 /// How a scroll treats the keyboard, by platform: on iOS and
 /// macOS a drag dismisses it, as UIKit's `keyboardDismissMode` does in
@@ -49,7 +52,7 @@ ScrollViewKeyboardDismissBehavior _keyboardDismiss(BuildContext context) =>
 /// (`ShellInsets`) and never owns the bottom edge itself.
 ///
 /// ```dart
-/// ExpressiveScaffold(title: 'Trips', body: Column(children: sections))
+/// ExpressiveScaffold(title: Text('Trips'), body: Column(children: sections))
 /// ```
 class ExpressiveScaffold extends StatefulWidget {
   /// A screen showing [body], with an optional [title] and [topBar].
@@ -63,6 +66,7 @@ class ExpressiveScaffold extends StatefulWidget {
     this.scroll = true,
     this.padding,
     this.fullBleed = false,
+    this.style,
     super.key,
   }) : assert(
          footer == null || floating == null,
@@ -73,7 +77,7 @@ class ExpressiveScaffold extends StatefulWidget {
   final Widget body;
 
   /// The page's title: the derived bar's.
-  final String? title;
+  final Widget? title;
 
   /// Usually an [ExpressiveAppBar]; unset, the route's derived bar;
   /// [ExpressiveAppBar.none], no bar.
@@ -105,6 +109,11 @@ class ExpressiveScaffold extends StatefulWidget {
   /// `MediaQuery` top padding.
   final bool fullBleed;
 
+  /// Visual overrides: the page's ground (backgroundColor).
+  ///
+  /// Reads only `backgroundColor`.
+  final ExpressiveComponentThemeData? style;
+
   /// The default body padding.
   static const EdgeInsets defaultPadding = EdgeInsets.symmetric(
     horizontal: ExpressiveChromeMetrics.margin,
@@ -118,7 +127,7 @@ class ExpressiveScaffold extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('scroll', scroll, defaultValue: true))
       ..add(
         DiagnosticsProperty<EdgeInsetsGeometry?>(
@@ -127,7 +136,14 @@ class ExpressiveScaffold extends StatefulWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('fullBleed', value: fullBleed, ifTrue: 'fullBleed'));
+      ..add(FlagProperty('fullBleed', value: fullBleed, ifTrue: 'fullBleed'))
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -164,13 +180,13 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
       return identical(authored, ExpressiveAppBar.none) ? null : authored;
     }
     final title = widget.title;
-    return switch (RoutePresentation.of(context)) {
-      RoutePresentation.root =>
+    return switch (RawRoutePresentation.of(context)) {
+      RawRoutePresentation.root =>
         title == null
             ? null
             : ExpressiveAppBar(title: title, large: true, collapsing: true),
-      RoutePresentation.pushed => ExpressiveAppBar(title: title),
-      RoutePresentation.sheet => ExpressiveAppBar(title: title),
+      RawRoutePresentation.pushed => ExpressiveAppBar(title: title),
+      RawRoutePresentation.sheet => ExpressiveAppBar(title: title),
     };
   }
 
@@ -257,8 +273,10 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
     // The screen's content is one keyline region (ui_core's keyline check;
     // it paints nothing) at the window's full width, so its cards and
     // sections are held to the page's margins; the bar stands outside it.
-    Widget region(Widget child) =>
-        RawKeylineRegion(label: widget.title ?? 'screen', child: child);
+    Widget region(Widget child) => RawKeylineRegion(
+      label: expressiveSlotText(widget.title) ?? 'screen',
+      child: child,
+    );
 
     Widget content;
     if (collapsing) {
@@ -451,7 +469,13 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
     }
 
     return ColoredBox(
-      color: sheet ? t.colors.surface.withValues(alpha: 0) : t.colors.surface,
+      color: sheet
+          ? t.colors.surface.withValues(alpha: 0)
+          : ExpressivePartStyle(
+                  const ExpressiveComponentThemeData(),
+                  widget.style,
+                ).background ??
+                t.colors.surface,
       child: content,
     );
   }

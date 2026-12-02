@@ -2,7 +2,6 @@
 /// menu bar and the command palette.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -18,9 +17,9 @@ Widget kitWayfindingDemo(Brightness brightness) => kitScreen(
       children: [
         LacquerBreadcrumb(
           crumbs: [
-            LacquerCrumb(label: 'Library', onPressed: () {}),
-            LacquerCrumb(label: 'Poetry', onPressed: () {}),
-            const LacquerCrumb(label: 'Ariel'),
+            LacquerCrumb(label: Text('Library'), onPressed: () {}),
+            LacquerCrumb(label: Text('Poetry'), onPressed: () {}),
+            const LacquerCrumb(label: Text('Ariel')),
           ],
         ),
       ],
@@ -39,7 +38,7 @@ Widget kitWayfindingDemo(Brightness brightness) => kitScreen(
       title: 'Steps',
       children: [
         LacquerStepProgress(
-          steps: ['Book', 'Shelf', 'Reminder'],
+          steps: [Text('Book'), Text('Shelf'), Text('Reminder')],
           currentStep: 1,
         ),
       ],
@@ -61,27 +60,27 @@ Widget kitWayfindingDemo(Brightness brightness) => kitScreen(
         LacquerMenuBar(
           menus: [
             LacquerMenuBarMenu(
-              label: 'Book',
+              label: Text('Book'),
               items: [
                 LacquerMenuItem(
-                  label: 'New book',
-                  icon: LucideIcons.plus,
+                  label: Text('New book'),
+                  icon: const Icon(LucideIcons.plus),
                   shortcut: '⌘N',
                   onPressed: () {},
                 ),
-                LacquerMenuItem(label: 'Shelve', onPressed: () {}),
+                LacquerMenuItem(label: Text('Shelve'), onPressed: () {}),
                 LacquerMenuItem(
-                  label: 'Remove',
+                  label: Text('Remove'),
                   isDestructiveAction: true,
                   onPressed: () {},
                 ),
               ],
             ),
             LacquerMenuBarMenu(
-              label: 'View',
+              label: Text('View'),
               items: [
-                LacquerMenuItem(label: 'By title', onPressed: () {}),
-                LacquerMenuItem(label: 'By author', onPressed: () {}),
+                LacquerMenuItem(label: Text('By title'), onPressed: () {}),
+                LacquerMenuItem(label: Text('By author'), onPressed: () {}),
               ],
             ),
           ],
@@ -110,23 +109,23 @@ Widget kitWayfindingDemo(Brightness brightness) => kitScreen(
 
 final _commands = [
   LacquerCommand(
-    label: 'New book',
+    label: Text('New book'),
     group: 'Books',
-    icon: LucideIcons.plus,
+    icon: const Icon(LucideIcons.plus),
     shortcut: '⌘N',
     onPressed: () {},
   ),
   LacquerCommand(
-    label: 'Shelve',
+    label: Text('Shelve'),
     group: 'Books',
-    icon: LucideIcons.bookMarked,
+    icon: const Icon(LucideIcons.bookMarked),
     keywords: const ['file', 'move'],
     onPressed: () {},
   ),
   LacquerCommand(
-    label: 'Settings',
+    label: Text('Settings'),
     group: 'Go to',
-    icon: LucideIcons.settings,
+    icon: const Icon(LucideIcons.settings),
     onPressed: () {},
   ),
 ];

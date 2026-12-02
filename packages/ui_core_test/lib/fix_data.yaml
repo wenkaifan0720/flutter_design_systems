@@ -1,0 +1,46 @@
+# ui_core_test 2.0's changes that `dart fix` makes, each listed in the CHANGELOG's "Moving from 1.x".
+version: 1
+transforms:
+  - title: "Rename to 'DesignReport'"
+    date: 2026-11-30
+    element:
+      uris: &uris ['ui_core_test.dart']
+      class: 'DesignAlignmentReport'
+    changes:
+      - kind: 'rename'
+        newName: 'DesignReport'
+  - title: "Rename to 'DesignCheckError'"
+    date: 2026-11-30
+    element:
+      uris: *uris
+      class: 'DesignAlignmentError'
+    changes:
+      - kind: 'rename'
+        newName: 'DesignCheckError'
+  - title: "Rename to 'DesignThemeWrap'"
+    date: 2026-11-30
+    element:
+      uris: *uris
+      typedef: 'DesignAlignmentTheme'
+    changes:
+      - kind: 'rename'
+        newName: 'DesignThemeWrap'
+  - title: "Remove the contrast levels DesignContrastCheck held"
+    date: 2026-11-30
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignContrastCheck'
+    changes:
+      - kind: 'removeParameter'
+        name: 'wordsFloor'
+      - kind: 'removeParameter'
+        name: 'iconsFloor'
+      - kind: 'removeParameter'
+        name: 'hintFloor'
+      - kind: 'removeParameter'
+        name: 'wordsBar'
+      - kind: 'removeParameter'
+        name: 'largeWordsBar'
+      - kind: 'removeParameter'
+        name: 'iconsBar'

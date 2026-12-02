@@ -3,7 +3,6 @@
 // Gloss's bands, and arrives; under Reduce Motion at once.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
 const _roundest = RawShapeScheme(
   corners: RawCornerScale(
@@ -33,7 +32,7 @@ void main() {
                   width: 240,
                   child: GlossWell(
                     key: Key('well'),
-                    children: [GlossListTile(title: 'Basil')],
+                    children: [GlossListTile(title: Text('Basil'))],
                   ),
                 ),
               ),

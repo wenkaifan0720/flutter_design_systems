@@ -12,6 +12,7 @@ import 'package:ui_core/ui_core.dart';
 import '../grid.dart';
 import '../primitives/box.dart';
 import '../primitives/control.dart';
+import '../primitives/style_slots.dart';
 import '../style.dart';
 import '../theme.dart';
 import '../localizations.dart';
@@ -76,15 +77,17 @@ class TermSparkline extends StatelessWidget {
   /// and most values.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's [TermThemeData.chartStyle]: `foreground`
+  /// Overrides, over the theme's [TermComponentThemes.chart]: `foreground`
   /// (the blocks).
+  ///
+  /// Reads only `foreground`.
   final TermStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    final own = TermStyleOf([style, theme.chartStyle], const {});
+    final own = RawStyleOf([style, theme.components.chart], const {});
     final n = cols ?? values.length;
     final r = _range(values, min: 0);
     final words = TermLocalizations.of(context);
@@ -198,8 +201,11 @@ class TermBarChart extends StatelessWidget {
   /// What the chart shows.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's [TermThemeData.chartStyle]: `foreground`
+  /// Overrides, over the theme's [TermComponentThemes.chart]: `foreground`
   /// (the blocks) and `edge` (the dots left).
+  ///
+  /// Reads only `foreground`, `edge`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment` and `textStyle`.
   final TermStyle? style;
 
   // The names and the values grow with the reader's text to 1.3 times its
@@ -214,7 +220,7 @@ class TermBarChart extends StatelessWidget {
   Widget _bars(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    final own = TermStyleOf([style, theme.chartStyle], const {});
+    final own = RawStyleOf([style, theme.components.chart], const {});
     final top = max ?? _range(bars.map((b) => b.$2), min: 0).max;
     final l = RawWidgetsLocalizations.of(context);
     String figure(double v) =>
@@ -225,56 +231,64 @@ class TermBarChart extends StatelessWidget {
       labelCols = math.max(labelCols, label.characters.length);
       valueCols = math.max(valueCols, grid.colsIn(grid.widthOf(figure(v))));
     }
-    return Semantics(
-      container: true,
-      label: semanticLabel,
-      explicitChildNodes: true,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (label, v) in bars)
-            Semantics(
-              label: '$label, ${figure(v)}',
-              excludeSemantics: true,
-              child: SizedBox(
-                height: grid.lineHeight,
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: grid.cols(labelCols + 2),
-                      child: Text(label, style: theme.dimStyle),
-                    ),
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, c) => CustomPaint(
-                          size: Size(
-                            grid.cols(grid.colsIn(c.maxWidth)),
-                            grid.lineHeight,
-                          ),
-                          painter: TermBlocksPainter(
-                            grid: grid,
-                            value: top == 0 ? 0 : v / top,
-                            color: own.foreground ?? theme.accent,
-                            track: own.edge ?? theme.rule,
-                            textDirection: Directionality.of(context),
+    return termSized(
+      own,
+      Semantics(
+        container: true,
+        label: semanticLabel,
+        explicitChildNodes: true,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (label, v) in bars)
+              Semantics(
+                label: '$label, ${figure(v)}',
+                excludeSemantics: true,
+                child: SizedBox(
+                  height: grid.lineHeight,
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: grid.cols(labelCols + 2),
+                        child: Text(
+                          label,
+                          style: theme.dimStyle.merge(own.textStyle),
+                        ),
+                      ),
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, c) => CustomPaint(
+                            size: Size(
+                              grid.cols(grid.colsIn(c.maxWidth)),
+                              grid.lineHeight,
+                            ),
+                            painter: TermBlocksPainter(
+                              glyphs: theme.bars,
+                              glyphStyle: theme.textStyle,
+                              grid: grid,
+                              value: top == 0 ? 0 : v / top,
+                              color: own.foreground ?? theme.accent,
+                              track: own.edge ?? theme.rule,
+                              textDirection: Directionality.of(context),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    SizedBox(
-                      width: grid.cols(valueCols + 1),
-                      child: Text(
-                        figure(v),
-                        textAlign: TextAlign.end,
-                        style: theme.textStyle,
+                      SizedBox(
+                        width: grid.cols(valueCols + 1),
+                        child: Text(
+                          figure(v),
+                          textAlign: TextAlign.end,
+                          style: theme.textStyle.merge(own.textStyle),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -372,8 +386,14 @@ class TermLineChart extends StatelessWidget {
   /// Null: the series' names.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's [TermThemeData.chartStyle]: `edge` (the
-  /// axes); each series keeps its ink.
+  /// Overrides, over the theme's [TermComponentThemes.chart]: `edge` (the
+  /// axes); each series keeps its ink. `side`, `shape`, `borderRadius` and
+  /// `corners` don't apply: a chart's plot stands on the page's cells, with
+  /// no outline round it; its axes take `edge`. `textStyle` doesn't apply:
+  /// its figures stand on the plot's lines, a cell each.
+  ///
+  /// Reads only `edge`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// and `alignment`.
   final TermStyle? style;
 
   /// Whether the dots under each line are filled.
@@ -383,7 +403,7 @@ class TermLineChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    final own = TermStyleOf([style, theme.chartStyle], const {});
+    final own = RawStyleOf([style, theme.components.chart], const {});
     final cw = grid.cellWidth;
     final stroke = termStrokeWidth(theme, grid);
     final inks = _inks(theme, series);
@@ -566,53 +586,65 @@ class TermLineChart extends StatelessWidget {
         },
       ),
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        plot,
-        ExcludeSemantics(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (xLabels != null)
-                Padding(
-                  padding: EdgeInsetsDirectional.only(start: axisWidth),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(xLabels!.$1, style: theme.dimStyle),
-                      Text(xLabels!.$2, style: theme.dimStyle),
-                    ],
-                  ),
-                ),
-              if (series.length > 1 ||
-                  series.isNotEmpty && semanticLabel == null)
-                Padding(
-                  padding: EdgeInsetsDirectional.only(start: axisWidth),
-                  child: Wrap(
-                    spacing: grid.cols(2),
-                    children: [
-                      for (final (i, s) in series.indexed)
-                        Text.rich(
-                          TextSpan(
-                            children: [
+    return termSized(
+      own,
+      termPadded(
+        own,
+        Directionality.of(context),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            plot,
+            ExcludeSemantics(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (xLabels != null)
+                    Padding(
+                      padding: EdgeInsetsDirectional.only(start: axisWidth),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(xLabels!.$1, style: theme.dimStyle),
+                          Text(xLabels!.$2, style: theme.dimStyle),
+                        ],
+                      ),
+                    ),
+                  if (series.length > 1 ||
+                      series.isNotEmpty && semanticLabel == null)
+                    Padding(
+                      padding: EdgeInsetsDirectional.only(start: axisWidth),
+                      child: Wrap(
+                        spacing: grid.cols(2),
+                        children: [
+                          for (final (i, s) in series.indexed)
+                            Text.rich(
                               TextSpan(
-                                text: '● ',
-                                style: theme.textStyle.copyWith(color: inks[i]),
+                                children: [
+                                  TextSpan(
+                                    text: '${context.termGlyphs.filled} ',
+                                    style: theme.textStyle.copyWith(
+                                      color: inks[i],
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: s.label,
+                                    style: theme.dimStyle,
+                                  ),
+                                ],
                               ),
-                              TextSpan(text: s.label, style: theme.dimStyle),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
+                            ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
@@ -655,8 +687,14 @@ class TermAreaChart extends StatelessWidget {
   /// What it shows.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's [TermThemeData.chartStyle]: `edge` (the
-  /// axes).
+  /// Overrides, over the theme's [TermComponentThemes.chart]: `edge` (the
+  /// axes). `side`, `shape`, `borderRadius` and `corners` don't apply: a
+  /// chart's plot stands on the page's cells, with no outline round it; its
+  /// axes take `edge`. `textStyle` doesn't apply: its figures stand on the
+  /// plot's lines, a cell each.
+  ///
+  /// Reads only `edge`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// and `alignment`.
   final TermStyle? style;
 
   @override

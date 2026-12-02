@@ -1,12 +1,9 @@
 // The names brutal_ui 0.4.0 renames: brutal_ui.dart calls them as before `dart fix --apply`,
 // brutal_ui.dart.expect as after.
-import 'package:flutter/widgets.dart';
 import 'package:brutal_ui/brutal_host.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 void calls(BuildContext context) {
-  final v1 = BrutalInput(hint: 'Text');
-  print(v1.hint);
   final v2 = BrutalSearchField(label: 'Text', hint: 'Text');
   print(v2.label);
   print(v2.hint);
@@ -34,18 +31,6 @@ void calls(BuildContext context) {
   print(v5.label);
   print(v5.helper);
   print(v5.error);
-  final v6 = BrutalCombobox<String>(
-    labelOf: (v) => '$v',
-    label: 'Text',
-    hint: 'Text',
-    helper: 'Text',
-    error: 'Text',
-  );
-  print(v6.label);
-  print(v6.hint);
-  print(v6.helper);
-  print(v6.error);
-  print(v6.labelOf);
   final v7 = BrutalTagInput<String>(
     values: const [],
     onChanged: (_) {},
@@ -60,60 +45,6 @@ void calls(BuildContext context) {
   print(v7.helper);
   print(v7.error);
   print(v7.labelOf);
-  final v8 = BrutalDatePicker(
-    value: DateTime(2026),
-    onChanged: (_) {},
-    firstDate: DateTime(2026),
-    lastDate: DateTime(2026),
-    label: 'Text',
-    hint: 'Text',
-    helper: 'Text',
-    error: 'Text',
-  );
-  print(v8.label);
-  print(v8.hint);
-  print(v8.helper);
-  print(v8.error);
-  final v9 = BrutalDateRangePicker(
-    value: null,
-    onChanged: (_) {},
-    firstDate: DateTime(2026),
-    lastDate: DateTime(2026),
-    label: 'Text',
-    hint: 'Text',
-    helper: 'Text',
-    error: 'Text',
-  );
-  print(v9.label);
-  print(v9.hint);
-  print(v9.helper);
-  print(v9.error);
-  final v10 = BrutalSelect<String>(
-    items: const [],
-    value: 'a',
-    onChanged: (_) {},
-    label: 'Text',
-    hint: 'Text',
-    helper: 'Text',
-    error: 'Text',
-  );
-  print(v10.label);
-  print(v10.hint);
-  print(v10.helper);
-  print(v10.error);
-  final v11 = BrutalTextField(
-    label: 'Text',
-    hint: 'Text',
-    helper: 'Text',
-    error: 'Text',
-  );
-  print(v11.label);
-  print(v11.hint);
-  print(v11.helper);
-  print(v11.error);
-  final v12 = BrutalFieldMessage(helper: 'Text', error: 'Text');
-  print(v12.helper);
-  print(v12.error);
   final v13 = BrutalFileDrop(onChoose: () {}, label: 'Text', hint: 'Text');
   print(v13.label);
   print(v13.hint);
@@ -212,18 +143,11 @@ void calls(BuildContext context) {
   print(v32.max);
   BrutalTextTheme.of(const BrutalColors.light());
   print([
-    v1,
     v2,
     v3,
     v4,
     v5,
-    v6,
     v7,
-    v8,
-    v9,
-    v10,
-    v11,
-    v12,
     v13,
     v14,
     v15,

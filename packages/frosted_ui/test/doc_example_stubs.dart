@@ -4,9 +4,10 @@
 // ignore_for_file: public_member_api_docs
 import 'dart:typed_data';
 
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_host.dart';
 import 'package:frosted_ui/frosted_ui.dart';
+
+import 'palette_fixtures.dart';
 
 final List<VoidCallback> _disposers = [];
 
@@ -53,6 +54,7 @@ String? plan = 'free';
 String? country = 'Portugal';
 String site = 'harbor';
 String query = '';
+String paletteId = 'opal';
 String notes = '';
 String password = '';
 String name = 'Lisbon in May';
@@ -67,7 +69,7 @@ Set<String> styles = {'b'};
 double volume = .6;
 double alertAt = 80;
 String? picked = 'jonah';
-List<FrostedUploadFile> files = [const FrostedUploadFile('receipt.pdf')];
+List<FrostedUploadFile> files = [const FrostedUploadFile(Text('receipt.pdf'))];
 
 // Its callbacks: each takes what its control gives, or nothing.
 void open([Object? _]) {}
@@ -137,7 +139,7 @@ void setVolume([Object? _]) {}
 void setAlertAt([Object? _]) {}
 void saveAlertAt([Object? _]) {}
 Future<void> reload([Object? _]) async {}
-String money(int cents) => FrostedFormat.money(cents / 100);
+String money(int cents) => '\$${(cents / 100).toStringAsFixed(2)}';
 
 // Its data.
 final FrostedThemeData theme = FrostedThemeData.opal();
@@ -157,17 +159,17 @@ late final RouterConfig<Object> router;
 Route<void> get route =>
     PageRouteBuilder<void>(pageBuilder: (_, _, _) => const SizedBox());
 const FrostedAccount account = FrostedAccount(
-  name: 'Maren Holt',
+  name: Text('Maren Holt'),
   initials: 'MH',
 );
 const List<FrostedButtonSegment<String>> segments = [
-  FrostedButtonSegment('1m', '1M'),
-  FrostedButtonSegment('1y', '1Y'),
+  FrostedButtonSegment('1m', Text('1M')),
+  FrostedButtonSegment('1y', Text('1Y')),
 ];
 const List<FrostedNavItem> tabs = [
-  FrostedNavItem(FrostedGlyphs.house, 'Home'),
-  FrostedNavItem(FrostedGlyphs.wallet, 'Accounts'),
-  FrostedNavItem(FrostedGlyphs.search, 'Search'),
+  FrostedNavItem(Icon(FrostedGlyphs.house), Text('Home')),
+  FrostedNavItem(Icon(FrostedGlyphs.wallet), Text('Accounts')),
+  FrostedNavItem(Icon(FrostedGlyphs.search), Text('Search')),
 ];
 const List<String> months = ['Aug', 'Sep', 'Oct'];
 const List<String> shortMonths = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
@@ -183,23 +185,6 @@ final List<num> closingByDay = [for (var i = 0; i < 28; i++) 2479.82 - i * 20];
 final List<num> spentByDay = [for (var i = 0; i < 28; i++) i * 90];
 final List<num> balance = [for (var i = 0; i < 28; i++) 6248.30 - i * 30];
 const num opening = 6248.30;
-const List<FrostedAxisMark> axis = [
-  FrostedAxisMark.first('Oct 1'),
-  FrostedAxisMark(14, 'Oct 15'),
-];
-const List<FrostedAxisMark> octoberAxis = axis;
-const List<FrostedAxisMark> novemberAxis = [
-  FrostedAxisMark.first('Nov 1'),
-  FrostedAxisMark(14, 'Nov 15'),
-];
-const List<FrostedAxisMark> goalAxis = [
-  FrostedAxisMark.first('Nov'),
-  FrostedAxisMark(4, 'May'),
-];
-final List<FrostedFanEnd> scheduled = [
-  FrostedFanEnd(amount: 1150, hue: theme.hues.periwinkle, title: 'Rent'),
-  FrostedFanEnd(amount: 250, hue: theme.hues.sunset, title: 'Lisbon in May'),
-];
 List<String> tasks = ['Pay rent', 'Call the bank'];
 const List<String> countries = ['Portugal', 'Spain', 'France'];
 const List<String> tags = ['Travel', 'Food', 'Home'];
@@ -265,4 +250,19 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const SizedBox();
+}
+
+/// The palettes a settings page offers.
+List<RawNamedPalette> get palettes => testPalettes;
+
+// An app's own tokens on the theme.
+class BrandColors extends RawThemeExtension<BrandColors> {
+  const BrandColors({this.glow = const Color(0xFF00E5FF)});
+  final Color glow;
+  @override
+  BrandColors copyWith({Color? glow}) => BrandColors(glow: glow ?? this.glow);
+  @override
+  BrandColors lerp(BrandColors? other, double t) => other == null
+      ? this
+      : BrandColors(glow: Color.lerp(glow, other.glow, t)!);
 }

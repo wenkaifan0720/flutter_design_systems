@@ -5,7 +5,6 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
@@ -35,17 +34,17 @@ void main() {
                 child: SizedBox(
                   width: 400,
                   child: TermPane(
-                    title: 'Week total',
+                    title: const Text('Week total'),
                     child: TermButton.filled(
-                      label: 'Add entry',
+                      label: const Text('Add entry'),
                       onPressed: () => showTermDialog<void>(
                         context: context,
                         semanticLabel: 'Add entry',
                         builder: (dialog) => TermDialog(
-                          title: 'Add entry',
+                          title: const Text('Add entry'),
                           actions: [
                             TermButton(
-                              label: 'Cancel',
+                              label: const Text('Cancel'),
                               onPressed: () => Navigator.pop(dialog),
                             ),
                           ],

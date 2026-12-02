@@ -7,7 +7,6 @@
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -26,8 +25,11 @@ Widget _app() => MaterialApp(
       KeycapHost(brightness: Brightness.light, child: app!),
   home: KeycapScaffold(
     destinations: const [
-      KeycapDestination(icon: LucideIcons.house, label: 'Home'),
-      KeycapDestination(icon: LucideIcons.settings, label: 'Settings'),
+      KeycapDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+      KeycapDestination(
+        icon: Icon(LucideIcons.settings),
+        label: Text('Settings'),
+      ),
     ],
     selectedIndex: 0,
     onDestinationSelected: (_) {},

@@ -1,7 +1,6 @@
 // Facts in columns: a plain table, and one whose columns sort, whose rows
 // tick (with what can be done to them over it) and whose pages follow
 // under it.
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 import '../kit.dart';
@@ -51,7 +50,7 @@ class _FeesState extends State<_Fees> {
     title: 'Table',
     children: [
       CivicTable<_Fee>(
-        caption: 'Permit fees',
+        caption: const Text('Permit fees'),
         controller: _rows,
         cellBuilder: (context, fee, column) => Text(switch (column.id) {
           'year' => fee.year,
@@ -130,7 +129,7 @@ class _PermitsState extends State<_Permits> {
         ),
       ),
       CivicTable<_Permit>(
-        caption: 'Permits you manage',
+        caption: const Text('Permits you manage'),
         controller: _rows,
         selectable: true,
         cellBuilder: (context, permit, column) => Text(switch (column.id) {

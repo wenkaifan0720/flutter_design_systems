@@ -2,7 +2,6 @@
 // their left-to-right twins stand, reflected across the screen, at the same height and size. The words themselves
 // still read in their own direction; only their places mirror.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
@@ -25,15 +24,27 @@ void main() {
 
   final parts = <String, (Widget, List<Finder>)>{
     'button with an icon': (
-      ComicButton('Share', icon: ComicGlyphs.share2, onPressed: () {}),
+      ComicButton(
+        icon: const Icon(ComicGlyphs.share2),
+        onPressed: () {},
+        child: const Text('Share'),
+      ),
       [find.text('SHARE'), find.byIcon(ComicGlyphs.share2)],
     ),
     'filled button': (
-      ComicButton.filled('New plan', icon: ComicGlyphs.plus, onPressed: () {}),
+      ComicButton.filled(
+        icon: const Icon(ComicGlyphs.plus),
+        onPressed: () {},
+        child: const Text('New plan'),
+      ),
       [find.text('NEW PLAN'), find.byIcon(ComicGlyphs.plus)],
     ),
     'chip with an icon': (
-      ComicChip('Saved', icon: ComicGlyphs.check, onPressed: () {}),
+      ComicChip(
+        const Text('Saved'),
+        icon: const Icon(ComicGlyphs.check),
+        onPressed: () {},
+      ),
       [find.text('Saved'), find.byIcon(ComicGlyphs.check)],
     ),
     'text field': (
@@ -48,8 +59,8 @@ void main() {
     ),
     'list tile': (
       ComicListTile(
-        title: 'Issue 12',
-        subtitle: 'Twelve pages',
+        title: const Text('Issue 12'),
+        subtitle: const Text('Twelve pages'),
         leading: const Icon(ComicGlyphs.house),
         trailing: const Text('New'),
         onPressed: () {},
@@ -58,8 +69,8 @@ void main() {
     ),
     'switch row': (
       ComicSwitchRow(
-        label: 'Reminders',
-        note: 'The evening before',
+        label: const Text('Reminders'),
+        note: const Text('The evening before'),
         value: true,
         onChanged: (_) {},
       ),
@@ -101,13 +112,21 @@ void main() {
     'navigation bar': (
       ComicNavigationBar(
         destinations: const [
-          ComicNavItem(label: 'Home', short: 'Home', icon: ComicGlyphs.house),
+          ComicNavItem(
+            label: 'Home',
+            short: 'Home',
+            icon: Icon(ComicGlyphs.house),
+          ),
           ComicNavItem(
             label: 'Alerts',
             short: 'Alerts',
-            icon: ComicGlyphs.bell,
+            icon: Icon(ComicGlyphs.bell),
           ),
-          ComicNavItem(label: 'You', short: 'You', icon: ComicGlyphs.person),
+          ComicNavItem(
+            label: 'You',
+            short: 'You',
+            icon: Icon(ComicGlyphs.person),
+          ),
         ],
         selectedIndex: 0,
         onDestinationSelected: (_) {},

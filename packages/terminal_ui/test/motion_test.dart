@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminal_ui/terminal_parts.dart' show termInventory;
 import 'package:terminal_ui/terminal_ui.dart';
 
 // The example's screens are the ones under test.
@@ -247,15 +248,17 @@ void main() {
     unawaited(
       showTermDialog<void>(
         context: page,
-        builder: (_) =>
-            const TermDialog(title: 'delete project', content: Text('sure?')),
+        builder: (_) => const TermDialog(
+          title: Text('delete project'),
+          content: Text('sure?'),
+        ),
       ),
     );
     _expectNoTravel(await _frames(tester));
 
     Navigator.of(page).pop();
     await tester.pumpAndSettle();
-    TermToaster.show(page, message: 'deployed');
+    showTermToast(page, message: 'deployed');
     _expectNoTravel(await _frames(tester));
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
@@ -280,7 +283,7 @@ void main() {
       showTermSideSheet<void>(
         context: page,
         builder: (_) => const TermSideSheet(
-          title: 'run #1482',
+          title: Text('run #1482'),
           child: Text('fix the cache key'),
         ),
       ),
@@ -294,10 +297,10 @@ void main() {
     unawaited(
       showTermActionSheet<int>(
         context: page,
-        title: 'run #1482',
+        title: const Text('run #1482'),
         actions: const [
-          TermSheetAction(label: 'rerun', value: 1),
-          TermSheetAction(label: 'cancel the run', value: 2),
+          TermSheetAction(label: Text('rerun'), value: 1),
+          TermSheetAction(label: Text('cancel the run'), value: 2),
         ],
       ),
     );

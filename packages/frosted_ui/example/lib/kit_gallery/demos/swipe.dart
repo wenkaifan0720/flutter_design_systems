@@ -3,7 +3,6 @@
 /// standing open for the preview.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -24,14 +23,14 @@ Widget kitSwipeDemo(Brightness brightness) => kitScreen(
               fullSwipe: true,
               trailing: [
                 FrostedSwipeAction(
-                  label: 'Delete',
-                  icon: LucideIcons.trash2,
+                  label: Text('Delete'),
+                  icon: Icon(LucideIcons.trash2),
                   tone: FrostedSwipeTone.destructive,
                   onPressed: () {},
                 ),
                 FrostedSwipeAction(
-                  label: 'Pin',
-                  icon: LucideIcons.pin,
+                  label: Text('Pin'),
+                  icon: Icon(LucideIcons.pin),
                   tone: FrostedSwipeTone.accent,
                   onPressed: () {},
                 ),
@@ -41,8 +40,8 @@ Widget kitSwipeDemo(Brightness brightness) => kitScreen(
             FrostedSwipeActions(
               leading: [
                 FrostedSwipeAction(
-                  label: 'Paid',
-                  icon: LucideIcons.check,
+                  label: Text('Paid'),
+                  icon: Icon(LucideIcons.check),
                   onPressed: () {},
                 ),
               ],
@@ -83,14 +82,14 @@ Widget kitSpecimenSwipeTrailing() => FrostedListSection(
       initiallyOpen: true,
       trailing: [
         FrostedSwipeAction(
-          label: 'Delete',
-          icon: LucideIcons.trash2,
+          label: Text('Delete'),
+          icon: Icon(LucideIcons.trash2),
           tone: FrostedSwipeTone.destructive,
           onPressed: () {},
         ),
         FrostedSwipeAction(
-          label: 'Pin',
-          icon: LucideIcons.pin,
+          label: Text('Pin'),
+          icon: Icon(LucideIcons.pin),
           tone: FrostedSwipeTone.accent,
           onPressed: () {},
         ),
@@ -107,8 +106,8 @@ Widget kitSpecimenSwipeLeading() => FrostedListSection(
       initiallyOpen: true,
       leading: [
         FrostedSwipeAction(
-          label: 'Paid',
-          icon: LucideIcons.check,
+          label: Text('Paid'),
+          icon: Icon(LucideIcons.check),
           onPressed: () {},
         ),
       ],

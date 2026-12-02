@@ -104,8 +104,7 @@ class _Legend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
-    final c = theme.colors;
-    final rule = layered.side?.color ?? layered.edge ?? c.ink;
+    final rule = layered.side?.color ?? layered.edge ?? theme.ruleInk;
     return Wrap(
       spacing: BrutalSpacing.regular,
       runSpacing: BrutalSpacing.small,
@@ -117,9 +116,12 @@ class _Legend extends StatelessWidget {
               SizedBox.square(
                 dimension: 12,
                 child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: color,
-                    border: Border.all(color: rule, width: theme.borderWidth),
+                  decoration: brutalFrame(
+                    theme,
+                    rule,
+                    theme.borderWidth,
+                    shape: layered.outlineIn(theme),
+                    fill: color,
                   ),
                 ),
               ),
@@ -456,10 +458,13 @@ class _BarPainter extends _AxesPainter {
   }
 }
 
-/// A chart of [series] over [labels]: the shared parts of the line, area
-/// and bar charts.
-abstract class _AxesChart extends StatelessWidget {
-  const _AxesChart({
+/// A chart of [series] over [labels] on two axes: what [BrutalLineChart],
+/// [BrutalAreaChart] and [BrutalBarChart] share (the frame and its legend,
+/// the read-out a screen reader hears, the value format, the style). A chart
+/// of your own on the same axes extends it and paints in [painter].
+abstract class BrutalAxesChart extends StatelessWidget {
+  /// A chart of [series] over [labels], [height] tall.
+  const BrutalAxesChart({
     super.key,
     required this.labels,
     required this.series,
@@ -469,9 +474,16 @@ abstract class _AxesChart extends StatelessWidget {
     this.style,
   });
 
+  /// The names along the category axis, one a value of each series.
   final List<String> labels;
+
+  /// The values drawn, each series in its own block colour.
   final List<BrutalSeries> series;
+
+  /// What a screen reader calls the chart, before it reads the values out.
   final String semanticLabel;
+
+  /// The plot's height.
   final double height;
 
   /// How a value is written on the value axis and in what a screen reader
@@ -481,8 +493,15 @@ abstract class _AxesChart extends StatelessWidget {
   final RawChartValueFormat valueFormat;
 
   /// Its style, over [BrutalThemeData.chartStyle].
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final BrutalStyle? style;
 
+  /// What draws the plot: its axes, rules and marks, in [theme]'s colours
+  /// and [layered]'s style, laid out for [direction], its figures written
+  /// in [numbers]' digits at [textScaler].
+  @protected
   CustomPainter painter(
     BrutalThemeData theme,
     RawStyleOf layered,
@@ -508,17 +527,20 @@ abstract class _AxesChart extends StatelessWidget {
         for (final (i, s) in series.indexed)
           (s.label, _colorOf(theme.colors, series, i)),
       ],
-      chart: SizedBox(
-        height: height,
-        child: CustomPaint(
-          painter: painter(
-            theme,
-            layered,
-            Directionality.of(context),
-            RawWidgetsLocalizations.of(context),
-            MediaQuery.textScalerOf(context),
+      // Its sizes hold the plot.
+      chart: layered.constrain(
+        SizedBox(
+          height: height,
+          child: CustomPaint(
+            painter: painter(
+              theme,
+              layered,
+              Directionality.of(context),
+              RawWidgetsLocalizations.of(context),
+              MediaQuery.textScalerOf(context),
+            ),
+            size: Size.infinite,
           ),
-          size: Size.infinite,
         ),
       ),
     );
@@ -538,7 +560,7 @@ abstract class _AxesChart extends StatelessWidget {
 /// ```dart
 /// BrutalLineChart(semanticLabel: 'Tickets sold by night', labels: ['Mon', 'Tue', 'Wed'], series: [BrutalSeries('Sold', [120, 180, 150])])
 /// ```
-class BrutalLineChart extends _AxesChart {
+class BrutalLineChart extends BrutalAxesChart {
   /// A line chart.
   const BrutalLineChart({
     super.key,
@@ -563,7 +585,7 @@ class BrutalLineChart extends _AxesChart {
     labels: labels,
     series: series,
     direction: direction,
-    edge: layered.side?.color ?? layered.edge ?? theme.colors.ink,
+    edge: layered.side?.color ?? layered.edge ?? theme.ruleInk,
     width: theme.borderWidth,
     words: layered.foreground ?? theme.colors.inkMuted,
     numbers: numbers,
@@ -578,7 +600,7 @@ class BrutalLineChart extends _AxesChart {
 /// ```dart
 /// BrutalAreaChart(semanticLabel: 'Visits', labels: days, series: [BrutalSeries('Visits', visits)])
 /// ```
-class BrutalAreaChart extends _AxesChart {
+class BrutalAreaChart extends BrutalAxesChart {
   /// An area chart.
   const BrutalAreaChart({
     super.key,
@@ -603,7 +625,7 @@ class BrutalAreaChart extends _AxesChart {
     labels: labels,
     series: series,
     direction: direction,
-    edge: layered.side?.color ?? layered.edge ?? theme.colors.ink,
+    edge: layered.side?.color ?? layered.edge ?? theme.ruleInk,
     width: theme.borderWidth,
     words: layered.foreground ?? theme.colors.inkMuted,
     numbers: numbers,
@@ -618,7 +640,7 @@ class BrutalAreaChart extends _AxesChart {
 /// ```dart
 /// BrutalBarChart(semanticLabel: 'Sold by night', labels: days, series: [BrutalSeries('Sold', sold)])
 /// ```
-class BrutalBarChart extends _AxesChart {
+class BrutalBarChart extends BrutalAxesChart {
   /// A bar chart.
   const BrutalBarChart({
     super.key,
@@ -643,7 +665,7 @@ class BrutalBarChart extends _AxesChart {
     labels: labels,
     series: series,
     direction: direction,
-    edge: layered.side?.color ?? layered.edge ?? theme.colors.ink,
+    edge: layered.side?.color ?? layered.edge ?? theme.ruleInk,
     width: theme.borderWidth,
     words: layered.foreground ?? theme.colors.inkMuted,
     numbers: numbers,
@@ -698,6 +720,10 @@ class BrutalPieChart extends StatelessWidget {
   final double size;
 
   /// Its style, over [BrutalThemeData.chartStyle].
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -705,7 +731,7 @@ class BrutalPieChart extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.chartStyle], const {});
-    final rule = layered.side?.color ?? layered.edge ?? c.ink;
+    final rule = layered.side?.color ?? layered.edge ?? theme.ruleInk;
     final blocks = [c.blue, c.pink, c.lead, c.violet, c.signal, c.ink];
     final total = slices.fold<double>(0, (a, s) => a + s.value);
     String share(BrutalSlice s) =>
@@ -714,7 +740,7 @@ class BrutalPieChart extends StatelessWidget {
       for (final (i, s) in slices.indexed) s.color ?? blocks[i % blocks.length],
     ];
     final pie = SizedBox.square(
-      dimension: size,
+      dimension: layered.squareOf(size),
       child: CustomPaint(
         painter: _PiePainter(
           direction: Directionality.of(context),
@@ -732,16 +758,21 @@ class BrutalPieChart extends StatelessWidget {
       children: [
         for (final (i, s) in slices.indexed)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: BrutalSpacing.tight),
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                const EdgeInsets.symmetric(vertical: BrutalSpacing.tight),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 SizedBox.square(
                   dimension: 14,
                   child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: colors[i],
-                      border: Border.all(color: rule, width: theme.borderWidth),
+                    decoration: brutalFrame(
+                      theme,
+                      rule,
+                      theme.borderWidth,
+                      shape: layered.outlineIn(theme),
+                      fill: colors[i],
                     ),
                   ),
                 ),
@@ -896,6 +927,8 @@ class BrutalSparkline extends StatelessWidget {
   final double height;
 
   /// Its style, over [BrutalThemeData.chartStyle].
+  ///
+  /// Reads only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
   final BrutalStyle? style;
 
   @override
@@ -910,15 +943,18 @@ class BrutalSparkline extends StatelessWidget {
           : 'from ${const RawChartValueFormat().format(values.first, RawWidgetsLocalizations.of(context))} '
                 'to ${const RawChartValueFormat().format(values.last, RawWidgetsLocalizations.of(context))}',
       excludeSemantics: true,
-      child: SizedBox(
-        width: width,
-        height: height,
-        child: CustomPaint(
-          painter: _SparkPainter(
-            direction: Directionality.of(context),
-            values: values,
-            color: color ?? layered.foreground ?? c.ink,
-            width: theme.borderWidth,
+      // Its sizes hold it.
+      child: layered.constrain(
+        SizedBox(
+          width: width,
+          height: height,
+          child: CustomPaint(
+            painter: _SparkPainter(
+              direction: Directionality.of(context),
+              values: values,
+              color: color ?? layered.foreground ?? c.ink,
+              width: theme.borderWidth,
+            ),
           ),
         ),
       ),

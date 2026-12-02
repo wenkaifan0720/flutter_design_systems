@@ -4,10 +4,11 @@
 // a control takes its own width (a stepper keeps its well); and the rules
 // between rows run under the end's column to the well's wall.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'palette_fixtures.dart';
 
 Future<void> _show(WidgetTester t, Widget body, {double width = 390}) async {
   t.view.devicePixelRatio = 1;
@@ -17,7 +18,7 @@ Future<void> _show(WidgetTester t, Widget body, {double width = 390}) async {
     WidgetsApp(
       color: const Color(0xFF0E7652),
       builder: (context, _) => GlossTheme(
-        data: GlossThemeData.preset('jade', Brightness.light),
+        data: testTheme('jade', Brightness.light),
         child: Padding(padding: const EdgeInsets.all(16), child: body),
       ),
     ),
@@ -34,8 +35,8 @@ void main() {
       GlossWell(
         children: [
           GlossListTile(
-            title: 'Dune',
-            subtitle: 'Frank Herbert',
+            title: const Text('Dune'),
+            subtitle: const Text('Frank Herbert'),
             onTap: () => row++,
             trailing: GlossIconButton(
               icon: const Icon(LucideIcons.ellipsis),
@@ -67,7 +68,7 @@ void main() {
       const GlossWell(
         children: [
           GlossListTile(
-            title: 'Palette',
+            title: Text('Palette'),
             trailing: Text(
               'A long chosen value that runs on and on past any row',
               maxLines: 1,
@@ -94,8 +95,8 @@ void main() {
       GlossWell(
         children: [
           GlossListTile(
-            title: 'Cooking for',
-            subtitle: 'Scales every recipe',
+            title: const Text('Cooking for'),
+            subtitle: const Text('Scales every recipe'),
             trailing: stepper(),
           ),
         ],
@@ -113,8 +114,8 @@ void main() {
       t,
       const GlossWell(
         children: [
-          GlossListTile(title: 'One', trailingText: '12'),
-          GlossListTile(title: 'Two', trailingText: '34'),
+          GlossListTile(title: Text('One'), value: Text('12')),
+          GlossListTile(title: Text('Two'), value: Text('34')),
         ],
       ),
     );

@@ -187,8 +187,10 @@ void main() {
           Fluent2Dialog.show<void>(
             page,
             (_) => Fluent2Dialog(
-              title: 'Delete Q3 plan.docx?',
-              actions: [Fluent2Button('Cancel', onPressed: () {})],
+              title: const Text('Delete Q3 plan.docx?'),
+              actions: [
+                Fluent2Button(onPressed: () {}, child: const Text('Cancel')),
+              ],
             ),
           ),
         ),
@@ -316,7 +318,11 @@ void main() {
 
   testWidgets('desktop: a pointer over a pressable shows the hand', (t) async {
     final navigator = await _app(t, const Size(1280, 800));
-    await _detail(t, navigator, child: Fluent2Button('Save', onPressed: () {}));
+    await _detail(
+      t,
+      navigator,
+      child: Fluent2Button(onPressed: () {}, child: const Text('Save')),
+    );
     final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
     await mouse.addPointer(location: t.getCenter(find.text('Save')));

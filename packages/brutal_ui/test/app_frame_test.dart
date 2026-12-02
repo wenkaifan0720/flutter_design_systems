@@ -4,13 +4,14 @@
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:material_ui/material_ui.dart'
     show MaterialApp, MaterialPageRoute;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'palettes.dart';
+
 const _tabs = [
-  BrutalTab(IconData(0xe318), 'Home'),
-  BrutalTab(IconData(0xe158), 'Tickets'),
-  BrutalTab(IconData(0xe57f), 'Settings'),
+  BrutalDestination(icon: Icon(IconData(0xe318)), label: Text('Home')),
+  BrutalDestination(icon: Icon(IconData(0xe158)), label: Text('Tickets')),
+  BrutalDestination(icon: Icon(IconData(0xe57f)), label: Text('Settings')),
 ];
 
 void _view(WidgetTester tester, double width, [double height = 900]) {
@@ -35,12 +36,12 @@ class _ShelledState extends State<_Shelled> {
   int place = 0;
   @override
   Widget build(BuildContext context) => BrutalAppShell.branches(
-    tabs: _tabs,
-    brand: 'Admit',
+    destinations: _tabs,
+    brand: const BrutalBrand('Admit'),
     selectedIndex: place,
     onDestinationSelected: (i) => setState(() => place = i),
     action: BrutalShellAction(
-      icon: const IconData(0xe047),
+      icon: const Icon(IconData(0xe047)),
       tooltip: 'New event',
       onPressed: (_) {},
     ),
@@ -50,18 +51,18 @@ class _ShelledState extends State<_Shelled> {
           topBar: BrutalAppBar(title: tab.label, large: true),
           body: Builder(
             builder: (context) => BrutalButton.filled(
-              'Open ${tab.label}',
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (context) => BrutalScreen(
                     topBar: BrutalAppBar(
-                      title: 'Inside ${tab.label}',
+                      title: Text('Inside ${(tab.label as Text).data}'),
                       leading: BrutalAppBar.autoLeading(context),
                     ),
                     body: const Text('A page'),
                   ),
                 ),
               ),
+              child: Text('Open ${(tab.label as Text).data}'),
             ),
           ),
         ),
@@ -89,10 +90,19 @@ void main() {
     await tester.pumpWidget(
       _app(
         BrutalAppShell(
-          tabs: const [
-            BrutalTab(IconData(0xe318), 'الرئيسية'),
-            BrutalTab(IconData(0xe158), 'التذاكر'),
-            BrutalTab(IconData(0xe57f), 'الإعدادات والخصوصية'),
+          destinations: const [
+            BrutalDestination(
+              icon: Icon(IconData(0xe318)),
+              label: Text('الرئيسية'),
+            ),
+            BrutalDestination(
+              icon: Icon(IconData(0xe158)),
+              label: Text('التذاكر'),
+            ),
+            BrutalDestination(
+              icon: Icon(IconData(0xe57f)),
+              label: Text('الإعدادات والخصوصية'),
+            ),
           ],
           selectedIndex: 0,
           onDestinationSelected: (_) {},
@@ -193,12 +203,15 @@ void main() {
   }
 
   test('the six presets are named palettes, their swatches the presets\' own colours', () {
-    expect([
-      for (final p in BrutalThemeData.palettes) p.id,
-    ], BrutalThemeData.presets);
-    for (final p in BrutalThemeData.palettes) {
+    expect(
+      [
+        for (final p in [for (final p in brutalPalettes) p.named]) p.id,
+      ],
+      [for (final p in brutalPalettes) p.id],
+    );
+    for (final p in [for (final p in brutalPalettes) p.named]) {
       for (final b in Brightness.values) {
-        final c = BrutalThemeData.preset(p.id, b).colors;
+        final c = brutalPalette(p.id).theme(b).colors;
         expect(p.swatchesFor(b), [
           c.signal,
           c.lead,
@@ -215,7 +228,7 @@ void main() {
       Widget host(Brightness b) => Directionality(
         textDirection: TextDirection.ltr,
         child: BrutalHost(
-          palette: BrutalThemeData.palettes[3],
+          palette: riso.named,
           brightness: b,
           child: Builder(
             builder: (context) {
@@ -226,8 +239,14 @@ void main() {
         ),
       );
       await tester.pumpWidget(host(Brightness.light));
-      final day = BrutalThemeData.preset('riso', Brightness.light).colors;
-      final night = BrutalThemeData.preset('riso', Brightness.dark).colors;
+      final day = BrutalThemeData.fromPalette(
+        riso.named,
+        Brightness.light,
+      ).colors;
+      final night = BrutalThemeData.fromPalette(
+        riso.named,
+        Brightness.dark,
+      ).colors;
       expect(BrutalTheme.of(inside).colors.signal, day.signal);
       await tester.pumpWidget(host(Brightness.dark));
       await tester.pump(const Duration(milliseconds: 60));
@@ -251,8 +270,11 @@ void main() {
         await tester.pumpWidget(
           _app(
             BrutalScreen(
-              topBar: const BrutalAppBar(title: 'Checkout'),
-              footer: BrutalButton.filled('Pay', onPressed: () {}),
+              topBar: const BrutalAppBar(title: Text('Checkout')),
+              footer: BrutalButton.filled(
+                onPressed: () {},
+                child: const Text('Pay'),
+              ),
               body: const SizedBox(
                 height: 40,
                 width: double.infinity,
@@ -288,7 +310,7 @@ void main() {
                 BrutalDestination(icon: t.icon, label: t.label),
             ],
             onDestinationSelected: (_) {},
-            appBar: const BrutalAppBar(title: 'Home', large: true),
+            appBar: const BrutalAppBar(title: Text('Home'), large: true),
             body: const SizedBox.expand(),
           ),
         ),

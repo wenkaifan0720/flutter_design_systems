@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/content.dart';
 import '../../theme.dart';
 
 /// One figure a page leads with ("1,240 permits issued this year"): its
@@ -17,9 +18,9 @@ import '../../theme.dart';
 ///
 /// ```dart
 /// CivicKeyFigure(
-///   label: 'Permits issued this year',
-///   value: '1,240',
-///   detail: 'To 31 October 2026',
+///   label: Text('Permits issued this year'),
+///   value: Text('1,240'),
+///   detail: Text('To 31 October 2026'),
 /// )
 /// ```
 class CivicKeyFigure extends StatelessWidget {
@@ -34,18 +35,20 @@ class CivicKeyFigure extends StatelessWidget {
   });
 
   /// What it counts: "Permits issued this year".
-  final String label;
+  final Widget label;
 
   /// The figure: "1,240", "€62.50".
-  final String value;
+  final Widget value;
 
   /// A line under it: its date, its source, its change.
-  final String? detail;
+  final Widget? detail;
 
   /// How a screen reader should hear [value]; null: [value].
   final String? semanticValue;
 
   /// Overrides for this figure's look.
+  ///
+  /// Reads only `foreground` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -56,17 +59,21 @@ class CivicKeyFigure extends StatelessWidget {
     final more = detail;
     return Semantics(
       container: true,
-      label: [label, semanticValue ?? value, ?more].join(', '),
+      label: [
+        ?civicWordsOf(label),
+        semanticValue ?? civicWordsOf(value),
+        ?civicWordsOf(more),
+      ].nonNulls.join(', '),
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         spacing: CivicSpacing.s4,
         children: [
-          Text(label, style: text.body.copyWith(color: t.textSecondary)),
-          Text(
+          civicText(label, text.body.copyWith(color: t.textSecondary)),
+          civicText(
             value,
-            style: text.headingXL
+            text.headingXL
                 .copyWith(
                   fontFeatures: const [FontFeature.tabularFigures()],
                   color: so.foreground ?? t.textPrimary,
@@ -74,7 +81,7 @@ class CivicKeyFigure extends StatelessWidget {
                 .merge(so.textStyle),
           ),
           if (more != null)
-            Text(more, style: text.bodySmall.copyWith(color: t.textSecondary)),
+            civicText(more, text.bodySmall.copyWith(color: t.textSecondary)),
         ],
       ),
     );
@@ -84,9 +91,9 @@ class CivicKeyFigure extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
-      ..add(StringProperty('value', value))
-      ..add(StringProperty('detail', detail, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label))
+      ..add(DiagnosticsProperty<Widget>('value', value))
+      ..add(DiagnosticsProperty<Widget>('detail', detail, defaultValue: null))
       ..add(
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
       );

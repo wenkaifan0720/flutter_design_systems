@@ -3,9 +3,6 @@
 // theme's own inks. It took the base set's tracking (0.1 on 13), so a label
 // set wider than the default's and a phone's pair of acts stacked under
 // every seed where the default kept them side by side.
-import 'dart:ui' show Brightness;
-
-import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 

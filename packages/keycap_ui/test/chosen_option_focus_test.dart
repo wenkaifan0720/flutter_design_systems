@@ -1,7 +1,6 @@
 // A list opened from the keys puts the focus on what is chosen: a select's
 // chosen option, a date picker's chosen day.
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -27,7 +26,7 @@ void main() {
     final select = KeycapSelect<int>(
       items: [
         for (var i = 1; i <= 12; i++)
-          KeycapSelectItem(value: i, label: 'Every $i days'),
+          KeycapSelectItem(value: i, label: Text('Every $i days')),
       ],
       value: 9,
       onChanged: (_) {},

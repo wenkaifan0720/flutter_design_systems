@@ -6,9 +6,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/chart_look.dart';
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/chart_look.dart';
+import '../../parts/content.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// A part of a [CivicPieChart]'s whole.
@@ -49,7 +51,7 @@ class CivicPieSlice {
 ///
 /// ```dart
 /// CivicPieChart(
-///   title: 'Permits by kind',
+///   title: Text('Permits by kind'),
 ///   slices: const [
 ///     CivicPieSlice('Resident', 1240),
 ///     CivicPieSlice('Visitor', 610),
@@ -74,10 +76,10 @@ class CivicPieChart extends StatefulWidget {
   });
 
   /// Its name, over it and said first.
-  final String title;
+  final Widget title;
 
   /// What it shows, in a sentence under its name.
-  final String? summary;
+  final Widget? summary;
 
   /// The slices, clockwise from twelve o'clock (the other way right to
   /// left).
@@ -102,6 +104,12 @@ class CivicPieChart extends StatefulWidget {
   final FocusNode? focusNode;
 
   /// Overrides for this chart's look.
+  ///
+  /// `side`, `shape`, `borderRadius` and `corners` don't apply: a pie is round,
+  /// and its key's mark is the focus's bar.
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -111,8 +119,8 @@ class CivicPieChart extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('summary', summary, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('summary', summary, defaultValue: null))
       ..add(IntProperty('slices', slices.length))
       ..add(
         ObjectFlagProperty<String Function(double value)>.has(
@@ -169,19 +177,24 @@ class _CivicPieChartState extends State<CivicPieChart> {
     final data = [
       for (final s in slices) RawPieSlice(label: s.label, value: s.value),
     ];
-    final across = size * scaler.scale(1).clamp(1.0, 1.5);
+    // An app's size asks the pie's square.
+    final across = civicAsksSize(so)
+        ? civicAskedSize(so, Size.square(size)).shortestSide
+        : size * scaler.scale(1).clamp(1.0, 1.5);
     Widget pie(VoidCallback showTable) => SizedBox.square(
       dimension: across,
       child: RawPieChart(
         slices: data,
-        semanticLabel: title,
+        semanticLabel: civicWordsOf(title) ?? '',
         formatValue: say,
         focusNode: focusNode,
         onShowTable: showTable,
         onActiveSliceChanged: (i) {
           if (mounted && i != _active) setState(() => _active = i);
         },
-        padding: const EdgeInsets.all(CivicSpacing.s8),
+        padding:
+            so.padding(Directionality.of(context)) ??
+            const EdgeInsets.all(CivicSpacing.s8),
         builder: (context, pie) => CivicChartFocus(
           focused: pie.states.contains(WidgetState.focused),
           child: CustomPaint(
@@ -191,10 +204,13 @@ class _CivicPieChartState extends State<CivicPieChart> {
         ),
       ),
     );
-    final words = text.body.copyWith(
-      color: so.foreground ?? t.textPrimary,
-      fontFeatures: const [ui.FontFeature.tabularFigures()],
-    );
+    final words = text.body
+        .merge(so.textStyle)
+        .copyWith(
+          color: so.foreground ?? t.textPrimary,
+          fontFeatures: const [ui.FontFeature.tabularFigures()],
+        );
+    final firstLine = scaler.scale(words.fontSize!) * (words.height ?? 1.2);
     final key = ExcludeSemantics(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -205,9 +221,13 @@ class _CivicPieChartState extends State<CivicPieChart> {
             _KeyRow(
               marked: _active == i,
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 3),
-                  child: CivicSeriesSample(look: looks[i], line: false),
+                // Centred on the words' first line, at any text size.
+                SizedBox(
+                  height: firstLine,
+                  child: Center(
+                    widthFactor: 1,
+                    child: CivicSeriesSample(look: looks[i], line: false),
+                  ),
                 ),
                 Flexible(
                   child: Text.rich(
@@ -254,7 +274,7 @@ class _CivicPieChartState extends State<CivicPieChart> {
               ),
       ),
       table: CivicChartTableView(
-        label: title,
+        label: civicWordsOf(title) ?? '',
         headers: [labelHeader ?? '', valueHeader ?? '', shareHeader ?? ''],
         rows: [
           for (final s in slices) [s.label, say(s.value), share(s.value)],
@@ -278,7 +298,7 @@ class _KeyRow extends StatelessWidget {
     final t = context.civicTheme;
     return CivicSpringValue(
       value: marked ? 1 : 0,
-      spring: CivicMotion.state,
+      role: CivicMotionRole.state,
       effects: true,
       builder: (context, on, _) {
         final a = on.clamp(0.0, 1.0);

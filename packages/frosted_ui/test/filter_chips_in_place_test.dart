@@ -30,7 +30,9 @@ Future<ValueNotifier<String>> _pump(
           child: ValueListenableBuilder<String>(
             valueListenable: value,
             builder: (context, chosen, _) => FrostedFilterChipGroup<String>(
-              options: [for (final w in _words) FrostedFilterOption(w, w)],
+              options: [
+                for (final w in _words) FrostedFilterOption(w, Text(w)),
+              ],
               value: chosen,
               onChanged: (v) => value.value = v,
             ),

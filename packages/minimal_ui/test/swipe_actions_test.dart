@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,7 +22,7 @@ void main() {
               trailing: [
                 MinimalSwipeAction(
                   'Delete',
-                  icon: LucideIcons.trash2,
+                  icon: const Icon(LucideIcons.trash2),
                   destructive: true,
                   onPressed: () => deleted += 1,
                 ),
@@ -228,7 +227,7 @@ void main() {
                   trailing: [
                     MinimalSwipeAction(
                       'Snooze',
-                      icon: LucideIcons.alarmClock,
+                      icon: const Icon(LucideIcons.alarmClock),
                       tone: MinimalTone.warning,
                       onPressed: () {},
                     ),

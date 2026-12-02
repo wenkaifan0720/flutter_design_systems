@@ -6,7 +6,6 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
@@ -380,7 +379,7 @@ class KitDocuments extends StatelessWidget {
             RetroDesktopListTableRow(
               key: ValueKey(r.name),
               title: say(r.name),
-              icon: r.icon,
+              icon: Icon(r.icon),
               subtitle: phone ? '${say(r.kind)}, ${r.size}' : null,
               cells: [
                 if (!phone) (say(r.kind), null),
@@ -400,30 +399,34 @@ class KitDocuments extends StatelessWidget {
       final shown = rows.isNotEmpty || view.query.isEmpty
           ? list
           : RetroDesktopEmpty(
-              title: context.papersHebrew
-                  ? 'אין מסמכים שתואמים ל״${view.find.text.trim()}״'
-                  : 'No documents match “${view.find.text.trim()}”',
-              body: say(
-                'Check the spelling, or look for a kind: document, '
-                'checklist or notebook.',
+              title: Text(
+                context.papersHebrew
+                    ? 'אין מסמכים שתואמים ל״${view.find.text.trim()}״'
+                    : 'No documents match “${view.find.text.trim()}”',
+              ),
+              body: Text(
+                say(
+                  'Check the spelling, or look for a kind: document, '
+                  'checklist or notebook.',
+                ),
               ),
             );
       if (phone) {
-        return RetroDesktopColumn(gap: 12, children: [find, shown]);
+        return KitColumn(gap: 12, children: [find, shown]);
       }
       final some = rows.isNotEmpty;
-      return RetroDesktopColumn(
+      return KitColumn(
         gap: 12,
         children: [
           find,
           shown,
           _Buttons([
             RetroDesktopButton(
-              say('Order copies…'),
+              Text(say('Order copies…')),
               onPressed: some ? () => onOrder(view.selected) : null,
             ),
             RetroDesktopButton(
-              say('Open'),
+              Text(say('Open')),
               isDefaultAction: true,
               onPressed: some ? () => onOpen(view.selected) : null,
             ),
@@ -498,7 +501,7 @@ class _KitDetailsFormState extends State<KitDetailsForm> {
   @override
   Widget build(BuildContext context) {
     final say = context.say;
-    return RetroDesktopColumn(
+    return KitColumn(
       gap: 16,
       children: [
         Text(
@@ -536,9 +539,12 @@ class _KitDetailsFormState extends State<KitDetailsForm> {
           maintainState: true,
           maintainAnimation: true,
           child: _Buttons([
-            RetroDesktopButton(say('Cancel'), onPressed: () => _done(false)),
             RetroDesktopButton(
-              say('Save'),
+              Text(say('Cancel')),
+              onPressed: () => _done(false),
+            ),
+            RetroDesktopButton(
+              Text(say('Save')),
               isDefaultAction: true,
               onPressed: () => _done(true),
             ),
@@ -558,17 +564,17 @@ class KitSettingsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final say = context.say;
-    return RetroDesktopColumn(
+    return KitColumn(
       gap: 16,
       children: [
         RetroDesktopGroupBox(
-          title: say('Documents'),
-          child: RetroDesktopColumn(
+          title: Text(say('Documents')),
+          child: KitColumn(
             children: [
               kitValue(
                 true,
                 (value, change) => RetroDesktopCheckRow(
-                  label: say('Save as I type'),
+                  label: Text(say('Save as I type')),
                   subtitle: say('Every change is kept as you make it.'),
                   value: value,
                   onChanged: change,
@@ -577,7 +583,7 @@ class KitSettingsPanel extends StatelessWidget {
               kitValue(
                 false,
                 (value, change) => RetroDesktopCheckRow(
-                  label: say('Keep a copy on this computer'),
+                  label: Text(say('Keep a copy on this computer')),
                   subtitle: say('Open your documents without a connection.'),
                   value: value,
                   onChanged: change,
@@ -587,22 +593,22 @@ class KitSettingsPanel extends StatelessWidget {
           ),
         ),
         RetroDesktopGroupBox(
-          title: say('Notices'),
+          title: Text(say('Notices')),
           child: kitValue(
             true,
             (value, change) => RetroDesktopCheckRow(
-              label: say('Tell me when a shared document changes'),
+              label: Text(say('Tell me when a shared document changes')),
               value: value,
               onChanged: change,
             ),
           ),
         ),
         RetroDesktopDisclosure(
-          title: say('Advanced'),
+          title: Text(say('Advanced')),
           child: kitValue(
             false,
             (value, change) => RetroDesktopCheckRow(
-              label: say('Send a report when something goes wrong'),
+              label: Text(say('Send a report when something goes wrong')),
               subtitle: say('It holds no document, only what failed.'),
               value: value,
               onChanged: change,
@@ -669,16 +675,18 @@ class _KitPrintOrderState extends State<KitPrintOrder> {
     final again = await showRetroDesktopDialog<bool>(
       context,
       builder: (context) => RetroDesktopDialog(
-        title: context.say('The order wasn’t sent'),
-        message: context.say(
-          'Papers couldn’t reach the print shop. Check your connection, '
-          'then try again: your order is kept.',
+        title: Text(context.say('The order wasn’t sent')),
+        message: Text(
+          context.say(
+            'Papers couldn’t reach the print shop. Check your connection, '
+            'then try again: your order is kept.',
+          ),
         ),
         tone: RetroDesktopTone.danger,
         actions: [
-          RetroDesktopDialogAction(context.say('Cancel'), value: false),
+          RetroDesktopDialogAction(Text(context.say('Cancel')), value: false),
           RetroDesktopDialogAction(
-            context.say('Try again'),
+            Text(context.say('Try again')),
             value: true,
             isDefaultAction: true,
           ),
@@ -697,7 +705,7 @@ class _KitPrintOrderState extends State<KitPrintOrder> {
     final each = 300 + doc.pages * 50;
     final postage = _post == 'standard' ? 400 : 1200;
     final say = context.say;
-    return RetroDesktopColumn(
+    return KitColumn(
       gap: 16,
       children: [
         RetroDesktopTable(
@@ -770,11 +778,11 @@ class _KitPrintOrderState extends State<KitPrintOrder> {
         ),
         _Buttons([
           RetroDesktopButton(
-            say('Cancel'),
+            Text(say('Cancel')),
             onPressed: () => _done('No copies ordered'),
           ),
           RetroDesktopButton(
-            say('Place order'),
+            Text(say('Place order')),
             isDefaultAction: true,
             onPressed: () => _done('Copies ordered: they arrive by post'),
           ),
@@ -914,16 +922,22 @@ class _KitPapersState extends State<KitPapers> {
     final answer = await showRetroDesktopDialog<String>(
       context,
       builder: (context) => RetroDesktopDialog(
-        title: context.say('Save the changes to your details?'),
-        message: context.say(
-          'If you close without saving, your changes are lost.',
+        title: Text(context.say('Save the changes to your details?')),
+        message: Text(
+          context.say('If you close without saving, your changes are lost.'),
         ),
         tone: RetroDesktopTone.warning,
         actions: [
-          RetroDesktopDialogAction(context.say('Don’t save'), value: 'discard'),
-          RetroDesktopDialogAction(context.say('Cancel'), value: 'cancel'),
           RetroDesktopDialogAction(
-            context.say('Save'),
+            Text(context.say('Don’t save')),
+            value: 'discard',
+          ),
+          RetroDesktopDialogAction(
+            Text(context.say('Cancel')),
+            value: 'cancel',
+          ),
+          RetroDesktopDialogAction(
+            Text(context.say('Save')),
             value: 'save',
             isDefaultAction: true,
           ),
@@ -1007,32 +1021,42 @@ class _KitPapersState extends State<KitPapers> {
     final he = context.papersHebrew;
     return RetroDesktopWindow(
       key: ValueKey('papers-window/${w.name}'),
-      title: _title(w, _opened),
-      icon: _glyph(w),
+      title: Text(_title(w, _opened)),
+      icon: Icon(_glyph(w)),
       onClose: onClose ?? () => _close(w),
       info: w != KitPapersWindow.documents
           ? null
           : _view.query.isEmpty
-          ? (he
-                ? '${kitPapers.length} מסמכים'
-                : '${kitPapers.length} documents')
-          : (he
-                ? '${_view.rows.length} מתוך ${kitPapers.length} מסמכים'
-                : '${_view.rows.length} of ${kitPapers.length} documents'),
-      infoEnd: w == KitPapersWindow.documents ? say('1.2 GB available') : null,
+          ? Text(
+              (he
+                  ? '${kitPapers.length} מסמכים'
+                  : '${kitPapers.length} documents'),
+            )
+          : Text(
+              (he
+                  ? '${_view.rows.length} מתוך ${kitPapers.length} מסמכים'
+                  : '${_view.rows.length} of ${kitPapers.length} documents'),
+            ),
+      infoEnd: w == KitPapersWindow.documents
+          ? Text(say('1.2 GB available'))
+          : null,
       status: switch (w) {
         KitPapersWindow.document => [
-          he
-              ? '*${doc.pages}* ${doc.pages == 1 ? 'עמוד' : 'עמודים'}'
-              : '*${doc.pages}* ${doc.pages == 1 ? 'page' : 'pages'}',
-          doc.size,
+          Text(
+            he
+                ? '*${doc.pages}* ${doc.pages == 1 ? 'עמוד' : 'עמודים'}'
+                : '*${doc.pages}* ${doc.pages == 1 ? 'page' : 'pages'}',
+          ),
+          Text(doc.size),
         ],
-        KitPapersWindow.settings => [say('Changes are kept as you make them')],
+        KitPapersWindow.settings => [
+          Text(say('Changes are kept as you make them')),
+        ],
         _ => const [],
       },
       statusAction: w == KitPapersWindow.document
           ? RetroDesktopButton(
-              say('Order copies…'),
+              Text(say('Order copies…')),
               size: RetroDesktopButtonSize.small,
               onPressed: () => _order(_opened),
             )
@@ -1046,7 +1070,7 @@ class _KitPapersState extends State<KitPapers> {
         KitPapersWindow.document => RetroDesktopDocument(
           key: ValueKey(doc.name),
           path: [say('Documents')],
-          title: say(doc.name),
+          title: Text(say(doc.name)),
           meta: [
             (say('Kind'), say(doc.kind)),
             (say('Changed'), say(doc.changed)),
@@ -1067,8 +1091,8 @@ class _KitPapersState extends State<KitPapers> {
           onDone: () => _close(KitPapersWindow.prints),
         ),
         KitPapersWindow.bin => RetroDesktopEmpty(
-          title: say('The bin is empty'),
-          body: say('What you delete waits here for 30 days.'),
+          title: Text(say('The bin is empty')),
+          body: Text(say('What you delete waits here for 30 days.')),
           art: const RetroDesktopDeskArt(RetroDesktopDeskMark.bin),
         ),
       },
@@ -1084,8 +1108,8 @@ class _KitPapersState extends State<KitPapers> {
       checked: _view.sort == k,
       onPressed: () => setState(() => _view.sortBy(k)),
     );
-    // A command's keys as ui_core spells them, in the platform's words: Command on Apple's, Ctrl elsewhere. Words,
-    // not Apple's symbols: the look's typefaces draw none of ⌘ ⌥ ⇧ ⌃.
+    // A command's keys as ui_core spells them, in the platform's words: Command on macOS and iOS, Ctrl elsewhere. Words,
+    // not the platform's symbols: the look's typefaces draw none of ⌘ ⌥ ⇧ ⌃.
     String keys(LogicalKeyboardKey key) {
       final apple = switch (defaultTargetPlatform) {
         TargetPlatform.macOS || TargetPlatform.iOS => true,
@@ -1457,7 +1481,7 @@ class _KitPapersState extends State<KitPapers> {
               trailing: host == null
                   ? null
                   : RetroDesktopButton(
-                      context.say('Gallery'),
+                      Text(context.say('Gallery')),
                       size: RetroDesktopButtonSize.small,
                       onPressed: host.onGallery,
                     ),

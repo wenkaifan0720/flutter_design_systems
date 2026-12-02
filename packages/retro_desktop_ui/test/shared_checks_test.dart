@@ -8,9 +8,10 @@
 //   on the field's.
 // What a check misreads on these screens is named by kind, with its reason, in misreads.dart; the rest must be empty.
 // ignore_for_file: avoid_relative_lib_imports — the example app's pages are what this test checks; example/ is not a dependency of the package.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:retro_desktop_ui/retro_desktop_parts.dart'
+    show RetroDesktopPressable;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:ui_core_review/ui_core_review.dart';
 
@@ -19,6 +20,7 @@ import '../example/lib/gallery.dart';
 import 'gallery_support.dart';
 import 'misreads.dart';
 import 'support.dart';
+import 'palettes.dart';
 
 const _look = 'Retro Desktop';
 
@@ -43,7 +45,7 @@ Future<void> _show(
   final ticking = ValueNotifier(true);
   addTearDown(ticking.dispose);
   kitShownChrome = false;
-  kitShownTheme = (b) => RetroDesktopThemeData.preset(
+  kitShownTheme = (b) => paletteTheme(
     kitShownPreset,
     b,
   ).copyWith(appearance: appearance, density: density);
@@ -57,7 +59,7 @@ Future<void> _show(
     KeyedSubtree(
       key: ValueKey(
         '${page.name}/$width/${appearance.name}/${brightness.name}/'
-        '${density?.name}',
+        '${density?.share}',
       ),
       child: ValueListenableBuilder<bool>(
         valueListenable: ticking,
@@ -129,7 +131,7 @@ Future<void> _show(
 /// finish, then a frame.
 Future<List<String>> _read(
   WidgetTester tester,
-  Future<DesignAlignmentReport> Function() check,
+  Future<DesignReport> Function() check,
 ) async {
   for (var attempt = 0; ; attempt++) {
     try {
@@ -169,7 +171,11 @@ void main() {
           (tester) async {
             addTearDown(tester.view.reset);
             final problems = <String>[];
-            for (final density in RetroDesktopDensity.values) {
+            for (final density in const [
+              RetroDesktopDensity.standard,
+              RetroDesktopDensity.comfortable,
+              RetroDesktopDensity.compact,
+            ]) {
               var count = 0;
               for (final page in examplePages) {
                 await _show(
@@ -189,7 +195,7 @@ void main() {
                 );
                 for (final p in found) {
                   count++;
-                  final line = '$width ${density.name} ${page.name}: $p';
+                  final line = '$width ${density.share} ${page.name}: $p';
                   debugPrint(
                     'ROWP ${appearance.name} ${brightness.name} $line',
                   );
@@ -198,7 +204,7 @@ void main() {
               }
               debugPrint(
                 'ROWCHECK ${appearance.name} ${brightness.name} $width '
-                '${density.name}: $count',
+                '${density.share}: $count',
               );
             }
             final real = withoutMisreads('rows', problems, [

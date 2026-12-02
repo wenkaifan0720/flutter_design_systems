@@ -4,7 +4,6 @@
 // glyph beside its legend are larger than at 100%; a portrait keeps its
 // size.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -27,7 +26,7 @@ void main() {
       await tester.pumpWidget(
         _at(
           scale,
-          const ApplianceTag('In stock', tone: ApplianceTagTone.ready),
+          const ApplianceTag(Text('In stock'), tone: ApplianceTagTone.ready),
         ),
       );
       await tester.pumpAndSettle();
@@ -89,17 +88,17 @@ void main() {
                   children: [
                     ApplianceListTile(
                       leading: Icon(LucideIcons.bell, key: ValueKey('row')),
-                      title: 'Order updates',
+                      title: Text('Order updates'),
                     ),
                   ],
                 ),
                 ApplianceButton(
-                  'Add',
                   icon: const Icon(LucideIcons.plus, key: ValueKey('key')),
                   onPressed: () {},
+                  child: const Text('Add'),
                 ),
                 ApplianceChip(
-                  'On offer',
+                  const Text('On offer'),
                   icon: const Icon(LucideIcons.tag, key: ValueKey('chip')),
                   onSelected: (_) {},
                 ),

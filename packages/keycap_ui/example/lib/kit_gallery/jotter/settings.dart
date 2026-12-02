@@ -3,7 +3,7 @@
 /// aside: keys, latches and wells do it.
 library;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -20,7 +20,7 @@ class JotterSettings extends StatelessWidget {
     final prefs = JotterPrefs.of(context);
     final frame = JotterFrame.of(context);
     final theme = context.keycapTheme;
-    final apple = switch (Theme.of(context).platform) {
+    final apple = switch (defaultTargetPlatform) {
       TargetPlatform.macOS || TargetPlatform.iOS => true,
       _ => false,
     };
@@ -28,49 +28,49 @@ class JotterSettings extends StatelessWidget {
     final mod = apple ? 'Cmd' : 'Ctrl';
     final modWords = apple ? 'Command' : 'Control';
     final account = KeycapListGroup(
-      header: 'Account',
+      header: Text('Account'),
       children: [
         KeycapListTile(
           leading: const Icon(LucideIcons.user),
-          title: jotterWriter.name,
-          subtitle: jotterWriter.email,
+          title: Text(jotterWriter.name),
+          subtitle: Text(jotterWriter.email),
           onTap: () {},
         ),
         KeycapListTile(
           leading: const Icon(LucideIcons.cloudCheck),
-          title: 'Sync',
-          subtitle: jotterWriter.plan,
-          trailingText: 'Just now',
+          title: Text('Sync'),
+          subtitle: Text(jotterWriter.plan),
+          trailingText: Text('Just now'),
         ),
       ],
     );
     final editor = KeycapListGroup(
-      header: 'Editor',
+      header: Text('Editor'),
       children: [
         KeycapSwitchListTile(
-          title: 'Check spelling',
+          title: Text('Check spelling'),
           value: prefs.spellcheck,
           onChanged: (v) => prefs.update((p) => p.spellcheck = v),
         ),
         KeycapSwitchListTile(
-          title: 'Smart punctuation',
-          subtitle: 'Curls quotes and joins dashes as you type',
+          title: Text('Smart punctuation'),
+          subtitle: Text('Curls quotes and joins dashes as you type'),
           maxSubtitleLines: 2,
           value: prefs.smartPunctuation,
           onChanged: (v) => prefs.update((p) => p.smartPunctuation = v),
         ),
         KeycapSwitchListTile(
-          title: 'Show word count',
+          title: Text('Show word count'),
           value: prefs.wordCount,
           onChanged: (v) => prefs.update((p) => p.wordCount = v),
         ),
         KeycapListTile(
-          title: 'Save drafts',
-          value: prefs.autosave,
+          title: Text('Save drafts'),
+          value: Text(prefs.autosave),
           onTap: () async {
             final every = await showKeycapBottomSheet<String>(
               context: context,
-              title: 'Save drafts',
+              title: Text('Save drafts'),
               builder: (context) => _Pick(
                 semanticLabel: 'Save drafts',
                 options: jotterAutosaves,
@@ -83,12 +83,12 @@ class JotterSettings extends StatelessWidget {
           },
         ),
         KeycapListTile(
-          title: 'New notes go to',
-          value: jotterFolder(prefs.defaultFolder).name,
+          title: Text('New notes go to'),
+          value: Text(jotterFolder(prefs.defaultFolder).name),
           onTap: () async {
             final to = await showKeycapBottomSheet<String>(
               context: context,
-              title: 'New notes go to',
+              title: Text('New notes go to'),
               builder: (context) => _Pick(
                 semanticLabel: 'Folder',
                 options: [for (final f in jotterFolders) f.id],
@@ -105,20 +105,26 @@ class JotterSettings extends StatelessWidget {
     final look = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const KeycapSectionHeader('Appearance'),
+        const KeycapSectionHeader(Text('Appearance')),
         KeycapCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const ExcludeSemantics(child: KeycapFieldLabel('Theme')),
+              const ExcludeSemantics(child: KeycapFieldLabel(Text('Theme'))),
               KeycapSegmentedButton<JotterAppearance>(
                 semanticLabel: 'Theme',
                 segments: const [
-                  KeycapSegment(value: JotterAppearance.light, label: 'Light'),
-                  KeycapSegment(value: JotterAppearance.dark, label: 'Dark'),
+                  KeycapSegment(
+                    value: JotterAppearance.light,
+                    label: Text('Light'),
+                  ),
+                  KeycapSegment(
+                    value: JotterAppearance.dark,
+                    label: Text('Dark'),
+                  ),
                   KeycapSegment(
                     value: JotterAppearance.system,
-                    label: 'System',
+                    label: Text('System'),
                   ),
                 ],
                 selected: {prefs.appearance},
@@ -127,14 +133,14 @@ class JotterSettings extends StatelessWidget {
               ),
               const SizedBox(height: KeycapSpacing.large),
               const ExcludeSemantics(
-                child: KeycapFieldLabel('Text size in notes'),
+                child: KeycapFieldLabel(Text('Text size in notes')),
               ),
               KeycapSegmentedButton<String>(
                 semanticLabel: 'Text size in notes',
                 segments: const [
-                  KeycapSegment(value: 'Small', label: 'Small'),
-                  KeycapSegment(value: 'Medium', label: 'Medium'),
-                  KeycapSegment(value: 'Large', label: 'Large'),
+                  KeycapSegment(value: 'Small', label: Text('Small')),
+                  KeycapSegment(value: 'Medium', label: Text('Medium')),
+                  KeycapSegment(value: 'Large', label: Text('Large')),
                 ],
                 selected: {prefs.textSize},
                 onSelectionChanged: (s) =>
@@ -147,11 +153,14 @@ class JotterSettings extends StatelessWidget {
     );
     KeycapListTile shortcut(String what, List<String> keys, String words) =>
         KeycapListTile(
-          title: what,
-          trailing: KeycapShortcut(keys: keys, semanticLabel: words),
+          title: Text(what),
+          trailing: KeycapShortcut(
+            keys: [for (final k in keys) Text(k)],
+            semanticLabel: words,
+          ),
         );
     final shortcuts = KeycapListGroup(
-      header: 'Shortcuts',
+      header: Text('Shortcuts'),
       children: [
         shortcut('New note', [mod, 'N'], '$modWords N'),
         shortcut('Search notes', [mod, 'K'], '$modWords K'),
@@ -164,7 +173,7 @@ class JotterSettings extends StatelessWidget {
       // Signing out loses nothing: a plain key, not the danger ink.
       child: KeycapButton(
         icon: const Icon(LucideIcons.logOut),
-        onPressed: () => showKeycapToast(context, 'Signed out of Jotter'),
+        onPressed: () => showKeycapToast(context, Text('Signed out of Jotter')),
         child: const Text('Sign out'),
       ),
     );

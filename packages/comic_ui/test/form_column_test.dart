@@ -1,6 +1,5 @@
 // One form column, one width: a select, a picker's field and a date field take the column a text field takes, and a
 // slider's rail meets the column's edges, at a phone's width and a desk's, either way round.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
@@ -18,7 +17,7 @@ Future<void> _pump(
   await tester.pumpWidget(
     comicApp(
       ComicScaffold(
-        topBar: const ComicAppBar(title: 'Add a book'),
+        topBar: const ComicAppBar(title: Text('Add a book')),
         body: ComicSections(
           children: [
             ComicTextField(

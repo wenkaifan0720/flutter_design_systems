@@ -2,19 +2,20 @@
 // preset by day and by lamplight, the per-part styles with them, and
 // LedgerTheme.of answers the default where no theme stands.
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
+import 'palette_fixtures.dart';
+
 void main() {
   group('LedgerThemeData', () {
-    for (final id in [for (final p in LedgerThemeData.palettes) p.id]) {
+    for (final id in [for (final p in testPalettes) p.id]) {
       for (final brightness in Brightness.values) {
         final at = '$id ${brightness.name}';
-        final theme = LedgerThemeData.preset(id, brightness);
+        final theme = testTheme(id, brightness);
 
         test('$at: the same preset is the same value', () {
-          final again = LedgerThemeData.preset(id, brightness);
+          final again = testTheme(id, brightness);
           expect(again, theme);
           expect(again.hashCode, theme.hashCode);
         });
@@ -26,7 +27,7 @@ void main() {
         });
 
         test('$at: lerp lands on its ends and passes between them', () {
-          final other = LedgerThemeData.preset(
+          final other = testTheme(
             id == 'quire' ? 'carbon' : 'quire',
             brightness == Brightness.light ? Brightness.dark : Brightness.light,
           );
@@ -140,7 +141,7 @@ void main() {
     );
 
     testWidgets('answers the theme in scope', (t) async {
-      final theme = LedgerThemeData.preset('indigo', Brightness.dark);
+      final theme = testTheme('indigo', Brightness.dark);
       await t.pumpWidget(LedgerTheme(data: theme, child: probe()));
       expect(found, theme);
     });
@@ -171,7 +172,7 @@ void main() {
       contains('maxLines: 2'),
     );
     expect(
-      described(LedgerButton.filled('Save', onPressed: () {})),
+      described(LedgerButton.filled(const Text('Save'), onPressed: () {})),
       contains('Save'),
     );
   });

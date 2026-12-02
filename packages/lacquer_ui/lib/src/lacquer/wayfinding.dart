@@ -8,16 +8,15 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'actions.dart' show LacquerLink;
 import 'button.dart';
-import 'internal/corners.dart';
-import 'internal/entry_well.dart';
-import 'internal/paint.dart';
-import 'internal/plate.dart';
-import 'internal/spring_value.dart';
-import 'internal/states.dart';
+import 'corners.dart';
+import 'entry_well.dart';
+import 'paint.dart';
+import 'plate.dart';
+import 'spring_value.dart';
+import 'states.dart';
 import 'popovers.dart' show LacquerMenuItem;
 import 'text_field.dart';
 import 'theme.dart';
@@ -30,7 +29,7 @@ class LacquerCrumb {
   const LacquerCrumb({required this.label, this.onPressed});
 
   /// Its name.
-  final String label;
+  final Widget label;
 
   /// Goes there; null for the place the reader is.
   final VoidCallback? onPressed;
@@ -45,22 +44,30 @@ class LacquerCrumb {
 /// ```dart
 /// LacquerBreadcrumb(
 ///   crumbs: [
-///     LacquerCrumb(label: 'Shelves', onPressed: () {}),
-///     const LacquerCrumb(label: 'Poetry'),
+///     LacquerCrumb(label: const Text('Shelves'), onPressed: () {}),
+///     const LacquerCrumb(label: Text('Poetry')),
 ///   ],
 /// )
 /// ```
 class LacquerBreadcrumb extends StatelessWidget {
   /// A trail of [crumbs], the current place last.
-  const LacquerBreadcrumb({super.key, required this.crumbs});
+  const LacquerBreadcrumb({super.key, required this.crumbs, this.style});
 
   /// The places, outermost first.
   final List<LacquerCrumb> crumbs;
+
+  /// Overrides, over [LacquerThemeData.breadcrumbStyle]: `foreground` the
+  /// current place (and any place without a link), `textStyle` over its face,
+  /// `iconColor` the lozenges between places.
+  ///
+  /// Reads only `foreground`, `iconColor` and `textStyle`.
+  final LacquerStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
+    final layered = RawStyleOf([style, theme.breadcrumbStyle], const {});
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -73,7 +80,7 @@ class LacquerBreadcrumb extends StatelessWidget {
               ExcludeSemantics(
                 child: CustomPaint(
                   size: const Size.square(8),
-                  painter: _LozengePainter(fill: c.metal),
+                  painter: _LozengePainter(fill: layered.iconColor ?? c.metal),
                 ),
               ),
             if (i < crumbs.length - 1 && crumb.onPressed != null)
@@ -82,12 +89,14 @@ class LacquerBreadcrumb extends StatelessWidget {
               Semantics(
                 // The place the reader is: said as the current page.
                 selected: i == crumbs.length - 1,
-                child: Text(
+                child: lacquerWords(
                   crumb.label,
-                  style: theme.textTheme.body.copyWith(
-                    color: c.ink,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: theme.textTheme.body
+                      .copyWith(
+                        color: layered.foreground ?? c.ink,
+                        fontWeight: FontWeight.w500,
+                      )
+                      .merge(layered.textStyle),
                 ),
               ),
           ],
@@ -99,7 +108,11 @@ class LacquerBreadcrumb extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(IntProperty('crumbs', crumbs.length));
+    properties
+      ..add(IntProperty('crumbs', crumbs.length))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -126,7 +139,7 @@ class _LozengePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final centre = size.center(Offset.zero);
     final face = Size(size.width - 2 * inset, size.height - 2 * inset);
-    final path = lozengePath(centre, face);
+    final path = lacquerLozengePath(centre, face);
     if (fill != null && fill!.a > 0) {
       canvas.drawPath(path, Paint()..color = fill!);
     }
@@ -141,7 +154,7 @@ class _LozengePainter extends CustomPainter {
     }
     if (ring != null && ring!.a > 0) {
       canvas.drawPath(
-        lozengePath(
+        lacquerLozengePath(
           centre,
           Size(face.width + 2 * _ringGap, face.height + 2 * _ringGap),
         ),
@@ -198,6 +211,7 @@ class LacquerPagination extends StatelessWidget {
     required this.page,
     required this.pageCount,
     required this.onPageChanged,
+    this.style,
   }) : assert(pageCount >= 1),
        assert(page >= 1 && page <= pageCount);
 
@@ -210,20 +224,33 @@ class LacquerPagination extends StatelessWidget {
   /// A page chosen; null turns the keys off.
   final ValueChanged<int>? onPageChanged;
 
+  /// Overrides, over [LacquerThemeData.paginationStyle], for each page's key at
+  /// its states (selected on the current page): `foreground` the figure,
+  /// `textStyle` over its face, `shape`, `borderRadius` or `corners` the
+  /// plaque's outline.
+  ///
+  /// Also `padding` the room inside it; and `fixedSize`, `minimumSize` or
+  /// `maximumSize` its size.
+  ///
+  /// Reads only `foreground`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  final LacquerStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final keyStyle = lacquerStyleOver(style, theme.paginationStyle);
     Widget turn(bool next) {
       final to = next ? page + 1 : page - 1;
       final can = to >= 1 && to <= pageCount && onPageChanged != null;
       return LacquerIconButton(
         onPressed: can ? () => onPageChanged!(to) : null,
         semanticLabel: next ? words.nextPageTooltip : words.previousPageTooltip,
-        icon: Icon(
-          next == rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
+        icon: lacquerGlyph(
+          context,
+          next ? RawGlyph.chevronEnd : RawGlyph.chevronStart,
         ),
       );
     }
@@ -266,6 +293,7 @@ class LacquerPagination extends StatelessWidget {
                           )
                         else
                           _PageKey(
+                            style: keyStyle,
                             label: words.formatDecimal(p),
                             semanticLabel: words.positionLabel(p, pageCount),
                             current: p == page,
@@ -291,7 +319,10 @@ class LacquerPagination extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('page', page))
-      ..add(IntProperty('pageCount', pageCount));
+      ..add(IntProperty('pageCount', pageCount))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -301,8 +332,10 @@ class _PageKey extends StatelessWidget {
     required this.semanticLabel,
     required this.current,
     required this.onPressed,
+    this.style,
   });
 
+  final LacquerStyle? style;
   final String label;
   final String semanticLabel;
   final bool current;
@@ -322,38 +355,61 @@ class _PageKey extends StatelessWidget {
       builder: (context, states, _) => LacquerStateSprings(
         states: {...states, if (current) WidgetState.selected},
         builder: (context, v, _) {
+          final layered = RawStyleOf(
+            [style],
+            {...states, if (current) WidgetState.selected},
+          );
           final rest = onPressed == null && !current ? c.inkDisabled : c.ink;
-          final ink = Color.lerp(rest, c.onLacquer, v.select)!;
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 1),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minWidth: _pageKey,
-                minHeight: _pageKey,
-              ),
-              child: CustomPaint(
-                painter: PlatePainter(
-                  lacquerPlaque(
-                    theme,
-                    v,
-                    shape: lacquerShape(theme, RawCorner.extraSmall),
-                    ink: ink,
-                    chosen: v.select,
-                  ),
-                  Directionality.of(context),
+          final ink =
+              layered.foreground ?? Color.lerp(rest, c.onLacquer, v.select)!;
+          return lacquerTarget(
+            layered,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 1),
+              child: ConstrainedBox(
+                constraints: lacquerConstraints(
+                  layered,
+                  minWidth: _pageKey,
+                  minHeight: _pageKey,
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: LacquerSpacing.small,
+                child: CustomPaint(
+                  painter: LacquerPlatePainter(
+                    lacquerPlaque(
+                      theme,
+                      v,
+                      shape: lacquerShape(
+                        theme,
+                        RawCorner.extraSmall,
+                        corners: layered.corners,
+                        shape: layered.shape,
+                        borderRadius: layered.borderRadius,
+                      ),
+                      ink: ink,
+                      chosen: v.select,
+                    ),
+                    Directionality.of(context),
                   ),
-                  child: Center(
-                    widthFactor: 1,
-                    child: Text(
-                      label,
-                      style: theme.textTheme.body.copyWith(
-                        color: ink,
-                        fontWeight: current ? FontWeight.w500 : FontWeight.w400,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                  child: Padding(
+                    padding:
+                        layered.padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(
+                          horizontal: LacquerSpacing.small,
+                        ),
+                    child: Center(
+                      widthFactor: 1,
+                      child: Text(
+                        label,
+                        style: theme.textTheme.body
+                            .copyWith(
+                              color: ink,
+                              fontWeight: current
+                                  ? FontWeight.w500
+                                  : FontWeight.w400,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            )
+                            .merge(layered.textStyle),
                       ),
                     ),
                   ),
@@ -376,7 +432,7 @@ const double _stepMark = 30;
 ///
 /// ```dart
 /// LacquerStepProgress(
-///   steps: const ['Book', 'Shelf', 'Reminder'],
+///   steps: const [Text('Book'), Text('Shelf'), Text('Reminder')],
 ///   currentStep: 1,
 /// )
 /// ```
@@ -386,70 +442,99 @@ class LacquerStepProgress extends StatelessWidget {
     super.key,
     required this.steps,
     required this.currentStep,
-  }) : assert(currentStep >= 0);
+    this.style,
+  });
 
-  /// Each step's name.
-  final List<String> steps;
+  /// Each step's name. A [Text] is what a screen reader says for the step
+  /// under way; any other widget speaks for itself.
+  final List<Widget> steps;
 
   /// The step under way, from 0; [steps]' length once all are done.
   final int currentStep;
+
+  /// Overrides: `fill` the lacquer of the steps done, `edge` the brass of the
+  /// line and of the rims done and under way, `iconColor` the checks,
+  /// `foreground` the step under way's figure and name, `textStyle` over the
+  /// names' face.
+  ///
+  /// Also `padding` the room inside it; and `fixedSize`, `minimumSize` or
+  /// `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  final LacquerStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
+    final layered = RawStyleOf([style], const {});
+    final brass = layered.edge ?? c.metal;
+    // Each step's mark: 30 square, or the style's size.
+    final mark = lacquerSizeOf(
+      layered,
+      const Size.square(_stepMark),
+    ).shortestSide;
     final words = RawWidgetsLocalizations.of(context);
-    final now = math.min(currentStep, steps.length - 1);
+    final now = math.max(0, math.min(currentStep, steps.length - 1));
+    final said = steps.isEmpty ? null : lacquerWordsOf(steps[now]);
     return Semantics(
       container: true,
       label: steps.isEmpty
           ? null
-          : '${steps[now]}, ${words.positionLabel(now + 1, steps.length)}',
+          : said == null
+          ? words.positionLabel(now + 1, steps.length)
+          : '$said, ${words.positionLabel(now + 1, steps.length)}',
       child: ExcludeSemantics(
+        excluding: steps.isEmpty || said != null,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (final (i, name) in steps.indexed)
               Expanded(
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     SizedBox(
-                      height: _stepMark,
+                      height: mark,
                       child: CustomPaint(
                         painter: _StepLine(
                           into: i == 0
                               ? null
-                              : (i <= currentStep ? c.metal : c.line),
+                              : (i <= currentStep ? brass : c.line),
                           onward: i == steps.length - 1
                               ? null
-                              : (i < currentStep ? c.metal : c.line),
-                          gap: _stepMark / 2 + 4,
+                              : (i < currentStep ? brass : c.line),
+                          gap: mark / 2 + 4,
                           stroke: theme.stroke,
                           direction: Directionality.of(context),
                         ),
                         child: Center(
                           child: CustomPaint(
-                            size: const Size.square(_stepMark),
+                            size: Size.square(mark),
                             painter: _LozengePainter(
                               fill: i < currentStep
-                                  ? c.lacquer
+                                  ? layered.fill ?? c.lacquer
                                   : (i == currentStep ? c.surface : null),
-                              edge: i <= currentStep ? c.metal : c.lineStrong,
+                              edge: i <= currentStep ? brass : c.lineStrong,
                               stroke: i == currentStep ? 1.5 : theme.stroke,
                               inset: 1,
                             ),
                             child: SizedBox.square(
-                              dimension: _stepMark,
+                              dimension: mark,
                               child: Center(
                                 child: SizedBox.square(
-                                  dimension: _stepMark / 2,
+                                  dimension: mark / 2,
                                   child: FittedBox(
                                     fit: BoxFit.scaleDown,
                                     child: i < currentStep
-                                        ? Icon(
-                                            LucideIcons.check,
+                                        ? lacquerGlyph(
+                                            context,
+                                            RawGlyph.check,
                                             size: 14,
-                                            color: c.onLacquer,
+                                            color:
+                                                layered.iconColor ??
+                                                c.onLacquer,
                                           )
                                         : Text(
                                             words.formatDecimal(i + 1),
@@ -457,7 +542,8 @@ class LacquerStepProgress extends StatelessWidget {
                                             style: theme.textTheme.secondary
                                                 .copyWith(
                                                   color: i == currentStep
-                                                      ? c.accent
+                                                      ? layered.foreground ??
+                                                            c.accent
                                                       : c.inkMuted,
                                                   fontWeight: FontWeight.w500,
                                                 ),
@@ -472,17 +558,23 @@ class LacquerStepProgress extends StatelessWidget {
                     ),
                     const SizedBox(height: LacquerSpacing.small),
                     Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: LacquerSpacing.tight,
-                      ),
+                      padding:
+                          layered.padding(Directionality.of(context)) ??
+                          const EdgeInsets.symmetric(
+                            horizontal: LacquerSpacing.tight,
+                          ),
                       child: _StepName(
                         name: name,
-                        style: theme.textTheme.secondary.copyWith(
-                          color: i == currentStep ? c.ink : c.inkMuted,
-                          fontWeight: i == currentStep
-                              ? FontWeight.w500
-                              : FontWeight.w400,
-                        ),
+                        style: theme.textTheme.secondary
+                            .copyWith(
+                              color: i == currentStep
+                                  ? layered.foreground ?? c.ink
+                                  : c.inkMuted,
+                              fontWeight: i == currentStep
+                                  ? FontWeight.w500
+                                  : FontWeight.w400,
+                            )
+                            .merge(layered.textStyle),
                       ),
                     ),
                   ],
@@ -499,7 +591,10 @@ class LacquerStepProgress extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('steps', steps.length))
-      ..add(IntProperty('currentStep', currentStep));
+      ..add(IntProperty('currentStep', currentStep))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -555,7 +650,7 @@ class _StepLine extends CustomPainter {
 class _StepName extends StatelessWidget {
   const _StepName({required this.name, required this.style});
 
-  final String name;
+  final Widget name;
   final TextStyle style;
 
   @override
@@ -563,7 +658,7 @@ class _StepName extends StatelessWidget {
     builder: (context, box) {
       final scaler = MediaQuery.textScalerOf(context);
       var widest = 0.0;
-      for (final word in name.split(RegExp(r'\s+'))) {
+      for (final word in (lacquerWordsOf(name) ?? '').split(RegExp(r'\s+'))) {
         final painter = TextPainter(
           text: TextSpan(text: word, style: style),
           textDirection: Directionality.of(context),
@@ -576,13 +671,13 @@ class _StepName extends StatelessWidget {
       final size = style.fontSize ?? 14;
       final fits = widest <= box.maxWidth || widest == 0;
       final scaled = scaler.scale(size);
-      return Text(
-        name,
-        textAlign: TextAlign.center,
-        style: style,
-        textScaler: fits
-            ? scaler
-            : TextScaler.linear(scaled * box.maxWidth / widest / size),
+      return MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          textScaler: fits
+              ? scaler
+              : TextScaler.linear(scaled * box.maxWidth / widest / size),
+        ),
+        child: lacquerWords(name, textAlign: TextAlign.center, style: style),
       );
     },
   );
@@ -601,6 +696,7 @@ class LacquerPageDots extends StatelessWidget {
     required this.pageCount,
     required this.page,
     this.onPageChanged,
+    this.style,
   }) : assert(page >= 0 && page < pageCount);
 
   /// How many pages.
@@ -612,24 +708,37 @@ class LacquerPageDots extends StatelessWidget {
   /// A page chosen; null: the dots only show.
   final ValueChanged<int>? onPageChanged;
 
+  /// Overrides: `fill` the current page's lozenge, `edge` the others' outline.
+  ///
+  /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `edge`, `minimumSize`, `maximumSize` and `fixedSize`.
+  final LacquerStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
+    final layered = RawStyleOf([style], const {});
+    final mark = layered.fill ?? c.metal;
+    final outline = layered.edge ?? c.lineStrong;
     Widget dot(int i, Set<WidgetState> states) => LacquerSpringValue(
       value: i == page ? 1 : 0,
-      spring: LacquerMotion.toggle,
+      spring: LacquerMotion.of(context).toggleSpring,
       spatial: true,
       builder: (context, t, _) {
-        final side = 7 + 5 * t;
-        return SizedBox.square(
-          dimension: 20,
+        // A dot's slot: 20 square, or the style's size; the lozenge keeps
+        // its share of it.
+        final slot = lacquerSizeOf(layered, const Size.square(20));
+        final side = (7 + 5 * t) * slot.shortestSide / 20;
+        return SizedBox.fromSize(
+          size: slot,
           child: Center(
             child: CustomPaint(
               size: Size.square(side),
               painter: _LozengePainter(
-                fill: c.metal.withValues(alpha: t),
-                edge: Color.lerp(c.lineStrong, c.metal, t),
+                fill: mark.withValues(alpha: mark.a * t),
+                edge: Color.lerp(outline, mark, t),
                 stroke: theme.stroke,
                 ring: states.contains(WidgetState.focused) ? c.accent : null,
               ),
@@ -658,7 +767,7 @@ class LacquerPageDots extends StatelessWidget {
                     excludeSemantics: true,
                     // The platform's floor: a finger's 40, a pointer's 24.
                     builder: (context, states, _) =>
-                        TapTargetPadding(child: dot(i, states)),
+                        RawTapTargetPadding(child: dot(i, states)),
                   ),
         ],
       ),
@@ -670,7 +779,10 @@ class LacquerPageDots extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('pageCount', pageCount))
-      ..add(IntProperty('page', page));
+      ..add(IntProperty('page', page))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -680,8 +792,9 @@ class LacquerMenuBarMenu {
   /// A menu named [label] holding [items].
   const LacquerMenuBarMenu({required this.label, required this.items});
 
-  /// Its name on the bar.
-  final String label;
+  /// Its name on the bar: a [Text] is what a screen reader says and the
+  /// arrows' letters find; any other widget speaks for itself.
+  final Widget label;
 
   /// What it holds.
   final List<LacquerMenuItem> items;
@@ -699,15 +812,20 @@ class LacquerMenuBarMenu {
 /// LacquerMenuBar(
 ///   menus: [
 ///     LacquerMenuBarMenu(
-///       label: 'Book',
-///       items: [LacquerMenuItem(label: 'New book', onPressed: () {})],
+///       label: const Text('Book'),
+///       items: [LacquerMenuItem(label: const Text('New book'), onPressed: () {})],
 ///     ),
 ///   ],
 /// )
 /// ```
 class LacquerMenuBar extends StatelessWidget {
   /// A bar of [menus].
-  const LacquerMenuBar({super.key, required this.menus, this.semanticLabel});
+  const LacquerMenuBar({
+    super.key,
+    required this.menus,
+    this.semanticLabel,
+    this.style,
+  });
 
   /// The menus, in order.
   final List<LacquerMenuBarMenu> menus;
@@ -715,21 +833,36 @@ class LacquerMenuBar extends StatelessWidget {
   /// What a screen reader calls the bar.
   final String? semanticLabel;
 
+  /// Overrides, over [LacquerThemeData.menuStyle]: `fill`, `side`, `shape`,
+  /// `borderRadius` and `corners` the bar and each menu's panel, `shadows` the
+  /// panels' depth; `foreground` and `textStyle` the menus' names on the bar
+  /// and the rows' words; `iconColor`, `padding` and `minimumSize` the rows.
+  ///
+  /// Also `iconSize` its glyphs; `depth` its shadow (1 the design, 0 none); and
+  /// `fixedSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LacquerStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
+    final bar = RawStyleOf([style, theme.menuStyle], const {});
     const inset = 4.0;
     return RawMenuBar(
       semanticLabel: semanticLabel,
       menus: [
         for (final menu in menus)
           RawMenuEntry(
-            label: menu.label,
+            label: lacquerWordsOf(menu.label) ?? '',
+            data: menu,
             children: [
               for (final item in menu.items)
                 RawMenuEntry(
-                  label: item.label,
+                  label: lacquerWordsOf(item.label) ?? '',
                   onPressed: item.onPressed,
                   shortcut: item.shortcut,
                   isDestructiveAction: item.isDestructiveAction,
@@ -745,7 +878,7 @@ class LacquerMenuBar extends StatelessWidget {
         ),
         child: DecoratedBox(
           decoration: ShapeDecoration(
-            color: c.raised,
+            color: bar.fill ?? c.raised,
             shape: lacquerShape(
               theme,
               RawCorner.small,
@@ -753,6 +886,10 @@ class LacquerMenuBar extends StatelessWidget {
                 color: Color.lerp(c.line, c.metal, 0.45)!,
                 width: theme.stroke,
               ),
+              styleSide: bar.side,
+              corners: bar.corners,
+              shape: bar.shape,
+              borderRadius: bar.borderRadius,
             ),
           ),
           child: Padding(
@@ -769,9 +906,10 @@ class LacquerMenuBar extends StatelessWidget {
         if (level == RawMenuLevel.menu) {
           final item = entry.data as LacquerMenuItem?;
           return LacquerMenuRow(
-            label: entry.label,
+            label: item?.label ?? Text(entry.label),
+            style: style,
             enabled: entry.onPressed != null,
-            leading: item?.icon == null ? null : Icon(item!.icon),
+            leading: item?.icon,
             trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
             isDestructiveAction: entry.isDestructiveAction,
             lit:
@@ -783,9 +921,11 @@ class LacquerMenuBar extends StatelessWidget {
         return LacquerStateSprings(
           states: states,
           builder: (context, v, _) {
-            final ink = Color.lerp(c.ink, c.onLacquer, v.select)!;
+            final named = RawStyleOf([style, theme.menuStyle], states);
+            final ink =
+                named.foreground ?? Color.lerp(c.ink, c.onLacquer, v.select)!;
             return CustomPaint(
-              painter: PlatePainter(
+              painter: LacquerPlatePainter(
                 lacquerPlaque(
                   theme,
                   v,
@@ -801,12 +941,14 @@ class LacquerMenuBar extends StatelessWidget {
                 ),
                 child: Center(
                   widthFactor: 1,
-                  child: lacquerCaps(
-                    Text(
-                      entry.label,
-                      maxLines: 1,
-                      style: theme.textTheme.label.copyWith(color: ink),
-                    ),
+                  child: lacquerWords(
+                    (entry.data as LacquerMenuBarMenu?)?.label ??
+                        Text(entry.label),
+                    caps: true,
+                    maxLines: 1,
+                    style: theme.textTheme.label
+                        .copyWith(color: ink)
+                        .merge(named.textStyle),
                   ),
                 ),
               ),
@@ -822,6 +964,7 @@ class LacquerMenuBar extends StatelessWidget {
           child: IntrinsicWidth(
             child: LacquerMenuPanel(
               maxHeight: info.maxSize.height.clamp(120.0, 420.0),
+              style: style,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -837,7 +980,11 @@ class LacquerMenuBar extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(IterableProperty<LacquerMenuBarMenu>('menus', menus));
+    properties
+      ..add(IterableProperty<LacquerMenuBarMenu>('menus', menus))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -854,8 +1001,9 @@ class LacquerCommand {
     this.keywords = const [],
   });
 
-  /// Its name.
-  final String label;
+  /// Its name: a [Text]'s words are what typing finds it by and what a
+  /// screen reader says; any other widget is found by [keywords] alone.
+  final Widget label;
 
   /// What it does; null shows it off.
   final VoidCallback? onPressed;
@@ -864,7 +1012,7 @@ class LacquerCommand {
   final String? group;
 
   /// Its glyph.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Its keys, as the reader's keyboard writes them (⌘N).
   final String? shortcut;
@@ -878,12 +1026,13 @@ class LacquerCommand {
 
 /// A command palette: a search well over the commands it finds, grouped
 /// under brass capitals, on a lacquer panel. Up and Down walk the list;
-/// Enter runs the lit one. [showLacquerCommandPalette] opens it over the
-/// page.
+/// Enter runs the lit one. The lit command takes the brass lines; a row the
+/// pointer rests on takes the polish alone, so one row reads as the lit one.
+/// [showLacquerCommandPalette] opens it over the page.
 ///
 /// ```dart
 /// LacquerCommandPalette(
-///   commands: [LacquerCommand(label: 'New book', onPressed: () {})],
+///   commands: [LacquerCommand(label: const Text('New book'), onPressed: () {})],
 /// )
 /// ```
 class LacquerCommandPalette extends StatelessWidget {
@@ -893,8 +1042,9 @@ class LacquerCommandPalette extends StatelessWidget {
     required this.commands,
     this.onSelected,
     this.hintText,
-    this.emptyText,
+    this.empty,
     this.autofocus = false,
+    this.style,
   });
 
   /// The commands it searches.
@@ -906,22 +1056,38 @@ class LacquerCommandPalette extends StatelessWidget {
   /// What the empty well says; null: "Search".
   final String? hintText;
 
-  /// What it says when nothing matches; null: "No results".
-  final String? emptyText;
+  /// What it shows when nothing matches; null: "No results".
+  final Widget? empty;
 
   /// Whether the well takes the focus once built.
   final bool autofocus;
 
+  /// Overrides, over [LacquerThemeData.commandPaletteStyle] and then
+  /// [LacquerThemeData.menuStyle]: `fill`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `shadows` and `depth` its panel, `padding` the room in
+  /// it and `minimumSize`, `maximumSize` and `fixedSize` its size; for
+  /// each command at its states `foreground`, `iconColor`, `iconSize`,
+  /// `textStyle`, `padding` and `minimumSize`.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LacquerStyle? style;
+
+  LacquerStyle? _styleIn(BuildContext context) =>
+      lacquerStyleOver(style, LacquerTheme.of(context).commandPaletteStyle);
+
   RawCommandPalette _body(BuildContext context, ValueChanged<RawCommand>? run) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
+    final rowStyle = lacquerStyleOver(style, theme.commandPaletteStyle);
     final words = RawWidgetsLocalizations.of(context);
     final said = hintText ?? words.searchFieldLabel;
     return RawCommandPalette(
       commands: [
         for (final command in commands)
           RawCommand(
-            label: command.label,
+            label: lacquerWordsOf(command.label) ?? '',
             onPressed: command.onPressed,
             group: command.group,
             keywords: command.keywords,
@@ -939,7 +1105,12 @@ class LacquerCommandPalette extends StatelessWidget {
         child: LacquerEntryWell(
           controller: field.controller,
           focusNode: field.focusNode,
-          leading: Icon(LucideIcons.search, size: 18, color: c.inkMuted),
+          leading: lacquerGlyph(
+            context,
+            RawGlyph.search,
+            size: 18,
+            color: c.inkMuted,
+          ),
           hintText: said,
           semanticLabel: said,
           // Enter runs the lit command and the well keeps the focus.
@@ -950,14 +1121,16 @@ class LacquerCommandPalette extends StatelessWidget {
         final given = command.data! as LacquerCommand;
         return LacquerMenuRow(
           label: given.label,
+          style: rowStyle,
           enabled: command.enabled,
-          leading: given.icon == null ? null : Icon(given.icon),
+          leading: given.icon,
           trailing: given.shortcut == null ? null : Text(given.shortcut!),
-          // The lit command: the focus stays in the well.
+          // The lit command is the keys' (the focus stays in the well); the
+          // pointer's row is only hovered, so two rows never read as lit.
           lit:
               states.contains(WidgetState.focused) ||
-              states.contains(WidgetState.hovered) ||
               states.contains(WidgetState.pressed),
+          hovered: states.contains(WidgetState.hovered),
         );
       },
       groupBuilder: (context, group) => Padding(
@@ -976,8 +1149,8 @@ class LacquerCommandPalette extends StatelessWidget {
       ),
       emptyBuilder: (context) => Padding(
         padding: const EdgeInsets.all(LacquerSpacing.medium),
-        child: Text(
-          emptyText ?? words.noResultsLabel,
+        child: lacquerWords(
+          empty ?? Text(words.noResultsLabel),
           style: theme.textTheme.secondary.copyWith(color: c.inkMuted),
         ),
       ),
@@ -994,31 +1167,53 @@ class LacquerCommandPalette extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => _palettePanel(
-    _body(
-      context,
-      onSelected == null ? null : (c) => onSelected!(c.data! as LacquerCommand),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final panelStyle = lacquerStyleOver(
+      style,
+      LacquerTheme.of(context).commandPaletteStyle,
+    );
+    return _palettePanel(
+      _body(
+        context,
+        onSelected == null
+            ? null
+            : (c) => onSelected!(c.data! as LacquerCommand),
+      ),
+      panelStyle,
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('commands', commands.length))
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
-Widget _palettePanel(Widget child) => ConstrainedBox(
-  constraints: const BoxConstraints(maxWidth: 560),
-  child: LacquerMenuPanel(
-    child: Padding(
-      padding: const EdgeInsets.all(LacquerSpacing.tight),
-      child: child,
+// The palette's panel: 560 wide at most, or as the style sizes it; its
+// room round the field and the commands the style's padding.
+Widget _palettePanel(Widget child, LacquerStyle? style) {
+  final look = RawStyleOf([style], const {});
+  return ConstrainedBox(
+    constraints: lacquerConstraints(look, maxWidth: 560),
+    child: LacquerMenuPanel(
+      style: style,
+      child: Builder(
+        builder: (context) => Padding(
+          padding:
+              look.padding(Directionality.of(context)) ??
+              const EdgeInsets.all(LacquerSpacing.tight),
+          child: child,
+        ),
+      ),
     ),
-  ),
-);
+  );
+}
 
 /// Opens a [LacquerCommandPalette] of [commands] over the page, the page
 /// dimmed under it; a command chosen closes it and runs.
@@ -1026,28 +1221,35 @@ Widget _palettePanel(Widget child) => ConstrainedBox(
 /// ```dart
 /// showLacquerCommandPalette(
 ///   context,
-///   commands: [LacquerCommand(label: 'New book', onPressed: () {})],
+///   commands: [LacquerCommand(label: const Text('New book'), onPressed: () {})],
 /// );
 /// ```
+///
+/// [style] reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
 Future<void> showLacquerCommandPalette(
   BuildContext context, {
   required List<LacquerCommand> commands,
   String? hintText,
+  LacquerStyle? style,
 }) {
   final theme = LacquerTheme.of(context);
+  final palette = LacquerCommandPalette(
+    commands: commands,
+    hintText: hintText,
+    autofocus: true,
+    style: style,
+  );
   return showRawCommandPalette(
     context: context,
     barrierColor: theme.colors.scrim,
-    palette: (run) => LacquerCommandPalette(
-      commands: commands,
-      hintText: hintText,
-      autofocus: true,
-    )._body(context, run),
-    surfaceBuilder: (context, palette) => LacquerTheme(
+    palette: (run) => palette._body(context, run),
+    surfaceBuilder: (context, body) => LacquerTheme(
       data: theme,
       child: Padding(
         padding: const EdgeInsets.all(LacquerSpacing.regular),
-        child: _palettePanel(palette),
+        child: _palettePanel(body, palette._styleIn(context)),
       ),
     ),
   );

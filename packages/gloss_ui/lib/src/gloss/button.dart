@@ -7,9 +7,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'fonts.dart';
-import 'internal/corners.dart';
-import 'internal/key_paint.dart';
+import 'parts/corners.dart';
+import 'parts/key_paint.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -21,12 +20,15 @@ import 'theme.dart';
 /// A null [onPressed] turns it off: the key flattens and its words grey.
 ///
 /// ```dart
-/// GlossButton.filled('Plan the week', onPressed: () {})
+/// GlossButton.filled(child: Text('Plan the week'), onPressed: () {})
 /// ```
 class GlossButton extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A pearl key: any action that is not the screen's one.
-  const GlossButton(
-    this.label, {
+  const GlossButton({
+    required this.child,
     super.key,
     required this.onPressed,
     this.icon,
@@ -39,8 +41,8 @@ class GlossButton extends StatelessWidget {
 
   /// The jade gel key: the one action a screen is for. With
   /// [isDestructiveAction] it is moulded in ruby, for a dialog's confirm.
-  const GlossButton.filled(
-    this.label, {
+  const GlossButton.filled({
+    required this.child,
     super.key,
     required this.onPressed,
     this.icon,
@@ -54,8 +56,8 @@ class GlossButton extends StatelessWidget {
   /// Letterpressed words with no key: the least action, a link-like one,
   /// and a destructive one where it lives. Its words stand on the keyline;
   /// its tap target reaches round them.
-  const GlossButton.text(
-    this.label, {
+  const GlossButton.text({
+    required this.child,
     super.key,
     required this.onPressed,
     this.icon,
@@ -66,8 +68,8 @@ class GlossButton extends StatelessWidget {
     this.onLongPress,
   }) : _kind = GlossKeyKind.text;
 
-  /// The words on the key.
-  final String label;
+  /// The content on the key.
+  final Widget child;
 
   /// Called on a press; null turns the key off.
   final VoidCallback? onPressed;
@@ -83,6 +85,11 @@ class GlossButton extends StatelessWidget {
   final bool isDestructiveAction;
 
   /// This key's own style, over [GlossThemeData]'s part theme for its kind.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `depth`, `shadows`,
+  /// `tapTargetSize` and `motion`.
   final GlossStyle? style;
 
   /// {@macro design.focusNode}
@@ -111,10 +118,13 @@ class GlossButton extends StatelessWidget {
         context,
         states,
         kind: _kind,
-        label: label,
+        label: child,
         icon: icon,
         destructive: isDestructiveAction,
         style: style,
+        partStyle: _kind == GlossKeyKind.gel
+            ? theme.filledButtonStyle
+            : theme.buttonStyle,
       ),
     );
   }
@@ -141,13 +151,15 @@ class GlossButton extends StatelessWidget {
         final padding =
             layered.padding(Directionality.of(context)) ?? EdgeInsets.zero;
         final large = MediaQuery.textScalerOf(context).scale(10) >= 15;
-        return TapTargetPadding(
+        return RawTapTargetPadding(
+          minSize: glossHitSize(context, layered),
           child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: layered.minimumSize?.height ?? theme.controlHeight,
-              minWidth: layered.minimumSize?.width ?? 0,
+            constraints: glossConstraints(
+              layered,
+              minimum: Size(0, theme.controlHeight),
             ),
             child: _Pressed(
+              motion: layered.motion,
               pressed: pressed,
               builder: (depth) => GlossGlazeHighlight(
                 focused: focused,
@@ -193,9 +205,9 @@ class GlossButton extends StatelessWidget {
                                 ),
                               ),
                             ).merge(layered.textStyle),
-                            child: RawCapCenter(
-                              capHeightFactor: glossCapHeightFactor,
-                              child: Text(label),
+                            child: RawLabel(
+                              capHeightFactor: theme.typeface.capHeight,
+                              child: child,
                             ),
                           ),
                         ),
@@ -215,7 +227,7 @@ class GlossButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('child', child))
       ..add(EnumProperty<GlossKeyKind>('kind', _kind))
       ..add(
         FlagProperty('enabled', value: onPressed != null, ifFalse: 'disabled'),
@@ -236,7 +248,13 @@ class GlossButton extends StatelessWidget {
 /// A 0 to 1 press depth on Gloss's press spring, for a part that draws its
 /// own press (letterpressed words, a row).
 class _Pressed extends StatefulWidget {
-  const _Pressed({required this.pressed, required this.builder});
+  const _Pressed({
+    required this.pressed,
+    required this.motion,
+    required this.builder,
+  });
+
+  final RawMotion? motion;
 
   final bool pressed;
   final Widget Function(double depth) builder;
@@ -256,14 +274,10 @@ class _PressedState extends State<_Pressed>
   void didUpdateWidget(_Pressed old) {
     super.didUpdateWidget(old);
     if (old.pressed != widget.pressed) {
-      if (RawMotionPolicy.of(context).reduceMotion) {
-        _depth.value = widget.pressed ? 1 : 0;
-        return;
-      }
-      _depth.springTo(
+      (widget.motion ?? GlossTheme.of(context).motion.colour).drive(
+        _depth,
         widget.pressed ? 1 : 0,
-        RawMotionPolicy.of(context)
-            .spatial(dampingRatio: 1, stiffness: GlossMotion.pressStiffness),
+        mode: RawMotionPolicy.of(context).mode,
       );
     }
   }
@@ -292,6 +306,9 @@ enum _IconButtonKind { pearl, gel, plain }
 /// GlossIconButton(onPressed: () {}, icon: const Icon(LucideIcons.heart), tooltip: 'Save')
 /// ```
 class GlossIconButton extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A pearl bead.
   const GlossIconButton({
     super.key,
@@ -342,6 +359,10 @@ class GlossIconButton extends StatelessWidget {
   final bool? isSelected;
 
   /// This bead's own style, over [GlossThemeData.iconButtonStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `iconSize`, `depth`, `shadows`, `tapTargetSize` and `motion`.
   final GlossStyle? style;
 
   /// {@macro design.focusNode}
@@ -371,7 +392,10 @@ class GlossIconButton extends StatelessWidget {
         final pressed = states.contains(WidgetState.pressed);
         final on = isSelected ?? false;
         final focus = glossGlazeOf(c, states);
-        final side = layered.minimumSize?.height ?? theme.controlHeight - 8;
+        final size = glossBodySize(
+          layered,
+          Size.square(theme.controlHeight - 8),
+        );
         final glyph = layered.iconSize ?? 20;
         if (_kind == _IconButtonKind.plain) {
           final colour =
@@ -381,10 +405,12 @@ class GlossIconButton extends StatelessWidget {
                   : on
                   ? c.jadeInk
                   : c.ink);
-          return TapTargetPadding(
-            child: SizedBox.square(
-              dimension: side,
+          return RawTapTargetPadding(
+            minSize: glossHitSize(context, layered),
+            child: SizedBox.fromSize(
+              size: size,
               child: _Pressed(
+                motion: layered.motion,
                 pressed: pressed,
                 builder: (depth) => GlossGlazeHighlight(
                   focused: states.contains(WidgetState.focused),
@@ -436,6 +462,10 @@ class GlossIconButton extends StatelessWidget {
         }
         if (layered.fill != null) face = face.glazed(layered.fill!);
         face = face.copyWith(
+          side: layered.side,
+          shape: glossMould(layered, theme),
+          depth: layered.depth,
+          shadows: layered.shadows,
           foreground: layered.foreground,
           focus: focus,
           // An app's corners for the bead, else its circle.
@@ -446,14 +476,16 @@ class GlossIconButton extends StatelessWidget {
             Directionality.of(context),
           ),
         );
-        return TapTargetPadding(
-          child: SizedBox.square(
-            dimension: side,
+        return RawTapTargetPadding(
+          minSize: glossHitSize(context, layered),
+          child: SizedBox.fromSize(
+            size: size,
             child: AnimatedGlossSurface(
+              motion: layered.motion,
               face: face,
               child: Center(
                 child: IconTheme.merge(
-                  data: IconThemeData(size: glyph),
+                  data: IconThemeData(size: glyph, color: layered.iconColor),
                   child: icon,
                 ),
               ),

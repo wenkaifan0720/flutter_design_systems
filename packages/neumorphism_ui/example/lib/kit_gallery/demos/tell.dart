@@ -1,7 +1,6 @@
 /// States a page can communicate.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import '../kit.dart';
@@ -18,17 +17,22 @@ Widget kitTellDemo(Brightness brightness) => kitScreen(
     kitSection('Counts', children: [kitSpecimenBadge()]),
   ],
 );
-Widget kitSpecimenNotice() => const NeumorphicColumn(
-  gap: 12,
+Widget kitSpecimenNotice() => const Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  mainAxisSize: MainAxisSize.min,
+  spacing: 12,
   children: [
-    NeumorphicBanner('Your changes are private.'),
-    NeumorphicBanner('Your settings are saved.', tone: NeumorphicTone.success),
+    NeumorphicBanner(message: Text('Your changes are private.')),
     NeumorphicBanner(
-      'Your plan renews tomorrow.',
+      message: Text('Your settings are saved.'),
+      tone: NeumorphicTone.success,
+    ),
+    NeumorphicBanner(
+      message: Text('Your plan renews tomorrow.'),
       tone: NeumorphicTone.warning,
     ),
     NeumorphicBanner(
-      'We could not save this change.',
+      message: Text('We could not save this change.'),
       tone: NeumorphicTone.danger,
     ),
   ],
@@ -45,25 +49,29 @@ Widget kitSpecimenCircularProgressIndicator() => const Wrap(
     ),
   ],
 );
-Widget kitSpecimenLinearProgressIndicator() => const NeumorphicColumn(
-  gap: 18,
+Widget kitSpecimenLinearProgressIndicator() => const Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  mainAxisSize: MainAxisSize.min,
+  spacing: 18,
   children: [
     NeumorphicLinearProgressIndicator(
       value: .4,
-      label: 'Uploading',
-      note: '4 of 10 files',
+      label: Text('Uploading'),
+      note: Text('4 of 10 files'),
     ),
-    NeumorphicLinearProgressIndicator(label: 'Connecting'),
+    NeumorphicLinearProgressIndicator(label: Text('Connecting')),
   ],
 );
-Widget kitSpecimenSkeleton() => const NeumorphicColumn(
-  gap: 18,
+Widget kitSpecimenSkeleton() => const Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  mainAxisSize: MainAxisSize.min,
+  spacing: 18,
   children: [NeumorphicSkeleton.row(), NeumorphicSkeleton.lines(3)],
 );
 Widget kitSpecimenSuccessState() => NeumorphicSuccessState(
-  title: 'All set',
-  message: 'Your changes are saved.',
-  action: NeumorphicButton('Continue', onPressed: () {}),
+  title: Text('All set'),
+  message: Text('Your changes are saved.'),
+  action: NeumorphicButton(onPressed: () {}, child: Text('Continue')),
 );
 Widget kitSpecimenBadge() => const Wrap(
   spacing: 20,

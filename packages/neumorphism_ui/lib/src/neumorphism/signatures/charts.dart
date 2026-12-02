@@ -7,13 +7,18 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../frames.dart';
-import '../internal/geometry.dart';
+import '../helpers/geometry.dart';
 import '../heads.dart';
-import '../layout.dart';
+import '../helpers/part_layout.dart';
 import '../localizations.dart';
 import '../ornaments.dart';
 import '../rows.dart';
 import '../theme.dart';
+import '../component_themes.dart';
+import '../styled.dart';
+import '../helpers/corners.dart';
+import '../helpers/moulded.dart';
+import '../helpers/relief.dart';
 
 /// How a key's swatch is drawn.
 /// The visual key used by a chart legend.
@@ -50,7 +55,7 @@ class NeumorphicLegendItem {
 /// ```
 class NeumorphicLegend extends StatelessWidget {
   /// Creates a [NeumorphicLegend].
-  const NeumorphicLegend(this.items, {super.key, this.note});
+  const NeumorphicLegend(this.items, {super.key, this.style, this.note});
 
   /// The legend entries, in display order.
   final List<NeumorphicLegendItem> items;
@@ -58,10 +63,26 @@ class NeumorphicLegend extends StatelessWidget {
   /// Words with no swatch that say what the key is of ('Today'), at its head in bold. At its end, in the items' own
   /// style, it would read as a series that had lost its swatch.
   final String? note;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.chartStyle].
+  ///
+  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
+    final look = neumorphicStyleOf([
+      style,
+      t.chartStyle,
+    ], NeumorphicStatesScope.of(context));
+    final swatch = neumorphicSizeOf(look, const Size.square(10));
+    final shaped =
+        look.shape != null ||
+        look.corners != null ||
+        look.borderRadius != null ||
+        look.side != null;
     return Wrap(
       spacing: 18,
       runSpacing: 6,
@@ -69,7 +90,10 @@ class NeumorphicLegend extends StatelessWidget {
         if (note != null)
           Text(
             note!,
-            style: t.textTheme.micro.copyWith(fontWeight: FontWeight.w700),
+            style: t.textTheme.micro
+                .copyWith(fontWeight: FontWeight.w700)
+                .merge(look.textStyle)
+                .copyWith(color: look.foreground),
           ),
         for (final k in items)
           Row(
@@ -84,17 +108,36 @@ class NeumorphicLegend extends StatelessWidget {
                 )
               else
                 Container(
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: k.kind == NeumorphicLegendSwatch.live
-                        ? c.pigment
-                        : c.inkSecondary,
-                    shape: BoxShape.circle,
-                  ),
+                  width: swatch.width,
+                  height: swatch.height,
+                  // A style's shape and side cut the swatch; else the look's dot.
+                  decoration: shaped
+                      ? ShapeDecoration(
+                          color: k.kind == NeumorphicLegendSwatch.live
+                              ? c.pigment
+                              : c.inkSecondary,
+                          shape: neumorphicCut(
+                            context,
+                            look,
+                            const CircleBorder(),
+                          ).copyWith(side: look.side),
+                        )
+                      : BoxDecoration(
+                          color: k.kind == NeumorphicLegendSwatch.live
+                              ? c.pigment
+                              : c.inkSecondary,
+                          shape: BoxShape.circle,
+                        ),
                 ),
               const SizedBox(width: 8),
-              Flexible(child: Text(k.label, style: t.textTheme.micro)),
+              Flexible(
+                child: Text(
+                  k.label,
+                  style: t.textTheme.micro
+                      .merge(look.textStyle)
+                      .copyWith(color: look.foreground),
+                ),
+              ),
             ],
           ),
       ],
@@ -104,6 +147,9 @@ class NeumorphicLegend extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<NeumorphicLegendItem>('items', items))
       ..add(StringProperty('note', note, defaultValue: null));
@@ -136,15 +182,19 @@ class _LineSwatch extends CustomPainter {
 Color _barInk(NeumorphicColors c) => Color.lerp(c.barStart, c.barEnd, .5)!;
 
 class _Xaxis extends StatelessWidget {
-  const _Xaxis({required this.labels, this.now});
+  const _Xaxis({required this.labels, this.now, this.words, this.ink});
 
   /// Where to put each word, 0 to 1 across.
   final Map<double, String> labels;
   final (double, String)? now;
+
+  /// The chart's style's type and ink for the words; null: the look's.
+  final TextStyle? words;
+  final Color? ink;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
-    final style = t.textTheme.micro.tabular;
+    final style = t.textTheme.micro.tabular.merge(words).copyWith(color: ink);
     final nowStyle = style.copyWith(
       color: t.colors.pigmentInk,
       fontWeight: FontWeight.w800,
@@ -325,6 +375,7 @@ class NeumorphicTwoWayBars extends StatelessWidget {
   /// Creates a [NeumorphicTwoWayBars].
   const NeumorphicTwoWayBars({
     super.key,
+    this.style,
     required this.above,
     this.below = const {},
     this.slots = 24,
@@ -359,11 +410,18 @@ class NeumorphicTwoWayBars extends StatelessWidget {
 
   /// The legend entries for the plotted series.
   final List<NeumorphicLegendItem> keys;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.chartStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     if (above.isEmpty && below.isEmpty) {
       return NeumorphicEmptyState(
-        title: NeumorphicLocalizations.of(context).nothingToShow,
+        title: Text(NeumorphicLocalizations.of(context).nothingToShow),
       );
     }
     final t = NeumorphicTheme.of(context);
@@ -371,87 +429,102 @@ class NeumorphicTwoWayBars extends StatelessWidget {
     final count = slots > 0 ? slots : 1;
     final top = above.isEmpty ? 0 : above.indexOf(above.reduce(math.max));
     final topValue = above.fold<double>(0, math.max);
-    return NeumorphicFill(
-      maxWidth: 760,
-      alignment: AlignmentDirectional.topStart,
-      child: NeumorphicColumn(
-        children: [
-          NeumorphicWell(
-            padding: const EdgeInsets.fromLTRB(14, 34, 14, 14),
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final w = box.maxWidth;
-                final h = w * 156 / 480;
-                final unit = w / count;
-                final kUnit = math.min(
-                  topValue > 0 ? 104.5 / topValue : 55.0,
-                  below.isEmpty
-                      ? 55.0
-                      : 38 / below.values.reduce(math.max).clamp(.001, 1e9),
-                );
-                final peakY = (112 - topValue * kUnit) * h / 156;
-                return SizedBox.fromSize(
-                  size: Size(w, h),
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned.fill(
-                        child: CustomPaint(
-                          painter: _TwoWayPainter(
-                            c,
-                            NeumorphicFlatScope.of(context),
-                            above,
-                            below,
-                            count,
-                            now,
-                            round: true,
-                            rtl:
-                                Directionality.of(context) == TextDirection.rtl,
+    final look = neumorphicStyleOf([
+      style,
+      t.chartStyle,
+    ], NeumorphicStatesScope.of(context));
+    // The chart's well takes the style's face (fill, rim, corners, room, relief); the chart keeps its sizes and words.
+    final well = neumorphicFaceStyle([style, t.chartStyle]);
+    return neumorphicSized(
+      look,
+      NeumorphicFill(
+        maxWidth: neumorphicMostWidth(look, 760),
+        alignment: AlignmentDirectional.topStart,
+        child: NeumorphicColumn(
+          children: [
+            NeumorphicWell(
+              style: well,
+              padding: const EdgeInsets.fromLTRB(14, 34, 14, 14),
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final w = box.maxWidth;
+                  final h = w * 156 / 480;
+                  final unit = w / count;
+                  final kUnit = math.min(
+                    topValue > 0 ? 104.5 / topValue : 55.0,
+                    below.isEmpty
+                        ? 55.0
+                        : 38 / below.values.reduce(math.max).clamp(.001, 1e9),
+                  );
+                  final peakY = (112 - topValue * kUnit) * h / 156;
+                  return SizedBox.fromSize(
+                    size: Size(w, h),
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned.fill(
+                          child: CustomPaint(
+                            painter: _TwoWayPainter(
+                              c,
+                              NeumorphicFlatScope.of(context),
+                              above,
+                              below,
+                              count,
+                              now,
+                              round: true,
+                              rtl:
+                                  Directionality.of(context) ==
+                                  TextDirection.rtl,
+                            ),
                           ),
                         ),
-                      ),
-                      if (peak != null)
-                        // Its foot 5 over the bar, so it grows upward with the text: held by its top at 18 over,
-                        // at twice the text it sank into the bar.
-                        PositionedDirectional(
-                          start: (top + .5) * unit - 30,
-                          width: 60,
-                          bottom: h - peakY + 5,
-                          child: Text(
-                            peak!,
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            style: t.textTheme.micro
-                                .copyWith(
-                                  color: c.ink,
-                                  fontWeight: FontWeight.w700,
-                                )
-                                .tabular,
+                        if (peak != null)
+                          // Its foot 5 over the bar, so it grows upward with the text: held by its top at 18 over,
+                          // at twice the text it sank into the bar.
+                          PositionedDirectional(
+                            start: (top + .5) * unit - 30,
+                            width: 60,
+                            bottom: h - peakY + 5,
+                            child: Text(
+                              peak!,
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              style: t.textTheme.micro
+                                  .copyWith(
+                                    color: c.ink,
+                                    fontWeight: FontWeight.w700,
+                                  )
+                                  .tabular
+                                  .merge(look.textStyle)
+                                  .copyWith(color: look.foreground),
+                            ),
                           ),
-                        ),
-                    ],
-                  ),
-                );
-              },
+                      ],
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: _Xaxis(
-              labels: {
-                for (final e in labels.entries) (e.key + .5) / count: e.value,
-              },
-              now: now == null || nowLabel == null
-                  ? null
-                  : (now! / count, nowLabel!),
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: _Xaxis(
+                words: look.textStyle,
+                ink: look.foreground,
+                labels: {
+                  for (final e in labels.entries) (e.key + .5) / count: e.value,
+                },
+                now: now == null || nowLabel == null
+                    ? null
+                    : (now! / count, nowLabel!),
+              ),
             ),
-          ),
-          if (keys.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            NeumorphicLegend(keys),
+            if (keys.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              NeumorphicLegend(keys, style: style),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -459,6 +532,9 @@ class NeumorphicTwoWayBars extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<double>('above', above))
       ..add(
@@ -607,6 +683,7 @@ class NeumorphicColumnBars extends StatelessWidget {
   /// Creates a [NeumorphicColumnBars].
   const NeumorphicColumnBars({
     super.key,
+    this.style,
     required this.values,
     this.labels = const [],
     this.now,
@@ -636,11 +713,18 @@ class NeumorphicColumnBars extends StatelessWidget {
 
   /// A gridline's label; null writes the number in the locale's digits.
   final String Function(double value)? format;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.chartStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final words = NeumorphicLocalizations.of(context);
     if (values.isEmpty) {
-      return NeumorphicEmptyState(title: words.nothingToShow);
+      return NeumorphicEmptyState(title: Text(words.nothingToShow));
     }
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
@@ -665,7 +749,15 @@ class NeumorphicColumnBars extends StatelessWidget {
     String fmt(double v) =>
         format?.call(v) ??
         words.formatNumber(v, maximumFractionDigits: decimals);
-    final tickStyle = t.textTheme.micro.tabular;
+    final look = neumorphicStyleOf([
+      style,
+      t.chartStyle,
+    ], NeumorphicStatesScope.of(context));
+    // The chart's well takes the style's face (fill, rim, corners, room, relief); the chart keeps its sizes and words.
+    final well = neumorphicFaceStyle([style, t.chartStyle]);
+    final tickStyle = t.textTheme.micro.tabular
+        .merge(look.textStyle)
+        .copyWith(color: look.foreground);
     final scaler = MediaQuery.textScalerOf(context);
     var gutter = 0.0, tickHeight = 0.0;
     for (final v in ticks) {
@@ -682,127 +774,135 @@ class NeumorphicColumnBars extends StatelessWidget {
     const gap = 8.0;
     final shown = now != null && now! >= 0 && now! < values.length;
     // As wide as the kit's other charts (680): at 520 its well stopped short of theirs, a ragged edge down the column.
-    return NeumorphicFill(
-      maxWidth: 680,
-      alignment: AlignmentDirectional.topStart,
-      child: NeumorphicColumn(
-        children: [
-          NeumorphicGrow(
-            child: NeumorphicWell(
-              // The top label stands centred on its gridline: half a line of room over the plot.
-              padding: EdgeInsets.fromLTRB(
-                8,
-                math.max(12, tickHeight / 2 + 4),
-                8,
-                // The zero's label stands half under the base: room for it, as above the top tick.
-                math.max(10, tickHeight / 2 + 4),
-              ),
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                // The week reads in the page's direction: right to left, its first day and the scale stand at the right,
-                // as the days under it and the page's own drawings do.
-                child: LayoutBuilder(
-                  builder: (context, box) {
-                    final width = math.max(0.0, box.maxWidth - gutter - gap);
-                    final height = width * 150 / 280;
-                    double y(double v) =>
-                        (_columnBase -
-                            (high <= 0 ? 0 : v / high) *
-                                (_columnBase - _columnTop)) *
-                        height /
-                        150;
-                    return SizedBox(
-                      height: height,
-                      child: Row(
-                        children: [
-                          neumorphicOwnSize(
-                            width: gutter,
-                            height: height,
-                            child: Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                for (final v in ticks)
-                                  PositionedDirectional(
-                                    end: 0,
-                                    top: y(v) - tickHeight / 2,
-                                    child: Text(fmt(v), style: tickStyle),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: gap),
-                          neumorphicOwnSize(
-                            width: width,
-                            height: height,
-                            child: CustomPaint(
-                              painter: _ColumnPainter(
-                                c,
-                                values,
-                                now,
-                                forecast,
-                                high: high,
-                                ticks: ticks,
-                                flat: NeumorphicFlatScope.of(context),
-                                round: true,
-                                rtl:
-                                    Directionality.of(context) ==
-                                    TextDirection.rtl,
+    return neumorphicSized(
+      look,
+      NeumorphicFill(
+        maxWidth: neumorphicMostWidth(look, 680),
+        alignment: AlignmentDirectional.topStart,
+        child: NeumorphicColumn(
+          children: [
+            NeumorphicGrow(
+              child: NeumorphicWell(
+                style: well,
+                // The top label stands centred on its gridline: half a line of room over the plot.
+                padding: EdgeInsets.fromLTRB(
+                  8,
+                  math.max(12, tickHeight / 2 + 4),
+                  8,
+                  // The zero's label stands half under the base: room for it, as above the top tick.
+                  math.max(10, tickHeight / 2 + 4),
+                ),
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  // The week reads in the page's direction: right to left, its first day and the scale stand at the right,
+                  // as the days under it and the page's own drawings do.
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      final width = math.max(0.0, box.maxWidth - gutter - gap);
+                      final height = width * 150 / 280;
+                      double y(double v) =>
+                          (_columnBase -
+                              (high <= 0 ? 0 : v / high) *
+                                  (_columnBase - _columnTop)) *
+                          height /
+                          150;
+                      return SizedBox(
+                        height: height,
+                        child: Row(
+                          children: [
+                            neumorphicOwnSize(
+                              width: gutter,
+                              height: height,
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  for (final v in ticks)
+                                    PositionedDirectional(
+                                      end: 0,
+                                      top: y(v) - tickHeight / 2,
+                                      child: Text(fmt(v), style: tickStyle),
+                                    ),
+                                ],
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-          ),
-          if (labels.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            Padding(
-              // Under the plot: past the well's padding, the gutter and its gap.
-              padding: EdgeInsetsDirectional.only(
-                start: 8 + gutter + gap,
-                end: 8,
-              ),
-              child: Row(
-                children: [
-                  for (var i = 0; i < labels.length; i++)
-                    Expanded(
-                      child: Text(
-                        labels[i],
-                        textAlign: TextAlign.center,
-                        style: i == now
-                            ? t.textTheme.micro.copyWith(
-                                color: c.pigmentInk,
-                                fontWeight: FontWeight.w800,
-                              )
-                            : t.textTheme.micro,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-          // The key: what the pigment column is, and its dashed cap. On the chart's edge, as every chart's key stands,
-          // a line under the days: past the gutter it would stand 34 in, pressed to the days' labels.
-          if (shown)
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: NeumorphicLegend([
-                NeumorphicLegendItem(
-                  nowLabel ?? words.now,
-                  kind: NeumorphicLegendSwatch.live,
-                ),
-                if (forecast != null && forecast! > values[now!])
-                  NeumorphicLegendItem(
-                    forecastLabel ?? words.forecast,
-                    kind: NeumorphicLegendSwatch.line,
+                            const SizedBox(width: gap),
+                            neumorphicOwnSize(
+                              width: width,
+                              height: height,
+                              child: CustomPaint(
+                                painter: _ColumnPainter(
+                                  c,
+                                  values,
+                                  now,
+                                  forecast,
+                                  high: high,
+                                  ticks: ticks,
+                                  flat: NeumorphicFlatScope.of(context),
+                                  round: true,
+                                  rtl:
+                                      Directionality.of(context) ==
+                                      TextDirection.rtl,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
                   ),
-              ]),
+                ),
+              ),
             ),
-        ],
+            if (labels.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Padding(
+                // Under the plot: past the well's padding, the gutter and its gap.
+                padding: EdgeInsetsDirectional.only(
+                  start: 8 + gutter + gap,
+                  end: 8,
+                ),
+                child: Row(
+                  children: [
+                    for (var i = 0; i < labels.length; i++)
+                      Expanded(
+                        child: Text(
+                          labels[i],
+                          textAlign: TextAlign.center,
+                          style: i == now
+                              ? t.textTheme.micro
+                                    .merge(look.textStyle)
+                                    .copyWith(
+                                      color: c.pigmentInk,
+                                      fontWeight: FontWeight.w800,
+                                    )
+                              : t.textTheme.micro
+                                    .merge(look.textStyle)
+                                    .copyWith(color: look.foreground),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+            // The key: what the pigment column is, and its dashed cap. On the chart's edge, as every chart's key stands,
+            // a line under the days: past the gutter it would stand 34 in, pressed to the days' labels.
+            if (shown)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: NeumorphicLegend(style: style, [
+                  NeumorphicLegendItem(
+                    nowLabel ?? words.now,
+                    kind: NeumorphicLegendSwatch.live,
+                  ),
+                  if (forecast != null && forecast! > values[now!])
+                    NeumorphicLegendItem(
+                      forecastLabel ?? words.forecast,
+                      kind: NeumorphicLegendSwatch.line,
+                    ),
+                ]),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -810,6 +910,9 @@ class NeumorphicColumnBars extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<double>('values', values))
       ..add(
@@ -962,6 +1065,7 @@ class NeumorphicStepLine extends StatelessWidget {
   /// Creates a [NeumorphicStepLine].
   const NeumorphicStepLine({
     super.key,
+    this.style,
     required this.readings,
     this.steps = const [],
     this.now,
@@ -1012,84 +1116,106 @@ class NeumorphicStepLine extends StatelessWidget {
 
   /// Supporting text displayed with the primary content.
   final String? note;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.chartStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     if (readings.isEmpty && steps.isEmpty) {
       return NeumorphicEmptyState(
-        title: NeumorphicLocalizations.of(context).nothingToShow,
+        title: Text(NeumorphicLocalizations.of(context).nothingToShow),
       );
     }
     final t = NeumorphicTheme.of(context);
-    final style = t.textTheme.micro.tabular;
+    final look = neumorphicStyleOf([
+      style,
+      t.chartStyle,
+    ], NeumorphicStatesScope.of(context));
+    // The chart's well takes the style's face (fill, rim, corners, room, relief); the chart keeps its sizes and words.
+    final well = neumorphicFaceStyle([style, t.chartStyle]);
+    final tick = t.textTheme.micro.tabular
+        .merge(look.textStyle)
+        .copyWith(color: look.foreground);
     final span = xMax > xMin ? xMax - xMin : 1;
     final ySpan = yMax > yMin ? yMax - yMin : 1;
-    return NeumorphicFill(
-      maxWidth: 680,
-      alignment: AlignmentDirectional.topStart,
-      child: NeumorphicColumn(
-        children: [
-          NeumorphicWell(
-            padding: const EdgeInsetsDirectional.fromSTEB(38, 18, 14, 12),
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final w = box.maxWidth;
-                final h = w * 256 / 480;
-                return SizedBox.fromSize(
-                  size: Size(w, h),
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned.fill(
-                        child: CustomPaint(
-                          painter: _StepPainter(
-                            c: t.colors,
-                            flat: NeumorphicFlatScope.of(context),
-                            readings: readings,
-                            steps: steps,
-                            now: now,
-                            xMin: xMin,
-                            xMax: xMin + span,
-                            yMin: yMin,
-                            yMax: yMin + ySpan,
-                            ticks: yTicks,
-                            rtl:
-                                Directionality.of(context) == TextDirection.rtl,
-                          ),
-                        ),
-                      ),
-                      for (final v in yTicks)
-                        PositionedDirectional(
-                          start: -30,
-                          top: (242 - (v - yMin) / ySpan * 240) * h / 256,
-                          // Centred on its gridline by its own height, at any text size (a fixed 8 left
-                          // twice-size labels hanging under their lines).
-                          child: FractionalTranslation(
-                            translation: const Offset(0, -.5),
-                            child: Text(
-                              '${NeumorphicLocalizations.of(context).formatNumber(v, maximumFractionDigits: 6)}$yLabel',
-                              maxLines: 1,
-                              style: style,
+    return neumorphicSized(
+      look,
+      NeumorphicFill(
+        maxWidth: neumorphicMostWidth(look, 680),
+        alignment: AlignmentDirectional.topStart,
+        child: NeumorphicColumn(
+          children: [
+            NeumorphicWell(
+              style: well,
+              padding: const EdgeInsetsDirectional.fromSTEB(38, 18, 14, 12),
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final w = box.maxWidth;
+                  final h = w * 256 / 480;
+                  return SizedBox.fromSize(
+                    size: Size(w, h),
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned.fill(
+                          child: CustomPaint(
+                            painter: _StepPainter(
+                              c: t.colors,
+                              flat: NeumorphicFlatScope.of(context),
+                              readings: readings,
+                              steps: steps,
+                              now: now,
+                              xMin: xMin,
+                              xMax: xMin + span,
+                              yMin: yMin,
+                              yMax: yMin + ySpan,
+                              ticks: yTicks,
+                              rtl:
+                                  Directionality.of(context) ==
+                                  TextDirection.rtl,
                             ),
                           ),
                         ),
-                    ],
-                  ),
-                );
-              },
+                        for (final v in yTicks)
+                          PositionedDirectional(
+                            start: -30,
+                            top: (242 - (v - yMin) / ySpan * 240) * h / 256,
+                            // Centred on its gridline by its own height, at any text size (a fixed 8 left
+                            // twice-size labels hanging under their lines).
+                            child: FractionalTranslation(
+                              translation: const Offset(0, -.5),
+                              child: Text(
+                                '${NeumorphicLocalizations.of(context).formatNumber(v, maximumFractionDigits: 6)}$yLabel',
+                                maxLines: 1,
+                                style: tick,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
-          const SizedBox(height: 10),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(38, 0, 14, 0),
-            child: _Xaxis(
-              labels: {for (final e in xLabels) (e.$1 - xMin) / span: e.$2},
+            const SizedBox(height: 10),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(38, 0, 14, 0),
+              child: _Xaxis(
+                words: look.textStyle,
+                ink: look.foreground,
+                labels: {for (final e in xLabels) (e.$1 - xMin) / span: e.$2},
+              ),
             ),
-          ),
-          if (keys.isNotEmpty || note != null) ...[
-            const SizedBox(height: 18),
-            NeumorphicLegend(keys, note: note),
+            if (keys.isNotEmpty || note != null) ...[
+              const SizedBox(height: 18),
+              NeumorphicLegend(keys, note: note, style: style),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -1097,6 +1223,9 @@ class NeumorphicStepLine extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<(double, double)>('readings', readings))
       ..add(
@@ -1159,27 +1288,49 @@ class NeumorphicShare {
 /// ```
 class NeumorphicShareBars extends StatelessWidget {
   /// Creates a [NeumorphicShareBars].
-  const NeumorphicShareBars({super.key, required this.rows, this.title});
+  const NeumorphicShareBars({
+    super.key,
+    this.style,
+    required this.rows,
+    this.title,
+  });
 
   /// The shares, in display order.
   final List<NeumorphicShare> rows;
 
   /// A small head over them.
   final String? title;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.chartStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
+  /// and `shadows`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     if (rows.isEmpty) {
       return NeumorphicEmptyState(
-        title: NeumorphicLocalizations.of(context).nothingToShow,
+        title: Text(NeumorphicLocalizations.of(context).nothingToShow),
       );
     }
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
     final flat = NeumorphicFlatScope.of(context);
+    final look = neumorphicStyleOf([
+      style,
+      t.chartStyle,
+    ], NeumorphicStatesScope.of(context));
+    final groove = neumorphicSizeOf(look, const Size(double.infinity, 10));
+    final border = neumorphicCut(context, look, t.shapes.capsule);
+    final relief = neumorphicElevation(t, look);
+    final side =
+        look.side ?? (t.highContrast ? BorderSide(color: c.quiet) : null);
+    final bar = look.fill ?? _barInk(c);
     return NeumorphicColumn(
       gap: 12,
       children: [
-        if (title != null) NeumorphicSubHead(title!),
+        if (title != null) NeumorphicSubHead(title: Text(title!), style: style),
         for (final r in rows)
           NeumorphicColumn(
             gap: 6,
@@ -1188,51 +1339,54 @@ class NeumorphicShareBars extends StatelessWidget {
                 gap: 12,
                 start: Text(
                   r.label,
-                  style: t.textTheme.caption.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: t.textTheme.caption
+                      .copyWith(fontWeight: FontWeight.w600)
+                      .merge(look.textStyle)
+                      .copyWith(color: look.foreground),
                 ),
                 end: Text(
                   r.figure,
                   textAlign: TextAlign.end,
                   style: t.textTheme.caption
                       .copyWith(fontWeight: FontWeight.w700, color: c.ink)
-                      .tabular,
+                      .tabular
+                      .merge(look.textStyle)
+                      .copyWith(color: look.foreground),
                 ),
               ),
-              neumorphicPaint(null, 10, (c, flat, r.share, t.shapes), (
-                canvas,
-                s,
-              ) {
-                final track = Offset.zero & s;
-                final border = t.shapes.capsule;
-                neumorphicPaintPressed(
-                  canvas,
-                  border.getOuterPath(track),
-                  c,
-                  light: (const Offset(-3, -3), 7),
-                  dark: (const Offset(3, 3), 7),
-                  flat: flat,
-                );
-                if (t.highContrast) {
-                  border
-                      .copyWith(side: BorderSide(color: c.quiet))
-                      .paint(canvas, track);
-                }
-                final w = s.width * r.share.clamp(0, 1);
-                if (w > 0) {
-                  final dir = Directionality.of(context);
-                  final fill = dir == TextDirection.rtl
-                      ? Rect.fromLTRB(s.width - w, 0, s.width, s.height)
-                      : Rect.fromLTRB(0, 0, w, s.height);
-                  canvas.drawPath(
-                    border.getOuterPath(fill),
-                    Paint()
-                      ..isAntiAlias = true
-                      ..color = _barInk(c),
+              neumorphicPaint(
+                groove.width.isFinite ? groove.width : null,
+                groove.height,
+                (c, flat, r.share, border, relief, side, bar),
+                (canvas, s) {
+                  final track = Offset.zero & s;
+                  neumorphicPaintPressed(
+                    canvas,
+                    border.getOuterPath(track),
+                    c,
+                    light: (const Offset(-3, -3), 7),
+                    dark: (const Offset(3, 3), 7),
+                    flat: flat,
+                    elevation: relief,
                   );
-                }
-              }),
+                  if (side != null) {
+                    border.copyWith(side: side).paint(canvas, track);
+                  }
+                  final w = s.width * r.share.clamp(0, 1);
+                  if (w > 0) {
+                    final dir = Directionality.of(context);
+                    final fill = dir == TextDirection.rtl
+                        ? Rect.fromLTRB(s.width - w, 0, s.width, s.height)
+                        : Rect.fromLTRB(0, 0, w, s.height);
+                    canvas.drawPath(
+                      border.getOuterPath(fill),
+                      Paint()
+                        ..isAntiAlias = true
+                        ..color = bar,
+                    );
+                  }
+                },
+              ),
             ],
           ),
       ],
@@ -1242,6 +1396,9 @@ class NeumorphicShareBars extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<NeumorphicShare>('rows', rows))
       ..add(StringProperty('title', title, defaultValue: null));

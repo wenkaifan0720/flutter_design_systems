@@ -1,19 +1,31 @@
+import '../../parts/content.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../theme.dart';
 import '../link/link.dart';
+import '../../parts/glyph_slot.dart';
 
 /// One place in a [CivicBreadcrumbs] trail.
 @immutable
 class CivicBreadcrumb {
   /// A place called [label].
-  const CivicBreadcrumb({required this.label, this.onPressed, this.url});
+  const CivicBreadcrumb({
+    required this.label,
+    this.labelWidget,
+    this.onPressed,
+    this.url,
+  });
 
   /// Its name.
   final String label;
+
+  /// What stands in place of [label]'s words (a label with a count, words in
+  /// two styles); null shows [label], which stays its name to a screen
+  /// reader.
+  final Widget? labelWidget;
 
   /// Goes there; null for the page the reader is on, said in plain words.
   final VoidCallback? onPressed;
@@ -30,6 +42,12 @@ class CivicBreadcrumb {
 /// The trail leads to the page; leave the page itself out, or give it
 /// last with no `onPressed`.
 ///
+/// Reads [CivicStyle]'s textStyle (every place's words), foreground (their
+/// ink; the page the reader is on is the text colour when null) and
+/// iconColor (the chevrons): its `style:`, then
+/// [CivicThemeData.breadcrumbsStyle]. The links take [CivicThemeData.linkStyle]
+/// too.
+///
 /// ```dart
 /// CivicBreadcrumbs(
 ///   items: [
@@ -44,16 +62,22 @@ class CivicBreadcrumb {
 /// ```
 class CivicBreadcrumbs extends StatelessWidget {
   /// A trail of [items], from the top of the service down.
-  const CivicBreadcrumbs({super.key, required this.items});
+  const CivicBreadcrumbs({super.key, required this.items, this.style});
 
   /// The places, from the top down.
   final List<CivicBreadcrumb> items;
 
+  /// Overrides for this trail's look.
+  ///
+  /// Reads only `foreground`, `iconColor` and `textStyle`.
+  final CivicStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.civicTheme;
-    final small = context.civicText.bodySmall;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final so = RawStyleOf([style, t.breadcrumbsStyle], const {});
+    final ink = so.foreground;
+    final small = context.civicText.bodySmall.merge(so.textStyle);
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -66,25 +90,27 @@ class CivicBreadcrumbs extends StatelessWidget {
           for (final (i, item) in items.indexed) ...[
             if (i > 0)
               ExcludeSemantics(
-                child: Transform.flip(
-                  flipX: rtl,
-                  child: Icon(
-                    LucideIcons.chevronRight,
-                    size: _chevron,
-                    applyTextScaling: true,
-                    color: t.textSecondary,
-                  ),
+                child: CivicGlyph(
+                  RawGlyph.chevronEnd,
+                  size: _chevron,
+                  applyTextScaling: true,
+                  color: so.iconColor ?? t.textSecondary,
                 ),
               ),
             if (item.onPressed case final go?)
               CivicLink.quiet(
                 onPressed: go,
                 url: item.url,
-                textStyle: small,
-                child: Text(item.label),
+                textStyle: ink == null ? small : small.copyWith(color: ink),
+                child: item.labelWidget ?? Text(item.label),
               )
             else
-              Text(item.label, style: small.copyWith(color: t.textPrimary)),
+              civicText(
+                item.labelWidget ?? Text(item.label),
+                small.copyWith(
+                  color: ink ?? so.textStyle?.color ?? t.textPrimary,
+                ),
+              ),
           ],
         ],
       ),
@@ -96,8 +122,10 @@ class CivicBreadcrumbs extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      IterableProperty<String>('items', items.map((i) => i.label)),
-    );
+    properties
+      ..add(IterableProperty<String>('items', items.map((i) => i.label)))
+      ..add(
+        DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
+      );
   }
 }

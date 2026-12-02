@@ -4,7 +4,6 @@
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -119,7 +118,10 @@ void main() {
                   }),
                 )
               : CivicTabBar(
-                  tabs: const ['Details', 'Documents'],
+                  tabs: const [
+                    CivicTab(label: Text('Details')),
+                    CivicTab(label: Text('Documents')),
+                  ],
                   selectedIndex: tabIndex,
                   onTap: (next) => setState(() {
                     tabIndex = next;
@@ -227,7 +229,7 @@ void main() {
       Widget button(VoidCallback? on, WidgetStatesController? c) =>
           CivicIconButton(
             key: _part,
-            icon: LucideIcons.x,
+            icon: const Icon(LucideIcons.x),
             semanticLabel: 'Close',
             onPressed: on,
             statesController: c,
@@ -338,7 +340,7 @@ void main() {
       Widget chip({bool on = false, bool enabled = true, bool focus = false}) =>
           CivicChip(
             key: _part,
-            label: 'Open now',
+            label: const Text('Open now'),
             selected: on,
             onSelected: enabled ? (_) {} : null,
             autofocus: focus,
@@ -518,7 +520,7 @@ void main() {
     testWidgets('a card that is a link', (tester) async {
       Widget card([WidgetState? state]) => CivicCard(
         key: _part,
-        title: 'Resident permit',
+        title: const Text('Resident permit'),
         onPressed: _none,
         url: Uri.parse('/permits/resident'),
         statesController: state == null ? null : _with(state),

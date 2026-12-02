@@ -14,6 +14,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'support/palettes.dart';
+
 const List<String> _cities = ['Lisbon', 'London', 'Lyon'];
 const String _hint = 'Pick a city';
 
@@ -38,11 +40,11 @@ Future<void> _pump(
     MaterialApp(
       debugShowCheckedModeBanner: false,
       builder: (context, navigator) => MinimalHost(
-        light: MinimalThemeData.preset(
+        light: minimalPaletteTheme(
           'standard',
           Brightness.light,
         ).copyWith(density: density),
-        dark: MinimalThemeData.preset(
+        dark: minimalPaletteTheme(
           'standard',
           Brightness.dark,
         ).copyWith(density: density),
@@ -114,7 +116,7 @@ void main() {
               key: ValueKey(icon),
               options: _cities,
               hintText: _hint,
-              icon: icon,
+              icon: icon == null ? null : Icon(icon),
             ),
           );
           final what = icon == null ? 'combobox' : 'combobox with a glyph';

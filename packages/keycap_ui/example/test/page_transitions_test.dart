@@ -1,88 +1,47 @@
-// Keycap's push on an app built on Flutter's own MaterialApp, as most apps
-// that take Keycap are (and its example, Jotter). Keycap's library is on
-// material_ui, so the PageTransitionsTheme its theme lays is material_ui's:
-// Flutter's MaterialPageRoute never reads it, and on a Mac plays the
-// Cupertino slide. So the app puts keycapPageTransitions, a map of
-// widgets-level builders, in its own ThemeData.
-//
-// ui_core's example/test/page_transitions_test.dart, with Keycap's map in
-// place of its stand-in. The push is Keycap's on every platform: the page
-// comes a short way in from the end side; on iOS the map keeps iOS's swipe
-// back from the screen's leading edge round it.
-import 'package:keycap_ui/keycap_ui.dart'
-    show KeycapPageTransitionsBuilder, keycapPageTransitions;
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransition;
-import 'package:material_ui/material_ui.dart';
+// Keycap's push in an app on KeycapApp, as the example is: every platform plays Keycap's own page change, never
+// Cupertino's slide, and on iOS ui_core's swipe back stands round it, so a swipe from the screen's leading edge still
+// pops the page. An app on another app widget gives its routes a KeycapPageRoute for the same push.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keycap_ui/keycap_ui.dart';
 
-// An app on Flutter's MaterialApp, its ThemeData carrying [transitions], with
-// a page that pushes a MaterialPageRoute.
-Widget _app({Map<TargetPlatform, PageTransitionsBuilder>? transitions}) =>
-    MaterialApp(
-      theme: ThemeData(
-        pageTransitionsTheme: transitions == null
-            ? const PageTransitionsTheme()
-            : PageTransitionsTheme(builders: transitions),
+// The Cupertino push, Flutter's own or cupertino_ui's.
+final _cupertinoPush = find.byWidgetPredicate(
+  (w) => w.runtimeType.toString() == 'CupertinoPageTransition',
+);
+
+// An app on KeycapApp, with a page that pushes a KeycapPageRoute.
+Widget _app() => KeycapApp(
+  home: Builder(
+    builder: (context) => Center(
+      child: GestureDetector(
+        onTap: () => Navigator.of(context)
+            .push(KeycapPageRoute<void>(builder: (_) => const Text('Second'))),
+        child: const Text('Open'),
       ),
-      home: Builder(
-        builder: (context) => Center(
-          child: GestureDetector(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const ColoredBox(
-                  color: Color(0xFFFFFFFF),
-                  child: Center(child: Text('Second')),
-                ),
-              ),
-            ),
-            child: const Text('Open'),
-          ),
-        ),
-      ),
-    );
+    ),
+  ),
+);
 
 void main() {
-  testWidgets(
-    "Keycap's map in the app's ThemeData is the push a MaterialPageRoute "
-    'plays',
-    (tester) async {
-      await tester.pumpWidget(_app(transitions: keycapPageTransitions));
-      await tester.tap(find.text('Open'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 60));
-      final mid = tester.getRect(find.text('Second'));
-      // Not Flutter's Cupertino slide, the one a Mac's MaterialPageRoute
-      // plays without the map; on iOS too, where the map keeps only iOS's
-      // swipe back round Keycap's push.
-      expect(find.byType(CupertinoPageTransition), findsNothing);
-      await tester.pumpAndSettle();
-      final rest = tester.getRect(find.text('Second'));
-      expect(mid.top, rest.top);
-      // Keycap's: in from the end side, a short way, never across.
-      expect(
-        mid.left - rest.left,
-        inInclusiveRange(1, KeycapPageTransitionsBuilder.travel),
-      );
-    },
-    variant: TargetPlatformVariant.all(),
-  );
-
-  testWidgets(
-    "without it, a Mac's MaterialPageRoute plays the Cupertino slide",
-    (tester) async {
-      await tester.pumpWidget(_app());
-      await tester.tap(find.text('Open'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(find.byType(CupertinoPageTransition), findsWidgets);
-      await tester.pumpAndSettle();
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
-  );
+  testWidgets("KeycapApp's push is Keycap's on every platform", (tester) async {
+    await tester.pumpWidget(_app());
+    await tester.tap(find.text('Open'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    final mid = tester.getRect(find.text('Second'));
+    expect(_cupertinoPush, findsNothing);
+    await tester.pumpAndSettle();
+    final rest = tester.getRect(find.text('Second'));
+    // Keycap's: in from the end side, a short way, never across.
+    expect(mid.top, rest.top);
+    expect(
+      mid.left - rest.left,
+      inInclusiveRange(1, KeycapPageTransitionsBuilder.travel),
+    );
+  }, variant: TargetPlatformVariant.all());
 
   // iOS's swipe back from the screen's leading edge lives in Cupertino's page
-  // transition, which Keycap's push replaces; the map's iOS entry keeps it
-  // round the push (ui_core's SwipeBackPageTransitionsBuilder).
+  // transition, which Keycap's push replaces; the push keeps it round itself.
   group("iOS's swipe back", () {
     // A drag from the screen's left edge, [by] to the right, slow enough not
     // to be a fling, the finger still down at the end.
@@ -102,10 +61,10 @@ void main() {
     }
 
     testWidgets(
-      'a swipe from the left edge past half way pops the page, the one '
-      'under it showing as it goes',
+      'a swipe from the left edge past half way pops the page, the one under '
+      'it showing as it goes',
       (tester) async {
-        await tester.pumpWidget(_app(transitions: keycapPageTransitions));
+        await tester.pumpWidget(_app());
         final width =
             tester.view.physicalSize.width / tester.view.devicePixelRatio;
         for (var time = 0; time < 2; time++) {
@@ -129,7 +88,7 @@ void main() {
     testWidgets('a swipe let go short of half way settles the page back', (
       tester,
     ) async {
-      await tester.pumpWidget(_app(transitions: keycapPageTransitions));
+      await tester.pumpWidget(_app());
       final rest = await open(tester);
       final gesture = await drag(tester, 100);
       await gesture.up();

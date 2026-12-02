@@ -4,7 +4,6 @@
 // screen covers the bar, and the toast stands over the foot until it goes.
 import 'dart:async' show unawaited;
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 
@@ -28,15 +27,15 @@ Future<Rect> _toast(WidgetTester tester, {required bool bar}) async {
               ? const [
                   StudioDestination(
                     icon: Icon(LucideIcons.house),
-                    label: 'Home',
+                    label: Text('Home'),
                   ),
                   StudioDestination(
                     icon: Icon(LucideIcons.libraryBig),
-                    label: 'Library',
+                    label: Text('Library'),
                   ),
                   StudioDestination(
                     icon: Icon(LucideIcons.mic),
-                    label: 'Record',
+                    label: Text('Record'),
                   ),
                 ]
               : const [],
@@ -44,7 +43,7 @@ Future<Rect> _toast(WidgetTester tester, {required bool bar}) async {
           body: Builder(
             builder: (context) => Center(
               child: StudioButton(
-                'Mark',
+                const Text('Mark'),
                 onPressed: () => showStudioToast(context, _message),
               ),
             ),

@@ -1,5 +1,4 @@
 // A range field's prompt in the body face.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 

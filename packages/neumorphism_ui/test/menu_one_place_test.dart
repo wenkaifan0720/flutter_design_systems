@@ -4,13 +4,12 @@
 // opened by the pointer lights nothing until the pointer or the keys move, one opened by the keys lights its first
 // row; and the lit row has the menu's inset round it, inside the scroll, so its lift never meets the menu's edge.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/src/neumorphism/controls.dart'
     show NeumorphicTapFace;
-import 'package:neumorphism_ui/src/neumorphism/internal/panel.dart';
+import 'package:neumorphism_ui/src/neumorphism/helpers/panel.dart';
 
 import 'support.dart';
 
@@ -44,7 +43,7 @@ List<String> _lit(WidgetTester tester, List<String> labels) {
     for (final e
         in find
             .byWidgetPredicate(
-              (w) => w is NeumorphicPanelRow && w.label == label,
+              (w) => w is NeumorphicPanelRow && (w.label as Text).data == label,
             )
             .evaluate()) {
       final paints = find
@@ -69,7 +68,7 @@ Finder _row(String label) => find
     .byWidgetPredicate(
       (w) =>
           (w is NeumorphicTap && w.semanticLabel == label) ||
-          (w is NeumorphicPanelRow && w.label == label),
+          (w is NeumorphicPanelRow && (w.label as Text).data == label),
     )
     .last;
 
@@ -152,16 +151,18 @@ Widget _overflow(FocusNode node) => Align(
     padding: const EdgeInsets.all(40),
     child: Builder(
       builder: (context) => NeumorphicButton(
-        'More actions',
         focusNode: node,
         onPressed: () {
           final box = context.findRenderObject()! as RenderBox;
           showNeumorphicMenu<String>(
             context,
             anchor: box.localToGlobal(Offset.zero) & box.size,
-            items: [for (final a in _acts) NeumorphicMenuItem(a, a)],
+            items: [
+              for (final a in _acts) NeumorphicMenuItem(a, label: Text(a)),
+            ],
           );
         },
+        child: const Text('More actions'),
       ),
     ),
   ),
@@ -192,10 +193,11 @@ Widget _split() => Padding(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       NeumorphicSplitButton(
-        'Start now',
+        label: const Text('Start now'),
         onPressed: () {},
         actions: [
-          for (final s in _starts) NeumorphicSplitAction(s, onPressed: () {}),
+          for (final s in _starts)
+            NeumorphicSplitAction(label: Text(s), onPressed: () {}),
         ],
       ),
     ],
@@ -213,14 +215,17 @@ void main() {
         neumorphicApp(
           Center(
             child: NeumorphicSplitButton(
-              'Save',
+              label: const Text('Save'),
               onPressed: () {},
               actions: [
-                NeumorphicSplitAction('Save a copy', onPressed: () {}),
+                NeumorphicSplitAction(
+                  label: const Text('Save a copy'),
+                  onPressed: () {},
+                ),
                 if (withIcon)
                   NeumorphicSplitAction(
-                    'Save a copy in another folder',
-                    icon: NeumorphicGlyphs.check,
+                    label: const Text('Save a copy in another folder'),
+                    icon: const Icon(NeumorphicGlyphs.check),
                     onPressed: () {},
                   ),
               ],
@@ -399,7 +404,10 @@ void main() {
                 labelText: 'Country',
                 focusNode: node,
                 value: 'Austria',
-                options: [for (final c in countries) NeumorphicMenuItem(c, c)],
+                options: [
+                  for (final c in countries)
+                    NeumorphicMenuItem(c, label: Text(c)),
+                ],
                 onChanged: (_) {},
               ),
             ),

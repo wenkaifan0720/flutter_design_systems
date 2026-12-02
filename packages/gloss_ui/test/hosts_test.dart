@@ -2,7 +2,6 @@
 // MaterialApp, CupertinoApp and WidgetsApp, by day and by night. A page, a
 // dialog and a toast work under each; so does the README's smallest app.
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -12,21 +11,21 @@ class _TodayPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GlossScreen(
-    topBar: const GlossTopBar(title: 'Today'),
+    topBar: const GlossTopBar(title: Text('Today')),
     body: Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           GlossButton.filled(
-            'Delete',
+            child: const Text('Delete'),
             onPressed: () => showGlossDialog<void>(
               context: context,
               builder: (context) => GlossDialog(
-                title: 'Delete this plan?',
+                title: const Text('Delete this plan?'),
                 content: const Text('Its dinners go back to your recipes.'),
                 actions: [
                   GlossDialogAction(
-                    label: 'Keep',
+                    label: const Text('Keep'),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
@@ -34,8 +33,8 @@ class _TodayPage extends StatelessWidget {
             ),
           ),
           GlossButton(
-            'Save',
-            onPressed: () => showGlossToast(context, 'Saved'),
+            child: const Text('Save'),
+            onPressed: () => showGlossToast(context, const Text('Saved')),
           ),
         ],
       ),
@@ -100,7 +99,12 @@ void main() {
       WidgetsApp(
         color: const Color(0xFF0E7652),
         builder: (context, _) => GlossHost(
-          child: Center(child: GlossButton.filled('Start', onPressed: () {})),
+          child: Center(
+            child: GlossButton.filled(
+              child: const Text('Start'),
+              onPressed: () {},
+            ),
+          ),
         ),
       ),
     );

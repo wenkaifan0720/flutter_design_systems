@@ -1,6 +1,5 @@
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:appliance_ui_example/kit_gallery/larder/larder.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _open(
@@ -17,8 +16,9 @@ Future<void> _open(
   await t.pumpAndSettle();
 }
 
-Finder _row(String title) =>
-    find.byWidgetPredicate((w) => w is ApplianceListTile && w.title == title);
+Finder _row(String title) => find.byWidgetPredicate(
+  (w) => w is ApplianceListTile && (w.title as Text).data == title,
+);
 Finder _field(String label) => find.descendant(
   of: find.byWidgetPredicate(
     (w) => w is ApplianceTextField && w.labelText == label,
@@ -74,7 +74,9 @@ void main() {
     await _tap(t, find.text('Save message'));
     expect(
       find.byWidgetPredicate(
-        (w) => w is ApplianceSectionHeader && w.text == 'Saved messages',
+        (w) =>
+            w is ApplianceSectionHeader &&
+            (w.text as Text).data == 'Saved messages',
       ),
       findsOneWidget,
     );

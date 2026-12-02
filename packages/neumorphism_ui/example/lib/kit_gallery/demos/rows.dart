@@ -1,7 +1,6 @@
 /// The rows a list is built from, and the figures that say where things stand.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import '../kit.dart';
@@ -24,26 +23,31 @@ Widget kitRowsDemo(Brightness brightness) => kitScreen(
   ],
 );
 
-Widget kitSpecimenActionRow() => NeumorphicColumn(
+Widget kitSpecimenActionRow() => Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  mainAxisSize: MainAxisSize.min,
   children: [
     NeumorphicListTile(
       isFirst: true,
-      title: 'A title',
-      note: 'A small line',
-      leading: const NeumorphicIconWell(NeumorphicGlyphs.lock, live: true),
-      trailing: const NeumorphicStatus('Held'),
+      title: Text('A title'),
+      note: Text('A small line'),
+      leading: const NeumorphicIconWell(
+        Icon(NeumorphicGlyphs.lock),
+        live: true,
+      ),
+      trailing: const NeumorphicStatus(label: Text('Held')),
       // The open one, as a list beside its detail shows it.
       selected: true,
       onPressed: () {},
     ),
     NeumorphicListTile(
-      title: 'Another title',
-      note: 'With a button at its end',
-      action: NeumorphicButton('Open', onPressed: () {}),
+      title: Text('Another title'),
+      note: Text('With a button at its end'),
+      action: NeumorphicButton(onPressed: () {}, child: Text('Open')),
     ),
     NeumorphicListTile(
-      title: 'A third',
-      note: 'With a switch',
+      title: Text('A third'),
+      note: Text('With a switch'),
       trailing: NeumorphicSwitch(
         semanticLabel: 'A third',
         value: true,
@@ -55,9 +59,17 @@ Widget kitSpecimenActionRow() => NeumorphicColumn(
 
 Widget kitSpecimenKvRow() => const NeumorphicList(
   children: [
-    NeumorphicKvRow('A label', 'A value', isFirst: true),
-    NeumorphicKvRow('A live one', 'Active', live: true),
-    NeumorphicTotalRow('Total', '1,204'),
+    NeumorphicKvRow(
+      label: Text('A label'),
+      value: Text('A value'),
+      isFirst: true,
+    ),
+    NeumorphicKvRow(
+      label: Text('A live one'),
+      value: Text('Active'),
+      live: true,
+    ),
+    NeumorphicTotalRow(label: Text('Total'), value: Text('1,204')),
   ],
 );
 
@@ -66,21 +78,21 @@ Widget kitSpecimenStepRow() => const NeumorphicWell(
   child: NeumorphicList(
     children: [
       NeumorphicStepRow(
-        time: '06:30',
-        title: 'A step that has gone',
-        value: '20.5',
+        time: Text('06:30'),
+        title: Text('A step that has gone'),
+        value: Text('20.5'),
         isFirst: true,
       ),
       NeumorphicStepRow(
-        time: '19:45',
-        title: 'A step, now',
-        value: '21.5',
+        time: Text('19:45'),
+        title: Text('A step, now'),
+        value: Text('21.5'),
         state: NeumorphicStepStatus.live,
       ),
       NeumorphicStepRow(
-        time: '22:30',
-        title: 'A step to come',
-        value: '17.0',
+        time: Text('22:30'),
+        title: Text('A step to come'),
+        value: Text('17.0'),
         state: NeumorphicStepStatus.next,
       ),
     ],
@@ -91,15 +103,15 @@ Widget kitSpecimenWhoRow() => const NeumorphicList(
   children: [
     NeumorphicWhoRow(
       initials: 'AB',
-      name: 'A person',
-      note: 'Here since 17:40',
+      name: Text('A person'),
+      note: Text('Here since 17:40'),
       led: true,
       isFirst: true,
     ),
     NeumorphicWhoRow(
       initials: 'CD',
-      name: 'Another person',
-      note: 'Joined in June',
+      name: Text('Another person'),
+      note: Text('Joined in June'),
     ),
   ],
 );
@@ -107,15 +119,15 @@ Widget kitSpecimenWhoRow() => const NeumorphicList(
 Widget kitSpecimenTodoRow() => NeumorphicList(
   children: [
     NeumorphicTodoRow(
-      title: 'A thing to do',
-      note: 'Due today',
+      title: Text('A thing to do'),
+      note: Text('Due today'),
       live: true,
       isFirst: true,
       onChanged: (_) {},
     ),
     NeumorphicTodoRow(
-      title: 'A thing done',
-      note: 'Done 11:52',
+      title: Text('A thing done'),
+      note: Text('Done 11:52'),
       value: true,
       onChanged: (_) {},
     ),
@@ -125,20 +137,20 @@ Widget kitSpecimenTodoRow() => NeumorphicList(
 Widget kitSpecimenLevelRow() => NeumorphicList(
   children: [
     NeumorphicLevelRow(
-      icon: NeumorphicGlyphs.fan,
-      title: 'A thing',
-      state: 'Off, was 80%',
+      icon: const Icon(NeumorphicGlyphs.fan),
+      title: Text('A thing'),
+      state: Text('Off, was 80%'),
       value: false,
       isFirst: true,
       onChanged: (_) {},
     ),
     NeumorphicLevelRow(
-      icon: NeumorphicGlyphs.lamp,
-      title: 'Another',
-      state: 'On, 30%',
+      icon: const Icon(NeumorphicGlyphs.lamp),
+      title: Text('Another'),
+      state: Text('On, 30%'),
       value: true,
       level: .3,
-      figure: '30%',
+      figure: Text('30%'),
       onChanged: (_) {},
       onLevelChanged: (_) {},
     ),
@@ -146,26 +158,30 @@ Widget kitSpecimenLevelRow() => NeumorphicList(
 );
 
 Widget kitSpecimenStats() => const NeumorphicStats([
-  NeumorphicStat('Using now', '1.8', 'a day'),
-  NeumorphicStat('Returned', '3.0'),
-  NeumorphicStat('Cost', '4.22'),
+  NeumorphicStat(
+    label: Text('Using now'),
+    value: Text('1.8'),
+    unit: Text('a day'),
+  ),
+  NeumorphicStat(label: Text('Returned'), value: Text('3.0')),
+  NeumorphicStat(label: Text('Cost'), value: Text('4.22')),
 ]);
 
 Widget kitSpecimenFigure() => const NeumorphicFigure(
-  '17.8',
-  unit: 'units used',
-  delta: '9% below yesterday',
-  icon: NeumorphicGlyphs.trendingDown,
+  value: Text('17.8'),
+  unit: Text('units used'),
+  delta: Text('9% below yesterday'),
+  icon: Icon(NeumorphicGlyphs.trendingDown),
 );
 
 Widget kitSpecimenNudge() => NeumorphicNudge(
-  title: 'This has been on since 16:10.',
-  note: 'Nobody is using it.',
-  icon: NeumorphicGlyphs.lamp,
+  title: Text('This has been on since 16:10.'),
+  note: Text('Nobody is using it.'),
+  icon: const Icon(NeumorphicGlyphs.lamp),
   action: NeumorphicButton.filled(
-    'Turn off',
-    icon: NeumorphicGlyphs.power,
+    icon: const Icon(NeumorphicGlyphs.power),
     onPressed: () {},
+    child: Text('Turn off'),
   ),
 );
 
@@ -176,6 +192,6 @@ Widget kitSpecimenFormGroup() => const NeumorphicFormGroup(
 );
 
 Widget kitSpecimenEmpty() => const NeumorphicEmptyState(
-  title: 'Nothing here yet',
-  body: 'It will show up here when the first one comes in.',
+  title: Text('Nothing here yet'),
+  body: Text('It will show up here when the first one comes in.'),
 );

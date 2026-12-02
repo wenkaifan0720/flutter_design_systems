@@ -2,10 +2,7 @@
 // device and as tall as the page, so every section is on screen at once.
 import 'dart:convert';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -14,6 +11,7 @@ import 'package:neumorphism_ui/neumorphism_ui.dart';
 import '../example/lib/gallery_pages.dart';
 import '../example/lib/kit_gallery/kit.dart';
 import '../example/lib/kit_gallery/theme.dart';
+import 'palettes.dart';
 
 export '../example/lib/gallery_pages.dart';
 
@@ -30,6 +28,11 @@ Future<void> pumpGalleryPage(
 }) async {
   kitShownPreset = preset;
   addTearDown(() => kitShownPreset = kitPreset);
+  // The package's gallery draws Porcelain; a palette from the docs site's file stands in for its preset, unless the
+  // test has given a theme of its own.
+  final given = kitShownTheme;
+  kitShownTheme ??= (b) => neumorphicPaletteTheme(preset, b);
+  addTearDown(() => kitShownTheme = given);
   tester.view.devicePixelRatio = devicePixelRatio;
   tester.view.physicalSize = const Size(galleryWidth, 844) * devicePixelRatio;
   addTearDown(tester.view.reset);
@@ -93,124 +96,12 @@ Future<void> fitPage(WidgetTester tester, {double most = 40000}) async {
 
 /// Every preset by day and by night.
 Iterable<(String, Brightness)> get presetsAndModes sync* {
-  for (final preset in NeumorphicThemeData.palettes.map((p) => p.id)) {
+  for (final preset in neumorphicPalettes.map((p) => p.id)) {
     for (final b in Brightness.values) {
       yield (preset, b);
     }
   }
 }
-
-/// WCAG's relative luminance of [c].
-double luminance(Color c) {
-  double channel(double v) =>
-      v <= 0.04045 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
-  return 0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b);
-}
-
-/// WCAG's contrast ratio between [a] and [b], from 1 to 21.
-double contrastRatio(Color a, Color b) {
-  final x = luminance(a), y = luminance(b);
-  return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
-}
-
-/// Text contrast as the words are inked: every paragraph the semantics tree reads, its own colours against the colour
-/// most of its box is painted, leaving out pixels within 1.25:1 of the ink (the ink and its anti-aliased edge).
-/// 4.5:1, or 3:1 for large text (18 px, or 14 px bold). Each failure is a line: the words, the ratio, the colours.
-///
-/// Flutter's `textContrastGuideline` reads both colours from a capture at one pixel per logical pixel, where Manrope's
-/// strokes at 11 to 13 px never fill a pixel: it takes an anti-aliased grey for the ink. This reads the ink from the
-/// paragraph itself, and only the ground from the pixels.
-Future<List<String>> inkedContrastFailures(WidgetTester tester) async {
-  final view = tester.binding.renderViews.first;
-  final layer = view.debugLayer! as OffsetLayer;
-  late final ui.Image image;
-  late final ByteData bytes;
-  await tester.runAsync(() async {
-    image = await layer.toImage(view.paintBounds, pixelRatio: 1);
-    bytes = (await image.toByteData())!;
-  });
-  final failures = <String>[];
-  for (final element in find.byType(RichText).evaluate()) {
-    final p = element.renderObject! as RenderParagraph;
-    if (!p.attached || !p.hasSize || p.size.isEmpty) continue;
-    final words = p.text.toPlainText().trim();
-    if (words.isEmpty || !_readAloud(p)) continue;
-    final inks = <Color>[];
-    p.text.visitChildren((span) {
-      final style = span.style;
-      if (style?.foreground != null) {
-        inks.add(style!.foreground!.color);
-      } else if (style?.color != null) {
-        inks.add(style!.color!);
-      }
-      return true;
-    });
-    if (inks.isEmpty) continue;
-    // The paragraph's box in logical pixels, the capture in the view's physical ones.
-    final logical = MatrixUtils.transformRect(
-      p.getTransformTo(null),
-      Offset.zero & p.size,
-    );
-    final ratio = tester.view.devicePixelRatio;
-    final box =
-        Rect.fromLTRB(
-          logical.left * ratio,
-          logical.top * ratio,
-          logical.right * ratio,
-          logical.bottom * ratio,
-        ).intersect(
-          Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
-        );
-    if (box.isEmpty) continue;
-    final counts = <int, int>{};
-    for (var y = box.top.floor(); y < box.bottom.ceil(); y++) {
-      for (var x = box.left.floor(); x < box.right.ceil(); x++) {
-        final v = bytes.getUint32((y * image.width + x) * 4) >> 8;
-        counts[v] = (counts[v] ?? 0) + 1;
-      }
-    }
-    final ranked = counts.entries.toList()..sort((a, b) => b.value - a.value);
-    final style = p.text.style;
-    final size = style?.fontSize ?? 14;
-    final bold = (style?.fontWeight?.value ?? 400) >= 700;
-    final need = size >= 18 || (size >= 14 && bold) ? 3.0 : 4.5;
-    for (final ink in inks) {
-      Color? ground;
-      for (final e in ranked) {
-        final c = Color(0xFF000000 | e.key);
-        if (contrastRatio(c, Color.alphaBlend(ink, c)) >= 1.25) {
-          ground = c;
-          break;
-        }
-      }
-      if (ground == null) continue;
-      final ratio = contrastRatio(Color.alphaBlend(ink, ground), ground);
-      if (ratio < need) {
-        failures.add(
-          '"$words" ${ratio.toStringAsFixed(2)}:1 (needs $need) '
-          'ink ${_hex(ink)} on ${_hex(ground)}',
-        );
-      }
-    }
-  }
-  return failures;
-}
-
-/// Whether a screen reader reads [p]: it is in the semantics tree, not hidden from it.
-bool _readAloud(RenderParagraph p) {
-  RenderObject? node = p;
-  while (node != null) {
-    if (node is RenderExcludeSemantics && node.excluding) return false;
-    if (node is RenderOffstage && node.offstage) return false;
-    if (node is RenderOpacity && node.opacity == 0) return false;
-    if (node is RenderAnimatedOpacity && node.opacity.value == 0) return false;
-    node = node.parent;
-  }
-  return true;
-}
-
-String _hex(Color c) =>
-    '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
 /// Every font the test bundle carries (the icons' among them), under the family names the manifest gives.
 Future<void> loadBundledFonts() async {

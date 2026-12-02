@@ -1,7 +1,8 @@
 // A person or an account. Star: three NeumorphicGauges set straight in the wall, under a monogram and a name. Copy it for an account, a member, a settings
 // home: who this is, how they stand, what they've set. No card around the head: it stands on the wall.
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+// ignore: unnecessary_import
+import 'package:neumorphism_ui/src/neumorphism/helpers/part_layout.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -13,13 +14,13 @@ class ProfilePage extends StatelessWidget {
       object: const NeumorphicMonogram('AB', size: 72, led: true),
       gap: 18,
       child: const NeumorphicPageHead(
-        title: 'A person',
-        subtitle: 'Member since 2019',
+        title: Text('A person'),
+        subtitle: Text('Member since 2019'),
       ),
     );
     const gauges = NeumorphicWallSet(
-      title: 'How it stands',
-      subtitle: 'This month',
+      title: Text('How it stands'),
+      subtitle: Text('This month'),
       child: NeumorphicGridOf(
         columns: 3,
         gap: 8,
@@ -47,36 +48,50 @@ class ProfilePage extends StatelessWidget {
       ),
     );
     final about = const NeumorphicCard(
-      title: 'About',
+      title: Text('About'),
       children: [
         NeumorphicList(
           children: [
-            NeumorphicKvRow('Name', 'A person', isFirst: true),
-            NeumorphicKvRow('Where', 'A town, a country'),
-            NeumorphicKvRow('Status', 'Active', live: true),
-            NeumorphicKvRow('Plan', 'The middle plan'),
+            NeumorphicKvRow(
+              label: Text('Name'),
+              value: Text('A person'),
+              isFirst: true,
+            ),
+            NeumorphicKvRow(
+              label: Text('Where'),
+              value: Text('A town, a country'),
+            ),
+            NeumorphicKvRow(
+              label: Text('Status'),
+              value: Text('Active'),
+              live: true,
+            ),
+            NeumorphicKvRow(
+              label: Text('Plan'),
+              value: Text('The middle plan'),
+            ),
           ],
         ),
       ],
     );
     final settings = NeumorphicCard(
-      title: 'Settings',
+      title: const Text('Settings'),
       children: [
         NeumorphicList(
           children: [
             NeumorphicListTile(
-              title: 'Messages',
-              note: 'A note when something changes',
+              title: const Text('Messages'),
+              note: const Text('A note when something changes'),
               isFirst: true,
               trailing: NeumorphicSwitch(value: true, onChanged: (_) {}),
             ),
             NeumorphicListTile(
-              title: 'A weekly summary',
-              note: 'On Mondays',
+              title: const Text('A weekly summary'),
+              note: const Text('On Mondays'),
               trailing: NeumorphicSwitch(value: false, onChanged: (_) {}),
             ),
             NeumorphicListTile(
-              title: 'Share with the team',
+              title: const Text('Share with the team'),
               trailing: NeumorphicSwitch(value: true, onChanged: (_) {}),
             ),
           ],
@@ -84,35 +99,35 @@ class ProfilePage extends StatelessWidget {
       ],
     );
     final others = NeumorphicCard(
-      title: 'Also on this account',
-      subtitle: '2',
+      title: const Text('Also on this account'),
+      subtitle: const Text('2'),
       children: [
         const NeumorphicList(
           children: [
             NeumorphicWhoRow(
               initials: 'CD',
-              name: 'Another person',
-              note: 'Joined in March',
+              name: Text('Another person'),
+              note: Text('Joined in March'),
               led: true,
             ),
             NeumorphicWhoRow(
               initials: 'EF',
-              name: 'A third person',
-              note: 'Joined in June',
+              name: Text('A third person'),
+              note: Text('Joined in June'),
             ),
           ],
         ),
         NeumorphicButton(
-          'Add someone',
-          icon: NeumorphicGlyphs.userPlus,
+          icon: const Icon(NeumorphicGlyphs.userPlus),
           onPressed: () {},
+          child: const Text('Add someone'),
         ),
       ],
     );
     return NeumorphicScaffold(
       actions: [
         NeumorphicRoundButton(
-          NeumorphicGlyphs.settings,
+          const Icon(NeumorphicGlyphs.settings),
           semanticLabel: 'Settings',
           onPressed: () {},
         ),

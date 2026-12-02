@@ -1,7 +1,6 @@
 // A switch in a column that stretches its children (a form's column) keeps
 // its track's own size at the column's start; it stood the column's width.
 // With showLabel its words stand after the track.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -25,12 +24,12 @@ void main() {
                 children: [
                   MinimalSwitch(
                     key: const ValueKey('bare'),
-                    label: 'Notify',
+                    label: const Text('Notify'),
                     value: false,
                     onChanged: (_) {},
                   ),
                   MinimalSwitch(
-                    label: 'Favourite',
+                    label: const Text('Favourite'),
                     showLabel: true,
                     value: false,
                     onChanged: (_) {},

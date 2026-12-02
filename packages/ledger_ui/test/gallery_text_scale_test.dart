@@ -6,11 +6,10 @@
 // ignore_for_file: avoid_relative_lib_imports
 import 'dart:convert';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ledger_ui/ledger_parts.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 import 'tiers.dart';

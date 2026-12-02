@@ -5,7 +5,6 @@
 // tag input's tags and a breadcrumb's places lay out in RawChipGroup; a run
 // of tags is the field's row, never under the floor.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -117,14 +116,14 @@ void main() {
       tester,
       Builder(
         builder: (context) => ApplianceButton(
-          'Move',
           onPressed: () => showApplianceSheet<void>(
             context: context,
             builder: (context) => const ApplianceSheet(
-              title: 'Move to a room',
+              title: Text('Move to a room'),
               child: Text('Kitchen'),
             ),
           ),
+          child: const Text('Move'),
         ),
       ),
     );
@@ -165,9 +164,9 @@ void main() {
       width: 1024,
       ApplianceBreadcrumb(
         crumbs: [
-          ApplianceCrumb('Home', onPressed: () {}),
-          ApplianceCrumb('Kitchen', onPressed: () {}),
-          const ApplianceCrumb('Kettles'),
+          ApplianceCrumb(const Text('Home'), onPressed: () {}),
+          ApplianceCrumb(const Text('Kitchen'), onPressed: () {}),
+          const ApplianceCrumb(Text('Kettles')),
         ],
       ),
     );

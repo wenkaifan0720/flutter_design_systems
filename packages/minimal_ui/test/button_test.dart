@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
@@ -12,7 +11,12 @@ void main() {
     final handle = tester.ensureSemantics();
     var taps = 0;
     await tester.pumpWidget(
-      centredHost(MinimalButton('Create habit', onPressed: () => taps += 1)),
+      centredHost(
+        MinimalButton(
+          onPressed: () => taps += 1,
+          child: const Text('Create habit'),
+        ),
+      ),
     );
     await tester.tap(find.text('Create habit'));
     expect(taps, 1);
@@ -35,7 +39,9 @@ void main() {
     tester,
   ) async {
     final handle = tester.ensureSemantics();
-    await tester.pumpWidget(centredHost(const MinimalButton('Create habit')));
+    await tester.pumpWidget(
+      centredHost(const MinimalButton(child: Text('Create habit'))),
+    );
     final semantics = tester.getSemantics(
       find.bySemanticsLabel('Create habit'),
     );
@@ -55,7 +61,12 @@ void main() {
   ) async {
     var taps = 0;
     await tester.pumpWidget(
-      centredHost(MinimalButton('Create habit', onPressed: () => taps += 1)),
+      centredHost(
+        MinimalButton(
+          onPressed: () => taps += 1,
+          child: const Text('Create habit'),
+        ),
+      ),
     );
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pump();
@@ -69,7 +80,11 @@ void main() {
     var taps = 0;
     await tester.pumpWidget(
       centredHost(
-        MinimalButton('Creating…', busy: true, onPressed: () => taps += 1),
+        MinimalButton(
+          busy: true,
+          onPressed: () => taps += 1,
+          child: const Text('Creating…'),
+        ),
       ),
     );
     await tester.tap(find.text('Creating…'), warnIfMissed: false);

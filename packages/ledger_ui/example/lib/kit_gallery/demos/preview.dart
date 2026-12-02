@@ -5,10 +5,10 @@
 /// theme once; [LedgerPreview] stands one page the way the app gives it.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:ledger_ui/ledger_host.dart';
 
+import '../kit_format.dart';
 import '../kit.dart';
 
 Widget kitPreviewDemo(Brightness brightness) => kitScreen(
@@ -62,32 +62,35 @@ Widget kitPreviewDemo(Brightness brightness) => kitScreen(
     kitSection(
       'Host scope',
       children: [
-        LedgerHost(
-          theme: kitTheme(Brightness.light),
-          darkTheme: kitTheme(Brightness.dark),
-          brightness: brightness == Brightness.dark
-              ? Brightness.light
-              : Brightness.dark,
-          child: Builder(
-            builder: (context) {
-              final t = context.ledgerTheme;
-              return DecoratedBox(
-                decoration: BoxDecoration(
-                  color: t.background,
-                  border: Border.all(color: t.border),
-                  borderRadius: BorderRadius.circular(
-                    t.shapeScheme.corners.medium,
+        Builder(
+          builder: (context) => LedgerHost(
+            currency: 'USD',
+            theme: kitThemeHere(context, Brightness.light),
+            darkTheme: kitThemeHere(context, Brightness.dark),
+            brightness: brightness == Brightness.dark
+                ? Brightness.light
+                : Brightness.dark,
+            child: Builder(
+              builder: (context) {
+                final t = context.ledgerTheme;
+                return DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: t.background,
+                    border: Border.all(color: t.border),
+                    borderRadius: BorderRadius.circular(
+                      t.shapeScheme.corners.medium,
+                    ),
                   ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(LedgerSpacing.s20),
-                  child: Text(
-                    'A nested host in the other appearance',
-                    style: t.sheetTitle,
+                  child: Padding(
+                    padding: const EdgeInsets.all(LedgerSpacing.s20),
+                    child: Text(
+                      'A nested host in the other appearance',
+                      style: t.sheetTitle,
+                    ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       ],
@@ -100,8 +103,9 @@ Widget kitPreviewDemo(Brightness brightness) => kitScreen(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: const TextScaler.linear(3)),
             child: LedgerHost(
-              theme: kitTheme(Brightness.light),
-              darkTheme: kitTheme(Brightness.dark),
+              currency: 'USD',
+              theme: kitThemeHere(context, Brightness.light),
+              darkTheme: kitThemeHere(context, Brightness.dark),
               brightness: brightness,
               child: Builder(
                 builder: (context) {
@@ -166,8 +170,9 @@ class _Phone extends StatelessWidget {
                       width: 390,
                       height: _height,
                       child: LedgerPreview(
-                        theme: kitTheme(Brightness.light),
-                        darkTheme: kitTheme(Brightness.dark),
+                        currency: 'USD',
+                        theme: kitThemeHere(context, Brightness.light),
+                        darkTheme: kitThemeHere(context, Brightness.dark),
                         brightness: brightness,
                         presentation: presentation,
                         tabs: presentation == LedgerPresentation.root
@@ -203,15 +208,18 @@ class _Spending extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     return LedgerScreen(
-      topBar: LedgerTopBar(title: 'Spending', meta: LedgerFormat.today(kitNow)),
+      topBar: LedgerTopBar(
+        title: Text('Spending'),
+        meta: Text(KitFormat.today(kitNow)),
+      ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('OCTOBER SO FAR', style: t.label),
-          const LedgerGap(LedgerSpacing.s12),
+          const SizedBox.square(dimension: LedgerSpacing.s12),
           const LedgerFigure(2486.12, size: LedgerFigureSize.section),
           Text(
-            'spent of ${LedgerFormat.money(2700, showCents: false)}',
+            'spent of ${LedgerFormat.money(context, 2700, showCents: false)}',
             style: t.bodySmall.colored(t.textSecondary),
           ),
         ],
@@ -228,13 +236,13 @@ class _Account extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     return LedgerScreen(
-      topBar: const LedgerTopBar(title: 'Account', backLabel: 'Home'),
+      topBar: const LedgerTopBar(title: Text('Account'), backLabel: 'Home'),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Everyday', style: t.rowTitle),
           Text('CHECKING ··4821', style: t.meta),
-          const LedgerGap(LedgerSpacing.s8),
+          const SizedBox.square(dimension: LedgerSpacing.s8),
           const LedgerFigure(6248.30, size: LedgerFigureSize.hero),
         ],
       ),
@@ -250,14 +258,14 @@ class _Details extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     return LedgerScreen(
-      topBar: const LedgerTopBar(title: 'Card details'),
+      topBar: const LedgerTopBar(title: Text('Card details')),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('CARD NUMBER', style: t.label),
-          const LedgerGap(LedgerSpacing.s8),
+          const SizedBox.square(dimension: LedgerSpacing.s8),
           Text('4242 4242 4242 7730', style: t.figureSmall),
-          const LedgerGap(LedgerSpacing.s20),
+          const SizedBox.square(dimension: LedgerSpacing.s20),
           Text(
             'Only you can see this. It hides again when you close it.',
             style: t.bodySmall.colored(t.textSecondary),

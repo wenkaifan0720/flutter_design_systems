@@ -17,6 +17,8 @@ import 'package:ui_core_review/ui_core_review.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'support/palettes.dart';
+
 /// The densities Minimal offers, chosen (a theme that follows the platform
 /// would change size between the platforms on purpose).
 const Map<String, MinimalDensity> _densities = {
@@ -38,7 +40,7 @@ const InputDecorationTheme _hostDecoration = InputDecorationTheme(
 /// with [host] an app's decoration theme over the page. Read for a finger on
 /// every platform: the checks compare platforms, and a pointer's 24 px tap
 /// floor lays out less room round the same faces by design.
-DesignAlignmentTheme _page(
+DesignThemeWrap _page(
   MinimalDensity density, {
   double scale = 1,
   bool host = false,
@@ -46,11 +48,11 @@ DesignAlignmentTheme _page(
     (context, child) => MaterialApp(
       debugShowCheckedModeBanner: false,
       builder: (context, navigator) => MinimalHost(
-        light: MinimalThemeData.preset(
+        light: minimalPaletteTheme(
           'standard',
           Brightness.light,
         ).copyWith(density: density),
-        dark: MinimalThemeData.preset(
+        dark: minimalPaletteTheme(
           'standard',
           Brightness.dark,
         ).copyWith(density: density),
@@ -89,12 +91,13 @@ final DesignAlignmentMatrix minimalAlignment = DesignAlignmentMatrix(
       entries: [
         DesignAlignmentEntry(
           DesignInlineControl.button,
-          (context, label) => MinimalButton(label, onPressed: () {}),
+          (context, label) =>
+              MinimalButton(onPressed: () {}, child: Text(label)),
         ),
         DesignAlignmentEntry(
           DesignInlineControl.iconButton,
           (context, label) => MinimalIconButton(
-            LucideIcons.plus,
+            const Icon(LucideIcons.plus),
             semanticLabel: label,
             onPressed: () {},
           ),
@@ -111,8 +114,8 @@ final DesignAlignmentMatrix minimalAlignment = DesignAlignmentMatrix(
           DesignInlineControl.segmentedButton,
           (context, label) => MinimalSegmentedButton<int>(
             segments: [
-              MinimalButtonSegment(0, label),
-              const MinimalButtonSegment(1, 'TWO'),
+              MinimalButtonSegment(0, Text(label)),
+              const MinimalButtonSegment(1, Text('TWO')),
             ],
             value: 0,
             expand: false,
@@ -128,14 +131,14 @@ final DesignAlignmentMatrix minimalAlignment = DesignAlignmentMatrix(
           DesignInlineControl.labeledSwitch,
           (context, label) => MinimalSwitch(
             value: true,
-            label: label,
+            label: Text(label),
             showLabel: true,
             onChanged: (_) {},
           ),
         ),
         DesignAlignmentEntry(
           DesignInlineControl.listTile,
-          (context, label) => MinimalListTile(title: label, onTap: () {}),
+          (context, label) => MinimalListTile(title: Text(label), onTap: () {}),
         ),
       ],
       heightExceptions: {
@@ -158,15 +161,15 @@ final DesignAlignmentMatrix minimalAlignment = DesignAlignmentMatrix(
         DesignAlignmentEntry(
           DesignInlineControl.button,
           (context, label) => MinimalButton(
-            label,
             size: MinimalButtonSize.small,
             onPressed: () {},
+            child: Text(label),
           ),
         ),
         DesignAlignmentEntry(
           DesignInlineControl.iconButton,
           (context, label) => MinimalIconButton(
-            LucideIcons.plus,
+            const Icon(LucideIcons.plus),
             semanticLabel: label,
             size: MinimalButtonSize.small,
             onPressed: () {},
@@ -176,8 +179,8 @@ final DesignAlignmentMatrix minimalAlignment = DesignAlignmentMatrix(
           DesignInlineControl.segmentedButton,
           (context, label) => MinimalSegmentedButton<int>(
             segments: [
-              MinimalButtonSegment(0, label),
-              const MinimalButtonSegment(1, 'TWO'),
+              MinimalButtonSegment(0, Text(label)),
+              const MinimalButtonSegment(1, Text('TWO')),
             ],
             value: 0,
             small: true,
@@ -191,8 +194,8 @@ final DesignAlignmentMatrix minimalAlignment = DesignAlignmentMatrix(
         DesignAlignmentEntry(
           DesignInlineControl.select,
           (context, label) => MinimalMenu.button(
-            LucideIcons.calendarDays,
-            text: label,
+            const Icon(LucideIcons.calendarDays),
+            text: Text(label),
             semanticLabel: 'Range',
             small: true,
             items: [MinimalMenuItem(label, onPressed: () {})],
@@ -200,7 +203,7 @@ final DesignAlignmentMatrix minimalAlignment = DesignAlignmentMatrix(
         ),
         DesignAlignmentEntry(
           DesignInlineControl.chip,
-          (context, label) => MinimalChip(label, onPressed: () {}),
+          (context, label) => MinimalChip(Text(label), onPressed: () {}),
         ),
       ],
     ),
@@ -210,9 +213,9 @@ final DesignAlignmentMatrix minimalAlignment = DesignAlignmentMatrix(
         DesignAlignmentEntry(
           DesignInlineControl.button,
           (context, label) => MinimalButton(
-            label,
             size: MinimalButtonSize.large,
             onPressed: () {},
+            child: Text(label),
           ),
         ),
       ],

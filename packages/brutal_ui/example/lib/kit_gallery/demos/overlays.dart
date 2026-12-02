@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -22,18 +21,18 @@ class _Overlays extends StatelessWidget {
     // In place its actions do nothing; opened, they close it.
     BrutalDialog cancel(BuildContext context, {bool open = true}) =>
         BrutalDialog(
-          title: 'Cancel this ticket?',
+          title: const Text('Cancel this ticket?'),
           content: const Text(
             'Low Tide, Sat 21 Nov. Your seat goes back on sale and the 32.00 '
             'comes back to your card in 3 to 5 days.',
           ),
           actions: [
             BrutalDialogAction(
-              label: 'Keep it',
+              label: const Text('Keep it'),
               onPressed: open ? () => Navigator.of(context).maybePop() : () {},
             ),
             BrutalDialogAction(
-              label: 'Cancel ticket',
+              label: const Text('Cancel ticket'),
               isDefaultAction: true,
               isDestructiveAction: true,
               onPressed: open
@@ -55,11 +54,11 @@ class _Overlays extends StatelessWidget {
             KitRow(
               children: [
                 BrutalButton(
-                  'Open the dialog',
                   onPressed: () => showBrutalDialog<bool>(
                     context: context,
                     builder: (context) => cancel(context),
                   ),
+                  child: const Text('Open the dialog'),
                 ),
               ],
             ),
@@ -73,34 +72,46 @@ class _Overlays extends StatelessWidget {
             KitRow(
               children: [
                 BrutalButton(
-                  'Open the sheet',
-                  onPressed: () => showBrutalBottomSheet<void>(
+                  onPressed: () => showBrutalSheet<void>(
                     context: context,
-                    title: 'Filter',
-                    builder: (context) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text('When', style: t.label),
-                        const SizedBox(height: BrutalSpacing.small),
-                        kitState(
-                          0,
-                          (context, when, change) => BrutalSegmentedButton<int>(
-                            segments: const [
-                              BrutalSegment(value: 0, label: 'Tonight'),
-                              BrutalSegment(value: 1, label: 'Weekend'),
-                            ],
-                            value: when,
-                            onChanged: change,
-                          ),
+                    builder: (context) => BrutalSheet(
+                      title: const Text('Filter'),
+                      onClose: () => Navigator.of(context).maybePop(),
+                      child: Builder(
+                        builder: (context) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text('When', style: t.label),
+                            const SizedBox(height: BrutalSpacing.small),
+                            kitState(
+                              0,
+                              (context, when, change) =>
+                                  BrutalSegmentedButton<int>(
+                                    segments: const [
+                                      BrutalSegment(
+                                        value: 0,
+                                        label: Text('Tonight'),
+                                      ),
+                                      BrutalSegment(
+                                        value: 1,
+                                        label: Text('Weekend'),
+                                      ),
+                                    ],
+                                    value: when,
+                                    onChanged: change,
+                                  ),
+                            ),
+                            const SizedBox(height: BrutalSpacing.large),
+                            BrutalButton.filled(
+                              onPressed: () => Navigator.of(context).maybePop(),
+                              child: const Text('Show 14 events'),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: BrutalSpacing.large),
-                        BrutalButton.filled(
-                          'Show 14 events',
-                          onPressed: () => Navigator.of(context).maybePop(),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
+                  child: const Text('Open the sheet'),
                 ),
               ],
             ),
@@ -114,13 +125,13 @@ class _Overlays extends StatelessWidget {
             KitRow(
               children: [
                 BrutalButton(
-                  'Show a toast',
                   onPressed: () => showBrutalToast(
                     context,
                     'Ticket cancelled.',
                     actionLabel: 'Undo',
                     onAction: () {},
                   ),
+                  child: const Text('Show a toast'),
                 ),
               ],
             ),
@@ -139,32 +150,32 @@ class _Overlays extends StatelessWidget {
                   semanticLabel: 'Ticket',
                   items: [
                     BrutalMenuItem(
-                      label: 'Add to calendar',
-                      icon: LucideIcons.calendarPlus,
+                      label: const Text('Add to calendar'),
+                      icon: const Icon(LucideIcons.calendarPlus),
                       onPressed: () {},
                     ),
                     BrutalMenuItem(
-                      label: 'Share',
-                      icon: LucideIcons.share2,
+                      label: const Text('Share'),
+                      icon: const Icon(LucideIcons.share2),
                       shortcut: '⌘S',
                       onPressed: () {},
                     ),
                     const BrutalMenuItem(
-                      label: 'Transfer',
-                      icon: LucideIcons.arrowLeftRight,
+                      label: Text('Transfer'),
+                      icon: Icon(LucideIcons.arrowLeftRight),
                       onPressed: null,
                     ),
                     BrutalMenuItem(
-                      label: 'Cancel ticket',
-                      icon: LucideIcons.trash2,
+                      label: const Text('Cancel ticket'),
+                      icon: const Icon(LucideIcons.trash2),
                       isDestructiveAction: true,
                       onPressed: () {},
                     ),
                   ],
                   builder: (context, toggle, open) => BrutalButton(
-                    'Ticket',
                     onPressed: toggle,
                     icon: const Icon(LucideIcons.ellipsis),
+                    child: const Text('Ticket'),
                   ),
                 ),
               ],
@@ -197,9 +208,9 @@ class _Anchored extends StatelessWidget {
                 BrutalPopover(
                   semanticLabel: 'Share',
                   builder: (context, toggle, open) => BrutalButton(
-                    'Share',
                     onPressed: toggle,
                     icon: const Icon(LucideIcons.share2),
+                    child: const Text('Share'),
                   ),
                   content: (context, close) => Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -212,7 +223,10 @@ class _Anchored extends StatelessWidget {
                         hintText: 'name@example.com',
                       ),
                       const SizedBox(height: BrutalSpacing.medium),
-                      BrutalButton.filled('Send', onPressed: close),
+                      BrutalButton.filled(
+                        onPressed: close,
+                        child: const Text('Send'),
+                      ),
                     ],
                   ),
                 ),
@@ -225,7 +239,7 @@ class _Anchored extends StatelessWidget {
                       Text('12 Quay Street, 400 standing', style: t.secondary),
                     ],
                   ),
-                  child: BrutalLink('The Shed', onPressed: () {}),
+                  child: BrutalLink(const Text('The Shed'), onPressed: () {}),
                 ),
                 BrutalTooltip(
                   message: 'Save for later',
@@ -249,7 +263,6 @@ class _Anchored extends StatelessWidget {
             KitRow(
               children: [
                 BrutalButton(
-                  'Filters',
                   icon: const Icon(LucideIcons.slidersHorizontal),
                   onPressed: () => showBrutalSideSheet<void>(
                     context: context,
@@ -263,9 +276,9 @@ class _Anchored extends StatelessWidget {
                       ],
                     ),
                   ),
+                  child: const Text('Filters'),
                 ),
                 BrutalButton(
-                  'Ticket actions',
                   icon: const Icon(LucideIcons.ellipsis),
                   onPressed: () => showBrutalActionSheet<String>(
                     context: context,
@@ -273,23 +286,24 @@ class _Anchored extends StatelessWidget {
                     message: 'Low Tide, Friday 19:30',
                     actions: const [
                       BrutalSheetAction(
-                        label: 'Add to calendar',
+                        label: Text('Add to calendar'),
                         value: 'calendar',
-                        icon: LucideIcons.calendarPlus,
+                        icon: Icon(LucideIcons.calendarPlus),
                       ),
                       BrutalSheetAction(
-                        label: 'Transfer',
+                        label: Text('Transfer'),
                         value: 'transfer',
-                        icon: LucideIcons.arrowLeftRight,
+                        icon: Icon(LucideIcons.arrowLeftRight),
                       ),
                       BrutalSheetAction(
-                        label: 'Cancel ticket',
+                        label: Text('Cancel ticket'),
                         value: 'cancel',
-                        icon: LucideIcons.trash2,
+                        icon: Icon(LucideIcons.trash2),
                         isDestructiveAction: true,
                       ),
                     ],
                   ),
+                  child: const Text('Ticket actions'),
                 ),
               ],
             ),
@@ -303,18 +317,18 @@ class _Anchored extends StatelessWidget {
 Widget kitSpecimenDialog() => Builder(
   builder: (context) => Center(
     child: BrutalDialog(
-      title: 'Cancel this ticket?',
+      title: const Text('Cancel this ticket?'),
       icon: const Icon(LucideIcons.triangleAlert),
       content: const Text(
         'Your seat goes back on sale and the money back to your card.',
       ),
       actions: [
         BrutalDialogAction(
-          label: 'Keep it',
+          label: const Text('Keep it'),
           onPressed: () => kitFeedback(context, 'Kept.'),
         ),
         BrutalDialogAction(
-          label: 'Cancel ticket',
+          label: const Text('Cancel ticket'),
           isDestructiveAction: true,
           isDefaultAction: true,
           onPressed: () => kitFeedback(context, 'Ticket cancelled.'),
@@ -329,12 +343,12 @@ Widget kitSpecimenSheet() => kitState<Set<String>>(
   (context, kinds, change) => SizedBox(
     height: 380,
     child: BrutalSheet(
-      title: 'Filter',
+      title: const Text('Filter'),
       onClose: () => kitFeedback(context, 'Closed.'),
       footer: [
         BrutalButton.filled(
-          'Show 12 nights',
           onPressed: () => kitFeedback(context, 'Showing 12 nights.'),
+          child: const Text('Show 12 nights'),
         ),
       ],
       child: Column(
@@ -342,7 +356,7 @@ Widget kitSpecimenSheet() => kitState<Set<String>>(
         children: [
           for (final kind in const ['Music', 'Talks', 'Film'])
             BrutalListTile(
-              title: kind,
+              title: Text(kind),
               trailing: BrutalCheckbox(
                 value: kinds.contains(kind),
                 onChanged: (on) => change(
@@ -361,17 +375,21 @@ Widget kitSpecimenMenu() => const Align(
   alignment: AlignmentDirectional.centerStart,
   child: BrutalMenuPanel(
     children: [
-      BrutalMenuRow(label: 'Share', icon: LucideIcons.share2, states: {}),
       BrutalMenuRow(
-        label: 'Add to calendar',
-        icon: LucideIcons.calendarPlus,
+        label: Text('Share'),
+        icon: Icon(LucideIcons.share2),
+        states: {},
+      ),
+      BrutalMenuRow(
+        label: Text('Add to calendar'),
+        icon: Icon(LucideIcons.calendarPlus),
         trailing: BrutalKbd(['Ctrl', 'D']),
         states: {},
       ),
-      BrutalMenuRow(label: 'Reminders', checked: true, states: {}),
+      BrutalMenuRow(label: Text('Reminders'), checked: true, states: {}),
       BrutalMenuRow(
-        label: 'Cancel ticket',
-        icon: LucideIcons.trash2,
+        label: Text('Cancel ticket'),
+        icon: Icon(LucideIcons.trash2),
         isDestructiveAction: true,
         states: {},
       ),

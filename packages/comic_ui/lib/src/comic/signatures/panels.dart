@@ -2,6 +2,8 @@
 // data; a page stands them in a `ComicTier` and need not write their insides.
 import 'package:flutter/foundation.dart';
 
+import '../parts/style_guard.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
@@ -16,8 +18,8 @@ import '../layout.dart';
 import '../people.dart';
 import '../print.dart';
 import '../component_themes.dart';
-import '../internal/lettering.dart' show ComicPrintGround, comicDisplayFor;
-import '../internal/track.dart';
+import '../parts/lettering.dart' show ComicPrintGround, comicDisplayFor;
+import '../parts/track.dart';
 import '../theme.dart';
 import '../localizations.dart';
 import '../knobs.dart' show ComicSpace;
@@ -34,6 +36,7 @@ class ComicArtBand extends StatelessWidget {
   /// Creates a [ComicArtBand].
   const ComicArtBand({
     super.key,
+    this.style,
     this.ground = 1,
     this.leading,
     this.markSize = 104,
@@ -43,6 +46,13 @@ class ComicArtBand extends StatelessWidget {
     this.child,
     this.markInset = EdgeInsets.zero,
   });
+
+  /// This art band's style, over [ComicComponentThemes.captionStyle]: handed to its [ComicCaption], which reads it over its part theme.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final ComicStyle? style;
 
   /// The background treatment behind this content.
   final int ground;
@@ -110,7 +120,7 @@ class ComicArtBand extends StatelessWidget {
               start: slantStart,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 240),
-                child: ComicCaption(caption!, tight: true),
+                child: ComicCaption(style: style, Text(caption!), tight: true),
               ),
             ),
           if (sfx != null)
@@ -131,6 +141,7 @@ class ComicArtBand extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IntProperty('ground', ground, defaultValue: 1))
       ..add(DoubleProperty('markSize', markSize, defaultValue: 104))
       ..add(DoubleProperty('sfxSize', sfxSize, defaultValue: 22))
@@ -157,6 +168,7 @@ class ComicEventPanel extends StatelessWidget {
   /// Creates a [ComicEventPanel].
   const ComicEventPanel({
     super.key,
+    this.style,
     required this.when,
     required this.title,
     this.whenIcon,
@@ -175,6 +187,13 @@ class ComicEventPanel extends StatelessWidget {
     this.autofocus = false,
   });
 
+  /// This event panel's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  final ComicStyle? style;
+
   /// The date or time label of the event.
   final String when;
 
@@ -182,7 +201,7 @@ class ComicEventPanel extends StatelessWidget {
   final String title;
 
   /// An optional glyph beside the event's date or time.
-  final IconData? whenIcon;
+  final Widget? whenIcon;
 
   /// The place or location label.
   final String? where;
@@ -326,7 +345,7 @@ class ComicEventPanel extends StatelessWidget {
           )
         : null;
     final line = BorderSide(color: c.nightLine, width: t.rim(3));
-    final caption = ComicCaption(when, icon: whenIcon);
+    final caption = ComicCaption(Text(when), icon: whenIcon);
     final Widget body;
     if (picture == null) {
       body = ComicColumn(
@@ -379,6 +398,7 @@ class ComicEventPanel extends StatelessWidget {
       );
     }
     return ComicPanel(
+      style: style,
       focusNode: focusNode,
       autofocus: autofocus,
       bleed: true,
@@ -393,10 +413,11 @@ class ComicEventPanel extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('when', when))
       ..add(StringProperty('title', title))
       ..add(
-        DiagnosticsProperty<IconData>('whenIcon', whenIcon, defaultValue: null),
+        DiagnosticsProperty<Widget>('whenIcon', whenIcon, defaultValue: null),
       )
       ..add(StringProperty('where', where, defaultValue: null))
       ..add(StringProperty('tally', tally, defaultValue: null))
@@ -466,6 +487,7 @@ class ComicMarkPanel extends StatelessWidget {
   /// Creates a [ComicMarkPanel].
   const ComicMarkPanel({
     super.key,
+    this.style,
     required this.title,
     this.date,
     this.leading,
@@ -477,6 +499,13 @@ class ComicMarkPanel extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
   });
+
+  /// This mark panel's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  final ComicStyle? style;
 
   /// The primary heading.
   final String title;
@@ -515,6 +544,7 @@ class ComicMarkPanel extends StatelessWidget {
     final (slantStart, slantEnd) = comicSlantInset(context);
     final desk = t.desk;
     return ComicPanel(
+      style: style,
       focusNode: focusNode,
       autofocus: autofocus,
       bleed: true,
@@ -590,6 +620,7 @@ class ComicMarkPanel extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('title', title))
       ..add(StringProperty('date', date, defaultValue: null))
       ..add(StringProperty('sfx', sfx, defaultValue: null))
@@ -619,12 +650,13 @@ class ComicMarkPanel extends StatelessWidget {
 /// words, wide. Lay them in a `ComicTier`.
 ///
 /// ```dart
-/// ComicStepPanel(number: '1', leading: Icon(ComicGlyphs.house), sfx: 'Sizzle!', words: 'Soften the onions.', action: ComicButton('8 min', size: ComicButtonSize.small))
+/// ComicStepPanel(number: '1', leading: Icon(ComicGlyphs.house), sfx: 'Sizzle!', words: 'Soften the onions.', action: ComicButton(size: ComicButtonSize.small, child: Text('8 min')))
 /// ```
 class ComicStepPanel extends StatelessWidget {
   /// Creates a [ComicStepPanel].
   const ComicStepPanel({
     super.key,
+    this.style,
     required this.number,
     required this.words,
     this.leading,
@@ -633,6 +665,13 @@ class ComicStepPanel extends StatelessWidget {
     this.action,
     this.long = false,
   });
+
+  /// This step panel's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  final ComicStyle? style;
 
   /// The number printed in the figure.
   final String number;
@@ -735,6 +774,7 @@ class ComicStepPanel extends StatelessWidget {
       ),
     );
     return ComicPanel(
+      style: style,
       bleed: true,
       child: top
           ? ComicColumn(
@@ -755,6 +795,7 @@ class ComicStepPanel extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('number', number))
       ..add(StringProperty('words', words))
       ..add(IntProperty('ground', ground, defaultValue: 1))
@@ -795,6 +836,7 @@ class ComicVoicePanel extends StatelessWidget {
   /// Creates a [ComicVoicePanel].
   const ComicVoicePanel({
     super.key,
+    this.style,
     required this.words,
     required this.name,
     this.time,
@@ -802,6 +844,13 @@ class ComicVoicePanel extends StatelessWidget {
     this.slotId,
     this.warm = false,
   });
+
+  /// This voice panel's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  final ComicStyle? style;
 
   /// The words displayed in this composition.
   final String words;
@@ -827,13 +876,14 @@ class ComicVoicePanel extends StatelessWidget {
     final desk = t.desk;
     final figure = desk ? 150.0 : 116.0;
     return ComicPanel(
+      style: style,
       bleed: true,
       ground: warm ? ComicPanelFill.currentUserDots : ComicPanelFill.dots,
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: desk ? 334 : 294),
         child: ComicColumn(
           children: [
-            if (time != null) ComicCaption(time!, tight: true),
+            if (time != null) ComicCaption(Text(time!), tight: true),
             Padding(
               padding: EdgeInsets.fromLTRB(
                 desk ? 16 : 10,
@@ -841,7 +891,12 @@ class ComicVoicePanel extends StatelessWidget {
                 desk ? 16 : 10,
                 0,
               ),
-              child: ComicBalloon(words, small: !desk, fill: true, tailAt: .5),
+              child: ComicBalloon(
+                Text(words),
+                small: !desk,
+                fill: true,
+                tailAt: .5,
+              ),
             ),
             const ComicGrow(child: SizedBox(height: ComicSpace.tight)),
             Center(
@@ -896,6 +951,7 @@ class ComicVoicePanel extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('words', words))
       ..add(StringProperty('name', name))
       ..add(StringProperty('time', time, defaultValue: null))
@@ -910,17 +966,25 @@ class ComicVoicePanel extends StatelessWidget {
 /// Three of these side by side read as a book of days.
 ///
 /// ```dart
-/// ComicChapterPanel(caption: 'Chapter 1', title: 'The drive', art: ComicArtBand(ground: 2, leading: Icon(ComicGlyphs.house)), children: [ComicTimedRow('16:00', title: 'Leave', isFirst: true, inset: 14)])
+/// ComicChapterPanel(caption: 'Chapter 1', title: 'The drive', art: ComicArtBand(ground: 2, leading: Icon(ComicGlyphs.house)), children: [ComicTimedRow(Text('16:00'), title: Text('Leave'), isFirst: true, inset: 14)])
 /// ```
 class ComicChapterPanel extends StatelessWidget {
   /// Creates a [ComicChapterPanel].
   const ComicChapterPanel({
     super.key,
+    this.style,
     required this.title,
     required this.children,
     this.caption,
     this.art,
   });
+
+  /// This chapter panel's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  final ComicStyle? style;
 
   /// The primary heading.
   final String title;
@@ -940,6 +1004,7 @@ class ComicChapterPanel extends StatelessWidget {
     final desk = t.desk;
     final line = BorderSide(color: c.nightLine, width: t.rim(3));
     return ComicPanel(
+      style: style,
       bleed: true,
       child: ComicColumn(
         children: [
@@ -959,7 +1024,7 @@ class ComicChapterPanel extends StatelessWidget {
                         start: 0,
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 300),
-                          child: ComicCaption(caption!),
+                          child: ComicCaption(Text(caption!)),
                         ),
                       ),
                   ],
@@ -967,7 +1032,7 @@ class ComicChapterPanel extends StatelessWidget {
               ),
             )
           else if (caption != null)
-            ComicCaption(caption!),
+            ComicCaption(Text(caption!)),
           DecoratedBox(
             decoration: BoxDecoration(
               color: c.inset,
@@ -993,6 +1058,7 @@ class ComicChapterPanel extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('title', title))
       ..add(StringProperty('caption', caption, defaultValue: null));
   }
@@ -1008,6 +1074,7 @@ class ComicSpeech extends StatelessWidget {
   /// Creates a [ComicSpeech].
   const ComicSpeech({
     super.key,
+    this.style,
     required this.person,
     this.text,
     this.author,
@@ -1019,6 +1086,12 @@ class ComicSpeech extends StatelessWidget {
          rating == null || (rating >= 0 && rating <= 5),
          'stars run from none to five',
        );
+
+  /// This speech's style, over [ComicComponentThemes.balloonStyle]: handed to its [ComicBalloon], which reads it over its part theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  final ComicStyle? style;
 
   /// Stars out of five, for a review: [author], the stars and [when] then stand over the words.
   final int? rating;
@@ -1045,32 +1118,40 @@ class ComicSpeech extends StatelessWidget {
     final inside = rating == null ? child : _review(ComicTheme.of(context));
     final who = rating == null ? author : null;
     final said = rating == null ? text : null;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        person,
-        const SizedBox(width: ComicSpace.near),
-        fill
-            ? Expanded(
-                child: ComicBalloon(
-                  said,
-                  by: who,
-                  tail: ComicTail.side,
-                  room: false,
-                  fill: true,
-                  child: inside,
+    return comicSized(
+      comicStyleOf([
+        style,
+        ComicTheme.of(context).components.balloonStyle,
+      ], const {}),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          person,
+          const SizedBox(width: ComicSpace.near),
+          fill
+              ? Expanded(
+                  child: ComicBalloon(
+                    style: style,
+                    said == null ? null : Text(said),
+                    by: who == null ? null : Text(who),
+                    tail: ComicTail.side,
+                    room: false,
+                    fill: true,
+                    child: inside,
+                  ),
+                )
+              : Flexible(
+                  child: ComicBalloon(
+                    style: style,
+                    said == null ? null : Text(said),
+                    by: who == null ? null : Text(who),
+                    tail: ComicTail.side,
+                    room: false,
+                    child: inside,
+                  ),
                 ),
-              )
-            : Flexible(
-                child: ComicBalloon(
-                  said,
-                  by: who,
-                  tail: ComicTail.side,
-                  room: false,
-                  child: inside,
-                ),
-              ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -1110,6 +1191,7 @@ class ComicSpeech extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IntProperty('rating', rating, defaultValue: null))
       ..add(StringProperty('when', when, defaultValue: null))
       ..add(DiagnosticsProperty<ComicPerson>('person', person))
@@ -1131,6 +1213,7 @@ class ComicReply extends StatelessWidget {
   /// Creates a [ComicReply].
   const ComicReply({
     super.key,
+    this.style,
     required this.person,
     this.hintText,
     this.label,
@@ -1140,6 +1223,13 @@ class ComicReply extends StatelessWidget {
     this.onSubmitted,
     this.plain = false,
   });
+
+  /// This reply's style, over [ComicComponentThemes.textFieldStyle]: handed to its [ComicTextField], which reads it over its part theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
+  final ComicStyle? style;
 
   /// The person associated with this content.
   final ComicPerson person;
@@ -1151,7 +1241,7 @@ class ComicReply extends StatelessWidget {
   final String? label;
 
   /// The optional glyph beside the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The caller-owned editing controller.
   final TextEditingController? controller;
@@ -1168,14 +1258,14 @@ class ComicReply extends StatelessWidget {
   Widget build(BuildContext context) {
     final desk = ComicTheme.of(context).desk;
     final label = this.label ?? ComicLocalizations.of(context).send;
-    final glyph = icon ?? ComicGlyphs.send;
+    final glyph = icon ?? const Icon(ComicGlyphs.send);
     // On a phone the send is a square as tall as the field beside it, at every density.
     final square = WidgetStatePropertyAll<Size?>(
       Size.square(ComicTrack.fieldHeight(context)),
     );
     final act = plain
         ? desk
-              ? ComicButton(label, icon: glyph, onPressed: onSend)
+              ? ComicButton(icon: glyph, onPressed: onSend, child: Text(label))
               : ComicIconButton(
                   glyph,
                   semanticLabel: label,
@@ -1183,7 +1273,7 @@ class ComicReply extends StatelessWidget {
                   style: ComicStyle(minimumSize: square),
                 )
         : desk
-        ? ComicButton.filled(label, icon: glyph, onPressed: onSend)
+        ? ComicButton.filled(icon: glyph, onPressed: onSend, child: Text(label))
         : ComicIconButton(
             glyph,
             semanticLabel: label,
@@ -1204,6 +1294,7 @@ class ComicReply extends StatelessWidget {
         const SizedBox(width: ComicSpace.close),
         Expanded(
           child: ComicTextField(
+            style: style,
             onPaper: true,
             hintText: hintText,
             controller: controller,
@@ -1229,10 +1320,11 @@ class ComicReply extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(DiagnosticsProperty<ComicPerson>('person', person))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(StringProperty('label', label, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         DiagnosticsProperty<TextEditingController>(
           'controller',
@@ -1268,12 +1360,18 @@ class ComicClaim extends StatelessWidget {
   /// Creates a [ComicClaim].
   const ComicClaim({
     super.key,
+    this.style,
     this.before,
     required this.figure,
     this.after,
     this.note,
     this.person,
   });
+
+  /// This claim's style, over [ComicComponentThemes.chartStyle]: text style and foreground (its words).
+  ///
+  /// Reads only `foreground` and `textStyle`.
+  final ComicStyle? style;
 
   /// Content preceding the main figure.
   final String? before;
@@ -1292,7 +1390,8 @@ class ComicClaim extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
-    final style = t.type.letter(t.desk ? 36 : 28);
+    final look = comicStyleOf([style, t.components.chartStyle], const {});
+    final words = comicWordsStyle(t.type.letter(t.desk ? 36 : 28), look);
     return ComicBeside(
       object: person ?? const SizedBox.shrink(),
       child: Column(
@@ -1301,7 +1400,7 @@ class ComicClaim extends StatelessWidget {
         children: [
           Text.rich(
             TextSpan(
-              style: style,
+              style: words,
               children: [
                 if (before != null) TextSpan(text: '${before!.toUpperCase()} '),
                 TextSpan(
@@ -1312,7 +1411,8 @@ class ComicClaim extends StatelessWidget {
               ],
             ),
           ),
-          if (note != null) Text(note!, style: t.type.small),
+          if (note != null)
+            Text(note!, style: comicWordsStyle(t.type.small, look)),
         ],
       ),
     );
@@ -1322,6 +1422,7 @@ class ComicClaim extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('before', before, defaultValue: null))
       ..add(StringProperty('after', after, defaultValue: null))
       ..add(StringProperty('note', note, defaultValue: null))
@@ -1329,7 +1430,7 @@ class ComicClaim extends StatelessWidget {
   }
 }
 
-/// A row of two to four figures in wells, the last on the lamp if [highlightLast]: a recipe's times, a booking's nights. Lettered numbers,
+/// A row of two to four figures in wells, the last on the lamp if [highlightLast]: a recipe's times, a booking's nights. ComicLettered numbers,
 /// quiet words under them.
 ///
 /// ```dart
@@ -1337,7 +1438,18 @@ class ComicClaim extends StatelessWidget {
 /// ```
 class ComicFigures extends StatelessWidget {
   /// Creates a [ComicFigures].
-  const ComicFigures(this.items, {super.key, this.highlightLast = false});
+  const ComicFigures(
+    this.items, {
+    super.key,
+    this.style,
+    this.highlightLast = false,
+  });
+
+  /// This figures's style, over [ComicComponentThemes.chartStyle]: text style and foreground (each figure and its name).
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
+  final ComicStyle? style;
 
   /// Items displayed in their supplied order.
   final List<(String, String)> items;
@@ -1347,57 +1459,76 @@ class ComicFigures extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
-    return ComicEqualRow(
-      flex: List.filled(items.length, 1),
-      gap: 8,
-      children: [
-        for (var i = 0; i < items.length; i++)
-          ComicWell(
-            lamp: highlightLast && i == items.length - 1,
-            padding: const EdgeInsets.fromLTRB(
-              ComicSpace.close,
-              ComicSpace.close,
-              ComicSpace.close,
-              ComicSpace.near,
-            ),
-            child: Builder(
-              builder: (context) {
-                final t = ComicTheme.of(context);
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Text(
-                        items[i].$1.toUpperCase(),
-                        maxLines: 1,
-                        style: t.type.letter(24, lineHeight: 1, tracking: .03),
-                      ),
-                    ),
-                    const SizedBox(height: ComicSpace.tight),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Text(
-                        items[i].$2.toUpperCase(),
-                        maxLines: 1,
-                        style: t.type.text(
-                          12,
-                          1.25,
-                          weight: FontWeight.w800,
-                          color: t.colors.textSecondary,
-                          tracking: .05,
+    final look = comicStyleOf([
+      style,
+      ComicTheme.of(context).components.chartStyle,
+    ], const {});
+    return comicSized(
+      look,
+      ComicEqualRow(
+        flex: List.filled(items.length, 1),
+        gap: 8,
+        children: [
+          for (var i = 0; i < items.length; i++)
+            ComicWell(
+              lamp: highlightLast && i == items.length - 1,
+              padding:
+                  look.padding(Directionality.of(context)) ??
+                  const EdgeInsets.fromLTRB(
+                    ComicSpace.close,
+                    ComicSpace.close,
+                    ComicSpace.close,
+                    ComicSpace.near,
+                  ),
+              child: Builder(
+                builder: (context) {
+                  final t = ComicTheme.of(context);
+                  final look = comicStyleOf([
+                    style,
+                    t.components.chartStyle,
+                  ], const {});
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          items[i].$1.toUpperCase(),
+                          maxLines: 1,
+                          style: comicWordsStyle(
+                            t.type.letter(24, lineHeight: 1, tracking: .03),
+                            look,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                );
-              },
+                      const SizedBox(height: ComicSpace.tight),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          items[i].$2.toUpperCase(),
+                          maxLines: 1,
+                          style: comicWordsStyle(
+                            t.type.text(
+                              12,
+                              1.25,
+                              weight: FontWeight.w800,
+                              color: t.colors.textSecondary,
+                              tracking: .05,
+                            ),
+                            look,
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -1405,6 +1536,7 @@ class ComicFigures extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IterableProperty<(String, String)>('items', items))
       ..add(
         FlagProperty(
@@ -1428,9 +1560,18 @@ class ComicAmountRow extends StatelessWidget {
     this.amount,
     this.name, {
     super.key,
+    this.style,
     this.note,
     this.isFirst = false,
   });
+
+  /// This amount row's style, over [ComicComponentThemes.listTileStyle]: side or edge (the rule above), text style and foreground (its words).
+  ///
+  /// `shape`, `borderRadius` and `corners` don't apply: its rows stand between rules, with no outline.
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
+  final ComicStyle? style;
 
   /// The amount represented by this entry.
   final String amount;
@@ -1446,42 +1587,62 @@ class ComicAmountRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.listTileStyle], const {});
     final c = t.colors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: isFirst
-            ? null
-            : Border(
-                top: BorderSide(color: c.divider, width: t.rule(2)),
-              ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: ComicSpace.close),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            SizedBox(
-              width: 84,
-              child: Text(
-                amount,
-                style: t.type.text(16, 1.4, weight: FontWeight.w800).tabular,
-              ),
-            ),
-            const SizedBox(width: ComicSpace.close),
-            Expanded(
-              child: Text.rich(
-                TextSpan(
-                  style: t.type.text(16, 1.4, weight: FontWeight.w600),
-                  children: [
-                    TextSpan(text: name),
-                    if (note != null)
-                      TextSpan(text: ' $note', style: t.type.small),
-                  ],
+    return comicSized(
+      look,
+      DecoratedBox(
+        decoration: BoxDecoration(
+          border: isFirst
+              ? null
+              : Border(
+                  top:
+                      look.side ??
+                      BorderSide(
+                        color: look.edge ?? c.divider,
+                        width: t.rule(2),
+                      ),
+                ),
+        ),
+        child: Padding(
+          padding:
+              look.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(vertical: ComicSpace.close),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              SizedBox(
+                width: 84,
+                child: Text(
+                  amount,
+                  style: comicWordsStyle(
+                    t.type.text(16, 1.4, weight: FontWeight.w800).tabular,
+                    look,
+                  ),
                 ),
               ),
-            ),
-          ],
+              const SizedBox(width: ComicSpace.close),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    style: comicWordsStyle(
+                      t.type.text(16, 1.4, weight: FontWeight.w600),
+                      look,
+                    ),
+                    children: [
+                      TextSpan(text: name),
+                      if (note != null)
+                        TextSpan(
+                          text: ' $note',
+                          style: comicWordsStyle(t.type.small, look),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1491,6 +1652,7 @@ class ComicAmountRow extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('amount', amount))
       ..add(StringProperty('name', name))
       ..add(StringProperty('note', note, defaultValue: null))
@@ -1514,6 +1676,7 @@ class ComicLedgerRow extends StatelessWidget {
   /// Creates a [ComicLedgerRow].
   const ComicLedgerRow({
     super.key,
+    this.style,
     required this.title,
     required this.value,
     this.date,
@@ -1521,6 +1684,14 @@ class ComicLedgerRow extends StatelessWidget {
     this.isFirst = false,
     this.isCurrentUser = false,
   });
+
+  /// This ledger row's style, over [ComicComponentThemes.listTileStyle]: side or edge (the rule above), text style and foreground (its words).
+  ///
+  /// `shape`, `borderRadius` and `corners` don't apply: its rows stand between rules, with no outline.
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
+  final ComicStyle? style;
 
   /// The primary heading.
   final String title;
@@ -1542,60 +1713,80 @@ class ComicLedgerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.listTileStyle], const {});
     final c = t.colors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: isFirst
-            ? null
-            : Border(
-                top: BorderSide(color: c.divider, width: t.rule(2)),
-              ),
-      ),
-      child: Padding(
-        padding: EdgeInsets.only(
-          top: isFirst ? ComicSpace.nib : ComicSpace.near,
-          bottom: ComicSpace.near,
+    return comicSized(
+      look,
+      DecoratedBox(
+        decoration: BoxDecoration(
+          border: isFirst
+              ? null
+              : Border(
+                  top:
+                      look.side ??
+                      BorderSide(
+                        color: look.edge ?? c.divider,
+                        width: t.rule(2),
+                      ),
+                ),
         ),
-        child: Row(
-          children: [
-            if (date != null) ...[
-              SizedBox(
-                width: 62,
-                child: Text(
-                  date!.toUpperCase(),
-                  style: t.type.text(
-                    12,
-                    1.25,
-                    weight: FontWeight.w800,
-                    color: c.textSecondary,
-                    tracking: .04,
+        child: Padding(
+          padding:
+              look.padding(Directionality.of(context)) ??
+              EdgeInsets.only(
+                top: isFirst ? ComicSpace.nib : ComicSpace.near,
+                bottom: ComicSpace.near,
+              ),
+          child: Row(
+            children: [
+              if (date != null) ...[
+                SizedBox(
+                  width: 62,
+                  child: Text(
+                    date!.toUpperCase(),
+                    style: comicWordsStyle(
+                      t.type.text(
+                        12,
+                        1.25,
+                        weight: FontWeight.w800,
+                        color: c.textSecondary,
+                        tracking: .04,
+                      ),
+                      look,
+                    ),
                   ),
+                ),
+                const SizedBox(width: ComicSpace.close),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(title, style: comicWordsStyle(t.type.title, look)),
+                    if (subtitle != null)
+                      Text(
+                        subtitle!,
+                        style: comicWordsStyle(
+                          t.type.meta.copyWith(
+                            color: isCurrentUser ? c.primaryText : null,
+                          ),
+                          look,
+                        ),
+                      ),
+                  ],
                 ),
               ),
               const SizedBox(width: ComicSpace.close),
-            ],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(title, style: t.type.title),
-                  if (subtitle != null)
-                    Text(
-                      subtitle!,
-                      style: t.type.meta.copyWith(
-                        color: isCurrentUser ? c.primaryText : null,
-                      ),
-                    ),
-                ],
+              Text(
+                value.toUpperCase(),
+                style: comicWordsStyle(
+                  t.type.letter(24, lineHeight: .95, tracking: .03),
+                  look,
+                ),
               ),
-            ),
-            const SizedBox(width: ComicSpace.close),
-            Text(
-              value.toUpperCase(),
-              style: t.type.letter(24, lineHeight: .95, tracking: .03),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1605,6 +1796,7 @@ class ComicLedgerRow extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('title', title))
       ..add(StringProperty('value', value))
       ..add(StringProperty('date', date, defaultValue: null))

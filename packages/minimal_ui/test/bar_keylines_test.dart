@@ -1,7 +1,6 @@
 // The bar's first and last faces stand on the page's keylines (the gutter),
 // as its doc says; their tap targets grow inward. The back button's air to
 // the breadcrumb is the documented barCrumbGap, measured from its face.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -42,7 +41,7 @@ Future<void> _pushed(WidgetTester tester, TextDirection direction) async {
           parent: 'Books',
           actions: [
             MinimalIconButton(
-              LucideIcons.pencil,
+              const Icon(LucideIcons.pencil),
               semanticLabel: 'Edit',
               onPressed: () {},
             ),

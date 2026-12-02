@@ -3,46 +3,24 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCornerBorder;
 
 import '../../chrome_metrics.dart';
-import '../../internal/act_row.dart';
-import '../../internal/face.dart';
-import '../../internal/footer_band.dart';
-import '../../internal/ink_on.dart';
-import '../../internal/measure.dart';
-import '../../internal/own_size.dart';
-import '../../internal/styled.dart';
+import '../../parts/act_row.dart';
+import '../../parts/words.dart';
+import '../../parts/cap.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/footer_band.dart';
+import '../../parts/ink_on.dart';
+import '../../parts/measure.dart';
+import '../../parts/own_size.dart';
+import '../../parts/styled.dart';
 import '../../theme.dart';
 import '../glass.dart';
 import '../pressable/pressable.dart';
-import '../../internal/dim.dart';
-import '../../internal/cap.dart';
 
 // The two faces a [FrostedButton] wears, one per constructor.
 enum _Face { ink, glass, danger }
-
-/// Whether [cut] draws a pill [height] tall: round ends, each corner at
-/// least half the height (the ink act's own outline; null is the look's).
-bool _isPill(OutlinedBorder? cut, double height) {
-  bool round(BorderRadiusGeometry radius) {
-    final r = radius.resolve(TextDirection.ltr);
-    return [
-      r.topLeft,
-      r.topRight,
-      r.bottomLeft,
-      r.bottomRight,
-    ].every((c) => math.min(c.x, c.y) >= height / 2 - 0.5);
-  }
-
-  return switch (cut) {
-    null || StadiumBorder() => true,
-    RoundedRectangleBorder(:final borderRadius) ||
-    RoundedSuperellipseBorder(:final borderRadius) => round(borderRadius),
-    final RawCornerBorder b => b.full || round(b.borderRadius),
-    _ => false,
-  };
-}
 
 /// How large a [FrostedButton] stands.
 enum FrostedButtonSize {
@@ -63,33 +41,33 @@ const LinearGradient _shadedLight = LinearGradient(
   colors: [Color(0x66FFFFFF), Color(0x00FFFFFF)],
 );
 
-/// A pill wearing a word: [label] in the label type, an optional [icon] 8
+/// A pill wearing a word: [child] in the label type, an optional [icon] 8
 /// before it, 44 tall and as wide as its word; with [expand] it takes all
 /// the width there is, 48 tall with its word 16 (a sheet's
 /// foot); a small one ([size]) is 32 tall. A null [onPressed] draws it at the
 /// disabled share without its lift, and makes it inert.
 ///
 /// ```dart
-/// FrostedButton('Review transfer', expand: true, onPressed: review)
+/// FrostedButton(expand: true, onPressed: review, child: Text('Review transfer'))
 /// ```
 ///
 /// ```dart
-/// FrostedButton.glass('Clear filters', icon: FrostedGlyphs.close, onPressed: clear)
+/// FrostedButton.glass(icon: Icon(FrostedGlyphs.close), onPressed: clear, child: Text('Clear filters'))
 /// ```
 ///
 /// ```dart
-/// FrostedButton.glass('See all', size: FrostedButtonSize.small, onPressed: seeAll)
+/// FrostedButton.glass(size: FrostedButtonSize.small, onPressed: seeAll, child: Text('See all'))
 /// ```
 ///
 /// ```dart
-/// FrostedButton.destructive('Delete task', icon: FrostedGlyphs.delete, onPressed: delete)
+/// FrostedButton.destructive(icon: Icon(FrostedGlyphs.delete), onPressed: delete, child: Text('Delete task'))
 /// ```
 class FrostedButton extends StatelessWidget {
   /// Creates the page's or the sheet's one act: the word on the ink with a
   /// light along its top edge, standing in its own lift (Move money, Review
   /// transfer, Add \$250).
-  const FrostedButton(
-    this.label, {
+  const FrostedButton({
+    required this.child,
     required this.onPressed,
     this.icon,
     this.expand = false,
@@ -103,8 +81,8 @@ class FrostedButton extends StatelessWidget {
 
   /// Creates a lesser act: the brighter glass with its rim of light and
   /// hairline edge, the word in the ink (Clear filters, Cancel).
-  const FrostedButton.glass(
-    this.label, {
+  const FrostedButton.glass({
+    required this.child,
     required this.onPressed,
     this.icon,
     this.expand = false,
@@ -117,10 +95,10 @@ class FrostedButton extends StatelessWidget {
   }) : _face = _Face.glass;
 
   /// Creates an act that destroys or cannot be undone (Delete, Remove):
-  /// glass tinted with the theme's danger hue, its word and glyph in a
-  /// danger ink that holds 4.5:1 on the tint, day and night.
-  const FrostedButton.destructive(
-    this.label, {
+  /// glass tinted with the theme's danger hue, its word and glyph in the
+  /// danger ink.
+  const FrostedButton.destructive({
+    required this.child,
     required this.onPressed,
     this.icon,
     this.expand = false,
@@ -132,8 +110,9 @@ class FrostedButton extends StatelessWidget {
     super.key,
   }) : _face = _Face.danger;
 
-  /// The word.
-  final String label;
+  /// The words: a [Text] is set in the label type, its capitals on the
+  /// pill's middle; any other widget is laid out as given.
+  final Widget child;
 
   /// What a press does; null draws the button disabled.
   final VoidCallback? onPressed;
@@ -147,14 +126,14 @@ class FrostedButton extends StatelessWidget {
   final _Face _face;
 
   /// A glyph before the word, from the Lucide set.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether the button takes all the width it is given, 48 tall (a
   /// sheet's foot, a row of two); from 600 wide, at most 320 of it.
   final bool expand;
 
   /// What a screen reader calls it where the word alone says too little
-  /// (Edit: "Edit budget"); null says [label].
+  /// (Edit: "Edit budget"); null says [child]'s words.
   final String? semanticLabel;
 
   /// How large it stands: [FrostedButtonSize.small] in a line of words.
@@ -162,24 +141,30 @@ class FrostedButton extends StatelessWidget {
 
   /// This button's own style, over `FrostedThemeData.components.button`:
   /// its fill (a flat colour in place of the ink's gradient), foreground,
-  /// edge or side, overlay, shape, padding, minimum size, text style and
-  /// icon size, each per state.
+  /// edge or side, overlay, shape, padding, size (its fixedSize, else its
+  /// minimumSize sets the pill's height, 44 by default, as Flutter's
+  /// ButtonStyle does; maximumSize caps it), text style, icon size and
+  /// shadows, each per state. Its tap target stays at least 40 tall however
+  /// small the pill.
   ///
-  /// The ink act keeps its pill (law 6): a shape of its own that squares
-  /// its ends fails a debug assert, and the theme's button shape passes it
-  /// by. A glass button takes any shape.
+  /// Every variant takes any shape, the ink act too: a pill unless a style
+  /// cuts it.
   ///
   /// ```dart
   /// FrostedButton.glass(
-  ///   'Save',
   ///   onPressed: save,
   ///   style: FrostedStyle(
   ///     shape: WidgetStatePropertyAll(
   ///       RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
   ///     ),
   ///   ),
+  ///   child: Text('Save'),
   /// )
   /// ```
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -191,16 +176,25 @@ class FrostedButton extends StatelessWidget {
     final shown = FrostedActRow.shown(context, FrostedActRow.ask(this));
     final small = shown == FrostedActSize.small;
     final wide = shown == FrostedActSize.wide;
+    final layers = FrostedStyleLayers(
+      style,
+      t.components.button,
+      const <WidgetState>{},
+      t,
+    );
     // Large text grows the pill by its words' extra line: at 200% the words
-    // filled a 44 pill to its rim.
+    // filled a 44 pill to its rim. A style's size sets the pill's height
+    // (FrostedStyleLayers.heightOr).
     final height = frostedGrownHeight(
       context,
-      t.density.height(
-        small
-            ? FrostedChromeMetrics.buttonSmallHeight
-            : wide
-            ? FrostedChromeMetrics.buttonWideHeight
-            : FrostedChromeMetrics.buttonHeight,
+      layers.heightOr(
+        t.density.height(
+          small
+              ? FrostedChromeMetrics.buttonSmallHeight
+              : wide
+              ? FrostedChromeMetrics.buttonWideHeight
+              : FrostedChromeMetrics.buttonHeight,
+        ),
       ),
       t.textTheme.labelLarge.at(
         small
@@ -219,46 +213,22 @@ class FrostedButton extends StatelessWidget {
           ),
         )
         .left;
-    final layers = FrostedStyleLayers(
-      style,
-      t.components.button,
-      const <WidgetState>{},
-      t,
-    );
     // On another glass (a sheet, a dialog, a card) the capsule is shaded a
     // step with the page's ink, not raised white: a white step vanished on a
     // light sheet and left only the word to read as the button.
     final shaded = FrostedOnGlass.of(context) && !frostedOpaqueAt(context);
-    // The ink act keeps its pill (law 6), as a bead keeps its round. A shape
-    // or corners of its own `style:` that square its ends fail a debug
-    // assert; the theme's button shape and corners, which shape the glass
-    // buttons too, pass the act by. Either way the act is drawn a pill.
-    OutlinedBorder? cutOf(FrostedStyleLayers s) {
-      final cut = s.cut(FrostedCorners.full);
-      if (_face == _Face.glass || _isPill(cut, height)) return cut;
-      final own = FrostedStyleLayers(
-        style,
-        const FrostedStyle(),
-        s.states,
-        t,
-      ).given(FrostedCorners.full);
-      assert(
-        own == null || _isPill(own is StadiumBorder ? null : own, height),
-        "Frosted's ink act keeps its pill (law 6, the ink pill): "
-        '${own.runtimeType} squares its ends at $height tall. Shape a glass '
-        'button (FrostedButton.glass) instead, or leave the act its own.',
-      );
-      return null;
-    }
+    // Every act is a pill unless a style cuts it to an outline of its own:
+    // the ink act too, a square one among them.
+    OutlinedBorder? cutOf(FrostedStyleLayers s) => s.cut(FrostedCorners.full);
 
     // Out of use, the ink act is faint glass, its word in the quiet ink at
     // full strength: dimmed, the ink pill read as a grey smudge and took its
     // white word under 3:1.
     final faint = _face == _Face.ink && !enabled;
-    // The destructive act's tint, over the page, and the danger ink that
-    // holds 4.5:1 on it.
+    // The destructive act's tint, over the page, and its word in the danger
+    // ink.
     final tint = t.colorScheme.dangerSubtle;
-    final dangerInk = frostedDangerInk(t, tint);
+    final dangerInk = t.colorScheme.danger;
     Widget draw(Set<WidgetState> states) {
       final s = layers.at(states);
       final cut = cutOf(s);
@@ -287,20 +257,21 @@ class FrostedButton extends StatelessWidget {
       final words = _face == _Face.ink
           ? s.words(frostedInkWord(t, plain))
           : own;
-      Widget word = frostedCapCentred(
-        Text(
-          label,
-          maxLines: expand ? null : 1,
-          overflow: expand ? TextOverflow.visible : TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: words,
-        ),
+      Widget word = frostedWords(
+        context,
+        child,
+        words,
+        maxLines: expand ? null : 1,
+        overflow: expand ? TextOverflow.visible : TextOverflow.ellipsis,
+        textAlign: TextAlign.center,
+        cap: true,
       );
+      final plainWords = frostedPlainWords(child);
       // A pill that hugs its word keeps the width the word takes at its own
       // weight: the heavier night cut set wider, and a caption beside the act
       // that fit by day wrapped by night.
-      if (!expand && words.fontWeight != own.fontWeight) {
-        word = _SetAsWide(text: label, style: own, child: word);
+      if (!expand && words.fontWeight != own.fontWeight && plainWords != null) {
+        word = _SetAsWide(text: plainWords, style: own, child: word);
       }
       final row = Row(
         mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -309,15 +280,17 @@ class FrostedButton extends StatelessWidget {
             ? FrostedChromeMetrics.buttonSmallGap
             : FrostedChromeMetrics.buttonGap,
         children: [
-          if (icon != null)
-            Icon(
-              icon,
-              size:
-                  s.iconSize ??
-                  (small
-                      ? FrostedChromeMetrics.buttonSmallGlyph
-                      : FrostedChromeMetrics.buttonGlyph),
-              color: ink,
+          if (icon case final icon?)
+            IconTheme.merge(
+              data: IconThemeData(
+                size:
+                    s.iconSize ??
+                    (small
+                        ? FrostedChromeMetrics.buttonSmallGlyph
+                        : FrostedChromeMetrics.buttonGlyph),
+                color: ink,
+              ),
+              child: icon,
             ),
           Flexible(child: word),
         ],
@@ -330,8 +303,11 @@ class FrostedButton extends StatelessWidget {
               height: height,
               // The heavier night word's reach past the width it is set
               // at, either side: the spill's floor keeps it off the ends.
-              overhang: !expand && words.fontWeight != own.fontWeight
-                  ? _overhang(context, label, own, words)
+              overhang:
+                  !expand &&
+                      words.fontWeight != own.fontWeight &&
+                      plainWords != null
+                  ? _overhang(context, plainWords, own, words)
                   : 0,
               child: row,
             )
@@ -369,7 +345,9 @@ class FrostedButton extends StatelessWidget {
                   ),
                 ),
               ),
-              content,
+              // The word stands on the pane: the glass's ink where the
+              // page's takes the backdrop's (FrostedPageInk).
+              FrostedPageInkScope.onFill(context, content),
             ],
           ),
           // Glass stained with the danger hue, its rim of light kept.
@@ -382,6 +360,7 @@ class FrostedButton extends StatelessWidget {
             edge: edge,
             edges: edges,
             sheen: t.glass.rim,
+            shadows: s.lift(const <BoxShadow>[]),
             child: content,
           ),
           _Face.ink => FrostedFace(
@@ -396,7 +375,7 @@ class FrostedButton extends StatelessWidget {
             edge: edge,
             edges: edges,
             sheen: t.colorScheme.buttonSheen,
-            shadows: enabled ? t.shadows.button : const <BoxShadow>[],
+            shadows: s.lift((enabled ? t.shadows.button : const <BoxShadow>[])),
             child: content,
           ),
           // A lesser act is a capsule of glass; on another glass it is
@@ -423,6 +402,7 @@ class FrostedButton extends StatelessWidget {
             edge: edge,
             edges: edges,
             sheen: t.glass.rim,
+            shadows: s.lift(const <BoxShadow>[]),
             child: content,
           ),
           // By night dark glass over a dark page reads as the page: a light
@@ -442,11 +422,12 @@ class FrostedButton extends StatelessWidget {
             edge: edge,
             edges: edges,
             sheen: t.glass.rim,
+            shadows: s.lift(const <BoxShadow>[]),
             child: content,
           ),
         },
       );
-      face = s.least(face);
+      face = s.sized(face);
       // The faint glass is the ink act's own off state, drawn at full
       // strength so its word stays readable.
       face = FrostedDim(off: !enabled && !faint, child: face);
@@ -458,7 +439,7 @@ class FrostedButton extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       onPressed: onPressed,
-      semanticLabel: semanticLabel ?? label,
+      semanticLabel: semanticLabel ?? frostedPlainWords(child),
       radius: FrostedStyleLayers.radiusOf(cut, height, height / 2),
       shape: cut,
       builder: (context, states, _) => draw(states),
@@ -483,7 +464,7 @@ class FrostedButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('child', child))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -493,7 +474,7 @@ class FrostedButton extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(FlagProperty('expand', value: expand, ifTrue: 'expand'))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
@@ -739,15 +720,20 @@ class _RenderSpill extends RenderShiftedBox {
 /// never in their height.
 ///
 /// ```dart
-/// FrostedButtonRow(children: [FrostedButton.glass('Cancel', onPressed: cancel), FrostedButton('Freeze', icon: FrostedGlyphs.snowflake, onPressed: freeze)])
+/// FrostedButtonRow(children: [FrostedButton.glass(onPressed: cancel, child: Text('Cancel')), FrostedButton(icon: Icon(FrostedGlyphs.snowflake), onPressed: freeze, child: Text('Freeze'))])
 /// ```
 ///
 /// ```dart
-/// FrostedButtonRow(columns: 2, children: [FrostedButton.glass('Report a problem', onPressed: report)])
+/// FrostedButtonRow(columns: 2, children: [FrostedButton.glass(onPressed: report, child: Text('Report a problem'))])
 /// ```
 class FrostedButtonRow extends StatelessWidget {
   /// Creates a [FrostedButtonRow].
-  const FrostedButtonRow({required this.children, this.columns, super.key});
+  const FrostedButtonRow({
+    required this.children,
+    this.columns,
+    this.style,
+    super.key,
+  });
 
   /// The buttons, in reading order.
   final List<Widget> children;
@@ -755,13 +741,29 @@ class FrostedButtonRow extends StatelessWidget {
   /// How many shares the line is cut into; null, one a button.
   final int? columns;
 
+  /// This part's style, over the theme's `components.buttonGroup`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) =>
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.buttonGroup],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) =>
       _ButtonRow(columns: columns, children: FrostedActRow.wrap(children));
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties.add(IntProperty('columns', columns, defaultValue: null));
   }
 }
@@ -1013,6 +1015,7 @@ class FrostedLink extends StatelessWidget {
     this.textAlign = TextAlign.start,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
@@ -1037,9 +1040,22 @@ class FrostedLink extends StatelessWidget {
   /// How the words align across their lines.
   final TextAlign textAlign;
 
+  /// This part's style, over the theme's `components.link`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.link],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final style = t.textTheme.bodyMedium;
     final at = link.isEmpty ? -1 : text.indexOf(link);
     assert(at >= 0, 'FrostedLink: the link "$link" is not in "$text".');
@@ -1098,6 +1114,9 @@ class FrostedLink extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('text', text))
       ..add(StringProperty('link', link))

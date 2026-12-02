@@ -5,41 +5,43 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'internal/face.dart';
-import 'internal/modal.dart';
+import 'parts/face.dart';
+import 'parts/modal.dart';
 
 import 'package:ui_core/ui_core.dart';
 import 'package:ui_core/host.dart';
 
 import 'theme.dart';
+import 'desk.dart' show RetroDesktopDesk;
 import 'behavior.dart';
 import 'app.dart';
 import 'chrome.dart';
 import 'places.dart';
 import 'localizations.dart';
 
-/// A small fact at the menu bar's end: synced, an hour. On a phone an item with an icon shows only the icon. [highlighted] gives the
-/// icon the highlight.
+/// One tab of a generated app's router shell and of a page's [RetroDesktopPreview]: its glyph, its label and a key on
+/// its hit target, for a test to find and press it. An app's own shell takes [RetroDesktopNavItem]s.
 ///
 /// ```dart
-/// RetroDesktopUtility('Synced 09:18', icon: RetroDesktopGlyphs.cloudCheck, highlighted: true)
+/// RetroDesktopTab(Icon(RetroDesktopGlyphs.calendarDays), 'Today', ValueKey('open-today'))
 /// ```
-class RetroDesktopUtility {
-  /// Creates a [RetroDesktopUtility].
-  const RetroDesktopUtility(this.text, {this.icon, this.highlighted = false});
+@immutable
+class RetroDesktopTab {
+  /// Creates a [RetroDesktopTab].
+  const RetroDesktopTab(this.icon, this.label, [this.key]);
 
-  /// The text displayed by this part.
-  final String text;
+  /// The glyph shown with the label: an [Icon] takes the look's size and ink.
+  final Widget icon;
 
-  /// The glyph shown with the content.
-  final IconData? icon;
+  /// The visible or accessible name of this part.
+  final String label;
 
-  /// Whether this item receives the active highlight.
-  final bool highlighted;
+  /// The stable identity of this item.
+  final Key? key;
 }
 
-/// The app-level act beside the tabs: a square in the middle of a phone's strip, an icon in the menu bar on a desktop. Lit
-/// when [accent] is on.
+/// The app-level act beside the tabs: a square in the middle of a phone's strip, an icon in the menu bar on a desktop.
+/// Lit when [accent] is on.
 class RetroDesktopShellAction extends ShellAction {
   /// Creates a [RetroDesktopShellAction].
   const RetroDesktopShellAction({
@@ -58,7 +60,7 @@ RetroDesktopAppAction? retroDesktopAppAction(
 ) => action == null
     ? null
     : RetroDesktopAppAction(
-        icon: action.icon,
+        icon: Icon(action.icon),
         label: action.label ?? RetroDesktopLocalizations.of(context).choose,
         onPressed: () => action.onPressed(context),
         accent: action.accent,
@@ -68,7 +70,7 @@ RetroDesktopAppAction? retroDesktopAppAction(
 /// What every page under the shell reads: the app's name and its places.
 ///
 /// ```dart
-/// RetroDesktopChromeScope(brand: 'Workspace', nav: const [RetroDesktopNavItem(label: 'Files', short: 'Files', icon: RetroDesktopGlyphs.folder)], active: 0, child: const Text('Files'))
+/// RetroDesktopChromeScope(brand: 'Workspace', nav: const [RetroDesktopNavItem(label: 'Files', short: 'Files', icon: Icon(RetroDesktopGlyphs.folder))], active: 0, child: const Text('Files'))
 /// ```
 class RetroDesktopChromeScope extends InheritedWidget {
   /// Creates a [RetroDesktopChromeScope].
@@ -153,8 +155,7 @@ class RetroDesktopPage<T> extends Page<T> {
     motion: RetroDesktopMotion.of(context),
     pageBuilder: (context, animation, secondaryAnimation) {
       final page = ModalRoute.of(context)?.settings;
-      return ColoredBox(
-        color: RetroDesktopTheme.of(context).colors.desktop,
+      return RetroDesktopDesk(
         child: page is RetroDesktopPage<T> ? page.child : child,
       );
     },
@@ -171,7 +172,7 @@ class _RetroDesktopPageRoute<T> extends PageRouteBuilder<T> {
          transitionDuration: motion.travel,
          reverseTransitionDuration: motion.leave,
        );
-  final RetroDesktopMotion motion;
+  final RetroDesktopTimings motion;
   CurvedAnimation? _curve;
   @override
   Widget buildTransitions(
@@ -182,8 +183,8 @@ class _RetroDesktopPageRoute<T> extends PageRouteBuilder<T> {
   ) => FadeTransition(
     opacity: _curve ??= CurvedAnimation(
       parent: animation,
-      curve: motion.enter,
-      reverseCurve: motion.exit,
+      curve: motion.travelCurve,
+      reverseCurve: motion.leaveCurve,
     ),
     child: child,
   );
@@ -194,8 +195,8 @@ class _RetroDesktopPageRoute<T> extends PageRouteBuilder<T> {
   }
 }
 
-/// The router's page for a sheet, raised on the root navigator over the shell: from a phone's foot, as a window in the middle
-/// of a desktop. [drawer] stands it as tall as its content. The screen inside derives its close.
+/// The router's page for a sheet, raised on the root navigator over the shell: from a phone's foot, as a window in the
+/// middle of a desktop. [drawer] stands it as tall as its content. The screen inside derives its close.
 class RetroDesktopSheetPage<T> extends Page<T> {
   /// Creates a [RetroDesktopSheetPage].
   const RetroDesktopSheetPage({
@@ -238,8 +239,8 @@ class RetroDesktopSheetPage<T> extends Page<T> {
         ),
         child: RetroDesktopTheme(
           data: currentTheme,
-          child: RoutePresentationScope(
-            presentation: RoutePresentation.sheet,
+          child: RawRoutePresentationScope(
+            presentation: RawRoutePresentation.sheet,
             child: retroDesktopFace(
               states: const {},
               component: currentTheme.sheetTheme,
@@ -260,8 +261,8 @@ class RetroDesktopSheetPage<T> extends Page<T> {
         settings: this,
         fullscreenDialog: true,
         motion: RetroDesktopMotion.of(context),
-        pageBuilder: (sheetContext, _, _) => RoutePresentationScope(
-          presentation: RoutePresentation.sheet,
+        pageBuilder: (sheetContext, _, _) => RawRoutePresentationScope(
+          presentation: RawRoutePresentation.sheet,
           child: ColoredBox(
             color: RetroDesktopTheme.of(sheetContext).colors.platinum,
             child: current(sheetContext),
@@ -364,8 +365,8 @@ class RetroDesktopPreview extends StatelessWidget {
   const RetroDesktopPreview({
     super.key,
     required this.child,
-    this.light,
-    this.dark,
+    this.theme,
+    this.darkTheme,
     this.presentation = RetroDesktopPresentation.root,
     this.tabs = const [],
     this.activeIndex = 0,
@@ -379,11 +380,11 @@ class RetroDesktopPreview extends StatelessWidget {
   /// The widget displayed inside this part.
   final Widget child;
 
-  /// The light appearance.
-  final RetroDesktopThemeData? light;
+  /// The theme by day; the default's by day when null.
+  final RetroDesktopThemeData? theme;
 
-  /// The dark appearance.
-  final RetroDesktopThemeData? dark;
+  /// The theme by night; the default's by night when null.
+  final RetroDesktopThemeData? darkTheme;
 
   /// The requested shell or page presentation.
   final RetroDesktopPresentation presentation;
@@ -441,13 +442,13 @@ class RetroDesktopPreview extends StatelessWidget {
         child: MaterialApp(
           key: ValueKey<Object>((presentation, drawer)),
           debugShowCheckedModeBanner: false,
-          // The page reads in the direction of the screen it is shown on: the nested app's own locale turned a right-to-left
-          // gallery's preview back to left to right.
+          // The page reads in the direction of the screen it is shown on: the nested app's own locale turned a
+          // right-to-left gallery's preview back to left to right.
           builder: (context, app) => Directionality(
             textDirection: direction,
             child: RetroDesktopHost(
-              light: light,
-              dark: dark,
+              theme: theme,
+              darkTheme: darkTheme,
               brightness: brightness,
               child: app ?? const SizedBox.shrink(),
             ),
@@ -495,15 +496,15 @@ class RetroDesktopPreview extends StatelessWidget {
     properties
       ..add(
         DiagnosticsProperty<RetroDesktopThemeData>(
-          'light',
-          light,
+          'theme',
+          theme,
           defaultValue: null,
         ),
       )
       ..add(
         DiagnosticsProperty<RetroDesktopThemeData>(
-          'dark',
-          dark,
+          'darkTheme',
+          darkTheme,
           defaultValue: null,
         ),
       )

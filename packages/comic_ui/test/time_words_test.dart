@@ -57,7 +57,7 @@ void main() {
   testWidgets('a German app installs Comic\'s words without a warning, and '
       'its time picker says Stunde', (tester) async {
     final semantics = tester.ensureSemantics();
-    final base = ComicTheme.preset('offset', Brightness.light);
+    final base = ComicThemeData.offset();
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('de'),

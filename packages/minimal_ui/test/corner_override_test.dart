@@ -8,7 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-final MinimalThemeData _look = MinimalThemeData.preset(
+import 'support/palettes.dart';
+
+final MinimalThemeData _look = minimalPaletteTheme(
   'standard',
   Brightness.light,
 );
@@ -75,9 +77,7 @@ MinimalStyle _with(RawCorners c) =>
     MinimalStyle(corners: WidgetStatePropertyAll<RawCorners?>(c));
 
 RawCornerBorder _expect(MinimalThemeData t, RawCorners cut, RawCorner own) =>
-    t.shapeScheme.corners.borderOf(
-      MinimalThemeData.shapeLimits.clampCorners(cut, base: RawCorners.all(own)),
-    );
+    t.shapeScheme.corners.borderOf(cut.over(RawCorners.all(own)));
 
 const _cutA = RawCorners(topStart: RawCorner.none, bottomEnd: RawCorner.none);
 const _cutB = RawCorners(topEnd: RawCorner.none, bottomStart: RawCorner.full);
@@ -91,12 +91,12 @@ _Part _p(Widget Function(MinimalStyle s) build, RawCorner own) =>
 /// The parts whose face a style shapes, with their own step.
 final Map<String, _Part> _parts = {
   'MinimalButton': _p(
-    (s) => MinimalButton('Save', onPressed: _tap, style: s),
+    (s) => MinimalButton(onPressed: _tap, style: s, child: const Text('Save')),
     RawCorner.small,
   ),
   'MinimalIconButton': _p(
     (s) => MinimalIconButton(
-      LucideIcons.x,
+      const Icon(LucideIcons.x),
       semanticLabel: 'Close',
       onPressed: _tap,
       variant: MinimalIconButtonVariant.outline,
@@ -105,7 +105,7 @@ final Map<String, _Part> _parts = {
     RawCorner.small,
   ),
   'MinimalChip': _p(
-    (s) => MinimalChip('Open', onPressed: _tap, style: s),
+    (s) => MinimalChip(const Text('Open'), onPressed: _tap, style: s),
     RawCorner.full,
   ),
   'MinimalCheckbox': _p(
@@ -123,21 +123,21 @@ final Map<String, _Part> _parts = {
   'MinimalTextField': _p(
     (s) => SizedBox(
       width: 240,
-      child: MinimalTextField(labelText: 'Name', fieldStyle: s),
+      child: MinimalTextField(labelText: 'Name', style: s),
     ),
     RawCorner.small,
   ),
   'MinimalTextArea': _p(
     (s) => SizedBox(
       width: 240,
-      child: MinimalTextArea(labelText: 'Notes', fieldStyle: s),
+      child: MinimalTextArea(labelText: 'Notes', style: s),
     ),
     RawCorner.small,
   ),
   'MinimalPasswordField': _p(
     (s) => SizedBox(
       width: 240,
-      child: MinimalPasswordField(labelText: 'Password', fieldStyle: s),
+      child: MinimalPasswordField(labelText: 'Password', style: s),
     ),
     RawCorner.small,
   ),
@@ -160,17 +160,17 @@ final Map<String, _Part> _parts = {
         options: const ['Lisbon', 'London'],
         displayStringForOption: (c) => c,
         onSelected: (_) {},
-        fieldStyle: s,
+        style: s,
       ),
     ),
     RawCorner.small,
   ),
   'MinimalSegmentedButton': _p(
     (s) => MinimalSegmentedButton<int>(
-      segments: const [
-        MinimalButtonSegment(0, 'Day'),
-        MinimalButtonSegment(1, 'Week'),
-        MinimalButtonSegment(2, 'Month'),
+      segments: [
+        const MinimalButtonSegment(0, Text('Day')),
+        const MinimalButtonSegment(1, Text('Week')),
+        const MinimalButtonSegment(2, Text('Month')),
       ],
       value: 0,
       semanticLabel: 'Range',
@@ -185,8 +185,8 @@ final Map<String, _Part> _parts = {
       selected: const {'list'},
       onSelectionChanged: (_) {},
       items: const [
-        MinimalToggleItem('list', label: 'List'),
-        MinimalToggleItem('board', label: 'Board'),
+        MinimalToggleItem('list', label: Text('List')),
+        MinimalToggleItem('board', label: Text('Board')),
       ],
       style: s,
     ),
@@ -194,9 +194,9 @@ final Map<String, _Part> _parts = {
   ),
   'MinimalButtonGroup': _p(
     (s) => MinimalButtonGroup(
-      items: const [
-        MinimalButtonGroupItem(label: 'Day', onPressed: _tap),
-        MinimalButtonGroupItem(label: 'Week', onPressed: _tap),
+      items: [
+        const MinimalButtonGroupItem(label: Text('Day'), onPressed: _tap),
+        const MinimalButtonGroupItem(label: Text('Week'), onPressed: _tap),
       ],
       style: s,
     ),
@@ -229,22 +229,22 @@ final Map<String, _Part> _parts = {
   ),
   'MinimalBadge': _p((s) => MinimalBadge(count: 3, style: s), RawCorner.full),
   'MinimalBanner': _p(
-    (s) => MinimalBanner(title: 'Heads up', style: s),
+    (s) => MinimalBanner(title: const Text('Heads up'), style: s),
     RawCorner.medium,
   ),
   'MinimalSnackBar': _p(
-    (s) => MinimalSnackBar('Saved', style: s),
+    (s) => MinimalSnackBar(const Text('Saved'), style: s),
     RawCorner.medium,
   ),
   'MinimalDialog': _p(
-    (s) => MinimalDialog(title: 'Delete?', style: s),
+    (s) => MinimalDialog(title: const Text('Delete?'), style: s),
     RawCorner.large,
   ),
   'MinimalSlider': _p(
     (s) => SizedBox(
       width: 240,
       child: MinimalSlider(
-        label: 'Volume',
+        label: const Text('Volume'),
         value: 0.5,
         onChanged: (_) {},
         style: s,
@@ -256,7 +256,7 @@ final Map<String, _Part> _parts = {
     (s) => SizedBox(
       width: 240,
       child: MinimalRangeSlider(
-        label: 'Price',
+        label: const Text('Price'),
         values: const RawRangeValues(0.2, 0.8),
         onChanged: (_) {},
         style: s,
@@ -293,7 +293,11 @@ void main() {
     Future<Path> drawn(TextDirection direction) async {
       await tester.pumpWidget(
         _host(
-          MinimalButton('Save', onPressed: _tap, style: _with(_cutA)),
+          MinimalButton(
+            onPressed: _tap,
+            style: _with(_cutA),
+            child: const Text('Save'),
+          ),
           direction: direction,
         ),
       );
@@ -351,9 +355,9 @@ void main() {
     await tester.pumpWidget(
       _host(
         MinimalButton(
-          'Save',
           onPressed: _tap,
           style: _with(const RawCorners(topStart: RawCorner.large)),
+          child: const Text('Save'),
         ),
         theme: rounder,
       ),
@@ -374,12 +378,12 @@ void main() {
     await tester.pumpWidget(
       _host(
         const MinimalButton(
-          'Save',
           onPressed: _tap,
           style: MinimalStyle(
             shape: WidgetStatePropertyAll<OutlinedBorder?>(bevel),
             corners: WidgetStatePropertyAll<RawCorners?>(_cutA),
           ),
+          child: Text('Save'),
         ),
       ),
     );
@@ -400,10 +404,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         final scale = _look.shapeScheme.corners;
-        final held = MinimalThemeData.shapeLimits.clampCorners(
-          _cutA,
-          base: const RawCorners.all(RawCorner.small),
-        );
+        final held = _cutA.over(const RawCorners.all(RawCorner.small));
         final rim = _look.rim;
         final first = scale
             .borderOf(
@@ -513,7 +514,9 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      _host(MinimalButton('Save', onPressed: _tap, style: style)),
+      _host(
+        MinimalButton(onPressed: _tap, style: style, child: const Text('Save')),
+      ),
     );
     await tester.pumpAndSettle();
     double radius() {

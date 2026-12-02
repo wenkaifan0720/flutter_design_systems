@@ -2,8 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/field_frame.dart';
-import '../../internal/option.dart';
+import '../../parts/corners.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/option.dart';
+import '../../parts/paint.dart';
 import '../../theme.dart';
 import '../checkbox/checkbox.dart';
 
@@ -33,8 +35,12 @@ class CivicFieldset extends StatelessWidget {
     this.labelText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.helper,
+    this.error,
     this.isPageHeading = false,
     this.direction = Axis.vertical,
+    this.style,
   });
 
   /// The controls.
@@ -49,6 +55,18 @@ class CivicFieldset extends StatelessWidget {
   /// What to fix; null while the answers are fine.
   final String? errorText;
 
+  /// The label as a widget, in place of [labelText]: a [Text] is set as the
+  /// label's words are, and a screen reader hears its words.
+  final Widget? label;
+
+  /// The help as a widget, in place of [helperText].
+  final Widget? helper;
+
+  /// The error as a widget, in place of [errorText]: it puts the field in
+  /// error. A screen reader hears a [Text]'s words; for any other widget give
+  /// [errorText] too.
+  final Widget? error;
+
   /// Whether the legend is the page's heading.
   final bool isPageHeading;
 
@@ -56,17 +74,24 @@ class CivicFieldset extends StatelessWidget {
   /// stand along it, wrapping when the line is full.
   final Axis direction;
 
+  /// Overrides for this group's look: [CivicStyle]'s fill (a ground under the
+  /// controls), edge (a line round them), shape or corners (that box's
+  /// outline) and padding (between the box and the controls; 16 when the box
+  /// is drawn and this is null); then [CivicThemeData.fieldsetStyle]. With
+  /// none of them the controls stand on the page, as a public service's
+  /// fieldset does.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `padding`.
+  final CivicStyle? style;
+
   @override
-  Widget build(BuildContext context) => RawInputDecorator(
-    labelText: labelText,
-    helperText: helperText,
-    errorText: errorText,
-    builder: (context, parts) => CivicFieldFrame(
-      parts: parts,
-      isPageHeading: isPageHeading,
-      isLegend: true,
-    ),
-    child: direction == Axis.vertical
+  Widget build(BuildContext context) {
+    final t = context.civicTheme;
+    final so = RawStyleOf([style, t.fieldsetStyle], const {});
+    final fill = so.fill, edge = so.edge;
+    final inset = so.padding(Directionality.of(context));
+    final controls = direction == Axis.vertical
         ? children.isNotEmpty &&
                   children.every((c) => c is CivicCheckbox) &&
                   CivicCardScope.cards(context)
@@ -82,8 +107,55 @@ class CivicFieldset extends StatelessWidget {
             runSpacing: CivicSpacing.s16,
             crossAxisAlignment: WrapCrossAlignment.end,
             children: children,
-          ),
-  );
+          );
+    final side = so.side;
+    final boxed = fill != null || edge != null || inset != null || side != null;
+    final outline = civicShape(
+      t,
+      so,
+      RawCorner.medium,
+      side:
+          side ??
+          (edge == null
+              ? BorderSide.none
+              : BorderSide(color: edge, width: CivicMetrics.edge)),
+    );
+    final said = civicFieldWords(
+      labelText: labelText,
+      helperText: helperText,
+      errorText: errorText,
+      label: label,
+      helper: helper,
+      error: error,
+    );
+    return RawInputDecorator(
+      labelText: said.label,
+      helperText: said.helper,
+      errorText: said.error,
+      builder: (context, parts) => CivicFieldFrame(
+        parts: civicFieldSlots(
+          context,
+          parts,
+          label: label,
+          helper: helper,
+          error: error,
+        ),
+        isPageHeading: isPageHeading,
+        isLegend: true,
+      ),
+      child: !boxed
+          ? controls
+          : DecoratedBox(
+              decoration: ShapeDecoration(color: fill, shape: outline),
+              child: Padding(
+                padding: (inset ?? const EdgeInsets.all(CivicSpacing.s16)).add(
+                  outline.dimensions,
+                ),
+                child: controls,
+              ),
+            ),
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -92,6 +164,9 @@ class CivicFieldset extends StatelessWidget {
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(
         FlagProperty(
           'isPageHeading',
@@ -101,6 +176,9 @@ class CivicFieldset extends StatelessWidget {
       )
       ..add(
         EnumProperty<Axis>('direction', direction, defaultValue: Axis.vertical),
+      )
+      ..add(
+        DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
       );
   }
 }

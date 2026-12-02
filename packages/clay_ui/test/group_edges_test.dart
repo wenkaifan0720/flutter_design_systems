@@ -3,7 +3,6 @@
 // one edge down a page. The header, the grooves and the footer stood 4 in
 // from the words.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -25,11 +24,14 @@ void main() {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ClayGroup(
-                    header: 'Morning',
-                    footer: 'Two habits',
+                    header: const Text('Morning'),
+                    footer: const Text('Two habits'),
                     children: [
-                      ClayListTile(title: 'Drink water', onTap: () {}),
-                      ClayListTile(title: 'Stretch', onTap: () {}),
+                      ClayListTile(
+                        title: const Text('Drink water'),
+                        onTap: () {},
+                      ),
+                      ClayListTile(title: const Text('Stretch'), onTap: () {}),
                     ],
                   ),
                   const ClayTextField(labelText: 'Name'),

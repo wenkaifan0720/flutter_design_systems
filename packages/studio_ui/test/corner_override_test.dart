@@ -1,22 +1,22 @@
 // An app's corners on one part: a style's `corners` name a step per
-// corner, held to Studio's steps (a milled corner is never sharp, a key never
-// a pill: a cut holds at extra small) and drawn in the theme's scale, start
-// and end as the part reads; a style's `shape` wins as given. A part made of
+// corner, drawn in the theme's scale as given (a cut is square, full a
+// round end), start and end as the part reads; a style's `shape` wins as
+// given. A part made of
 // keys takes them on its outer corners only: the keys at its ends follow,
 // concentric, and the joins stay as Studio draws them. A sheet takes its top
 // corners; its foot stays square on the screen's edge.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:studio_ui/studio_ui.dart';
+import 'package:studio_ui/studio_parts.dart';
 
 typedef _Part = Widget Function(StudioStyle style);
 
 final Map<String, _Part> _parts = {
-  'StudioButton': (s) => StudioButton('Save', style: s, onPressed: () {}),
+  'StudioButton': (s) =>
+      StudioButton(const Text('Save'), style: s, onPressed: () {}),
   'StudioButton.lit': (s) =>
-      StudioButton.lit('Publish', style: s, onPressed: () {}),
+      StudioButton.lit(const Text('Publish'), style: s, onPressed: () {}),
   'StudioIconButton': (s) => StudioIconButton(
     icon: const Icon(LucideIcons.chevronLeft),
     tooltip: 'Back',
@@ -33,9 +33,9 @@ final Map<String, _Part> _parts = {
     semanticLabel: 'Clip',
     style: s,
     items: [
-      StudioKeyRowItem(label: 'Cut', onPressed: () {}),
-      StudioKeyRowItem(label: 'Copy', onPressed: () {}),
-      StudioKeyRowItem(label: 'Split', onPressed: () {}),
+      StudioKeyRowItem(label: const Text('Cut'), onPressed: () {}),
+      StudioKeyRowItem(label: const Text('Copy'), onPressed: () {}),
+      StudioKeyRowItem(label: const Text('Split'), onPressed: () {}),
     ],
   ),
   'StudioToggleBank': (s) => StudioToggleBank<String>(
@@ -46,16 +46,18 @@ final Map<String, _Part> _parts = {
     onSelectionChanged: (_) {},
   ),
   'StudioSplitKey': (s) => StudioSplitKey(
-    label: 'Export',
+    label: const Text('Export'),
     style: s,
     onPressed: () {},
-    actions: [StudioMenuItem(label: 'Export WAV', onPressed: () {})],
+    actions: [
+      StudioMenuItem(label: const Text('Export WAV'), onPressed: () {}),
+    ],
   ),
   'StudioSegmentedButton': (s) => StudioSegmentedButton<double>(
     segments: const [
-      StudioSegment(value: 1, label: '1x'),
-      StudioSegment(value: 1.5, label: '1.5x'),
-      StudioSegment(value: 2, label: '2x'),
+      StudioSegment(value: 1, label: Text('1x')),
+      StudioSegment(value: 1.5, label: Text('1.5x')),
+      StudioSegment(value: 2, label: Text('2x')),
     ],
     value: 1,
     style: s,
@@ -67,8 +69,12 @@ final Map<String, _Part> _parts = {
     onChanged: (_) {},
     semanticLabel: 'Explicit',
   ),
-  'StudioCheckRow': (s) =>
-      StudioCheckRow(label: 'Done', value: true, style: s, onChanged: (_) {}),
+  'StudioCheckRow': (s) => StudioCheckRow(
+    label: const Text('Done'),
+    value: true,
+    style: s,
+    onChanged: (_) {},
+  ),
   'StudioMeter': (s) => SizedBox(
     width: 200,
     child: StudioMeter(level: 0.5, style: s, semanticLabel: 'Left'),
@@ -116,7 +122,7 @@ final Map<String, _Part> _parts = {
     onDateChanged: (_) {},
   ),
   'StudioChip': (s) => StudioChip(
-    label: 'Interviews',
+    label: const Text('Interviews'),
     selected: true,
     style: s,
     onSelected: (_) {},
@@ -130,8 +136,8 @@ final Map<String, _Part> _parts = {
     onRemove: (_) {},
   ),
   'StudioListTile': (s) => StudioListTile(
-    title: 'Audio quality',
-    trailingText: 'High',
+    title: const Text('Audio quality'),
+    trailingText: const Text('High'),
     style: s,
     onTap: () {},
   ),
@@ -140,13 +146,16 @@ final Map<String, _Part> _parts = {
   'StudioDisplay': (s) =>
       StudioDisplay(style: s, child: const SizedBox(width: 200, height: 80)),
   'StudioDialog': (s) => StudioDialog(
-    title: 'Discard?',
+    title: const Text('Discard?'),
     style: s,
     content: const Text('Gone.'),
-    actions: [StudioButton('Keep', onPressed: () {})],
+    actions: [StudioButton(const Text('Keep'), onPressed: () {})],
   ),
-  'StudioSheet': (s) =>
-      StudioSheet(title: 'Export', style: s, child: const Text('MP3')),
+  'StudioSheet': (s) => StudioSheet(
+    title: const Text('Export'),
+    style: s,
+    child: const Text('MP3'),
+  ),
   'StudioCommandPalette': (s) => StudioCommandPalette(
     commands: [StudioCommand(label: 'New', onPressed: () {})],
     style: s,
@@ -155,8 +164,8 @@ final Map<String, _Part> _parts = {
   'StudioMenuBar': (s) => StudioMenuBar(
     style: s,
     menus: [
-      StudioMenuBarMenu('Episode', [
-        StudioMenuItem(label: 'New', onPressed: () {}),
+      StudioMenuBarMenu(const Text('Episode'), [
+        StudioMenuItem(label: const Text('New'), onPressed: () {}),
       ]),
     ],
   ),
@@ -230,32 +239,8 @@ List<double> _reading(BorderRadius r, TextDirection d) => d == TextDirection.ltr
 void main() {
   final theme = StudioThemeData.light();
   final scale = theme.shapeScheme.corners;
-  // A step as Studio holds it: a cut stays a milled corner, extra small.
-  double px(RawCorner s) =>
-      scale.radius(s == RawCorner.none ? RawCorner.extraSmall : s);
-
-  testWidgets('a corner held to a step says so once, in debug', (tester) async {
-    final lines = <String>[];
-    final print = debugPrint;
-    debugPrint = (m, {wrapWidth}) => lines.add(m ?? '');
-    try {
-      await _show(
-        tester,
-        StudioButton('Save', style: _with(_cutA), onPressed: () {}),
-        TextDirection.ltr,
-      );
-      final first = lines.where((l) => l.startsWith('Studio holds')).length;
-      expect(first, greaterThan(0));
-      await _show(
-        tester,
-        StudioPanel(style: _with(_cutA), child: const SizedBox(height: 40)),
-        TextDirection.ltr,
-      );
-      expect(lines.where((l) => l.startsWith('Studio holds')).length, first);
-    } finally {
-      debugPrint = print;
-    }
-  });
+  // A step as drawn: the theme's radius for it, a cut square.
+  double px(RawCorner s) => scale.radius(s);
 
   for (final MapEntry(key: name, value: build) in _parts.entries) {
     for (final d in TextDirection.values) {
@@ -356,7 +341,7 @@ void main() {
     );
   }
 
-  testWidgets("a style's shape wins, unclamped, over its corners", (
+  testWidgets("a style's shape wins over its corners, drawn as given", (
     tester,
   ) async {
     const style = StudioStyle(
@@ -369,10 +354,26 @@ void main() {
     );
     final faces = await _show(
       tester,
-      StudioButton('Save', style: style, onPressed: () {}),
+      StudioButton(const Text('Save'), style: style, onPressed: () {}),
       TextDirection.ltr,
     );
     expect(_reading(_radii(_outer(faces).$2), TextDirection.ltr), [1, 1, 1, 1]);
+    final pill = await _show(
+      tester,
+      StudioButton(
+        const Text('Save'),
+        style: const StudioStyle(
+          shape: WidgetStatePropertyAll(StadiumBorder()),
+        ),
+        onPressed: () {},
+      ),
+      TextDirection.ltr,
+    );
+    // A stadium is a pill: its corners stand at half the key's height.
+    expect(
+      _reading(_radii(_outer(pill).$2), TextDirection.ltr),
+      everyElement(double.infinity),
+    );
     final bank = await _show(
       tester,
       _parts['StudioKeyRow']!(
@@ -398,15 +399,20 @@ void main() {
     );
     final faces = await _show(
       tester,
-      StudioButton('Save', style: _with(_topStart), onPressed: () {}),
+      StudioButton(
+        const Text('Save'),
+        style: _with(_topStart),
+        onPressed: () {},
+      ),
       TextDirection.ltr,
       theme: rounder,
     );
+    // The large step at the rounder scale; the cut corners square.
     expect(_reading(_radii(_outer(faces).$2), TextDirection.ltr), [
       14,
-      5,
-      5,
-      5,
+      0,
+      0,
+      0,
     ]);
   });
 
@@ -416,7 +422,7 @@ void main() {
     await _show(
       tester,
       StudioSheet(
-        title: 'Export',
+        title: const Text('Export'),
         style: _with(_cutA),
         child: const Text('MP3'),
       ),
@@ -449,7 +455,7 @@ void main() {
     );
     await _show(
       tester,
-      StudioButton('Save', style: style, onPressed: () {}),
+      StudioButton(const Text('Save'), style: style, onPressed: () {}),
       TextDirection.ltr,
     );
     double tl() => _radii(_outer(_faces(tester)).$2).topLeft.x;

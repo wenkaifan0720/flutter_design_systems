@@ -8,16 +8,19 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
 import '../../glyphs.dart';
-import '../../internal/bare_field.dart';
-import '../../internal/cap.dart';
-import '../../internal/face.dart';
-import '../../internal/hit_slop.dart';
-import '../../internal/panel.dart';
-import '../../internal/well.dart';
 import '../../localizations.dart';
+import '../../parts/field_words.dart';
+import '../../parts/bare_field.dart';
+import '../../parts/cap.dart';
+import '../../parts/face.dart';
+import '../../parts/hit_slop.dart';
+import '../../parts/panel.dart';
+import '../../parts/well.dart';
 import '../../theme.dart';
 import '../forms/forms.dart';
 import '../pressable/pressable.dart';
+import '../../parts/styled.dart';
+import '../../parts/words.dart';
 
 String _plain(Object option) => '$option';
 
@@ -71,7 +74,7 @@ Widget _searchFailed(BuildContext context, RawSearchError failure) {
           behavior: HitTestBehavior.opaque,
           onTap: failure.retry,
           child: FrostedPanelRow(
-            label: words.retryButtonLabel,
+            label: Text(words.retryButtonLabel),
             checkable: false,
             states: {if (failure.focused) WidgetState.focused},
           ),
@@ -102,7 +105,8 @@ Widget _searchFailed(BuildContext context, RawSearchError failure) {
 class FrostedCombobox<T extends Object> extends StatelessWidget {
   /// A combobox named [labelText] over [options].
   const FrostedCombobox({
-    required this.labelText,
+    this.labelText,
+    this.label,
     this.options = const [],
     this.search,
     this.debounceDuration,
@@ -111,18 +115,30 @@ class FrostedCombobox<T extends Object> extends StatelessWidget {
     this.isOptionEnabled,
     this.displayStringForOption = _plain,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.requireSelection = false,
     this.controller,
     this.focusNode,
     this.maxListHeight = 300,
     this.autofocus = false,
+    this.style,
     super.key,
-  });
+  }) : assert(
+         labelText != null || label != null,
+         'A field is named by labelText, label or both.',
+       );
 
   /// The field's name, over its well.
-  final String labelText;
+  final String? labelText;
+
+  /// [labelText] as a widget of the app's own, drawn in its place in the
+  /// label's type and ink; [labelText] (or a [Text]'s words) is the name a
+  /// screen reader hears.
+  final Widget? label;
 
   /// What it offers.
   final Iterable<T> options;
@@ -162,15 +178,29 @@ class FrostedCombobox<T extends Object> extends StatelessWidget {
   /// The placeholder.
   final String? hintText;
 
+  /// [hintText] as a widget of the app's own, drawn in the empty field in
+  /// its place.
+  final Widget? hint;
+
   /// {@template frosted.helper}
   /// The help line under the well.
   /// {@endtemplate}
   final String? helperText;
 
+  /// [helperText] as a widget of the app's own, drawn in its place in the
+  /// help's type and ink; [helperText] (or a [Text]'s words) is what a screen
+  /// reader hears.
+  final Widget? helper;
+
   /// {@template frosted.error}
   /// What is wrong, in place of the help line.
   /// {@endtemplate}
   final String? errorText;
+
+  /// [errorText] as a widget of the app's own, drawn in its place in the
+  /// over ink; the field is wrong while either is given, and [errorText] (or
+  /// a [Text]'s words) is what a screen reader hears.
+  final Widget? error;
 
   /// Whether only an option may stand in the field.
   final bool requireSelection;
@@ -184,8 +214,21 @@ class FrostedCombobox<T extends Object> extends StatelessWidget {
   /// The tallest the list stands before it scrolls.
   final double maxListHeight;
 
+  /// This part's style, over the theme's `components.combobox`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.combobox],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     // Like a text field, it takes its column's width at every size.
     return RawCombobox<T>(
@@ -205,7 +248,7 @@ class FrostedCombobox<T extends Object> extends StatelessWidget {
       controller: controller,
       focusNode: focusNode,
       optionsMaxHeight: maxListHeight,
-      semanticLabel: labelText,
+      semanticLabel: labelText ?? frostedPlainWords(label),
       // The entry says whether its list stands open, and the chevron
       // turns with it.
       fieldBuilder: (context, field) => FrostedEntryOpen(
@@ -213,6 +256,7 @@ class FrostedCombobox<T extends Object> extends StatelessWidget {
         child: FrostedTextField(
           autofocus: autofocus,
           labelText: labelText,
+          label: label,
           controller: field.controller,
           focusNode: field.focusNode,
           // Enter takes the option and the field keeps the focus: through
@@ -220,15 +264,18 @@ class FrostedCombobox<T extends Object> extends StatelessWidget {
           // typing after it goes nowhere.
           onEditingComplete: field.submit,
           hintText: hintText,
+          hint: hint,
           helperText: helperText,
+          helper: helper,
           errorText: errorText,
+          error: error,
           trailing: ExcludeSemantics(
             child: AnimatedRotation(
               turns: field.isOpen ? .5 : 0,
               duration: FrostedMotion.of(context).base,
               curve: FrostedMotion.of(context).curve,
-              child: Icon(
-                FrostedGlyphs.chevronDown,
+              child: FrostedGlyph(
+                RawGlyph.dropdown,
                 size: FrostedIconSize.i18,
                 color: t.colorScheme.textTertiary,
               ),
@@ -237,7 +284,7 @@ class FrostedCombobox<T extends Object> extends StatelessWidget {
         ),
       ),
       optionBuilder: (context, option, states) => FrostedPanelRow(
-        label: displayStringForOption(option),
+        label: Text(displayStringForOption(option)),
         states: states,
       ),
       surfaceBuilder: (context, list) => FrostedPanel(child: list),
@@ -255,7 +302,11 @@ class FrostedCombobox<T extends Object> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('labelText', labelText))
       ..add(IterableProperty<T>('options', options, defaultValue: const []))
       ..add(
@@ -286,8 +337,11 @@ class FrostedCombobox<T extends Object> extends StatelessWidget {
           displayStringForOption,
         ),
       )
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(
         FlagProperty(
@@ -333,7 +387,8 @@ class FrostedCombobox<T extends Object> extends StatelessWidget {
 class FrostedMultiSelect<T extends Object> extends StatefulWidget {
   /// A multi-select named [labelText] holding [values].
   const FrostedMultiSelect({
-    required this.labelText,
+    this.labelText,
+    this.label,
     required this.values,
     required this.onChanged,
     this.options = const [],
@@ -344,16 +399,28 @@ class FrostedMultiSelect<T extends Object> extends StatefulWidget {
     this.onCreate,
     this.maxTags,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.focusNode,
     this.maxListHeight = 300,
     this.autofocus = false,
+    this.style,
     super.key,
-  });
+  }) : assert(
+         labelText != null || label != null,
+         'A field is named by labelText, label or both.',
+       );
 
   /// The field's name, over its well.
-  final String labelText;
+  final String? labelText;
+
+  /// [labelText] as a widget of the app's own, drawn in its place in the
+  /// label's type and ink; [labelText] (or a [Text]'s words) is the name a
+  /// screen reader hears.
+  final Widget? label;
 
   /// What is chosen, in order.
   final List<T> values;
@@ -388,11 +455,25 @@ class FrostedMultiSelect<T extends Object> extends StatefulWidget {
   /// The placeholder, while nothing is typed.
   final String? hintText;
 
+  /// [hintText] as a widget of the app's own, drawn in the empty field in
+  /// its place.
+  final Widget? hint;
+
   /// {@macro frosted.helper}
   final String? helperText;
 
+  /// [helperText] as a widget of the app's own, drawn in its place in the
+  /// help's type and ink; [helperText] (or a [Text]'s words) is what a screen
+  /// reader hears.
+  final Widget? helper;
+
   /// {@macro frosted.error}
   final String? errorText;
+
+  /// [errorText] as a widget of the app's own, drawn in its place in the
+  /// over ink; the field is wrong while either is given, and [errorText] (or
+  /// a [Text]'s words) is what a screen reader hears.
+  final Widget? error;
 
   /// The field's focus.
   final FocusNode? focusNode;
@@ -400,13 +481,27 @@ class FrostedMultiSelect<T extends Object> extends StatefulWidget {
   /// The tallest the list stands before it scrolls.
   final double maxListHeight;
 
+  /// This part's style, over the theme's `components.combobox`: its own face's
+  /// fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
+  /// `shadows`.
+  final FrostedStyle? style;
+
   @override
   State<FrostedMultiSelect<T>> createState() => _FrostedMultiSelectState<T>();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('labelText', labelText))
       ..add(IterableProperty<T>('values', values))
       ..add(
@@ -443,8 +538,11 @@ class FrostedMultiSelect<T extends Object> extends StatefulWidget {
         ObjectFlagProperty<T? Function(String text)>.has('onCreate', onCreate),
       )
       ..add(IntProperty('maxTags', maxTags, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -489,16 +587,30 @@ class _FrostedMultiSelectState<T extends Object>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [widget.style, FrostedTheme.of(context).components.combobox],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final words = FrostedLocalizations.of(context);
+    final fw = FrostedFieldWords(
+      label: widget.label,
+      labelText: widget.labelText,
+      helper: widget.helper,
+      helperText: widget.helperText,
+      error: widget.error,
+      errorText: widget.errorText,
+    );
     // Like a text field, it takes its column's width at every size.
     return RawInputDecorator(
-      labelText: widget.labelText,
-      helperText: widget.helperText,
-      errorText: widget.errorText,
+      labelText: fw.labelWords,
+      helperText: fw.helperWords,
+      errorText: fw.errorWords,
+      isError: fw.hasError,
       focusNode: _focus,
-      builder: frostedFieldColumn,
+      builder: fw.builder(frostedFieldColumn),
       child: RawTagInput<T>(
         values: widget.values,
         onChanged: widget.onChanged,
@@ -515,7 +627,7 @@ class _FrostedMultiSelectState<T extends Object>
         maxTags: widget.maxTags,
         focusNode: _focus,
         optionsMaxHeight: widget.maxListHeight,
-        semanticLabel: widget.labelText,
+        semanticLabel: fw.labelWords,
         deleteLabel: words.remove,
         // ui_core reads the field's words on the entry, on one node
         // round this box: the box is the entry's lane, a touch target
@@ -538,6 +650,7 @@ class _FrostedMultiSelectState<T extends Object>
                 autofocus: widget.autofocus,
                 ownNode: false,
                 hintText: widget.values.isEmpty ? widget.hintText : null,
+                hint: widget.values.isEmpty ? widget.hint : null,
                 // Enter adds the tag and the field keeps the focus for
                 // the next, as the combobox's.
                 onEditingComplete: field.submit,
@@ -561,7 +674,7 @@ class _FrostedMultiSelectState<T extends Object>
             ),
             child: FrostedWell(
               focused: _focus.hasFocus,
-              error: widget.errorText != null,
+              error: fw.hasError,
               // In by a field's inset, so its words (the first tag's
               // face, the typed words, the hint) start where every
               // field's words do and its list lies as every field's
@@ -629,8 +742,8 @@ class _FrostedMultiSelectState<T extends Object>
                       builder: (context, states, _) => SizedBox(
                         width: 28,
                         height: 28,
-                        child: Icon(
-                          FrostedGlyphs.close,
+                        child: FrostedGlyph(
+                          RawGlyph.close,
                           size: 14,
                           color: states.contains(WidgetState.hovered)
                               ? t.colorScheme.textPrimary
@@ -646,7 +759,7 @@ class _FrostedMultiSelectState<T extends Object>
           return FrostedTargetLane(child: chip);
         },
         optionBuilder: (context, option, states) => FrostedPanelRow(
-          label: widget.displayStringForOption(option),
+          label: Text(widget.displayStringForOption(option)),
           states: states,
         ),
         surfaceBuilder: (context, list) => FrostedPanel(child: list),

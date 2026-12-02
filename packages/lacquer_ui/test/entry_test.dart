@@ -1,7 +1,6 @@
 // What each entry field does: the text area, the search, the password,
 // the add-ons, the code, the number, the combobox, the tags and the file
 // drop, and the spinner.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -94,7 +93,7 @@ void main() {
   });
 
   testWidgets('a wrong code sets the seal after the last well', (tester) async {
-    await pumpLacquer(tester, const LacquerOtpField(isError: true));
+    await pumpLacquer(tester, const LacquerOtpField(error: true));
     expect(find.byType(LacquerSeal), findsOneWidget);
   });
 
@@ -190,6 +189,7 @@ void main() {
       LacquerFileDrop(
         labelText: 'Cover',
         hintText: 'A JPEG, up to 5 MB',
+        chooseLabel: const Text('Choose a file'),
         files: const ['cover.jpg'],
         onChoose: () => chose++,
         onRemove: (i) => removed = i,

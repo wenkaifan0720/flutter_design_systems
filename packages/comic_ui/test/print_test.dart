@@ -3,7 +3,6 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart' show SystemChannels;
@@ -11,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:comic_ui/src/comic/balloons.dart'
     show ComicBurstFit, ComicBurstLedger, comicBalloonPath;
-import 'package:comic_ui/src/comic/internal/geometry.dart';
+import 'package:comic_ui/src/comic/parts/geometry.dart';
 import 'package:comic_ui/src/comic/print.dart'
     show ComicScreenGrid, RenderComicLettering;
 
@@ -208,8 +207,8 @@ void main() {
             alignment: Alignment.topLeft,
             child: ComicColumn(
               children: [
-                ComicBalloon('Hm.', key: ValueKey('word')),
-                ComicBalloon(longLine, key: ValueKey('line')),
+                ComicBalloon(Text('Hm.'), key: ValueKey('word')),
+                ComicBalloon(Text(longLine), key: ValueKey('line')),
               ],
             ),
           ),
@@ -235,8 +234,8 @@ void main() {
   });
 
   group('a burst', () {
-    Path star(double w, double h, int seed) => polyPath(
-      burstPoints(
+    Path star(double w, double h, int seed) => comicPolyPath(
+      comicBurstPoints(
         w,
         h,
         spikes: 14,
@@ -358,7 +357,7 @@ void main() {
     ) async {
       for (final typeface in [
         ComicTypeface.look,
-        const ComicTypeface(display: 'ShantellSans'),
+        const ComicTypeface(display: ComicTypeface.shantellSans),
       ]) {
         await tester.pumpWidget(
           comicApp(
@@ -374,8 +373,8 @@ void main() {
             text: 'ISSUE',
             style: TextStyle(
               inherit: false,
-              fontFamily: typeface.display,
-              package: typeface.displayPackage,
+              fontFamily: typeface.display.family,
+              package: typeface.display.package,
               fontSize: size,
               height: ((size * .95).roundToDouble() - .01) / size,
               letterSpacing: size * .035,
@@ -444,7 +443,7 @@ void main() {
         Directionality(
           textDirection: dir,
           child: ComicTheme(
-            data: ComicTheme.preset('offset', Brightness.light),
+            data: ComicThemeData.offset(),
             child: Center(
               child: RepaintBoundary(
                 key: key,

@@ -3,10 +3,12 @@
 // with text; the host moves between palettes.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keycap_ui/keycap_parts.dart' show KeycapMenuPanel;
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'palette_fixtures.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -64,7 +66,9 @@ void main() {
           KeycapSelect<String>(
             labelText: 'Status',
             value: 'reading',
-            items: const [KeycapSelectItem(value: 'reading', label: 'Reading')],
+            items: const [
+              KeycapSelectItem(value: 'reading', label: Text('Reading')),
+            ],
             onChanged: (_) {},
           ),
           KeycapDatePicker(
@@ -84,7 +88,7 @@ void main() {
   });
 
   Widget row() => KeycapListTile(
-    title: 'Piranesi',
+    title: const Text('Piranesi'),
     onTap: () {},
     trailing: KeycapMenu(
       entries: [RawMenuEntry(label: 'Rename', onPressed: () {})],
@@ -131,17 +135,17 @@ void main() {
       tester,
       Column(
         children: [
-          const KeycapTag('Draft', icon: LucideIcons.pencil),
+          const KeycapTag(Text('Draft'), icon: Icon(LucideIcons.pencil)),
           KeycapSegmentedButton<String>(
             segments: const [
               KeycapSegment(
                 value: 'a',
-                label: 'All',
+                label: Text('All'),
                 icon: Icon(LucideIcons.list),
               ),
               KeycapSegment(
                 value: 'b',
-                label: 'Read',
+                label: Text('Read'),
                 icon: Icon(LucideIcons.bookOpen),
               ),
             ],
@@ -184,12 +188,12 @@ void main() {
     },
   );
 
-  testWidgets('the host moves between palettes', (tester) async {
+  testWidgets('the host moves between colourways', (tester) async {
     late KeycapThemeData shown;
     Widget host(String id) => Directionality(
       textDirection: TextDirection.ltr,
       child: KeycapHost(
-        palette: KeycapThemeData.palettes.firstWhere((p) => p.id == id),
+        theme: testTheme(id),
         brightness: Brightness.light,
         child: Builder(
           builder: (context) {
@@ -201,13 +205,13 @@ void main() {
     );
     await tester.pumpWidget(host('classic'));
     await tester.pump(const Duration(seconds: 2));
-    final from = shown.colors.ground;
+    final from = shown.colors.accent.top;
     await tester.pumpWidget(host('rose'));
     await tester.pump(const Duration(milliseconds: 60));
-    final to = KeycapThemeData.preset('rose', Brightness.light).colors.ground;
-    expect(shown.colors.ground, isNot(from));
-    expect(shown.colors.ground, isNot(to));
+    final to = testTheme('rose').colors.accent.top;
+    expect(shown.colors.accent.top, isNot(from));
+    expect(shown.colors.accent.top, isNot(to));
     await tester.pump(const Duration(seconds: 3));
-    expect(shown.colors.ground, to);
+    expect(shown.colors.accent.top, to);
   });
 }

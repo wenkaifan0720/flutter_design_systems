@@ -8,6 +8,8 @@ import '../icons.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'button/button.dart';
+import '../styled.dart';
+import 'icon/icon.dart';
 
 /// Who the app belongs to, as its chrome shows them: their [name] and
 /// [initials] (or [image]) in the avatar, the quiet [meta] line under the
@@ -139,7 +141,7 @@ class _BellCount extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minWidth: 16),
       height: 16,
-      padding: const EdgeInsets.symmetric(horizontal: Fluent2Spacing.xs),
+      padding: EdgeInsets.symmetric(horizontal: t.spacing.xs),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: t.colors.statusDangerBackground3,
@@ -159,17 +161,30 @@ class _BellCount extends StatelessWidget {
 /// end corner. Plumbing of the bars.
 class Fluent2Bell extends StatelessWidget {
   /// The notifications bell of [account].
-  const Fluent2Bell({required this.account, super.key});
+  const Fluent2Bell({required this.account, this.style, super.key});
 
   /// The account whose unread count the bell shows.
   final Fluent2Account account;
 
+  /// How it looks, round the whole part: a plate, rim, outline, padding and
+  /// least size, and the ink of the words and icons it leaves unstyled
+  /// ([Fluent2Styled]). The parts inside read
+  /// [Fluent2ComponentThemes.iconButton].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      Fluent2Styled(layers: [style], child: _buildPart(context));
+
+  Widget _buildPart(BuildContext context) {
     final open = account.onNotifications;
     final n = account.unread;
     return Fluent2IconButton(
-      Fluent2Icons.alert,
+      const Fluent2Icon(Fluent2Icons.alert),
       semanticLabel: n > 0
           ? Fluent2Localizations.of(context).notificationsUnread(n)
           : Fluent2Localizations.of(context).notifications,
@@ -181,6 +196,9 @@ class Fluent2Bell extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties.add(DiagnosticsProperty<Fluent2Account>('account', account));
   }
 }

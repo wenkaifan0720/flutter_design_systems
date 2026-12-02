@@ -12,25 +12,25 @@ import 'token_types.g.dart';
 /// Compose's `FloatingToolbarTokens`.
 abstract final class FloatingToolbarTokens {
   /// md.comp.toolbar.floating.container.between-space
-  static const Dp containerBetweenSpace = Dp(4.0);
+  static const ExpressiveDp containerBetweenSpace = ExpressiveDp(4.0);
 
   /// FloatingToolbarTokens.kt line 27:
   /// `FloatingToolbarTokens.ContainerExternalPadding`, which no DB token names.
-  static const Dp containerExternalPadding = Dp(16.0);
+  static const ExpressiveDp containerExternalPadding = ExpressiveDp(16.0);
 
   /// FloatingToolbarTokens.kt line 30: `FloatingToolbarTokens.ContainerHeight`,
   /// which no DB token names.
-  static const Dp containerHeight = Dp(64.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(64.0);
 
   /// md.comp.toolbar.floating.container.leading-space
-  static const Dp containerLeadingSpace = Dp(8.0);
+  static const ExpressiveDp containerLeadingSpace = ExpressiveDp(8.0);
 
   /// md.comp.toolbar.floating.container.shape
   static const ExpressiveShapeKey containerShape =
       ExpressiveShapeKey.cornerFull;
 
   /// md.comp.toolbar.floating.container.trailing-space
-  static const Dp containerTrailingSpace = Dp(8.0);
+  static const ExpressiveDp containerTrailingSpace = ExpressiveDp(8.0);
 
   /// md.comp.toolbar.standard.container.color
   static const ExpressiveColorRole standardContainerColor =

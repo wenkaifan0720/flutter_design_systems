@@ -2,7 +2,6 @@
 // chosen option, a date picker's chosen day.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -27,7 +26,7 @@ void main() {
     final select = ClaySelect<int>(
       items: [
         for (var i = 1; i <= 12; i++)
-          ClaySelectItem(value: i, label: 'Every $i days'),
+          ClaySelectItem(value: i, label: Text('Every $i days')),
       ],
       value: 9,
       onChanged: (_) {},

@@ -1,6 +1,5 @@
 // A part built with a number outside the range it draws says so as it is
 // built (a debug build's assert), rather than drawing nonsense.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
@@ -32,22 +31,25 @@ void main() {
       'rating below 0': () => MinimalRating(value: _(-1.0)),
       'rating without stars': () => MinimalRating(value: 0, max: _(0)),
       'slider value past max': () =>
-          MinimalSlider(label: 'Volume', value: _(2.0)),
+          MinimalSlider(label: const Text('Volume'), value: _(2.0)),
       'range slider min not below max': () => MinimalRangeSlider(
-        label: 'Price',
+        label: const Text('Price'),
         values: const RawRangeValues(0, 0),
         max: _(0.0),
       ),
       'range slider without divisions': () => MinimalRangeSlider(
-        label: 'Price',
+        label: const Text('Price'),
         values: const RawRangeValues(0, 1),
         divisions: _(0),
       ),
       'number field value past max': () =>
           MinimalNumberField(labelText: 'Guests', value: _(9), min: 1, max: 8),
       'code without boxes': () => MinimalInputOtp(length: _(0)),
-      'meter warning past 1': () =>
-          MinimalMeter(label: 'Storage', value: 1, warningAt: _(1.5)),
+      'meter warning past 1': () => MinimalMeter(
+        label: const Text('Storage'),
+        value: 1,
+        warningAt: _(1.5),
+      ),
       'ring without a size': () => MinimalCircularProgressIndicator(size: _(0)),
       'bar without a height': () =>
           MinimalLinearProgressIndicator(semanticLabel: 'Upload', height: _(0)),
@@ -75,7 +77,7 @@ void main() {
       ),
       'heatmap level above 2': MinimalHeatmap(levels: _(const [0, 3])),
       'range slider values past max': MinimalRangeSlider(
-        label: 'Price',
+        label: const Text('Price'),
         values: _(const RawRangeValues(0.2, 1.5)),
       ),
     };
@@ -93,8 +95,16 @@ void main() {
       MinimalRating(value: _(0.0)),
       MinimalStepProgress(steps: const ['Account', 'Plan'], current: _(2)),
       MinimalHeatmap(levels: const [0, 1, 2], today: _(2)),
-      MinimalRangeSlider(label: 'Price', values: _(const RawRangeValues(0, 1))),
-      MinimalMeter(label: 'Storage', value: _(12.0), max: 10, warningAt: 1),
+      MinimalRangeSlider(
+        label: const Text('Price'),
+        values: _(const RawRangeValues(0, 1)),
+      ),
+      MinimalMeter(
+        label: const Text('Storage'),
+        value: _(12.0),
+        max: 10,
+        warningAt: 1,
+      ),
     ]) {
       await tester.pumpWidget(_app(part));
       expect(tester.takeException(), isNull, reason: '$part');

@@ -7,41 +7,43 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'helpers/icon_slot.dart';
+
 import 'chrome_metrics.dart';
 import 'component_themes.dart';
 import 'controls.dart';
 import 'entries.dart';
 import 'frames.dart';
-import 'glyphs.dart';
-import 'internal/cell_bank.dart';
-import 'internal/geometry.dart';
-import 'internal/panel.dart';
+import 'helpers/cell_bank.dart';
+import 'helpers/geometry.dart';
+import 'helpers/panel.dart';
 import 'styled.dart';
-import 'layout.dart';
+import 'helpers/part_layout.dart';
 import 'localizations.dart';
 import 'shapes.dart';
 import 'theme.dart';
-import 'internal/cap_label.dart';
-import 'internal/out_of_use.dart';
-import 'internal/moulded.dart';
-import 'internal/relief.dart';
+import 'helpers/cap_label.dart';
+import 'helpers/out_of_use.dart';
+import 'helpers/moulded.dart';
+import 'helpers/relief.dart';
+import 'helpers/slot.dart';
 
 /// One button of a [NeumorphicButtonGroup].
 @immutable
 class NeumorphicButtonGroupItem {
   /// A button saying [label] that runs [onPressed]; null draws it out of use.
-  const NeumorphicButtonGroupItem(
-    this.label, {
+  const NeumorphicButtonGroupItem({
+    required this.label,
     this.icon,
     this.onPressed,
     this.semanticLabel,
   });
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// A glyph before its words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// What it runs; null: out of use.
   final VoidCallback? onPressed;
@@ -54,7 +56,7 @@ class NeumorphicButtonGroupItem {
 /// Each acts on its own and goes in when pressed; none stays in. Narrow, the bank wraps to a second row.
 ///
 /// ```dart
-/// NeumorphicButtonGroup(semanticLabel: 'Week', items: [NeumorphicButtonGroupItem('Previous', onPressed: back), NeumorphicButtonGroupItem('Next', onPressed: on)])
+/// NeumorphicButtonGroup(semanticLabel: 'Week', items: [NeumorphicButtonGroupItem(label: Text('Previous'), onPressed: back), NeumorphicButtonGroupItem(label: Text('Next'), onPressed: on)])
 /// ```
 class NeumorphicButtonGroup extends StatelessWidget {
   /// A group named [semanticLabel] of [items].
@@ -72,13 +74,18 @@ class NeumorphicButtonGroup extends StatelessWidget {
   final List<NeumorphicButtonGroupItem> items;
 
   /// Cell faces and words before the segmented-button theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
   final NeumorphicStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final metrics = _BankMetrics.of(context, style, [
-      for (final i in items) (i.label, i.icon != null),
+      for (final i in items) (neumorphicWordsOf(i.label) ?? '', i.icon != null),
     ]);
     return Semantics(
       container: true,
@@ -102,10 +109,11 @@ class NeumorphicButtonGroup extends StatelessWidget {
                   final enabled = item.onPressed != null;
                   return NeumorphicTap(
                     style: style,
-                    themeStyle: t.segmentedButtonTheme,
+                    themeStyle: t.segmentedButtonStyle,
                     shape: cell.border,
                     focusReach: .5,
-                    semanticLabel: item.semanticLabel ?? item.label,
+                    semanticLabel:
+                        item.semanticLabel ?? neumorphicWordsOf(item.label),
                     onPressed: item.onPressed,
                     child: Builder(
                       builder: (context) => _cellContent(
@@ -162,13 +170,17 @@ class NeumorphicKbd extends StatelessWidget {
   final String? semanticLabel;
 
   /// The caps' face and words before the chip theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
-    final look = neumorphicStyleOf([style, t.chipTheme], const {});
+    final look = neumorphicStyleOf([style, t.chipStyle], const {});
     final words = t.textTheme.micro.tabular
         .copyWith(color: c.inkSecondary, fontWeight: FontWeight.w700)
         .merge(look.textStyle)
@@ -176,7 +188,7 @@ class NeumorphicKbd extends StatelessWidget {
     Widget cap(String key) => NeumorphicSurface(
       cast: NeumorphicSurfaceLevel.part,
       style: style,
-      themeStyle: t.chipTheme,
+      themeStyle: t.chipStyle,
       // A cap is a small square object: the theme's mark corner, never a pill.
       shape: t.shapes.corner(6),
       radius: 6,
@@ -252,7 +264,7 @@ class NeumorphicKbd extends StatelessWidget {
 /// along it. Narrow, the bank wraps to a second row.
 ///
 /// ```dart
-/// NeumorphicToggleGroup<String>(semanticLabel: 'Text', items: const [NeumorphicButtonSegment('b', 'Bold'), NeumorphicButtonSegment('i', 'Italic')], selected: const {'b'}, onChanged: (next) {})
+/// NeumorphicToggleGroup<String>(semanticLabel: 'Text', items: const [NeumorphicButtonSegment('b', label: Text('Bold')), NeumorphicButtonSegment('i', label: Text('Italic'))], selected: const {'b'}, onChanged: (next) {})
 /// ```
 class NeumorphicToggleGroup<T> extends StatelessWidget {
   /// A group named [semanticLabel] of [items], [selected] on.
@@ -286,13 +298,18 @@ class NeumorphicToggleGroup<T> extends StatelessWidget {
   final bool allowEmpty;
 
   /// Cell faces and words before the segmented-button theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
   final NeumorphicStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final metrics = _BankMetrics.of(context, style, [
-      for (final i in items) (i.label, i.icon != null),
+      for (final i in items) (neumorphicWordsOf(i.label) ?? '', i.icon != null),
     ]);
     NeumorphicButtonSegment<T> item(T value) =>
         items.firstWhere((i) => i.value == value);
@@ -303,7 +320,8 @@ class NeumorphicToggleGroup<T> extends StatelessWidget {
       multiSelectionEnabled: multiple,
       emptySelectionAllowed: allowEmpty,
       isEnabled: (v) => item(v).enabled,
-      labelOf: (v) => item(v).semanticLabel ?? item(v).label,
+      labelOf: (v) =>
+          item(v).semanticLabel ?? neumorphicWordsOf(item(v).label) ?? '',
       semanticLabel: semanticLabel,
       minimumSize: Size.zero,
       // Out of use the whole bank goes quiet: its groove and the cells that are in with the words.
@@ -327,7 +345,7 @@ class NeumorphicToggleGroup<T> extends StatelessWidget {
         return NeumorphicTapFace(
           states: states,
           style: style,
-          themeStyle: t.segmentedButtonTheme,
+          themeStyle: t.segmentedButtonStyle,
           shape: cell.border,
           focusReach: .5,
           // An item that is in is already pressed; a press on one that is out shows it going in.
@@ -379,16 +397,20 @@ class NeumorphicToggleGroup<T> extends StatelessWidget {
 @immutable
 class NeumorphicSplitAction {
   /// An action saying [label] that [onPressed] runs, after the menu closes. With no [onPressed] it is out of use.
-  const NeumorphicSplitAction(this.label, {required this.onPressed, this.icon});
+  const NeumorphicSplitAction({
+    required this.label,
+    required this.onPressed,
+    this.icon,
+  });
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// What it runs; null puts it out of use.
   final VoidCallback? onPressed;
 
   /// A glyph before its words.
-  final IconData? icon;
+  final Widget? icon;
 }
 
 /// The act with its alternatives: the pigment act button, and joined to it a narrow key with a chevron that raises a
@@ -396,12 +418,12 @@ class NeumorphicSplitAction {
 /// focus goes back.
 ///
 /// ```dart
-/// NeumorphicSplitButton('Save', onPressed: save, actions: [NeumorphicSplitAction('Save as copy', onPressed: copy)])
+/// NeumorphicSplitButton(label: Text('Save'), onPressed: save, actions: [NeumorphicSplitAction(label: Text('Save as copy'), onPressed: copy)])
 /// ```
 class NeumorphicSplitButton extends StatelessWidget {
   /// The act [label] that [onPressed] runs, with [actions] beside it.
-  const NeumorphicSplitButton(
-    this.label, {
+  const NeumorphicSplitButton({
+    required this.label,
     super.key,
     required this.onPressed,
     required this.actions,
@@ -410,7 +432,7 @@ class NeumorphicSplitButton extends StatelessWidget {
   });
 
   /// The main act's words.
-  final String label;
+  final Widget label;
 
   /// The main act; null draws that half out of use.
   final VoidCallback? onPressed;
@@ -422,6 +444,12 @@ class NeumorphicSplitButton extends StatelessWidget {
   final String? menuLabel;
 
   /// State-resolved visual overrides before the act button theme.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final NeumorphicStyle? style;
 
   @override
@@ -430,8 +458,8 @@ class NeumorphicSplitButton extends StatelessWidget {
     final c = t.colors;
     final words = NeumorphicLocalizations.of(context);
     final themeStyle = NeumorphicStyle.layered([
-      t.filledButtonTheme,
-      t.buttonTheme,
+      t.filledButtonStyle,
+      t.buttonStyle,
     ]);
     final height = t.density.height(48);
     // One capsule (or the theme's small frame) cut in two: the main half keeps the start's corners, the key the end's.
@@ -441,7 +469,8 @@ class NeumorphicSplitButton extends StatelessWidget {
     // column-wide button opened a column-wide menu for two short acts.
     final button = RawSplitButton(
       placement: const RawPopoverPlacement(align: RawPopoverAlign.start),
-      label: label,
+      label: neumorphicWordsOf(label) ?? '',
+      labelWidget: label,
       onPressed: onPressed,
       menuLabel: menuLabel ?? words.moreOptions,
       minimumSize: Size(
@@ -450,7 +479,12 @@ class NeumorphicSplitButton extends StatelessWidget {
       ),
       actions: [
         for (final a in actions)
-          RawSplitAction(label: a.label, onPressed: a.onPressed, data: a.icon),
+          RawSplitAction(
+            label: neumorphicWordsOf(a.label) ?? '',
+            labelWidget: a.label,
+            onPressed: a.onPressed,
+            data: a.icon,
+          ),
       ],
       // One moulded body: one light and one shadow round the whole capsule, each half only its face over it. The body
       // is as wide as its two halves: in a stretching column it filled the column, its words huddled at the start.
@@ -462,7 +496,7 @@ class NeumorphicSplitButton extends StatelessWidget {
           painter: _SplitBody(
             c,
             whole,
-            t.relief,
+            t.reliefDepth,
             NeumorphicFlatScope.of(context) ||
                 (onPressed == null &&
                     actions.every((a) => a.onPressed == null)),
@@ -476,7 +510,9 @@ class NeumorphicSplitButton extends StatelessWidget {
           ),
         ),
       ),
-      buttonBuilder: (context, part, states, open) {
+      buttonBuilder: (context, details) {
+        final RawSplitButtonDetails(part: part, states: states, isOpen: open) =
+            details;
         final isMain = part == RawSplitPart.main;
         final faceStates = {
           ...states,
@@ -503,7 +539,7 @@ class NeumorphicSplitButton extends StatelessWidget {
                 child: Center(
                   widthFactor: 1,
                   child: neumorphicLabel(
-                    Text(
+                    neumorphicText(
                       label,
                       style: t.textTheme.title
                           .merge(look.textStyle)
@@ -518,8 +554,9 @@ class NeumorphicSplitButton extends StatelessWidget {
                   child: AnimatedRotation(
                     turns: open ? .5 : 0,
                     duration: NeumorphicMotion.of(context).state,
-                    child: Icon(
-                      NeumorphicGlyphs.chevronDown,
+                    child: neumorphicGlyph(
+                      context,
+                      RawGlyph.dropdown,
                       size: look.iconSize ?? 18,
                       color: ink,
                     ),
@@ -550,7 +587,7 @@ class NeumorphicSplitButton extends StatelessWidget {
                 c,
                 shape,
                 look.fill,
-                t.relief,
+                neumorphicElevation(t, look),
                 NeumorphicFlatScope.of(context),
                 isMain,
                 dir,
@@ -579,8 +616,8 @@ class NeumorphicSplitButton extends StatelessWidget {
         ),
       ),
       itemBuilder: (context, action, states) => NeumorphicPanelRow(
-        label: action.label,
-        icon: action.data as IconData?,
+        label: action.labelWidget ?? Text(action.label),
+        icon: action.data as Widget?,
         reserveIconSpace: hasIcons,
         states: states,
       ),
@@ -597,7 +634,7 @@ class NeumorphicSplitButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(IterableProperty<NeumorphicSplitAction>('actions', actions))
       ..add(StringProperty('menuLabel', menuLabel, defaultValue: null))
@@ -727,7 +764,7 @@ class _BankMetrics {
     final t = NeumorphicTheme.of(context);
     final dir = Directionality.of(context);
     final scaler = MediaQuery.textScalerOf(context);
-    final look = neumorphicStyleOf([style, t.segmentedButtonTheme], const {});
+    final look = neumorphicStyleOf([style, t.segmentedButtonStyle], const {});
     final padding =
         look.padding(dir) ??
         t.density.padding(
@@ -767,16 +804,14 @@ class _BankMetrics {
     return _BankMetrics(look, padding, least, contentHeight);
   }
 
-  final NeumorphicStyleOf look;
+  final RawStyleOf look;
   final EdgeInsets padding;
   final double least;
   final double Function(double cellWidth) contentHeight;
 }
 
 /// A bank cell's words: one weight in and out, so a label never reflows when its cell goes in.
-TextStyle _words(NeumorphicThemeData t, NeumorphicStyleOf look) => t
-    .textTheme
-    .body
+TextStyle _words(NeumorphicThemeData t, RawStyleOf look) => t.textTheme.body
     .copyWith(fontWeight: FontWeight.w600)
     .merge(look.textStyle);
 
@@ -785,8 +820,8 @@ TextStyle _words(NeumorphicThemeData t, NeumorphicStyleOf look) => t
 Widget _cellContent(
   BuildContext context,
   NeumorphicStyle? style, {
-  required String label,
-  required IconData? icon,
+  required Widget label,
+  required Widget? icon,
   required bool enabled,
   required bool selected,
   required Set<WidgetState> states,
@@ -796,7 +831,7 @@ Widget _cellContent(
   final t = NeumorphicTheme.of(context);
   final c = t.colors;
   final look = neumorphicStyleOf(
-    [style, t.segmentedButtonTheme],
+    [style, t.segmentedButtonStyle],
     {...states, if (selected) WidgetState.selected},
   );
   Widget face = NeumorphicOutOfUse(
@@ -808,7 +843,7 @@ Widget _cellContent(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(
+              neumorphicIconSlot(
                 icon,
                 size: look.iconSize ?? 18,
                 color: look.foreground ?? (selected ? c.pigmentInkLit : c.ink),
@@ -817,7 +852,7 @@ Widget _cellContent(
             ],
             Flexible(
               child: neumorphicLabel(
-                Text(
+                neumorphicText(
                   label,
                   textAlign: TextAlign.center,
                   style: _words(

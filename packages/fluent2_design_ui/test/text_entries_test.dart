@@ -1,7 +1,7 @@
 // ui_core's text entry check: every
 // one-line entry the look draws (a field, a search, a password) holds the
 // typed text's capitals on its box's middle (RawCapCenter round the bare
-// TextField, internal/cap_label.dart), its hint on the typed text's
+// TextField, parts/cap_label.dart), its hint on the typed text's
 // baseline, and nothing in its editable's decoration but the hint, under
 // each density and under a host theme that pads and sizes decorations
 // unevenly, as each platform.
@@ -11,10 +11,11 @@ import 'package:ui_core_review/ui_core_review.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import 'tiers.dart';
+import 'palette_fixtures.dart';
 
-DesignAlignmentTheme _under(Fluent2Density density, {ThemeData? host}) =>
+DesignThemeWrap _under(Fluent2Density density, {ThemeData? host}) =>
     (context, child) {
-      final theme = Fluent2ThemeData.preset(
+      final theme = testTheme(
         'lapis',
         Brightness.light,
       ).copyWith(density: density);

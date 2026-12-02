@@ -1,12 +1,11 @@
 // The Comic gallery (`flutter run -t lib/gallery.dart`): every part the package exports, live, on pages with plain
 // names; lib/main.dart is the small app to copy. The look's own navigation moves
 // between them: a side nav at a desktop's width, a drawer from the app bar's menu button on a phone. The app bar's
-// moon or sun turns the page to night or day; Customize opens the theme's knobs (the preset, the strokes, the density,
+// moon or sun turns the page to night or day; Customize opens the theme's knobs (the strokes, the density,
 // the faces, your own colours, the reading direction and the text scaling) and every page takes them as you set them.
 // Comic's corners stay square and its type at the look's sizes: the platform's text scaling serves readers.
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -125,15 +124,15 @@ class GalleryPageDeckState extends State<GalleryPageDeck> {
       ),
     );
     if (Navigator.maybeOf(context) != null) return content;
-    return MaterialApp(
+    // Outside an app's navigator the deck brings its own, Comic's pages in the theme it stands in.
+    final theme = ComicTheme.of(context);
+    return ComicApp(
       navigatorKey: _navigator,
       debugShowCheckedModeBanner: false,
       title: 'Comic',
-      theme: ThemeData(
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: comicPageTransitions,
-        ),
-      ),
+      theme: theme,
+      darkTheme: theme,
+      brightness: widget.brightness,
       home: content,
     );
   }
@@ -219,7 +218,7 @@ class GalleryCustom {
   ComicThemeData theme(String preset, Brightness brightness) {
     final pair = colours;
     final base = pair == null
-        ? ComicThemeData.preset(preset, brightness)
+        ? kitPresetTheme(preset, brightness)
         : ComicThemeData.from(
             primary: pair.act,
             caption: pair.caption,
@@ -232,7 +231,7 @@ class GalleryCustom {
           : comicShapeScheme,
       density: density,
       typeface: ComicTypeface.look.copyWith(
-        display: oneFace ? 'ShantellSans' : null,
+        display: oneFace ? ComicTypeface.shantellSans : null,
       ),
     );
   }
@@ -281,7 +280,7 @@ class GalleryApp extends StatefulWidget {
 
 class _GalleryAppState extends State<GalleryApp> with WidgetsBindingObserver {
   var _page = livePages.first.id;
-  var _preset = kitShownPreset;
+  final _preset = kitShownPreset;
   var _brightness = Brightness.light;
   var _custom = const GalleryCustom();
   var _customizing = false;
@@ -343,24 +342,20 @@ class _GalleryAppState extends State<GalleryApp> with WidgetsBindingObserver {
     // Every page builds its theme through this: the panel's knobs reach each page as they change.
     final custom = _custom, preset = _preset;
     kitShownTheme = (brightness) => custom.theme(preset, brightness);
-    return MaterialApp(
+    return ComicApp(
       debugShowCheckedModeBanner: false,
       title: 'Comic',
-      // Comic's page change, a cut, for the pages the gallery pushes, as an app gives it to its own routes.
-      theme: ThemeData(
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: comicPageTransitions,
-        ),
-      ),
+      theme: custom.theme(preset, Brightness.light),
+      darkTheme: custom.theme(preset, Brightness.dark),
+      brightness: _brightness,
       // ui_core's 30 languages, as an ordinary app gives them: a device in one of them hears the parts' shared words
       // (Cancel, Close, Today) in it, and right to left the gallery reads Arabic, Comic's own words with it (the
-      // gallery's own ComicLocalizations in Arabic, where an app lists ComicLocalizations.delegate). material_ui's
-      // delegates carry Material's, Cupertino's and the widgets'; on material_ui no flutter_localizations is needed.
+      // gallery's own ComicLocalizations in Arabic, where an app lists ComicLocalizations.delegate). ComicApp brings
+      // the words its text fields and selection menu read; no flutter_localizations is needed.
       locale: custom.direction == TextDirection.rtl ? const Locale('ar') : null,
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
       localizationsDelegates: [
         RawWidgetsLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
         KitComicWords(arabic: custom.direction == TextDirection.rtl),
       ],
       builder: (context, child) => KitWords(
@@ -370,12 +365,7 @@ class _GalleryAppState extends State<GalleryApp> with WidgetsBindingObserver {
           child: MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: TextScaler.linear(custom.textScale)),
-            child: ComicHost(
-              light: custom.theme(preset, Brightness.light),
-              dark: custom.theme(preset, Brightness.dark),
-              brightness: _brightness,
-              child: child!,
-            ),
+            child: child!,
           ),
         ),
       ),
@@ -394,7 +384,7 @@ class _GalleryAppState extends State<GalleryApp> with WidgetsBindingObserver {
         ComicNavItem(
           label: kitSay(context, page.title),
           short: kitSay(context, page.title),
-          icon: page.icon,
+          icon: Icon(page.icon),
           key: ValueKey('nav/${page.id}'),
         ),
     ];
@@ -414,11 +404,11 @@ class _GalleryAppState extends State<GalleryApp> with WidgetsBindingObserver {
         );
     final night = _brightness == Brightness.dark;
     final bar = ComicAppBar(
-      title: kitSay(context, livePages[at].title),
+      title: Text(kitSay(context, livePages[at].title)),
       leading: wide
           ? null
           : ComicIconButton(
-              LucideIcons.menu,
+              Icon(LucideIcons.menu),
               key: const ValueKey('nav/open'),
               semanticLabel: kitSay(context, 'Pages'),
               onPressed: () async {
@@ -432,7 +422,7 @@ class _GalleryAppState extends State<GalleryApp> with WidgetsBindingObserver {
             ),
       actions: [
         ComicIconButton(
-          night ? LucideIcons.sun : LucideIcons.moon,
+          Icon(night ? LucideIcons.sun : LucideIcons.moon),
           key: const ValueKey('appearance'),
           semanticLabel: kitSay(context, night ? 'Day' : 'Night'),
           onPressed: () => setState(
@@ -440,7 +430,7 @@ class _GalleryAppState extends State<GalleryApp> with WidgetsBindingObserver {
           ),
         ),
         ComicIconButton(
-          LucideIcons.slidersHorizontal,
+          Icon(LucideIcons.slidersHorizontal),
           key: const ValueKey('customize'),
           semanticLabel: kitSay(context, 'Customize'),
           isSelected: _customizing,
@@ -478,8 +468,6 @@ class _GalleryAppState extends State<GalleryApp> with WidgetsBindingObserver {
                 child: CustomizePanel(
                   custom: _custom,
                   onChanged: (custom) => setState(() => _custom = custom),
-                  preset: _preset,
-                  onPreset: (preset) => setState(() => _preset = preset),
                 ),
               ),
             ),
@@ -571,13 +559,11 @@ class _RenderAtLeastItsWords extends RenderProxyBox {
 
 /// The theme's knobs, each a control of the look's own at its natural width, on a grid from the start edge.
 class CustomizePanel extends StatelessWidget {
-  /// A panel over [custom], reporting each change to [onChanged]; with [onPreset], the preset too.
+  /// A panel over [custom], reporting each change to [onChanged].
   const CustomizePanel({
     super.key,
     required this.custom,
     required this.onChanged,
-    this.preset,
-    this.onPreset,
   });
 
   /// What it shows.
@@ -586,36 +572,15 @@ class CustomizePanel extends StatelessWidget {
   /// Called with the panel's next settings.
   final ValueChanged<GalleryCustom> onChanged;
 
-  /// The preset shown, offered as a select when [onPreset] is set.
-  final String? preset;
-
-  /// Called with the preset chosen.
-  final ValueChanged<String>? onPreset;
-
   @override
   Widget build(BuildContext context) {
     String say(String en) => kitSay(context, en);
     final c = custom;
-    final chosen = preset;
-    final choose = onPreset;
     return Wrap(
       spacing: 32,
       runSpacing: 20,
       crossAxisAlignment: WrapCrossAlignment.end,
       children: [
-        if (chosen != null && choose != null)
-          SizedBox(
-            width: 220,
-            child: ComicSelect<String>(
-              labelText: say('Preset'),
-              value: chosen,
-              options: [
-                for (final id in ComicThemeData.presets)
-                  ComicSelectOption(id, id),
-              ],
-              onChanged: choose,
-            ),
-          ),
         _Labelled(
           say('Strokes'),
           ComicSegmentedButton<bool>(
@@ -713,7 +678,7 @@ class _Labelled extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      ExcludeSemantics(child: ComicLabel(text)),
+      ExcludeSemantics(child: ComicLabel(Text(text))),
       const SizedBox(height: 4),
       child,
     ],

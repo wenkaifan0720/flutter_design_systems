@@ -58,17 +58,37 @@ class IssueRoute<T> extends RawDialogRoute<T> with ComicScreenedRoute<T> {
 final Map<String, DocExample> _examples = {
   'ComicLink': (context) {
     void open([Object? a, Object? b]) {}
-    return ComicLink('Read the issue', onPressed: open);
+    return ComicLink(const Text('Read the issue'), onPressed: open);
   },
-  'ComicBalloon': (context) =>
-      const ComicBalloon('Bringing the first-aid kit.', by: 'Pat, 09:20'),
-  'ComicThought': (context) => const ComicThought('Who has the tent?'),
+  'ComicBalloon': (context) => const ComicBalloon(
+    Text('Bringing the first-aid kit.'),
+    by: Text('Pat, 09:20'),
+  ),
+  'ComicThought': (context) => const ComicThought(Text('Who has the tent?')),
   'ComicBurstLedger': (context) =>
       const ComicBurstLedger(child: ComicBurst(number: '12')),
   'ComicBurst': (context) =>
       const ComicBurst(number: '23', over: 'In', under: 'days!'),
   'ComicPop': (context) => const ComicPop('4', width: 40, height: 34),
   'ComicStamp': (context) => const ComicStamp('Paid'),
+  'ComicPaletteSwatch': (context) {
+    const saved = 'offset';
+    const ownPalettes = <RawNamedPalette>[];
+    void choose(String? id) {}
+    return ComicRadioGroup<String>(
+      labelText: 'Palette',
+      options: [
+        for (final palette in [ComicThemeData.defaultPalette, ...ownPalettes])
+          ComicRadio(
+            palette.id,
+            palette.label,
+            leading: ComicPaletteSwatch(palette),
+          ),
+      ],
+      groupValue: saved,
+      onChanged: choose,
+    );
+  },
   'ComicChart': (context) => const ComicChart(
     semanticLabel: 'Weekly pages',
     series: [
@@ -110,7 +130,11 @@ final Map<String, DocExample> _examples = {
     void select([Object? a, Object? b]) {}
     return ComicNavigationBar(
       destinations: const [
-        ComicNavItem(label: 'Home', short: 'Home', icon: ComicGlyphs.house),
+        ComicNavItem(
+          label: 'Home',
+          short: 'Home',
+          icon: Icon(ComicGlyphs.house),
+        ),
       ],
       selectedIndex: 0,
       onDestinationSelected: select,
@@ -121,8 +145,16 @@ final Map<String, DocExample> _examples = {
     void setState(VoidCallback change) => change();
     return ComicAppShell.branches(
       destinations: const [
-        ComicNavItem(label: 'Home', short: 'Home', icon: ComicGlyphs.house),
-        ComicNavItem(label: 'Alerts', short: 'Alerts', icon: ComicGlyphs.bell),
+        ComicNavItem(
+          label: 'Home',
+          short: 'Home',
+          icon: Icon(ComicGlyphs.house),
+        ),
+        ComicNavItem(
+          label: 'Alerts',
+          short: 'Alerts',
+          icon: Icon(ComicGlyphs.bell),
+        ),
       ],
       selectedIndex: place,
       onDestinationSelected: (index) => setState(() => place = index),
@@ -136,10 +168,14 @@ final Map<String, DocExample> _examples = {
     void add() {}
     return ComicNavigationBar(
       destinations: const [
-        ComicNavItem(label: 'Home', short: 'Home', icon: ComicGlyphs.house),
+        ComicNavItem(
+          label: 'Home',
+          short: 'Home',
+          icon: Icon(ComicGlyphs.house),
+        ),
       ],
       action: ComicAppAction(
-        icon: ComicGlyphs.plus,
+        icon: const Icon(ComicGlyphs.plus),
         label: 'Add',
         onPressed: add,
       ),
@@ -147,31 +183,52 @@ final Map<String, DocExample> _examples = {
   },
   'ComicThemeData (palette)': (context) => ComicTheme(
     data: ComicThemeData(
-      palette: ComicThemeData.palettes[3],
+      palette: ComicThemeData.defaultPalette,
       brightness: Brightness.dark,
     ),
-    child: const Text('Pulp by night'),
+    child: const Text('Offset by night'),
   ),
-  'ComicHost (palette)': (context) => MaterialApp(
+  'ComicHost (palette)': (context) => WidgetsApp(
+    color: ComicThemeData.defaultPalette.swatches.first,
+    pageRouteBuilder: <T>(settings, builder) =>
+        ComicPageRoute<T>(settings: settings, builder: builder),
     builder: (context, child) =>
-        ComicHost(palette: ComicThemeData.palettes[1], child: child!),
+        ComicHost(palette: ComicThemeData.defaultPalette, child: child!),
     home: const Text('Home'),
   ),
-  'ComicThemeData.palettes': (context) {
-    const saved = 'pulp';
-    const app = Text('Home');
-    return ComicHost(
-      palette: ComicThemeData.palettes.firstWhere((p) => p.id == saved),
-      child: app,
-    );
+  'ComicThemeData.defaultPalette': (context) => const ComicApp(
+    palette: ComicThemeData.defaultPalette,
+    home: Text('Shelf'),
+  ),
+  'ComicThemeData.fromPalette': (context) => ComicThemeData.fromPalette(
+    ComicThemeData.defaultPalette,
+    Brightness.dark,
+  ),
+  'ComicApp': (context) => const ComicApp(
+    home: ComicScaffold(
+      topBar: ComicAppBar(title: Text('Books')),
+      body: Text('Stoner'),
+    ),
+  ),
+  'ComicPageRoute': (context) {
+    void example() {
+      Navigator.of(context).push(
+        ComicPageRoute<void>(
+          builder: (context) => const ComicScaffold(
+            topBar: ComicAppBar(title: Text('Stoner')),
+            body: Text('John Williams'),
+          ),
+        ),
+      );
+    }
+
+    return example;
   },
-  'ComicTab': (context) =>
-      const ComicTab(ComicGlyphs.house, 'Home', ValueKey('open-home')),
   'ComicScaffold': (context) {
     const a = Text('A');
     const b = Text('B');
     return const ComicScaffold(
-      topBar: ComicAppBar(title: 'Your stay'),
+      topBar: ComicAppBar(title: Text('Your stay')),
       body: ComicSections(
         children: [
           ComicTier(children: [a, b]),
@@ -188,7 +245,7 @@ final Map<String, DocExample> _examples = {
     return const ComicSections(
       children: [
         ComicTier(children: [a, b]),
-        ComicSectionHeader('Coming up'),
+        ComicSectionHeader(Text('Coming up')),
         ComicTier(children: [c, d, e]),
       ],
     );
@@ -196,16 +253,11 @@ final Map<String, DocExample> _examples = {
   'ComicBackButton': (context) =>
       ComicBackButton(onPressed: () => Navigator.of(context).maybePop()),
   'ComicAppBar': (context) => ComicAppBar(
-    title: 'The plan',
+    title: const Text('The plan'),
     leading: ComicAppBar.autoLeading(context, key: const ValueKey('back')),
     actions: [
-      const ComicIconButton(ComicGlyphs.share2, semanticLabel: 'Share'),
+      const ComicIconButton(Icon(ComicGlyphs.share2), semanticLabel: 'Share'),
     ],
-  ),
-  'ComicInput': (context) => ComicInput(
-    key: const ValueKey('name'),
-    hintText: 'Your name',
-    onChanged: (text) {},
   ),
   'ComicMedia': (context) => const ComicMedia(
     slotId: 'item-1',
@@ -214,20 +266,20 @@ final Map<String, DocExample> _examples = {
   ),
   'ComicPictureCard': (context) => ComicPictureCard(
     slotId: 'item-1',
-    title: 'First piece',
-    subtitle: 'Kind A',
-    trailing: const ComicTag('New'),
+    title: const Text('First piece'),
+    subtitle: const Text('Kind A'),
+    trailing: const ComicTag(Text('New')),
     onPressed: () {},
   ),
   'ComicLoadingState': (context) =>
       const ComicLoadingState(semanticLabel: 'Loading issue'),
   'ComicErrorState': (context) => ComicErrorState(
-    title: 'Could not load',
-    message: 'Check your connection.',
+    title: const Text('Could not load'),
+    message: const Text('Check your connection.'),
     onRetry: () {},
   ),
   'ComicChip': (context) => ComicChip(
-    'Jazz',
+    const Text('Jazz'),
     onPressed: () {},
     style: ComicStyle(
       shape: WidgetStateProperty.resolveWith(
@@ -242,10 +294,13 @@ final Map<String, DocExample> _examples = {
       ),
     ),
   ),
-  'ComicButton': (context) =>
-      ComicButton.filled('New plan', icon: ComicGlyphs.plus, onPressed: () {}),
+  'ComicButton': (context) => ComicButton.filled(
+    icon: const Icon(ComicGlyphs.plus),
+    onPressed: () {},
+    child: const Text('New plan'),
+  ),
   'ComicIconButton': (context) => ComicIconButton(
-    ComicGlyphs.bell,
+    const Icon(ComicGlyphs.bell),
     semanticLabel: 'Alerts',
     onPressed: () {},
   ),
@@ -268,7 +323,7 @@ final Map<String, DocExample> _examples = {
     );
   },
   'ComicChip (2)': (context) =>
-      ComicChip('Fish', selected: true, onPressed: () {}),
+      ComicChip(const Text('Fish'), selected: true, onPressed: () {}),
   'ComicCheckbox': (context) => ComicCheckbox(
     semanticLabel: 'Keep issue',
     value: true,
@@ -320,7 +375,11 @@ final Map<String, DocExample> _examples = {
   },
   'ComicCheckRow': (context) {
     void change([Object? a, Object? b]) {}
-    return ComicCheckRow(label: 'Keep a copy', value: true, onChanged: change);
+    return ComicCheckRow(
+      label: const Text('Keep a copy'),
+      value: true,
+      onChanged: change,
+    );
   },
   'ComicRadioGroup': (context) {
     void change([Object? a, Object? b]) {}
@@ -385,21 +444,25 @@ final Map<String, DocExample> _examples = {
 
     return main;
   },
-  'ComicFormat.range': (context) {
-    final hours = ComicFormat.range(
-      DateTime(2026, 3, 14, 9),
-      DateTime(2026, 3, 14, 17),
-    );
-    expect(hours, '09:00–17:00');
-    return Text(hours);
-  },
-  'ComicCaption': (context) =>
-      const ComicCaption('Meanwhile, by the lake', icon: ComicGlyphs.mapPin),
-  'ComicPanel': (context) => const ComicPanel(
-    caption: 'Coming up',
-    captionIcon: ComicGlyphs.calendar,
-    child: ComicListTile(isFirst: true, title: 'Fri 4 Dec'),
+  'ComicCaption': (context) => const ComicCaption(
+    Text('Meanwhile, by the lake'),
+    icon: Icon(ComicGlyphs.mapPin),
   ),
+  'ComicPanel': (context) => const ComicPanel(
+    caption: Text('Coming up'),
+    captionIcon: Icon(ComicGlyphs.calendar),
+    child: ComicListTile(isFirst: true, title: Text('Fri 4 Dec')),
+  ),
+  'ComicPanelSwitcher': (context) {
+    final issue = (id: 7, title: 'No. 7', blurb: 'The lake, at night.');
+    return ComicPanelSwitcher(
+      child: ComicPanel(
+        key: ValueKey(issue.id),
+        caption: Text(issue.title),
+        child: Text(issue.blurb),
+      ),
+    );
+  },
   'ComicTier': (context) {
     const a = Text('A');
     const b = Text('B');
@@ -426,25 +489,28 @@ final Map<String, DocExample> _examples = {
   'ComicCompactScope': (context) =>
       const ComicCompactScope(on: true, child: ComicBurst(number: '12')),
   'ComicLetters': (context) => const ComicLetters('All six of us!'),
-  'ComicSectionHeader': (context) =>
-      const ComicSectionHeader('Coming up', note: 'Next three weeks'),
+  'ComicSectionHeader': (context) => const ComicSectionHeader(
+    Text('Coming up'),
+    note: Text('Next three weeks'),
+  ),
   'ComicPanelHead': (context) => ComicPanelHead(
-    'Who owes who',
-    sub: 'Since the last settle-up',
-    more: 'See all',
+    const Text('Who owes who'),
+    sub: const Text('Since the last settle-up'),
+    more: const Text('See all'),
     onMore: () {},
   ),
   'ComicStars': (context) => const ComicStars(4),
-  'ComicMoreLink': (context) => ComicMoreLink('See all', onPressed: () {}),
-  'ComicLabel': (context) => const ComicLabel('How many'),
+  'ComicMoreLink': (context) =>
+      ComicMoreLink(const Text('See all'), onPressed: () {}),
+  'ComicLabel': (context) => const ComicLabel(Text('How many')),
   'ComicTag': (context) => const ComicTag(
-    'Booked',
+    Text('Booked'),
     tone: ComicSpeaker.narrator,
-    icon: ComicGlyphs.check,
+    icon: Icon(ComicGlyphs.check),
   ),
   'ComicIndicia': (context) => const ComicIndicia(
-    'Published on every first Friday. No refunds on the cake.',
-    lead: 'Volume 1, number 27.',
+    Text('Published on every first Friday. No refunds on the cake.'),
+    lead: Text('Volume 1, number 27.'),
   ),
   'ComicRating': (context) {
     var rating = 3;
@@ -456,27 +522,27 @@ final Map<String, DocExample> _examples = {
     );
   },
   'ComicCard': (context) => const ComicCard(
-    title: 'This issue',
+    title: Text('This issue'),
     children: [
       ComicGrow(child: Text('Twelve pages')),
-      ComicButton.text('Read'),
+      ComicButton.text(child: Text('Read')),
     ],
   ),
   'ComicListSection': (context) => const ComicListSection(
     children: [
-      ComicListTile(title: 'First'),
-      ComicListTile(title: 'Second'),
+      ComicListTile(title: Text('First')),
+      ComicListTile(title: Text('Second')),
     ],
   ),
   'ComicDisclosure': (context) => const ComicDisclosure(
-    title: 'More about this issue',
+    title: Text('More about this issue'),
     child: Text('The full story'),
   ),
   'ComicTable': (context) => const ComicTable(
-    columns: ['Issue', 'Pages'],
+    columns: [Text('Issue'), Text('Pages')],
     rows: [
-      ['Twelve', '24'],
-      ['Thirteen', '32'],
+      [Text('Twelve'), Text('24')],
+      [Text('Thirteen'), Text('32')],
     ],
   ),
   'ComicChromeScope': (context) {
@@ -521,7 +587,7 @@ final Map<String, DocExample> _examples = {
     void copy([Object? a, Object? b]) {}
     void save([Object? a, Object? b]) {}
     return ComicSplitButton(
-      'Save',
+      const Text('Save'),
       onPressed: save,
       actions: [ComicSplitAction('Save as copy', onPressed: copy)],
     );
@@ -619,52 +685,55 @@ final Map<String, DocExample> _examples = {
     void example() {
       showComicSheet<void>(
         context,
-        builder: (_) =>
-            const ComicSheet(title: 'Filters', child: Text('Only unread')),
+        builder: (_) => const ComicSheet(
+          title: Text('Filters'),
+          child: Text('Only unread'),
+        ),
       );
     }
 
     return example;
   },
   'ComicSheet': (context) =>
-      const ComicSheet(title: 'Filters', child: Text('Only unread')),
+      const ComicSheet(title: Text('Filters'), child: Text('Only unread')),
   'ComicPopover': (context) => ComicPopover(
-    anchorBuilder: (context, a) => ComicButton('Filter', onPressed: a.toggle),
+    anchorBuilder: (context, a) =>
+        ComicButton(onPressed: a.toggle, child: const Text('Filter')),
     builder: (context, close) => const Text('Only unread'),
   ),
   'ComicHoverCard': (context) {
     void open([Object? a, Object? b]) {}
     return ComicHoverCard(
       card: const Text('Inker, issue 12 on'),
-      child: ComicLink('Ada', onPressed: open),
+      child: ComicLink(const Text('Ada'), onPressed: open),
     );
   },
-  'ComicDivider': (context) => const ComicDivider(label: 'or'),
+  'ComicDivider': (context) => const ComicDivider(label: Text('or')),
   'ComicTimeline': (context) => const ComicTimeline(
     entries: [
-      ComicTimelineEntry('Pencilled', time: 'Mon'),
+      ComicTimelineEntry(Text('Pencilled'), time: Text('Mon')),
       ComicTimelineEntry(
-        'Inked',
-        time: 'Today',
+        Text('Inked'),
+        time: Text('Today'),
         step: ComicTimelineStatus.current,
       ),
     ],
   ),
   'ComicDescriptionList': (context) => const ComicDescriptionList(
     entries: [
-      ComicDescriptionItem('Writer', 'Ana Ruiz'),
-      ComicDescriptionItem('Pages', '24'),
+      ComicDescriptionItem(Text('Writer'), Text('Ana Ruiz')),
+      ComicDescriptionItem(Text('Pages'), Text('24')),
     ],
   ),
   'ComicStatusView': (context) {
     void reload([Object? a, Object? b]) {}
     return ComicStatusView.error(
-      title: 'The issue did not load',
+      title: const Text('The issue did not load'),
       onRetry: reload,
     );
   },
   'ComicActionSheet': (context) => ComicActionSheet<String>(
-    title: 'Issue 12',
+    title: const Text('Issue 12'),
     actions: const [ComicSheetAction('Share', value: 'share')],
     onSelected: (v) {},
   ),
@@ -672,7 +741,7 @@ final Map<String, DocExample> _examples = {
     Future<void> example() async {
       final choice = await showComicActionSheet<String>(
         context,
-        title: 'Issue 12',
+        title: const Text('Issue 12'),
         actions: const [
           ComicSheetAction(
             'Delete',
@@ -780,7 +849,7 @@ final Map<String, DocExample> _examples = {
           label: 'Delete',
           data: ComicGlyphs.trash2,
           onPressed: remove,
-          destructive: true,
+          isDestructiveAction: true,
         ),
       ],
       child: row,
@@ -839,10 +908,18 @@ final Map<String, DocExample> _examples = {
     void example() {
       final theme = ComicThemeData.offset().copyWith(
         typeface: const ComicTypeface(
-          display: 'ShantellSans',
-          text: 'ShantellSans',
-          displayCapHeight: 0.700,
+          display: ComicTypeface.shantellSans,
+          text: ComicTypeface.shantellSans,
         ),
+      );
+    }
+
+    return example;
+  },
+  'ComicGlyphs.roles': (context) {
+    void example() {
+      final theme = ComicThemeData(
+        glyphs: RawGlyphs({RawGlyph.close: (context) => const Text('×')}),
       );
     }
 
@@ -882,7 +959,7 @@ final Map<String, DocExample> _examples = {
   ),
   'ComicBeside': (context) => ComicBeside(
     object: const ComicPerson(initials: 'AB'),
-    child: const ComicKvRow('Issue', '12', isFirst: true),
+    child: const ComicKvRow(Text('Issue'), Text('12'), isFirst: true),
   ),
   'MaterialApp': (context) {
     void example() {
@@ -897,7 +974,7 @@ final Map<String, DocExample> _examples = {
   },
   'ComicNavigationDrawer': (context) {
     const destinations = [
-      ComicNavItem(label: 'Home', short: 'Home', icon: ComicGlyphs.house),
+      ComicNavItem(label: 'Home', short: 'Home', icon: Icon(ComicGlyphs.house)),
     ];
     void select([Object? a, Object? b]) {}
     return ComicNavigationDrawer(
@@ -919,11 +996,14 @@ final Map<String, DocExample> _examples = {
       onPageChanged: select,
     );
   },
-  'ComicStepProgress': (context) =>
-      const ComicStepProgress(count: 3, currentStep: 1, name: 'Your order'),
+  'ComicStepProgress': (context) => const ComicStepProgress(
+    count: 3,
+    currentStep: 1,
+    name: Text('Your order'),
+  ),
   'ComicNavigationRail': (context) {
     const destinations = [
-      ComicNavItem(label: 'Home', short: 'Home', icon: ComicGlyphs.house),
+      ComicNavItem(label: 'Home', short: 'Home', icon: Icon(ComicGlyphs.house)),
     ];
     void select([Object? a, Object? b]) {}
     return ComicNavigationRail(
@@ -1077,7 +1157,11 @@ final Map<String, DocExample> _examples = {
   'showComicNavigationDrawer': (context) {
     void example() {
       const items = [
-        ComicNavItem(label: 'Home', short: 'Home', icon: ComicGlyphs.house),
+        ComicNavItem(
+          label: 'Home',
+          short: 'Home',
+          icon: Icon(ComicGlyphs.house),
+        ),
       ];
       const at = 0;
       showComicNavigationDrawer<int>(
@@ -1096,7 +1180,7 @@ final Map<String, DocExample> _examples = {
     void example() {
       showComicDialog<void>(
         context,
-        builder: (_) => const ComicDialog(title: 'Keep this issue?'),
+        builder: (_) => const ComicDialog(title: Text('Keep this issue?')),
       );
     }
 
@@ -1105,24 +1189,28 @@ final Map<String, DocExample> _examples = {
   'ComicDialog': (context) {
     void remove([Object? a, Object? b]) {}
     return ComicDialog(
-      title: 'Remove issue?',
-      message: 'This cannot be undone.',
-      actions: [ComicButton.filled('Remove', onPressed: remove)],
+      title: const Text('Remove issue?'),
+      message: const Text('This cannot be undone.'),
+      actions: [
+        ComicButton.filled(onPressed: remove, child: const Text('Remove')),
+      ],
     );
   },
   'showComicBottomSheet': (context) {
     void example() {
       showComicBottomSheet<void>(
         context,
-        builder: (_) =>
-            const ComicBottomSheet(title: 'Details', child: Text('Issue 12')),
+        builder: (_) => const ComicBottomSheet(
+          title: Text('Details'),
+          child: Text('Issue 12'),
+        ),
       );
     }
 
     return example;
   },
   'ComicBottomSheet': (context) =>
-      const ComicBottomSheet(title: 'Details', child: Text('Issue 12')),
+      const ComicBottomSheet(title: Text('Details'), child: Text('Issue 12')),
   'ComicMenu': (context) {
     void save([Object? a, Object? b]) {}
     return ComicMenu<String>(
@@ -1144,7 +1232,8 @@ final Map<String, DocExample> _examples = {
   },
   'ComicMenuAnchor': (context) => ComicMenuAnchor<String>(
     items: const [ComicMenuItem('save', 'Save')],
-    builder: (context, open) => ComicButton.filled('More', onPressed: open),
+    builder: (context, open) =>
+        ComicButton.filled(onPressed: open, child: const Text('More')),
   ),
   'ComicTooltipFace': (context) =>
       const ComicTooltipFace(message: 'Save this issue'),
@@ -1157,17 +1246,20 @@ final Map<String, DocExample> _examples = {
     return example;
   },
   'ComicTooltip': (context) {
-    const icon = ComicGlyphs.house;
     void save([Object? a, Object? b]) {}
     return ComicTooltip(
       message: 'Save this issue',
-      child: ComicIconButton(icon, semanticLabel: 'Save', onPressed: save),
+      child: ComicIconButton(
+        const Icon(ComicGlyphs.bookmark),
+        semanticLabel: 'Save',
+        onPressed: save,
+      ),
     );
   },
   'ComicSnackBar': (context) {
     void undo([Object? a, Object? b]) {}
     return ComicSnackBar(
-      'Saved to your collection',
+      const Text('Saved to your collection'),
       actionLabel: 'Undo',
       onAction: undo,
     );
@@ -1181,7 +1273,7 @@ final Map<String, DocExample> _examples = {
     return example;
   },
   'ComicToast': (context) =>
-      const ComicToast('Link copied', tone: ComicTone.success),
+      const ComicToast(Text('Link copied'), tone: ComicTone.success),
   'showComicToast': (context) {
     void example() {
       showComicToast(context, 'Link copied', tone: ComicTone.success);
@@ -1207,31 +1299,37 @@ final Map<String, DocExample> _examples = {
   'ComicRuled': (context) => const ComicRuled(child: Text('A row')),
   'ComicList': (context) => const ComicList(
     children: [
-      ComicKvRow('Fat', '12 g', isFirst: true),
-      ComicKvRow('Salt', '1 g'),
+      ComicKvRow(Text('Fat'), Text('12 g'), isFirst: true),
+      ComicKvRow(Text('Salt'), Text('1 g')),
     ],
   ),
-  'ComicKvRow': (context) => const ComicKvRow('Protein', '26 g', share: '52%'),
-  'ComicTotalRow': (context) => const ComicTotalRow('Your share', '€145 each'),
+  'ComicKvRow': (context) =>
+      const ComicKvRow(Text('Protein'), Text('26 g'), share: Text('52%')),
+  'ComicTotalRow': (context) =>
+      const ComicTotalRow(Text('Your share'), Text('€145 each')),
   'ComicListTile': (context) => ComicListTile(
-    title: 'Bring the tent',
-    subtitle: 'Sat 09:00',
+    title: const Text('Bring the tent'),
+    subtitle: const Text('Sat 09:00'),
     leading: const ComicPerson(initials: 'AB', size: 28),
-    trailing: const ComicTag('Packed'),
-    action: ComicButton('Open', size: ComicButtonSize.small, onPressed: () {}),
+    trailing: const ComicTag(Text('Packed')),
+    action: ComicButton(
+      size: ComicButtonSize.small,
+      onPressed: () {},
+      child: const Text('Open'),
+    ),
   ),
   'ComicTimedRow': (context) => const ComicTimedRow(
-    '19:30',
-    title: 'Doors',
-    subtitle: 'Bring a coat',
+    Text('19:30'),
+    title: Text('Doors'),
+    subtitle: Text('Bring a coat'),
     trailing: ComicPerson(initials: 'AB', size: 30),
   ),
   'ComicSwitchRow': (context) {
     var on = true;
     void setState(VoidCallback fn) => fn();
     return ComicSwitchRow(
-      label: 'Reminders',
-      note: 'The evening before',
+      label: const Text('Reminders'),
+      note: const Text('The evening before'),
       value: on,
       onChanged: (v) => setState(() => on = v),
     );
@@ -1242,7 +1340,7 @@ final Map<String, DocExample> _examples = {
     ('€145', 'each'),
   ]),
   'ComicFormField': (context) => const ComicFormField(
-    'Your name',
+    Text('Your name'),
     child: ComicTextField(hintText: 'Name'),
   ),
   'ComicTheme (shapes)': (context) => ComicTheme.of(context).shapes.medium,
@@ -1258,15 +1356,19 @@ final Map<String, DocExample> _examples = {
     ComicFace('NW'),
     ComicFace('AK'),
   ], semanticLabel: 'Contributors'),
-  'ComicMeter': (context) =>
-      const ComicMeter(label: 'Capacity', value: 35, max: 100, unit: 'pages'),
+  'ComicMeter': (context) => const ComicMeter(
+    label: Text('Capacity'),
+    value: 35,
+    max: 100,
+    unit: 'pages',
+  ),
   'ComicCarouselView': (context) {
     final picks = [(slotId: 'item-1', title: 'First piece')];
     return ComicCarouselView(
       semanticLabel: 'This week',
       children: [
         for (final p in picks)
-          ComicPictureCard(slotId: p.slotId, title: p.title),
+          ComicPictureCard(slotId: p.slotId, title: Text(p.title)),
       ],
     );
   },
@@ -1341,8 +1443,10 @@ final Map<String, DocExample> _examples = {
     burst: ComicCoverBurst('23', over: 'In', under: 'days!'),
     facts: [('162 km', 'by road'), ('Sleeps 6', 'three rooms')],
   ),
-  'ComicEmptyState': (context) =>
-      const ComicEmptyState(title: 'All caught up', body: 'No new messages.'),
+  'ComicEmptyState': (context) => const ComicEmptyState(
+    title: Text('All caught up'),
+    body: Text('No new messages.'),
+  ),
   'ComicArtBand': (context) => const ComicArtBand(
     ground: 2,
     leading: Icon(ComicGlyphs.house),
@@ -1368,7 +1472,7 @@ final Map<String, DocExample> _examples = {
     leading: Icon(ComicGlyphs.house),
     sfx: 'Sizzle!',
     words: 'Soften the onions.',
-    action: ComicButton('8 min', size: ComicButtonSize.small),
+    action: ComicButton(size: ComicButtonSize.small, child: Text('8 min')),
   ),
   'ComicVoicePanel': (context) => const ComicVoicePanel(
     time: 'Tue 21:16',
@@ -1380,7 +1484,12 @@ final Map<String, DocExample> _examples = {
     title: 'The drive',
     art: ComicArtBand(ground: 2, leading: Icon(ComicGlyphs.house)),
     children: [
-      ComicTimedRow('16:00', title: 'Leave', isFirst: true, inset: 14),
+      ComicTimedRow(
+        Text('16:00'),
+        title: Text('Leave'),
+        isFirst: true,
+        inset: 14,
+      ),
     ],
   ),
   'ComicSpeech': (context) => const ComicSpeech(
@@ -1461,7 +1570,7 @@ final Map<String, DocExample> _examples = {
       final colors = ComicTheme.of(context).colors;
       final look = ComicStyleOf([
         style,
-        ComicTheme.of(context).chipTheme,
+        ComicTheme.of(context).components.chipStyle,
       ], states);
       final fill = look.fill ?? colors.card;
     }
@@ -1472,7 +1581,7 @@ final Map<String, DocExample> _examples = {
     void example() {
       final theme = ComicTheme.of(context);
       const style = ComicStyle();
-      final look = ComicStyleOf([style, theme.cardTheme], const {});
+      final look = ComicStyleOf([style, theme.components.cardStyle], const {});
       final rim = comicRim(theme, look, theme.colors.outline);
     }
 
@@ -1480,7 +1589,7 @@ final Map<String, DocExample> _examples = {
   },
   'ComicToneMark': (context) => const ComicToneMark(ComicTone.warning),
   'ComicBanner': (context) =>
-      const ComicBanner('Your issue is ready', tone: ComicTone.success),
+      const ComicBanner(Text('Your issue is ready'), tone: ComicTone.success),
   'ComicCircularProgressIndicator': (context) =>
       const ComicCircularProgressIndicator(
         value: .6,
@@ -1494,13 +1603,15 @@ final Map<String, DocExample> _examples = {
   'ComicSkeleton': (context) => const ComicSkeleton(width: 160, height: 20),
   'ComicBadge': (context) =>
       const ComicBadge(12, semanticLabel: 'Unread issues'),
-  'ComicSuccessState': (context) =>
-      const ComicSuccessState(title: 'All set', message: 'Your issue is saved'),
+  'ComicSuccessState': (context) => const ComicSuccessState(
+    title: Text('All set'),
+    message: Text('Your issue is saved'),
+  ),
   'ComicThemeData (5)': (context) {
     void example() {
       final night = ComicThemeData.offset(Brightness.dark);
       final other = night.copyWith(
-        colors: ComicThemeData.sunday(Brightness.dark).colors,
+        colors: night.colors.copyWith(primary: const Color(0xFF7B3FF2)),
       );
     }
 
@@ -1515,10 +1626,7 @@ final Map<String, DocExample> _examples = {
     void example() {
       MaterialApp(
         builder: (context, child) => ComicTheme(
-          data: ComicThemeData.preset(
-            'offset',
-            MediaQuery.platformBrightnessOf(context),
-          ),
+          data: ComicThemeData.offset(MediaQuery.platformBrightnessOf(context)),
           child: child!,
         ),
         home: const IssuePage(),
@@ -1528,17 +1636,14 @@ final Map<String, DocExample> _examples = {
     return example;
   },
   'ComicTheme': (context) => ComicTheme(
-    data: ComicThemeData.preset('pulp', Brightness.dark),
+    data: ComicThemeData.offset(Brightness.dark),
     child: const ComicPanel(child: Text('Meanwhile...')),
   ),
   'AnimatedComicTheme': (context) {
     const page = Text('A page');
     final dark = Theme.of(context).brightness == Brightness.dark;
     return AnimatedComicTheme(
-      data: ComicThemeData.preset(
-        'offset',
-        dark ? Brightness.dark : Brightness.light,
-      ),
+      data: ComicThemeData.offset(dark ? Brightness.dark : Brightness.light),
       child: page,
     );
   },
@@ -1556,10 +1661,96 @@ final Map<String, DocExample> _examples = {
 
     return example;
   },
+  'ComicPen': (context) {
+    void example() {
+      final theme = ComicThemeData(
+        pen: const ComicPen(kind: ComicPenKind.brush, weight: 3),
+      );
+    }
+
+    return example;
+  },
+  'ComicThemeData.pen': (context) {
+    void example() {
+      final brushed = ComicThemeData(
+        pen: const ComicPen(kind: ComicPenKind.brush, weight: 3),
+      );
+    }
+
+    return example;
+  },
+  'ComicPenBorder': (context) => DecoratedBox(
+    decoration: ShapeDecoration(
+      shape: ComicPenBorder(
+        border: RoundedRectangleBorder(
+          side: const BorderSide(width: 3),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        pen: ComicPen.brush,
+      ),
+    ),
+  ),
+  'ComicScreen': (context) {
+    void example() {
+      final manga = ComicThemeData(
+        screen: const ComicDots(pitch: 5, radius: 1.2),
+      );
+      final noir = ComicThemeData(screen: const ComicCrosshatch());
+    }
+
+    return example;
+  },
+  'ComicPrint': (context) {
+    void example() {
+      final pulp = ComicThemeData(
+        print: const ComicPrint(depth: 1.4, misregister: Offset(1.5, -1)),
+      );
+    }
+
+    return example;
+  },
+  'ComicBalloonBorder': (context) => const ComicBalloon(
+    Text('Back in five.'),
+    style: ComicStyle(
+      shape: WidgetStatePropertyAll(
+        ComicBalloonBorder(
+          form: ComicBalloonForm.cloud,
+          side: BorderSide(width: 2.5),
+        ),
+      ),
+    ),
+  ),
+  'ComicComponentThemes (parts)': (context) {
+    void example() {
+      final theme = ComicThemeData(
+        components: const ComicComponentThemes(
+          filledButtonStyle: ComicStyle(
+            padding: WidgetStatePropertyAll(
+              EdgeInsets.symmetric(horizontal: 28),
+            ),
+          ),
+          cardStyle: ComicStyle(
+            padding: WidgetStatePropertyAll(EdgeInsets.all(24)),
+          ),
+        ),
+      );
+    }
+
+    return example;
+  },
+  'ComicThemeData.copyWith': (context) {
+    void example() {
+      ComicThemeData.offset().copyWith(
+        shapes: const ComicShapes(small: StadiumBorder()),
+      );
+    }
+
+    return example;
+  },
   'ComicDotsScope': (context) =>
       const ComicDotsScope(child: Text('On the tinted panel')),
   'ComicLetteringScope': (context) =>
-      const ComicLetteringScope(Colors.white, child: Text('On the lamp')),
+      const ComicLetteringScope(Color(0xFFFFFFFF), child: Text('On the lamp')),
 };
 
 void main() {

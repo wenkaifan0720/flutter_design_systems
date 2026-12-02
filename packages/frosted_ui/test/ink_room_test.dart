@@ -49,11 +49,12 @@ Future<List<Size>> _room(WidgetTester tester, Brightness brightness) async {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final w in _words) FrostedButton(w, onPressed: () {}),
+            for (final w in _words)
+              FrostedButton(onPressed: () {}, child: Text(w)),
             FrostedButton(
-              'Transfer',
               onPressed: () {},
               size: FrostedButtonSize.small,
+              child: const Text('Transfer'),
             ),
             // The docked band's caption beside its act: one line by day.
             SizedBox(
@@ -61,7 +62,10 @@ Future<List<Size>> _room(WidgetTester tester, Brightness brightness) async {
               child: Row(
                 children: [
                   const Expanded(child: Text(_caption)),
-                  FrostedButton('Transfer', onPressed: () {}),
+                  FrostedButton(
+                    onPressed: () {},
+                    child: const Text('Transfer'),
+                  ),
                 ],
               ),
             ),

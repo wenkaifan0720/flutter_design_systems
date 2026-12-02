@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
+import 'package:keycap_ui/src/keycap/fonts.dart' show keycapRegisteredFamily;
 
 import '../example/lib/everyday_screens.dart';
 

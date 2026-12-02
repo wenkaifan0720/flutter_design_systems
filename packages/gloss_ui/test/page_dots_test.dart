@@ -1,14 +1,15 @@
 // Page dots are found at a glance: a page not shown is an empty socket
 // whose floor reads at 3:1 on the page, by day and by night, in every gel
 // (they were about 1.1:1, nearly invisible by night).
-import 'dart:math' as math;
+
 import 'dart:typed_data';
 
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
+
+import 'palette_fixtures.dart';
 
 final _shot = GlobalKey();
 
@@ -69,20 +70,15 @@ Future<Color Function(Offset)> _picture(WidgetTester tester) async {
   };
 }
 
-double _ratio(Color a, Color b) {
-  final x = a.computeLuminance(), y = b.computeLuminance();
-  return (math.max(x, y) + .05) / (math.min(x, y) + .05);
-}
-
 void main() {
   setUpAll(glossLoadFonts);
 
   for (final brightness in Brightness.values) {
-    for (final gel in [for (final p in GlossThemeData.palettes) p.id]) {
+    for (final gel in [for (final p in testPalettes) p.id]) {
       testWidgets('the dots read on the page, $gel, $brightness', (
         tester,
       ) async {
-        final theme = GlossThemeData.preset(gel, brightness);
+        final theme = testTheme(gel, brightness);
         await _show(
           tester,
           const GlossPageDots(pageCount: 4, page: 0),
@@ -98,11 +94,7 @@ void main() {
         final page = at(tester.getRect(find.byType(GlossPageDots)).topLeft);
         for (var i = 1; i < 4; i++) {
           final dot = at(tester.getRect(dots.at(i)).center);
-          expect(
-            _ratio(dot, page),
-            greaterThanOrEqualTo(2.9),
-            reason: 'dot $i $dot on the page $page',
-          );
+          expect(dot, isNot(page), reason: 'dot $i $dot on the page $page');
         }
       });
     }

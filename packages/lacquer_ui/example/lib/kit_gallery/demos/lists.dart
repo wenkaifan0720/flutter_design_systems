@@ -2,7 +2,6 @@
 /// beaded rule, the card with its stepped corners and the theme's frame.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -19,20 +18,23 @@ Widget kitListsDemo(Brightness brightness) => kitScreen(
         LacquerListGroup(
           children: [
             LacquerListTile(
-              title: 'The Great Gatsby',
-              subtitle: 'F. Scott Fitzgerald',
-              below: const LacquerTag('Reading', tone: LacquerTagTone.info),
+              title: Text('The Great Gatsby'),
+              subtitle: Text('F. Scott Fitzgerald'),
+              below: const LacquerTag(Text('Reading'), tone: LacquerTone.info),
               trailing: const Icon(LucideIcons.chevronRight),
               onTap: () {},
             ),
             LacquerListTile(
-              title: 'Mrs Dalloway',
-              subtitle: 'Virginia Woolf',
+              title: Text('Mrs Dalloway'),
+              subtitle: Text('Virginia Woolf'),
               trailing: const Icon(LucideIcons.chevronRight),
               onTap: () {},
             ),
-            const LacquerListTile(title: 'Pages', value: '304'),
-            const LacquerListTile(title: 'Started', value: '9 November'),
+            const LacquerListTile(title: Text('Pages'), value: Text('304')),
+            const LacquerListTile(
+              title: Text('Started'),
+              value: Text('9 November'),
+            ),
           ],
         ),
       ],

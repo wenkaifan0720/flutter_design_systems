@@ -45,7 +45,7 @@ class KeycapChartSeries {
 }
 
 /// The series inks in order: the accent ink, then inks that stay apart from
-/// it and each other, each 3:1 and more on the well.
+/// it and each other, each clear on the well.
 List<Color> _inks(KeycapColors c) => c.brightness == Brightness.light
     ? [
         c.accentInk,
@@ -109,20 +109,24 @@ class _Well extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final layered = RawStyleOf([style, theme.chartStyle], const {});
-    return SizedBox(
-      height: height,
-      child: KeycapWell(
-        floor: layered.fill,
-        rim: focused ? theme.colors.focus : null,
-        padding:
-            layered.padding(Directionality.of(context)) ??
-            const EdgeInsets.fromLTRB(
-              KeycapSpacing.medium,
-              KeycapSpacing.medium,
-              KeycapSpacing.medium,
-              KeycapSpacing.small,
-            ),
-        child: child,
+    return keycapSized(
+      layered,
+      SizedBox(
+        height: keycapFaceSize(layered, Size(0, height)).height,
+        child: KeycapWell(
+          floor: layered.fill,
+          style: keycapWellStyle(layered),
+          rim: focused ? theme.colors.focus : null,
+          padding:
+              layered.padding(Directionality.of(context)) ??
+              const EdgeInsets.fromLTRB(
+                KeycapSpacing.medium,
+                KeycapSpacing.medium,
+                KeycapSpacing.medium,
+                KeycapSpacing.small,
+              ),
+          child: child,
+        ),
       ),
     );
   }
@@ -130,10 +134,10 @@ class _Well extends StatelessWidget {
 
 /// What a well says while its chart loads or has nothing to show.
 class _Idle extends StatelessWidget {
-  const _Idle({required this.loading, required this.emptyLabel});
+  const _Idle({required this.loading, required this.empty});
 
   final bool loading;
-  final String emptyLabel;
+  final Widget empty;
 
   @override
   Widget build(BuildContext context) {
@@ -143,8 +147,8 @@ class _Idle extends StatelessWidget {
           ? KeycapSpinner(
               semanticLabel: RawWidgetsLocalizations.of(context).loadingLabel,
             )
-          : Text(
-              emptyLabel,
+          : keycapWords(
+              empty,
               textAlign: TextAlign.center,
               style: theme.textTheme.secondary,
             ),
@@ -198,7 +202,7 @@ class _SeriesChart extends StatefulWidget {
     required this.height,
     required this.valueText,
     required this.loading,
-    required this.emptyLabel,
+    required this.empty,
     required this.style,
   });
 
@@ -209,7 +213,7 @@ class _SeriesChart extends StatefulWidget {
   final double height;
   final String Function(double value)? valueText;
   final bool loading;
-  final String? emptyLabel;
+  final Widget? empty;
   final KeycapStyle? style;
 
   @override
@@ -244,26 +248,30 @@ class _SeriesChartState extends State<_SeriesChart> {
       for (final (i, s) in widget.series.indexed)
         s.color ?? inks[i % inks.length],
     ];
-    final emptyLabel = widget.emptyLabel ?? words.noResultsLabel;
+    final empty = widget.empty ?? Text(words.noResultsLabel);
+    final emptyLabel = keycapWordsOf(empty);
     if (widget.loading || _empty) {
       return Semantics(
         container: true,
         label: widget.loading
             ? widget.semanticLabel
-            : '${widget.semanticLabel}, $emptyLabel',
+            : [widget.semanticLabel, ?emptyLabel].join(', '),
         child: _Well(
           height: widget.height,
           focused: false,
           style: widget.style,
           child: ExcludeSemantics(
             excluding: !widget.loading,
-            child: _Idle(loading: widget.loading, emptyLabel: emptyLabel),
+            child: _Idle(loading: widget.loading, empty: empty),
           ),
         ),
       );
     }
     final scaler = MediaQuery.textScalerOf(context);
-    final axis = _scaleStyle(theme);
+    // The scale's figures in the style's type.
+    final axis = _scaleStyle(
+      theme,
+    ).merge(RawStyleOf([widget.style, theme.chartStyle], const {}).textStyle);
     final line = _measure(context, '0', axis).height;
     final factor = scaler.scale(axis.fontSize!) / axis.fontSize!;
     final foot = math.max(20.0, line + 4);
@@ -310,8 +318,8 @@ class _SeriesChartState extends State<_SeriesChart> {
       ),
       padding: EdgeInsetsDirectional.only(top: line / 2, bottom: foot),
       focusNode: _focus,
-      dampingRatio: KeycapMotion.panel.dampingRatio,
-      stiffness: KeycapMotion.panel.stiffness,
+      dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
+      stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
       builder: (context, chart) {
         final at = chart.active?.index;
         return Stack(
@@ -405,7 +413,7 @@ class _Readout extends StatelessWidget {
     final t = theme.textTheme;
     return ExcludeSemantics(
       child: KeycapPanel(
-        radius: BorderRadius.circular(KeycapMetrics.smallKeyRadius),
+        radius: BorderRadius.circular(theme.radius(RawCorner.extraSmall)),
         elevated: false,
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -635,7 +643,7 @@ class KeycapLineChart extends StatelessWidget {
     this.height = 200,
     this.valueText,
     this.loading = false,
-    this.emptyLabel,
+    this.empty,
     this.style,
   });
 
@@ -660,10 +668,13 @@ class KeycapLineChart extends StatelessWidget {
 
   /// What the well says with nothing to show; the kit's "No results" when
   /// null.
-  final String? emptyLabel;
+  final Widget? empty;
 
   /// Overrides, over [KeycapThemeData.chartStyle]: fill (the well's floor)
   /// and padding.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -675,7 +686,7 @@ class KeycapLineChart extends StatelessWidget {
     height: height,
     valueText: valueText,
     loading: loading,
-    emptyLabel: emptyLabel,
+    empty: empty,
     style: style,
   );
 
@@ -705,7 +716,7 @@ class KeycapAreaChart extends StatelessWidget {
     this.height = 200,
     this.valueText,
     this.loading = false,
-    this.emptyLabel,
+    this.empty,
     this.style,
   });
 
@@ -729,9 +740,12 @@ class KeycapAreaChart extends StatelessWidget {
   final bool loading;
 
   /// What the well says with nothing to show.
-  final String? emptyLabel;
+  final Widget? empty;
 
   /// Overrides, over [KeycapThemeData.chartStyle].
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -743,7 +757,7 @@ class KeycapAreaChart extends StatelessWidget {
     height: height,
     valueText: valueText,
     loading: loading,
-    emptyLabel: emptyLabel,
+    empty: empty,
     style: style,
   );
 
@@ -773,7 +787,7 @@ class KeycapBarChart extends StatelessWidget {
     this.height = 200,
     this.valueText,
     this.loading = false,
-    this.emptyLabel,
+    this.empty,
     this.style,
   });
 
@@ -797,9 +811,12 @@ class KeycapBarChart extends StatelessWidget {
   final bool loading;
 
   /// What the well says with nothing to show.
-  final String? emptyLabel;
+  final Widget? empty;
 
   /// Overrides, over [KeycapThemeData.chartStyle].
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -811,7 +828,7 @@ class KeycapBarChart extends StatelessWidget {
     height: height,
     valueText: valueText,
     loading: loading,
-    emptyLabel: emptyLabel,
+    empty: empty,
     style: style,
   );
 
@@ -841,7 +858,7 @@ class KeycapDonutChart extends StatefulWidget {
     this.centerLabel,
     this.valueText,
     this.loading = false,
-    this.emptyLabel,
+    this.empty,
     this.style,
   });
 
@@ -865,9 +882,12 @@ class KeycapDonutChart extends StatefulWidget {
   final bool loading;
 
   /// What the well says with nothing to show.
-  final String? emptyLabel;
+  final Widget? empty;
 
   /// Overrides, over [KeycapThemeData.chartStyle].
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -907,10 +927,14 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
     final c = theme.colors;
     final t = theme.textTheme;
     final inks = _inks(c);
+    final look = RawStyleOf([widget.style, theme.chartStyle], const {});
+    final type = look.textStyle;
     final empty = widget.slices.isEmpty || _total <= 0;
     final at = empty ? null : _at;
-    final emptyLabel =
-        widget.emptyLabel ?? RawWidgetsLocalizations.of(context).noResultsLabel;
+    final nothing =
+        widget.empty ??
+        Text(RawWidgetsLocalizations.of(context).noResultsLabel);
+    final emptyLabel = keycapWordsOf(nothing);
     final colours = [
       for (var i = 0; i < widget.slices.length; i++) inks[i % inks.length],
     ];
@@ -929,10 +953,10 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
         container: true,
         label: widget.loading
             ? widget.semanticLabel
-            : '${widget.semanticLabel}, $emptyLabel',
+            : [widget.semanticLabel, ?emptyLabel].join(', '),
         child: ExcludeSemantics(
           excluding: !widget.loading,
-          child: _Idle(loading: widget.loading, emptyLabel: emptyLabel),
+          child: _Idle(loading: widget.loading, empty: nothing),
         ),
       );
     } else {
@@ -946,8 +970,8 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
         formatValue: widget.valueText,
         valueFormat: _figures,
         focusNode: _focus,
-        dampingRatio: KeycapMotion.panel.dampingRatio,
-        stiffness: KeycapMotion.panel.stiffness,
+        dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
+        stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
         onActiveSliceChanged: (i) => setState(() => _at = i),
         builder: (context, pie) {
           final a = pie.active;
@@ -975,7 +999,7 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
                         under,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: _scaleStyle(theme),
+                        style: _scaleStyle(theme).merge(type),
                       ),
                   ],
                 ),
@@ -991,7 +1015,7 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         SizedBox(
-          width: widget.size,
+          width: keycapFaceSize(look, Size.square(widget.size)).width,
           child: ListenableBuilder(
             listenable: _focus,
             builder: (context, child) => _Well(
@@ -1043,12 +1067,14 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
                               children: [
                                 TextSpan(
                                   text: label,
-                                  style: t.body.copyWith(
-                                    color: c.ink,
-                                    fontWeight: at == i
-                                        ? FontWeight.w600
-                                        : null,
-                                  ),
+                                  style: t.body
+                                      .merge(type)
+                                      .copyWith(
+                                        color: type?.color ?? c.ink,
+                                        fontWeight: at == i
+                                            ? FontWeight.w600
+                                            : type?.fontWeight,
+                                      ),
                                 ),
                                 const WidgetSpan(
                                   child: SizedBox(width: KeycapSpacing.small),
@@ -1153,6 +1179,8 @@ class KeycapSparkline extends StatelessWidget {
   final double height;
 
   /// Overrides, over [KeycapThemeData.chartStyle]: foreground (the line).
+  ///
+  /// Reads only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
   final KeycapStyle? style;
 
   @override
@@ -1162,9 +1190,8 @@ class KeycapSparkline extends StatelessWidget {
     return Semantics(
       label: semanticLabel,
       child: ExcludeSemantics(
-        child: SizedBox(
-          width: width,
-          height: height,
+        child: SizedBox.fromSize(
+          size: keycapFaceSize(look, Size(width, height)),
           child: CustomPaint(
             painter: _SparkPainter(
               values: values,

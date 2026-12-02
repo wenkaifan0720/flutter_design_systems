@@ -14,6 +14,12 @@ enum RawInput {
   touch,
 
   /// A pointer: a target at least [RawTapTargets.pointer].
+  ///
+  /// That floor is 24 by 24 unless the look raises it: a tap target, not a
+  /// face's height. A face that stands taller on a desk (a 36 px button or
+  /// field) sets its own height, as a [ConstrainedBox] or a
+  /// `RawControlBox(minHeight: 36)` does; [RawTapTargetPadding] grows it to
+  /// 24 there, no more.
   pointer;
 
   /// The input [platform] is reached by: [touch] on Android, iOS and
@@ -34,7 +40,7 @@ enum RawInput {
 ///
 /// A look may raise either (Apple's 44 or Android's 48 for a finger, 44
 /// for a pointer that a look keeps roomy) and declares its floors with a
-/// [RawTapTargetScope] round the app, in its theme; [TapTargetPadding]
+/// [RawTapTargetScope] round the app, in its theme; [RawTapTargetPadding]
 /// lays a control out at the floor, and `DesignTapTargetCheck` holds every
 /// screen to it. Density never moves the floor: a compact face stands in
 /// the same target, with more room round it.
@@ -48,7 +54,7 @@ enum RawInput {
 ///
 /// See also:
 ///
-///  * [TapTargetPadding], which lays a control out at the floor.
+///  * [RawTapTargetPadding], which lays a control out at the floor.
 ///  * [RawDensity], which tightens a control's face, never its target.
 @immutable
 class RawTapTargets with Diagnosticable {
@@ -103,6 +109,22 @@ class RawTapTargets with Diagnosticable {
         input: input ?? this.input,
       );
 
+  /// Between [a] and [b], for a theme that lerps: the floors move, never
+  /// under nothing (a curve past either end), and [input] steps at half way.
+  static RawTapTargets lerp(RawTapTargets a, RawTapTargets b, double t) {
+    if (identical(a, b)) return a;
+    Size between(Size x, Size y) {
+      final size = Size.lerp(x, y, t)!;
+      return Size(math.max(0, size.width), math.max(0, size.height));
+    }
+
+    return RawTapTargets(
+      touch: between(a.touch, b.touch),
+      pointer: between(a.pointer, b.pointer),
+      input: t < 0.5 ? a.input : b.input,
+    );
+  }
+
   @override
   bool operator ==(Object other) =>
       other is RawTapTargets &&
@@ -133,6 +155,10 @@ class RawTapTargets with Diagnosticable {
 
 /// Declares the [targets] a look's controls stand at for the subtree, as a
 /// theme does; [RawTapTargets.of] reads them.
+///
+/// ```dart
+/// RawTapTargetScope(targets: const RawTapTargets(touch: Size.square(48)), child: const Text('App'))
+/// ```
 class RawTapTargetScope extends InheritedTheme {
   /// Declares [targets] for [child].
   const RawTapTargetScope({
@@ -190,8 +216,15 @@ class RawTapTargetScope extends InheritedTheme {
 /// The child is laid out under the constraints the target is given, as if
 /// nothing stood round it; the target grows round it as far as they let.
 ///
+/// It grows a control to the floor and no further, and the floor is a tap
+/// target, not a face: under a pointer it is 24 by 24 ([RawInput.pointer])
+/// unless the look raises it. A face that stands 36 tall on a desk and 40
+/// under a finger sets its own height for each (its own [ConstrainedBox], a
+/// `RawControlBox`'s `minHeight`, read from [RawTapTargets.inputOn]); this
+/// padding never makes a face taller than 24 there.
+///
 /// ```dart
-/// TapTargetPadding(
+/// RawTapTargetPadding(
 ///   child: RawButton(onPressed: onPressed, builder: face),
 /// )
 /// ```
@@ -199,7 +232,7 @@ class RawTapTargetScope extends InheritedTheme {
 /// A face on the column's start edge:
 ///
 /// ```dart
-/// TapTargetPadding(
+/// RawTapTargetPadding(
 ///   alignment: AlignmentDirectional.centerStart,
 ///   child: RawButton(onPressed: onPressed, builder: face),
 /// )
@@ -209,9 +242,11 @@ class RawTapTargetScope extends InheritedTheme {
 ///
 ///  * [RawTapTargets], the floors a look declares.
 ///  * `DesignTapTargetCheck`, which holds a screen to them.
-class TapTargetPadding extends SingleChildRenderObjectWidget {
+///
+/// {@category Recipes}
+class RawTapTargetPadding extends SingleChildRenderObjectWidget {
   /// Lays [child] out at least [minSize], placed by [alignment].
-  const TapTargetPadding({
+  const RawTapTargetPadding({
     super.key,
     this.minSize,
     this.alignment = AlignmentDirectional.center,
@@ -268,7 +303,7 @@ class TapTargetPadding extends SingleChildRenderObjectWidget {
   }
 }
 
-/// [TapTargetPadding]'s render object: its child laid out as given, itself at
+/// [RawTapTargetPadding]'s render object: its child laid out as given, itself at
 /// least [minSize], the child placed by [alignment], a hit anywhere in it
 /// sent to the child's centre.
 class RenderTapTargetPadding extends RenderShiftedBox {
@@ -498,8 +533,10 @@ class RenderTapTargetPadding extends RenderShiftedBox {
 
 /// How compact a look's controls stand, as Material's `VisualDensity`: each
 /// step of [vertical] takes [heightStep] from a control's height and each
-/// step of [horizontal] [paddingStep] from its padding at either side, from
-/// -4 (tightest) to 4 (roomiest).
+/// step of [horizontal] [paddingStep] from its padding at either side;
+/// negative steps tighten, positive ones loosen, as many as a look or an app
+/// gives. A height or padding never goes under the `least` its caller
+/// passes (0 unless it passes its own floor).
 ///
 /// Density tightens a control's face, never its tap target
 /// ([RawTapTargets]): a compact face stands in the same target, with
@@ -514,15 +551,13 @@ class RenderTapTargetPadding extends RenderShiftedBox {
 ///  * [RawTapTargets], the floors density leaves alone.
 @immutable
 class RawDensity with Diagnosticable {
-  /// Steps from the look's own, each between -4 and 4.
+  /// Steps from the look's own: negative tighter, positive roomier.
   const RawDensity({
     this.horizontal = 0,
     this.vertical = 0,
     this.heightStep = 4,
     this.paddingStep = 2,
-  }) : assert(horizontal >= -4 && horizontal <= 4),
-       assert(vertical >= -4 && vertical <= 4),
-       assert(heightStep >= 0 && paddingStep >= 0);
+  }) : assert(heightStep >= 0 && paddingStep >= 0);
 
   /// The look's own.
   static const RawDensity standard = RawDensity();
@@ -566,13 +601,15 @@ class RawDensity with Diagnosticable {
   /// What it adds to a control's padding at either side.
   double get paddingDelta => horizontal * paddingStep;
 
-  /// [height] at this density, at least [least].
-  double height(double height, {double least = 16}) =>
+  /// [height] at this density, at least [least] (0 unless the caller
+  /// passes its own floor).
+  double height(double height, {double least = 0}) =>
       math.max(least, height + heightDelta);
 
   /// [padding] at this density, its sides at least [least] (or as they
-  /// were, when less).
-  EdgeInsets padding(EdgeInsets padding, {double least = 4}) {
+  /// were, when less; 0 unless the caller passes its own floor; top and
+  /// bottom at least half of it).
+  EdgeInsets padding(EdgeInsets padding, {double least = 0}) {
     if (horizontal == 0 && vertical == 0) return padding;
     double across(double v) => math.max(math.min(least, v), v + paddingDelta);
     double down(double v) =>

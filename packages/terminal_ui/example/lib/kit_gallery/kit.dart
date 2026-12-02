@@ -1,22 +1,20 @@
 /// The host every Terminal gallery page and every slipway screen renders
-/// in: a MaterialApp under [TermTheme], night or paper, its toasts hosted,
-/// a finger's floors under 600 wide and a pointer's above.
+/// in: a [TermApp], night or paper, its toasts hosted, a finger's floors
+/// under 600 wide and a pointer's above.
 ///
 /// Demos import only the Terminal barrel, this file (with slipway's data and
 /// ui_core's radio group keyboard fix), kit_slipway.dart and Flutter.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:terminal_ui/terminal_ui.dart';
+import 'package:terminal_ui/terminal_parts.dart' show termInventory;
 
-import 'theme.dart';
-
-export 'package:terminal_ui/terminal_ui.dart' show RadioGroupKeyboardFix;
+export 'package:terminal_ui/terminal_ui.dart' show RawRadioGroupTraversal;
 
 export 'slipway_data.dart';
 
-/// The direction every page is shown in; a test sets it to sweep right to
-/// left.
+/// The direction every page is shown in; a link's `dir=rtl` shows them
+/// right to left.
 TextDirection kitShownDirection = TextDirection.ltr;
 
 /// The text scale the example shows at (a link's `scale=2`); 1: the
@@ -36,29 +34,25 @@ Widget kitApp({
   TextDirection? direction,
   TermThemeData? theme,
 }) {
-  final data = theme ?? TermThemeData.preset(kitPreset, brightness);
+  final data = theme ?? TermThemeData.of(brightness);
   final dir = direction ?? kitShownDirection;
-  return MaterialApp(
-    debugShowCheckedModeBanner: false,
-    title: 'slipway',
-    color: data.background,
-    // A MaterialPageRoute from Flutter's own Material reads this theme, not
-    // the one TermTheme sets on the Material the package draws on: every
-    // route pushed in the gallery changes screens as Terminal does.
-    theme: ThemeData(
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: termPageTransitions,
-      ),
-    ),
-    builder: (context, child) => MediaQuery(
+  // The text scale stands above the app, where Terminal's theme reads it to
+  // grow the grid.
+  return Builder(
+    builder: (context) => MediaQuery(
       data: kitTextScale == 1
           ? MediaQuery.of(context)
           : MediaQuery.of(context)
                 .copyWith(textScaler: TextScaler.linear(kitTextScale)),
-      child: Directionality(
-        textDirection: dir,
-        child: TermTheme(
-          data: data,
+      child: TermApp(
+        debugShowCheckedModeBanner: false,
+        title: 'slipway',
+        color: data.background,
+        theme: data,
+        darkTheme: data,
+        brightness: data.brightness,
+        builder: (context, child) => Directionality(
+          textDirection: dir,
           child: Builder(
             builder: (context) {
               // A phone's width is reached by a finger, a desk's by a pointer.
@@ -67,16 +61,14 @@ Widget kitApp({
                 targets: RawTapTargets.of(
                   context,
                 ).copyWith(input: narrow ? RawInput.touch : RawInput.pointer),
-                child: TermToaster(
-                  child: ColoredBox(color: data.background, child: child!),
-                ),
+                child: child!,
               );
             },
           ),
         ),
+        home: home,
       ),
     ),
-    home: home,
   );
 }
 
@@ -108,14 +100,16 @@ class _KitPage extends StatelessWidget {
             leading: kitOnBack == null
                 ? null
                 : TermIconButton(
-                    glyph: Directionality.of(context) == TextDirection.rtl
-                        ? '→'
-                        : '←',
+                    glyph: Text(
+                      Directionality.of(context) == TextDirection.rtl
+                          ? '→'
+                          : '←',
+                    ),
                     semanticLabel: 'back to the overview',
                     onPressed: kitOnBack,
                   ),
-            title: 'terminal_ui',
-            subtitle: title,
+            title: Text('terminal_ui'),
+            subtitle: Text(title),
           ),
           Expanded(
             child: SingleChildScrollView(
@@ -153,7 +147,7 @@ Widget kitSection(String title, {required List<Widget> children}) => Builder(
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TermSectionHeader(title: title),
+        TermSectionHeader(title: Text(title)),
         SizedBox(height: grid.lineHeight),
         for (var i = 0; i < children.length; i++) ...[
           if (i > 0) SizedBox(height: grid.lineHeight),

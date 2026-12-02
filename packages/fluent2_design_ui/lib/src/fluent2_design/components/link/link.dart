@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../../parts/words.dart';
 
 /// How a [Fluent2Link] reads: Fluent's default brand link, or `subtle` in
 /// the second ink.
@@ -24,7 +25,7 @@ enum Fluent2LinkAppearance {
 /// disabled ink. Read as a link named by its words; Enter follows it.
 ///
 /// ```dart
-/// Fluent2Link('Open the brief', onPressed: openBrief)
+/// Fluent2Link(Text('Open the brief'), onPressed: openBrief)
 /// ```
 class Fluent2Link extends StatelessWidget {
   /// A link reading [text].
@@ -42,7 +43,7 @@ class Fluent2Link extends StatelessWidget {
   });
 
   /// The link's words.
-  final String text;
+  final Widget text;
 
   /// Called when the link is pressed; null draws it disabled.
   final VoidCallback? onPressed;
@@ -90,7 +91,7 @@ class Fluent2Link extends StatelessWidget {
       padded: !inSentence,
       role: Fluent2PressRole.link,
       radius: t.radiusSmall,
-      semanticLabel: semanticLabel ?? text,
+      semanticLabel: semanticLabel ?? fluent2PlainText(text),
       builder: (context, states) {
         final press = states.press;
         final ink = !live
@@ -111,9 +112,8 @@ class Fluent2Link extends StatelessWidget {
             (inline ||
                 press == Fluent2Press.hover ||
                 press == Fluent2Press.pressed);
-        return Text(
+        final words = fluent2Words(
           text,
-          textScaler: inSentence ? TextScaler.noScaling : null,
           maxLines: maxLines,
           overflow: maxLines == null ? null : TextOverflow.ellipsis,
           style: (style ?? t.body1).copyWith(
@@ -123,12 +123,13 @@ class Fluent2Link extends StatelessWidget {
             decorationThickness: 1,
           ),
         );
+        return inSentence ? MediaQuery.withNoTextScaling(child: words) : words;
       },
     );
     // A disabled link takes no taps, so it lends no slop over a neighbour.
     return inline || !live
         ? link
-        : TapTargetPadding(
+        : RawTapTargetPadding(
             minSize: Fluent2Layout.tapFloorOf(context),
             child: link,
           );
@@ -138,7 +139,7 @@ class Fluent2Link extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('text', text))
+      ..add(fluent2WidgetProperty('text', text))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onPressed', onPressed))
       ..add(
         EnumProperty<Fluent2LinkAppearance>(

@@ -10,9 +10,12 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../internal/controls.dart';
-import '../internal/kit_paint.dart';
-import '../internal/styled.dart';
+import '../component_themes.dart';
+import '../glyphs.dart';
+import '../helpers/controls.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/slots.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'feedback.dart';
@@ -86,7 +89,7 @@ class MinimalReorderableListView<T extends Object> extends StatelessWidget {
           decoration: minimalFrame(
             t.shapes.small,
             fill: t.card,
-            side: BorderSide(color: t.border, width: t.rim),
+            side: minimalLineSide(t.border, t.rim),
             shadows: animation.value > 0 ? t.shadowMd : null,
           ),
           child: child,
@@ -114,7 +117,7 @@ class MinimalReorderableListView<T extends Object> extends StatelessWidget {
                 child: itemBuilder(context, item),
               ),
             ),
-            const MinimalGap(MinimalSpacing.s12),
+            const SizedBox.square(dimension: MinimalSpacing.s12),
           ],
         ),
       ),
@@ -201,16 +204,16 @@ class _ReorderGripState extends State<_ReorderGrip> {
           width: 28,
           height: 28,
           alignment: Alignment.center,
-          duration: context.minimalStill ? Duration.zero : MinimalMotion.fast,
+          duration: MinimalMotion.of(context).fast,
           decoration: minimalFrame(
             t.shapes.small,
-            side: BorderSide(
-              color: focused ? t.ring : t.ring.withValues(alpha: 0),
-              width: t.focusWidth,
+            side: minimalLineSide(
+              focused ? t.ring : t.ring.withValues(alpha: 0),
+              t.focusWidth,
             ),
           ),
-          child: MinimalIcon(
-            LucideIcons.gripVertical,
+          child: MinimalGlyph(
+            RawGlyph.dragHandle,
             size: MinimalIconSize.i16,
             // The grip is the drag's control: 3:1 at least.
             color: t.mutedForeground,
@@ -269,7 +272,7 @@ class MinimalRefreshIndicator extends StatelessWidget {
               turns: state.mode == RawRefreshIndicatorMode.armed ? 0.5 : 0,
               duration: context.minimalStill
                   ? Duration.zero
-                  : MinimalMotion.base,
+                  : MinimalMotion.of(context).base,
               child: MinimalIcon(
                 LucideIcons.arrowDown,
                 size: MinimalIconSize.i16,
@@ -282,8 +285,8 @@ class MinimalRefreshIndicator extends StatelessWidget {
               size: 18,
               tone: MinimalTone.neutral,
             ),
-          RawRefreshIndicatorMode.done => MinimalIcon(
-            LucideIcons.check,
+          RawRefreshIndicatorMode.done => MinimalGlyph(
+            RawGlyph.check,
             size: MinimalIconSize.i16,
             color: t.mutedForeground,
           ),
@@ -313,7 +316,7 @@ const double _treeRow = 32;
 
 /// Nested things opened level by level: folders and files, a project's
 /// areas, a document's outline. Each row is 32 px: indented 16 px a level,
-/// a chevron that turns as its node opens, a 16 px glyph ([iconOf]) and
+/// a chevron that turns as its node opens, a 16 px glyph ([iconBuilder]) and
 /// the words. The selected row is said in type alone, as the sidebar's
 /// current page is: its glyph and words in the full ink, the words at
 /// medium weight, the rest in the muted ink; nothing behind it. Until a
@@ -335,11 +338,12 @@ class MinimalTreeView<T extends Object> extends StatefulWidget {
     required this.roots,
     required this.childrenOf,
     required this.labelOf,
-    this.iconOf,
+    this.iconBuilder,
     this.initiallyExpanded = const [],
     this.onSelected,
     this.onActivate,
     this.semanticLabel,
+    this.style,
   });
 
   /// The top nodes.
@@ -351,8 +355,10 @@ class MinimalTreeView<T extends Object> extends StatefulWidget {
   /// A node's words.
   final String Function(T node) labelOf;
 
-  /// A node's glyph, given whether it is open; null draws none.
-  final IconData? Function(T node, bool expanded)? iconOf;
+  /// A node's glyph, given whether it is open (an `Icon`, drawn at the
+  /// theme's stroke, or any widget), in the row's ink at 16; null draws none.
+  final Widget? Function(BuildContext context, T node, bool expanded)?
+  iconBuilder;
 
   /// The nodes open at first.
   final List<T> initiallyExpanded;
@@ -365,6 +371,16 @@ class MinimalTreeView<T extends Object> extends StatefulWidget {
 
   /// What a screen reader calls the tree.
   final String? semanticLabel;
+
+  /// The rows' style, over `components.tree`. For each row's state
+  /// (`selected`, `hovered`, `focused`, `pressed`), `fill` is its face
+  /// (none unless given), `shape`, `borderRadius` and `corners` the face's
+  /// and the press wash's outline, `side` (or `edge`) a rim, `shadows` and
+  /// `depth` a lift, `padding` its room (the level's indent is added to
+  /// the start), `minimumSize`, `maximumSize` and `fixedSize` its height,
+  /// `foreground` and `textStyle` the words' ink and type, and `iconColor`
+  /// and `iconSize` the node's glyph.
+  final MinimalStyle? style;
 
   @override
   State<MinimalTreeView<T>> createState() => _MinimalTreeViewState<T>();
@@ -382,15 +398,17 @@ class MinimalTreeView<T extends Object> extends StatefulWidget {
       )
       ..add(ObjectFlagProperty<String Function(T node)>.has('labelOf', labelOf))
       ..add(
-        ObjectFlagProperty<IconData? Function(T node, bool expanded)>.has(
-          'iconOf',
-          iconOf,
-        ),
+        ObjectFlagProperty<
+          Widget? Function(BuildContext context, T node, bool expanded)
+        >.has('iconBuilder', iconBuilder),
       )
       ..add(IterableProperty<T>('initiallyExpanded', initiallyExpanded))
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onSelected', onSelected))
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onActivate', onActivate))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -436,25 +454,40 @@ class _MinimalTreeViewState<T extends Object>
       levelHint: words.treeLevel,
       rowBuilder: (context, item) {
         final node = item.row.node;
-        final shape = t.shapes.small;
-        final glyph = widget.iconOf?.call(node, item.expanded);
+        final so = RawStyleOf([widget.style, t.components.tree], item.states);
+        final shape = so.outlineOr(t, RawCorner.small, t.shapes.small);
+        final glyph = widget.iconBuilder?.call(context, node, item.expanded);
         // With nothing selected no row is "the rest": all stand in the ink.
-        final ink = item.selected || _tree.selected.isEmpty
-            ? t.foreground
-            : t.mutedForeground;
+        final ink =
+            so.foreground ??
+            (item.selected || _tree.selected.isEmpty
+                ? t.foreground
+                : t.mutedForeground);
+        final room = so.paddingIn(context);
+        final indent = 16.0 * item.row.depth;
+        final fill = so.fill;
+        final rim = so.rim(null, t.hairline);
+        final lift = so.lift(t, null);
         return Container(
           // The compact 32 for a pointer, grown with the words; at a finger
           // the row stands at least the tap floor.
-          constraints: BoxConstraints(
-            minHeight: math.max(
-              minimalGrownHeight(context, _treeRow),
-              minimalTapFloor(context),
+          constraints: so.faceBox(
+            BoxConstraints(
+              minHeight: math.max(
+                minimalGrownHeight(context, _treeRow),
+                minimalTapFloor(context),
+              ),
             ),
           ),
-          padding: EdgeInsetsDirectional.only(
-            start: MinimalSpacing.s4 + 16.0 * item.row.depth,
-            end: MinimalSpacing.s8,
-          ),
+          padding: room == null
+              ? EdgeInsetsDirectional.only(
+                  start: MinimalSpacing.s4 + indent,
+                  end: MinimalSpacing.s8,
+                )
+              : room.add(EdgeInsetsDirectional.only(start: indent)),
+          decoration: fill == null && rim == BorderSide.none && lift == null
+              ? null
+              : minimalFrame(shape, fill: fill, side: rim, shadows: lift),
           foregroundDecoration: minimalStateLayer(
             t,
             shape,
@@ -474,11 +507,9 @@ class _MinimalTreeViewState<T extends Object>
                           turns: item.expanded ? (rtl ? -0.25 : 0.25) : 0,
                           duration: context.minimalStill
                               ? Duration.zero
-                              : MinimalMotion.base,
-                          child: MinimalIcon(
-                            rtl
-                                ? LucideIcons.chevronLeft
-                                : LucideIcons.chevronRight,
+                              : MinimalMotion.of(context).base,
+                          child: MinimalGlyph(
+                            RawGlyph.chevronEnd,
                             size: MinimalIconSize.i14,
                             // A control (it opens the branch): 3:1 at least.
                             color: t.mutedForeground,
@@ -487,15 +518,20 @@ class _MinimalTreeViewState<T extends Object>
                       )
                     : null,
               ),
-              const MinimalGap(MinimalSpacing.s4),
+              const SizedBox.square(dimension: MinimalSpacing.s4),
               if (glyph != null) ...[
-                MinimalIcon(glyph, size: MinimalIconSize.i16, color: ink),
-                const MinimalGap(MinimalSpacing.s8),
+                minimalGlyph(
+                  glyph,
+                  size: so.iconSize ?? MinimalIconSize.i16,
+                  color: so.iconColor ?? ink,
+                ),
+                const SizedBox.square(dimension: MinimalSpacing.s8),
               ],
               Expanded(
                 child: Text(
                   widget.labelOf(node),
-                  style: (item.selected ? t.bodySmall.medium : t.bodySmall).c(
+                  style: so.text(
+                    item.selected ? t.bodySmall.medium : t.bodySmall,
                     ink,
                   ),
                   maxLines: 1,

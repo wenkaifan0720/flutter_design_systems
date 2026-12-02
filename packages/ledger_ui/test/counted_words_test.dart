@@ -2,7 +2,6 @@
 // material_ui gives in the app's language with its plural forms (Polish: one, few, many); the visit ruler's own
 // English says "1 payment" and "2 payments".
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
@@ -12,6 +11,7 @@ Widget _app(Locale locale, Widget page) => WidgetsApp(
   supportedLocales: RawWidgetsLocalizations.supportedLocales,
   localizationsDelegates: const [RawWidgetsLocalizations.delegate],
   builder: (context, _) => LedgerHost(
+    currency: 'USD',
     brightness: Brightness.light,
     child: Navigator(
       onGenerateRoute: (_) => PageRouteBuilder<void>(
@@ -85,26 +85,6 @@ void main() {
     ) async {
       await _area(t, const Locale('pl'), 8, 'a' * (8 - left));
       expect(_spoken(t), _says(words));
-    });
-  }
-
-  for (final (count, words) in const [
-    (1, '1 payment this month'),
-    (2, '2 payments this month'),
-  ]) {
-    testWidgets('a visit ruler of $count says "$words"', (t) async {
-      await t.pumpWidget(
-        _app(
-          const Locale('en'),
-          LedgerVisitRuler(
-            visits: [for (var i = 0; i < count; i++) (3 + i, 6.5)],
-            days: 31,
-            today: 28,
-          ),
-        ),
-      );
-      await t.pumpAndSettle();
-      expect(_spoken(t), contains(words));
     });
   }
 }

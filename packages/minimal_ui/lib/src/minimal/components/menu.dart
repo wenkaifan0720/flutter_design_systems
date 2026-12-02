@@ -10,18 +10,19 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind, kTouchSlop;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
-import '../internal/cap_label.dart';
-import '../internal/controls.dart';
-import '../internal/kit_paint.dart';
-import '../internal/menu_keys.dart';
-import '../internal/styled.dart';
-import '../internal/row_trailing.dart';
+import '../glyphs.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/menu_keys.dart';
+import '../helpers/styled.dart';
+import '../helpers/row_trailing.dart';
 import '../localizations.dart';
 import '../shapes.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'code.dart';
 import 'pressable.dart';
@@ -30,13 +31,14 @@ import 'pressable.dart';
 /// keyboard shortcut or starting a new group; a null [onPressed] disables it.
 ///
 /// ```dart
-/// MinimalMenuItem('Rename', icon: LucideIcons.pencil, shortcut: const SingleActivator(LogicalKeyboardKey.keyR), onPressed: rename)
+/// MinimalMenuItem('Rename', icon: Icon(LucideIcons.pencil), shortcut: const SingleActivator(LogicalKeyboardKey.keyR), onPressed: rename)
 /// ```
 @immutable
 class MinimalMenuItem {
   /// A menu item saying [label].
   const MinimalMenuItem(
     this.label, {
+    this.labelWidget,
     this.onPressed,
     this.icon,
     this.selected = false,
@@ -45,14 +47,19 @@ class MinimalMenuItem {
     this.shortcut,
   });
 
-  /// What it says.
+  /// What it says: the words drawn, heard and found by a letter key.
   final String label;
+
+  /// A widget drawn in [label]'s place (as Flutter's
+  /// `DropdownMenuEntry.labelWidget`), in the item's type and ink; [label]
+  /// stays what a screen reader hears and a letter key finds.
+  final Widget? labelWidget;
 
   /// What the item performs once the menu has closed; null disables it.
   final VoidCallback? onPressed;
 
   /// A glyph before the label.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The current choice of a menu that picks one: its words in the full ink
   /// at medium weight and a check at the end, the other items muted.
@@ -142,10 +149,10 @@ class MinimalMenu extends StatefulWidget {
   /// [small].
   ///
   /// ```dart
-  /// MinimalMenu.button(LucideIcons.arrowDownUp, text: 'Sort: $sort', semanticLabel: 'Sort habits', items: sorts)
+  /// MinimalMenu.button(Icon(LucideIcons.arrowDownUp), text: Text('Sort: $sort'), semanticLabel: 'Sort habits', items: sorts)
   /// ```
   const MinimalMenu.button(
-    IconData this.icon, {
+    Widget this.icon, {
     super.key,
     required this.items,
     this.text,
@@ -170,16 +177,19 @@ class MinimalMenu extends StatefulWidget {
   final String? semanticLabel;
 
   /// The glyph of a [MinimalMenu.button].
-  final IconData? icon;
+  final Widget? icon;
 
   /// The words of a [MinimalMenu.button]'s pill; null draws the square.
-  final String? text;
+  final Widget? text;
 
   /// Whether a [MinimalMenu.button]'s square or pill is the small height
   /// (28, a small button's) rather than a button's (32).
   final bool small;
 
   /// The card's style, over `components.menu`.
+  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
   final MinimalStyle? style;
 
   /// The anchored card itself, holding whatever [builder] draws: the
@@ -201,7 +211,6 @@ class MinimalMenu extends StatefulWidget {
     // as showDialog and showModalBottomSheet do. The card itself is built
     // inside them too, so its surface and its content read one scope.
     final themes = InheritedTheme.capture(from: context, to: navigator.context);
-    final still = context.minimalStill;
     // Closed, the keys go back where they were: the control that opened it.
     final returnTo = FocusManager.instance.primaryFocus;
     return navigator
@@ -212,7 +221,7 @@ class MinimalMenu extends StatefulWidget {
             dismissLabel:
                 '${MinimalLocalizations.of(context).dismiss} $semanticLabel',
             width: width,
-            duration: still ? Duration.zero : MinimalMotion.fast,
+            duration: MinimalMotion.of(context).fast,
             themes: themes,
             builder: builder,
             style: style,
@@ -243,8 +252,8 @@ class MinimalMenu extends StatefulWidget {
         ),
       )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
-      ..add(StringProperty('text', text, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('text', text, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('small', small))
       ..add(
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
@@ -256,6 +265,8 @@ class MinimalMenu extends StatefulWidget {
 /// property pill, a button whose [anchor] the caller measured. The card is
 /// [width] wide, or as wide as [anchor] where that is wider. Runs the
 /// chosen item's [MinimalMenuItem.onPressed] after the menu has closed.
+/// Its style reads `edge`, `side`, `shape`, `borderRadius` and `corners`.
+/// Its style also reads `padding`.
 Future<void> showMinimalMenu(
   BuildContext context, {
   required Rect anchor,
@@ -321,9 +332,9 @@ class _MinimalMenuState extends State<MinimalMenu> {
                     ? null
                     : minimalFrame(
                         t.shapes.small,
-                        side: BorderSide(color: t.border, width: t.rim),
+                        side: minimalLineSide(t.border, t.rim),
                       ),
-                child: MinimalIcon(
+                child: minimalGlyph(
                   icon!,
                   color: ghost ? t.mutedForeground : t.foreground,
                 ),
@@ -339,20 +350,22 @@ class _MinimalMenuState extends State<MinimalMenu> {
                 // square is; no grey well.
                 decoration: minimalFrame(
                   _pill(t),
-                  side: BorderSide(color: t.border, width: t.rim),
+                  side: minimalLineSide(t.border, t.rim),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    MinimalIcon(
+                    minimalGlyph(
                       icon!,
                       size: MinimalIconSize.i14,
                       color: t.foreground,
                     ),
-                    const MinimalGap(MinimalChromeMetrics.iconGap),
+                    const SizedBox.square(
+                      dimension: MinimalChromeMetrics.iconGap,
+                    ),
                     Flexible(
                       child: minimalCapLabel(
-                        Text(
+                        minimalWords(
                           text,
                           style: t.control.copyWith(
                             fontSize: MinimalControlMetrics.pillLabel,
@@ -363,9 +376,9 @@ class _MinimalMenuState extends State<MinimalMenu> {
                       ),
                     ),
                     // The disclosure mark: the pill opens a menu.
-                    const MinimalGap(MinimalSpacing.s4),
-                    MinimalIcon(
-                      LucideIcons.chevronDown,
+                    const SizedBox.square(dimension: MinimalSpacing.s4),
+                    MinimalGlyph(
+                      RawGlyph.expand,
                       size: _MenuMetrics.chevron,
                       color: t.textTertiary,
                     ),
@@ -501,7 +514,7 @@ class _MinimalContextMenuState extends State<_MinimalContextMenu> {
           constraints: const BoxConstraints(minHeight: _MenuMetrics.itemHeight),
           child: MinimalKitRow(
             states: states,
-            label: item.label,
+            label: item.labelWidget ?? Text(item.label),
             icon: item.icon,
             checked: item.selected,
             choosing: choosing,
@@ -540,10 +553,10 @@ class _MinimalContextMenuState extends State<_MinimalContextMenu> {
         onPointerCancel: enabled ? _up : null,
         child: FocusableActionDetector(
           enabled: enabled,
-          onFocusChange: _shown.focused,
+          onFocusChange: _shown.onFocusChange,
           child: AnimatedContainer(
-            duration: MinimalMotion.fast,
-            curve: MinimalMotion.out,
+            duration: MinimalMotion.of(context).fast,
+            curve: MinimalMotion.of(context).curve,
             foregroundDecoration: minimalRingFrame(
               t.shapes.small,
               wash: t.foreground.withValues(alpha: _held ? 0.08 : 0),
@@ -641,22 +654,31 @@ class _PopoverRoute<T> extends PopupRoute<T> {
             Builder(
               builder: (context) {
                 final t = context.minimalTheme;
-                final so = MinimalStyleOf([style, t.components.menu], const {});
+                final so = RawStyleOf([style, t.components.menu], const {});
                 final shape = so.outline(t, RawCorner.medium);
-                return Material(
-                  type: MaterialType.transparency,
-                  child: Container(
-                    decoration: minimalFrame(
-                      shape,
-                      fill: so.fill ?? t.card,
-                      side: so.rim(t.border, t.rim),
-                      shadows: t.shadowMd,
-                    ),
-                    child: minimalClip(
-                      shape,
-                      child: DefaultTextStyle(
-                        style: t.body,
-                        child: SingleChildScrollView(child: builder(context)),
+                final type = so.textStyle;
+                // The card's [width], or a style's `minimumSize`,
+                // `fixedSize` and `maximumSize`, within the room the screen
+                // leaves.
+                return ConstrainedBox(
+                  constraints: so.faceBox(
+                    BoxConstraints.tightFor(width: width),
+                  ),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: Container(
+                      decoration: minimalFrame(
+                        shape,
+                        fill: so.fill ?? t.card,
+                        side: so.rim(t.border, t.rim),
+                        shadows: so.lift(t, t.shadowMd),
+                      ),
+                      child: minimalClip(
+                        shape,
+                        child: DefaultTextStyle(
+                          style: type == null ? t.body : t.body.merge(type),
+                          child: SingleChildScrollView(child: builder(context)),
+                        ),
                       ),
                     ),
                   ),
@@ -676,7 +698,9 @@ class _PopoverRoute<T> extends PopupRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) => FadeTransition(
-    opacity: animation.drive(CurveTween(curve: MinimalMotion.out)),
+    opacity: animation.drive(
+      CurveTween(curve: MinimalMotion.of(context).curve),
+    ),
     child: child,
   );
 }
@@ -705,14 +729,14 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
     final size = constraints.biggest;
-    final w = math.min(
-      width,
-      size.width - safe.horizontal - 2 * _MenuMetrics.edge,
-    );
+    // The card sets its own width ([width], or its style's sizes) within
+    // the screen's room.
+    final w = size.width - safe.horizontal - 2 * _MenuMetrics.edge;
     final room = math.max(_below(size), _above());
     // At least a row's height, unless the screen itself has less room.
     final whole = math.max(0.0, _bottom(size) - _top());
-    return BoxConstraints.tightFor(width: math.max(0, w)).copyWith(
+    return BoxConstraints(
+      maxWidth: math.max(0, w),
       maxHeight: room.clamp(math.min(MinimalChromeMetrics.row, whole), whole),
     );
   }
@@ -909,10 +933,14 @@ class _MenuSurfaceState extends State<_MenuSurface> {
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
     final items = widget.items;
-    final panel = MinimalStyleOf([widget.style, t.components.menu], const {});
+    final panel = RawStyleOf([widget.style, t.components.menu], const {});
+    // The card's room round its items: a style's `padding`, else 4 px; the
+    // rows' corners shrink by it (and the rim) to stay concentric.
+    final room =
+        panel.paddingIn(context) ?? const EdgeInsets.all(MinimalSpacing.s4);
     final rowShape = MinimalShapes.inset(
       panel.outline(t, RawCorner.medium),
-      MinimalSpacing.s4 + panel.rim(t.border, t.rim).strokeInset,
+      room.top + panel.rim(t.border, t.rim).strokeInset,
     );
     // A menu that picks one announces every item's selected state; a menu
     // of plain actions announces none.
@@ -923,7 +951,7 @@ class _MenuSurfaceState extends State<_MenuSurface> {
       onKeyEvent: _key,
       child: FocusTraversalGroup(
         child: Padding(
-          padding: const EdgeInsets.all(MinimalSpacing.s4),
+          padding: room,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1025,11 +1053,10 @@ class _MenuAction extends StatelessWidget {
             foregroundDecoration: minimalFrame(
               shape,
               side: ring
-                  ? BorderSide(
-                      color: t.ring,
-                      width: t.focusWidth,
-                      strokeAlign: BorderSide.strokeAlignInside,
-                    )
+                  ? minimalLineSide(
+                      t.ring,
+                      t.focusWidth,
+                    ).copyWith(strokeAlign: BorderSide.strokeAlignInside)
                   : BorderSide.none,
             ),
             child: Padding(
@@ -1040,36 +1067,58 @@ class _MenuAction extends StatelessWidget {
               child: Row(
                 children: [
                   if (icon != null) ...[
-                    MinimalIcon(
+                    minimalGlyph(
                       icon,
                       size: MinimalIconSize.i16,
                       color: item.isDestructiveAction
                           ? t.destructiveInk
                           : t.mutedForeground,
                     ),
-                    const MinimalGap(MinimalSpacing.s8),
+                    const SizedBox.square(dimension: MinimalSpacing.s8),
                   ],
                   Expanded(
-                    child: minimalCapLabel(
-                      Text(
-                        item.label,
+                    child: switch (item.labelWidget) {
+                      final Text words => minimalCapLabel(
+                        minimalWords(
+                          words,
+                          style:
+                              (item.selected ? t.bodySmall.medium : t.bodySmall)
+                                  .c(ink),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          semanticsLabel: item.label,
+                        ),
+                      ),
+                      final words? => minimalWords(
+                        words,
                         style:
                             (item.selected ? t.bodySmall.medium : t.bodySmall)
                                 .c(ink),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
+                        semanticsLabel: item.label,
                       ),
-                    ),
+                      null => minimalCapLabel(
+                        Text(
+                          item.label,
+                          style:
+                              (item.selected ? t.bodySmall.medium : t.bodySmall)
+                                  .c(ink),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    },
                   ),
                   if (shortcut != null) ...[
-                    const MinimalGap(MinimalSpacing.s8),
+                    const SizedBox.square(dimension: MinimalSpacing.s8),
                     MinimalKbd.shortcut(shortcut),
                   ],
                   if (item.selected) ...[
-                    const MinimalGap(MinimalSpacing.s8),
+                    const SizedBox.square(dimension: MinimalSpacing.s8),
                     // The chosen row's check is in its words' ink, not the accent's.
-                    MinimalIcon(
-                      LucideIcons.check,
+                    MinimalGlyph(
+                      RawGlyph.check,
                       size: MinimalIconSize.i16,
                       color: ink,
                     ),

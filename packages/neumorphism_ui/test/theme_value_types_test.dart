@@ -1,6 +1,5 @@
 // The theme's parts are values, as Flutter's own theme data are: NeumorphicTextTheme compares by what it holds, and
 // copies and blends; NeumorphicColors copies with any colour replaced.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 

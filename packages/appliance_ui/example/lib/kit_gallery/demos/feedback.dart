@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 import '../kit.dart';
@@ -68,21 +67,27 @@ class _Feedback extends StatelessWidget {
         children: [
           ApplianceStatusView(
             status: ApplianceStatus.error,
-            title: 'Payment failed',
-            message: 'Your card was declined. Nothing was taken.',
+            title: const Text('Payment failed'),
+            message: const Text('Your card was declined. Nothing was taken.'),
             actions: [
-              ApplianceButton.filled('Try again', onPressed: () {}),
-              ApplianceButton('Use another card', onPressed: () {}),
+              ApplianceButton.filled(
+                onPressed: () {},
+                child: const Text('Try again'),
+              ),
+              ApplianceButton(
+                onPressed: () {},
+                child: const Text('Use another card'),
+              ),
             ],
           ),
           const ApplianceStatusView(
             status: ApplianceStatus.success,
-            title: 'Order placed',
-            message: 'Order 1048 arrives on Tuesday.',
+            title: Text('Order placed'),
+            message: Text('Order 1048 arrives on Tuesday.'),
           ),
           const ApplianceStatusView(
             status: ApplianceStatus.working,
-            title: 'Placing your order',
+            title: Text('Placing your order'),
           ),
         ],
       ),
@@ -95,12 +100,12 @@ class _Feedback extends StatelessWidget {
             children: [
               ApplianceMeter(
                 value: 0.62,
-                label: 'Storage',
+                label: Text('Storage'),
                 valueText: '6.2 of 10 GB',
               ),
               ApplianceMeter(
                 value: 0.92,
-                label: 'Budget',
+                label: Text('Budget'),
                 valueText: '£276 of £300',
               ),
             ],
@@ -119,11 +124,17 @@ class _Feedback extends StatelessWidget {
               child: ListView(
                 children: const [
                   ApplianceListTile(
-                    title: 'Order 1048',
-                    subtitle: 'Arrives Tuesday',
+                    title: Text('Order 1048'),
+                    subtitle: Text('Arrives Tuesday'),
                   ),
-                  ApplianceListTile(title: 'Order 1042', subtitle: 'Delivered'),
-                  ApplianceListTile(title: 'Order 1039', subtitle: 'Delivered'),
+                  ApplianceListTile(
+                    title: Text('Order 1042'),
+                    subtitle: Text('Delivered'),
+                  ),
+                  ApplianceListTile(
+                    title: Text('Order 1039'),
+                    subtitle: Text('Delivered'),
+                  ),
                 ],
               ),
             ),

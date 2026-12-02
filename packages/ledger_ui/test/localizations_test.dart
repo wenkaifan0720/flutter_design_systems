@@ -7,7 +7,6 @@ import 'package:flutter/foundation.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
 import 'package:material_ui/material_ui.dart'
     show MaterialApp, MaterialLocalizations;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
@@ -19,6 +18,7 @@ Widget _app(Locale locale, TextDirection direction, Widget page) => WidgetsApp(
   builder: (context, _) => Directionality(
     textDirection: direction,
     child: LedgerHost(
+      currency: 'USD',
       brightness: Brightness.light,
       child: Navigator(
         onGenerateRoute: (_) => PageRouteBuilder<void>(
@@ -119,7 +119,7 @@ void main() {
                     onChanged: (_) {},
                   ),
                   LedgerButton(
-                    'Open',
+                    const Text('Open'),
                     onPressed: () => LedgerSheet.show<void>(
                       context,
                       title: 'Sheet',
@@ -207,6 +207,7 @@ void main() {
       await t.pumpWidget(
         const MaterialApp(
           home: LedgerHost(
+            currency: 'USD',
             brightness: Brightness.light,
             child: Center(
               child: SizedBox(

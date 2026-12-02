@@ -3,7 +3,6 @@
 // the number fields already are.
 // ignore_for_file: avoid_relative_lib_imports
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show Material, MaterialApp;
@@ -108,7 +107,7 @@ void main() {
 
   testWidgets('a meter in Arabic writes its percentage in Arabic-Indic '
       'digits', (tester) async {
-    await _show(tester, const KeycapMeter(label: 'التخزين', value: 0.72));
+    await _show(tester, const KeycapMeter(label: Text('التخزين'), value: 0.72));
     final printed = _printed(tester);
     expect(printed, contains(contains('٧٢')));
     expect(printed.where((s) => s.contains(_latin)), isEmpty);

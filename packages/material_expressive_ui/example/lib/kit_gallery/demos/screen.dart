@@ -5,7 +5,6 @@
 /// header, and a full-screen dialog's close, title and confirm action.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/material_expressive_host.dart';
 
@@ -54,18 +53,18 @@ class _Journal extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExpressiveScaffold(
     topBar: ExpressiveAppBar(
-      title: 'Journal',
-      subtitle: 'May · 8 entries',
+      title: Text('Journal'),
+      subtitle: Text('May · 8 entries'),
       large: true,
       collapsing: true,
       actions: <Widget>[
         ExpressiveAppBarAction(
-          ExpressiveSymbols.filterList,
+          Icon(ExpressiveSymbols.filterList),
           label: 'Filter',
           onPressed: () => KitStack.push(context, '/filter'),
         ),
         ExpressiveAppBarAction(
-          ExpressiveSymbols.edit,
+          Icon(ExpressiveSymbols.edit),
           label: 'New entry',
           onPressed: () => KitStack.push(context, '/new'),
         ),
@@ -100,7 +99,7 @@ class _Entry extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
     return ExpressiveScaffold(
-      title: entry.$1,
+      title: Text(entry.$1),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: ExpressiveSpacing.s16,
@@ -133,12 +132,12 @@ class _FilterState extends State<_Filter> {
 
   @override
   Widget build(BuildContext context) => ExpressiveScaffold(
-    title: 'Filter entries',
+    title: Text('Filter entries'),
     body: ExpressiveChipRow(
       children: <Widget>[
         for (final tag in const <String>['Walks', 'Food', 'Letters', 'Sleep'])
           ExpressiveChip.filter(
-            tag,
+            Text(tag),
             selected: _tags.contains(tag),
             onPressed: () => setState(
               () => _tags.contains(tag) ? _tags.remove(tag) : _tags.add(tag),
@@ -156,10 +155,10 @@ class _NewEntry extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExpressiveScaffold(
     topBar: ExpressiveAppBar(
-      title: 'New entry',
+      title: Text('New entry'),
       actions: <Widget>[
         ExpressiveAppBarAction(
-          ExpressiveSymbols.check,
+          Icon(ExpressiveSymbols.check),
           label: 'Save',
           onPressed: () => Navigator.of(context).maybePop(),
         ),
@@ -244,7 +243,7 @@ class _EntryRow extends StatelessWidget {
 
 /// A root page: the large bar over a scrolling list of entries.
 Widget kitSpecimenScreenJournal() => ExpressiveScaffold(
-  topBar: const ExpressiveAppBar(title: 'Journal', large: true),
+  topBar: const ExpressiveAppBar(title: Text('Journal'), large: true),
   body: Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: <Widget>[

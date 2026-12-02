@@ -9,7 +9,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/cut.dart';
+import 'cut.dart';
+import 'label.dart';
 import 'theme.dart';
 
 List<Color> _seriesPalette(CyberdeckColors c) => [
@@ -49,7 +50,14 @@ class CyberdeckLineChart extends StatelessWidget {
   /// Optional category labels along the x-axis.
   final List<String>? categories;
 
-  /// Overrides, over [CyberdeckThemeData.cardStyle].
+  /// Overrides, over [CyberdeckThemeData.chartStyle] and
+  /// [CyberdeckThemeData.cardStyle]: the frame's `fill`, `edge` or `side`,
+  /// `shape`, `corners` and `padding`; the axis words' `foreground` and
+  /// `textStyle`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -99,7 +107,14 @@ class CyberdeckBarChart extends StatelessWidget {
   /// Optional category labels along the x-axis.
   final List<String>? categories;
 
-  /// Overrides, over [CyberdeckThemeData.cardStyle].
+  /// Overrides, over [CyberdeckThemeData.chartStyle] and
+  /// [CyberdeckThemeData.cardStyle]: the frame's `fill`, `edge` or `side`,
+  /// `shape`, `corners` and `padding`; the axis words' `foreground` and
+  /// `textStyle`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -149,7 +164,14 @@ class CyberdeckAreaChart extends StatelessWidget {
   /// Optional category labels along the x-axis.
   final List<String>? categories;
 
-  /// Overrides, over [CyberdeckThemeData.cardStyle].
+  /// Overrides, over [CyberdeckThemeData.chartStyle] and
+  /// [CyberdeckThemeData.cardStyle]: the frame's `fill`, `edge` or `side`,
+  /// `shape`, `corners` and `padding`; the axis words' `foreground` and
+  /// `textStyle`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -185,6 +207,7 @@ class CyberdeckSparkline extends StatelessWidget {
     this.width = 120,
     this.height = 36,
     this.color,
+    this.style,
   });
 
   /// Sequential numeric values.
@@ -202,12 +225,22 @@ class CyberdeckSparkline extends StatelessWidget {
   /// Optional stroke color override.
   final Color? color;
 
+  /// Overrides, over [CyberdeckThemeData.chartStyle]: `foreground` for the
+  /// line (under [color]), `side` width for its stroke, `padding`.
+  ///
+  /// Reads only `foreground`, `side`, `padding`, `minimumSize`, `maximumSize`
+  /// and `fixedSize`.
+  final CyberdeckStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
+    final layered = RawStyleOf([style, theme.chartStyle], const {});
     final ink =
-        color ?? (c.brightness == Brightness.dark ? c.fill : c.fillEdge);
+        color ??
+        layered.foreground ??
+        (c.brightness == Brightness.dark ? c.fill : c.fillEdge);
     final series = [
       RawChartSeries(
         label: semanticLabel,
@@ -217,16 +250,25 @@ class CyberdeckSparkline extends StatelessWidget {
         ],
       ),
     ];
-    return SizedBox(
-      width: width,
-      height: height,
-      child: RawChart(
-        series: series,
-        semanticLabel: semanticLabel,
-        padding: const EdgeInsets.all(CyberdeckSpacing.tight),
-        builder: (context, details) => CustomPaint(
-          size: details.size,
-          painter: _SparklinePainter(details: details, color: ink),
+    return cyberdeckSized(
+      layered,
+      SizedBox(
+        width: width,
+        height: height,
+        child: RawChart(
+          series: series,
+          semanticLabel: semanticLabel,
+          padding:
+              layered.padding(Directionality.of(context)) ??
+              const EdgeInsets.all(CyberdeckSpacing.tight),
+          builder: (context, details) => CustomPaint(
+            size: details.size,
+            painter: _SparklinePainter(
+              details: details,
+              color: ink,
+              stroke: layered.side?.width,
+            ),
+          ),
         ),
       ),
     );
@@ -272,37 +314,58 @@ class CyberdeckDonutChart extends StatelessWidget {
   /// Inner hole radius fraction (`0` for solid pie, `0.56` default donut).
   final double holeRadius;
 
-  /// Optional center mono readout; defaults to the total value.
-  final String? centerLabel;
+  /// Optional center read-out, any widget, set in the read-out face;
+  /// defaults to the total value.
+  final Widget? centerLabel;
 
   /// Whether to show the slice legend alongside the donut.
   final bool showLegend;
 
-  /// Overrides, over [CyberdeckThemeData.cardStyle].
+  /// Overrides, over [CyberdeckThemeData.chartStyle]: `fill` for the
+  /// donut's ground, `edge` for the slices' seams, `foreground` and
+  /// `textStyle` for the read-outs, `padding`.
+  ///
+  /// `side`, `shape`, `borderRadius` and `corners` don't apply: a donut is a
+  /// ring of arcs, its legend's keys the look's own.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
+    final layered = RawStyleOf([style, theme.chartStyle], const {});
     final inks = _seriesPalette(c);
     final total = slices.fold<double>(0, (sum, s) => sum + s.value);
-    final readout =
+    final Widget readout =
         centerLabel ??
-        (total == total.roundToDouble()
-            ? total.round().toString()
-            : total.toStringAsFixed(1));
+        Text(
+          total == total.roundToDouble()
+              ? total.round().toString()
+              : total.toStringAsFixed(1),
+        );
+    final words = cyberdeckTextOf(
+      theme.textTheme.mono.copyWith(
+        fontWeight: FontWeight.w700,
+        color: layered.foreground ?? c.ink,
+      ),
+      layered.textStyle,
+    );
     final donut = SizedBox.square(
       dimension: size,
       child: RawPieChart(
         slices: slices,
         semanticLabel: semanticLabel,
         holeRadius: holeRadius,
-        padding: const EdgeInsets.all(CyberdeckSpacing.small),
+        padding:
+            layered.padding(Directionality.of(context)) ??
+            const EdgeInsets.all(CyberdeckSpacing.small),
         builder: (context, details) {
           final active = details.active;
-          final label = active != null && active < details.slices.length
-              ? details.slices[active].label.toUpperCase()
+          final Widget label = active != null && active < details.slices.length
+              ? Text(details.slices[active].label.toUpperCase())
               : readout;
           return Stack(
             alignment: Alignment.center,
@@ -312,65 +375,65 @@ class CyberdeckDonutChart extends StatelessWidget {
                 painter: _DonutPainter(
                   details: details,
                   inks: inks,
-                  ground: c.surface,
-                  edge: c.edge,
+                  ground: layered.fill ?? c.surface,
+                  edge: layered.edge ?? c.edge,
                 ),
               ),
               if (holeRadius > 0.35)
-                Text(
-                  label,
-                  style: theme.textTheme.mono.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: c.ink,
-                  ),
-                ),
+                cyberdeckWords(context, label, style: words),
             ],
           );
         },
       ),
     );
     if (!showLegend) return donut;
-    return Wrap(
-      spacing: CyberdeckSpacing.regular,
-      runSpacing: CyberdeckSpacing.small,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        donut,
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final (i, slice) in slices.indexed)
-              Padding(
-                padding: EdgeInsets.only(
-                  bottom: i + 1 < slices.length ? CyberdeckSpacing.tight : 0,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color: inks[i % inks.length],
-                        border: Border.all(color: c.edge),
+    return cyberdeckSized(
+      layered,
+      Wrap(
+        spacing: CyberdeckSpacing.regular,
+        runSpacing: CyberdeckSpacing.small,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          donut,
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (i, slice) in slices.indexed)
+                Padding(
+                  padding: EdgeInsets.only(
+                    bottom: i + 1 < slices.length ? CyberdeckSpacing.tight : 0,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: inks[i % inks.length],
+                          border: Border.all(color: c.edge),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: CyberdeckSpacing.small),
-                    Text(
-                      '${slice.label.toUpperCase()}  '
-                      '${slice.value == slice.value.roundToDouble() ? slice.value.round() : slice.value.toStringAsFixed(1)}',
-                      style: theme.textTheme.mono.copyWith(
-                        fontSize: 12,
-                        color: c.ink,
+                      const SizedBox(width: CyberdeckSpacing.small),
+                      Text(
+                        '${slice.label.toUpperCase()}  '
+                        '${slice.value == slice.value.roundToDouble() ? slice.value.round() : slice.value.toStringAsFixed(1)}',
+                        style: cyberdeckTextOf(
+                          theme.textTheme.mono.copyWith(
+                            fontSize: 12,
+                            color: layered.foreground ?? c.ink,
+                          ),
+                          layered.textStyle,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-          ],
-        ),
-      ],
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -406,47 +469,66 @@ class _DeckCartesianChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([style, theme.cardStyle], const {});
-    final border = deckBorder(
+    final layered = RawStyleOf([
+      style,
+      theme.chartStyle,
+      theme.cardStyle,
+    ], const {});
+    final border = cyberdeckBorder(
       theme,
       RawCorner.medium,
       corners: layered.corners,
       shape: layered.shape,
+      borderRadius: layered.borderRadius,
     );
     final inks = _seriesPalette(c);
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: layered.fill ?? c.surface,
-        shape: border.copyWith(
-          side: BorderSide(color: layered.edge ?? c.rule, width: theme.stroke),
-        ),
-      ),
-      child: SizedBox(
-        height: height,
-        child: RawChart(
-          series: series,
-          semanticLabel: semanticLabel,
-          xAxis: categories != null ? RawChartXAxis.band : RawChartXAxis.linear,
-          categories: categories,
-          padding: const EdgeInsets.fromLTRB(
-            44,
-            CyberdeckSpacing.regular,
-            CyberdeckSpacing.regular,
-            28,
+    return cyberdeckSized(
+      layered,
+      DecoratedBox(
+        decoration: ShapeDecoration(
+          color: layered.fill ?? c.surface,
+          shape: border.copyWith(
+            side:
+                layered.side ??
+                BorderSide(color: layered.edge ?? c.rule, width: theme.stroke),
           ),
-          builder: (context, details) => CustomPaint(
-            size: details.size,
-            painter: _CartesianPainter(
-              details: details,
-              inks: inks,
-              ruleColor: c.rule,
-              axisColor: c.edge,
-              labelStyle: theme.textTheme.mono.copyWith(
-                fontSize: 11,
-                color: c.inkMuted,
+        ),
+        child: SizedBox(
+          height: height,
+          child: RawChart(
+            series: series,
+            semanticLabel: semanticLabel,
+            xAxis: categories != null
+                ? RawChartXAxis.band
+                : RawChartXAxis.linear,
+            categories: categories,
+            // The value axis stands at the reading start: on the right in a
+            // right-to-left app, where the x scale runs from the right too.
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                const EdgeInsetsDirectional.fromSTEB(
+                  44,
+                  CyberdeckSpacing.regular,
+                  CyberdeckSpacing.regular,
+                  28,
+                ),
+            builder: (context, details) => CustomPaint(
+              size: details.size,
+              painter: _CartesianPainter(
+                details: details,
+                inks: inks,
+                ruleColor: c.rule,
+                axisColor: c.edge,
+                labelStyle: cyberdeckTextOf(
+                  theme.textTheme.mono.copyWith(
+                    fontSize: 11,
+                    color: layered.foreground ?? c.inkMuted,
+                  ),
+                  layered.textStyle,
+                ),
+                categories: categories,
+                mode: mode,
               ),
-              categories: categories,
-              mode: mode,
             ),
           ),
         ),
@@ -484,7 +566,7 @@ class _CartesianPainter extends CustomPainter {
   }) {
     final tp = TextPainter(
       text: TextSpan(text: text, style: labelStyle),
-      textDirection: TextDirection.ltr,
+      textDirection: details.textDirection,
       maxLines: 1,
     )..layout();
     try {
@@ -508,6 +590,10 @@ class _CartesianPainter extends CustomPainter {
     final axisPaint = Paint()
       ..color = axisColor
       ..strokeWidth = 1.5;
+    // The value axis and its labels at the reading start, as RawChart puts
+    // the x scale's start there: Monday on the right in Arabic.
+    final rtl = details.textDirection == TextDirection.rtl;
+    final axisX = rtl ? area.right : area.left;
 
     for (final tick in details.yTicks) {
       final y = details.y.map(tick.value);
@@ -515,8 +601,8 @@ class _CartesianPainter extends CustomPainter {
       _drawLabel(
         canvas,
         tick.label,
-        Offset(area.left - 6, y),
-        rightAlign: true,
+        Offset(rtl ? area.right + 6 : area.left - 6, y),
+        rightAlign: !rtl,
         centerY: true,
       );
     }
@@ -526,8 +612,8 @@ class _CartesianPainter extends CustomPainter {
       axisPaint,
     );
     canvas.drawLine(
-      Offset(area.left, area.top),
-      Offset(area.left, area.bottom),
+      Offset(axisX, area.top),
+      Offset(axisX, area.bottom),
       axisPaint,
     );
 
@@ -538,8 +624,11 @@ class _CartesianPainter extends CustomPainter {
           : math.max(1, details.series.first.points.length);
       final slotW = area.width / pCount;
       final barW = ((slotW * 0.62) / sCount).clamp(4.0, 28.0);
+      // The first point's slot at the reading start.
+      double slotCentre(int i) =>
+          rtl ? area.right - slotW * (i + 0.5) : area.left + slotW * (i + 0.5);
       for (var i = 0; i < pCount; i++) {
-        final cx = area.left + slotW * (i + 0.5);
+        final cx = slotCentre(i);
         final cat = categories != null && i < categories!.length
             ? categories![i]
             : (i < details.xTicks.length
@@ -553,13 +642,18 @@ class _CartesianPainter extends CustomPainter {
         for (var i = 0; i < pts.length; i++) {
           final yVal = pts[i].y;
           if (yVal == null) continue;
-          final cx = area.left + slotW * (i + 0.5);
-          final left = cx - (barW * sCount) / 2 + s * barW;
+          final cx = slotCentre(i);
           final top = details.y.map(yVal);
-          canvas.drawRect(
-            Rect.fromLTRB(left, top, left + barW - 2, area.bottom),
-            paint,
-          );
+          // A slot's series run from its reading start too.
+          final Rect bar;
+          if (rtl) {
+            final right = cx + (barW * sCount) / 2 - s * barW;
+            bar = Rect.fromLTRB(right - barW + 2, top, right, area.bottom);
+          } else {
+            final left = cx - (barW * sCount) / 2 + s * barW;
+            bar = Rect.fromLTRB(left, top, left + barW - 2, area.bottom);
+          }
+          canvas.drawRect(bar, paint);
         }
       }
       return;
@@ -651,10 +745,15 @@ class _CartesianPainter extends CustomPainter {
 }
 
 class _SparklinePainter extends CustomPainter {
-  const _SparklinePainter({required this.details, required this.color});
+  const _SparklinePainter({
+    required this.details,
+    required this.color,
+    this.stroke,
+  });
 
   final RawChartDetails details;
   final Color color;
+  final double? stroke;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -679,7 +778,7 @@ class _SparklinePainter extends CustomPainter {
       Paint()
         ..color = color
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.75,
+        ..strokeWidth = stroke ?? 1.75,
     );
     if (last != null) {
       drawDeckDiamond(canvas, last, 3.0, Paint()..color = color);
@@ -688,7 +787,7 @@ class _SparklinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SparklinePainter old) =>
-      old.details != details || old.color != color;
+      old.details != details || old.color != color || old.stroke != stroke;
 }
 
 class _DonutPainter extends CustomPainter {

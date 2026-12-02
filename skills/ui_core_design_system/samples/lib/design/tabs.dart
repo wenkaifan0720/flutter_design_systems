@@ -196,7 +196,7 @@ class TendToolbarToggle {
 /// focus node. The group moves the focus; a press still toggles.
 ///
 /// ```dart
-/// TendToolbar(toggles: [TendToolbarToggle(icon: const IconData(0xe238), semanticLabel: 'Bold', isSelected: bold, onPressed: () {})])
+/// TendToolbar(toggles: [TendToolbarToggle(icon: TendGlyphs.favourite, semanticLabel: 'Favourite', isSelected: pinned, onPressed: () {})])
 /// ```
 class TendToolbar extends StatefulWidget {
   /// A bar of [toggles].

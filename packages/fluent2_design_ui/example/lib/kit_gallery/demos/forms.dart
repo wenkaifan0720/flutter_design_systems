@@ -4,7 +4,6 @@
 /// Northwind workspace's settings, each live.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import '../kit.dart';
@@ -85,13 +84,16 @@ Widget kitFormsDemo(Brightness brightness) => kitScreen(
       'Labels',
       children: [
         kitRow([
-          const Fluent2Label('Display name'),
-          const Fluent2Label('Email', required: true),
-          const Fluent2Label('Owner', weight: Fluent2LabelWeight.semibold),
-          const Fluent2Label('Archived', enabled: false),
+          const Fluent2Label(Text('Display name')),
+          const Fluent2Label(Text('Email'), required: true),
+          const Fluent2Label(
+            Text('Owner'),
+            weight: Fluent2LabelWeight.semibold,
+          ),
+          const Fluent2Label(Text('Archived'), enabled: false),
           const Fluent2InfoLabel(
-            'Retention',
-            info: 'Files in the bin are deleted after 30 days.',
+            Text('Retention'),
+            info: Text('Files in the bin are deleted after 30 days.'),
           ),
         ]),
       ],
@@ -122,7 +124,7 @@ Widget kitSpecimenField() => Column(
       '30',
       (v, set) => Fluent2FormField(
         labelText: 'Keep deleted files',
-        info: 'After this many days, files in the bin are gone for good.',
+        info: Text('After this many days, files in the bin are gone for good.'),
         child: Fluent2TextField(value: v, onChanged: set),
       ),
     ),
@@ -167,7 +169,7 @@ Widget kitSpecimenFieldValidation() => Column(
 /// takes the focus; the select and the date field span the form's column.
 Widget kitSpecimenValidatedForm() => Fluent2Form(
   child: Fluent2FormSection(
-    title: 'New channel',
+    title: Text('New channel'),
     children: [
       Fluent2TextFormField(
         labelText: 'Channel name',
@@ -198,9 +200,9 @@ Widget kitSpecimenValidatedForm() => Fluent2Form(
         builder: (context) => Align(
           alignment: AlignmentDirectional.centerEnd,
           child: Fluent2Button(
-            'Create channel',
             appearance: Fluent2ButtonAppearance.primary,
             onPressed: () => Fluent2Form.submit(context),
+            child: Text('Create channel'),
           ),
         ),
       ),
@@ -212,9 +214,9 @@ Widget kitSpecimenFormSection() =>
     _Live<(String, bool, String)>(('Ines Duarte', true, 'weekly'), (v, set) {
       final (name, push, digest) = v;
       return Fluent2FormSection(
-        title: 'Notifications',
-        description: 'How Northwind reaches you about files and chats.',
-        footnote: 'Admins can turn off email for the whole workspace.',
+        title: Text('Notifications'),
+        description: Text('How Northwind reaches you about files and chats.'),
+        footnote: Text('Admins can turn off email for the whole workspace.'),
         children: [
           Fluent2FormField(
             labelText: 'Display name',
@@ -226,7 +228,7 @@ Widget kitSpecimenFormSection() =>
           ),
           Fluent2Switch(
             value: push,
-            label: 'Push notifications',
+            label: Text('Push notifications'),
             onChanged: (p) => set((name, p, digest)),
           ),
           Fluent2FormField(
@@ -235,9 +237,9 @@ Widget kitSpecimenFormSection() =>
               value: digest,
               onChanged: (d) => set((name, push, d)),
               options: const [
-                Fluent2Radio('daily', 'Daily'),
-                Fluent2Radio('weekly', 'Weekly'),
-                Fluent2Radio('never', 'Never'),
+                Fluent2Radio('daily', Text('Daily')),
+                Fluent2Radio('weekly', Text('Weekly')),
+                Fluent2Radio('never', Text('Never')),
               ],
             ),
           ),

@@ -23,7 +23,7 @@ Future<void> _screen(
   await t.pumpWidget(
     MaterialApp(
       builder: (context, child) => MinimalTheme(
-        data: MinimalThemeData.preset('standard', Brightness.light),
+        data: MinimalThemeData.standard(Brightness.light),
         child: MediaQuery(
           data: MediaQuery.of(context)
               .copyWith(textScaler: TextScaler.linear(scale)),
@@ -146,7 +146,10 @@ void main() {
     int openCount() => t
         .widget<MinimalFilter>(
           find.byWidgetPredicate(
-            (w) => w is MinimalFilter && w.label == 'Open',
+            (w) => switch (w) {
+              MinimalFilter(label: Text(data: 'Open')) => true,
+              _ => false,
+            },
           ),
         )
         .count!;

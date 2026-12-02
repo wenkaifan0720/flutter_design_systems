@@ -47,14 +47,14 @@ void main() {
 
   final parts = <String, (Widget, Finder Function(), double)>{
     'a tag\'s glyph': (
-      const RetroDesktopTag('Draft', icon: RetroDesktopGlyphs.tag),
+      const RetroDesktopTag(Text('Draft'), icon: Icon(RetroDesktopGlyphs.tag)),
       glyph,
       12,
     ),
     'a chip\'s glyph': (
       RetroDesktopChip(
-        'walnut',
-        icon: RetroDesktopGlyphs.tag,
+        const Text('walnut'),
+        icon: const Icon(RetroDesktopGlyphs.tag),
         onPressed: () {},
       ),
       glyph,
@@ -62,13 +62,13 @@ void main() {
     ),
     'a segment\'s glyph': (
       RetroDesktopSegmentedButton<String>(
-        label: 'View',
+        label: const Text('View'),
         value: 'list',
         segments: const [
           RetroDesktopButtonSegment(
             'list',
             'List',
-            icon: RetroDesktopGlyphs.tag,
+            icon: Icon(RetroDesktopGlyphs.tag),
           ),
           RetroDesktopButtonSegment('grid', 'Grid'),
         ],

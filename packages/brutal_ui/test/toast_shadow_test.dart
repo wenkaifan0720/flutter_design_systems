@@ -2,7 +2,6 @@
 // dialog, a menu, a list): the surface in the ink rule, on the look's hard
 // ink shadow, the shadow clear of the tab bar. It stood flat, an ink band.
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -69,8 +68,14 @@ void main() {
           tester,
           BrutalScaffold(
             destinations: const [
-              BrutalDestination(icon: LucideIcons.house, label: 'Home'),
-              BrutalDestination(icon: LucideIcons.ticket, label: 'Tickets'),
+              BrutalDestination(
+                icon: Icon(LucideIcons.house),
+                label: Text('Home'),
+              ),
+              BrutalDestination(
+                icon: Icon(LucideIcons.ticket),
+                label: Text('Tickets'),
+              ),
             ],
             selectedIndex: 0,
             onDestinationSelected: (_) {},
@@ -84,7 +89,7 @@ void main() {
           'Ticket cancelled',
           actionLabel: 'Undo',
           onAction: () {},
-          duration: null,
+          persist: true,
         );
         await tester.pumpAndSettle();
         final theme = brightness == Brightness.light
@@ -103,7 +108,7 @@ void main() {
         final toast = tester.getRect(surface);
         final bar = _bar(tester);
         expect(
-          toast.bottom + theme.shadowOffset,
+          toast.bottom + theme.shadowReach,
           lessThanOrEqualTo(bar.top),
           reason: 'toast $toast, bar $bar',
         );

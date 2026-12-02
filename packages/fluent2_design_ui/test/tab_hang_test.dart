@@ -6,12 +6,15 @@
 // width, and its tabs still take a press.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 const _edge = 40.0;
 
 Widget _host(Widget bar, {TextDirection direction = TextDirection.ltr}) {
-  final theme = Fluent2ThemeData.preset('lapis', Brightness.light);
+  final theme = testTheme('lapis', Brightness.light);
   return MaterialApp(
     debugShowCheckedModeBanner: false,
     builder: (context, route) => Fluent2Host(
@@ -58,7 +61,7 @@ void main() {
             _host(
               StatefulBuilder(
                 builder: (context, set) => Fluent2TabList(
-                  tabs: const ['Recent', 'Shared', 'Starred'],
+                  tabs: const [Text('Recent'), Text('Shared'), Text('Starred')],
                   selectedIndex: chosen,
                   appearance: appearance,
                   size: size,
@@ -97,7 +100,7 @@ void main() {
     await t.pumpWidget(
       _host(
         Fluent2TabList(
-          tabs: const ['Recent', 'Shared'],
+          tabs: const [Text('Recent'), Text('Shared')],
           selectedIndex: 0,
           appearance: Fluent2TabAppearance.filledCircular,
           onChanged: (_) {},

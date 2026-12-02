@@ -7,11 +7,15 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/corners.dart';
-import '../internal/leader.dart';
+import '../parts/corners.dart';
+import '../parts/leader.dart';
 import '../theme.dart';
 import 'button/button.dart';
 import 'seal/seal.dart';
+import '../parts/content.dart';
+import '../book_marks.dart';
+import '../style.dart';
+import '../parts/styled.dart';
 
 /// What a page shows while its records come: its [message] in the mono
 /// capitals, then a dot leader that draws itself in, dot by dot, like a
@@ -20,51 +24,63 @@ import 'seal/seal.dart';
 /// the empty page's words stand on theirs.
 ///
 /// ```dart
-/// LedgerLoadingState(message: 'Loading activity')
+/// LedgerLoadingState(message: Text('Loading activity'))
 /// ```
 class LedgerLoadingState extends StatelessWidget {
   /// A wait worded [message].
-  const LedgerLoadingState({this.message, super.key});
+  const LedgerLoadingState({this.message, this.style, super.key});
 
   /// The words before the leader; null is the shared words' Loading
   /// ([RawWidgetsLocalizations.loadingLabel]).
-  final String? message;
+  final Widget? message;
+
+  /// Its look, over `components.emptyState`.
+  ///
+  /// Reads only `foreground`, `padding` and `textStyle`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('message', message, defaultValue: null));
+    properties.add(ledgerSlotProperty('message', message, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.emptyState], const {});
     final message =
-        this.message ?? RawWidgetsLocalizations.of(context).loadingLabel;
+        this.message ?? Text(RawWidgetsLocalizations.of(context).loadingLabel);
     return Semantics(
-      label: message,
+      label: ledgerWordsOf(message),
       liveRegion: true,
       excludeSemantics: true,
       child: Align(
         alignment: AlignmentDirectional.topStart,
         // The leader stands on the capitals' baseline, as a row's does.
-        child: Text.rich(
-          TextSpan(
-            text: message.toUpperCase(),
-            children: const [
-              WidgetSpan(
-                alignment: PlaceholderAlignment.aboveBaseline,
-                baseline: TextBaseline.alphabetic,
-                child: Padding(
-                  padding: EdgeInsetsDirectional.only(
-                    start: LedgerChromeMetrics.leaderInset,
+        child: Padding(
+          padding: so.padding(Directionality.of(context)) ?? EdgeInsets.zero,
+          child: Text.rich(
+            TextSpan(
+              children: [
+                ledgerSpanOf(message, upper: true),
+                const WidgetSpan(
+                  alignment: PlaceholderAlignment.aboveBaseline,
+                  baseline: TextBaseline.alphabetic,
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      start: LedgerChromeMetrics.leaderInset,
+                    ),
+                    child: _Leader(),
                   ),
-                  child: _Leader(),
                 ),
-              ),
-            ],
+              ],
+            ),
+            style: so.wordsOver(t.meta),
           ),
-          style: t.meta,
         ),
       ),
     );
@@ -78,7 +94,7 @@ class LedgerLoadingState extends StatelessWidget {
 /// is written).
 ///
 /// ```dart
-/// LedgerErrorState(title: 'Activity didn’t load', message: 'Check your connection and try again.', onRetryPressed: reload)
+/// LedgerErrorState(title: Text('Activity didn’t load'), message: Text('Check your connection and try again.'), onRetryPressed: reload)
 /// ```
 class LedgerErrorState extends StatelessWidget {
   /// A failure titled [title], with its [message].
@@ -86,39 +102,57 @@ class LedgerErrorState extends StatelessWidget {
     required this.title,
     this.message,
     this.onRetryPressed,
+    this.style,
     super.key,
   });
 
   /// What went wrong, in the serif.
-  final String title;
+  final Widget title;
 
   /// More of it, under the title.
-  final String? message;
+  final Widget? message;
 
   /// Tries again; null draws no act.
   final VoidCallback? onRetryPressed;
+
+  /// Its look, over `components.emptyState`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('message', message, defaultValue: null))
+      ..add(ledgerSlotProperty('title', title))
+      ..add(ledgerSlotProperty('message', message, defaultValue: null))
       ..add(
         ObjectFlagProperty<VoidCallback>.has('onRetryPressed', onRetryPressed),
       );
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) => _BlankPage(
+    style: style,
     title: title,
     body: message,
     failed: true,
     act: onRetryPressed == null
         ? null
         : LedgerButton(
-            RawWidgetsLocalizations.of(context).retryButtonLabel,
-            icon: LucideIcons.rotateCw,
+            Text(RawWidgetsLocalizations.of(context).retryButtonLabel),
+            icon: Icon(
+              LucideIcons.rotateCw,
+              size: LedgerStyleOf(
+                [style, context.ledgerTheme.components.emptyState],
+                const {WidgetState.error},
+              ).iconSize,
+            ),
             onPressed: onRetryPressed,
           ),
   );
@@ -134,7 +168,7 @@ class LedgerErrorState extends StatelessWidget {
 /// margin rules at 28 and 32, the title at 44 on 46.
 ///
 /// ```dart
-/// LedgerEmptyState(title: 'Nothing for', titleItalic: '“sushi”', body: 'Clear the filters to search all of it.', seal: const LedgerSeal(kicker: 'Search', value: 'No\nentries', foot: 'October', tone: LedgerSealTone.plain), actionLabel: 'Clear filters', actionIcon: LucideIcons.x, onActionPressed: clear)
+/// LedgerEmptyState(title: Text('Nothing for'), titleItalic: Text('“sushi”'), body: Text('Clear the filters to search all of it.'), seal: const LedgerSeal(kicker: Text('Search'), value: Text('No\nentries'), foot: Text('October'), tone: LedgerSealTone.plain), actionLabel: Text('Clear filters'), actionIcon: Icon(LucideIcons.x), onActionPressed: clear)
 /// ```
 class LedgerEmptyState extends StatelessWidget {
   /// An empty page titled [title].
@@ -147,26 +181,27 @@ class LedgerEmptyState extends StatelessWidget {
     this.actionIcon,
     this.onActionPressed,
     this.actionKey,
+    this.style,
     super.key,
   });
 
   /// What is not there, in the serif.
-  final String title;
+  final Widget title;
 
   /// Words set in the italic after the [title], a space between.
-  final String? titleItalic;
+  final Widget? titleItalic;
 
   /// More of it, in the second ink.
-  final String? body;
+  final Widget? body;
 
   /// The stamp at the page's top end.
   final LedgerSeal? seal;
 
   /// The act's words; null draws no act.
-  final String? actionLabel;
+  final Widget? actionLabel;
 
   /// The act's glyph.
-  final IconData? actionIcon;
+  final Widget? actionIcon;
 
   /// Called when the act is pressed.
   final VoidCallback? onActionPressed;
@@ -174,22 +209,23 @@ class LedgerEmptyState extends StatelessWidget {
   /// The walkthrough key set on the act.
   final Key? actionKey;
 
+  /// Its look, over `components.emptyState`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('titleItalic', titleItalic, defaultValue: null))
-      ..add(StringProperty('body', body, defaultValue: null))
+      ..add(ledgerSlotProperty('title', title))
+      ..add(ledgerSlotProperty('titleItalic', titleItalic, defaultValue: null))
+      ..add(ledgerSlotProperty('body', body, defaultValue: null))
       ..add(DiagnosticsProperty<LedgerSeal>('seal', seal, defaultValue: null))
-      ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
-      ..add(
-        DiagnosticsProperty<IconData>(
-          'actionIcon',
-          actionIcon,
-          defaultValue: null,
-        ),
-      )
+      ..add(ledgerSlotProperty('actionLabel', actionLabel, defaultValue: null))
+      ..add(ledgerSlotProperty('actionIcon', actionIcon, defaultValue: null))
       ..add(
         ObjectFlagProperty<VoidCallback>.has(
           'onActionPressed',
@@ -199,10 +235,14 @@ class LedgerEmptyState extends StatelessWidget {
       ..add(
         DiagnosticsProperty<Key>('actionKey', actionKey, defaultValue: null),
       );
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) => _BlankPage(
+    style: style,
     title: title,
     titleItalic: titleItalic,
     body: body,
@@ -236,11 +276,15 @@ class _BlankPage extends StatelessWidget {
     this.seal,
     this.act,
     this.failed = false,
+    this.style,
   });
 
-  final String title;
-  final String? titleItalic;
-  final String? body;
+  // The state's style, over `components.emptyState`.
+  final LedgerStyle? style;
+
+  final Widget title;
+  final Widget? titleItalic;
+  final Widget? body;
   final LedgerSeal? seal;
   final Widget? act;
   final bool failed;
@@ -248,15 +292,21 @@ class _BlankPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf(
+      [style, t.components.emptyState],
+      {if (failed) WidgetState.error},
+    );
     final wide = LedgerLayout.isWide(context);
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
     final pitch = wide ? _linesWide : LedgerChromeMetrics.emptyLines;
-    final titleStyle = wide
-        ? t.title.sized(_titleWide).line(_titleLineWide)
-        : t.title
-              .sized(LedgerChromeMetrics.emptyTitle)
-              .line(LedgerChromeMetrics.emptyTitleLine);
+    final titleStyle = so.wordsOver(
+      wide
+          ? t.title.sized(_titleWide).line(_titleLineWide)
+          : t.title
+                .sized(LedgerChromeMetrics.emptyTitle)
+                .line(LedgerChromeMetrics.emptyTitleLine),
+    );
     // The body's lines the fewest whole rules apart that hold a line of its
     // face at the text size, so a larger size keeps to the ruling too.
     final bodySize = scaler.scale(t.body.fontSize!);
@@ -275,7 +325,15 @@ class _BlankPage extends StatelessWidget {
     final bodyLine =
         pitch * math.max(1, (face.preferredLineHeight / pitch).ceil());
     face.dispose();
-    final pad = wide
+    final given = so.padding(direction);
+    final pad = given != null
+        ? EdgeInsetsDirectional.fromSTEB(
+            direction == TextDirection.rtl ? given.right : given.left,
+            given.top,
+            direction == TextDirection.rtl ? given.left : given.right,
+            given.bottom,
+          )
+        : wide
         ? const EdgeInsetsDirectional.fromSTEB(
             _startWide,
             _topWide,
@@ -289,65 +347,76 @@ class _BlankPage extends StatelessWidget {
             LedgerChromeMetrics.emptyFoot,
           );
     final act = this.act;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: ledgerStep(t, RawCorner.medium),
-        boxShadow: t.paperShadow,
-      ),
-      child: ClipRRect(
-        borderRadius: ledgerStep(t, RawCorner.medium),
-        child: _RuledPage(
-          pitch: pitch,
-          rules: wide
-              ? const (_ruleWide, _rule2Wide)
-              : const (
-                  LedgerChromeMetrics.emptyMarginRule,
-                  LedgerChromeMetrics.emptyMarginRule2,
-                ),
-          padding: pad,
-          titleLine: scaler.scale(titleStyle.fontSize!) * titleStyle.height!,
-          bodyLine: bodyLine,
-          lines: t.hairline,
-          // One ink where the margin crosses the rules, as a printed
-          // margin is: its wash laid on the paper first, never over a rule.
-          margin: Color.alphaBlend(failed ? t.danger : t.accentRule, t.surface),
-          textDirection: direction,
-          seal: seal,
-          title: Semantics(
-            header: true,
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: title),
-                  if (titleItalic != null) ...[
-                    const TextSpan(text: ' '),
-                    TextSpan(text: titleItalic, style: titleStyle.italic),
-                  ],
-                ],
-              ),
-              style: titleStyle,
-            ),
-          ),
-          body: body == null
-              ? null
-              : Text(
-                  body!,
-                  style: t.body
-                      .copyWith(height: bodyLine / bodySize)
-                      .colored(t.textSecondary),
-                ),
-          // The act's own paper under its face: the rule its words stand
-          // on stops at its edge.
-          act: act == null
-              ? null
-              : DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: t.surface,
-                    borderRadius: ledgerStep(t, RawCorner.full),
+    final corners = ledgerRadius(t, so, RawCorner.medium);
+    final paper = so.fill ?? t.surface;
+    return so.bounded(
+      DecoratedBox(
+        decoration: BoxDecoration(
+          color: paper,
+          borderRadius: corners,
+          boxShadow: so.lift(t.paperShadow),
+          border: so.side == null ? null : Border.fromBorderSide(so.side!),
+        ),
+        child: ClipRRect(
+          borderRadius: corners,
+          child: _RuledPage(
+            pitch: pitch,
+            rules: wide
+                ? const (_ruleWide, _rule2Wide)
+                : const (
+                    LedgerChromeMetrics.emptyMarginRule,
+                    LedgerChromeMetrics.emptyMarginRule2,
                   ),
-                  child: act,
+            padding: pad,
+            titleLine: scaler.scale(titleStyle.fontSize!) * titleStyle.height!,
+            bodyLine: bodyLine,
+            lines: t.hairline,
+            // One ink where the margin crosses the rules, as a printed
+            // margin is: its wash laid on the paper first, never over a rule.
+            margin: Color.alphaBlend(
+              so.edge ?? (failed ? t.danger : t.accentRule),
+              paper,
+            ),
+            textDirection: direction,
+            seal: seal,
+            title: Semantics(
+              header: true,
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    ledgerSpanOf(title),
+                    if (titleItalic case final italic?) ...[
+                      const TextSpan(text: ' '),
+                      TextSpan(
+                        style: titleStyle.italic,
+                        children: [ledgerSpanOf(italic)],
+                      ),
+                    ],
+                  ],
                 ),
+                style: titleStyle,
+              ),
+            ),
+            body: body == null
+                ? null
+                : ledgerText(
+                    body!,
+                    style: so
+                        .wordsOver(t.body.colored(t.textSecondary))
+                        .copyWith(height: bodyLine / bodySize),
+                  ),
+            // The act's own paper under its face: the rule its words stand
+            // on stops at its edge.
+            act: act == null
+                ? null
+                : DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: paper,
+                      borderRadius: ledgerStep(t, RawCorner.full),
+                    ),
+                    child: act,
+                  ),
+          ),
         ),
       ),
     );
@@ -723,6 +792,7 @@ class _LeaderState extends State<_Leader> with SingleTickerProviderStateMixin {
       painter: _DrawnLeader(
         _draw,
         t.textSecondary,
+        t.marks.leader,
         rtl: Directionality.of(context) == TextDirection.rtl,
       ),
     );
@@ -732,16 +802,21 @@ class _LeaderState extends State<_Leader> with SingleTickerProviderStateMixin {
 /// The leader's dots up to the [drawn] share of its length, in whole dots,
 /// drawn on from the words: from its right in a right-to-left page ([rtl]).
 class _DrawnLeader extends CustomPainter {
-  _DrawnLeader(this.drawn, this.color, {required this.rtl})
+  _DrawnLeader(this.drawn, this.color, this.leader, {required this.rtl})
     : super(repaint: drawn);
 
   final Animation<double> drawn;
   final Color color;
+  final LedgerLeader leader;
   final bool rtl;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const pitch = LedgerChromeMetrics.leaderPitch;
+    // Drawn on a dot or a dash at a time; a rule (or none) a dot's step.
+    final pitch = switch (leader.style) {
+      LedgerLeaderStyle.dots || LedgerLeaderStyle.dashes => leader.pitch,
+      _ => LedgerChromeMetrics.leaderPitch,
+    };
     final dots = (size.width / pitch).floor();
     final shown = drawn.value >= 1 ? dots : (drawn.value * (dots + 1)).floor();
     if (shown <= 0) return;
@@ -756,11 +831,17 @@ class _DrawnLeader extends CustomPainter {
     } else {
       canvas.clipRect(Rect.fromLTWH(0, 0, shown * pitch, size.height));
     }
-    LedgerLeaderPainter(color).paint(canvas, Size(dots * pitch, size.height));
+    LedgerLeaderPainter(
+      color,
+      leader,
+    ).paint(canvas, Size(dots * pitch, size.height));
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(_DrawnLeader old) =>
-      old.drawn != drawn || old.color != color || old.rtl != rtl;
+      old.drawn != drawn ||
+      old.color != color ||
+      old.leader != leader ||
+      old.rtl != rtl;
 }

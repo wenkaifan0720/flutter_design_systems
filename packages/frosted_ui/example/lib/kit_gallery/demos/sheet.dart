@@ -5,7 +5,6 @@
 /// side sheet ([FrostedSheet.showSide], and its panel in place).
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/frosted_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -49,7 +48,6 @@ class _RaiseState extends State<_Raise> {
         children: [
           kitRow([
             FrostedButton.glass(
-              '${kitSay('Category')} · ${kitSay(_category)}',
               onPressed: () async {
                 final picked = await FrostedSheet.show<String>(
                   context,
@@ -62,10 +60,10 @@ class _RaiseState extends State<_Raise> {
                 );
                 if (picked != null) setState(() => _category = picked);
               },
+              child: Text('${kitSay('Category')} · ${kitSay(_category)}'),
             ),
             FrostedButton.glass(
-              kitSay('Freeze card'),
-              icon: LucideIcons.snowflake,
+              icon: Icon(LucideIcons.snowflake),
               onPressed: () => FrostedSheet.show<void>(
                 context,
                 title: kitSay('Freeze your card?'),
@@ -73,16 +71,17 @@ class _RaiseState extends State<_Raise> {
                 builder: (sheet) => const [_FreezePoints()],
                 foot: (sheet) => [
                   FrostedButton.glass(
-                    kitSay('Cancel'),
                     onPressed: () => Navigator.of(sheet).pop(),
+                    child: Text(kitSay('Cancel')),
                   ),
                   FrostedButton(
-                    kitSay('Freeze'),
-                    icon: LucideIcons.snowflake,
+                    icon: Icon(LucideIcons.snowflake),
                     onPressed: () => Navigator.of(sheet).pop(),
+                    child: Text(kitSay('Freeze')),
                   ),
                 ],
               ),
+              child: Text(kitSay('Freeze card')),
             ),
           ]),
         ],
@@ -92,7 +91,6 @@ class _RaiseState extends State<_Raise> {
         children: [
           kitRow([
             FrostedButton.glass(
-              kitSay('Filters'),
               onPressed: () => FrostedSheet.showSide<void>(
                 context,
                 title: kitSay('Filters'),
@@ -100,7 +98,7 @@ class _RaiseState extends State<_Raise> {
                   KitHeld<bool>(
                     true,
                     (on, set) => FrostedSwitchRow(
-                      label: kitSay('Only unread'),
+                      label: Text(kitSay('Only unread')),
                       value: on,
                       onChanged: set,
                     ),
@@ -109,11 +107,12 @@ class _RaiseState extends State<_Raise> {
                 ],
                 foot: (sheet) => [
                   FrostedButton(
-                    kitSay('Apply'),
                     onPressed: () => Navigator.of(sheet).pop(),
+                    child: Text(kitSay('Apply')),
                   ),
                 ],
               ),
+              child: Text(kitSay('Filters')),
             ),
           ]),
           // As it stands on a screen: flush with the screen's end over the
@@ -131,10 +130,13 @@ class _RaiseState extends State<_Raise> {
                     child: SizedBox(
                       width: 300,
                       child: FrostedSheet(
-                        title: kitSay('Filters'),
+                        title: Text(kitSay('Filters')),
                         onClose: () {},
                         foot: [
-                          FrostedButton(kitSay('Apply'), onPressed: () {}),
+                          FrostedButton(
+                            onPressed: () {},
+                            child: Text(kitSay('Apply')),
+                          ),
                         ],
                         children: [FrostedTextField(labelText: kitSay('From'))],
                       ),
@@ -164,7 +166,7 @@ List<Widget> _options(
   return [
     for (final (i, name) in _categories.indexed)
       FrostedOption(
-        label: name,
+        label: Text(name),
         hue: t.hue(i).a,
         selected: name == checked,
         onPressed: () => onPick(name),
@@ -233,7 +235,7 @@ class _FreezePoints extends StatelessWidget {
 
 Widget kitSpecimenSheetCategory() => Builder(
   builder: (context) => FrostedSheetShell(
-    title: kitSay('Category'),
+    title: Text(kitSay('Category')),
     children: [
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -244,14 +246,14 @@ Widget kitSpecimenSheetCategory() => Builder(
 );
 
 Widget kitSpecimenSheetFreeze() => FrostedSheetShell(
-  title: kitSay('Freeze your card?'),
+  title: Text(kitSay('Freeze your card?')),
   close: false,
   foot: [
-    FrostedButton.glass(kitSay('Cancel'), onPressed: () {}),
+    FrostedButton.glass(onPressed: () {}, child: Text(kitSay('Cancel'))),
     FrostedButton(
-      kitSay('Freeze'),
-      icon: LucideIcons.snowflake,
+      icon: Icon(LucideIcons.snowflake),
       onPressed: () {},
+      child: Text(kitSay('Freeze')),
     ),
   ],
   children: const [_FreezePoints()],

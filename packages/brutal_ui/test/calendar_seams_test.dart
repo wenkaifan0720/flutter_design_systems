@@ -7,7 +7,6 @@ import 'dart:ui' as ui;
 
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _table = ValueKey('table');

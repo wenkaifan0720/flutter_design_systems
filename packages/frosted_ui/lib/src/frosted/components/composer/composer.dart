@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:material_ui/material_ui.dart'
     show
         InputBorder,
@@ -10,20 +13,20 @@ import 'package:material_ui/material_ui.dart'
         VisualDensity;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
 
 import '../../glyphs.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/face.dart';
-import '../../internal/field_owner.dart';
-import '../../internal/hit_slop.dart';
+import '../../editing.dart';
+import '../../localizations.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/field_owner.dart';
+import '../../parts/hit_slop.dart';
 import '../../theme.dart';
 import '../icon-button/round_button.dart';
 import '../pressable/pressable.dart';
-import '../../localizations.dart';
-import '../../editing.dart';
-import '../../internal/dim.dart';
+import '../../parts/styled.dart';
 
 /// How a [FrostedComposer] stands: [messages] a single round line with the
 /// seat for send at its end (a thread's reply bar), [assistant] a taller
@@ -64,6 +67,7 @@ class FrostedComposer extends StatefulWidget {
     this.variant = FrostedComposerVariant.messages,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
@@ -104,12 +108,24 @@ class FrostedComposer extends StatefulWidget {
   /// How it stands.
   final FrostedComposerVariant variant;
 
+  /// This part's style, over the theme's `components.composer`: its own face's
+  /// fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
   State<FrostedComposer> createState() => _FrostedComposerState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         DiagnosticsProperty<TextEditingController>(
@@ -165,7 +181,12 @@ class _FrostedComposerState extends State<FrostedComposer>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [widget.style, FrostedTheme.of(context).components.composer],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final assistant = widget.variant == FrostedComposerVariant.assistant;
     final live = widget.enabled;
@@ -235,12 +256,39 @@ class _FrostedComposerState extends State<FrostedComposer>
         ),
       ),
     );
+    // An app's outline for the composer: the send and attach buttons run
+    // concentric inside it, its inset and side less (a shape the app gives the icon
+    // buttons themselves wins); nothing given, the look's rounds.
+    final layers = FrostedStyleLayers(
+      widget.style,
+      t.components.composer,
+      const <WidgetState>{},
+      t,
+    );
+    final room = layers.paddingIn(Directionality.of(context));
+    const round = FrostedChromeMetrics.roundButton;
+    final buttonCut = layers.within(
+      FrostedCorners.full,
+      own: round / 2,
+      by:
+          (room == null
+              ? FrostedChromeMetrics.composerInset - reach
+              : math.min(room.left, room.top)) +
+          frostedSideWidth(layers.side),
+      height: round,
+    );
+    final iconStyle =
+        buttonCut == null ||
+            FrostedStyleLayers(null, t.components.iconButton).outline != null
+        ? null
+        : FrostedStyle.from(shape: buttonCut);
     final Widget seat;
     if (widget.busy && widget.onStop != null) {
       seat = _Seat(
         icon: FrostedGlyphs.square,
         label: FrostedLocalizations.of(context).stop,
         onTap: live ? widget.onStop : null,
+        shape: buttonCut,
       );
     } else if (typed || widget.onVoice == null) {
       seat = _Seat(
@@ -249,20 +297,23 @@ class _FrostedComposerState extends State<FrostedComposer>
         onTap: live && typed && !widget.busy && widget.onSend != null
             ? _send
             : null,
+        shape: buttonCut,
       );
     } else {
       seat = FrostedIconButton(
-        FrostedGlyphs.microphone,
+        const Icon(FrostedGlyphs.microphone),
         semanticLabel: FrostedLocalizations.of(context).dictate,
         onPressed: live ? widget.onVoice : null,
+        style: iconStyle,
       );
     }
     final attach = widget.onAttach == null
         ? null
         : FrostedIconButton(
-            FrostedGlyphs.add,
+            const FrostedGlyph(RawGlyph.add),
             semanticLabel: FrostedLocalizations.of(context).attach,
             onPressed: live ? widget.onAttach : null,
+            style: iconStyle,
           );
     final Widget inside = assistant
         ? Column(
@@ -345,11 +396,19 @@ class _FrostedComposerState extends State<FrostedComposer>
 /// The composer's one seat: a round of the ink act 40 across wearing a
 /// glyph in the ink on it; a null [onTap] fades it.
 class _Seat extends StatelessWidget {
-  const _Seat({required this.icon, required this.label, required this.onTap});
+  const _Seat({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.shape,
+  });
 
   final IconData icon;
   final String label;
   final VoidCallback? onTap;
+
+  // An app's outline, concentric with the composer's; null keeps the round.
+  final OutlinedBorder? shape;
 
   @override
   Widget build(BuildContext context) {
@@ -360,6 +419,7 @@ class _Seat extends StatelessWidget {
       child: FrostedFace(
         material: FrostedMaterial.paint,
         radius: BorderRadius.circular(d / 2),
+        shape: shape,
         gradients: [t.colorScheme.buttonFill],
         sheen: t.colorScheme.buttonSheen,
         shadows: onTap == null ? const <BoxShadow>[] : t.shadows.button,
@@ -376,7 +436,8 @@ class _Seat extends StatelessWidget {
     return FrostedPressable(
       onPressed: onTap,
       semanticLabel: label,
-      radius: d / 2,
+      radius: FrostedStyleLayers.radiusOf(shape, d, d / 2),
+      shape: shape,
       child: orb,
     );
   }

@@ -6,7 +6,6 @@
 // ignore_for_file: avoid_relative_lib_imports
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -34,7 +33,7 @@ Widget _app(Widget home, {double scale = 1}) => MaterialApp(
   ),
 );
 
-String _said(DesignAlignmentReport report) =>
+String _said(DesignReport report) =>
     report.problems.map((p) => '\n  - $p').join();
 
 final _day = DateTime(2026, 11, 20);
@@ -79,7 +78,7 @@ void main() {
           value: 3,
           items: [
             for (var i = 1; i <= 12; i++)
-              GlossSelectItem(value: i, label: 'Row $i'),
+              GlossSelectItem(value: i, label: Text('Row $i')),
           ],
           onChanged: (_) {},
         ),
@@ -103,10 +102,10 @@ void main() {
         GlossMenu(
           items: [
             for (final words in ['Edit', 'Share', 'Move', 'Delete'])
-              GlossMenuItem(label: words, onPressed: () {}),
+              GlossMenuItem(label: Text(words), onPressed: () {}),
           ],
           builder: (context, toggle, open) =>
-              GlossButton('More', onPressed: toggle),
+              GlossButton(onPressed: toggle, child: const Text('More')),
         ),
         (tester) => tester.tap(find.text('More')),
       ),
@@ -148,12 +147,12 @@ void main() {
         (context) => showGlossDialog<void>(
           context: context,
           builder: (context) => GlossDialog(
-            title: 'Unsaved changes',
+            title: const Text('Unsaved changes'),
             content: const Text('Keep the edits to this task?'),
             actions: [
-              GlossDialogAction(label: 'Cancel', onPressed: () {}),
+              GlossDialogAction(label: const Text('Cancel'), onPressed: () {}),
               GlossDialogAction(
-                label: 'Save changes',
+                label: const Text('Save changes'),
                 isDefaultAction: true,
                 onPressed: () {},
               ),
@@ -231,17 +230,20 @@ void main() {
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: GlossDialog(
-                    title: 'Unsaved changes',
+                    title: const Text('Unsaved changes'),
                     content: const Text('Keep the edits to this task?'),
                     actions: [
-                      GlossDialogAction(label: 'Cancel', onPressed: () {}),
                       GlossDialogAction(
-                        label: 'Discard changes',
+                        label: const Text('Cancel'),
+                        onPressed: () {},
+                      ),
+                      GlossDialogAction(
+                        label: const Text('Discard changes'),
                         isDestructiveAction: true,
                         onPressed: () {},
                       ),
                       GlossDialogAction(
-                        label: 'Save the changes',
+                        label: const Text('Save the changes'),
                         isDefaultAction: true,
                         onPressed: () {},
                       ),

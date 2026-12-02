@@ -18,7 +18,7 @@ final Map<String, List<Object>> _expected = {
     'has dayBuilder',
   ],
   'RawCarousel': ['itemCount: 3', 'has itemBuilder'],
-  'RoutePresentationScope': ['presentation: sheet'],
+  'RawRoutePresentationScope': ['presentation: sheet'],
   'ChromeGroundScope': ['ground: surface'],
   'ShellInsets': ['bottomInset: 80.0'],
   'RawColorArea': [
@@ -413,8 +413,8 @@ Map<String, Widget> _parts() {
       dayBuilder: _b3,
     ),
     'RawCarousel': const RawCarousel(itemBuilder: _b2, itemCount: 3),
-    'RoutePresentationScope': const RoutePresentationScope(
-      presentation: RoutePresentation.sheet,
+    'RawRoutePresentationScope': const RawRoutePresentationScope(
+      presentation: RawRoutePresentation.sheet,
       child: _box,
     ),
     'ChromeGroundScope': const ChromeGroundScope(
@@ -512,7 +512,7 @@ Map<String, Widget> _parts() {
       label: 'Save',
       onPressed: null,
       actions: [],
-      buttonBuilder: _b4,
+      buttonBuilder: _b2,
       itemBuilder: _b3,
       surfaceBuilder: _b3,
     ),

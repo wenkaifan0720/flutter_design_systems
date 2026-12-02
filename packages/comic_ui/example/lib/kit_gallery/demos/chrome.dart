@@ -1,10 +1,10 @@
 /// The screen and its bars, the picture and the states a page can be in.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import '../kit.dart';
+import 'controls.dart' show kitSpecimenButton;
 // The demo art is the example's; a test or page that draws it reads it from there.
 // ignore: avoid_relative_lib_imports
 import '../../demo_art.dart';
@@ -23,12 +23,11 @@ Widget kitChromeDemo(Brightness brightness) => kitScreen(
     kitSection('Loading', children: [kitSpecimenLoadingState()]),
     kitSection('An error', children: [kitSpecimenErrorState()]),
     kitSection('The plain button', children: [kitSpecimenButton()]),
-    kitSection('The plain input', children: [kitSpecimenInput()]),
   ],
 );
 
 Widget kitSpecimenTopBar() => Builder(
-  builder: (context) => ComicAppBar(title: kitSay(context, 'A page')),
+  builder: (context) => ComicAppBar(title: Text(kitSay(context, 'A page'))),
 );
 
 Widget kitSpecimenTabBar() => kitState(
@@ -54,17 +53,17 @@ Widget kitSpecimenAppShell() => kitState(
         selectedIndex: value,
         onDestinationSelected: change,
         action: ComicAppAction(
-          icon: ComicGlyphs.plus,
+          icon: Icon(ComicGlyphs.plus),
           label: kitSay(context, 'New'),
           onPressed: () => kitFeedback(context, kitSay(context, 'New')),
         ),
         body: ComicScaffold(
-          topBar: ComicAppBar(title: kitTabs(context)[value].label),
+          topBar: ComicAppBar(title: Text(kitTabs(context)[value].label)),
           body: ComicPanel(
-            caption: kitSay(context, 'A panel'),
+            caption: Text(kitSay(context, 'A panel')),
             child: ComicKvRow(
-              kitSay(context, 'A label'),
-              kitSay(context, 'A value'),
+              Text(kitSay(context, 'A label')),
+              Text(kitSay(context, 'A value')),
               isFirst: true,
             ),
           ),
@@ -102,16 +101,16 @@ Widget kitSpecimenPictureCard() => Builder(
       ComicPictureCard(
         slotId: 'kit-picture',
         image: ComicArtBand(leading: ComicMark(ComicMarks.mug)),
-        title: kitSay(context, 'A piece'),
-        subtitle: kitSay(context, 'A kind'),
-        figure: '42',
+        title: Text(kitSay(context, 'A piece')),
+        subtitle: Text(kitSay(context, 'A kind')),
+        figure: Text('42'),
       ),
       ComicPictureCard(
         slotId: 'kit-picture-2',
         image: ComicArtBand(ground: 4, leading: ComicMark(ComicMarks.peak)),
-        title: kitSay(context, 'Another'),
-        subtitle: kitSay(context, 'A kind'),
-        figure: '38',
+        title: Text(kitSay(context, 'Another')),
+        subtitle: Text(kitSay(context, 'A kind')),
+        figure: Text('38'),
       ),
     ],
   ),
@@ -123,34 +122,23 @@ Widget kitSpecimenLoadingState() =>
 Widget kitSpecimenErrorState() => Builder(
   builder: (context) => Builder(
     builder: (context) => ComicErrorState(
-      title: kitSay(context, 'That did not load'),
-      message: kitSay(context, 'Check the line and try again.'),
+      title: Text(kitSay(context, 'That did not load')),
+      message: Text(kitSay(context, 'Check the line and try again.')),
       onRetry: () => kitFeedback(context, kitSay(context, 'Trying again.')),
     ),
   ),
 );
 
-Widget kitSpecimenButton() => Builder(
-  builder: (context) => ComicButton(
-    'A plain button',
-    onPressed: () => kitFeedback(context, 'Button pressed.'),
-  ),
-);
-
-Widget kitSpecimenInput() => Builder(
-  builder: (context) => ComicInput(hintText: kitSay(context, 'A plain input')),
-);
-
 Widget kitSpecimenScreen() => Builder(
   builder: (context) => ComicScaffold(
-    topBar: ComicAppBar(title: 'A page'),
+    topBar: ComicAppBar(title: Text('A page')),
     body: ComicSections(
       children: [
         ComicPanel(
-          caption: kitSay(context, 'A panel'),
+          caption: Text(kitSay(context, 'A panel')),
           child: ComicKvRow(
-            kitSay(context, 'A label'),
-            kitSay(context, 'A value'),
+            Text(kitSay(context, 'A label')),
+            Text(kitSay(context, 'A value')),
             isFirst: true,
           ),
         ),

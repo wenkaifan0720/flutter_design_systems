@@ -8,7 +8,6 @@
 /// Tracker, opens it: [KitIssuePage]).
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -29,10 +28,10 @@ Widget kitScreenIssuesDemo(Brightness brightness) => kitSurface(
 );
 
 List<MinimalNavItem> get _tabs => [
-  MinimalNavItem(LucideIcons.inbox, ar('Inbox', 'الوارد')),
-  MinimalNavItem(LucideIcons.circleUser, ar('My issues', 'مهامي')),
-  MinimalNavItem(LucideIcons.folderKanban, ar('Projects', 'المشاريع')),
-  MinimalNavItem(LucideIcons.layers, ar('Views', 'العروض')),
+  MinimalNavItem(Icon(LucideIcons.inbox), ar('Inbox', 'الوارد')),
+  MinimalNavItem(Icon(LucideIcons.circleUser), ar('My issues', 'مهامي')),
+  MinimalNavItem(Icon(LucideIcons.folderKanban), ar('Projects', 'المشاريع')),
+  MinimalNavItem(Icon(LucideIcons.layers), ar('Views', 'العروض')),
 ];
 
 /// What kind of work an issue is; null prints no tag.
@@ -387,28 +386,28 @@ class KitIssuePage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Semantics(header: true, child: Text(issue.title, style: t.h1)),
-          const MinimalGap(MinimalSpacing.s16),
+          const SizedBox.square(dimension: MinimalSpacing.s16),
           MinimalDescriptionList(
             properties: [
               MinimalProperty(
-                icon: LucideIcons.circleDot,
+                icon: Icon(LucideIcons.circleDot),
                 label: ar('Status', 'الحالة'),
                 value: issue.status.labelIn(context),
               ),
               MinimalProperty(
-                icon: LucideIcons.signal,
+                icon: Icon(LucideIcons.signal),
                 label: ar('Priority', 'الأولوية'),
                 value: issue.priority.labelIn(context),
               ),
               MinimalProperty(
-                icon: LucideIcons.circleUser,
+                icon: Icon(LucideIcons.circleUser),
                 label: ar('Assignee', 'المسؤول'),
                 value: issue.assignee == _me
                     ? ar('You', 'أنت')
                     : issue.assignee,
               ),
               MinimalProperty(
-                icon: LucideIcons.tag,
+                icon: Icon(LucideIcons.tag),
                 label: ar('Label', 'التصنيف'),
                 value: label?.text,
                 tone: label?.tone,
@@ -501,9 +500,12 @@ class _KitIssuesPageState extends State<KitIssuesPage> {
         title: ar('My issues', 'مهامي'),
         actions: [
           MinimalMenu.button(
-            LucideIcons.listFilter,
+            Icon(LucideIcons.listFilter),
             // A filter in force shows in the bar: the pill names it.
-            text: priority?.labelIn(context),
+            text: switch (priority) {
+              final priority? => Text(priority.labelIn(context)),
+              null => null,
+            },
             semanticLabel: ar('Filter by priority', 'التصفية حسب الأولوية'),
             items: [
               MinimalMenuItem(
@@ -543,9 +545,12 @@ class _KitIssuesPageState extends State<KitIssuesPage> {
                 final views = MinimalSegmentedButton(
                   expand: !big && box.maxWidth < _naturalFrom,
                   segments: [
-                    MinimalButtonSegment(0, ar('Assigned', 'المسندة')),
-                    MinimalButtonSegment(1, ar('Created', 'المنشأة')),
-                    MinimalButtonSegment(2, ar('Subscribed', 'المتابَعة')),
+                    MinimalButtonSegment(0, Text(ar('Assigned', 'المسندة'))),
+                    MinimalButtonSegment(1, Text(ar('Created', 'المنشأة'))),
+                    MinimalButtonSegment(
+                      2,
+                      Text(ar('Subscribed', 'المتابَعة')),
+                    ),
                   ],
                   value: _view,
                   semanticLabel: ar('Issues', 'المهام'),
@@ -570,19 +575,23 @@ class _KitIssuesPageState extends State<KitIssuesPage> {
             Padding(
               padding: const EdgeInsets.only(top: MinimalSpacing.s48),
               child: MinimalEmptyState(
-                icon: LucideIcons.listFilter,
-                title: priority == MinimalPriority.none
-                    ? ar('Every issue has a priority', 'لكل مهمة أولوية')
-                    : ar(
-                        'No ${priority?.label.toLowerCase()}-priority issues',
-                        'لا مهام بأولوية '
-                            '${priority?.labelIn(context) ?? ''}',
-                      ),
-                body: ar(
-                  'Nothing in this view matches the filter.',
-                  'لا شيء في هذا العرض يطابق التصفية.',
+                icon: Icon(LucideIcons.listFilter),
+                title: Text(
+                  priority == MinimalPriority.none
+                      ? ar('Every issue has a priority', 'لكل مهمة أولوية')
+                      : ar(
+                          'No ${priority?.label.toLowerCase()}-priority issues',
+                          'لا مهام بأولوية '
+                              '${priority?.labelIn(context) ?? ''}',
+                        ),
                 ),
-                actionLabel: ar('Clear filter', 'مسح التصفية'),
+                body: Text(
+                  ar(
+                    'Nothing in this view matches the filter.',
+                    'لا شيء في هذا العرض يطابق التصفية.',
+                  ),
+                ),
+                actionLabel: Text(ar('Clear filter', 'مسح التصفية')),
                 onAction: () => setState(() => _priority = null),
               ),
             ),
@@ -592,7 +601,7 @@ class _KitIssuesPageState extends State<KitIssuesPage> {
               MinimalSectionHeader(
                 status.labelIn(context),
                 leading: MinimalStatusIcon(status, size: MinimalIconSize.i14),
-                count: '${group.length}',
+                count: Text('${group.length}'),
                 expanded: !_folded.contains(status),
                 onExpansionChanged: (_) => setState(() {
                   if (!_folded.remove(status)) _folded.add(status);
@@ -658,18 +667,21 @@ class _IssueRow extends StatelessWidget {
       style: t.mono.c(t.mutedForeground),
       textDirection: TextDirection.ltr,
     );
-    final tag = label == null ? null : MinimalTag(label.text, dot: label.tone);
+    final tag = label == null
+        ? null
+        : MinimalTag(Text(label.text), dot: label.tone);
     final under = [if (idUnder) id, if (stacked && tag != null) tag];
     final trailing = <Widget>[
       if (tag != null && !stacked) tag,
       // A face says whose issue it is: on my own there is nothing to say.
       if (face) ...[
-        if (tag != null && !stacked) const MinimalGap(MinimalSpacing.s8),
+        if (tag != null && !stacked)
+          const SizedBox.square(dimension: MinimalSpacing.s8),
         MinimalAvatar(issue.assignee, size: 24),
       ],
     ];
     return MinimalListTile(
-      title: issue.title,
+      title: Text(issue.title),
       selected: selected ? true : null,
       onTap: onTap,
       below: under.isEmpty
@@ -687,8 +699,11 @@ class _IssueRow extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           MinimalPriorityIcon(issue.priority),
-          const MinimalGap(MinimalSpacing.s8),
-          if (!idUnder) ...[id, const MinimalGap(MinimalSpacing.s8)],
+          const SizedBox.square(dimension: MinimalSpacing.s8),
+          if (!idUnder) ...[
+            id,
+            const SizedBox.square(dimension: MinimalSpacing.s8),
+          ],
           MinimalStatusIcon(issue.status),
         ],
       ),

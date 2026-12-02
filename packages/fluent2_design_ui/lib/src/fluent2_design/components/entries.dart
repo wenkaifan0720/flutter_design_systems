@@ -5,11 +5,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../parts/relief.dart';
 import '../icons.dart';
-import '../internal/key_focus.dart';
-import '../internal/own_words.dart';
-import '../internal/well.dart';
 import '../localizations.dart';
+import '../parts/key_focus.dart';
+import '../parts/own_words.dart';
+import '../parts/well.dart';
 import '../theme.dart';
 import 'button/button.dart';
 import 'date/date_picker.dart';
@@ -19,6 +20,10 @@ import 'input/field_core.dart';
 import 'input/input.dart';
 import 'pressable/pressable.dart';
 import 'raised.dart';
+
+import '../styled.dart';
+import 'icon/icon.dart';
+import '../parts/words.dart';
 
 /// A password field with a button to show or hide the entered text.
 ///
@@ -30,9 +35,11 @@ import 'raised.dart';
 class Fluent2PasswordField extends StatelessWidget {
   /// A password field.
   const Fluent2PasswordField({
+    this.style,
     super.key,
     this.semanticLabel,
     this.hintText,
+    this.hint,
     this.value,
     this.controller,
     this.focusNode,
@@ -41,6 +48,7 @@ class Fluent2PasswordField extends StatelessWidget {
     this.autofocus = false,
     this.textInputAction,
     this.validationMessage,
+    this.validation,
     this.invalid = false,
     this.appearance = Fluent2InputAppearance.outline,
     this.size = Fluent2InputSize.medium,
@@ -51,6 +59,11 @@ class Fluent2PasswordField extends StatelessWidget {
 
   /// Placeholder text shown when the field is empty.
   final String? hintText;
+
+  /// [hintText] as a widget of the app's own, drawn in its place in the
+  /// placeholder's type and ink; [hintText] (or a [Text]'s words) still names
+  /// the field to a screen reader.
+  final Widget? hint;
 
   /// The text, when the page holds it with [onChanged].
   final String? value;
@@ -76,6 +89,11 @@ class Fluent2PasswordField extends StatelessWidget {
   /// What is wrong, under the field in the error stroke.
   final String? validationMessage;
 
+  /// [validationMessage] as a widget of the app's own, drawn in its place
+  /// in the message's type and ink; a [Text]'s words are what a screen
+  /// reader hears.
+  final Widget? validation;
+
   /// Draw the error stroke with no words.
   final bool invalid;
 
@@ -85,8 +103,21 @@ class Fluent2PasswordField extends StatelessWidget {
   /// Fluent's `size`.
   final Fluent2InputSize size;
 
+  /// How it looks, round the whole part: a plate, rim, outline, padding and
+  /// least size, and the ink of the words and icons it leaves unstyled
+  /// ([Fluent2Styled]). The parts inside read
+  /// [Fluent2ComponentThemes.textField].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      Fluent2Styled(layers: [style], child: _buildPart(context));
+
+  Widget _buildPart(BuildContext context) {
     return RawPasswordReveal(
       focusNode: focusNode,
       showLabel: RawWidgetsLocalizations.of(context).showPasswordLabel,
@@ -94,6 +125,7 @@ class Fluent2PasswordField extends StatelessWidget {
       builder: (context, s) => Fluent2TextField(
         semanticLabel: semanticLabel,
         hintText: hintText,
+        hint: hint,
         value: value,
         controller: controller,
         focusNode: focusNode,
@@ -102,12 +134,13 @@ class Fluent2PasswordField extends StatelessWidget {
         autofocus: autofocus,
         textInputAction: textInputAction,
         validationMessage: validationMessage,
+        validation: validation,
         invalid: invalid,
         appearance: appearance,
         size: size,
         obscureText: s.obscured,
         trailing: Fluent2IconButton(
-          s.obscured ? Fluent2Icons.eye : Fluent2Icons.eyeOff,
+          Fluent2Icon(s.obscured ? Fluent2Icons.eye : Fluent2Icons.eyeOff),
           semanticLabel: s.toggleLabel,
           size: Fluent2ButtonSize.small,
           appearance: Fluent2ButtonAppearance.transparent,
@@ -120,9 +153,13 @@ class Fluent2PasswordField extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(fluent2WidgetProperty('hint', hint, defaultValue: null))
       ..add(StringProperty('value', value, defaultValue: null))
       ..add(
         DiagnosticsProperty<TextEditingController>(
@@ -162,6 +199,7 @@ class Fluent2PasswordField extends StatelessWidget {
           defaultValue: null,
         ),
       )
+      ..add(fluent2WidgetProperty('validation', validation, defaultValue: null))
       ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'))
       ..add(
         EnumProperty<Fluent2InputAppearance>(
@@ -186,13 +224,14 @@ class Fluent2PasswordField extends StatelessWidget {
 /// scheme, hostname, and suffix stay in address order.
 ///
 /// ```dart
-/// Fluent2InputGroup(semanticLabel: 'Website', prefix: 'https://', suffix: '.com', onChanged: setSite)
+/// Fluent2InputGroup(semanticLabel: 'Website', prefix: Text('https://'), suffix: Text('.com'), onChanged: setSite)
 /// ```
 class Fluent2InputGroup extends StatefulWidget {
   /// A field grouped with its add-ons.
   const Fluent2InputGroup({
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
     this.semanticLabel,
     this.prefix,
@@ -200,6 +239,7 @@ class Fluent2InputGroup extends StatefulWidget {
     this.leading,
     this.trailing,
     this.hintText,
+    this.hint,
     this.controller,
     this.onChanged,
     this.onSubmitted,
@@ -212,10 +252,10 @@ class Fluent2InputGroup extends StatefulWidget {
   final String? semanticLabel;
 
   /// Fixed words before the text.
-  final String? prefix;
+  final Widget? prefix;
 
   /// Fixed words after the text.
-  final String? suffix;
+  final Widget? suffix;
 
   /// A control or glyph before [prefix].
   final Widget? leading;
@@ -225,6 +265,11 @@ class Fluent2InputGroup extends StatefulWidget {
 
   /// Its empty words.
   final String? hintText;
+
+  /// [hintText] as a widget of the app's own, drawn in its place in the
+  /// placeholder's type and ink; [hintText] (or a [Text]'s words) still names
+  /// the field to a screen reader.
+  final Widget? hint;
 
   /// The text; null keeps its own.
   final TextEditingController? controller;
@@ -250,17 +295,31 @@ class Fluent2InputGroup extends StatefulWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
+  /// How it looks, round the whole part: a plate, rim, outline, padding and
+  /// least size, and the ink of the words and icons it leaves unstyled
+  /// ([Fluent2Styled]). The parts inside read
+  /// [Fluent2ComponentThemes.textField].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
   State<Fluent2InputGroup> createState() => _Fluent2InputGroupState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
-      ..add(StringProperty('prefix', prefix, defaultValue: null))
-      ..add(StringProperty('suffix', suffix, defaultValue: null))
+      ..add(fluent2WidgetProperty('prefix', prefix, defaultValue: null))
+      ..add(fluent2WidgetProperty('suffix', suffix, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(fluent2WidgetProperty('hint', hint, defaultValue: null))
       ..add(
         DiagnosticsProperty<TextEditingController>(
           'controller',
@@ -314,12 +373,16 @@ class _Fluent2InputGroupState extends State<Fluent2InputGroup> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      Fluent2Styled(layers: [widget.style], child: _buildPart(context));
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final c = t.colors;
     final live = widget.enabled;
     final ink = live ? c.neutralForeground3 : c.neutralForegroundDisabled;
-    Widget words(String w) => Text(w, maxLines: 1, style: t.body1.c(ink));
+    Widget words(Widget w) =>
+        fluent2Words(w, maxLines: 1, style: t.body1.c(ink));
     return RawInputGroup(
       focusNode: _focus,
       enabled: live,
@@ -330,9 +393,9 @@ class _Fluent2InputGroupState extends State<Fluent2InputGroup> {
         enabled: live,
         invalid: states.error,
         textNode: true,
-        padding: const EdgeInsets.symmetric(horizontal: Fluent2Spacing.mNudge),
+        padding: EdgeInsets.symmetric(horizontal: t.spacing.mNudge),
         child: Row(
-          spacing: Fluent2Spacing.xs,
+          spacing: t.spacing.xs,
           children: [
             ?widget.leading,
             if (widget.prefix != null) words(widget.prefix!),
@@ -355,6 +418,7 @@ class _Fluent2InputGroupState extends State<Fluent2InputGroup> {
             live ? c.neutralForeground1 : c.neutralForegroundDisabled,
           ),
           hint: widget.hintText,
+          hintWidget: widget.hint,
           hintStyle: t.body1.c(
             live
                 ? fluent2PlaceholderInk(t, widget.appearance)
@@ -376,6 +440,7 @@ class _Fluent2InputGroupState extends State<Fluent2InputGroup> {
 class Fluent2RangeSlider extends StatelessWidget {
   /// A slider over [values].
   const Fluent2RangeSlider({
+    this.style,
     super.key,
     required this.values,
     required this.onChanged,
@@ -417,8 +482,21 @@ class Fluent2RangeSlider extends StatelessWidget {
 
   static const _thumb = 20.0;
 
+  /// How it looks, round the whole part: a plate, rim, outline, padding and
+  /// least size, and the ink of the words and icons it leaves unstyled
+  /// ([Fluent2Styled]). The parts inside read
+  /// [Fluent2ComponentThemes.slider].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      Fluent2Styled(layers: [style], child: _buildPart(context));
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final c = t.colors;
     final live = onChanged != null;
@@ -508,6 +586,9 @@ class Fluent2RangeSlider extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(DiagnosticsProperty<RawRangeValues>('values', values))
       ..add(
@@ -586,13 +667,14 @@ class _RailPainter extends CustomPainter {
 /// draws it out of use. The app reads the files; the zone is only the place.
 ///
 /// ```dart
-/// Fluent2FileUpload(label: 'Upload the contract', hint: 'PDF or DOCX, up to 10 MB', onPressed: pick)
+/// Fluent2FileUpload(label: Text('Upload the contract'), hint: Text('PDF or DOCX, up to 10 MB'), onPressed: pick)
 /// ```
 class Fluent2FileUpload extends StatelessWidget {
   /// A drop zone.
   const Fluent2FileUpload({
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
     required this.onPressed,
     this.label,
@@ -605,13 +687,13 @@ class Fluent2FileUpload extends StatelessWidget {
   final VoidCallback? onPressed;
 
   /// What to put here; null is [Fluent2Localizations.dropFiles].
-  final String? label;
+  final Widget? label;
 
   /// What it takes.
-  final String? hint;
+  final Widget? hint;
 
   /// The link's words; null is [Fluent2Localizations.browseFiles].
-  final String? browseLabel;
+  final Widget? browseLabel;
 
   /// The last file was refused: the danger stroke.
   final bool invalid;
@@ -622,18 +704,33 @@ class Fluent2FileUpload extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.pickers]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.pickers],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final c = t.colors;
     final words = Fluent2Localizations.of(context);
-    final title = label ?? words.dropFiles;
+    final title = label ?? Text(words.dropFiles);
     return Fluent2Pressable(
       focusNode: focusNode,
       autofocus: autofocus,
       onPressed: onPressed,
-      semanticLabel: title,
-      hint: hint,
+      semanticLabel: fluent2PlainText(title),
+      hint: fluent2PlainText(hint),
       isError: invalid,
       radius: t.radiusXLarge,
       builder: (context, states) {
@@ -642,7 +739,7 @@ class Fluent2FileUpload extends StatelessWidget {
         return Container(
           width: double.infinity,
           constraints: const BoxConstraints(minHeight: 120),
-          padding: const EdgeInsets.all(Fluent2Spacing.l),
+          padding: EdgeInsets.all(t.spacing.l),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(t.radiusXLarge),
             border: Border.all(
@@ -667,7 +764,7 @@ class Fluent2FileUpload extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
-            spacing: Fluent2Spacing.xs,
+            spacing: t.spacing.xs,
             children: [
               Icon(
                 Fluent2Icons.arrowUpload,
@@ -676,7 +773,7 @@ class Fluent2FileUpload extends StatelessWidget {
                     ? c.neutralForeground3
                     : c.neutralForegroundDisabled,
               ),
-              Text(
+              fluent2Words(
                 title,
                 textAlign: TextAlign.center,
                 style: t.body1Strong.c(
@@ -684,15 +781,15 @@ class Fluent2FileUpload extends StatelessWidget {
                 ),
               ),
               if (hint != null)
-                Text(
+                fluent2Words(
                   hint!,
                   textAlign: TextAlign.center,
                   style: t.caption1.c(
                     live ? t.textTertiary : c.neutralForegroundDisabled,
                   ),
                 ),
-              Text(
-                browseLabel ?? words.browseFiles,
+              fluent2Words(
+                browseLabel ?? Text(words.browseFiles),
                 style: t.body1.c(
                   live ? c.brandForegroundLink : c.neutralForegroundDisabled,
                 ),
@@ -707,11 +804,16 @@ class Fluent2FileUpload extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(ObjectFlagProperty<VoidCallback?>.has('onPressed', onPressed))
-      ..add(StringProperty('label', label, defaultValue: null))
-      ..add(StringProperty('hint', hint, defaultValue: null))
-      ..add(StringProperty('browseLabel', browseLabel, defaultValue: null))
+      ..add(fluent2WidgetProperty('label', label, defaultValue: null))
+      ..add(fluent2WidgetProperty('hint', hint, defaultValue: null))
+      ..add(
+        fluent2WidgetProperty('browseLabel', browseLabel, defaultValue: null),
+      )
       ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -737,6 +839,7 @@ class Fluent2FileUpload extends StatelessWidget {
 class Fluent2DateRangePicker extends StatelessWidget {
   /// A range picker over [controller].
   const Fluent2DateRangePicker({
+    this.style,
     super.key,
     required this.controller,
     this.onChanged,
@@ -758,8 +861,23 @@ class Fluent2DateRangePicker extends StatelessWidget {
   /// Sunday). Pass it only to override the locale.
   final int? firstDayOfWeek;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.pickers]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.pickers],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final c = t.colors;
     final words = Fluent2Localizations.of(context);
@@ -776,7 +894,7 @@ class Fluent2DateRangePicker extends StatelessWidget {
         // where the months do not fit; a whole even number of pixels, so its
         // disc and number sit on whole pixels in it.
         final cell = touch ? Fluent2Layout.hitTargetOf(context) : 32.0;
-        final least = 7 * cell * count + Fluent2Spacing.xxl * (count - 1);
+        final least = 7 * cell * count + t.spacing.xxl * (count - 1);
         final grid = RawCalendarDatePicker(
           controller: controller,
           months: count,
@@ -787,7 +905,7 @@ class Fluent2DateRangePicker extends StatelessWidget {
           dayLabel: words.fullDate,
           monthsBuilder: (context, list) => Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: Fluent2Spacing.xxl,
+            spacing: t.spacing.xxl,
             children: [for (final m in list) Expanded(child: m)],
           ),
           weekdayBuilder: (context, weekday, label) => Center(
@@ -799,14 +917,12 @@ class Fluent2DateRangePicker extends StatelessWidget {
             ),
           ),
           headerBuilder: (context, h) => Padding(
-            padding: const EdgeInsets.only(bottom: Fluent2Spacing.s),
+            padding: EdgeInsets.only(bottom: t.spacing.s),
             child: Row(
               children: [
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: Fluent2Spacing.xs,
-                    ),
+                    padding: EdgeInsetsDirectional.only(start: t.spacing.xs),
                     child: Text(
                       h.label,
                       maxLines: 1,
@@ -817,7 +933,7 @@ class Fluent2DateRangePicker extends StatelessWidget {
                 ),
                 first(
                   Fluent2IconButton(
-                    Fluent2Icons.chevronLeft,
+                    const Fluent2Icon(Fluent2Icons.chevronLeft),
                     semanticLabel: RawWidgetsLocalizations.of(context)
                         .previousMonthTooltip,
                     size: Fluent2ButtonSize.small,
@@ -826,7 +942,7 @@ class Fluent2DateRangePicker extends StatelessWidget {
                 ),
                 first(
                   Fluent2IconButton(
-                    Fluent2Icons.chevronRight,
+                    const Fluent2Icon(Fluent2Icons.chevronRight),
                     semanticLabel: RawWidgetsLocalizations.of(context)
                         .nextMonthTooltip,
                     size: Fluent2ButtonSize.small,
@@ -874,6 +990,9 @@ class Fluent2DateRangePicker extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         DiagnosticsProperty<RawCalendarController>('controller', controller),
@@ -1003,7 +1122,7 @@ class _RangeDay extends StatelessWidget {
           child: Text(
             day.label,
             textScaler: TextScaler.noScaling,
-            style: (end ? t.body1Strong : t.body1).tabular.c(ink),
+            style: (end ? t.body1Strong : t.body1).figuresIn(t).c(ink),
           ),
         ),
         if (states.focused)
@@ -1103,22 +1222,23 @@ class _RangeDialogState extends State<_RangeDialog> {
       // ui_core has no word for a range yet: in another language, with
       // Fluent 2's English, no title, and the dialog is named by ui_core's
       // word for one.
-      title:
-          widget.title ?? fluent2OwnWord(context, (w) => w.chooseDates) ?? '',
+      title: Text(
+        widget.title ?? fluent2OwnWord(context, (w) => w.chooseDates) ?? '',
+      ),
       content: Fluent2DateRangePicker(controller: _controller),
       actions: [
         Fluent2Button(
-          words.cancelButtonLabel,
           onPressed: () => Navigator.of(context).pop(),
+          child: Text(words.cancelButtonLabel),
         ),
         ListenableBuilder(
           listenable: _controller,
           builder: (context, _) => Fluent2Button(
-            words.okButtonLabel,
             appearance: Fluent2ButtonAppearance.primary,
             onPressed: _controller.selectedRange?.isComplete ?? false
                 ? () => Navigator.of(context).pop(_controller.selectedRange)
                 : null,
+            child: Text(words.okButtonLabel),
           ),
         ),
       ],
@@ -1143,10 +1263,11 @@ Future<DateTime?> showFluent2DatePicker(
   context,
   builder: (dialogContext) {
     return Fluent2Dialog(
-      title:
-          title ??
-          fluent2OwnWord(dialogContext, (w) => w.chooseDate) ??
-          RawWidgetsLocalizations.of(dialogContext).datePickerHelpText,
+      title: Text(
+        title ??
+            fluent2OwnWord(dialogContext, (w) => w.chooseDate) ??
+            RawWidgetsLocalizations.of(dialogContext).datePickerHelpText,
+      ),
       content: Center(
         child: Fluent2Calendar(
           value: value,
@@ -1158,8 +1279,10 @@ Future<DateTime?> showFluent2DatePicker(
       ),
       actions: [
         Fluent2Button(
-          RawWidgetsLocalizations.of(dialogContext).cancelButtonLabel,
           onPressed: () => Navigator.of(dialogContext).pop(),
+          child: Text(
+            RawWidgetsLocalizations.of(dialogContext).cancelButtonLabel,
+          ),
         ),
       ],
     );
@@ -1220,6 +1343,7 @@ class Fluent2Time {
 class Fluent2TimePicker extends StatelessWidget {
   /// A time picker.
   const Fluent2TimePicker({
+    this.style,
     super.key,
     required this.onChanged,
     this.value,
@@ -1256,8 +1380,23 @@ class Fluent2TimePicker extends StatelessWidget {
   /// Draw the error stroke.
   final bool invalid;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.pickers]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.pickers],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final words = Fluent2Localizations.of(context);
     final figures = RawWidgetsLocalizations.of(context);
     final clock24 = use24Hour ?? MediaQuery.alwaysUse24HourFormatOf(context);
@@ -1288,6 +1427,9 @@ class Fluent2TimePicker extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         DiagnosticsProperty<Fluent2Time>('value', value, defaultValue: null),
@@ -1342,10 +1484,11 @@ Future<Fluent2Time?> showFluent2TimePicker(
     builder: (dialogContext) => Fluent2Dialog(
       // Not Fluent 2's English in another language: ui_core's "Select time"
       // in the app's language.
-      title:
-          title ??
-          fluent2OwnWord(context, (w) => w.chooseTime) ??
-          RawWidgetsLocalizations.of(context).timePickerDialHelpText,
+      title: Text(
+        title ??
+            fluent2OwnWord(context, (w) => w.chooseTime) ??
+            RawWidgetsLocalizations.of(context).timePickerDialHelpText,
+      ),
       // Hour on the left, then minutes, in a right-to-left app too, as a time
       // is written (٢١:٠٥) and as Material's time picker keeps them.
       content: Row(
@@ -1383,14 +1526,14 @@ Future<Fluent2Time?> showFluent2TimePicker(
       ),
       actions: [
         Fluent2Button(
-          RawWidgetsLocalizations.of(context).cancelButtonLabel,
           onPressed: () => Navigator.of(dialogContext).pop(),
+          child: Text(RawWidgetsLocalizations.of(context).cancelButtonLabel),
         ),
         Fluent2Button(
-          RawWidgetsLocalizations.of(context).okButtonLabel,
           appearance: Fluent2ButtonAppearance.primary,
           onPressed: () =>
               Navigator.of(dialogContext).pop(Fluent2Time(hour, minute)),
+          child: Text(RawWidgetsLocalizations.of(context).okButtonLabel),
         ),
       ],
     ),
@@ -1410,6 +1553,7 @@ Future<Fluent2Time?> showFluent2TimePicker(
 class Fluent2WheelPicker<T> extends StatefulWidget {
   /// A wheel of [items].
   const Fluent2WheelPicker({
+    this.style,
     super.key,
     required this.items,
     required this.value,
@@ -1441,12 +1585,25 @@ class Fluent2WheelPicker<T> extends StatefulWidget {
   /// Whether it turns past its ends.
   final bool looping;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.pickers]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
   State<Fluent2WheelPicker<T>> createState() => _Fluent2WheelPickerState<T>();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<T>('items', items))
       ..add(DiagnosticsProperty<T>('value', value))
@@ -1469,7 +1626,12 @@ class _Fluent2WheelPickerState<T> extends State<Fluent2WheelPicker<T>> {
   String _say(T item) => widget.itemLabel?.call(item) ?? '$item';
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [widget.style, context.fluent2Theme.components.pickers],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final c = t.colors;
     final change = widget.onChanged;
@@ -1499,13 +1661,15 @@ class _Fluent2WheelPickerState<T> extends State<Fluent2WheelPicker<T>> {
         child: Text(
           item.label,
           maxLines: 1,
-          style: (item.selected ? t.body1Strong : t.body1).tabular.c(
-            !live || !item.enabled
-                ? c.neutralForegroundDisabled
-                : item.selected
-                ? c.neutralForeground1
-                : t.textTertiary,
-          ),
+          style: (item.selected ? t.body1Strong : t.body1)
+              .figuresIn(t)
+              .c(
+                !live || !item.enabled
+                    ? c.neutralForegroundDisabled
+                    : item.selected
+                    ? c.neutralForeground1
+                    : t.textTertiary,
+              ),
         ),
       ),
       columnBuilder: (context, column, wheel) => Fluent2KeyRing(
@@ -1543,6 +1707,7 @@ class _Fluent2WheelPickerState<T> extends State<Fluent2WheelPicker<T>> {
 class Fluent2ColorPicker extends StatelessWidget {
   /// A picker over [controller].
   const Fluent2ColorPicker({
+    this.style,
     super.key,
     required this.controller,
     this.showAlpha = false,
@@ -1554,8 +1719,23 @@ class Fluent2ColorPicker extends StatelessWidget {
   /// Show the opacity strip.
   final bool showAlpha;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.pickers]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.pickers],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final c = t.colors;
     final r = BorderRadius.circular(t.radiusMedium);
@@ -1572,7 +1752,10 @@ class Fluent2ColorPicker extends StatelessWidget {
               shape: BoxShape.circle,
               color: fill,
               border: Border.all(color: const Color(0xFFFFFFFF), width: 2),
-              boxShadow: t.shadows.shadow2,
+              boxShadow: fluent2Shadows(
+                Fluent2StyleOf([style, t.components.pickers], states),
+                t.shadows.shadow2,
+              ),
             ),
           ),
           if (states.focused)
@@ -1643,13 +1826,13 @@ class Fluent2ColorPicker extends StatelessWidget {
       layoutBuilder: (context, parts) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Fluent2Spacing.s,
+        spacing: t.spacing.s,
         children: [
           ...parts,
           ListenableBuilder(
             listenable: controller,
             builder: (context, _) => Row(
-              spacing: Fluent2Spacing.s,
+              spacing: t.spacing.s,
               children: [
                 Container(
                   width: 32,
@@ -1672,6 +1855,9 @@ class Fluent2ColorPicker extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(DiagnosticsProperty<RawColorController>('controller', controller))
       ..add(FlagProperty('showAlpha', value: showAlpha, ifTrue: 'showAlpha'));

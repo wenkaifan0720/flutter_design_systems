@@ -4,12 +4,13 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
-import '../../internal/fit_words.dart';
-import '../../internal/frame_scope.dart';
+import '../../parts/content.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
+import '../../parts/fit_words.dart';
+import '../../parts/frame_scope.dart';
 import '../../theme.dart';
-import '../../internal/underline.dart';
+import '../../parts/underline.dart';
 
 /// A page of a service, on the theme's ground: the [topBar] across the top,
 /// the places ([navigationBar] along the bottom on a phone and down the
@@ -29,9 +30,9 @@ import '../../internal/underline.dart';
 ///
 /// ```dart
 /// CivicScaffold(
-///   topBar: const CivicTopBar(title: 'Brindlemere parking permits'),
+///   topBar: const CivicTopBar(title: Text('Brindlemere parking permits')),
 ///   skipLinkLabel: 'Skip to main content',
-///   body: CivicPageBody(title: 'Your applications', children: rows),
+///   body: CivicPageBody(title: Text('Your applications'), children: rows),
 /// )
 /// ```
 class CivicScaffold extends StatefulWidget {
@@ -250,7 +251,7 @@ class _SkipLinkState extends State<_SkipLink> {
           statesController: _states,
           builder: (context, states, _) => CivicSpringValue(
             value: states.contains(WidgetState.focused) ? 1 : 0,
-            spring: CivicMotion.focus,
+            role: CivicMotionRole.focus,
             effects: true,
             builder: (context, focus, _) => Opacity(
               opacity: focus.clamp(0.0, 1.0),
@@ -321,7 +322,7 @@ class _RenderPassPointer extends RenderProxyBox {
 /// [errorSummary] when a send found problems, then a [caption] (Question 2
 /// of 5, the section's name) over the [title] (the page's heading), then
 /// [children], with the page's margins and at most [maxWidth] wide (the
-/// reading width: short lines read faster), scrolled when it is long. With
+/// theme's measure: short lines read faster), scrolled when it is long. With
 /// no side navigation beside it, the column starts where a centred
 /// [CivicLayout.pageWidth] frame starts in a wide window, in line with the
 /// top bar's words. The heading sets at most half as large again at a
@@ -344,7 +345,7 @@ class _RenderPassPointer extends RenderProxyBox {
 /// ```dart
 /// CivicPageBody(
 ///   backLink: CivicBackLink(onPressed: () => Navigator.of(context).maybePop()),
-///   caption: 'Question 2 of 5',
+///   caption: Text('Question 2 of 5'),
 ///   action: CivicButton(onPressed: apply, child: const Text('Continue')),
 ///   children: [question],
 /// )
@@ -359,7 +360,7 @@ class CivicPageBody extends StatelessWidget {
     this.caption,
     this.title,
     this.action,
-    this.maxWidth = CivicLayout.readingWidth,
+    this.maxWidth,
     this.controller,
   });
 
@@ -374,17 +375,18 @@ class CivicPageBody extends StatelessWidget {
   final Widget? errorSummary;
 
   /// Words over the heading: where in the service the reader is.
-  final String? caption;
+  final Widget? caption;
 
   /// The page's heading.
-  final String? title;
+  final Widget? title;
 
   /// The page's one action: kept at the foot in an app, after [children] on
   /// the site.
   final Widget? action;
 
-  /// The widest the column stands.
-  final double maxWidth;
+  /// The widest the column stands: the theme's [CivicThemeData.measure]
+  /// when null.
+  final double? maxWidth;
 
   /// The scroll's controller; the body's own when null.
   final ScrollController? controller;
@@ -401,6 +403,7 @@ class CivicPageBody extends StatelessWidget {
     final head = title;
     final over = caption;
     final act = action;
+    final measure = maxWidth ?? context.civicTheme.measure;
     final app = CivicLayout.isApp(width);
     final start = CivicFrameScope.besideNavigationOf(context)
         ? margin
@@ -433,7 +436,7 @@ class CivicPageBody extends StatelessWidget {
             ? Alignment.topCenter
             : AlignmentDirectional.topStart,
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth),
+          constraints: BoxConstraints(maxWidth: measure),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -447,10 +450,7 @@ class CivicPageBody extends StatelessWidget {
                 const SizedBox(height: CivicSpacing.s32),
               ],
               if (over != null) ...[
-                Text(
-                  over,
-                  style: text.caption.copyWith(color: t.textSecondary),
-                ),
+                civicText(over, text.caption.copyWith(color: t.textSecondary)),
                 const SizedBox(height: CivicSpacing.s4),
               ],
               if (head != null) ...[
@@ -460,7 +460,7 @@ class CivicPageBody extends StatelessWidget {
                   container: true,
                   header: true,
                   namesRoute: true,
-                  child: CivicFitWords(head, style: text.headingXL),
+                  child: civicFitSlot(head, style: text.headingXL),
                 ),
                 const SizedBox(height: CivicSpacing.s24),
               ],
@@ -500,7 +500,7 @@ class CivicPageBody extends StatelessWidget {
                     ? Alignment.center
                     : AlignmentDirectional.centerStart,
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: maxWidth),
+                  constraints: BoxConstraints(maxWidth: measure),
                   // On a centred measure the action starts where the
                   // column's words do.
                   child: centred
@@ -522,8 +522,8 @@ class CivicPageBody extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('caption', caption, defaultValue: null))
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(DoubleProperty('maxWidth', maxWidth));
+      ..add(DiagnosticsProperty<Widget>('caption', caption, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(DoubleProperty('maxWidth', maxWidth, defaultValue: null));
   }
 }

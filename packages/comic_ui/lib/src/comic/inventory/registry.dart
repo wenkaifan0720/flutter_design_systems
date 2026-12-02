@@ -13,8 +13,12 @@ void _take<T>(T _) {}
 Future<void> _settle() async {}
 
 const List<ComicNavItem> _places = [
-  ComicNavItem(label: 'Home', short: 'Home', icon: ComicGlyphs.house),
-  ComicNavItem(label: 'Search', short: 'Search', icon: ComicGlyphs.search),
+  ComicNavItem(label: 'Home', short: 'Home', icon: Icon(ComicGlyphs.house)),
+  ComicNavItem(
+    label: 'Search',
+    short: 'Search',
+    icon: Icon(ComicGlyphs.search),
+  ),
 ];
 
 const List<String> _week = ['Mon', 'Tue', 'Wed', 'Thu'];
@@ -89,12 +93,12 @@ final RawInventory comicInventory = RawInventory(
     // Actions
     RawInventoryEntry.present(
       'Button',
-      (context) => const ComicButton('Save', onPressed: _tap),
+      (context) => const ComicButton(onPressed: _tap, child: Text('Save')),
     ),
     RawInventoryEntry.present(
       'IconButton',
       (context) => const ComicIconButton(
-        ComicGlyphs.share,
+        Icon(ComicGlyphs.share),
         semanticLabel: 'Share',
         onPressed: _tap,
       ),
@@ -127,14 +131,14 @@ final RawInventory comicInventory = RawInventory(
     RawInventoryEntry.present(
       'SplitButton',
       (context) => const ComicSplitButton(
-        'Save',
+        Text('Save'),
         onPressed: _tap,
         actions: [ComicSplitAction('Save as copy', onPressed: _tap)],
       ),
     ),
     RawInventoryEntry.present(
       'Link',
-      (context) => const ComicLink('Read more', onPressed: _tap),
+      (context) => const ComicLink(Text('Read more'), onPressed: _tap),
     ),
     RawInventoryEntry.present(
       'Kbd',
@@ -260,7 +264,7 @@ final RawInventory comicInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'Chip',
-      (context) => const ComicChip('Noir', onPressed: _tap),
+      (context) => const ComicChip(Text('Noir'), onPressed: _tap),
     ),
     RawInventoryEntry.present(
       'Rating',
@@ -323,14 +327,14 @@ final RawInventory comicInventory = RawInventory(
     RawInventoryEntry.present(
       'FormField',
       (context) => const ComicFormField(
-        'Your name',
+        Text('Your name'),
         child: ComicTextField(hintText: 'Name'),
       ),
     ),
     // Navigation
     RawInventoryEntry.present(
       'AppBar',
-      (context) => const ComicAppBar(title: 'The plan'),
+      (context) => const ComicAppBar(title: Text('The plan')),
     ),
     RawInventoryEntry.present(
       'NavigationBar',
@@ -371,8 +375,11 @@ final RawInventory comicInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'StepProgress',
-      (context) =>
-          const ComicStepProgress(count: 3, currentStep: 1, name: 'Your order'),
+      (context) => const ComicStepProgress(
+        count: 3,
+        currentStep: 1,
+        name: Text('Your order'),
+      ),
     ),
     RawInventoryEntry.present(
       'PageDots',
@@ -416,41 +423,41 @@ final RawInventory comicInventory = RawInventory(
     RawInventoryEntry.present(
       'Card',
       (context) => const ComicCard(
-        title: 'This issue',
+        title: Text('This issue'),
         children: [Text('Twelve pages')],
       ),
     ),
     RawInventoryEntry.present(
       'ListTile',
-      (context) => const ComicListTile(title: 'First'),
+      (context) => const ComicListTile(title: Text('First')),
     ),
     RawInventoryEntry.present(
       'ListSection',
       (context) => const ComicListSection(
         children: [
-          ComicListTile(title: 'First'),
-          ComicListTile(title: 'Second'),
+          ComicListTile(title: Text('First')),
+          ComicListTile(title: Text('Second')),
         ],
       ),
     ),
     RawInventoryEntry.present(
       'SectionHeader',
-      (context) => const ComicSectionHeader('New this week'),
+      (context) => const ComicSectionHeader(Text('New this week')),
     ),
     RawInventoryEntry.present(
       'Disclosure',
       (context) => const ComicDisclosure(
-        title: 'More about this issue',
+        title: Text('More about this issue'),
         child: Text('The full story'),
       ),
     ),
     RawInventoryEntry.present(
       'Table',
       (context) => const ComicTable(
-        columns: ['Issue', 'Pages'],
+        columns: [Text('Issue'), Text('Pages')],
         rows: [
-          ['Twelve', '24'],
-          ['Thirteen', '32'],
+          [Text('Twelve'), Text('24')],
+          [Text('Thirteen'), Text('32')],
         ],
       ),
     ),
@@ -486,9 +493,13 @@ final RawInventory comicInventory = RawInventory(
       'SwipeActions',
       (context) => const ComicSwipeActions(
         endActions: [
-          RawSwipeAction(label: 'Delete', onPressed: _tap, destructive: true),
+          RawSwipeAction(
+            label: 'Delete',
+            onPressed: _tap,
+            isDestructiveAction: true,
+          ),
         ],
-        child: ComicListTile(title: 'Issue 12'),
+        child: ComicListTile(title: Text('Issue 12')),
       ),
     ),
     RawInventoryEntry.present(
@@ -514,10 +525,10 @@ final RawInventory comicInventory = RawInventory(
       'Timeline',
       (context) => const ComicTimeline(
         entries: [
-          ComicTimelineEntry('Pencilled', time: 'Mon'),
+          ComicTimelineEntry(Text('Pencilled'), time: Text('Mon')),
           ComicTimelineEntry(
-            'Inked',
-            time: 'Today',
+            Text('Inked'),
+            time: Text('Today'),
             step: ComicTimelineStatus.current,
           ),
         ],
@@ -535,7 +546,7 @@ final RawInventory comicInventory = RawInventory(
       ], semanticLabel: 'Contributors'),
     ),
     RawInventoryEntry.present('Badge', (context) => const ComicBadge(3)),
-    RawInventoryEntry.present('Tag', (context) => const ComicTag('New')),
+    RawInventoryEntry.present('Tag', (context) => const ComicTag(Text('New'))),
     RawInventoryEntry.present(
       'Media',
       (context) => const ComicMedia(slotId: 'cover', semanticLabel: 'Cover'),
@@ -543,16 +554,16 @@ final RawInventory comicInventory = RawInventory(
     RawInventoryEntry.present(
       'EmptyState',
       (context) => const ComicEmptyState(
-        title: 'All caught up',
-        body: 'No new messages.',
+        title: Text('All caught up'),
+        body: Text('No new messages.'),
       ),
     ),
     RawInventoryEntry.present(
       'DescriptionList',
       (context) => const ComicDescriptionList(
         entries: [
-          ComicDescriptionItem('Writer', 'Ana Ruiz'),
-          ComicDescriptionItem('Pages', '24'),
+          ComicDescriptionItem(Text('Writer'), Text('Ana Ruiz')),
+          ComicDescriptionItem(Text('Pages'), Text('24')),
         ],
       ),
     ),
@@ -560,24 +571,26 @@ final RawInventory comicInventory = RawInventory(
     RawInventoryEntry.present(
       'Dialog',
       (context) => const ComicDialog(
-        title: 'Remove issue?',
-        message: 'This cannot be undone.',
+        title: Text('Remove issue?'),
+        message: Text('This cannot be undone.'),
       ),
     ),
     RawInventoryEntry.present(
       'BottomSheet',
-      (context) =>
-          const ComicBottomSheet(title: 'Details', child: Text('Issue 12')),
+      (context) => const ComicBottomSheet(
+        title: Text('Details'),
+        child: Text('Issue 12'),
+      ),
     ),
     RawInventoryEntry.present(
       'Sheet',
       (context) =>
-          const ComicSheet(title: 'Filters', child: Text('Only unread')),
+          const ComicSheet(title: Text('Filters'), child: Text('Only unread')),
     ),
     RawInventoryEntry.present(
       'ActionSheet',
       (context) => const ComicActionSheet<String>(
-        title: 'Issue 12',
+        title: Text('Issue 12'),
         actions: [ComicSheetAction('Share', value: 'share')],
         onSelected: _take,
       ),
@@ -586,7 +599,7 @@ final RawInventory comicInventory = RawInventory(
       'Popover',
       (context) => ComicPopover(
         anchorBuilder: (context, anchor) =>
-            ComicButton('Filter', onPressed: anchor.toggle),
+            ComicButton(onPressed: anchor.toggle, child: const Text('Filter')),
         builder: (context, close) => const Text('Only unread'),
       ),
     ),
@@ -610,11 +623,11 @@ final RawInventory comicInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'SnackBar',
-      (context) => const ComicSnackBar('Saved to your collection'),
+      (context) => const ComicSnackBar(Text('Saved to your collection')),
     ),
     RawInventoryEntry.present(
       'Banner',
-      (context) => const ComicBanner('Your issue ships Friday'),
+      (context) => const ComicBanner(Text('Your issue ships Friday')),
     ),
     // Feedback
     RawInventoryEntry.present(
@@ -637,11 +650,11 @@ final RawInventory comicInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'StatusView',
-      (context) => const ComicStatusView.empty(title: 'Nothing here yet'),
+      (context) => const ComicStatusView.empty(title: Text('Nothing here yet')),
     ),
     RawInventoryEntry.present(
       'Meter',
-      (context) => const ComicMeter(label: 'Pages read', value: .6),
+      (context) => const ComicMeter(label: Text('Pages read'), value: .6),
     ),
     // Charts
     RawInventoryEntry.present(

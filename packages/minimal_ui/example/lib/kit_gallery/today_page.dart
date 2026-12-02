@@ -3,7 +3,6 @@
 /// the sheet is the real one), and for the example's Habits app.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -96,11 +95,11 @@ class _KitTodayPageState extends State<KitTodayPage> {
         leading: widget.leading,
         title: ar('Today', 'اليوم'),
         subtitle:
-            '${MinimalFormat.weekday(today, words: MinimalLocalizations.of(context))} '
-            '${MinimalFormat.dayMonth(today, words: MinimalLocalizations.of(context))}',
+            '${MinimalFormat.weekday(context, today)} '
+            '${MinimalFormat.dayMonth(context, today)}',
         actions: [
           MinimalIconButton(
-            LucideIcons.plus,
+            Icon(LucideIcons.plus),
             semanticLabel: ar('New habit', 'عادة جديدة'),
             variant: MinimalIconButtonVariant.primary,
             onPressed: widget.onNew ?? () {},
@@ -130,12 +129,12 @@ class _KitTodayPageState extends State<KitTodayPage> {
               children: [
                 for (final view in _View.values)
                   MinimalFilter(
-                    switch (view) {
+                    Text(switch (view) {
                       _View.all => ar('All', 'الكل'),
                       _View.open => ar('Open', 'مفتوحة'),
                       _View.done => ar('Done', 'منجزة'),
                       _View.paused => ar('Paused', 'متوقفة'),
-                    },
+                    }),
                     count: _count(view),
                     selected: view == _view,
                     onPressed: () => setState(() => _view = view),
@@ -146,15 +145,17 @@ class _KitTodayPageState extends State<KitTodayPage> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s48),
               child: MinimalEmptyState(
-                icon: LucideIcons.listChecks,
-                title: ar('No habits yet', 'لا عادات بعد'),
-                body: ar(
-                  'Start with one small thing you want to do every day.',
-                  'ابدأ بشيء صغير تريد فعله كل يوم.',
+                icon: Icon(LucideIcons.listChecks),
+                title: Text(ar('No habits yet', 'لا عادات بعد')),
+                body: Text(
+                  ar(
+                    'Start with one small thing you want to do every day.',
+                    'ابدأ بشيء صغير تريد فعله كل يوم.',
+                  ),
                 ),
                 actionLabel: widget.onNew == null
                     ? null
-                    : ar('New habit', 'عادة جديدة'),
+                    : Text(ar('New habit', 'عادة جديدة')),
                 onAction: widget.onNew,
               ),
             )
@@ -162,8 +163,8 @@ class _KitTodayPageState extends State<KitTodayPage> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s48),
               child: MinimalEmptyState(
-                icon: LucideIcons.listFilter,
-                title: switch (_view) {
+                icon: Icon(LucideIcons.listFilter),
+                title: Text(switch (_view) {
                   _View.open => ar('No open habits', 'لا عادات مفتوحة'),
                   _View.done => ar(
                     'No habits kept yet',
@@ -171,13 +172,19 @@ class _KitTodayPageState extends State<KitTodayPage> {
                   ),
                   _View.paused => ar('No paused habits', 'لا عادات متوقفة'),
                   _View.all => ar('No habits yet', 'لا عادات بعد'),
-                },
-                actionLabel: ar('Show all', 'عرض الكل'),
+                }),
+                actionLabel: Text(ar('Show all', 'عرض الكل')),
                 onAction: () => setState(() => _view = _View.all),
               ),
             ),
           for (final (group, rows) in shown) ...[
-            MinimalSectionHeader(group, count: _groupCount(group)),
+            MinimalSectionHeader(
+              group,
+              count: switch (_groupCount(group)) {
+                final count? => Text(count),
+                null => null,
+              },
+            ),
             MinimalListSection(
               children: [
                 for (final habit in rows)
@@ -208,7 +215,7 @@ class _KitTodayPageState extends State<KitTodayPage> {
     showMinimalSnackBar(
       context,
       ar('${habit.name} resumed', 'استُؤنفت «${habit.name}»'),
-      icon: LucideIcons.play,
+      icon: Icon(LucideIcons.play),
       actionLabel: ar('Undo', 'تراجع'),
       onAction: undo,
     );
@@ -252,12 +259,14 @@ class _HabitRow extends StatelessWidget {
         i == kitTodayIndex ? done : kept,
     ];
     return MinimalListTile(
-      title: habit.name,
-      subtitle: habit.paused
-          ? ar('Paused', 'متوقفة')
-          : streak == 0
-          ? ar('Starts today', 'تبدأ اليوم')
-          : ar('$streak-day streak', 'سلسلة ${kitDays(streak)}'),
+      title: Text(habit.name),
+      subtitle: Text(
+        habit.paused
+            ? ar('Paused', 'متوقفة')
+            : streak == 0
+            ? ar('Starts today', 'تبدأ اليوم')
+            : ar('$streak-day streak', 'سلسلة ${kitDays(streak)}'),
+      ),
       muted: status != MinimalTaskStatus.todo,
       selected: selected,
       onTap: onOpen,

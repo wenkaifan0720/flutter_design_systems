@@ -3,7 +3,6 @@
 // sidebar had stretched it across its width, so a square mark became a long
 // bar with a small glyph in it.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -29,16 +28,22 @@ void main() {
                   textDirection: direction,
                   child: ClayScaffold(
                     destinations: const [
-                      ClayDestination(icon: IconData(0xe000), label: 'Books'),
                       ClayDestination(
-                        icon: IconData(0xe001),
-                        label: 'Settings',
+                        icon: Icon(IconData(0xe000)),
+                        label: Text('Books'),
+                      ),
+                      ClayDestination(
+                        icon: Icon(IconData(0xe001)),
+                        label: Text('Settings'),
                       ),
                     ],
                     onDestinationSelected: (_) {},
                     brand: const SizedBox.square(key: mark, dimension: 40),
                     action: withAction
-                        ? ClayButton.filled('New', onPressed: () {})
+                        ? ClayButton.filled(
+                            onPressed: () {},
+                            child: const Text('New'),
+                          )
                         : null,
                     body: const ClayScreen(body: SizedBox()),
                   ),

@@ -4,7 +4,6 @@
 /// level by level with the current file selected.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import '../kit.dart';
@@ -59,13 +58,13 @@ List<Fluent2AccordionItem> _items({bool glyphs = false}) => [
   Fluent2AccordionItem(
     value: 'agenda',
     title: 'Agenda',
-    icon: glyphs ? Fluent2Icons.textBulletListLtr : null,
+    icon: glyphs ? const Fluent2Icon(Fluent2Icons.textBulletListLtr) : null,
     child: const _Words('Roadmap review, then questions from the team.'),
   ),
   Fluent2AccordionItem(
     value: 'people',
     title: 'Attendees',
-    icon: glyphs ? Fluent2Icons.people : null,
+    icon: glyphs ? const Fluent2Icon(Fluent2Icons.people) : null,
     child: const _Words(
       'Ines Duarte, Kai Tanaka, Mara Okafor, Tomas Lindqvist.',
     ),
@@ -73,7 +72,7 @@ List<Fluent2AccordionItem> _items({bool glyphs = false}) => [
   Fluent2AccordionItem(
     value: 'notes',
     title: 'Notes',
-    icon: glyphs ? Fluent2Icons.note : null,
+    icon: glyphs ? const Fluent2Icon(Fluent2Icons.note) : null,
     enabled: false,
     child: const _Words('Shared after the call.'),
   ),
@@ -96,21 +95,25 @@ const List<Fluent2TreeItem<String>> _folders = [
   Fluent2TreeItem(
     'design',
     'Design',
-    icon: Fluent2Icons.folder,
-    openIcon: Fluent2Icons.folderFilled,
+    icon: Fluent2Icon(Fluent2Icons.folder),
+    openIcon: Fluent2Icon(Fluent2Icons.folderFilled),
     children: [
       Fluent2TreeItem(
         'brand',
         'Brand guidelines.pdf',
-        icon: Fluent2Icons.documentText,
+        icon: Fluent2Icon(Fluent2Icons.documentText),
       ),
       Fluent2TreeItem(
         'logos',
         'Logos',
-        icon: Fluent2Icons.folder,
-        openIcon: Fluent2Icons.folderFilled,
+        icon: Fluent2Icon(Fluent2Icons.folder),
+        openIcon: Fluent2Icon(Fluent2Icons.folderFilled),
         children: [
-          Fluent2TreeItem('mark', 'Mark.svg', icon: Fluent2Icons.image),
+          Fluent2TreeItem(
+            'mark',
+            'Mark.svg',
+            icon: Fluent2Icon(Fluent2Icons.image),
+          ),
         ],
       ),
     ],
@@ -118,14 +121,22 @@ const List<Fluent2TreeItem<String>> _folders = [
   Fluent2TreeItem(
     'planning',
     'Planning',
-    icon: Fluent2Icons.folder,
-    openIcon: Fluent2Icons.folderFilled,
+    icon: Fluent2Icon(Fluent2Icons.folder),
+    openIcon: Fluent2Icon(Fluent2Icons.folderFilled),
     aside: '3',
     children: [
-      Fluent2TreeItem('q3', 'Q3 plan.docx', icon: Fluent2Icons.document),
+      Fluent2TreeItem(
+        'q3',
+        'Q3 plan.docx',
+        icon: Fluent2Icon(Fluent2Icons.document),
+      ),
     ],
   ),
-  Fluent2TreeItem('photos', 'Offsite photos', icon: Fluent2Icons.imageMultiple),
+  Fluent2TreeItem(
+    'photos',
+    'Offsite photos',
+    icon: Fluent2Icon(Fluent2Icons.imageMultiple),
+  ),
 ];
 
 // --- Specimens --------------------------------------------------------------
@@ -160,7 +171,7 @@ Widget kitSpecimenDisclosure() => Builder(
     final t = context.fluent2Theme;
     Widget one(
       String title, {
-      IconData? icon,
+      Widget? icon,
       String? words,
       bool open = false,
       bool enabled = true,
@@ -184,13 +195,13 @@ Widget kitSpecimenDisclosure() => Builder(
       children: [
         one(
           'Sharing',
-          icon: Fluent2Icons.share,
+          icon: const Fluent2Icon(Fluent2Icons.share),
           words: 'Anyone at Northwind with the link can view.',
           open: true,
         ),
         one(
           'Retention',
-          icon: Fluent2Icons.archive,
+          icon: const Fluent2Icon(Fluent2Icons.archive),
           words: 'Kept for seven years, then deleted.',
         ),
         one('Audit log', enabled: false),

@@ -25,11 +25,17 @@ part of '../alignment.dart';
 /// galleries run, and counts as the click cursor here unless [web] is
 /// false.
 ///
+/// Each problem names the region that shows the wrong cursor: a tap region
+/// with no name of its own inside a [RawInputDecorator] is named as that
+/// region of the field (`the label of the field "Title" (a tap on it focuses
+/// the field) shows the arrow cursor in its middle`), not as the field,
+/// whose text entry may show the right one.
+///
 /// A test pumps a screen (a gallery page at 1440 wide, an app screen),
 /// then:
 ///
 /// ```dart
-/// const DesignCursorCheck(look: 'Comic')
+/// const DesignCursorCheck(look: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
@@ -48,9 +54,9 @@ class DesignCursorCheck {
   final bool web;
 
   /// Checks every control under [context] that is laid out and painted.
-  DesignAlignmentReport check(BuildContext context) {
+  DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
-    if (root == null) return DesignAlignmentReport(look, const []);
+    if (root == null) return DesignReport(look, const []);
     final viewId = View.of(context).viewId;
     final found = <String>[];
     for (final (control, inner) in _controlsWithin(root)) {
@@ -75,7 +81,7 @@ class DesignCursorCheck {
             _isWithin(region, control) &&
             _saysItActs(cursor, region, live: false)) {
           found.add(
-            '${_partName(control)} is off but shows the ${_cursorName(cursor)} '
+            '${_regionName(control)} is off but shows the ${_cursorName(cursor)} '
             'cursor, which promises a press that never comes: an off control '
             'defers to what is under it',
           );
@@ -97,13 +103,13 @@ class DesignCursorCheck {
       final shown = {for (final (_, c) in wrong) _cursorName(c)}.join(' or ');
       final where = _whereIn(rect, [for (final (at, _) in wrong) at]);
       found.add(
-        '${_partName(control)} shows the $shown cursor $where '
+        '${_regionName(control)} shows the $shown cursor $where '
         '(${wrong.length} of the $read spots where it acts): a live '
         '${kind == _CursorKind.field ? 'field shows the text cursor' : 'control shows the click cursor (or its own: grab, resize)'} '
         'over all of it',
       );
     }
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 
   // The spots a control is read at: across its box, two pixels in from its
@@ -298,6 +304,37 @@ String _partName(RenderBox control) {
     }
   }
   return own;
+}
+
+// [control]'s name in a message. A tap region that says nothing of itself
+// inside a RawInputDecorator (its label, which focuses the field; a key of
+// the look's own) is named as that region of the field, so that the field's
+// text entry, which may show the right cursor, is not taken for it.
+String _regionName(RenderBox control) {
+  final name = _partName(control);
+  if (!name.startsWith('a control')) return name;
+  final creator = control.debugCreator;
+  if (creator is! DebugCreator) return name;
+  RawInputDecorator? decorator;
+  var depth = 0;
+  creator.element.visitAncestorElements((e) {
+    if (e.widget case final RawInputDecorator found) decorator = found;
+    return decorator == null && ++depth < 48;
+  });
+  if (decorator == null) return name;
+  final label = decorator!.labelText;
+  final short = label == null || label.isEmpty
+      ? null
+      : label.length > 24
+      ? '${label.substring(0, 23)}…'
+      : label;
+  final field = short == null ? 'its field' : 'the field "$short"';
+  // ' "Title"': the words it holds, as _nameOf gives them.
+  final holding = name.substring('a control'.length);
+  if (short != null && holding == ' "$short"') {
+    return 'the label of $field (a tap on it focuses the field)';
+  }
+  return 'a tap region$holding in $field';
 }
 
 // The first thing in [path] that acts on a press: a gesture detector's

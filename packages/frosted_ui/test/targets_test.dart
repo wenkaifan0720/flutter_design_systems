@@ -1,5 +1,5 @@
 // Frosted's small controls stand in their touch targets, as Material pads
-// its own (ui_core's TapTargetPadding): a 40 bell, a 24 check and a 44 × 26
+// its own (ui_core's RawTapTargetPadding): a 40 bell, a 24 check and a 44 × 26
 // switch each lay out at the finger's floor (40; the switch's track is wider,
 // 44), the face at its own size in the middle, so the box a screen reader outlines, the area a tap reaches and
 // the layout are one; a press in the margin reaches the control, and
@@ -48,7 +48,7 @@ void main() {
       ),
     );
     expect(t.takeException(), isNull);
-    final target = Size.square(FrostedBreakpoints.targets.touch.height);
+    final target = Size.square(FrostedThemeData.defaultTapTargets.touch.height);
     expect(t.getSize(find.byType(FrostedBell)), target);
     expect(t.getSize(find.byType(FrostedCheckbox)), target);
     // The track is wider than the floor: it keeps its 44.
@@ -103,7 +103,7 @@ void main() {
     expect(t.takeException(), isNull);
     final entry = t.getSemantics(find.byType(EditableText));
     expect(entry.getSemanticsData().label, 'Tags');
-    expect(entry.rect.height, FrostedBreakpoints.targets.touch.height);
+    expect(entry.rect.height, FrostedThemeData.defaultTapTargets.touch.height);
     await expectLater(t, meetsGuideline(touchFloorGuideline));
     semantics.dispose();
   });

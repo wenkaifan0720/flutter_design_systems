@@ -8,14 +8,21 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../chrome_metrics.dart';
 import '../../format.dart';
-import '../../internal/corners.dart';
-import '../../internal/state_face.dart';
+import '../../parts/corners.dart';
+import '../../parts/state_face.dart';
+import '../../localizations.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../icon-button/icon_button.dart';
 import '../money/money.dart';
 import '../pressable/pressable.dart';
 import '../sheet.dart';
+
+import '../../parts/end_glyph.dart';
+import '../../parts/rules.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
+import '../../parts/face.dart';
 
 /// What a [LedgerDatePicker] sets: the day, the time of day, or both.
 enum LedgerDatePickerMode {
@@ -76,7 +83,7 @@ class LedgerDatePicker extends StatefulWidget {
   const LedgerDatePicker({
     required this.value,
     required this.onChanged,
-    this.labelText = 'Date',
+    this.labelText,
     this.mode = LedgerDatePickerMode.date,
     this.presentation = LedgerDatePickerPresentation.compact,
     this.firstDate,
@@ -84,6 +91,7 @@ class LedgerDatePicker extends StatefulWidget {
     this.currentDate,
     this.use24hFormat = false,
     this.onClear,
+    this.style,
     super.key,
   });
 
@@ -105,8 +113,10 @@ class LedgerDatePicker extends StatefulWidget {
   final VoidCallback? onClear;
 
   /// What the picker is of: the compact line's words, its pills' and its
-  /// wheels' spoken names and its sheet's title.
-  final String labelText;
+  /// wheels' spoken names and its sheet's title. A compact line's pills say
+  /// it, so the words drawn before them are silent and it is heard once.
+  /// Null says `LedgerLocalizations.date` ("Date" in English).
+  final String? labelText;
 
   /// Whether it sets the day, the time or both.
   final LedgerDatePickerMode mode;
@@ -127,6 +137,13 @@ class LedgerDatePicker extends StatefulWidget {
   /// where the reader's language reads one (German's 21:05).
   final bool use24hFormat;
 
+  /// Its look, over `components.calendar`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -135,7 +152,7 @@ class LedgerDatePicker extends StatefulWidget {
       ..add(
         ObjectFlagProperty<ValueChanged<DateTime>>.has('onChanged', onChanged),
       )
-      ..add(StringProperty('labelText', labelText))
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(EnumProperty<LedgerDatePickerMode>('mode', mode))
       ..add(
         EnumProperty<LedgerDatePickerPresentation>(
@@ -168,6 +185,9 @@ class LedgerDatePicker extends StatefulWidget {
         ),
       )
       ..add(ObjectFlagProperty<VoidCallback>.has('onClear', onClear));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -210,13 +230,14 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
     final onClear = widget.onClear;
     final picked = await LedgerSheet.show<DateTime>(
       context,
-      title: widget.labelText,
+      title: (widget.labelText ?? LedgerLocalizations.of(context).date),
       builder: (sheetContext) => [
         ValueListenableBuilder<DateTime?>(
           valueListenable: draft,
           builder: (context, value, _) => LedgerDatePicker(
             value: value,
-            labelText: widget.labelText,
+            labelText:
+                (widget.labelText ?? LedgerLocalizations.of(context).date),
             mode: part,
             presentation: part == LedgerDatePickerMode.date
                 ? LedgerDatePickerPresentation.inline
@@ -232,7 +253,7 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
       foot: (sheetContext) => [
         if (onClear != null && widget.value != null)
           LedgerButton(
-            RawWidgetsLocalizations.of(sheetContext).clearButtonTooltip,
+            Text(RawWidgetsLocalizations.of(sheetContext).clearButtonTooltip),
             expand: true,
             onPressed: () {
               Navigator.of(sheetContext).pop();
@@ -240,7 +261,7 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
             },
           ),
         LedgerButton.filled(
-          RawWidgetsLocalizations.of(sheetContext).doneButtonLabel,
+          Text(RawWidgetsLocalizations.of(sheetContext).doneButtonLabel),
           expand: true,
           onPressed: () => Navigator.of(sheetContext).pop(draft.value),
         ),
@@ -262,6 +283,7 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
         children: [
           if (_hasDate)
             _Calendar(
+              style: widget.style,
               value: _shown,
               chosen: widget.value != null,
               today: widget.currentDate,
@@ -327,7 +349,11 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
       opacity: live ? 1 : LedgerChromeMetrics.disabledOpacity,
       child: Semantics(
         container: true,
-        label: widget.labelText,
+        // A compact line's pills each say the label; the inline calendar and
+        // the wheels are named here.
+        label: widget.presentation == LedgerDatePickerPresentation.compact
+            ? null
+            : (widget.labelText ?? LedgerLocalizations.of(context).date),
         child: measured
             ? Align(
                 alignment: AlignmentDirectional.topStart,
@@ -355,7 +381,12 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
       padding: const EdgeInsets.symmetric(vertical: _lineGap),
       child: LedgerLeaderLine(
         centred: true,
-        start: Text(widget.labelText, style: t.rowTitle.colored(t.textPrimary)),
+        start: ExcludeSemantics(
+          child: Text(
+            (widget.labelText ?? LedgerLocalizations.of(context).date),
+            style: t.rowTitle.colored(t.textPrimary),
+          ),
+        ),
         end: Wrap(
           alignment: WrapAlignment.end,
           spacing: _gap / 2,
@@ -365,8 +396,10 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
             // one pill asks for it.
             if (v == null)
               _Pill(
+                style: widget.style,
                 _hasDate ? dates.ask : '--:--',
-                label: widget.labelText,
+                label:
+                    (widget.labelText ?? LedgerLocalizations.of(context).date),
                 unset: true,
                 onTap: live
                     ? () => _raise(
@@ -379,14 +412,20 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
             else ...[
               if (_hasDate)
                 _Pill(
+                  style: widget.style,
                   dates.day(v),
-                  label: widget.labelText,
+                  label:
+                      (widget.labelText ??
+                      LedgerLocalizations.of(context).date),
                   onTap: live ? () => _raise(LedgerDatePickerMode.date) : null,
                 ),
               if (_hasTime)
                 _Pill(
+                  style: widget.style,
                   dates.clock(v, use24h: widget.use24hFormat),
-                  label: widget.labelText,
+                  label:
+                      (widget.labelText ??
+                      LedgerLocalizations.of(context).date),
                   onTap: live ? () => _raise(LedgerDatePickerMode.time) : null,
                 ),
             ],
@@ -405,38 +444,35 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
 bool _same(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
 
-/// The picker's days, months, clock and figures in the reader's language. In
-/// English, as Ledger writes them ([LedgerFormat]: "Nov 20, 2026", "Friday,
-/// November 20, 2026", "MO", "9:05 PM"); in another, from ui_core's
-/// [RawWidgetsLocalizations]: its month and day with its year (the year first
-/// where the language marks it, "2026年11月20日"), its full date, its weekday
-/// letters, its clock and its digits.
+/// The picker's days, months, clock and figures in the reader's language, as
+/// [LedgerFormat] writes them from ui_core's [RawWidgetsLocalizations]: its
+/// month and day with its year ("Nov 20, 2026"; the year first where the
+/// language marks it, "2026年11月20日"), its full date, its clock and its
+/// digits. In English the weekday heads ("MO"), the figures and the wheels'
+/// names are Ledger's own.
 class _Dates {
   _Dates.of(BuildContext context)
-    : _words = RawWidgetsLocalizations.of(context),
+    : _context = context,
+      _words = RawWidgetsLocalizations.of(context),
       _english =
           (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en';
 
+  final BuildContext _context;
   final RawWidgetsLocalizations _words;
   final bool _english;
 
   /// A day with its year, as a pill prints it: "Nov 20, 2026",
   /// "٢٠ نوفمبر ٢٠٢٦", "20. Nov. 2026", "2026年11月20日".
-  String day(DateTime d) => _english
-      ? LedgerFormat.date(d, showYear: true)
-      : _words.formatMediumDate(d);
+  String day(DateTime d) => LedgerFormat.date(_context, d, showYear: true);
 
   /// What a pill with no day chosen says: "Select date".
   String get ask => _words.datePickerHelpText;
 
   /// A day in full, as a calendar's day is read: "Friday, November 20, 2026".
-  String longDay(DateTime d) =>
-      _english ? LedgerFormat.longDate(d) : _words.formatFullDate(d);
+  String longDay(DateTime d) => LedgerFormat.longDate(_context, d);
 
   /// A month and its year, a calendar's title: "November 2026".
-  String month(DateTime d) => _english
-      ? LedgerFormat.month(d, showYear: true)
-      : _words.formatMonthYear(d);
+  String month(DateTime d) => LedgerFormat.month(_context, d, showYear: true);
 
   /// A weekday's head over a calendar's column, in capitals: "MO".
   String weekdayHead(int weekday) => _english
@@ -444,24 +480,13 @@ class _Dates {
       : _words.formatShortWeekday(weekday).toUpperCase();
 
   /// A day on a wheel: "Fri, Nov 20", with its year "Fri, Nov 20, 2026".
-  String wheelDay(DateTime d, {required bool year}) {
-    if (_english) {
-      return LedgerFormat.date(d, showWeekday: true, showYear: year);
-    }
-    final weekday = _words.formatShortWeekday(d.weekday);
-    final date = year ? day(d) : _words.formatShortMonthDay(d);
-    return '$weekday${_words.listSeparator}$date';
-  }
+  String wheelDay(DateTime d, {required bool year}) =>
+      LedgerFormat.date(_context, d, showWeekday: true, showYear: year);
 
   /// The clock on its twelve-hour face, or on twenty-four with [use24h]:
   /// "9:05 PM", "09:30", "٠٩:٣٠".
-  String clock(DateTime d, {required bool use24h}) {
-    if (_english && !use24h) return LedgerFormat.time(d);
-    return _words.formatTimeOfDay(
-      RawTimeOfDay.fromDateTime(d),
-      alwaysUse24HourFormat: use24h,
-    );
-  }
+  String clock(DateTime d, {required bool use24h}) =>
+      LedgerFormat.time(_context, d, alwaysUse24HourFormat: use24h);
 
   /// Whether the clock stands on its twenty-four-hour face: when [use24h]
   /// asks, or where the language's own clock is one.
@@ -515,11 +540,15 @@ class _Pill extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.unset = false,
+    this.style,
   });
 
   final String text;
   final String label;
   final VoidCallback? onTap;
+
+  // The picker's style, over `components.calendar`.
+  final LedgerStyle? style;
 
   /// Whether it asks for a value none has chosen: its words in the second
   /// ink.
@@ -528,19 +557,29 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    return TapTargetPadding(
+    final so = LedgerStyleOf(
+      [style, t.components.calendar],
+      {if (onTap == null) WidgetState.disabled},
+    );
+    final corners = ledgerRadius(t, so, RawCorner.full);
+    return RawTapTargetPadding(
+      minSize: so.tapTargetSize,
       child: LedgerPressable(
         onTap: onTap,
         semanticLabel: label,
         value: text,
-        borderRadius: ledgerStep(t, RawCorner.full),
+        borderRadius: corners,
         child: Container(
-          constraints: const BoxConstraints(minHeight: _height),
-          padding: const EdgeInsets.symmetric(horizontal: _pad),
-          decoration: BoxDecoration(
-            color: t.surface,
-            borderRadius: ledgerStep(t, RawCorner.full),
-            border: Border.all(color: t.border),
+          constraints: so.sized(const BoxConstraints(minHeight: _height)),
+          padding:
+              so.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(horizontal: _pad),
+          decoration: so.paper(
+            BoxDecoration(
+              color: t.surface,
+              borderRadius: corners,
+              border: Border.all(color: t.border),
+            ),
           ),
           child: Center(
             widthFactor: 1,
@@ -548,9 +587,10 @@ class _Pill extends StatelessWidget {
             child: Text(
               text,
               textAlign: TextAlign.center,
-              style: t.pill
-                  .sized(_words)
-                  .colored(unset ? t.textSecondary : t.textPrimary),
+              style: so.words(
+                t.pill.sized(_words),
+                so.foreground ?? (unset ? t.textSecondary : t.textPrimary),
+              ),
             ),
           ),
         ),
@@ -573,6 +613,7 @@ class _Calendar extends StatefulWidget {
     required this.first,
     required this.last,
     required this.onPick,
+    this.style,
   });
 
   final DateTime value;
@@ -583,6 +624,9 @@ class _Calendar extends StatefulWidget {
   final DateTime? first;
   final DateTime? last;
   final ValueChanged<DateTime> onPick;
+
+  // The picker's style, over `components.calendar`: each day's mark.
+  final LedgerStyle? style;
 
   @override
   State<_Calendar> createState() => _CalendarState();
@@ -643,7 +687,10 @@ class _CalendarState extends State<_Calendar> {
               ),
             ),
             LedgerIconButton.outlined(
-              LucideIcons.chevronLeft,
+              const LedgerRoleGlyph(
+                RawGlyph.chevronStart,
+                LucideIcons.chevronLeft,
+              ),
               semanticLabel: RawWidgetsLocalizations.of(context)
                   .previousMonthTooltip,
               size: LedgerIconButtonSize.small,
@@ -652,7 +699,10 @@ class _CalendarState extends State<_Calendar> {
               onPressed: canBack ? () => _step(-1) : null,
             ),
             LedgerIconButton.outlined(
-              LucideIcons.chevronRight,
+              const LedgerRoleGlyph(
+                RawGlyph.chevronEnd,
+                LucideIcons.chevronRight,
+              ),
               semanticLabel: RawWidgetsLocalizations.of(context)
                   .nextMonthTooltip,
               size: LedgerIconButtonSize.small,
@@ -694,17 +744,7 @@ class _CalendarState extends State<_Calendar> {
             ],
           ),
         const SizedBox(height: _ruleTop),
-        ExcludeSemantics(
-          child: Container(
-            height: LedgerChromeMetrics.doubleRule,
-            decoration: BoxDecoration(
-              border: Border(
-                top: BorderSide(color: t.headRule),
-                bottom: BorderSide(color: t.headRule),
-              ),
-            ),
-          ),
-        ),
+        ledgerTotalRule(t),
       ],
     );
   }
@@ -718,42 +758,58 @@ class _CalendarState extends State<_Calendar> {
     final open = _inRange(d);
     return LayoutBuilder(
       builder: (context, box) {
-        final mark = LedgerChromeMetrics.calendarDayDiameter(
-          box.maxWidth,
-          MediaQuery.textScalerOf(context).scale(t.amount.fontSize!),
+        final so = LedgerStyleOf(
+          [widget.style, t.components.calendar],
+          {if (chosen) WidgetState.selected, if (!open) WidgetState.disabled},
+        );
+        final box0 = so.sized(
+          BoxConstraints.tight(
+            Size.square(
+              LedgerChromeMetrics.calendarDayDiameter(
+                box.maxWidth,
+                MediaQuery.textScalerOf(context).scale(t.amount.fontSize!),
+              ),
+            ),
+          ),
+        );
+        final mark = box0.minWidth;
+        final face = so.dress(
+          LedgerFaceStyle(
+            ink: chosen
+                ? t.textInverse
+                : open
+                ? t.textPrimary
+                : t.textFaint,
+            ground: BoxDecoration(
+              shape: BoxShape.circle,
+              color: chosen ? t.surfaceInverse : null,
+              border: ringed && !chosen
+                  ? Border.all(color: t.textPrimary, width: _ring)
+                  : null,
+            ),
+          ),
         );
         return SizedBox(
-          height: math.max(floor, mark + 4),
+          height: math.max(floor, box0.minHeight + 4),
           child: Center(
-            child: TapTargetPadding(
+            child: RawTapTargetPadding(
+              minSize: so.tapTargetSize,
               child: LedgerPressable(
                 onTap: open ? () => widget.onPick(d) : null,
                 semanticLabel: dates.longDay(d),
                 selected: chosen,
-                borderRadius: BorderRadius.circular(mark / 2),
+                borderRadius:
+                    face.ground.borderRadius ?? BorderRadius.circular(mark / 2),
                 child: Container(
-                  width: mark,
-                  height: mark,
+                  constraints: box0,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: chosen ? t.surfaceInverse : null,
-                    border: ringed && !chosen
-                        ? Border.all(color: t.textPrimary, width: _ring)
-                        : null,
-                  ),
+                  decoration: face.ground,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
                       dates.figure(n),
                       maxLines: 1,
-                      style: t.amount.colored(
-                        chosen
-                            ? t.textInverse
-                            : open
-                            ? t.textPrimary
-                            : t.textFaint,
-                      ),
+                      style: so.words(t.amount, face.ink),
                     ),
                   ),
                 ),

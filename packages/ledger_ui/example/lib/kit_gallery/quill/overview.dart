@@ -3,7 +3,6 @@
 /// its parts.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 import '../kit.dart';
@@ -38,36 +37,38 @@ class QuillOverview extends StatelessWidget {
     final record = quillReceipt(context, kitBlueFern);
     final screens = LedgerSection(
       head: LedgerHead(
-        context.say('Screens'),
-        note: context.say('Quill, built on it'),
+        Text(context.say('Screens')),
+        note: Text(context.say('Quill, built on it')),
       ),
       child: LedgerRows(
         children: [
           LedgerSettingRow(
-            title: context.say('Home'),
-            subtitle: context.say(
-              'The figure, the accounts, the last of the register',
+            title: Text(context.say('Home')),
+            subtitle: Text(
+              context.say('The figure, the accounts, the last of the register'),
             ),
             onTap: () => onOpen(QuillPage.home),
           ),
           LedgerSettingRow(
-            title: context.say('Register'),
-            subtitle: context.say(
-              'Every entry by day, filtered; each opens its receipt',
+            title: Text(context.say('Register')),
+            subtitle: Text(
+              context.say(
+                'Every entry by day, filtered; each opens its receipt',
+              ),
             ),
             onTap: () => onOpen(QuillPage.register),
           ),
           LedgerSettingRow(
-            title: context.say('New entry'),
-            subtitle: context.say(
-              'A form on the rule, checked as it is filled',
+            title: Text(context.say('New entry')),
+            subtitle: Text(
+              context.say('A form on the rule, checked as it is filled'),
             ),
             onTap: onNewEntry,
           ),
           LedgerSettingRow(
-            title: context.say('Settings'),
-            subtitle: context.say(
-              'Profile, alerts, preferences and the appearance',
+            title: Text(context.say('Settings')),
+            subtitle: Text(
+              context.say('Profile, alerts, preferences and the appearance'),
             ),
             onTap: () => onOpen(QuillPage.settings),
           ),
@@ -75,7 +76,7 @@ class QuillOverview extends StatelessWidget {
       ),
     );
     final holds = LedgerSection(
-      head: LedgerHead(context.say('In the package')),
+      head: LedgerHead(Text(context.say('In the package'))),
       child: LedgerFacts(
         columns: LedgerFactColumns.pair,
         facts: [
@@ -106,7 +107,7 @@ class QuillOverview extends StatelessWidget {
       ),
     );
     final install = LedgerSection(
-      head: LedgerHead(context.say('Add it')),
+      head: LedgerHead(Text(context.say('Add it'))),
       // Printed on the slip's side room, as a receipt's words are.
       child: LedgerSlip(
         padding: const EdgeInsets.symmetric(
@@ -138,7 +139,7 @@ class QuillOverview extends StatelessWidget {
       ),
     );
     final own = LedgerSection(
-      head: LedgerHead(context.say('Corners of its own')),
+      head: LedgerHead(Text(context.say('Corners of its own'))),
       child: LedgerSlip(
         style: _tabSlip,
         padding: const EdgeInsets.symmetric(
@@ -159,7 +160,7 @@ class QuillOverview extends StatelessWidget {
               style: t.body,
             ),
             LedgerButton(
-              context.say('Print the receipt'),
+              Text(context.say('Print the receipt')),
               style: _tabButton,
               onPressed: () {},
             ),
@@ -171,20 +172,20 @@ class QuillOverview extends StatelessWidget {
         ? null
         : LedgerSection(
             head: LedgerHead(
-              context.say('Every part'),
-              note: '${parts.length} ${context.say('pages')}',
+              Text(context.say('Every part')),
+              note: Text('${parts.length} ${context.say('pages')}'),
             ),
             child: LedgerRows(
               children: [
                 for (final part in parts)
                   LedgerSettingRow(
-                    title: part.title,
+                    title: Text(part.title),
                     onTap: () => _openPart(context, part),
                   ),
               ],
             ),
           );
-    const gap = LedgerGap(LedgerSpacing.s40);
+    const gap = SizedBox.square(dimension: LedgerSpacing.s40);
     final Widget body;
     if (wide) {
       body = Column(
@@ -225,7 +226,7 @@ class QuillOverview extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           pitch,
-          const LedgerGap(LedgerSpacing.s28),
+          const SizedBox.square(dimension: LedgerSpacing.s28),
           record,
           gap,
           screens,
@@ -241,8 +242,8 @@ class QuillOverview extends StatelessWidget {
     }
     return LedgerScreen(
       topBar: LedgerTopBar(
-        title: context.say('Ledger'),
-        meta: 'ledger_ui · Flutter',
+        title: Text(context.say('Ledger')),
+        meta: Text('ledger_ui · Flutter'),
       ),
       body: body,
     );
@@ -291,6 +292,6 @@ class QuillOverview extends StatelessWidget {
     // The part's page draws its own bar, with the way back, on this app's
     // host: what it raises covers the whole window.
     Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => part.build(brightness)));
+        .push(LedgerPageRoute<void>(builder: (_) => part.build(brightness)));
   }
 }

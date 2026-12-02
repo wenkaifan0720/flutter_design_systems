@@ -1,166 +1,432 @@
-// Folio, a reading log set in Lacquer: the look's Overview, then the Library, Notes and Settings, moved between by the
-// look's own navigation (the places at a phone's foot, the rail from 600, the side column from 1024). The Overview ends
-// in the index of every part's page. A link opens it as the looks' galleries share: `/#/<page>?theme=light&dir=rtl&text=200`,
-// where the page is a part's page by its id (`buttons`, `fields`, `choices`...) or a screen by its name (`overview`,
-// `library`, `notes`, `settings`), or a scene (`/#/scene/book`, `add`, `addError`, `delete`, `move`, `progress`); Lacquer is
-// night first, so `theme=light` is the day; `palette=jade` one of the six lacquers; `lang=ar` (or `dir=rtl`) Arabic right to
-// left, `dir=rtl&lang=en` English right to left; `text=200`
-// the words at twice the size; `frame=ribbed|chevron|pearl` the large surfaces' border and `trim=restrained|rich` the
-// small parts' (the border prototype). `?slow=8` runs every animation eight times slower; `?a11y=1` turns the semantics on
-// from the start. The index ends in the Inventory: every component the looks share, live in Lacquer or absent with its
-// reason (`/#/inventory`).
-import 'package:flutter/scheduler.dart' show timeDilation;
-import 'package:lacquer_ui/lacquer_parts.dart'
-    show LacquerInventory, RawInventory, RawInventoryGallery;
+// Shelf: a reading list in Lacquer, one file to copy as the start of an app. LacquerApp is the whole app, with no
+// Material (night, day or the device's, in Laque noire or a lacquer of the app's own); LacquerScaffold holds three
+// places; the list pushes a book's page, which asks before it removes it; the form checks its fields on Save and takes
+// a date; settings choose the appearance and the lacquer. Run the gallery of every part with
+// `flutter run -t lib/gallery.dart`.
 import 'package:lacquer_ui/lacquer_ui.dart';
-import 'package:material_ui/material_ui.dart';
-
-import 'gallery_pages.dart';
-import 'kit_gallery/folio/folio.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // The faces before the first frame: on the web the words never flash in a fallback face.
+  // Marcellus and Jost before the first frame, so no word shows in a fallback face.
   await lacquerLoadFonts();
-  final hash = Uri.base.fragment.startsWith('/')
-      ? Uri.parse(Uri.base.fragment)
-      : null;
-  final query = {...Uri.base.queryParameters, ...?hash?.queryParameters};
-  final segments =
-      hash?.pathSegments.where((s) => s.isNotEmpty).toList() ??
-      const <String>[];
-  final (place, scene, part) = switch (segments) {
-    ['scene', final name, ...] => (
-      null,
-      FolioScene.values.where((s) => s.name == name).firstOrNull,
-      null,
+  runApp(const ShelfApp());
+}
+
+/// A lacquer of the app's own, beside Laque noire: its first swatch the page's lacquer, its second the brass, its
+/// third the red lacquer of the main action, by day and by night.
+const RawNamedPalette indigo = RawNamedPalette(
+  id: 'indigo',
+  label: 'Indigo',
+  swatches: [Color(0xFFE3E7EE), Color(0xFF7A6230), Color(0xFFA8283A)],
+  darkSwatches: [Color(0xFF0D1A3A), Color(0xFFCDAE6A), Color(0xFFC23A48)],
+);
+
+/// The lacquers Settings offers.
+const List<RawNamedPalette> shelfPalettes = [
+  LacquerThemeData.defaultPalette,
+  indigo,
+];
+
+/// Night, day, or as the device is.
+enum Appearance {
+  /// As the device is.
+  device,
+
+  /// By night.
+  night,
+
+  /// By day.
+  day,
+}
+
+/// A book on the shelf.
+@immutable
+class Book {
+  /// A book called [title], by [author], begun on [started] (null: not yet).
+  const Book(this.title, this.author, {this.started, this.finished = false});
+
+  /// Its title.
+  final String title;
+
+  /// Who wrote it.
+  final String author;
+
+  /// When reading began; null while it waits.
+  final DateTime? started;
+
+  /// Whether it has been read to the end.
+  final bool finished;
+}
+
+/// The app: its appearance, its lacquer and the shelf, above the three places.
+class ShelfApp extends StatefulWidget {
+  /// Creates the app.
+  const ShelfApp({super.key});
+
+  @override
+  State<ShelfApp> createState() => _ShelfAppState();
+}
+
+class _ShelfAppState extends State<ShelfApp> {
+  Appearance appearance = Appearance.device;
+  RawNamedPalette palette = LacquerThemeData.defaultPalette;
+  int place = 0;
+  final books = <Book>[
+    Book(
+      'Piranesi',
+      'Susanna Clarke',
+      started: DateTime(2026, 10, 2),
+      finished: true,
     ),
-    ['inventory', ...] => (null, null, 'inventory'),
-    [final id, ...] when galleryPages.any((p) => p.id == id) => (
-      null,
-      null,
-      id,
+    Book(
+      'The Left Hand of Darkness',
+      'Ursula K. Le Guin',
+      started: DateTime(2026, 11, 9),
     ),
-    [final name, ...] => (
-      FolioPlace.values.where((p) => p.name == name).firstOrNull,
-      null,
-      null,
-    ),
-    _ => (null, null, null),
-  };
-  final text = double.tryParse(query['text'] ?? '');
-  timeDilation = double.tryParse(query['slow'] ?? '') ?? 1;
-  if (query['a11y'] == '1') WidgetsBinding.instance.ensureSemantics();
-  final palette = query['palette'];
-  // Arabic unless English is asked for: `lang=ar`, or `dir=rtl` alone.
-  final lang = query['lang'] ?? (query['dir'] == 'rtl' ? 'ar' : 'en');
-  final arabic = lang == 'ar';
-  final frame = LacquerFrame.values
-      .where((f) => f.name == query['frame'])
-      .firstOrNull;
-  final trim = LacquerTrim.values
-      .where((t) => t.name == query['trim'])
-      .firstOrNull;
-  // `effects=quiet` or `effects=plain` starts from that preset; `frame=`
-  // and `trim=` then set those layers.
-  final ornament =
-      (LacquerOrnament.presets[query['effects']] ?? LacquerOrnament.full)
-          .copyWith(frame: frame, trim: trim);
-  runApp(
-    FolioApp(
-      initialPlace: place ?? FolioPlace.overview,
-      initialScene: scene,
-      initialAppearance: query['theme'] == 'light'
-          ? FolioAppearance.light
-          : FolioAppearance.dark,
-      initialDirection: arabic || query['dir'] == 'rtl'
-          ? TextDirection.rtl
-          : TextDirection.ltr,
-      initialLocale: Locale(arabic ? 'ar' : 'en'),
-      // Flutter's words from material_ui (no flutter_localizations), ui_core's
-      // in the same language.
-      localizationsDelegates: const [
-        ...GlobalMaterialLocalizations.delegates,
-        RawWidgetsLocalizations.delegate,
+    const Book('Middlemarch', 'George Eliot'),
+  ];
+
+  @override
+  Widget build(BuildContext context) => LacquerApp(
+    title: 'Shelf',
+    debugShowCheckedModeBanner: false,
+    // The theme by night and by day in the lacquer chosen, Lacquer's page change, the toasts and ui_core's words.
+    palette: palette,
+    brightness: switch (appearance) {
+      Appearance.device => null,
+      Appearance.night => Brightness.dark,
+      Appearance.day => Brightness.light,
+    },
+    // ui_core's 30 languages: a device in one of them hears the parts' shared words (Cancel, Close, Today) in it, and
+    // in Arabic or Hebrew the app reads right to left.
+    supportedLocales: RawWidgetsLocalizations.supportedLocales,
+    home: LacquerScaffold.branches(
+      // The side column's name (from 1024 wide): a plain Text stands in the title's face, on the app bar's line.
+      header: const Text('Shelf'),
+      destinations: const [
+        LacquerDestination(
+          icon: Icon(LucideIcons.bookOpen),
+          label: Text('Books'),
+        ),
+        LacquerDestination(icon: Icon(LucideIcons.plus), label: Text('Add')),
+        LacquerDestination(
+          icon: Icon(LucideIcons.settings),
+          label: Text('Settings'),
+        ),
       ],
-      initialPalette: LacquerThemeData.presets.contains(palette)
-          ? palette!
-          : LacquerThemeData.presets.first,
-      initialOrnament: ornament,
-      // `text=200` is a percentage, `text=2` a factor.
-      textScale: text == null ? null : (text > 5 ? text / 100 : text),
-      parts: [
-        for (final page in galleryPages) (title: page.title, build: page.build),
-        (title: 'Inventory', build: (_) => const _InventoryPage()),
+      selectedIndex: place,
+      onDestinationSelected: (index) => setState(() => place = index),
+      branches: [
+        (context) => BooksPage(
+          books: books,
+          onRemove: (book) => setState(() => books.remove(book)),
+        ),
+        (context) =>
+            AddBookPage(onAdd: (book) => setState(() => books.add(book))),
+        (context) => SettingsPage(
+          appearance: appearance,
+          palette: palette,
+          onAppearance: (next) => setState(() => appearance = next),
+          onPalette: (next) => setState(() => palette = next),
+        ),
       ],
-      initialPart: part == 'inventory'
-          ? galleryPages.length
-          : switch (galleryPages.indexWhere((p) => p.id == part)) {
-              -1 => null,
-              final i => i,
-            },
     ),
   );
 }
 
-// Every row of the looks' shared inventory, group by group: Lacquer's live
-// part under its name, or the reason Lacquer leaves it out.
-class _InventoryPage extends StatelessWidget {
-  const _InventoryPage();
+/// The shelf: a row a book, each opening its page.
+class BooksPage extends StatelessWidget {
+  /// The shelf of [books]; [onRemove] takes one off.
+  const BooksPage({super.key, required this.books, required this.onRemove});
+
+  /// The books, in order.
+  final List<Book> books;
+
+  /// Takes a book off the shelf.
+  final ValueChanged<Book> onRemove;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = LacquerTheme.of(context);
-    final route = ModalRoute.of(context);
-    return LacquerScreen(
-      scroll: false,
-      topBar: LacquerAppBar(
-        title: 'Inventory',
-        onBack: route?.canPop ?? false
-            ? () => Navigator.of(context).maybePop()
-            : null,
-      ),
-      body: RawInventoryGallery(
-        inventory: LacquerInventory.registry,
-        padding: const EdgeInsets.symmetric(vertical: LacquerSpacing.regular),
-        groupBuilder: (context, group, present, total) => Padding(
-          padding: const EdgeInsets.only(top: LacquerSpacing.large),
-          child: LacquerSectionHeader(
-            group,
-            trailing: Text(
-              '$present of $total',
-              style: theme.textTheme.secondary,
-            ),
-          ),
-        ),
-        rowBuilder: (context, row, entry, specimen) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: LacquerSpacing.regular),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => LacquerScreen(
+    topBar: const LacquerAppBar(title: Text('Books')),
+    body: books.isEmpty
+        ? const LacquerStatusView(
+            status: LacquerStatus.empty,
+            title: Text('No books yet'),
+            message: Text('The books you add stand here.'),
+          )
+        : LacquerListGroup(
             children: [
-              Text(
-                row.name,
-                style: theme.textTheme.label.copyWith(
-                  color: theme.colors.inkMuted,
-                ),
-              ),
-              const SizedBox(height: LacquerSpacing.small),
-              if (specimen != null)
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: specimen,
-                )
-              else
-                Text(
-                  entry?.absentReason == null
-                      ? 'Missing'
-                      : RawInventory.absentLabel(entry!.absentReason!),
-                  style: theme.textTheme.secondary,
+              for (final book in books)
+                LacquerListTile(
+                  title: Text(book.title),
+                  subtitle: Text(book.author),
+                  below: StatusTag(book),
+                  onTap: () => Navigator.of(context).push(
+                    LacquerPageRoute<void>(
+                      builder: (context) =>
+                          BookPage(book: book, onRemove: onRemove),
+                    ),
+                  ),
                 ),
             ],
           ),
-        ),
+  );
+}
+
+/// One book's page, pushed over the shelf: the way back is in its bar.
+class BookPage extends StatelessWidget {
+  /// The page of [book]; [onRemove] takes it off the shelf.
+  const BookPage({super.key, required this.book, required this.onRemove});
+
+  /// The book shown.
+  final Book book;
+
+  /// Takes the book off the shelf.
+  final ValueChanged<Book> onRemove;
+
+  Future<void> _remove(BuildContext context) async {
+    // A dialog pops with the answer: true to remove, false or null (dismissed) to keep.
+    final remove = await showLacquerDialog<bool>(
+      context: context,
+      builder: (context) => LacquerDialog(
+        title: Text('Remove ${book.title}?'),
+        content: const Text('It leaves your shelf. You can add it again.'),
+        actions: [
+          LacquerButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Keep'),
+          ),
+          LacquerButton.primary(
+            isDestructiveAction: true,
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+    if (remove != true || !context.mounted) return;
+    onRemove(book);
+    Navigator.of(context).pop();
+    showLacquerToast(context, 'Removed ${book.title}');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final started = book.started;
+    return LacquerScreen(
+      // A page of words reads in a column, not across a desk.
+      maxWidth: 640,
+      topBar: LacquerAppBar(
+        title: Text(book.title),
+        onBack: () => Navigator.of(context).maybePop(),
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: LacquerSpacing.large,
+        children: [
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: StatusTag(book),
+          ),
+          LacquerDescriptionList(
+            entries: [
+              LacquerDescription(Text('Author'), Text(book.author)),
+              LacquerDescription(
+                Text('Started'),
+                // The day as the date field writes it, in the app's language.
+                Text(
+                  started == null
+                      ? 'Not yet'
+                      : RawWidgetsLocalizations.of(context)
+                            .formatMediumDate(started),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      footer: LacquerButton(
+        icon: const Icon(LucideIcons.trash2),
+        isDestructiveAction: true,
+        onPressed: () => _remove(context),
+        child: const Text('Remove from the shelf'),
       ),
     );
   }
+}
+
+/// A form for a new book: its fields checked on Save, the first wrong one focused; a saved book clears it for the next.
+class AddBookPage extends StatefulWidget {
+  /// The form; [onAdd] takes the new book.
+  const AddBookPage({super.key, required this.onAdd});
+
+  /// Takes the new book.
+  final ValueChanged<Book> onAdd;
+
+  @override
+  State<AddBookPage> createState() => _AddBookPageState();
+}
+
+class _AddBookPageState extends State<AddBookPage> {
+  // The form's key reaches its state from the button; under a Builder, RawForm.of(context) does the same.
+  final form = GlobalKey<RawFormState>();
+  final title = TextEditingController(), author = TextEditingController();
+  DateTime? started;
+  bool finished = false;
+
+  @override
+  void dispose() {
+    title.dispose();
+    author.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => LacquerScreen(
+    // A form on a desk reads about a line of text wide.
+    maxWidth: 640,
+    topBar: const LacquerAppBar(title: Text('Add a book')),
+    body: RawForm(
+      key: form,
+      // Called by submit() once every field is valid; otherwise the first wrong one takes the focus.
+      onSubmitted: () {
+        widget.onAdd(
+          Book(
+            title.text.trim(),
+            author.text.trim(),
+            started: started,
+            finished: finished,
+          ),
+        );
+        showLacquerToast(context, 'Added ${title.text.trim()}');
+        form.currentState!.reset();
+        title.clear();
+        author.clear();
+        setState(() {
+          started = null;
+          finished = false;
+        });
+      },
+      // Fields down a form keep one rhythm: LacquerSpacing.large between them.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: LacquerSpacing.large,
+        children: [
+          LacquerTextField(
+            labelText: 'Title',
+            controller: title,
+            textInputAction: TextInputAction.next,
+            validator: (value) =>
+                (value ?? '').trim().isEmpty ? 'Give the book a title.' : null,
+          ),
+          LacquerTextField(
+            labelText: 'Author',
+            controller: author,
+            validator: (value) =>
+                (value ?? '').trim().isEmpty ? 'Say who wrote it.' : null,
+          ),
+          LacquerDatePicker(
+            labelText: 'Started on',
+            hintText: 'Not yet',
+            value: started,
+            firstDate: DateTime(1900),
+            lastDate: DateTime.now(),
+            onChanged: (day) => setState(() => started = day),
+          ),
+          // On the form's edge, as the labels above it are; in a list group it keeps a row's inset.
+          LacquerSwitchListTile(
+            title: const Text('Finished'),
+            subtitle: const Text('Read to the end'),
+            contentPadding: EdgeInsets.zero,
+            value: finished,
+            onChanged: (value) => setState(() => finished = value),
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: LacquerButton.primary(
+              onPressed: () => form.currentState!.submit(),
+              child: const Text('Save'),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Settings: the appearance (the device's, day or night) and the lacquer, Laque noire or the app's own.
+class SettingsPage extends StatelessWidget {
+  /// The settings as they stand, and what changes them.
+  const SettingsPage({
+    super.key,
+    required this.appearance,
+    required this.palette,
+    required this.onAppearance,
+    required this.onPalette,
+  });
+
+  /// The appearance chosen.
+  final Appearance appearance;
+
+  /// The lacquer chosen.
+  final RawNamedPalette palette;
+
+  /// Chooses an appearance.
+  final ValueChanged<Appearance> onAppearance;
+
+  /// Chooses a lacquer.
+  final ValueChanged<RawNamedPalette> onPalette;
+
+  @override
+  Widget build(BuildContext context) {
+    return LacquerScreen(
+      maxWidth: 640,
+      topBar: const LacquerAppBar(title: Text('Settings')),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const LacquerSectionHeader(Text('Appearance')),
+          LacquerSegmentedButton<Appearance>(
+            semanticLabel: 'Appearance',
+            expand: true,
+            segments: const [
+              LacquerSegment(value: Appearance.device, label: Text('Device')),
+              LacquerSegment(value: Appearance.night, label: Text('Night')),
+              LacquerSegment(value: Appearance.day, label: Text('Day')),
+            ],
+            value: appearance,
+            onChanged: onAppearance,
+          ),
+          const SizedBox(height: LacquerSpacing.extraLarge),
+          const LacquerSectionHeader(Text('Lacquer')),
+          // A row a lacquer: its name, and its swatch by night or by day at the row's end.
+          LacquerRadioGroup<RawNamedPalette>(
+            semanticLabel: 'Lacquer',
+            options: shelfPalettes,
+            groupValue: palette,
+            labelOf: (option) => option.label,
+            secondaryOf: (option) => LacquerPaletteSwatch(palette: option),
+            onChanged: onPalette,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Where a book stands: read, being read, or waiting.
+class StatusTag extends StatelessWidget {
+  /// The tag for [book].
+  const StatusTag(this.book, {super.key});
+
+  /// The book.
+  final Book book;
+
+  @override
+  Widget build(BuildContext context) => book.finished
+      ? const LacquerTag(Text('Read'), tone: LacquerTone.success)
+      : book.started != null
+      ? const LacquerTag(Text('Reading'), tone: LacquerTone.info)
+      : const LacquerTag(Text('To read'));
 }

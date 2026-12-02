@@ -4,7 +4,6 @@
 // would merge the two.
 import 'package:fluent2_design_ui/fluent2_design_parts.dart';
 import 'package:flutter/semantics.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'gallery_support.dart' show loadFluent2TestFonts;
@@ -16,7 +15,7 @@ const _body = 'Three meetings before noon.';
 final _pages = <String, Widget>{
   'a section header': const Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [Fluent2SectionHeader(_heading), Text(_body)],
+    children: [Fluent2SectionHeader(Text(_heading)), Text(_body)],
   ),
   'a heading of its own': Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,

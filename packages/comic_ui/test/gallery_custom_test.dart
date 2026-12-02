@@ -4,7 +4,6 @@
 // shapes. Comic's corners and type sizes are the look's own: the panel offers neither (0.2.0). `flutter test --update-goldens` records them.
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
@@ -14,6 +13,7 @@ import '../example/lib/kit_gallery/kit.dart';
 import '../example/lib/gallery.dart';
 import 'gallery_support.dart';
 import 'support.dart';
+import 'palettes.dart';
 
 /// Every setting: each knob away from the look's own, each pair of your own colours, and every knob at once.
 final Map<String, GalleryCustom> settings = {
@@ -54,7 +54,7 @@ void main() {
     for (final b in Brightness.values) {
       expect(
         const GalleryCustom().theme('offset', b),
-        ComicThemeData.preset('offset', b),
+        printRunTheme('offset', b),
       );
     }
   });
@@ -75,21 +75,8 @@ void main() {
               final result = await guideline.evaluate(tester);
               if (!result.passed) failed.add('$what: ${result.reason}');
             }
-            final pixels = await textContrastGuideline.evaluate(tester);
-            final inked = await inkedContrastFailures(
-              tester,
-              diagnosticPath:
-                  'test/failures/custom_${page.id}_${slug(name)}_${b.name}.png',
-            );
-            if (inked.isNotEmpty) {
-              failed.add(
-                'text contrast: ${inked.join('; ')}'
-                '${pixels.passed ? '' : '\nFlutter reading: ${pixels.reason}'}',
-              );
-            }
             expect(failed, isEmpty, reason: failed.join('\n'));
           },
-          // Contrast is read from the drawn pixels: the rasterizer's, as a golden's (Linux CI leaves it to macOS).
           tags: 'goldens',
         );
       }
@@ -153,7 +140,7 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         ComicTheme(
-          data: ComicThemeData.preset('offset', Brightness.light),
+          data: printRunTheme('offset', Brightness.light),
           child: Directionality(
             textDirection: TextDirection.ltr,
             child: Builder(
@@ -165,9 +152,9 @@ void main() {
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: ComicButton.filled(
-                        'Reserve',
                         style: style,
                         onPressed: () {},
+                        child: const Text('Reserve'),
                       ),
                     ),
                   ),

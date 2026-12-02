@@ -6,8 +6,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 const _places = [
-  RawNavigationDestination(label: 'Books', icon: NeumorphicGlyphs.file),
-  RawNavigationDestination(label: 'Settings', icon: NeumorphicGlyphs.settings),
+  NeumorphicDestination(
+    label: Text('Books'),
+    icon: Icon(NeumorphicGlyphs.file),
+  ),
+  NeumorphicDestination(
+    label: Text('Settings'),
+    icon: Icon(NeumorphicGlyphs.settings),
+  ),
 ];
 
 Future<GlobalKey<NavigatorState>> _pump(
@@ -32,7 +38,7 @@ Future<GlobalKey<NavigatorState>> _pump(
         branches: [
           (context) => const NeumorphicScaffold(
             maxWidth: 760,
-            topBar: NeumorphicAppBar(title: 'Books'),
+            topBar: NeumorphicAppBar(title: Text('Books')),
             body: SizedBox(
               key: ValueKey('root body'),
               width: double.infinity,
@@ -75,13 +81,16 @@ void main() {
             MaterialPageRoute<void>(
               builder: (context) => NeumorphicScaffold(
                 maxWidth: 760,
-                topBar: const NeumorphicAppBar(title: 'Detail'),
+                topBar: const NeumorphicAppBar(title: Text('Detail')),
                 body: const SizedBox(
                   key: ValueKey('body'),
                   width: double.infinity,
                   child: Text('Detail words'),
                 ),
-                footer: NeumorphicButton.filled('Save', onPressed: () {}),
+                footer: NeumorphicButton.filled(
+                  onPressed: () {},
+                  child: const Text('Save'),
+                ),
               ),
             ),
           );

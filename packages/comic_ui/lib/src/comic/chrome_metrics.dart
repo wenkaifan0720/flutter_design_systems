@@ -4,9 +4,8 @@ import 'press.dart';
 
 /// Shared measures of Comic's page and controls.
 abstract final class ComicChromeMetrics {
-  /// The least target at [context]: [ComicTapTarget.targetOf].
-  static double targetOf(BuildContext context) =>
-      ComicTapTarget.targetOf(context);
+  /// The least target at [context]: [comicTargetOf].
+  static double targetOf(BuildContext context) => comicTargetOf(context);
 
   /// Single-line editor height.
   static const double field = 48;

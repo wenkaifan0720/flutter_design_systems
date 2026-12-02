@@ -4,8 +4,6 @@
 /// `package:neumorphism_ui/neumorphism_ui.dart` does not need this library; the look's own chrome, example and tests import it
 /// beside that one.
 ///
-/// Outside semver: this library may change in any version, a patch included; the CHANGELOG says how to move.
-///
 /// {@canonicalFor host}
 /// {@canonicalFor host.NeumorphicChromeScope}
 /// {@canonicalFor host.NeumorphicPage}
@@ -13,13 +11,9 @@
 /// {@canonicalFor host.NeumorphicPreview}
 /// {@canonicalFor host.NeumorphicSheetPage}
 /// {@canonicalFor host.NeumorphicShellAction}
-/// {@canonicalFor inventory}
-/// {@canonicalFor inventory.NeumorphicInventoryGallery}
-/// {@canonicalFor inventory.neumorphicInventory}
-/// {@canonicalFor inventory.neumorphicInventoryHeights}
+/// {@canonicalFor host.NeumorphicTab}
 library;
 
 export 'package:ui_core/host.dart';
 
 export 'src/neumorphism/host.dart';
-export 'src/neumorphism/inventory.dart';

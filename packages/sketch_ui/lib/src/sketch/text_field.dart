@@ -10,28 +10,40 @@ import 'package:material_ui/material_ui.dart'
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'icons.dart';
+import 'parts/words.dart';
+import 'parts/field_box.dart' show SketchOwnFocus;
 import 'pencil.dart';
+import 'parts/styled.dart';
 import 'theme.dart';
 
 /// Any control with its handwritten label over it and its help or error
 /// under it, as [SketchTextField] stands: a select, a switch, a row of
-/// radios. [focused] scribbles the zigzag under the label (pass whether the
-/// control shows its focus). Built on ui_core's `RawInputDecorator`: one
+/// radios. When the control inside has the focus from a key, the field
+/// scribbles the zigzag under its label: it follows the focus of whatever
+/// stands in it, so a control that takes no focus node (a
+/// [SketchSegmentedButton]) gets it too. Sketch's own fields, whose box is
+/// drawn twice after a key, draw none. [focused] scribbles it as well,
+/// whatever the focus. Built on ui_core's `RawInputDecorator`: one
 /// control takes the label as its name and the error and help as its hint.
 ///
 /// ```dart
 /// SketchField(labelText: 'Shelf', child: SketchSelect(items: shelves, value: shelf, onChanged: setShelf))
 /// ```
+///
+/// {@category Forms}
 class SketchField extends StatelessWidget {
   /// [child] with its label, help and error.
   const SketchField({
     super.key,
     required this.child,
     this.labelText,
+    this.label,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.required = false,
     this.enabled = true,
     this.focused = false,
@@ -42,14 +54,27 @@ class SketchField extends StatelessWidget {
   /// The control.
   final Widget child;
 
-  /// What the control is.
+  /// What the control is: drawn in the hand over it, and its name to a
+  /// screen reader.
   final String? labelText;
+
+  /// What the control is, drawn over it in place of [labelText] (a [Text]
+  /// takes the label hand); a screen reader hears [labelText], else its
+  /// words.
+  final Widget? label;
 
   /// Help under it.
   final String? helperText;
 
+  /// Help under it, in place of [helperText].
+  final Widget? helper;
+
   /// What is wrong, under it; an empty string marks it wrong without words.
   final String? errorText;
+
+  /// What is wrong, under it, in place of [errorText]; given, the field is
+  /// wrong.
+  final Widget? error;
 
   /// Whether an answer is required: said to a screen reader, and marked.
   final bool required;
@@ -57,8 +82,9 @@ class SketchField extends StatelessWidget {
   /// Whether the control takes input: its label fades when not.
   final bool enabled;
 
-  /// Whether the control shows its focus (after a key): the scribble under
-  /// the label.
+  /// Whether the scribble stands under the label whatever the focus; the
+  /// field draws it by itself while the control inside has the focus from a
+  /// key.
   final bool focused;
 
   /// The control's focus node, so a tap on the label focuses it.
@@ -67,12 +93,17 @@ class SketchField extends StatelessWidget {
   /// Whether the control is one node that takes the label as its name.
   final bool? mergeSemantics;
 
+  // What is wrong in words: [errorText], else [error]'s ('' when it says
+  // none).
+  String? get _wrong =>
+      errorText ?? (error == null ? null : sketchWordsOf(error) ?? '');
+
   @override
   Widget build(BuildContext context) => RawInputDecorator(
-    labelText: labelText,
-    helperText: helperText,
-    errorText: errorText == '' ? null : errorText,
-    invalid: errorText == '',
+    labelText: labelText ?? sketchWordsOf(label),
+    helperText: helperText ?? sketchWordsOf(helper),
+    errorText: _wrong == '' ? null : _wrong,
+    isError: _wrong == '',
     required: required,
     enabled: enabled,
     focusNode: focusNode,
@@ -80,24 +111,35 @@ class SketchField extends StatelessWidget {
     builder: (context, parts) {
       final theme = SketchTheme.of(context);
       final c = theme.colors;
-      final label = parts.labelText;
+      final named = parts.labelText;
       final small = theme.textTheme.bodySmall;
+      final shownError = error ?? parts.error;
+      final shownHelper = helper ?? parts.helper;
       final line = (small.fontSize ?? 14) * (small.height ?? 1);
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (label != null)
+          if (label != null || named != null)
             ExcludeSemantics(
               child: Padding(
                 padding: const EdgeInsets.only(bottom: SketchSpacing.small),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: SketchScribble(
-                    shown: focused,
-                    seed: sketchSeed(label),
-                    child: Text(
-                      parts.required ? '$label *' : label,
+                  child: _LabelScribble(
+                    field: this,
+                    focused: parts.focused,
+                    forced: focused,
+                    seed: sketchSeed(named),
+                    child: sketchWords(
+                      label == null
+                          ? Text(parts.required ? '$named *' : named!)
+                          : parts.required
+                          ? Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [label!, const Text(' *')],
+                            )
+                          : label!,
                       style: theme.textTheme.label.copyWith(
                         color: parts.enabled ? c.ink : c.inkDisabled,
                       ),
@@ -107,7 +149,7 @@ class SketchField extends StatelessWidget {
               ),
             ),
           parts.control,
-          if (parts.error != null)
+          if (shownError != null)
             Padding(
               padding: const EdgeInsets.only(top: SketchSpacing.small),
               child: Row(
@@ -116,8 +158,9 @@ class SketchField extends StatelessWidget {
                   SizedBox(
                     height: line,
                     child: Center(
-                      child: Icon(
-                        LucideIcons.circleAlert,
+                      child: sketchGlyph(
+                        context,
+                        RawGlyph.error,
                         size: 16,
                         color: c.danger,
                       ),
@@ -127,16 +170,16 @@ class SketchField extends StatelessWidget {
                   Expanded(
                     child: DefaultTextStyle(
                       style: small.copyWith(color: c.danger),
-                      child: parts.error!,
+                      child: shownError,
                     ),
                   ),
                 ],
               ),
             )
-          else if (parts.helper != null && !parts.invalid)
+          else if (shownHelper != null && !parts.isError)
             Padding(
               padding: const EdgeInsets.only(top: SketchSpacing.small),
-              child: DefaultTextStyle(style: small, child: parts.helper!),
+              child: DefaultTextStyle(style: small, child: shownHelper),
             ),
         ],
       );
@@ -154,18 +197,106 @@ class SketchField extends StatelessWidget {
   }
 }
 
+// The zigzag under a field's label: [forced], or while the control in the
+// field has the focus from a key ([focused] is the decorator's: anything in
+// the field has the focus), unless the focus is in a control that shows it
+// itself (a [SketchOwnFocus] between it and the field).
+class _LabelScribble extends StatefulWidget {
+  const _LabelScribble({
+    required this.field,
+    required this.focused,
+    required this.forced,
+    required this.seed,
+    required this.child,
+  });
+
+  final SketchField field;
+  final bool focused;
+  final bool forced;
+  final int seed;
+  final Widget child;
+
+  @override
+  State<_LabelScribble> createState() => _LabelScribbleState();
+}
+
+class _LabelScribbleState extends State<_LabelScribble> {
+  bool _shown = false;
+  bool _hearing = false;
+  late final RawFocusShown _watch = RawFocusShown((shown) {
+    if (shown == _shown) return;
+    if (_hearing) {
+      _shown = shown;
+    } else if (mounted) {
+      setState(() => _shown = shown);
+    }
+  });
+
+  // Tells the watch whether the field holds the focus; what it hears back
+  // now is read by the build that follows.
+  void _hear(bool focused) {
+    _hearing = true;
+    _watch.onFocusChange(focused);
+    _hearing = false;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _hear(widget.focused);
+  }
+
+  @override
+  void didUpdateWidget(_LabelScribble old) {
+    super.didUpdateWidget(old);
+    if (old.focused != widget.focused) _hear(widget.focused);
+  }
+
+  @override
+  void dispose() {
+    _watch.dispose();
+    super.dispose();
+  }
+
+  // Whether the focus stands in a control that shows it itself, inside this
+  // field.
+  bool _ownFocus() {
+    final focus = FocusManager.instance.primaryFocus?.context;
+    if (focus == null || !focus.mounted) return false;
+    var own = false;
+    focus.visitAncestorElements((element) {
+      if (identical(element.widget, widget.field)) return false;
+      if (element.widget is SketchOwnFocus) {
+        own = true;
+        return false;
+      }
+      return true;
+    });
+    return own;
+  }
+
+  @override
+  Widget build(BuildContext context) => SketchScribble(
+    shown: widget.forced || (_shown && !_ownFocus()),
+    seed: widget.seed,
+    child: widget.child,
+  );
+}
+
 /// A text field: a box drawn round the words on paper pressed in, as tall
 /// as a finger's reach (48), its [labelText] over it in the hand and a
 /// [helperText] or an [errorText] under it. With focus its box is drawn in
 /// the ink, and twice after a key (a click or a tap: once, with the caret).
 /// An error draws the box in the danger ink, twice. An empty field's
-/// [hintText] reads lighter than words typed, still at 4.5:1; word it as an
+/// [hintText] reads lighter than words typed; word it as an
 /// example ("e.g. The Salt Orchard"). With a [validator] it checks itself in a
 /// `RawForm`, as `TextFormField` does.
 ///
 /// ```dart
 /// SketchTextField(labelText: 'Title', controller: title, onChanged: rename)
 /// ```
+///
+/// {@category Forms}
 class SketchTextField extends StatefulWidget {
   /// A text field.
   const SketchTextField({
@@ -173,9 +304,13 @@ class SketchTextField extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.labelText,
+    this.label,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.semanticLabel,
     this.leading,
     this.trailing,
@@ -207,14 +342,27 @@ class SketchTextField extends StatefulWidget {
   /// The words over the field.
   final String? labelText;
 
+  /// What the field is, drawn over it in place of [labelText].
+  final Widget? label;
+
   /// The words in an empty field.
   final String? hintText;
+
+  /// Shown while it is empty, in place of [hintText].
+  final Widget? hint;
 
   /// Help under the field.
   final String? helperText;
 
+  /// Help under it, in place of [helperText].
+  final Widget? helper;
+
   /// What is wrong, under the field.
   final String? errorText;
+
+  /// What is wrong, under it, in place of [errorText]; given, the field is
+  /// wrong.
+  final Widget? error;
 
   /// The field's name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
@@ -274,10 +422,21 @@ class SketchTextField extends StatefulWidget {
   /// The fewest lines it shows.
   final int? minLines;
 
-  /// Overrides, over [SketchThemeData.textFieldStyle]: [RawStyle.fill] the
-  /// paper inside, [RawStyle.edge] the line, [RawStyle.foreground] the
-  /// words, [RawStyle.textStyle] their style, [RawStyle.minimumSize] its
-  /// height, [RawStyle.corners] each corner's step (one per corner).
+  /// Overrides, over [SketchThemeData.textFieldStyle], for its state
+  /// (disabled, focused, hovered, error): the paper inside
+  /// ([RawStyle.fill]) and its wash ([RawStyle.overlay]), the line
+  /// ([RawStyle.side], else [RawStyle.edge]), its outline ([RawStyle.shape],
+  /// [RawStyle.borderRadius], or [RawStyle.corners], one step per corner),
+  /// [RawStyle.shadows], the words ([RawStyle.foreground],
+  /// [RawStyle.textStyle]), the glyphs at its ends ([RawStyle.iconColor],
+  /// [RawStyle.iconSize]), the room round the words ([RawStyle.padding]),
+  /// its size ([RawStyle.minimumSize] its height), its cursor, the spring
+  /// its line moves on and the layers under and over it.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -326,7 +485,7 @@ class _SketchTextFieldState extends State<SketchTextField> {
   }
 
   void _changed() {
-    _focusShown.focused(_focus.hasFocus);
+    _focusShown.onFocusChange(_focus.hasFocus);
     if (mounted) setState(() {});
   }
 
@@ -369,7 +528,7 @@ class _SketchTextFieldState extends State<SketchTextField> {
   ) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
-    final wrong = errorText != null;
+    final wrong = errorText != null || widget.error != null;
     final states = <WidgetState>{
       if (!widget.enabled) WidgetState.disabled,
       if (_focus.hasFocus) WidgetState.focused,
@@ -388,13 +547,20 @@ class _SketchTextFieldState extends State<SketchTextField> {
       minHeight: oneLine ? height : height - 2 * SketchSpacing.medium,
       controller: _controller,
       maxLines: widget.maxLines,
-      hint: widget.hintText == null
+      hint: widget.hint != null
+          ? sketchWords(
+              widget.hint!,
+              maxLines: oneLine ? 1 : widget.maxLines,
+              overflow: widget.maxLines == null ? null : TextOverflow.ellipsis,
+              style: words.copyWith(color: c.inkDisabled),
+            )
+          : widget.hintText == null
           ? null
           : Text(
               widget.hintText!,
               maxLines: oneLine ? 1 : widget.maxLines,
               overflow: widget.maxLines == null ? null : TextOverflow.ellipsis,
-              // Lighter than typed words, still 4.5:1: a placeholder.
+              // Lighter than typed words: a placeholder.
               style: words.copyWith(color: c.inkDisabled),
             ),
       child: Material(
@@ -424,14 +590,15 @@ class _SketchTextFieldState extends State<SketchTextField> {
     );
     final named = Semantics(
       label: widget.semanticLabel ?? widget.labelText,
-      hint: widget.hintText,
+      hint: widget.hintText ?? sketchWordsOf(widget.hint),
       child: editable,
     );
     const pad = 14.0;
+    final room = layered.padding(Directionality.of(context));
     final box = MouseRegion(
-      cursor: widget.enabled
-          ? SystemMouseCursors.text
-          : SystemMouseCursors.basic,
+      cursor:
+          layered.mouseCursor ??
+          (widget.enabled ? SystemMouseCursors.text : SystemMouseCursors.basic),
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: GestureDetector(
@@ -439,82 +606,102 @@ class _SketchTextFieldState extends State<SketchTextField> {
         excludeFromSemantics: true,
         onTap: widget.enabled ? _focus.requestFocus : null,
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: height),
-          child: SketchFrame(
-            seed: sketchSeed(
-              widget.labelText ?? widget.semanticLabel ?? widget.hintText,
-            ),
-            ink: SketchInk(
-              fill: layered.fill ?? (widget.enabled ? c.sunk : c.disabledFill),
-              edge:
-                  layered.edge ??
-                  (!widget.enabled
+          constraints: sketchConstraints(layered, minHeight: height),
+          child: sketchLayers(
+            layered,
+            states,
+            SketchFrame(
+              seed: sketchSeed(
+                widget.labelText ??
+                    widget.semanticLabel ??
+                    widget.hintText ??
+                    sketchWordsOf(widget.hint),
+              ),
+              spring: sketchSpring(layered),
+              ink: sketchInk(
+                theme,
+                layered,
+                SketchInk(
+                  fill: widget.enabled ? c.sunk : c.disabledFill,
+                  edge: !widget.enabled
                       ? c.inkFaint
                       : wrong
                       ? c.danger
                       : _focus.hasFocus
                       ? c.accent
-                      : c.pencil),
-              stroke: theme.stroke,
-              // The second pass: an error, or the focus after a key.
-              emphasis: widget.enabled && (wrong || _shown) ? 1 : 0,
-              wash: widget.enabled && _hovered && !_focus.hasFocus
-                  ? c.hoverWash
-                  : null,
-              radii: theme.radiiFor(
-                const RawCorners.all(RawCorner.small),
-                Size(64, height),
-                override: layered.corners,
-              ),
-            ),
-            child: Row(
-              crossAxisAlignment: oneLine
-                  ? CrossAxisAlignment.center
-                  : CrossAxisAlignment.start,
-              children: [
-                if (widget.leading != null)
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: pad,
-                      top: oneLine ? 0 : pad,
-                    ),
-                    child: IconTheme.merge(
-                      data: IconThemeData(
-                        size: 20,
-                        color: widget.enabled ? c.inkMuted : c.inkDisabled,
-                      ),
-                      child: widget.leading!,
-                    ),
-                  ),
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: widget.leading == null
-                          ? pad
-                          : SketchSpacing.small + 2,
-                      vertical: oneLine ? 0 : SketchSpacing.medium,
-                    ),
-                    child: oneLine
-                        ? RawCapCenter(
-                            capHeightFactor:
-                                theme.textTheme.textCapHeightFactor,
-                            child: named,
-                          )
-                        : named,
+                      : c.pencil,
+                  stroke: theme.stroke,
+                  // The second pass: an error, or the focus after a key.
+                  emphasis: widget.enabled && (wrong || _shown) ? 1 : 0,
+                  wash:
+                      layered.overlay?.resolve(states) ??
+                      (widget.enabled && _hovered && !_focus.hasFocus
+                          ? c.hoverWash
+                          : null),
+                  radii: theme.radiiFor(
+                    const RawCorners.all(RawCorner.small),
+                    Size(64, height),
                   ),
                 ),
-                if (widget.trailing != null)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: pad - 4),
-                    child: DefaultTextStyle(
-                      style: theme.textTheme.bodySmall,
+                corners: const RawCorners.all(RawCorner.small),
+                size: Size(64, height),
+              ),
+              child: Row(
+                crossAxisAlignment: oneLine
+                    ? CrossAxisAlignment.center
+                    : CrossAxisAlignment.start,
+                children: [
+                  if (widget.leading != null)
+                    Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        start: pad,
+                        top: oneLine ? 0 : pad,
+                      ),
                       child: IconTheme.merge(
-                        data: IconThemeData(size: 20, color: c.inkMuted),
-                        child: widget.trailing!,
+                        data: IconThemeData(
+                          size: layered.iconSize ?? 20,
+                          color:
+                              layered.iconColor ??
+                              (widget.enabled ? c.inkMuted : c.inkDisabled),
+                        ),
+                        child: widget.leading!,
                       ),
                     ),
+                  Expanded(
+                    child: Padding(
+                      padding:
+                          room ??
+                          EdgeInsets.symmetric(
+                            horizontal: widget.leading == null
+                                ? pad
+                                : SketchSpacing.small + 2,
+                            vertical: oneLine ? 0 : SketchSpacing.medium,
+                          ),
+                      child: oneLine
+                          ? RawCapCenter(
+                              capHeightFactor:
+                                  theme.textTheme.textCapHeightFactor,
+                              child: named,
+                            )
+                          : named,
+                    ),
                   ),
-              ],
+                  if (widget.trailing != null)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: pad - 4),
+                      child: DefaultTextStyle(
+                        style: theme.textTheme.bodySmall,
+                        child: IconTheme.merge(
+                          data: IconThemeData(
+                            size: layered.iconSize ?? 20,
+                            color: layered.iconColor ?? c.inkMuted,
+                          ),
+                          child: widget.trailing!,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -522,11 +709,14 @@ class _SketchTextFieldState extends State<SketchTextField> {
     );
     return SketchField(
       labelText: widget.labelText,
+      label: widget.label,
       helperText: widget.helperText,
+      helper: widget.helper,
       errorText: errorText,
+      error: widget.error,
       enabled: widget.enabled,
       focusNode: _focus,
-      child: box,
+      child: SketchOwnFocus(child: box),
     );
   }
 }

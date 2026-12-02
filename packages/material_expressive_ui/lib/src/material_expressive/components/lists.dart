@@ -10,10 +10,11 @@ import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
-import '../internal/cap_label.dart';
-import '../internal/corners.dart';
-import '../internal/state_face.dart' show ExpressiveFocusRingBox;
-import '../internal/styled_content.dart';
+import '../parts/cap_label.dart';
+import '../parts/part_style.dart';
+import '../parts/corners.dart';
+import '../parts/state_face.dart' show ExpressiveFocusRingBox;
+import '../parts/styled_content.dart';
 import '../elevation.dart';
 import '../icons.dart';
 import '../internal/tokens/behavior.g.dart';
@@ -31,7 +32,10 @@ import '../spacing.dart';
 import '../states.dart';
 import '../strings.dart';
 import '../theme.dart';
-import '../internal/style_layers.dart';
+import '../parts/style_layers.dart';
+import '../parts/slots.dart';
+
+import '../glyphs.dart';
 
 // ---------------------------------------------------------------------------
 // Where an item sits
@@ -103,6 +107,8 @@ ExpressiveCornerBorder _segmentShape(ExpressiveShapes s, int index, int count) {
     topEnd: first ? outer.topEnd : base.topEnd,
     bottomEnd: last ? outer.bottomEnd : base.bottomEnd,
     bottomStart: last ? outer.bottomStart : base.bottomStart,
+    style: outer.style,
+    keepsBody: outer.keepsBody,
   );
 }
 
@@ -315,8 +321,6 @@ class ExpressiveListTile extends StatefulWidget {
     this.enabled = true,
     this.dragged = false,
     this.expanded,
-    this.tileColor,
-    this.contentPadding,
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
@@ -339,8 +343,6 @@ class ExpressiveListTile extends StatefulWidget {
     this.onLongPress,
     this.enabled = true,
     this.dragged = false,
-    this.tileColor,
-    this.contentPadding,
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
@@ -364,8 +366,6 @@ class ExpressiveListTile extends StatefulWidget {
     this.onLongPress,
     this.enabled = true,
     this.dragged = false,
-    this.tileColor,
-    this.contentPadding,
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
@@ -377,7 +377,13 @@ class ExpressiveListTile extends StatefulWidget {
 
   final _ItemKind _kind;
 
-  /// Stateful visual overrides before the list-tile theme.
+  /// Stateful visual overrides before the list-tile theme: the container
+  /// (`backgroundColor`; the section's, else `surface`, when null), the
+  /// space round the content (`padding`; `ListItemDefaults.ContentPadding`,
+  /// 16dp at the sides and 10dp above and below, when null), and every other
+  /// slot.
+  ///
+  /// Reads every slot.
   final ExpressiveComponentThemeData? style;
 
   /// The main line (Compose's `content`): usually a `Text`.
@@ -417,14 +423,6 @@ class ExpressiveListTile extends StatefulWidget {
   /// For an expandable item (an accordion's header): whether its content is
   /// shown, announced as expanded or collapsed. Null for any other item.
   final bool? expanded;
-
-  /// The container colour at rest (Compose's `colors(containerColor =)`);
-  /// the section's, else `surface`, when null.
-  final Color? tileColor;
-
-  /// The padding around the content (`ListItemDefaults.ContentPadding`:
-  /// 16dp at the sides, 10dp above and below, when null).
-  final EdgeInsetsGeometry? contentPadding;
 
   /// What a screen reader says, over the content's own text.
   final String? semanticLabel;
@@ -466,14 +464,6 @@ class ExpressiveListTile extends StatefulWidget {
       ..add(FlagProperty('dragged', value: dragged, ifTrue: 'dragged'))
       ..add(
         DiagnosticsProperty<bool?>('expanded', expanded, defaultValue: null),
-      )
-      ..add(ColorProperty('tileColor', tileColor, defaultValue: null))
-      ..add(
-        DiagnosticsProperty<EdgeInsetsGeometry?>(
-          'contentPadding',
-          contentPadding,
-          defaultValue: null,
-        ),
       )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
@@ -542,7 +532,7 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
     final segmented = segment?.segmented ?? false;
     final dragged = widget.dragged || _Dragged.at(context);
     final enabled = widget.enabled;
-    final ownContainer = widget.tileColor ?? segment?.containerColor;
+    final ownContainer = segment?.containerColor;
     final component = ownContainer == null
         ? t.listTileTheme
         : t.listTileTheme.copyWith(
@@ -558,7 +548,7 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
       if (_hovered) WidgetState.hovered,
       if (_pressed) WidgetState.pressed,
     };
-    final customShape = styled.shape?.resolve(states);
+    final customShape = styled.outlineIn(t, states);
 
     final customText = styled.textStyle?.resolve(states);
     final customIconSize = styled.iconSize?.resolve(states);
@@ -627,7 +617,6 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
     final own = ExpressiveListTile.defaultContentPadding.resolve(direction);
     final padding =
         (styled.padding?.resolve(states)?.resolve(direction) ??
-            widget.contentPadding?.resolve(direction) ??
             t.density.padding(own).copyWith(left: own.left, right: own.right)) +
         inset;
     final minimum = styled.minimumSize?.resolve(states);
@@ -854,7 +843,7 @@ class _StaticItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final layers = context.expressiveTheme.states;
+    final layers = context.expressiveTheme.stateLayers;
     final dragLayer = dragged
         ? layers.layerOf(contentColor, const <WidgetState>{WidgetState.dragged})
         : null;
@@ -1260,7 +1249,7 @@ enum ExpressiveDividerInset {
 /// explains it beneath.
 ///
 /// ```dart
-/// ExpressiveListSection(header: 'Network', children: [ExpressiveListTile(title: Text('Wi-Fi'), onTap: openWifi), ExpressiveListTile(title: Text('Bluetooth'), onTap: openBluetooth)])
+/// ExpressiveListSection(header: const Text('Network'), children: [ExpressiveListTile(title: const Text('Wi-Fi'), onTap: openWifi), ExpressiveListTile(title: const Text('Bluetooth'), onTap: openBluetooth)])
 /// ```
 class ExpressiveListSection extends StatelessWidget {
   /// A list section of [children], with an optional [header] and [footer].
@@ -1271,17 +1260,25 @@ class ExpressiveListSection extends StatelessWidget {
     this.segmented = true,
     this.divider,
     this.containerColor,
+    this.style,
     super.key,
   });
+
+  /// Stateful visual overrides before the list section theme: the
+  /// segments' ground (backgroundColor, under [containerColor]) and the
+  /// footer's words (textStyle, foregroundColor).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor` and `textStyle`.
+  final ExpressiveComponentThemeData? style;
 
   /// The items, top to bottom.
   final List<Widget> children;
 
   /// The group's title, above it.
-  final String? header;
+  final Widget? header;
 
   /// A note beneath the group.
-  final String? footer;
+  final Widget? footer;
 
   /// Whether the items are segments (gapped, cornered) or a plain list.
   final bool segmented;
@@ -1298,11 +1295,12 @@ class ExpressiveListSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
+    final own = ExpressivePartStyle(t.listSectionTheme, style);
     final count = children.length;
     // One keyline region per section: its header, rows and footer share its
     // keylines (ui_core's keyline check reads it; it paints nothing).
     return RawKeylineRegion(
-      label: header ?? 'list section',
+      label: expressiveSlotText(header) ?? 'list section',
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1318,6 +1316,7 @@ class ExpressiveListSection extends StatelessWidget {
               count: segmented ? count : null,
               containerColor:
                   containerColor ??
+                  own.background ??
                   (segmented ? t.colors.surfaceContainer : null),
               child: children[i],
             ),
@@ -1330,13 +1329,12 @@ class ExpressiveListSection extends StatelessWidget {
                 ListTokens.itemTrailingSpace,
                 ExpressiveSpacing.s0,
               ),
-              child: Text(
+              child: expressiveTextSlot(
                 footer!,
-                style: t.type
-                    .of(ListTokens.itemSupportingTextFont)
-                    .copyWith(
-                      color: t.colors.role(ListTokens.itemSupportingTextColor),
-                    ),
+                style: own.text(
+                  t.type.of(ListTokens.itemSupportingTextFont),
+                  color: t.colors.role(ListTokens.itemSupportingTextColor),
+                ),
               ),
             ),
         ],
@@ -1348,8 +1346,8 @@ class ExpressiveListSection extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('header', header, defaultValue: null))
-      ..add(StringProperty('footer', footer, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('header', header, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('footer', footer, defaultValue: null))
       ..add(
         DiagnosticsProperty<bool>('segmented', segmented, defaultValue: true),
       )
@@ -1360,8 +1358,13 @@ class ExpressiveListSection extends StatelessWidget {
           defaultValue: null,
         ),
       )
+      ..add(ColorProperty('containerColor', containerColor, defaultValue: null))
       ..add(
-        ColorProperty('containerColor', containerColor, defaultValue: null),
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
       );
   }
 }
@@ -1371,41 +1374,60 @@ class ExpressiveListSection extends StatelessWidget {
 /// a heading, with an optional [trailing] action at the end.
 ///
 /// ```dart
-/// ExpressiveSectionHeader('Recent')
+/// ExpressiveSectionHeader(Text('Recent'))
 /// ```
 class ExpressiveSectionHeader extends StatelessWidget {
   /// A section header reading [label], with an optional [trailing] action.
-  const ExpressiveSectionHeader(this.label, {this.trailing, super.key});
+  const ExpressiveSectionHeader(
+    this.label, {
+    this.trailing,
+    this.style,
+    super.key,
+  });
 
   /// The title.
-  final String label;
+  final Widget label;
 
   /// An action at the end of the line ("See all").
   final Widget? trailing;
 
+  /// Stateful visual overrides before the section header theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`, `side`,
+  /// `shape`, `corners`, `padding`, `minimumSize`, `textStyle`, `iconColor`,
+  /// `borderRadius`, `maximumSize`, `fixedSize`, `alignment`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final ExpressiveComponentThemeData? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        ListTokens.itemLeadingSpace,
-        ExpressiveSpacing.s16,
-        ListTokens.itemTrailingSpace,
-        ExpressiveSpacing.s8,
-      ),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                label,
-                style: t.type.titleSmall.copyWith(color: t.colors.primary),
+    final own = ExpressivePartStyle(t.sectionHeaderTheme, style);
+    return own.paint(
+      t,
+      Padding(
+        padding:
+            own.padding ??
+            const EdgeInsetsDirectional.fromSTEB(
+              ListTokens.itemLeadingSpace,
+              ExpressiveSpacing.s16,
+              ListTokens.itemTrailingSpace,
+              ExpressiveSpacing.s8,
+            ),
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: expressiveTextSlot(
+                  label,
+                  style: own.text(t.type.titleSmall, color: t.colors.primary),
+                ),
               ),
             ),
-          ),
-          ?trailing,
-        ],
+            ?trailing,
+          ],
+        ),
       ),
     );
   }
@@ -1413,7 +1435,15 @@ class ExpressiveSectionHeader extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('label', label));
+    properties
+      ..add(DiagnosticsProperty<Widget>('label', label))
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -1429,8 +1459,16 @@ class ExpressiveDivider extends StatelessWidget {
   const ExpressiveDivider({
     this.inset = ExpressiveDividerInset.none,
     this.vertical = false,
+    this.style,
     super.key,
   });
+
+  /// Stateful visual overrides before the divider theme: the line's colour
+  /// (foregroundColor, else side's colour), its thickness (side's width)
+  /// and its insets (padding).
+  ///
+  /// Reads only `foregroundColor`, `side` and `padding`.
+  final ExpressiveComponentThemeData? style;
 
   /// Where the line starts and ends.
   final ExpressiveDividerInset inset;
@@ -1441,7 +1479,12 @@ class ExpressiveDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = context.expressiveTheme.colors.role(DividerTokens.color);
+    final t = context.expressiveTheme;
+    final own = ExpressivePartStyle(t.dividerTheme, style);
+    final side = own.side;
+    final color =
+        own.foreground ?? side?.color ?? t.colors.role(DividerTokens.color);
+    final thickness = side?.width ?? DividerTokens.thickness;
     final start = inset == ExpressiveDividerInset.none
         ? ExpressiveSpacing.s0
         : ListTokens.dividerLeadingSpace;
@@ -1452,18 +1495,20 @@ class ExpressiveDivider extends StatelessWidget {
     return ExcludeSemantics(
       child: vertical
           ? Padding(
-              padding: EdgeInsets.only(top: start, bottom: end),
+              padding: own.padding ?? EdgeInsets.only(top: start, bottom: end),
               child: SizedBox(
-                width: DividerTokens.thickness,
+                width: thickness,
                 height: double.infinity,
                 child: line,
               ),
             )
           : Padding(
-              padding: EdgeInsetsDirectional.only(start: start, end: end),
+              padding:
+                  own.padding ??
+                  EdgeInsetsDirectional.only(start: start, end: end),
               child: SizedBox(
                 width: double.infinity,
-                height: DividerTokens.thickness,
+                height: thickness,
                 child: line,
               ),
             ),
@@ -1481,7 +1526,14 @@ class ExpressiveDivider extends StatelessWidget {
           defaultValue: ExpressiveDividerInset.none,
         ),
       )
-      ..add(FlagProperty('vertical', value: vertical, ifTrue: 'vertical'));
+      ..add(FlagProperty('vertical', value: vertical, ifTrue: 'vertical'))
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -1612,8 +1664,14 @@ class ExpressiveReorderHandle extends StatelessWidget {
   const ExpressiveReorderHandle({
     required this.index,
     this.semanticLabel,
+    this.style,
     super.key,
   });
+
+  /// Visual overrides: the glyph's ink (foregroundColor) and size (iconSize), and the focus ring (outline, in the focused state).
+  ///
+  /// Reads only `foregroundColor`, `outline` and `iconSize`.
+  final ExpressiveComponentThemeData? style;
 
   /// The item's index in its list.
   final int index;
@@ -1624,10 +1682,16 @@ class ExpressiveReorderHandle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final own = ExpressivePartStyle(
+      const ExpressiveComponentThemeData(),
+      style,
+    );
     final glyph = MouseRegion(
       cursor: SystemMouseCursors.grab,
-      child: Icon(
-        ExpressiveSymbols.dragIndicator,
+      child: ExpressiveGlyph(
+        RawGlyph.dragHandle,
+        color: own.foreground,
+        size: own.iconSize,
         semanticLabel:
             semanticLabel ?? ExpressiveLocalizations.of(context).reorder,
       ),
@@ -1641,10 +1705,15 @@ class ExpressiveReorderHandle extends StatelessWidget {
         builder: (context) {
           final focused = Focus.of(context).hasPrimaryFocus;
           final theme = context.expressiveTheme;
+          final ring =
+              ExpressivePartStyle(
+                const ExpressiveComponentThemeData(),
+                style,
+                const <WidgetState>{WidgetState.focused},
+              ).outline ??
+              theme.colors.secondary;
           return ExpressiveSpringColor(
-            value: focused
-                ? theme.colors.secondary
-                : theme.colors.secondary.withValues(alpha: 0),
+            value: focused ? ring : ring.withValues(alpha: 0),
             motion: ExpressiveMotionKey.fastEffects,
             builder: (context, color, child) => DecoratedBox(
               position: DecorationPosition.foreground,
@@ -1667,7 +1736,14 @@ class ExpressiveReorderHandle extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('index', index))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -1985,13 +2061,19 @@ class ExpressiveSwipeAction {
   });
 
   /// Stateful visual overrides for the revealed action.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// What the action is called: its tooltip and screen-reader label.
-  final String label;
+  final Widget label;
 
   /// Its glyph (one of `ExpressiveSymbols`).
-  final IconData icon;
+  final Widget icon;
 
   /// What it does; the row closes after.
   final VoidCallback onPressed;
@@ -2014,7 +2096,7 @@ class ExpressiveSwipeAction {
 /// first) once. Every action is also a screen-reader action on the row.
 ///
 /// ```dart
-/// ExpressiveSwipeActions(trailing: [ExpressiveSwipeAction(label: 'Delete', icon: ExpressiveSymbols.delete, isDestructiveAction: true, onPressed: delete), ExpressiveSwipeAction(label: 'Archive', icon: ExpressiveSymbols.archive, onPressed: archive)], child: ExpressiveListTile(title: Text('Trip')))
+/// ExpressiveSwipeActions(trailing: [ExpressiveSwipeAction(label: const Text('Delete'), icon: const Icon(ExpressiveSymbols.delete), isDestructiveAction: true, onPressed: delete), ExpressiveSwipeAction(label: const Text('Archive'), icon: const Icon(ExpressiveSymbols.archive), onPressed: archive)], child: const ExpressiveListTile(title: Text('Trip')))
 /// ```
 class ExpressiveSwipeActions extends StatefulWidget {
   /// A row of [child] that reveals [leading] and [trailing] actions on a swipe.
@@ -2210,7 +2292,9 @@ class _ExpressiveSwipeActionsState extends State<ExpressiveSwipeActions>
               ...widget.leading,
               ...widget.trailing,
             ])
-              CustomSemanticsAction(label: action.label): action.onPressed,
+              CustomSemanticsAction(
+                label: expressiveSlotText(action.label) ?? '',
+              ): action.onPressed,
           }
         : null,
     child: Focus(
@@ -2294,14 +2378,14 @@ class _RevealButton extends StatelessWidget {
       motion: ListItemBehavior.shapeMotion,
       color: container,
       contentColor: content,
-      semanticLabel: action.label,
-      tooltip: action.label,
+      semanticLabel: expressiveSlotText(action.label),
+      tooltip: expressiveSlotText(action.label),
       onPressed: onPressed,
       focusNode: focusNode,
       child: ExpressiveStyledContent(
         minimumSize: const Size.square(SmallIconButtonTokens.containerHeight),
         iconSize: SmallIconButtonTokens.iconSize,
-        child: Icon(action.icon),
+        child: expressivePlainIconSlot(action.icon),
       ),
     );
   }
@@ -2350,6 +2434,8 @@ class ExpressiveDisclosure extends StatefulWidget {
   final bool autofocus;
 
   /// Stateful visual overrides for the header and expanded panel.
+  ///
+  /// Reads every slot.
   final ExpressiveComponentThemeData? style;
 
   /// The header's main line.
@@ -2455,12 +2541,16 @@ class _ExpressiveDisclosureState extends State<ExpressiveDisclosure> {
       topEnd: outer.topEnd,
       bottomEnd: inner.bottomEnd,
       bottomStart: inner.bottomStart,
+      style: outer.style,
+      keepsBody: outer.keepsBody,
     );
     final body = ExpressiveCornerBorder(
       topStart: inner.topStart,
       topEnd: inner.topEnd,
       bottomEnd: outer.bottomEnd,
       bottomStart: outer.bottomStart,
+      style: outer.style,
+      keepsBody: outer.keepsBody,
     );
     final container =
         segment?.containerColor ??
@@ -2567,8 +2657,8 @@ class _ExpandGlyph extends StatelessWidget {
             motion: ExpressiveMotionKey.defaultSpatial,
             builder: (context, turns, _) => Transform.rotate(
               angle: turns * math.pi * 2,
-              child: Icon(
-                ExpressiveSymbols.expandMore,
+              child: ExpressiveGlyph(
+                RawGlyph.expand,
                 size: ListTokens.itemTrailingIconExpressiveSize,
                 color: c.role(
                   expanded

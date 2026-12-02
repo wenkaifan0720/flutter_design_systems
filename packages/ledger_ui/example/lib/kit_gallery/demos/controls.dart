@@ -7,11 +7,11 @@
 /// the source's.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:ledger_ui/ledger_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../kit_format.dart';
 import '../kit.dart';
 
 Widget kitControlsDemo(Brightness brightness) => kitScreen(
@@ -36,12 +36,16 @@ Widget kitControlsDemo(Brightness brightness) => kitScreen(
       children: [
         // One size to a row: a row of controls shows one top and one bottom.
         kitRow(const [
-          LedgerButton.filled('Continue', onPressed: null),
-          LedgerButton.ink('Freeze card', onPressed: null),
-          LedgerButton('Cancel', onPressed: null),
+          LedgerButton.filled(Text('Continue'), onPressed: null),
+          LedgerButton.ink(Text('Freeze card'), onPressed: null),
+          LedgerButton(Text('Cancel'), onPressed: null),
         ]),
         kitRow(const [
-          LedgerButton('Change', size: LedgerButtonSize.small, onPressed: null),
+          LedgerButton(
+            Text('Change'),
+            size: LedgerButtonSize.small,
+            onPressed: null,
+          ),
         ]),
       ],
     ),
@@ -59,10 +63,10 @@ Widget kitControlsDemo(Brightness brightness) => kitScreen(
                   2 * LedgerChromeMetrics.dialogPad,
             ),
             child: LedgerSheetShell.footOf([
-              LedgerButton('Cancel', onPressed: () {}),
+              LedgerButton(Text('Cancel'), onPressed: () {}),
               LedgerButton.ink(
-                'Freeze card',
-                icon: LucideIcons.snowflake,
+                Text('Freeze card'),
+                icon: const Icon(LucideIcons.snowflake),
                 onPressed: () {},
               ),
             ]),
@@ -77,14 +81,14 @@ Widget kitControlsDemo(Brightness brightness) => kitScreen(
         kitRow(const [
           // Each row's first face on the column's start keyline.
           LedgerIconButton.outlined(
-            LucideIcons.chevronLeft,
+            Icon(LucideIcons.chevronLeft),
             semanticLabel: 'Back to Home',
             size: LedgerIconButtonSize.small,
             tapAlignment: AlignmentDirectional.centerStart,
             onPressed: null,
           ),
           LedgerIconButton(
-            LucideIcons.bell,
+            Icon(LucideIcons.bell),
             semanticLabel: 'Notifications',
             onPressed: null,
           ),
@@ -104,8 +108,8 @@ Widget kitControlsDemo(Brightness brightness) => kitScreen(
 
 /// The transfer's Continue, across its column, its arrow after the words.
 Widget kitSpecimenButtonPrimary() => LedgerButton.filled(
-  'Continue',
-  icon: LucideIcons.arrowRight,
+  Text('Continue'),
+  icon: const Icon(LucideIcons.arrowRight),
   iconAfter: true,
   expand: true,
   onPressed: () {},
@@ -115,8 +119,8 @@ Widget kitSpecimenButtonPrimary() => LedgerButton.filled(
 Widget kitSpecimenButtonInk() => Align(
   alignment: AlignmentDirectional.centerStart,
   child: LedgerButton.ink(
-    'Freeze card',
-    icon: LucideIcons.snowflake,
+    Text('Freeze card'),
+    icon: const Icon(LucideIcons.snowflake),
     onPressed: () {},
   ),
 );
@@ -124,16 +128,20 @@ Widget kitSpecimenButtonInk() => Align(
 /// Clear filters, as the empty search holds it.
 Widget kitSpecimenButtonSecondary() => Align(
   alignment: AlignmentDirectional.centerStart,
-  child: LedgerButton('Clear filters', icon: LucideIcons.x, onPressed: () {}),
+  child: LedgerButton(
+    Text('Clear filters'),
+    icon: const Icon(LucideIcons.x),
+    onPressed: () {},
+  ),
 );
 
 /// A category's Edit budget, as it stands at the end of its section's head.
 Widget kitSpecimenButtonQuiet() => Align(
   alignment: AlignmentDirectional.centerStart,
   child: LedgerButton(
-    'Edit budget',
+    Text('Edit budget'),
     size: LedgerButtonSize.small,
-    icon: LucideIcons.pencil,
+    icon: const Icon(LucideIcons.pencil),
     onPressed: () {},
   ),
 );
@@ -145,14 +153,14 @@ Widget kitSpecimenButtonCompact() => Wrap(
   runSpacing: LedgerSpacing.s10,
   children: [
     LedgerButton.filled(
-      'Add ${LedgerFormat.money(kitAddAmount, showCents: false)}',
+      Text('Add ${KitFormat.money(kitAddAmount, showCents: false)}'),
       size: LedgerButtonSize.medium,
       onPressed: () {},
     ),
     LedgerButton(
-      'Add money',
+      Text('Add money'),
       size: LedgerButtonSize.medium,
-      icon: LucideIcons.plus,
+      icon: const Icon(LucideIcons.plus),
       onPressed: () {},
     ),
   ],
@@ -169,14 +177,14 @@ Widget kitSpecimenIconButtons() => Column(
       children: [
         // Each row's first face on the column's start keyline.
         LedgerIconButton.outlined(
-          LucideIcons.chevronLeft,
+          const Icon(LucideIcons.chevronLeft),
           semanticLabel: 'Back to Home',
           size: LedgerIconButtonSize.small,
           tapAlignment: AlignmentDirectional.centerStart,
           onPressed: () {},
         ),
         LedgerIconButton.outlined(
-          LucideIcons.x,
+          const Icon(LucideIcons.x),
           semanticLabel: 'Close',
           size: LedgerIconButtonSize.small,
           onPressed: () {},
@@ -213,8 +221,8 @@ Widget kitSpecimenBrand() => const Row(
   spacing: LedgerSpacing.s24,
   children: [
     LedgerBrandMark(),
-    LedgerWordmark('Wren'),
-    LedgerWordmark('Wren', size: LedgerWordmarkSize.large),
+    LedgerWordmark(Text('Wren')),
+    LedgerWordmark(Text('Wren'), size: LedgerWordmarkSize.large),
   ],
 );
 
@@ -226,22 +234,22 @@ Widget kitSpecimenSeals() => Wrap(
   runSpacing: LedgerSpacing.s16,
   children: [
     LedgerSeal(
-      kicker: LedgerFormat.month(kitNow),
-      value: 'Within\nbudget',
-      foot: '${LedgerFormat.percent(kitSpent, kitBudget)}% spent',
+      kicker: Text(KitFormat.month(kitNow)),
+      value: Text('Within\nbudget'),
+      foot: Text('${LedgerFormat.percent(kitSpent, kitBudget)}% spent'),
     ),
     // The month as a whole is within its budget; the one category over it
     // names itself, as the seal sizes' does.
     LedgerSeal(
-      kicker: kitInsightCategory.split(' ').first,
-      value: 'Over',
-      foot: '+${LedgerFormat.money(kitOverBy)}',
+      kicker: Text(kitInsightCategory.split(' ').first),
+      value: Text('Over'),
+      foot: Text('+${KitFormat.money(kitOverBy)}'),
       tone: LedgerSealTone.over,
     ),
     const LedgerSeal(
-      kicker: 'Search',
-      value: 'No\nentries',
-      foot: 'October',
+      kicker: Text('Search'),
+      value: Text('No\nentries'),
+      foot: Text('October'),
       tone: LedgerSealTone.plain,
     ),
   ],
@@ -256,29 +264,29 @@ Widget kitSpecimenSealSizes() => Wrap(
   // Smallest to largest.
   children: [
     LedgerSeal(
-      kicker: kitInsightCategory.split(' ').first,
-      value: 'Over',
-      foot: '+${LedgerFormat.money(kitInsightOver)}',
+      kicker: Text(kitInsightCategory.split(' ').first),
+      value: Text('Over'),
+      foot: Text('+${KitFormat.money(kitInsightOver)}'),
       tone: LedgerSealTone.over,
       size: LedgerSealSize.memo,
     ),
     LedgerSeal(
-      kicker: 'Wren',
-      value: 'Member',
-      foot: 'Since ${kitMaren.meta!.split(' ').last}',
+      kicker: Text('Wren'),
+      value: Text('Member'),
+      foot: Text('Since ${kitMaren.meta!.split(' ').last}'),
       size: LedgerSealSize.member,
     ),
     LedgerSeal(
-      kicker: kitBlueFern.account,
-      value: 'Pending',
-      foot: LedgerFormat.date(kitBlueFern.at),
+      kicker: Text(kitBlueFern.account),
+      value: Text('Pending'),
+      foot: Text(KitFormat.date(kitBlueFern.at)),
       tone: LedgerSealTone.plain,
       size: LedgerSealSize.receipt,
     ),
     LedgerSeal(
-      kicker: 'Wren · Transfer',
-      value: 'Sent',
-      foot: LedgerFormat.date(kitNow),
+      kicker: Text('Wren · Transfer'),
+      value: Text('Sent'),
+      foot: Text(KitFormat.date(kitNow)),
       size: LedgerSealSize.stamp,
     ),
   ],

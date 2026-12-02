@@ -5,7 +5,6 @@
 // along its floor as well.
 // ignore_for_file: avoid_relative_lib_imports
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
@@ -78,8 +77,8 @@ void main() {
               GlossSelect<String>(
                 key: const Key('select'),
                 items: const [
-                  GlossSelectItem(value: 'a', label: 'Open studio'),
-                  GlossSelectItem(value: 'b', label: 'Field guide'),
+                  GlossSelectItem(value: 'a', label: Text('Open studio')),
+                  GlossSelectItem(value: 'b', label: Text('Field guide')),
                 ],
                 value: 'a',
                 onChanged: (_) {},
@@ -175,8 +174,8 @@ void main() {
       tester,
       GlossSelect<String>(
         items: const [
-          GlossSelectItem(value: 'a', label: 'Open studio'),
-          GlossSelectItem(value: 'b', label: 'Field guide'),
+          GlossSelectItem(value: 'a', label: Text('Open studio')),
+          GlossSelectItem(value: 'b', label: Text('Field guide')),
         ],
         value: 'a',
         onChanged: (_) {},

@@ -9,17 +9,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'feedback.dart';
 import 'fonts.dart';
-import 'internal/button_look.dart';
-import 'internal/corners.dart';
-import 'internal/entry_well.dart';
-import 'internal/plate.dart';
-import 'internal/spring_value.dart';
-import 'internal/states.dart';
+import 'button_look.dart';
+import 'corners.dart';
+import 'entry_well.dart';
+import 'plate.dart';
+import 'spring_value.dart';
+import 'states.dart';
 import 'ornaments.dart';
 import 'text_field.dart';
 import 'theme.dart';
@@ -112,6 +111,13 @@ class LacquerTextArea extends StatelessWidget {
   final int? maxLines;
 
   /// Overrides, over [LacquerThemeData.textFieldStyle].
+  ///
+  /// Also `padding` the room inside it; `iconSize` its glyphs; and `fixedSize`
+  /// or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -191,6 +197,13 @@ class LacquerSearchField extends StatefulWidget {
   final String? semanticLabel;
 
   /// Overrides, over [LacquerThemeData.textFieldStyle].
+  ///
+  /// Also `padding` the room inside it; `iconSize` its glyphs; and `fixedSize`
+  /// or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -225,13 +238,13 @@ class _LacquerSearchFieldState extends State<LacquerSearchField>
       onChanged: widget.onChanged,
       onSubmitted: widget.onSubmitted,
       style: widget.style,
-      leading: const Icon(LucideIcons.search),
+      leading: lacquerGlyph(context, RawGlyph.search),
       trailing: ListenableBuilder(
         listenable: controller,
         builder: (context, _) => controller.text.isEmpty || !widget.enabled
             ? const SizedBox.shrink()
             : LacquerIconButton(
-                icon: const Icon(LucideIcons.x),
+                icon: lacquerGlyph(context, RawGlyph.clear),
                 semanticLabel: words.clearButtonTooltip,
                 onPressed: _clear,
                 style: const LacquerStyle(iconSize: WidgetStatePropertyAll(18)),
@@ -308,6 +321,13 @@ class LacquerPasswordField extends StatefulWidget {
   final bool hideOnBlur;
 
   /// Overrides, over [LacquerThemeData.textFieldStyle].
+  ///
+  /// Also `padding` the room inside it; `iconSize` its glyphs; and `fixedSize`
+  /// or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -342,7 +362,10 @@ class _LacquerPasswordFieldState extends State<LacquerPasswordField>
       onSaved: widget.onSaved,
       style: widget.style,
       trailing: LacquerIconButton(
-        icon: Icon(password.obscured ? LucideIcons.eye : LucideIcons.eyeOff),
+        icon: lacquerGlyph(
+          context,
+          password.obscured ? RawGlyph.reveal : RawGlyph.conceal,
+        ),
         semanticLabel: password.toggleLabel,
         selected: !password.obscured,
         onPressed: widget.enabled ? password.toggle : null,
@@ -370,6 +393,8 @@ class LacquerInputGroup extends StatefulWidget {
     this.errorText,
     this.prefixText,
     this.suffixText,
+    this.prefix,
+    this.suffix,
     this.leading,
     this.trailing,
     this.keyboardType,
@@ -406,6 +431,14 @@ class LacquerInputGroup extends StatefulWidget {
   /// Words at the well's end, behind a hairline (pages, min).
   final String? suffixText;
 
+  /// A widget at the well's start, behind a hairline, in the add-on's
+  /// words; wins over [prefixText].
+  final Widget? prefix;
+
+  /// A widget at the well's end, behind a hairline, in the add-on's words;
+  /// wins over [suffixText].
+  final Widget? suffix;
+
   /// A glyph at the start, inside the well.
   final Widget? leading;
 
@@ -434,6 +467,13 @@ class LacquerInputGroup extends StatefulWidget {
   final bool enabled;
 
   /// Overrides, over [LacquerThemeData.textFieldStyle].
+  ///
+  /// Also `padding` the room inside it; `iconSize` its glyphs; and `fixedSize`
+  /// or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -447,12 +487,12 @@ class _LacquerInputGroupState extends State<LacquerInputGroup>
   @override
   FocusNode? get givenFocusNode => widget.focusNode;
 
-  Widget _addOn(LacquerThemeData theme, String text) {
+  Widget _addOn(LacquerThemeData theme, Widget text) {
     final c = theme.colors;
     return Flexible(
       child: RawCapCenter(
         capHeightFactor: lacquerCapHeightFactor,
-        child: Text(
+        child: lacquerWords(
           text,
           maxLines: 1,
           softWrap: false,
@@ -469,8 +509,12 @@ class _LacquerInputGroupState extends State<LacquerInputGroup>
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final gap = 14 + theme.density.paddingDelta / 2;
-    final prefix = widget.prefixText;
-    final suffix = widget.suffixText;
+    final prefix =
+        widget.prefix ??
+        (widget.prefixText == null ? null : Text(widget.prefixText!));
+    final suffix =
+        widget.suffix ??
+        (widget.suffixText == null ? null : Text(widget.suffixText!));
     return LayoutBuilder(
       builder: (context, box) {
         // Each add-on keeps at most a third of the well, so the entry keeps
@@ -564,7 +608,7 @@ class LacquerOtpField extends StatelessWidget {
     this.onChanged,
     this.onCompleted,
     this.enabled = true,
-    this.isError = false,
+    this.error = false,
     this.obscureText = false,
     this.autofocus = false,
     this.semanticLabel,
@@ -590,7 +634,7 @@ class LacquerOtpField extends StatelessWidget {
   final bool enabled;
 
   /// Whether the code was wrong: the seal stands after the last well.
-  final bool isError;
+  final bool error;
 
   /// Whether the characters are hidden.
   final bool obscureText;
@@ -598,11 +642,19 @@ class LacquerOtpField extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Its name to a screen reader; null: "One-time code".
+  /// Its name to a screen reader; null reads
+  /// [RawWidgetsLocalizations.oneTimeCodeLabel], "One-time code" in English,
+  /// in the app's language.
   final String? semanticLabel;
 
   /// Overrides, over [LacquerThemeData.textFieldStyle]: `fill` the wells,
   /// `textStyle` the characters.
+  ///
+  /// Also `padding` the room inside it; and `fixedSize`, `minimumSize` or
+  /// `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final LacquerStyle? style;
 
   @override
@@ -620,12 +672,12 @@ class LacquerOtpField extends StatelessWidget {
         onChanged: onChanged,
         onCompleted: onCompleted,
         enabled: enabled,
-        isError: isError,
+        isError: error,
         obscureText: obscureText,
         autofocus: autofocus,
         // A code reads left to right in every script.
         textDirection: TextDirection.ltr,
-        semanticLabel: semanticLabel ?? 'One-time code',
+        semanticLabel: semanticLabel,
         layoutBuilder: (context, slots) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -638,7 +690,7 @@ class LacquerOtpField extends StatelessWidget {
                 ),
               slot,
             ],
-            if (isError && enabled)
+            if (error && enabled)
               const Padding(
                 padding: EdgeInsets.only(left: LacquerSpacing.medium),
                 child: LacquerSeal(),
@@ -652,31 +704,44 @@ class LacquerOtpField extends StatelessWidget {
             if (slot.isError) WidgetState.error,
           };
           final layered = RawStyleOf([style, theme.textFieldStyle], states);
-          return SizedBox(
-            width: 44,
-            height: 52,
-            child: LacquerSpringValue(
-              value: slot.focused && slot.active ? 1 : 0,
-              spring: LacquerMotion.focus,
-              spatial: false,
-              builder: (context, focus, _) => LacquerWell(
-                focus: focus,
-                hover: 0,
-                enabled: slot.enabled,
-                fill: layered.fill,
-                corners: layered.corners,
-                minHeight: 52,
-                child: Center(
-                  child: Text(
-                    slot.obscured && slot.character.isNotEmpty
-                        ? '•'
-                        : slot.character,
-                    style: theme.textTheme.title
-                        .copyWith(
-                          color: slot.enabled ? c.ink : c.inkDisabled,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        )
-                        .merge(layered.textStyle),
+          final box = lacquerSizeOf(layered, const Size(44, 52));
+          return lacquerTarget(
+            layered,
+            SizedBox.fromSize(
+              size: box,
+              child: LacquerSpringValue(
+                value: slot.focused && slot.active ? 1 : 0,
+                spring: LacquerMotion.of(context).focusSpring,
+                spatial: false,
+                builder: (context, focus, _) => LacquerWell(
+                  focus: focus,
+                  hover: 0,
+                  enabled: slot.enabled,
+                  fill: layered.fill,
+                  corners: layered.corners,
+                  shape: layered.shape,
+                  borderRadius: layered.borderRadius,
+                  side: layered.side,
+                  minHeight: box.height,
+                  child: Padding(
+                    padding:
+                        layered.padding(Directionality.of(context)) ??
+                        EdgeInsets.zero,
+                    child: Center(
+                      child: Text(
+                        slot.obscured && slot.character.isNotEmpty
+                            ? '•'
+                            : slot.character,
+                        style: theme.textTheme.title
+                            .copyWith(
+                              color: slot.enabled ? c.ink : c.inkDisabled,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            )
+                            .merge(layered.textStyle),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -692,7 +757,7 @@ class LacquerOtpField extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('length', length))
-      ..add(FlagProperty('isError', value: isError, ifTrue: 'error'))
+      ..add(FlagProperty('error', value: error, ifTrue: 'error'))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));
   }
 }
@@ -757,6 +822,13 @@ class LacquerNumberField extends StatelessWidget {
 
   /// Overrides, over [LacquerThemeData.textFieldStyle]: `fill` the well,
   /// `foreground` the plates' glyphs.
+  ///
+  /// Also `padding` the room inside it; and `fixedSize`, `minimumSize` or
+  /// `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -780,6 +852,8 @@ class LacquerNumberField extends StatelessWidget {
         final layered = RawStyleOf([style, theme.textFieldStyle], field.states);
         final focused = field.states.contains(WidgetState.focused);
         final hovered = field.states.contains(WidgetState.hovered);
+        // The well: [width] by 48, or the style's size.
+        final box = lacquerSizeOf(layered, Size(width, height));
         // The field's node takes its value from here; the entry's own node is
         // merged into the well, so it stands as tall as the well under a
         // screen reader's finger as under a pointer.
@@ -797,47 +871,55 @@ class LacquerNumberField extends StatelessWidget {
                 behavior: HitTestBehavior.opaque,
                 excludeFromSemantics: true,
                 onTap: enabled ? field.focusNode.requestFocus : null,
-                child: SizedBox(
-                  width: width,
-                  child: MergeSemantics(
-                    child: LacquerSpringValue(
-                      value: focused && enabled ? 1 : 0,
-                      spring: LacquerMotion.focus,
-                      spatial: false,
-                      builder: (context, focus, _) => LacquerSpringValue(
-                        value: hovered && enabled && !focused ? 1 : 0,
-                        spring: LacquerMotion.hover,
+                child: lacquerTarget(
+                  layered,
+                  SizedBox(
+                    width: box.width,
+                    child: MergeSemantics(
+                      child: LacquerSpringValue(
+                        value: focused && enabled ? 1 : 0,
+                        spring: LacquerMotion.of(context).focusSpring,
                         spatial: false,
-                        builder: (context, hover, _) => LacquerWell(
-                          focus: focus,
-                          hover: hover,
-                          enabled: enabled,
-                          fill: layered.fill,
-                          corners: layered.corners,
-                          minHeight: height,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: LacquerSpacing.small,
-                            ),
-                            child: RawCapCenter(
-                              capHeightFactor: lacquerCapHeightFactor,
-                              child: LacquerEntryText(
-                                controller: field.controller,
-                                focusNode: field.focusNode,
-                                words: theme.textTheme.body
-                                    .copyWith(
-                                      color: enabled ? c.ink : c.inkDisabled,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    )
-                                    .merge(layered.textStyle),
-                                minHeight: height,
-                                enabled: enabled,
-                                keyboardType: field.keyboardType,
-                                inputFormatters: field.inputFormatters,
-                                onEditingComplete: field.onEditingComplete,
-                                textAlign: TextAlign.center,
+                        builder: (context, focus, _) => LacquerSpringValue(
+                          value: hovered && enabled && !focused ? 1 : 0,
+                          spring: LacquerMotion.of(context).hoverSpring,
+                          spatial: false,
+                          builder: (context, hover, _) => LacquerWell(
+                            focus: focus,
+                            hover: hover,
+                            enabled: enabled,
+                            fill: layered.fill,
+                            corners: layered.corners,
+                            shape: layered.shape,
+                            borderRadius: layered.borderRadius,
+                            side: layered.side,
+                            minHeight: box.height,
+                            child: Padding(
+                              padding:
+                                  layered.padding(Directionality.of(context)) ??
+                                  const EdgeInsets.symmetric(
+                                    horizontal: LacquerSpacing.small,
+                                  ),
+                              child: RawCapCenter(
+                                capHeightFactor: lacquerCapHeightFactor,
+                                child: LacquerEntryText(
+                                  controller: field.controller,
+                                  focusNode: field.focusNode,
+                                  words: theme.textTheme.body
+                                      .copyWith(
+                                        color: enabled ? c.ink : c.inkDisabled,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      )
+                                      .merge(layered.textStyle),
+                                  minHeight: box.height,
+                                  enabled: enabled,
+                                  keyboardType: field.keyboardType,
+                                  inputFormatters: field.inputFormatters,
+                                  onEditingComplete: field.onEditingComplete,
+                                  textAlign: TextAlign.center,
+                                ),
                               ),
                             ),
                           ),
@@ -859,21 +941,26 @@ class LacquerNumberField extends StatelessWidget {
             theme.textFieldStyle,
           ], button.states);
           final off = button.states.contains(WidgetState.disabled);
-          final look = buttonLook(theme, LacquerButtonKind.lacquer, off: off);
+          final look = lacquerButtonLook(
+            theme,
+            LacquerButtonKind.lacquer,
+            off: off,
+          );
           return SizedBox.square(
             dimension: height,
             child: Center(
               child: SizedBox.square(
-                dimension: LacquerMetrics.controlHeight,
+                dimension: LacquerTheme.of(context).metrics.controlHeight,
                 child: CustomPaint(
-                  painter: PlatePainter(
-                    Plate(
+                  painter: LacquerPlatePainter(
+                    LacquerPlate(
                       shape: lacquerShape(theme, RawCorner.small),
                       colors: c,
                       fill: look.fill,
                       edge: look.edge,
+                      inlayInset: LacquerTheme.of(context).metrics.inlayInset,
                       inlay: look.inlay,
-                      overlay: plateOverlay(
+                      overlay: lacquerPlateOverlay(
                         v,
                         c.ink,
                         metal: c.metal,
@@ -888,8 +975,9 @@ class LacquerNumberField extends StatelessWidget {
                   ),
                   child: Transform.translate(
                     offset: Offset(0, v.press),
-                    child: Icon(
-                      button.isIncrement ? LucideIcons.plus : LucideIcons.minus,
+                    child: lacquerGlyph(
+                      context,
+                      button.isIncrement ? RawGlyph.add : RawGlyph.remove,
                       size: layered.iconSize ?? 18,
                       color: off
                           ? c.inkDisabled
@@ -984,7 +1072,7 @@ Widget _failed(BuildContext context, RawSearchError error) {
             behavior: HitTestBehavior.opaque,
             onTap: error.retry,
             child: LacquerMenuRow(
-              label: words.retryButtonLabel,
+              label: Text(words.retryButtonLabel),
               lit: error.focused,
             ),
           ),
@@ -995,7 +1083,7 @@ Widget _failed(BuildContext context, RawSearchError error) {
 }
 
 LacquerMenuRow _option(String label, Set<WidgetState> states) => LacquerMenuRow(
-  label: label,
+  label: Text(label),
   chosen: states.contains(WidgetState.selected),
   enabled: !states.contains(WidgetState.disabled),
   lit:
@@ -1084,6 +1172,13 @@ class LacquerCombobox<T extends Object> extends StatefulWidget {
   final String? semanticLabel;
 
   /// Overrides, over [LacquerThemeData.textFieldStyle].
+  ///
+  /// Also `padding` the room inside it; `iconSize` its glyphs; and `fixedSize`
+  /// or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -1143,8 +1238,9 @@ class _LacquerComboboxState<T extends Object>
           trailing: AnimatedRotation(
             turns: field.isOpen ? 0.5 : 0,
             duration: const Duration(milliseconds: 180),
-            child: Icon(
-              LucideIcons.chevronDown,
+            child: lacquerGlyph(
+              context,
+              RawGlyph.dropdown,
               size: 18,
               color: enabled ? c.inkMuted : c.inkDisabled,
             ),
@@ -1245,6 +1341,13 @@ class LacquerTagInput<T extends Object> extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [LacquerThemeData.textFieldStyle]: `fill` the well.
+  ///
+  /// Also `padding` the room inside it; `iconSize` its glyphs; and `fixedSize`,
+  /// `minimumSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -1378,11 +1481,11 @@ class _TagWellState extends State<_TagWell> {
         onExit: (_) => setState(() => _hover = false),
         child: LacquerSpringValue(
           value: _focused && enabled ? 1 : 0,
-          spring: LacquerMotion.focus,
+          spring: LacquerMotion.of(context).focusSpring,
           spatial: false,
           builder: (context, focus, _) => LacquerSpringValue(
             value: _hover && enabled && !_focused ? 1 : 0,
-            spring: LacquerMotion.hover,
+            spring: LacquerMotion.of(context).hoverSpring,
             spatial: false,
             builder: (context, hover, _) => LacquerWell(
               focus: focus,
@@ -1391,6 +1494,9 @@ class _TagWellState extends State<_TagWell> {
               enabled: enabled,
               fill: layered.fill,
               corners: layered.corners,
+              shape: layered.shape,
+              borderRadius: layered.borderRadius,
+              side: layered.side,
               minHeight: 48,
               child: Padding(
                 padding: const EdgeInsets.all(LacquerSpacing.tight),
@@ -1437,13 +1543,20 @@ class _Tag extends StatelessWidget {
       maxLines: 1,
     )..layout();
     final height = math.max(
-      LacquerMetrics.chipHeight,
+      LacquerTheme.of(context).metrics.chipHeight,
       line.height + 2 * LacquerSpacing.tight,
     );
     line.dispose();
-    final look = buttonLook(theme, LacquerButtonKind.lacquer, off: !enabled);
+    final look = lacquerButtonLook(
+      theme,
+      LacquerButtonKind.lacquer,
+      off: !enabled,
+    );
     return SizedBox(
-      height: math.max(_tagSlot, height + _tagSlot - LacquerMetrics.chipHeight),
+      height: math.max(
+        _tagSlot,
+        height + _tagSlot - LacquerTheme.of(context).metrics.chipHeight,
+      ),
       child: Stack(
         alignment: AlignmentDirectional.centerStart,
         children: [
@@ -1451,11 +1564,11 @@ class _Tag extends StatelessWidget {
             height: height,
             child: LacquerSpringValue(
               value: tag.focused ? 1 : 0,
-              spring: LacquerMotion.focus,
+              spring: LacquerMotion.of(context).focusSpring,
               spatial: false,
               builder: (context, focus, child) => CustomPaint(
-                painter: PlatePainter(
-                  Plate(
+                painter: LacquerPlatePainter(
+                  LacquerPlate(
                     shape: lacquerShape(theme, RawCorner.extraSmall),
                     colors: c,
                     fill: look.fill,
@@ -1500,11 +1613,11 @@ class _Tag extends StatelessWidget {
                   child: SizedBox.square(
                     dimension: 24,
                     child: CustomPaint(
-                      painter: PlatePainter(
-                        Plate(
+                      painter: LacquerPlatePainter(
+                        LacquerPlate(
                           shape: lacquerShape(theme, RawCorner.extraSmall),
                           colors: c,
-                          overlay: plateOverlay(
+                          overlay: lacquerPlateOverlay(
                             v,
                             c.ink,
                             metal: c.metal,
@@ -1517,8 +1630,9 @@ class _Tag extends StatelessWidget {
                         ),
                         Directionality.of(context),
                       ),
-                      child: Icon(
-                        LucideIcons.x,
+                      child: lacquerGlyph(
+                        context,
+                        RawGlyph.close,
                         size: 14,
                         color: enabled ? c.inkMuted : c.inkDisabled,
                       ),
@@ -1542,21 +1656,22 @@ class _Tag extends StatelessWidget {
 /// well calls [onChoose] and shows the names the app gives back.
 ///
 /// ```dart
-/// LacquerFileDrop(labelText: 'Cover', hintText: 'A JPEG or PNG, up to 5 MB', onChoose: pickCover)
+/// LacquerFileDrop(labelText: 'Cover', hintText: 'A JPEG or PNG, up to 5 MB', chooseLabel: const Text('Choose a file'), onChoose: pickCover)
 /// ```
 class LacquerFileDrop extends StatelessWidget {
   /// A file drop.
   const LacquerFileDrop({
     super.key,
     required this.onChoose,
+    required this.chooseLabel,
     this.files = const [],
     this.onRemove,
     this.labelText,
     this.hintText,
-    this.chooseLabel = 'Choose a file',
     this.helperText,
     this.errorText,
-    this.icon = LucideIcons.upload,
+    this.icon,
+    this.style,
   });
 
   /// Called when the plate is pressed: open the picker. Null turns it off.
@@ -1575,8 +1690,9 @@ class LacquerFileDrop extends StatelessWidget {
   /// What it takes (kinds, sizes), inside the well.
   final String? hintText;
 
-  /// The plate's words.
-  final String chooseLabel;
+  /// The plate's words (`Choose a file`): what the app's picker does, the
+  /// app's own, as a button's are.
+  final Widget chooseLabel;
 
   /// Help under it.
   final String? helperText;
@@ -1584,14 +1700,26 @@ class LacquerFileDrop extends StatelessWidget {
   /// What is wrong, under it.
   final String? errorText;
 
-  /// The glyph in the well.
-  final IconData icon;
+  /// The glyph in the well: the theme's upload glyph when null.
+  final Widget? icon;
+
+  /// Overrides for the well at its states (disabled without [onChoose]): `fill`
+  /// its ground, `edge` its dashed rim, `iconColor` its glyph, `foreground` and
+  /// `textStyle` its hint.
+  ///
+  /// Also `padding` the room inside it; `iconSize` its glyphs; and `fixedSize`,
+  /// `minimumSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  final LacquerStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final enabled = onChoose != null;
+    final look = RawStyleOf([style], {if (!enabled) WidgetState.disabled});
     final words = RawWidgetsLocalizations.of(context);
     return LacquerField(
       labelText: labelText,
@@ -1603,40 +1731,55 @@ class LacquerFileDrop extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CustomPaint(
-            painter: _DashedRim(
-              color: enabled ? c.metal.withValues(alpha: 0.7) : c.line,
-              fill: enabled ? c.sunk : c.disabled,
-              stroke: theme.stroke,
-              radius: theme.shapeScheme.corners.small,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(LacquerSpacing.large),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    icon,
-                    size: 24,
-                    color: enabled ? c.accent : c.inkDisabled,
-                  ),
-                  if (hintText != null) ...[
-                    const SizedBox(height: LacquerSpacing.small),
-                    Text(
-                      hintText!,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.secondary.copyWith(
-                        color: enabled ? c.inkMuted : c.inkDisabled,
+          lacquerSized(
+            look,
+            CustomPaint(
+              painter: _DashedRim(
+                color:
+                    look.edge ??
+                    (enabled ? c.metal.withValues(alpha: 0.7) : c.line),
+                fill: look.fill ?? (enabled ? c.sunk : c.disabled),
+                stroke: theme.stroke,
+                radius: theme.shapeScheme.corners.small,
+              ),
+              child: Padding(
+                padding:
+                    look.padding(Directionality.of(context)) ??
+                    const EdgeInsets.all(LacquerSpacing.large),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconTheme.merge(
+                      data: IconThemeData(
+                        size: look.iconSize ?? 24,
+                        color:
+                            look.iconColor ??
+                            (enabled ? c.accent : c.inkDisabled),
                       ),
+                      child: icon ?? lacquerGlyph(context, RawGlyph.upload),
+                    ),
+                    if (hintText != null) ...[
+                      const SizedBox(height: LacquerSpacing.small),
+                      Text(
+                        hintText!,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.secondary
+                            .copyWith(
+                              color:
+                                  look.foreground ??
+                                  (enabled ? c.inkMuted : c.inkDisabled),
+                            )
+                            .merge(look.textStyle),
+                      ),
+                    ],
+                    const SizedBox(height: LacquerSpacing.medium),
+                    LacquerButton(
+                      onPressed: onChoose,
+                      icon: lacquerGlyph(context, LacquerGlyph.browse),
+                      child: chooseLabel,
                     ),
                   ],
-                  const SizedBox(height: LacquerSpacing.medium),
-                  LacquerButton(
-                    onPressed: onChoose,
-                    icon: const Icon(LucideIcons.folderOpen),
-                    child: Text(chooseLabel),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -1645,7 +1788,12 @@ class LacquerFileDrop extends StatelessWidget {
               padding: const EdgeInsets.only(top: LacquerSpacing.small),
               child: Row(
                 children: [
-                  Icon(LucideIcons.file, size: 18, color: c.inkMuted),
+                  lacquerGlyph(
+                    context,
+                    LacquerGlyph.file,
+                    size: look.iconSize ?? 18,
+                    color: c.inkMuted,
+                  ),
                   const SizedBox(width: LacquerSpacing.small),
                   Expanded(
                     child: Text(
@@ -1657,7 +1805,7 @@ class LacquerFileDrop extends StatelessWidget {
                   ),
                   if (onRemove != null)
                     LacquerIconButton(
-                      icon: const Icon(LucideIcons.x),
+                      icon: lacquerGlyph(context, RawGlyph.close),
                       semanticLabel: '${words.tagInputDeleteLabel} $name',
                       onPressed: () => onRemove!(i),
                       style: const LacquerStyle(
@@ -1677,7 +1825,10 @@ class LacquerFileDrop extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('labelText', labelText, defaultValue: null))
-      ..add(IntProperty('files', files.length));
+      ..add(IntProperty('files', files.length))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
   }
 }
 

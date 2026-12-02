@@ -8,13 +8,12 @@ import 'dart:ui' show BoxHeightStyle, Paragraph;
 
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'support/tiers.dart';
 
-final _theme = ExpressiveThemeData.preset('baseline', Brightness.light);
+final _theme = ExpressiveThemeData.baseline(Brightness.light);
 const _densities = [
   ExpressiveDensity.standard,
   ExpressiveDensity.comfortable,
@@ -248,9 +247,9 @@ void main() {
   });
 
   final destinations = [
-    const ExpressiveNavItem(ExpressiveSymbols.home, 'Home'),
-    const ExpressiveNavItem(ExpressiveSymbols.explore, 'Explore'),
-    const ExpressiveNavItem(ExpressiveSymbols.person, 'Profile'),
+    const ExpressiveNavItem(Icon(ExpressiveSymbols.home), Text('Home')),
+    const ExpressiveNavItem(Icon(ExpressiveSymbols.explore), Text('Explore')),
+    const ExpressiveNavItem(Icon(ExpressiveSymbols.person), Text('Profile')),
   ];
   final controls = <String, Widget Function()>{
     for (final interactive in [false, true])
@@ -308,10 +307,10 @@ void main() {
       child: ExpressiveCircularProgressIndicator(value: .4, wavy: true),
     ),
     'meter': () => const ExpressiveMeter(
-      label: 'Storage',
+      label: Text('Storage'),
       value: 148,
       limit: 200,
-      note: '52 GB left',
+      note: Text('52 GB left'),
     ),
     for (final kind in ExpressiveStepProgressKind.values)
       'steps $kind': () => ExpressiveStepProgress(
@@ -334,27 +333,27 @@ void main() {
     'empty state': () => SingleChildScrollView(
       clipBehavior: Clip.none,
       child: ExpressiveEmptyState(
-        icon: ExpressiveSymbols.inbox,
-        title: 'Nothing here',
-        body: 'Add a first item',
-        actionLabel: 'Add',
+        icon: const Icon(ExpressiveSymbols.inbox),
+        title: const Text('Nothing here'),
+        body: const Text('Add a first item'),
+        actionLabel: const Text('Add'),
         onAction: () {},
       ),
     ),
     'success state': () => SingleChildScrollView(
       clipBehavior: Clip.none,
       child: ExpressiveSuccessState(
-        title: 'Saved',
-        message: 'Your item is ready',
-        actionLabel: 'Done',
+        title: const Text('Saved'),
+        message: const Text('Your item is ready'),
+        actionLabel: const Text('Done'),
         onAction: () {},
       ),
     ),
     'error state': () => SingleChildScrollView(
       clipBehavior: Clip.none,
       child: ExpressiveErrorState(
-        title: 'Try again',
-        message: 'Please try again',
+        title: const Text('Try again'),
+        message: const Text('Please try again'),
         onRetry: () {},
       ),
     ),
@@ -380,9 +379,18 @@ void main() {
     for (final scrollable in [false, true])
       'tabs scroll=$scrollable': () => ExpressiveTabBar(
         tabs: const [
-          ExpressiveTab(label: 'Home', icon: ExpressiveSymbols.home),
-          ExpressiveTab(label: 'Explore', icon: ExpressiveSymbols.explore),
-          ExpressiveTab(label: 'Profile', icon: ExpressiveSymbols.person),
+          ExpressiveTab(
+            label: Text('Home'),
+            icon: Icon(ExpressiveSymbols.home),
+          ),
+          ExpressiveTab(
+            label: Text('Explore'),
+            icon: Icon(ExpressiveSymbols.explore),
+          ),
+          ExpressiveTab(
+            label: Text('Profile'),
+            icon: Icon(ExpressiveSymbols.person),
+          ),
         ],
         selectedIndex: 0,
         scrollable: scrollable,
@@ -398,8 +406,8 @@ void main() {
               ? RawWindowSizeClass.compact
               : RawWindowSizeClass.medium,
           columns: const [
-            ExpressiveTableColumn('Plant'),
-            ExpressiveTableColumn('Water'),
+            ExpressiveTableColumn(Text('Plant')),
+            ExpressiveTableColumn(Text('Water')),
           ],
           rows: [
             ExpressiveTableRow(
@@ -423,9 +431,12 @@ void main() {
     'number scroll': () =>
         ExpressiveScrollField(itemCount: 60, value: 15, onChanged: (_) {}),
     'time dialog': () => ExpressiveTimePickerDialog(
-      title: 'Select time',
-      confirm: ExpressiveTextButton('OK', onPressed: () {}),
-      dismiss: ExpressiveTextButton('Cancel', onPressed: () {}),
+      title: const Text('Select time'),
+      confirm: ExpressiveTextButton(child: const Text('OK'), onPressed: () {}),
+      dismiss: ExpressiveTextButton(
+        child: const Text('Cancel'),
+        onPressed: () {},
+      ),
       modeToggle: ExpressiveTimePickerModeToggle(
         mode: ExpressiveTimePickerMode.dial,
         onChanged: (_) {},
@@ -433,8 +444,11 @@ void main() {
       child: const _TimeCase(ExpressiveTimePickerMode.dial),
     ),
     'date dialog': () => ExpressiveDatePickerDialog(
-      confirm: ExpressiveTextButton('OK', onPressed: () {}),
-      dismiss: ExpressiveTextButton('Cancel', onPressed: () {}),
+      confirm: ExpressiveTextButton(child: const Text('OK'), onPressed: () {}),
+      dismiss: ExpressiveTextButton(
+        child: const Text('Cancel'),
+        onPressed: () {},
+      ),
       child: ExpressiveDatePicker(
         selected: DateTime(2026, 6, 15),
         currentDate: DateTime(2026, 6, 15),
@@ -473,8 +487,10 @@ void main() {
         onChanged: (_) {},
       ),
     ),
-    'app bar': () =>
-        const ExpressiveAppBar(title: 'A longer title', subtitle: 'Subtitle'),
+    'app bar': () => const ExpressiveAppBar(
+      title: Text('A longer title'),
+      subtitle: Text('Subtitle'),
+    ),
     'search bar': () => const ExpressiveSearchBar(hintText: 'A longer label'),
     'filled search field': () => const _FilledSearch(),
     'search field': () =>
@@ -482,7 +498,7 @@ void main() {
     'slider': () => ExpressiveSlider(
       value: .5,
       size: ExpressiveSliderSize.medium,
-      icon: ExpressiveSymbols.add,
+      icon: const Icon(ExpressiveSymbols.add),
       valueLabel: (value) => '50',
       autofocus: true,
       onChanged: (_) {},
@@ -494,8 +510,8 @@ void main() {
       child: ExpressiveVerticalSlider(value: .5, onChanged: (_) {}),
     ),
     'split button': () => ExpressiveSplitButton(
-      'A longer label',
-      icon: ExpressiveSymbols.add,
+      const Text('A longer label'),
+      icon: const Icon(ExpressiveSymbols.add),
       onPressed: () {},
     ),
     'quantity stepper': () =>
@@ -503,12 +519,12 @@ void main() {
     'floating toolbar': () => ExpressiveFloatingToolbar(
       children: [
         ExpressiveIconButton(
-          ExpressiveSymbols.add,
+          const Icon(ExpressiveSymbols.add),
           semanticLabel: 'Add',
           onPressed: () {},
         ),
         ExpressiveIconButton(
-          ExpressiveSymbols.edit,
+          const Icon(ExpressiveSymbols.edit),
           semanticLabel: 'Edit',
           onPressed: () {},
         ),
@@ -516,13 +532,13 @@ void main() {
     ),
     'toolbar with fab': () => ExpressiveFloatingToolbar(
       floatingActionButton: ExpressiveToolbarFab(
-        icon: ExpressiveSymbols.add,
+        icon: const Icon(ExpressiveSymbols.add),
         semanticLabel: 'Add',
         onPressed: () {},
       ),
       children: [
         ExpressiveIconButton(
-          ExpressiveSymbols.edit,
+          const Icon(ExpressiveSymbols.edit),
           semanticLabel: 'Edit',
           onPressed: () {},
         ),
@@ -531,7 +547,7 @@ void main() {
     'docked toolbar': () => ExpressiveDockedToolbar(
       children: [
         ExpressiveIconButton(
-          ExpressiveSymbols.add,
+          const Icon(ExpressiveSymbols.add),
           semanticLabel: 'Add',
           onPressed: () {},
         ),
@@ -548,9 +564,9 @@ void main() {
     'choice': () => SingleChildScrollView(
       clipBehavior: Clip.none,
       child: ExpressiveChoiceTile(
-        title: 'A longer label',
-        supportingText: 'More words',
-        icon: ExpressiveSymbols.add,
+        title: const Text('A longer label'),
+        supportingText: const Text('More words'),
+        icon: const Icon(ExpressiveSymbols.add),
         selected: true,
         onPressed: () {},
       ),
@@ -569,21 +585,21 @@ void main() {
           ExpressiveAvatar(name: 'Mara Quist', size: size),
       'avatar icon ${size.name}': () => ExpressiveAvatar(
         name: 'Person',
-        icon: ExpressiveSymbols.person,
+        icon: const Icon(ExpressiveSymbols.person),
         size: size,
       ),
     },
     'message': () => const ExpressiveMessageBubble(
-      text: 'More words in this message',
+      text: Text('More words in this message'),
       side: ExpressiveMessageSide.outgoing,
     ),
     'banner': () => SingleChildScrollView(
       clipBehavior: Clip.none,
       child: ExpressiveBanner(
-        message: 'More words in this message',
-        title: 'Details',
-        icon: ExpressiveSymbols.add,
-        actions: [ExpressiveBannerAction('Read', onPressed: () {})],
+        message: const Text('More words in this message'),
+        title: const Text('Details'),
+        icon: const Icon(ExpressiveSymbols.add),
+        actions: [ExpressiveBannerAction(const Text('Read'), onPressed: () {})],
       ),
     ),
     // At 120dp an expanded panel can be taller than the test window. Give
@@ -597,27 +613,29 @@ void main() {
       ),
     ),
     'snackbar': () => ExpressiveSnackBar(
-      'A longer message',
-      actionLabel: 'Undo',
+      const Text('A longer message'),
+      actionLabel: const Text('Undo'),
       onAction: () {},
       withDismissAction: true,
       onDismiss: () {},
     ),
     'badge': () => const ExpressiveBadge.count(999),
-    'tag': () =>
-        const ExpressiveTag('A longer label', icon: ExpressiveSymbols.add),
+    'tag': () => const ExpressiveTag(
+      Text('A longer label'),
+      icon: Icon(ExpressiveSymbols.add),
+    ),
     'checkbox row': () => ExpressiveCheckboxRow(
-      label: 'A longer label',
+      label: const Text('A longer label'),
       value: true,
       onChanged: (_) {},
     ),
     'radio row': () => ExpressiveRadioRow(
-      label: 'A longer label',
+      label: const Text('A longer label'),
       selected: true,
       onPressed: () {},
     ),
     'switch row': () => ExpressiveSwitchRow(
-      label: 'A longer label',
+      label: const Text('A longer label'),
       value: true,
       checkedIcon: const Icon(ExpressiveSymbols.check),
       onChanged: (_) {},
@@ -633,65 +651,70 @@ void main() {
       onTap: () {},
     ),
     'dialog': () => const ExpressiveDialog(
-      title: 'A longer label',
-      text: 'Supporting words for the dialog',
+      title: Text('A longer label'),
+      text: Text('Supporting words for the dialog'),
     ),
-    'plain tooltip': () => const ExpressivePlainTooltip('A longer label'),
-    'rich tooltip': () =>
-        const ExpressiveRichTooltip(title: 'Details', text: 'A longer label'),
+    'plain tooltip': () => const ExpressivePlainTooltip(Text('A longer label')),
+    'rich tooltip': () => const ExpressiveRichTooltip(
+      title: Text('Details'),
+      text: Text('A longer label'),
+    ),
     'popover': () =>
         const ExpressivePopoverSurface(child: Text('A longer label')),
     'menu': () => ExpressiveMenuSurface(
       groups: [
         ExpressiveMenuGroup([
           ExpressiveMenuItem(
-            'A longer label',
-            icon: ExpressiveSymbols.add,
+            const Text('A longer label'),
+            icon: const Icon(ExpressiveSymbols.add),
             onPressed: () {},
           ),
           ExpressiveMenuCheckItem(
-            'Another choice',
+            const Text('Another choice'),
             value: true,
             onChanged: (_) {},
           ),
         ]),
       ],
     ),
-    'chip': () => ExpressiveChip('A longer label', onPressed: () {}),
+    'chip': () =>
+        ExpressiveChip(const Text('A longer label'), onPressed: () {}),
     'toggle': () => ExpressiveToggleButton(
-      label: 'A longer label',
+      label: const Text('A longer label'),
       value: true,
       onChanged: (_) {},
     ),
-    'dialog text action': () =>
-        ExpressiveTextButton('A longer action', onPressed: () {}),
+    'dialog text action': () => ExpressiveTextButton(
+      child: const Text('A longer action'),
+      onPressed: () {},
+    ),
     for (final open in [false, true])
       'fab menu open=$open': () => ExpressiveHeroMoment(
         child: ExpressiveFabMenu(
-          icon: ExpressiveSymbols.add,
+          icon: const Icon(ExpressiveSymbols.add),
           expanded: open,
           padded: false,
           items: [
             ExpressiveFabMenuItem(
-              icon: ExpressiveSymbols.add,
-              label: 'A longer action',
+              icon: const Icon(ExpressiveSymbols.add),
+              label: const Text('A longer action'),
               onPressed: (_) {},
             ),
             ExpressiveFabMenuItem(
-              icon: ExpressiveSymbols.edit,
-              label: 'Another action',
+              icon: const Icon(ExpressiveSymbols.edit),
+              label: const Text('Another action'),
               onPressed: (_) {},
             ),
           ],
         ),
       ),
     'fab': () => ExpressiveFloatingActionButton(
-      icon: ExpressiveSymbols.add,
+      icon: const Icon(ExpressiveSymbols.add),
       onPressed: () {},
     ),
     'extended fab': () => ExpressiveFloatingActionButton.extended(
-      icon: ExpressiveSymbols.add,
-      label: 'A longer label',
+      icon: const Icon(ExpressiveSymbols.add),
+      label: const Text('A longer label'),
       onPressed: () {},
     ),
   };

@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
+import '../component_themes.dart';
 
 /// A number that MOVES: the screen's one live quantity — a streak, a total,
 /// a count kept today — rolls to its new value instead of swapping glyphs.
@@ -22,17 +24,31 @@ import '../theme.dart';
 /// [format] renders the value (`12d`, `€1,284`); it announces as printed.
 ///
 /// ```dart
-/// MinimalCounter(streak, style: t.giant, format: (v) => '${v}d')
+/// MinimalCounter(streak, textStyle: t.giant, format: (v) => '${v}d')
 /// ```
 class MinimalCounter extends StatefulWidget {
   /// [value] in mono figures.
-  const MinimalCounter(this.value, {super.key, this.style, this.format});
+  const MinimalCounter(
+    this.value, {
+    super.key,
+    this.textStyle,
+    this.format,
+    this.style,
+  });
 
   /// The count.
   final int value;
 
-  /// The type the number prints in; null takes [MinimalThemeData.figure].
-  final TextStyle? style;
+  /// The type the number prints in; null takes the style's `textStyle` over
+  /// [MinimalThemeData.figure].
+  final TextStyle? textStyle;
+
+  /// The counter's style, over `components.counter`: `foreground` the
+  /// figure's ink and `textStyle` its type (under [textStyle]). It draws
+  /// only the figure: `fill`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `shadows`, `depth`, `iconColor` and `iconSize` do not apply.
+  final MinimalStyle? style;
 
   /// How the value is rendered; plain digits when omitted.
   final String Function(int)? format;
@@ -45,7 +61,16 @@ class MinimalCounter extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('value', value))
-      ..add(DiagnosticsProperty<TextStyle>('style', style, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<TextStyle>(
+          'textStyle',
+          textStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      )
       ..add(ObjectFlagProperty<String Function(int)>.has('format', format));
   }
 }
@@ -63,9 +88,14 @@ class _MinimalCounterState extends State<MinimalCounter> {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final style = widget.style ?? t.figure;
+    final so = RawStyleOf([widget.style, t.components.counter], const {});
+    final layered = so.textStyle;
+    final own =
+        widget.textStyle ??
+        (layered == null ? t.figure : t.figure.merge(layered));
+    final ink = so.foreground;
+    final style = ink == null ? own : own.c(ink);
     final text = (widget.format ?? _plain)(widget.value);
-    final instant = context.minimalStill;
     final chars = text.characters.toList();
     return Semantics(
       label: text,
@@ -88,7 +118,7 @@ class _MinimalCounterState extends State<MinimalCounter> {
                   char: chars[i],
                   up: _up,
                   style: style,
-                  duration: instant ? Duration.zero : MinimalMotion.base,
+                  duration: MinimalMotion.of(context).base,
                 ),
             ],
           ),
@@ -130,8 +160,15 @@ class _SlotState extends State<_Slot> with SingleTickerProviderStateMixin {
 
   late final CurvedAnimation _curve = CurvedAnimation(
     parent: _roll,
-    curve: MinimalMotion.out,
+    curve: MinimalMotion.standard.curve,
   );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The theme's curve, read where it can change.
+    _curve.curve = MinimalMotion.of(context).curve;
+  }
 
   /// The character rolling out, until the roll lands.
   String? _previous;

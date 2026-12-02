@@ -1,8 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
+// ignore: unnecessary_import
+import 'package:minimal_ui/src/minimal/helpers/fonts.dart';
 
 import 'support/centred_host.dart';
 
@@ -65,7 +66,7 @@ void main() {
               MinimalSignInButton('email', expand: false),
               MinimalSignInButton(
                 'sso',
-                label: 'Continue with SSO',
+                label: Text('Continue with SSO'),
                 expand: false,
               ),
             ],
@@ -140,7 +141,7 @@ void main() {
       );
       expect(
         mark.color,
-        MinimalThemeData.preset('standard', Brightness.light).foreground,
+        MinimalThemeData.standard(Brightness.light).foreground,
       );
     });
 
@@ -181,7 +182,10 @@ void main() {
         centredHost(
           DefaultAssetBundle(
             bundle: _LogoBundle(const ['assets/logos/applepay_mark.png']),
-            child: const MinimalSignInButton('applepay', label: 'Apple Pay'),
+            child: const MinimalSignInButton(
+              'applepay',
+              label: Text('Apple Pay'),
+            ),
           ),
         ),
       );

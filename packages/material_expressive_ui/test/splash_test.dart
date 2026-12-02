@@ -6,12 +6,10 @@
 /// with no anchor or under Reduce Motion.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -50,7 +48,7 @@ Widget _splash({
   bool anchor = true,
   bool reduceMotion = false,
   ExpressiveSplashScreenMark mark = const ExpressiveSplashScreenMark(
-    wordmark: 'Fixture',
+    wordmark: Text('Fixture'),
   ),
 }) => _app(
   ExpressiveSplashScreen(
@@ -98,7 +96,12 @@ void main() {
             ),
           ]) {
         await tester.pumpWidget(
-          _app(ExpressiveSplashScreenMark(wordmark: 'Fixture', ground: ground)),
+          _app(
+            ExpressiveSplashScreenMark(
+              wordmark: const Text('Fixture'),
+              ground: ground,
+            ),
+          ),
         );
         expect(
           tester

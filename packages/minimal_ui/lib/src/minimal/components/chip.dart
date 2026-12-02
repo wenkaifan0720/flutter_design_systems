@@ -4,10 +4,11 @@ import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
-import '../internal/cap_label.dart';
-import '../internal/controls.dart';
-import '../internal/face.dart';
-import '../internal/styled.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
+import '../helpers/face.dart';
+import '../helpers/styled.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
@@ -32,7 +33,7 @@ import 'pressable.dart';
 /// moves its height and side padding; `t.rim` is its rim.
 ///
 /// ```dart
-/// MinimalChip('Open', count: 2, selected: filter == 1, onPressed: () => setFilter(1))
+/// MinimalChip(const Text('Open'), count: 2, selected: filter == 1, onPressed: () => setFilter(1))
 /// ```
 class MinimalChip extends StatelessWidget {
   /// A chip saying [label].
@@ -50,7 +51,7 @@ class MinimalChip extends StatelessWidget {
   });
 
   /// What it says.
-  final String label;
+  final Widget label;
 
   /// Whether it is on.
   final bool selected;
@@ -59,7 +60,7 @@ class MinimalChip extends StatelessWidget {
   final VoidCallback? onPressed;
 
   /// A glyph before the label, drawn at 14.
-  final IconData? icon;
+  final Widget? icon;
 
   /// A drawn mark before the label in place of [icon]: a chip by status
   /// leads with `MinimalStatusIcon(status, size: 14)`.
@@ -69,6 +70,10 @@ class MinimalChip extends StatelessWidget {
   final int? count;
 
   /// This chip's style, over `components.chip`.
+  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// It also reads `overlay`.
   final MinimalStyle? style;
 
   /// {@macro minimal.focusNode}
@@ -90,7 +95,7 @@ class MinimalChip extends StatelessWidget {
     final enabled = onPressed != null;
     final chosenInk = enabled ? t.foreground : t.mutedForeground;
     // A chip is a capsule by role, in the scale's own family.
-    final own = MinimalStyleOf(layers, const {}).outline(t, RawCorner.full);
+    final own = RawStyleOf(layers, const {}).outline(t, RawCorner.full);
     final pad = t.density.padding(
       EdgeInsets.only(
         left: glyph != null || leading != null
@@ -106,34 +111,37 @@ class MinimalChip extends StatelessWidget {
       // A chip with no action is disabled.
       enabled: enabled,
       shape: own,
-      style: MinimalStyleOf(layers, const {}).press,
+      style: RawStyleOf(layers, const {}).press,
       selected: selected,
       builder: (context, states) {
-        final so = MinimalStyleOf(layers, states);
+        final so = RawStyleOf(layers, states);
         final inkTo =
             so.foreground ??
             (selected && enabled ? t.foreground : t.mutedForeground);
         final least = so.minimumSize;
         // The face and its ink lerp to each state (Minimal's short fade).
         return MinimalFace(
-          duration: MinimalMotion.fast,
+          duration: MinimalMotion.of(context).fast,
           ink: inkTo,
-          constraints: BoxConstraints(
-            minWidth: least?.width ?? 0,
-            minHeight:
-                least?.height ??
-                minimalGrownHeight(
-                  context,
-                  t.density.height(MinimalChromeMetrics.controlSm),
-                ),
+          constraints: so.faceBox(
+            BoxConstraints(
+              minWidth: least?.width ?? 0,
+              minHeight:
+                  least?.height ??
+                  minimalGrownHeight(
+                    context,
+                    t.density.height(MinimalChromeMetrics.controlSm),
+                  ),
+            ),
           ),
           padding:
               so.paddingIn(context) ??
               EdgeInsetsDirectional.only(start: pad.left, end: pad.right),
           decoration: minimalFrame(
-            so.shape ?? own,
+            so.outline(t, RawCorner.full),
             fill: so.fill ?? t.card,
             side: so.rim(selected ? chosenInk : t.border, t.rim),
+            shadows: so.lift(t, null),
           ),
           builder: (context, lerped) {
             final ink = lerped ?? inkTo;
@@ -142,18 +150,22 @@ class MinimalChip extends StatelessWidget {
               children: [
                 if (leading != null) ...[
                   leading,
-                  const MinimalGap(MinimalChromeMetrics.iconGap),
+                  const SizedBox.square(
+                    dimension: MinimalChromeMetrics.iconGap,
+                  ),
                 ] else if (glyph != null) ...[
-                  MinimalIcon(
+                  minimalGlyph(
                     glyph,
                     size: so.iconSize ?? MinimalIconSize.i14,
                     color: ink,
                   ),
-                  const MinimalGap(MinimalChromeMetrics.iconGap),
+                  const SizedBox.square(
+                    dimension: MinimalChromeMetrics.iconGap,
+                  ),
                 ],
                 Flexible(
                   child: minimalCapLabel(
-                    Text(
+                    minimalWords(
                       label,
                       style: so.text(
                         t.control.copyWith(
@@ -167,7 +179,9 @@ class MinimalChip extends StatelessWidget {
                   ),
                 ),
                 if (count != null) ...[
-                  const MinimalGap(MinimalControlMetrics.countGap),
+                  const SizedBox.square(
+                    dimension: MinimalControlMetrics.countGap,
+                  ),
                   minimalCapLabel(
                     Text(
                       '$count',
@@ -188,10 +202,10 @@ class MinimalChip extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(IntProperty('count', count, defaultValue: null))
       ..add(
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
@@ -214,7 +228,7 @@ class MinimalChip extends StatelessWidget {
 /// chips reads as one group and every chip keeps the tap floor.
 ///
 /// ```dart
-/// MinimalChipRow(children: [for (final f in filters) MinimalChip(f.name, count: f.count, selected: f == on, onPressed: () => pick(f))])
+/// MinimalChipRow(children: [for (final f in filters) MinimalChip(Text(f.name), count: f.count, selected: f == on, onPressed: () => pick(f))])
 /// ```
 class MinimalChipRow extends StatelessWidget {
   /// Lays out [children] in rows that wrap.

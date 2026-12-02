@@ -1,7 +1,7 @@
 /// A value along an inked track, with a circular drag handle.
 library;
 
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart';
 import 'package:flutter/foundation.dart';
 
 import 'dart:math' as math;
@@ -12,13 +12,11 @@ import 'package:flutter/services.dart';
 import 'theme.dart';
 import 'component_themes.dart';
 import 'styled.dart';
-import 'internal/style_guard.dart';
+import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
-import 'internal/field_label.dart';
+import 'parts/field_label.dart';
 
-import 'package:ui_core/ui_core.dart' show RawFocusShown;
-
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 
 /// An adjustable value with keyboard, pointer and accessibility actions.
 ///
@@ -46,7 +44,11 @@ class ComicSlider extends StatefulWidget {
        assert(value >= min && value <= max),
        assert(divisions == null || divisions > 0);
 
-  /// Per-state track and handle appearance.
+  /// Per-state track and handle appearance: its size slots set the slider's length; its height stays its words' and
+  /// track's.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// Accessible and visible name.
@@ -168,7 +170,8 @@ class _ComicSliderState extends State<ComicSlider> {
 
   String _words(double value) =>
       widget.valueLabel?.call(value) ??
-      '${((value - widget.min) / _span * 100).round()}%';
+      RawWidgetsLocalizations.of(context)
+          .formatPercent((value - widget.min) / _span);
   void _set(double value) {
     final next = _snap(value);
     if (next != (_moved ?? widget.value)) widget.onChanged?.call(next);
@@ -242,7 +245,7 @@ class _ComicSliderState extends State<ComicSlider> {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), live = widget.onChanged != null;
     final look = comicStyleOf(
-      [widget.style, t.sliderTheme],
+      [widget.style, t.components.sliderStyle],
       comicStates(
         enabled: live,
         focused: _focused,
@@ -271,7 +274,7 @@ class _ComicSliderState extends State<ComicSlider> {
                   : _dragging
                   ? SystemMouseCursors.grabbing
                   : SystemMouseCursors.grab,
-              onFocusChange: _focusShown.focused,
+              onFocusChange: _focusShown.onFocusChange,
               onShowHoverHighlight: (value) => setState(() => _hovered = value),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -342,26 +345,35 @@ class _ComicSliderState extends State<ComicSlider> {
       onDecrease: live ? () => _stepBy(-_step) : null,
       child: ExcludeSemantics(child: track),
     );
-    return LimitedBox(
-      maxWidth: widget.rowWidth,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (!widget.quiet)
-            ExcludeSemantics(
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                spacing: ComicSpace.near,
-                runSpacing: ComicSpace.tight,
-                children: [
-                  Text(widget.label, style: t.type.title),
-                  Text(_words(widget.value), style: t.type.body),
-                ],
+    return comicWidthSized(
+      look,
+      LimitedBox(
+        maxWidth: widget.rowWidth,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (!widget.quiet)
+              ExcludeSemantics(
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: ComicSpace.near,
+                  runSpacing: ComicSpace.tight,
+                  children: [
+                    Text(
+                      widget.label,
+                      style: t.type.title.merge(look.textStyle),
+                    ),
+                    Text(
+                      _words(widget.value),
+                      style: t.type.body.merge(look.textStyle),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          node,
-        ],
+            node,
+          ],
+        ),
       ),
     );
   }
@@ -440,12 +452,27 @@ class _SliderInk extends CustomPainter {
     // Under the keyboard the thumb pops off the rail, as every part does: it lifts up and to the start off a hard
     // print of itself, down and to the end.
     final end = rtl ? -1.0 : 1.0;
-    final knob = focused
+    var knob = focused
         ? rest.shift(Offset(-end * _focusLift, -_focusLift))
         : rest;
-    if (focused) {
+    var print = focused
+        ? rest.shift(Offset(end * focus.width, focus.width))
+        : null;
+    // At either end of the track the thumb keeps within the slider's edges, as the rail does: the knob with its ink,
+    // and under the keyboard its lift and its print, stand in by what would pass the edge. Along the track it stands
+    // on its value.
+    final from = math.min(knob.left - _knobInk / 2, print?.left ?? knob.left);
+    final to = math.max(knob.right + _knobInk / 2, print?.right ?? knob.right);
+    final inward = from < 0
+        ? -from
+        : to > size.width
+        ? size.width - to
+        : 0.0;
+    knob = knob.shift(Offset(inward, 0));
+    print = print?.shift(Offset(inward, 0));
+    if (print != null) {
       canvas.drawPath(
-        thumb.getOuterPath(rest.shift(Offset(end * focus.width, focus.width))),
+        thumb.getOuterPath(print),
         paint
           ..style = PaintingStyle.fill
           ..color = colors.nightLine,
@@ -462,7 +489,7 @@ class _SliderInk extends CustomPainter {
       knobPath,
       paint
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5
+        ..strokeWidth = _knobInk
         ..color = colors.nightLine,
     );
   }
@@ -484,3 +511,6 @@ class _SliderInk extends CustomPainter {
 }
 
 const double _focusLift = 2;
+
+// The knob's inked outline, drawn on its edge.
+const double _knobInk = 2.5;

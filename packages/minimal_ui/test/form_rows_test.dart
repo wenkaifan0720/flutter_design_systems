@@ -6,6 +6,35 @@ import 'support/scrolling_host.dart';
 
 void main() {
   group('form rows', () {
+    // 0.10 drew the section's top rule as a Container's border, which takes
+    // its width: the first row stands under the rule, not over it.
+    testWidgets("a section's rule stands above its first row", (tester) async {
+      for (final hairline in [1.0, 2.0]) {
+        await tester.pumpWidget(
+          scrollingHost(
+            MinimalTheme(
+              data: MinimalThemeData.standard().copyWith(hairline: hairline),
+              child: const MinimalFormSection(
+                children: [
+                  MinimalFormRow(label: Text('Remind me')),
+                  MinimalFormRow(label: Text('Sunday summary')),
+                ],
+              ),
+            ),
+          ),
+        );
+        final top = tester.getTopLeft(find.byType(MinimalFormSection)).dy;
+        final rows = find.byType(MinimalFormRow);
+        expect(tester.getTopLeft(rows.first).dy - top, hairline);
+        expect(
+          tester.getSize(find.byType(MinimalFormSection)).height,
+          hairline +
+              tester.getSize(rows.first).height +
+              tester.getSize(rows.last).height,
+        );
+      }
+    });
+
     testWidgets('a section prints its title upper-cased, as a header', (
       tester,
     ) async {
@@ -14,8 +43,8 @@ void main() {
         scrollingHost(
           const MinimalFormSection(
             title: 'Schedule',
-            footer: 'Reminders follow the device time zone.',
-            children: [MinimalFormRow(label: 'Remind me')],
+            footer: Text('Reminders follow the device time zone.'),
+            children: [MinimalFormRow(label: Text('Remind me'))],
           ),
         ),
       );
@@ -37,7 +66,10 @@ void main() {
       var taps = 0;
       await tester.pumpWidget(
         scrollingHost(
-          MinimalFormRow(label: 'Archive habit', onPressed: () => taps += 1),
+          MinimalFormRow(
+            label: const Text('Archive habit'),
+            onPressed: () => taps += 1,
+          ),
         ),
       );
       await tester.tap(find.text('Archive habit'));

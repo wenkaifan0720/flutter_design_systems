@@ -3,9 +3,9 @@
 // phone and a desk, by day and by night, right to left, and at 200% text on a
 // phone, with nothing thrown.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_parts.dart';
+import 'package:studio_ui/src/studio/internal/inventory.dart';
 
 /// [builder]'s specimen on a page in the look.
 Widget _host(

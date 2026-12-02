@@ -1,9 +1,10 @@
 // The number field on ui_core's RawNumberField: one tab stop that takes typing and the arrows, two round keys that
 // step on a press and repeat while held and go out of use at their bounds, and one node a screen reader steps.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+import 'package:neumorphism_ui/src/neumorphism/styled.dart'
+    show NeumorphicStatesScope;
 
 import 'support.dart';
 
@@ -33,7 +34,7 @@ class _CountedState extends State<_Counted> {
     value: _value,
     min: 1,
     max: widget.max,
-    unit: 'people',
+    unit: const Text('people'),
     onChanged: widget.enabled
         ? (value) {
             widget.log.add(value);
@@ -72,7 +73,10 @@ void main() {
             mainAxisSize: MainAxisSize.min,
             children: [
               _Counted(log: log, max: 40),
-              NeumorphicButton('After', onPressed: () => after++),
+              NeumorphicButton(
+                onPressed: () => after++,
+                child: const Text('After'),
+              ),
             ],
           ),
         ),

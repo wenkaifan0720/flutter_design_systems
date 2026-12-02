@@ -7,9 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawPalette;
 
-import '../color.dart' show ExpressiveColorScheme;
 import '../internal/tokens/linear_progress_indicator_tokens.g.dart';
 import '../motion.dart';
 import '../shape.dart';
@@ -20,7 +18,7 @@ import '../strings.dart';
 import '../theme.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../internal/tokens/shape_tokens.g.dart';
-import '../internal/style_layers.dart';
+import '../parts/style_layers.dart';
 import 'feedback.dart' show ExpressiveSkeleton;
 
 /// One point of a chart: its [label] on the axis and its [value].
@@ -127,7 +125,8 @@ class ExpressiveChartBand {
   /// `Your target`.
   final String label;
 
-  /// The range's fill. Defaults to a contrasting tone from the primary palette.
+  /// The range's fill: the theme's [ExpressiveChartColors.band] when null,
+  /// else its `primaryContainer`.
   final Color? color;
 
   @override
@@ -383,9 +382,8 @@ enum ExpressiveChartType {
 }
 
 /// A simple chart on tokens, no chart library: [points] as rounded bars
-/// ([ExpressiveChart.bar]: `outline`, at least 3:1 on the surface in
-/// every scheme as a mark that carries a value must be, the [highlight]
-/// bar in `primary`) or as a line ([ExpressiveChart.line]: a `primary`
+/// ([ExpressiveChart.bar]: `outline`, the role Material gives a mark that
+/// carries a value, the [highlight] bar in `primary`) or as a line ([ExpressiveChart.line]: a `primary`
 /// stroke of the linear progress indicator's track thickness over a
 /// `primaryContainer` area, the [highlight] point marked), on a hairline
 /// `outlineVariant` baseline, with each point's label under it in
@@ -548,6 +546,12 @@ class ExpressiveChart extends StatelessWidget {
   final String? centerLabel;
 
   /// Stateful frame, label and primary-ink overrides; data coordinates are unchanged.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The points, in axis order (bar and line).
@@ -993,22 +997,19 @@ class ExpressiveChart extends StatelessWidget {
         ? -1
         : candidates.indexWhere((tick) => tick.at == markedAt);
     final paired = kind == ExpressiveChartType.paired;
+    final chart = theme.chartColors;
     final rangeColor = band == null
         ? expressiveTransparent
-        : band!.color ?? _bandTint(colors);
-    Color seriesInk(Color base) {
-      if (band == null) return base;
-      final dark = RawPalette.contrastRatio(colors.onSurface, rangeColor);
-      final light = RawPalette.contrastRatio(colors.surface, rangeColor);
-      return _contrastingTone(
-        base,
-        dark > light ? colors.onSurface : colors.surface,
-        rangeColor,
-      );
-    }
-
-    final firstInk = ink ?? color ?? seriesInk(colors.primary);
-    final secondInk = seriesInk(colors.tertiary);
+        : band!.color ?? chart.band ?? colors.primaryContainer;
+    final firstRole = chart.series ?? colors.primary;
+    final secondRole = chart.secondSeries ?? colors.tertiary;
+    final firstInk =
+        ink ??
+        color ??
+        (band == null ? firstRole : chart.seriesOnBand ?? firstRole);
+    final secondInk = band == null
+        ? secondRole
+        : chart.secondSeriesOnBand ?? secondRole;
     final plot = AspectRatio(
       aspectRatio: aspectRatio,
       child: _ChartValues(
@@ -1655,32 +1656,6 @@ const double _seriesStroke = ExpressiveSpacing.s4;
 /// without rounding off the range it marks at the plot's ends.
 const double _bandCorner = ShapeTokens.cornerValueSmall;
 
-/// The lightest mix of the two brand tones with a 3:1 contrast against
-/// the plot surface. The legend uses the same colour.
-Color _bandTint(ExpressiveColorScheme colors) {
-  final end = RawPalette.contrastRatio(colors.primary, colors.surface) >= 3.05
-      ? colors.primary
-      : colors.onSurface;
-  return _contrastingTone(colors.primaryContainer, end, colors.surface);
-}
-
-Color _contrastingTone(Color start, Color end, Color background) {
-  bool visible(Color candidate) =>
-      RawPalette.contrastRatio(candidate, background) >= 3.05;
-  if (visible(start)) return start;
-  var low = 0.0;
-  var high = 1.0;
-  for (var i = 0; i < 8; i++) {
-    final mid = (low + high) / 2;
-    if (visible(Color.lerp(start, end, mid)!)) {
-      high = mid;
-    } else {
-      low = mid;
-    }
-  }
-  return Color.lerp(start, end, high)!;
-}
-
 /// Each series' point shape, from Material's shape library: the first a
 /// circle, the second a diamond, so two series part by shape as well as
 /// colour and dash.
@@ -2324,6 +2299,12 @@ class ExpressiveLineChart extends StatelessWidget {
   final Color? color;
 
   /// Overrides of the chart's theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Whether the plot is a skeleton while the data loads.
@@ -2443,6 +2424,12 @@ class ExpressiveAreaChart extends StatelessWidget {
   final ExpressiveChartTarget? target;
 
   /// Overrides of the chart's theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Whether the plot is a skeleton while the data loads.
@@ -2528,6 +2515,12 @@ class ExpressiveBarChart extends StatelessWidget {
   final ExpressiveChartTarget? target;
 
   /// Overrides of the chart's theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Whether the plot is a skeleton while the data loads.
@@ -2613,6 +2606,12 @@ class ExpressivePieChart extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides of the chart's theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Whether the plot is a skeleton while the data loads.
@@ -2677,6 +2676,12 @@ class ExpressiveSparkline extends StatelessWidget {
   final Color? color;
 
   /// Overrides of the chart's theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   @override

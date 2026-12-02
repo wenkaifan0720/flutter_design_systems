@@ -3,7 +3,6 @@
 /// shortcut. Every one is live.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 import '../kit.dart';
@@ -20,7 +19,7 @@ Widget kitActsDemo(Brightness brightness) => kitScreen(
         Builder(
           builder: (context) => kitRow([
             LedgerSplitButton(
-              'Export',
+              Text('Export'),
               onPressed: () => LedgerToast.show(context, 'October exported'),
               actions: [
                 LedgerSplitAction(
@@ -35,7 +34,7 @@ Widget kitActsDemo(Brightness brightness) => kitScreen(
               ],
             ),
             LedgerSplitButton(
-              'Reconcile',
+              Text('Reconcile'),
               filled: true,
               onPressed: () => LedgerToast.show(context, 'October reconciled'),
               actions: [

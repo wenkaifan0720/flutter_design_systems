@@ -5,7 +5,6 @@
 /// theme once; [FrostedPreview] stands one page the way the app gives it.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/frosted_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -200,13 +199,13 @@ class _Figure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: FrostedSpacing.s4,
       children: [
         Text(
-          FrostedFormat.money(amount),
+          kitMoney(context, amount),
           style: t.textTheme.displaySmall.tabular,
         ),
         if (note case final note?)
@@ -224,11 +223,14 @@ class _Spending extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const FrostedScaffold(
-    topBar: FrostedAppBar(title: 'Spending', caption: 'October 2026'),
+    topBar: FrostedAppBar(
+      title: Text('Spending'),
+      caption: Text('October 2026'),
+    ),
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FrostedGap(FrostedSpacing.s24),
+        SizedBox.square(dimension: FrostedSpacing.s24),
         _Figure(2486.12, note: '\$213.88 left of \$2,700'),
       ],
     ),
@@ -241,11 +243,11 @@ class _Account extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FrostedScaffold(
     topBar: FrostedAppBar(
-      title: 'Everyday',
+      title: Text('Everyday'),
       backLabel: 'Home',
       actions: [
         FrostedIconButton(
-          LucideIcons.share,
+          Icon(LucideIcons.share),
           semanticLabel: 'Share',
           onPressed: () {},
         ),
@@ -253,7 +255,10 @@ class _Account extends StatelessWidget {
     ),
     body: const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [FrostedGap(FrostedSpacing.s24), _Figure(6248.30)],
+      children: [
+        SizedBox.square(dimension: FrostedSpacing.s24),
+        _Figure(6248.30),
+      ],
     ),
   );
 }
@@ -265,18 +270,26 @@ class _Category extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
     return FrostedScaffold(
-      topBar: const FrostedAppBar(title: 'Category'),
+      topBar: const FrostedAppBar(title: Text('Category')),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          FrostedOption(label: 'Groceries', hue: t.hue(1).a, onPressed: () {}),
           FrostedOption(
-            label: 'Dining out',
+            label: Text('Groceries'),
+            hue: t.hue(1).a,
+            onPressed: () {},
+          ),
+          FrostedOption(
+            label: Text('Dining out'),
             hue: t.hue(2).a,
             selected: true,
             onPressed: () {},
           ),
-          FrostedOption(label: 'Transport', hue: t.hue(5).a, onPressed: () {}),
+          FrostedOption(
+            label: Text('Transport'),
+            hue: t.hue(5).a,
+            onPressed: () {},
+          ),
         ],
       ),
     );

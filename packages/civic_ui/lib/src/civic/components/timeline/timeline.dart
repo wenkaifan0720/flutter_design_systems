@@ -4,7 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/paint.dart';
+import '../../parts/paint.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// One event in a [CivicTimeline]: what happened ([title]), when ([date]),
@@ -62,6 +63,9 @@ class CivicTimeline extends StatelessWidget {
   final List<CivicTimelineEntry> entries;
 
   /// Overrides for this timeline's look.
+  ///
+  /// Reads only `fill`, `edge`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -71,49 +75,62 @@ class CivicTimeline extends StatelessWidget {
     final direction = Directionality.of(context);
     final so = RawStyleOf([style, t.timelineStyle], const {});
     final titles = text.label.merge(so.textStyle);
-    return Semantics(
-      role: SemanticsRole.list,
-      explicitChildNodes: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final (i, entry) in entries.indexed)
-            Semantics(
-              role: SemanticsRole.listItem,
-              container: true,
-              child: CustomPaint(
-                painter: _Gutter(
-                  last: i == entries.length - 1,
-                  rule: so.edge ?? t.rule,
-                  mark: so.fill ?? t.action,
-                  direction: direction,
-                  // The mark sits on the title's first line.
-                  markCentre: MediaQuery.textScalerOf(context)
-                      .scale((titles.fontSize ?? 0) * (titles.height ?? 1) / 2),
-                ),
-                child: Padding(
-                  padding: EdgeInsetsDirectional.only(
-                    start: _gutter,
-                    bottom: i == entries.length - 1 ? 0 : CivicSpacing.s32,
+    return civicSized(
+      so,
+      Semantics(
+        role: SemanticsRole.list,
+        explicitChildNodes: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (i, entry) in entries.indexed)
+              Semantics(
+                role: SemanticsRole.listItem,
+                container: true,
+                child: CustomPaint(
+                  painter: _Gutter(
+                    last: i == entries.length - 1,
+                    rule: so.edge ?? t.rule,
+                    mark: so.fill ?? t.action,
+                    direction: direction,
+                    // The mark sits on the title's first line.
+                    markCentre: MediaQuery.textScalerOf(
+                      context,
+                    ).scale((titles.fontSize ?? 0) * (titles.height ?? 1) / 2),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(entry.title, style: titles),
-                      const SizedBox(height: CivicSpacing.s4),
-                      Text(entry.date, style: text.caption),
-                      if (entry.child case final child?) ...[
-                        const SizedBox(height: CivicSpacing.s8),
-                        DefaultTextStyle.merge(style: text.body, child: child),
+                  child: Padding(
+                    // An app's padding is an entry's room past the gutter.
+                    padding: const EdgeInsetsDirectional.only(start: _gutter)
+                        .add(
+                          so.padding(direction) ??
+                              EdgeInsetsDirectional.only(
+                                bottom: i == entries.length - 1
+                                    ? 0
+                                    : CivicSpacing.s32,
+                              ),
+                        ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(entry.title, style: titles),
+                        const SizedBox(height: CivicSpacing.s4),
+                        Text(entry.date, style: text.caption),
+                        if (entry.child case final child?) ...[
+                          const SizedBox(height: CivicSpacing.s8),
+                          DefaultTextStyle.merge(
+                            style: text.body,
+                            child: child,
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

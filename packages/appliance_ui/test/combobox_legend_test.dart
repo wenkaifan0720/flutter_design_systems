@@ -3,7 +3,6 @@
 // opens the list as a press on the words does.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 
@@ -29,7 +28,7 @@ Future<void> _form(WidgetTester tester) async {
                 value: _projects.first,
                 items: [
                   for (final p in _projects)
-                    ApplianceSelectItem(value: p, label: p),
+                    ApplianceSelectItem(value: p, label: Text(p)),
                 ],
                 onChanged: (_) {},
               ),

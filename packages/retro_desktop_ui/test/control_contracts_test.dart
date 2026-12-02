@@ -25,23 +25,23 @@ void main() {
         var pressed = 0;
         final button = switch (kind) {
           'act' => RetroDesktopButton(
-            'Start',
+            const Text('Start'),
             isDefaultAction: true,
             wide: true,
             onPressed: () => pressed++,
           ),
           'line' => RetroDesktopButton(
-            'Start',
+            const Text('Start'),
             wide: true,
             onPressed: () => pressed++,
           ),
           'quiet' => RetroDesktopButton.text(
-            'Start',
+            const Text('Start'),
             wide: true,
             onPressed: () => pressed++,
           ),
           _ => RetroDesktopButton(
-            'Start',
+            const Text('Start'),
             isDefaultAction: true,
             isDestructiveAction: true,
             wide: true,
@@ -72,7 +72,7 @@ void main() {
     await tester.pumpWidget(
       _host(
         RetroDesktopSegmentedButton<String>(
-          label: 'Travel mode',
+          label: const Text('Travel mode'),
           value: 'drive',
           segments: const [
             RetroDesktopButtonSegment('drive', 'Drive'),
@@ -103,7 +103,7 @@ void main() {
               leading: const Icon(Icons.search),
               controller: controller,
               trailing: RetroDesktopButton(
-                'Clear',
+                const Text('Clear'),
                 onPressed: () {
                   controller.clear();
                   cleared++;
@@ -206,7 +206,7 @@ void main() {
       addTearDown(focus.dispose);
       Widget app(bool busy, bool shown) => _host(
         RetroDesktopButton(
-          'Save',
+          const Text('Save'),
           isDefaultAction: true,
           busy: busy,
           showBusy: shown,
@@ -239,7 +239,7 @@ void main() {
       await tester.pumpWidget(
         _host(
           RetroDesktopChip(
-            'Inbox',
+            const Text('Inbox'),
             selected: true,
             onPressed: () => pressed++,
             onDeleted: () => deleted++,
@@ -366,7 +366,7 @@ void main() {
           _host(
             StatefulBuilder(
               builder: (context, change) => RetroDesktopTabBar(
-                tabs: const ['First', 'Second', 'Third'],
+                tabs: const [Text('First'), Text('Second'), Text('Third')],
                 selectedIndex: index,
                 onChanged: (next) => change(() => index = next),
               ),

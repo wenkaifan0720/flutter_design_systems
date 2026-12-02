@@ -4,15 +4,16 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/cap_label.dart';
-import '../internal/controls.dart';
-import '../internal/field.dart';
-import '../internal/styled.dart';
-import '../internal/tap_band.dart';
-import '../internal/text_entry.dart';
+import '../component_themes.dart';
+import '../glyphs.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
+import '../helpers/field.dart';
+import '../helpers/styled.dart';
+import '../helpers/tap_band.dart';
+import '../helpers/text_entry.dart';
 import '../localizations.dart';
 import '../shapes.dart';
 import '../theme.dart';
@@ -51,6 +52,7 @@ class MinimalNumberField extends StatefulWidget {
     this.labelText,
     this.format,
     this.unit,
+    this.style,
   }) : assert(min <= max),
        assert(value >= min && value <= max),
        assert(step > 0);
@@ -81,6 +83,17 @@ class MinimalNumberField extends StatefulWidget {
   /// body face and announced with the value.
   final String? unit;
 
+  /// The box's style, over `components.numberField` (`disabled` without
+  /// [onChanged]): `fill` its face, `side` (or `edge`) its rim and the
+  /// rules beside the figure, `shape`, `borderRadius` and `corners` its
+  /// outline (the keys' press washes inset in it), `shadows` and `depth` a
+  /// lift, `minimumSize`, `maximumSize` and `fixedSize` its height (the
+  /// control height, grown with the type, unless given), `padding` the
+  /// figure's room, `foreground` and `textStyle` the figure's ink and type,
+  /// `iconColor` and `iconSize` the minus and plus glyphs, and
+  /// `tapTargetSize` the keys' press target.
+  final MinimalStyle? style;
+
   @override
   State<MinimalNumberField> createState() => _MinimalNumberFieldState();
 
@@ -95,7 +108,10 @@ class MinimalNumberField extends StatefulWidget {
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onChanged', onChanged))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(ObjectFlagProperty<String Function(int)>.has('format', format))
-      ..add(StringProperty('unit', unit, defaultValue: null));
+      ..add(StringProperty('unit', unit, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -161,7 +177,15 @@ class _MinimalNumberFieldState extends State<MinimalNumberField> {
     final t = context.minimalTheme;
     final format = widget.format ?? (int v) => '$v';
     final unit = widget.unit;
-    final style = t.monoValue;
+    final so = RawStyleOf(
+      [widget.style, t.components.numberField],
+      {if (widget.onChanged == null) WidgetState.disabled},
+    );
+    final layered = so.textStyle;
+    final style = layered == null ? t.monoValue : t.monoValue.merge(layered);
+    final ink = so.foreground ?? t.foreground;
+    final outline = so.outlineOr(t, RawCorner.small, t.shapes.small);
+    final rimColour = so.side?.color ?? so.edge ?? t.border;
     // The unit word is Geist at the value's size, quieter than the figure.
     final unitStyle = t.body.copyWith(
       fontSize: style.fontSize,
@@ -171,7 +195,7 @@ class _MinimalNumberFieldState extends State<MinimalNumberField> {
     String spoken(int v) => unit == null ? format(v) : '${format(v)} $unit';
     TextSpan printed(String figure) => TextSpan(
       children: [
-        TextSpan(text: figure, style: style.c(t.foreground)),
+        TextSpan(text: figure, style: style.c(ink)),
         if (unit != null) TextSpan(text: ' $unit', style: unitStyle),
       ],
     );
@@ -190,10 +214,17 @@ class _MinimalNumberFieldState extends State<MinimalNumberField> {
     // it. Larger type grows the box, and the buttons' height with it, rather
     // than clipping the figure.
     final rest = t.density.height(MinimalChromeMetrics.control);
-    final side = math.max(
-      rest,
-      minimalLineHeight(context, style) + 2 * MinimalSpacing.s4,
-    );
+    final side = so
+        .faceSize(
+          Size(
+            0,
+            math.max(
+              rest,
+              minimalLineHeight(context, style) + 2 * MinimalSpacing.s4,
+            ),
+          ),
+        )
+        .height;
     final inner = rest - 2 * t.hairline;
     final tall = side - 2 * t.hairline;
 
@@ -213,10 +244,10 @@ class _MinimalNumberFieldState extends State<MinimalNumberField> {
       final glyph = SizedBox(
         width: inner,
         height: tall,
-        child: MinimalIcon(
-          direction < 0 ? LucideIcons.minus : LucideIcons.plus,
-          size: MinimalIconSize.i16,
-          color: t.foreground,
+        child: MinimalGlyph(
+          direction < 0 ? RawGlyph.remove : RawGlyph.add,
+          size: so.iconSize ?? MinimalIconSize.i16,
+          color: so.iconColor ?? t.foreground,
         ),
       );
       // A stepper with no onChanged dims as a whole below, so its buttons
@@ -224,7 +255,7 @@ class _MinimalNumberFieldState extends State<MinimalNumberField> {
       if (!live) {
         // The key keeps its target's room, so a stepper switched off keeps
         // its size.
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: Semantics(
             container: true,
             button: true,
@@ -238,7 +269,8 @@ class _MinimalNumberFieldState extends State<MinimalNumberField> {
       return MinimalPressable(
         onPressed: enabled ? () => _tap(direction) : null,
         enabled: enabled,
-        shape: MinimalShapes.inset(t.shapes.small, t.hairline),
+        shape: MinimalShapes.inset(outline, t.hairline),
+        style: so.press,
         semanticLabel: action,
         child: Semantics(
           value: spoken(widget.value),
@@ -255,13 +287,14 @@ class _MinimalNumberFieldState extends State<MinimalNumberField> {
       );
     }
 
-    final rule = Container(width: t.hairline, color: t.border);
+    final rule = Container(width: t.hairline, color: rimColour);
     final control = Container(
       height: side,
       decoration: minimalFrame(
-        t.shapes.small,
-        fill: t.card,
-        side: BorderSide(color: t.border, width: t.hairline),
+        outline,
+        fill: so.fill ?? t.card,
+        side: so.side ?? minimalLineSide(rimColour, t.hairline),
+        shadows: so.lift(t, null),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -271,7 +304,7 @@ class _MinimalNumberFieldState extends State<MinimalNumberField> {
           // The buttons carry the value for a screen reader.
           ExcludeSemantics(
             child: Padding(
-              padding: MinimalInsets.horizontal8,
+              padding: so.paddingIn(context) ?? MinimalInsets.horizontal8,
               child: ConstrainedBox(
                 constraints: BoxConstraints(minWidth: steady),
                 // The figure by its capitals, level with the labels of the
@@ -300,6 +333,6 @@ class _MinimalNumberFieldState extends State<MinimalNumberField> {
     // At a finger the field stands in a band as tall as the floor, its
     // steppers a finger wide.
     final banded = minimalTapStrip(context, control);
-    return live ? banded : Opacity(opacity: 0.45, child: banded);
+    return live ? banded : Opacity(opacity: t.disabledOpacity, child: banded);
   }
 }

@@ -141,27 +141,15 @@ class _ShapeTween extends Tween<ShapeBorder?> {
   ShapeBorder? lerp(double t) => ShapeBorder.lerp(begin, end, t);
 }
 
-/// A styled part's layers for its states: its own `style:`, then its component theme. Each getter is the first layer's
-/// value for the states, or null, so the part goes on to the theme-wide knobs and its own default.
-///
-/// ```dart
-/// final look = NeumorphicStyleOf([style, NeumorphicTheme.of(context).chipTheme], states);
-/// final fill = look.fill ?? colors.faceStart;
-/// ```
-///
-/// It is ui_core's [RawStyleOf] under the look's name; [RawStyleOf.freeze] holds one set of states as a
-/// style.
-typedef NeumorphicStyleOf = RawStyleOf;
-
 /// An explicit styled rim or the high-contrast outline; otherwise none, and the relief draws the edge.
 ///
 /// ```dart
-/// final look = NeumorphicStyleOf([style, theme.cardTheme], const {});
+/// final look = RawStyleOf([style, theme.cardStyle], const {});
 /// final rim = neumorphicRim(theme, look, theme.colors.edge);
 /// ```
 BorderSide neumorphicRim(
   NeumorphicThemeData theme,
-  NeumorphicStyleOf look,
+  RawStyleOf look,
   Color fallback, [
   double own = 1,
 ]) =>

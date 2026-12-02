@@ -12,10 +12,11 @@ import 'package:material_ui/material_ui.dart'
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'cap.dart';
-import 'internal/small_key.dart';
+import 'dates.dart' show KeycapDatePicker;
+import 'parts/small_key.dart';
+import 'select.dart' show KeycapSelect;
 import 'text_field.dart';
 import 'theme.dart';
 
@@ -37,6 +38,7 @@ class KeycapSearchField extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.hintText,
+    this.hint,
     this.semanticLabel,
     this.onChanged,
     this.onSubmitted,
@@ -54,6 +56,9 @@ class KeycapSearchField extends StatefulWidget {
   /// The words in the empty field.
   final String? hintText;
 
+  /// The hint as a widget, in place of [hintText]'s words.
+  final Widget? hint;
+
   /// The field's name for a screen reader; the kit's "Search" when null.
   final String? semanticLabel;
 
@@ -70,6 +75,9 @@ class KeycapSearchField extends StatefulWidget {
   final bool enabled;
 
   /// Overrides, over [KeycapThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final KeycapStyle? style;
 
   @override
@@ -125,12 +133,13 @@ class _KeycapSearchFieldState extends State<KeycapSearchField> {
         controller: _controller,
         focusNode: widget.focusNode,
         hintText: widget.hintText,
+        hint: widget.hint,
         semanticLabel: widget.semanticLabel ?? words.searchFieldLabel,
-        leading: const Icon(LucideIcons.search),
+        leading: keycapGlyph(context, RawGlyph.search),
         trailing: empty || !widget.enabled
             ? null
             : KeycapSmallKey(
-                icon: LucideIcons.x,
+                icon: keycapGlyph(context, RawGlyph.clear),
                 semanticLabel: words.clearButtonTooltip,
                 onPressed: () {
                   _controller.clear();
@@ -162,7 +171,11 @@ class KeycapPasswordField extends StatelessWidget {
     this.focusNode,
     this.passwordController,
     this.labelText,
+    this.label,
+    this.helper,
+    this.error,
     this.hintText,
+    this.hint,
     this.helperText,
     this.errorText,
     this.onChanged,
@@ -184,8 +197,20 @@ class KeycapPasswordField extends StatelessWidget {
   /// The words over the field.
   final String? labelText;
 
+  /// The label as a widget, in place of [labelText]'s words.
+  final Widget? label;
+
+  /// Help as a widget, in place of [helperText]'s.
+  final Widget? helper;
+
+  /// What is wrong as a widget, in place of [errorText]'s.
+  final Widget? error;
+
   /// The words in the empty field.
   final String? hintText;
+
+  /// The hint as a widget, in place of [hintText]'s words.
+  final Widget? hint;
 
   /// Help under the field.
   final String? helperText;
@@ -206,6 +231,9 @@ class KeycapPasswordField extends StatelessWidget {
   final bool enabled;
 
   /// Overrides, over [KeycapThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final KeycapStyle? style;
 
   @override
@@ -219,6 +247,10 @@ class KeycapPasswordField extends StatelessWidget {
       hintText: hintText,
       helperText: helperText,
       errorText: errorText,
+      label: label,
+      hint: hint,
+      helper: helper,
+      error: error,
       obscureText: password.obscured,
       autofillHints: autofillHints,
       keyboardType: TextInputType.visiblePassword,
@@ -227,7 +259,10 @@ class KeycapPasswordField extends StatelessWidget {
       enabled: enabled,
       style: style,
       trailing: KeycapSmallKey(
-        icon: password.obscured ? LucideIcons.eye : LucideIcons.eyeOff,
+        icon: keycapGlyph(
+          context,
+          password.obscured ? RawGlyph.reveal : RawGlyph.conceal,
+        ),
         semanticLabel: password.toggleLabel,
         toggled: !password.obscured,
         onPressed: enabled ? password.toggle : null,
@@ -259,7 +294,11 @@ class KeycapInputGroup extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.labelText,
+    this.label,
+    this.helper,
+    this.error,
     this.hintText,
+    this.hint,
     this.helperText,
     this.errorText,
     this.semanticLabel,
@@ -282,8 +321,20 @@ class KeycapInputGroup extends StatefulWidget {
   /// The words over the field.
   final String? labelText;
 
+  /// The label as a widget, in place of [labelText]'s words.
+  final Widget? label;
+
+  /// Help as a widget, in place of [helperText]'s.
+  final Widget? helper;
+
+  /// What is wrong as a widget, in place of [errorText]'s.
+  final Widget? error;
+
   /// The words in the empty entry.
   final String? hintText;
+
+  /// The hint as a widget, in place of [hintText]'s words.
+  final Widget? hint;
 
   /// Help under the field.
   final String? helperText;
@@ -316,6 +367,9 @@ class KeycapInputGroup extends StatefulWidget {
   final bool enabled;
 
   /// Overrides, over [KeycapThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -354,9 +408,14 @@ class _KeycapInputGroupState extends State<KeycapInputGroup> {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final wrong = widget.errorText != null;
+    final sized = RawStyleOf([widget.style, theme.textFieldStyle], const {});
     final pad = KeycapSpacing.medium + theme.density.paddingDelta / 2;
+    final entryPad =
+        sized.padding(Directionality.of(context)) ??
+        EdgeInsets.symmetric(horizontal: pad);
     final ink = widget.enabled ? c.ink : c.inkDisabled;
-    final printed = theme.textTheme.body.copyWith(
+    final words = theme.textTheme.body.merge(sized.textStyle);
+    final printed = words.copyWith(
       color: widget.enabled ? c.inkMuted : c.inkDisabled,
     );
     // The add-ons keep their words whole: they take their own width and
@@ -404,7 +463,6 @@ class _KeycapInputGroupState extends State<KeycapInputGroup> {
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: pad),
               child: RawCapCenter(
-                capHeightFactor: theme.capHeightFactor,
                 child: Text(
                   words,
                   maxLines: 1,
@@ -423,6 +481,9 @@ class _KeycapInputGroupState extends State<KeycapInputGroup> {
       labelText: widget.labelText,
       helperText: widget.helperText,
       errorText: widget.errorText,
+      label: widget.label,
+      helper: widget.helper,
+      error: widget.error,
       enabled: widget.enabled,
       focusNode: _focus,
       child: RawInputGroup(
@@ -436,7 +497,7 @@ class _KeycapInputGroupState extends State<KeycapInputGroup> {
           ], states);
           final focused = states.contains(WidgetState.focused);
           return KeycapWell(
-            radius: BorderRadius.circular(KeycapMetrics.fieldRadius),
+            radius: BorderRadius.circular(theme.radius(RawCorner.small)),
             floor:
                 layered.fill ??
                 (widget.enabled ? null : Color.lerp(c.well, c.ground, 0.6)),
@@ -449,80 +510,88 @@ class _KeycapInputGroupState extends State<KeycapInputGroup> {
             child: child,
           );
         },
-        child: SizedBox(
-          height: KeycapMetrics.grown(
-            context,
-            theme.controlHeight,
-            theme.textTheme.body,
-          ),
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final scaler = addOnScaler(box.maxWidth);
-              final most = box.maxWidth * 2 / 3;
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (widget.prefixText != null)
-                    addOn(
-                      widget.prefixText!,
-                      start: true,
-                      most: most,
-                      scaler: scaler,
-                    ),
-                  Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: pad),
-                      child: RawCapCenter(
-                        capHeightFactor: theme.capHeightFactor,
-                        child: Semantics(
-                          container: true,
-                          label: widget.semanticLabel ?? widget.labelText,
-                          child: RawTextEntryBox(
-                            minHeight: theme.controlHeight,
-                            controller: _controller,
-                            hint: widget.hintText == null
-                                ? null
-                                : Text(
-                                    widget.hintText!,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.body.copyWith(
-                                      color: c.inkMuted,
+        child: keycapSized(
+          sized,
+          SizedBox(
+            height: keycapFaceSize(
+              sized,
+              Size(
+                0,
+                KeycapMetrics.grown(
+                  context,
+                  sized.minimumSize?.height ?? theme.controlHeight,
+                  theme.textTheme.body,
+                ),
+              ),
+            ).height,
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final scaler = addOnScaler(box.maxWidth);
+                final most = box.maxWidth * 2 / 3;
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.prefixText != null)
+                      addOn(
+                        widget.prefixText!,
+                        start: true,
+                        most: most,
+                        scaler: scaler,
+                      ),
+                    Expanded(
+                      child: Padding(
+                        padding: entryPad,
+                        child: RawCapCenter(
+                          child: Semantics(
+                            container: true,
+                            label:
+                                widget.semanticLabel ??
+                                widget.labelText ??
+                                keycapWordsOf(widget.label),
+                            child: RawTextEntryBox(
+                              minHeight: theme.controlHeight,
+                              controller: _controller,
+                              hint:
+                                  widget.hint == null && widget.hintText == null
+                                  ? null
+                                  : keycapWords(
+                                      widget.hint ?? Text(widget.hintText!),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: words.copyWith(color: c.inkMuted),
                                     ),
-                                  ),
-                            child: Material(
-                              type: MaterialType.transparency,
-                              child: TextField(
-                                controller: _controller,
-                                focusNode: _focus,
-                                decoration: null,
-                                style: theme.textTheme.body.copyWith(
-                                  color: ink,
+                              child: Material(
+                                type: MaterialType.transparency,
+                                child: TextField(
+                                  controller: _controller,
+                                  focusNode: _focus,
+                                  decoration: null,
+                                  style: words.copyWith(color: ink),
+                                  cursorColor: c.accent.top,
+                                  cursorWidth: 2,
+                                  keyboardType: widget.keyboardType,
+                                  inputFormatters: widget.inputFormatters,
+                                  onChanged: widget.onChanged,
+                                  onSubmitted: widget.onSubmitted,
+                                  enabled: widget.enabled,
                                 ),
-                                cursorColor: c.accent.top,
-                                cursorWidth: 2,
-                                keyboardType: widget.keyboardType,
-                                inputFormatters: widget.inputFormatters,
-                                onChanged: widget.onChanged,
-                                onSubmitted: widget.onSubmitted,
-                                enabled: widget.enabled,
                               ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  if (widget.suffixText != null)
-                    addOn(
-                      widget.suffixText!,
-                      start: false,
-                      most: most,
-                      scaler: scaler,
-                    ),
-                ],
-              );
-            },
+                    if (widget.suffixText != null)
+                      addOn(
+                        widget.suffixText!,
+                        start: false,
+                        most: most,
+                        scaler: scaler,
+                      ),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -561,7 +630,7 @@ class KeycapOtpField extends StatelessWidget {
     this.onChanged,
     this.onCompleted,
     this.semanticLabel,
-    this.isError = false,
+    this.invalid = false,
     this.enabled = true,
     this.autofocus = false,
     this.obscureText = false,
@@ -583,11 +652,12 @@ class KeycapOtpField extends StatelessWidget {
   /// Called with the whole code once every well is full.
   final ValueChanged<String>? onCompleted;
 
-  /// The field's name for a screen reader.
+  /// The field's name for a screen reader; null says ui_core's word
+  /// (`RawWidgetsLocalizations.oneTimeCodeLabel`, One-time code).
   final String? semanticLabel;
 
   /// Whether the code was wrong: the wells' edges in the danger ink.
-  final bool isError;
+  final bool invalid;
 
   /// Whether the field is on.
   final bool enabled;
@@ -599,6 +669,9 @@ class KeycapOtpField extends StatelessWidget {
   final bool obscureText;
 
   /// Overrides, over [KeycapThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -620,8 +693,8 @@ class KeycapOtpField extends StatelessWidget {
       focusNode: focusNode,
       onChanged: onChanged,
       onCompleted: onCompleted,
-      semanticLabel: semanticLabel ?? 'One-time code',
-      isError: isError,
+      semanticLabel: semanticLabel,
+      isError: invalid,
       enabled: enabled,
       autofocus: autofocus,
       obscureText: obscureText,
@@ -647,11 +720,10 @@ class KeycapOtpField extends StatelessWidget {
           if (slot.isError) WidgetState.error,
         };
         final layered = RawStyleOf([style, theme.textFieldStyle], states);
-        return SizedBox(
-          width: w,
-          height: h,
+        return SizedBox.fromSize(
+          size: keycapFaceSize(layered, Size(w, h)),
           child: KeycapWell(
-            radius: BorderRadius.circular(KeycapMetrics.fieldRadius),
+            radius: BorderRadius.circular(theme.radius(RawCorner.small)),
             floor:
                 layered.fill ??
                 (slot.enabled ? null : Color.lerp(c.well, c.ground, 0.6)),
@@ -666,10 +738,10 @@ class KeycapOtpField extends StatelessWidget {
               children: [
                 Text(
                   slot.obscured && slot.filled ? '•' : slot.character,
-                  style: theme.textTheme.figure.copyWith(
-                    fontSize: 20,
-                    color: slot.enabled ? c.ink : c.inkDisabled,
-                  ),
+                  style: theme.textTheme.figure
+                      .copyWith(fontSize: 20)
+                      .merge(layered.textStyle)
+                      .copyWith(color: slot.enabled ? c.ink : c.inkDisabled),
                 ),
                 if (here && !slot.filled)
                   Positioned(
@@ -693,7 +765,7 @@ class KeycapOtpField extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('length', length))
-      ..add(FlagProperty('isError', value: isError, ifTrue: 'error'))
+      ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));
   }
 }
@@ -750,13 +822,22 @@ class KeycapStepper extends StatelessWidget {
   final FocusNode? focusNode;
 
   /// Overrides for the well, over [KeycapThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
-    final h = theme.controlHeight;
+    final sized = RawStyleOf([style, theme.textFieldStyle], const {});
+    final box = keycapFaceSize(
+      sized,
+      Size(unit == null ? 72 : 104, theme.controlHeight),
+    );
+    final h = box.height;
     return RawNumberField(
       value: value,
       onChanged: onChanged,
@@ -783,7 +864,7 @@ class KeycapStepper extends StatelessWidget {
         // The whole well takes a tap into the number, as a text field's
         // does: the words alone are a sliver of a finger's reach.
         return SizedBox(
-          width: unit == null ? 72 : 104,
+          width: box.width,
           height: h,
           child: MouseRegion(
             cursor: enabled ? SystemMouseCursors.text : MouseCursor.defer,
@@ -792,20 +873,20 @@ class KeycapStepper extends StatelessWidget {
               excludeFromSemantics: true,
               onTap: enabled ? d.focusNode.requestFocus : null,
               child: KeycapWell(
-                radius: BorderRadius.circular(KeycapMetrics.fieldRadius),
+                radius: BorderRadius.circular(theme.radius(RawCorner.small)),
+                style: keycapWellStyle(layered),
                 floor:
                     layered.fill ??
                     (enabled ? null : Color.lerp(c.well, c.ground, 0.6)),
                 rim: focused ? c.focus : null,
                 rimWidth: KeycapMetrics.focusWidth,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: KeycapSpacing.small,
-                ),
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    const EdgeInsets.symmetric(horizontal: KeycapSpacing.small),
                 child: Row(
                   children: [
                     Expanded(
                       child: RawCapCenter(
-                        capHeightFactor: theme.capHeightFactor,
                         // Material's field keeps a node of its own; the
                         // stepper's node takes the value from here
                         // (RawNumberField's contract).
@@ -826,10 +907,12 @@ class KeycapStepper extends StatelessWidget {
                               textAlign: TextAlign.center,
                               cursorColor: c.accent.top,
                               cursorWidth: 2,
-                              style: theme.textTheme.figure.copyWith(
-                                fontSize: 16,
-                                color: enabled ? c.ink : c.inkDisabled,
-                              ),
+                              style: theme.textTheme.figure
+                                  .copyWith(fontSize: 16)
+                                  .merge(layered.textStyle)
+                                  .copyWith(
+                                    color: enabled ? c.ink : c.inkDisabled,
+                                  ),
                             ),
                           ),
                         ),
@@ -855,16 +938,30 @@ class KeycapStepper extends StatelessWidget {
         );
       },
       buttonBuilder: (context, d) {
-        final face = keycapKeyFace(theme, KeycapKind.alpha, d.states);
-        return TapTargetPadding(
+        // The keys take the style's outline, edge, depth and shadows (its
+        // fill and words are the field's).
+        final keys = RawStyleOf([style, theme.textFieldStyle], d.states);
+        final outline = keycapWellStyle(keys);
+        var face = keycapKeyFace(theme, KeycapKind.alpha, d.states);
+        if (outline != null) {
+          face = RawStyleOf([
+            outline,
+          ], d.states).on(face, theme.shapeScheme.corners);
+        }
+        if (keys.depth case final depth?) face = face.copyWith(depth: depth);
+        if (keys.shadows case final cast?) {
+          face = face.copyWith(shadows: cast);
+        }
+        return RawTapTargetPadding(
           child: SizedBox.square(
             dimension: h,
             child: AnimatedKeycapCap(
               face: face,
-              walls: KeycapMetrics.walls(h),
+              walls: theme.profile.walls(h),
               child: Center(
-                child: Icon(
-                  d.isIncrement ? LucideIcons.plus : LucideIcons.minus,
+                child: keycapGlyph(
+                  context,
+                  d.isIncrement ? RawGlyph.add : RawGlyph.remove,
                   size: 20,
                   color: face.legend,
                 ),
@@ -890,7 +987,9 @@ class KeycapStepper extends StatelessWidget {
 /// [KeycapTextField] stands: a switch, a select, a row of radios, a
 /// stepper. One control takes the label as its name and the error and help
 /// as its hint; a group of controls keeps each its own node, the label
-/// naming the group ([mergeSemantics]). Built on ui_core's `RawInputDecorator`.
+/// naming the group ([mergeSemantics]). A select or a date picker whose
+/// `semanticLabel` is the label's words is heard saying them once. Built on
+/// ui_core's `RawInputDecorator`.
 ///
 /// ```dart
 /// KeycapField(labelText: 'Copies', helperText: 'Up to 20.', child: KeycapStepper(value: 1, onChanged: setCopies))
@@ -903,6 +1002,9 @@ class KeycapField extends StatelessWidget {
     this.labelText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.helper,
+    this.error,
     this.invalid = false,
     this.required = false,
     this.enabled = true,
@@ -923,6 +1025,17 @@ class KeycapField extends StatelessWidget {
   /// as [invalid] does.
   final String? errorText;
 
+  /// The label as a widget, in place of [labelText]'s words: a screen reader
+  /// hears [labelText], or the widget's words when it is a [Text].
+  final Widget? label;
+
+  /// Help as a widget, in place of [helperText]'s.
+  final Widget? helper;
+
+  /// What is wrong as a widget, in place of [errorText]'s: the control
+  /// reads wrong while it is set.
+  final Widget? error;
+
   /// Whether its value is wrong with no words to say why: a screen reader
   /// hears it invalid and the help gives way, as with [errorText].
   final bool invalid;
@@ -941,12 +1054,55 @@ class KeycapField extends StatelessWidget {
   /// null.
   final bool? mergeSemantics;
 
+  // The name a select or a date picker gives its own node, seen through the
+  // wrappers a form puts round a control.
+  static String? _ownName(Widget w) => switch (w) {
+    KeycapSelect(:final semanticLabel) ||
+    KeycapDatePicker(:final semanticLabel) => semanticLabel,
+    Align(:final child?) ||
+    Padding(:final child?) ||
+    SizedBox(:final child?) ||
+    ConstrainedBox(:final child?) => _ownName(child),
+    _ => null,
+  };
+
+  // A control whose button already says the label's words: the field draws
+  // the label but does not say it, so it is read once, not "Format, Format".
+  bool get _labelSaid {
+    final own = _ownName(child)?.trim().toLowerCase();
+    return own != null &&
+        own.isNotEmpty &&
+        own == _labelWords?.trim().toLowerCase();
+  }
+
+  String? get _labelWords => labelText ?? keycapWordsOf(label);
+
+  String? get _errorWords => errorText ?? keycapWordsOf(error);
+
+  // A label of the field's own words, with the mark of a required answer.
+  static Widget _marked(Widget label) => switch (label) {
+    Text(:final data?) => Text(
+      '$data *',
+      style: label.style,
+      maxLines: label.maxLines,
+      overflow: label.overflow,
+    ),
+    _ => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(child: label),
+        const Text(' *'),
+      ],
+    ),
+  };
+
   @override
   Widget build(BuildContext context) => RawInputDecorator(
-    labelText: labelText,
-    helperText: helperText,
-    errorText: errorText == '' ? null : errorText,
-    invalid: invalid || errorText == '',
+    labelText: _labelSaid ? null : _labelWords,
+    helperText: helperText ?? keycapWordsOf(helper),
+    errorText: _errorWords == '' ? null : _errorWords,
+    isError:
+        invalid || _errorWords == '' || (error != null && _errorWords == null),
     required: required,
     enabled: enabled,
     focusNode: focusNode,
@@ -956,7 +1112,9 @@ class KeycapField extends StatelessWidget {
       final c = theme.colors;
       final secondary = theme.textTheme.secondary;
       final line = (secondary.fontSize ?? 14) * (secondary.height ?? 1);
-      final label = parts.labelText;
+      final label = this.label ?? (labelText == null ? null : Text(labelText!));
+      final shownError = error ?? parts.error;
+      final shownHelper = helper ?? parts.helper;
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -964,12 +1122,12 @@ class KeycapField extends StatelessWidget {
           if (label != null)
             ExcludeSemantics(
               child: KeycapFieldLabel(
-                parts.required ? '$label *' : label,
+                parts.required ? _marked(label) : label,
                 enabled: parts.enabled,
               ),
             ),
           parts.control,
-          if (parts.error != null)
+          if (shownError != null)
             Padding(
               padding: const EdgeInsets.only(top: KeycapSpacing.small),
               child: Row(
@@ -978,8 +1136,9 @@ class KeycapField extends StatelessWidget {
                   SizedBox(
                     height: line,
                     child: Center(
-                      child: Icon(
-                        LucideIcons.circleAlert,
+                      child: keycapGlyph(
+                        context,
+                        RawGlyph.error,
                         size: 16,
                         color: c.dangerInk,
                       ),
@@ -989,16 +1148,16 @@ class KeycapField extends StatelessWidget {
                   Expanded(
                     child: DefaultTextStyle(
                       style: secondary.copyWith(color: c.dangerInk),
-                      child: parts.error!,
+                      child: shownError,
                     ),
                   ),
                 ],
               ),
             )
-          else if (parts.helper != null && !parts.invalid)
+          else if (shownHelper != null && !parts.isError)
             Padding(
               padding: const EdgeInsets.only(top: KeycapSpacing.small),
-              child: DefaultTextStyle(style: secondary, child: parts.helper!),
+              child: DefaultTextStyle(style: secondary, child: shownHelper),
             ),
         ],
       );

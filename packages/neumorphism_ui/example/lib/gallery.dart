@@ -5,7 +5,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart' show timeDilation;
 import 'package:flutter/services.dart' show SystemNavigator;
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -124,11 +123,18 @@ class GalleryCustom {
   /// Your own colours in place of the preset's; null keeps the preset.
   final GalleryColours? colours;
 
-  /// [preset] in [brightness], or your own colours, with every setting applied.
-  NeumorphicThemeData theme(String preset, Brightness brightness) {
+  /// [preset] in [brightness] ([own] in its place when an app gives its theme), or your own colours, with every
+  /// setting applied.
+  NeumorphicThemeData theme(
+    String preset,
+    Brightness brightness, [
+    NeumorphicThemeData? own,
+  ]) {
     final pair = colours;
-    final base = pair == null
-        ? NeumorphicThemeData.preset(preset, brightness)
+    final base = own != null && pair == null
+        ? own
+        : pair == null
+        ? NeumorphicThemeData.porcelain(brightness)
         : NeumorphicThemeData.from(
             pigment: pair.pigment,
             ground: pair.ground,
@@ -169,6 +175,7 @@ class GalleryApp extends StatefulWidget {
     this.initialCustom = const GalleryCustom(),
     this.initialCustomizing = false,
     this.initialStart = const HearthStart(),
+    this.theme,
   });
 
   /// The page it opens on, an id from [liveGalleryPages] or one of the app's [hearthScreens]; an unknown id opens the
@@ -186,6 +193,10 @@ class GalleryApp extends StatefulWidget {
 
   /// Where the app opens past its screen, when [initialPage] is one of the app's.
   final HearthStart initialStart;
+
+  /// A theme of the app's own by day and by night, in place of the preset and the panel's colours (one of
+  /// `example/lib/presets`, say); the panel's other knobs still apply over it.
+  final NeumorphicThemeData Function(Brightness brightness)? theme;
 
   @override
   State<GalleryApp> createState() => _GalleryAppState();
@@ -259,13 +270,13 @@ class _GalleryAppState extends State<GalleryApp> {
               key: const Key('gallery-drawer'),
               width: math.min(320, MediaQuery.sizeOf(drawerContext).width - 56),
               semanticLabel: kitSay(drawerContext, 'Pages'),
-              header: const NeumorphicBrandRow('Neumorphism'),
+              header: const NeumorphicBrandRow(name: Text('Neumorphism')),
               selectedIndex: active,
               items: [
                 for (final page in liveGalleryPages)
                   NeumorphicNavItem(
-                    label: kitSay(drawerContext, page.title),
-                    icon: page.icon,
+                    label: Text(kitSay(drawerContext, page.title)),
+                    icon: Icon(page.icon),
                     key: Key('drawer-${page.id}'),
                   ),
               ],
@@ -307,12 +318,12 @@ class _GalleryAppState extends State<GalleryApp> {
     final dark = _brightness == Brightness.dark;
     final active = liveGalleryPages.indexWhere((p) => p.id == _page);
     return NeumorphicChromeScope(
-      brand: const NeumorphicBrand(name: 'Neumorphism'),
+      brand: const NeumorphicBrand(name: Text('Neumorphism')),
       nav: [
         for (final page in liveGalleryPages)
           NeumorphicNavItem(
-            label: kitSay(context, page.title),
-            icon: page.icon,
+            label: Text(kitSay(context, page.title)),
+            icon: Icon(page.icon),
             key: Key('nav-${page.id}'),
             onPressed: () => _open(page.id),
           ),
@@ -322,11 +333,13 @@ class _GalleryAppState extends State<GalleryApp> {
         scroll: false,
         fullBleed: true,
         railAct: NeumorphicButton(
-          kitSay(context, _customizing ? 'Close Customize' : 'Customize'),
           key: const Key('gallery-customize'),
-          icon: NeumorphicGlyphs.slidersHorizontal,
+          icon: const Icon(NeumorphicGlyphs.slidersHorizontal),
           wide: true,
           onPressed: _toggleCustomize,
+          child: Text(
+            kitSay(context, _customizing ? 'Close Customize' : 'Customize'),
+          ),
         ),
         railFoot: [
           _Labelled(
@@ -338,11 +351,11 @@ class _GalleryAppState extends State<GalleryApp> {
               segments: [
                 NeumorphicButtonSegment(
                   Brightness.light,
-                  kitSay(context, 'Day'),
+                  label: Text(kitSay(context, 'Day')),
                 ),
                 NeumorphicButtonSegment(
                   Brightness.dark,
-                  kitSay(context, 'Night'),
+                  label: Text(kitSay(context, 'Night')),
                 ),
               ],
               onChanged: (v) => setState(() => _brightness = v),
@@ -354,25 +367,27 @@ class _GalleryAppState extends State<GalleryApp> {
           children: [
             Builder(
               builder: (context) => NeumorphicRoundButton(
-                NeumorphicGlyphs.menu,
+                const Icon(NeumorphicGlyphs.menu),
                 key: const Key('gallery-menu'),
                 semanticLabel: kitSay(context, 'Pages'),
                 onPressed: () => _openDrawer(context),
               ),
             ),
             const SizedBox(width: 14),
-            const Flexible(child: NeumorphicBrandRow('Neumorphism')),
+            const Flexible(
+              child: NeumorphicBrandRow(name: Text('Neumorphism')),
+            ),
           ],
         ),
         actions: [
           NeumorphicRoundButton(
-            dark ? NeumorphicGlyphs.sun : NeumorphicGlyphs.moon,
+            Icon(dark ? NeumorphicGlyphs.sun : NeumorphicGlyphs.moon),
             key: const Key('gallery-brightness'),
             semanticLabel: kitSay(context, dark ? 'Day' : 'Night'),
             onPressed: _toggleBrightness,
           ),
           NeumorphicRoundButton(
-            NeumorphicGlyphs.slidersHorizontal,
+            const Icon(NeumorphicGlyphs.slidersHorizontal),
             key: const Key('gallery-customize-key'),
             semanticLabel: kitSay(
               context,
@@ -400,27 +415,23 @@ class _GalleryAppState extends State<GalleryApp> {
     kitShownPreset = _preset;
     // Every gallery page builds its theme through this: the panel's knobs reach each page as they change.
     final custom = _custom;
-    kitShownTheme = (brightness) => custom.theme(_preset, brightness);
-    return MaterialApp(
+    NeumorphicThemeData themeOf(Brightness brightness) =>
+        custom.theme(_preset, brightness, widget.theme?.call(brightness));
+    kitShownTheme = themeOf;
+    return NeumorphicApp(
       debugShowCheckedModeBanner: false,
       title: 'Neumorphism',
-      // The app's own routes (a MaterialPageRoute) change page in the look's way on every platform, as an app lists them.
-      theme: ThemeData(
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: neumorphicPageTransitions,
-        ),
-      ),
       // ui_core's 30 languages, as an ordinary app lists them: a device in one of them hears the parts' shared words
-      // (Cancel, Close, Today) in it, and right to left the gallery reads Arabic, those words with it. The look gives
-      // the Material and Cupertino words its own parts read, in the same language.
+      // (Cancel, Close, Today) in it, and right to left the gallery reads Arabic, those words with it. The app gives
+      // the platform's words its own parts read, in the same language.
       locale: custom.rightToLeft ? const Locale('ar') : null,
-      localizationsDelegates: const [
-        RawWidgetsLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
+      localizationsDelegates: const [RawWidgetsLocalizations.delegate],
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
-      // The app's root, as an app's own is: the host sets the theme, the ground, the type and the icons; the animated
-      // theme inside it eases each knob's change across the page.
+      // The app sets the theme, the ground, the type and the icons; the animated theme inside it eases each knob's
+      // change across the page.
+      theme: themeOf(Brightness.light),
+      darkTheme: themeOf(Brightness.dark),
+      brightness: _brightness,
       builder: (context, child) => Directionality(
         // The panel's reading direction and text size reach every page, as a device's would.
         textDirection: custom.rightToLeft
@@ -435,22 +446,19 @@ class _GalleryAppState extends State<GalleryApp> {
                   ? MediaQuery.textScalerOf(context)
                   : TextScaler.linear(custom.textScale),
             ),
-            child: NeumorphicHost(
-              theme: custom.theme(_preset, Brightness.light),
-              darkTheme: custom.theme(_preset, Brightness.dark),
-              brightness: _brightness,
-              child: AnimatedNeumorphicTheme(
-                data: custom.theme(_preset, _brightness),
-                child: child!,
-              ),
+            child: AnimatedNeumorphicTheme(
+              data: themeOf(_brightness),
+              child: child!,
             ),
           ),
         ),
       ),
       // The address names a page (/#/buttons): the gallery opens that page itself, so the navigator holds one route
       // whatever the address says.
-      onGenerateInitialRoutes: (_) => [MaterialPageRoute<void>(builder: _home)],
-      onGenerateRoute: (_) => MaterialPageRoute<void>(builder: _home),
+      onGenerateInitialRoutes: (_) => [
+        NeumorphicPageRoute<void>(builder: _home),
+      ],
+      onGenerateRoute: (_) => NeumorphicPageRoute<void>(builder: _home),
     );
   }
 }
@@ -532,28 +540,31 @@ class CustomizePanel extends StatelessWidget {
   /// Closes the panel.
   final VoidCallback? onClose;
 
-  static String _name(String id) => id[0].toUpperCase() + id.substring(1);
-
   @override
   Widget build(BuildContext context) {
     final c = custom;
     return NeumorphicSlab(
-      child: NeumorphicColumn(
-        gap: 20,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        spacing: 20,
         children: [
           NeumorphicSectionHeader(
-            title: 'Customize',
-            subtitle: 'Every page takes these as you set them.',
+            title: Text('Customize'),
+            subtitle: Text('Every page takes these as you set them.'),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 NeumorphicButton.text(
-                  'Reset',
                   onPressed: () => onChanged(const GalleryCustom()),
+                  child: Text('Reset'),
                 ),
                 if (onClose != null) ...[
                   const SizedBox(width: 8),
-                  NeumorphicButton.text('Done', onPressed: onClose),
+                  NeumorphicButton.text(
+                    onPressed: onClose,
+                    child: Text('Done'),
+                  ),
                 ],
               ],
             ),
@@ -563,25 +574,6 @@ class CustomizePanel extends StatelessWidget {
             spacing: 24,
             runSpacing: 22,
             children: [
-              if (preset != null)
-                _Knob(
-                  null,
-                  260,
-                  NeumorphicSelect<String>(
-                    labelText: 'Preset',
-                    value: preset,
-                    options: [
-                      for (final id in NeumorphicThemeData.palettes.map(
-                        (p) => p.id,
-                      ))
-                        NeumorphicMenuItem(id, _name(id)),
-                    ],
-                    onChanged: c.colours == null ? onPreset : null,
-                    helperText: c.colours == null
-                        ? null
-                        : 'Your own colours stand in for it.',
-                  ),
-                ),
               _Knob(
                 null,
                 260,
@@ -589,9 +581,9 @@ class CustomizePanel extends StatelessWidget {
                   labelText: 'Your own colours',
                   value: c.colours?.name ?? '',
                   options: [
-                    const NeumorphicMenuItem('', "The preset's"),
+                    const NeumorphicMenuItem('', label: Text('Porcelain')),
                     for (final pair in galleryColours)
-                      NeumorphicMenuItem(pair.name, pair.name),
+                      NeumorphicMenuItem(pair.name, label: Text(pair.name)),
                   ],
                   onChanged: (v) => onChanged(
                     c.copyWith(
@@ -609,7 +601,7 @@ class CustomizePanel extends StatelessWidget {
                   value: c.density,
                   segments: [
                     for (final d in GalleryDensity.values)
-                      NeumorphicButtonSegment(d, d.label),
+                      NeumorphicButtonSegment(d, label: Text(d.label)),
                   ],
                   onChanged: (v) => onChanged(c.copyWith(density: v)),
                 ),
@@ -624,8 +616,8 @@ class CustomizePanel extends StatelessWidget {
                   semanticLabel: 'Relief',
                   value: c.depth,
                   segments: const [
-                    NeumorphicButtonSegment(.5, 'Low'),
-                    NeumorphicButtonSegment(1.0, 'As drawn'),
+                    NeumorphicButtonSegment(.5, label: Text('Low')),
+                    NeumorphicButtonSegment(1.0, label: Text('As drawn')),
                   ],
                   onChanged: (v) => onChanged(c.copyWith(depth: v)),
                 ),
@@ -634,9 +626,10 @@ class CustomizePanel extends StatelessWidget {
                 null,
                 340,
                 NeumorphicSwitchRow(
-                  label: 'High contrast',
-                  subtitle:
-                      'A fine outline on every part. Off follows the device.',
+                  label: Text('High contrast'),
+                  subtitle: Text(
+                    'A fine outline on every part. Off follows the device.',
+                  ),
                   value: c.highContrast,
                   onChanged: (v) => onChanged(c.copyWith(highContrast: v)),
                 ),
@@ -645,8 +638,10 @@ class CustomizePanel extends StatelessWidget {
                 null,
                 340,
                 NeumorphicSwitchRow(
-                  label: 'Right to left',
-                  subtitle: 'Every page laid out as Arabic and Hebrew read.',
+                  label: Text('Right to left'),
+                  subtitle: Text(
+                    'Every page laid out as Arabic and Hebrew read.',
+                  ),
                   value: c.rightToLeft,
                   onChanged: (v) => onChanged(c.copyWith(rightToLeft: v)),
                 ),
@@ -658,9 +653,9 @@ class CustomizePanel extends StatelessWidget {
                   semanticLabel: 'Text size',
                   value: c.textScale,
                   segments: const [
-                    NeumorphicButtonSegment(1.0, 'As set'),
-                    NeumorphicButtonSegment(1.5, 'Large'),
-                    NeumorphicButtonSegment(2.0, 'Largest'),
+                    NeumorphicButtonSegment(1.0, label: Text('As set')),
+                    NeumorphicButtonSegment(1.5, label: Text('Large')),
+                    NeumorphicButtonSegment(2.0, label: Text('Largest')),
                   ],
                   onChanged: (v) => onChanged(c.copyWith(textScale: v)),
                 ),

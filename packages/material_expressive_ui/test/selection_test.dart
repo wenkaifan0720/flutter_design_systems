@@ -12,7 +12,6 @@ import 'package:material_ui/material_ui.dart'
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
@@ -22,8 +21,7 @@ import 'package:material_expressive_ui/src/material_expressive/internal/tokens/s
 
 import 'support/pressable.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -346,11 +344,11 @@ void main() {
               options: const <ExpressiveRadioOption<String>>[
                 ExpressiveRadioOption<String>(
                   value: 'everyday',
-                  label: 'Everyday',
+                  label: Text('Everyday'),
                 ),
                 ExpressiveRadioOption<String>(
                   value: 'unavailable',
-                  label: 'Unavailable',
+                  label: Text('Unavailable'),
                   enabled: false,
                 ),
               ],
@@ -394,13 +392,14 @@ void main() {
                     options: const <ExpressiveRadioOption<int>>[
                       ExpressiveRadioOption<int>(
                         value: 0,
-                        label: 'Home studio',
-                        supportingText:
-                            '742 Evergreen Terrace, apartment 12, Springfield',
+                        label: Text('Home studio'),
+                        supportingText: Text(
+                          '742 Evergreen Terrace, apartment 12, Springfield',
+                        ),
                       ),
                       ExpressiveRadioOption<int>(
                         value: 1,
-                        label: 'Card ending 4242',
+                        label: Text('Card ending 4242'),
                       ),
                     ],
                   ),
@@ -769,12 +768,12 @@ void main() {
               ExpressiveCheckbox(value: true, semanticLabel: 'Box'),
               ExpressiveRadio(selected: true, semanticLabel: 'Ring'),
               ExpressiveSwitch(value: true, semanticLabel: 'Toggle'),
-              ExpressiveCheckboxRow(label: 'Receipts', value: true),
-              ExpressiveSwitchRow(label: 'Alerts', value: false),
+              ExpressiveCheckboxRow(label: Text('Receipts'), value: true),
+              ExpressiveSwitchRow(label: Text('Alerts'), value: false),
               ExpressiveRadioGroup<String>(
                 value: 'a',
                 options: <ExpressiveRadioOption<String>>[
-                  ExpressiveRadioOption(value: 'a', label: 'Monthly'),
+                  ExpressiveRadioOption(value: 'a', label: Text('Monthly')),
                 ],
               ),
             ],
@@ -863,13 +862,13 @@ void main() {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   ExpressiveSwitchRow(
-                    label: 'Price alerts',
+                    label: const Text('Price alerts'),
                     value: alerts,
                     checkedIcon: const Icon(ExpressiveSymbols.check),
                     onChanged: (v) => update(() => alerts = v),
                   ),
                   ExpressiveCheckboxRow(
-                    label: 'Email me receipts',
+                    label: const Text('Email me receipts'),
                     value: receipts,
                     onChanged: (v) => update(() => receipts = v),
                   ),
@@ -918,13 +917,13 @@ void main() {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 ExpressiveCheckboxRow(
-                  label: 'Sold out',
+                  label: const Text('Sold out'),
                   value: false,
                   enabled: false,
                   onChanged: (_) => taps++,
                 ),
                 ExpressiveSwitchRow(
-                  label: 'Managed',
+                  label: const Text('Managed'),
                   value: true,
                   enabled: false,
                   onChanged: (_) => taps++,
@@ -962,14 +961,18 @@ void main() {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   ExpressiveCheckboxRow(
-                    label: 'A label long enough to wrap onto a second line',
-                    supportingText: 'And supporting text under it',
+                    label: const Text(
+                      'A label long enough to wrap onto a second line',
+                    ),
+                    supportingText: const Text('And supporting text under it'),
                     value: null,
                     tristate: true,
                     onChanged: (_) {},
                   ),
                   ExpressiveSwitchRow(
-                    label: 'A label long enough to wrap onto a second line',
+                    label: const Text(
+                      'A label long enough to wrap onto a second line',
+                    ),
                     value: true,
                     onChanged: (_) {},
                   ),

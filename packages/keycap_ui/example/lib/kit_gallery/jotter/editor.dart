@@ -2,7 +2,6 @@
 /// keys over it (at a phone's foot, under the thumb), its word count.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -148,60 +147,44 @@ class _EditorState extends State<_Editor> {
         rim: _focus.hasFocus ? c.focus.withValues(alpha: 0.6) : null,
         rimWidth: 1,
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-        child: Material(
-          type: MaterialType.transparency,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // The title's line takes a finger's 44 high.
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 44),
-                child: TextField(
-                  controller: _title,
-                  onChanged: (_) => _save(),
-                  style: theme.textTheme.title,
-                  cursorColor: c.accent.top,
-                  maxLines: null,
-                  textInputAction: TextInputAction.next,
-                  decoration: InputDecoration.collapsed(
-                    hintText: 'Title',
-                    hintStyle: theme.textTheme.title.copyWith(
-                      color: c.inkMuted,
-                    ),
-                  ),
-                ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The title's line takes a finger's 44 high.
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: _PlainText(
+                controller: _title,
+                onChanged: (_) => _save(),
+                style: theme.textTheme.title,
+                hint: 'Title',
+                textInputAction: TextInputAction.next,
               ),
-              const SizedBox(height: KeycapSpacing.tight),
-              // The page of the notebook reaches the foot of the window and
-              // scrolls its own words.
-              Expanded(
-                child: TextField(
-                  controller: _body,
-                  onChanged: (_) => _save(),
-                  style: words,
-                  cursorColor: c.accent.top,
-                  maxLines: null,
-                  expands: true,
-                  textAlignVertical: TextAlignVertical.top,
-                  spellCheckConfiguration: null,
-                  decoration: InputDecoration.collapsed(
-                    hintText: 'Start writing',
-                    hintStyle: words.copyWith(color: c.inkMuted),
-                  ),
-                ),
+            ),
+            const SizedBox(height: KeycapSpacing.tight),
+            // The page of the notebook reaches the foot of the window and
+            // scrolls its own words.
+            Expanded(
+              child: _PlainText(
+                controller: _body,
+                onChanged: (_) => _save(),
+                style: words,
+                hint: 'Start writing',
+                expands: true,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
+
     final meta = Text(
       '${folder.name} · ${note.edited}',
       style: theme.textTheme.secondary,
     );
     return KeycapScreen(
       topBar: KeycapAppBar(
-        title: note.title.isEmpty ? 'New note' : folder.name,
+        title: Text(note.title.isEmpty ? 'New note' : folder.name),
         onBack: widget.pane ? null : () => Navigator.of(context).maybePop(),
         actions: actions,
       ),
@@ -226,6 +209,102 @@ class _EditorState extends State<_Editor> {
             children: [meta, if (phone) count],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Words written straight on the floor of the page's well, which is their
+/// frame: a caret in the accent, a selection (a tap puts the caret, a double
+/// tap takes a word, a drag takes a run, the keys do the rest), and [hint]
+/// while it is empty.
+class _PlainText extends StatefulWidget {
+  const _PlainText({
+    required this.controller,
+    required this.onChanged,
+    required this.style,
+    required this.hint,
+    this.textInputAction,
+    this.expands = false,
+  });
+
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+  final TextStyle style;
+  final String hint;
+  final TextInputAction? textInputAction;
+
+  /// Whether it fills its height, scrolling its words.
+  final bool expands;
+
+  @override
+  State<_PlainText> createState() => _PlainTextState();
+}
+
+class _PlainTextState extends State<_PlainText>
+    implements TextSelectionGestureDetectorBuilderDelegate {
+  @override
+  final GlobalKey<EditableTextState> editableTextKey =
+      GlobalKey<EditableTextState>();
+
+  @override
+  bool get forcePressEnabled => false;
+
+  @override
+  bool get selectionEnabled => true;
+
+  late final _gestures = TextSelectionGestureDetectorBuilder(delegate: this);
+  final _node = FocusNode(debugLabel: 'words');
+
+  @override
+  void dispose() {
+    _node.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.keycapTheme.colors;
+    final editable = EditableText(
+      key: editableTextKey,
+      controller: widget.controller,
+      focusNode: _node,
+      style: widget.style,
+      cursorColor: c.accent.top,
+      cursorWidth: 2,
+      backgroundCursorColor: c.inkMuted,
+      selectionColor: c.accent.top.withValues(alpha: 0.28),
+      maxLines: null,
+      expands: widget.expands,
+      keyboardType: TextInputType.multiline,
+      textInputAction: widget.textInputAction,
+      onChanged: widget.onChanged,
+      rendererIgnoresPointer: true,
+    );
+    return Semantics(
+      hint: widget.hint,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.text,
+        child: _gestures.buildGestureDetector(
+          behavior: HitTestBehavior.translucent,
+          child: ValueListenableBuilder<TextEditingValue>(
+            valueListenable: widget.controller,
+            builder: (context, value, editable) => Stack(
+              fit: widget.expands ? StackFit.expand : StackFit.loose,
+              children: [
+                if (value.text.isEmpty)
+                  ExcludeSemantics(
+                    child: Text(
+                      widget.hint,
+                      style: widget.style.copyWith(color: c.inkMuted),
+                    ),
+                  ),
+                editable!,
+              ],
+            ),
+            child: editable,
+          ),
+        ),
       ),
     );
   }

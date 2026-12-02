@@ -4,7 +4,6 @@
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -35,7 +34,7 @@ Future<void> _pump(WidgetTester tester, Size size) async {
               message: _tip,
               excludeFromSemantics: true,
               child: CivicIconButton(
-                icon: LucideIcons.ellipsis,
+                icon: const Icon(LucideIcons.ellipsis),
                 semanticLabel: _tip,
                 onPressed: anchor.toggle,
               ),

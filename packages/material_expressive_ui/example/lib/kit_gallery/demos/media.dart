@@ -5,7 +5,6 @@
 /// picture paints.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';
@@ -215,7 +214,7 @@ class _AvatarKinds extends StatelessWidget {
           ),
           ExpressiveAvatar(
             name: 'Book club',
-            icon: ExpressiveSymbols.group,
+            icon: Icon(ExpressiveSymbols.group),
             tone: ExpressiveMediaTone.secondary,
           ),
           ExpressiveAvatar(name: ''),

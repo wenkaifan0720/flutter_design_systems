@@ -2,7 +2,6 @@
 // name's first and last initials; a monogram and an avatar grow with a larger
 // text, to the marks' 130%, as a tag does; a record's facts keep their grid in
 // a desktop column with room and stand one under another in a side column.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
@@ -23,6 +22,7 @@ Future<void> _pump(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(text)),
         child: LedgerHost(
+          currency: 'USD',
           brightness: Brightness.light,
           child: Align(alignment: Alignment.topLeft, child: child),
         ),

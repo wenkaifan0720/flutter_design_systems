@@ -9,9 +9,9 @@ import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 const _places = [
-  MinimalNavItem(LucideIcons.bookOpen, 'Books'),
-  MinimalNavItem(LucideIcons.plus, 'Add'),
-  MinimalNavItem(LucideIcons.settings, 'Settings'),
+  MinimalNavItem(Icon(LucideIcons.bookOpen), 'Books'),
+  MinimalNavItem(Icon(LucideIcons.plus), 'Add'),
+  MinimalNavItem(Icon(LucideIcons.settings), 'Settings'),
 ];
 
 class _Shell extends StatefulWidget {
@@ -36,7 +36,6 @@ class _ShellState extends State<_Shell> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             MinimalButton(
-              'Open',
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (context) => const MinimalScaffold(
@@ -45,11 +44,12 @@ class _ShellState extends State<_Shell> {
                   ),
                 ),
               ),
+              child: const Text('Open'),
             ),
             Builder(
               builder: (context) => MinimalButton(
-                'Toast',
                 onPressed: () => showMinimalSnackBar(context, 'Saved'),
+                child: const Text('Toast'),
               ),
             ),
           ],
@@ -78,8 +78,8 @@ Future<void> _pump(
         ),
       ),
       builder: (context, app) => MinimalHost(
-        light: MinimalThemeData.preset('standard', Brightness.light),
-        dark: MinimalThemeData.preset('standard', Brightness.dark),
+        light: MinimalThemeData.standard(Brightness.light),
+        dark: MinimalThemeData.standard(Brightness.dark),
         brightness: Brightness.light,
         child: direction == null
             ? app!

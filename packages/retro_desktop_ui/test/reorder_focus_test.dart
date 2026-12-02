@@ -1,10 +1,10 @@
 // A reorderable row's ring follows the keyboard: it shows on Tab, also after a mouse that connected and moved over the
 // list before any key (an iPad's trackpad, a mouse on Android), and goes when a mouse presses the row.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
 
 import 'support.dart';
 

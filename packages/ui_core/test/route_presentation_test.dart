@@ -12,11 +12,11 @@ import 'behaviour_harness.dart';
 
 // What each screen read, by the screen: a page under another builds again
 // as it is covered, so one record would hold the page under.
-final _seen = <String, RoutePresentation>{};
+final _seen = <String, RawRoutePresentation>{};
 
 Widget _reader([String screen = 'top']) => Builder(
   builder: (context) {
-    _seen[screen] = RoutePresentation.of(context);
+    _seen[screen] = RawRoutePresentation.of(context);
     return const SizedBox.expand();
   },
 );
@@ -26,7 +26,10 @@ Future<NavigatorState> _app(WidgetTester tester) async {
   return tester.state<NavigatorState>(find.byType(Navigator));
 }
 
-Future<RoutePresentation?> _in(WidgetTester tester, Route<void> route) async {
+Future<RawRoutePresentation?> _in(
+  WidgetTester tester,
+  Route<void> route,
+) async {
   final navigator = await _app(tester);
   _seen.remove('top');
   unawaited(navigator.push(route));
@@ -37,12 +40,12 @@ Future<RoutePresentation?> _in(WidgetTester tester, Route<void> route) async {
 void main() {
   testWidgets("a navigator's first page is a root", (tester) async {
     await _app(tester);
-    expect(_seen['first'], RoutePresentation.root);
+    expect(_seen['first'], RawRoutePresentation.root);
   });
 
   testWidgets('outside any route it is a root', (tester) async {
     await tester.pumpWidget(_reader());
-    expect(_seen['top'], RoutePresentation.root);
+    expect(_seen['top'], RawRoutePresentation.root);
   });
 
   testWidgets('a page pushed over another is pushed', (tester) async {
@@ -50,7 +53,7 @@ void main() {
       tester,
       PageRouteBuilder<void>(pageBuilder: (context, _, _) => _reader()),
     );
-    expect(at, RoutePresentation.pushed);
+    expect(at, RawRoutePresentation.pushed);
   });
 
   testWidgets('a full-screen dialog page is a sheet', (tester) async {
@@ -61,7 +64,7 @@ void main() {
         pageBuilder: (context, _, _) => _reader(),
       ),
     );
-    expect(at, RoutePresentation.sheet);
+    expect(at, RawRoutePresentation.sheet);
   });
 
   testWidgets('a popup is a sheet: a dialog, a bottom sheet', (tester) async {
@@ -70,14 +73,14 @@ void main() {
         tester,
         RawDialogRoute<void>(pageBuilder: (context, _, _) => _reader()),
       ),
-      RoutePresentation.sheet,
+      RawRoutePresentation.sheet,
     );
     expect(
       await _in(
         tester,
         RawBottomSheetRoute<void>(builder: (context, details) => _reader()),
       ),
-      RoutePresentation.sheet,
+      RawRoutePresentation.sheet,
     );
   });
 
@@ -86,12 +89,12 @@ void main() {
       tester,
       PageRouteBuilder<void>(
         fullscreenDialog: true,
-        pageBuilder: (context, _, _) => RoutePresentationScope(
-          presentation: RoutePresentation.pushed,
+        pageBuilder: (context, _, _) => RawRoutePresentationScope(
+          presentation: RawRoutePresentation.pushed,
           child: _reader(),
         ),
       ),
     );
-    expect(at, RoutePresentation.pushed);
+    expect(at, RawRoutePresentation.pushed);
   });
 }

@@ -1,7 +1,6 @@
 // A pager's and a step progress's place, outside English with no words of
 // the app's own, comes in the shared words' own form ("٦ من ١٢"), not in
 // English: "Page 6 of 12" stays English's.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 

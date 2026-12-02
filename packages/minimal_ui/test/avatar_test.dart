@@ -1,11 +1,11 @@
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
 
 import 'support/column_host.dart';
+import 'support/palettes.dart';
 
 void main() {
   group('MinimalAvatar', () {
@@ -30,11 +30,9 @@ void main() {
         'Jonas Weber',
         'Café Morgen',
       ];
-      for (final id in [
-        for (final palette in MinimalThemeData.palettes) palette.id,
-      ]) {
+      for (final id in [for (final palette in minimalPalettes) palette.id]) {
         for (final b in Brightness.values) {
-          final t = MinimalThemeData.preset(id, b);
+          final t = minimalPaletteTheme(id, b);
           final status = [
             for (final tone in [MinimalTone.success, MinimalTone.warning]) ...[
               t.tone(tone).foreground,

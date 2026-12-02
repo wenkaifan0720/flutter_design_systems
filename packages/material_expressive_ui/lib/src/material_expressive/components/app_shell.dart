@@ -4,10 +4,13 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+
+import '../parts/slots.dart';
+
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/shell_destinations.dart';
+import '../parts/shell_destinations.dart';
 import 'fab.dart';
 import 'nav.dart';
 
@@ -43,9 +46,9 @@ import 'nav.dart';
 /// ```dart
 /// ExpressiveAppShell.branches(
 ///   destinations: const [
-///     ExpressiveNavItem(ExpressiveSymbols.home, 'Home'),
-///     ExpressiveNavItem(ExpressiveSymbols.search, 'Search'),
-///     ExpressiveNavItem(ExpressiveSymbols.settings, 'Settings'),
+///     ExpressiveNavItem(Icon(ExpressiveSymbols.home), Text('Home')),
+///     ExpressiveNavItem(Icon(ExpressiveSymbols.search), Text('Search')),
+///     ExpressiveNavItem(Icon(ExpressiveSymbols.settings), Text('Settings')),
 ///   ],
 ///   selectedIndex: index,
 ///   onDestinationSelected: (i) => setState(() => index = i),
@@ -199,7 +202,9 @@ class ExpressiveAppShell extends StatelessWidget {
     final raw = [
       for (final item in destinations)
         RawNavigationDestination(
-          label: item.label,
+          label: expressiveSlotText(item.label) ?? '',
+          labelWidget: item.label,
+          // The shell draws each destination's own face.
           icon: item.icon,
           selectedIcon: item.selectedIcon,
           enabled: item.enabled,

@@ -13,10 +13,9 @@ import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
 import '../elevation.dart';
-import '../internal/focus_ring.dart';
-import '../internal/group_tap_target.dart';
-import '../internal/styled_content.dart';
-import '../icons.dart';
+import '../parts/focus_ring.dart';
+import '../parts/group_tap_target.dart';
+import '../parts/styled_content.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../internal/tokens/filled_tonal_icon_button_tokens.g.dart';
 import '../internal/tokens/keys.g.dart';
@@ -28,7 +27,11 @@ import '../spacing.dart';
 import '../states.dart';
 import '../strings.dart';
 import '../theme.dart';
-import '../internal/style_layers.dart';
+import '../parts/style_layers.dart';
+import '../parts/slots.dart';
+
+import '../glyphs.dart';
+import '../parts/corners.dart';
 
 // ---------------------------------------------------------------------------
 // Sizes and colours
@@ -658,7 +661,7 @@ class _HandleState extends State<_Handle> {
           color: scope.style.outline?.resolve(scope.states),
         );
     final shape =
-        (scope.style.shape?.resolve(scope.states) ??
+        (scope.style.outlineIn(theme, scope.states) ??
                 theme.shapes.of(SliderTokens.handleShape))
             .copyWith(side: side);
     final divisor = widget.narrowed ? SliderBehavior.interactedThumbDivisor : 1;
@@ -934,7 +937,7 @@ class ExpressiveSlider extends StatelessWidget {
   final bool centered;
 
   /// An icon inside the track's start (sizes M, L and XL; not centred).
-  final IconData? icon;
+  final Widget? icon;
 
   /// The value as the indicator and a screen reader show it; no indicator
   /// when null.
@@ -954,6 +957,10 @@ class ExpressiveSlider extends StatelessWidget {
 
   /// Stateful track colours, handle outline and content/layout overrides.
   /// Track segments retain the geometry that encodes their values.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `padding`, `minimumSize`, `iconSize` and
+  /// `borderRadius`.
   final ExpressiveComponentThemeData? style;
 
   // The inactive track is faint on the page (its end would read at the stop
@@ -1013,7 +1020,7 @@ class ExpressiveSlider extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('centered', value: centered, ifTrue: 'centered'))
-      ..add(DiagnosticsProperty<IconData?>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         ObjectFlagProperty<String Function(double value)?>.has(
           'valueLabel',
@@ -1121,6 +1128,10 @@ class ExpressiveVerticalSlider extends StatelessWidget {
 
   /// Stateful track colours, handle outline and content/layout overrides.
   /// Track segments retain the geometry that encodes their values.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `padding`, `minimumSize`, `iconSize` and
+  /// `borderRadius`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -1240,7 +1251,7 @@ class _SingleSlider extends StatefulWidget {
   final int steps;
   final ExpressiveSliderSize size;
   final bool centered;
-  final IconData? icon;
+  final Widget? icon;
   final String Function(double value)? valueLabel;
   final bool enabled;
   final String? semanticLabel;
@@ -1604,7 +1615,7 @@ class _SingleSliderState extends State<_SingleSlider> {
           : trackRect.left + forward,
       top: trackRect.center.dy - iconSize / 2,
       child: IgnorePointer(
-        child: Icon(
+        child: expressivePlainIconSlot(
           glyph,
           size: iconSize,
           color: colors.tickColor(enabled, active: onActive),
@@ -1689,6 +1700,10 @@ class ExpressiveRangeSlider extends StatefulWidget {
 
   /// Stateful track colours, handle outline and content/layout overrides.
   /// Track segments retain the geometry that encodes their values.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `padding`, `minimumSize` and
+  /// `borderRadius`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -2218,6 +2233,8 @@ class ExpressiveNumberField extends StatefulWidget {
   final int value;
 
   /// Stateful visual overrides for the buttons and value.
+  ///
+  /// Reads every slot.
   final ExpressiveComponentThemeData? style;
 
   /// Called with each new quantity; null disables the stepper.
@@ -2396,8 +2413,8 @@ class _QuantityStepperState extends State<ExpressiveNumberField> {
               SmallIconButtonTokens.containerHeight,
             ),
             iconSize: SmallIconButtonTokens.iconSize,
-            child: Icon(
-              direction < 0 ? ExpressiveSymbols.remove : ExpressiveSymbols.add,
+            child: ExpressiveGlyph(
+              direction < 0 ? RawGlyph.remove : RawGlyph.add,
             ),
           ),
         ),

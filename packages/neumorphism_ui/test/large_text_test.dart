@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -24,19 +23,26 @@ void main() {
                 const NeumorphicMonogram('NW'),
                 NeumorphicNumberField(
                   value: 2,
-                  unit: 'people',
+                  unit: const Text('people'),
                   onChanged: (_) {},
                 ),
                 const NeumorphicStats([
-                  NeumorphicStat('Energy', '12.4', 'kWh'),
+                  NeumorphicStat(
+                    label: Text('Energy'),
+                    value: Text('12.4'),
+                    unit: Text('kWh'),
+                  ),
                 ]),
-                const NeumorphicStepRow(time: '09:00', title: 'Lights on'),
+                const NeumorphicStepRow(
+                  time: Text('09:00'),
+                  title: Text('Lights on'),
+                ),
                 NeumorphicLevelRow(
-                  icon: NeumorphicGlyphs.lamp,
-                  title: 'Lamp',
-                  state: 'On',
+                  icon: const Icon(NeumorphicGlyphs.lamp),
+                  title: const Text('Lamp'),
+                  state: const Text('On'),
                   value: true,
-                  figure: '30%',
+                  figure: const Text('30%'),
                   level: .3,
                   onChanged: (_) {},
                   onLevelChanged: (_) {},
@@ -80,9 +86,9 @@ void main() {
             child: SizedBox(
               width: 180,
               child: NeumorphicStepRow(
-                time: '19:45',
-                title: 'Busy, now',
-                value: '72',
+                time: Text('19:45'),
+                title: Text('Busy, now'),
+                value: Text('72'),
                 state: NeumorphicStepStatus.live,
               ),
             ),
@@ -106,13 +112,20 @@ void main() {
   }
   check(
     'long stepper units',
-    () =>
-        NeumorphicNumberField(value: 12345, unit: longLine, onChanged: (_) {}),
+    () => NeumorphicNumberField(
+      value: 12345,
+      unit: const Text(longLine),
+      onChanged: (_) {},
+    ),
   );
   check(
     'long stat figure',
     () => const NeumorphicStats([
-      NeumorphicStat(longLine, '123456789.00', 'kWh'),
+      NeumorphicStat(
+        label: Text(longLine),
+        value: Text('123456789.00'),
+        unit: Text('kWh'),
+      ),
     ]),
   );
   testWidgets('dial readouts keep scaled text outside a full dome', (
@@ -205,14 +218,14 @@ void main() {
     () => NeumorphicPushGroup(
       items: [
         NeumorphicPush(
-          icon: NeumorphicGlyphs.sun,
+          icon: const Icon(NeumorphicGlyphs.sun),
           label: longLine,
           note: longLine,
           selected: true,
           onPressed: () {},
         ),
         NeumorphicPush(
-          icon: NeumorphicGlyphs.moon,
+          icon: const Icon(NeumorphicGlyphs.moon),
           label: longLine,
           onPressed: () {},
         ),
@@ -233,19 +246,26 @@ void main() {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                NeumorphicButton.filled(longLine, onPressed: () {}),
-                NeumorphicChip(longLine, onPressed: () {}, onDeleted: () {}),
+                NeumorphicButton.filled(
+                  onPressed: () {},
+                  child: const Text(longLine),
+                ),
+                NeumorphicChip(
+                  label: const Text(longLine),
+                  onPressed: () {},
+                  onDeleted: () {},
+                ),
                 NeumorphicLatchGroup(
-                  options: const [NeumorphicLatch(longLine)],
+                  options: const [NeumorphicLatch(label: Text(longLine))],
                   value: longLine,
                   onChanged: (_) {},
                 ),
-                const NeumorphicTag(longLine),
+                const NeumorphicTag(label: Text(longLine)),
                 NeumorphicNavigationBar(
                   items: [
                     NeumorphicNavItem(
-                      label: longLine,
-                      icon: NeumorphicGlyphs.house,
+                      label: const Text(longLine),
+                      icon: const Icon(NeumorphicGlyphs.house),
                       onPressed: () {},
                     ),
                   ],
@@ -255,8 +275,8 @@ void main() {
                   child: NeumorphicNavigationDrawer(
                     items: [
                       NeumorphicNavItem(
-                        label: longLine,
-                        icon: NeumorphicGlyphs.house,
+                        label: const Text(longLine),
+                        icon: const Icon(NeumorphicGlyphs.house),
                         onPressed: () {},
                       ),
                     ],

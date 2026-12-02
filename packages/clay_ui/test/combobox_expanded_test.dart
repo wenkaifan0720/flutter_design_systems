@@ -3,11 +3,10 @@
 // Escape closes them, and the combobox's chevron turns with the list, not
 // with the focus.
 import 'package:clay_ui/clay_ui.dart';
+import 'package:clay_ui/src/clay/shared/menu.dart' show ClayChevronPainter;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:clay_ui/clay_parts.dart' show ClayChevronPainter;
 
 Widget _app(Widget home, {Brightness brightness = Brightness.light}) =>
     MaterialApp(

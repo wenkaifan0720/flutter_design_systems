@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -17,28 +16,32 @@ Widget kitFeedbackDemo(Brightness brightness) => kitScreen(
           'worked, orange to look first, red when it failed.',
       children: [
         const BrutalNotice(
-          title: 'Doors open at 19:00',
-          message: 'The hall opens an hour before the band.',
+          title: Text('Doors open at 19:00'),
+          message: Text('The hall opens an hour before the band.'),
         ),
         const BrutalNotice(
           tone: BrutalNoticeTone.success,
-          title: 'Two tickets are in Tickets',
-          message: 'We sent them to ada.park@example.com as well.',
+          title: Text('Two tickets are in Tickets'),
+          message: Text('We sent them to ada.park@example.com as well.'),
         ),
         const BrutalNotice(
           tone: BrutalNoticeTone.warning,
-          title: 'Six tickets left',
-          message: 'Standing for Low Tide is nearly gone.',
+          title: Text('Six tickets left'),
+          message: Text('Standing for Low Tide is nearly gone.'),
         ),
         BrutalNotice(
           tone: BrutalNoticeTone.danger,
-          title: 'Your bank declined the card',
-          message:
-              'Nothing was charged. Check the card ending 4417 or use '
-              'another.',
+          title: const Text('Your bank declined the card'),
+          message: const Text(
+            'Nothing was charged. Check the card ending 4417 or use '
+            'another.',
+          ),
           actions: [
-            BrutalButton.text('Try again', onPressed: () {}),
-            BrutalButton.text('Use another card', onPressed: () {}),
+            BrutalButton.text(onPressed: () {}, child: const Text('Try again')),
+            BrutalButton.text(
+              onPressed: () {},
+              child: const Text('Use another card'),
+            ),
           ],
         ),
       ],
@@ -52,24 +55,28 @@ Widget kitFeedbackDemo(Brightness brightness) => kitScreen(
         BrutalStateView(
           state: BrutalState.empty,
           icon: const Icon(LucideIcons.searchX),
-          title: 'Nothing matches “jazz”',
-          message: 'Search looks at titles, venues and who is on.',
-          actions: [BrutalButton('Clear search', onPressed: () {})],
+          title: const Text('Nothing matches “jazz”'),
+          message: const Text('Search looks at titles, venues and who is on.'),
+          actions: [
+            BrutalButton(onPressed: () {}, child: const Text('Clear search')),
+          ],
         ),
         BrutalStateView(
           state: BrutalState.error,
-          title: 'The week did not load',
-          message: 'Check the connection, then try again.',
-          actions: [BrutalButton('Try again', onPressed: () {})],
+          title: const Text('The week did not load'),
+          message: const Text('Check the connection, then try again.'),
+          actions: [
+            BrutalButton(onPressed: () {}, child: const Text('Try again')),
+          ],
         ),
         const BrutalStateView(
           state: BrutalState.loading,
-          title: 'Loading the week',
+          title: Text('Loading the week'),
         ),
         const BrutalStateView(
           state: BrutalState.success,
-          title: 'You are on the list',
-          message: 'We will write when tickets go on sale.',
+          title: Text('You are on the list'),
+          message: Text('We will write when tickets go on sale.'),
         ),
       ],
     ),
@@ -113,14 +120,14 @@ Widget kitFeedbackDemo(Brightness brightness) => kitScreen(
       children: [
         const BrutalMeter(
           value: 0.42,
-          label: 'Capacity',
+          label: Text('Capacity'),
           valueText: '210 of 500',
         ),
         const BrutalMeter(
           value: 470,
           max: 500,
           high: 450,
-          label: 'Capacity',
+          label: Text('Capacity'),
           valueText: '470 of 500',
         ),
         BrutalSkeleton.lines(3),
@@ -134,17 +141,17 @@ Widget kitSpecimenNotice() => Builder(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       const BrutalNotice(
-        title: 'Doors open at 19:00',
-        message: 'Bring the code on your phone or printed.',
+        title: Text('Doors open at 19:00'),
+        message: Text('Bring the code on your phone or printed.'),
       ),
       const SizedBox(height: BrutalSpacing.regular),
       BrutalNotice(
         tone: BrutalNoticeTone.danger,
-        title: 'Your card was declined',
+        title: const Text('Your card was declined'),
         actions: [
           BrutalButton(
-            'Use another card',
             onPressed: () => kitFeedback(context, 'Your cards open here.'),
+            child: const Text('Use another card'),
           ),
         ],
       ),
@@ -156,12 +163,12 @@ Widget kitSpecimenStateView() => Builder(
   builder: (context) => BrutalStateView(
     state: BrutalState.empty,
     icon: const Icon(LucideIcons.ticket),
-    title: 'No tickets yet',
-    message: 'The nights you book stand here.',
+    title: const Text('No tickets yet'),
+    message: const Text('The nights you book stand here.'),
     actions: [
       BrutalButton.filled(
-        'Find a night',
         onPressed: () => kitFeedback(context, 'This week opens here.'),
+        child: const Text('Find a night'),
       ),
     ],
   ),

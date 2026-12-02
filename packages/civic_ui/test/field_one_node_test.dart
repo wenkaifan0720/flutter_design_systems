@@ -44,7 +44,7 @@ class _SearchState extends State<_Search> {
     suffixIcon: text.text.isEmpty
         ? null
         : CivicIconButton(
-            icon: LucideIcons.x,
+            icon: const Icon(LucideIcons.x),
             semanticLabel: 'Clear',
             onPressed: text.clear,
           ),

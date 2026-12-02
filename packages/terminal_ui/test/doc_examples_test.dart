@@ -13,6 +13,8 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminal_ui/terminal_parts.dart'
+    show termInventory, termKeyLabel, termMatchRanges;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'doc_examples.dart';
@@ -74,8 +76,8 @@ const lines = [Text('one'), Text('two')];
 const rows = [Text('#1482'), Text('#1481')];
 const pages = [Text('home'), Text('runs')];
 const destinations = [
-  TermNavigationDestination(label: 'home'),
-  TermNavigationDestination(label: 'runs'),
+  TermNavigationDestination(label: Text('home')),
+  TermNavigationDestination(label: Text('runs')),
 ];
 const states = <WidgetState>{};
 final theme = TermThemeData.dark();
@@ -115,6 +117,7 @@ class FilterForm extends Home {
 Brightness? appearance;
 var place = 0;
 var paletteId = 'standard';
+final palette = TermThemeData.defaultPalette;
 final title = TextEditingController();
 final titleFocus = FocusNode();
 String? titleError;
@@ -135,8 +138,8 @@ final Map<String, DocExample> _examples = {
   "actions.dart:37": (context) => TermButtonGroup(
     semanticLabel: 'run actions',
     children: [
-      TermButton(label: 'rerun', onPressed: () {}),
-      TermButton(label: 'cancel', onPressed: () {}),
+      TermButton(label: Text('rerun'), onPressed: () {}),
+      TermButton(label: Text('cancel'), onPressed: () {}),
     ],
   ),
   "actions.dart:84": (context) => TermToggleGroup<String>(
@@ -146,19 +149,19 @@ final Map<String, DocExample> _examples = {
     onSelectionChanged: (s) => setState(() => view = s.first),
   ),
   "actions.dart:453": (context) => TermSplitButton(
-    label: 'deploy',
+    label: Text('deploy'),
     onPressed: deploy,
     actions: [RawSplitAction(label: 'deploy without cache', onPressed: fresh)],
   ),
   "actions.dart:564": (context) =>
-      TermLink(label: 'the docs', onPressed: () {}),
+      TermLink(label: Text('the docs'), onPressed: () {}),
   "button.dart:37": (context) => TermButton(
-    label: 'Cancel',
+    label: Text('Cancel'),
     shortcut: const SingleActivator(LogicalKeyboardKey.escape),
     onPressed: () {},
   ),
   "button.dart:276": (context) =>
-      TermIconButton(glyph: '?', semanticLabel: 'Help', onPressed: () {}),
+      TermIconButton(glyph: Text('?'), semanticLabel: 'Help', onPressed: () {}),
   "charts.dart:58": (context) => TermSparkline(
     values: const [3, 5, 4, 8, 6, 9],
     semanticLabel: 'build time, last 6 runs',
@@ -179,9 +182,9 @@ final Map<String, DocExample> _examples = {
     ],
   ),
   "chips.dart:22": (context) =>
-      TermTag(label: 'production', tone: TermTone.warning),
+      TermTag(label: Text('production'), tone: TermTone.warning),
   "chips.dart:161": (context) => TermChip(
-    label: 'failed',
+    label: Text('failed'),
     selected: onlyFailed,
     onSelected: (v) => setState(() => onlyFailed = v),
   ),
@@ -214,8 +217,10 @@ final Map<String, DocExample> _examples = {
     onOpen: () => showTermCommandPalette(context: context, commands: commands),
     child: app,
   ),
-  "containers.dart:58": (context) =>
-      TermDisclosure(title: 'environment', child: Text('NODE_ENV=production')),
+  "containers.dart:58": (context) => TermDisclosure(
+    title: Text('environment'),
+    child: Text('NODE_ENV=production'),
+  ),
   "containers.dart:229": (context) => TermTable(
     columns: const [
       TermColumn(label: 'run', cols: 6),
@@ -244,7 +249,7 @@ final Map<String, DocExample> _examples = {
       cellBuilder: (context, run, column) => Text(run[column.id] ?? ''),
     );
   },
-  "containers.dart:629": (context) => const TermDivider(label: 'older'),
+  "containers.dart:629": (context) => const TermDivider(label: Text('older')),
   "containers.dart:695": (context) {
     final scroll = _own(ScrollController());
     return TermScrollArea(
@@ -283,10 +288,10 @@ final Map<String, DocExample> _examples = {
     entries: const [
       TermTimelineEntry(
         time: '14:02',
-        title: 'build passed',
+        title: Text('build passed'),
         tone: TermTone.success,
       ),
-      TermTimelineEntry(time: '14:05', title: 'deploy started'),
+      TermTimelineEntry(time: '14:05', title: Text('deploy started')),
     ],
   ),
   "containers.dart:1388": (context) => TermAvatar(name: 'Ada Lovelace'),
@@ -299,21 +304,21 @@ final Map<String, DocExample> _examples = {
     items: const [('branch', 'main'), ('commit', '4f2a91c')],
   ),
   "dialog.dart:35": (context) => TermDialog(
-    title: 'discard changes',
+    title: Text('discard changes'),
     content: const Text('the form has edits that are not saved.'),
     actions: [
-      TermButton(label: 'keep', onPressed: () {}),
-      TermButton.filled(label: 'discard', onPressed: () {}),
+      TermButton(label: Text('keep'), onPressed: () {}),
+      TermButton.filled(label: Text('discard'), onPressed: () {}),
     ],
   ),
   "dialog.dart:418": (context) {
     return TermButton(
-      label: 'open',
+      label: Text('open'),
       onPressed: () async {
         final sure = await showTermConfirmDialog(
           context: context,
-          title: 'delete logs',
-          message: "run #1482's logs go for good",
+          title: Text('delete logs'),
+          message: Text("run #1482's logs go for good"),
           confirmLabel: 'delete',
           isDestructiveAction: true,
         );
@@ -323,13 +328,15 @@ final Map<String, DocExample> _examples = {
   },
   "dialog.dart:472": (context) {
     return TermButton(
-      label: 'open',
+      label: Text('open'),
       onPressed: () {
         showTermSheet<void>(
           context: context,
           builder: (context) => TermSheet(
-            title: 'share run #1482',
-            actions: [TermButton.filled(label: 'copy link', onPressed: () {})],
+            title: Text('share run #1482'),
+            actions: [
+              TermButton.filled(label: Text('copy link'), onPressed: () {}),
+            ],
             child: const Text('a link anyone on the team can open'),
           ),
         );
@@ -342,9 +349,9 @@ final Map<String, DocExample> _examples = {
   "feedback.dart:308": (context) => const TermCaret(),
   "feedback.dart:353": (context) {
     return TermButton(
-      label: 'open',
+      label: Text('open'),
       onPressed: () {
-        TermToaster.show(
+        showTermToast(
           context,
           message: 'deployed atlas-api to staging',
           tone: TermTone.success,
@@ -352,11 +359,18 @@ final Map<String, DocExample> _examples = {
       },
     );
   },
-  "host.dart:26": (context) => MaterialApp(
+  "feedback.dart:395": (context) => TermButton(
+    label: Text('save'),
+    onPressed: () =>
+        showTermToast(context, message: 'saved', tone: TermTone.success),
+  ),
+  "host.dart:55": (context) => MaterialApp(
     builder: (context, child) =>
         TermHost(brightness: appearance, child: child!),
     home: const HomePage(),
   ),
+  "host.dart:172": (context) =>
+      TermApp(title: 'slipway', home: const HomePage()),
   "inputs.dart:41": (context) {
     final token = _own(TextEditingController());
     return TermPasswordField(labelText: 'token', controller: token);
@@ -404,28 +418,32 @@ final Map<String, DocExample> _examples = {
     selected: true,
     onTap: open,
     action: TermIconButton(
-      glyph: '⋯',
+      glyph: Text('⋯'),
       semanticLabel: 'actions',
       onPressed: menu,
     ),
   ),
   "list_tile.dart:621": (context) =>
-      const TermSectionHeader(title: 'recent runs', trailing: '12'),
+      const TermSectionHeader(title: Text('recent runs'), trailing: Text('12')),
   "navigation.dart:160": (context) => TermTabBar(
-    tabs: const ['steps', 'log', 'env'],
+    tabs: const [Text('steps'), Text('log'), Text('env')],
     selectedIndex: tab,
     onTap: (index) => setState(() => tab = index),
   ),
   "navigation.dart:347": (context) => TermTopBar(
-    title: 'slipway',
-    subtitle: 'atlas-api › runs',
+    title: Text('slipway'),
+    subtitle: Text('atlas-api › runs'),
     actions: [
-      TermIconButton(glyph: '/', semanticLabel: 'Search', onPressed: () {}),
+      TermIconButton(
+        glyph: Text('/'),
+        semanticLabel: 'Search',
+        onPressed: () {},
+      ),
     ],
   ),
   "navigation.dart:524": (context) => TermScreen(
-    title: 'Middlemarch',
-    subtitle: 'books',
+    title: Text('Middlemarch'),
+    subtitle: Text('books'),
     maxCols: TermScreen.formCols,
     body: TermDescriptionList(
       items: [('author', 'George Eliot'), ('status', 'reading')],
@@ -433,20 +451,20 @@ final Map<String, DocExample> _examples = {
   ),
   "navigation.dart:571": (context) => TermNavigationBar(
     destinations: const [
-      TermNavigationDestination(label: 'home'),
-      TermNavigationDestination(label: 'runs'),
+      TermNavigationDestination(label: Text('home')),
+      TermNavigationDestination(label: Text('runs')),
     ],
     selectedIndex: 0,
     onDestinationSelected: (index) {},
   ),
   "navigation.dart:792": (context) => TermSideBar(
-    title: 'slipway',
+    title: Text('slipway'),
     destinations: destinations,
     selectedIndex: 0,
     onDestinationSelected: (index) {},
   ),
   "navigation.dart:915": (context) => const TermStatusLine(
-    mode: 'RUNS',
+    mode: Text('RUNS'),
     segments: [
       TermStatusSegment('atlas-api'),
       TermStatusSegment('\u{E0A0} main'),
@@ -455,37 +473,39 @@ final Map<String, DocExample> _examples = {
   ),
   "notice.dart:23": (context) => TermBanner(
     tone: TermTone.error,
-    message: 'connection lost · showing the runs from 2 min ago',
-    action: TermButton(label: 'retry', onPressed: retry),
+    message: Text('connection lost · showing the runs from 2 min ago'),
+    action: TermButton(label: Text('retry'), onPressed: retry),
   ),
   "notice.dart:136": (context) => TermEmptyState(
-    title: 'no runs match "mobile-gatway"',
-    message: 'try fewer letters, or another branch',
-    action: TermButton(label: 'clear search', onPressed: clear),
+    title: Text('no runs match "mobile-gatway"'),
+    message: Text('try fewer letters, or another branch'),
+    action: TermButton(label: Text('clear search'), onPressed: clear),
   ),
   "overlays.dart:125": (context) {
     return TermButton(
-      label: 'open',
+      label: Text('open'),
       onPressed: () {
         showTermSideSheet<void>(
           context: context,
-          builder: (context) =>
-              const TermSideSheet(title: 'run #1482', child: RunDetails()),
+          builder: (context) => const TermSideSheet(
+            title: Text('run #1482'),
+            child: RunDetails(),
+          ),
         );
       },
     );
   },
   "overlays.dart:185": (context) {
     return TermButton(
-      label: 'open',
+      label: Text('open'),
       onPressed: () async {
         final what = await showTermActionSheet<String>(
           context: context,
-          title: 'run #1482',
+          title: Text('run #1482'),
           actions: const [
-            TermSheetAction(label: 'rerun', value: 'rerun'),
+            TermSheetAction(label: Text('rerun'), value: 'rerun'),
             TermSheetAction(
-              label: 'delete logs',
+              label: Text('delete logs'),
               value: 'delete',
               isDestructiveAction: true,
             ),
@@ -497,32 +517,34 @@ final Map<String, DocExample> _examples = {
   },
   "overlays.dart:331": (context) => TermPopover(
     anchorBuilder: (context, anchor) =>
-        TermButton(label: 'filters', onPressed: anchor.toggle),
+        TermButton(label: Text('filters'), onPressed: anchor.toggle),
     builder: (context) => const FilterForm(),
   ),
   "overlays.dart:392": (context) => TermHoverCard(
     builder: (context) => const Text('4f2a91c fix the cache key'),
-    child: TermLink(label: '4f2a91c', onPressed: openCommit),
+    child: TermLink(label: Text('4f2a91c'), onPressed: openCommit),
   ),
   "overlays.dart:454": (context) => TermTooltip(
     message: 'rerun (r)',
-    child: TermIconButton(glyph: 'r', semanticLabel: 'rerun', onPressed: rerun),
+    child: TermIconButton(
+      glyph: Text('r'),
+      semanticLabel: 'rerun',
+      onPressed: rerun,
+    ),
   ),
   "overlays.dart:693": (context) => TermMenu(
     anchorBuilder: (context, anchor) => TermIconButton(
-      glyph: '⋯',
+      glyph: Text('⋯'),
       semanticLabel: 'more',
       onPressed: anchor.toggle,
     ),
-    items: [TermMenuItem(label: 'rerun', shortcut: 'r', onPressed: rerun)],
-  ),
-  "pane.dart:19": (context) => const TermPane(
-    padding: TermInset(start: 2, end: 2),
-    child: Text('ready'),
+    items: [
+      TermMenuItem(label: Text('rerun'), shortcut: 'r', onPressed: rerun),
+    ],
   ),
   "pane.dart:80": (context) => const TermPane(
-    title: 'atlas-api',
-    trailing: 'main',
+    title: Text('atlas-api'),
+    trailing: Text('main'),
     child: Text('last deploy 4m ago'),
   ),
   "pickers.dart:62": (context) {
@@ -570,8 +592,11 @@ final Map<String, DocExample> _examples = {
     max: 1000,
     onChanged: (v) => setState(() => latency = v),
   ),
-  "range.dart:374": (context) =>
-      TermMeter(value: 0.72, label: 'disk', reading: '7.2 of 10 GB'),
+  "range.dart:374": (context) => TermMeter(
+    value: 0.72,
+    label: Text('disk'),
+    reading: Text('7.2 of 10 GB'),
+  ),
   "range.dart:488": (context) => TermRating(
     semanticLabel: 'how did the deploy go',
     value: stars,
@@ -589,7 +614,7 @@ final Map<String, DocExample> _examples = {
   ),
   "route.dart:82": (context) {
     return TermButton(
-      label: 'open',
+      label: Text('open'),
       onPressed: () {
         Navigator.of(context)
             .push(TermPageRoute<void>(builder: (context) => const RunPage()));
@@ -607,33 +632,40 @@ final Map<String, DocExample> _examples = {
   ),
   "selection.dart:163": (context) => TermCheckbox(
     value: autoMerge,
-    label: 'merge when checks pass',
+    label: Text('merge when checks pass'),
     onChanged: (value) => setState(() => autoMerge = value!),
   ),
   "selection.dart:308": (context) => RadioGroup<String>(
     groupValue: environment,
     onChanged: (value) => setState(() => environment = value),
-    child: RadioGroupKeyboardFix<String>(
+    child: RawRadioGroupTraversal<String>(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: const [
-          TermRadio<String>(value: 'staging', label: 'staging'),
-          TermRadio<String>(value: 'production', label: 'production'),
+          TermRadio<String>(value: 'staging', label: Text('staging')),
+          TermRadio<String>(value: 'production', label: Text('production')),
         ],
       ),
     ),
   ),
+  "selection.dart:784": (context) => TermRadio<String>(
+    value: palette.id,
+    groupValue: paletteId,
+    label: Text(palette.label),
+    trailing: TermPaletteSwatch(palette: palette),
+    onChanged: (id) => setState(() => paletteId = id!),
+  ),
   "selection.dart:540": (context) => TermSwitch(
     value: notify,
-    label: 'notify on failure',
+    label: Text('notify on failure'),
     onChanged: (value) => setState(() => notify = value),
   ),
   "status.dart:23": (context) => const TermSkeleton(lines: 3),
   "status.dart:120": (context) => TermStatusView(
     status: TermStatus.error,
-    title: "couldn't load runs",
-    message: 'the server did not answer in 30s',
-    action: TermButton(label: 'retry', onPressed: reload),
+    title: Text("couldn't load runs"),
+    message: Text('the server did not answer in 30s'),
+    action: TermButton(label: Text('retry'), onPressed: reload),
   ),
   "status.dart:219": (context) => TermFileField(
     labelText: 'attach logs',
@@ -644,7 +676,7 @@ final Map<String, DocExample> _examples = {
   "text_field.dart:44": (context) => TermTextField(
     labelText: 'branch',
     hintText: 'main',
-    prompt: '\u{E0A0}',
+    prompt: Text('\u{E0A0}'),
     onSubmitted: (value) => deploy(value),
   ),
   "text_field.dart:60": (context) => TermTextField(
@@ -706,14 +738,14 @@ final Map<String, DocExample> _examples = {
     onDestinationSelected: (i) {},
   ),
   "wayfinding.dart:948": (context) => TermScaffold(
-    topBar: const TermTopBar(title: 'slipway'),
+    topBar: const TermTopBar(title: Text('slipway')),
     destinations: destinations,
     selectedIndex: tab,
     onDestinationSelected: (i) => setState(() => tab = i),
     body: pages[tab],
   ),
   "wayfinding.dart:982": (context) => TermScaffold.branches(
-    topBar: const TermTopBar(title: 'shelf'),
+    topBar: const TermTopBar(title: Text('shelf')),
     destinations: destinations,
     selectedIndex: place,
     onDestinationSelected: (i) => setState(() => place = i),
@@ -726,12 +758,6 @@ final Map<String, DocExample> _examples = {
     const plex = TermFace(family: 'IBMPlexMono', advance: 0.6);
     final theme = TermThemeData.dark(face: plex);
     return theme;
-  },
-  "fonts.dart:103": (context) async {
-    final loader = FontLoader(termRegisteredFamily(termFontFamily))
-      ..addFont(bytes);
-    await loader.load();
-    return loader;
   },
   "fonts.dart:124": (context) async {
     Future<void> main() async {
@@ -761,6 +787,78 @@ final Map<String, DocExample> _examples = {
     final palette = TermPalette.night.copyWith(cyan: const Color(0xFF7DD3FC));
     return palette;
   },
+  "box_set.dart:84": (context) {
+    final theme = TermThemeData.dark(box: TermBoxSet.rounded);
+    final heavyRounded = TermBoxSet.heavy.copyWith(
+      corners: TermCorners.rounded,
+    );
+    return (theme, heavyRounded);
+  },
+  "brackets.dart:13": (context) {
+    const curly = TermBrackets.glyphs('{', '}');
+    return curly;
+  },
+  "brackets.dart:84": (context) {
+    final theme = TermThemeData.dark(
+      brackets: const TermBracketSet(
+        button: TermBrackets.angle,
+        chip: TermBrackets.none,
+      ),
+    );
+    return theme;
+  },
+  "cursor.dart:26": (context) {
+    final theme = TermThemeData.dark().copyWith(cursor: TermCursor.bar);
+    const steadyUnderline = TermCursor(
+      shape: TermCursorShape.underline,
+      steady: true,
+    );
+    return (theme, steadyUnderline);
+  },
+  "progress_glyphs.dart:9": (context) {
+    final theme = TermThemeData.dark().copyWith(
+      spinner: TermSpinnerFrames.line,
+    );
+    const bounce = TermSpinnerFrames([
+      '.',
+      'o',
+      'O',
+      'o',
+    ], interval: Duration(milliseconds: 120));
+    return (theme, bounce);
+  },
+  "progress_glyphs.dart:102": (context) {
+    final theme = TermThemeData.dark().copyWith(bars: TermBarGlyphs.shades);
+    const arrows = TermBarGlyphs(full: '=', empty: ' ', partials: ['>']);
+    return (theme, arrows);
+  },
+  "glyphs.dart:20": (context) => TermThemeData.dark().copyWith(
+    glyphs: const TermGlyphs(check: 'v', cross: 'x', chevronEnd: '>'),
+  ),
+  "theme.dart:1078": (context) => TermThemeData.dark().copyWith(
+    motion: TermMotion.standard.copyWith(screen: Duration.zero),
+  ),
+  "crt.dart:16": (context) {
+    final theme = TermThemeData.dark().copyWith(crt: TermCrt.phosphor);
+    const faint = TermCrt(glow: 0.15, scanlines: 0.06);
+    return (theme, faint);
+  },
+  "crt.dart:174": (context) {
+    return TermCrtScreen(
+      crt: TermCrt.amber,
+      child: TermPane(title: Text('log'), child: Text('ok')),
+    );
+  },
+  "component_themes.dart:17": (context) {
+    final theme = TermThemeData.dark().copyWith(
+      components: const TermComponentThemes(
+        button: TermStyle(
+          foreground: WidgetStatePropertyAll(Color(0xFFE3C46F)),
+        ),
+      ),
+    );
+    return theme;
+  },
   "style.dart:31": (context) {
     final style = TermStyle(
       foreground: WidgetStateProperty.resolveWith(
@@ -772,7 +870,7 @@ final Map<String, DocExample> _examples = {
     return style;
   },
   "style.dart:41": (context) {
-    final own = TermStyleOf([style, theme.buttonStyle], states);
+    final own = RawStyleOf([style, theme.components.button], states);
     final ink = own.foreground ?? theme.foreground;
     return ink;
   },
@@ -790,17 +888,16 @@ final Map<String, DocExample> _examples = {
         );
     return theme;
   },
-  "theme.dart:350": (context) => TermHost(
-    palette: TermThemeData.palettes.firstWhere((p) => p.id == paletteId),
-    child: app,
-  ),
-  "theme.dart:417": (context) => TermTheme(
-    data: TermThemeData.preset(
-      'amber',
-      MediaQuery.platformBrightnessOf(context),
-    ),
-    child: child,
-  ),
+  "theme.dart:358": (context) {
+    const forest = RawNamedPalette(
+      id: 'forest',
+      label: 'forest',
+      swatches: [Color(0xFF1F6B3A), Color(0xFFF6F3EB)],
+      darkSwatches: [Color(0xFF8BD6A4), Color(0xFF0E1013)],
+    );
+    final theme = TermThemeData.fromPalette(forest, Brightness.dark);
+    return theme;
+  },
   "theme.dart:1758": (context) => MaterialApp(
     builder: (context, child) =>
         TermTheme(data: TermThemeData.dark(), child: child!),
@@ -810,10 +907,6 @@ final Map<String, DocExample> _examples = {
     data: dark ? TermThemeData.dark() : TermThemeData.light(),
     child: child,
   ),
-  "theme.dart:1988": (context) {
-    const TermCells(cols: 20, lines: 1, child: Text('ready'));
-    return null;
-  },
 };
 
 void main() {

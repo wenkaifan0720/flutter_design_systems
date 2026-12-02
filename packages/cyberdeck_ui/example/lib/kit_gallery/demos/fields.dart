@@ -1,6 +1,5 @@
 // Text fields: a cut well, its label in small capitals; focus fills the
 // corners with pips, an error closes the well's end in the danger ink.
-import 'package:material_ui/material_ui.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

@@ -16,6 +16,7 @@ import '../example/lib/kit_gallery/design_review.dart';
 import 'gallery_support.dart';
 import 'support.dart';
 import 'tiers.dart';
+import 'palettes.dart';
 
 Set<String> _publicWidgets() => publicComicWidgets();
 
@@ -125,7 +126,9 @@ void _contours(WidgetTester tester, ComicShapes shapes, Set<String> built) {
   }
 }
 
-Widget _extras(ComicThemeData theme) => MaterialApp(
+Widget _extras(ComicThemeData theme) => ComicApp(
+  theme: theme,
+  darkTheme: theme,
   home: ComicTheme(
     data: theme,
     child: AnimatedComicTheme(
@@ -152,6 +155,8 @@ Widget _extras(ComicThemeData theme) => MaterialApp(
               builder: (_, _) => const SizedBox(),
             ),
             const ComicToneMark(ComicTone.success),
+            ComicPaletteSwatch(printRunPalettes.first),
+            const ComicPanelSwitcher(child: Text('A pane')),
             SizedBox(
               height: 200,
               child: ComicTextContextMenu(
@@ -243,7 +248,7 @@ void main() {
             width: 1000,
           );
           expect(tester.takeException(), isNull);
-          // The gallery's app is the package's own MaterialApp (material_ui), which builds a WidgetsApp.
+          // The gallery's app is ComicApp, which builds a WidgetsApp.
           await expectLater(
             find.byType(WidgetsApp).first,
             matchesGoldenFile(
@@ -272,7 +277,7 @@ void main() {
     tester,
   ) async {
     for (final shapes in [const ComicShapes(), comicRounded(8)]) {
-      final theme = comicThemeWith(ComicThemeData.offset(), shapes: shapes);
+      final theme = ComicThemeData.offset().copyWith(shapes: shapes);
       const shot = ValueKey('thumb-pixels');
       await tester.pumpWidget(
         MaterialApp(

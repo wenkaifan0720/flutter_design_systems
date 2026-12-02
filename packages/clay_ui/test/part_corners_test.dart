@@ -1,11 +1,10 @@
-// F17: an app's own corners on a part of Clay. Clay takes one step on every
-// corner, never square: an override whose corners differ (two diagonal
-// cuts, one corner alone) is ignored, a square step goes to the extra-small,
-// a style's shape wins over its corners, a group's rows keep concentric with
-// the corners it is given, and a part whose corners change with its state
-// moves there over frames.
+// F17: an app's own corners on a part of Clay. A face takes one radius, so
+// a part takes one step on every corner: an override whose corners differ
+// (two diagonal cuts, one corner alone) leaves the part its own, a square
+// step is drawn square, a style's shape wins over its corners, a group's
+// rows keep concentric with the corners it is given, and a part whose
+// corners change with its state moves there over frames.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -43,7 +42,7 @@ final List<_Shaped> _parts = [
     own: 16,
     build: (s) => ClaySelect<String>(
       value: 'daily',
-      items: const [ClaySelectItem(value: 'daily', label: 'Every day')],
+      items: const [ClaySelectItem(value: 'daily', label: Text('Every day'))],
       onChanged: (_) {},
       style: s,
     ),
@@ -55,8 +54,8 @@ final List<_Shaped> _parts = [
     own: 16,
     build: (s) => ClayButtonGroup(
       items: [
-        ClayButtonGroupItem(label: 'Skip', onPressed: () {}),
-        ClayButtonGroupItem(label: 'Snooze', onPressed: () {}),
+        ClayButtonGroupItem(label: const Text('Skip'), onPressed: () {}),
+        ClayButtonGroupItem(label: const Text('Snooze'), onPressed: () {}),
       ],
       style: s,
     ),
@@ -67,7 +66,7 @@ final List<_Shaped> _parts = [
     name: 'split button',
     own: 16,
     build: (s) => ClaySplitButton(
-      label: 'Log it',
+      label: const Text('Log it'),
       onPressed: () {},
       actions: [ClaySplitAction(label: 'Log twice', onPressed: () {})],
       style: s,
@@ -80,7 +79,7 @@ final List<_Shaped> _parts = [
     own: 24,
     build: (s) => ClayGroup(
       style: s,
-      children: const [ClayListTile(title: 'Drink water')],
+      children: const [ClayListTile(title: Text('Drink water'))],
     ),
     inside: null,
     open: null,
@@ -95,14 +94,19 @@ final List<_Shaped> _parts = [
   (
     name: 'button',
     own: 16,
-    build: (s) => ClayButton('Save', onPressed: () {}, style: s),
+    build: (s) =>
+        ClayButton(onPressed: () {}, style: s, child: const Text('Save')),
     inside: null,
     open: null,
   ),
   (
     name: 'coral button',
     own: 16,
-    build: (s) => ClayButton.filled('Save', onPressed: () {}, style: s),
+    build: (s) => ClayButton.filled(
+      onPressed: () {},
+      style: s,
+      child: const Text('Save'),
+    ),
     inside: null,
     open: null,
   ),
@@ -117,7 +121,7 @@ final List<_Shaped> _parts = [
     name: 'disclosure',
     own: 24,
     build: (s) => ClayDisclosure(
-      title: 'Why it matters',
+      title: const Text('Why it matters'),
       style: s,
       child: const Text('A glass before coffee.'),
     ),
@@ -130,7 +134,7 @@ final List<_Shaped> _parts = [
     build: (s) => ClayDisclosureGroup(
       style: s,
       children: const [
-        ClayDisclosure(title: 'Reminders', child: Text('Each habit.')),
+        ClayDisclosure(title: Text('Reminders'), child: Text('Each habit.')),
       ],
     ),
     inside: null,
@@ -162,7 +166,7 @@ final List<_Shaped> _parts = [
   (
     name: 'banner',
     own: 24,
-    build: (s) => ClayBanner(title: 'Sync failed', style: s),
+    build: (s) => ClayBanner(title: const Text('Sync failed'), style: s),
     inside: null,
     open: null,
   ),
@@ -266,7 +270,7 @@ final List<_Shaped> _parts = [
       semanticLabel: 'Streak',
       style: s,
       builder: (context, toggle, open) =>
-          ClayButton('Streak', onPressed: toggle),
+          ClayButton(onPressed: toggle, child: const Text('Streak')),
       content: (context, close) => const Text('Twelve days running'),
     ),
     inside: 'Twelve days running',
@@ -277,15 +281,15 @@ final List<_Shaped> _parts = [
     own: 32,
     build: (s) => Builder(
       builder: (context) => ClayButton(
-        'Open',
         onPressed: () => showClayDialog<void>(
           context: context,
           builder: (context) => ClayDialog(
-            title: 'Leave without saving?',
+            title: const Text('Leave without saving?'),
             style: s,
             content: const Text('Your changes go.'),
           ),
         ),
+        child: const Text('Open'),
       ),
     ),
     inside: 'Your changes go.',
@@ -364,13 +368,6 @@ Future<double> _shown(
 void main() {
   setUpAll(clayLoadFonts);
 
-  test('Clay opens one step on every corner, never square', () {
-    const limits = ClayThemeData.shapeLimits;
-    expect(limits.cornerFreedom, RawCornerFreedom.uniform);
-    expect(limits.cornerSteps, isNot(contains(RawCorner.none)));
-    expect(limits.nearestStep(RawCorner.none), RawCorner.extraSmall);
-  });
-
   for (final part in _parts) {
     for (final direction in TextDirection.values) {
       testWidgets('a ${part.name} takes one step on every corner '
@@ -424,8 +421,7 @@ void main() {
           ),
           part.own,
         );
-        // Square all round goes to the extra-small step: clay holds no
-        // sharp corner.
+        // Square all round is drawn square, as given.
         expect(
           await _shown(
             tester,
@@ -433,7 +429,7 @@ void main() {
             _corners(const RawCorners.all(RawCorner.none)),
             direction: direction,
           ),
-          6,
+          0,
         );
       });
     }
@@ -513,7 +509,10 @@ void main() {
             : null,
       ),
     );
-    await _pump(tester, ClayButton('Save', onPressed: () {}, style: style));
+    await _pump(
+      tester,
+      ClayButton(onPressed: () {}, style: style, child: const Text('Save')),
+    );
     final button = _parts.firstWhere((p) => p.name == 'button');
     expect(_outline(tester, button), 16);
     final press = await tester.startGesture(

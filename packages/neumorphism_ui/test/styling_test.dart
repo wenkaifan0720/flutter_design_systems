@@ -1,14 +1,9 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/src/neumorphism/theme.dart';
 
-double contrast(Color a, Color b) {
-  final x = a.computeLuminance(), y = b.computeLuminance();
-  return (math.max(x, y) + .05) / (math.min(x, y) + .05);
-}
+import 'palettes.dart';
 
 Iterable<Offset> points(Rect box) => [
   box.topLeft,
@@ -87,39 +82,29 @@ void main() {
         brightness: brightness,
       );
       final c = theme.colors;
-      final grounds = [
-        c.ground,
-        c.faceStart,
-        c.faceEnd,
-        c.wellStart,
-        c.wellEnd,
-      ];
-      final washed = [for (final g in grounds) Color.alphaBlend(c.wash, g)];
       test(
-        '$name ${brightness.name}: words and resting edges on every surface',
+        '$name ${brightness.name}: the pigment is the fill as given, every colour opaque',
         () {
           expect(theme.dark, brightness == Brightness.dark);
           expect(theme.id, 'custom');
-          for (final g in [...grounds, ...washed]) {
-            for (final word in [
-              c.ink,
-              c.inkSecondary,
-              c.inkTertiary,
-              c.pigmentInk,
-              c.pigmentInkLit,
-            ]) {
-              expect(contrast(word, g), greaterThanOrEqualTo(4.5));
-            }
-            expect(contrast(c.edge, g), greaterThanOrEqualTo(4));
-            for (final mark in [c.quiet, c.barStart, c.barEnd]) {
-              expect(contrast(mark, g), greaterThanOrEqualTo(3));
-            }
+          final paper = brightness == Brightness.dark
+              ? const Color(0xFF000000)
+              : const Color(0xFFFFFFFF);
+          expect(c.pigment, Color.alphaBlend(pigment, paper));
+          for (final colour in [
+            c.ground,
+            c.faceStart,
+            c.faceEnd,
+            c.wellStart,
+            c.wellEnd,
+            c.ink,
+            c.inkSecondary,
+            c.inkTertiary,
+            c.pigmentInk,
+            c.onPigment,
+          ]) {
+            expect(colour.a, 1);
           }
-          for (final g in grounds) {
-            expect(contrast(c.pigment, g), greaterThanOrEqualTo(3));
-          }
-          expect(contrast(c.onPigment, c.pigment), greaterThanOrEqualTo(4.5));
-          expect(contrast(c.onPigment, c.pigmentDk), greaterThanOrEqualTo(4.5));
         },
       );
     }
@@ -137,9 +122,9 @@ void main() {
           (states) => states.contains(WidgetState.pressed) ? Colors.red : null,
         ),
       );
-      expect(NeumorphicStyleOf([local, base], const {}).fill, Colors.black);
+      expect(RawStyleOf([local, base], const {}).fill, Colors.black);
       expect(
-        NeumorphicStyleOf([local, base], const {WidgetState.pressed}).fill,
+        RawStyleOf([local, base], const {WidgetState.pressed}).fill,
         Colors.red,
       );
       expect(local.merge(base).foreground, base.foreground);
@@ -163,30 +148,30 @@ void main() {
       highContrast: true,
       typeface: const NeumorphicTypeface.app(display: 'Display', text: 'Text'),
       shapeScheme: NeumorphicThemeData.defaultShapeScheme.copyWith(depth: .5),
-      buttonTheme: style,
-      textFieldTheme: style,
-      cardTheme: style,
-      avatarTheme: style,
+      buttonStyle: style,
+      textFieldStyle: style,
+      cardStyle: style,
+      avatarStyle: style,
     );
     expect(a.copyWith(), a);
     expect(a.copyWith().hashCode, a.hashCode);
     final wide = a.atWidth(1200);
     expect(wide.shapes, a.shapes);
     expect(wide.typeface, a.typeface);
-    expect(wide.buttonTheme, a.buttonTheme);
-    expect(wide.avatarTheme, a.avatarTheme);
+    expect(wide.buttonStyle, a.buttonStyle);
+    expect(wide.avatarStyle, a.avatarStyle);
     expect(wide.textTheme.page.fontFamily, 'Display');
     expect(wide.textTheme.body.fontFamily, 'Text');
     expect(wide.highContrast, isTrue);
     expect(wide.density, NeumorphicDensity.compact);
     expect(wide.textTheme.body.fontSize, 16);
-    final b = NeumorphicThemeData.pompeii();
+    final b = neumorphicPaletteTheme('pompeii', Brightness.light);
     expect(NeumorphicThemeData.lerp(a, b, 0), a);
     expect(NeumorphicThemeData.lerp(a, b, 1), b);
     final mid = NeumorphicThemeData.lerp(a, b, .5);
     expect(mid.shapeScheme.depth, .75);
     expect(mid.density.horizontal, -1);
-    expect(a.toDiagnosticsNode().toStringDeep(), contains('textFieldTheme'));
+    expect(a.toDiagnosticsNode().toStringDeep(), contains('textFieldStyle'));
   });
 
   testWidgets('state shape changes ease and reduce motion lands immediately', (

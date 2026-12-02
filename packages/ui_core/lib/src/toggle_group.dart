@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 
 import 'pressable.dart';
 import 'roving_focus.dart';
+import 'roving_focus_intent.dart' show RawRovingFocusIntent;
 
 /// Builds an item's face for its [states] (selected, focused while the
 /// keyboard is on it, hovered, pressed, disabled).
@@ -36,6 +37,8 @@ typedef RawSegmentBuilder<T> = Widget Function(
 /// ```dart
 /// RawSegmentedButton<String>(options: const ['day', 'week'], selected: const {'day'}, onSelectionChanged: (next) {}, itemBuilder: (context, value, states) => Text(value))
 /// ```
+///
+/// {@category Recipes}
 class RawSegmentedButton<T> extends StatefulWidget {
   /// A group of [options], [selected] chosen.
   const RawSegmentedButton({
@@ -46,13 +49,13 @@ class RawSegmentedButton<T> extends StatefulWidget {
     required this.itemBuilder,
     this.multiSelectionEnabled = false,
     this.emptySelectionAllowed = false,
-    this.selectFollowsFocus = false,
     this.isEnabled,
     this.labelOf,
     this.semanticLabel,
     this.direction = Axis.horizontal,
     this.layoutBuilder,
     this.minimumSize = const Size(40, 40),
+    this.mouseCursor,
   });
 
   /// The items, in order.
@@ -66,6 +69,10 @@ class RawSegmentedButton<T> extends StatefulWidget {
   /// {@macro design.nullDisables}
   final ValueChanged<Set<T>>? onSelectionChanged;
 
+  /// The cursor over an item; a [WidgetStateMouseCursor] resolves per state.
+  /// Null: a click cursor over what presses, the one under it over what does not.
+  final MouseCursor? mouseCursor;
+
   /// Paints an item.
   final RawSegmentBuilder<T> itemBuilder;
 
@@ -74,11 +81,6 @@ class RawSegmentedButton<T> extends StatefulWidget {
 
   /// Whether a one-choice group may be left with none.
   final bool emptySelectionAllowed;
-
-  /// Kept for older callers: a one-choice group chooses as the arrows
-  /// move whatever it says, as a radio group does, and a group of many
-  /// never does.
-  final bool selectFollowsFocus;
 
   /// Whether an item can be pressed; null: all can.
   final bool Function(T value)? isEnabled;
@@ -95,6 +97,31 @@ class RawSegmentedButton<T> extends StatefulWidget {
 
   /// Lays out the items; null puts them in a row or column at their own
   /// size.
+  ///
+  /// Each item is laid out under the constraints the layout gives it: a
+  /// [Row]'s loose ones (its face's own width; across the row, up to the
+  /// row's height), an [Expanded]'s tight width (that width), a
+  /// stretched cross axis's tight height. It never stands smaller than
+  /// [minimumSize], and its face is given loose constraints up to the
+  /// item's size and centred in it. So a face drawn edge to edge across an
+  /// even share of the row (a segment's fill) sizes itself to what it is
+  /// offered, as a [SizedBox.expand] does, and the layout hands out the
+  /// shares:
+  ///
+  /// ```dart
+  /// RawSegmentedButton<String>(
+  ///   options: const ['day', 'week', 'month'],
+  ///   selected: const {'week'},
+  ///   onSelectionChanged: (next) {},
+  ///   layoutBuilder: (context, items) => Row(
+  ///     children: [for (final item in items) Expanded(child: item)],
+  ///   ),
+  ///   itemBuilder: (context, value, states) => SizedBox(
+  ///     width: double.infinity,
+  ///     child: Text(value, textAlign: TextAlign.center),
+  ///   ),
+  /// )
+  /// ```
   final Widget Function(BuildContext context, List<Widget> items)?
   layoutBuilder;
 
@@ -107,6 +134,13 @@ class RawSegmentedButton<T> extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(IterableProperty<T>('options', options))
       ..add(IterableProperty<T>('selected', selected))
@@ -135,14 +169,6 @@ class RawSegmentedButton<T> extends StatefulWidget {
           'emptySelectionAllowed',
           value: emptySelectionAllowed,
           ifTrue: 'emptySelectionAllowed',
-          defaultValue: false,
-        ),
-      )
-      ..add(
-        FlagProperty(
-          'selectFollowsFocus',
-          value: selectFollowsFocus,
-          ifTrue: 'selectFollowsFocus',
           defaultValue: false,
         ),
       )
@@ -257,6 +283,7 @@ class _RawToggleGroupState<T> extends State<RawSegmentedButton<T>> {
         onPressed: _enabled(i) ? () => _press(i) : null,
         selected: on,
         minimumSize: widget.minimumSize,
+        mouseCursor: widget.mouseCursor,
         semanticLabel: widget.labelOf?.call(v),
         excludeSemantics: widget.labelOf != null,
         button: widget.multiSelectionEnabled,

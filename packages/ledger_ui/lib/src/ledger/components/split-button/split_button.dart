@@ -9,14 +9,19 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/cap_center.dart';
-import '../../internal/corners.dart';
-import '../../internal/face.dart';
-import '../../internal/option_paper.dart';
-import '../../internal/presence.dart';
-import '../../internal/side_inset.dart';
-import '../../internal/state_face.dart';
+import '../../parts/cap_center.dart';
+import '../../parts/corners.dart';
+import '../../parts/face.dart';
+import '../../parts/option_paper.dart';
+import '../../parts/presence.dart';
+import '../../parts/side_inset.dart';
+import '../../parts/state_face.dart';
 import '../../theme.dart';
+import '../../parts/content.dart';
+
+import '../../parts/end_glyph.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// One of a [LedgerSplitButton]'s other acts: its [RawSplitAction.label]
 /// and what it runs (null disables it).
@@ -39,7 +44,7 @@ typedef LedgerSplitAction = RawSplitAction;
 /// half; an act with no `onPressed` stands in pencil.
 ///
 /// ```dart
-/// LedgerSplitButton('Export', onPressed: () {}, actions: [LedgerSplitAction(label: 'As CSV', onPressed: () {}), LedgerSplitAction(label: 'As PDF', onPressed: () {})])
+/// LedgerSplitButton(Text('Export'), onPressed: () {}, actions: [LedgerSplitAction(label: 'As CSV', onPressed: () {}), LedgerSplitAction(label: 'As PDF', onPressed: () {})])
 /// ```
 class LedgerSplitButton extends StatelessWidget {
   /// The act [label]led, with [actions] in its menu.
@@ -49,11 +54,12 @@ class LedgerSplitButton extends StatelessWidget {
     required this.actions,
     this.filled = false,
     this.menuLabel,
+    this.style,
     super.key,
   });
 
   /// The main act's words.
-  final String label;
+  final Widget label;
 
   /// The main act; null disables it.
   final VoidCallback? onPressed;
@@ -68,48 +74,80 @@ class LedgerSplitButton extends StatelessWidget {
   /// options".
   final String? menuLabel;
 
+  /// Its look, over `components.button`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(ledgerSlotProperty('label', label))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(IterableProperty<LedgerSplitAction>('actions', actions))
       ..add(FlagProperty('filled', value: filled, ifTrue: 'filled'))
       ..add(StringProperty('menuLabel', menuLabel, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    final floor = RawTapTargets.of(context).floorOn();
-    final height = t.density.height(_height, floor: floor.height);
-    final fill = filled ? t.accent : t.surface;
-    final ink = filled ? t.onAccent : t.textPrimary;
-    final ring = filled ? t.accent : t.borderStrong;
-    final words = t.button
+    final theme = filled ? t.components.filledButton : t.components.button;
+    final so = LedgerStyleOf(
+      [style, theme],
+      {if (onPressed == null) WidgetState.disabled},
+    );
+    final direction = Directionality.of(context);
+    final floor = so.tapTargetSize ?? RawTapTargets.of(context).floorOn();
+    final height = so
+        .sized(
+          BoxConstraints(
+            minHeight: t.density.height(_height, least: floor.height),
+          ),
+        )
+        .minHeight;
+    final fill = so.fill ?? (filled ? t.accent : t.surface);
+    final ink = so.foreground ?? (filled ? t.onAccent : t.textPrimary);
+    final ring =
+        so.side ??
+        BorderSide(
+          color: so.edge ?? (filled ? t.accent : t.borderStrong),
+          width: _rule,
+        );
+    final words = so
+        .wordsOver(t.button)
         .colored(ink)
         .copyWith(leadingDistribution: TextLeadingDistribution.even);
-    // The halves' corners sit inside the ring's, one rule in.
-    final inner = ledgerInset(
-      ledgerStep(t, RawCorner.full),
-      _rule,
-      Directionality.of(context),
-    ).topLeft;
+    final outer = ledgerRadius(t, so, RawCorner.full);
+    // The halves' corners sit inside the ring's, one rule in: concentric.
+    final inner = ledgerNested(
+      outer,
+      ring.width,
+      direction,
+    ).resolve(direction).topLeft;
     return RawSplitButton(
-      label: label,
+      label: ledgerWordsOf(label) ?? '',
       onPressed: onPressed,
       actions: actions,
       menuLabel: menuLabel,
       minimumSize: Size(floor.width, height),
       layoutBuilder: (context, main, toggle) => DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: ledgerStep(t, RawCorner.full),
-          border: Border.all(color: ring, width: _rule),
-          boxShadow: filled && onPressed != null ? t.primaryShadow : null,
+          borderRadius: outer,
+          border: Border.fromBorderSide(ring),
+          boxShadow: so.lift(
+            filled && onPressed != null ? t.primaryShadow : null,
+          ),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(_rule),
+          padding: EdgeInsets.all(ring.width),
           child: IntrinsicHeight(
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -117,7 +155,7 @@ class LedgerSplitButton extends StatelessWidget {
               children: [
                 main,
                 SizedBox(
-                  width: _rule,
+                  width: ring.width,
                   child: ColoredBox(
                     color: filled
                         ? t.onAccent.withValues(alpha: _parting)
@@ -130,34 +168,42 @@ class LedgerSplitButton extends StatelessWidget {
           ),
         ),
       ),
-      buttonBuilder: (context, part, states, open) {
+      buttonBuilder: (context, details) {
+        final RawSplitButtonDetails(part: part, states: states, isOpen: open) =
+            details;
         final held = states.contains(WidgetState.pressed);
         final off = states.contains(WidgetState.disabled);
         final main = part == RawSplitPart.main;
         final corners = main
             ? BorderRadiusDirectional.horizontal(start: inner)
             : BorderRadiusDirectional.horizontal(end: inner);
+        final half = LedgerStyleOf([style, theme], states);
+        final own = half.fill ?? fill;
         final face = LedgerFace(
           style: LedgerFaceStyle(
-            ink: off ? (filled ? ink : t.textTertiary) : ink,
+            ink:
+                half.foreground ??
+                (off ? (filled ? ink : t.textTertiary) : ink),
             ground: BoxDecoration(
-              color: held ? Color.lerp(fill, t.textPrimary, _impression) : fill,
-              borderRadius: corners.resolve(Directionality.of(context)),
+              color: held ? Color.lerp(own, t.textPrimary, _impression) : own,
+              borderRadius: corners.resolve(direction),
             ),
           ),
           builder: (context, s, _) => DecoratedBox(
             decoration: s.ground,
             child: SizedBox(
-              height: height - 2 * _rule,
+              height: height - 2 * ring.width,
               width: main ? null : floor.width,
               child: main
                   ? Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: _pad),
+                      padding:
+                          so.padding(direction) ??
+                          const EdgeInsets.symmetric(horizontal: _pad),
                       child: Center(
                         widthFactor: 1,
                         child: ledgerCapCenter(
                           words,
-                          Text(
+                          ledgerText(
                             label,
                             maxLines: 1,
                             softWrap: false,
@@ -173,9 +219,10 @@ class LedgerSplitButton extends StatelessWidget {
                           turns: AlwaysStoppedAnimation(turns),
                           child: glyph,
                         ),
-                        child: Icon(
+                        child: LedgerRoleGlyph(
+                          RawGlyph.dropdown,
                           LucideIcons.chevronDown,
-                          size: _glyph,
+                          size: so.iconSize ?? _glyph,
                           color: s.ink,
                         ),
                       ),
@@ -200,7 +247,7 @@ class LedgerSplitButton extends StatelessWidget {
         // never a rule to the paper's edge.
         return ConstrainedBox(
           constraints: BoxConstraints(
-            minHeight: t.density.height(_row, floor: floor.height),
+            minHeight: t.density.height(_row, least: floor.height),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: _itemPad),
@@ -208,7 +255,7 @@ class LedgerSplitButton extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               widthFactor: 1,
               child: LedgerOptionWords(
-                action.label,
+                Text(action.label),
                 states: states,
                 style: type.colored(
                   action.enabled ? t.textPrimary : t.textTertiary,
@@ -224,6 +271,8 @@ class LedgerSplitButton extends StatelessWidget {
         // bar; the slip keeps its end at the button's end, its words wrapping
         // in the room back to the bar, rather than slide past the button.
         final room = _endRoom(context, info) ?? info.maxSize.width;
+        final menu = LedgerStyleOf([t.components.menu], const {});
+        final corners = ledgerRadius(t, menu, RawCorner.small);
         return FadeTransition(
           opacity: info.animation.drive(ledgerPresence),
           child: ConstrainedBox(
@@ -233,16 +282,20 @@ class LedgerSplitButton extends StatelessWidget {
               maxWidth: room,
             ),
             child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: t.surface,
-                borderRadius: ledgerStep(t, RawCorner.small),
-                border: Border.all(color: t.border),
-                boxShadow: t.menuShadow,
+              decoration: menu.paper(
+                BoxDecoration(
+                  color: t.surface,
+                  borderRadius: corners,
+                  border: Border.all(color: t.border),
+                  boxShadow: t.menuShadow,
+                ),
               ),
               child: ClipRRect(
-                borderRadius: ledgerStep(t, RawCorner.small),
+                borderRadius: corners,
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(vertical: _menuPad),
+                  padding:
+                      menu.padding(Directionality.of(context)) ??
+                      const EdgeInsets.symmetric(vertical: _menuPad),
                   child: IntrinsicWidth(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,

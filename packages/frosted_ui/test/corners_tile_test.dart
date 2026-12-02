@@ -1,7 +1,6 @@
 // The gallery's own-corners tile shows a style's `corners` override as a
 // vertically symmetric shape: both top corners take one step and both bottom
 // corners another, never a diagonal or one-corner cut.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 

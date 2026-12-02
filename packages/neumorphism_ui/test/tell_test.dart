@@ -15,7 +15,7 @@ void main() {
           child: Column(
             children: [
               for (final tone in NeumorphicTone.values)
-                NeumorphicBanner('Message', tone: tone),
+                NeumorphicBanner(message: const Text('Message'), tone: tone),
             ],
           ),
         ),
@@ -41,7 +41,7 @@ void main() {
         Widget content() => const Column(
           children: [
             NeumorphicCircularProgressIndicator(),
-            NeumorphicLinearProgressIndicator(label: 'Waiting'),
+            NeumorphicLinearProgressIndicator(label: Text('Waiting')),
             NeumorphicSkeleton.lines(2),
           ],
         );
@@ -62,7 +62,7 @@ void main() {
           neumorphicApp(
             const NeumorphicLinearProgressIndicator(
               value: .4,
-              label: 'Uploading',
+              label: Text('Uploading'),
             ),
           ),
         );
@@ -116,27 +116,27 @@ void main() {
   check(
     'long notices',
     () => NeumorphicBanner(
-      longLine,
-      title: longLine,
+      message: const Text(longLine),
+      title: const Text(longLine),
       tone: NeumorphicTone.warning,
       onDismiss: () {},
-      action: NeumorphicButton(long, onPressed: () {}),
+      action: NeumorphicButton(onPressed: () {}, child: const Text(long)),
     ),
   );
   check(
     'long task progress',
     () => const NeumorphicLinearProgressIndicator(
       value: .7,
-      label: longLine,
-      note: long,
+      label: Text(longLine),
+      note: Text(long),
     ),
   );
   check(
     'success state',
     () => NeumorphicSuccessState(
-      title: long,
-      message: longLine,
-      action: NeumorphicButton('Continue', onPressed: () {}),
+      title: const Text(long),
+      message: const Text(longLine),
+      action: NeumorphicButton(onPressed: () {}, child: const Text('Continue')),
     ),
   );
   check(

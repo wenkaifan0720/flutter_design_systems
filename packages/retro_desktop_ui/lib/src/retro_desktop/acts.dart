@@ -5,20 +5,25 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import 'component_themes.dart';
-import 'internal/face.dart';
+import 'parts/face.dart';
 import 'press.dart';
 import 'theme.dart';
+
+import 'package:ui_core/ui_core.dart' show RawGlyph;
+
 import 'glyphs.dart';
-import 'layout.dart'
+import 'parts/layout.dart'
     show retroDesktopButtonFill, retroDesktopHugs, retroDesktopOwnSize;
-import 'internal/caps.dart';
+import 'parts/caps.dart';
 import 'tokens.dart';
-import 'internal/parts.dart' show retroDesktopOutdent;
-import 'internal/modal.dart';
-import 'internal/actions.dart' show retroDesktopInActionBar;
-import 'internal/marks.dart' show retroDesktopAlertArt;
+import 'parts/common.dart' show retroDesktopOutdent;
+import 'parts/modal.dart';
+import 'parts/actions.dart' show retroDesktopInActionBar;
+import 'parts/marks.dart' show retroDesktopAlertArt;
 import 'tone.dart';
 import 'frames.dart' show retroDesktopActiveHere;
+import 'parts/glyph.dart';
+import 'parts/words.dart';
 
 const _clear = Color(0x00000000);
 
@@ -45,7 +50,7 @@ enum RetroDesktopButtonSize {
 /// most 320 wide. With [iconOnPhone] and an [icon], a raised button on a phone shows the icon alone.
 ///
 /// ```dart
-/// RetroDesktopButton('Save', isDefaultAction: true, onPressed: () {})
+/// RetroDesktopButton(Text('Save'), isDefaultAction: true, onPressed: () {})
 /// ```
 class RetroDesktopButton extends StatelessWidget {
   /// Creates a button with a raised face.
@@ -89,7 +94,7 @@ class RetroDesktopButton extends StatelessWidget {
        iconOnPhone = false;
 
   /// The visible or accessible name of this part.
-  final String label;
+  final Widget label;
 
   /// {@template retro_desktop.onPressed}
   /// Called when the action is activated; null makes the action unavailable.
@@ -126,7 +131,7 @@ class RetroDesktopButton extends StatelessWidget {
   final bool autofocus;
 
   /// The glyph shown with the content.
-  final IconData? icon;
+  final Widget? icon;
 
   /// An identifying glyph or caller-supplied widget.
   final Widget? mark;
@@ -137,6 +142,12 @@ class RetroDesktopButton extends StatelessWidget {
   /// Overrides this part's component theme ([RetroDesktopThemeData.buttonTheme],
   /// [RetroDesktopThemeData.defaultButtonTheme] or [RetroDesktopThemeData.textButtonTheme]); unresolved slots keep
   /// their themed values.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   final bool _text;
@@ -157,7 +168,7 @@ class RetroDesktopButton extends StatelessWidget {
             : null);
     if (_text) {
       return _ExtraButton(
-        label,
+        (retroDesktopPlainText(label) ?? ''),
         onPressed: onPressed,
         icon: icon,
         mark: mark,
@@ -176,7 +187,7 @@ class RetroDesktopButton extends StatelessWidget {
       // its ring, quiet.
       return RetroDesktopModalWatch(
         builder: (context) => _DefaultButton(
-          label,
+          (retroDesktopPlainText(label) ?? ''),
           onPressed: onPressed,
           size: size,
           wide: wide,
@@ -195,7 +206,7 @@ class RetroDesktopButton extends StatelessWidget {
       );
     }
     return _PlainButton(
-      label,
+      (retroDesktopPlainText(label) ?? ''),
       onPressed: onPressed,
       size: size,
       wide: wide,
@@ -214,7 +225,7 @@ class RetroDesktopButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(StringProperty('label', retroDesktopPlainText(label)))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
         FlagProperty(
@@ -248,7 +259,7 @@ class RetroDesktopButton extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         FlagProperty('iconOnPhone', value: iconOnPhone, ifTrue: 'iconOnPhone'),
       )
@@ -307,7 +318,7 @@ class _DefaultButton extends StatelessWidget {
   final bool autofocus;
 
   /// The glyph shown with the content.
-  final IconData? icon;
+  final Widget? icon;
 
   /// An identifying glyph or caller-supplied widget.
   final Widget? mark;
@@ -331,9 +342,14 @@ class _DefaultButton extends StatelessWidget {
     final c = t.colors;
     final compact = size == RetroDesktopButtonSize.small;
     final words = iconOnPhone && icon != null && !t.desk ? '' : label;
-    final glyph = (showBusy ?? busy) ? RetroDesktopGlyphs.hourglass : icon;
+    final glyph = (showBusy ?? busy)
+        ? const RetroDesktopGlyph(RawGlyph.busy)
+        : icon;
     final leading = (showBusy ?? busy) ? null : mark;
     return RetroDesktopPressable(
+      tapTargetSize:
+          style?.tapTargetSize ??
+          (quiet ? t.buttonTheme : t.defaultButtonTheme).tapTargetSize,
       onPressed: onPressed,
       label: label,
       busy: busy,
@@ -440,7 +456,7 @@ class _DefaultButton extends StatelessWidget {
               if (leading != null)
                 ExcludeSemantics(child: leading)
               else if (glyph != null)
-                Icon(glyph),
+                retroDesktopGlyph(glyph),
               if ((leading != null || glyph != null) && words.isNotEmpty)
                 const SizedBox(width: RetroDesktopSpacing.s6),
               if (words.isNotEmpty)
@@ -498,7 +514,7 @@ class _PlainButton extends StatelessWidget {
   final bool autofocus;
 
   /// The glyph shown with the content.
-  final IconData? icon;
+  final Widget? icon;
 
   /// An identifying glyph or caller-supplied widget.
   final Widget? mark;
@@ -520,9 +536,12 @@ class _PlainButton extends StatelessWidget {
     final c = t.colors;
     final compact = size == RetroDesktopButtonSize.small;
     final words = iconOnPhone && icon != null && !t.desk ? '' : label;
-    final glyph = (showBusy ?? busy) ? RetroDesktopGlyphs.hourglass : icon;
+    final glyph = (showBusy ?? busy)
+        ? const RetroDesktopGlyph(RawGlyph.busy)
+        : icon;
     final leading = (showBusy ?? busy) ? null : mark;
     return RetroDesktopPressable(
+      tapTargetSize: style?.tapTargetSize ?? t.buttonTheme.tapTargetSize,
       onPressed: onPressed,
       label: label,
       busy: busy,
@@ -580,7 +599,7 @@ class _PlainButton extends StatelessWidget {
               if (leading != null)
                 ExcludeSemantics(child: leading)
               else if (glyph != null)
-                Icon(glyph),
+                retroDesktopGlyph(glyph),
               if ((leading != null || glyph != null) && words.isNotEmpty)
                 const SizedBox(width: RetroDesktopSpacing.s6),
               if (words.isNotEmpty)
@@ -614,7 +633,7 @@ class _ExtraButton extends StatelessWidget {
   });
   final String label;
   final VoidCallback? onPressed;
-  final IconData? icon;
+  final Widget? icon;
   final Widget? mark;
   final RetroDesktopButtonSize size;
   final bool wide, busy, isDefaultAction;
@@ -629,6 +648,10 @@ class _ExtraButton extends StatelessWidget {
     final t = RetroDesktopTheme.of(context);
     final glyph = icon;
     final face = RetroDesktopPressable(
+      tapTargetSize:
+          style?.tapTargetSize ??
+          (isDefaultAction ? t.defaultButtonTheme : t.textButtonTheme)
+              .tapTargetSize,
       label: label,
       busy: busy,
       focusNode: focusNode,
@@ -696,7 +719,7 @@ class _ExtraButton extends StatelessWidget {
               else if (mark != null)
                 ExcludeSemantics(child: mark!)
               else if (glyph != null)
-                Icon(glyph),
+                retroDesktopGlyph(glyph),
               if (glyph != null || mark != null || (showBusy ?? busy))
                 const SizedBox(width: RetroDesktopSpacing.s6),
               Flexible(
@@ -731,7 +754,7 @@ class _ExtraButton extends StatelessWidget {
 /// An underlined text action with link semantics and the shared padded target.
 ///
 /// ```dart
-/// RetroDesktopLink('Read more', onPressed: () {})
+/// RetroDesktopLink(Text('Read more'), onPressed: () {})
 /// ```
 class RetroDesktopLink extends StatelessWidget {
   /// Creates a [RetroDesktopLink].
@@ -759,25 +782,28 @@ class RetroDesktopLink extends StatelessWidget {
   final bool busy;
 
   /// The visible or accessible name of this part.
-  final String label;
+  final Widget label;
 
   /// {@macro retro_desktop.onPressed}
   final VoidCallback? onPressed;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `foreground`, `textStyle` and `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     return RetroDesktopPressable(
-      label: label,
+      tapTargetSize: style?.tapTargetSize ?? t.textButtonTheme.tapTargetSize,
+      label: retroDesktopPlainText(label),
       focusNode: focusNode,
       autofocus: autofocus,
       busy: busy,
       onPressed: onPressed,
       button: false,
       link: true,
-      builder: (context, states) => Text(
+      builder: (context, states) => RetroDesktopWords(
         label,
         style:
             (RetroDesktopStyle.first(
@@ -820,7 +846,7 @@ class RetroDesktopLink extends StatelessWidget {
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(FlagProperty('inSentence', value: inSentence, ifTrue: 'inSentence'))
       ..add(FlagProperty('busy', value: busy, ifTrue: 'busy'))
-      ..add(StringProperty('label', label))
+      ..add(StringProperty('label', retroDesktopPlainText(label)))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
         DiagnosticsProperty<RetroDesktopStyle>(

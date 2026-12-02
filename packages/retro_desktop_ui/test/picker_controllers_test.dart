@@ -2,7 +2,6 @@
 // without one each keeps a controller of its own, made from its value and disposed with it; a handed-in controller is
 // the caller's and is never disposed; a swap between the two, either way, keeps the choice. Leak tracking (the
 // package's flutter_test_config.dart) fails a test whose picker leaves its own controller undisposed.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 

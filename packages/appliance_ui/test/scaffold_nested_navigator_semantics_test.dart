@@ -9,7 +9,6 @@ import 'dart:ui' show Tristate;
 
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -29,8 +28,14 @@ void main() {
               ApplianceHost(brightness: Brightness.light, child: app!),
           home: ApplianceScaffold(
             destinations: const [
-              ApplianceDestination(icon: LucideIcons.house, label: 'Home'),
-              ApplianceDestination(icon: LucideIcons.listTodo, label: 'Tasks'),
+              ApplianceDestination(
+                icon: Icon(LucideIcons.house),
+                label: Text('Home'),
+              ),
+              ApplianceDestination(
+                icon: Icon(LucideIcons.listTodo),
+                label: Text('Tasks'),
+              ),
             ],
             selectedIndex: 1,
             onSelected: (_) {},

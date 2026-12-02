@@ -2,7 +2,6 @@
 /// the index of every part's page.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 import 'larder.dart';
@@ -70,13 +69,13 @@ class _LarderOverviewState extends State<LarderOverview> {
           runSpacing: ApplianceSpacing.medium,
           children: [
             ApplianceButton.filled(
-              'Open the shop',
               onPressed: () => frame.go(LarderPlace.home),
+              child: const Text('Open the shop'),
             ),
             ApplianceButton(
-              'Settings',
               icon: const Icon(LucideIcons.settings),
               onPressed: () => frame.go(LarderPlace.settings),
+              child: const Text('Settings'),
             ),
           ],
         ),
@@ -92,9 +91,12 @@ class _LarderOverviewState extends State<LarderOverview> {
             runSpacing: ApplianceSpacing.medium,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              ApplianceButton('Start', onPressed: () {}),
-              ApplianceButton.filled('Start', onPressed: () {}),
-              const ApplianceButton('Off', onPressed: null),
+              ApplianceButton(onPressed: () {}, child: const Text('Start')),
+              ApplianceButton.filled(
+                onPressed: () {},
+                child: const Text('Start'),
+              ),
+              const ApplianceButton(onPressed: null, child: Text('Off')),
               ApplianceIconButton(
                 icon: const Icon(LucideIcons.timer),
                 semanticLabel: 'Timer',
@@ -156,9 +158,9 @@ class _LarderOverviewState extends State<LarderOverview> {
               ApplianceSegmentedButton<String>(
                 semanticLabel: 'Mode',
                 segments: const [
-                  ApplianceSegment(value: 'bake', label: 'Bake'),
-                  ApplianceSegment(value: 'grill', label: 'Grill'),
-                  ApplianceSegment(value: 'fan', label: 'Fan'),
+                  ApplianceSegment(value: 'bake', label: Text('Bake')),
+                  ApplianceSegment(value: 'grill', label: Text('Grill')),
+                  ApplianceSegment(value: 'fan', label: Text('Fan')),
                 ],
                 value: _mode,
                 onChanged: (v) => setState(() => _mode = v),
@@ -169,11 +171,11 @@ class _LarderOverviewState extends State<LarderOverview> {
         if (widget.parts.isNotEmpty) ...[
           gap,
           ApplianceListGroup(
-            header: 'Every part',
+            header: const Text('Every part'),
             children: [
               for (final part in widget.parts)
                 ApplianceListTile(
-                  title: part.title,
+                  title: Text(part.title),
                   onTap: () => frame.push(part.build(theme.brightness)),
                 ),
             ],

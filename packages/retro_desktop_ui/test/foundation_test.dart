@@ -5,9 +5,12 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
-import 'package:retro_desktop_ui/src/retro_desktop/internal/field_hooks.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/parts/field_hooks.dart';
 import 'package:retro_desktop_ui/src/retro_desktop/theme.dart'
     show retroDesktopThemeWith;
+
+import 'palettes.dart';
 
 // The focus rings a part's highlight painters will draw (claimed fallbacks
 // excluded): the ring follows the part's outline, outside it.
@@ -42,7 +45,12 @@ void main() {
             fill: WidgetStatePropertyAll(Color(0xff333333)),
           ),
         ),
-        motion: const RetroDesktopMotion(state: Duration(milliseconds: 200)),
+        motion: const RetroDesktopMotion(
+          state: RawMotion.timed(
+            duration: Duration(milliseconds: 200),
+            curve: Curves.linear,
+          ),
+        ),
       );
       final direct = base.copyWith(
         checkboxTheme: const RetroDesktopStyle(
@@ -66,7 +74,8 @@ void main() {
         half.colors.text,
         Color.lerp(base.colors.text, changed.colors.text, .5),
       );
-      expect(half.motion.state, const Duration(milliseconds: 100));
+      // A token does not blend from none: half way, it is the other's.
+      expect(half.motion, changed.motion);
       expect(base.toString(), contains('RetroDesktopThemeData'));
     },
   );
@@ -74,12 +83,30 @@ void main() {
   test('overshooting theme curves keep timings and focus widths valid', () {
     const zero = RetroDesktopMotion.still;
     const moving = RetroDesktopMotion(
-      press: Duration(milliseconds: 100),
-      state: Duration(milliseconds: 100),
-      move: Duration(milliseconds: 100),
-      raise: Duration(milliseconds: 100),
-      travel: Duration(milliseconds: 100),
-      leave: Duration(milliseconds: 100),
+      press: RawMotion.timed(
+        duration: Duration(milliseconds: 100),
+        curve: Curves.linear,
+      ),
+      state: RawMotion.timed(
+        duration: Duration(milliseconds: 100),
+        curve: Curves.linear,
+      ),
+      move: RawMotion.timed(
+        duration: Duration(milliseconds: 100),
+        curve: Curves.linear,
+      ),
+      raise: RawMotion.timed(
+        duration: Duration(milliseconds: 100),
+        curve: Curves.linear,
+      ),
+      travel: RawMotion.timed(
+        duration: Duration(milliseconds: 100),
+        curve: Curves.linear,
+      ),
+      leave: RawMotion.timed(
+        duration: Duration(milliseconds: 100),
+        curve: Curves.linear,
+      ),
     );
     const thin = RetroDesktopFocusRing(color: Color(0xff111111), width: 0);
     const thick = RetroDesktopFocusRing(color: Color(0xff222222), width: 2);
@@ -87,7 +114,7 @@ void main() {
       (zero, moving, thin, thick, -.5),
       (moving, zero, thick, thin, 1.5),
     ]) {
-      final value = RetroDesktopMotion.lerp(a, b, t);
+      final value = RetroDesktopMotion.lerp(a, b, t).timings;
       expect([
         value.press,
         value.state,
@@ -148,13 +175,11 @@ void main() {
     testWidgets('theme and editing install under $host with no Material API', (
       tester,
     ) async {
-      Widget builder(BuildContext context, Widget? child) => RetroDesktopTheme(
-        data: RetroDesktopThemeData.lagoon(),
-        child: child!,
-      );
+      Widget builder(BuildContext context, Widget? child) =>
+          RetroDesktopTheme(data: lagoon.theme(), child: child!);
       final home = Builder(
         builder: (context) {
-          expect(RetroDesktopTheme.of(context).id, 'lagoon');
+          expect(RetroDesktopTheme.of(context).colors, lagoon.day);
           expect(RetroDesktopTheme.maybeOf(context), isNotNull);
           return const Center(
             child: SizedBox(
@@ -226,7 +251,7 @@ void main() {
                       errorText: 'Error words',
                       onEditingComplete: () => completed++,
                       trailing: RetroDesktopIconButton(
-                        Icons.clear,
+                        const Icon(Icons.clear),
                         semanticLabel: 'Separate action',
                         onPressed: () {},
                       ),
@@ -283,7 +308,7 @@ void main() {
             data: MediaQuery.of(context)
                 .copyWith(textScaler: const TextScaler.linear(2)),
             child: RetroDesktopTheme(
-              data: RetroDesktopThemeData.berry(),
+              data: berry.theme(),
               child: Builder(
                 builder: (inner) {
                   expect(MediaQuery.textScalerOf(inner).scale(14), 28);
@@ -299,7 +324,7 @@ void main() {
     final target = captured.wrap(
       Builder(
         builder: (context) {
-          expect(RetroDesktopTheme.of(context).id, 'berry');
+          expect(RetroDesktopTheme.of(context).colors, berry.day);
           return const Text('Captured');
         },
       ),
@@ -435,9 +460,10 @@ void main() {
               builder: (context) {
                 expect(
                   RetroDesktopMotion.of(context),
-                  RetroDesktopMotion.still,
+                  same(RetroDesktopTimings.still),
                 );
-                return Text(RetroDesktopTheme.of(context).id);
+                final colors = RetroDesktopTheme.of(context).colors;
+                return Text(colors == berry.day ? 'berry' : 'not berry');
               },
             ),
           ),
@@ -447,8 +473,13 @@ void main() {
       await tester.pumpWidget(
         app(
           retroDesktopThemeWith(
-            RetroDesktopThemeData.berry(),
-            motion: const RetroDesktopMotion(state: Duration(seconds: 1)),
+            berry.theme(),
+            motion: const RetroDesktopMotion(
+              state: RawMotion.timed(
+                duration: Duration(seconds: 1),
+                curve: Curves.linear,
+              ),
+            ),
           ),
         ),
       );
@@ -467,7 +498,7 @@ void main() {
         MaterialApp(
           home: RetroDesktopTheme(
             data: RetroDesktopThemeData.classic().copyWith(
-              focus: const RetroDesktopFocusRing(color: color, width: 3),
+              focus: RetroDesktopFocusRing.platinum.copyWith(color: color),
             ),
             child: Center(
               child: SizedBox(
@@ -485,7 +516,7 @@ void main() {
       await tester.pump();
       final rings = focusRings(tester, find.byType(RetroDesktopTextField));
       expect(
-        rings.any((ring) => ring.color == color && ring.width == 3),
+        rings.any((ring) => ring.color == color && ring.width == 2),
         isTrue,
       );
       await tester.enterText(find.byType(EditableText), 'Visible focus');
@@ -524,7 +555,7 @@ void main() {
             platform == TargetPlatform.iOS;
         // On a touch screen the reach pads across as well as down, to ui_core's
         // touch floor; on a desk down to the desk's 40 and to the pointer floor
-        // across, 24 (ui_core's TapTargetPadding).
+        // across, 24 (ui_core's RawTapTargetPadding).
         expect(
           tester.getSize(find.byType(RetroDesktopPressable)),
           touch ? RawTapTargets.fallback.touch : const Size(24, 40),

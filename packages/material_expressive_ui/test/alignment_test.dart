@@ -1,7 +1,6 @@
 // Checks icon, label, input, navigation and action-row alignment across
 // example pages, overlays and corner families.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
@@ -439,7 +438,7 @@ void main() {
         }
         await forEachOverlay(
           tester,
-          ExpressiveThemeData.preset('baseline', Brightness.light),
+          ExpressiveThemeData.baseline(Brightness.light),
           (name) => failures.addAll(checkAlignment(tester, 'overlay $name')),
         );
         expect(failures.toSet().toList(), isEmpty);

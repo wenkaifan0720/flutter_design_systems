@@ -3,8 +3,6 @@
 /// door), Account and Settings. Its own navigation: a bar on a phone, a rail on a tablet, the pilaster on a desk.
 library;
 
-import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/neumorphism_host.dart';
 
@@ -343,8 +341,8 @@ class _HearthAppState extends State<HearthApp> {
   List<NeumorphicNavItem> get _nav => [
     for (final s in hearthScreens)
       NeumorphicNavItem(
-        label: kitSay(context, s.title),
-        icon: s.icon,
+        label: Text(kitSay(context, s.title)),
+        icon: Icon(s.icon),
         key: Key('hearth-nav-${s.id}'),
         onPressed: () => widget.onRoute(s.id),
       ),
@@ -353,7 +351,7 @@ class _HearthAppState extends State<HearthApp> {
   /// The way back to the gallery on a phone or a tablet: one quiet key at the top, opening a sheet with the
   /// gallery, day and night, and Customize.
   Widget _galleryKey(BuildContext context) => NeumorphicRoundButton(
-    NeumorphicGlyphs.layoutGrid,
+    const Icon(NeumorphicGlyphs.layoutGrid),
     key: const Key('hearth-gallery'),
     semanticLabel: kitSay(context, 'Gallery'),
     onPressed: () => _showWays(context),
@@ -365,7 +363,7 @@ class _HearthAppState extends State<HearthApp> {
         context,
         // The sheet's own context: the key's may be gone by the time the sheet rebuilds.
         builder: (sheet) => NeumorphicBottomSheet(
-          title: kitSay(sheet, 'Neumorphism gallery'),
+          title: Text(kitSay(sheet, 'Neumorphism gallery')),
           child: _GalleryWays(
             brightness: widget.brightness,
             onBrightness: (b) {
@@ -413,7 +411,12 @@ class _HearthAppState extends State<HearthApp> {
       ],
       body: widget.panel == null
           ? body
-          : NeumorphicColumn(gap: 28, children: [widget.panel!, body]),
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              spacing: 28,
+              children: [widget.panel!, body],
+            ),
     );
   }
 
@@ -423,7 +426,7 @@ class _HearthAppState extends State<HearthApp> {
     final width = MediaQuery.sizeOf(context).width;
     final nav = _nav;
     final scope = NeumorphicChromeScope(
-      brand: const NeumorphicBrand(name: 'Hearth'),
+      brand: const NeumorphicBrand(name: Text('Hearth')),
       nav: nav,
       selectedIndex: _index,
       child: Builder(builder: _screen),
@@ -526,33 +529,43 @@ class _GalleryWays extends StatelessWidget {
     ),
   );
 
-  Widget _ways(BuildContext context) => NeumorphicColumn(
-    gap: 12,
+  Widget _ways(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    spacing: 12,
     children: [
       NeumorphicSegmentedButton<Brightness>(
         key: const Key('hearth-appearance'),
         semanticLabel: kitSay(context, 'Appearance'),
         value: brightness,
         segments: [
-          NeumorphicButtonSegment(Brightness.light, kitSay(context, 'Day')),
-          NeumorphicButtonSegment(Brightness.dark, kitSay(context, 'Night')),
+          NeumorphicButtonSegment(
+            Brightness.light,
+            label: Text(kitSay(context, 'Day')),
+          ),
+          NeumorphicButtonSegment(
+            Brightness.dark,
+            label: Text(kitSay(context, 'Night')),
+          ),
         ],
         onChanged: onBrightness,
       ),
       // Raised keys, as the gallery's own rail's Customize is: flat text keys at the foot read as out of use.
       NeumorphicButton(
-        kitSay(context, customizing ? 'Close Customize' : 'Customize'),
         key: const Key('hearth-customize'),
-        icon: NeumorphicGlyphs.slidersHorizontal,
+        icon: const Icon(NeumorphicGlyphs.slidersHorizontal),
         wide: true,
         onPressed: onCustomize,
+        child: Text(
+          kitSay(context, customizing ? 'Close Customize' : 'Customize'),
+        ),
       ),
       NeumorphicButton(
-        kitSay(context, 'Back to the gallery'),
         key: const Key('hearth-back-to-gallery'),
-        icon: NeumorphicGlyphs.layoutGrid,
+        icon: const Icon(NeumorphicGlyphs.layoutGrid),
         wide: true,
         onPressed: onGallery,
+        child: Text(kitSay(context, 'Back to the gallery')),
       ),
     ],
   );
@@ -572,13 +585,15 @@ class _HomeScreen extends StatelessWidget {
     final on = lights.where((d) => d.on).length;
     final warming = room.target > room.now;
     final head = NeumorphicPageHead(
-      overline: kitSay(context, '14 Harbour Street'),
-      title: kitSay(context, room.name),
-      subtitle: on == 0
-          ? kitSay(context, 'The lights are off.')
-          : on == 1
-          ? kitSay(context, 'One light is on.')
-          : kitSayf(context, '{0} lights are on.', [on]),
+      overline: Text(kitSay(context, '14 Harbour Street')),
+      title: Text(kitSay(context, room.name)),
+      subtitle: Text(
+        on == 0
+            ? kitSay(context, 'The lights are off.')
+            : on == 1
+            ? kitSay(context, 'One light is on.')
+            : kitSayf(context, '{0} lights are on.', [on]),
+      ),
     );
     final dial = NeumorphicDial(
       key: const Key('hearth-dial'),
@@ -587,7 +602,7 @@ class _HomeScreen extends StatelessWidget {
       max: 30,
       now: room.now,
       label: kitSay(context, warming ? 'Warming to' : 'Holding at'),
-      labelIcon: warming ? NeumorphicGlyphs.flame : null,
+      labelIcon: Icon(warming ? NeumorphicGlyphs.flame : null),
       figure: hearthDegrees(room.target),
       sub: kitSayf(context, 'Now {0}', [hearthDegrees(room.now)]),
       onDecrease: room.target <= 10
@@ -598,14 +613,14 @@ class _HomeScreen extends StatelessWidget {
           : () => home.change(() => room.target += .5),
     );
     final lightsSet = NeumorphicListSection(
-      label: kitSay(context, 'Lights'),
+      label: Text(kitSay(context, 'Lights')),
       children: [
         for (final (i, d) in lights.indexed)
           NeumorphicLevelRow(
             key: Key('hearth-light-${d.id}'),
-            icon: d.icon,
-            title: kitSay(context, d.name),
-            state: d.stateIn(context),
+            icon: Icon(d.icon),
+            title: Text(kitSay(context, d.name)),
+            state: Text(d.stateIn(context)),
             value: d.on,
             level: d.dims ? d.level : null,
             isFirst: i == 0,
@@ -641,31 +656,30 @@ class _HomeScreen extends StatelessWidget {
       ground: [
         NeumorphicGroundNote(
           kitSay(context, 'Door locked'),
-          icon: NeumorphicGlyphs.lock,
+          icon: const Icon(NeumorphicGlyphs.lock),
         ),
         NeumorphicGroundNote(
           kitSay(context, 'Garden'),
-          icon: NeumorphicGlyphs.trees,
+          icon: const Icon(NeumorphicGlyphs.trees),
         ),
       ],
     );
     final rooms = NeumorphicWallSet(
-      title: kitSay(context, 'Rooms'),
-      subtitle: kitSay(context, 'Press one to set it'),
+      title: Text(kitSay(context, 'Rooms')),
+      subtitle: Text(kitSay(context, 'Press one to set it')),
       child: house,
     );
     // A phone's house would be a thumbnail too small to press: its rooms are a list, the one you are in chosen.
     final roomList = NeumorphicListSection(
       key: const Key('hearth-rooms'),
-      label: kitSay(context, 'Rooms'),
+      label: Text(kitSay(context, 'Rooms')),
       children: [
         for (final (i, r) in home.rooms.indexed)
           NeumorphicListTile(
             key: Key('hearth-room-$i'),
-            title: kitSay(context, r.name),
-            subtitle: kitSay(
-              context,
-              r.floor == 'Upper' ? 'Upstairs' : 'Ground floor',
+            title: Text(kitSay(context, r.name)),
+            subtitle: Text(
+              kitSay(context, r.floor == 'Upper' ? 'Upstairs' : 'Ground floor'),
             ),
             trailing: Text(hearthDegrees(r.now)),
             selected: i == home.room,
@@ -680,15 +694,18 @@ class _HomeScreen extends StatelessWidget {
       (a, d) => a + (double.tryParse(d.today.split(' ').first) ?? 0),
     );
     final today = NeumorphicStats(key: const Key('hearth-today'), [
-      NeumorphicStat(kitSay(context, 'Outside'), '9°'),
       NeumorphicStat(
-        kitSay(context, 'Used today'),
-        used.toStringAsFixed(1),
-        'kWh',
+        label: Text(kitSay(context, 'Outside')),
+        value: Text('9°'),
       ),
       NeumorphicStat(
-        kitSay(context, 'Cost today'),
-        '£${(used * .28).toStringAsFixed(2)}',
+        label: Text(kitSay(context, 'Used today')),
+        value: Text(used.toStringAsFixed(1)),
+        unit: Text('kWh'),
+      ),
+      NeumorphicStat(
+        label: Text(kitSay(context, 'Cost today')),
+        value: Text('£${(used * .28).toStringAsFixed(2)}'),
       ),
     ]);
     return switch (hearthSizeOf(context)) {
@@ -698,8 +715,18 @@ class _HomeScreen extends StatelessWidget {
           NeumorphicRow(
             spans: const [7, 5],
             children: [
-              NeumorphicColumn(gap: 28, children: [dial, today]),
-              NeumorphicColumn(gap: 28, children: [lightsSet, rooms]),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                spacing: 28,
+                children: [dial, today],
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                spacing: 28,
+                children: [lightsSet, rooms],
+              ),
             ],
           ),
         ],
@@ -764,25 +791,29 @@ class _AddDeviceState extends State<_AddDevice> {
 
   @override
   Widget build(BuildContext context) => NeumorphicDialog(
-    title: kitSay(context, 'Add a device'),
-    message: kitSay(
-      context,
-      'Switch it on and hold its button for three seconds; it joins your home.',
+    title: Text(kitSay(context, 'Add a device')),
+    message: Text(
+      kitSay(
+        context,
+        'Switch it on and hold its button for three seconds; it joins your home.',
+      ),
     ),
     actions: [
       NeumorphicButton.text(
-        kitSay(context, 'Cancel'),
         onPressed: () => Navigator.pop(context),
+        child: Text(kitSay(context, 'Cancel')),
       ),
       NeumorphicButton.filled(
-        kitSay(context, 'Add device'),
         key: const Key('hearth-add-confirm'),
         onPressed: () => Navigator.pop(context, (_name.text.trim(), _room)),
+        child: Text(kitSay(context, 'Add device')),
       ),
     ],
     content: [
-      NeumorphicColumn(
-        gap: 20,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        spacing: 20,
         children: [
           NeumorphicTextField(
             key: const Key('hearth-add-name'),
@@ -795,7 +826,7 @@ class _AddDeviceState extends State<_AddDevice> {
             value: _room,
             options: [
               for (final r in widget.rooms)
-                NeumorphicMenuItem(r, kitSay(context, r)),
+                NeumorphicMenuItem(r, label: Text(kitSay(context, r))),
             ],
             onChanged: (v) => setState(() => _room = v),
           ),
@@ -859,7 +890,7 @@ class _DevicesScreenState extends State<_DevicesScreen> {
       home.open = device.id;
     });
     if (mounted) {
-      showNeumorphicToast(
+      showNeumorphicSnackBar(
         context,
         message: kitSayf(context, '{0} joined your home.', [
           kitSay(context, device.name),
@@ -870,16 +901,15 @@ class _DevicesScreenState extends State<_DevicesScreen> {
 
   void _openOnPhone(HearthDevice device) {
     home.change(() => home.open = device.id);
-    // An app's own route: the gallery's MaterialApp lists the look's page change, so it changes page that way on every
-    // platform.
+    // An app's own route, pushed with the look's page change on every platform.
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      NeumorphicPageRoute<void>(
         builder: (context) => ListenableBuilder(
           listenable: home,
           builder: (context, _) => NeumorphicScaffold(
             topBar: NeumorphicAppBar(
-              title: kitSay(context, device.name),
-              subtitle: kitSay(context, device.room),
+              title: Text(kitSay(context, device.name)),
+              subtitle: Text(kitSay(context, device.room)),
               leading: const NeumorphicBackButton(),
             ),
             body: _DeviceDetail(home: home, device: device, page: true),
@@ -903,13 +933,12 @@ class _DevicesScreenState extends State<_DevicesScreen> {
     // Adding is the screen's second job: a key at the head's end, not the act. Beside the search it stood a round key
     // by a field of another height on a desk, where a field keeps its 48 and a key's face is compact.
     final head = NeumorphicPageHead(
-      title: kitSay(context, 'Devices'),
-      subtitle: kitSayf(context, '{0} in your home, {1} on', [
-        home.devices.length,
-        on,
-      ]),
+      title: Text(kitSay(context, 'Devices')),
+      subtitle: Text(
+        kitSayf(context, '{0} in your home, {1} on', [home.devices.length, on]),
+      ),
       trailing: NeumorphicRoundButton(
-        NeumorphicGlyphs.plus,
+        const Icon(NeumorphicGlyphs.plus),
         key: const Key('hearth-add'),
         semanticLabel: kitSay(context, 'Add a device'),
         onPressed: _add,
@@ -924,17 +953,17 @@ class _DevicesScreenState extends State<_DevicesScreen> {
     );
     final list = shown.isEmpty
         ? NeumorphicEmptyState(
-            icon: NeumorphicGlyphs.search,
-            title: kitSayf(context, 'Nothing called "{0}"', [_query]),
-            body: kitSay(context, 'Try a room: kitchen, hall or study.'),
+            icon: const Icon(NeumorphicGlyphs.search),
+            title: Text(kitSayf(context, 'Nothing called "{0}"', [_query])),
+            body: Text(kitSay(context, 'Try a room: kitchen, hall or study.')),
           )
         : NeumorphicListSection(
             children: [
               for (final (i, d) in shown.indexed)
                 NeumorphicListTile(
                   key: Key('hearth-device-${d.id}'),
-                  title: kitSay(context, d.name),
-                  subtitle: kitSay(context, d.room),
+                  title: Text(kitSay(context, d.name)),
+                  subtitle: Text(kitSay(context, d.room)),
                   isFirst: i == 0,
                   leading: Icon(d.icon, size: 22),
                   trailing: Text(
@@ -965,14 +994,19 @@ class _DevicesScreenState extends State<_DevicesScreen> {
           spans: size == HearthSize.desk ? const [5, 7] : const [1, 1],
           from: NeumorphicWindow.medium,
           children: [
-            NeumorphicColumn(gap: 20, children: [find, list]),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              spacing: 20,
+              children: [find, list],
+            ),
             if (shown.isEmpty)
               const SizedBox.shrink()
             else if (open == null)
               NeumorphicEmptyState(
-                icon: NeumorphicGlyphs.lamp,
-                title: kitSay(context, 'No device open'),
-                body: kitSay(context, 'Choose one from the list.'),
+                icon: const Icon(NeumorphicGlyphs.lamp),
+                title: Text(kitSay(context, 'No device open')),
+                body: Text(kitSay(context, 'Choose one from the list.')),
               )
             else
               _DeviceDetail(home: home, device: open),
@@ -1000,21 +1034,25 @@ class _DeviceDetail extends StatelessWidget {
     final gone = await showNeumorphicDialog<bool>(
       context,
       builder: (context) => NeumorphicDialog(
-        title: kitSayf(context, 'Remove {0}?', [kitSay(context, device.name)]),
-        message: kitSay(
-          context,
-          'It leaves your home and its schedule stops. You can add it again later.',
+        title: Text(
+          kitSayf(context, 'Remove {0}?', [kitSay(context, device.name)]),
+        ),
+        message: Text(
+          kitSay(
+            context,
+            'It leaves your home and its schedule stops. You can add it again later.',
+          ),
         ),
         actions: [
           NeumorphicButton.text(
-            kitSay(context, 'Keep it'),
             onPressed: () => Navigator.pop(context, false),
+            child: Text(kitSay(context, 'Keep it')),
           ),
           NeumorphicButton(
-            kitSay(context, 'Remove'),
             isDestructiveAction: true,
             key: const Key('hearth-remove-confirm'),
             onPressed: () => Navigator.pop(context, true),
+            child: Text(kitSay(context, 'Remove')),
           ),
         ],
       ),
@@ -1031,19 +1069,21 @@ class _DeviceDetail extends StatelessWidget {
   Widget build(BuildContext context) {
     final card = NeumorphicCard(
       key: Key('hearth-detail-${device.id}'),
-      title: page ? null : kitSay(context, device.name),
-      subtitle: page ? null : kitSay(context, device.room),
+      title: page ? null : Text(kitSay(context, device.name)),
+      subtitle: page ? null : Text(kitSay(context, device.room)),
       // Ruled rows: the rules space them, so each row's words stand midway between its rules.
       gap: 0,
       children: [
         NeumorphicLevelRow(
-          icon: device.icon,
-          title: kitSay(context, device.on ? 'On' : 'Off'),
-          state: device.dims
-              ? kitSayf(context, 'Brightness {0}%', [
-                  (device.level * 100).round(),
-                ])
-              : kitSay(context, device.kind),
+          icon: Icon(device.icon),
+          title: Text(kitSay(context, device.on ? 'On' : 'Off')),
+          state: Text(
+            device.dims
+                ? kitSayf(context, 'Brightness {0}%', [
+                    (device.level * 100).round(),
+                  ])
+                : kitSay(context, device.kind),
+          ),
           value: device.on,
           level: device.dims ? device.level : null,
           isFirst: true,
@@ -1052,29 +1092,37 @@ class _DeviceDetail extends StatelessWidget {
               ? (v) => home.change(() => device.level = v)
               : null,
         ),
-        NeumorphicKvRow(kitSay(context, 'Bulb'), kitSay(context, device.kind)),
         NeumorphicKvRow(
-          kitSay(context, 'Schedule'),
-          kitSay(context, device.schedule),
+          label: Text(kitSay(context, 'Bulb')),
+          value: Text(kitSay(context, device.kind)),
         ),
-        NeumorphicKvRow(kitSay(context, 'Used today'), device.today),
         NeumorphicKvRow(
-          kitSay(context, 'Fitted'),
-          kitSay(context, device.fitted),
+          label: Text(kitSay(context, 'Schedule')),
+          value: Text(kitSay(context, device.schedule)),
+        ),
+        NeumorphicKvRow(
+          label: Text(kitSay(context, 'Used today')),
+          value: Text(device.today),
+        ),
+        NeumorphicKvRow(
+          label: Text(kitSay(context, 'Fitted')),
+          value: Text(kitSay(context, device.fitted)),
         ),
       ],
     );
-    return NeumorphicColumn(
-      gap: 28,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: 28,
       children: [
         card,
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: NeumorphicButton(
-            kitSay(context, 'Remove from home'),
             isDestructiveAction: true,
             key: const Key('hearth-remove'),
             onPressed: () => _remove(context),
+            child: Text(kitSay(context, 'Remove from home')),
           ),
         ),
       ],
@@ -1113,10 +1161,12 @@ class _ShopScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final order = _Order(home: home);
-    final delivery = NeumorphicColumn(
-      gap: 20,
+    final delivery = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: 20,
       children: [
-        NeumorphicSectionHeader(title: kitSay(context, 'Deliver to')),
+        NeumorphicSectionHeader(title: Text(kitSay(context, 'Deliver to'))),
         _addressField(context, _AddressField.street),
         NeumorphicRow(
           spans: const [7, 5],
@@ -1132,15 +1182,15 @@ class _ShopScreen extends StatelessWidget {
           options: [
             NeumorphicRadio(
               false,
-              kitSay(context, 'Standard'),
-              note: kitSay(context, 'Monday 16 November'),
-              trailingText: kitSay(context, 'Free'),
+              label: Text(kitSay(context, 'Standard')),
+              note: Text(kitSay(context, 'Monday 16 November')),
+              trailingText: Text(kitSay(context, 'Free')),
             ),
             NeumorphicRadio(
               true,
-              kitSay(context, 'Next day'),
-              note: kitSay(context, 'Tomorrow by 18:00'),
-              trailingText: '£6.00',
+              label: Text(kitSay(context, 'Next day')),
+              note: Text(kitSay(context, 'Tomorrow by 18:00')),
+              trailingText: Text('£6.00'),
             ),
           ],
           onChanged: (v) => home.change(() => home.express = v),
@@ -1154,11 +1204,17 @@ class _ShopScreen extends StatelessWidget {
             segments: [
               NeumorphicButtonSegment(
                 'card',
-                kitSay(context, 'Card'),
-                icon: NeumorphicGlyphs.creditCard,
+                label: Text(kitSay(context, 'Card')),
+                icon: const Icon(NeumorphicGlyphs.creditCard),
               ),
-              NeumorphicButtonSegment('bank', kitSay(context, 'Bank')),
-              NeumorphicButtonSegment('later', kitSay(context, 'Later')),
+              NeumorphicButtonSegment(
+                'bank',
+                label: Text(kitSay(context, 'Bank')),
+              ),
+              NeumorphicButtonSegment(
+                'later',
+                label: Text(kitSay(context, 'Later')),
+              ),
             ],
             onChanged: (v) => home.change(() => home.pay = v),
           ),
@@ -1166,8 +1222,8 @@ class _ShopScreen extends StatelessWidget {
       ],
     );
     final head = NeumorphicPageHead(
-      title: kitSay(context, 'Checkout'),
-      subtitle: kitSay(context, 'A desk lamp for the study, and bulbs.'),
+      title: Text(kitSay(context, 'Checkout')),
+      subtitle: Text(kitSay(context, 'A desk lamp for the study, and bulbs.')),
     );
     final size = hearthSizeOf(context);
     if (size == HearthSize.phone) {
@@ -1182,8 +1238,10 @@ class _ShopScreen extends StatelessWidget {
           from: NeumorphicWindow.medium,
           children: [
             delivery,
-            NeumorphicColumn(
-              gap: 20,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              spacing: 20,
               children: [
                 order,
                 // A tablet's Pay is at its foot (the shell's).
@@ -1211,22 +1269,24 @@ class _Order extends StatelessWidget {
     );
     return NeumorphicCard(
       key: const Key('hearth-order'),
-      title: kitSay(context, 'Your order'),
+      title: Text(kitSay(context, 'Your order')),
       gap: 0,
       children: [
         NeumorphicListTile(
           isFirst: true,
-          leading: const NeumorphicIconWell(NeumorphicGlyphs.lamp),
-          title: kitSay(context, 'Arc desk lamp'),
-          subtitle: kitSay(context, 'Porcelain, 42 cm'),
+          leading: const NeumorphicIconWell(Icon(NeumorphicGlyphs.lamp)),
+          title: Text(kitSay(context, 'Arc desk lamp')),
+          subtitle: Text(kitSay(context, 'Porcelain, 42 cm')),
           trailing: price(home.lampPrice),
         ),
         NeumorphicListTile(
-          leading: const NeumorphicIconWell(NeumorphicGlyphs.lightbulb),
-          title: kitSay(context, 'Bulbs'),
-          subtitle: kitSayf(context, 'Warm white, {0} each', [
-            hearthMoney(home.bulbPrice),
-          ]),
+          leading: const NeumorphicIconWell(Icon(NeumorphicGlyphs.lightbulb)),
+          title: Text(kitSay(context, 'Bulbs')),
+          subtitle: Text(
+            kitSayf(context, 'Warm white, {0} each', [
+              hearthMoney(home.bulbPrice),
+            ]),
+          ),
           trailing: price(home.bulbs * home.bulbPrice),
           action: NeumorphicNumberField(
             key: const Key('hearth-bulbs'),
@@ -1239,14 +1299,16 @@ class _Order extends StatelessWidget {
           ),
         ),
         NeumorphicKvRow(
-          kitSay(context, 'Delivery'),
-          home.delivery == 0
-              ? kitSay(context, 'Free')
-              : hearthMoney(home.delivery),
+          label: Text(kitSay(context, 'Delivery')),
+          value: Text(
+            home.delivery == 0
+                ? kitSay(context, 'Free')
+                : hearthMoney(home.delivery),
+          ),
         ),
         NeumorphicTotalRow(
-          kitSay(context, 'Total'),
-          hearthMoney(home.total),
+          label: Text(kitSay(context, 'Total')),
+          value: Text(hearthMoney(home.total)),
           key: const Key('hearth-total'),
         ),
       ],
@@ -1265,24 +1327,26 @@ Future<void> _pay(BuildContext context, HearthHome home) async {
   await showNeumorphicDialog<void>(
     context,
     builder: (context) => NeumorphicDialog(
-      title: kitSay(context, 'Order placed'),
-      message: kitSayf(
-        context,
-        'Your desk lamp and {0} bulbs arrive {1}. We sent the receipt to {2}.',
-        [
-          home.bulbs,
-          kitSay(
-            context,
-            home.express ? 'tomorrow by 18:00' : 'on Monday 16 November',
-          ),
-          home.receiptEmail,
-        ],
+      title: Text(kitSay(context, 'Order placed')),
+      message: Text(
+        kitSayf(
+          context,
+          'Your desk lamp and {0} bulbs arrive {1}. We sent the receipt to {2}.',
+          [
+            home.bulbs,
+            kitSay(
+              context,
+              home.express ? 'tomorrow by 18:00' : 'on Monday 16 November',
+            ),
+            home.receiptEmail,
+          ],
+        ),
       ),
       actions: [
         NeumorphicButton.filled(
-          kitSay(context, 'Done'),
           key: const Key('hearth-paid'),
           onPressed: () => Navigator.pop(context),
+          child: Text(kitSay(context, 'Done')),
         ),
       ],
     ),
@@ -1300,12 +1364,14 @@ class _PayButton extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
     width: double.infinity,
     child: NeumorphicButton.filled(
-      sum
-          ? kitSayf(context, 'Pay {0}', [hearthMoney(home.total)])
-          : kitSay(context, 'Pay'),
       key: const Key('hearth-pay'),
       wide: true,
       onPressed: () => _pay(context, home),
+      child: Text(
+        sum
+            ? kitSayf(context, 'Pay {0}', [hearthMoney(home.total)])
+            : kitSay(context, 'Pay'),
+      ),
     ),
   );
 }
@@ -1393,7 +1459,7 @@ class _AccountScreenState extends State<_AccountScreen> {
         ..phone = _phone.text.trim()
         ..country = _country;
     });
-    showNeumorphicToast(
+    showNeumorphicSnackBar(
       context,
       message: kitSayf(context, 'Saved. Your receipts go to {0}.', [email]),
     );
@@ -1415,8 +1481,10 @@ class _AccountScreenState extends State<_AccountScreen> {
         '${_first.text.characters.firstOrNull ?? ''}'
         '${_last.text.characters.firstOrNull ?? ''}';
     final name = '${_first.text} ${_last.text}'.trim();
-    final form = NeumorphicColumn(
-      gap: 20,
+    final form = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: 20,
       children: [
         // First and last name side by side wherever the form is a tablet's width.
         NeumorphicRow(
@@ -1474,23 +1542,23 @@ class _AccountScreenState extends State<_AccountScreen> {
               'Ireland',
               'United States',
             ])
-              NeumorphicMenuItem(c, kitSay(context, c)),
+              NeumorphicMenuItem(c, label: Text(kitSay(context, c))),
           ],
           onChanged: (v) => setState(() => _country = v),
         ),
         Align(
           alignment: AlignmentDirectional.centerEnd,
           child: NeumorphicButton.filled(
-            kitSay(context, 'Save details'),
             key: const Key('hearth-save'),
             // A phone's act spans the form; with room it stands at the end, on the fields' edge.
             wide: hearthSizeOf(context) == HearthSize.phone,
             onPressed: _save,
+            child: Text(kitSay(context, 'Save details')),
           ),
         ),
       ],
     );
-    final head = NeumorphicPageHead(title: kitSay(context, 'Account'));
+    final head = NeumorphicPageHead(title: Text(kitSay(context, 'Account')));
     // Who it is leads: the face and the name, then what they share.
     final identity = Row(
       children: [
@@ -1520,17 +1588,17 @@ class _AccountScreenState extends State<_AccountScreen> {
         NeumorphicList(
           children: [
             NeumorphicKvRow(
-              kitSayIn(context, 'Home', 'house'),
-              kitSay(context, '14 Harbour Street'),
+              label: Text(kitSayIn(context, 'Home', 'house')),
+              value: Text(kitSay(context, '14 Harbour Street')),
               isFirst: true,
             ),
             NeumorphicKvRow(
-              kitSay(context, 'Shared with'),
-              kitSay(context, 'Sam and Jordan'),
+              label: Text(kitSay(context, 'Shared with')),
+              value: Text(kitSay(context, 'Sam and Jordan')),
             ),
             NeumorphicKvRow(
-              kitSay(context, 'Plan'),
-              kitSay(context, 'Hearth Plus, renews 1\u00a0March'),
+              label: Text(kitSay(context, 'Plan')),
+              value: Text(kitSay(context, 'Hearth Plus, renews 1\u00a0March')),
             ),
           ],
         ),
@@ -1567,20 +1635,22 @@ class _SettingsScreen extends StatelessWidget {
   Future<void> _leave(BuildContext context) => showNeumorphicDialog<void>(
     context,
     builder: (context) => NeumorphicDialog(
-      title: kitSay(context, 'Leave 14 Harbour Street?'),
-      message: kitSay(
-        context,
-        'Its devices and schedules stay with Sam and Jordan. You can be invited back.',
+      title: Text(kitSay(context, 'Leave 14 Harbour Street?')),
+      message: Text(
+        kitSay(
+          context,
+          'Its devices and schedules stay with Sam and Jordan. You can be invited back.',
+        ),
       ),
       actions: [
         NeumorphicButton.text(
-          kitSay(context, 'Stay'),
           onPressed: () => Navigator.pop(context),
+          child: Text(kitSay(context, 'Stay')),
         ),
         NeumorphicButton(
-          kitSay(context, 'Leave home'),
           isDestructiveAction: true,
           onPressed: () => Navigator.pop(context),
+          child: Text(kitSay(context, 'Leave home')),
         ),
       ],
     ),
@@ -1589,29 +1659,28 @@ class _SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final notices = NeumorphicListSection(
-      label: kitSay(context, 'Notifications'),
+      label: Text(kitSay(context, 'Notifications')),
       children: [
         NeumorphicSwitchRow(
           key: const Key('hearth-email-updates'),
-          label: kitSay(context, 'Weekly summary'),
-          subtitle: kitSay(
-            context,
-            'What your home used, each Monday by email.',
+          label: Text(kitSay(context, 'Weekly summary')),
+          subtitle: Text(
+            kitSay(context, 'What your home used, each Monday by email.'),
           ),
           value: home.emailUpdates,
           onChanged: (v) => home.change(() => home.emailUpdates = v),
         ),
         NeumorphicSwitchRow(
           key: const Key('hearth-push'),
-          label: kitSay(context, 'Alerts on this phone'),
-          subtitle: kitSay(context, 'A door left open, a room too cold.'),
+          label: Text(kitSay(context, 'Alerts on this phone')),
+          subtitle: Text(kitSay(context, 'A door left open, a room too cold.')),
           value: home.pushUpdates,
           onChanged: (v) => home.change(() => home.pushUpdates = v),
         ),
       ],
     );
     final sound = NeumorphicListSection(
-      label: kitSay(context, 'Sound'),
+      label: Text(kitSay(context, 'Sound')),
       children: [
         NeumorphicDial(
           key: const Key('hearth-volume'),
@@ -1633,24 +1702,26 @@ class _SettingsScreen extends StatelessWidget {
       ],
     );
     final away = NeumorphicListSection(
-      label: kitSay(context, 'While you are away'),
+      label: Text(kitSay(context, 'While you are away')),
       children: [
         NeumorphicSwitchRow(
           key: const Key('hearth-away'),
-          label: kitSay(context, 'Lights on at sunset'),
-          subtitle: kitSay(context, 'So the house looks lived in.'),
+          label: Text(kitSay(context, 'Lights on at sunset')),
+          subtitle: Text(kitSay(context, 'So the house looks lived in.')),
           value: home.awayLights,
           onChanged: (v) => home.change(() => home.awayLights = v),
         ),
       ],
     );
     final privacy = NeumorphicListSection(
-      label: kitSay(context, 'Privacy'),
+      label: Text(kitSay(context, 'Privacy')),
       children: [
         NeumorphicSwitchRow(
           key: const Key('hearth-usage'),
-          label: kitSay(context, 'Share usage, without names'),
-          subtitle: kitSay(context, 'Helps us make the schedules better.'),
+          label: Text(kitSay(context, 'Share usage, without names')),
+          subtitle: Text(
+            kitSay(context, 'Helps us make the schedules better.'),
+          ),
           value: home.usageData,
           onChanged: (v) => home.change(() => home.usageData = v),
         ),
@@ -1659,13 +1730,13 @@ class _SettingsScreen extends StatelessWidget {
     final leave = Align(
       alignment: AlignmentDirectional.centerStart,
       child: NeumorphicButton(
-        kitSay(context, 'Leave this home'),
         isDestructiveAction: true,
         key: const Key('hearth-leave'),
         onPressed: () => _leave(context),
+        child: Text(kitSay(context, 'Leave this home')),
       ),
     );
-    final head = NeumorphicPageHead(title: kitSay(context, 'Settings'));
+    final head = NeumorphicPageHead(title: Text(kitSay(context, 'Settings')));
     if (hearthSizeOf(context) == HearthSize.phone) {
       return NeumorphicSections(
         children: [head, notices, sound, away, privacy, leave],
@@ -1679,7 +1750,12 @@ class _SettingsScreen extends StatelessWidget {
         NeumorphicRow(
           spans: const [1, 1],
           children: [
-            NeumorphicColumn(gap: 28, children: [notices, away, privacy]),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              spacing: 28,
+              children: [notices, away, privacy],
+            ),
             sound,
           ],
         ),

@@ -14,10 +14,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/src/frosted/internal/chosen_plate.dart';
-import 'package:frosted_ui/src/frosted/internal/dim.dart';
-import 'package:frosted_ui/src/frosted/internal/face.dart';
-import 'package:frosted_ui/src/frosted/internal/panel.dart';
+import 'package:frosted_ui/src/frosted/parts/chosen_plate.dart';
+import 'package:frosted_ui/src/frosted/parts/dim.dart';
+import 'package:frosted_ui/src/frosted/parts/face.dart';
+import 'package:frosted_ui/src/frosted/parts/panel.dart';
 
 const _cities = ['Amsterdam', 'Berlin', 'Dublin', 'Lisbon', 'Madrid'];
 const _tags = ['Design', 'Review', 'Writing', 'Travel'];
@@ -96,20 +96,21 @@ Iterable<FrostedPanelRow> _rows(WidgetTester tester) =>
 
 /// The rows the open list shows, in order.
 List<String> _listed(WidgetTester tester) => [
-  for (final r in _rows(tester)) r.label,
+  for (final r in _rows(tester)) (r.label as Text).data!,
 ];
 
 /// The one row the keyboard holds, or null.
 String? _held(WidgetTester tester) {
   final held = [
     for (final r in _rows(tester))
-      if (r.states.contains(WidgetState.focused)) r.label,
+      if (r.states.contains(WidgetState.focused)) (r.label as Text).data!,
   ];
   return held.length == 1 ? held.single : null;
 }
 
-Finder _row(String label) =>
-    find.byWidgetPredicate((w) => w is FrostedPanelRow && w.label == label);
+Finder _row(String label) => find.byWidgetPredicate(
+  (w) => w is FrostedPanelRow && (w.label as Text).data == label,
+);
 
 Finder _plate(String label) =>
     find.descendant(of: _row(label), matching: find.byType(FrostedChosenPlate));
@@ -132,8 +133,9 @@ bool _dimmed(WidgetTester tester, String label) => tester
 /// The lit rows not chosen (the chosen row stands on its plate).
 List<String> _washed(WidgetTester tester) => [
   for (final r in _rows(tester))
-    if (_plate(r.label).evaluate().isEmpty && _clear(tester, r.label) > 0)
-      r.label,
+    if (_plate((r.label as Text).data!).evaluate().isEmpty &&
+        _clear(tester, (r.label as Text).data!) > 0)
+      (r.label as Text).data!,
 ];
 
 /// A mouse resting over the middle of [label]'s row.

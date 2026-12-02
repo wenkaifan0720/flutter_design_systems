@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 import '../kit.dart';
@@ -131,8 +130,8 @@ class _ChoicesState extends State<_Choices> {
             ApplianceSegmentedButton<String>(
               semanticLabel: 'View',
               segments: const [
-                ApplianceSegment(value: 'grid', label: 'Grid'),
-                ApplianceSegment(value: 'list', label: 'List'),
+                ApplianceSegment(value: 'grid', label: Text('Grid')),
+                ApplianceSegment(value: 'list', label: Text('List')),
               ],
               value: _view,
               onChanged: (v) => setState(() => _view = v),
@@ -140,9 +139,9 @@ class _ChoicesState extends State<_Choices> {
             ApplianceTabBar<String>(
               semanticLabel: 'Orders',
               tabs: const [
-                ApplianceSegment(value: 'open', label: 'Open'),
-                ApplianceSegment(value: 'past', label: 'Past'),
-                ApplianceSegment(value: 'returns', label: 'Returns'),
+                ApplianceSegment(value: 'open', label: Text('Open')),
+                ApplianceSegment(value: 'past', label: Text('Past')),
+                ApplianceSegment(value: 'returns', label: Text('Returns')),
               ],
               value: _tab,
               onChanged: (v) => setState(() => _tab = v),
@@ -225,10 +224,10 @@ class _FadersState extends State<_Faders> {
                 value: _browning,
                 onChanged: (v) => setState(() => _browning = v),
                 options: const [
-                  ApplianceKnobOption(value: 'light', label: 'Light'),
-                  ApplianceKnobOption(value: 'medium', label: 'Medium'),
-                  ApplianceKnobOption(value: 'dark', label: 'Dark'),
-                  ApplianceKnobOption(value: 'crisp', label: 'Crisp'),
+                  ApplianceKnobOption(value: 'light', label: Text('Light')),
+                  ApplianceKnobOption(value: 'medium', label: Text('Medium')),
+                  ApplianceKnobOption(value: 'dark', label: Text('Dark')),
+                  ApplianceKnobOption(value: 'crisp', label: Text('Crisp')),
                 ],
               ),
             ],
@@ -237,7 +236,7 @@ class _FadersState extends State<_Faders> {
             children: [
               ApplianceRating(
                 value: _stars,
-                onChanged: (v) => setState(() => _stars = v.toDouble()),
+                onChanged: (v) => setState(() => _stars = v),
               ),
               const ApplianceRating(value: 3.5, semanticLabel: 'Rated'),
             ],

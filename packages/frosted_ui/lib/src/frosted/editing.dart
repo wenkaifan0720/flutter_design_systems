@@ -9,8 +9,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'components/pressable/pressable.dart';
-import 'internal/styled.dart';
 import 'localizations.dart';
+import 'parts/styled.dart';
 import 'theme.dart';
 
 /// Whether [platform] edits by touch: handles and a menu over the selection,

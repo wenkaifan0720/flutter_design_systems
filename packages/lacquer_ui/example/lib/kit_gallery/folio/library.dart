@@ -3,7 +3,6 @@
 /// shelves a book moves between.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -64,7 +63,7 @@ class FolioLibrary extends StatelessWidget {
           semanticLabel: w.shelves,
           tabs: [
             for (final s in FolioShelf.values)
-              LacquerSegment(value: s, label: w.shelf(s)),
+              LacquerSegment(value: s, label: Text(w.shelf(s))),
           ],
           value: frame.shelf,
           onChanged: frame.showShelf,
@@ -74,21 +73,21 @@ class FolioLibrary extends StatelessWidget {
           children: [
             for (final b in frame.shelved)
               LacquerListTile(
-                title: b.title,
-                subtitle: b.author,
-                leading: LacquerMonogram(w.monogramOf(b.title), size: 44),
+                title: Text(b.title),
+                subtitle: Text(b.author),
+                leading: LacquerMonogram(Text(w.monogramOf(b.title)), size: 44),
                 selected: b.id == now?.id,
                 below: Wrap(
                   spacing: LacquerSpacing.small,
                   runSpacing: LacquerSpacing.tight,
                   children: [
-                    LacquerTag(b.genre),
+                    LacquerTag(Text(b.genre)),
                     if (b.club)
-                      LacquerTag(w.bookClub, tone: LacquerTagTone.info),
+                      LacquerTag(Text(w.bookClub), tone: LacquerTone.info),
                     if (prefs.progressOnRows && b.shelf == FolioShelf.reading)
                       LacquerTag(
-                        w.percent((b.progress * 100).round()),
-                        tone: LacquerTagTone.success,
+                        Text(w.percent((b.progress * 100).round())),
+                        tone: LacquerTone.success,
                       ),
                   ],
                 ),
@@ -299,30 +298,44 @@ class FolioBookPage extends StatelessWidget {
       ),
     );
     final details = [
-      LacquerSectionHeader(w.details),
+      LacquerSectionHeader(Text(w.details)),
       LacquerListGroup(
         children: [
-          LacquerListTile(title: w.shelfWord, value: w.shelf(book.shelf)),
-          LacquerListTile(title: w.started, value: book.started ?? w.notYet),
-          LacquerListTile(title: w.pagesWord, value: w.n(book.pages)),
-          LacquerListTile(title: w.kind, value: book.genre),
+          LacquerListTile(
+            title: Text(w.shelfWord),
+            value: Text(w.shelf(book.shelf)),
+          ),
+          LacquerListTile(
+            title: Text(w.started),
+            value: Text(book.started ?? w.notYet),
+          ),
+          LacquerListTile(
+            title: Text(w.pagesWord),
+            value: Text(w.n(book.pages)),
+          ),
+          LacquerListTile(title: Text(w.kind), value: Text(book.genre)),
         ],
       ),
     ];
     final noted = [
       if (notes.isNotEmpty) ...[
-        LacquerSectionHeader(w.notes),
+        LacquerSectionHeader(Text(w.notes)),
         LacquerListGroup(
           children: [
             for (final n in notes)
-              LacquerListTile(title: n.text, subtitle: w.page(n.page)),
+              LacquerListTile(
+                title: Text(n.text),
+                subtitle: Text(w.page(n.page)),
+              ),
           ],
         ),
       ],
     ];
     return FolioPage(
       title: book.title,
-      maxWidth: panes ? LacquerScreen.pageWidth : LacquerMetrics.readingWidth,
+      maxWidth: panes
+          ? LacquerScreen.pageWidth
+          : LacquerTheme.of(context).metrics.readingWidth,
       actions: [
         LacquerIconButton(
           icon: const Icon(LucideIcons.bookCopy),
@@ -493,7 +506,7 @@ class _FolioAddBookPageState extends State<FolioAddBookPage> {
           value: _shelf,
           items: [
             for (final s in FolioShelf.values)
-              LacquerSelectItem(value: s, label: w.shelf(s)),
+              LacquerSelectItem(value: s, label: Text(w.shelf(s))),
           ],
           onChanged: (s) => setState(() => _shelf = s),
         ),
@@ -541,9 +554,11 @@ class _FolioAddBookPageState extends State<FolioAddBookPage> {
           },
         ),
         const SizedBox(height: LacquerSpacing.regular),
+        // On the form's edge, as the fields' labels are.
         LacquerSwitchListTile(
-          title: w.clubPick,
-          subtitle: w.clubShelfToo,
+          title: Text(w.clubPick),
+          subtitle: Text(w.clubShelfToo),
+          contentPadding: EdgeInsets.zero,
           value: _club,
           onChanged: (v) => setState(() => _club = v),
         ),

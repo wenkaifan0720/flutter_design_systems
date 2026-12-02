@@ -10,10 +10,10 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
-import 'internal/button_look.dart';
-import 'internal/corners.dart';
-import 'internal/plate.dart';
-import 'internal/states.dart';
+import 'button_look.dart';
+import 'corners.dart';
+import 'plate.dart';
+import 'states.dart';
 import 'theme.dart';
 
 /// A button. [LacquerButton] is a lacquer plate strung with brass twice;
@@ -92,8 +92,14 @@ class LacquerButton extends StatelessWidget {
 
   /// Overrides, over the theme's button style.
   ///
-  /// Its `corners` (one step on all four, square to medium) round the part
-  /// in the theme's scale; `shape` wins over them.
+  /// Its `shape` (as given), else `borderRadius`, else `corners` (each
+  /// corner's step in the theme's scale) is its outline; `side` its rim.
+  ///
+  /// Also `fixedSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   /// {@macro design.focusNode}
@@ -127,33 +133,35 @@ class LacquerButton extends StatelessWidget {
           final dir = Directionality.of(context);
           final off = states.contains(WidgetState.disabled);
           final c = theme.colors;
-          final look = buttonLook(
+          final look = lacquerButtonLook(
             theme,
             _kind,
             off: off,
             danger: isDestructiveAction,
           );
           final ink = layered.foreground ?? look.ink;
-          final shape =
-              layered.shape ??
-              lacquerShape(
-                theme,
-                _kind == LacquerButtonKind.text
-                    ? RawCorner.extraSmall
-                    : RawCorner.small,
-                corners: layered.corners,
-              );
-          final plate = Plate(
+          final shape = lacquerShape(
+            theme,
+            _kind == LacquerButtonKind.text
+                ? RawCorner.extraSmall
+                : RawCorner.small,
+            corners: layered.corners,
+            shape: layered.shape,
+            borderRadius: layered.borderRadius,
+          );
+          final plate = LacquerPlate(
             shape: shape,
             colors: c,
             fill: layered.fill ?? look.fill,
             brass: look.brass && layered.fill == null ? 1 : 0,
             edge: layered.edge ?? look.edge,
+            side: layered.side,
             stroke: theme.stroke,
+            inlayInset: LacquerTheme.of(context).metrics.inlayInset,
             inlay: look.inlay,
             overlay: _kind == LacquerButtonKind.text
                 ? ink.withValues(alpha: 0.06 * v.hover)
-                : plateOverlay(
+                : lacquerPlateOverlay(
                     v,
                     look.brass ? c.onMetal : ink,
                     metal: c.metal,
@@ -161,21 +169,15 @@ class LacquerButton extends StatelessWidget {
                     sheen: theme.ornament.polish,
                     fill: look.fill,
                     // By day a press polishes the main action's lacquer
-                    // well toward brass, as far as its words keep 4.5:1
-                    // (and as far as the theme's polish goes).
+                    // well toward brass, as far as the theme's polish goes.
                     polish:
                         _kind == LacquerButtonKind.primary &&
-                            !c.isNight &&
+                            c.brightness != Brightness.dark &&
                             !isDestructiveAction &&
                             !off &&
                             look.fill != null &&
                             theme.ornament.polish > 0
-                        ? pressPolish(
-                            look.fill!,
-                            c.metal,
-                            ink,
-                            0.6 * theme.ornament.polish,
-                          )
+                        ? 0.6 * theme.ornament.polish
                         : null,
                   ),
             lines: look.lines,
@@ -190,8 +192,6 @@ class LacquerButton extends StatelessWidget {
                 ? look.inlay
                 : (layered.edge ?? look.edge),
           );
-          final height =
-              layered.minimumSize?.height ?? LacquerMetrics.controlHeight;
           final padding =
               layered.padding(dir) ??
               EdgeInsets.symmetric(
@@ -206,18 +206,17 @@ class LacquerButton extends StatelessWidget {
           final textStyle = theme.textTheme.button
               .copyWith(color: ink)
               .merge(layered.textStyle);
-          return TapTargetPadding(
+          return RawTapTargetPadding(
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: height,
-                minWidth:
-                    layered.minimumSize?.width ??
-                    (_kind == LacquerButtonKind.text ? 48 : 72),
+              constraints: lacquerConstraints(
+                layered,
+                minHeight: theme.metrics.controlHeight,
+                minWidth: _kind == LacquerButtonKind.text ? 48 : 72,
               ),
               child: Transform.translate(
                 offset: Offset(0, v.press),
                 child: CustomPaint(
-                  painter: PlatePainter(plate, dir),
+                  painter: LacquerPlatePainter(plate, dir),
                   child: Padding(
                     padding: padding,
                     child: Opacity(
@@ -355,8 +354,13 @@ class LacquerIconButton extends StatelessWidget {
 
   /// Overrides, over the theme's icon button style.
   ///
-  /// Its `corners` (one step on all four, square to medium) round the part
-  /// in the theme's scale; `shape` wins over them.
+  /// Its `shape` (as given), else `borderRadius`, else `corners` (each
+  /// corner's step in the theme's scale) is its outline; `side` its rim.
+  ///
+  /// Also `fixedSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`.
   final LacquerStyle? style;
 
   /// {@macro design.focusNode}
@@ -390,25 +394,30 @@ class LacquerIconButton extends StatelessWidget {
           final ink =
               layered.foreground ??
               (off ? c.inkDisabled : (selected ? c.accent : c.ink));
-          final side = layered.minimumSize?.shortestSide ?? size;
-          return TapTargetPadding(
-            child: SizedBox.square(
-              dimension: side,
+          final box = lacquerSizeOf(
+            layered,
+            Size.square(layered.minimumSize?.shortestSide ?? size),
+          );
+          return RawTapTargetPadding(
+            child: SizedBox.fromSize(
+              size: box,
               child: Transform.translate(
                 offset: Offset(0, v.press),
                 child: CustomPaint(
-                  painter: PlatePainter(
-                    Plate(
-                      shape:
-                          layered.shape ??
-                          lacquerShape(
-                            theme,
-                            RawCorner.small,
-                            corners: layered.corners,
-                          ),
+                  painter: LacquerPlatePainter(
+                    LacquerPlate(
+                      shape: lacquerShape(
+                        theme,
+                        RawCorner.small,
+                        corners: layered.corners,
+                        shape: layered.shape,
+                        borderRadius: layered.borderRadius,
+                      ),
                       colors: c,
                       fill: layered.fill,
-                      overlay: plateOverlay(
+                      edge: layered.edge ?? const Color(0x00000000),
+                      side: layered.side,
+                      overlay: lacquerPlateOverlay(
                         v,
                         c.ink,
                         metal: c.metal,

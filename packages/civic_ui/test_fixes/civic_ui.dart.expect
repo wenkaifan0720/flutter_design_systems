@@ -1,20 +1,9 @@
 // The names civic_ui 0.5.0 and 0.8.0 rename: civic_ui.dart calls them as before `dart fix --apply`,
 // civic_ui.dart.expect as after.
-import 'package:flutter/widgets.dart';
 import 'package:civic_ui/civic_host.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 void calls(BuildContext context) {
-  final v1 = CivicInput(
-    labelText: 'Text',
-    hintText: 'Text',
-    errorText: 'Text',
-    obscureText: true,
-  );
-  print(v1.labelText);
-  print(v1.hintText);
-  print(v1.errorText);
-  print(v1.obscureText);
   final v2 = CivicAppShell(
     destinations: const [],
     selectedIndex: 1,
@@ -42,13 +31,13 @@ void calls(BuildContext context) {
   final v6 = CivicStepIndicator(steps: const [], currentStep: 1);
   print(v6.currentStep);
   final v7 = CivicIconButton(
-    icon: const IconData(0xe000),
+    icon: const Icon(IconData(0xe000)),
     semanticLabel: 'Text',
     onPressed: () {},
     isSelected: true,
   );
   print(v7.isSelected);
-  final v8 = CivicBadge(count: 1, noun: 'Text', maxCount: 1);
+  final v8 = CivicBadge(count: 1, noun: 'Text', nouns: 'Text', maxCount: 1);
   print(v8.maxCount);
   final v9 = RawPalette.contrastRatio(
     const Color(0xFF000000),
@@ -56,5 +45,5 @@ void calls(BuildContext context) {
   );
   final v10 = CivicSkeleton(semanticLabel: 'Text', child: const SizedBox());
   print(v10.semanticLabel);
-  print([v1, v2, v3, v4, v5, v6, v7, v8, v9, v10]);
+  print([v2, v3, v4, v5, v6, v7, v8, v9, v10]);
 }

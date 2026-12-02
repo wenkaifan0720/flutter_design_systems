@@ -2,7 +2,6 @@
 // none of them, a field's text menu speaks the app's language where
 // material_ui and cupertino_ui have it, and English where they don't.
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 

@@ -1,5 +1,6 @@
 /// Where Civic's faces come from. The `civic_ui` package bundles Atkinson
-/// Hyperlegible Next and Mono and Noto Sans Arabic, and sets
+/// Hyperlegible Next and Mono, Noto Sans Arabic and Fraunces (a serif for
+/// headings an app may choose), and sets
 /// [civicFontPackage] to its own name; a host app that bundles the faces
 /// itself leaves it null.
 library;
@@ -32,6 +33,7 @@ const Map<String, List<String>> _faces = {
   ],
   'AtkinsonMono': ['AtkinsonMono-400', 'AtkinsonMono-700'],
   'NotoSansArabic': ['NotoSansArabic-400', 'NotoSansArabic-700'],
+  'Fraunces': ['Fraunces-600', 'Fraunces-700'],
 };
 
 /// Loads the faces Civic bundles and the Lucide icon font its parts draw

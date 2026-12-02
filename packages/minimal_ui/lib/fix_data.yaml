@@ -1,5 +1,6 @@
-# minimal_ui's renames, which `dart fix` makes: Flutter's names for Flutter's ideas (0.5.0), and a label only a
-# screen reader hears named semanticLabel (0.8.0).
+# minimal_ui's renames, which `dart fix` makes: Flutter's names for Flutter's ideas (0.5.0), a label only a screen
+# reader hears named semanticLabel (0.8.0), a form's callback named as ui_core's RawForm names it (1.0.0), and the
+# corner bands, advice now, named as ui_core 2.0 names them (2.0.0).
 version: 1
 transforms:
   - title: "Use MinimalToggleGroup's new parameter names"
@@ -306,18 +307,6 @@ transforms:
       - kind: 'renameParameter'
         oldName: 'onFocusChanged'
         newName: 'onFocusChange'
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'labelText'
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-      - kind: 'renameParameter'
-        oldName: 'helper'
-        newName: 'helperText'
-      - kind: 'renameParameter'
-        oldName: 'error'
-        newName: 'errorText'
   - title: "Rename to 'onFocusChange'"
     date: 2026-11-22
     element:
@@ -327,42 +316,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'onFocusChange'
-  - title: "Rename to 'labelText'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'MinimalTextField'
-    changes:
-      - kind: 'rename'
-        newName: 'labelText'
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'hint'
-      inClass: 'MinimalTextField'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-  - title: "Rename to 'helperText'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'helper'
-      inClass: 'MinimalTextField'
-    changes:
-      - kind: 'rename'
-        newName: 'helperText'
-  - title: "Rename to 'errorText'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'error'
-      inClass: 'MinimalTextField'
-    changes:
-      - kind: 'rename'
-        newName: 'errorText'
   - title: "Use MinimalSearchField's new parameter names"
     date: 2026-11-22
     element:
@@ -476,20 +429,8 @@ transforms:
       inClass: 'MinimalComposer'
     changes:
       - kind: 'renameParameter'
-        oldName: 'style'
-        newName: 'variant'
-      - kind: 'renameParameter'
         oldName: 'hint'
         newName: 'hintText'
-  - title: "Rename to 'variant'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'style'
-      inClass: 'MinimalComposer'
-    changes:
-      - kind: 'rename'
-        newName: 'variant'
   - title: "Rename to 'hintText'"
     date: 2026-11-22
     element:
@@ -580,61 +521,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'isDestructiveAction'
-  - title: "Use MinimalTextArea's new parameter names"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'MinimalTextArea'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'labelText'
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-      - kind: 'renameParameter'
-        oldName: 'helper'
-        newName: 'helperText'
-      - kind: 'renameParameter'
-        oldName: 'error'
-        newName: 'errorText'
-  - title: "Rename to 'labelText'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'MinimalTextArea'
-    changes:
-      - kind: 'rename'
-        newName: 'labelText'
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'hint'
-      inClass: 'MinimalTextArea'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-  - title: "Rename to 'helperText'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'helper'
-      inClass: 'MinimalTextArea'
-    changes:
-      - kind: 'rename'
-        newName: 'helperText'
-  - title: "Rename to 'errorText'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'error'
-      inClass: 'MinimalTextArea'
-    changes:
-      - kind: 'rename'
-        newName: 'errorText'
   - title: "Use MinimalInputGroup's new parameter names"
     date: 2026-11-22
     element:
@@ -687,61 +573,6 @@ transforms:
       uris: *uris
       field: 'error'
       inClass: 'MinimalInputGroup'
-    changes:
-      - kind: 'rename'
-        newName: 'errorText'
-  - title: "Use MinimalPasswordField's new parameter names"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'MinimalPasswordField'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'labelText'
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-      - kind: 'renameParameter'
-        oldName: 'helper'
-        newName: 'helperText'
-      - kind: 'renameParameter'
-        oldName: 'error'
-        newName: 'errorText'
-  - title: "Rename to 'labelText'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'MinimalPasswordField'
-    changes:
-      - kind: 'rename'
-        newName: 'labelText'
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'hint'
-      inClass: 'MinimalPasswordField'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-  - title: "Rename to 'helperText'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'helper'
-      inClass: 'MinimalPasswordField'
-    changes:
-      - kind: 'rename'
-        newName: 'helperText'
-  - title: "Rename to 'errorText'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'error'
-      inClass: 'MinimalPasswordField'
     changes:
       - kind: 'rename'
         newName: 'errorText'
@@ -846,20 +677,8 @@ transforms:
       inClass: 'MinimalSelect'
     changes:
       - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'labelText'
-      - kind: 'renameParameter'
         oldName: 'prompt'
         newName: 'hintText'
-  - title: "Rename to 'labelText'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'MinimalSelect'
-    changes:
-      - kind: 'rename'
-        newName: 'labelText'
   - title: "Rename to 'hintText'"
     date: 2026-11-22
     element:
@@ -907,25 +726,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'hintText'
-  - title: "Use MinimalComposerAction's new parameter names"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'MinimalComposerAction'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'style'
-        newName: 'variant'
-  - title: "Rename to 'variant'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'style'
-      inClass: 'MinimalComposerAction'
-    changes:
-      - kind: 'rename'
-        newName: 'variant'
   - title: "Rename to 'MinimalComposerVariant'"
     date: 2026-11-22
     element:
@@ -1343,3 +1143,146 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'semanticLabel'
+  - title: "Rename to 'onSubmitted'"
+    date: 2026-11-29
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'MinimalForm'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'onSubmit'
+        newName: 'onSubmitted'
+  - title: "Rename to 'onSubmitted'"
+    date: 2026-11-29
+    element:
+      uris: *uris
+      field: 'onSubmit'
+      inClass: 'MinimalForm'
+    changes:
+      - kind: 'rename'
+        newName: 'onSubmitted'
+  - title: "Rename to 'shapeRanges'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'shapeLimits'
+      inClass: 'MinimalThemeData'
+      static: true
+    changes:
+      - kind: 'rename'
+        newName: 'shapeRanges'
+  - title: "Rename to 'style'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'MinimalTextField'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'fieldStyle'
+        newName: 'style'
+  - title: "Rename to 'style'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'fieldStyle'
+      inClass: 'MinimalTextField'
+    changes:
+      - kind: 'rename'
+        newName: 'style'
+  - title: "Rename to 'style'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'MinimalTextArea'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'fieldStyle'
+        newName: 'style'
+  - title: "Rename to 'style'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'fieldStyle'
+      inClass: 'MinimalTextArea'
+    changes:
+      - kind: 'rename'
+        newName: 'style'
+  - title: "Rename to 'style'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'MinimalPasswordField'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'fieldStyle'
+        newName: 'style'
+  - title: "Rename to 'style'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'fieldStyle'
+      inClass: 'MinimalPasswordField'
+    changes:
+      - kind: 'rename'
+        newName: 'style'
+  - title: "Rename to 'style'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'MinimalCombobox'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'fieldStyle'
+        newName: 'style'
+  - title: "Rename to 'style'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'fieldStyle'
+      inClass: 'MinimalCombobox'
+    changes:
+      - kind: 'rename'
+        newName: 'style'
+  - title: "Rename to 'style'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'MinimalMultiSelect'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'fieldStyle'
+        newName: 'style'
+  - title: "Rename to 'style'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'fieldStyle'
+      inClass: 'MinimalMultiSelect'
+    changes:
+      - kind: 'rename'
+        newName: 'style'
+  - title: "Rename to 'cellBuilder'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'MinimalDataColumn'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'cell'
+        newName: 'cellBuilder'
+  - title: "Rename to 'cellBuilder'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'cell'
+      inClass: 'MinimalDataColumn'
+    changes:
+      - kind: 'rename'
+        newName: 'cellBuilder'

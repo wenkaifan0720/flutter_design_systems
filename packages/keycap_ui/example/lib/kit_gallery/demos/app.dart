@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 import '../kit.dart';
@@ -18,7 +17,7 @@ class _Frame extends StatelessWidget {
     final t = context.keycapTheme.textTheme;
     return KitSection(
       title: 'Host and page change',
-      note: 'KeycapHost once over the navigator; KeycapScreen per page.',
+      note: 'KeycapApp once over the navigator; KeycapScreen per page.',
       children: [
         Text(
           'A pushed page comes in a short way from the reading end and '
@@ -29,10 +28,10 @@ class _Frame extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: KeycapButton(
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
+              KeycapPageRoute<void>(
                 builder: (context) => KeycapScreen(
                   topBar: KeycapAppBar(
-                    title: 'Pushed',
+                    title: Text('Pushed'),
                     onBack: () => Navigator.of(context).pop(),
                   ),
                   body: KeycapCard(

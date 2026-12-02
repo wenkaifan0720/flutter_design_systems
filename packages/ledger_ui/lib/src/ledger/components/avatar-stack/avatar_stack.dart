@@ -3,6 +3,9 @@ import 'package:flutter/widgets.dart';
 
 import '../../format.dart';
 import '../../theme.dart';
+import '../../style.dart';
+import '../../parts/face.dart';
+import '../../parts/styled.dart';
 
 /// Several people as one line of marks: ink discs bearing their initials in
 /// the italic serif, side by side a little apart as signatures stand on a
@@ -22,6 +25,7 @@ class LedgerAvatarStack extends StatelessWidget {
     this.total,
     this.size = 32,
     this.semanticLabel,
+    this.style,
     super.key,
   }) : assert(max > 0, 'a stack shows at least one');
 
@@ -40,6 +44,13 @@ class LedgerAvatarStack extends StatelessWidget {
   /// Its name for a screen reader; null lists the first names.
   final String? semanticLabel;
 
+  /// Its look, over `components.avatar`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -49,6 +60,9 @@ class LedgerAvatarStack extends StatelessWidget {
       ..add(IntProperty('total', total, defaultValue: null))
       ..add(DoubleProperty('size', size))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -58,6 +72,13 @@ class LedgerAvatarStack extends StatelessWidget {
     final shown = names.take(max).toList();
     final more = all - shown.length;
     final gap = size * _gap;
+    final so = LedgerStyleOf([style, t.components.avatar], const {});
+    final face = so.dress(
+      LedgerFaceStyle(
+        ink: t.onAvatar,
+        ground: BoxDecoration(shape: BoxShape.circle, color: t.avatar),
+      ),
+    );
     return Semantics(
       label: semanticLabel ?? _spoken(shown, more),
       excludeSemantics: true,
@@ -67,19 +88,16 @@ class LedgerAvatarStack extends StatelessWidget {
         children: [
           for (final name in shown)
             Container(
-              width: size,
-              height: size,
+              constraints: so.sized(BoxConstraints.tight(Size.square(size))),
+              padding: so.padding(Directionality.of(context)),
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: t.avatar,
-              ),
+              decoration: face.ground,
               child: Text(
                 LedgerFormat.initials(name),
                 maxLines: 1,
                 softWrap: false,
                 textScaler: TextScaler.noScaling,
-                style: t.initials.sized(size * _initials).colored(t.onAvatar),
+                style: so.words(t.initials.sized(size * _initials), face.ink),
               ),
             ),
           if (more > 0)

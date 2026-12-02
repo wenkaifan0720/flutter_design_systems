@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../internal/rail_action.dart';
+import '../helpers/rail_action.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'host.dart';
@@ -44,7 +44,7 @@ enum MinimalPresentation {
 /// English.
 ///
 /// ```dart
-/// MinimalPreview(light: MinimalThemeData.preset('standard', Brightness.light), dark: MinimalThemeData.preset('standard', Brightness.dark), tabs: tabs, child: const TodayPage())
+/// MinimalPreview(light: MinimalThemeData.standard(Brightness.light), dark: MinimalThemeData.standard(Brightness.dark), tabs: tabs, child: const TodayPage())
 /// ```
 class MinimalPreview extends StatelessWidget {
   /// A preview of the page [child].

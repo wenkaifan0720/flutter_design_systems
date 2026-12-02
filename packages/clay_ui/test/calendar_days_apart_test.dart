@@ -2,7 +2,6 @@
 // day's figures keep inside its ball, as far from the next day's as
 // Material's calendar keeps them.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

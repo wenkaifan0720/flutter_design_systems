@@ -54,21 +54,26 @@ class _Part {
 final _parts = <String, _Part>{
   'filled button': _Part(
     RawCorner.small,
-    (s) => ComicButton.filled('Go', onPressed: () {}, style: s),
+    (s) =>
+        ComicButton.filled(onPressed: () {}, style: s, child: const Text('Go')),
   ),
   'button': _Part(
     RawCorner.small,
-    (s) => ComicButton('Go', onPressed: () {}, style: s),
+    (s) => ComicButton(onPressed: () {}, style: s, child: const Text('Go')),
   ),
   'text button': _Part(
     RawCorner.small,
-    (s) => ComicButton.text('Later', onPressed: () {}, style: s),
+    (s) => ComicButton.text(
+      onPressed: () {},
+      style: s,
+      child: const Text('Later'),
+    ),
     quiet: true,
   ),
   'icon button': _Part(
     RawCorner.small,
     (s) => ComicIconButton(
-      ComicGlyphs.search,
+      const Icon(ComicGlyphs.search),
       semanticLabel: 'Search',
       onPressed: () {},
       style: s,
@@ -103,7 +108,7 @@ final _parts = <String, _Part>{
   ),
   'chip': _Part(
     RawCorner.extraSmall,
-    (s) => ComicChip('Paper', onPressed: () {}, style: s),
+    (s) => ComicChip(const Text('Paper'), onPressed: () {}, style: s),
   ),
   'slider': _Part(
     RawCorner.extraSmall,
@@ -125,7 +130,7 @@ final _parts = <String, _Part>{
   'card': _Part(
     RawCorner.medium,
     (s) => ComicCard(
-      title: 'Issue',
+      title: const Text('Issue'),
       style: s,
       children: const [SizedBox(height: 40)],
     ),
@@ -133,7 +138,7 @@ final _parts = <String, _Part>{
   'dialog': _Part(
     RawCorner.large,
     (s) => ComicDialog(
-      title: 'Issue',
+      title: const Text('Issue'),
       content: const [SizedBox(height: 40)],
       style: s,
     ),
@@ -149,7 +154,7 @@ final _parts = <String, _Part>{
   'sheet': _Part(
     RawCorner.large,
     (s) => ComicSheet(
-      title: 'Filters',
+      title: const Text('Filters'),
       style: s,
       child: const Text('Only unread'),
     ),
@@ -162,7 +167,10 @@ final _parts = <String, _Part>{
       style: s,
     ),
   ),
-  'snack bar': _Part(RawCorner.medium, (s) => ComicSnackBar('Saved', style: s)),
+  'snack bar': _Part(
+    RawCorner.medium,
+    (s) => ComicSnackBar(const Text('Saved'), style: s),
+  ),
   'tooltip': _Part(
     RawCorner.medium,
     (s) => ComicTooltipFace(message: 'Save this issue', style: s),
@@ -210,7 +218,7 @@ final _parts = <String, _Part>{
   ),
   'link': _Part(
     RawCorner.small,
-    (s) => ComicLink('Read the issue', onPressed: () {}, style: s),
+    (s) => ComicLink(const Text('Read the issue'), onPressed: () {}, style: s),
     quiet: true,
   ),
   // The range slider takes its style from the theme's slider style.
@@ -218,7 +226,11 @@ final _parts = <String, _Part>{
     RawCorner.extraSmall,
     (s) => Builder(
       builder: (context) => ComicTheme(
-        data: ComicTheme.of(context).copyWith(sliderTheme: s),
+        data: ComicTheme.of(context).copyWith(
+          components: ComicComponentThemes(
+            sliderStyle: s ?? const ComicStyle(),
+          ),
+        ),
         child: ComicRangeSlider(
           label: 'Price',
           values: const RawRangeValues(.2, .7),
@@ -229,7 +241,7 @@ final _parts = <String, _Part>{
   ),
   'caption': _Part(
     RawCorner.small,
-    (s) => ComicCaption('Meanwhile, by the lake', style: s),
+    (s) => ComicCaption(const Text('Meanwhile, by the lake'), style: s),
   ),
 };
 
@@ -410,45 +422,30 @@ void main() {
   });
 
   testWidgets(
-    'a full or extra large corner stands at large, and debug says so once',
+    'a full or extra large corner is drawn as given, with nothing said',
     (tester) async {
       final said = <String>[];
       final print = debugPrint;
       debugPrint = (message, {wrapWidth}) => said.add(message ?? '');
       final part = _parts['card']!;
-      final Uint8List large;
-      final asked = <RawCorner, Uint8List>{};
+      final Uint8List large, full;
       try {
         large = await _drawn(
           tester,
           TextDirection.ltr,
           part.build(_corners(_topStart)),
         );
-        for (final step in const [RawCorner.full, RawCorner.extraLarge]) {
-          asked[step] = await _drawn(
-            tester,
-            TextDirection.ltr,
-            part.build(_corners(RawCorners.only(topStart: step))),
-          );
-        }
+        full = await _drawn(
+          tester,
+          TextDirection.ltr,
+          part.build(_corners(const RawCorners.only(topStart: RawCorner.full))),
+        );
       } finally {
         // Flutter checks its debug hooks are back before a test ends.
         debugPrint = print;
       }
-      for (final MapEntry(key: step, value: drawn) in asked.entries) {
-        expect(_differ(drawn, large), 0, reason: '$step');
-      }
-      for (final step in const ['full', 'extraLarge']) {
-        expect(
-          said
-              .where(
-                (line) => line.startsWith('Comic holds corner $step to large'),
-              )
-              .length,
-          1,
-          reason: said.join('\n'),
-        );
-      }
+      expect(_differ(full, large), greaterThan(0));
+      expect(said.where((line) => line.startsWith('Comic holds')), isEmpty);
     },
   );
 

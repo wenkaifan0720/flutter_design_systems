@@ -24,7 +24,11 @@ class RawMenuPainters {
     this.dividerBuilder,
     this.onKeyNavigation,
     this.highlightFollowsPointer = true,
+    this.mouseCursor,
   });
+
+  /// The cursor over a row; null: [RawButton]'s.
+  final MouseCursor? mouseCursor;
 
   /// Paints a row.
   final RawMenuItemBuilder itemBuilder;
@@ -83,7 +87,11 @@ class RawMenuRow extends StatefulWidget {
     this.expanded,
     this.highlightFollowsPointer = true,
     this.onPointerOver,
+    this.mouseCursor,
   });
+
+  /// The cursor over it; null: [RawButton]'s.
+  final MouseCursor? mouseCursor;
 
   /// The row's focus; null: its own.
   final FocusNode? focusNode;
@@ -157,6 +165,7 @@ class _RawMenuRowState extends State<RawMenuRow> {
     Widget row = RawButton(
       focusNode: node,
       onPressed: widget.onPressed,
+      mouseCursor: widget.mouseCursor,
       checked: widget.checked,
       selected: widget.selected,
       expanded: widget.expanded,
@@ -328,6 +337,7 @@ class _RawMenuItemsState extends State<RawMenuItems> {
           RawMenuRow(
             focusNode: _nodes[i],
             highlightFollowsPointer: painters.highlightFollowsPointer,
+            mouseCursor: painters.mouseCursor,
             onPressed: e.enabled
                 ? () {
                     widget.root.close();

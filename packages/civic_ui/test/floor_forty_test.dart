@@ -5,7 +5,6 @@
 // reaching into the room between (ui_core's RawChipGroup): in a Wrap each
 // target's slack stood between the runs as well.
 import 'package:civic_ui/civic_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -39,11 +38,6 @@ void main() {
     expect(CivicThemeData.light().tapTargets, RawTapTargets.fallback);
     expect(CivicThemeData.dark().tapTargets, RawTapTargets.fallback);
     expect(RawTapTargets.fallback.touch, const Size.square(40));
-    expect(CivicThemeData.floorsHold(RawTapTargets.fallback), isTrue);
-    expect(
-      CivicThemeData.floorsHold(const RawTapTargets(touch: Size.square(39))),
-      isFalse,
-    );
   });
 
   testWidgets('under a finger the targets stand on 40', (tester) async {

@@ -3,6 +3,9 @@ library;
 
 import 'package:ui_core/ui_core.dart';
 
+import 'component_themes.dart';
+import 'parts/style_guard.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -12,9 +15,10 @@ import 'package:flutter/widgets.dart';
 import 'layout.dart';
 import 'localizations.dart';
 import 'press.dart';
-import 'print.dart' show ComicScreenGrid;
+import 'ink.dart' show ComicDots, ComicScreen;
 import 'theme.dart';
 import 'knobs.dart' show ComicSpace;
+import 'parts/corners.dart';
 
 /// One named series; a missing value breaks the line.
 @immutable
@@ -87,6 +91,7 @@ class ComicChart extends StatefulWidget {
   /// Creates an inked plot; labels and legend stand outside the plot height.
   const ComicChart({
     super.key,
+    this.style,
     required this.semanticLabel,
     required this.series,
     this.labels = const [],
@@ -98,6 +103,13 @@ class ComicChart extends StatefulWidget {
     this.loading = false,
     this.empty,
   });
+
+  /// This chart's style, over [ComicComponentThemes.chartStyle]: fill, side or edge and shape (the reading's panel), foreground and textStyle (the axis words).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
+  final ComicStyle? style;
 
   /// The chart's accessible name.
   final String semanticLabel;
@@ -139,6 +151,7 @@ class ComicChart extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(IterableProperty<ComicChartSeries>('series', series))
       ..add(IterableProperty<String>('labels', labels, defaultValue: const []))
@@ -183,6 +196,7 @@ class ComicLineChart extends StatelessWidget {
   /// Creates a [ComicLineChart].
   const ComicLineChart({
     super.key,
+    this.style,
     required this.semanticLabel,
     required this.series,
     this.labels = const [],
@@ -193,6 +207,13 @@ class ComicLineChart extends StatelessWidget {
     this.loading = false,
     this.empty,
   });
+
+  /// This line chart's style, over [ComicComponentThemes.chartStyle]: handed to its [ComicChart], which reads it over its part theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
+  final ComicStyle? style;
 
   /// See [ComicChart.semanticLabel].
   final String semanticLabel;
@@ -223,6 +244,7 @@ class ComicLineChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ComicChart(
+    style: style,
     semanticLabel: semanticLabel,
     series: series,
     labels: labels,
@@ -238,6 +260,7 @@ class ComicLineChart extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(IterableProperty<ComicChartSeries>('series', series))
       ..add(IterableProperty<String>('labels', labels, defaultValue: const []))
@@ -357,6 +380,10 @@ class _ComicChartState extends State<ComicChart> {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([
+      widget.style,
+      t.components.chartStyle,
+    ], const {});
     final c = t.colors;
     final words = ComicLocalizations.of(context);
     final values = [
@@ -396,7 +423,7 @@ class _ComicChartState extends State<ComicChart> {
                   '${s.label}: ${[for (final v in s.values)
                     if (v != null) fmt(v)].join(', ')}',
               ].join('; '));
-    final axis = t.type.small;
+    final axis = comicWordsStyle(t.type.small, look);
     final ticks = guides;
     double measure(String text) {
       final painter = TextPainter(
@@ -485,6 +512,7 @@ class _ComicChartState extends State<ComicChart> {
                   child: CustomPaint(
                     painter: _ChartInk(
                       dpr: MediaQuery.devicePixelRatioOf(context),
+                      screen: ComicTheme.of(context).screen,
                       widget.series,
                       widget._bars,
                       widget.band,
@@ -513,7 +541,9 @@ class _ComicChartState extends State<ComicChart> {
                 Positioned.fill(
                   child: Center(
                     child: Padding(
-                      padding: const EdgeInsets.all(ComicSpace.gap),
+                      padding:
+                          look.padding(Directionality.of(context)) ??
+                          const EdgeInsets.all(ComicSpace.gap),
                       child: Text(
                         widget.empty ?? words.noData,
                         textAlign: TextAlign.center,
@@ -531,10 +561,21 @@ class _ComicChartState extends State<ComicChart> {
                     alignment: AlignmentDirectional.topStart,
                     child: DecoratedBox(
                       decoration: ShapeDecoration(
-                        color: c.card,
-                        shape: t.shapes.medium.copyWith(
-                          side: BorderSide(color: c.nightLine, width: t.rim(2)),
-                        ),
+                        color: look.fill ?? c.card,
+                        shape:
+                            (comicShapeOr(
+                              look,
+                              t.shapes.medium,
+                              t,
+                              RawCorner.medium,
+                            )).copyWith(
+                              side:
+                                  look.side ??
+                                  BorderSide(
+                                    color: look.edge ?? c.nightLine,
+                                    width: t.rim(2),
+                                  ),
+                            ),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
@@ -584,46 +625,49 @@ class _ComicChartState extends State<ComicChart> {
     // A chart is a stop in the tab order (the arrows read its points), so it pops as every stop does, the whole chart
     // at the control step. Its words are its one node's, ui_core's chart's (its label, its summary, a step
     // per point): the labels and the key under the plot are not read again.
-    return ComicHighlight(
-      states: _focused ? const {WidgetState.focused} : const <WidgetState>{},
-      shape: t.shapes.small,
-      wash: false,
-      // In a box of fixed height the plot gives up what its labels and key need; unbounded, it keeps its own height.
-      child: LayoutBuilder(
-        builder: (context, room) => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (room.maxHeight.isFinite) Flexible(child: plot) else plot,
-            if (labelled)
-              ExcludeSemantics(
-                child: Padding(
-                  padding: EdgeInsetsDirectional.only(start: start, end: end),
-                  child: _XLabels(
-                    labels: widget.labels,
-                    bars: widget._bars,
-                    count: math.max(_count, widget.labels.length),
-                    style: xStyle,
+    return comicSized(
+      look,
+      ComicHighlight(
+        states: _focused ? const {WidgetState.focused} : const <WidgetState>{},
+        shape: t.shapes.small,
+        wash: false,
+        // In a box of fixed height the plot gives up what its labels and key need; unbounded, it keeps its own height.
+        child: LayoutBuilder(
+          builder: (context, room) => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (room.maxHeight.isFinite) Flexible(child: plot) else plot,
+              if (labelled)
+                ExcludeSemantics(
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.only(start: start, end: end),
+                    child: _XLabels(
+                      labels: widget.labels,
+                      bars: widget._bars,
+                      count: math.max(_count, widget.labels.length),
+                      style: xStyle,
+                    ),
                   ),
                 ),
-              ),
-            if (!widget.loading && !nothing) ...[
-              const SizedBox(height: ComicSpace.close),
-              ExcludeSemantics(
-                child: Wrap(
-                  spacing: ComicSpace.near,
-                  runSpacing: ComicSpace.close,
-                  children: [
-                    for (final (i, s) in widget.series.indexed)
-                      entry(c.series[i % c.series.length], s.label),
-                    // The band keys its own fill, as a series keys its ink.
-                    if (widget.band?.label != null)
-                      entry(c.currentUserTint, widget.band!.label!),
-                  ],
+              if (!widget.loading && !nothing) ...[
+                const SizedBox(height: ComicSpace.close),
+                ExcludeSemantics(
+                  child: Wrap(
+                    spacing: ComicSpace.near,
+                    runSpacing: ComicSpace.close,
+                    children: [
+                      for (final (i, s) in widget.series.indexed)
+                        entry(c.series[i % c.series.length], s.label),
+                      // The band keys its own fill, as a series keys its ink.
+                      if (widget.band?.label != null)
+                        entry(c.currentUserTint, widget.band!.label!),
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -771,10 +815,14 @@ class _ChartInk extends CustomPainter {
     this.loading = false,
     this.textScaler = TextScaler.noScaling,
     this.dpr = 1,
+    this.screen = const ComicDots(),
   });
 
   /// The device's pixels per logical pixel: an area's dots land on whole ones.
   final double dpr;
+
+  /// The screen an area is printed in.
+  final ComicScreen screen;
   final List<ComicChartSeries> series;
   final bool bars, area, loading;
   final ComicChartBand? band;
@@ -889,15 +937,16 @@ class _ChartInk extends CustomPainter {
     );
     for (final (si, s) in series.indexed) {
       final color = colors.series[si % colors.series.length];
-      // A series too light to hold 3:1 against the page or a panel (the
-      // yellow on cream) is inked: its line drawn over an ink outline, its
-      // points rimmed, so it keeps its hue and the legend's swatch.
+      // A series that reads better against the ink than on the page or a
+      // panel, either one (the yellow on cream), is inked: its line drawn over
+      // an ink outline, its points rimmed, so it keeps its hue and the
+      // legend's swatch.
       final faint =
-          math.min(
+          math.max(
             RawPalette.contrastRatio(color, colors.background),
             RawPalette.contrastRatio(color, colors.card),
           ) <
-          3;
+          RawPalette.contrastRatio(color, colors.text);
       final paint = Paint()
         ..color = color
         ..strokeWidth = 2.5
@@ -958,7 +1007,7 @@ class _ChartInk extends CustomPainter {
             under
               ..lineTo(run.last.dx, y(0))
               ..close();
-            _screen(canvas, under, color, _areaRadius, dpr);
+            _screen(canvas, under, color, _areaRadius, dpr, screen);
           }
         }
         if (faint) {
@@ -1004,6 +1053,7 @@ class _ChartInk extends CustomPainter {
   @override
   bool shouldRepaint(_ChartInk old) =>
       old.dpr != dpr ||
+      old.screen != screen ||
       !listEquals(old.series, series) ||
       old.bars != bars ||
       old.area != area ||
@@ -1032,6 +1082,7 @@ class ComicSparkline extends StatelessWidget {
   /// Creates a sparkline.
   const ComicSparkline({
     super.key,
+    this.style,
     required this.semanticLabel,
     required this.values,
     this.width = 96,
@@ -1039,6 +1090,11 @@ class ComicSparkline extends StatelessWidget {
     this.area = true,
     this.valueFormat,
   });
+
+  /// This sparkline's style, over [ComicComponentThemes.chartStyle]: foreground (the line), side or edge (the baseline).
+  ///
+  /// Reads only `foreground`, `edge` and `side`.
+  final ComicStyle? style;
 
   /// Its accessible name.
   final String semanticLabel;
@@ -1062,6 +1118,7 @@ class ComicSparkline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.chartStyle], const {});
     final digits = RawWidgetsLocalizations.of(context);
     final valueFormat =
         this.valueFormat ?? const RawChartValueFormat(fractionDigits: 0);
@@ -1094,6 +1151,9 @@ class ComicSparkline extends StatelessWidget {
             Directionality.of(context),
             area,
             MediaQuery.devicePixelRatioOf(context),
+            t.screen,
+            look.foreground,
+            look.edge ?? look.side?.color,
           ),
         ),
       ),
@@ -1104,6 +1164,7 @@ class ComicSparkline extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(IterableProperty<double?>('values', values))
       ..add(DoubleProperty('width', width, defaultValue: 96))
@@ -1133,10 +1194,22 @@ class _SparkInk extends CustomPainter {
     this.direction,
     this.area, [
     this.dpr = 1,
+    this.screen = const ComicDots(),
+    this.lineInk,
+    this.rule,
   ]);
+
+  /// The line's ink, over the first series ink.
+  final Color? lineInk;
+
+  /// The baseline's ink, over the divider.
+  final Color? rule;
 
   /// The device's pixels per logical pixel: the area's dots land on whole ones.
   final double dpr;
+
+  /// The screen the area is printed in.
+  final ComicScreen screen;
   final List<double?> values;
   final ComicColors colors;
   final TextDirection direction;
@@ -1155,7 +1228,7 @@ class _SparkInk extends CustomPainter {
         Offset(box.left, box.center.dy),
         Offset(box.right, box.center.dy),
         Paint()
-          ..color = colors.divider
+          ..color = rule ?? colors.divider
           ..strokeWidth = 1.5,
       );
       return;
@@ -1171,7 +1244,7 @@ class _SparkInk extends CustomPainter {
       );
     }
 
-    final color = colors.series.first;
+    final color = lineInk ?? colors.series.first;
     final line = Path();
     final runs = <List<Offset>>[];
     var connected = false;
@@ -1202,7 +1275,7 @@ class _SparkInk extends CustomPainter {
         under
           ..lineTo(run.last.dx, box.bottom)
           ..close();
-        _screen(canvas, under, color, _sparkRadius, dpr);
+        _screen(canvas, under, color, _sparkRadius, dpr, screen);
       }
     }
     // The line is inked, as every line on the page: a series colour alone
@@ -1231,22 +1304,30 @@ class _SparkInk extends CustomPainter {
   @override
   bool shouldRepaint(_SparkInk old) =>
       old.dpr != dpr ||
+      old.screen != screen ||
       !listEquals(old.values, values) ||
       old.colors != colors ||
       old.direction != direction ||
-      old.area != area;
+      old.area != area ||
+      old.lineInk != lineInk ||
+      old.rule != rule;
 }
 
 // A sparkline uses larger dots to keep its filled area visible at small sizes.
 const double _areaPitch = 5, _areaRadius = 1.05, _sparkRadius = 1.4;
 
-void _screen(Canvas canvas, Path area, Color ink, double radius, double dpr) {
-  canvas.save();
-  canvas.clipPath(area);
-  ComicScreenGrid(
-    _areaPitch,
-    radius,
-    dpr,
-  ).paint(canvas, area.getBounds(), ink.withValues(alpha: 1));
-  canvas.restore();
-}
+void _screen(
+  Canvas canvas,
+  Path area,
+  Color ink,
+  double radius,
+  double dpr,
+  ComicScreen screen,
+) => screen.paintPath(
+  canvas,
+  area,
+  ink.withValues(alpha: 1),
+  dpr: dpr,
+  pitch: _areaPitch,
+  radius: radius,
+);

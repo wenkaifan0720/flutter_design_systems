@@ -2,10 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 /// Minimal's standard preset by day.
-final MinimalThemeData lightTheme = MinimalThemeData.preset(
-  'standard',
-  Brightness.light,
-);
+final MinimalThemeData lightTheme = MinimalThemeData.standard(Brightness.light);
 
 /// [child] 390 px wide at the top of a page, under a MinimalHost in [theme]
 /// (the standard preset when null) that stands above the Navigator, as an
@@ -17,7 +14,7 @@ Widget columnHost(
 }) => MaterialApp(
   builder: (context, navigator) => MinimalHost(
     light: theme ?? lightTheme,
-    dark: MinimalThemeData.preset('standard', Brightness.dark),
+    dark: MinimalThemeData.standard(Brightness.dark),
     brightness: Brightness.light,
     child: MediaQuery(
       data: MediaQuery.of(context)

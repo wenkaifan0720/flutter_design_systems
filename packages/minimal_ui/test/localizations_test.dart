@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
+import 'support/palettes.dart';
+
 class _German extends DefaultRawWidgetsLocalizations {
   const _German();
 
@@ -72,7 +74,7 @@ class _AnyCupertino extends LocalizationsDelegate<CupertinoLocalizations> {
   bool shouldReload(_AnyCupertino old) => false;
 }
 
-final MinimalThemeData _look = MinimalThemeData.preset(
+final MinimalThemeData _look = minimalPaletteTheme(
   'standard',
   Brightness.light,
 );
@@ -152,43 +154,65 @@ void main() {
 
   testWidgets('a caller\'s words win over the localized ones', (tester) async {
     await tester.pumpWidget(
-      _app(const MinimalLoadingState(message: 'Loading habits'), german: true),
+      _app(
+        const MinimalLoadingState(message: Text('Loading habits')),
+        german: true,
+      ),
     );
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Loading habits'), findsOneWidget);
   });
 
-  test('the formatters print English unless given words', () {
+  testWidgets('the formatters print the words in force at their context', (
+    tester,
+  ) async {
     final day = DateTime(2026, 3, 28, 7, 12);
-    expect(MinimalFormat.date(day), '28 Mar 2026');
-    expect(MinimalFormat.dayMonth(day), '28 Mar');
-    expect(MinimalFormat.weekday(day), 'Sat');
-    expect(MinimalFormat.weekday(day, short: false), 'Saturday');
-    expect(MinimalFormat.stamp(day), '28 Mar 07:12');
-    expect(MinimalFormat.relative(day, now: day), 'Today');
+    var context = await _contextIn(tester);
+    expect(MinimalFormat.date(context, day), '28 Mar 2026');
+    expect(MinimalFormat.dayMonth(context, day), '28 Mar');
+    expect(MinimalFormat.weekday(context, day), 'Sat');
+    expect(MinimalFormat.weekday(context, day, short: false), 'Saturday');
+    expect(MinimalFormat.stamp(context, day), '28 Mar 07:12');
+    expect(MinimalFormat.relative(context, day, now: day), 'Today');
     expect(
-      MinimalFormat.relative(day, now: day.add(const Duration(days: 3))),
+      MinimalFormat.relative(
+        context,
+        day,
+        now: day.add(const Duration(days: 3)),
+      ),
       '3 days ago',
     );
     expect(
-      MinimalFormat.relative(day, now: day.add(const Duration(days: 10))),
+      MinimalFormat.relative(
+        context,
+        day,
+        now: day.add(const Duration(days: 10)),
+      ),
       '28 Mar',
     );
     const german = MinimalLocalizationsEn(_German());
-    expect(MinimalFormat.relative(day, now: day, words: german), 'Heute');
+    context = await _contextIn(
+      tester,
+      locale: const Locale('de'),
+      words: german,
+    );
+    expect(MinimalFormat.relative(context, day, now: day), 'Heute');
     expect(german.firstDayOfWeek, DateTime.monday);
     expect(german.monthYear(day), 'März 2026');
   });
 
-  test('a short weekday cuts a Latin name to three letters, never another '
-      'script\'s', () {
+  testWidgets('a short weekday cuts a Latin name to three letters, never '
+      'another script\'s', (tester) async {
     final friday = DateTime(2026, 8, 28);
-    expect(MinimalFormat.weekday(friday), 'Fri');
-    expect(MinimalFormat.weekday(friday, words: const _Arabic()), 'الجمعة');
-    expect(
-      MinimalFormat.weekday(friday, short: false, words: const _Arabic()),
-      'الجمعة',
+    var context = await _contextIn(tester);
+    expect(MinimalFormat.weekday(context, friday), 'Fri');
+    context = await _contextIn(
+      tester,
+      locale: const Locale('ar'),
+      words: const _Arabic(),
     );
+    expect(MinimalFormat.weekday(context, friday), 'الجمعة');
+    expect(MinimalFormat.weekday(context, friday, short: false), 'الجمعة');
   });
 
   test('English says every word', () {
@@ -227,4 +251,31 @@ class _Arabic extends MinimalLocalizationsEn {
     'السبت',
     'الأحد',
   ];
+}
+
+/// A context in [locale] with ui_core's words, and [words] as Minimal's own
+/// when given.
+Future<BuildContext> _contextIn(
+  WidgetTester tester, {
+  Locale locale = const Locale('en'),
+  MinimalLocalizations? words,
+}) async {
+  late BuildContext at;
+  await tester.pumpWidget(
+    Localizations(
+      locale: locale,
+      delegates: [
+        RawWidgetsLocalizations.delegate,
+        if (words != null) MinimalLocalizations.delegateOf(words),
+        DefaultWidgetsLocalizations.delegate,
+      ],
+      child: Builder(
+        builder: (context) {
+          at = context;
+          return const SizedBox();
+        },
+      ),
+    ),
+  );
+  return at;
 }

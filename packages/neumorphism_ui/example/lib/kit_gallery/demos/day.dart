@@ -1,7 +1,6 @@
 /// Time as things to touch: a day as a pressed tray of raised tiles, a month in a well, a bank of round push buttons.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import '../kit.dart';
@@ -61,26 +60,26 @@ Widget kitSpecimenMonth() => const NeumorphicMonth(
 Widget kitSpecimenPushBank() => NeumorphicPushGroup(
   items: [
     NeumorphicPush(
-      icon: NeumorphicGlyphs.sunrise,
+      icon: const Icon(NeumorphicGlyphs.sunrise),
       label: 'Open',
       note: 'Ran 06:45',
       onPressed: () {},
     ),
     NeumorphicPush(
-      icon: NeumorphicGlyphs.logOut,
+      icon: const Icon(NeumorphicGlyphs.logOut),
       label: 'Away',
       note: 'Off 16:05',
       onPressed: () {},
     ),
     NeumorphicPush(
-      icon: NeumorphicGlyphs.users,
+      icon: const Icon(NeumorphicGlyphs.users),
       label: 'Busy',
       note: 'Since 19:45',
       selected: true,
       onPressed: () {},
     ),
     NeumorphicPush(
-      icon: NeumorphicGlyphs.moonStar,
+      icon: const Icon(NeumorphicGlyphs.moonStar),
       label: 'Closed',
       note: 'At 22:30',
       onPressed: () {},
@@ -89,7 +88,7 @@ Widget kitSpecimenPushBank() => NeumorphicPushGroup(
 );
 
 Widget kitSpecimenNote() => const NeumorphicNote(
-  icon: NeumorphicGlyphs.zap,
+  icon: Icon(NeumorphicGlyphs.zap),
   overline: 'Next, in 55 min',
   title: 'A short note about the page.',
   subtitle: 'A line under it',

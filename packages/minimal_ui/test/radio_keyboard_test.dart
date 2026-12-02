@@ -61,7 +61,7 @@ class _Harness {
                             for (final v in const ['A', 'B', 'C'])
                               MinimalRadioOption<String>(
                                 value: v,
-                                label: v,
+                                label: Text(v),
                                 enabled: !disabled.contains(v),
                               ),
                           ],
@@ -233,7 +233,7 @@ void main() {
                       for (final v in const ['A', 'B', 'C', 'D'])
                         MinimalRadioOption<String>(
                           value: v,
-                          label: v,
+                          label: Text(v),
                           enabled: v != 'B',
                         ),
                     ],
@@ -294,20 +294,30 @@ void main() {
               semanticLabel: 'Box off',
               onChanged: null,
             ),
-            MinimalSwitch(value: true, label: 'Switch', onChanged: (_) {}),
-            const MinimalSwitch(value: false, label: 'Switch off'),
+            MinimalSwitch(
+              value: true,
+              label: const Text('Switch'),
+              onChanged: (_) {},
+            ),
+            const MinimalSwitch(value: false, label: Text('Switch off')),
             MinimalRadio(
               selected: true,
               semanticLabel: 'Radio',
               onPressed: () {},
             ),
-            MinimalChoiceRow(title: 'Row', selected: false, onPressed: () {}),
+            MinimalSelectionGroup<String>(
+              value: null,
+              onChanged: (_) {},
+              children: const [
+                MinimalChoiceRow(value: 'row', title: Text('Row')),
+              ],
+            ),
             MinimalStatusIcon(
               MinimalTaskStatus.done,
               semanticLabel: 'Status',
               onPressed: () {},
             ),
-            MinimalButton('Save', onPressed: () {}),
+            MinimalButton(onPressed: () {}, child: const Text('Save')),
           ],
         ),
       ),
@@ -362,16 +372,16 @@ void main() {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Focus(focusNode: before, child: const Text('Before')),
-                    MinimalSelectionGroup(
+                    MinimalSelectionGroup<String>(
                       key: _group,
+                      value: chosen,
+                      onChanged: (v) => setState(() => chosen = v),
                       children: [
                         for (final v in const ['A', 'B', 'C', 'D'])
                           MinimalChoiceRow(
-                            title: v,
-                            selected: v == chosen,
-                            onPressed: v == 'B'
-                                ? null
-                                : () => setState(() => chosen = v),
+                            value: v,
+                            title: Text(v),
+                            enabled: v != 'B',
                           ),
                       ],
                     ),
@@ -462,16 +472,16 @@ void main() {
         _app(
           textDirection,
           StatefulBuilder(
-            builder: (context, setState) => MinimalSelectionGroup(
+            builder: (context, setState) => MinimalSelectionGroup<String>(
+              value: chosen,
+              onChanged: (v) => setState(() => chosen = v),
               children: [
                 for (final v in rows)
                   MinimalChoiceRow(
-                    title: v,
-                    subtitle: v == 'C' ? 'Every weekday' : null,
-                    selected: v == chosen,
-                    onPressed: v == 'B'
-                        ? null
-                        : () => setState(() => chosen = v),
+                    value: v,
+                    title: Text(v),
+                    subtitle: v == 'C' ? const Text('Every weekday') : null,
+                    enabled: v != 'B',
                   ),
               ],
             ),
@@ -483,7 +493,7 @@ void main() {
         'A',
         'C',
         'D',
-      ], rows.indexOf);
+      ], (v) => v);
     });
   }
 
@@ -513,7 +523,7 @@ void main() {
                   key: _group,
                   groupValue: chosen,
                   onChanged: (v) => setState(() => chosen = v),
-                  child: RadioGroupKeyboardFix<String>(
+                  child: RawRadioGroupTraversal<String>(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [

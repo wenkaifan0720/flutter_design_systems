@@ -3,15 +3,17 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
 
 import '../component_themes.dart';
-import '../internal/kit_paint.dart';
-import '../internal/styled.dart';
-import '../internal/text_entry.dart';
+import '../glyphs.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/styled.dart';
+import '../helpers/text_entry.dart';
 import '../localizations.dart';
 import '../shapes.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'button.dart';
 import 'icon_button.dart';
@@ -34,7 +36,7 @@ import 'tag.dart';
 /// or side, shape, padding and textStyle.
 ///
 /// ```dart
-/// MinimalBanner(tone: MinimalTone.warning, title: 'Your trial ends Friday', message: 'Add a card to keep your projects.', actions: [MinimalButton('Add card', size: MinimalButtonSize.small, onPressed: billing)])
+/// MinimalBanner(tone: MinimalTone.warning, title: Text('Your trial ends Friday'), message: Text('Add a card to keep your projects.'), actions: [MinimalButton(size: MinimalButtonSize.small, onPressed: billing, child: Text('Add card'))])
 /// ```
 class MinimalBanner extends StatelessWidget {
   /// A banner saying [title].
@@ -50,17 +52,17 @@ class MinimalBanner extends StatelessWidget {
   });
 
   /// What it says.
-  final String title;
+  final Widget title;
 
   /// A line under the title.
-  final String? message;
+  final Widget? message;
 
   /// What kind of notice: neutral information, accent news, success,
   /// warn or danger.
   final MinimalTone tone;
 
   /// The glyph at its start; null takes the tone's own.
-  final IconData? icon;
+  final Widget? icon;
 
   /// At most two small buttons under the words.
   final List<Widget> actions;
@@ -69,20 +71,24 @@ class MinimalBanner extends StatelessWidget {
   final VoidCallback? onDismissed;
 
   /// This banner's style, over `components.banner`.
+  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
   final MinimalStyle? style;
 
-  static IconData _glyph(MinimalTone tone) => switch (tone) {
-    MinimalTone.neutral => LucideIcons.info,
-    MinimalTone.primary => LucideIcons.sparkles,
-    MinimalTone.success => LucideIcons.circleCheck,
-    MinimalTone.warning => LucideIcons.triangleAlert,
-    MinimalTone.destructive => LucideIcons.circleAlert,
+  // The tone's mark: the theme's status glyph, the accent's own sparkle.
+  static Widget _glyph(MinimalTone tone) => switch (tone) {
+    MinimalTone.neutral => const MinimalGlyph(RawGlyph.info),
+    MinimalTone.primary => const Icon(LucideIcons.sparkles),
+    MinimalTone.success => const MinimalGlyph(RawGlyph.success),
+    MinimalTone.warning => const MinimalGlyph(RawGlyph.warning),
+    MinimalTone.destructive => const MinimalGlyph(RawGlyph.error),
   };
 
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final so = MinimalStyleOf([style, t.components.banner], const {});
+    final so = RawStyleOf([style, t.components.banner], const {});
     final colours = t.tone(tone);
     final shape = so.outline(t, RawCorner.medium);
     final rim = so.rim(t.border, t.hairline);
@@ -108,28 +114,31 @@ class MinimalBanner extends StatelessWidget {
             height: minimalLineHeight(context, titleStyle),
             child: Center(
               widthFactor: 1,
-              child: MinimalIcon(
+              child: minimalGlyph(
                 icon ?? _glyph(tone),
-                size: MinimalIconSize.i16,
+                size: so.iconSize ?? MinimalIconSize.i16,
                 color: tone == MinimalTone.neutral
                     ? t.mutedForeground
                     : colours.foreground,
               ),
             ),
           ),
-          const MinimalGap(MinimalSpacing.s8 + 2),
+          const SizedBox.square(dimension: MinimalSpacing.s8 + 2),
           Expanded(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: titleStyle),
+                minimalWords(title, style: titleStyle),
                 if (message != null) ...[
-                  const MinimalGap(MinimalSpacing.s2),
-                  Text(message, style: t.bodySmall.c(t.mutedForeground)),
+                  const SizedBox.square(dimension: MinimalSpacing.s2),
+                  minimalWords(
+                    message,
+                    style: t.bodySmall.c(t.mutedForeground),
+                  ),
                 ],
                 if (actions.isNotEmpty) ...[
-                  const MinimalGap(MinimalSpacing.s12),
+                  const SizedBox.square(dimension: MinimalSpacing.s12),
                   Wrap(
                     spacing: MinimalSpacing.s8,
                     runSpacing: MinimalSpacing.s8,
@@ -140,9 +149,9 @@ class MinimalBanner extends StatelessWidget {
             ),
           ),
           if (dismiss != null) ...[
-            const MinimalGap(MinimalSpacing.s4),
+            const SizedBox.square(dimension: MinimalSpacing.s4),
             MinimalIconButton(
-              LucideIcons.x,
+              const MinimalGlyph(RawGlyph.close),
               size: MinimalButtonSize.small,
               variant: MinimalIconButtonVariant.ghost,
               style: MinimalStyle(
@@ -163,9 +172,18 @@ class MinimalBanner extends StatelessWidget {
     return Semantics(
       container: true,
       liveRegion: true,
-      child: DecoratedBox(
-        decoration: minimalFrame(shape, fill: so.fill ?? t.card, side: rim),
-        child: MinimalGroundFill(fill: so.fill ?? t.card, child: body),
+      // A style's `minimumSize`, `fixedSize` and `maximumSize` hold the
+      // banner's box.
+      child: so.sized(
+        DecoratedBox(
+          decoration: minimalFrame(
+            shape,
+            fill: so.fill ?? t.card,
+            side: rim,
+            shadows: so.lift(t, null),
+          ),
+          child: MinimalGroundFill(fill: so.fill ?? t.card, child: body),
+        ),
       ),
     );
   }
@@ -174,8 +192,8 @@ class MinimalBanner extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('message', message, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
       ..add(
         EnumProperty<MinimalTone>(
           'tone',
@@ -183,7 +201,7 @@ class MinimalBanner extends StatelessWidget {
           defaultValue: MinimalTone.neutral,
         ),
       )
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onDismissed', onDismissed))
       ..add(
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),

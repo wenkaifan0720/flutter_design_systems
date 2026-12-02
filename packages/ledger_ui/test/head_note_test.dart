@@ -1,6 +1,5 @@
 // A section's head with a note longer than the room beside its rubric:
 // the note turns onto more lines at the end, never runs past the page.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
@@ -16,14 +15,15 @@ void main() {
         color: const Color(0xFF000000),
         localizationsDelegates: const [RawWidgetsLocalizations.delegate],
         builder: (context, _) => const LedgerHost(
+          currency: 'USD',
           brightness: Brightness.light,
           child: Padding(
             padding: EdgeInsets.all(24),
             child: Align(
               alignment: Alignment.topCenter,
               child: LedgerHead(
-                'Colour',
-                note: 'The seal and the paper of every page',
+                Text('Colour'),
+                note: Text('The seal and the paper of every page'),
               ),
             ),
           ),
@@ -52,6 +52,7 @@ void main() {
       color: const Color(0xFF000000),
       localizationsDelegates: const [RawWidgetsLocalizations.delegate],
       builder: (context, _) => LedgerHost(
+        currency: 'USD',
         brightness: Brightness.light,
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -60,7 +61,7 @@ void main() {
             child:
                 before ??
                 LedgerHead(
-                  'Spending by category this year',
+                  const Text('Spending by category this year'),
                   trailing: LedgerSegmentedControl(
                     options: const ['1M', '3M', '1Y', 'All'],
                     value: '1Y',

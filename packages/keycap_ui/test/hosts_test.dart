@@ -2,7 +2,6 @@
 // MaterialApp, CupertinoApp and WidgetsApp, by day and by night. A page, a
 // dialog and a toast work under each; so does the README's smallest app.
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -12,7 +11,7 @@ class _NotesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => KeycapScreen(
-    topBar: const KeycapAppBar(title: 'Notes'),
+    topBar: const KeycapAppBar(title: Text('Notes')),
     body: Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -21,7 +20,7 @@ class _NotesPage extends StatelessWidget {
             onPressed: () => showKeycapDialog<void>(
               context: context,
               builder: (context) => KeycapDialog(
-                title: 'Delete note?',
+                title: const Text('Delete note?'),
                 content: const Text('It goes for good.'),
                 actions: [
                   KeycapButton(
@@ -34,7 +33,7 @@ class _NotesPage extends StatelessWidget {
             child: const Text('Delete'),
           ),
           KeycapButton(
-            onPressed: () => showKeycapToast(context, 'Saved'),
+            onPressed: () => showKeycapToast(context, const Text('Saved')),
             child: const Text('Save'),
           ),
         ],

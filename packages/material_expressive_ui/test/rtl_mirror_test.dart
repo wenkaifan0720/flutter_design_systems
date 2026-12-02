@@ -8,13 +8,13 @@
 library;
 
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'world_checks.dart';
+import 'palette_fixtures.dart';
 
-final _preset = ExpressiveThemeData.presets.first;
+final _preset = testThemeIds.first;
 
 /// [part] on the theme's surface, 360 wide in the middle of the view, in
 /// [direction] (above the navigator, as an app's locale sets it).
@@ -29,8 +29,8 @@ Widget _app(
     builder: (context, home) => Directionality(
       textDirection: direction,
       child: ExpressiveHost(
-        theme: ExpressiveThemeData.preset(_preset, Brightness.light),
-        darkTheme: ExpressiveThemeData.preset(_preset, Brightness.dark),
+        theme: testTheme(_preset, Brightness.light),
+        darkTheme: testTheme(_preset, Brightness.dark),
         brightness: brightness,
         child: home!,
       ),
@@ -57,9 +57,9 @@ final _parts = <(String, Widget, List<Finder>)>[
     'a filled button with its icon',
     _atStart(
       ExpressiveFilledButton(
-        'Save',
-        icon: ExpressiveSymbols.add,
+        icon: const Icon(ExpressiveSymbols.add),
         onPressed: () {},
+        child: const Text('Save'),
       ),
     ),
     [find.byIcon(ExpressiveSymbols.add), find.text('Save')],
@@ -68,8 +68,8 @@ final _parts = <(String, Widget, List<Finder>)>[
     'a chip with its icon',
     _atStart(
       ExpressiveChip(
-        'Vegetarian',
-        icon: ExpressiveSymbols.check,
+        const Text('Vegetarian'),
+        icon: const Icon(ExpressiveSymbols.check),
         onPressed: () {},
       ),
     ),
@@ -79,8 +79,8 @@ final _parts = <(String, Widget, List<Finder>)>[
     'segments',
     ExpressiveSegmentedButton<String>(
       segments: const <ExpressiveButtonSegment<String>>[
-        ExpressiveButtonSegment('day', 'Day'),
-        ExpressiveButtonSegment('week', 'Week'),
+        ExpressiveButtonSegment('day', Text('Day')),
+        ExpressiveButtonSegment('week', Text('Week')),
       ],
       value: 'day',
       onChanged: (_) {},
@@ -89,17 +89,29 @@ final _parts = <(String, Widget, List<Finder>)>[
   ),
   (
     'a checkbox row',
-    ExpressiveCheckboxRow(label: 'Email me', value: true, onChanged: (_) {}),
+    ExpressiveCheckboxRow(
+      label: const Text('Email me'),
+      value: true,
+      onChanged: (_) {},
+    ),
     [find.byType(ExpressiveCheckbox), find.text('Email me')],
   ),
   (
     'a radio row',
-    ExpressiveRadioRow(label: 'Monthly', selected: true, onPressed: () {}),
+    ExpressiveRadioRow(
+      label: const Text('Monthly'),
+      selected: true,
+      onPressed: () {},
+    ),
     [find.byType(ExpressiveRadio), find.text('Monthly')],
   ),
   (
     'a switch row',
-    ExpressiveSwitchRow(label: 'Wi-Fi', value: true, onChanged: (_) {}),
+    ExpressiveSwitchRow(
+      label: const Text('Wi-Fi'),
+      value: true,
+      onChanged: (_) {},
+    ),
     [find.text('Wi-Fi'), find.byType(ExpressiveSwitch)],
   ),
   (
@@ -125,8 +137,8 @@ final _parts = <(String, Widget, List<Finder>)>[
     'tabs',
     ExpressiveTabBar(
       tabs: const <ExpressiveTab>[
-        ExpressiveTab(label: 'One'),
-        ExpressiveTab(label: 'Two'),
+        ExpressiveTab(label: Text('One')),
+        ExpressiveTab(label: Text('Two')),
       ],
       selectedIndex: 0,
       onChanged: (_) {},
@@ -137,8 +149,8 @@ final _parts = <(String, Widget, List<Finder>)>[
     'navigation destinations',
     ExpressiveNavigationBar(
       destinations: const <ExpressiveNavItem>[
-        ExpressiveNavItem(ExpressiveSymbols.home, 'Home'),
-        ExpressiveNavItem(ExpressiveSymbols.search, 'Search'),
+        ExpressiveNavItem(Icon(ExpressiveSymbols.home), Text('Home')),
+        ExpressiveNavItem(Icon(ExpressiveSymbols.search), Text('Search')),
       ],
       selectedIndex: 0,
       onDestinationSelected: (_) {},
@@ -148,10 +160,10 @@ final _parts = <(String, Widget, List<Finder>)>[
   (
     "a dialog's title and actions",
     const ExpressiveDialog(
-      title: 'Delete the trip?',
+      title: Text('Delete the trip?'),
       actions: <ExpressiveDialogAction>[
-        ExpressiveDialogAction('Cancel'),
-        ExpressiveDialogAction('Delete'),
+        ExpressiveDialogAction(Text('Cancel')),
+        ExpressiveDialogAction(Text('Delete')),
       ],
     ),
     [find.text('Delete the trip?'), find.text('Cancel'), find.text('Delete')],
@@ -194,8 +206,8 @@ void main() {
         ExpressiveTextField(
           labelText: 'Weight',
           controller: controller,
-          prefix: '~',
-          suffix: 'kg',
+          prefix: const Text('~'),
+          suffix: const Text('kg'),
         ),
         direction: direction,
       ),

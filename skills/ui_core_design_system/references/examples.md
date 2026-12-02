@@ -43,7 +43,6 @@ return RawButton(
       ),
     );
 // ...
-    return TapTargetPadding(
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: minimum.width,
@@ -57,8 +56,8 @@ return RawButton(
   and draws it. Nothing in it remembers anything.
 - The label is centred by its capitals (`RawCapCenter`), and the control
   stands at the theme's one control height.
-- `TapTargetPadding` lays the whole part out at the floor, so the hit area
-  and the screen reader's box agree.
+- `RawTapTargetPadding`, round the `ConstrainedBox`, lays the whole part out
+  at the floor, so the hit area and the screen reader's box agree.
 
 ## A dialog that rises its own way (neumorphism_ui)
 

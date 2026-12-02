@@ -11,14 +11,14 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart'
-    show GlobalMaterialLocalizations, MaterialApp;
 import 'package:ui_core/ui_core.dart' show RawInput, RawWidgetsLocalizations;
 import 'package:ui_core_test/ui_core_test.dart';
 
 /// Puts [child] under the app's design for [brightness], with whatever its
-/// screens need above them: what the app puts in its `MaterialApp.builder`.
+/// screens need above them: what the app puts in its `WidgetsApp.builder`.
 typedef DesignHost = Widget Function(
   BuildContext context,
   Widget child,
@@ -78,14 +78,20 @@ Widget _app(
   DesignHost host,
   WidgetBuilder screen, {
   Key? key,
-}) => MaterialApp(
+}) => WidgetsApp(
   key: key,
+  color: const Color(0xFF000000),
   debugShowCheckedModeBanner: false,
   localizationsDelegates: const [
     RawWidgetsLocalizations.delegate,
-    ...GlobalMaterialLocalizations.delegates,
+    GlobalWidgetsLocalizations.delegate,
   ],
   supportedLocales: RawWidgetsLocalizations.supportedLocales,
+  // A still page: the sweep reads each screen at rest.
+  pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+    settings: settings,
+    pageBuilder: (context, _, _) => builder(context),
+  ),
   builder: (context, child) => MediaQuery.withClampedTextScaling(
     minScaleFactor: c.textScale,
     maxScaleFactor: c.textScale,
@@ -248,9 +254,8 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 /// Loads the fonts an app draws with, so checks measure and pictures show
-/// its real type: every family in the app's font manifest, Roboto and
-/// Material's icons from the Flutter SDK, and Roboto under any other family
-/// [names] asks for.
+/// its real type: every family in the app's font manifest, Roboto from the
+/// Flutter SDK, and Roboto under any other family [names] asks for.
 Future<void> loadAppFonts(WidgetTester tester, [Set<String>? names]) async {
   final sdk = '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts';
   Future<ByteData> file(String path) =>
@@ -260,7 +265,7 @@ Future<void> loadAppFonts(WidgetTester tester, [Set<String>? names]) async {
       '$sdk/material_fonts/Roboto-$w.ttf',
   ];
   await tester.runAsync(() async {
-    final loaded = <String>{'Roboto', 'MaterialIcons'};
+    final loaded = <String>{'Roboto'};
     try {
       final manifest = jsonDecode(
         await rootBundle.loadString('FontManifest.json'),
@@ -284,9 +289,6 @@ Future<void> loadAppFonts(WidgetTester tester, [Set<String>? names]) async {
       robotoLoader.addFont(file(f));
     }
     await robotoLoader.load();
-    await (FontLoader(
-      'MaterialIcons',
-    )..addFont(file('$sdk/material_fonts/MaterialIcons-Regular.otf'))).load();
     for (final name in {...?names}.difference(loaded)) {
       final alias = FontLoader(name);
       for (final f in roboto) {

@@ -26,30 +26,41 @@ Widget _screen(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
-        const FrostedTabBar(tabs: ['Spending', 'Income'], onChanged: _drop),
-        FrostedButton('Pay', icon: FrostedGlyphs.creditCard, onPressed: () {}),
+        const FrostedTabBar(
+          tabs: [Text('Spending'), Text('Income')],
+          onChanged: _drop,
+        ),
+        FrostedButton(
+          icon: const Icon(FrostedGlyphs.creditCard),
+          onPressed: () {},
+          child: const Text('Pay'),
+        ),
         const FrostedSegmentedButton<int>(
           label: 'Period',
           value: 0,
           onChanged: _drop,
           segments: [
-            FrostedButtonSegment(0, 'Week'),
-            FrostedButtonSegment(1, 'Month'),
+            FrostedButtonSegment(0, Text('Week')),
+            FrostedButtonSegment(1, Text('Month')),
           ],
         ),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: FrostedChip('Vegan', onPressed: () {}),
+          child: FrostedChip(const Text('Vegan'), onPressed: () {}),
         ),
         const FrostedTextField(labelText: 'Email', onChanged: _drop),
         const FrostedSwitchRow(
-          label: 'Weekly summary',
+          label: Text('Weekly summary'),
           value: true,
           onChanged: _drop,
         ),
-        const FrostedCheckRow(label: 'Agree', value: true, onChanged: _drop),
+        const FrostedCheckRow(
+          label: Text('Agree'),
+          value: true,
+          onChanged: _drop,
+        ),
         FrostedListTile(
-          title: 'Rent',
+          title: const Text('Rent'),
           leading: const Icon(FrostedGlyphs.house),
           onPressed: () {},
         ),

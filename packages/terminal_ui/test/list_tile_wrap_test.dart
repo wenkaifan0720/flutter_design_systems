@@ -53,7 +53,7 @@ void main() {
                           onTap: () {},
                           action: action
                               ? TermIconButton(
-                                  glyph: '×',
+                                  glyph: const Text('×'),
                                   semanticLabel: 'delete $title',
                                   onPressed: () {},
                                 )

@@ -6,10 +6,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-import 'internal/geometry.dart';
-import 'internal/lettering.dart'
+import 'parts/geometry.dart';
+import 'parts/lettering.dart'
     show ComicPrintGround, comicMarkedPitch, comicRightToLeftScript;
 import 'theme.dart';
+import 'ink.dart' show ComicDots, ComicScreen;
 import 'knobs.dart';
 
 /// What a print device with no child stands on: the box it's given, or a band if it's given no height.
@@ -116,21 +117,27 @@ class _ScreenPainter extends CustomPainter {
     this.dpr,
     this.staggered,
     this.rowFactor,
+    this.screen,
   );
   final Color color;
   final double pitch, radius, dpr, rowFactor;
   final bool staggered;
+  final ComicScreen screen;
   @override
-  void paint(Canvas canvas, Size size) => ComicScreenGrid(
-    pitch,
-    radius,
-    dpr,
+  void paint(Canvas canvas, Size size) => screen.paint(
+    canvas,
+    Offset.zero & size,
+    color,
+    dpr: dpr,
+    pitch: pitch,
+    radius: radius,
     staggered: staggered,
     rowFactor: rowFactor,
-  ).paint(canvas, Offset.zero & size, color);
+  );
   @override
   bool shouldRepaint(_ScreenPainter o) =>
       o.color != color ||
+      o.screen != screen ||
       o.pitch != pitch ||
       o.radius != radius ||
       o.dpr != dpr ||
@@ -138,10 +145,11 @@ class _ScreenPainter extends CustomPainter {
       o.rowFactor != rowFactor;
 }
 
-/// A dot screen for wordless illustrations.
+/// A tint for wordless illustrations, printed in the theme's screen ([ComicThemeData.screen]: Ben-Day dots unless an
+/// app sets another), or in [screen].
 ///
-/// [pitch] sets the distance between dots and [radius] sets their size.
-/// The pattern aligns to device pixels. Give lettering a solid background.
+/// [pitch] and [radius] are the tone asked, in Comic's own dots: their distance and size. A finer screen prints the same
+/// tone finer, a line screen in rules as heavy. Dots land on device pixels. Give lettering a solid background.
 ///
 /// ```dart
 /// ComicBenDay(color: t.colors.dotTint, pitch: 9, radius: 2.4)
@@ -155,11 +163,15 @@ class ComicBenDay extends StatelessWidget {
     this.radius = 2.2,
     this.staggered = true,
     this.rowFactor = .5,
+    this.screen,
     this.child,
   });
 
   /// The ink color used by this drawing.
   final Color color;
+
+  /// The screen it is printed in; null: the theme's.
+  final ComicScreen? screen;
 
   /// The horizontal dot period in logical pixels.
   final double pitch;
@@ -185,6 +197,7 @@ class ComicBenDay extends StatelessWidget {
         MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
         staggered,
         rowFactor,
+        screen ?? ComicTheme.maybeOf(context)?.screen ?? const ComicDots(),
       ),
       isComplex: true,
       child: child == null ? _empty : RepaintBoundary(child: child),
@@ -196,6 +209,9 @@ class ComicBenDay extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(ColorProperty('color', color))
+      ..add(
+        DiagnosticsProperty<ComicScreen>('screen', screen, defaultValue: null),
+      )
       ..add(DoubleProperty('pitch', pitch, defaultValue: 9))
       ..add(DoubleProperty('radius', radius, defaultValue: 2.2))
       ..add(DoubleProperty('rowFactor', rowFactor, defaultValue: .5))
@@ -262,7 +278,7 @@ class _CoverPainter extends CustomPainter {
     final r = Offset.zero & s;
     canvas.save();
     canvas.clipRect(r);
-    if (ground != null) canvas.drawRect(r, fillPaint(ground!));
+    if (ground != null) canvas.drawRect(r, comicFillPaint(ground!));
     // As an SVG's `slice`: the design's box covers this one, centred.
     final k = math.max(s.width / design.width, s.height / design.height);
     final x0 = (s.width - design.width * k) / 2;
@@ -279,7 +295,7 @@ class _CoverPainter extends CustomPainter {
         ..lineTo(c.dx + far * math.cos(a1), c.dy + far * math.sin(a1))
         ..close();
     }
-    canvas.drawPath(wedge, fillPaint(ray));
+    canvas.drawPath(wedge, comicFillPaint(ray));
     if (fades.isNotEmpty) {
       // A 60-degree screen on whole device pixels. Radii in five steps, so each step is one draw.
       final pitch = 13 * k;
@@ -567,10 +583,20 @@ class ComicLettering extends LeafRenderObjectWidget {
     this.fit = false,
     this.align = TextAlign.start,
     this.spans,
+    this.outline,
+    this.slant = 0,
   });
 
   /// The text rendered by this object.
   final String text;
+
+  /// The contour round the glyphs: its width outside them and its ink, in place of [style]'s; [BorderSide.none] draws
+  /// none. Null: [style]'s, in the theme's line.
+  final BorderSide? outline;
+
+  /// How far the letters lean toward the reading end, as a shear: 0 upright (Comic's own), .2 a letterer's italic.
+  /// Right to left they lean left.
+  final double slant;
 
   /// The visual size in logical pixels.
   final double size;
@@ -639,7 +665,11 @@ class ComicLettering extends LeafRenderObjectWidget {
       )
       ..add(
         IterableProperty<(String, Color)>('spans', spans, defaultValue: null),
-      );
+      )
+      ..add(
+        DiagnosticsProperty<BorderSide>('outline', outline, defaultValue: null),
+      )
+      ..add(DoubleProperty('slant', slant, defaultValue: 0));
   }
 }
 
@@ -695,12 +725,14 @@ class RenderComicLettering extends RenderBox
 
   TextStyle _style(double size, Color? color, Paint? foreground) => TextStyle(
     inherit: false,
-    fontFamily: _script ? _typeface.text : _typeface.display,
-    package: _script ? _typeface.textPackage : _typeface.displayPackage,
+    fontFamily: _script ? _typeface.text.family : _typeface.display.family,
+    package: _script ? _typeface.text.package : _typeface.display.package,
     // A glyph the lettering face lacks (Arabic, Cyrillic, an accent) comes from the text face, then the platform's
     // own fonts, as the theme's lettering does: never a box.
-    fontFamilyFallback: _typeface.displayPackage == _typeface.textPackage
-        ? [_typeface.text]
+    fontFamilyFallback:
+        _typeface.display.package == _typeface.text.package &&
+            _typeface.text.family != null
+        ? [_typeface.text.family!]
         : null,
     fontSize: size,
     height: _height(size),
@@ -716,8 +748,8 @@ class RenderComicLettering extends RenderBox
   double _height(double size) {
     final pitch =
         _script ||
-            _typeface.display != ComicTypeface.look.display ||
-            _typeface.displayPackage != ComicTypeface.look.displayPackage
+            _typeface.display.fontFamily !=
+                ComicTypeface.look.display.fontFamily
         ? null
         : comicMarkedPitch(_w.spans?.map((s) => s.$1).join(' ') ?? _w.text);
     if (pitch != null && pitch > _w.lineHeight) {
@@ -811,16 +843,23 @@ class RenderComicLettering extends RenderBox
         ));
       }
     }
-    if (s.outline > 0) {
+    final contour = _w.outline;
+    final outline = contour == null
+        ? s.outline
+        : contour.style == BorderStyle.none
+        ? 0.0
+        : contour.width;
+    final line = contour?.color ?? _c.outline;
+    if (outline > 0) {
       _layers.add((
         _painter(
           fontSize,
           max,
-          _c.outline,
+          line,
           Paint()
-            ..color = _c.outline
+            ..color = line
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 2 * s.outline * k
+            ..strokeWidth = 2 * outline * k
             ..strokeJoin = StrokeJoin.round,
         ),
         Offset.zero,
@@ -886,6 +925,17 @@ class RenderComicLettering extends RenderBox
     final room = size.width - (reach - lead);
     // At the start (0) nothing moves, as before; at the end the run's far edge meets the box's.
     final shift = room > 0 ? room * _across : 0.0;
+    final canvas = context.canvas;
+    final slant = _w.slant;
+    if (slant != 0) {
+      // Sheared about the box's foot, so the words keep their line.
+      final foot = offset + Offset(0, size.height);
+      canvas
+        ..save()
+        ..translate(foot.dx, foot.dy)
+        ..skew(_dir == TextDirection.rtl ? slant : -slant, 0)
+        ..translate(-foot.dx, -foot.dy);
+    }
     final ground = _printGround;
     if (ground != null) {
       final paint = Paint()..color = ground;
@@ -900,8 +950,9 @@ class RenderComicLettering extends RenderBox
       }
     }
     for (final (p, at) in _layers) {
-      p.paint(context.canvas, offset + at + Offset(shift, 0));
+      p.paint(canvas, offset + at + Offset(shift, 0));
     }
+    if (slant != 0) canvas.restore();
   }
 
   @override

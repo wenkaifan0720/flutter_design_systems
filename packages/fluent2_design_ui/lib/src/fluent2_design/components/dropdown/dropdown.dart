@@ -4,17 +4,22 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/sizes.dart';
+import '../../styled.dart';
 import '../../icons.dart';
-import '../../internal/cap_label.dart';
-import '../../internal/keys_shown.dart';
-import '../../internal/search_states.dart';
-import '../../internal/list_keys.dart';
-import '../../internal/measure.dart';
 import '../../localizations.dart';
+import '../../parts/cap_label.dart';
+import '../../parts/keys_shown.dart';
+import '../../parts/list_keys.dart';
+import '../../parts/measure.dart';
+import '../../parts/search_states.dart';
 import '../../theme.dart';
 import '../input/field_core.dart';
 import '../pressable/pressable.dart';
 import '../sheet.dart';
+
+import '../icon/icon.dart';
+import '../../parts/words.dart';
 
 /// One option of a listbox, Fluent's `Option`: the [value] it stands for,
 /// its [label], a glyph before it ([icon]), a [secondary] word at its end;
@@ -22,7 +27,7 @@ import '../sheet.dart';
 /// chosen.
 ///
 /// ```dart
-/// Fluent2Option('design', 'Design review', icon: Fluent2Icons.people)
+/// Fluent2Option('design', 'Design review', icon: Fluent2Icon(Fluent2Icons.people))
 /// ```
 @immutable
 class Fluent2Option<T> {
@@ -30,6 +35,7 @@ class Fluent2Option<T> {
   const Fluent2Option(
     this.value,
     this.label, {
+    this.labelWidget,
     this.icon,
     this.secondary,
     this.enabled = true,
@@ -41,8 +47,12 @@ class Fluent2Option<T> {
   /// The option's words.
   final String label;
 
+  /// [label] as a widget of the app's own, drawn in its place; [label]
+  /// still names it (for a screen reader, search and type-ahead).
+  final Widget? labelWidget;
+
   /// The glyph before [label]; null shows none.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Quieter words at the option's end; null shows none.
   final String? secondary;
@@ -115,6 +125,10 @@ class Fluent2Select<T> extends StatefulWidget {
   /// This field's own look, slot by slot, over the text field theme
   /// ([Fluent2ThemeData.textFieldTheme]): the slots [Fluent2FieldFrame]
   /// names.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth`, `shadows` and `tapTargetSize`.
   final Fluent2Style? style;
 
   /// The options, in order.
@@ -282,6 +296,7 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
             children: [
               for (var i = 0; i < widget.options.length; i++)
                 Fluent2OptionRow(
+                  content: widget.options[i].labelWidget,
                   label: widget.options[i].label,
                   icon: widget.options[i].icon,
                   secondary: widget.options[i].secondary,
@@ -309,20 +324,20 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
     var widest = 0.0;
     for (final o in widget.options) {
       final words =
-          (o.icon == null ? 0 : _optionGlyph + Fluent2Spacing.xs) +
+          (o.icon == null ? 0 : _optionGlyph + t.spacing.xs) +
           fluent2WordsWidth(context, [o.label], t.body1) +
           (o.secondary == null
               ? 0
-              : Fluent2Spacing.s +
+              : t.spacing.s +
                     fluent2WordsWidth(context, [o.secondary!], t.caption1));
       if (words > widest) widest = words;
     }
-    return 2 * (Fluent2Spacing.xs + Fluent2Stroke.thin) +
-        Fluent2Spacing.sNudge +
+    return 2 * (t.spacing.xs + t.strokes.thin) +
+        t.spacing.sNudge +
         16 +
-        Fluent2Spacing.sNudge +
+        t.spacing.sNudge +
         widest +
-        Fluent2Spacing.s;
+        t.spacing.s;
   }
 
   @override
@@ -332,21 +347,26 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
     final c = t.colors;
     final live = widget.onChanged != null;
     final m = Fluent2FieldMetrics.of(widget.size);
-    final (glyph, glyphSize, glyphGap) = _chevron(widget.size);
+    final (glyph, ownGlyph, glyphGap) = _chevron(widget.size);
+    final look = Fluent2StyleOf([widget.style, t.textFieldTheme], const {});
+    final glyphSize = look.iconSize ?? ownGlyph;
     final chosen = widget.options.where((o) => o.value == widget.value);
     final selected = chosen.isEmpty ? null : chosen.first;
     // Dropdown's button: small 8 / 6, medium 12 / 10, large 18 / 12.
     final (start, end) = switch (widget.size) {
-      Fluent2InputSize.small => (Fluent2Spacing.s, Fluent2Spacing.sNudge),
-      Fluent2InputSize.medium => (Fluent2Spacing.m, Fluent2Spacing.mNudge),
-      Fluent2InputSize.large => (18.0, Fluent2Spacing.m),
+      Fluent2InputSize.small => (t.spacing.s, t.spacing.sNudge),
+      Fluent2InputSize.medium => (t.spacing.m, t.spacing.mNudge),
+      Fluent2InputSize.large => (18.0, t.spacing.m),
     };
-    final type = Fluent2FieldMetrics.typeOf(t, widget.size);
+    final type = Fluent2FieldMetrics.typeOf(
+      t,
+      widget.size,
+    ).merge(look.textStyle);
     final open = _portal.isShowing;
     // Options with glyphs: the face keeps the list's glyph column, so its
     // words stand where the list's do and stay put as a choice fills it.
     final glyphs = widget.options.any((o) => o.icon != null);
-    const glyphRoom = _optionGlyph + Fluent2Spacing.xs;
+    final glyphRoom = _optionGlyph + t.spacing.xs;
     // A route pushed over this one's: its list closes, the focus the route's.
     final covered = !(ModalRoute.isCurrentOf(context) ?? true);
     // In a form's column, the column's width; elsewhere its widest
@@ -380,6 +400,7 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
                 children: [
                   for (var i = 0; i < widget.options.length; i++)
                     Fluent2OptionRow(
+                      content: widget.options[i].labelWidget,
                       label: widget.options[i].label,
                       icon: widget.options[i].icon,
                       secondary: widget.options[i].secondary,
@@ -394,12 +415,14 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
             ),
           ),
         ),
-        child: TapTargetPadding(
-          minSize: Fluent2Layout.tapFloorOf(context),
+        child: RawTapTargetPadding(
+          minSize: fluent2TapArea(Fluent2Layout.tapFloorOf(context), look),
           child: Fluent2FieldButton(
             autofocus: widget.autofocus,
             onOpen: live ? _open : null,
-            semanticLabel: _name ?? _prompt,
+            // The prompt names an empty select; with a value chosen the
+            // value is read, never the prompt beside it.
+            semanticLabel: _name ?? (selected == null ? _prompt : ''),
             value: selected?.label,
             hint: Fluent2Localizations.of(context).opensList,
             expanded: open,
@@ -423,15 +446,15 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
                       width: _optionGlyph,
                       child: selected?.icon == null
                           ? null
-                          : Icon(
-                              selected!.icon,
+                          : fluent2IconSlot(
+                              selected!.icon!,
                               size: _optionGlyph,
                               color: live
                                   ? c.neutralForeground1
                                   : c.neutralForegroundDisabled,
                             ),
                     ),
-                    const SizedBox(width: Fluent2Spacing.xs),
+                    SizedBox(width: t.spacing.xs),
                   ],
                   Expanded(
                     child: fluent2CapCentred(
@@ -490,6 +513,7 @@ class Fluent2Combobox<T> extends StatefulWidget {
     required this.onChanged,
     this.semanticLabel,
     this.hintText,
+    this.hint,
     this.appearance = Fluent2InputAppearance.outline,
     this.size = Fluent2InputSize.medium,
     this.invalid = false,
@@ -505,6 +529,10 @@ class Fluent2Combobox<T> extends StatefulWidget {
   /// This field's own look, slot by slot, over the text field theme
   /// ([Fluent2ThemeData.textFieldTheme]): the slots [Fluent2FieldFrame]
   /// names.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
   final Fluent2Style? style;
 
   /// The options, in order.
@@ -522,6 +550,11 @@ class Fluent2Combobox<T> extends StatefulWidget {
 
   /// The words shown while it is empty.
   final String? hintText;
+
+  /// [hintText] as a widget of the app's own, drawn in its place in the
+  /// placeholder's type and ink; [hintText] (or a [Text]'s words) still names
+  /// the field to a screen reader.
+  final Widget? hint;
 
   /// {@macro fluent2.appearance}
   final Fluent2InputAppearance appearance;
@@ -568,6 +601,7 @@ class Fluent2Combobox<T> extends StatefulWidget {
       ..add(ObjectFlagProperty<ValueChanged<T>?>.has('onChanged', onChanged))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(fluent2WidgetProperty('hint', hint, defaultValue: null))
       ..add(
         EnumProperty<Fluent2InputAppearance>(
           'appearance',
@@ -666,12 +700,17 @@ class _Fluent2ComboboxState<T> extends State<Fluent2Combobox<T>> {
     final scope = Fluent2FieldScope.maybeOf(context);
     final live = widget.onChanged != null;
     final m = Fluent2FieldMetrics.of(widget.size);
-    final (glyph, glyphSize, glyphGap) = _chevron(widget.size);
-    final type = Fluent2FieldMetrics.typeOf(t, widget.size);
+    final (glyph, ownGlyph, glyphGap) = _chevron(widget.size);
+    final look = Fluent2StyleOf([widget.style, t.textFieldTheme], const {});
+    final glyphSize = look.iconSize ?? ownGlyph;
+    final type = Fluent2FieldMetrics.typeOf(
+      t,
+      widget.size,
+    ).merge(look.textStyle);
     final (start, end) = switch (widget.size) {
-      Fluent2InputSize.small => (Fluent2Spacing.s, Fluent2Spacing.sNudge),
-      Fluent2InputSize.medium => (Fluent2Spacing.m, Fluent2Spacing.mNudge),
-      Fluent2InputSize.large => (18.0, Fluent2Spacing.m),
+      Fluent2InputSize.small => (t.spacing.s, t.spacing.sNudge),
+      Fluent2InputSize.medium => (t.spacing.m, t.spacing.mNudge),
+      Fluent2InputSize.large => (18.0, t.spacing.m),
     };
     // In a form's column, the column's width; elsewhere its widest
     // option's. Its list matches it.
@@ -680,6 +719,7 @@ class _Fluent2ComboboxState<T> extends State<Fluent2Combobox<T>> {
         start +
         fluent2WordsWidth(context, [
           ?widget.hintText,
+          ?fluent2PlainText(widget.hint),
           for (final o in widget.options) o.label,
         ], type) +
         glyphGap +
@@ -707,9 +747,9 @@ class _Fluent2ComboboxState<T> extends State<Fluent2Combobox<T>> {
         focusNode: _focus,
         semanticLabel: widget.semanticLabel ?? scope?.label,
         emptyBuilder: (context) => Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Fluent2Spacing.s,
-            vertical: Fluent2Spacing.sNudge,
+          padding: EdgeInsets.symmetric(
+            horizontal: t.spacing.s,
+            vertical: t.spacing.sNudge,
           ),
           child: Text(
             widget.empty ?? RawWidgetsLocalizations.of(context).noResultsLabel,
@@ -717,12 +757,13 @@ class _Fluent2ComboboxState<T> extends State<Fluent2Combobox<T>> {
           ),
         ),
         surfaceBuilder: (context, list) => Padding(
-          padding: const EdgeInsets.only(top: Fluent2Spacing.xs),
+          padding: EdgeInsets.only(top: t.spacing.xs),
           child: Fluent2PopoverSurface(child: list),
         ),
         // The keys' ring shows after a key, as a select's option's does:
         // a list a press opened marks its chosen option alone.
         optionBuilder: (context, o, states) => Fluent2OptionFace(
+          content: o.labelWidget,
           label: o.label,
           icon: o.icon,
           secondary: o.secondary,
@@ -761,6 +802,7 @@ class _Fluent2ComboboxState<T> extends State<Fluent2Combobox<T>> {
                       live ? c.neutralForeground1 : c.neutralForegroundDisabled,
                     ),
                     hint: widget.hintText,
+                    hintWidget: widget.hint,
                     hintStyle: type.c(
                       live
                           ? fluent2PlaceholderInk(t, widget.appearance)

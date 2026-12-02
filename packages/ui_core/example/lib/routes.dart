@@ -223,12 +223,12 @@ class _RoutesPageState extends State<RoutesPage>
                 endActions: [
                   RawSwipeAction(
                     label: 'Delete',
-                    destructive: true,
+                    isDestructiveAction: true,
                     onPressed: () => setState(() => _mail.remove(m)),
                   ),
                 ],
                 actionBuilder: (context, action, details) => ColoredBox(
-                  color: action.destructive ? _wrong : _accent,
+                  color: action.isDestructiveAction ? _wrong : _accent,
                   child: Center(
                     child: Text(
                       action.label,
@@ -361,8 +361,8 @@ class _MailAppState extends State<_MailApp> {
   String? _open;
 
   static const _destinations = [
-    RawNavigationDestination(label: 'Inbox', icon: IconData(0xe156)),
-    RawNavigationDestination(label: 'Settings', icon: IconData(0xe57f)),
+    RawNavigationDestination(label: 'Inbox', icon: Icon(IconData(0xe156))),
+    RawNavigationDestination(label: 'Settings', icon: Icon(IconData(0xe57f))),
   ];
 
   @override

@@ -1,15 +1,16 @@
 // The example app in motion: every state change it shows (a press, the focus, a place, a pushed page, a dialog, a
 // field's error, the date's calendar, the appearance, the palette and a hover) moves through frames between its two states;
 // none snaps. A probe takes the app's picture before, a few frames in, and settled: the middle frame differs from both.
+import 'dart:async' show unawaited;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
+import 'package:material_ui/material_ui.dart'
+    show MaterialApp, MaterialPageRoute;
 import 'package:comic_ui/comic_ui.dart';
 
 // ignore_for_file: avoid_relative_lib_imports
@@ -111,10 +112,33 @@ void main() {
           press = await tester.startGesture(row);
           await tester.pump(const Duration(milliseconds: 110));
         });
-        await probe(tester, 'releasing a row (the page pushed)', () async {
+        // On a desk a row opens its book beside the list, and Comic swaps the
+        // open book in one frame; there a book's page pushed over the desk
+        // moves in as a row's does on a phone.
+        final beside = find.byType(BookForm).evaluate().isNotEmpty;
+        if (beside) {
           await press.up();
-          await tester.pump();
-        });
+          await settle(tester);
+        } else {
+          await probe(tester, 'releasing a row (the page pushed)', () async {
+            await press.up();
+            await tester.pump();
+          });
+        }
+        if (beside) {
+          final form = find.byType(BookForm);
+          final book = tester.widget<BookForm>(form).book;
+          await probe(tester, 'a page pushed', () async {
+            unawaited(
+              Navigator.of(tester.element(form)).push(
+                MaterialPageRoute<void>(
+                  builder: (context) => BookPage(book: book, onRemove: (_) {}),
+                ),
+              ),
+            );
+            await tester.pump();
+          });
+        }
         await probe(tester, 'the dialog opening', () async {
           await tester.tap(words('Remove from the shelf'));
           await tester.pump();
@@ -176,7 +200,7 @@ void main() {
         await tester.pump();
       }, within: ground);
       await probe(tester, 'another palette', () async {
-        await tester.tap(words(ComicThemeData.palettes[2].label));
+        await tester.tap(words(shelfPalettes[2].label));
         await tester.pump();
       }, within: ground);
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
@@ -184,9 +208,7 @@ void main() {
       addTearDown(mouse.removePointer);
       await tester.pump();
       await probe(tester, 'a pointer over a palette row', () async {
-        await mouse.moveTo(
-          tester.getCenter(words(ComicThemeData.palettes[4].label)),
-        );
+        await mouse.moveTo(tester.getCenter(words(shelfPalettes[4].label)));
         await tester.pump();
       });
     });
@@ -255,7 +277,7 @@ class _PartsState extends State<_Parts> {
         onChanged: (v) => setState(() => checked = v ?? false),
       ),
       const ComicDisclosure(
-        title: 'More',
+        title: Text('More'),
         child: Text('Inside the disclosure'),
       ),
     ],

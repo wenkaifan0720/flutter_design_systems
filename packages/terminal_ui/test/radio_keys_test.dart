@@ -3,7 +3,7 @@
 // and when the chosen one is turned off); the arrows move and choose, round
 // the ends, past a radio turned off, Left going on right to left. TermRadio
 // siblings get it from Flutter's RadioGroup at the owner of their choice,
-// with ui_core's RadioGroupKeyboardFix inside it; each radio keeps the node
+// with ui_core's RawRadioGroupTraversal inside it; each radio keeps the node
 // its caller gave it. Every single choice in the gallery is checked with
 // ui_core_test's DesignRadioGroupCheck: its radios, its segments.
 import 'package:material_ui/material_ui.dart';
@@ -50,7 +50,7 @@ Widget _group({
                   setState(() => chosen = v);
                   onChosen?.call(v!);
                 },
-                child: RadioGroupKeyboardFix<String>(
+                child: RawRadioGroupTraversal<String>(
                   child: Flex(
                     direction: axis,
                     mainAxisSize: MainAxisSize.min,
@@ -60,7 +60,7 @@ Widget _group({
                         TermRadio<String>(
                           key: ValueKey(v),
                           value: v,
-                          label: v,
+                          label: Text(v),
                           enabled: v != 'B',
                           focusNode: nodes[v],
                         ),
@@ -191,13 +191,13 @@ void main() {
               TermRadio<String>(
                 value: 'staging',
                 groupValue: 'production',
-                label: 'staging',
+                label: const Text('staging'),
                 onChanged: heard.add,
               ),
               const TermRadio<String>(
                 value: 'canary',
                 groupValue: 'production',
-                label: 'canary',
+                label: Text('canary'),
               ),
             ],
           ),

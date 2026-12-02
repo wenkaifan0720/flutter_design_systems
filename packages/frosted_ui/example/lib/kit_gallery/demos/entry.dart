@@ -4,7 +4,6 @@
 /// any control a field's label, helper and error.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 import '../kit.dart';
@@ -79,7 +78,7 @@ Widget kitEntryDemo(Brightness brightness) => kitScreen(
                 kitSay('Push'),
               ])
                 FrostedChip(
-                  way,
+                  Text(way),
                   selected: chosen.contains(way),
                   onPressed: () => set(
                     chosen.contains(way)
@@ -103,8 +102,8 @@ Widget kitSpecimenFormField() => FrostedFormField(
   child: Row(
     spacing: 8,
     children: [
-      FrostedChip('Push', selected: true, onPressed: () {}),
-      FrostedChip('Email', onPressed: () {}),
+      FrostedChip(Text('Push'), selected: true, onPressed: () {}),
+      FrostedChip(Text('Email'), onPressed: () {}),
     ],
   ),
 );

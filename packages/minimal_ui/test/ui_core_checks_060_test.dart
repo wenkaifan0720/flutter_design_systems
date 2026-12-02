@@ -1,14 +1,15 @@
-// ui_core_test 0.6.0's package checks: the README works as an adopter follows
-// it (its install line, its imports, every Dart block compiling), the example
-// resolves from pub.dev alone, the docs speak to the people who use the
-// package, and the status tones stay apart in the six palettes, by day and by
-// night.
+// ui_core_test's tone check and ui_core_review's package checks: the README
+// works as an adopter follows it (its install line, its imports, every Dart
+// block compiling), the example resolves from pub.dev alone, the docs speak to
+// the people who use the package, and the status tones stay apart in the six
+// palettes, by day and by night.
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core_test/ui_core_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+import 'package:ui_core_review/ui_core_review.dart';
+
+import 'support/palettes.dart';
 
 void main() {
   test('the README works as an adopter follows it', () async {
@@ -46,14 +47,14 @@ void main() {
 
   test('the status tones stay apart in every palette, day and night', () {
     const DesignToneCheck(look: 'Minimal').check([
-      for (final palette in MinimalThemeData.palettes)
+      for (final palette in minimalPalettes)
         for (final brightness in Brightness.values)
           DesignToneSet(
             palette: palette.label,
             brightness: brightness,
             tones: {
               for (final tone in MinimalTone.values)
-                tone.name: MinimalThemeData.preset(
+                tone.name: minimalPaletteTheme(
                   palette.id,
                   brightness,
                 ).tone(tone).foreground,

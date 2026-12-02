@@ -169,7 +169,7 @@ void main() {
     unawaited(
       showApplianceBottomSheet<void>(
         context: page,
-        title: 'Filter',
+        title: const Text('Filter'),
         builder: (context) => const Column(
           mainAxisSize: MainAxisSize.min,
           children: [Text('In stock only'), Text('New this season')],
@@ -185,10 +185,13 @@ void main() {
       showApplianceDialog<void>(
         context: page,
         builder: (context) => ApplianceDialog(
-          title: 'Remove from the basket?',
+          title: const Text('Remove from the basket?'),
           content: const Text('It goes back on the shelf.'),
           actions: [
-            ApplianceButton('Keep it', onPressed: () => Navigator.pop(context)),
+            ApplianceButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Keep it'),
+            ),
           ],
         ),
       ),
@@ -213,7 +216,7 @@ void main() {
             mainAxisSize: MainAxisSize.min,
             children: [
               const ApplianceDisclosure(
-                title: 'Care',
+                title: Text('Care'),
                 child: Text(
                   'Descale monthly; wipe the outside with a damp cloth. '
                   'Dry the spout before you put it away.',
@@ -269,13 +272,13 @@ void main() {
             children: [
               ApplianceSwipeActions(
                 endActions: [
-                  RawSwipeAction(
-                    label: 'Remove',
-                    destructive: true,
+                  ApplianceSwipeAction(
+                    label: const Text('Remove'),
+                    isDestructiveAction: true,
                     onPressed: () {},
                   ),
                 ],
-                child: const ApplianceListTile(title: 'Stovetop kettle'),
+                child: const ApplianceListTile(title: Text('Stovetop kettle')),
               ),
               ApplianceReorderableList<String>(
                 items: items,
@@ -325,8 +328,8 @@ void main() {
             onRefresh: () => Future<void>.delayed(const Duration(seconds: 1)),
             child: ListView(
               children: const [
-                ApplianceListTile(title: 'Order 1048'),
-                ApplianceListTile(title: 'Order 1045'),
+                ApplianceListTile(title: Text('Order 1048')),
+                ApplianceListTile(title: Text('Order 1045')),
               ],
             ),
           ),

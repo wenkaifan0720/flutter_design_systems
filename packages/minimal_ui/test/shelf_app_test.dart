@@ -1,9 +1,8 @@
 // The example, Shelf, as an adopter would use it, at a phone's width and a
-// desktop's: a book opens over the list while the three places stay in reach
-// of a screen reader, the form checks its fields before it saves, deleting
-// asks first, and settings change the appearance and the palette, each
-// palette's colours beside its name.
-import 'package:flutter/widgets.dart';
+// desktop's: a book opens over the list (beside it on a wide window) while the
+// three places stay in reach of a screen reader, the form checks its fields
+// before it saves, deleting asks first, and settings change the appearance
+// and the palette, each palette's colours beside its name.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
@@ -34,6 +33,12 @@ Finder _button(String label) => find.byWidgetPredicate(
   (w) => w is MinimalIconButton && w.semanticLabel == label,
 );
 
+// Whether a book stands open beside the list, as on a wide window.
+bool _beside() => find
+    .byWidgetPredicate((w) => w is BookForm && w.beside)
+    .evaluate()
+    .isNotEmpty;
+
 // Lets a toast run out, so no timer outlives the test.
 Future<void> _toastsDone(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 10));
@@ -53,7 +58,11 @@ void main() {
           .check(tester.element(find.byType(BooksPage)))
           .verify();
       await _tap(tester, find.text('Middlemarch'));
-      expect(find.text('George Eliot'), findsOneWidget);
+      // Beside the list its author stands in a field too.
+      expect(
+        find.text('George Eliot'),
+        _beside() ? findsNWidgets(2) : findsOneWidget,
+      );
       if (width < MinimalLayout.compact) {
         // On a phone the bar steps away for a pushed page, and back brings
         // it again.
@@ -80,23 +89,36 @@ void main() {
       final form = tester.element(find.byType(BookForm));
       const DesignFieldSemanticsCheck(look: _look).check(form).verify();
       const DesignControlNodesCheck(look: _look).check(form).verify();
-      await tester.enterText(find.byType(EditableText).at(0), 'Piranesi');
-      await tester.enterText(find.byType(EditableText).at(1), 'Susanna Clarke');
-      await _tap(tester, find.text('Save'));
-      expect(find.byType(BookForm), findsNothing);
-      expect(find.text('Piranesi'), findsOneWidget);
-      expect(find.text('Saved "Piranesi"'), findsOneWidget);
+      await tester.enterText(find.byType(EditableText).at(0), 'Circe');
+      await tester.enterText(
+        find.byType(EditableText).at(1),
+        'Madeline Miller',
+      );
+      await _tap(tester, find.text('Save').first);
+      expect(
+        find.byWidgetPredicate((w) => w is BookForm && !w.beside),
+        findsNothing,
+      );
+      expect(find.text('Circe'), findsOneWidget);
+      expect(find.text('Saved "Circe"'), findsOneWidget);
       await _toastsDone(tester);
     });
 
     testWidgets('deleting a book asks first $at', (tester) async {
       await _app(tester, width);
-      await _tap(tester, find.text('Stoner'));
-      await _tap(tester, find.text('Delete'));
+      // A wide window has the first book open beside the list, its Delete in
+      // the book's bar; narrower ones push the book's page.
+      final beside = _beside();
+      if (!beside) await _tap(tester, find.text('Stoner'));
+      Finder delete() => beside ? _button('Delete') : find.text('Delete');
+      await _tap(tester, delete());
       expect(find.text('Delete "Stoner"?'), findsOneWidget);
       await _tap(tester, find.text('Keep'));
-      expect(find.text('John Williams'), findsOneWidget);
-      await _tap(tester, find.text('Delete'));
+      expect(
+        find.text('John Williams'),
+        beside ? findsNWidgets(2) : findsOneWidget,
+      );
+      await _tap(tester, delete());
       await _tap(tester, find.text('Delete').last);
       expect(find.byType(BookPage), findsNothing);
       expect(find.text('Stoner'), findsNothing);
@@ -114,8 +136,11 @@ void main() {
           tester.element(find.byType(SettingsPage)).minimalTheme;
       await _tap(tester, find.text('Dark'));
       expect(theme().brightness, Brightness.dark);
-      await _tap(tester, find.text('Berry'));
-      expect(theme().id, 'berry');
+      await _tap(tester, find.text('Shelf green'));
+      expect(
+        theme().primary,
+        Library.palettes.last.swatchesFor(Brightness.dark).first,
+      );
       expect(theme().brightness, Brightness.dark);
       await _tap(tester, find.text('Light'));
       expect(theme().brightness, Brightness.light);
@@ -129,19 +154,19 @@ void main() {
       for (final dark in [false, true]) {
         if (dark) await _tap(tester, find.text('Dark'));
         final brightness = dark ? Brightness.dark : Brightness.light;
-        for (final palette in MinimalThemeData.palettes) {
+        for (final palette in Library.palettes) {
           final swatches = find.byWidgetPredicate(
-            (w) => w is PaletteSwatches && w.palette == palette,
+            (w) => w is MinimalPaletteSwatch && w.palette == palette,
           );
           expect(swatches, findsOneWidget, reason: palette.label);
           final dots = find.descendant(
             of: swatches,
-            matching: find.byType(Container),
+            matching: find.byType(DecoratedBox),
           );
           expect(
             [
-              for (final dot in tester.widgetList<Container>(dots))
-                (dot.decoration! as BoxDecoration).color,
+              for (final dot in tester.widgetList<DecoratedBox>(dots))
+                (dot.decoration as BoxDecoration).color,
             ],
             // The ground's tile, then the colours on it.
             [

@@ -6,7 +6,6 @@
 // letters go nowhere); so these fields take Enter in onEditingComplete alone
 // (packs/_coord/specs/web-enter-keeps-typing.md).
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
@@ -113,11 +112,11 @@ void main() {
           height: 400,
           child: GlossCommandPalette(
             commands: [
-              GlossCommand(label: 'Share', onPressed: () {}),
-              GlossCommand(label: 'Duplicate', onPressed: () {}),
-              GlossCommand(label: 'Archive', onPressed: () {}),
+              GlossCommand(label: const Text('Share'), onPressed: () {}),
+              GlossCommand(label: const Text('Duplicate'), onPressed: () {}),
+              GlossCommand(label: const Text('Archive'), onPressed: () {}),
             ],
-            onSelected: (c) => ran.add(c.label),
+            onSelected: (c) => ran.add(c.spokenLabel),
           ),
         ),
       ),

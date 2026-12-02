@@ -11,11 +11,14 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:ui_core/host.dart';
 
+import '../box_set.dart';
 import '../grid.dart';
 import '../localizations.dart';
 import '../primitives/box.dart';
+import '../primitives/words.dart';
 import '../primitives/control.dart';
 import '../primitives/spring.dart';
+import '../primitives/style_slots.dart';
 import '../style.dart';
 import '../theme.dart';
 import 'feedback.dart';
@@ -35,19 +38,43 @@ class _Rule extends StatelessWidget {
   final Axis? axis;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: axis == Axis.vertical
-        ? Container(width: stroke, color: color)
-        : Container(height: stroke, color: color),
-  );
+  Widget build(BuildContext context) {
+    final theme = TermTheme.of(context);
+    final box = theme.box;
+    // A single painted line is a line of colour; any other box drawing
+    // (doubled, dashed, glyphs) is painted.
+    if (box.line == TermBoxLine.single && box.glyphs == null) {
+      return Center(
+        child: axis == Axis.vertical
+            ? Container(width: stroke, color: color)
+            : Container(height: stroke, color: color),
+      );
+    }
+    final grid = context.termGrid;
+    return CustomPaint(
+      painter: TermRulePainter(
+        box: box,
+        grid: grid,
+        glyphStyle: theme.textStyle,
+        color: color,
+        stroke: stroke,
+        gap: termDoubleGap(grid, stroke),
+        axis: axis ?? Axis.horizontal,
+      ),
+      child: axis == Axis.vertical
+          ? SizedBox(width: grid.cellWidth, height: double.infinity)
+          : SizedBox(width: double.infinity, height: grid.lineHeight),
+    );
+  }
 }
 
-/// A part that opens to show more: `▸ title`, pressed `▾ title` with
+/// A part that opens to show more: `▸ title` (`title ◂` right to left),
+/// pressed `▾ title` with
 /// [child] revealed under it from its top line, a short reveal with no
 /// bounce (none under Reduce Motion).
 ///
 /// ```dart
-/// TermDisclosure(title: 'environment', child: Text('NODE_ENV=production'))
+/// TermDisclosure(title: Text('environment'), child: Text('NODE_ENV=production'))
 /// ```
 class TermDisclosure extends StatefulWidget {
   /// A disclosure titled [title] over [child].
@@ -61,7 +88,7 @@ class TermDisclosure extends StatefulWidget {
   });
 
   /// Its title.
-  final String title;
+  final Widget title;
 
   /// What it shows open.
   final Widget child;
@@ -72,8 +99,11 @@ class TermDisclosure extends StatefulWidget {
   /// Called with each open or close.
   final ValueChanged<bool>? onExpansionChanged;
 
-  /// Overrides, over the theme's [TermThemeData.disclosureStyle]:
+  /// Overrides, over the theme's [TermComponentThemes.disclosure]:
   /// `foreground` (the title) and `edge` (the marker).
+  ///
+  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
   final TermStyle? style;
 
   @override
@@ -82,7 +112,7 @@ class TermDisclosure extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('title', title));
+    properties.add(DiagnosticsProperty<Widget>('title', title));
   }
 }
 
@@ -98,21 +128,29 @@ class _TermDisclosureState extends State<TermDisclosure> {
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
+    final rest = RawStyleOf([
+      widget.style,
+      theme.components.disclosure,
+    ], const {});
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         TermTapTarget(
+          size: rest.tapTargetSize,
           child: RawButton(
             onPressed: _toggle,
             expanded: _open,
-            semanticLabel: widget.title,
+            semanticLabel: termWordsOf(widget.title),
             excludeSemantics: true,
-            mouseCursor: SystemMouseCursors.click,
+            mouseCursor: termMouseCursor([
+              widget.style,
+              TermTheme.of(context).components.disclosure,
+            ]),
             builder: (context, states, _) {
-              final own = TermStyleOf([
+              final own = RawStyleOf([
                 widget.style,
-                theme.disclosureStyle,
+                theme.components.disclosure,
               ], states);
               final pressed = states.contains(WidgetState.pressed);
               final ink = own.foreground ?? theme.foreground;
@@ -121,30 +159,41 @@ class _TermDisclosureState extends State<TermDisclosure> {
               return TermStateSprings(
                 pressed: pressed,
                 focused: states.contains(WidgetState.focused) && !pressed,
+                // The title's line: a line tall, or the app's size.
                 builder: (context, press, focus) => SizedBox(
-                  height: grid.lineHeight,
+                  height: termFaceSize(own, Size(0, grid.lineHeight)).height,
                   child: Row(
                     children: [
                       SizedBox(
                         width: grid.cols(2),
+                        // Closed, it points along the line; open, down at
+                        // what it shows.
                         child: Text(
-                          _open ? '▾' : '▸',
-                          style: theme.textStyle.copyWith(
-                            color: own.edge ?? theme.accent,
-                          ),
+                          _open
+                              ? context.termGlyphs.expanded
+                              : Directionality.of(context) == TextDirection.rtl
+                              ? context.termGlyphs.collapsedRtl
+                              : context.termGlyphs.collapsed,
+                          style: theme.textStyle
+                              .merge(rest.textStyle)
+                              .copyWith(color: own.edge ?? theme.accent),
                         ),
                       ),
                       TermCursorSpan(
                         focus: focus,
                         child: ColoredBox(
                           color: pressed ? ink : _clear,
-                          child: Text(
+                          child: termLabel(
+                            context,
                             widget.title,
-                            style: theme.boldStyle.copyWith(
-                              color: pressed
-                                  ? theme.background
-                                  : termCursorInk(theme, ink, focus),
-                            ),
+                            style: theme.boldStyle
+                                .merge(rest.textStyle)
+                                .copyWith(
+                                  color: pressed
+                                      ? theme.background
+                                      : termCursorInk(theme, ink, focus),
+                                ),
+                            iconSize: own.iconSize,
                           ),
                         ),
                       ),
@@ -157,10 +206,12 @@ class _TermDisclosureState extends State<TermDisclosure> {
         ),
         TermSpring(
           target: _open ? 1 : 0,
-          token: TermMotion.reveal,
+          token: context.termTheme.motion.reveal,
           spatial: true,
           child: Padding(
-            padding: EdgeInsetsDirectional.only(start: grid.cols(2)),
+            padding:
+                rest.padding(Directionality.of(context)) ??
+                EdgeInsetsDirectional.only(start: grid.cols(2)),
             child: widget.child,
           ),
           builder: (context, t, child) {
@@ -239,15 +290,20 @@ class TermTable extends StatelessWidget {
   /// What a screen reader calls the table.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's [TermThemeData.tableStyle]: `foreground`
-  /// (the cells) and `edge` (the rule under the headings).
+  /// Overrides, over the theme's [TermComponentThemes.table]: `foreground`
+  /// (the cells) and `edge` (the rule under the headings). `shape`,
+  /// `borderRadius` and `corners` don't apply: a table's rules run between
+  /// its rows; it has no outline.
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment` and `textStyle`.
   final TermStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    final own = TermStyleOf([style, theme.tableStyle], const {});
+    final own = RawStyleOf([style, theme.components.table], const {});
     final gap = SizedBox(width: grid.cols(2));
     Widget line(List<Widget> cells, {Decoration? decoration}) => Container(
       height: grid.lineHeight,
@@ -277,14 +333,20 @@ class TermTable extends StatelessWidget {
                 for (final c in columns)
                   Text(
                     c.label,
-                    style: theme.boldStyle.copyWith(color: theme.dim),
+                    style: theme.boldStyle
+                        .merge(own.textStyle)
+                        .copyWith(color: theme.dim),
                   ),
               ],
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
-                    color: own.edge ?? theme.rule,
-                    width: termStrokeWidth(theme, grid),
+                    color: termSideGiven(own)?.color ?? own.edge ?? theme.rule,
+                    width: termSideOf(
+                      own,
+                      theme.rule,
+                      termStrokeWidth(theme, grid),
+                    ).width,
                   ),
                 ),
               ),
@@ -314,11 +376,14 @@ class TermTable extends StatelessWidget {
             },
           )
         : table;
-    return Semantics(
-      container: true,
-      label: semanticLabel,
-      explicitChildNodes: true,
-      child: body,
+    return termSized(
+      own,
+      Semantics(
+        container: true,
+        label: semanticLabel,
+        explicitChildNodes: true,
+        child: body,
+      ),
     );
   }
 
@@ -376,16 +441,22 @@ class TermDataTable<R> extends StatelessWidget {
   /// A row's Enter, or its press when the table does not select.
   final ValueChanged<R>? onActivate;
 
-  /// Overrides, over the theme's [TermThemeData.tableStyle]: `fill` (a
+  /// Overrides, over the theme's [TermComponentThemes.table]: `fill` (a
   /// selected row), `foreground` (the cells) and `edge` (the rule under
-  /// the headings).
+  /// the headings). `shape`, `borderRadius` and `corners` don't apply: a
+  /// table's rules run between its rows; it has no outline.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `alignment`, `textStyle` and
+  /// `mouseCursor`.
   final TermStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
+    final rest = RawStyleOf([style, theme.components.table], const {});
     final grid = context.termGrid;
-    final rule = TermStyleOf([style, theme.tableStyle], const {}).edge;
+    final rule = RawStyleOf([style, theme.components.table], const {}).edge;
     // A column given a width keeps room for its heading and, if it sorts,
     // the arrow beside it, as Material's DataTable keeps its arrow's room:
     // sorting it then neither cuts its heading nor moves the columns.
@@ -414,7 +485,10 @@ class TermDataTable<R> extends StatelessWidget {
     // half a cell past it each side.
     Widget mark(String m, Color ink, {bool cursor = false}) => TermCursorSpan(
       focus: cursor ? 1 : 0,
-      child: Text(m, style: theme.textStyle.copyWith(color: ink)),
+      child: Text(
+        m,
+        style: theme.textStyle.merge(rest.textStyle).copyWith(color: ink),
+      ),
     );
 
     // A cell longer than its column ends in an ellipsis: it says it is cut.
@@ -430,8 +504,8 @@ class TermDataTable<R> extends StatelessWidget {
           final lit = states.contains(WidgetState.pressed);
           final focused = !lit && states.contains(WidgetState.focused);
           final arrow = switch (sort) {
-            RawSortDirection.ascending => '↑',
-            RawSortDirection.descending => '↓',
+            RawSortDirection.ascending => context.termGlyphs.sortAscending,
+            RawSortDirection.descending => context.termGlyphs.sortDescending,
             null => null,
           };
           // The arrow after the words, or before them over numbers, so the
@@ -456,19 +530,21 @@ class TermDataTable<R> extends StatelessWidget {
                 color: lit ? theme.foreground : _clear,
                 child: Text(
                   words,
-                  style: theme.boldStyle.copyWith(
-                    color: lit
-                        ? theme.background
-                        : focused
-                        ? theme.onAccent
-                        : sort != null
-                        ? theme.foreground
-                        : theme.dim,
-                    decoration: column.sortable && !lit
-                        ? TextDecoration.underline
-                        : null,
-                    decorationColor: focused ? theme.onAccent : theme.rule,
-                  ),
+                  style: theme.boldStyle
+                      .merge(rest.textStyle)
+                      .copyWith(
+                        color: lit
+                            ? theme.background
+                            : focused
+                            ? theme.onAccent
+                            : sort != null
+                            ? theme.foreground
+                            : theme.dim,
+                        decoration: column.sortable && !lit
+                            ? TextDecoration.underline
+                            : null,
+                        decorationColor: focused ? theme.onAccent : theme.rule,
+                      ),
                 ),
               ),
             ),
@@ -490,15 +566,20 @@ class TermDataTable<R> extends StatelessWidget {
                 checked: page == RawDataTableSelection.all,
                 semanticLabel: TermLocalizations.of(context).selectPageLabel,
                 excludeSemantics: true,
-                mouseCursor: SystemMouseCursors.click,
+                mouseCursor: termMouseCursor([
+                  style,
+                  TermTheme.of(context).components.table,
+                ]),
                 builder: (context, states, _) => Padding(
                   padding: EdgeInsetsDirectional.only(start: grid.cols(2)),
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: mark(
                       switch (page) {
-                        RawDataTableSelection.all => '[x]',
-                        RawDataTableSelection.some => '[-]',
+                        RawDataTableSelection.all =>
+                          '[${context.termGlyphs.checkbox}]',
+                        RawDataTableSelection.some =>
+                          '[${context.termGlyphs.checkboxMixed}]',
                         RawDataTableSelection.none => '[ ]',
                       },
                       states.contains(WidgetState.focused)
@@ -516,8 +597,12 @@ class TermDataTable<R> extends StatelessWidget {
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                  color: rule ?? theme.rule,
-                  width: termStrokeWidth(theme, grid),
+                  color: termSideGiven(rest)?.color ?? rule ?? theme.rule,
+                  width: termSideOf(
+                    rest,
+                    theme.rule,
+                    termStrokeWidth(theme, grid),
+                  ).width,
                 ),
               ),
             ),
@@ -527,7 +612,7 @@ class TermDataTable<R> extends StatelessWidget {
         cellBuilder: (context, row, column) =>
             cellBuilder(context, row, column),
         rowBuilder: (context, row, cells) {
-          final own = TermStyleOf([style, theme.tableStyle], row.states);
+          final own = RawStyleOf([style, theme.components.table], row.states);
           final pressed = row.states.contains(WidgetState.pressed);
           // The keyboard's focus: the cursor, the row in the accent, its
           // words in the ink they take on it and a `>` cut out of its
@@ -547,7 +632,7 @@ class TermDataTable<R> extends StatelessWidget {
             out[1] = SizedBox(
               width: grid.cols(4),
               child: mark(
-                row.selected ? '[x]' : '[ ]',
+                row.selected ? '[${context.termGlyphs.checkbox}]' : '[ ]',
                 focused
                     ? theme.onAccent
                     : row.selected
@@ -577,24 +662,31 @@ class TermDataTable<R> extends StatelessWidget {
     // gaps don't fit (larger text on a phone), it scrolls sideways rather
     // than squeeze a column to nothing, as [TermTable] does, each column
     // then as wide as its widest words, as Material's DataTable is.
-    return LayoutBuilder(
-      builder: (context, box) {
-        final cols = controller.columns;
-        var cells = 2 + (selectable ? 4 : 0) + 2 * (cols.length - 1);
-        for (final c in cols) {
-          // A column without a width: its heading and a sort mark.
-          cells += span(c) ?? grid.colsIn(grid.widthOf(c.label)) + 2;
-        }
-        final width = grid.cols(cells);
-        if (!box.hasBoundedWidth || width <= box.maxWidth) return table;
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minWidth: width),
-            child: IntrinsicWidth(child: table),
-          ),
-        );
-      },
+    return termSized(
+      rest,
+      termPadded(
+        rest,
+        Directionality.of(context),
+        LayoutBuilder(
+          builder: (context, box) {
+            final cols = controller.columns;
+            var cells = 2 + (selectable ? 4 : 0) + 2 * (cols.length - 1);
+            for (final c in cols) {
+              // A column without a width: its heading and a sort mark.
+              cells += span(c) ?? grid.colsIn(grid.widthOf(c.label)) + 2;
+            }
+            final width = grid.cols(cells);
+            if (!box.hasBoundedWidth || width <= box.maxWidth) return table;
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minWidth: width),
+                child: IntrinsicWidth(child: table),
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 }
@@ -614,7 +706,7 @@ Color termRowShade(TermThemeData theme) => Color(
 /// theme's stroke; with [label], `label ──────`.
 ///
 /// ```dart
-/// const TermDivider(label: 'older')
+/// const TermDivider(label: Text('older'))
 /// ```
 class TermDivider extends StatelessWidget {
   /// A rule across the line.
@@ -630,38 +722,46 @@ class TermDivider extends StatelessWidget {
   final Axis axis;
 
   /// Dim words at its start, or null.
-  final String? label;
+  final Widget? label;
 
-  /// Overrides, over the theme's [TermThemeData.dividerStyle]: `edge` (the
+  /// Overrides, over the theme's [TermComponentThemes.divider]: `edge` (the
   /// rule) and `foreground` (its label).
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
   final TermStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    final own = TermStyleOf([style, theme.dividerStyle], const {});
+    final own = RawStyleOf([style, theme.components.divider], const {});
+    final line = termSideOf(own, theme.rule, termStrokeWidth(theme, grid));
     final rule = _Rule(
-      color: own.edge ?? theme.rule,
-      stroke: termStrokeWidth(theme, grid),
+      color: termSideGiven(own)?.color ?? own.edge ?? theme.rule,
+      stroke: line.width,
       axis: axis,
     );
+    // Its room across the line: a cell (a line's height), or the app's size.
+    final room = termFaceSize(own, Size(grid.cellWidth, grid.lineHeight));
     if (axis == Axis.vertical) {
       return ExcludeSemantics(
-        child: SizedBox(width: grid.cellWidth, child: rule),
+        child: SizedBox(width: room.width, child: rule),
       );
     }
     return SizedBox(
-      height: grid.lineHeight,
+      height: room.height,
       child: label == null
           ? ExcludeSemantics(child: rule)
           : Row(
               children: [
-                Text(
+                termLabel(
+                  context,
                   label!,
-                  style: theme.textStyle.copyWith(
-                    color: own.foreground ?? theme.dim,
-                  ),
+                  style: theme.textStyle
+                      .merge(own.textStyle)
+                      .copyWith(color: own.foreground ?? theme.dim),
+                  iconSize: own.iconSize,
                 ),
                 SizedBox(width: grid.cellWidth),
                 Expanded(child: ExcludeSemantics(child: rule)),
@@ -709,38 +809,54 @@ class TermScrollArea extends StatelessWidget {
   /// What a screen reader calls the area.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's [TermThemeData.scrollbarStyle]: `fill`
+  /// Overrides, over the theme's [TermComponentThemes.scrollbar]: `fill`
   /// (the thumb) and `edge` (the track).
+  ///
+  /// `mouseCursor` doesn't apply: the bar is Flutter's scroll bar, which keeps the arrow
+  /// over its thumb.
+  ///
+  /// Reads only `fill`, `edge`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `alignment`.
   final TermStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
+    final rest = RawStyleOf([style, theme.components.scrollbar], const {});
     final grid = context.termGrid;
-    return RawScrollArea(
-      controller: controller,
-      axis: axis,
-      visibility: visibility,
-      semanticLabel: semanticLabel,
-      timeToFade: const Duration(milliseconds: 900),
-      thickness: axis == Axis.vertical ? grid.cellWidth : grid.lineHeight / 2,
-      minThumbLength: grid.lineHeight,
-      thumbBuilder: (context, thumb) {
-        if (!thumb.visible) return const SizedBox.shrink();
-        final own = TermStyleOf([style, theme.scrollbarStyle], thumb.states);
-        final held = thumb.states.contains(WidgetState.pressed);
-        return ColoredBox(color: held ? theme.accent : own.fill ?? theme.dim);
-      },
-      trackBuilder: (context, thumb) {
-        if (!thumb.visible) return const SizedBox.shrink();
-        final own = TermStyleOf([style, theme.scrollbarStyle], thumb.states);
-        return _Rule(
-          color: own.edge ?? theme.rule,
-          stroke: termStrokeWidth(theme, grid),
-          axis: axis == Axis.vertical ? Axis.vertical : Axis.horizontal,
-        );
-      },
-      child: child,
+    return termSized(
+      rest,
+      RawScrollArea(
+        controller: controller,
+        axis: axis,
+        visibility: visibility,
+        semanticLabel: semanticLabel,
+        timeToFade: const Duration(milliseconds: 900),
+        thickness: axis == Axis.vertical ? grid.cellWidth : grid.lineHeight / 2,
+        minThumbLength: grid.lineHeight,
+        thumbBuilder: (context, thumb) {
+          if (!thumb.visible) return const SizedBox.shrink();
+          final own = RawStyleOf([
+            style,
+            theme.components.scrollbar,
+          ], thumb.states);
+          final held = thumb.states.contains(WidgetState.pressed);
+          return ColoredBox(color: held ? theme.accent : own.fill ?? theme.dim);
+        },
+        trackBuilder: (context, thumb) {
+          if (!thumb.visible) return const SizedBox.shrink();
+          final own = RawStyleOf([
+            style,
+            theme.components.scrollbar,
+          ], thumb.states);
+          return _Rule(
+            color: own.edge ?? theme.rule,
+            stroke: termStrokeWidth(theme, grid),
+            axis: axis == Axis.vertical ? Axis.vertical : Axis.horizontal,
+          );
+        },
+        child: child,
+      ),
     );
   }
 }
@@ -772,8 +888,11 @@ class TermWholeLines extends StatelessWidget {
         final line = (m.pixels / lh).round() * lh;
         final to = line.clamp(m.minScrollExtent, m.maxScrollExtent);
         if ((to - m.pixels).abs() < 0.5) return false;
-        Scrollable.maybeOf(at)?.position
-            .animateTo(to, duration: TermMotion.screen, curve: Curves.easeOut);
+        Scrollable.maybeOf(at)?.position.animateTo(
+          to,
+          duration: context.termTheme.motion.screen,
+          curve: Curves.easeOut,
+        );
         return false;
       },
       child: child,
@@ -851,52 +970,61 @@ class TermSplitView extends StatelessWidget {
   /// What a screen reader calls the divider.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's [TermThemeData.splitViewStyle]: `edge`
+  /// Overrides, over the theme's [TermComponentThemes.splitView]: `edge`
   /// (the rule) and `fill` (the rule while held).
+  ///
+  /// Reads only `fill`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment` and `mouseCursor`.
   final TermStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
+    final rest = RawStyleOf([style, theme.components.splitView], const {});
     final grid = context.termGrid;
     final across = axis == Axis.horizontal ? grid.cellWidth : grid.lineHeight;
-    return RawSplitView(
-      first: first,
-      second: second,
-      axis: axis,
-      fraction: fraction,
-      initialFraction: initialFraction,
-      onChanged: onChanged,
-      minFirst: minFirst,
-      minSecond: minSecond,
-      semanticLabel: semanticLabel,
-      dividerThickness: across,
-      hitExtent: math.max(across, 24),
-      dividerBuilder: (context, states, axis) {
-        final own = TermStyleOf([style, theme.splitViewStyle], states);
-        final held = states.contains(WidgetState.pressed);
-        // The keyboard's focus: the cursor, the divider's cells in the
-        // accent with its rule cut out of them; a drag doubles the rule.
-        final focused = !held && states.contains(WidgetState.focused);
-        final stroke = termStrokeWidth(theme, grid);
-        return MouseRegion(
-          cursor: axis == Axis.horizontal
-              ? SystemMouseCursors.resizeColumn
-              : SystemMouseCursors.resizeRow,
-          child: ColoredBox(
-            color: focused ? own.fill ?? theme.accent : _clear,
-            child: _Rule(
-              color: focused
-                  ? theme.onAccent
-                  : held
-                  ? own.fill ?? theme.accent
-                  : own.edge ?? theme.rule,
-              stroke: held ? stroke * 2 : stroke,
-              axis: axis == Axis.horizontal ? Axis.vertical : Axis.horizontal,
+    return termSized(
+      rest,
+      RawSplitView(
+        first: first,
+        second: second,
+        axis: axis,
+        fraction: fraction,
+        initialFraction: initialFraction,
+        onChanged: onChanged,
+        minFirst: minFirst,
+        minSecond: minSecond,
+        semanticLabel: semanticLabel,
+        dividerThickness: across,
+        hitExtent: math.max(across, 24),
+        dividerBuilder: (context, states, axis) {
+          final own = RawStyleOf([style, theme.components.splitView], states);
+          final held = states.contains(WidgetState.pressed);
+          // The keyboard's focus: the cursor, the divider's cells in the
+          // accent with its rule cut out of them; a drag doubles the rule.
+          final focused = !held && states.contains(WidgetState.focused);
+          final stroke = termStrokeWidth(theme, grid);
+          return MouseRegion(
+            cursor:
+                own.mouseCursor ??
+                (axis == Axis.horizontal
+                    ? SystemMouseCursors.resizeColumn
+                    : SystemMouseCursors.resizeRow),
+            child: ColoredBox(
+              color: focused ? own.fill ?? theme.accent : _clear,
+              child: _Rule(
+                color: focused
+                    ? theme.onAccent
+                    : held
+                    ? own.fill ?? theme.accent
+                    : own.edge ?? theme.rule,
+                stroke: held ? stroke * 2 : stroke,
+                axis: axis == Axis.horizontal ? Axis.vertical : Axis.horizontal,
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
@@ -944,23 +1072,35 @@ class TermReorderableList<T extends Object> extends StatelessWidget {
   /// Whether the list is only as tall as its items.
   final bool shrinkWrap;
 
-  /// Overrides, over the theme's [TermThemeData.listTileStyle]: `fill` (the
+  /// Overrides, over the theme's [TermComponentThemes.listTile]: `fill` (the
   /// row on the move), `foreground` (the words) and `edge` (its frame).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// `mouseCursor`.
   final TermStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    final own = TermStyleOf([style, theme.listTileStyle], const {});
+    final own = RawStyleOf([style, theme.components.listTile], const {});
     return RawReorderableList<T>(
+      mouseCursor: termStateCursor([
+        style,
+        TermTheme.of(context).components.listTile,
+      ]),
       items: items,
       onReorder: onReorder,
       labelOf: labelOf,
       keyOf: keyOf,
       shrinkWrap: shrinkWrap,
+      // Each row a line (two under a finger), or the app's size.
       itemBuilder: (context, item, reorder) => SizedBox(
-        height: _touch(context) ? grid.lines(2) : grid.lineHeight,
+        height: termFaceSize(
+          own,
+          Size(0, _touch(context) ? grid.lines(2) : grid.lineHeight),
+        ).height,
         child: Row(
           children: [
             reorder.handle(
@@ -971,7 +1111,9 @@ class TermReorderableList<T extends Object> extends StatelessWidget {
                   child: Center(
                     child: Text(
                       '≡',
-                      style: theme.textStyle.copyWith(color: theme.dim),
+                      style: theme.textStyle
+                          .merge(own.textStyle)
+                          .copyWith(color: theme.dim),
                     ),
                   ),
                 ),
@@ -984,22 +1126,36 @@ class TermReorderableList<T extends Object> extends StatelessWidget {
                     labelOf(item),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textStyle.copyWith(
-                      color: own.foreground ?? theme.foreground,
-                    ),
+                    style: theme.textStyle
+                        .merge(own.textStyle)
+                        .copyWith(color: own.foreground ?? theme.foreground),
                   ),
             ),
           ],
         ),
       ),
+      // The lifted row: in the app's outline and line, where it gives them.
       proxyDecorator: (child, index, animation) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: own.fill ?? theme.surface,
-          border: Border.all(
-            color: own.edge ?? theme.accent,
-            width: termStrokeWidth(theme, grid),
-          ),
-        ),
+        decoration: termOutlined(own)
+            ? ShapeDecoration(
+                color: own.fill ?? theme.surface,
+                shape: (termOutlineOf(own) ?? const RoundedRectangleBorder())
+                    .copyWith(
+                      side:
+                          termSideGiven(own) ??
+                          BorderSide(
+                            color: own.edge ?? theme.accent,
+                            width: termStrokeWidth(theme, grid),
+                          ),
+                    ),
+              )
+            : BoxDecoration(
+                color: own.fill ?? theme.surface,
+                border: Border.all(
+                  color: own.edge ?? theme.accent,
+                  width: termStrokeWidth(theme, grid),
+                ),
+              ),
         child: child,
       ),
     );
@@ -1028,73 +1184,87 @@ class TermPullToRefresh extends StatelessWidget {
   /// The scroll view.
   final Widget child;
 
-  /// Overrides, over the theme's [TermThemeData.spinnerStyle]:
+  /// Overrides, over the theme's [TermComponentThemes.spinner]:
   /// `foreground` (the spinner and the words).
+  ///
+  /// `mouseCursor` doesn't apply: it answers a drag of the list under it, not a pointer
+  /// over it.
+  ///
+  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment` and `textStyle`.
   final TermStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
+    final rest = RawStyleOf([style, theme.components.spinner], const {});
     final grid = context.termGrid;
     final ink =
-        TermStyleOf([style, theme.spinnerStyle], const {}).foreground ??
+        RawStyleOf([style, theme.components.spinner], const {}).foreground ??
         theme.accent;
-    return RawRefreshIndicator(
-      onRefresh: onRefresh,
-      triggerDistance: grid.lines(3),
-      restExtent: grid.lines(2),
-      child: child,
-      indicatorBuilder: (context, details) {
-        final say = TermLocalizations.of(context);
-        final words = switch (details.mode) {
-          RawRefreshIndicatorMode.inactive => null,
-          RawRefreshIndicatorMode.drag => (
-            '↓',
-            say.pullToRefreshLabel,
-            theme.dim,
-          ),
-          RawRefreshIndicatorMode.armed => (
-            '↑',
-            say.releaseToRefreshLabel,
-            ink,
-          ),
-          RawRefreshIndicatorMode.refresh => (null, say.refreshingLabel, ink),
-          RawRefreshIndicatorMode.done => (
-            '✓',
-            say.refreshedLabel,
-            theme.success,
-          ),
-        };
-        if (words == null) return const SizedBox.shrink();
-        return SizedBox(
-          height: details.extent,
-          child: ClipRect(
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: SizedBox(
-                height: grid.lines(2),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (words.$1 == null)
-                      TermSpinner(color: ink)
-                    else
+    return termSized(
+      rest,
+      RawRefreshIndicator(
+        onRefresh: onRefresh,
+        triggerDistance: grid.lines(3),
+        restExtent: grid.lines(2),
+        child: child,
+        indicatorBuilder: (context, details) {
+          final say = TermLocalizations.of(context);
+          final words = switch (details.mode) {
+            RawRefreshIndicatorMode.inactive => null,
+            RawRefreshIndicatorMode.drag => (
+              context.termGlyphs.down,
+              say.pullToRefreshLabel,
+              theme.dim,
+            ),
+            RawRefreshIndicatorMode.armed => (
+              context.termGlyphs.up,
+              say.releaseToRefreshLabel,
+              ink,
+            ),
+            RawRefreshIndicatorMode.refresh => (null, say.refreshingLabel, ink),
+            RawRefreshIndicatorMode.done => (
+              context.termGlyphs.check,
+              say.refreshedLabel,
+              theme.success,
+            ),
+          };
+          if (words == null) return const SizedBox.shrink();
+          return SizedBox(
+            height: details.extent,
+            child: ClipRect(
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: SizedBox(
+                  height: grid.lines(2),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (words.$1 == null)
+                        TermSpinner(color: ink)
+                      else
+                        Text(
+                          words.$1!,
+                          style: theme.textStyle
+                              .merge(rest.textStyle)
+                              .copyWith(color: words.$3),
+                        ),
+                      SizedBox(width: grid.cellWidth),
                       Text(
-                        words.$1!,
-                        style: theme.textStyle.copyWith(color: words.$3),
+                        words.$2,
+                        style: theme.textStyle
+                            .merge(rest.textStyle)
+                            .copyWith(color: words.$3),
                       ),
-                    SizedBox(width: grid.cellWidth),
-                    Text(
-                      words.$2,
-                      style: theme.textStyle.copyWith(color: words.$3),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
@@ -1113,6 +1283,7 @@ class TermTree<T extends Object> extends StatelessWidget {
     super.key,
     required this.controller,
     required this.labelOf,
+    this.labelBuilder,
     this.onActivate,
     this.semanticLabel,
     this.style,
@@ -1125,108 +1296,238 @@ class TermTree<T extends Object> extends StatelessWidget {
   /// A node's words.
   final String Function(T node) labelOf;
 
+  /// A node's row after its disclosure, in place of [labelOf]'s words: an
+  /// icon and words, a count. Given the row's states (focused, pressed,
+  /// selected); its default text style is the row's words', on one line.
+  /// [labelOf] still names the node for a screen reader and the typed
+  /// letters.
+  final Widget Function(BuildContext context, T node, Set<WidgetState> states)?
+  labelBuilder;
+
   /// A leaf's Enter or press.
   final ValueChanged<T>? onActivate;
 
   /// What a screen reader calls the tree.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's [TermThemeData.treeStyle]: `fill` (the
+  /// Overrides, over the theme's [TermComponentThemes.tree]: `fill` (the
   /// keyboard's row), `foreground` (the names) and `edge` (the guides).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle` and `mouseCursor`.
   final TermStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
+    final rest = RawStyleOf([style, theme.components.tree], const {});
     final grid = context.termGrid;
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, _) {
-        final byNode = {for (final r in controller.rows) r.node: r};
-        bool last(RawTreeRow<T> r) => r.position == r.siblingCount - 1;
-        String guides(RawTreeRow<T> row) {
-          if (row.depth == 0) return '';
-          final out = <String>[last(row) ? '└─' : '├─'];
-          var up = row.parent == null ? null : byNode[row.parent];
-          while (up != null && up.depth > 0) {
-            out.add(last(up) ? '  ' : '│ ');
-            up = up.parent == null ? null : byNode[up.parent];
+    return termSized(
+      rest,
+      ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          final byNode = {for (final r in controller.rows) r.node: r};
+          final rtl = Directionality.of(context) == TextDirection.rtl;
+          bool last(RawTreeRow<T> r) => r.position == r.siblingCount - 1;
+          // Each indent's mark, start to end: the row's own branch at the end,
+          // a line on for each ancestor with a sibling still to come.
+          List<_Guide> guides(RawTreeRow<T> row) {
+            if (row.depth == 0) return const [];
+            final out = <_Guide>[last(row) ? _Guide.lastBranch : _Guide.branch];
+            var up = row.parent == null ? null : byNode[row.parent];
+            while (up != null && up.depth > 0) {
+              out.add(last(up) ? _Guide.none : _Guide.line);
+              up = up.parent == null ? null : byNode[up.parent];
+            }
+            return out.reversed.toList();
           }
-          return out.reversed.join();
-        }
 
-        return RawTree<T>(
-          controller: controller,
-          labelOf: labelOf,
-          onActivate: onActivate,
-          semanticLabel: semanticLabel,
-          rowBuilder: (context, item) {
-            final own = TermStyleOf([style, theme.treeStyle], item.states);
-            final lit = item.states.contains(WidgetState.pressed);
-            final focused = !lit && item.states.contains(WidgetState.focused);
-            final ink = own.foreground ?? theme.foreground;
-            final name = item.selected ? theme.accent : ink;
-            // The keyboard's focus: the cursor over the whole row, as a
-            // list's row has it, the guides and the name cut out of it. A
-            // press: the name alone in inverse video.
-            return ColoredBox(
-              color: focused ? theme.accent : _clear,
-              child: SizedBox(
-                height: _touch(context) ? grid.lines(2) : grid.lineHeight,
-                child: Row(
-                  children: [
-                    Text(
-                      guides(item.row),
-                      style: theme.textStyle.copyWith(
-                        color: focused
-                            ? theme.onAccent
-                            : own.edge ?? theme.rule,
-                      ),
-                    ),
-                    SizedBox(
-                      width: grid.cols(2),
-                      child: item.hasChildren
-                          ? GestureDetector(
-                              onTap: item.toggle,
-                              child: Text(
-                                item.expanded ? '▾' : '▸',
-                                style: theme.textStyle.copyWith(
-                                  color: focused ? theme.onAccent : theme.dim,
-                                ),
-                              ),
-                            )
-                          : null,
-                    ),
-                    Flexible(
-                      child: ColoredBox(
-                        color: lit ? own.fill ?? ink : _clear,
-                        child: Text(
-                          labelOf(item.row.node),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style:
-                              (item.selected
-                                      ? theme.boldStyle
-                                      : theme.textStyle)
-                                  .copyWith(
-                                    color: lit
-                                        ? theme.background
-                                        : focused
-                                        ? theme.onAccent
-                                        : name,
-                                  ),
+          return RawTree<T>(
+            controller: controller,
+            labelOf: labelOf,
+            onActivate: onActivate,
+            semanticLabel: semanticLabel,
+            rowBuilder: (context, item) {
+              final own = RawStyleOf([
+                style,
+                theme.components.tree,
+              ], item.states);
+              final lit = item.states.contains(WidgetState.pressed);
+              final focused = !lit && item.states.contains(WidgetState.focused);
+              final ink = own.foreground ?? theme.foreground;
+              final name = item.selected ? theme.accent : ink;
+              // The keyboard's focus: the cursor over the row from its
+              // disclosure to its end, as a list's row has it, the name cut out
+              // of it; the guides stay clear of it, so a branch's line runs on
+              // unbroken past the row the keys are on. A press: the name alone
+              // in inverse video. A row at any depth is a top row's height;
+              // only where it starts moves.
+              return termCursorOver(
+                [style, theme.components.tree],
+                item.states,
+                SizedBox(
+                  height: _touch(context) ? grid.lines(2) : grid.lineHeight,
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: grid.cols(2 * item.row.depth),
+                        height: double.infinity,
+                        child: CustomPaint(
+                          painter: _TreeGuides(
+                            marks: guides(item.row),
+                            cell: grid.cellWidth,
+                            color: own.edge ?? theme.rule,
+                            stroke: termStrokeWidth(theme, grid),
+                            rtl: rtl,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                      Expanded(
+                        child: ColoredBox(
+                          color: focused ? theme.accent : _clear,
+                          child: Row(
+                            children: [
+                              SizedBox(
+                                width: grid.cols(2),
+                                child: item.hasChildren
+                                    ? GestureDetector(
+                                        onTap: item.toggle,
+                                        child: Text(
+                                          item.expanded
+                                              ? context.termGlyphs.expanded
+                                              : rtl
+                                              ? context.termGlyphs.collapsedRtl
+                                              : context.termGlyphs.collapsed,
+                                          style: theme.textStyle
+                                              .merge(rest.textStyle)
+                                              .copyWith(
+                                                color: focused
+                                                    ? theme.onAccent
+                                                    : theme.dim,
+                                              ),
+                                        ),
+                                      )
+                                    : null,
+                              ),
+                              Flexible(
+                                child: ColoredBox(
+                                  color: lit ? own.fill ?? ink : _clear,
+                                  child: termLabel(
+                                    context,
+                                    labelBuilder?.call(
+                                          context,
+                                          item.row.node,
+                                          item.states,
+                                        ) ??
+                                        Text(labelOf(item.row.node)),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style:
+                                        (item.selected
+                                                ? theme.boldStyle.merge(
+                                                    rest.textStyle,
+                                                  )
+                                                : theme.textStyle.merge(
+                                                    rest.textStyle,
+                                                  ))
+                                            .copyWith(
+                                              color: lit
+                                                  ? theme.background
+                                                  : focused
+                                                  ? theme.onAccent
+                                                  : name,
+                                            ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
-        );
-      },
+              );
+            },
+          );
+        },
+      ),
     );
   }
+}
+
+/// One indent of a tree row's guides.
+enum _Guide {
+  /// Nothing: the ancestor there was its parent's last.
+  none,
+
+  /// A line on down, past this row (`│`).
+  line,
+
+  /// The row's branch, its siblings after it (`├─`).
+  branch,
+
+  /// The row's branch, the last of its siblings (`└─`).
+  lastBranch,
+}
+
+/// A tree row's guides, drawn as a box line is, the row's whole height: two
+/// cells an indent, the line down the middle of the first, a branch turning
+/// from it to the row's disclosure. A row two lines tall (under a finger)
+/// keeps its lines joined to the next row's; right to left the branch turns
+/// the other way.
+class _TreeGuides extends CustomPainter {
+  _TreeGuides({
+    required this.marks,
+    required this.cell,
+    required this.color,
+    required this.stroke,
+    required this.rtl,
+  });
+
+  final List<_Guide> marks;
+  final double cell;
+  final Color color;
+  final double stroke;
+  final bool rtl;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    final middle = size.height / 2;
+    double x(double fromStart) => rtl ? size.width - fromStart : fromStart;
+    for (final (i, mark) in marks.indexed) {
+      if (mark == _Guide.none) continue;
+      final down = x(cell * 2 * i + cell / 2);
+      final bottom = mark == _Guide.lastBranch
+          ? middle + stroke / 2
+          : size.height;
+      canvas.drawRect(
+        Rect.fromLTRB(down - stroke / 2, 0, down + stroke / 2, bottom),
+        paint,
+      );
+      if (mark == _Guide.line) continue;
+      final end = x(cell * 2 * (i + 1));
+      canvas.drawRect(
+        Rect.fromLTRB(
+          math.min(down, end),
+          middle - stroke / 2,
+          math.max(down, end),
+          middle + stroke / 2,
+        ),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TreeGuides old) =>
+      !listEquals(old.marks, marks) ||
+      old.cell != cell ||
+      old.color != color ||
+      old.stroke != stroke ||
+      old.rtl != rtl;
 }
 
 /// One entry of a [TermTimeline].
@@ -1241,7 +1542,7 @@ class TermTimelineEntry {
   });
 
   /// What happened.
-  final String title;
+  final Widget title;
 
   /// When, as the app writes it (`14:02`, `2m ago`).
   final String? time;
@@ -1259,8 +1560,8 @@ class TermTimelineEntry {
 ///
 /// ```dart
 /// TermTimeline(entries: const [
-///   TermTimelineEntry(time: '14:02', title: 'build passed', tone: TermTone.success),
-///   TermTimelineEntry(time: '14:05', title: 'deploy started'),
+///   TermTimelineEntry(time: '14:02', title: Text('build passed'), tone: TermTone.success),
+///   TermTimelineEntry(time: '14:05', title: Text('deploy started')),
 /// ])
 /// ```
 class TermTimeline extends StatelessWidget {
@@ -1270,94 +1571,117 @@ class TermTimeline extends StatelessWidget {
   /// The entries, oldest first (or as the app orders them).
   final List<TermTimelineEntry> entries;
 
-  /// Overrides, over the theme's [TermThemeData.timelineStyle]:
+  /// Overrides, over the theme's [TermComponentThemes.timeline]:
   /// `foreground` (the titles) and `edge` (the rule between marks).
+  ///
+  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment` and `textStyle`.
   final TermStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    final own = TermStyleOf([style, theme.timelineStyle], const {});
+    final own = RawStyleOf([style, theme.components.timeline], const {});
     var timeCols = 0;
     for (final e in entries) {
       timeCols = math.max(timeCols, e.time?.characters.length ?? 0);
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final (i, e) in entries.indexed)
-          Semantics(
-            container: true,
-            label: [?e.time, e.title, ?e.detail].join(', '),
-            excludeSemantics: true,
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (timeCols > 0)
-                    SizedBox(
-                      width: grid.cols(timeCols + 1),
-                      child: Text(e.time ?? '', style: theme.dimStyle),
-                    ),
-                  SizedBox(
-                    width: grid.cols(2),
-                    child: Column(
-                      children: [
+    return termSized(
+      own,
+      termPadded(
+        own,
+        Directionality.of(context),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (i, e) in entries.indexed)
+              Semantics(
+                container: true,
+                label: [?e.time, e.title, ?e.detail].join(', '),
+                excludeSemantics: true,
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (timeCols > 0)
                         SizedBox(
-                          height: grid.lineHeight,
+                          width: grid.cols(timeCols + 1),
                           child: Text(
-                            e.tone.glyph,
-                            style: theme.boldStyle.copyWith(
-                              color: e.tone == TermTone.neutral
-                                  ? theme.foreground
-                                  : e.tone.colorIn(theme),
-                            ),
+                            e.time ?? '',
+                            style: theme.dimStyle.merge(own.textStyle),
                           ),
                         ),
-                        if (i < entries.length - 1)
-                          Expanded(
-                            child: Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: SizedBox(
-                                width: grid.cellWidth,
-                                child: _Rule(
-                                  color: own.edge ?? theme.rule,
-                                  stroke: termStrokeWidth(theme, grid),
-                                  axis: Axis.vertical,
-                                ),
+                      SizedBox(
+                        width: grid.cols(2),
+                        child: Column(
+                          children: [
+                            SizedBox(
+                              height: grid.lineHeight,
+                              child: Text(
+                                e.tone.glyphOf(context.termGlyphs),
+                                style: theme.boldStyle
+                                    .merge(own.textStyle)
+                                    .copyWith(
+                                      color: e.tone == TermTone.neutral
+                                          ? theme.foreground
+                                          : e.tone.colorIn(theme),
+                                    ),
                               ),
                             ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.only(
-                        bottom: i < entries.length - 1 ? grid.lineHeight : 0,
+                            if (i < entries.length - 1)
+                              Expanded(
+                                child: Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: SizedBox(
+                                    width: grid.cellWidth,
+                                    child: _Rule(
+                                      color: own.edge ?? theme.rule,
+                                      stroke: termStrokeWidth(theme, grid),
+                                      axis: Axis.vertical,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            e.title,
-                            style: theme.textStyle.copyWith(
-                              color: own.foreground ?? theme.foreground,
-                            ),
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            bottom: i < entries.length - 1
+                                ? grid.lineHeight
+                                : 0,
                           ),
-                          if (e.detail != null)
-                            Text(e.detail!, style: theme.dimStyle),
-                        ],
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              termLabel(
+                                context,
+                                e.title,
+                                style: theme.textStyle
+                                    .merge(own.textStyle)
+                                    .copyWith(
+                                      color: own.foreground ?? theme.foreground,
+                                    ),
+                              ),
+                              if (e.detail != null)
+                                Text(
+                                  e.detail!,
+                                  style: theme.dimStyle.merge(own.textStyle),
+                                ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
-          ),
-      ],
+          ],
+        ),
+      ),
     );
   }
 }
@@ -1387,23 +1711,26 @@ String _initials(String name) {
 class TermAvatar extends StatelessWidget {
   /// [name]'s avatar.
   const TermAvatar({super.key, required this.name, this.lines = 1, this.style})
-    : assert(lines == 1 || lines == 2, 'An avatar is one line or two.');
+    : assert(lines >= 1, 'An avatar is a line or more.');
 
   /// Whose it is.
   final String name;
 
-  /// One line, or two.
+  /// Its height in lines: one, two for a profile, or more.
   final int lines;
 
-  /// Overrides, over the theme's [TermThemeData.avatarStyle]: `fill` (the
+  /// Overrides, over the theme's [TermComponentThemes.avatar]: `fill` (the
   /// block) and `foreground` (the initials).
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final TermStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    final own = TermStyleOf([style, theme.avatarStyle], const {});
+    final own = RawStyleOf([style, theme.components.avatar], const {});
     var hash = 0;
     for (final c in name.codeUnits) {
       hash = (hash * 31 + c) & 0x7fffffff;
@@ -1420,15 +1747,21 @@ class TermAvatar extends StatelessWidget {
       label: name,
       image: true,
       excludeSemantics: true,
-      child: ColoredBox(
-        color: ground,
-        child: SizedBox(
-          width: grid.cols(4),
-          height: grid.lines(lines),
+      child: termGround(
+        own,
+        ground,
+        SizedBox(
+          width: termFaceSize(own, Size(grid.cols(4), grid.lines(lines))).width,
+          height: termFaceSize(
+            own,
+            Size(grid.cols(4), grid.lines(lines)),
+          ).height,
           child: Center(
             child: Text(
               _initials(name),
-              style: theme.boldStyle.copyWith(color: words),
+              style: theme.boldStyle
+                  .merge(own.textStyle)
+                  .copyWith(color: words),
             ),
           ),
         ),
@@ -1458,7 +1791,10 @@ class TermAvatarGroup extends StatelessWidget {
   final int max;
 
   /// Overrides for each avatar, over the theme's
-  /// [TermThemeData.avatarStyle].
+  /// [TermComponentThemes.avatar].
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final TermStyle? style;
 
   @override
@@ -1467,9 +1803,13 @@ class TermAvatarGroup extends StatelessWidget {
     final grid = context.termGrid;
     // At most [max], and no more than the width holds (larger text on a
     // phone): each avatar four cells and one between, the count after.
+    final own = RawStyleOf([style, theme.components.avatar], const {});
+    // Each avatar's width: four cells, or the app's size.
+    final each = termFaceSize(own, Size(grid.cols(4), grid.lineHeight)).width;
     double across(int n) {
       final rest = names.length - n;
-      return grid.cols(5 * n - 1) +
+      return each * n +
+          grid.cols(n - 1) +
           (rest > 0 ? grid.cellWidth + grid.widthOf('+$rest') : 0);
     }
 
@@ -1493,7 +1833,10 @@ class TermAvatarGroup extends StatelessWidget {
               if (rest > 0) ...[
                 SizedBox(width: grid.cellWidth),
                 // Isolated, so a right-to-left line keeps it `+3`.
-                Text('\u2068+$rest\u2069', style: theme.dimStyle),
+                Text(
+                  '\u2068+$rest\u2069',
+                  style: theme.dimStyle.merge(own.textStyle),
+                ),
               ],
             ],
           );
@@ -1545,37 +1888,37 @@ class TermMedia extends StatelessWidget {
   /// How it fills the frame.
   final BoxFit fit;
 
-  /// Overrides, over the theme's [TermThemeData.mediaStyle]: `fill` (the
+  /// Overrides, over the theme's [TermComponentThemes.media]: `fill` (the
   /// shade before it loads), `edge` (the frame) and `foreground` (the alt
   /// words).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment` and `textStyle`.
   final TermStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    final own = TermStyleOf([style, theme.mediaStyle], const {});
+    final own = RawStyleOf([style, theme.components.media], const {});
     final cw = grid.cellWidth;
     final ground = own.fill ?? termRowShade(theme);
     final shade = ColoredBox(
       color: ground,
       child: Center(
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: cw),
+          padding:
+              own.padding(Directionality.of(context)) ??
+              EdgeInsets.symmetric(horizontal: cw),
           child: Text(
             alt,
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            // The dim words, stepped until they read on the shade.
-            style: theme.textStyle.copyWith(
-              color:
-                  own.foreground ??
-                  RawPalette.readableTone(
-                    theme.dim,
-                    on: [Color.alphaBlend(ground, theme.background)],
-                  ),
-            ),
+            // The dim words, the theme's for a shade.
+            style: theme.textStyle
+                .merge(own.textStyle)
+                .copyWith(color: own.foreground ?? theme.dimOnShade),
           ),
         ),
       ),
@@ -1591,55 +1934,63 @@ class TermMedia extends StatelessWidget {
           )
         : MediaSlotImage(slotId: slotId!, fallback: shade, fit: fit);
     final wordsAt = cw * 2;
-    return Semantics(
-      image: true,
-      label: alt,
-      excludeSemantics: true,
-      child: LayoutBuilder(
-        builder: (context, c) {
-          final width = c.maxWidth.isFinite
-              ? grid.cols(grid.colsIn(c.maxWidth))
-              : grid.cols(40);
-          return SizedBox(
-            width: width,
-            height: grid.lines(lines),
-            child: CustomPaint(
-              foregroundPainter: TermFramePainter(
-                grid: grid,
-                color: own.edge ?? theme.rule,
-                stroke: termStrokeWidth(theme, grid),
-                textDirection: Directionality.of(context),
-                topGaps: [
-                  if (caption != null)
-                    (
-                      start: wordsAt - cw / 2,
-                      end: wordsAt + grid.widthOf(caption!) + cw / 2,
-                    ),
-                ],
-              ),
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    left: cw / 2,
-                    right: cw / 2,
-                    top: grid.lineHeight / 2,
-                    bottom: grid.lineHeight / 2,
-                    child: ClipRect(child: picture),
-                  ),
-                  if (caption != null)
-                    PositionedDirectional(
-                      top: 0,
-                      start: wordsAt,
-                      child: ColoredBox(
-                        color: theme.background,
-                        child: Text(caption!, style: theme.dimStyle),
+    return termSized(
+      own,
+      Semantics(
+        image: true,
+        label: alt,
+        excludeSemantics: true,
+        child: LayoutBuilder(
+          builder: (context, c) {
+            final width = c.maxWidth.isFinite
+                ? grid.cols(grid.colsIn(c.maxWidth))
+                : grid.cols(40);
+            return SizedBox(
+              width: width,
+              height: grid.lines(lines),
+              child: CustomPaint(
+                foregroundPainter: TermFramePainter(
+                  box: theme.box,
+                  glyphStyle: theme.textStyle,
+                  grid: grid,
+                  color: own.edge ?? theme.rule,
+                  stroke: termStrokeWidth(theme, grid),
+                  textDirection: Directionality.of(context),
+                  topGaps: [
+                    if (caption != null)
+                      (
+                        start: wordsAt - cw / 2,
+                        end: wordsAt + grid.widthOf(caption!) + cw / 2,
                       ),
+                  ],
+                ),
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      left: cw / 2,
+                      right: cw / 2,
+                      top: grid.lineHeight / 2,
+                      bottom: grid.lineHeight / 2,
+                      child: ClipRect(child: picture),
                     ),
-                ],
+                    if (caption != null)
+                      PositionedDirectional(
+                        top: 0,
+                        start: wordsAt,
+                        child: ColoredBox(
+                          color: theme.background,
+                          child: Text(
+                            caption!,
+                            style: theme.dimStyle.merge(own.textStyle),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
@@ -1659,84 +2010,111 @@ class TermDescriptionList extends StatelessWidget {
   /// Each term and its value.
   final List<(String, String)> items;
 
-  /// Overrides, over the theme's [TermThemeData.descriptionListStyle]:
+  /// Overrides, over the theme's [TermComponentThemes.descriptionList]:
   /// `foreground` (the values) and `edge` (the leaders).
+  ///
+  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment` and `textStyle`.
   final TermStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    final own = TermStyleOf([style, theme.descriptionListStyle], const {});
+    final own = RawStyleOf([style, theme.components.descriptionList], const {});
     var termCols = 0;
     for (final (t, _) in items) {
       termCols = math.max(termCols, t.characters.length);
     }
-    final valueStyle = theme.textStyle.copyWith(
-      color: own.foreground ?? theme.foreground,
-    );
+    final valueStyle = theme.textStyle
+        .merge(own.textStyle)
+        .copyWith(color: own.foreground ?? theme.foreground);
     // Every line one grid line tall, whatever face draws a glyph: one the
     // bundled face lacks (★) comes from a fallback whose own line is taller.
     final line = StrutStyle.fromTextStyle(
-      theme.textStyle,
+      theme.textStyle.merge(own.textStyle),
       forceStrutHeight: true,
     );
-    return LayoutBuilder(
-      builder: (context, c) {
-        final narrow =
-            c.maxWidth.isFinite && grid.colsIn(c.maxWidth) < termCols + 20;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final (t, v) in items)
-              Semantics(
-                container: true,
-                label: '$t: $v',
-                excludeSemantics: true,
-                child: narrow
-                    ? Padding(
-                        padding: EdgeInsets.only(bottom: grid.lineHeight / 2),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(t, style: theme.dimStyle, strutStyle: line),
-                            Text(v, style: valueStyle, strutStyle: line),
-                          ],
-                        ),
-                      )
-                    : Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            width: grid.cols(termCols + 3),
-                            child: Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(text: t, style: theme.dimStyle),
-                                  TextSpan(
-                                    text:
-                                        ' ${'·' * (termCols + 1 - t.characters.length)}',
-                                    style: theme.textStyle.copyWith(
-                                      color: own.edge ?? theme.rule,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              maxLines: 1,
-                              softWrap: false,
-                              strutStyle: line,
+    return termSized(
+      own,
+      termPadded(
+        own,
+        Directionality.of(context),
+        LayoutBuilder(
+          builder: (context, c) {
+            final narrow =
+                c.maxWidth.isFinite && grid.colsIn(c.maxWidth) < termCols + 20;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final (t, v) in items)
+                  Semantics(
+                    container: true,
+                    label: '$t: $v',
+                    excludeSemantics: true,
+                    child: narrow
+                        ? Padding(
+                            padding: EdgeInsets.only(
+                              bottom: grid.lineHeight / 2,
                             ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  t,
+                                  style: theme.dimStyle.merge(own.textStyle),
+                                  strutStyle: line,
+                                ),
+                                Text(v, style: valueStyle, strutStyle: line),
+                              ],
+                            ),
+                          )
+                        : Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(
+                                width: grid.cols(termCols + 3),
+                                child: Text.rich(
+                                  TextSpan(
+                                    children: [
+                                      TextSpan(
+                                        text: t,
+                                        style: theme.dimStyle.merge(
+                                          own.textStyle,
+                                        ),
+                                      ),
+                                      TextSpan(
+                                        text:
+                                            ' ${'·' * (termCols + 1 - t.characters.length)}',
+                                        style: theme.textStyle
+                                            .merge(own.textStyle)
+                                            .copyWith(
+                                              color: own.edge ?? theme.rule,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  strutStyle: line,
+                                ),
+                              ),
+                              Expanded(
+                                child: Text(
+                                  v,
+                                  style: valueStyle,
+                                  strutStyle: line,
+                                ),
+                              ),
+                            ],
                           ),
-                          Expanded(
-                            child: Text(v, style: valueStyle, strutStyle: line),
-                          ),
-                        ],
-                      ),
-              ),
-          ],
-        );
-      },
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 }

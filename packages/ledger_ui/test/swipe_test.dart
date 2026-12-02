@@ -13,7 +13,8 @@ const Size _desktop = Size(1440, 900);
 /// column, free to grow down.
 Widget _host(Widget child, Brightness brightness) => MaterialApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, page) => LedgerHost(brightness: brightness, child: page!),
+  builder: (context, page) =>
+      LedgerHost(currency: 'USD', brightness: brightness, child: page!),
   home: Scaffold(
     body: Builder(
       builder: (context) => SingleChildScrollView(
@@ -69,24 +70,28 @@ void main() {
       leading: [
         LedgerSwipeAction(
           'Done',
-          icon: LucideIcons.check,
+          icon: const Icon(LucideIcons.check),
           tone: LedgerSwipeTone.accent,
           onPressed: onDone ?? () {},
         ),
       ],
       trailing: [
-        LedgerSwipeAction('Snooze', icon: LucideIcons.clock, onPressed: () {}),
+        LedgerSwipeAction(
+          'Snooze',
+          icon: const Icon(LucideIcons.clock),
+          onPressed: () {},
+        ),
         LedgerSwipeAction(
           'Delete',
-          icon: LucideIcons.trash2,
+          icon: const Icon(LucideIcons.trash2),
           tone: LedgerSwipeTone.destructive,
           onPressed: onDelete ?? () {},
         ),
       ],
       child: const LedgerRow(
-        title: 'Studio rent',
+        title: Text('Studio rent'),
         value: LedgerAmount(1240),
-        subtitle: 'Due Nov 1',
+        subtitle: Text('Due Nov 1'),
       ),
     );
 

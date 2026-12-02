@@ -4,9 +4,8 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:studio_ui/studio_ui.dart';
+import 'package:studio_ui/studio_parts.dart';
 
 const _frame = ValueKey('painted edges');
 const _red = Color(0xFFEF0000), _green = Color(0xFF00EF00);
@@ -159,7 +158,7 @@ void main() {
           width,
           SizedBox(
             width: 300,
-            child: StudioBanner(message: 'Saved', onClose: () {}),
+            child: StudioBanner(message: const Text('Saved'), onClose: () {}),
           ),
         );
         final banner = message.bounds(_glass), close = message.bounds(_key);
@@ -176,14 +175,14 @@ void main() {
         for (final bank in <Widget>[
           StudioKeyRow(
             items: [
-              StudioKeyRowItem(label: 'In', onPressed: () {}),
-              StudioKeyRowItem(label: 'Out', onPressed: () {}),
+              StudioKeyRowItem(label: const Text('In'), onPressed: () {}),
+              StudioKeyRowItem(label: const Text('Out'), onPressed: () {}),
             ],
           ),
           StudioSegmentedButton<int>(
             segments: const [
-              StudioSegment(value: 0, label: 'All'),
-              StudioSegment(value: 1, label: 'New'),
+              StudioSegment(value: 0, label: Text('All')),
+              StudioSegment(value: 1, label: Text('New')),
             ],
             value: 0,
             onChanged: (_) {},
@@ -193,11 +192,11 @@ void main() {
             destinations: const [
               StudioDestination(
                 icon: SizedBox.square(dimension: 18),
-                label: 'Home',
+                label: Text('Home'),
               ),
               StudioDestination(
                 icon: SizedBox.square(dimension: 18),
-                label: 'Library',
+                label: Text('Library'),
               ),
             ],
             selectedIndex: 0,
@@ -253,7 +252,7 @@ void main() {
           width: 240,
           child: StudioListBezel(
             child: StudioMenuRow(
-              label: 'Settings',
+              label: const Text('Settings'),
               states: {if (held) WidgetState.pressed},
             ),
           ),
@@ -270,7 +269,7 @@ void main() {
           tester,
           width,
           StudioTabBar(
-            tabs: const ['Chapters', 'People'],
+            tabs: const [Text('Chapters'), Text('People')],
             selectedIndex: 0,
             onChanged: (_) {},
           ),

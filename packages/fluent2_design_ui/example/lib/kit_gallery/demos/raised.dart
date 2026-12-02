@@ -4,7 +4,6 @@
 /// each drawn in place and raised from its button.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import '../kit.dart';
@@ -31,63 +30,75 @@ Widget _sharePeople(BuildContext context) => const Column(
   children: [
     Fluent2ListItem(
       leading: Fluent2Avatar(name: 'Ana Ruiz'),
-      title: 'Ana Ruiz',
-      subtitle: 'Can edit',
+      title: Text('Ana Ruiz'),
+      subtitle: Text('Can edit'),
     ),
     Fluent2ListItem(
       leading: Fluent2Avatar(name: 'Kai Ito'),
-      title: 'Kai Ito',
-      subtitle: 'Can view',
+      title: Text('Kai Ito'),
+      subtitle: Text('Can view'),
     ),
   ],
 );
 
 Widget kitSpecimenBottomSheet() => Builder(
   builder: (context) => Fluent2BottomSheet(
-    title: 'Share "Budget"',
+    title: Text('Share "Budget"'),
     onClose: () {},
-    actions: [Fluent2Button('Copy link', onPressed: () {})],
+    actions: [Fluent2Button(onPressed: () {}, child: Text('Copy link'))],
     child: _sharePeople(context),
   ),
 );
 
 final _raiseShare = Builder(
   builder: (context) => Fluent2Button(
-    'Share',
-    icon: Fluent2Icons.share,
+    icon: Fluent2Icon(Fluent2Icons.share),
     onPressed: () => showFluent2BottomSheet<void>(
       context,
       builder: (sheet) => Fluent2BottomSheet(
-        title: 'Share "Budget"',
+        title: Text('Share "Budget"'),
         onClose: () => Navigator.of(sheet).pop(),
         actions: [
           Fluent2Button(
-            'Copy link',
             appearance: Fluent2ButtonAppearance.primary,
             onPressed: () => Navigator.of(sheet).pop(),
+            child: Text('Copy link'),
           ),
         ],
         child: _sharePeople(sheet),
       ),
     ),
+    child: Text('Share'),
   ),
 );
 
 const _fileActions = [
-  Fluent2ActionSheetAction('open', 'Open', icon: Fluent2Icons.open),
-  Fluent2ActionSheetAction('share', 'Share', icon: Fluent2Icons.share),
-  Fluent2ActionSheetAction('copy', 'Copy link', icon: Fluent2Icons.link),
+  Fluent2ActionSheetAction(
+    'open',
+    'Open',
+    icon: Fluent2Icon(Fluent2Icons.open),
+  ),
+  Fluent2ActionSheetAction(
+    'share',
+    'Share',
+    icon: Fluent2Icon(Fluent2Icons.share),
+  ),
+  Fluent2ActionSheetAction(
+    'copy',
+    'Copy link',
+    icon: Fluent2Icon(Fluent2Icons.link),
+  ),
   Fluent2ActionSheetAction(
     'delete',
     'Delete',
-    icon: Fluent2Icons.delete,
+    icon: Fluent2Icon(Fluent2Icons.delete),
     destructive: true,
   ),
 ];
 
 Widget kitSpecimenActionSheet() => Fluent2ActionSheet<String>(
-  title: 'Budget',
-  message: 'Edited today by Ana Ruiz',
+  title: Text('Budget'),
+  message: Text('Edited today by Ana Ruiz'),
   actions: _fileActions,
   onSelected: (_) {},
   onCancel: () {},
@@ -95,21 +106,24 @@ Widget kitSpecimenActionSheet() => Fluent2ActionSheet<String>(
 
 final _raiseActions = Builder(
   builder: (context) => Fluent2Button(
-    'More actions',
-    icon: Fluent2Icons.moreHorizontal,
+    icon: Fluent2Icon(Fluent2Icons.moreHorizontal),
     onPressed: () => showFluent2ActionSheet<String>(
       context,
       title: 'Budget',
       actions: _fileActions,
     ),
+    child: Text('More actions'),
   ),
 );
 
 Widget kitSpecimenPopover() => Fluent2Popover(
   semanticLabel: 'Filters',
   width: 260,
-  trigger: (context, toggle) =>
-      Fluent2Button('Filters', icon: Fluent2Icons.filter, onPressed: toggle),
+  trigger: (context, toggle) => Fluent2Button(
+    icon: Fluent2Icon(Fluent2Icons.filter),
+    onPressed: toggle,
+    child: Text('Filters'),
+  ),
   content: Builder(
     builder: (context) {
       final t = context.fluent2Theme;
@@ -121,10 +135,14 @@ Widget kitSpecimenPopover() => Fluent2Popover(
           Text('Show', style: t.body1Strong.c(t.textPrimary)),
           Fluent2Checkbox(
             value: true,
-            label: 'Shared with me',
+            label: Text('Shared with me'),
             onChanged: (_) {},
           ),
-          Fluent2Checkbox(value: false, label: 'Archived', onChanged: (_) {}),
+          Fluent2Checkbox(
+            value: false,
+            label: Text('Archived'),
+            onChanged: (_) {},
+          ),
         ],
       );
     },

@@ -14,8 +14,9 @@ import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/state_tokens.g.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+import 'palette_fixtures.dart';
+
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -89,9 +90,9 @@ void main() {
         ],
         <double>[0.08, 0.1, 0.1, 0.16],
       );
-      for (final id in ExpressiveThemeData.presets) {
+      for (final id in testThemeIds) {
         for (final b in Brightness.values) {
-          expect(ExpressiveThemeData.preset(id, b).states, layers);
+          expect(testTheme(id, b).stateLayers, layers);
         }
       }
     });
@@ -306,10 +307,28 @@ void main() {
         ink.overlayColor!.resolve({WidgetState.focused}),
         content.withValues(alpha: 0.1),
       );
-      // The pressed layer is the ripple itself.
-      expect(ink.overlayColor!.resolve({WidgetState.pressed}), isNull);
+      // Android's sparkle fades on its own while the finger is down, so the
+      // pressed layer holds under it.
+      expect(
+        ink.overlayColor!.resolve({WidgetState.pressed}),
+        content.withValues(alpha: 0.1),
+      );
       expect(ink.highlightColor!.a, 0);
     });
+
+    testWidgets(
+      'elsewhere the pressed layer is the ripple itself, held while pressed',
+      (tester) async {
+        await tester.pumpWidget(_app(_pressable(onPressed: () {})));
+        final ink = tester.widget<InkResponse>(find.byType(InkResponse));
+        expect(ink.splashFactory, InkRipple.splashFactory);
+        expect(ink.overlayColor!.resolve({WidgetState.pressed}), isNull);
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.iOS,
+        TargetPlatform.macOS,
+      }),
+    );
 
     testWidgets('inkRect centres the unbounded ink on a part, drawn whole', (
       tester,

@@ -1,0 +1,15 @@
+import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+
+void main() {
+  Fluent2Button(onPressed: () {}, child: Text('Save'));
+  Fluent2Button(onPressed: () {}, icon: Fluent2Icon(Fluent2Icons.add), child: Text('Add'));
+  Fluent2ToggleButton(value: true, onChanged: (_) {}, child: Text('Bold'));
+  Fluent2CompoundButton(
+    secondary: Text('To the team'),
+    onPressed: () {}, child: Text('Send'),
+  );
+  Fluent2MenuButton(onPressed: () {}, child: Text('Sort'));
+  Fluent2SplitButton(onPressed: () {}, actions: const [], child: Text('Publish'));
+  Fluent2Button(onPressed: () {}, child: Text('Done'));
+  Fluent2Button(onPressed: () {});
+}

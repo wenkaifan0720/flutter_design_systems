@@ -14,8 +14,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/material_expressive_host.dart';
-import 'package:material_expressive_ui/src/material_expressive/internal/owned.dart';
-import 'package:material_expressive_ui/src/material_expressive/internal/state_face.dart'
+import 'package:material_expressive_ui/src/material_expressive/parts/owned.dart';
+import 'package:material_expressive_ui/src/material_expressive/parts/state_face.dart'
     show ExpressiveBareField;
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/list_tokens.g.dart';
@@ -88,13 +88,13 @@ final _parts = <String, _Part>{
     ),
   ),
   'ExpressiveButton': _Part(
-    (hit) => ExpressiveFilledButton('Book', onPressed: hit),
+    (hit) => ExpressiveFilledButton(onPressed: hit, child: const Text('Book')),
   ),
   'ExpressiveToggleButton': _Part(
     (hit) => ExpressiveToggleButton(
       value: false,
       onChanged: _on(hit),
-      label: 'Mute',
+      label: const Text('Mute'),
     ),
   ),
   // With no segment chosen, Tab enters on the first, so its press is a
@@ -102,8 +102,8 @@ final _parts = <String, _Part>{
   'ExpressiveSegmentedButton': _Part(
     (hit) => ExpressiveSegmentedButton<String>(
       segments: const [
-        ExpressiveButtonSegment('day', 'Day'),
-        ExpressiveButtonSegment('week', 'Week'),
+        ExpressiveButtonSegment('day', Text('Day')),
+        ExpressiveButtonSegment('week', Text('Week')),
       ],
       value: null,
       onChanged: _on(hit),
@@ -112,19 +112,21 @@ final _parts = <String, _Part>{
   'ExpressiveMultiChoiceSegmentedButton': _Part(
     (hit) => ExpressiveMultiChoiceSegmentedButton<String>(
       segments: const [
-        ExpressiveButtonSegment('wifi', 'Wi-Fi'),
-        ExpressiveButtonSegment('pool', 'Pool'),
+        ExpressiveButtonSegment('wifi', Text('Wi-Fi')),
+        ExpressiveButtonSegment('pool', Text('Pool')),
       ],
       value: const {'pool'},
       onChanged: _on(hit),
     ),
   ),
-  'ExpressiveLink': _Part((hit) => ExpressiveLink('The menu', onPressed: hit)),
+  'ExpressiveLink': _Part(
+    (hit) => ExpressiveLink(const Text('The menu'), onPressed: hit),
+  ),
   'ExpressiveBreadcrumbItem': _Part(
     (hit) => ExpressiveBreadcrumb(
       items: [
-        ExpressiveBreadcrumbItem('Orders', onPressed: hit),
-        const ExpressiveBreadcrumbItem('#1042'),
+        ExpressiveBreadcrumbItem(const Text('Orders'), onPressed: hit),
+        const ExpressiveBreadcrumbItem(Text('#1042')),
       ],
     ),
   ),
@@ -134,14 +136,14 @@ final _parts = <String, _Part>{
   ),
   'ExpressiveIconButton': _Part(
     (hit) => ExpressiveIconButton(
-      ExpressiveSymbols.favorite,
+      const Icon(ExpressiveSymbols.favorite),
       onPressed: hit,
       semanticLabel: 'Keep',
     ),
   ),
   'ExpressiveIconToggleButton': _Part(
     (hit) => ExpressiveIconToggleButton(
-      ExpressiveSymbols.favorite,
+      const Icon(ExpressiveSymbols.favorite),
       value: false,
       onChanged: _on(hit),
       semanticLabel: 'Keep',
@@ -149,7 +151,7 @@ final _parts = <String, _Part>{
   ),
   // With no callback the leading half is disabled; the trailing half still opens its menu (Compose's SplitButton).
   'ExpressiveSplitButton': _Part(
-    (hit) => ExpressiveSplitButton('Send', onPressed: hit),
+    (hit) => ExpressiveSplitButton(const Text('Send'), onPressed: hit),
     disables: false,
   ),
   'ExpressiveSplitLeadingButton': _Part(
@@ -165,7 +167,7 @@ final _parts = <String, _Part>{
   ),
   'ExpressiveAppBarAction': _Part(
     (hit) => ExpressiveAppBarAction(
-      ExpressiveSymbols.share,
+      const Icon(ExpressiveSymbols.share),
       label: 'Share',
       onPressed: hit,
     ),
@@ -175,7 +177,7 @@ final _parts = <String, _Part>{
     (hit) => SizedBox.square(
       dimension: 56,
       child: ExpressiveToolbarFab(
-        icon: ExpressiveSymbols.add,
+        icon: const Icon(ExpressiveSymbols.add),
         onPressed: hit,
         semanticLabel: 'Add',
       ),
@@ -183,15 +185,15 @@ final _parts = <String, _Part>{
   ),
   'ExpressiveFloatingActionButton': _Part(
     (hit) => ExpressiveFloatingActionButton(
-      icon: ExpressiveSymbols.add,
+      icon: const Icon(ExpressiveSymbols.add),
       onPressed: hit,
       semanticLabel: 'Add',
     ),
   ),
   'ExpressiveFloatingActionButton.extended': _Part(
     (hit) => ExpressiveFloatingActionButton.extended(
-      icon: ExpressiveSymbols.edit,
-      label: 'Compose',
+      icon: const Icon(ExpressiveSymbols.edit),
+      label: const Text('Compose'),
       onPressed: hit,
     ),
   ),
@@ -199,17 +201,17 @@ final _parts = <String, _Part>{
   'ExpressiveFabMenu': _Part(
     (hit) => ExpressiveHeroMoment(
       child: ExpressiveFabMenu(
-        icon: ExpressiveSymbols.add,
+        icon: const Icon(ExpressiveSymbols.add),
         semanticLabel: 'Create',
         items: [
           ExpressiveFabMenuItem(
-            icon: ExpressiveSymbols.edit,
-            label: 'Note',
+            icon: const Icon(ExpressiveSymbols.edit),
+            label: const Text('Note'),
             onPressed: (_) {},
           ),
           ExpressiveFabMenuItem(
-            icon: ExpressiveSymbols.share,
-            label: 'Share',
+            icon: const Icon(ExpressiveSymbols.share),
+            label: const Text('Share'),
             onPressed: (_) {},
           ),
         ],
@@ -254,14 +256,14 @@ final _parts = <String, _Part>{
     disables: false,
   ),
   'ExpressiveChip': _Part(
-    (hit) => ExpressiveChip.assist('Directions', onPressed: hit),
+    (hit) => ExpressiveChip.assist(const Text('Directions'), onPressed: hit),
   ),
   // Its onChanged is required: a group of choices always chooses.
   'ExpressiveChoiceGroup': _Part(
     (hit) => ExpressiveChoiceGroup<String>.single(
       options: const [
-        ExpressiveChoiceOption(value: 'cuff', title: 'Arm cuff'),
-        ExpressiveChoiceOption(value: 'hand', title: 'By hand'),
+        ExpressiveChoiceOption(value: 'cuff', title: Text('Arm cuff')),
+        ExpressiveChoiceOption(value: 'hand', title: Text('By hand')),
       ],
       value: null,
       onChanged: (_) => hit?.call(),
@@ -269,37 +271,43 @@ final _parts = <String, _Part>{
     disables: false,
   ),
   'ExpressiveChoiceTile': _Part(
-    (hit) => ExpressiveChoiceTile(title: 'Arm cuff', onPressed: hit),
+    (hit) =>
+        ExpressiveChoiceTile(title: const Text('Arm cuff'), onPressed: hit),
   ),
   'ExpressiveRating': _Part(
     (hit) => ExpressiveRating(value: 3, onChanged: _on(hit)),
   ),
   'ExpressiveBannerAction': _Part(
     (hit) => ExpressiveBanner(
-      message: 'You are offline',
-      actions: [ExpressiveBannerAction('Retry', onPressed: hit)],
+      message: const Text('You are offline'),
+      actions: [ExpressiveBannerAction(const Text('Retry'), onPressed: hit)],
     ),
   ),
   'ExpressiveErrorState': _Part(
-    (hit) => ExpressiveErrorState(title: 'Could not load', onRetry: hit),
+    (hit) =>
+        ExpressiveErrorState(title: const Text('Could not load'), onRetry: hit),
   ),
   'ExpressiveEmptyState': _Part(
     (hit) => ExpressiveEmptyState(
-      icon: ExpressiveSymbols.inbox,
-      title: 'Nothing here yet',
-      actionLabel: 'Add one',
+      icon: const Icon(ExpressiveSymbols.inbox),
+      title: const Text('Nothing here yet'),
+      actionLabel: const Text('Add one'),
       onAction: hit,
     ),
   ),
   'ExpressiveSuccessState': _Part(
     (hit) => ExpressiveSuccessState(
-      title: 'Table booked',
-      actionLabel: 'Done',
+      title: const Text('Table booked'),
+      actionLabel: const Text('Done'),
       onAction: hit,
     ),
   ),
   'ExpressiveSnackBar': _Part(
-    (hit) => ExpressiveSnackBar('Saved', actionLabel: 'Undo', onAction: hit),
+    (hit) => ExpressiveSnackBar(
+      const Text('Saved'),
+      actionLabel: const Text('Undo'),
+      onAction: hit,
+    ),
   ),
   'ExpressiveListTile': _Part(
     (hit) => ExpressiveListTile(title: const Text('Wi-Fi'), onTap: hit),
@@ -316,8 +324,8 @@ final _parts = <String, _Part>{
   'ExpressiveTableRow': _Part(
     (hit) => ExpressiveTable(
       columns: const [
-        ExpressiveTableColumn('Plant', flex: 2),
-        ExpressiveTableColumn('Water', numeric: true),
+        ExpressiveTableColumn(Text('Plant'), flex: 2),
+        ExpressiveTableColumn(Text('Water'), numeric: true),
       ],
       rows: [
         ExpressiveTableRow(const ['Fern', '200 ml'], onPressed: hit),
@@ -327,7 +335,9 @@ final _parts = <String, _Part>{
   'ExpressiveMenuItem': _Part(
     (hit) => ExpressiveMenuSurface(
       groups: [
-        ExpressiveMenuGroup([ExpressiveMenuItem('Edit', onPressed: hit)]),
+        ExpressiveMenuGroup([
+          ExpressiveMenuItem(const Text('Edit'), onPressed: hit),
+        ]),
       ],
     ),
     ringOnly: true,
@@ -336,7 +346,11 @@ final _parts = <String, _Part>{
     (hit) => ExpressiveMenuSurface(
       groups: [
         ExpressiveMenuGroup([
-          ExpressiveMenuCheckItem('Bold', value: false, onChanged: _on(hit)),
+          ExpressiveMenuCheckItem(
+            const Text('Bold'),
+            value: false,
+            onChanged: _on(hit),
+          ),
         ]),
       ],
     ),
@@ -346,7 +360,11 @@ final _parts = <String, _Part>{
     (hit) => ExpressiveMenuSurface(
       groups: [
         ExpressiveMenuGroup([
-          ExpressiveMenuRadioItem('Small', selected: false, onSelected: hit),
+          ExpressiveMenuRadioItem(
+            const Text('Small'),
+            selected: false,
+            onSelected: hit,
+          ),
         ]),
       ],
     ),
@@ -355,24 +373,28 @@ final _parts = <String, _Part>{
   // A dialog's or a sheet's action is enabled by `enabled`: with no callback it still closes with its value.
   'ExpressiveDialogAction': _Part(
     (hit) => ExpressiveDialog(
-      title: 'Delete the draft?',
+      title: const Text('Delete the draft?'),
       actions: [
-        ExpressiveDialogAction('Delete', onPressed: hit, closesDialog: false),
+        ExpressiveDialogAction(
+          const Text('Delete'),
+          onPressed: hit,
+          closesDialog: false,
+        ),
       ],
     ),
     disables: false,
   ),
   'ExpressiveRichTooltip': _Part(
     (hit) => ExpressiveRichTooltip(
-      text: 'Saved trips live here.',
-      actionLabel: 'Learn more',
+      text: const Text('Saved trips live here.'),
+      actionLabel: const Text('Learn more'),
       onAction: hit,
     ),
   ),
   'ExpressiveTooltip': _Part(
     (hit) => ExpressiveTooltip.rich(
-      text: 'Saved trips live here.',
-      actionLabel: 'Learn more',
+      text: const Text('Saved trips live here.'),
+      actionLabel: const Text('Learn more'),
       onAction: hit,
       child: const Icon(ExpressiveSymbols.info),
     ),
@@ -384,8 +406,8 @@ final _parts = <String, _Part>{
   'ExpressiveCoachMark': _Part(
     (hit) => ExpressiveCoachMark(
       visible: true,
-      text: 'Your trips are here now.',
-      actionLabel: 'Got it',
+      text: const Text('Your trips are here now.'),
+      actionLabel: const Text('Got it'),
       onAction: hit,
       child: const Text('Trips'),
     ),
@@ -444,7 +466,7 @@ final _parts = <String, _Part>{
   ),
   'ExpressiveCheckboxRow': _Part(
     (hit) => ExpressiveCheckboxRow(
-      label: 'Email me receipts',
+      label: const Text('Email me receipts'),
       value: false,
       onChanged: _on(hit),
     ),
@@ -457,14 +479,17 @@ final _parts = <String, _Part>{
     ),
   ),
   'ExpressiveRadioRow': _Part(
-    (hit) =>
-        ExpressiveRadioRow(label: 'Monthly', selected: false, onPressed: hit),
+    (hit) => ExpressiveRadioRow(
+      label: const Text('Monthly'),
+      selected: false,
+      onPressed: hit,
+    ),
   ),
   'ExpressiveRadioGroup': _Part(
     (hit) => ExpressiveRadioGroup<String>(
       options: const [
-        ExpressiveRadioOption(value: 'month', label: 'Monthly'),
-        ExpressiveRadioOption(value: 'year', label: 'Yearly'),
+        ExpressiveRadioOption(value: 'month', label: Text('Monthly')),
+        ExpressiveRadioOption(value: 'year', label: Text('Yearly')),
       ],
       value: 'year',
       onChanged: _on(hit),
@@ -479,7 +504,7 @@ final _parts = <String, _Part>{
   ),
   'ExpressiveSwitchRow': _Part(
     (hit) => ExpressiveSwitchRow(
-      label: 'Wi-Fi calling',
+      label: const Text('Wi-Fi calling'),
       value: false,
       onChanged: _on(hit),
     ),
@@ -650,8 +675,8 @@ final _parts = <String, _Part>{
       value: null,
       onChanged: _on(hit),
       segments: const [
-        ExpressiveButtonSegment('start', 'Start'),
-        ExpressiveButtonSegment('end', 'End'),
+        ExpressiveButtonSegment('start', Text('Start')),
+        ExpressiveButtonSegment('end', Text('End')),
       ],
     ),
     keys: false,
@@ -692,7 +717,7 @@ final _parts = <String, _Part>{
     disables: false,
   ),
   'ExpressiveDataTable': _Part(
-    (hit) => Owned(
+    (hit) => ExpressiveOwned(
       create: _orders,
       builder: (context, orders) => ExpressiveDataTable<List<String>>(
         controller: orders,
@@ -725,7 +750,7 @@ final _parts = <String, _Part>{
       width: 360,
       height: 480,
       child: ExpressiveSheet(
-        title: 'Filters',
+        title: const Text('Filters'),
         onClose: hit,
         child: const Text('Open orders only'),
       ),
@@ -733,8 +758,8 @@ final _parts = <String, _Part>{
   ),
   'ExpressiveStatusView': _Part(
     (hit) => ExpressiveStatusView.error(
-      title: 'Could not load',
-      message: 'Check your connection',
+      title: const Text('Could not load'),
+      message: const Text('Check your connection'),
       onRetry: hit,
     ),
   ),
@@ -815,8 +840,7 @@ Set<String> _interactive() {
   return found;
 }
 
-final ExpressiveThemeData _light = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _light = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 

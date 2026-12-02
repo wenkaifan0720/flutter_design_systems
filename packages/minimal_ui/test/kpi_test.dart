@@ -80,12 +80,12 @@ void main() {
       tester,
     ) async {
       for (final brightness in Brightness.values) {
-        final t = MinimalThemeData.preset('standard', brightness);
+        final t = MinimalThemeData.standard(brightness);
         await tester.pumpWidget(
           MaterialApp(
             home: MinimalHost(
               light: lightTheme,
-              dark: MinimalThemeData.preset('standard', Brightness.dark),
+              dark: MinimalThemeData.standard(Brightness.dark),
               brightness: brightness,
               child: const MinimalStatRow.joined(
                 children: [
@@ -283,7 +283,7 @@ void main() {
       expect(MinimalHeatmap.levelColor(lightTheme, 7), lightTheme.success);
       // By night an empty day takes the stronger hairline, so it does not
       // sink into the dark ground.
-      final dark = MinimalThemeData.preset('standard', Brightness.dark);
+      final dark = MinimalThemeData.standard(Brightness.dark);
       expect(MinimalHeatmap.levelColor(dark, 0), dark.borderStrong);
     });
   });

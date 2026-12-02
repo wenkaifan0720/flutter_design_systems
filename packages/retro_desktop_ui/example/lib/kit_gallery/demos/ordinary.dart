@@ -1,7 +1,6 @@
 /// Ordinary application layouts: the look supports work without extra motifs.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import '../kit.dart';
@@ -140,16 +139,16 @@ class _DialogPreviewState extends State<_DialogPreview> {
     final next = await showRetroDesktopDialog<String>(
       context,
       builder: (context) => const RetroDesktopDialog(
-        title: 'Save your changes?',
-        message: 'Save your changes to Project notes before closing.',
+        title: Text('Save your changes?'),
+        message: Text('Save your changes to Project notes before closing.'),
         tone: RetroDesktopTone.warning,
         actions: [
           RetroDesktopDialogAction(
-            'Keep editing',
+            Text('Keep editing'),
             value: 'Back to your document',
           ),
           RetroDesktopDialogAction(
-            'Save changes',
+            Text('Save changes'),
             value: 'Document saved',
             isDefaultAction: true,
           ),
@@ -160,17 +159,17 @@ class _DialogPreviewState extends State<_DialogPreview> {
   }
 
   @override
-  Widget build(BuildContext context) => RetroDesktopColumn(
+  Widget build(BuildContext context) => KitColumn(
     gap: 16,
     children: [
       const RetroDesktopListTile(
-        title: 'Project notes',
-        subtitle: 'Edited just now',
+        title: Text('Project notes'),
+        subtitle: Text('Edited just now'),
       ),
       const Text('Meeting notes and next steps for the project.'),
       if (result != null) Text(result!),
       RetroDesktopButton(
-        result == null ? 'Review changes' : 'Open dialog',
+        Text(result == null ? 'Review changes' : 'Open dialog'),
         onPressed: _open,
       ),
     ],
@@ -179,11 +178,11 @@ class _DialogPreviewState extends State<_DialogPreview> {
 
 Widget _tabs() => kitValue(
   0,
-  (value, change) => RetroDesktopColumn(
+  (value, change) => KitColumn(
     gap: 20,
     children: [
       RetroDesktopTabBar(
-        tabs: const ['Recent', 'Shared', 'Archived'],
+        tabs: const [Text('Recent'), Text('Shared'), Text('Archived')],
         selectedIndex: value,
         onChanged: change,
         // Each tab a list of its documents, Papers' rows: a 960 window
@@ -191,11 +190,11 @@ Widget _tabs() => kitValue(
         // panel, which is already their sunken ground: no well inside it.
         // Their own 12 inset carries most of the panel's keyline: 6 more puts
         // their icons on the tab words' line (16 stood them 10 past it). On
-        // the panel they go unruled, as a Finder list's rows did: a rule from
+        // the panel they go unruled, as a file browser's rows did: a rule from
         // the row's edge stood 10 before the icons, off the panel's line.
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 16),
-          child: RetroDesktopColumn(
+          child: KitColumn(
             children: [
               for (final (name, meta, icon) in switch (value) {
                 0 => [
@@ -238,8 +237,8 @@ Widget _tabs() => kitValue(
                 ],
               })
                 RetroDesktopListTile(
-                  title: name,
-                  subtitle: meta,
+                  title: Text(name),
+                  subtitle: Text(meta),
                   leading: Icon(icon),
                   isFirst: true,
                 ),
@@ -252,7 +251,7 @@ Widget _tabs() => kitValue(
 );
 
 Widget _cards() => LayoutBuilder(
-  builder: (context, room) => RetroDesktopGridOf(
+  builder: (context, room) => KitGrid(
     columns: room.maxWidth < 580
         ? 1
         : room.maxWidth < 880
@@ -270,13 +269,14 @@ Widget _cards() => LayoutBuilder(
         ('Reference library', 'Useful resources', '12 documents'),
       ])
         RetroDesktopCard(
-          title: card.$1,
+          title: Text(card.$1),
           children: [
             Text(card.$2),
             Text(card.$3),
             kitAction(
               '${card.$1} opened',
-              (press) => RetroDesktopButton('Open project', onPressed: press),
+              (press) =>
+                  RetroDesktopButton(Text('Open project'), onPressed: press),
             ),
           ],
         ),

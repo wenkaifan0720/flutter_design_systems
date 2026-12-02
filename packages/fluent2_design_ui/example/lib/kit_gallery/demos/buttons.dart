@@ -6,7 +6,6 @@
 /// and the danger button for an act that loses something.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import '../kit.dart';
@@ -22,7 +21,11 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
       children: [
         kitRow([
           for (final shape in Fluent2ButtonShape.values)
-            Fluent2Button(kitSay(shape), shape: shape, onPressed: () {}),
+            Fluent2Button(
+              shape: shape,
+              onPressed: () {},
+              child: Text(kitSay(shape)),
+            ),
         ]),
       ],
     ),
@@ -31,22 +34,22 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
       children: [
         kitRow([
           Fluent2Button(
-            'New meeting',
-            icon: Fluent2Icons.calendarAdd,
+            icon: Fluent2Icon(Fluent2Icons.calendarAdd),
             appearance: Fluent2ButtonAppearance.primary,
             onPressed: () {},
+            child: Text('New meeting'),
           ),
           Fluent2Button(
-            'Upload',
-            icon: Fluent2Icons.arrowUpload,
+            icon: Fluent2Icon(Fluent2Icons.arrowUpload),
             onPressed: () {},
+            child: Text('Upload'),
           ),
           Fluent2Button(
-            'Next',
-            icon: Fluent2Icons.chevronRight,
+            icon: Fluent2Icon(Fluent2Icons.chevronRight),
             iconPosition: Fluent2IconPosition.after,
             appearance: Fluent2ButtonAppearance.subtle,
             onPressed: () {},
+            child: Text('Next'),
           ),
         ]),
       ],
@@ -57,18 +60,18 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
       children: [
         kitRow([
           Fluent2Button(
-            'Delete',
-            icon: Fluent2Icons.delete,
+            icon: Fluent2Icon(Fluent2Icons.delete),
             appearance: Fluent2ButtonAppearance.primary,
             danger: true,
             onPressed: () {},
+            child: Text('Delete'),
           ),
-          Fluent2Button('Discard', danger: true, onPressed: () {}),
+          Fluent2Button(danger: true, onPressed: () {}, child: Text('Discard')),
           Fluent2Button(
-            'Remove',
             appearance: Fluent2ButtonAppearance.subtle,
             danger: true,
             onPressed: () {},
+            child: Text('Remove'),
           ),
         ]),
       ],
@@ -81,11 +84,11 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
       'Full width',
       children: [
         Fluent2Button(
-          'Join meeting',
           appearance: Fluent2ButtonAppearance.primary,
           size: Fluent2ButtonSize.large,
           expand: true,
           onPressed: () {},
+          child: Text('Join meeting'),
         ),
       ],
     ),
@@ -107,26 +110,26 @@ class _TogglesState extends State<_Toggles> {
   @override
   Widget build(BuildContext context) => kitRow([
     Fluent2ToggleButton(
-      'Mic',
       value: _mic,
-      icon: Fluent2Icons.mic,
-      checkedIcon: Fluent2Icons.micFilled,
+      icon: Fluent2Icon(Fluent2Icons.mic),
+      checkedIcon: Fluent2Icon(Fluent2Icons.micFilled),
       onChanged: (v) => setState(() => _mic = v),
+      child: Text('Mic'),
     ),
     Fluent2ToggleButton(
-      'Camera',
       value: _camera,
-      icon: Fluent2Icons.video,
-      checkedIcon: Fluent2Icons.videoFilled,
+      icon: Fluent2Icon(Fluent2Icons.video),
+      checkedIcon: Fluent2Icon(Fluent2Icons.videoFilled),
       onChanged: (v) => setState(() => _camera = v),
+      child: Text('Camera'),
     ),
     Fluent2ToggleButton(
-      'Pinned',
       value: _pinned,
       appearance: Fluent2ButtonAppearance.subtle,
-      icon: Fluent2Icons.pin,
-      checkedIcon: Fluent2Icons.pinFilled,
+      icon: Fluent2Icon(Fluent2Icons.pin),
+      checkedIcon: Fluent2Icon(Fluent2Icons.pinFilled),
       onChanged: (v) => setState(() => _pinned = v),
+      child: Text('Pinned'),
     ),
   ]);
 }
@@ -138,40 +141,40 @@ class _TogglesState extends State<_Toggles> {
 Widget kitSpecimenButtonAppearances() => kitRow([
   for (final appearance in Fluent2ButtonAppearance.values)
     Fluent2Button(
-      switch (appearance) {
+      appearance: appearance,
+      icon: Fluent2Icon(Fluent2Icons.calendarLtr),
+      onPressed: () {},
+      child: Text(switch (appearance) {
         Fluent2ButtonAppearance.primary => 'Primary',
         Fluent2ButtonAppearance.secondary => 'Secondary',
         Fluent2ButtonAppearance.outline => 'Outline',
         Fluent2ButtonAppearance.subtle => 'Subtle',
         Fluent2ButtonAppearance.transparent => 'Transparent',
-      },
-      appearance: appearance,
-      icon: Fluent2Icons.calendarLtr,
-      onPressed: () {},
+      }),
     ),
 ]);
 
 Widget kitSpecimenButtonSizes() => kitRow([
   for (final size in Fluent2ButtonSize.values)
     Fluent2Button(
-      switch (size) {
-        Fluent2ButtonSize.small => 'Small',
-        Fluent2ButtonSize.medium => 'Medium',
-        Fluent2ButtonSize.large => 'Large',
-      },
       size: size,
       appearance: Fluent2ButtonAppearance.primary,
       onPressed: () {},
-    ),
-  for (final size in Fluent2ButtonSize.values)
-    Fluent2Button(
-      switch (size) {
+      child: Text(switch (size) {
         Fluent2ButtonSize.small => 'Small',
         Fluent2ButtonSize.medium => 'Medium',
         Fluent2ButtonSize.large => 'Large',
-      },
+      }),
+    ),
+  for (final size in Fluent2ButtonSize.values)
+    Fluent2Button(
       size: size,
       onPressed: () {},
+      child: Text(switch (size) {
+        Fluent2ButtonSize.small => 'Small',
+        Fluent2ButtonSize.medium => 'Medium',
+        Fluent2ButtonSize.large => 'Large',
+      }),
     ),
 ]);
 
@@ -182,37 +185,41 @@ Widget kitSpecimenButtonDisabled() => kitRow([
     Fluent2ButtonAppearance.subtle,
   ])
     Fluent2Button(
-      'Send',
       appearance: appearance,
-      icon: Fluent2Icons.send,
+      icon: Fluent2Icon(Fluent2Icons.send),
       onPressed: null,
+      child: Text('Send'),
     ),
 ]);
 
 Widget kitSpecimenIconButtons() => kitRow([
-  Fluent2IconButton(Fluent2Icons.edit, semanticLabel: 'Edit', onPressed: () {}),
   Fluent2IconButton(
-    Fluent2Icons.share,
+    Fluent2Icon(Fluent2Icons.edit),
+    semanticLabel: 'Edit',
+    onPressed: () {},
+  ),
+  Fluent2IconButton(
+    Fluent2Icon(Fluent2Icons.share),
     semanticLabel: 'Share',
     appearance: Fluent2ButtonAppearance.secondary,
     onPressed: () {},
   ),
   Fluent2IconButton(
-    Fluent2Icons.add,
+    Fluent2Icon(Fluent2Icons.add),
     semanticLabel: 'New',
     appearance: Fluent2ButtonAppearance.primary,
     shape: Fluent2ButtonShape.circular,
     onPressed: () {},
   ),
   Fluent2IconButton(
-    Fluent2Icons.star,
+    Fluent2Icon(Fluent2Icons.star),
     semanticLabel: 'Favourite',
     selected: true,
-    filled: Fluent2Icons.starFilled,
+    filled: Fluent2Icon(Fluent2Icons.starFilled),
     onPressed: () {},
   ),
   Fluent2IconButton(
-    Fluent2Icons.moreHorizontal,
+    Fluent2Icon(Fluent2Icons.moreHorizontal),
     semanticLabel: 'More',
     size: Fluent2ButtonSize.small,
     onPressed: () {},
@@ -224,44 +231,48 @@ Widget kitSpecimenCompoundButton() => Column(
   spacing: Fluent2Spacing.s,
   children: [
     Fluent2CompoundButton(
-      'New meeting',
-      secondary: 'Schedule a video call',
-      icon: Fluent2Icons.calendarAdd,
+      secondary: Text('Schedule a video call'),
+      icon: Fluent2Icon(Fluent2Icons.calendarAdd),
       appearance: Fluent2ButtonAppearance.primary,
       onPressed: () {},
+      child: Text('New meeting'),
     ),
     Fluent2CompoundButton(
-      'Share a file',
-      secondary: 'From Northwind Files',
-      icon: Fluent2Icons.documentText,
+      secondary: Text('From Northwind Files'),
+      icon: Fluent2Icon(Fluent2Icons.documentText),
       onPressed: () {},
+      child: Text('Share a file'),
     ),
   ],
 );
 
 Widget kitSpecimenMenuSplit() => kitRow([
-  Fluent2MenuButton('Sort', icon: Fluent2Icons.arrowSort, onPressed: () {}),
   Fluent2MenuButton(
-    'New',
+    icon: Fluent2Icon(Fluent2Icons.arrowSort),
+    onPressed: () {},
+    child: Text('Sort'),
+  ),
+  Fluent2MenuButton(
     appearance: Fluent2ButtonAppearance.primary,
     onPressed: () {},
+    child: Text('New'),
   ),
   Fluent2SplitButton(
-    'Reply',
-    icon: Fluent2Icons.arrowReply,
+    icon: Fluent2Icon(Fluent2Icons.arrowReply),
     onPressed: () {},
     actions: [
       Fluent2SplitAction('Reply all', onPressed: () {}),
       Fluent2SplitAction('Forward', onPressed: () {}),
     ],
+    child: Text('Reply'),
   ),
   Fluent2SplitButton(
-    'Send',
     appearance: Fluent2ButtonAppearance.primary,
     onPressed: () {},
     actions: [
       Fluent2SplitAction('Schedule send', onPressed: () {}),
       Fluent2SplitAction('Save as draft', onPressed: () {}),
     ],
+    child: Text('Send'),
   ),
 ]);

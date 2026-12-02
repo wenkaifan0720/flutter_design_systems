@@ -2,7 +2,6 @@
 /// rail and in a side column, the current one on the tabs' lacquer plaque.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -19,7 +18,7 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
         _Framed(
           height: LacquerAppBar.height + LacquerZigzagBand.height,
           child: LacquerAppBar(
-            title: 'Library',
+            title: Text('Library'),
             actions: [
               LacquerIconButton(
                 icon: const Icon(LucideIcons.plus),
@@ -136,16 +135,16 @@ class _PlacesState extends State<_Places> {
                         child: LacquerScaffold(
                           destinations: const [
                             LacquerDestination(
-                              icon: LucideIcons.libraryBig,
-                              label: 'Library',
+                              icon: Icon(LucideIcons.libraryBig),
+                              label: Text('Library'),
                             ),
                             LacquerDestination(
-                              icon: LucideIcons.notebookPen,
-                              label: 'Notes',
+                              icon: Icon(LucideIcons.notebookPen),
+                              label: Text('Notes'),
                             ),
                             LacquerDestination(
-                              icon: LucideIcons.settings,
-                              label: 'Settings',
+                              icon: Icon(LucideIcons.settings),
+                              label: Text('Settings'),
                             ),
                           ],
                           selectedIndex: _at,

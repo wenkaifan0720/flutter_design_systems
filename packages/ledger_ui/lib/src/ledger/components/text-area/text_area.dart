@@ -6,9 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/face.dart';
-import '../../internal/field_frame.dart';
-import '../../internal/styled.dart';
+import '../../parts/face.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
@@ -44,6 +44,9 @@ class LedgerTextArea extends StatefulWidget {
     this.readOnly = false,
     this.autofocus = false,
     this.onChanged,
+    this.validator,
+    this.onSaved,
+    this.autovalidateMode,
     this.style,
     super.key,
   }) : assert(minLines > 0),
@@ -92,10 +95,27 @@ class LedgerTextArea extends StatefulWidget {
   /// Called as the words change.
   final ValueChanged<String>? onChanged;
 
-  /// The field's look, over `components.textField`. It reads `edge` (the
-  /// rule's ink), `fill` (a paper behind the written line), `padding` (round
-  /// the line), `foreground` (the words' ink) and `textStyle` (the words');
-  /// a field is `focused`, `error` or `disabled` as it stands.
+  /// Checks the words when the enclosing `RawForm` (or Flutter's `Form`)
+  /// validates, as `TextFormField`'s validator does: the words it returns
+  /// show under the field as its [errorText] would. Null, with [onSaved]
+  /// null too: the field takes no part in a form.
+  final FormFieldValidator<String>? validator;
+
+  /// Given the words when the enclosing form saves.
+  final FormFieldSetter<String>? onSaved;
+
+  /// When [validator] runs before the form is submitted; null: as the form
+  /// says.
+  final AutovalidateMode? autovalidateMode;
+
+  /// The field's look, over `components.textField`. Its `edge` is the rule's
+  /// ink, `fill` a paper behind the written line, `padding` round the line,
+  /// `foreground` the words' ink and `textStyle` the words'; a field is
+  /// `focused`, `error` or `disabled` as it stands.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override
@@ -131,6 +151,20 @@ class LedgerTextArea extends StatefulWidget {
         ObjectFlagProperty<ValueChanged<String>>.has('onChanged', onChanged),
       )
       ..add(
+        ObjectFlagProperty<FormFieldValidator<String>>.has(
+          'validator',
+          validator,
+        ),
+      )
+      ..add(ObjectFlagProperty<FormFieldSetter<String>>.has('onSaved', onSaved))
+      ..add(
+        EnumProperty<AutovalidateMode>(
+          'autovalidateMode',
+          autovalidateMode,
+          defaultValue: null,
+        ),
+      )
+      ..add(
         DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
       );
   }
@@ -156,6 +190,36 @@ class _LedgerTextAreaState extends State<LedgerTextArea> {
 
   @override
   Widget build(BuildContext context) {
+    final field = widget;
+    if (field.validator == null && field.onSaved == null) {
+      return _field(context, field.errorText, field.onChanged);
+    }
+    // In a form: ui_core's RawFormField round it, the form's error shown on
+    // it, and its focus the one a failed submit asks for.
+    return RawFormField<String>(
+      focusNode: _focus,
+      initialValue: _controller.text,
+      validator: field.validator == null
+          ? null
+          : (_) => field.validator!(_controller.text),
+      onSaved: field.onSaved == null
+          ? null
+          : (_) => field.onSaved!(_controller.text),
+      autovalidateMode: field.autovalidateMode,
+      enabled: field.enabled,
+      builder: (state) =>
+          _field(context, field.errorText ?? state.errorText, (value) {
+            state.didChange(value);
+            field.onChanged?.call(value);
+          }),
+    );
+  }
+
+  Widget _field(
+    BuildContext context,
+    String? errorText,
+    ValueChanged<String>? onChanged,
+  ) {
     final t = context.ledgerTheme;
     final enabled = widget.enabled;
     final words = LedgerTextField.wordsOf(t).line(_lineHeight);
@@ -189,7 +253,7 @@ class _LedgerTextAreaState extends State<LedgerTextArea> {
       [widget.style, t.components.textField],
       {
         if (!enabled) WidgetState.disabled,
-        if (widget.errorText != null) WidgetState.error,
+        if (errorText != null) WidgetState.error,
       },
     );
     final editable = Material(
@@ -214,7 +278,7 @@ class _LedgerTextAreaState extends State<LedgerTextArea> {
         inputFormatters: [
           if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
         ],
-        onChanged: widget.onChanged,
+        onChanged: onChanged,
       ),
     );
     final hint = widget.hintText;
@@ -266,7 +330,7 @@ class _LedgerTextAreaState extends State<LedgerTextArea> {
     return RawInputDecorator(
       labelText: widget.labelText,
       helperText: widget.helperText,
-      errorText: widget.errorText,
+      errorText: errorText,
       required: widget.isRequired,
       enabled: enabled,
       focusNode: _focus,

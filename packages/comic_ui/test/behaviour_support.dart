@@ -14,7 +14,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:comic_ui/comic_host.dart';
-import 'package:comic_ui/src/comic/press.dart' show ComicPressFace;
+import 'package:comic_ui/src/comic/press.dart'
+    show comicTargetOf, ComicPressFace;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'pages/agenda_page.dart';
@@ -28,7 +29,7 @@ import 'pages/method_page.dart';
 import 'pages/form_page.dart';
 import 'pages/profile_page.dart';
 
-import 'package:comic_ui/src/comic/theme.dart' show comicThemeWith;
+import 'palettes.dart';
 
 /// One interactive part: [build] wires its main callback to `hit`, or none when `hit` is null.
 class _Part {
@@ -70,8 +71,12 @@ class _Part {
 ValueChanged<T>? _on<T>(VoidCallback? hit) => hit == null ? null : (_) => hit();
 
 const _tabs = [
-  ComicNavItem(label: 'Today', short: 'Today', icon: LucideIcons.house),
-  ComicNavItem(label: 'Places', short: 'Places', icon: LucideIcons.compass),
+  ComicNavItem(label: 'Today', short: 'Today', icon: Icon(LucideIcons.house)),
+  ComicNavItem(
+    label: 'Places',
+    short: 'Places',
+    icon: Icon(LucideIcons.compass),
+  ),
 ];
 
 /// What a part's builder made, disposed once its test is over.
@@ -91,40 +96,49 @@ final _parts = <String, _Part>{
     ),
   ),
   'ComicButton.filled': _Part(
-    (hit) => ComicButton.filled('Save', onPressed: hit),
+    (hit) => ComicButton.filled(onPressed: hit, child: const Text('Save')),
   ),
   'ComicButton.outlined': _Part(
-    (hit) => ComicButton('Details', onPressed: hit),
+    (hit) => ComicButton(onPressed: hit, child: const Text('Details')),
   ),
-  'ComicButton.text': _Part((hit) => ComicButton.text('Later', onPressed: hit)),
+  'ComicButton.text': _Part(
+    (hit) => ComicButton.text(onPressed: hit, child: const Text('Later')),
+  ),
   'ComicButton.destructive': _Part(
     (hit) => ComicButton(
-      'Remove',
       isDestructiveAction: true,
-      icon: ComicGlyphs.trash2,
+      icon: const Icon(ComicGlyphs.trash2),
       onPressed: hit,
+      child: const Text('Remove'),
     ),
   ),
-  'ComicLink': _Part((hit) => ComicLink('Read', onPressed: hit)),
+  'ComicLink': _Part((hit) => ComicLink(const Text('Read'), onPressed: hit)),
   'ComicIconButton': _Part(
     (hit) => ComicIconButton(
-      LucideIcons.heart,
+      const Icon(LucideIcons.heart),
       semanticLabel: 'Save',
       onPressed: hit,
     ),
   ),
-  'ComicButton': _Part((hit) => ComicButton('Go', onPressed: hit)),
+  'ComicButton': _Part(
+    (hit) => ComicButton(onPressed: hit, child: const Text('Go')),
+  ),
   'ComicSendButton': _Part((hit) => ComicSendButton(onPressed: hit)),
   'ComicBackButton': _Part(
     (hit) => ComicBackButton(onPressed: hit),
     disables: false,
   ),
-  'ComicChip': _Part((hit) => ComicChip('History', onPressed: hit)),
+  'ComicChip': _Part((hit) => ComicChip(const Text('History'), onPressed: hit)),
   'ComicChip.filter': _Part(
-    (hit) =>
-        ComicChip.filter('In print', selected: false, onSelected: _on(hit)),
+    (hit) => ComicChip.filter(
+      const Text('In print'),
+      selected: false,
+      onSelected: _on(hit),
+    ),
   ),
-  'ComicChip.removable': _Part((hit) => ComicChip('History', onDeleted: hit)),
+  'ComicChip.removable': _Part(
+    (hit) => ComicChip(const Text('History'), onDeleted: hit),
+  ),
   'ComicCheckbox': _Part(
     (hit) => ComicCheckbox(
       value: false,
@@ -133,14 +147,22 @@ final _parts = <String, _Part>{
     ),
   ),
   'ComicCheckRow': _Part(
-    (hit) => ComicCheckRow(value: false, label: 'Agree', onChanged: _on(hit)),
+    (hit) => ComicCheckRow(
+      value: false,
+      label: const Text('Agree'),
+      onChanged: _on(hit),
+    ),
   ),
   'ComicSwitch': _Part(
     (hit) =>
         ComicSwitch(value: false, semanticLabel: 'Alerts', onChanged: _on(hit)),
   ),
   'ComicSwitchRow': _Part(
-    (hit) => ComicSwitchRow(value: false, label: 'Alerts', onChanged: _on(hit)),
+    (hit) => ComicSwitchRow(
+      value: false,
+      label: const Text('Alerts'),
+      onChanged: _on(hit),
+    ),
   ),
   'ComicGroupChip': _Part((hit) => ComicGroupChip('The crew', onPressed: hit)),
   'ComicChoiceBox': _Part(
@@ -193,7 +215,7 @@ final _parts = <String, _Part>{
         ComicNavItem(
           label: 'Today',
           short: 'Today',
-          icon: LucideIcons.house,
+          icon: const Icon(LucideIcons.house),
           onPressed: hit,
         ),
       ],
@@ -258,8 +280,8 @@ final _parts = <String, _Part>{
       height: 120,
       onChanged: _on(hit),
       children: [
-        ComicButton.filled('First', onPressed: hit),
-        ComicButton.filled('Second', onPressed: hit),
+        ComicButton.filled(onPressed: hit, child: const Text('First')),
+        ComicButton.filled(onPressed: hit, child: const Text('Second')),
       ],
     ),
     keys: false,
@@ -269,9 +291,15 @@ final _parts = <String, _Part>{
   'ComicFileUpload': _Part(
     (hit) => ComicFileUpload(labelText: 'Attachments', onChoose: hit),
   ),
-  'ComicMoreLink': _Part((hit) => ComicMoreLink('See all', onPressed: hit)),
+  'ComicMoreLink': _Part(
+    (hit) => ComicMoreLink(const Text('See all'), onPressed: hit),
+  ),
   'ComicPanelHead': _Part(
-    (hit) => ComicPanelHead('Issues', more: 'See all', onMore: hit),
+    (hit) => ComicPanelHead(
+      const Text('Issues'),
+      more: const Text('See all'),
+      onMore: hit,
+    ),
   ),
   'ComicPanel': _Part(
     (hit) => ComicPanel(
@@ -281,11 +309,14 @@ final _parts = <String, _Part>{
     ),
   ),
   'ComicListTile': _Part(
-    (hit) => ComicListTile(title: 'Issue', onPressed: hit),
+    (hit) => ComicListTile(title: const Text('Issue'), onPressed: hit),
   ),
   'ComicPictureCard': _Part(
-    (hit) =>
-        ComicPictureCard(slotId: 'missing', title: 'Issue', onPressed: hit),
+    (hit) => ComicPictureCard(
+      slotId: 'missing',
+      title: const Text('Issue'),
+      onPressed: hit,
+    ),
   ),
   'ComicCover': _Part(
     (hit) => ComicCover(masthead: 'Issue', compact: true, onPressed: hit),
@@ -304,17 +335,20 @@ final _parts = <String, _Part>{
     (hit) => ComicMarkPanel(title: 'Issue', onPressed: hit),
   ),
   'ComicErrorState': _Part(
-    (hit) => ComicErrorState(title: 'Could not load', onRetry: hit),
+    (hit) => ComicErrorState(title: const Text('Could not load'), onRetry: hit),
   ),
-  'ComicBanner': _Part((hit) => ComicBanner('Saved', onDismiss: hit)),
+  'ComicBanner': _Part(
+    (hit) => ComicBanner(const Text('Saved'), onDismiss: hit),
+  ),
   'ComicSnackBar': _Part(
-    (hit) => ComicSnackBar('Saved', actionLabel: 'Undo', onAction: hit),
+    (hit) =>
+        ComicSnackBar(const Text('Saved'), actionLabel: 'Undo', onAction: hit),
   ),
   'ComicBottomSheet': _Part(
     (hit) => SizedBox(
       height: 400,
       child: ComicBottomSheet(
-        title: 'Details',
+        title: const Text('Details'),
         onClose: hit,
         child: const Text('The full story'),
       ),
@@ -335,7 +369,8 @@ final _parts = <String, _Part>{
     (hit) => ComicMenuAnchor<String>(
       items: const [ComicMenuItem('save', 'Save')],
       onSelected: _on(hit),
-      builder: (context, open) => ComicButton('Open', onPressed: open),
+      builder: (context, open) =>
+          ComicButton(onPressed: open, child: const Text('Open')),
     ),
     keys: false,
     disables: false,
@@ -353,7 +388,7 @@ final _parts = <String, _Part>{
   ),
   'ComicDisclosure': _Part(
     (hit) => ComicDisclosure(
-      title: 'Details',
+      title: const Text('Details'),
       onExpansionChanged: _on(hit),
       child: const Text('Full story'),
     ),
@@ -361,12 +396,6 @@ final _parts = <String, _Part>{
   ),
   'ComicTextField': _Part(
     (hit) => ComicTextField(labelText: 'Name', onChanged: _on(hit)),
-    keys: false,
-    pressable: false,
-    disables: false,
-  ),
-  'ComicInput': _Part(
-    (hit) => ComicInput(hintText: 'Your name', onChanged: _on(hit)),
     keys: false,
     pressable: false,
     disables: false,
@@ -525,12 +554,12 @@ final _parts = <String, _Part>{
     (hit) => ComicSwipeActions(
       endActions: [RawSwipeAction(label: 'Delete', onPressed: () {})],
       onOpenChanged: _on(hit),
-      child: ComicListTile(title: 'Issue 12', onPressed: hit),
+      child: ComicListTile(title: const Text('Issue 12'), onPressed: hit),
     ),
   ),
   'ComicSheet': _Part(
     (hit) => ComicSheet(
-      title: 'Filters',
+      title: const Text('Filters'),
       showClose: hit != null,
       onClose: hit,
       child: const Text('Only unread'),
@@ -539,12 +568,16 @@ final _parts = <String, _Part>{
   'ComicPopover': _Part(
     (hit) => ComicPopover(
       semanticLabel: 'Filters',
-      anchorBuilder: (context, anchor) => ComicButton('Filter', onPressed: hit),
+      anchorBuilder: (context, anchor) =>
+          ComicButton(onPressed: hit, child: const Text('Filter')),
       builder: (context, close) => const Text('Only unread'),
     ),
   ),
   'ComicStatusView': _Part(
-    (hit) => ComicStatusView.error(title: 'It did not load', onRetry: hit),
+    (hit) => ComicStatusView.error(
+      title: const Text('It did not load'),
+      onRetry: hit,
+    ),
   ),
   'ComicActionSheet': _Part(
     (hit) => ComicActionSheet<int>(
@@ -563,7 +596,7 @@ final _parts = <String, _Part>{
   ),
   'ComicSplitButton': _Part(
     (hit) => ComicSplitButton(
-      'Save',
+      const Text('Save'),
       onPressed: hit,
       actions: [
         ComicSplitAction('Save a copy', onPressed: hit == null ? null : () {}),
@@ -613,6 +646,9 @@ Set<String> _interactive() {
       if (m[1] == 'ComicBareEditor') continue;
       // A split button's menu action is data its button carries, pressed through the button's row in the table.
       if (m[1] == 'ComicSplitAction') continue;
+      // A one-line field an app builds on the text field (where it carries one) is pressed through the text field's
+      // row.
+      if (m[1] == 'ComicInput') continue;
       if (cb.hasMatch(m[2]!)) found.add(m[1]!);
     }
   }
@@ -621,13 +657,13 @@ Set<String> _interactive() {
 
 bool _styled = false;
 ComicThemeData _appearance(Brightness mode) {
-  final plain = ComicThemeData.preset('offset', mode);
+  final plain = printRunTheme('offset', mode);
   if (!_styled) return plain;
-  return comicThemeWith(
-    plain.copyWith(
-      shapeScheme: comicShapeScheme.copyWith(stroke: 4),
-      density: ComicDensity.compact,
-      filledButtonTheme: ComicStyle(
+  return (plain.copyWith(
+    shapeScheme: comicShapeScheme.copyWith(stroke: 4),
+    density: ComicDensity.compact,
+    components: ComicComponentThemes(
+      filledButtonStyle: ComicStyle(
         shape: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.pressed)
               ? const StadiumBorder()
@@ -635,8 +671,7 @@ ComicThemeData _appearance(Brightness mode) {
         ),
       ),
     ),
-    shapes: comicRounded(8),
-  );
+  )).copyWith(shapes: comicRounded(8));
 }
 
 Widget _host(
@@ -1056,7 +1091,7 @@ void partBehaviours({required bool styled}) {
               await tester.ensureVisible(target);
               await tester.pump();
               final node = tester.getSemantics(target);
-              final minimum = ComicTapTarget.targetOf(press);
+              final minimum = comicTargetOf(press);
               expect(node.rect.width, greaterThanOrEqualTo(minimum));
               expect(node.rect.height, greaterThanOrEqualTo(minimum));
             }
@@ -1133,8 +1168,16 @@ void partBehaviours({required bool styled}) {
 void examplePageLayouts() {
   group('example pages', () {
     const nav = [
-      ComicNavItem(label: 'Today', short: 'Today', icon: LucideIcons.house),
-      ComicNavItem(label: 'Places', short: 'Places', icon: LucideIcons.compass),
+      ComicNavItem(
+        label: 'Today',
+        short: 'Today',
+        icon: Icon(LucideIcons.house),
+      ),
+      ComicNavItem(
+        label: 'Places',
+        short: 'Places',
+        icon: Icon(LucideIcons.compass),
+      ),
     ];
     const brand = ComicBrand(name: 'Your name');
     final pages = <String, Widget Function()>{

@@ -9,13 +9,15 @@ import 'package:ui_core/ui_core.dart';
 
 import 'layout.dart';
 import 'theme.dart';
-import 'internal/reach.dart' show RingInClip;
+import 'parts/reach.dart' show ComicRingInClip;
 import 'press.dart';
 import 'component_themes.dart';
 import 'styled.dart';
-import 'internal/style_guard.dart';
+import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
-import 'internal/corners.dart';
+import 'parts/corners.dart';
+import 'parts/content.dart';
+import 'parts/glyph_slot.dart';
 
 /// Who a filled label belongs to: [narrator] is the narrator and today, [fact] a fact in full contour, [currentUser] is
 /// yours, [group] the group, [plain] a plain box. Each brings its own letters, and each follows the print run: the
@@ -24,7 +26,8 @@ enum ComicSpeaker {
   /// The narrator's caption fill (`ComicColors.caption`).
   narrator,
 
-  /// A full-ink label: the contour's ink by day, a lit control by night.
+  /// A full-ink label: the contour's ink, lettered in paper, by day and by
+  /// night (a lit control by night read as plain paper).
   fact,
 
   /// Yours: the act's fill (`ComicColors.primary`).
@@ -41,8 +44,7 @@ enum ComicSpeaker {
 (Color, Color) comicToneInks(ComicSpeaker tone, ComicColors c) =>
     switch (tone) {
       ComicSpeaker.narrator => (c.caption, c.onCaption),
-      ComicSpeaker.fact =>
-        c.dark ? (c.control, c.onPaper) : (c.outline, c.paper),
+      ComicSpeaker.fact => (c.outline, c.paper),
       ComicSpeaker.currentUser => (c.primary, c.onPrimary),
       ComicSpeaker.group => (c.shade, c.onShade),
       ComicSpeaker.plain => (c.paper, c.onPaper),
@@ -52,7 +54,7 @@ enum ComicSpeaker {
 /// open sides. [free] stands it alone with all four edges, to lay over art. [tight] is the size for a small panel.
 ///
 /// ```dart
-/// ComicCaption('Meanwhile, by the lake', icon: ComicGlyphs.mapPin)
+/// ComicCaption(Text('Meanwhile, by the lake'), icon: Icon(ComicGlyphs.mapPin))
 /// ```
 class ComicCaption extends StatelessWidget {
   /// Creates a [ComicCaption].
@@ -72,13 +74,17 @@ class ComicCaption extends StatelessWidget {
   final double? wordsAt;
 
   /// Surface appearance above the badge theme.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final ComicStyle? style;
 
   /// The words displayed in this composition.
-  final String words;
+  final Widget words;
 
   /// The optional glyph beside the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The semantic or surface tone of this component.
   final ComicSpeaker tone;
@@ -92,87 +98,94 @@ class ComicCaption extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
     final (fill, letters) = comicToneInks(tone, t.colors);
-    final look = comicStyleOf([style, t.badgeTheme], const {});
+    final look = comicStyleOf([
+      style,
+      t.components.captionStyle,
+      t.components.badgeStyle,
+    ], const {});
     final line = comicRim(t, look, t.colors.nightLine);
     final size = tight ? 11.0 : 12.0;
-    return Align(
-      alignment: AlignmentDirectional.topStart,
-      widthFactor: 1,
-      heightFactor: 1,
-      child: AnimatedComicShape(
-        shape: comicPartShape(t, look, RawCorner.small),
-        builder: (context, shape) => DecoratedBox(
-          decoration: shape != null
-              ? ShapeDecoration(
-                  color: look.fill ?? fill,
-                  shape: shape.copyWith(side: line),
-                )
-              : BoxDecoration(
-                  color: look.fill ?? fill,
-                  border: free
-                      ? Border.fromBorderSide(line)
-                      : BorderDirectional(end: line, bottom: line),
-                ),
-          child: Padding(
-            padding:
-                (look.padding(Directionality.of(context)) ??
-                        t.density.padding(
-                          (tight
-                                  ? const EdgeInsetsDirectional.fromSTEB(
-                                      7,
-                                      4,
-                                      7,
-                                      3,
-                                    )
-                                  : free
-                                  ? const EdgeInsetsDirectional.fromSTEB(
-                                      10,
-                                      6,
-                                      10,
-                                      5,
-                                    )
-                                  : const EdgeInsetsDirectional.fromSTEB(
-                                      10,
-                                      5,
-                                      10,
-                                      4,
-                                    ))
-                              .resolve(Directionality.of(context)),
-                        ))
-                    .add(shape?.dimensions ?? EdgeInsets.zero)
-                    .add(
-                      shape == null
-                          ? EdgeInsets.zero
-                          : const EdgeInsets.all(ComicSpace.close),
-                    )
-                    .resolve(Directionality.of(context))
-                    .startAt(wordsAt, Directionality.of(context)),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (icon != null) ...[
-                  Icon(
-                    icon,
-                    size: look.iconSize ?? 15,
-                    color: look.foreground ?? letters,
+    return comicSized(
+      look,
+      Align(
+        alignment: AlignmentDirectional.topStart,
+        widthFactor: 1,
+        heightFactor: 1,
+        child: AnimatedComicShape(
+          shape: comicPartShape(t, look, RawCorner.small),
+          builder: (context, shape) => DecoratedBox(
+            decoration: shape != null
+                ? ShapeDecoration(
+                    color: look.fill ?? fill,
+                    shape: shape.copyWith(side: line),
+                  )
+                : BoxDecoration(
+                    color: look.fill ?? fill,
+                    border: free
+                        ? Border.fromBorderSide(line)
+                        : BorderDirectional(end: line, bottom: line),
                   ),
-                  const SizedBox(width: ComicSpace.close),
+            child: Padding(
+              padding:
+                  (look.padding(Directionality.of(context)) ??
+                          t.density.padding(
+                            (tight
+                                    ? const EdgeInsetsDirectional.fromSTEB(
+                                        7,
+                                        4,
+                                        7,
+                                        3,
+                                      )
+                                    : free
+                                    ? const EdgeInsetsDirectional.fromSTEB(
+                                        10,
+                                        6,
+                                        10,
+                                        5,
+                                      )
+                                    : const EdgeInsetsDirectional.fromSTEB(
+                                        10,
+                                        5,
+                                        10,
+                                        4,
+                                      ))
+                                .resolve(Directionality.of(context)),
+                          ))
+                      .add(shape?.dimensions ?? EdgeInsets.zero)
+                      .add(
+                        shape == null
+                            ? EdgeInsets.zero
+                            : const EdgeInsets.all(ComicSpace.close),
+                      )
+                      .resolve(Directionality.of(context))
+                      .startAt(wordsAt, Directionality.of(context)),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    ComicGlyphSlot(
+                      icon!,
+                      size: look.iconSize ?? 15,
+                      color: look.iconColor ?? look.foreground ?? letters,
+                    ),
+                    const SizedBox(width: ComicSpace.close),
+                  ],
+                  Flexible(
+                    child: comicText(
+                      words,
+                      look.textStyle ??
+                          t.type.text(
+                            size,
+                            free ? 1.3 : 1.2,
+                            weight: FontWeight.w800,
+                            color: look.foreground ?? letters,
+                            tracking: free ? .05 : .06,
+                          ),
+                      transform: _upper,
+                    ),
+                  ),
                 ],
-                Flexible(
-                  child: Text(
-                    words.toUpperCase(),
-                    style:
-                        look.textStyle ??
-                        t.type.text(
-                          size,
-                          free ? 1.3 : 1.2,
-                          weight: FontWeight.w800,
-                          color: look.foreground ?? letters,
-                          tracking: free ? .05 : .06,
-                        ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -186,8 +199,8 @@ class ComicCaption extends StatelessWidget {
     properties
       ..add(DoubleProperty('wordsAt', wordsAt, defaultValue: null))
       ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
-      ..add(StringProperty('words', words))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('words', words))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         EnumProperty<ComicSpeaker>(
           'tone',
@@ -308,7 +321,7 @@ EdgeInsets comicPanelInset(ComicThemeData t) => t.desk
 /// art that runs to the contour. [compact] asks a star inside for its short form on a phone.
 ///
 /// ```dart
-/// ComicPanel(caption: 'Coming up', captionIcon: ComicGlyphs.calendar, child: ComicListTile(isFirst: true, title: 'Fri 4 Dec'))
+/// ComicPanel(caption: Text('Coming up'), captionIcon: Icon(ComicGlyphs.calendar), child: ComicListTile(isFirst: true, title: Text('Fri 4 Dec')))
 /// ```
 class ComicPanel extends StatelessWidget {
   /// Creates a [ComicPanel].
@@ -332,16 +345,20 @@ class ComicPanel extends StatelessWidget {
   });
 
   /// Per-state frame and content style, above cardTheme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// Content placed inside this widget.
   final Widget? child;
 
   /// The optional narration caption.
-  final String? caption;
+  final Widget? caption;
 
   /// An optional glyph beside the narration caption.
-  final IconData? captionIcon;
+  final Widget? captionIcon;
 
   /// The caption's semantic surface treatment.
   final ComicSpeaker captionTone;
@@ -381,7 +398,8 @@ class ComicPanel extends StatelessWidget {
     final t = ComicTheme.of(context),
         look = comicStyleOf([
           style,
-          ComicTheme.of(context).cardTheme,
+          ComicTheme.of(context).components.panelStyle,
+          ComicTheme.of(context).components.cardStyle,
         ], const {});
     if (onPressed == null) {
       final face = _build(context, {
@@ -396,25 +414,37 @@ class ComicPanel extends StatelessWidget {
               child: face,
             );
     }
-    return ComicPressable(
-      focusNode: focusNode,
-      autofocus: autofocus,
-      onPressed: onPressed,
-      semanticLabel: semanticLabel ?? caption,
-      selected: selected,
-      outline: comicPartShapes(t, look, RawCorner.medium),
-      overlay: look.overlay,
-      builder: _build,
+    return comicSized(
+      look,
+      ComicPressable(
+        look: look,
+        focusNode: focusNode,
+        autofocus: autofocus,
+        onPressed: onPressed,
+        semanticLabel: semanticLabel ?? comicWordsOf(caption),
+        selected: selected,
+        outline: comicPartShapes(t, look, RawCorner.medium),
+        overlay: look.overlay,
+        builder: _build,
+      ),
     );
   }
 
   Widget _build(BuildContext context, Set<WidgetState> states) {
     final t = ComicTheme.of(context);
     final c = t.colors;
-    final look = comicStyleOf([style, t.cardTheme], states),
+    final look = comicStyleOf([
+          style,
+          t.components.panelStyle,
+          t.components.cardStyle,
+        ], states),
         rim = comicRim(
           t,
-          comicStyleOf([style, t.cardTheme], states),
+          comicStyleOf([
+            style,
+            t.components.panelStyle,
+            t.components.cardStyle,
+          ], states),
           c.nightLine,
           3,
         );
@@ -429,7 +459,7 @@ class ComicPanel extends StatelessWidget {
         ? child
         // The panel's words hold one keyline at its inset; the caption is the frame's corner tag, outside it.
         : RawKeylineRegion(
-            label: caption ?? 'Panel',
+            label: comicWordsOf(caption) ?? 'Panel',
             child: Padding(
               padding: inset.add(
                 EdgeInsetsDirectional.only(start: slantStart, end: slantEnd),
@@ -497,7 +527,7 @@ class ComicPanel extends StatelessWidget {
                   shape: comicInsetShape(shape, rim.width),
                   textDirection: Directionality.of(context),
                 ),
-                child: RingInClip(
+                child: ComicRingInClip(
                   child: Padding(
                     padding: shape.copyWith(side: BorderSide.none).dimensions,
                     child: content,
@@ -522,7 +552,7 @@ class ComicPanel extends StatelessWidget {
                   clipper: clip,
                   child: ColoredBox(
                     color: fill,
-                    child: RingInClip(child: inner),
+                    child: ComicRingInClip(child: inner),
                   ),
                 ),
               ),
@@ -536,7 +566,7 @@ class ComicPanel extends StatelessWidget {
             ),
             child: Padding(
               padding: EdgeInsets.all(rim.width),
-              child: ClipRect(child: RingInClip(child: inner)),
+              child: ClipRect(child: ComicRingInClip(child: inner)),
             ),
           );
         }
@@ -550,9 +580,9 @@ class ComicPanel extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
-      ..add(StringProperty('caption', caption, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('caption', caption, defaultValue: null))
       ..add(
-        DiagnosticsProperty<IconData>(
+        DiagnosticsProperty<Widget>(
           'captionIcon',
           captionIcon,
           defaultValue: null,
@@ -844,6 +874,9 @@ class ComicWell extends StatelessWidget {
   });
 
   /// Per-state surface appearance above the card theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding` and `textStyle`.
   final ComicStyle? style;
 
   /// Content placed inside this widget.
@@ -857,7 +890,7 @@ class ComicWell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
-    final look = comicStyleOf([style, t.cardTheme], const {});
+    final look = comicStyleOf([style, t.components.cardStyle], const {});
     final rim = comicRim(t, look, c.nightLine);
     Widget inside = lamp
         ? ComicLetteringScope(c.onCaption, child: child)
@@ -943,3 +976,5 @@ bool comicCompactHere(BuildContext context) =>
     !ComicTheme.of(context).desk &&
     (context.dependOnInheritedWidgetOfExactType<ComicCompactScope>()?.on ??
         false);
+
+String _upper(String words) => words.toUpperCase();

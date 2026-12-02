@@ -2,7 +2,6 @@
 /// response per spring of both schemes.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../harness/oracle.dart';
@@ -98,7 +97,11 @@ class _StepState extends State<_Step> with SingleTickerProviderStateMixin {
 final OracleGroup motionScenes = OracleGroup(
   id: 'motion',
   scenes: [
-    for (final scheme in ExpressiveMotionScheme.values)
+    // Compose's two schemes; no motion has no Compose recording.
+    for (final scheme in const [
+      ExpressiveMotionScheme.expressive,
+      ExpressiveMotionScheme.standard,
+    ])
       for (final spring in motionKeys)
         OracleScene(
           key: 'motion/${scheme.name}/${motionSegment(spring)}',

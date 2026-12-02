@@ -1,4 +1,4 @@
-// The text theme's fallback families reach every style of the scale, the
+// A face's fallback families reach every style of the scale, the
 // text a theme sets under a bare app, and the Material theme ExpressiveHost
 // lays under the look's parts, as Material's ThemeData.fontFamilyFallback
 // does: on the web a face loaded at run time (a Noto Sans JP subset, say)
@@ -10,13 +10,20 @@ import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 const _fallback = ['NotoSansJP', 'NotoSansArabic'];
 
-ExpressiveThemeData _theme(Brightness b) => ExpressiveThemeData.preset(
-  ExpressiveThemeData.defaultPreset,
-  b,
-).copyWith(type: const ExpressiveTextTheme(fontFamilyFallback: _fallback));
+// Roboto Flex with the app's fallback faces.
+const _face = RawTypeface(
+  family: ExpressiveTextTheme.family,
+  fallback: _fallback,
+  capHeight: 0.711,
+);
+
+ExpressiveThemeData _theme(Brightness b) =>
+    ExpressiveThemeData.baseline(b).copyWith(
+      type: const ExpressiveTextTheme(display: _face, text: _face),
+    );
 
 void main() {
-  const type = ExpressiveTextTheme(fontFamilyFallback: _fallback);
+  const type = ExpressiveTextTheme(display: _face, text: _face);
   const plain = ExpressiveTextTheme();
 
   test('every style of the scale names the fallback families', () {
@@ -72,12 +79,12 @@ void main() {
   });
 
   test("an app's own faces from its package take the fallback unprefixed", () {
-    const own = ExpressiveTextTheme(
-      displayFamily: 'Brand',
-      textFamily: 'Brand',
-      fontPackage: 'brand_fonts',
-      fontFamilyFallback: _fallback,
+    const brand = RawTypeface(
+      family: 'Brand',
+      package: 'brand_fonts',
+      fallback: _fallback,
     );
+    const own = ExpressiveTextTheme(display: brand, text: brand);
     expect(own.bodyLarge.fontFamily, 'packages/brand_fonts/Brand');
     expect(own.displayLarge.fontFamily, 'packages/brand_fonts/Brand');
     expect(own.bodyLarge.fontFamilyFallback, _fallback);
@@ -130,9 +137,14 @@ void main() {
   test('with no families the styles name none', () {
     expect(plain.bodyLarge.fontFamilyFallback, isNull);
     expect(type, isNot(plain));
-    expect(plain.copyWith(fontFamilyFallback: _fallback), type);
+    expect(plain.copyWith(display: _face, text: _face), type);
+    const copied = RawTypeface(
+      family: ExpressiveTextTheme.family,
+      fallback: ['NotoSansJP', 'NotoSansArabic'],
+      capHeight: 0.711,
+    );
     expect(
-      plain.copyWith(fontFamilyFallback: List.of(_fallback)).hashCode,
+      plain.copyWith(display: copied, text: copied).hashCode,
       type.hashCode,
     );
   });

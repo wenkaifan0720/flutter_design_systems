@@ -13,11 +13,16 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/group_radio.dart';
-import 'internal/spring.dart';
-import 'internal/state_wash.dart';
+import 'parts/choice_faces.dart';
+import 'parts/group_radio.dart';
+import 'parts/hand_clip.dart';
+import 'parts/ink_layers.dart';
+import 'parts/spring.dart';
+import 'parts/state_wash.dart';
+import 'parts/styled.dart';
 import 'pencil.dart';
 import 'effects.dart';
+import 'parts/words.dart';
 import 'theme.dart';
 
 /// One option of a [SketchSegmentedButton] or a [SketchTabBar]: its
@@ -26,6 +31,8 @@ import 'theme.dart';
 /// ```dart
 /// const SketchSegment(value: 'reading', label: 'Reading')
 /// ```
+///
+/// {@category Forms}
 @immutable
 class SketchSegment<T> {
   /// An option.
@@ -43,158 +50,25 @@ class SketchSegment<T> {
   final String label;
 
   /// A glyph before its words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Its name for a screen reader, when its words are not.
   final String? semanticLabel;
 }
 
-Color? _wash(SketchColors c, Set<WidgetState> states) =>
-    states.contains(WidgetState.disabled)
-    ? null
-    : states.contains(WidgetState.pressed)
-    ? c.pressWash
-    : states.contains(WidgetState.hovered)
-    ? c.hoverWash
-    : null;
-
-// A pencil tick (or a dash for mixed), drawn on as it appears.
-class _Tick extends StatelessWidget {
-  const _Tick({
-    required this.value,
-    required this.color,
-    required this.seed,
-    this.halo,
-  });
-
-  final bool? value;
-  final Color color;
-  final int seed;
-  final Color? halo;
-
-  @override
-  Widget build(BuildContext context) {
-    // Without draw-on (SketchEffects.drawOn) the tick appears whole.
-    if (!SketchTheme.of(context).effects.drawOn) {
-      return CustomPaint(
-        painter: _TickPainter(
-          t: value == false ? 0 : 1,
-          mixed: value == null,
-          color: color,
-          halo: halo,
-          seed: seed,
-        ),
-      );
-    }
-    return SketchSpringValue(
-      value: value == false ? 0 : 1,
-      spring: SketchMotion.scribble,
-      builder: (context, t, _) => CustomPaint(
-        painter: _TickPainter(
-          t: t.clamp(0.0, 1.0),
-          mixed: value == null,
-          color: color,
-          halo: halo,
-          seed: seed,
-        ),
-      ),
-    );
-  }
-}
-
-class _TickPainter extends CustomPainter {
-  const _TickPainter({
-    required this.t,
-    required this.mixed,
-    required this.color,
-    required this.seed,
-    this.halo,
-  });
-
-  final double t;
-  final bool mixed;
-  final Color color;
-  final int seed;
-
-  // The box's fill, two pixels either side of the tick, under it.
-  final Color? halo;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (t <= 0.001) return;
-    final s = size.shortestSide / 20;
-    final r = SketchRandom(seed);
-    final p = Path();
-    if (mixed) {
-      SketchPencil.stroke(
-        p,
-        r,
-        Offset(5 * s, 10 * s),
-        Offset(15 * s, 10 * s),
-        0.5,
-        0,
-      );
-    } else {
-      final a = Offset(4.5 * s, 10.5 * s);
-      final b = Offset(8.5 * s, 14.5 * s);
-      final e = Offset(15.5 * s, 5.5 * s);
-      p
-        ..moveTo(a.dx, a.dy)
-        ..quadraticBezierTo(
-          (a.dx + b.dx) / 2 + 0.4 * r.next(),
-          (a.dy + b.dy) / 2,
-          b.dx,
-          b.dy,
-        )
-        ..quadraticBezierTo(
-          (b.dx + e.dx) / 2 - 0.6 * r.next(),
-          (b.dy + e.dy) / 2 + 0.6,
-          e.dx,
-          e.dy,
-        );
-    }
-    final drawn = SketchPencil.drawn(p, t);
-    final under = halo;
-    if (under != null) {
-      canvas.drawPath(
-        drawn,
-        Paint()
-          ..color = under
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.2 * s + 4
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round,
-      );
-    }
-    canvas.drawPath(
-      drawn,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.2 * s
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_TickPainter old) =>
-      old.t != t ||
-      old.mixed != mixed ||
-      old.color != color ||
-      old.halo != halo ||
-      old.seed != seed;
-}
-
 /// A checkbox: a small box drawn round a pencil tick, filled with the ink
 /// when ticked. [value] null is mixed (with [tristate]). [isError] draws
 /// the box in the danger ink, twice. With a [label] the words stand beside it and
-/// the row is the target. Focus after a key: the pencil zigzag under the
+/// the row is the target: the box stands on the row's start edge, where a
+/// field's box and its label start in a column of fields, its wash reaching
+/// past it outward. Focus after a key: the pencil zigzag under the
 /// [label]; without one, a light hatch inside the box.
 ///
 /// ```dart
 /// SketchCheckbox(value: lent, onChanged: (v) => setState(() => lent = v!), label: const Text('Lent to a friend'))
 /// ```
+///
+/// {@category Forms}
 class SketchCheckbox extends StatelessWidget {
   /// A checkbox.
   const SketchCheckbox({
@@ -231,8 +105,26 @@ class SketchCheckbox extends StatelessWidget {
   /// Its focus node.
   final FocusNode? focusNode;
 
-  /// Overrides, over [SketchThemeData.toggleStyle]: [RawStyle.fill] and
-  /// [RawStyle.edge] the box's, [RawStyle.corners] its corners' steps.
+  /// Overrides, over [SketchThemeData.checkboxStyle] (then
+  /// [SketchThemeData.toggleStyle]), for its state (selected while ticked
+  /// or mixed): the box's paper ([RawStyle.fill]), line ([RawStyle.side],
+  /// else [RawStyle.edge]), outline ([RawStyle.shape],
+  /// [RawStyle.borderRadius] or [RawStyle.corners], each corner's step),
+  /// [RawStyle.shadows] and size ([RawStyle.fixedSize], at most
+  /// [RawStyle.maximumSize]); the wash round it ([RawStyle.overlay]); the
+  /// tick's ink and side ([RawStyle.iconColor], [RawStyle.iconSize]) and
+  /// the spring it is drawn on with ([RawStyle.motion]); the words
+  /// ([RawStyle.foreground], [RawStyle.textStyle]); the row's room
+  /// ([RawStyle.padding]) and least height ([RawStyle.minimumSize], 44 of
+  /// its own); its target ([RawStyle.tapTargetSize]), its pointer
+  /// ([RawStyle.mouseCursor]) and what stands under and over the box
+  /// ([RawStyle.backgroundBuilder], [RawStyle.foregroundBuilder]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -241,7 +133,9 @@ class SketchCheckbox extends StatelessWidget {
     final c = theme.colors;
     final change = onChanged;
     final words = label;
+    final layers = [style, theme.checkboxStyle, theme.toggleStyle];
     return RawButton(
+      mouseCursor: sketchCursor(layers),
       mergeSemantics: words != null,
       onPressed: change == null
           ? null
@@ -256,86 +150,113 @@ class SketchCheckbox extends StatelessWidget {
       isError: isError,
       semanticLabel: semanticLabel,
       builder: (context, states, _) {
-        final layered = RawStyleOf([style, theme.toggleStyle], states);
+        final given = {...states, if (value != false) WidgetState.selected};
+        final layered = RawStyleOf(layers, given);
         final off = states.contains(WidgetState.disabled);
         final on = value != false;
         final ink = isError ? c.danger : c.accent;
         final focused = states.contains(WidgetState.focused);
-        final fill =
-            layered.fill ??
-            (off
+        final own = Size.square(SketchMetrics.of(context).checkSide);
+        final side = sketchFaceSize(layered, own, least: false);
+        // The hatch shows focus inside a box with no words beside it.
+        final hatched = focused && words == null;
+        final frame = sketchInk(
+          theme,
+          layered,
+          SketchInk(
+            fill: off
                 ? c.disabledFill
                 : on
                 ? ink
-                : c.sunk);
-        // The hatch shows focus inside a box with no words beside it.
-        final hatched = focused && words == null;
-        final box = TapTargetPadding(
-          child: SizedBox.square(
-            dimension: 40,
-            child: SketchStateWash(
-              wash: _wash(c, states),
-              child: Center(
-                child: SizedBox.square(
-                  dimension: SketchMetrics.checkSide,
-                  child: SketchFrame(
+                : c.sunk,
+            edge: off
+                ? c.inkFaint
+                : on || isError
+                ? ink
+                : c.pencil,
+            focus: !hatched
+                ? null
+                : on
+                ? (isError ? c.onDanger : c.onAccent)
+                : ink,
+            // Wrong: the box in the danger ink, twice.
+            emphasis: isError && !off ? 1 : 0,
+            stroke: theme.stroke,
+            radii: theme.radiiFor(
+              const RawCorners.all(RawCorner.extraSmall),
+              own,
+            ),
+          ),
+          corners: const RawCorners.all(RawCorner.extraSmall),
+          size: side,
+        );
+        final tick = SketchChoiceTick(
+          value: value,
+          color: off
+              ? c.inkDisabled
+              : layered.iconColor ?? (isError ? c.onDanger : c.onAccent),
+          // Over the hatch the tick stands on a halo of the
+          // box's fill, so no stroke of the hatch runs into it.
+          halo: hatched ? frame.fill : null,
+          seed: sketchSeed(semanticLabel),
+          spring: sketchSpring(layered),
+        );
+        final tickSide = layered.iconSize;
+        final face = SizedBox.square(
+          dimension: math.max(40.0, side.longestSide),
+          child: SketchStateWash(
+            wash:
+                layered.overlay?.resolve(given) ?? sketchChoiceWash(c, states),
+            child: Center(
+              child: SizedBox.fromSize(
+                size: side,
+                child: sketchLayers(
+                  layered,
+                  given,
+                  SketchFrame(
                     seed: sketchSeed('check$semanticLabel'),
-                    ink: SketchInk(
-                      fill: fill,
-                      edge:
-                          layered.edge ??
-                          (off
-                              ? c.inkFaint
-                              : on || isError
-                              ? ink
-                              : c.pencil),
-                      focus: !hatched
-                          ? null
-                          : on
-                          ? (isError ? c.onDanger : c.onAccent)
-                          : ink,
-                      // Wrong: the box in the danger ink, twice.
-                      emphasis: isError && !off ? 1 : 0,
-                      stroke: theme.stroke,
-                      radii: theme.radiiFor(
-                        const RawCorners.all(RawCorner.extraSmall),
-                        const Size.square(SketchMetrics.checkSide),
-                        override: layered.corners,
-                      ),
-                    ),
-                    child: _Tick(
-                      value: value,
-                      color: off
-                          ? c.inkDisabled
-                          : (isError ? c.onDanger : c.onAccent),
-                      // Over the hatch the tick stands on a halo of the
-                      // box's fill, so no stroke of the hatch runs into it.
-                      halo: hatched ? fill : null,
-                      seed: sketchSeed(semanticLabel),
-                    ),
+                    ink: frame,
+                    child: tickSide == null
+                        ? tick
+                        : Center(
+                            child: SizedBox.square(
+                              dimension: tickSide,
+                              child: tick,
+                            ),
+                          ),
                   ),
                 ),
               ),
             ),
           ),
         );
+        final box = layered.tapTargetSize == null
+            ? RawTapTargetPadding(child: face)
+            : sketchTarget(layered, face);
         if (words == null) return box;
-        return ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+        final room = layered.padding(Directionality.of(context));
+        final row = ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: layered.minimumSize?.height ?? 44,
+          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              box,
-              const SizedBox(width: SketchSpacing.tight),
+              SketchOnKeyline(child: box),
+              SizedBox(width: _keylineGap(SketchMetrics.of(context))),
               Flexible(
                 child: SketchScribble(
                   shown: focused,
                   child: RawCapCenter(
                     capHeightFactor: theme.textTheme.handCapHeightFactor,
                     child: DefaultTextStyle.merge(
-                      style: theme.textTheme.label.copyWith(
-                        color: off ? c.inkDisabled : c.ink,
-                      ),
+                      style: theme.textTheme.label
+                          .merge(layered.textStyle)
+                          .copyWith(
+                            color: off
+                                ? c.inkDisabled
+                                : layered.foreground ?? c.ink,
+                          ),
                       child: words,
                     ),
                   ),
@@ -344,6 +265,7 @@ class SketchCheckbox extends StatelessWidget {
             ],
           ),
         );
+        return room == null ? row : Padding(padding: room, child: row);
       },
     );
   }
@@ -359,107 +281,24 @@ class SketchCheckbox extends StatelessWidget {
   }
 }
 
-/// A radio's face for [states]: a circle drawn round, an inked dot drawn
-/// in when chosen; after a key, with [showsFocus], a light hatch inside the
-/// circle under the dot. What [SketchRadioGroup] draws beside each
-/// option's words, whose zigzag shows the focus there instead.
-class SketchRadioFace extends StatelessWidget {
-  /// The face.
-  const SketchRadioFace({
-    super.key,
-    required this.states,
-    this.seed = 0x4ad1,
-    this.showsFocus = true,
-  });
-
-  /// The radio's states.
-  final Set<WidgetState> states;
-
-  /// The seed its lines are drawn from.
-  final int seed;
-
-  /// Whether the face shows the keyboard's focus; false where words beside
-  /// it show it.
-  final bool showsFocus;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = SketchTheme.of(context);
-    final c = theme.colors;
-    final off = states.contains(WidgetState.disabled);
-    final on = states.contains(WidgetState.selected);
-    final fill = off ? c.disabledFill : c.sunk;
-    final hatched = showsFocus && states.contains(WidgetState.focused);
-    return SizedBox.square(
-      dimension: 40,
-      child: SketchStateWash(
-        wash: _wash(c, states),
-        child: Center(
-          child: SizedBox.square(
-            dimension: SketchMetrics.checkSide,
-            child: SketchFrame(
-              seed: seed,
-              ink: SketchInk(
-                round: true,
-                fill: fill,
-                edge: off
-                    ? c.inkFaint
-                    : on
-                    ? c.accent
-                    : c.pencil,
-                focus: hatched ? c.accent : null,
-                stroke: theme.stroke,
-              ),
-              child: Center(
-                child: SketchSpringValue(
-                  value: on ? 1 : 0,
-                  spring: SketchMotion.state,
-                  builder: (context, t, _) {
-                    final dot = SizedBox.square(
-                      dimension: 10 * t.clamp(0.0, 1.0),
-                      child: t <= 0.01
-                          ? null
-                          : SketchFrame(
-                              seed: seed ^ 0x3c,
-                              ink: SketchInk(
-                                round: true,
-                                fill: off ? c.inkDisabled : c.accent,
-                                edge: off ? c.inkDisabled : c.accent,
-                                stroke: 1.2,
-                              ),
-                            ),
-                    );
-                    if (!hatched || t <= 0.01) return dot;
-                    // Over the hatch the dot stands on a halo of the
-                    // face's fill, so no stroke of the hatch runs into it.
-                    return DecoratedBox(
-                      decoration: ShapeDecoration(
-                        shape: const CircleBorder(),
-                        color: fill,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(2.5),
-                        child: dot,
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
+// The gap between a small control's box on the keyline and its words: the
+// words stand where they stood from the box when its 40 px face was laid
+// out whole (14 from its edge).
+double _keylineGap(SketchMetrics m) =>
+    SketchSpacing.tight + (m.stateWash - m.checkSide) / 2;
 
 /// A group of radios, one per option, each a circle drawn round an inked
 /// dot beside its handwritten words, the row its target; one Tab stop,
-/// the arrows choose (Flutter's `RadioGroup`).
+/// the arrows choose (Flutter's `RadioGroup`). Each circle stands on the
+/// row's start edge, where a field's box and its label start in a column of
+/// fields. [secondaryOf] puts a widget after an option's words (a palette's
+/// swatches), as `RadioListTile.secondary` does.
 ///
 /// ```dart
 /// SketchRadioGroup<String>(options: const ['Paper', 'Ebook', 'Audio'], groupValue: format, labelOf: (v) => v, onChanged: setFormat)
 /// ```
+///
+/// {@category Forms}
 class SketchRadioGroup<T> extends StatelessWidget {
   /// A group of radios.
   const SketchRadioGroup({
@@ -471,6 +310,8 @@ class SketchRadioGroup<T> extends StatelessWidget {
     this.isEnabled,
     this.direction = Axis.vertical,
     this.semanticLabel,
+    this.secondaryOf,
+    this.style,
   });
 
   /// The options, in order.
@@ -481,6 +322,11 @@ class SketchRadioGroup<T> extends StatelessWidget {
 
   /// Each option's words.
   final String Function(T value) labelOf;
+
+  /// What shows after an option's words, as `RadioListTile.secondary` does
+  /// (a palette's [SketchPaletteSwatch]); null, or a null return, shows nothing. It only
+  /// shows: a screen reader hears the words.
+  final Widget? Function(T value)? secondaryOf;
 
   /// Called with a new choice; null turns the group off.
   final ValueChanged<T>? onChanged;
@@ -494,11 +340,29 @@ class SketchRadioGroup<T> extends StatelessWidget {
   /// What a screen reader calls the group.
   final String? semanticLabel;
 
+  /// Overrides, over [SketchThemeData.radioStyle], for each option's state
+  /// (selected for the chosen one, hovered, pressed, focused, disabled):
+  /// its circle's paper ([RawStyle.fill]), line ([RawStyle.side], else
+  /// [RawStyle.edge]), outline ([RawStyle.shape], [RawStyle.borderRadius]
+  /// or [RawStyle.corners]), [RawStyle.shadows] and size
+  /// ([RawStyle.fixedSize]); the wash under it ([RawStyle.overlay]); the
+  /// dot's ink and side ([RawStyle.iconColor], [RawStyle.iconSize]) and its
+  /// spring ([RawStyle.motion]); the words ([RawStyle.foreground],
+  /// [RawStyle.textStyle]); each row's room ([RawStyle.padding]) and least
+  /// height ([RawStyle.minimumSize], 44 of its own).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows` and
+  /// `motion`.
+  final SketchStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
     final change = onChanged;
+    final layers = [style, theme.radioStyle];
     final rows = [
       for (final option in options)
         SketchGroupRadio<T>(
@@ -508,19 +372,27 @@ class SketchRadioGroup<T> extends StatelessWidget {
           label: labelOf(option),
           builder: (context, states) {
             final off = states.contains(WidgetState.disabled);
-            return ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 44),
+            final secondary = secondaryOf?.call(option);
+            final layered = RawStyleOf(layers, states);
+            final room = layered.padding(Directionality.of(context));
+            final row = ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: layered.minimumSize?.height ?? 44,
+              ),
               child: Row(
                 mainAxisSize: direction == Axis.vertical
                     ? MainAxisSize.max
                     : MainAxisSize.min,
                 children: [
-                  SketchRadioFace(
-                    states: states,
-                    seed: sketchSeed(labelOf(option)),
-                    showsFocus: false,
+                  SketchOnKeyline(
+                    child: SketchRadioFace(
+                      states: states,
+                      seed: sketchSeed(labelOf(option)),
+                      showsFocus: false,
+                      style: layered,
+                    ),
                   ),
-                  const SizedBox(width: SketchSpacing.tight),
+                  SizedBox(width: _keylineGap(SketchMetrics.of(context))),
                   Flexible(
                     child: SketchScribble(
                       shown: states.contains(WidgetState.focused),
@@ -528,16 +400,25 @@ class SketchRadioGroup<T> extends StatelessWidget {
                         capHeightFactor: theme.textTheme.handCapHeightFactor,
                         child: Text(
                           labelOf(option),
-                          style: theme.textTheme.label.copyWith(
-                            color: off ? c.inkDisabled : c.ink,
-                          ),
+                          style: theme.textTheme.label
+                              .merge(layered.textStyle)
+                              .copyWith(
+                                color: off
+                                    ? c.inkDisabled
+                                    : layered.foreground ?? c.ink,
+                              ),
                         ),
                       ),
                     ),
                   ),
+                  if (secondary != null) ...[
+                    const SizedBox(width: SketchSpacing.small),
+                    secondary,
+                  ],
                 ],
               ),
             );
+            return room == null ? row : Padding(padding: room, child: row);
           },
         ),
     ];
@@ -574,6 +455,8 @@ class SketchRadioGroup<T> extends StatelessWidget {
 /// ```dart
 /// SketchSwitch(value: reminders, onChanged: (v) => setState(() => reminders = v), semanticLabel: 'Reminders')
 /// ```
+///
+/// {@category Forms}
 class SketchSwitch extends StatelessWidget {
   /// A switch.
   const SketchSwitch({
@@ -597,26 +480,45 @@ class SketchSwitch extends StatelessWidget {
   /// Its focus node.
   final FocusNode? focusNode;
 
-  /// Overrides, over [SketchThemeData.toggleStyle]: [RawStyle.fill] and
-  /// [RawStyle.edge] the pill's.
+  /// Overrides, over [SketchThemeData.switchStyle] (then
+  /// [SketchThemeData.toggleStyle]), for its state (selected while on), as
+  /// [SketchSwitchFace.style] reads them; and its target
+  /// ([RawStyle.tapTargetSize]) and pointer ([RawStyle.mouseCursor]).
+  /// `foreground`, `textStyle` and `padding` don't apply: a switch has no
+  /// words of its own.
+  ///
+  /// Reads only `fill`, `iconColor`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `iconSize`, `mouseCursor`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final change = onChanged;
+    final theme = SketchTheme.of(context);
+    final layers = [style, theme.switchStyle, theme.toggleStyle];
     return RawButton(
       onPressed: change == null ? null : () => change(!value),
       focusNode: focusNode,
       toggled: value,
       semanticLabel: semanticLabel,
-      builder: (context, states, _) => TapTargetPadding(
-        child: SketchSwitchFace(
+      mouseCursor: sketchCursor(layers),
+      builder: (context, states, _) {
+        final face = SketchSwitchFace(
           states: states,
           value: value,
           seed: sketchSeed(semanticLabel),
           style: style,
-        ),
-      ),
+        );
+        final layered = RawStyleOf(layers, {
+          ...states,
+          if (value) WidgetState.selected,
+        });
+        return layered.tapTargetSize == null
+            ? RawTapTargetPadding(child: face)
+            : sketchTarget(layered, face);
+      },
     );
   }
 
@@ -631,125 +533,11 @@ class SketchSwitch extends StatelessWidget {
   }
 }
 
-/// A switch's face for [states], on when [value]: what [SketchSwitch] and
-/// a settings row draw. With [showsFocus], a light hatch inside the thumb
-/// after a key; a settings row underlines its words instead.
-class SketchSwitchFace extends StatelessWidget {
-  /// The face.
-  const SketchSwitchFace({
-    super.key,
-    required this.states,
-    required this.value,
-    this.seed = 0x5317,
-    this.style,
-    this.showsFocus = true,
-  });
-
-  /// The switch's states.
-  final Set<WidgetState> states;
-
-  /// On or off.
-  final bool value;
-
-  /// The seed its lines are drawn from.
-  final int seed;
-
-  /// Overrides, over [SketchThemeData.toggleStyle].
-  final SketchStyle? style;
-
-  /// Whether the face shows the keyboard's focus; false where words beside
-  /// it show it.
-  final bool showsFocus;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = SketchTheme.of(context);
-    final c = theme.colors;
-    final layered = RawStyleOf([style, theme.toggleStyle], states);
-    final off = states.contains(WidgetState.disabled);
-    const size = SketchMetrics.switchSize;
-    const thumb = SketchMetrics.switchThumb;
-    final inset =
-        (SketchMetrics.switchSize.height - SketchMetrics.switchThumb) / 2;
-    return SizedBox(
-      width: size.width,
-      height: math.max(size.height, 40),
-      child: SketchSpringValue(
-        value: value ? 1 : 0,
-        spring: SketchMotion.state,
-        builder: (context, t, _) => Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.center,
-          children: [
-            SizedBox(
-              width: size.width,
-              height: size.height,
-              child: SketchFrame(
-                seed: seed,
-                ink: SketchInk(
-                  round: true,
-                  fill:
-                      layered.fill ??
-                      (off
-                          ? c.disabledFill
-                          : value
-                          ? c.surface
-                          : c.sunk),
-                  edge:
-                      layered.edge ??
-                      (off
-                          ? c.inkFaint
-                          : value
-                          ? c.accent
-                          : c.pencil),
-                  hatch: value && !off
-                      ? c.accent.withValues(alpha: c.accent.a * 0.75)
-                      : null,
-                  stroke: theme.stroke,
-                ),
-              ),
-            ),
-            PositionedDirectional(
-              // From the pill's start end (off) to its far end (on).
-              start:
-                  inset + (size.width - thumb - 2 * inset) * t.clamp(0.0, 1.0),
-              width: thumb,
-              height: thumb,
-              child: SketchStateWash(
-                wash: _wash(c, states),
-                child: SketchFrame(
-                  seed: seed ^ 0x77,
-                  ink: SketchInk(
-                    round: true,
-                    fill: off
-                        ? c.disabledFill
-                        : value
-                        ? c.accent
-                        : c.raised,
-                    edge: off
-                        ? c.inkFaint
-                        : value
-                        ? c.accent
-                        : c.pencil,
-                    focus: showsFocus && states.contains(WidgetState.focused)
-                        ? (value ? c.onAccent : c.accent)
-                        : null,
-                    stroke: theme.stroke,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 // One segment's face: its words (and a glyph) in a cell of the row's one
 // box; chosen, the cell is tinted and a pencil tick stands before the words
 // (as Material's check), in place of the glyph.
 Widget _segmentFace(
+  BuildContext context,
   SketchThemeData theme,
   Set<WidgetState> states,
   SketchSegment<Object?> s,
@@ -757,6 +545,7 @@ Widget _segmentFace(
 ) {
   final c = theme.colors;
   final layered = RawStyleOf([style, theme.segmentedStyle], states);
+  final glyph = layered.iconSize ?? 16;
   final on = states.contains(WidgetState.selected);
   final off = states.contains(WidgetState.disabled);
   final words = off
@@ -769,23 +558,30 @@ Widget _segmentFace(
       ? (layered.fill ??
             (off ? c.disabledFill : SketchColors.mix(c.accent, 0.14, c.sunk)))
       : null;
-  final wash = _wash(c, states);
+  final wash = layered.overlay?.resolve(states) ?? sketchChoiceWash(c, states);
   final tint = chosen == null
       ? wash
       : wash == null
       ? chosen
       : Color.alphaBlend(wash, chosen);
   return ConstrainedBox(
-    constraints: BoxConstraints(minHeight: _segmentHeight(theme)),
-    child: ColoredBox(
-      color: tint ?? const Color(0x00000000),
+    constraints: sketchConstraints(layered, minHeight: _segmentHeight(theme)),
+    child: SketchHandWash(
+      color: tint,
+      seed: sketchSeed('seg${s.label}'),
+      // Under the row's hand clip above and below.
+      bleed: const EdgeInsets.symmetric(vertical: 3),
       child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: math.max(
-            SketchSpacing.tight,
-            SketchSpacing.small + theme.density.paddingDelta / 2,
+        padding: sketchPadding(
+          layered,
+          context,
+          EdgeInsets.symmetric(
+            horizontal: math.max(
+              SketchSpacing.tight,
+              SketchSpacing.small + theme.density.paddingDelta / 2,
+            ),
+            vertical: theme.metrics.labelInset,
           ),
-          vertical: SketchMetrics.labelInset,
         ),
         child: Center(
           widthFactor: 1,
@@ -802,15 +598,22 @@ Widget _segmentFace(
               children: [
                 if (on)
                   SizedBox.square(
-                    dimension: 16,
-                    child: _Tick(
+                    dimension: glyph,
+                    child: SketchChoiceTick(
                       value: true,
-                      color: layered.edge ?? (off ? c.inkDisabled : c.accent),
+                      color: off
+                          ? c.inkDisabled
+                          : layered.iconColor ?? c.accent,
                       seed: sketchSeed('seg${s.label}'),
+                      spring: sketchSpring(layered),
                     ),
                   )
                 else if (s.icon != null)
-                  Icon(s.icon, size: 16, color: words),
+                  sketchIconAt(
+                    s.icon!,
+                    size: glyph,
+                    color: off ? words : layered.iconColor ?? words,
+                  ),
                 if (on || s.icon != null) const SizedBox(width: 6),
                 Flexible(
                   child: RawCapCenter(
@@ -838,12 +641,12 @@ Widget _segmentFace(
 // A segment's height: 40 (the touch floor) at the standard density; a
 // looser one gives it more, a tighter one never less.
 double _segmentHeight(SketchThemeData theme) => theme.density.height(
-  SketchMetrics.segmentedHeight,
-  least: SketchMetrics.segmentedHeight,
+  theme.metrics.segmentedHeight,
+  least: theme.metrics.segmentedHeight,
 );
 
 /// A segmented row: one box drawn on paper pressed in, its segments side
-/// by side between straight dividers; the chosen one tinted with the ink,
+/// by side between hand dividers; the chosen one tinted with the ink,
 /// a pencil tick before its words. One choice by
 /// default (radios: one Tab stop, the arrows choose); several with
 /// [multiSelectionEnabled]. When the segments' words don't fit side by
@@ -853,6 +656,8 @@ double _segmentHeight(SketchThemeData theme) => theme.density.height(
 /// ```dart
 /// SketchSegmentedButton<String>(segments: const [SketchSegment(value: 'day', label: 'Day'), SketchSegment(value: 'night', label: 'Night')], selected: {mode}, onSelectionChanged: (s) => setMode(s.first))
 /// ```
+///
+/// {@category Forms}
 class SketchSegmentedButton<T> extends StatelessWidget {
   /// A segmented row.
   const SketchSegmentedButton({
@@ -889,9 +694,22 @@ class SketchSegmentedButton<T> extends StatelessWidget {
   /// What a screen reader calls the row.
   final String? semanticLabel;
 
-  /// Overrides, over [SketchThemeData.segmentedStyle], for the chosen
-  /// segment's box and every segment's words; [RawStyle.corners] gives the
-  /// row's box and each segment's corners their steps (one per corner).
+  /// Overrides, over [SketchThemeData.segmentedStyle]. The row's box, for
+  /// no state (disabled when the row is off): its paper ([RawStyle.fill]),
+  /// its line and the dividers ([RawStyle.side], else [RawStyle.edge]), its
+  /// outline ([RawStyle.shape], [RawStyle.borderRadius] or
+  /// [RawStyle.corners], each corner's step; the cells' corners run with it)
+  /// and [RawStyle.shadows]. Each segment, for its state: a chosen one's
+  /// tint ([RawStyle.fill], selected), the wash ([RawStyle.overlay]), the
+  /// words ([RawStyle.foreground], [RawStyle.textStyle]), the tick and glyph
+  /// ([RawStyle.iconColor], [RawStyle.iconSize]) and the tick's spring
+  /// ([RawStyle.motion]), its room ([RawStyle.padding]) and its size
+  /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows` and
+  /// `motion`.
   final SketchStyle? style;
 
   @override
@@ -900,42 +718,57 @@ class SketchSegmentedButton<T> extends StatelessWidget {
     final c = theme.colors;
     SketchSegment<T> of(T v) => segments.firstWhere((s) => s.value == v);
     final off = onSelectionChanged == null;
-    final outer = theme.radiiFor(
-      const RawCorners.all(RawCorner.medium),
-      const Size(200, 40),
-      override: RawStyleOf([style, theme.segmentedStyle], const {}).corners,
+    final row = RawStyleOf(
+      [style, theme.segmentedStyle],
+      {if (off) WidgetState.disabled},
     );
-    // The cells stand just inside the one drawn box, clipped to its
-    // corners, so a chosen cell's tint never covers the line.
-    final inset = theme.stroke / 2 + 1;
-    Radius less(Radius r) => Radius.circular(math.max(0, r.x - inset));
-    final inner = BorderRadiusDirectional.only(
-      topStart: less(outer.topStart),
-      topEnd: less(outer.topEnd),
-      bottomStart: less(outer.bottomStart),
-      bottomEnd: less(outer.bottomEnd),
-    );
-    Widget layout(BuildContext context, List<Widget> keys) => SketchFrame(
-      seed: sketchSeed(segments.map((s) => s.label).join()),
-      ink: SketchInk(
+    const box = Size(200, 40);
+    final ink = sketchInk(
+      theme,
+      row,
+      SketchInk(
         fill: c.sunk,
         edge: off ? c.inkFaint : c.pencil,
         stroke: theme.stroke,
-        radii: outer,
+        radii: theme.radiiFor(const RawCorners.all(RawCorner.medium), box),
       ),
-      child: Padding(
-        padding: EdgeInsets.all(inset),
-        child: ClipRRect(
-          borderRadius: inner,
+      corners: const RawCorners.all(RawCorner.medium),
+      size: box,
+    );
+    final pen = row.side;
+    final divider = pen?.style == BorderStyle.none
+        ? const Color(0x00000000)
+        : sketchLineColor(row, off ? c.inkFaint : c.pencil)!;
+    // The cells fill the one drawn box (a tap anywhere in it reaches a
+    // cell), their paint cut by hand just inside its line, so a chosen
+    // cell's tint never covers the line and its edge is never ruled.
+    final inset = ink.stroke / 2 + 1;
+    Widget layout(BuildContext context, List<Widget> keys) {
+      final outer = ink.radii.resolve(Directionality.of(context));
+      Radius less(Radius r) => Radius.circular(math.max(0, r.x - inset));
+      return SketchFrame(
+        seed: sketchSeed(segments.map((s) => s.label).join()),
+        ink: ink,
+        child: SketchHandClip(
+          seed: sketchSeed(segments.map((s) => s.label).join()) ^ 0x636c,
+          radii: BorderRadius.only(
+            topLeft: less(outer.topLeft),
+            topRight: less(outer.topRight),
+            bottomLeft: less(outer.bottomLeft),
+            bottomRight: less(outer.bottomRight),
+          ),
+          inset: inset,
           child: _Segments(
             expand: expand,
             textDirection: Directionality.of(context),
-            divider: off ? c.inkFaint : c.pencil,
+            divider: divider,
+            roughness: theme.effects.line,
             children: keys,
           ),
         ),
-      ),
-    );
+      );
+    }
+
     final options = [for (final s in segments) s.value];
     if (multiSelectionEnabled) {
       return RawSegmentedButton<T>(
@@ -949,7 +782,7 @@ class SketchSegmentedButton<T> extends StatelessWidget {
         minimumSize: Size.zero,
         layoutBuilder: layout,
         itemBuilder: (context, v, states) =>
-            _segmentFace(theme, states, of(v), style),
+            _segmentFace(context, theme, states, of(v), style),
       );
     }
     final change = onSelectionChanged;
@@ -974,7 +807,7 @@ class SketchSegmentedButton<T> extends StatelessWidget {
               toggleable: emptySelectionAllowed,
               label: of(v).semanticLabel ?? of(v).label,
               builder: (context, states) =>
-                  _segmentFace(theme, states, of(v), style),
+                  _segmentFace(context, theme, states, of(v), style),
             ),
         ]),
       ),
@@ -992,29 +825,32 @@ class SketchSegmentedButton<T> extends StatelessWidget {
 
 // Segments side by side when their words fit, sharing the width with
 // [expand] (equal shares when the widest fits that way); stacked, each the
-// full width, when they don't. Never cut. A straight [divider] stands
+// full width, when they don't. Never cut. A hand [divider] stands
 // between each two, inset from the box's line.
 class _Segments extends MultiChildRenderObjectWidget {
   const _Segments({
     required this.expand,
     required this.textDirection,
     required this.divider,
+    required this.roughness,
     required super.children,
   });
 
   final bool expand;
   final TextDirection textDirection;
   final Color divider;
+  final double roughness;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderSegments(expand, textDirection, divider);
+      _RenderSegments(expand, textDirection, divider, roughness);
 
   @override
   void updateRenderObject(BuildContext context, _RenderSegments r) => r
     ..expand = expand
     ..textDirection = textDirection
-    ..divider = divider;
+    ..divider = divider
+    ..roughness = roughness;
 }
 
 class _SegmentData extends ContainerBoxParentData<RenderBox> {}
@@ -1023,12 +859,24 @@ class _RenderSegments extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _SegmentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _SegmentData> {
-  _RenderSegments(this._expand, this._textDirection, this._divider);
+  _RenderSegments(
+    this._expand,
+    this._textDirection,
+    this._divider,
+    this._roughness,
+  );
 
   Color _divider;
   set divider(Color v) {
     if (v == _divider) return;
     _divider = v;
+    markNeedsPaint();
+  }
+
+  double _roughness;
+  set roughness(double v) {
+    if (v == _roughness) return;
+    _roughness = v;
     markNeedsPaint();
   }
 
@@ -1161,30 +1009,42 @@ class _RenderSegments extends RenderBox
     defaultPaint(context, offset);
     final kids = _kids;
     if (kids.length < 2) return;
-    const inset = 7.0;
+    const inset = 9.0;
     final line = Paint()
       ..color = _divider
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
       ..strokeWidth = 1;
-    for (final k in kids.skip(1)) {
+    final wobble = 1.2 * _roughness;
+    for (final (i, k) in kids.skip(1).indexed) {
       final at = (k.parentData! as _SegmentData).offset;
+      final p = Path();
       if (_stacked) {
         final y = offset.dy + at.dy;
-        context.canvas.drawLine(
+        SketchPencil.stroke(
+          p,
+          SketchRandom(0x7367 + i),
           Offset(offset.dx + inset, y),
           Offset(offset.dx + size.width - inset, y),
-          line,
+          wobble,
+          0,
         );
+        context.canvas.drawPath(p, line);
       } else {
         final x =
             offset.dx +
             (_textDirection == TextDirection.rtl
                 ? at.dx + k.size.width
                 : at.dx);
-        context.canvas.drawLine(
+        SketchPencil.stroke(
+          p,
+          SketchRandom(0x7367 + i),
           Offset(x, offset.dy + inset),
           Offset(x, offset.dy + size.height - inset),
-          line,
+          wobble,
+          0,
         );
+        context.canvas.drawPath(p, line);
       }
     }
   }
@@ -1195,8 +1055,10 @@ class _RenderSegments extends RenderBox
 /// [avatar] (a swatch, a face) stands before the words, chosen or not.
 ///
 /// ```dart
-/// SketchChip(label: 'Unread', selected: unread, onSelected: (v) => setState(() => unread = v))
+/// SketchChip(label: const Text('Unread'), selected: unread, onSelected: (v) => setState(() => unread = v))
 /// ```
+///
+/// {@category Forms}
 class SketchChip extends StatelessWidget {
   /// A filter chip.
   const SketchChip({
@@ -1206,11 +1068,16 @@ class SketchChip extends StatelessWidget {
     required this.onSelected,
     this.icon,
     this.avatar,
+    this.semanticLabel,
     this.style,
   });
 
-  /// Its words.
-  final String label;
+  /// Its words, in the hand on one line (a [Text] takes the label style and
+  /// fades at the line's end).
+  final Widget label;
+
+  /// Its name to a screen reader; null: [label]'s words.
+  final String? semanticLabel;
 
   /// Whether it is chosen.
   final bool selected;
@@ -1219,14 +1086,30 @@ class SketchChip extends StatelessWidget {
   final ValueChanged<bool>? onSelected;
 
   /// A glyph before its words, when not chosen.
-  final IconData? icon;
+  final Widget? icon;
 
   /// A small picture before its words (a palette's swatch), chosen or not;
   /// about 14 across.
   final Widget? avatar;
 
-  /// Overrides, over [SketchThemeData.chipStyle]; [RawStyle.corners] gives
-  /// each corner its step.
+  /// Overrides, over [SketchThemeData.chipStyle], for its state (selected
+  /// while chosen): its paper ([RawStyle.fill]), its line ([RawStyle.side],
+  /// else [RawStyle.edge]), its outline ([RawStyle.shape],
+  /// [RawStyle.borderRadius] or [RawStyle.corners], each corner's step),
+  /// [RawStyle.shadows], its wash ([RawStyle.overlay]), its words
+  /// ([RawStyle.foreground], [RawStyle.textStyle]), the tick and glyph
+  /// ([RawStyle.iconColor], [RawStyle.iconSize]) and the tick's spring
+  /// ([RawStyle.motion]), its room ([RawStyle.padding]), its size
+  /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]),
+  /// its target ([RawStyle.tapTargetSize]), its pointer
+  /// ([RawStyle.mouseCursor]) and what stands under and over it
+  /// ([RawStyle.backgroundBuilder], [RawStyle.foregroundBuilder]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -1234,12 +1117,14 @@ class SketchChip extends StatelessWidget {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
     final change = onSelected;
+    final said = sketchWordsOf(label);
     return RawButton(
       onPressed: change == null ? null : () => change(!selected),
       selected: selected,
       semanticSelected: selected,
-      semanticLabel: label,
+      semanticLabel: semanticLabel ?? said,
       excludeSemantics: true,
+      mouseCursor: sketchCursor([style, theme.chipStyle]),
       builder: (context, states, _) {
         final layered = RawStyleOf([style, theme.chipStyle], states);
         final off = states.contains(WidgetState.disabled);
@@ -1248,46 +1133,58 @@ class SketchChip extends StatelessWidget {
             : selected
             ? c.ink
             : c.inkMuted;
+        final glyph = off ? null : layered.iconColor;
         final lead = avatar;
-        return TapTargetPadding(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: theme.density.height(
-                SketchMetrics.chipHeight,
-                least: 34,
-              ),
+        const box = Size(64, 34);
+        final chip = ConstrainedBox(
+          constraints: sketchConstraints(
+            layered,
+            minHeight: theme.density.height(
+              SketchMetrics.of(context).chipHeight,
+              least: 34,
             ),
-            child: SketchFrame(
-              seed: sketchSeed('chip$label'),
-              ink: SketchInk(
-                fill:
-                    layered.fill ??
-                    (selected
-                        ? SketchColors.mix(c.accent, 0.1, c.surface)
-                        : c.surface),
-                edge:
-                    layered.edge ??
-                    (off
-                        ? c.inkFaint
-                        : selected
-                        ? c.accent
-                        : c.pencil),
-                emphasis: selected && !off ? 1 : 0,
-                stroke: theme.stroke,
-                wash: _wash(c, states),
-                radii: theme.radiiFor(
-                  const RawCorners.all(RawCorner.small),
-                  const Size(64, 34),
-                  override: layered.corners,
+          ),
+          child: sketchLayers(
+            layered,
+            states,
+            SketchFrame(
+              seed: sketchSeed('chip$said'),
+              ink: sketchInk(
+                theme,
+                layered,
+                SketchInk(
+                  fill: selected
+                      ? SketchColors.mix(c.accent, 0.1, c.surface)
+                      : c.surface,
+                  edge: off
+                      ? c.inkFaint
+                      : selected
+                      ? c.accent
+                      : c.pencil,
+                  emphasis: selected && !off ? 1 : 0,
+                  stroke: theme.stroke,
+                  wash:
+                      layered.overlay?.resolve(states) ??
+                      sketchChoiceWash(c, states),
+                  radii: theme.radiiFor(
+                    const RawCorners.all(RawCorner.small),
+                    box,
+                  ),
                 ),
+                corners: const RawCorners.all(RawCorner.small),
+                size: box,
               ),
               child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: math.max(
-                    SketchSpacing.small,
-                    SketchSpacing.medium + theme.density.paddingDelta / 2,
+                padding: sketchPadding(
+                  layered,
+                  context,
+                  EdgeInsets.symmetric(
+                    horizontal: math.max(
+                      SketchSpacing.small,
+                      SketchSpacing.medium + theme.density.paddingDelta / 2,
+                    ),
+                    vertical: SketchMetrics.of(context).labelInset,
                   ),
-                  vertical: SketchMetrics.labelInset,
                 ),
                 child: Center(
                   widthFactor: 1,
@@ -1296,7 +1193,7 @@ class SketchChip extends StatelessWidget {
                   // words, clear of the box's foot.
                   child: SketchScribble(
                     shown: states.contains(WidgetState.focused),
-                    seed: sketchSeed(label),
+                    seed: sketchSeed(said),
                     gap: 0.5,
                     band: 3,
                     child: Row(
@@ -1304,30 +1201,42 @@ class SketchChip extends StatelessWidget {
                       children: [
                         if (selected)
                           SizedBox.square(
-                            dimension: 16,
-                            child: _Tick(
+                            dimension: layered.iconSize ?? 16,
+                            child: SketchChoiceTick(
                               value: true,
-                              color: off ? c.inkDisabled : c.accent,
-                              seed: sketchSeed(label),
+                              color: off ? c.inkDisabled : glyph ?? c.accent,
+                              seed: sketchSeed(said),
+                              spring: sketchSpring(layered),
                             ),
                           )
                         else if (icon != null && lead == null)
-                          Icon(icon, size: 16, color: words),
+                          sketchIconAt(
+                            icon!,
+                            size: layered.iconSize ?? 16,
+                            color: glyph ?? words,
+                          ),
                         if (selected || (icon != null && lead == null))
                           const SizedBox(width: 6),
                         if (lead != null) ...[lead, const SizedBox(width: 6)],
-                        RawCapCenter(
-                          capHeightFactor: theme.textTheme.handCapHeightFactor,
-                          child: Text(
-                            label,
-                            maxLines: 1,
-                            style: theme.textTheme.label
-                                .copyWith(
-                                  fontSize:
-                                      theme.textTheme.label.fontSize! * 0.92,
-                                )
-                                .merge(layered.textStyle)
-                                .copyWith(color: layered.foreground ?? words),
+                        // One line, as Material's chip: a label wider than
+                        // its line fades at the line's end, heard whole.
+                        Flexible(
+                          child: RawCapCenter(
+                            capHeightFactor:
+                                theme.textTheme.handCapHeightFactor,
+                            child: sketchWords(
+                              label,
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.fade,
+                              style: theme.textTheme.label
+                                  .copyWith(
+                                    fontSize:
+                                        theme.textTheme.label.fontSize! * 0.92,
+                                  )
+                                  .merge(layered.textStyle)
+                                  .copyWith(color: layered.foreground ?? words),
+                            ),
                           ),
                         ),
                       ],
@@ -1338,6 +1247,9 @@ class SketchChip extends StatelessWidget {
             ),
           ),
         );
+        return layered.tapTargetSize == null
+            ? RawTapTargetPadding(child: chip)
+            : sketchTarget(layered, chip);
       },
     );
   }
@@ -1346,7 +1258,7 @@ class SketchChip extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(StringProperty('label', sketchWordsOf(label)))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'));
   }
 }
@@ -1359,41 +1271,40 @@ class _DoubleRulePainter extends CustomPainter {
     required this.color,
     required this.seed,
     required this.effects,
+    this.width = 2.2,
   });
 
   final double t;
   final Color color;
   final int seed;
   final SketchEffects effects;
+  final double width;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (t <= 0.01) return;
-    final r = SketchRandom(seed);
     final h = size.height;
-    final p = Path();
+    final first = Path();
+    // The second stroke is the first one again, a little lower and on: the
+    // two overlap all along, so they read as one heavy marker stroke and
+    // the rule under them never shows between.
     SketchPencil.stroke(
-      p,
-      r,
-      Offset(6, h - 2.9),
-      Offset(size.width - 6, h - 2.9),
+      first,
+      SketchRandom(seed),
+      Offset(6, h - 2.7),
+      Offset(size.width - 7, h - 2.7),
       1.4 * effects.line,
       2 * effects.past,
     );
-    SketchPencil.stroke(
-      p,
-      r,
-      Offset(9, h - 0.8),
-      Offset(size.width - 4, h - 1.2),
-      1.6 * effects.line,
-      2 * effects.past,
-    );
+    final p = Path()
+      ..addPath(first, Offset.zero)
+      ..addPath(first, const Offset(1.5, 1.6));
     canvas.drawPath(
       p,
       Paint()
         ..color = color.withValues(alpha: color.a * t.clamp(0.0, 1.0))
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.2
+        ..strokeWidth = width
         ..strokeCap = StrokeCap.round,
     );
   }
@@ -1403,16 +1314,19 @@ class _DoubleRulePainter extends CustomPainter {
       old.t != t ||
       old.color != color ||
       old.seed != seed ||
-      old.effects != effects;
+      old.effects != effects ||
+      old.width != width;
 }
 
-/// Tabs: handwritten words in a row over a straight hairline; the chosen
+/// Tabs: handwritten words in a row over a hand hairline; the chosen
 /// tab underlined twice in the ink. Focus after a key scribbles a zigzag
 /// under a tab's words, apart from the double rule.
 ///
 /// ```dart
 /// SketchTabBar<String>(tabs: const [SketchSegment(value: 'notes', label: 'Notes'), SketchSegment(value: 'quotes', label: 'Quotes')], value: tab, onChanged: setTab)
 /// ```
+///
+/// {@category Shell and navigation}
 class SketchTabBar<T> extends StatefulWidget {
   /// A row of tabs.
   const SketchTabBar({
@@ -1436,8 +1350,20 @@ class SketchTabBar<T> extends StatefulWidget {
   /// What a screen reader calls the row.
   final String? semanticLabel;
 
-  /// Overrides, over [SketchThemeData.tabStyle]: [RawStyle.foreground] the
-  /// words, [RawStyle.edge] the double rule.
+  /// Overrides, over [SketchThemeData.tabStyle], for each tab's state
+  /// (selected for the chosen one): its words ([RawStyle.foreground],
+  /// [RawStyle.textStyle]) and glyph ([RawStyle.iconColor],
+  /// [RawStyle.iconSize]), the double rule under the chosen one
+  /// ([RawStyle.side], else [RawStyle.edge]; the side's width its weight),
+  /// its wash ([RawStyle.overlay]), its room ([RawStyle.padding]), its size
+  /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize])
+  /// and the spring the rule comes on with ([RawStyle.motion]). `fill`,
+  /// `shape`, `borderRadius`, `corners` and `shadows` don't apply: a
+  /// tab is words over the row's hairline, with no box of its own.
+  ///
+  /// Reads only `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize` and `motion`.
   final SketchStyle? style;
 
   @override
@@ -1455,8 +1381,8 @@ class _SketchTabBarState<T> extends State<SketchTabBar<T>>
     length: widget.tabs.length,
     initialIndex: _index,
     vsync: this,
-    dampingRatio: SketchMotion.state.dampingRatio,
-    stiffness: SketchMotion.state.stiffness,
+    dampingRatio: SketchMotion.of(context).stateSpring.dampingRatio,
+    stiffness: SketchMotion.of(context).stateSpring.stiffness,
   )..addListener(_chosen);
 
   void _chosen() {
@@ -1499,10 +1425,11 @@ class _SketchTabBarState<T> extends State<SketchTabBar<T>>
       ],
       tabBuilder: (context, tab, details) {
         final s = widget.tabs[details.index];
-        final states = details.states;
-        final layered = RawStyleOf([widget.style, theme.tabStyle], states);
         final on = details.index == _index;
+        final states = {...details.states, if (on) WidgetState.selected};
+        final layered = RawStyleOf([widget.style, theme.tabStyle], states);
         final off = states.contains(WidgetState.disabled);
+        final pen = layered.side;
         final words =
             layered.foreground ??
             (off
@@ -1514,30 +1441,44 @@ class _SketchTabBarState<T> extends State<SketchTabBar<T>>
         // tab's rule draws: marked, so the checks centre on the cell.
         return RawKeylineFace(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: SketchMetrics.tabHeight,
+            constraints: sketchConstraints(
+              layered,
+              minHeight: SketchMetrics.of(context).tabHeight,
             ),
             child: SketchSpringValue(
               value: on ? 1 : 0,
-              spring: SketchMotion.state,
+              spring:
+                  sketchSpring(layered) ?? SketchMotion.of(context).stateSpring,
               builder: (context, t, child) => CustomPaint(
                 foregroundPainter: _DoubleRulePainter(
                   t: t,
-                  color: layered.edge ?? (off ? c.inkFaint : c.accent),
+                  color: pen?.style == BorderStyle.none
+                      ? const Color(0x00000000)
+                      : pen?.color ??
+                            layered.edge ??
+                            (off ? c.inkFaint : c.accent),
+                  width: pen?.width ?? 2.2,
                   seed: sketchSeed('tab${s.label}'),
                   effects: theme.effects,
                 ),
                 child: child,
               ),
-              child: ColoredBox(
-                color: _wash(c, states) ?? const Color(0x00000000),
+              child: SketchHandWash(
+                color:
+                    layered.overlay?.resolve(states) ??
+                    sketchChoiceWash(c, states),
+                seed: sketchSeed('tabwash${s.label}'),
                 child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: math.max(
-                      SketchSpacing.small,
-                      14 + theme.density.paddingDelta / 2,
+                  padding: sketchPadding(
+                    layered,
+                    context,
+                    EdgeInsets.symmetric(
+                      horizontal: math.max(
+                        SketchSpacing.small,
+                        14 + theme.density.paddingDelta / 2,
+                      ),
+                      vertical: SketchMetrics.of(context).labelInset,
                     ),
-                    vertical: SketchMetrics.labelInset,
                   ),
                   child: Center(
                     widthFactor: 1,
@@ -1553,7 +1494,11 @@ class _SketchTabBarState<T> extends State<SketchTabBar<T>>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (s.icon != null) ...[
-                            Icon(s.icon, size: 18, color: words),
+                            sketchIconAt(
+                              s.icon!,
+                              size: layered.iconSize ?? 18,
+                              color: off ? words : layered.iconColor ?? words,
+                            ),
                             const SizedBox(width: 6),
                           ],
                           RawCapCenter(
@@ -1578,17 +1523,120 @@ class _SketchTabBarState<T> extends State<SketchTabBar<T>>
         );
       },
     );
-    // A straight hairline under the row: the hand draws the frames, not
-    // the rules between data.
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: c.hairline)),
-      ),
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        heightFactor: 1,
-        child: bar,
+    // A hand hairline under the row, painted before the tabs so the chosen
+    // tab's mark covers it.
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: SketchRule(
+            color: c.hairline,
+            width: 1,
+            seed: 0x7462,
+            child: const SizedBox.expand(),
+          ),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          heightFactor: 1,
+          child: bar,
+        ),
+      ],
+    );
+  }
+}
+
+/// A palette as a settings choice shows it: three small circles drawn in
+/// pencil, its accent, its pencil and its paper by day or by night, each
+/// edged in the theme's [SketchColors.pencil] so the paper's circle shows on
+/// the paper too. Sized for a radio group's [SketchRadioGroup.secondaryOf],
+/// a menu row or a segment ([size], 56 by 16). Silent to a screen reader:
+/// the row names the palette.
+///
+/// ```dart
+/// SketchRadioGroup<RawNamedPalette>(options: palettes, groupValue: palette, labelOf: (p) => p.label, secondaryOf: (p) => SketchPaletteSwatch(palette: p), onChanged: (p) => setState(() => palette = p))
+/// ```
+///
+/// {@category Forms}
+class SketchPaletteSwatch extends StatelessWidget {
+  /// A swatch of [palette]'s inks.
+  const SketchPaletteSwatch({
+    super.key,
+    required this.palette,
+    this.brightness,
+    this.style,
+  });
+
+  /// The palette shown.
+  final RawNamedPalette palette;
+
+  /// Which face of [palette] to show; null for the theme's (the one the app
+  /// shows now).
+  final Brightness? brightness;
+
+  /// A circle's diameter: 16.
+  static const double circle = 16;
+
+  /// The swatch's size: three circles [SketchSpacing.tight] apart, 56 by 16.
+  static const Size size = Size(3 * circle + 2 * SketchSpacing.tight, circle);
+
+  /// Overrides, over [SketchThemeData.swatchStyle]: each circle's line
+  /// ([RawStyle.side], else [RawStyle.edge]), its outline ([RawStyle.shape],
+  /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows] and
+  /// its diameter ([RawStyle.iconSize], [circle] of its own). `fill`
+  /// doesn't apply: the circles are the palette's inks. `minimumSize`,
+  /// `maximumSize` and `fixedSize` don't apply: the swatch is three circles
+  /// of [RawStyle.iconSize] across.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `iconSize` and `shadows`.
+  final SketchStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = SketchTheme.of(context);
+    final c = theme.colors;
+    final inks = palette.swatchesFor(brightness ?? c.brightness).take(3);
+    final layered = RawStyleOf([style, theme.swatchStyle], const {});
+    final side = layered.iconSize ?? circle;
+    return ExcludeSemantics(
+      child: SizedBox.fromSize(
+        size: Size(3 * side + 2 * SketchSpacing.tight, side),
+        child: Row(
+          children: [
+            for (final (i, ink) in inks.indexed) ...[
+              if (i > 0) const SizedBox(width: SketchSpacing.tight),
+              SizedBox.square(
+                dimension: side,
+                child: SketchFrame(
+                  seed: ink.toARGB32(),
+                  ink: sketchInk(
+                    theme,
+                    layered,
+                    SketchInk(
+                      round: true,
+                      fill: ink,
+                      edge: c.pencil,
+                      stroke: 1.2,
+                    ),
+                    corners: const RawCorners.all(RawCorner.full),
+                    size: Size.square(side),
+                  ).copyWith(fill: ink),
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('palette', palette.id))
+      ..add(
+        EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      );
   }
 }

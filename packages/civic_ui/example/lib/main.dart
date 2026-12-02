@@ -1,6 +1,6 @@
-// Shelf, a reading list built on Civic: one app you can copy. CivicHost
-// over MaterialApp (by day, by night or as the device is, in any of Civic's
-// six palettes), CivicAppShell with three places (a bar along a phone's
+// Shelf, a reading list built on Civic: one app you can copy. CivicApp
+// holds Civic over the whole app (by day, by night or as the device is, in
+// Civic's palette or one of Shelf's own), CivicAppShell with three places (a bar along a phone's
 // foot, a rail from 600 wide, the side navigation from 1024), each keeping
 // its own pages; the list of books with a pushed page for each, a form that
 // checks its answers, a dialog popped with its answer, and the settings.
@@ -8,13 +8,31 @@
 // `flutter run -t lib/gallery.dart`.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await civicLoadFonts();
   runApp(ShelfApp(shelf: Shelf.sample()));
 }
+
+/// The palettes a reader picks from: Civic's own, then two of Shelf's, each
+/// an action colour of its own by day and by night on Civic's page
+/// (CivicThemeData.fromPalette builds Civic round the first swatch).
+const shelfPalettes = [
+  CivicThemeData.defaultPalette,
+  RawNamedPalette(
+    id: 'grape',
+    label: 'Grape',
+    swatches: [Color(0xFF4B2A7B)],
+    darkSwatches: [Color(0xFFCDB5F5)],
+  ),
+  RawNamedPalette(
+    id: 'berry',
+    label: 'Berry',
+    swatches: [Color(0xFF8A1A50)],
+    darkSwatches: [Color(0xFFF29AC5)],
+  ),
+];
 
 /// The app: Civic over the whole of it, in the reader's appearance and
 /// palette.
@@ -28,19 +46,12 @@ class ShelfApp extends StatelessWidget {
     shelf: shelf,
     child: ListenableBuilder(
       listenable: shelf,
-      builder: (context, _) => MaterialApp(
+      builder: (context, _) => CivicApp(
         title: 'Shelf',
         debugShowCheckedModeBanner: false,
-        localizationsDelegates: const [
-          RawWidgetsLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
         supportedLocales: RawWidgetsLocalizations.supportedLocales,
-        builder: (context, child) => CivicHost(
-          brightness: shelf.appearance.brightness,
-          palette: shelf.palette,
-          child: child!,
-        ),
+        brightness: shelf.appearance.brightness,
+        palette: shelf.palette,
         home: const ShelfShell(),
       ),
     ),
@@ -63,9 +74,15 @@ class _ShelfShellState extends State<ShelfShell> {
   Widget build(BuildContext context) => CivicAppShell.branches(
     brand: 'Shelf',
     destinations: const [
-      CivicNavItem(LucideIcons.libraryBig, 'Books'),
-      CivicNavItem(LucideIcons.plus, 'Add'),
-      CivicNavItem(LucideIcons.settings, 'Settings'),
+      CivicNavigationDestination(
+        icon: Icon(LucideIcons.libraryBig),
+        label: 'Books',
+      ),
+      CivicNavigationDestination(icon: Icon(LucideIcons.plus), label: 'Add'),
+      CivicNavigationDestination(
+        icon: Icon(LucideIcons.settings),
+        label: 'Settings',
+      ),
     ],
     selectedIndex: _place,
     onDestinationSelected: (place) => setState(() => _place = place),
@@ -86,30 +103,81 @@ class BooksPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final shelf = ShelfScope.of(context);
     final books = shelf.books;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Where there is room for both, the list keeps its column and the
+        // open book's form stands beside it; on a phone a row pushes the
+        // book's page.
+        final split = books.isNotEmpty && constraints.maxWidth >= splitWidth;
+        final open = !split
+            ? null
+            : shelf.byId(shelf.selected ?? '') ?? books.first;
+        final list = _list(context, shelf, books, open);
+        if (open == null) return list;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(width: listWidth, child: list),
+            Expanded(
+              child: CivicScreen(
+                topBar: const CivicTopBar(title: Text('Book')),
+                body: BookForm(
+                  key: ValueKey(open.id),
+                  heading: open.title,
+                  saveLabel: 'Save changes',
+                  initial: open,
+                  cancellable: true,
+                  onSaved: (changed) {
+                    shelf.put(changed);
+                    CivicToast.show(context, 'Saved “${changed.title}”');
+                  },
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// The width from which the list and the open book stand side by side.
+  static const double splitWidth = 720;
+
+  /// The list's column beside the open book.
+  static const double listWidth = 440;
+
+  Widget _list(
+    BuildContext context,
+    Shelf shelf,
+    List<Book> books,
+    Book? open,
+  ) {
     return CivicScreen(
-      topBar: const CivicTopBar(title: 'Books'),
+      topBar: const CivicTopBar(title: Text('Books')),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const CivicPageHeading('Your reading list'),
+          const CivicPageHeading(Text('Your reading list')),
           const SizedBox(height: CivicSpacing.s24),
           CivicMeter(
-            label: 'Reading goal for 2026',
+            label: const Text('Reading goal for 2026'),
             value: shelf.finished.toDouble(),
             max: shelf.goal.toDouble(),
             valueLabel:
-                '${CivicFormat.plural(shelf.finished, 'book')} of '
+                '${CivicFormat.plural(context, shelf.finished, 'book', 'books')} of '
                 '${shelf.goal} finished',
           ),
           const SizedBox(height: CivicSpacing.s48),
           if (books.isEmpty)
             const CivicEmptyState(
-              title: 'No books yet',
+              title: Text('No books yet'),
               children: [Text('Books you add show here.')],
             )
           else
             CivicListGroup(
-              title: CivicFormat.plural(books.length, 'book'),
+              title: Text(
+                CivicFormat.plural(context, books.length, 'book', 'books'),
+              ),
               children: [
                 for (final book in books)
                   CivicSwipeActions(
@@ -118,7 +186,7 @@ class BooksPage extends StatelessWidget {
                     endActions: [
                       CivicSwipeAction(
                         label: 'Delete',
-                        icon: LucideIcons.trash2,
+                        icon: Icon(LucideIcons.trash2),
                         isDestructiveAction: true,
                         onPressed: () => deleteBook(context, book),
                       ),
@@ -127,16 +195,20 @@ class BooksPage extends StatelessWidget {
                       title: Text(book.title),
                       subtitle: Text(book.byline),
                       trailing: CivicTag(
-                        label: book.status.label,
+                        label: Text(book.status.label),
                         tone: book.status.tone,
                       ),
+                      selected: book.id == open?.id,
+                      showChevron: open == null,
                       // A page pushed on the Books place: the rail or the
                       // side navigation stays beside it.
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (context) => BookPage(id: book.id),
-                        ),
-                      ),
+                      onTap: open != null
+                          ? () => shelf.select(book.id)
+                          : () => Navigator.of(context).push(
+                              CivicPageRoute<void>(
+                                builder: (context) => BookPage(id: book.id),
+                              ),
+                            ),
                     ),
                   ),
               ],
@@ -159,10 +231,10 @@ class BookPage extends StatelessWidget {
     final book = ShelfScope.of(context).byId(id);
     if (book == null) return const SizedBox.shrink();
     void edit() => Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      CivicPageRoute<void>(
         builder: (context) => CivicScreen(
           topBar: CivicTopBar(
-            title: 'Change book',
+            title: const Text('Change book'),
             leading: CivicTopBar.autoLeading(context),
           ),
           body: BookForm(
@@ -187,17 +259,20 @@ class BookPage extends StatelessWidget {
     );
     return CivicScreen(
       topBar: CivicTopBar(
-        title: 'Book',
+        title: const Text('Book'),
         leading: CivicTopBar.autoLeading(context),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CivicPageHeading(book.title),
+          CivicPageHeading(Text(book.title)),
           const SizedBox(height: CivicSpacing.s16),
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: CivicTag(label: book.status.label, tone: book.status.tone),
+            child: CivicTag(
+              label: Text(book.status.label),
+              tone: book.status.tone,
+            ),
           ),
           const SizedBox(height: CivicSpacing.s32),
           CivicSummaryList(
@@ -242,7 +317,7 @@ Future<bool> deleteBook(BuildContext context, Book book) async {
   final delete = await showCivicDialog<bool>(
     context: context,
     builder: (context) => CivicDialog(
-      title: 'Delete “${book.title}”?',
+      title: Text('Delete “${book.title}”?'),
       content: const Text('It comes off your list. You cannot undo this.'),
       actions: [
         CivicButton(
@@ -272,7 +347,7 @@ class AddBookPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CivicScreen(
-    topBar: const CivicTopBar(title: 'Add'),
+    topBar: const CivicTopBar(title: Text('Add')),
     body: BookForm(
       heading: 'Add a book',
       saveLabel: 'Save book',
@@ -294,6 +369,7 @@ class BookForm extends StatefulWidget {
     required this.saveLabel,
     required this.onSaved,
     this.initial,
+    this.cancellable = false,
   });
 
   final String heading;
@@ -304,6 +380,10 @@ class BookForm extends StatefulWidget {
 
   /// The book being changed; null for a new one.
   final Book? initial;
+
+  /// Whether a Cancel stands beside Save, putting every answer back to the
+  /// book as saved.
+  final bool cancellable;
 
   @override
   State<BookForm> createState() => _BookFormState();
@@ -352,6 +432,19 @@ class _BookFormState extends State<BookForm> {
     );
   }
 
+  void _revert() {
+    final book = widget.initial;
+    _title.text = book?.title ?? '';
+    _author.text = book?.author ?? '';
+    setState(() {
+      _format = book?.format ?? BookFormat.paperback;
+      _status = book?.status ?? BookStatus.toRead;
+      _favourite = book?.favourite ?? false;
+      _started = book?.started;
+      _titleError = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -359,7 +452,7 @@ class _BookFormState extends State<BookForm> {
     children: [
       if (_titleError case final error?)
         CivicErrorSummary(
-          title: 'There is a problem',
+          title: const Text('There is a problem'),
           submission: _sends,
           errors: [
             CivicErrorSummaryItem(
@@ -368,7 +461,7 @@ class _BookFormState extends State<BookForm> {
             ),
           ],
         ),
-      CivicPageHeading(widget.heading),
+      CivicPageHeading(Text(widget.heading)),
       CivicTextField(
         labelText: 'Title',
         controller: _title,
@@ -415,7 +508,18 @@ class _BookFormState extends State<BookForm> {
         lastDate: DateTime(2100),
         onChanged: (day) => setState(() => _started = day),
       ),
-      CivicButton(onPressed: _save, child: Text(widget.saveLabel)),
+      if (widget.cancellable)
+        CivicButtonGroup(
+          children: [
+            CivicButton(onPressed: _save, child: Text(widget.saveLabel)),
+            CivicButton.secondary(
+              onPressed: _revert,
+              child: const Text('Cancel'),
+            ),
+          ],
+        )
+      else
+        CivicButton(onPressed: _save, child: Text(widget.saveLabel)),
     ],
   );
 }
@@ -428,12 +532,12 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final shelf = ShelfScope.of(context);
     return CivicScreen(
-      topBar: const CivicTopBar(title: 'Settings'),
+      topBar: const CivicTopBar(title: Text('Settings')),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: CivicSpacing.s48,
         children: [
-          const CivicPageHeading('Settings'),
+          const CivicPageHeading(Text('Settings')),
           CivicSegmentedControl<Appearance>(
             labelText: 'Appearance',
             helperText: 'System follows your device.',
@@ -444,20 +548,21 @@ class SettingsPage extends StatelessWidget {
             value: shelf.appearance,
             onChanged: (appearance) => shelf.appearance = appearance,
           ),
-          // Civic's six palettes, each by its colour as it shows now and
-          // its name; an app stores the id.
+          // Civic's palette and Shelf's two, each by its colour as it shows
+          // now and its name; an app stores the id.
           CivicRadioGroup<String>(
             labelText: 'Colour',
             helperText: 'The colour of buttons, links and marks.',
             groupValue: shelf.palette.id,
-            onChanged: (id) => shelf.palette = CivicThemeData.palettes
-                .firstWhere((palette) => palette.id == id),
+            onChanged: (id) => shelf.palette = shelfPalettes.firstWhere(
+              (palette) => palette.id == id,
+            ),
             children: [
-              for (final palette in CivicThemeData.palettes)
+              for (final palette in shelfPalettes)
                 CivicRadio(
                   value: palette.id,
                   labelText: palette.label,
-                  leading: PaletteSwatches(palette: palette),
+                  leading: CivicPaletteSwatch(palette),
                 ),
             ],
           ),
@@ -472,37 +577,6 @@ class SettingsPage extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// A palette's colours as they show now (by day or by night), beside its
-/// name: what the name stands for, seen.
-class PaletteSwatches extends StatelessWidget {
-  const PaletteSwatches({super.key, required this.palette});
-
-  final RawNamedPalette palette;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.civicTheme;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: CivicSpacing.s4,
-      children: [
-        for (final colour in palette.swatchesFor(theme.brightness))
-          Container(
-            width: 24,
-            height: 24,
-            decoration: BoxDecoration(
-              color: colour,
-              shape: BoxShape.circle,
-              // A ring in the field's edge, so a swatch near the ground
-              // still shows its round.
-              border: Border.all(color: theme.border),
-            ),
-          ),
-      ],
     );
   }
 }
@@ -605,6 +679,62 @@ class Shelf extends ChangeNotifier {
           author: 'Chinua Achebe',
           format: BookFormat.audiobook,
         ),
+        Book(
+          id: '6',
+          title: 'Stoner',
+          author: 'John Williams',
+          status: BookStatus.done,
+          favourite: true,
+          started: DateTime(2026, 9, 2),
+        ),
+        Book(
+          id: '7',
+          title: 'The Remains of the Day',
+          author: 'Kazuo Ishiguro',
+          format: BookFormat.hardback,
+          status: BookStatus.reading,
+          started: DateTime(2026, 11, 18),
+        ),
+        Book(
+          id: '8',
+          title: 'Pachinko',
+          author: 'Min Jin Lee',
+          format: BookFormat.ebook,
+          status: BookStatus.reading,
+          started: DateTime(2026, 11, 3),
+        ),
+        Book(
+          id: '9',
+          title: 'Piranesi',
+          author: 'Susanna Clarke',
+          format: BookFormat.hardback,
+          status: BookStatus.done,
+          favourite: true,
+          started: DateTime(2026, 7, 14),
+        ),
+        const Book(
+          id: '10',
+          title: 'The Overstory',
+          author: 'Richard Powers',
+          format: BookFormat.audiobook,
+        ),
+        const Book(
+          id: '11',
+          title: 'A Gentleman in Moscow',
+          author: 'Amor Towles',
+        ),
+        const Book(
+          id: '12',
+          title: 'Never Let Me Go',
+          author: 'Kazuo Ishiguro',
+          format: BookFormat.ebook,
+        ),
+        const Book(
+          id: '13',
+          title: 'Gilead',
+          author: 'Marilynne Robinson',
+          format: BookFormat.hardback,
+        ),
       ]);
 
   final List<Book> _books;
@@ -626,8 +756,19 @@ class Shelf extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The id of the book open beside the list, where the window has room for
+  /// both; null opens the first.
+  String? get selected => _selected;
+  String? _selected;
+
+  void select(String id) {
+    _selected = id;
+    notifyListeners();
+  }
+
   void remove(String id) {
     _books.removeWhere((b) => b.id == id);
+    if (_selected == id) _selected = null;
     notifyListeners();
   }
 
@@ -646,7 +787,7 @@ class Shelf extends ChangeNotifier {
   }
 
   RawNamedPalette get palette => _palette;
-  RawNamedPalette _palette = CivicThemeData.palettes.first;
+  RawNamedPalette _palette = shelfPalettes.first;
   set palette(RawNamedPalette value) {
     _palette = value;
     notifyListeners();

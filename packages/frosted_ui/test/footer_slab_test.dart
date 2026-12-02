@@ -2,11 +2,10 @@
 // doesn't own the window's foot: 8 over the app shell's tab bar on a root
 // page, the column's width at desktop width. A phone's pushed page keeps its
 // band along the foot.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_host.dart';
 import 'package:frosted_ui/frosted_parts.dart'
-    show FrostedFootGlass, FrostedFootSlab, FrostedFace;
+    show FrostedFace, FrostedFootGlass, FrostedFootSlab;
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -14,8 +13,8 @@ void _none() {}
 
 Widget _detail() => FrostedScaffold(
   maxWidth: 760,
-  topBar: const FrostedAppBar(title: 'Dune', backLabel: 'Books'),
-  footer: const FrostedButton('Edit', onPressed: _none),
+  topBar: const FrostedAppBar(title: Text('Dune'), backLabel: 'Books'),
+  footer: const FrostedButton(onPressed: _none, child: Text('Edit')),
   body: Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [for (var i = 0; i < 30; i++) Text('Row $i')],
@@ -27,13 +26,13 @@ class _Books extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FrostedScaffold(
-    topBar: const FrostedAppBar(title: 'Books'),
+    topBar: const FrostedAppBar(title: Text('Books')),
     body: Center(
       child: FrostedButton(
-        'Open',
         onPressed: () => Navigator.of(context).push(
           PageRouteBuilder<void>(pageBuilder: (context, _, _) => _detail()),
         ),
+        child: const Text('Open'),
       ),
     ),
   );
@@ -49,14 +48,14 @@ Future<void> _pump(WidgetTester tester, Size size) async {
           FrostedHost(brightness: Brightness.light, child: app!),
       home: FrostedAppShell(
         destinations: const [
-          RawNavigationDestination(label: 'Books', icon: FrostedGlyphs.house),
-          RawNavigationDestination(label: 'Add', icon: FrostedGlyphs.add),
+          FrostedNavItem(Icon(FrostedGlyphs.house), Text('Books')),
+          FrostedNavItem(Icon(FrostedGlyphs.add), Text('Add')),
         ],
         branches: [
           (context) => const _Books(),
           (context) => FrostedScaffold(
-            topBar: const FrostedAppBar(title: 'Add a book'),
-            footer: const FrostedButton('Save', onPressed: _none),
+            topBar: const FrostedAppBar(title: Text('Add a book')),
+            footer: const FrostedButton(onPressed: _none, child: Text('Save')),
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [for (var i = 0; i < 30; i++) Text('Field $i')],

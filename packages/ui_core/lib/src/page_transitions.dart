@@ -49,6 +49,7 @@ Map<TargetPlatform, PageTransitionsBuilder> rawSwipeBack(
 /// ```dart
 /// const SwipeBackPageTransitionsBuilder(FadeUpwardsPageTransitionsBuilder())
 /// ```
+@immutable
 class SwipeBackPageTransitionsBuilder extends PageTransitionsBuilder {
   /// [builder] with the swipe back round it.
   const SwipeBackPageTransitionsBuilder(this.builder);
@@ -384,6 +385,8 @@ class RawPage<T> extends Page<T> {
 /// ```dart
 /// RawPageRoute<void>(transitionsBuilder: const FadeUpwardsPageTransitionsBuilder(), builder: (context) => const Text('Recipe'))
 /// ```
+///
+/// {@category Recipes}
 class RawPageRoute<T> extends PageRoute<T> with _RawPageTransitions<T> {
   /// A route whose screen [builder] builds, played in by
   /// [transitionsBuilder].

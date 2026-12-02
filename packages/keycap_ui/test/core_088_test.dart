@@ -3,7 +3,6 @@
 // sheet covers the page's foot (the dimmed Save key showed under it).
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -66,11 +65,11 @@ void main() {
               endActions: [
                 RawSwipeAction(
                   label: 'Delete',
-                  destructive: true,
+                  isDestructiveAction: true,
                   onPressed: () {},
                 ),
               ],
-              child: KeycapListTile(title: title, onTap: () {}),
+              child: KeycapListTile(title: const Text(title), onTap: () {}),
             ),
           ],
         ),
@@ -97,8 +96,14 @@ void main() {
       KeycapScaffold.branches(
         header: const Text('Shelf'),
         destinations: const [
-          KeycapDestination(icon: LucideIcons.bookOpen, label: 'Books'),
-          KeycapDestination(icon: LucideIcons.plus, label: 'Add a book'),
+          KeycapDestination(
+            icon: Icon(LucideIcons.bookOpen),
+            label: Text('Books'),
+          ),
+          KeycapDestination(
+            icon: Icon(LucideIcons.plus),
+            label: Text('Add a book'),
+          ),
         ],
         selectedIndex: 1,
         onDestinationSelected: (_) {},
@@ -117,7 +122,7 @@ void main() {
 class _AddPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => KeycapScreen(
-    topBar: const KeycapAppBar(title: 'Add a book'),
+    topBar: const KeycapAppBar(title: Text('Add a book')),
     footer: KeycapButton.accent(
       key: const ValueKey('save'),
       onPressed: () {},

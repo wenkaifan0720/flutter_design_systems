@@ -6,7 +6,7 @@
 // once it is empty the test holds the whole inventory with verify().
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ledger_ui/ledger_parts.dart';
 
 import 'tiers.dart';
 
@@ -37,7 +37,7 @@ Widget _host(
     child: MediaQuery(
       data: MediaQuery.of(context)
           .copyWith(textScaler: TextScaler.linear(textScale)),
-      child: LedgerHost(brightness: brightness, child: page!),
+      child: LedgerHost(currency: 'USD', brightness: brightness, child: page!),
     ),
   ),
   home: Builder(
@@ -171,7 +171,7 @@ void main() {
     await t.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
-        builder: (context, page) => LedgerHost(child: page!),
+        builder: (context, page) => LedgerHost(currency: 'USD', child: page!),
         home: const LedgerInventoryGallery(),
       ),
     );

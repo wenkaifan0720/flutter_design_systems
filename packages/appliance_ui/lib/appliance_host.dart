@@ -4,7 +4,12 @@
 /// `package:appliance_ui/appliance_ui.dart` does not need this library; the look's own chrome, example and tests import it
 /// beside that one.
 ///
-/// Outside semver: this library may change in any version, a patch included; the CHANGELOG says how to move.
+/// {@canonicalFor preview}
+/// {@canonicalFor preview.AppliancePresentation}
+/// {@canonicalFor preview.AppliancePreview}
+/// {@canonicalFor preview.ApplianceTab}
 library;
 
 export 'package:ui_core/host.dart';
+
+export 'src/appliance/preview.dart';

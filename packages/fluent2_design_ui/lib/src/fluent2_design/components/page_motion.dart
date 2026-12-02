@@ -109,7 +109,7 @@ class Fluent2PageTransition extends StatelessWidget {
     // In t, so it decelerates in and, run back, accelerates out
     // (decelerateMid run backwards is accelerateMid).
     final progress = animation.drive(
-      CurveTween(curve: Fluent2Motion.decelerateMid),
+      CurveTween(curve: Fluent2Theme.of(context).motion.decelerateMid),
     );
     final from = rises
         ? const Offset(0, travel)

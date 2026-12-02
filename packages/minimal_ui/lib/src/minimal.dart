@@ -1,5 +1,5 @@
-/// Minimal, whole: the theme and its six palettes, the host that mounts
-/// them, the app shell and the component kit — a dense pro-tool grammar of
+/// Minimal, whole: the theme and its palette, the host that mounts it,
+/// the app shell and the component kit — a dense pro-tool grammar of
 /// 44 px rows, hairlines instead of containers and mono tabular numbers. An
 /// app imports this library for every widget it draws.
 library;
@@ -8,6 +8,7 @@ export 'minimal/component_themes.dart';
 export 'minimal/components/action_bar.dart';
 export 'minimal/components/action_sheet.dart';
 export 'minimal/components/activity.dart';
+export 'minimal/components/app.dart';
 export 'minimal/components/app_shell.dart';
 export 'minimal/components/shell_action.dart';
 export 'minimal/components/avatar.dart';
@@ -56,7 +57,9 @@ export 'minimal/components/nav_bar.dart';
 export 'minimal/components/nav_item.dart';
 export 'minimal/components/navigation.dart';
 export 'minimal/components/overlays.dart';
+export 'minimal/components/pages.dart';
 export 'minimal/components/pagination.dart';
+export 'minimal/components/palette_swatch.dart';
 export 'minimal/components/panes.dart';
 export 'minimal/components/picker.dart';
 export 'minimal/components/pressable.dart';
@@ -94,8 +97,15 @@ export 'minimal/components/toggle_group.dart';
 export 'minimal/components/tooltip.dart';
 export 'minimal/components/top_bar.dart';
 export 'minimal/fonts.dart';
+export 'minimal/glyphs.dart';
+
+// The font glue the look's patterns name (on the package's parts library).
+
 export 'minimal/format.dart';
 export 'minimal/knobs.dart';
 export 'minimal/localizations.dart';
+
+export 'package:ui_core/ui_core.dart' show RawNamedPalette;
+
 export 'minimal/shapes.dart';
 export 'minimal/theme.dart';

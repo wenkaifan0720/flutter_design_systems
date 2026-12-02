@@ -679,7 +679,7 @@ void main() {
       direction: direction,
       isScrollable: true,
       indicatorPosition: indicatorPosition,
-      tabBuilder: (context, tab, details) => TapTargetPadding(
+      tabBuilder: (context, tab, details) => RawTapTargetPadding(
         key: ValueKey('target ${tab.label}'),
         minSize: const Size.square(48),
         child: ColoredBox(

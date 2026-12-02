@@ -24,10 +24,10 @@ Future<void> _pump(
         child: FrostedScaffold(
           maxWidth: maxWidth,
           topBar: FrostedAppBar(
-            title: 'New book',
+            title: const Text('New book'),
             actions: [
               FrostedIconButton(
-                FrostedGlyphs.more,
+                const Icon(FrostedGlyphs.more),
                 semanticLabel: 'More',
                 onPressed: () {},
               ),
@@ -39,8 +39,11 @@ Future<void> _pump(
             mainAxisAlignment: MainAxisAlignment.end,
             spacing: 12,
             children: [
-              FrostedButton.glass('Cancel', onPressed: () {}),
-              FrostedButton('Save', onPressed: () {}),
+              FrostedButton.glass(
+                onPressed: () {},
+                child: const Text('Cancel'),
+              ),
+              FrostedButton(onPressed: () {}, child: const Text('Save')),
             ],
           ),
         ),

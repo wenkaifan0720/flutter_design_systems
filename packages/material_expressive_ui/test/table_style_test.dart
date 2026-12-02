@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
@@ -13,16 +12,14 @@ void main() {
       const idleInk = Color(0xff345678);
       const pressedInk = Color(0xff654321);
       var hits = 0;
-      final theme = ExpressiveThemeData.preset('baseline', Brightness.light)
-          .copyWith(
-            tableTheme: ExpressiveComponentThemeData(
-              foregroundColor: WidgetStateProperty.resolveWith(
-                (states) => states.contains(WidgetState.selected)
-                    ? selectedInk
-                    : idleInk,
-              ),
-            ),
-          );
+      final theme = ExpressiveThemeData.baseline(Brightness.light).copyWith(
+        tableTheme: ExpressiveComponentThemeData(
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) =>
+                states.contains(WidgetState.selected) ? selectedInk : idleInk,
+          ),
+        ),
+      );
       await tester.pumpWidget(
         MaterialApp(
           home: ExpressiveHost(
@@ -40,8 +37,8 @@ void main() {
                     ),
                   ),
                   columns: const [
-                    ExpressiveTableColumn('Plant'),
-                    ExpressiveTableColumn('Water'),
+                    ExpressiveTableColumn(Text('Plant')),
+                    ExpressiveTableColumn(Text('Water')),
                   ],
                   rows: [
                     ExpressiveTableRow(

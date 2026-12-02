@@ -13,10 +13,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 const _title = 'Report a fault in a street light';
 
 Widget _bar() => CivicTopBar(
-  title: _title,
+  title: const Text(_title),
   actions: [
     CivicIconButton(
-      icon: LucideIcons.menu,
+      icon: const Icon(LucideIcons.menu),
       semanticLabel: 'Menu',
       onPressed: () {},
     ),

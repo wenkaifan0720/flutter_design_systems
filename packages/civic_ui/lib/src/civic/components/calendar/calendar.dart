@@ -3,10 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/glyph_slot.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
 
@@ -75,6 +76,9 @@ class CivicCalendar extends StatefulWidget {
   final bool autofocus;
 
   /// Overrides for the days' look.
+  ///
+  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final CivicStyle? style;
 
   /// A month's widest at the reader's usual text: seven days of 56, near
@@ -161,8 +165,8 @@ class _CivicCalendarState extends State<CivicCalendar> {
     final t = context.civicTheme;
     final text = context.civicText;
     final words = RawWidgetsLocalizations.of(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final widest = CivicCalendar.monthWidthOf(context);
+    final so = RawStyleOf([style, t.calendarStyle], const {});
     final calendar = RawCalendarDatePicker(
       controller: controller,
       onChanged: widget.onChanged,
@@ -191,14 +195,12 @@ class _CivicCalendarState extends State<CivicCalendar> {
         return Padding(
           padding: const EdgeInsets.only(bottom: CivicSpacing.s8),
           child: IconTheme.merge(
-            data: IconThemeData(color: t.textPrimary),
+            data: IconThemeData(color: t.textPrimary, size: so.iconSize),
             child: Row(
               children: [
                 if (arrows)
                   CivicIconButton(
-                    icon: rtl
-                        ? LucideIcons.chevronRight
-                        : LucideIcons.chevronLeft,
+                    icon: const CivicGlyph(RawGlyph.chevronStart),
                     semanticLabel: words.previousMonthTooltip,
                     tooltip: words.previousMonthTooltip,
                     onPressed: header.previous,
@@ -210,15 +212,15 @@ class _CivicCalendarState extends State<CivicCalendar> {
                     child: Text(
                       header.label,
                       textAlign: TextAlign.center,
-                      style: text.headingS.copyWith(color: t.textPrimary),
+                      style: text.headingS
+                          .merge(so.textStyle)
+                          .copyWith(color: t.textPrimary),
                     ),
                   ),
                 ),
                 if (arrows)
                   CivicIconButton(
-                    icon: rtl
-                        ? LucideIcons.chevronLeft
-                        : LucideIcons.chevronRight,
+                    icon: const CivicGlyph(RawGlyph.chevronEnd),
                     semanticLabel: words.nextMonthTooltip,
                     tooltip: words.nextMonthTooltip,
                     onPressed: header.next,
@@ -249,7 +251,7 @@ class _CivicCalendarState extends State<CivicCalendar> {
     );
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: CivicCalendar.textScaleMost,
-      child: calendar,
+      child: civicSized(so, calendar),
     );
   }
 }
@@ -291,11 +293,11 @@ class _Day extends StatelessWidget {
         : Color.lerp(fill, t.rule, pressed ? 0.75 : 0.45)!;
     return CivicSpringValue(
       value: pressed ? 1 : (hovered ? 0.7 : 0),
-      spring: CivicMotion.press,
+      role: CivicMotionRole.press,
       effects: true,
       builder: (context, touch, _) => CivicSpringValue(
         value: focused ? 1 : 0,
-        spring: CivicMotion.focus,
+        role: CivicMotionRole.focus,
         effects: true,
         builder: (context, focus, _) => CustomPaint(
           painter: CivicFacePainter(
@@ -319,7 +321,9 @@ class _Day extends StatelessWidget {
               ),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: CivicSpacing.s4),
+              padding:
+                  so.padding(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(vertical: CivicSpacing.s4),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -327,6 +331,7 @@ class _Day extends StatelessWidget {
                   Text(
                     day.label,
                     style: (day.isToday || end ? text.label : text.body)
+                        .merge(so.textStyle)
                         .copyWith(
                           height: 1.2,
                           color: Color.lerp(ink, t.onFocus, focus),

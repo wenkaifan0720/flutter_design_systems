@@ -86,16 +86,20 @@ void main() {
   });
 
   const items = [
-    ComicNavItem(label: 'Home', short: 'Home', icon: ComicGlyphs.plus),
-    ComicNavItem(label: 'Search', short: 'Find', icon: ComicGlyphs.search),
+    ComicNavItem(label: 'Home', short: 'Home', icon: Icon(ComicGlyphs.plus)),
+    ComicNavItem(
+      label: 'Search',
+      short: 'Find',
+      icon: Icon(ComicGlyphs.search),
+    ),
     ComicNavItem(
       label: 'Alerts',
       short: 'Alerts',
-      icon: ComicGlyphs.bell,
+      icon: Icon(ComicGlyphs.bell),
       badge: '3',
       badgeLabel: '3 new',
     ),
-    ComicNavItem(label: 'More', short: 'More', icon: ComicGlyphs.more),
+    ComicNavItem(label: 'More', short: 'More', icon: Icon(ComicGlyphs.more)),
   ];
 
   for (final corners in GalleryCorners.values) {
@@ -133,16 +137,16 @@ void main() {
           await pump(
             tester,
             ComicAppBar(
-              title: 'Issues',
+              title: const Text('Issues'),
               leading: ComicBackButton(onPressed: () {}),
               actions: [
                 ComicIconButton(
-                  ComicGlyphs.search,
+                  const Icon(ComicGlyphs.search),
                   semanticLabel: 'Search',
                   onPressed: () {},
                 ),
                 ComicIconButton(
-                  ComicGlyphs.more,
+                  const Icon(ComicGlyphs.more),
                   semanticLabel: 'More',
                   onPressed: () {},
                 ),
@@ -253,12 +257,12 @@ void main() {
             spacing: 12,
             children: [
               ComicButton.filled(
-                'Save',
-                icon: ComicGlyphs.plus,
+                icon: const Icon(ComicGlyphs.plus),
                 onPressed: () {},
+                child: const Text('Save'),
               ),
-              ComicButton('Cancel', onPressed: () {}),
-              ComicButton.text('Later', onPressed: () {}),
+              ComicButton(onPressed: () {}, child: const Text('Cancel')),
+              ComicButton.text(onPressed: () {}, child: const Text('Later')),
             ],
           ),
         );
@@ -369,14 +373,18 @@ void main() {
           ComicColumn(
             children: [
               ComicListTile(
-                title: 'Issue 12',
+                title: const Text('Issue 12'),
                 leading: const Icon(ComicGlyphs.bell),
                 trailing: const Icon(ComicGlyphs.more),
                 onPressed: () {},
               ),
-              ComicSwitchRow(label: 'Sound', value: true, onChanged: (_) {}),
+              ComicSwitchRow(
+                label: const Text('Sound'),
+                value: true,
+                onChanged: (_) {},
+              ),
               ComicCheckRow(
-                label: 'Keep issue',
+                label: const Text('Keep issue'),
                 value: true,
                 onChanged: (_) {},
               ),
@@ -424,24 +432,31 @@ void main() {
           'rows',
           const [
             ComicListTile(
-              title: 'Alex Morgan',
-              subtitle: 'Editor',
+              title: Text('Alex Morgan'),
+              subtitle: Text('Editor'),
               isFirst: true,
             ),
-            ComicListTile(title: 'Sam Rivera', subtitle: 'Letterer'),
-            ComicListTile(title: 'Jo Chen', subtitle: 'Colourist'),
+            ComicListTile(
+              title: Text('Sam Rivera'),
+              subtitle: Text('Letterer'),
+            ),
+            ComicListTile(title: Text('Jo Chen'), subtitle: Text('Colourist')),
           ],
         ),
         (
           'switch rows',
           [
             ComicSwitchRow(
-              label: 'New issues',
+              label: const Text('New issues'),
               value: true,
               isFirst: true,
               onChanged: (_) {},
             ),
-            ComicSwitchRow(label: 'Replies', value: false, onChanged: (_) {}),
+            ComicSwitchRow(
+              label: const Text('Replies'),
+              value: false,
+              onChanged: (_) {},
+            ),
           ],
         ),
       ]) {

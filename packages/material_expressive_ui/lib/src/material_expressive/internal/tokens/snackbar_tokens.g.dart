@@ -62,7 +62,7 @@ abstract final class SnackbarTokens {
       ExpressiveColorRole.inverseOnSurface;
 
   /// md.comp.snackbar.icon.size
-  static const Dp iconSize = Dp(24.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(24.0);
 
   /// md.comp.snackbar.supporting-text.color
   static const ExpressiveColorRole supportingTextColor =
@@ -73,8 +73,8 @@ abstract final class SnackbarTokens {
       ExpressiveTypeKey.bodyMedium;
 
   /// md.comp.snackbar.with-single-line.container.height
-  static const Dp singleLineContainerHeight = Dp(48.0);
+  static const ExpressiveDp singleLineContainerHeight = ExpressiveDp(48.0);
 
   /// md.comp.snackbar.with-two-lines.container.height
-  static const Dp twoLinesContainerHeight = Dp(68.0);
+  static const ExpressiveDp twoLinesContainerHeight = ExpressiveDp(68.0);
 }

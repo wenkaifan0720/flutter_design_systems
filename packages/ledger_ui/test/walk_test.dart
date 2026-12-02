@@ -15,13 +15,11 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
-import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ledger_ui/ledger_host.dart';
+import 'package:ledger_ui/ledger_parts.dart';
 
 import '../example/lib/gallery_pages.dart';
 import '../example/lib/kit_gallery/quill/quill.dart';
@@ -66,8 +64,6 @@ Rect _upright(RenderBox b, Rect r) {
     height: r.height * scale,
   );
 }
-
-GalleryPage _page(String id) => galleryPages.firstWhere((p) => p.id == id);
 
 /// Opens [page] from Quill's index at [size], as the web build's `?part=` does, the window then grown to hold its
 /// whole scroll.
@@ -299,178 +295,5 @@ void main() {
         },
       );
     }
-  });
-
-  testWidgets(
-    'from 600 a category tile, a glyph round and a way keep to their content, from the column\'s start',
-    (t) async {
-      addTearDown(t.view.reset);
-      final found = <String>[];
-      for (final width in const [600.0, 1024.0, 1440.0, 1920.0]) {
-        await _open(t, _page('choices'), Size(width, 900));
-        final at = '${width.round()}';
-        Rect rect(Element e) =>
-            t.getRect(find.byElementPredicate((x) => identical(x, e)));
-
-        final tiles = find
-            .byType(LedgerCategoryTile)
-            .evaluate()
-            .map(rect)
-            .toList();
-        final holder = t.getRect(find.byType(LedgerCategoryTiles).first);
-        if (tiles.isEmpty) found.add('$at: no category tiles');
-        for (final r in tiles) {
-          if (r.width > LedgerCategoryTiles.tile + .5) {
-            found.add('$at: a category tile ${r.width} wide');
-          }
-        }
-        if (tiles.isNotEmpty &&
-            (tiles.map((r) => r.left).reduce(math.min) - holder.left).abs() >
-                .5) {
-          found.add(
-            '$at: the tiles start ${tiles.map((r) => r.left).reduce(math.min) - holder.left} in',
-          );
-        }
-
-        final picker = t.getRect(find.byType(LedgerIconPicker).first);
-        final rounds =
-            find
-                .descendant(
-                  of: find.byType(LedgerIconPicker).first,
-                  matching: find.byType(LedgerPressable),
-                )
-                .evaluate()
-                .map(rect)
-                .toList()
-              ..sort(
-                (a, b) => (a.top - b.top).abs() > 1
-                    ? a.top.compareTo(b.top)
-                    : a.left.compareTo(b.left),
-              );
-        for (var i = 0; i + 1 < rounds.length; i++) {
-          final (a, b) = (rounds[i], rounds[i + 1]);
-          if ((a.top - b.top).abs() > 1) continue;
-          if ((b.left - a.right - 16).abs() > .5) {
-            found.add(
-              '$at: two glyph rounds ${b.left - a.right} apart, not 16',
-            );
-          }
-        }
-        if (rounds.isNotEmpty && (rounds.first.left - picker.left).abs() > .5) {
-          found.add(
-            '$at: the glyph rounds start ${rounds.first.left - picker.left} in',
-          );
-        }
-
-        final holderWays = t.getRect(find.byType(LedgerWays).first);
-        final ways = find
-            .descendant(
-              of: find.byType(LedgerWays).first,
-              matching: find.byType(LedgerPressable),
-            )
-            .evaluate()
-            .map(rect)
-            .reduce((a, b) => a.expandToInclude(b));
-        final perLine = width >= LedgerLayout.wide ? 4 : 2;
-        if (ways.width > perLine * LedgerWays.cell + .5) {
-          found.add(
-            '$at: the ways ${ways.width} across, past $perLine of ${LedgerWays.cell}',
-          );
-        }
-        if ((ways.left - holderWays.left).abs() > .5) {
-          found.add('$at: the ways start ${ways.left - holderWays.left} in');
-        }
-      }
-      expect(found, isEmpty, reason: found.join('\n'));
-    },
-  );
-
-  testWidgets("a sheet's acts span their card on a phone; from 600 each keeps to 320, the row on the card's trailing "
-      'end, sharing a dialog where they fill it', (t) async {
-    addTearDown(t.view.reset);
-    final found = <String>[];
-    for (final (window, card) in const [
-      (390.0, 390.0),
-      (768.0, 768.0),
-      (1440.0, 440.0),
-    ]) {
-      for (final acts in const [1, 2]) {
-        t.view.physicalSize = Size(window, 900);
-        t.view.devicePixelRatio = 1;
-        await t.pumpWidget(
-          MaterialApp(
-            debugShowCheckedModeBanner: false,
-            builder: (context, page) =>
-                LedgerHost(brightness: Brightness.light, child: page!),
-            home: Align(
-              alignment: Alignment.bottomLeft,
-              child: SizedBox(
-                width: card,
-                child: LedgerSheetShell(
-                  title: 'Freeze your card?',
-                  foot: [
-                    if (acts == 2) LedgerButton('Cancel', onPressed: () {}),
-                    LedgerButton.ink('Freeze card', onPressed: () {}),
-                  ],
-                  children: const [
-                    Text('Freezing stops the card, not the account.'),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-        await t.pumpAndSettle();
-        final at =
-            '${window.round()} window, a $card card, $acts act${acts == 1 ? '' : 's'}';
-        final shell = find.byType(LedgerSheetShell);
-        final pad = LedgerSheetShell.padding(t.element(shell));
-        final content = t.getRect(shell);
-        final start = content.left + pad.left, end = content.right - pad.right;
-        final rects = [
-          for (final label in [if (acts == 2) 'Cancel', 'Freeze card'])
-            t.getRect(
-              find
-                  .ancestor(
-                    of: find.text(label),
-                    matching: find.byType(LedgerButton),
-                  )
-                  .first,
-            ),
-        ];
-        final row = rects.reduce((a, b) => a.expandToInclude(b));
-        if (window >= LedgerLayout.measuredFrom) {
-          // Each act at most 320 (ui_core's DesignWidthCheck), the row on the card's trailing end; where the acts'
-          // measure fills the card (a dialog's two), they share it.
-          if ((row.right - end).abs() > .5) {
-            found.add(
-              '$at: the acts end ${end - row.right} short of the card\'s end',
-            );
-          }
-          for (final r in rects) {
-            if (r.width > LedgerLayout.fieldMeasure + .5) {
-              found.add('$at: an act ${r.width} wide');
-            }
-          }
-          final measure =
-              acts * LedgerLayout.fieldMeasure +
-              (acts - 1) * LedgerChromeMetrics.buttonRowGap;
-          if (measure >= end - start && (row.left - start).abs() > .5) {
-            found.add(
-              '$at: the acts start ${row.left - start} in, short of sharing the card',
-            );
-          }
-        } else if ((row.left - start).abs() > .5 ||
-            (row.right - end).abs() > .5) {
-          found.add(
-            '$at: the acts span ${row.left - start}..${end - row.right} in of the card\'s ${end - start}',
-          );
-        }
-        if (acts == 2 && rects.first.left > rects.last.left) {
-          found.add('$at: the confirm stands first');
-        }
-      }
-    }
-    expect(found, isEmpty, reason: found.join('\n'));
   });
 }

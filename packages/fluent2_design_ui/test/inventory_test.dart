@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_host.dart';
+import 'package:ui_core/inventory.dart' show RawInventoryRow;
 
 import 'tiers.dart';
 
@@ -163,7 +164,7 @@ void main() {
             _app(
               const Fluent2Scaffold(
                 scroll: false,
-                topBar: Fluent2AppBar(title: 'Components'),
+                topBar: Fluent2AppBar(title: Text('Components')),
                 body: Fluent2InventoryGallery(),
               ),
               brightness: brightness,

@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/spring.dart';
+import '../../parts/corners.dart';
+import '../../parts/glyph_slot.dart';
+import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// Where a reader is in a form of several pages: "Step 2 of 5" over a band
@@ -47,6 +49,10 @@ class CivicStepIndicator extends StatelessWidget {
   final String Function(int step, int count)? countLabel;
 
   /// Overrides for this indicator's look.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// `iconSize`.
   final CivicStyle? style;
 
   @override
@@ -73,7 +79,9 @@ class CivicStepIndicator extends StatelessWidget {
         children: [
           Text(
             line,
-            style: text.body.copyWith(color: so.foreground ?? t.textSecondary),
+            style: text.body
+                .merge(so.textStyle)
+                .copyWith(color: so.foreground ?? t.textSecondary),
           ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,6 +94,7 @@ class CivicStepIndicator extends StatelessWidget {
                     done: i < at,
                     current: i == at,
                     fill: so.fill ?? t.action,
+                    so: so,
                   ),
                 ),
             ],
@@ -113,12 +122,17 @@ class _Segment extends StatelessWidget {
     required this.done,
     required this.current,
     required this.fill,
+    required this.so,
   });
 
   final String? words;
   final bool done;
   final bool current;
   final Color fill;
+
+  // The indicator's style: the band's size, outline and side, the words'
+  // style and the tick's size.
+  final RawStyleOf so;
 
   @override
   Widget build(BuildContext context) {
@@ -127,7 +141,7 @@ class _Segment extends StatelessWidget {
     final label = words;
     return CivicSpringValue(
       value: done ? 1 : (current ? 0.5 : 0),
-      spring: CivicMotion.state,
+      role: CivicMotionRole.state,
       builder: (context, v, _) {
         // To come, on the rule; the current step in ink; done, the action.
         final band = v <= 0.5
@@ -141,8 +155,22 @@ class _Segment extends StatelessWidget {
             // The band spans the step's share of the row.
             SizedBox(
               width: double.infinity,
-              height: 8,
-              child: DecoratedBox(decoration: BoxDecoration(color: band)),
+              height: civicAsksSize(so)
+                  ? civicAskedSize(so, const Size(0, 8)).height
+                  : 8,
+              child: DecoratedBox(
+                decoration: civicGivesOutline(so) || so.side != null
+                    ? ShapeDecoration(
+                        color: band,
+                        shape: civicShape(
+                          t,
+                          so,
+                          RawCorner.none,
+                          side: so.side ?? BorderSide.none,
+                        ),
+                      )
+                    : BoxDecoration(color: band),
+              ),
             ),
             if (label != null)
               Row(
@@ -150,20 +178,22 @@ class _Segment extends StatelessWidget {
                 spacing: CivicSpacing.s4,
                 children: [
                   if (done)
-                    Icon(
-                      LucideIcons.check,
-                      size: 18,
+                    CivicGlyph(
+                      RawGlyph.check,
+                      size: so.iconSize ?? 18,
                       color: t.textPrimary,
                       applyTextScaling: true,
                     ),
                   Flexible(
                     child: Text(
                       label,
-                      style: (current ? text.label : text.bodySmall).copyWith(
-                        color: current || done
-                            ? t.textPrimary
-                            : t.textSecondary,
-                      ),
+                      style: (current ? text.label : text.bodySmall)
+                          .merge(so.textStyle)
+                          .copyWith(
+                            color: current || done
+                                ? t.textPrimary
+                                : t.textSecondary,
+                          ),
                     ),
                   ),
                 ],

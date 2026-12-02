@@ -4,8 +4,8 @@
 // shapes, each built as Compose builds it, before normalizing.
 // Do not edit; run `bun run --filter expressive-tokens generate`.
 
-import 'graphics/graphics.dart';
-import 'library.dart';
+import '../../parts/shape/graphics/graphics.dart';
+import '../../parts/shape/library.dart';
 
 /// The library shapes of Compose's `MaterialShapes`, in its declaration
 /// order. Use them to mask imagery.

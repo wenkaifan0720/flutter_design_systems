@@ -3,11 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
-import '../../internal/underline.dart';
+import '../../parts/content.dart';
+import '../../parts/glyph_slot.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
+import '../../parts/underline.dart';
 import '../../theme.dart';
 import '../pagination/pagination.dart';
 
@@ -41,13 +43,13 @@ export 'package:ui_core/ui_core.dart'
 /// and disposes it.
 ///
 /// Reads [CivicStyle]'s fill (a row, by state: hovered, selected),
-/// foreground (a row's words), edge (the rows' rules) and textStyle (the
-/// columns' names): its `style:`, then [CivicThemeData.tableStyle]. The
+/// foreground (a row's words), edge (the rows' rules), shadows (a row's) and
+/// textStyle (the columns' names): its `style:`, then [CivicThemeData.tableStyle]. The
 /// ink rule under the names and the focus plate are the look's.
 ///
 /// ```dart
 /// CivicTable<Map<String, String>>(
-///   caption: 'Permits in your household',
+///   caption: Text('Permits in your household'),
 ///   controller: permits,
 ///   cellBuilder: (context, permit, column) => Text(permit[column.id] ?? ''),
 /// )
@@ -72,7 +74,7 @@ class CivicTable<R> extends StatelessWidget {
   cellBuilder;
 
   /// What the table shows, over it.
-  final String? caption;
+  final Widget? caption;
 
   /// Whether rows can be ticked.
   final bool selectable;
@@ -82,6 +84,13 @@ class CivicTable<R> extends StatelessWidget {
   final ValueChanged<R>? onActivate;
 
   /// Overrides for this table's look.
+  ///
+  /// `shape`, `borderRadius` and `corners` don't apply: a table stands on
+  /// rules, with no outline; its ticks are a checkbox's square.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows` and
+  /// `tapTargetSize`.
   final CivicStyle? style;
 
   @override
@@ -89,9 +98,9 @@ class CivicTable<R> extends StatelessWidget {
     final t = context.civicTheme;
     final text = context.civicText;
     final heading = caption;
-    final names = text.label.merge(
-      RawStyleOf([style, t.tableStyle], const {}).textStyle,
-    );
+    final own = RawStyleOf([style, t.tableStyle], const {});
+    final names = text.label.merge(own.textStyle);
+    final glyph = own.iconSize ?? _glyph;
     Widget table(BuildContext context, BoxConstraints constraints) {
       final columns = controller.columns;
       final scaler = MediaQuery.textScalerOf(context);
@@ -120,11 +129,13 @@ class CivicTable<R> extends StatelessWidget {
       Widget cell(int index, Widget child) => Expanded(
         flex: equal ? 1 : minimum[index].ceil(),
         child: Padding(
-          padding: const EdgeInsetsDirectional.only(
-            top: CivicSpacing.s12,
-            bottom: CivicSpacing.s12,
-            end: CivicSpacing.s16,
-          ),
+          padding:
+              own.padding(Directionality.of(context)) ??
+              const EdgeInsetsDirectional.only(
+                top: CivicSpacing.s12,
+                bottom: CivicSpacing.s12,
+                end: CivicSpacing.s16,
+              ),
           child: Align(
             alignment: columns[index].numeric
                 ? AlignmentDirectional.centerEnd
@@ -142,9 +153,9 @@ class CivicTable<R> extends StatelessWidget {
               border: Border.all(color: ink, width: CivicMetrics.edge),
             ),
             child: on
-                ? Icon(
-                    LucideIcons.check,
-                    size: _glyph,
+                ? CivicGlyph(
+                    RawGlyph.check,
+                    size: glyph,
                     color: ink,
                     applyTextScaling: true,
                   )
@@ -201,7 +212,9 @@ class CivicTable<R> extends StatelessWidget {
         headerRowBuilder: (context, cells) => DecoratedBox(
           decoration: BoxDecoration(
             border: Border(
-              bottom: BorderSide(color: t.border, width: CivicMetrics.edge),
+              bottom:
+                  own.side ??
+                  BorderSide(color: t.border, width: CivicMetrics.edge),
             ),
           ),
           child: stacked
@@ -236,59 +249,72 @@ class CivicTable<R> extends StatelessWidget {
           final focused = states.contains(WidgetState.focused);
           return CivicSpringValue(
             value: focused ? 1 : 0,
-            spring: CivicMotion.focus,
+            role: CivicMotionRole.focus,
             effects: true,
             builder: (context, focus, _) {
               // The words turn to ink as the plate comes up.
               final ink = Color.lerp(t.action, t.onFocus, focus)!;
-              return CustomPaint(
-                painter: CivicFacePainter(
-                  fill: t.focus.withValues(alpha: 0),
-                  edgeColor: t.onFocus,
-                  edgeHeight: 0,
-                  press: 0,
-                  focus: focus,
-                  focusColor: t.focus,
-                  barColor: t.focusBar,
-                  // The plate reaches past the words, as a link's does.
-                  outset: CivicMetrics.edge,
+              // The name takes a press over the platform's tap floor, on
+              // its column's side.
+              return RawTapTargetPadding(
+                minSize: civicTapTarget(
+                  context,
+                  RawStyleOf([style, t.tableStyle], const {}),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: CivicMetrics.bar),
-                  child: Wrap(
-                    spacing: CivicSpacing.s4,
-                    alignment: column.numeric
-                        ? WrapAlignment.end
-                        : WrapAlignment.start,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      // Right to left the line stands clear of Arabic's
-                      // tails; under the focus the ink bar is the one line,
-                      // the underline fading as the plate comes, as a
-                      // link's does.
-                      CivicUnderlined(
-                        style: names.copyWith(
-                          color: ink,
-                          decoration: TextDecoration.underline,
-                          decorationColor: Color.lerp(
-                            t.action,
-                            t.onFocus.withValues(alpha: 0),
-                            focus,
+                alignment: column.numeric
+                    ? AlignmentDirectional.centerEnd
+                    : AlignmentDirectional.centerStart,
+                child: CustomPaint(
+                  painter: CivicFacePainter(
+                    fill: t.focus.withValues(alpha: 0),
+                    edgeColor: t.onFocus,
+                    edgeHeight: 0,
+                    press: 0,
+                    focus: focus,
+                    focusColor: t.focus,
+                    barColor: t.focusBar,
+                    // The plate reaches past the words, as a link's does.
+                    outset: CivicMetrics.edge,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: CivicMetrics.bar),
+                    child: Wrap(
+                      spacing: CivicSpacing.s4,
+                      alignment: column.numeric
+                          ? WrapAlignment.end
+                          : WrapAlignment.start,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        // Right to left the line stands clear of Arabic's
+                        // tails; under the focus the ink bar is the one line,
+                        // the underline fading as the plate comes, as a
+                        // link's does.
+                        CivicUnderlined(
+                          style: names.copyWith(
+                            color: ink,
+                            decoration: TextDecoration.underline,
+                            decorationColor: Color.lerp(
+                              t.action,
+                              t.onFocus.withValues(alpha: 0),
+                              focus,
+                            ),
                           ),
+                          child: Text(column.label),
                         ),
-                        child: Text(column.label),
-                      ),
-                      Icon(
-                        switch (sort) {
-                          RawSortDirection.ascending => LucideIcons.arrowUp,
-                          RawSortDirection.descending => LucideIcons.arrowDown,
-                          null => LucideIcons.arrowUpDown,
-                        },
-                        size: _glyph,
-                        applyTextScaling: true,
-                        color: ink,
-                      ),
-                    ],
+                        CivicGlyph(
+                          switch (sort) {
+                            RawSortDirection.ascending =>
+                              RawGlyph.sortAscending,
+                            RawSortDirection.descending =>
+                              RawGlyph.sortDescending,
+                            null => RawGlyph.sortable,
+                          },
+                          size: glyph,
+                          applyTextScaling: true,
+                          color: ink,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               );
@@ -311,49 +337,57 @@ class CivicTable<R> extends StatelessWidget {
                   : t.surface.withValues(alpha: 0));
           return CivicSpringValue(
             value: focused ? 1 : 0,
-            spring: CivicMotion.focus,
+            role: CivicMotionRole.focus,
             effects: true,
             builder: (context, focus, _) {
               // The words turn to ink as the plate comes up.
               final ink = Color.lerp(words, t.onFocus, focus)!;
-              return CustomPaint(
-                // The plate grows past the row's ends as it comes up, so its
-                // words stand inset on it; the focus bar comes up under it
-                // as the hairline goes.
-                painter: CivicFacePainter(
-                  fill: rest,
-                  edgeColor: t.onFocus,
-                  edgeHeight: 0,
-                  press: 0,
-                  focus: focus,
-                  focusColor: t.focus,
-                  barColor: t.focusBar,
-                  outset: CivicSpacing.s8 * focus,
-                ),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(
-                        color: Color.lerp(
-                          so.edge ?? t.rule,
-                          (so.edge ?? t.rule).withValues(alpha: 0),
-                          focus,
-                        )!,
+              return civicCast(
+                so.shadows,
+                const RoundedRectangleBorder(),
+                CustomPaint(
+                  // The plate grows past the row's ends as it comes up, so its
+                  // words stand inset on it; the focus bar comes up under it
+                  // as the hairline goes.
+                  painter: CivicFacePainter(
+                    fill: rest,
+                    edgeColor: t.onFocus,
+                    edgeHeight: 0,
+                    press: 0,
+                    focus: focus,
+                    focusColor: t.focus,
+                    barColor: t.focusBar,
+                    outset: CivicSpacing.s8 * focus,
+                  ),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(
+                          color: Color.lerp(
+                            so.edge ?? so.side?.color ?? t.rule,
+                            (so.edge ?? so.side?.color ?? t.rule).withValues(
+                              alpha: 0,
+                            ),
+                            focus,
+                          )!,
+                          width: so.side?.width ?? 1,
+                        ),
                       ),
                     ),
-                  ),
-                  child: DefaultTextStyle.merge(
-                    style: text.body.copyWith(color: ink),
-                    child: IconTheme.merge(
-                      data: IconThemeData(color: ink),
-                      child: stacked
-                          ? block(cells, row.selected, ink, focus)
-                          : Row(
-                              children: [
-                                if (selectable) tick(row.selected, ink),
-                                for (final (i, c) in cells.indexed) cell(i, c),
-                              ],
-                            ),
+                    child: DefaultTextStyle.merge(
+                      style: text.body.copyWith(color: ink),
+                      child: IconTheme.merge(
+                        data: IconThemeData(color: ink),
+                        child: stacked
+                            ? block(cells, row.selected, ink, focus)
+                            : Row(
+                                children: [
+                                  if (selectable) tick(row.selected, ink),
+                                  for (final (i, c) in cells.indexed)
+                                    cell(i, c),
+                                ],
+                              ),
+                      ),
                     ),
                   ),
                 ),
@@ -375,10 +409,10 @@ class CivicTable<R> extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (heading != null) ...[
-            Semantics(header: true, child: Text(heading, style: text.headingM)),
+            Semantics(header: true, child: civicText(heading, text.headingM)),
             const SizedBox(height: CivicSpacing.s16),
           ],
-          LayoutBuilder(builder: table),
+          civicSized(own, LayoutBuilder(builder: table)),
           if (controller.pageCount > 1) ...[
             const SizedBox(height: CivicSpacing.s24),
             CivicPagination(
@@ -459,7 +493,7 @@ class CivicTable<R> extends StatelessWidget {
           controller,
         ),
       )
-      ..add(StringProperty('caption', caption, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('caption', caption, defaultValue: null))
       ..add(FlagProperty('selectable', value: selectable, ifTrue: 'selectable'))
       ..add(ObjectFlagProperty<ValueChanged<R>>.has('onActivate', onActivate))
       ..add(

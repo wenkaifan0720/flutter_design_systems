@@ -5,8 +5,12 @@ import 'package:flutter/widgets.dart';
 
 import '../../icons.dart';
 import '../../localizations.dart';
+import '../../parts/windows.dart';
 import '../../theme.dart';
 import '../button/button.dart';
+import '../../styled.dart';
+import '../icon/icon.dart';
+import '../../parts/words.dart';
 
 /// What a [Fluent2MessageBar] tells, Fluent's `intent`: [info] (the
 /// default, the neutral grey), [success], [warning], [error].
@@ -73,7 +77,7 @@ enum Fluent2MessageLayout {
 /// appears, a live region.
 ///
 /// ```dart
-/// Fluent2MessageBar(intent: Fluent2MessageIntent.warning, title: 'Storage almost full', body: '9.2 GB of 10 GB used.', actions: [Fluent2Button('Manage', onPressed: manage)])
+/// Fluent2MessageBar(intent: Fluent2MessageIntent.warning, title: Text('Storage almost full'), body: Text('9.2 GB of 10 GB used.'), actions: [Fluent2Button(onPressed: manage, child: Text('Manage'))])
 /// ```
 class Fluent2MessageBar extends StatelessWidget {
   /// A message bar: [title] and [body] in [intent]'s tint.
@@ -87,14 +91,15 @@ class Fluent2MessageBar extends StatelessWidget {
     this.square = false,
     this.icon,
     this.dismissLabel,
+    this.style,
     super.key,
   });
 
   /// The message's words.
-  final String body;
+  final Widget body;
 
   /// The bold words leading the body.
-  final String? title;
+  final Widget? title;
 
   /// Fluent's `intent`: what the message tells.
   final Fluent2MessageIntent intent;
@@ -113,7 +118,7 @@ class Fluent2MessageBar extends StatelessWidget {
   final bool square;
 
   /// The glyph; null wears the intent's.
-  final IconData? icon;
+  final Widget? icon;
 
   /// What a screen reader says for the dismiss; null is "Dismiss" in the
   /// app's language.
@@ -124,27 +129,120 @@ class Fluent2MessageBar extends StatelessWidget {
   static double actionsReach(int count) =>
       count == 0 ? 0 : count * 96 + (count - 1) * Fluent2Spacing.m;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.messageBar]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.messageBar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final tone = t.tone(intent.tone);
-    final ink = t.textPrimary;
+    // On Windows, WinUI's InfoBar (`InfoBar_themeresources.xaml`): the
+    // severity's background (`SystemFillColor*Background`) in
+    // `CardStrokeColorDefault`, at least 48 tall, 16 in, its glyph the
+    // severity's disc (`SystemFillColor*`, the attention one the accent)
+    // with the mark in `TextFillColorInverse`, 14 to the words.
+    final win = fluent2OnWindows(t) ? Fluent2WinColors.of(t) : null;
+    final ink = win?.textFillColorPrimary ?? t.textPrimary;
+    final start = win == null ? t.spacing.m : 14.0;
+    final gap = win == null ? t.spacing.s : 12.0;
+    final nudge = win == null ? t.spacing.mNudge : 14.0;
+    // On Windows the message stands 12 after the title
+    // (`InfoBarMessageHorizontalOrientationMargin`), not a space.
     final words = TextSpan(
       children: [
         if (title != null)
-          TextSpan(text: '${title!} ', style: t.body1Strong.c(ink)),
-        TextSpan(text: body, style: t.body1.c(ink)),
+          fluent2Span(
+            context,
+            title!,
+            style: t.body1Strong.c(ink),
+            after: win == null ? ' ' : '',
+          ),
+        if (title != null && win != null)
+          const WidgetSpan(child: SizedBox(width: 12)),
+        fluent2Span(context, body, style: t.body1.c(ink)),
+      ],
+    );
+    // What the bar says, for the measure and the reader: the gap a space.
+    final said = TextSpan(
+      children: [
+        if (title != null)
+          TextSpan(
+            text: '${fluent2PlainText(title) ?? ''} ',
+            style: t.body1Strong,
+          ),
+        TextSpan(text: fluent2PlainText(body) ?? '', style: t.body1),
       ],
     );
     final own = Fluent2Localizations.of(context);
-    final glyph = Semantics(
-      label: intent.spokenIn(own),
-      child: Icon(icon ?? intent.glyph, size: 20, color: tone.ink),
-    );
+    final Widget glyph;
+    if (win != null) {
+      final disc = switch (intent) {
+        Fluent2MessageIntent.info => Fluent2WinAccent.of(t).fill,
+        Fluent2MessageIntent.success => win.systemFillColorSuccess,
+        Fluent2MessageIntent.warning => win.systemFillColorCaution,
+        Fluent2MessageIntent.error => win.systemFillColorCritical,
+      };
+      final own = icon;
+      glyph = Semantics(
+        label: intent.spokenIn(Fluent2Localizations.of(context)),
+        child: own != null
+            ? fluent2IconSlot(own, size: 20, color: disc)
+            : SizedBox.square(
+                dimension: 20,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: win.textFillColorInverse,
+                      ),
+                    ),
+                    Icon(
+                      switch (intent) {
+                        Fluent2MessageIntent.info => Fluent2Icons.infoFilled,
+                        Fluent2MessageIntent.success =>
+                          Fluent2Icons.checkmarkCircleFilled,
+                        Fluent2MessageIntent.warning =>
+                          Fluent2Icons.errorCircleFilled,
+                        Fluent2MessageIntent.error =>
+                          Fluent2Icons.dismissCircleFilled,
+                      },
+                      size: 20,
+                      color: disc,
+                    ),
+                  ],
+                ),
+              ),
+      );
+    } else {
+      glyph = Semantics(
+        label: intent.spokenIn(own),
+        child: fluent2IconSlot(
+          icon ?? Fluent2Icon(intent.glyph),
+          size: 20,
+          color: tone.ink,
+        ),
+      );
+    }
     final dismiss = onDismiss == null
         ? null
         : Fluent2IconButton(
-            Fluent2Icons.dismiss,
+            const Fluent2Icon(Fluent2Icons.dismiss),
             semanticLabel: dismissLabel ?? own.dismiss,
             appearance: Fluent2ButtonAppearance.transparent,
             onPressed: onDismiss,
@@ -161,7 +259,7 @@ class Fluent2MessageBar extends StatelessWidget {
             // just fits never ends in an ellipsis.
             final ambient = DefaultTextStyle.of(context);
             final painter = TextPainter(
-              text: TextSpan(style: ambient.style, children: [words]),
+              text: TextSpan(style: ambient.style, children: [said]),
               maxLines: 1,
               textDirection: Directionality.of(context),
               textScaler: MediaQuery.textScalerOf(context),
@@ -169,20 +267,21 @@ class Fluent2MessageBar extends StatelessWidget {
               textHeightBehavior: ambient.textHeightBehavior,
             )..layout();
             final reach =
-                Fluent2Spacing.m +
+                start +
                 20 +
-                Fluent2Spacing.s +
+                gap +
                 painter.width.ceilToDouble() +
-                Fluent2Spacing.m +
+                t.spacing.m +
                 actionsReach(actions.length) +
-                (actions.isEmpty ? 0 : Fluent2Spacing.m) +
-                (dismiss == null ? 0 : 32 + Fluent2Spacing.m) +
+                (actions.isEmpty ? 0 : t.spacing.m) +
+                (dismiss == null ? 0 : 32 + t.spacing.m) +
                 2;
             painter.dispose();
             multi = reach > box.maxWidth;
           }
           final text = Text.rich(
             words,
+            semanticsLabel: win == null ? null : said.toPlainText(),
             maxLines: multi ? null : 1,
             overflow: multi ? null : TextOverflow.ellipsis,
           );
@@ -208,14 +307,12 @@ class Fluent2MessageBar extends StatelessWidget {
                 : Fluent2Layout.padded(context)
                 ? Fluent2Layout.hitTargetOf(context)
                 : 32.0;
-            final band = math.max(line + 2 * Fluent2Spacing.mNudge, face);
+            final band = math.max(line + 2 * nudge, face);
             final wordsTop = (band - line) / 2;
             final glyphTop = (band - 20) / 2;
             final dismissTop = (band - face) / 2;
             content = Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: Fluent2Spacing.m,
-              ),
+              padding: EdgeInsetsDirectional.only(start: start),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -227,13 +324,13 @@ class Fluent2MessageBar extends StatelessWidget {
                         padding: EdgeInsets.only(top: glyphTop),
                         child: glyph,
                       ),
-                      const SizedBox(width: Fluent2Spacing.s),
+                      SizedBox(width: gap),
                       Expanded(
                         child: Padding(
                           padding: EdgeInsetsDirectional.only(
                             top: wordsTop,
-                            end: Fluent2Spacing.m,
-                            bottom: actions.isEmpty ? Fluent2Spacing.mNudge : 0,
+                            end: t.spacing.m,
+                            bottom: actions.isEmpty ? nudge : 0,
                           ),
                           child: text,
                         ),
@@ -242,7 +339,7 @@ class Fluent2MessageBar extends StatelessWidget {
                         Padding(
                           padding: EdgeInsetsDirectional.only(
                             top: dismissTop,
-                            end: Fluent2Spacing.m,
+                            end: t.spacing.m,
                           ),
                           child: dismiss,
                         ),
@@ -250,15 +347,15 @@ class Fluent2MessageBar extends StatelessWidget {
                   ),
                   if (actions.isNotEmpty)
                     Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        top: Fluent2Spacing.mNudge,
-                        bottom: Fluent2Spacing.s,
-                        end: Fluent2Spacing.m,
+                      padding: EdgeInsetsDirectional.only(
+                        top: t.spacing.mNudge,
+                        bottom: t.spacing.s,
+                        end: t.spacing.m,
                       ),
                       child: Wrap(
                         alignment: WrapAlignment.end,
-                        spacing: Fluent2Spacing.m,
-                        runSpacing: Fluent2Spacing.s,
+                        spacing: t.spacing.m,
+                        runSpacing: t.spacing.s,
                         children: actions,
                       ),
                     ),
@@ -271,42 +368,36 @@ class Fluent2MessageBar extends StatelessWidget {
             // is its whole target (the floor, 40), taller than the band: the bar holds
             // it as far from its top and foot as from its end.
             final hold = Fluent2Layout.padded(context) && actions.isNotEmpty
-                ? Fluent2Spacing.m
+                ? t.spacing.m
                 : 0.0;
             content = Padding(
               padding: EdgeInsetsDirectional.only(
-                start: Fluent2Spacing.m,
+                start: start,
                 top: hold,
                 bottom: hold,
               ),
               child: Row(
                 children: [
                   glyph,
-                  const SizedBox(width: Fluent2Spacing.s),
+                  SizedBox(width: gap),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        end: Fluent2Spacing.m,
-                      ),
+                      padding: EdgeInsetsDirectional.only(end: t.spacing.m),
                       child: text,
                     ),
                   ),
                   if (actions.isNotEmpty)
                     Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        end: Fluent2Spacing.m,
-                      ),
+                      padding: EdgeInsetsDirectional.only(end: t.spacing.m),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
-                        spacing: Fluent2Spacing.m,
+                        spacing: t.spacing.m,
                         children: actions,
                       ),
                     ),
                   if (dismiss != null)
                     Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        end: Fluent2Spacing.m,
-                      ),
+                      padding: EdgeInsetsDirectional.only(end: t.spacing.m),
                       child: dismiss,
                     ),
                 ],
@@ -314,13 +405,28 @@ class Fluent2MessageBar extends StatelessWidget {
             );
           }
           return Container(
-            constraints: const BoxConstraints(minHeight: 36),
+            constraints: BoxConstraints(
+              minHeight: win == null ? 36 : Fluent2WinMetrics.infoBarMinHeight,
+            ),
             decoration: BoxDecoration(
-              color: tone.tint,
+              color: win == null
+                  ? tone.tint
+                  : switch (intent) {
+                      Fluent2MessageIntent.info =>
+                        win.systemFillColorAttentionBackground,
+                      Fluent2MessageIntent.success =>
+                        win.systemFillColorSuccessBackground,
+                      Fluent2MessageIntent.warning =>
+                        win.systemFillColorCautionBackground,
+                      Fluent2MessageIntent.error =>
+                        win.systemFillColorCriticalBackground,
+                    },
               borderRadius: BorderRadius.circular(
                 square ? Fluent2Radius.none : t.radiusMedium,
               ),
-              border: Border.all(color: tone.border),
+              border: Border.all(
+                color: win?.cardStrokeColorDefault ?? tone.border,
+              ),
             ),
             child: content,
           );
@@ -332,9 +438,12 @@ class Fluent2MessageBar extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('body', body))
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(fluent2WidgetProperty('body', body))
+      ..add(fluent2WidgetProperty('title', title, defaultValue: null))
       ..add(
         EnumProperty<Fluent2MessageIntent>(
           'intent',
@@ -351,7 +460,7 @@ class Fluent2MessageBar extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('square', value: square, ifTrue: 'square'))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(fluent2WidgetProperty('icon', icon, defaultValue: null))
       ..add(StringProperty('dismissLabel', dismissLabel, defaultValue: null));
   }
 }

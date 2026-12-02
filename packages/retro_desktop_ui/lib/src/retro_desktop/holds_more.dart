@@ -7,35 +7,48 @@ import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart'
+    show
+        GestureVelocityTrackerBuilder,
+        MultitouchDragStrategy,
+        PointerDeviceKind;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show SemanticsService;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:ui_core/ui_core.dart';
 
 import 'chrome.dart';
 import 'component_themes.dart';
 import 'controls.dart';
+
 import 'glyphs.dart';
-import 'internal/face.dart';
-import 'internal/parts.dart';
-import 'layout.dart' show RetroDesktopReach, retroDesktopOwnSize;
+import 'parts/face.dart';
+import 'parts/common.dart';
+import 'parts/layout.dart' show RetroDesktopReach, retroDesktopOwnSize;
 import 'localizations.dart';
 import 'pixels.dart';
 import 'press.dart';
 import 'tell.dart';
 import 'theme.dart';
 import 'wayfinding.dart';
-import 'internal/caps.dart';
+import 'parts/caps.dart';
 import 'tokens.dart';
+import 'shapes.dart' show RetroDesktopScrollArrows;
+import 'parts/glyph.dart';
+import 'parts/words.dart';
 
 BorderSide _rule(RetroDesktopThemeData t) => BorderSide(
   color: t.colors.divider,
   width: t.strokes.hairline == 0 ? 1 : t.strokes.hairline,
 );
 
-/// A table you can sort, select from and page through: a column's head sorts
-/// it (again reverses it), the boxes choose rows, the pages step it. ui_core's
-/// data table carries the sort, the selection, the paging and the keys; the
-/// look draws the white well, the grey header and the lit rows.
+/// A table you can sort, select from and page through: a column's head sorts it (again reverses it), the boxes choose
+/// rows, the pages step it. ui_core's data table carries the sort, the selection, the paging and the keys; the look
+/// draws the white well, the grey header and the lit rows.
+///
+/// Which table: this one for records the app sorts, selects several of and pages through (a controller holds them);
+/// `RetroDesktopListTable` for a file-browser list of items, one chosen and opened, its sort given by the app; and
+/// `RetroDesktopTable` for figures that only read, with a total row.
 ///
 /// ```dart
 /// RetroDesktopDataTable<Map<String, String>>(controller: orders, cellText: (row, column) => row[column.id] ?? '')
@@ -44,8 +57,10 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
   /// Creates a [RetroDesktopDataTable].
   const RetroDesktopDataTable({
     super.key,
+    this.style,
     required this.controller,
     required this.cellText,
+    this.cellBuilder,
     this.selectable = true,
     this.onActivate,
     this.selectLabel,
@@ -57,6 +72,11 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
 
   /// A cell's words.
   final String Function(R row, RawDataColumn<R> column) cellText;
+
+  /// A cell as a widget, drawn in the cell in [cellText]'s place (a [Text] one line, cut with an ellipsis, as its
+  /// words are); [cellText] stays what sorting and a screen reader read.
+  final Widget Function(BuildContext context, R row, RawDataColumn<R> column)?
+  cellBuilder;
 
   /// Whether rows can be chosen with boxes.
   final bool selectable;
@@ -70,6 +90,14 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
   /// The heading's box's name for a screen reader: the box that selects the page's rows.
   final String? selectAllLabel;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
@@ -144,7 +172,6 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
                 children: [
                   Flexible(
                     child: RetroDesktopCaps(
-                      style: t.textTheme.chrome,
                       Text(
                         column.label,
                         maxLines: 1,
@@ -177,8 +204,9 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
           alignment: column.numeric
               ? AlignmentDirectional.centerEnd
               : AlignmentDirectional.centerStart,
-          child: Text(
-            cellText(row, column),
+          child: RetroDesktopWords(
+            cellBuilder?.call(context, row, column) ??
+                Text(cellText(row, column)),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -232,6 +260,8 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         retroDesktopSunkenBox(
+          style: style,
+          component: RetroDesktopTheme.of(context).tableTheme,
           context,
           states: const {},
           padding: EdgeInsets.zero,
@@ -260,6 +290,13 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(
         DiagnosticsProperty<RawDataTableController<R>>(
@@ -300,6 +337,8 @@ class RetroDesktopScrollArea extends StatelessWidget {
   /// Creates a [RetroDesktopScrollArea].
   const RetroDesktopScrollArea({
     super.key,
+    this.style,
+    this.trackStyle,
     required this.controller,
     required this.child,
     this.axis = Axis.vertical,
@@ -326,6 +365,17 @@ class RetroDesktopScrollArea extends StatelessWidget {
   /// Its name for a screen reader.
   final String? semanticLabel;
 
+  /// The thumb's style, over the theme's `scrollThumbTheme`; the arrows read `scrollArrowTheme`.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
+  final RetroDesktopStyle? style;
+
+  /// The track's style, over the theme's `scrollTrackTheme`: its fill and its side.
+  final RetroDesktopStyle? trackStyle;
   @override
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
@@ -341,52 +391,186 @@ class RetroDesktopScrollArea extends StatelessWidget {
       semanticLabel: semanticLabel,
       focusNode: focusNode,
       autofocus: autofocus,
-      frameBuilder: (context, focused, area) => RetroDesktopHighlight(
+      frameBuilder: (context, states, area) => RetroDesktopHighlight(
         shape: t.shapes.small,
-        focused: focused,
+        focused: states.contains(WidgetState.focused),
         child: area,
       ),
-      trackBuilder: (context, thumb) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: t.chisel ? c.platinumLight : c.platinumDark,
-          border: axis == Axis.vertical
-              ? BorderDirectional(start: BorderSide(color: c.outline))
-              : Border(top: BorderSide(color: c.outline)),
+      trackBuilder: (context, thumb) {
+        Color? trackSlot(
+          WidgetStateProperty<Color?>? Function(RetroDesktopStyle) get,
+        ) => RetroDesktopStyle.first(
+          [trackStyle, t.scrollTrackTheme],
+          get,
+          const {},
+        );
+        final rule =
+            RetroDesktopStyle.first(
+              [trackStyle, t.scrollTrackTheme],
+              (s) => s.side,
+              const {},
+            ) ??
+            BorderSide(color: c.outline);
+        final track = DecoratedBox(
+          decoration: BoxDecoration(
+            color:
+                trackSlot((s) => s.fill) ??
+                (t.chisel ? c.platinumLight : c.platinumDark),
+            border: axis == Axis.vertical
+                ? BorderDirectional(start: rule)
+                : Border(top: rule),
+          ),
+        );
+        if (t.scrollArrows == RetroDesktopScrollArrows.none) return track;
+        return Stack(
+          children: [
+            Positioned.fill(child: track),
+            ..._scrollArrows(t.scrollArrows, thumb.trackExtent),
+          ],
+        );
+      },
+      thumbBuilder: (context, thumb) => _alongArrows(
+        t.scrollArrows,
+        thumb,
+        retroDesktopFace(
+          states: {
+            if (thumb.states.contains(WidgetState.pressed)) WidgetState.pressed,
+          },
+          scale: RetroDesktopFaceScale.mark,
+          style: style,
+          gradient: LinearGradient(
+            begin: axis == Axis.vertical
+                ? Alignment.centerLeft
+                : Alignment.topCenter,
+            end: axis == Axis.vertical
+                ? Alignment.centerRight
+                : Alignment.bottomCenter,
+            colors: [c.thumbTop, c.thumbBottom],
+          ),
+          component: t.scrollThumbTheme,
+          padding: EdgeInsets.zero,
+          child: Center(
+            child: t.chisel
+                ? const SizedBox.shrink()
+                : retroDesktopOwnSize(
+                    width: 10,
+                    height: 10,
+                    child: CustomPaint(painter: _Ridges(c, axis)),
+                  ),
+          ),
         ),
       ),
-      thumbBuilder: (context, thumb) => retroDesktopFace(
-        states: {
-          if (thumb.states.contains(WidgetState.pressed)) WidgetState.pressed,
-        },
-        scale: RetroDesktopFaceScale.mark,
-        gradient: LinearGradient(
-          begin: axis == Axis.vertical
-              ? Alignment.centerLeft
-              : Alignment.topCenter,
-          end: axis == Axis.vertical
-              ? Alignment.centerRight
-              : Alignment.bottomCenter,
-          colors: [c.thumbTop, c.thumbBottom],
+      // The bar is the area's alone: the app's scroll behaviour (the look's own, Material's, Cupertino's) builds none
+      // for this view, as ui_core 1.0.1's area does itself; a scroll view inside on another controller keeps its own.
+      child: ScrollConfiguration(
+        behavior: _AreaScrollBehavior(
+          ScrollConfiguration.of(context),
+          controller,
         ),
-        component: const RetroDesktopStyle(),
-        padding: EdgeInsets.zero,
-        child: Center(
-          child: t.chisel
-              ? const SizedBox.shrink()
-              : retroDesktopOwnSize(
-                  width: 10,
-                  height: 10,
-                  child: CustomPaint(painter: _Ridges(c, axis)),
-                ),
-        ),
+        child: child,
       ),
-      child: child,
     );
   }
+
+  // The arrows' length along the track, each.
+  static const double _arrow = 16;
+
+  // The thumb drawn on the travel the arrows leave: the area lays it out on the whole track, and it moves as far
+  // along the shorter run.
+  Widget _alongArrows(
+    RetroDesktopScrollArrows arrows,
+    RawScrollbarThumbDetails thumb,
+    Widget face,
+  ) {
+    if (arrows == RetroDesktopScrollArrows.none) return face;
+    final lead = arrows == RetroDesktopScrollArrows.split ? _arrow : 0.0;
+    final travel = thumb.trackExtent - thumb.thumbExtent;
+    final kept = math.max(0.0, travel - 2 * _arrow);
+    final at = lead + (travel <= 0 ? 0.0 : thumb.thumbOffset / travel) * kept;
+    final by = at - thumb.thumbOffset;
+    return Transform.translate(
+      offset: axis == Axis.vertical ? Offset(0, by) : Offset(by, 0),
+      child: face,
+    );
+  }
+
+  // The arrows on the track: one at each end, or both at its far end. A press steps the view one line; the area's
+  // keys and its screen reader actions already scroll, so the arrows stay out of the semantics tree.
+  List<Widget> _scrollArrows(RetroDesktopScrollArrows arrows, double track) {
+    final vertical = axis == Axis.vertical;
+    Widget arrow(AxisDirection direction, double from) {
+      final back =
+          direction == AxisDirection.up || direction == AxisDirection.left;
+      return Positioned(
+        left: vertical ? 0 : from,
+        top: vertical ? from : 0,
+        width: vertical ? null : _arrow,
+        height: vertical ? _arrow : null,
+        right: vertical ? 0 : null,
+        bottom: vertical ? null : 0,
+        child: ExcludeSemantics(
+          child: RetroDesktopPressable(
+            onPressed: () {
+              if (!controller.hasClients) return;
+              final p = controller.position;
+              controller.jumpTo(
+                (p.pixels + (back ? -_line : _line)).clamp(
+                  p.minScrollExtent,
+                  p.maxScrollExtent,
+                ),
+              );
+            },
+            builder: (context, states) => retroDesktopFace(
+              states: states,
+              scale: RetroDesktopFaceScale.mark,
+              component: RetroDesktopTheme.of(context).scrollArrowTheme,
+              padding: EdgeInsets.zero,
+              child: Center(
+                child: RetroDesktopTriangleMark(direction, size: 8),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final (back, on) = vertical
+        ? (AxisDirection.up, AxisDirection.down)
+        : (AxisDirection.left, AxisDirection.right);
+    return switch (arrows) {
+      RetroDesktopScrollArrows.split => [
+        arrow(back, 0),
+        arrow(on, track - _arrow),
+      ],
+      RetroDesktopScrollArrows.together => [
+        arrow(back, track - 2 * _arrow),
+        arrow(on, track - _arrow),
+      ],
+      RetroDesktopScrollArrows.none => const [],
+    };
+  }
+
+  // One press of an arrow: a line of the look's text.
+  static const double _line = 16;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<RetroDesktopStyle>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RetroDesktopStyle>(
+          'trackStyle',
+          trackStyle,
+          defaultValue: null,
+        ),
+      );
     properties
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -400,6 +584,65 @@ class RetroDesktopScrollArea extends StatelessWidget {
       ..add(EnumProperty<Axis>('axis', axis, defaultValue: Axis.vertical))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
+}
+
+/// The app's scroll behaviour, less its bar on the area's own view.
+class _AreaScrollBehavior extends ScrollBehavior {
+  const _AreaScrollBehavior(this.parent, this.controller);
+
+  final ScrollBehavior parent;
+  final ScrollController controller;
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => identical(details.controller, controller)
+      ? child
+      : parent.buildScrollbar(context, child, details);
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => parent.buildOverscrollIndicator(context, child, details);
+
+  @override
+  TargetPlatform getPlatform(BuildContext context) =>
+      parent.getPlatform(context);
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => parent.dragDevices;
+
+  @override
+  MultitouchDragStrategy getMultitouchDragStrategy(BuildContext context) =>
+      parent.getMultitouchDragStrategy(context);
+
+  @override
+  Set<LogicalKeyboardKey> get pointerAxisModifiers =>
+      parent.pointerAxisModifiers;
+
+  @override
+  GestureVelocityTrackerBuilder velocityTrackerBuilder(BuildContext context) =>
+      parent.velocityTrackerBuilder(context);
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      parent.getScrollPhysics(context);
+
+  @override
+  ScrollViewKeyboardDismissBehavior getKeyboardDismissBehavior(
+    BuildContext context,
+  ) => parent.getKeyboardDismissBehavior(context);
+
+  @override
+  bool shouldNotify(covariant _AreaScrollBehavior oldDelegate) =>
+      !identical(controller, oldDelegate.controller) ||
+      parent.runtimeType != oldDelegate.parent.runtimeType ||
+      (!identical(parent, oldDelegate.parent) &&
+          parent.shouldNotify(oldDelegate.parent));
 }
 
 class _Ridges extends CustomPainter {
@@ -433,6 +676,7 @@ class RetroDesktopResizable extends StatelessWidget {
   /// Creates a [RetroDesktopResizable].
   const RetroDesktopResizable({
     super.key,
+    this.style,
     required this.first,
     required this.second,
     this.axis = Axis.horizontal,
@@ -475,8 +719,21 @@ class RetroDesktopResizable extends StatelessWidget {
   /// The bar's name for a screen reader.
   final String? semanticLabel;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: const RetroDesktopStyle(),
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     return RawSplitView(
@@ -526,6 +783,13 @@ class RetroDesktopResizable extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -548,12 +812,10 @@ class RetroDesktopResizable extends StatelessWidget {
   }
 }
 
-/// A list whose rows move the period's way: drag a row by its grip and a
-/// dotted outline of it follows the pointer while a line shows where it will
-/// land. Nothing moves until the drop, and a drop off the list leaves it as it
-/// was. From the keyboard, focus a row and move it with Alt and the arrows.
-/// ui_core's reorderable list carries the keys, the focus and the
-/// announcement; the drag is the look's own.
+/// A list whose rows move the period's way: drag a row by its grip and a dotted outline of it follows the pointer while
+/// a line shows where it will land. Nothing moves until the drop, and a drop off the list leaves it as it was. From the
+/// keyboard, focus a row and move it with Alt and the arrows. ui_core's reorderable list carries the keys, the focus
+/// and the announcement; the drag is the look's own.
 ///
 /// ```dart
 /// RetroDesktopReorderableListView<String>(items: steps, labelOf: (s) => s, itemBuilder: (context, s) => Text(s), onReorder: (from, to) {})
@@ -562,6 +824,7 @@ class RetroDesktopReorderableListView<T extends Object> extends StatefulWidget {
   /// Creates a [RetroDesktopReorderableListView].
   const RetroDesktopReorderableListView({
     super.key,
+    this.style,
     required this.items,
     required this.onReorder,
     required this.labelOf,
@@ -593,6 +856,14 @@ class RetroDesktopReorderableListView<T extends Object> extends StatefulWidget {
   /// The grip's name for a screen reader.
   final String? gripLabel;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final RetroDesktopStyle? style;
   @override
   State<RetroDesktopReorderableListView<T>> createState() =>
       _ReorderableListState<T>();
@@ -600,6 +871,13 @@ class RetroDesktopReorderableListView<T extends Object> extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(IterableProperty<T>('items', items))
       ..add(
@@ -723,10 +1001,12 @@ class _ReorderableListState<T extends Object>
     final keys = {for (final item in widget.items) _keyOf(item)};
     _rows.removeWhere((key, _) => !keys.contains(key));
     final line = _line;
+    final layered = RetroDesktopStyleOf([widget.style], const {});
     return retroDesktopSunkenBox(
       context,
       states: const {},
       padding: EdgeInsets.zero,
+      style: widget.style,
       child: Stack(
         key: _list,
         fit: StackFit.passthrough,
@@ -749,7 +1029,7 @@ class _ReorderableListState<T extends Object>
                 child: DecoratedBox(
                   key: row,
                   decoration: BoxDecoration(
-                    color: c.paper,
+                    color: layered.fill ?? c.paper,
                     border: r.index < r.count - 1
                         ? Border(bottom: _rule(t))
                         : null,
@@ -762,7 +1042,9 @@ class _ReorderableListState<T extends Object>
                       children: [
                         Expanded(
                           child: DefaultTextStyle.merge(
-                            style: t.textTheme.body.copyWith(color: c.text),
+                            style: t.textTheme.body
+                                .copyWith(color: layered.foreground ?? c.text)
+                                .merge(layered.textStyle),
                             child: widget.itemBuilder(context, item),
                           ),
                         ),
@@ -794,8 +1076,8 @@ class _ReorderableListState<T extends Object>
                                 RetroDesktopLocalizations.of(context).reorder,
                             child: SizedBox.square(
                               dimension: RetroDesktopReach.least(context),
-                              child: Icon(
-                                RetroDesktopGlyphs.menu,
+                              child: RetroDesktopGlyph(
+                                RawGlyph.dragHandle,
                                 size: 16,
                                 color: c.textSecondary,
                               ),
@@ -887,7 +1169,7 @@ class _ReorderRowState extends State<_ReorderRow> {
 
   @override
   Widget build(BuildContext context) => FocusableActionDetector(
-    onFocusChange: _focus.focused,
+    onFocusChange: _focus.onFocusChange,
     child: RetroDesktopHighlight(
       shape: retroDesktopItemShape(RetroDesktopTheme.of(context)),
       focused: _ring,
@@ -908,8 +1190,10 @@ class RetroDesktopTreeView<T extends Object> extends StatelessWidget {
   /// Creates a [RetroDesktopTreeView].
   const RetroDesktopTreeView({
     super.key,
+    this.style,
     required this.controller,
     required this.labelOf,
+    this.labelBuilder,
     this.iconOf,
     this.onActivate,
     this.semanticLabel,
@@ -921,8 +1205,13 @@ class RetroDesktopTreeView<T extends Object> extends StatelessWidget {
   /// A node's words.
   final String Function(T node) labelOf;
 
+  /// A node's label as a widget, drawn in the row in [labelOf]'s place (a [Text] one line, in the row's ink);
+  /// [labelOf] stays what type-ahead and a screen reader read.
+  final Widget Function(BuildContext context, T node, Set<WidgetState> states)?
+  labelBuilder;
+
   /// A node's glyph, if any.
-  final IconData? Function(T node)? iconOf;
+  final Widget? Function(T node)? iconOf;
 
   /// Called when a node is opened (Enter, or a double press).
   final ValueChanged<T>? onActivate;
@@ -930,11 +1219,21 @@ class RetroDesktopTreeView<T extends Object> extends StatelessWidget {
   /// The tree's name for a screen reader.
   final String? semanticLabel;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     return retroDesktopSunkenBox(
+      style: style,
+      component: t.treeTheme,
       context,
       states: const {},
       padding: const EdgeInsets.all(RetroDesktopSpacing.s2),
@@ -993,7 +1292,7 @@ class RetroDesktopTreeView<T extends Object> extends StatelessWidget {
                               : null,
                         ),
                         if (icon != null) ...[
-                          Icon(
+                          retroDesktopGlyph(
                             icon,
                             size: MediaQuery.textScalerOf(context).scale(16),
                             color: ink,
@@ -1001,8 +1300,11 @@ class RetroDesktopTreeView<T extends Object> extends StatelessWidget {
                           const SizedBox(width: RetroDesktopSpacing.s6),
                         ],
                         Expanded(
-                          child: Text(
-                            labelOf(item.row.node),
+                          child: RetroDesktopWords(
+                            labelBuilder?.call(context, item.row.node, {
+                                  if (lit) WidgetState.selected,
+                                }) ??
+                                Text(labelOf(item.row.node)),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: t.textTheme.body.copyWith(color: ink),
@@ -1023,12 +1325,17 @@ class RetroDesktopTreeView<T extends Object> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(DiagnosticsProperty<RawTreeController<T>>('controller', controller))
       ..add(ObjectFlagProperty<String Function(T node)>.has('labelOf', labelOf))
-      ..add(
-        ObjectFlagProperty<IconData? Function(T node)>.has('iconOf', iconOf),
-      )
+      ..add(ObjectFlagProperty<Widget? Function(T node)>.has('iconOf', iconOf))
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onActivate', onActivate))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
@@ -1062,21 +1369,34 @@ class RetroDesktopTimelineEntry {
   final bool current;
 }
 
-/// What happened, in order, down a line: each step a square on it, filled in
-/// ink once done, lit while it is the one now, open while it is to come.
+/// What happened, in order, down a line: each step a square on it, filled in ink once done, lit while it is the one
+/// now, open while it is to come.
 ///
 /// ```dart
 /// RetroDesktopTimeline(entries: const [RetroDesktopTimelineEntry('Ordered', time: '9:02', done: true), RetroDesktopTimelineEntry('Packed', current: true), RetroDesktopTimelineEntry('Delivered')])
 /// ```
 class RetroDesktopTimeline extends StatelessWidget {
   /// Creates a [RetroDesktopTimeline].
-  const RetroDesktopTimeline({super.key, required this.entries});
+  const RetroDesktopTimeline({super.key, this.style, required this.entries});
 
   /// The steps, first to last.
   final List<RetroDesktopTimelineEntry> entries;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: RetroDesktopTheme.of(context).timelineTheme,
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     return Column(
@@ -1176,6 +1496,13 @@ class RetroDesktopTimeline extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
+    properties.add(
       IterableProperty<RetroDesktopTimelineEntry>('entries', entries),
     );
   }
@@ -1186,17 +1513,26 @@ class RetroDesktopTimeline extends StatelessWidget {
 /// [RetroDesktopChip] does) and asks for nothing (a [RetroDesktopFlag] does).
 ///
 /// ```dart
-/// RetroDesktopTag('Draft', icon: RetroDesktopGlyphs.tag)
+/// RetroDesktopTag(Text('Draft'), icon: Icon(RetroDesktopGlyphs.tag))
 /// ```
 class RetroDesktopTag extends StatelessWidget {
   /// Creates a [RetroDesktopTag].
-  const RetroDesktopTag(this.label, {super.key, this.icon});
+  const RetroDesktopTag(this.label, {super.key, this.icon, this.style});
 
   /// The words on the tag.
-  final String label;
+  final Widget label;
 
-  /// A glyph before them.
-  final IconData? icon;
+  /// A glyph before them, usually an `Icon`.
+  final Widget? icon;
+
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final RetroDesktopStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -1212,13 +1548,16 @@ class RetroDesktopTag extends StatelessWidget {
         states: const {},
         scale: RetroDesktopFaceScale.mark,
         bevel: false,
-        component: t.badgeTheme.over(
-          RetroDesktopStyle(
-            fill: WidgetStatePropertyAll(c.platinumLight),
-            foreground: WidgetStatePropertyAll(c.text),
-            textStyle: WidgetStatePropertyAll(t.textTheme.small),
-          ),
-        ),
+        component: t.tagTheme
+            .over(t.badgeTheme)
+            .over(
+              RetroDesktopStyle(
+                fill: WidgetStatePropertyAll(c.platinumLight),
+                foreground: WidgetStatePropertyAll(c.text),
+                textStyle: WidgetStatePropertyAll(t.textTheme.small),
+              ),
+            ),
+        style: style,
         padding: const EdgeInsets.symmetric(
           horizontal: RetroDesktopSpacing.s6,
           vertical: RetroDesktopSpacing.px,
@@ -1227,15 +1566,14 @@ class RetroDesktopTag extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              // The glyph grows with the words it leads.
-              Icon(
+              // The glyph grows with the words it leads, in their ink.
+              retroDesktopGlyph(
                 icon,
                 size: MediaQuery.textScalerOf(context).scale(12),
-                color: c.text,
               ),
               const SizedBox(width: RetroDesktopSpacing.s4),
             ],
-            RetroDesktopCaps(Text(label)),
+            RetroDesktopCaps(RetroDesktopWords(label)),
           ],
         ),
       ),
@@ -1246,8 +1584,15 @@ class RetroDesktopTag extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null));
+      ..add(StringProperty('label', retroDesktopPlainText(label)))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<RetroDesktopStyle>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -1271,12 +1616,13 @@ enum RetroDesktopStatus {
 /// the four, so a page swaps its state and nothing else.
 ///
 /// ```dart
-/// RetroDesktopStatusView(status: RetroDesktopStatus.error, title: 'Could not load', onRetry: () {})
+/// RetroDesktopStatusView(status: RetroDesktopStatus.error, title: Text('Could not load'), onRetry: () {})
 /// ```
 class RetroDesktopStatusView extends StatelessWidget {
   /// Creates a [RetroDesktopStatusView].
   const RetroDesktopStatusView({
     super.key,
+    this.style,
     required this.status,
     this.title,
     this.message,
@@ -1291,10 +1637,10 @@ class RetroDesktopStatusView extends StatelessWidget {
   final RetroDesktopStatus status;
 
   /// Its head; loading names itself when it is null, every other state needs one.
-  final String? title;
+  final Widget? title;
 
   /// A line more under the head.
-  final String? message;
+  final Widget? message;
 
   /// Tries again, on an error.
   final VoidCallback? onRetry;
@@ -1302,8 +1648,21 @@ class RetroDesktopStatusView extends StatelessWidget {
   /// A button beside it.
   final Widget? action;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) => switch (status) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: RetroDesktopTheme.of(context).statusTheme,
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) => switch (status) {
     RetroDesktopStatus.loading => RetroDesktopLoadingState(
       title: title,
       message: message,
@@ -1321,7 +1680,7 @@ class RetroDesktopStatusView extends StatelessWidget {
       action: action,
     ),
     RetroDesktopStatus.success => RetroDesktopSuccessState(
-      title: title!,
+      title: RetroDesktopWords(title!),
       message: message,
       action: action,
     ),
@@ -1330,10 +1689,29 @@ class RetroDesktopStatusView extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(EnumProperty<RetroDesktopStatus>('status', status))
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('message', message, defaultValue: null))
+      ..add(
+        StringProperty(
+          'title',
+          retroDesktopPlainText(title),
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        StringProperty(
+          'message',
+          retroDesktopPlainText(message),
+          defaultValue: null,
+        ),
+      )
       ..add(ObjectFlagProperty<VoidCallback>.has('onRetry', onRetry));
   }
 }

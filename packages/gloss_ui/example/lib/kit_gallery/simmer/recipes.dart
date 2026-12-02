@@ -6,13 +6,13 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'art.dart';
 import 'data.dart';
 import 'simmer.dart';
+import '../plural.dart';
 
 /// Recipes.
 class SimmerRecipes extends StatefulWidget {
@@ -61,7 +61,7 @@ class _SimmerRecipesState extends State<SimmerRecipes> {
       ? showGlossSideSheet<void>
       : showGlossSheet<void>)(
         context: context,
-        title: 'Filters',
+        title: const Text('Filters'),
         // Every filter the chips hold: the time as well as the diets.
         builder: (context) => StatefulBuilder(
           builder: (context, setSheet) => Column(
@@ -72,7 +72,7 @@ class _SimmerRecipesState extends State<SimmerRecipes> {
                 header: 'Time',
                 children: [
                   GlossListTile(
-                    title: 'Under 25 min',
+                    title: const Text('Under 25 min'),
                     trailing: GlossSwitch(
                       value: _quick,
                       onChanged: (on) {
@@ -89,7 +89,7 @@ class _SimmerRecipesState extends State<SimmerRecipes> {
                 children: [
                   for (final d in simmerDiets)
                     GlossListTile(
-                      title: d,
+                      title: Text(d),
                       trailing: GlossSwitch(
                         value: _diets.contains(d),
                         onChanged: (on) {
@@ -104,7 +104,7 @@ class _SimmerRecipesState extends State<SimmerRecipes> {
           ),
         ),
         footerBuilder: (context) => GlossButton.filled(
-          'Show recipes',
+          child: const Text('Show recipes'),
           onPressed: () => Navigator.of(context).pop(),
         ),
       );
@@ -121,13 +121,13 @@ class _SimmerRecipesState extends State<SimmerRecipes> {
       runSpacing: GlossSpacing.small,
       children: [
         GlossChip(
-          label: 'Under 25 min',
+          label: const Text('Under 25 min'),
           selected: _quick,
           onSelected: (on) => setState(() => _quick = on),
         ),
         for (final d in simmerDiets)
           GlossChip(
-            label: d,
+            label: Text(d),
             selected: _diets.contains(d),
             onSelected: (on) =>
                 setState(() => on ? _diets.add(d) : _diets.remove(d)),
@@ -150,7 +150,7 @@ class _SimmerRecipesState extends State<SimmerRecipes> {
         bottom: GlossSpacing.small,
       ),
       child: Text(
-        glossPlural(
+        kitPlural(
           context,
           shown.length,
           one: '1 recipe',
@@ -187,8 +187,8 @@ class _SimmerRecipesState extends State<SimmerRecipes> {
               const GlossWell(
                 children: [
                   GlossListTile(
-                    title: 'No recipes fit',
-                    subtitle: 'Loosen a filter to see more',
+                    title: Text('No recipes fit'),
+                    subtitle: Text('Loosen a filter to see more'),
                   ),
                 ],
               )
@@ -206,8 +206,8 @@ class _SimmerRecipesState extends State<SimmerRecipes> {
                           ),
                         ),
                       ),
-                      title: r.name,
-                      subtitle: simmerRecipeSummary(context, r),
+                      title: Text(r.name),
+                      subtitle: Text(simmerRecipeSummary(context, r)),
                       selected: r.id == _selected,
                       showChevron: false,
                       onTap: () => setState(() => _selected = r.id),
@@ -233,10 +233,10 @@ class _SimmerRecipesState extends State<SimmerRecipes> {
           GlossWell(
             children: [
               GlossListTile(
-                title: 'No recipes fit',
-                subtitle: 'Loosen a filter to see more',
+                title: const Text('No recipes fit'),
+                subtitle: const Text('Loosen a filter to see more'),
                 trailing: GlossButton.text(
-                  'Clear',
+                  child: const Text('Clear'),
                   onPressed: () => setState(() {
                     _diets.clear();
                     _quick = false;
@@ -419,7 +419,7 @@ class _SimmerRecipePageState extends State<SimmerRecipePage> {
       children: [
         GlossListTile(
           leading: const Icon(LucideIcons.users),
-          title: 'Servings',
+          title: const Text('Servings'),
           trailing: GlossStepper(
             value: _servings,
             min: 1,
@@ -430,8 +430,8 @@ class _SimmerRecipePageState extends State<SimmerRecipePage> {
         ),
         GlossListTile(
           leading: const Icon(LucideIcons.clock),
-          title: 'Time',
-          trailingText: simmerMinutes(_r.minutes),
+          title: const Text('Time'),
+          value: Text(simmerMinutes(_r.minutes)),
         ),
       ],
     );
@@ -451,7 +451,7 @@ class _SimmerRecipePageState extends State<SimmerRecipePage> {
     final method = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const GlossSectionHeader('Method'),
+        const GlossSectionHeader(child: Text('Method')),
         for (final (i, step) in _r.steps.indexed) ...[
           if (i > 0) const SizedBox(height: GlossSpacing.medium),
           _Step(number: i + 1, step: step),
@@ -486,7 +486,7 @@ class _SimmerRecipePageState extends State<SimmerRecipePage> {
             servings,
             simmerGroupGap,
             GlossTabBar(
-              tabs: const ['Ingredients', 'Method'],
+              tabs: const [Text('Ingredients'), Text('Method')],
               selectedIndex: _tab,
               onTap: (i) => setState(() => _tab = i),
             ),
@@ -504,7 +504,9 @@ class _SimmerRecipePageState extends State<SimmerRecipePage> {
             setState(() => _saved = !_saved);
             showGlossToast(
               context,
-              _saved ? 'Saved to your recipes' : 'Removed from your recipes',
+              Text(
+                _saved ? 'Saved to your recipes' : 'Removed from your recipes',
+              ),
             );
           },
           isSelected: _saved,
@@ -514,7 +516,6 @@ class _SimmerRecipePageState extends State<SimmerRecipePage> {
       ],
       bottom: SimmerKeys(
         primary: GlossButton.filled(
-          'Add to this week',
           icon: const Icon(LucideIcons.calendarPlus),
           onPressed: () {
             final frame = SimmerFrame.of(context);
@@ -523,13 +524,14 @@ class _SimmerRecipePageState extends State<SimmerRecipePage> {
             frame.planDinner(saturday, _r.id);
             showGlossToast(
               context,
-              'Added to Saturday',
-              actionLabel: 'Undo',
+              const Text('Added to Saturday'),
+              actionLabel: const Text('Undo'),
               onAction: () {
                 if (frame.mounted) frame.planDinner(saturday, before);
               },
             );
           },
+          child: const Text('Add to this week'),
         ),
       ),
       children: body,
@@ -720,15 +722,17 @@ class _SimmerTimerState extends State<SimmerTimer> {
         ),
         const SizedBox(width: GlossSpacing.small),
         GlossButton(
-          _running
-              ? 'Pause'
-              : (_left < total && _left > 0 ? 'Resume' : 'Start'),
           onPressed: _toggle,
           style: const GlossStyle(
             minimumSize: WidgetStatePropertyAll(Size(0, 40)),
             padding: WidgetStatePropertyAll(
               EdgeInsets.symmetric(horizontal: GlossSpacing.regular),
             ),
+          ),
+          child: Text(
+            _running
+                ? 'Pause'
+                : (_left < total && _left > 0 ? 'Resume' : 'Start'),
           ),
         ),
       ],

@@ -2,10 +2,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
-import '../internal/row_trailing.dart';
-import '../internal/styled.dart';
+import '../helpers/row_trailing.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'card.dart';
@@ -60,6 +61,8 @@ class MinimalAvatar extends StatelessWidget {
   final String? media;
 
   /// This face's style, over `components.avatar`.
+  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final MinimalStyle? style;
 
   /// The initials [name] prints: the first letter of its first two words.
@@ -118,34 +121,40 @@ class MinimalAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final so = MinimalStyleOf([style, t.components.avatar], const {});
-    final plate = so.shape;
+    final so = RawStyleOf([style, t.components.avatar], const {});
+    final plate = _plate(t, so);
     final slotId = media;
     final picture = image;
     // A disc in a row's register (up to 40) grows with the reader's text, as
     // the name beside it does; a larger one is a portrait and keeps its size.
-    final size = this.size > _rowMax
-        ? this.size
-        : MediaQuery.textScalerOf(context).scale(this.size);
+    // A style's `minimumSize`, `fixedSize` and `maximumSize` hold it.
+    final box = so.faceSize(
+      Size.square(
+        size > _rowMax ? size : MediaQuery.textScalerOf(context).scale(size),
+      ),
+    );
     Widget clip(Widget child) => plate == null
         ? ClipOval(child: child)
         : minimalClip(plate, child: child);
     final Widget face;
     if (slotId != null) {
       face = clip(
-        SizedBox.square(
-          dimension: size,
+        SizedBox(
+          width: box.width,
+          height: box.height,
           child: MinimalMediaImage(
             slotId: slotId,
             fit: BoxFit.cover,
-            fallback: _initials(t, so, size),
+            fallback: _initials(t, so, box),
           ),
         ),
       );
     } else if (picture != null) {
-      face = clip(MinimalMedia(picture, width: size, height: size, radius: 0));
+      face = clip(
+        MinimalMedia(picture, width: box.width, height: box.height, radius: 0),
+      );
     } else {
-      face = _initials(t, so, size);
+      face = _initials(t, so, box);
     }
     // In a row it only repeats (the title's own name), it says nothing: the
     // row's title already does.
@@ -162,17 +171,26 @@ class MinimalAvatar extends StatelessWidget {
   /// The largest disc that grows with the reader's text: a row's.
   static const double _rowMax = 40;
 
-  Widget _initials(MinimalThemeData t, MinimalStyleOf so, double size) {
+  /// The plate: a disc by role, but a layer's `shape` or `borderRadius` as
+  /// given, and its `corners` held over the full step; null, the disc.
+  static OutlinedBorder? _plate(MinimalThemeData t, RawStyleOf so) =>
+      so.shape ??
+      so.radiusOutline(t) ??
+      (so.corners == null
+          ? null
+          : minimalCornersOutline(t, so.corners, RawCorner.full));
+
+  Widget _initials(MinimalThemeData t, RawStyleOf so, Size box) {
     final colors = colorsOf(name, t);
     final fill = so.fill ?? colors.fill;
     final ink = so.foreground ?? colors.ink;
     // A faint ring in the face's own ink, so a quiet fill still reads as a
     // disc on the page ground.
     final ring = so.rim(colors.ink.withValues(alpha: 0.18), t.hairline);
-    final plate = so.shape;
+    final plate = _plate(t, so);
     return Container(
-      width: size,
-      height: size,
+      width: box.width,
+      height: box.height,
       alignment: Alignment.center,
       decoration: plate == null
           ? BoxDecoration(
@@ -191,7 +209,7 @@ class MinimalAvatar extends StatelessWidget {
         textScaler: TextScaler.noScaling,
         style: so.text(
           t.caption.semibold.copyWith(
-            fontSize: initialsSizeOf(size),
+            fontSize: initialsSizeOf(box.shortestSide),
             height: 1,
           ),
           ink,
@@ -237,15 +255,27 @@ class MinimalAvatarGroup extends StatelessWidget {
   const MinimalAvatarGroup(
     this.names, {
     super.key,
-    this.size = 24,
+    this.size,
     this.max = 4,
+    this.style,
   });
 
   /// Whose they are, in order.
   final List<String> names;
 
-  /// Each circle's outer size, its ring included.
-  final double size;
+  /// Each circle's outer size, its ring included; null takes the style's
+  /// size, else 24.
+  final double? size;
+
+  /// The stack's style, over `components.avatarGroup`: `side` the ring round
+  /// each face (its colour, the ground's unless given, and its width), or
+  /// `edge` its colour alone; `fill` the overflow disc, `foreground` and
+  /// `textStyle` its figure; `shape`, `borderRadius` and `corners` the
+  /// ring's and the disc's outline (each face's own is `components.avatar`'s);
+  /// and `minimumSize`, `maximumSize` and `fixedSize` a circle's size. The
+  /// ring is `side`, not room: `padding`, `iconColor`, `iconSize`,
+  /// `shadows` and `depth` do not apply.
+  final MinimalStyle? style;
 
   /// How many faces show before the rest fold into `+N`.
   final int max;
@@ -261,23 +291,33 @@ class MinimalAvatarGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final ground = MinimalCard.groundOf(context) ?? t.background;
+    final so = RawStyleOf([style, t.components.avatarGroup], const {});
+    final ground =
+        so.side?.color ??
+        so.edge ??
+        MinimalCard.groundOf(context) ??
+        t.background;
+    final ring = so.side?.width ?? _ring;
+    final size = this.size ?? so.faceSize(const Size.square(24)).shortestSide;
+    final OutlinedBorder? disc = so.shaped
+        ? so.outline(t, RawCorner.full)
+        : null;
     final shown = names.take(max).toList();
     final overflow = names.length - shown.length;
     // A small stack's initials stop at their legible floor while the disc
     // shrinks, so the overlap also stops where the next face's ring would
     // reach the covered face's initials (two capitals, about 1.5 em wide,
     // centred on the disc).
-    final initials = MinimalAvatar.initialsSizeOf(size - _ring * 2);
+    final initials = MinimalAvatar.initialsSizeOf(size - ring * 2);
     final step = math.max(
       size * (1 - _overlapRatio),
-      size / 2 + initials * 0.75 + _ring,
+      size / 2 + initials * 0.75 + ring,
     );
     final count = shown.length + (overflow > 0 ? 1 : 0);
     final spoken = MinimalLocalizations.of(context)
         .namesAndMore(shown, overflow);
     // A face's rim in the ground: the ring round it is the only cut.
-    final rim = BorderSide(color: ground, width: t.hairline);
+    final rim = minimalLineSide(ground, t.hairline);
     final face = MinimalStyle(side: WidgetStatePropertyAll(rim));
     return Semantics(
       image: true,
@@ -296,7 +336,9 @@ class MinimalAvatarGroup extends StatelessWidget {
                   start: i * step,
                   child: _ringed(
                     ground,
-                    MinimalAvatar(name, size: size - _ring * 2, style: face),
+                    ring,
+                    disc,
+                    MinimalAvatar(name, size: size - ring * 2, style: face),
                   ),
                 ),
               if (overflow > 0)
@@ -304,20 +346,28 @@ class MinimalAvatarGroup extends StatelessWidget {
                   start: shown.length * step,
                   child: _ringed(
                     ground,
+                    ring,
+                    disc,
                     Container(
-                      width: size - _ring * 2,
-                      height: size - _ring * 2,
+                      width: size - ring * 2,
+                      height: size - ring * 2,
                       alignment: Alignment.center,
                       // The muted disc in the border's hairline, as a
                       // neutral count is: the bare muted fill all but
                       // vanished on the ground.
-                      decoration: BoxDecoration(
-                        color: t.muted,
-                        shape: BoxShape.circle,
-                        border: Border.fromBorderSide(
-                          BorderSide(color: t.border, width: t.hairline),
-                        ),
-                      ),
+                      decoration: disc != null
+                          ? minimalFrame(
+                              disc,
+                              fill: so.fill ?? t.muted,
+                              side: minimalLineSide(t.border, t.hairline),
+                            )
+                          : BoxDecoration(
+                              color: so.fill ?? t.muted,
+                              shape: BoxShape.circle,
+                              border: Border.fromBorderSide(
+                                minimalLineSide(t.border, t.hairline),
+                              ),
+                            ),
                       // In the ink, as a face's initials are: the quiet
                       // ink on the pale disc only just clears AA and, this
                       // small, all but disappears.
@@ -325,9 +375,13 @@ class MinimalAvatarGroup extends StatelessWidget {
                         '+$overflow',
                         maxLines: 1,
                         textScaler: TextScaler.noScaling,
-                        style: t.mono.medium
-                            .c(t.foreground)
-                            .copyWith(fontSize: size * 0.36, height: 1),
+                        style: so.text(
+                          t.mono.medium.copyWith(
+                            fontSize: size * 0.36,
+                            height: 1,
+                          ),
+                          so.foreground ?? t.foreground,
+                        ),
                       ),
                     ),
                   ),
@@ -339,9 +393,16 @@ class MinimalAvatarGroup extends StatelessWidget {
     );
   }
 
-  Widget _ringed(Color ground, Widget child) => Container(
-    padding: const EdgeInsets.all(_ring),
-    decoration: BoxDecoration(color: ground, shape: BoxShape.circle),
+  Widget _ringed(
+    Color ground,
+    double ring,
+    OutlinedBorder? disc,
+    Widget child,
+  ) => Container(
+    padding: EdgeInsets.all(ring),
+    decoration: disc == null
+        ? BoxDecoration(color: ground, shape: BoxShape.circle)
+        : minimalFrame(disc, fill: ground),
     child: child,
   );
 
@@ -350,7 +411,10 @@ class MinimalAvatarGroup extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IterableProperty<String>('names', names))
-      ..add(DoubleProperty('size', size, defaultValue: 24))
-      ..add(IntProperty('max', max, defaultValue: 4));
+      ..add(DoubleProperty('size', size, defaultValue: null))
+      ..add(IntProperty('max', max, defaultValue: 4))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }

@@ -6,17 +6,17 @@ import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 
 import 'component_themes.dart';
 import 'acts.dart';
 import 'controls.dart';
 import 'entries.dart';
+
 import 'glyphs.dart';
-import 'internal/caps.dart';
-import 'internal/face.dart' show retroDesktopFaceRim;
-import 'internal/parts.dart' show retroDesktopHeldGround, retroDesktopSunkenBox;
-import 'layout.dart' show RetroDesktopReach;
+import 'parts/caps.dart';
+import 'parts/face.dart' show retroDesktopFaceRim;
+import 'parts/common.dart' show retroDesktopHeldGround, retroDesktopSunkenBox;
+import 'parts/layout.dart' show RetroDesktopReach;
 import 'localizations.dart';
 import 'press.dart';
 import 'raised.dart';
@@ -61,6 +61,13 @@ class RetroDesktopDatePicker extends StatefulWidget {
   final ValueChanged<DateTime>? onChanged;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// `maximumSize`, `fixedSize` and `padding` don't apply: each day keeps a whole reach, so a month is as big as
+  /// its days, and the month's box pads itself to keep its days on the column's edges. `minimumSize` raises a day's
+  /// height.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize` and `textStyle`.
   final RetroDesktopStyle? style;
 
   /// Whether the chosen day (or the month's first day it may take) takes the
@@ -356,9 +363,7 @@ class _DatePickerState extends State<RetroDesktopDatePicker> {
             children: [
               RetroDesktopIconButton(
                 // The arrows point the way the months run: the other way right to left.
-                Directionality.of(context) == TextDirection.rtl
-                    ? RetroDesktopGlyphs.chevronRight
-                    : RetroDesktopGlyphs.chevronLeft,
+                const RetroDesktopGlyph(RawGlyph.chevronStart),
                 semanticLabel: RawWidgetsLocalizations.of(context)
                     .previousMonthTooltip,
                 onPressed: widget.onChanged != null && canBack
@@ -383,9 +388,7 @@ class _DatePickerState extends State<RetroDesktopDatePicker> {
                 ),
               ),
               RetroDesktopIconButton(
-                Directionality.of(context) == TextDirection.rtl
-                    ? RetroDesktopGlyphs.chevronLeft
-                    : RetroDesktopGlyphs.chevronRight,
+                const RetroDesktopGlyph(RawGlyph.chevronEnd),
                 semanticLabel: RawWidgetsLocalizations.of(context)
                     .nextMonthTooltip,
                 onPressed: widget.onChanged != null && canNext
@@ -523,26 +526,33 @@ class _DatePickerState extends State<RetroDesktopDatePicker> {
                                             (chosen
                                                 ? t.colors.onHighlight
                                                 : t.colors.text);
-                                        final shape =
-                                            (slot((s) => s.shape) ??
-                                                    t.shapes.small)
-                                                .copyWith(
-                                                  side:
-                                                      slot((s) => s.side) ??
-                                                      (isToday && !chosen
-                                                          ? BorderSide(
-                                                              color:
-                                                                  slot(
-                                                                    (s) =>
-                                                                        s.edge,
-                                                                  ) ??
-                                                                  t.colors.text,
-                                                              width: t
-                                                                  .strokes
-                                                                  .regular,
-                                                            )
-                                                          : BorderSide.none),
-                                                );
+                                        final shape = t.shapes
+                                            .styled(
+                                              slot((s) => s.shape),
+                                              t.shapes.small,
+                                              radius: slot(
+                                                (s) => s.borderRadius,
+                                              ),
+                                              corners: slot((s) => s.corners),
+                                              textDirection: Directionality.of(
+                                                context,
+                                              ),
+                                            )
+                                            .copyWith(
+                                              side:
+                                                  slot((s) => s.side) ??
+                                                  (isToday && !chosen
+                                                      ? BorderSide(
+                                                          color:
+                                                              slot(
+                                                                (s) => s.edge,
+                                                              ) ??
+                                                              t.colors.text,
+                                                          width:
+                                                              t.strokes.regular,
+                                                        )
+                                                      : BorderSide.none),
+                                            );
                                         // The face draws its own focus ring,
                                         // inside its slot, as a calendar day's.
                                         return SizedBox(
@@ -573,8 +583,8 @@ class _DatePickerState extends State<RetroDesktopDatePicker> {
                                                       color: fill,
                                                       shape: shape,
                                                     ),
-                                                    // A number shrinks to its slot rather than run into the next day's (a
-                                                    // phone column at twice the text size).
+                                                    // A number shrinks to its slot rather than run into the next day's
+                                                    // (a phone column at twice the text size).
                                                     child: Padding(
                                                       padding:
                                                           const EdgeInsets.symmetric(
@@ -584,10 +594,6 @@ class _DatePickerState extends State<RetroDesktopDatePicker> {
                                                         child: FittedBox(
                                                           fit: BoxFit.scaleDown,
                                                           child: RetroDesktopCaps(
-                                                            style: slot(
-                                                              (s) =>
-                                                                  s.textStyle,
-                                                            ),
                                                             Text(
                                                               // The app's digits, as ui_core's calendar writes a day
                                                               // (RawCalendarDayDetails.label): Arabic-Indic in Arabic.
@@ -695,7 +701,7 @@ Future<DateTime?> showRetroDesktopDatePicker(
       final month = 7 * measures.slot + measures.frame;
       return StatefulBuilder(
         builder: (context, change) => RetroDesktopDialog(
-          title: title ?? words.chooseDate,
+          title: Text(title ?? words.chooseDate),
           constraints: BoxConstraints(
             maxWidth: month + 2 * RetroDesktopSpacing.s16,
           ),
@@ -717,11 +723,11 @@ Future<DateTime?> showRetroDesktopDatePicker(
           ],
           actions: [
             RetroDesktopButton(
-              RawWidgetsLocalizations.of(context).cancelButtonLabel,
+              Text(RawWidgetsLocalizations.of(context).cancelButtonLabel),
               onPressed: () => Navigator.pop(context),
             ),
             RetroDesktopButton(
-              words.choose,
+              Text(words.choose),
               isDefaultAction: true,
               onPressed: () => Navigator.pop(context, selected),
             ),
@@ -750,17 +756,15 @@ class RetroDesktopTime {
   RetroDesktopTime copyWith({int? hour, int? minute}) =>
       RetroDesktopTime(hour ?? this.hour, minute ?? this.minute);
 
-  /// Formats a value for display and accessibility.
-  String format({
-    bool use24Hour = true,
-    String am = 'AM',
-    String pm = 'PM',
-    String locale = 'en',
-  }) {
-    final digits = NumberFormat('00', locale);
-    final shownHour = use24Hour ? hour : (hour % 12 == 0 ? 12 : hour % 12);
-    return '${digits.format(shownHour)}:${digits.format(minute)}${use24Hour ? '' : ' ${hour < 12 ? am : pm}'}';
-  }
+  /// This time as the reader's language writes it, through ui_core's
+  /// `RawWidgetsLocalizations.formatTimeOfDay`: on a 24-hour clock with
+  /// [use24Hour] ("00:05"), else on the language's own clock ("12:05 AM" in
+  /// English, "00:05" in German).
+  String format(BuildContext context, {bool use24Hour = true}) =>
+      RawWidgetsLocalizations.of(context).formatTimeOfDay(
+        RawTimeOfDay(hour: hour, minute: minute),
+        alwaysUse24HourFormat: use24Hour,
+      );
 
   @override
   bool operator ==(Object other) =>
@@ -768,7 +772,8 @@ class RetroDesktopTime {
   @override
   int get hashCode => Object.hash(hour, minute);
   @override
-  String toString() => format();
+  String toString() =>
+      '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
 }
 
 /// A value-controlled time picker with keyboard menus for the hour and minute.
@@ -796,6 +801,12 @@ class RetroDesktopTimePicker extends StatelessWidget {
   final bool? use24Hour;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -927,7 +938,7 @@ Future<RetroDesktopTime?> showRetroDesktopTimePicker(
     context,
     builder: (context) => StatefulBuilder(
       builder: (context, change) => RetroDesktopDialog(
-        title: title ?? words.chooseTime,
+        title: Text(title ?? words.chooseTime),
         content: [
           RetroDesktopTimePicker(
             value: selected,
@@ -937,11 +948,11 @@ Future<RetroDesktopTime?> showRetroDesktopTimePicker(
         ],
         actions: [
           RetroDesktopButton(
-            RawWidgetsLocalizations.of(context).cancelButtonLabel,
+            Text(RawWidgetsLocalizations.of(context).cancelButtonLabel),
             onPressed: () => Navigator.pop(context),
           ),
           RetroDesktopButton(
-            words.choose,
+            Text(words.choose),
             isDefaultAction: true,
             onPressed: () => Navigator.pop(context, selected),
           ),

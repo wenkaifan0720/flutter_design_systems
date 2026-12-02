@@ -2,7 +2,7 @@
 /// and the sample bank's owner, tabs and figures they show.
 ///
 /// Every demo renders inside the environment a Ledger page gets live: a
-/// MaterialApp under [LedgerHost], themed by the preset the lab applied
+/// [LedgerApp], themed by the preset the lab applied
 /// (theme.dart's [kitPreset]), with the appearance pinned explicitly because
 /// the preview host ignores the shell's simulated platform brightness, and
 /// the owner's account ([kitMaren]) above the navigator as an app mounts it.
@@ -14,7 +14,6 @@
 /// packages Ledger depends on.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:ledger_ui/ledger_host.dart';
@@ -45,7 +44,7 @@ Widget kitScreen({
   return _kitApp(
     brightness: brightness,
     home: LedgerScreen(
-      topBar: LedgerTopBar(title: title),
+      topBar: LedgerTopBar(title: Text(title)),
       footer: footer,
       body:
           body ??
@@ -54,7 +53,7 @@ Widget kitScreen({
             children: [
               for (final section in sections) ...[
                 section,
-                const LedgerGap(LedgerSpacing.s32),
+                const SizedBox.square(dimension: LedgerSpacing.s32),
               ],
             ],
           ),
@@ -78,21 +77,26 @@ LedgerThemeData _atKitDensity(LedgerThemeData t) {
       : t.copyWith(density: density);
 }
 
-/// The preset's light and dark themes, for demos that mount their own host
-/// (a [LedgerPreview]).
-LedgerThemeData kitTheme(Brightness brightness) =>
-    _atKitDensity(LedgerThemeData.preset(kitPreset, brightness));
-
-/// The example's own Material theme. Flutter's `MaterialPageRoute` reads the
-/// app's `ThemeData`, not the host's, so it carries Ledger's page motion:
-/// a pushed page is laid down in Ledger's motion, never flown in by the
-/// platform's slide or zoom (the README's line). Built each time, so it is
-/// the platform's of the moment (a theme keeps the platform it was made on).
-ThemeData get kitAppTheme => ThemeData(
-  pageTransitionsTheme: const PageTransitionsTheme(
-    builders: ledgerPageTransitions,
-  ),
+/// The gallery's light and dark themes, for every demo and for demos that
+/// mount their own host (a [LedgerPreview]).
+LedgerThemeData kitTheme(Brightness brightness) => _atKitDensity(
+  brightness == Brightness.dark
+      ? LedgerThemeData.dark()
+      : LedgerThemeData.light(),
 );
+
+/// [kitTheme] at the density of the page it stands on, for a host a demo
+/// mounts inside the gallery (a [LedgerPreview], a nested host, the shell's
+/// routed app): it keeps the gallery's density, as every other part on the
+/// page does, where [kitTheme] alone takes the platform's (compact under a
+/// pointer, so a phone's preview on a desktop drew a pointer's buttons).
+LedgerThemeData kitThemeHere(BuildContext context, Brightness brightness) {
+  final t = kitTheme(brightness);
+  final density = LedgerTheme.maybeOf(context)?.density;
+  return density == null || density == t.density
+      ? t
+      : t.copyWith(density: density);
+}
 
 Widget _kitApp({required Brightness brightness, required Widget home}) =>
     Builder(
@@ -106,21 +110,19 @@ Widget _kitApp({required Brightness brightness, required Widget home}) =>
           // keeps what it painted before it (a route's barrier hides that).
           : Semantics(
               container: true,
-              child: MaterialApp(
+              child: LedgerApp(
+                currency: 'USD',
                 debugShowCheckedModeBanner: false,
                 title: 'Wren',
-                theme: kitAppTheme,
+                theme: kitTheme(Brightness.light),
+                darkTheme: kitTheme(Brightness.dark),
+                brightness: brightness,
                 // ui_core's words in the 30 languages it speaks.
                 localizationsDelegates: galleryDelegates,
                 supportedLocales: RawWidgetsLocalizations.supportedLocales,
-                builder: (context, child) => LedgerHost(
-                  theme: kitTheme(Brightness.light),
-                  darkTheme: kitTheme(Brightness.dark),
-                  brightness: brightness,
-                  child: LedgerAccountScope(
-                    account: kitMaren,
-                    child: child ?? const SizedBox.shrink(),
-                  ),
+                builder: (context, child) => LedgerAccountScope(
+                  account: kitMaren,
+                  child: child ?? const SizedBox.shrink(),
                 ),
                 home: home,
               ),
@@ -144,7 +146,7 @@ Widget kitSection(String label, {required List<Widget> children}) => Builder(
             child: Text(label.toUpperCase(), style: t.label),
           ),
         ),
-        const LedgerGap(LedgerSpacing.s16),
+        const SizedBox.square(dimension: LedgerSpacing.s16),
         // Keyed by its label, so a test can find the section's parts.
         KeyedSubtree(
           key: ValueKey<String>('kit-section:$label'),
@@ -154,7 +156,7 @@ Widget kitSection(String label, {required List<Widget> children}) => Builder(
             children: children,
           ),
         ),
-        const LedgerGap(LedgerSpacing.s16),
+        const SizedBox.square(dimension: LedgerSpacing.s16),
       ],
     );
   },
@@ -173,15 +175,16 @@ Widget kitRow(List<Widget> children) => Wrap(
 Widget kitRouterApp({
   required Brightness brightness,
   required RouterConfig<Object> router,
-}) => MaterialApp.router(
-  debugShowCheckedModeBanner: false,
-  title: 'Wren',
-  routerConfig: router,
-  builder: (context, child) => LedgerHost(
-    theme: kitTheme(Brightness.light),
-    darkTheme: kitTheme(Brightness.dark),
+}) => Builder(
+  builder: (context) => LedgerApp.router(
+    currency: 'USD',
+    debugShowCheckedModeBanner: false,
+    title: 'Wren',
+    theme: kitThemeHere(context, Brightness.light),
+    darkTheme: kitThemeHere(context, Brightness.dark),
     brightness: brightness,
-    child: LedgerAccountScope(
+    routerConfig: router,
+    builder: (context, child) => LedgerAccountScope(
       account: kitMaren,
       child: child ?? const SizedBox.shrink(),
     ),
@@ -190,18 +193,22 @@ Widget kitRouterApp({
 
 /// [child] as a route of [register] draws it (a pushed page's bar, a sheet
 /// page's head), for a still that stands on no route of its own.
-Widget kitInRegister(RoutePresentation register, Widget child) =>
-    RoutePresentationScope(presentation: register, child: child);
+Widget kitInRegister(RawRoutePresentation register, Widget child) =>
+    RawRoutePresentationScope(presentation: register, child: child);
 
 /// Wren's five root tabs (the source's NAV), Move in the middle drawn as
 /// the green disc; the sidebar's green act says its act, Move money, as the
 /// source's does.
 const List<LedgerNavItem> wrenTabs = [
-  LedgerNavItem(LucideIcons.house, 'Home'),
-  LedgerNavItem(LucideIcons.chartPie, 'Spending'),
-  LedgerNavItem.act(LucideIcons.arrowRightLeft, 'Move', actLabel: 'Move money'),
-  LedgerNavItem(LucideIcons.target, 'Goals'),
-  LedgerNavItem(LucideIcons.creditCard, 'Cards'),
+  LedgerNavItem(Icon(LucideIcons.house), 'Home'),
+  LedgerNavItem(Icon(LucideIcons.chartPie), 'Spending'),
+  LedgerNavItem.act(
+    Icon(LucideIcons.arrowRightLeft),
+    'Move',
+    actLabel: 'Move money',
+  ),
+  LedgerNavItem(Icon(LucideIcons.target), 'Goals'),
+  LedgerNavItem(Icon(LucideIcons.creditCard), 'Cards'),
 ];
 
 /// The owner, as the sample bank's chrome draws her (the sample data's person; one
@@ -358,21 +365,19 @@ Widget kitSpecimenStage({
   // A semantics container of its own, so a page the specimen stands on keeps
   // what it painted before it (a route's barrier hides that).
   container: true,
-  child: MaterialApp(
+  child: LedgerApp(
+    currency: 'USD',
     debugShowCheckedModeBanner: false,
     title: 'Wren',
-    theme: kitAppTheme,
+    theme: kitTheme(Brightness.light),
+    darkTheme: kitTheme(Brightness.dark),
+    brightness: brightness,
     // ui_core's words in the 30 languages it speaks.
     localizationsDelegates: galleryDelegates,
     supportedLocales: RawWidgetsLocalizations.supportedLocales,
-    builder: (context, home) => LedgerHost(
-      theme: _atKitDensity(LedgerThemeData.preset(style, Brightness.light)),
-      darkTheme: _atKitDensity(LedgerThemeData.preset(style, Brightness.dark)),
-      brightness: brightness,
-      child: LedgerAccountScope(
-        account: kitMaren,
-        child: home ?? const SizedBox.shrink(),
-      ),
+    builder: (context, home) => LedgerAccountScope(
+      account: kitMaren,
+      child: home ?? const SizedBox.shrink(),
     ),
     home: _KitStage(frame: frame, child: child),
   ),

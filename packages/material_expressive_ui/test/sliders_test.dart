@@ -5,15 +5,13 @@ library;
 import 'dart:ui' show SemanticsAction;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/slider_tokens.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/small_icon_button_tokens.g.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -229,7 +227,7 @@ void main() {
             ExpressiveSlider(
               value: value,
               size: ExpressiveSliderSize.medium,
-              icon: ExpressiveSymbols.volumeUp,
+              icon: const Icon(ExpressiveSymbols.volumeUp),
               onChanged: (_) {},
             ),
           ),

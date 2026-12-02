@@ -4,7 +4,6 @@
 /// them.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';
@@ -49,32 +48,41 @@ class _BannersState extends State<_Banners> {
     final banners = <Widget>[
       if (!_dismissed.contains(0))
         ExpressiveBanner(
-          icon: ExpressiveSymbols.wifiOff,
-          title: w.offlineTitle,
-          message: w.offlineText,
+          icon: Icon(ExpressiveSymbols.wifiOff),
+          title: Text(w.offlineTitle),
+          message: Text(w.offlineText),
           actions: <ExpressiveBannerAction>[
-            ExpressiveBannerAction(w.dismiss, onPressed: () => _dismiss(0)),
-            ExpressiveBannerAction(w.retry, onPressed: () {}),
+            ExpressiveBannerAction(
+              Text(w.dismiss),
+              onPressed: () => _dismiss(0),
+            ),
+            ExpressiveBannerAction(Text(w.retry), onPressed: () {}),
           ],
         ),
       if (!_dismissed.contains(1))
         ExpressiveBanner(
-          icon: ExpressiveSymbols.email,
-          message: w.confirmEmail,
+          icon: Icon(ExpressiveSymbols.email),
+          message: Text(w.confirmEmail),
           tone: ExpressiveTone.primary,
           actions: <ExpressiveBannerAction>[
-            ExpressiveBannerAction(w.later, onPressed: () => _dismiss(1)),
-            ExpressiveBannerAction(w.sendLink, onPressed: () => _dismiss(1)),
+            ExpressiveBannerAction(Text(w.later), onPressed: () => _dismiss(1)),
+            ExpressiveBannerAction(
+              Text(w.sendLink),
+              onPressed: () => _dismiss(1),
+            ),
           ],
         ),
       if (!_dismissed.contains(2))
         ExpressiveBanner(
-          icon: ExpressiveSymbols.error,
-          title: w.paymentDeclined,
-          message: w.paymentText,
+          icon: Icon(ExpressiveSymbols.error),
+          title: Text(w.paymentDeclined),
+          message: Text(w.paymentText),
           tone: ExpressiveTone.error,
           actions: <ExpressiveBannerAction>[
-            ExpressiveBannerAction(w.updateCard, onPressed: () => _dismiss(2)),
+            ExpressiveBannerAction(
+              Text(w.updateCard),
+              onPressed: () => _dismiss(2),
+            ),
           ],
         ),
     ];
@@ -86,7 +94,7 @@ class _BannersState extends State<_Banners> {
           Wrap(
             children: <Widget>[
               ExpressiveTextButton(
-                w.showAllBanners,
+                child: Text(w.showAllBanners),
                 onPressed: () => setState(_dismissed.clear),
               ),
             ],
@@ -185,7 +193,7 @@ class _SkeletonsState extends State<_Skeletons> {
         Wrap(
           children: <Widget>[
             ExpressiveFilledButton.tonal(
-              _loaded ? w.loadAgain : w.finishLoading,
+              child: Text(_loaded ? w.loadAgain : w.finishLoading),
               onPressed: () => setState(() => _loaded = !_loaded),
             ),
           ],
@@ -205,10 +213,10 @@ class _Empty extends StatelessWidget {
       w.emptyState,
       children: <Widget>[
         ExpressiveEmptyState(
-          icon: ExpressiveSymbols.inbox,
-          title: w.noSavedWalks,
-          body: w.noSavedWalksText,
-          actionLabel: w.openMap,
+          icon: Icon(ExpressiveSymbols.inbox),
+          title: Text(w.noSavedWalks),
+          body: Text(w.noSavedWalksText),
+          actionLabel: Text(w.openMap),
           onAction: () {},
         ),
       ],
@@ -226,8 +234,8 @@ class _Error extends StatelessWidget {
       w.errorState,
       children: <Widget>[
         ExpressiveErrorState(
-          title: w.walksFailed,
-          message: w.checkConnection,
+          title: Text(w.walksFailed),
+          message: Text(w.checkConnection),
           onRetry: () {},
         ),
       ],
@@ -250,9 +258,9 @@ class _Balanced extends StatelessWidget {
           w.longerEmptyCaption,
           children: <Widget>[
             ExpressiveEmptyState(
-              icon: ExpressiveSymbols.hiking,
-              title: w.noWalksThisWeek,
-              body: w.noWalksThisWeekText,
+              icon: Icon(ExpressiveSymbols.hiking),
+              title: Text(w.noWalksThisWeek),
+              body: Text(w.noWalksThisWeekText),
             ),
           ],
         ),
@@ -261,8 +269,8 @@ class _Balanced extends StatelessWidget {
           w.plainErrorCaption,
           children: <Widget>[
             ExpressiveErrorState(
-              title: w.mapFailed,
-              message: w.mapFailedText,
+              title: Text(w.mapFailed),
+              message: Text(w.mapFailedText),
               icon: null,
               onRetry: _noop,
             ),
@@ -277,12 +285,12 @@ void _noop() {}
 
 /// An offline banner with its two actions.
 Widget kitSpecimenBannerOffline() => ExpressiveBanner(
-  icon: ExpressiveSymbols.wifi,
-  title: 'You are offline',
-  message: 'Edits are saved on this phone and sync when you reconnect.',
+  icon: Icon(ExpressiveSymbols.wifi),
+  title: Text('You are offline'),
+  message: Text('Edits are saved on this phone and sync when you reconnect.'),
   actions: <ExpressiveBannerAction>[
-    ExpressiveBannerAction('Dismiss', onPressed: () {}),
-    ExpressiveBannerAction('Retry', onPressed: () {}),
+    ExpressiveBannerAction(Text('Dismiss'), onPressed: () {}),
+    ExpressiveBannerAction(Text('Retry'), onPressed: () {}),
   ],
 );
 
@@ -297,21 +305,21 @@ Widget kitSpecimenSkeletonRow() => const Row(
 
 /// The page's loading state with what is loading.
 Widget kitSpecimenLoadingStateTrips() =>
-    const ExpressiveLoadingState(message: 'Loading your trips');
+    const ExpressiveLoadingState(message: Text('Loading your trips'));
 
 /// The page's error state with its retry.
 Widget kitSpecimenErrorStateRetry() => ExpressiveErrorState(
-  title: 'Could not load your trips',
-  message: 'Check your connection and try again.',
+  title: Text('Could not load your trips'),
+  message: Text('Check your connection and try again.'),
   onRetry: () {},
 );
 
 /// The page's empty state with its call to action.
 Widget kitSpecimenEmptyStateTrips() => ExpressiveEmptyState(
-  icon: ExpressiveSymbols.flight,
-  title: 'No trips yet',
-  body: 'Plan your first one and it shows up here.',
-  actionLabel: 'Plan a trip',
+  icon: Icon(ExpressiveSymbols.flight),
+  title: Text('No trips yet'),
+  body: Text('Plan your first one and it shows up here.'),
+  actionLabel: Text('Plan a trip'),
   onAction: () {},
 );
 
@@ -325,9 +333,9 @@ class _Success extends StatelessWidget {
       w.successState,
       children: <Widget>[
         ExpressiveSuccessState(
-          title: w.tableBooked,
-          message: w.tableBookedText,
-          actionLabel: w.done,
+          title: Text(w.tableBooked),
+          message: Text(w.tableBookedText),
+          actionLabel: Text(w.done),
           onAction: () {},
         ),
       ],
@@ -337,9 +345,9 @@ class _Success extends StatelessWidget {
 
 /// The success state a booking ends on, with its next step.
 Widget kitSpecimenSuccessState() => ExpressiveSuccessState(
-  title: 'Table booked',
-  message: 'We sent the details to your inbox.',
-  actionLabel: 'Done',
+  title: Text('Table booked'),
+  message: Text('We sent the details to your inbox.'),
+  actionLabel: Text('Done'),
   onAction: () {},
 );
 
@@ -369,17 +377,17 @@ class _StatusState extends State<_Status> {
           constraints: const BoxConstraints(minHeight: 320),
           child: switch (_status) {
             ExpressiveStatus.loading => ExpressiveStatusView.loading(
-              message: w.loadingWalks,
+              message: Text(w.loadingWalks),
             ),
             ExpressiveStatus.error => ExpressiveStatusView.error(
-              title: w.walksFailed,
-              message: w.checkConnection,
+              title: Text(w.walksFailed),
+              message: Text(w.checkConnection),
               onRetry: () => _to(ExpressiveStatus.loading),
             ),
             ExpressiveStatus.success => ExpressiveStatusView.success(
-              title: w.walksUpToDate,
-              message: w.walksSaved,
-              actionLabel: w.startOver,
+              title: Text(w.walksUpToDate),
+              message: Text(w.walksSaved),
+              actionLabel: Text(w.startOver),
               onAction: () => _to(ExpressiveStatus.error),
             ),
           },
@@ -396,7 +404,7 @@ class _StatusState extends State<_Status> {
 
 /// A status view in its error state, its retry offered.
 Widget kitSpecimenStatusViewError() => ExpressiveStatusView.error(
-  title: 'Could not load your trips',
-  message: 'Check your connection and try again.',
+  title: Text('Could not load your trips'),
+  message: Text('Check your connection and try again.'),
   onRetry: () {},
 );

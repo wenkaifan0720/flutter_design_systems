@@ -5,7 +5,6 @@
 /// rows scroll, and the empty table.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -120,7 +119,6 @@ Widget kitTableDemo(Brightness brightness) => kitScreen(
         // The days and times in the reader's own words and digits.
         child: Builder(
           builder: (context) {
-            final words = MinimalLocalizations.of(context);
             return SizedBox(
               height: 210,
               child: MinimalTable(
@@ -135,15 +133,15 @@ Widget kitTableDemo(Brightness brightness) => kitScreen(
                       MinimalTableRow([
                         MinimalCell(
                           MinimalFormat.dayMonth(
+                            context,
                             DateTime(2026, 8, day),
-                            words: words,
                           ),
                         ),
                         MinimalCell(h.$1),
                         MinimalCell(
                           MinimalFormat.clock(
+                            context,
                             DateTime(2026, 8, day, 6 + i % 3, i * 7 % 60),
-                            words: words,
                           ),
                         ),
                       ]),
@@ -162,12 +160,14 @@ Widget kitTableDemo(Brightness brightness) => kitScreen(
             MinimalColumn('Qty', width: 38, numeric: true),
           ],
           rows: [],
-          emptyLabel: 'No orders yet today',
+          emptyLabel: Text('No orders yet today'),
         ),
       ),
       const SliverSafeArea(
         top: false,
-        sliver: SliverToBoxAdapter(child: MinimalGap(MinimalSpacing.s16)),
+        sliver: SliverToBoxAdapter(
+          child: SizedBox.square(dimension: MinimalSpacing.s16),
+        ),
       ),
     ],
   ),
@@ -220,7 +220,7 @@ class _Flag extends StatelessWidget {
           size: MinimalIconSize.i14,
           color: t.destructive,
         ),
-        const MinimalGap(MinimalSpacing.s4),
+        const SizedBox.square(dimension: MinimalSpacing.s4),
         Flexible(
           child: Text(
             'Urgent',

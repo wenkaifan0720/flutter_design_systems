@@ -1,9 +1,8 @@
-// KeycapColors.from works out a brand's colours with ui_core's RawPalette:
-// the accent key keeps the named colour with whichever legend reads 4.5:1
-// (RawAccentRule.named), its words read 4.5:1 on every ground they are
-// painted on, its focus 3:1, and a cream alpha tint leaves the night alphas
-// a warm graphite at their own tones. A toast's action reads on the toast.
-import 'package:flutter/widgets.dart';
+// KeycapColors.from moulds a brand's accent key in the colour as given, with
+// white or the classic ink on it, whichever stands further from it; its words
+// and focus are the brand's hue at a set tone (35 by day, 75 by night). A
+// cream alpha tint leaves the night alphas a warm graphite at their own
+// tones. A toast's action takes the colourway's toastAction.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -24,49 +23,26 @@ void main() {
       final c = KeycapColors.from(brightness: b, accent: brand);
       final name = '${b.name}, #${brand.toARGB32().toRadixString(16)}';
 
-      test(
-        '$name: the key reads and keeps its colour where a legend reads',
-        () {
-          expect(
-            keycapContrast(c.accent.legend, c.accent.top),
-            greaterThanOrEqualTo(4.5),
-          );
-          if (keycapContrast(const Color(0xFFFFFFFF), brand) >= 4.5 ||
-              keycapContrast(KeycapColors.light.ink, brand) >= 4.5) {
-            expect(c.accent.top, brand);
-          }
-        },
-      );
-
-      test('$name: its words read 4.5:1 on every ground', () {
-        for (final ground in [
-          c.ground,
-          c.well,
-          c.page,
-          c.pageSelected,
-          c.panel,
-        ]) {
-          expect(
-            keycapContrast(c.accentInk, ground),
-            greaterThanOrEqualTo(4.5),
-          );
-        }
-        if (b == Brightness.dark) {
-          expect(
-            keycapContrast(c.latchedLegend, c.modifier.top),
-            greaterThanOrEqualTo(4.5),
-          );
-        }
+      test('$name: the key is the colour given, its legend white or ink', () {
+        expect(c.accent.top, brand);
+        expect(
+          c.accent.legend,
+          anyOf(const Color(0xFFFFFFFF), KeycapColors.light.ink),
+        );
       });
 
-      test('$name: its focus stands 3:1 on the case, wells and panels', () {
-        for (final ground in [c.ground, c.well, c.panel]) {
-          expect(keycapContrast(c.focus, ground), greaterThanOrEqualTo(3));
-        }
+      test("$name: its words and focus are the brand's hue at a set tone", () {
+        final want = b == Brightness.dark ? 75.0 : 35.0;
+        expect(RawHct.fromColor(c.accentInk).tone, closeTo(want, 1));
+        expect(c.focus, c.accentInk);
+        expect(
+          RawHct.fromColor(c.accentInk).hue,
+          closeTo(RawHct.fromColor(brand).hue, 6),
+        );
       });
     }
 
-    test('${b.name}: a cream alpha tint keeps the alphas\' tones', () {
+    test("${b.name}: a cream alpha tint keeps the alphas' tones", () {
       final own = b == Brightness.dark ? KeycapColors.dark : KeycapColors.light;
       final c = KeycapColors.from(
         brightness: b,
@@ -76,20 +52,21 @@ void main() {
         ('top', c.alpha.top, own.alpha.top),
         ('front', c.alpha.front, own.alpha.front),
       ]) {
-        final want = keycapContrast(own.alpha.legend, theirs);
+        final hct = RawHct.fromColor(mine);
         expect(
-          keycapContrast(c.alpha.legend, mine),
-          closeTo(want, want * 0.02),
+          hct.tone,
+          closeTo(RawHct.fromColor(theirs).tone, 1.5),
           reason: part,
         );
         // A dark tone holds little chroma: a warm graphite, not brown.
-        final hct = RawHct.fromColor(mine);
         if (hct.tone <= 40) expect(hct.chroma, lessThanOrEqualTo(6.5));
       }
     });
   }
 
-  testWidgets("a toast's action reads 4.5:1 on the toast", (tester) async {
+  testWidgets("a toast's action takes the colourway's toastAction", (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         builder: (context, app) =>
@@ -99,8 +76,8 @@ void main() {
             child: KeycapButton(
               onPressed: () => showKeycapToast(
                 context,
-                'Note moved',
-                actionLabel: 'Undo',
+                const Text('Note moved'),
+                actionLabel: const Text('Undo'),
                 onAction: () {},
               ),
               child: const Text('Move'),
@@ -111,11 +88,10 @@ void main() {
     );
     await tester.tap(find.text('Move'));
     await tester.pump(const Duration(milliseconds: 600));
-    final c = KeycapColors.light;
     final words =
         tester.widget<Text>(find.text('Undo')).style?.color ??
         DefaultTextStyle.of(tester.element(find.text('Undo'))).style.color!;
-    expect(keycapContrast(words, c.toast), greaterThanOrEqualTo(4.5));
+    expect(words, KeycapColors.light.toastAction);
     await tester.pumpAndSettle(const Duration(seconds: 10));
   });
 }

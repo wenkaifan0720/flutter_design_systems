@@ -9,7 +9,6 @@ import 'dart:ui' show Tristate;
 import 'package:material_ui/material_ui.dart'
     show MaterialApp, MaterialPageRoute;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -23,27 +22,33 @@ Widget _app() => MaterialApp(
     header: const GlossBrand('Shelf'),
     action: GlossActKey(
       key: _act,
-      icon: LucideIcons.plus,
+      icon: const Icon(LucideIcons.plus),
       label: 'Add book',
       onPressed: () {},
     ),
     destinations: const [
-      RawNavigationDestination(label: 'Books', icon: LucideIcons.bookOpen),
-      RawNavigationDestination(label: 'Reading', icon: LucideIcons.bookmark),
-      RawNavigationDestination(label: 'Settings', icon: LucideIcons.settings),
+      GlossDestination(label: Text('Books'), icon: Icon(LucideIcons.bookOpen)),
+      GlossDestination(
+        label: Text('Reading'),
+        icon: Icon(LucideIcons.bookmark),
+      ),
+      GlossDestination(
+        label: Text('Settings'),
+        icon: Icon(LucideIcons.settings),
+      ),
     ],
     branches: [
       (context) => GlossScreen(
-        topBar: const GlossTopBar(title: 'Books'),
+        topBar: const GlossTopBar(title: Text('Books')),
         body: Column(
           children: [
             GlossButton(
-              'Open',
+              child: const Text('Open'),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (context) => GlossScreen(
                     topBar: GlossTopBar(
-                      title: 'Dune',
+                      title: const Text('Dune'),
                       onBack: () => Navigator.of(context).maybePop(),
                     ),
                     body: const Text('Detail'),
@@ -53,8 +58,8 @@ Widget _app() => MaterialApp(
             ),
             Builder(
               builder: (context) => GlossButton(
-                'Toast',
-                onPressed: () => showGlossToast(context, 'Saved'),
+                child: const Text('Toast'),
+                onPressed: () => showGlossToast(context, const Text('Saved')),
               ),
             ),
           ],

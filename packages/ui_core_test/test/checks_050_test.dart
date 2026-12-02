@@ -33,7 +33,7 @@ void main() {
     // A date field 540 down a phone, its month 300 high, placed as [fit]
     // says: a month that keeps its height ([shrinks] false) or one that
     // shrinks to the room and scrolls; or a list of rows ([list]).
-    Future<DesignAlignmentReport> calendar(
+    Future<DesignReport> calendar(
       WidgetTester tester, {
       required RawPopoverFit fit,
       bool shrinks = false,
@@ -149,10 +149,7 @@ void main() {
 
     // A dialog holding a week of 48 px days in [body] px, scrolled
     // sideways.
-    Future<DesignAlignmentReport> strip(
-      WidgetTester tester,
-      double body,
-    ) async {
+    Future<DesignReport> strip(WidgetTester tester, double body) async {
       _phone(tester);
       await tester.pumpWidget(harness(const SizedBox.expand()));
       tester
@@ -194,7 +191,7 @@ void main() {
     });
 
     // A dialog whose body is [body] wide, holding a week of 48 px days.
-    Future<DesignAlignmentReport> week(WidgetTester tester, double body) async {
+    Future<DesignReport> week(WidgetTester tester, double body) async {
       _phone(tester);
       await tester.pumpWidget(harness(const SizedBox.expand()));
       tester
@@ -320,7 +317,7 @@ void main() {
     const actions = ['Cancel', 'Discard', 'Save changes'];
     const check = DesignDialogActionsCheck(look: 'Test', actions: actions);
 
-    Future<DesignAlignmentReport> show(WidgetTester tester, Widget bar) async {
+    Future<DesignReport> show(WidgetTester tester, Widget bar) async {
       _phone(tester);
       await tester.pumpWidget(
         harness(Align(alignment: Alignment.topLeft, child: bar)),

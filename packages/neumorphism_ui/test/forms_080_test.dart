@@ -40,8 +40,8 @@ Future<void> _pump(
 }
 
 const _options = [
-  NeumorphicMenuItem('s', 'Small'),
-  NeumorphicMenuItem('m', 'Medium'),
+  NeumorphicMenuItem('s', label: Text('Small')),
+  NeumorphicMenuItem('m', label: Text('Medium')),
 ];
 
 void main() {
@@ -69,7 +69,7 @@ void main() {
               value: null,
               onChanged: (_) {},
             ),
-            NeumorphicSelectField(value: 'Oak', onPressed: () {}),
+            NeumorphicSelectField(value: const Text('Oak'), onPressed: () {}),
           ],
         ),
       );
@@ -230,7 +230,11 @@ void main() {
     final c = NeumorphicTheme.of(t.element(find.byType(Column).first)).colors;
     for (final mark in marks.evaluate()) {
       expect(beaded(t, find.byWidget(mark.widget)), isTrue);
-      expect((mark.widget as Icon).color, c.danger);
+      // The mark's ink comes through its IconTheme (the theme's glyph set draws it).
+      expect(
+        IconTheme.of(t.element(find.byWidget(mark.widget))).color,
+        c.danger,
+      );
     }
     for (final words in ['Enter the title', 'Choose a size']) {
       expect(
@@ -249,11 +253,11 @@ void main() {
       t,
       Row(
         children: [
-          NeumorphicButton.filled('Save', onPressed: () {}),
+          NeumorphicButton.filled(onPressed: () {}, child: const Text('Save')),
           NeumorphicButton.filled(
-            'Delete',
             isDestructiveAction: true,
             onPressed: () {},
+            child: const Text('Delete'),
           ),
         ],
       ),
@@ -289,8 +293,8 @@ void main() {
               semanticLabel: 'Palette',
               value: 's',
               options: const [
-                NeumorphicRadio('s', 'Small'),
-                NeumorphicRadio('m', 'Medium'),
+                NeumorphicRadio('s', label: Text('Small')),
+                NeumorphicRadio('m', label: Text('Medium')),
               ],
               onChanged: (_) {},
             ),
@@ -301,8 +305,8 @@ void main() {
               semanticLabel: 'Appearance',
               value: 's',
               segments: const [
-                NeumorphicButtonSegment('s', 'Light'),
-                NeumorphicButtonSegment('m', 'Dark'),
+                NeumorphicButtonSegment('s', label: Text('Light')),
+                NeumorphicButtonSegment('m', label: Text('Dark')),
               ],
               onChanged: (_) {},
             ),

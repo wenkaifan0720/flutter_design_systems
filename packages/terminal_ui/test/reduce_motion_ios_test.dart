@@ -9,6 +9,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminal_ui/terminal_parts.dart' show TermSpring, TermStepper;
 import 'package:terminal_ui/terminal_ui.dart';
 
 const _bouncy = (dampingRatio: 0.4, stiffness: 400.0);
@@ -63,7 +64,7 @@ void main() {
     var shown = 0.0;
     Widget at(double target) => TermSpring(
       target: target,
-      token: TermMotion.move,
+      token: TermMotion.standard.move,
       spatial: true,
       focus: true,
       builder: (context, value, child) {

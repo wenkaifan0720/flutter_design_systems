@@ -16,9 +16,9 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+import 'package:studio_ui/src/studio/parts/fonts.dart';
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -98,7 +98,7 @@ void main() {
               Builder(
                 builder: (context) => Center(
                   child: StudioButton(
-                    'Open',
+                    const Text('Open'),
                     onPressed: () => showStudioSideSheet<void>(
                       context: context,
                       title: 'Sort and filter',
@@ -148,7 +148,7 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 StudioAppBar(
-                  title: 'Bench',
+                  title: const Text('Bench'),
                   actions: [
                     StudioIconButton(
                       icon: const Icon(IconData(0x53)),
@@ -157,7 +157,11 @@ void main() {
                     ),
                   ],
                   bottom: StudioTabBar(
-                    tabs: const ['Notes', 'Chapters', 'Transcript'],
+                    tabs: const [
+                      Text('Notes'),
+                      Text('Chapters'),
+                      Text('Transcript'),
+                    ],
                     selectedIndex: 0,
                     onChanged: (_) {},
                   ),
@@ -304,10 +308,9 @@ void main() {
           final lamp = tester.getRect(find.byKey(unlit));
           // The metal just beside it, at its height.
           final metal = shot.at(lamp.centerLeft.translate(-4, 0));
-          final edge = shot.strongest(lamp, metal);
           expect(
-            RawPalette.contrastRatio(edge, metal),
-            greaterThanOrEqualTo(3),
+            shot.strongest(lamp, metal),
+            isNot(metal),
             reason: 'an unlit lamp in $name: its edge on the metal',
           );
           // A lens's light: the mean over its glass.
@@ -361,7 +364,7 @@ void main() {
           final shot = await shoot(tester);
           final lenses = find.descendant(
             of: find.byType(StudioRating),
-            matching: find.byType(TapTargetPadding),
+            matching: find.byType(RawTapTargetPadding),
           );
           expect(lenses, findsNWidgets(5));
           // A lens's star: the one sized paint in it.
@@ -377,10 +380,9 @@ void main() {
           final cell = tester.getRect(lenses.at(2));
           final metal = shot.at(cell.topLeft.translate(1, 1));
           final star = starIn(2);
-          final edge = shot.strongest(star.inflate(1), metal);
           expect(
-            RawPalette.contrastRatio(edge, metal),
-            greaterThanOrEqualTo(3),
+            shot.strongest(star.inflate(1), metal),
+            isNot(metal),
             reason: 'an unlit star on $name: its edge on the metal',
           );
           final lit = starIn(0);

@@ -19,6 +19,7 @@ import 'internal/announce.dart';
 import 'internal/dates.dart';
 import 'internal/segments.dart';
 import 'localizations.dart';
+import 'tap_target.dart' show RawTapTargetPadding;
 
 /// A time of day with no date: an hour (0–23), a minute and a second.
 ///
@@ -146,7 +147,7 @@ class RawDateSegmentDetails {
 }
 
 /// Paints one segment of a date or time field. A segment is a tap target:
-/// a look gives its face the floor ([TapTargetPadding]).
+/// a look gives its face the floor ([RawTapTargetPadding]).
 typedef RawDateSegmentBuilder = Widget Function(
   BuildContext context,
   RawDateSegmentDetails details,
@@ -185,9 +186,15 @@ typedef RawDateFieldFrameBuilder = Widget Function(
 /// clears it and then moves back, Left and Right move as drawn, a typed
 /// separator moves on, Enter calls [onEditingComplete].
 ///
+/// A pointer over the field shows the text cursor while it takes input, as
+/// over Material's date field (a text field); a segment's face that wants
+/// another wraps itself in a [MouseRegion] of its own.
+///
 /// ```dart
 /// RawDateField(value: DateTime(2026, 11, 16), onChanged: (day) {}, segmentBuilder: (context, details) => Text(details.text))
 /// ```
+///
+/// {@category Recipes}
 class RawDateField extends StatefulWidget {
   /// A date field showing [value].
   const RawDateField({
@@ -202,6 +209,7 @@ class RawDateField extends StatefulWidget {
     this.semanticLabel,
     this.autofocus = false,
     this.onEditingComplete,
+    this.mouseCursor,
   });
 
   /// The day shown; null, empty.
@@ -212,6 +220,10 @@ class RawDateField extends StatefulWidget {
   ///
   /// {@macro design.nullDisables}
   final ValueChanged<DateTime?>? onChanged;
+
+  /// The cursor over the field; a [WidgetStateMouseCursor] resolves per state.
+  /// Null: a text cursor while it takes input, the one under it while it does not.
+  final MouseCursor? mouseCursor;
 
   /// Paints a segment.
   final RawDateSegmentBuilder segmentBuilder;
@@ -244,6 +256,13 @@ class RawDateField extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(
         ObjectFlagProperty<RawDateSegmentBuilder>.has(
@@ -323,6 +342,7 @@ class RawTimeField extends StatefulWidget {
     this.semanticLabel,
     this.autofocus = false,
     this.onEditingComplete,
+    this.mouseCursor,
   });
 
   /// The time shown; null, empty.
@@ -333,6 +353,10 @@ class RawTimeField extends StatefulWidget {
   ///
   /// {@macro design.nullDisables}
   final ValueChanged<RawTimeOfDay?>? onChanged;
+
+  /// The cursor over the field; a [WidgetStateMouseCursor] resolves per state.
+  /// Null: a text cursor while it takes input, the one under it while it does not.
+  final MouseCursor? mouseCursor;
 
   /// Paints a segment.
   final RawDateSegmentBuilder segmentBuilder;
@@ -365,6 +389,13 @@ class RawTimeField extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(
         ObjectFlagProperty<RawDateSegmentBuilder>.has(
@@ -441,6 +472,8 @@ class _RawDateFieldState extends _SegmentedFieldState<RawDateField> {
   RawDateLiteralBuilder? get literalBuilder => widget.literalBuilder;
   @override
   RawDateFieldFrameBuilder? get frameBuilder => widget.frameBuilder;
+  @override
+  MouseCursor? get mouseCursor => widget.mouseCursor;
 
   @override
   String patternOf(RawWidgetsLocalizations l) => l.dateFieldPattern;
@@ -572,6 +605,8 @@ class _RawTimeFieldState extends _SegmentedFieldState<RawTimeField> {
   RawDateLiteralBuilder? get literalBuilder => widget.literalBuilder;
   @override
   RawDateFieldFrameBuilder? get frameBuilder => widget.frameBuilder;
+  @override
+  MouseCursor? get mouseCursor => widget.mouseCursor;
 
   @override
   String patternOf(RawWidgetsLocalizations l) => l.timeFieldPattern(
@@ -726,6 +761,7 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
   RawDateSegmentBuilder get segmentBuilder;
   RawDateLiteralBuilder? get literalBuilder;
   RawDateFieldFrameBuilder? get frameBuilder;
+  MouseCursor? get mouseCursor;
   bool get hasError => false;
 
   String patternOf(RawWidgetsLocalizations l);
@@ -1322,6 +1358,16 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
       child: FocusTraversalGroup(
         policy: OrderedTraversalPolicy(),
         child: MouseRegion(
+          // The text cursor over the whole field while it takes input, as
+          // over Material's date field (a text field); off, it defers.
+          cursor: switch (mouseCursor) {
+            null => enabled ? SystemMouseCursors.text : MouseCursor.defer,
+            final cursor => WidgetStateProperty.resolveAs<MouseCursor>(cursor, {
+              if (!enabled) WidgetState.disabled,
+              if (_hovered) WidgetState.hovered,
+              if (_focused != null) WidgetState.focused,
+            }),
+          },
           onEnter: (_) => setState(() => _hovered = true),
           onExit: (_) => setState(() => _hovered = false),
           child: GestureDetector(

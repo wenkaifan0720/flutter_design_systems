@@ -5,7 +5,6 @@
 /// the palettes and the parts run the full width beneath them.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -123,8 +122,8 @@ class OverviewPage extends StatelessWidget {
 
     final threeMoves = <Widget>[
       CyberdeckSectionHeader(
-        index: l10n.code(1),
-        title: l10n.sectionThreeMoves,
+        index: Text(l10n.code(1)),
+        title: Text(l10n.sectionThreeMoves),
       ),
       CyberdeckCard(
         child: Column(
@@ -140,8 +139,8 @@ class OverviewPage extends StatelessWidget {
 
     final cornerOverrides = <Widget>[
       CyberdeckSectionHeader(
-        index: l10n.code(2),
-        title: l10n.sectionCornerOverrides,
+        index: Text(l10n.code(2)),
+        title: Text(l10n.sectionCornerOverrides),
       ),
       CyberdeckCard(
         style: const CyberdeckStyle(
@@ -198,14 +197,14 @@ class OverviewPage extends StatelessWidget {
 
     final sixPalettes = <Widget>[
       CyberdeckSectionHeader(
-        index: l10n.code(3),
-        title: l10n.sectionSixPalettes,
+        index: Text(l10n.code(3)),
+        title: Text(l10n.sectionSixPalettes),
       ),
       Wrap(
         spacing: CyberdeckSpacing.medium,
         runSpacing: CyberdeckSpacing.medium,
         children: [
-          for (final p in CyberdeckThemeData.palettes)
+          for (final p in shelfPalettes)
             CyberdeckChip(
               label: Text(l10n.paletteName(p.id, p.label)),
               selected: p.id == prefs.palette,
@@ -222,8 +221,8 @@ class OverviewPage extends StatelessWidget {
     final everyPart = <Widget>[
       if (frame.parts.isNotEmpty) ...[
         CyberdeckSectionHeader(
-          index: l10n.code(4),
-          title: l10n.sectionEveryPart,
+          index: Text(l10n.code(4)),
+          title: Text(l10n.sectionEveryPart),
         ),
         CyberdeckDataFrame(
           children: [
@@ -245,11 +244,17 @@ class OverviewPage extends StatelessWidget {
       title: l10n.overviewTitle,
       maxWidth: wide ? 1160 : 760,
       readouts: [
-        CyberdeckReadout(label: l10n.readoutKit, value: l10n.kitValue),
-        CyberdeckReadout(label: l10n.readoutVer, value: l10n.digits('0.1.0')),
         CyberdeckReadout(
-          label: l10n.readoutPalettes,
-          value: l10n.code(CyberdeckThemeData.palettes.length),
+          label: Text(l10n.readoutKit),
+          value: Text(l10n.kitValue),
+        ),
+        CyberdeckReadout(
+          label: Text(l10n.readoutVer),
+          value: Text(l10n.digits('0.1.0')),
+        ),
+        CyberdeckReadout(
+          label: Text(l10n.readoutPalettes),
+          value: Text(l10n.code(shelfPalettes.length)),
         ),
       ],
       children: [

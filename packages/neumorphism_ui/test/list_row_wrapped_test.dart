@@ -2,7 +2,6 @@
 // first line, beside fewer both stand on the words' middle. A short status ('Done') stands beside the words however
 // many lines they take.
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
@@ -27,11 +26,11 @@ void main() {
                 children: [
                   NeumorphicListTile(
                     leading: const NeumorphicMonogram('OH'),
-                    title: title,
-                    subtitle: 'Gabriel García Márquez',
+                    title: Text(title),
+                    subtitle: const Text('Gabriel García Márquez'),
                     trailing: const Text('Done'),
                     action: NeumorphicIconButton(
-                      NeumorphicGlyphs.trash2,
+                      const Icon(NeumorphicGlyphs.trash2),
                       semanticLabel: 'Delete',
                       onPressed: () {},
                     ),

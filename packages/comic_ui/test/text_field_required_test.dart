@@ -2,7 +2,6 @@
 // is: the required flag on its node and, where the platform says nothing of the flag (every platform but the web in
 // Flutter 3.47), the words after its name.
 import 'package:flutter/semantics.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

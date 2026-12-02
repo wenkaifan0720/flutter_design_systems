@@ -11,7 +11,7 @@ import 'token_types.g.dart';
 /// Compose's `AssistChipTokens`.
 abstract final class AssistChipTokens {
   /// md.comp.assist-chip.container.height
-  static const Dp containerHeight = Dp(32.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(32.0);
 
   /// md.comp.assist-chip.container.shape
   static const ExpressiveShapeKey containerShape =
@@ -83,7 +83,7 @@ abstract final class AssistChipTokens {
       ExpressiveColorRole.outlineVariant;
 
   /// md.comp.assist-chip.flat.outline.width
-  static const Dp flatOutlineWidth = Dp(1.0);
+  static const ExpressiveDp flatOutlineWidth = ExpressiveDp(1.0);
 
   /// md.comp.assist-chip.focus.indicator.color
   static const ExpressiveColorRole focusIndicatorColor =
@@ -129,7 +129,7 @@ abstract final class AssistChipTokens {
   static const ExpressiveColorRole iconColor = ExpressiveColorRole.primary;
 
   /// md.comp.assist-chip.with-icon.icon.size
-  static const Dp iconSize = Dp(18.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(18.0);
 
   /// md.comp.assist-chip.with-icon.pressed.icon.color
   static const ExpressiveColorRole pressedIconColor =

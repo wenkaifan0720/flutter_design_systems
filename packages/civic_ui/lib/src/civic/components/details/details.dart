@@ -4,11 +4,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/content.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
+import '../../parts/underline.dart';
 import '../../theme.dart';
 import '../inset/inset.dart';
-import '../../internal/underline.dart';
 
 /// Help a reader may need and most will not, folded under its [title]: a
 /// small triangle and the title as an underlined link; a press opens the
@@ -24,7 +26,7 @@ import '../../internal/underline.dart';
 ///
 /// ```dart
 /// CivicDetails(
-///   title: 'Help with proof of address',
+///   title: Text('Help with proof of address'),
 ///   child: Text('A council tax bill or a tenancy agreement from the last '
 ///       'three months.'),
 /// )
@@ -42,7 +44,7 @@ class CivicDetails extends StatefulWidget {
   });
 
   /// What the help is about: "Help with proof of address".
-  final String title;
+  final Widget title;
 
   /// The help.
   final Widget child;
@@ -57,6 +59,8 @@ class CivicDetails extends StatefulWidget {
   final FocusNode? focusNode;
 
   /// Overrides for this fold's look.
+  ///
+  /// Reads only `foreground`, `padding`, `textStyle` and `tapTargetSize`.
   final CivicStyle? style;
 
   @override
@@ -66,7 +70,7 @@ class CivicDetails extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(
         FlagProperty(
           'initiallyExpanded',
@@ -106,18 +110,22 @@ class _CivicDetailsState extends State<CivicDetails> {
     final t = context.civicTheme;
     final text = context.civicText;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final summary = TapTargetPadding(
+    final summary = RawTapTargetPadding(
+      minSize: civicTapTarget(
+        context,
+        RawStyleOf([widget.style, t.detailsStyle], const {}),
+      ),
       alignment: AlignmentDirectional.centerStart,
       child: RawButton(
         onPressed: _toggle,
         focusNode: widget.focusNode,
         expanded: _open,
-        semanticLabel: widget.title,
+        semanticLabel: civicWordsOf(widget.title),
         excludeSemantics: true,
         mouseCursor: SystemMouseCursors.click,
         builder: (context, states, _) => CivicSpringValue(
           value: states.contains(WidgetState.focused) ? 1 : 0,
-          spring: CivicMotion.focus,
+          role: CivicMotionRole.focus,
           effects: true,
           builder: (context, focus, _) {
             final so = RawStyleOf(
@@ -149,14 +157,16 @@ class _CivicDetailsState extends State<CivicDetails> {
                 barColor: t.focusBar,
               ),
               child: Padding(
-                padding: const EdgeInsets.only(bottom: CivicMetrics.bar),
+                padding:
+                    so.padding(Directionality.of(context)) ??
+                    const EdgeInsets.only(bottom: CivicMetrics.bar),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: CivicSpacing.s8,
                   children: [
                     CivicSpringValue(
                       value: _open ? 1 : 0,
-                      spring: CivicMotion.state,
+                      role: CivicMotionRole.state,
                       builder: (context, turn, _) => Transform.rotate(
                         // Closed it points the reading way; open, down.
                         angle: (rtl ? -1 : 1) * turn * math.pi / 2,
@@ -176,14 +186,17 @@ class _CivicDetailsState extends State<CivicDetails> {
                             .copyWith(
                               color: ink,
                               decoration: TextDecoration.underline,
-                              decorationThickness: over ? 3 : 1.2,
+                              decorationThickness: t.underline.thicknessAt(
+                                over ? 1 : 0,
+                              ),
+                              decorationStyle: t.underline.style,
                               decorationColor: Color.lerp(
-                                ink,
+                                t.underline.colorAt(ink, over ? 1 : 0),
                                 t.onFocus.withValues(alpha: 0),
                                 focus,
                               ),
                             ),
-                        child: Text(widget.title),
+                        child: widget.title,
                       ),
                     ),
                   ],
@@ -201,7 +214,7 @@ class _CivicDetailsState extends State<CivicDetails> {
         Align(alignment: AlignmentDirectional.centerStart, child: summary),
         CivicSpringValue(
           value: _open ? 1 : 0,
-          spring: CivicMotion.panel,
+          role: CivicMotionRole.panel,
           child: Padding(
             padding: const EdgeInsets.only(top: CivicSpacing.s8),
             child: CivicInset(child: widget.child),

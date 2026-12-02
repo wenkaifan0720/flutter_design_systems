@@ -1,7 +1,6 @@
 // A collection, and finding something in it. The star is `ComicMarkPanel` in a `ComicTier` that makes a strip on a phone: a wall of
 // things, each a panel of a comic. A search and `ComicChip`s stand first, and `ComicPictureCard`s hold whatever has a picture. One
 // tier leans (`slanted`), once on the page. Copy it for a gallery, a shelf or search results.
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -27,8 +26,8 @@ class _WallPageState extends State<WallPage> {
       body: ComicSections(
         children: [
           ComicPanel(
-            caption: 'Find something',
-            captionIcon: LucideIcons.search,
+            caption: const Text('Find something'),
+            captionIcon: const Icon(LucideIcons.search),
             child: ComicColumn(
               gap: 10,
               children: [
@@ -42,7 +41,7 @@ class _WallPageState extends State<WallPage> {
                   children: [
                     for (final kind in const ['All', 'Out', 'In', 'Away'])
                       ComicChip(
-                        kind,
+                        Text(kind),
                         selected: kind == _kind,
                         onPressed: () => setState(() => _kind = kind),
                       ),
@@ -51,7 +50,7 @@ class _WallPageState extends State<WallPage> {
               ],
             ),
           ),
-          const ComicSectionHeader('This month', note: '3 things'),
+          const ComicSectionHeader(Text('This month'), note: Text('3 things')),
           const ComicTier(
             spans: [4, 5, 3],
             phone: ComicTierLayout.strip,
@@ -81,7 +80,7 @@ class _WallPageState extends State<WallPage> {
               ),
             ],
           ),
-          const ComicSectionHeader('Last month', note: '2 things'),
+          const ComicSectionHeader(Text('Last month'), note: Text('2 things')),
           const ComicTier(
             slanted: true,
             phone: ComicTierLayout.strip,
@@ -104,27 +103,30 @@ class _WallPageState extends State<WallPage> {
               ),
             ],
           ),
-          const ComicSectionHeader('With pictures', note: '3 things'),
+          const ComicSectionHeader(
+            Text('With pictures'),
+            note: Text('3 things'),
+          ),
           ComicTier(
             phone: ComicTierLayout.strip,
             children: [
               ComicPictureCard(
                 slotId: 'wall-1',
-                title: 'The first one',
-                subtitle: 'Saved in June',
-                trailing: const ComicTag('New'),
+                title: const Text('The first one'),
+                subtitle: const Text('Saved in June'),
+                trailing: const ComicTag(Text('New')),
                 onPressed: () {},
               ),
               ComicPictureCard(
                 slotId: 'wall-2',
-                title: 'The second one',
-                subtitle: 'Saved in May',
+                title: const Text('The second one'),
+                subtitle: const Text('Saved in May'),
                 onPressed: () {},
               ),
               ComicPictureCard(
                 slotId: 'wall-3',
-                title: 'The third one',
-                subtitle: 'Saved in April',
+                title: const Text('The third one'),
+                subtitle: const Text('Saved in April'),
                 onPressed: () {},
               ),
             ],

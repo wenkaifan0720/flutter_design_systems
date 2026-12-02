@@ -8,16 +8,27 @@ import 'dart:convert';
 
 import 'package:civic_ui/civic_ui.dart';
 import 'package:civic_ui/civic_host.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 const _places = [
-  CivicNavItem(LucideIcons.house, 'Home', ValueKey('home')),
-  CivicNavItem(LucideIcons.fileText, 'Applications', ValueKey('applications')),
-  CivicNavItem(LucideIcons.circleUser, 'Account', ValueKey('account')),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.house),
+    label: 'Home',
+    key: ValueKey('home'),
+  ),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.fileText),
+    label: 'Applications',
+    key: ValueKey('applications'),
+  ),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.circleUser),
+    label: 'Account',
+    key: ValueKey('account'),
+  ),
 ];
 
 const _service = 'Brindlemere parking permits';
@@ -51,7 +62,7 @@ Widget _frame(int place) => CivicPreview(
     onPressed: (_) {},
   ),
   child: const CivicScreen(
-    topBar: CivicTopBar(title: _service),
+    topBar: CivicTopBar(title: Text(_service)),
     body: Text('A permit lets you park in your zone at any time.'),
   ),
 );

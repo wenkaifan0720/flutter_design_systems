@@ -2,11 +2,10 @@
 // as wide as its name's column, not a hairline.
 import 'dart:convert';
 
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:appliance_ui/appliance_parts.dart';
 import 'package:appliance_ui_example/gallery_pages.dart';
 import 'package:appliance_ui_example/kit_gallery/larder/larder.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _loadFonts() async {

@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/frosted_host.dart';
-import 'package:frosted_ui/src/frosted/internal/face.dart';
+import 'package:frosted_ui/src/frosted/parts/face.dart';
 
 /// Pumps [child] on a phone's page under [theme] (opal by default).
 Future<void> _pump(
@@ -57,8 +57,8 @@ void main() {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            FrostedButton('Save', onPressed: () {}),
-            FrostedChip('Vegetarian', onPressed: () {}),
+            FrostedButton(onPressed: () {}, child: const Text('Save')),
+            FrostedChip(const Text('Vegetarian'), onPressed: () {}),
             const SizedBox(width: 300, child: FrostedCard(child: Text('Card'))),
           ],
         ),
@@ -82,17 +82,17 @@ void main() {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             FrostedButton(
-              'Save',
               onPressed: () {},
               style: const FrostedStyle(
                 fill: WidgetStatePropertyAll(_blue),
                 textStyle: WidgetStatePropertyAll(TextStyle(letterSpacing: 2)),
               ),
+              child: const Text('Save'),
             ),
             FrostedButton.glass(
-              'Share',
               onPressed: () {},
               style: const FrostedStyle(shape: WidgetStatePropertyAll(_square)),
+              child: const Text('Share'),
             ),
           ],
         ),
@@ -113,13 +113,13 @@ void main() {
       await _pump(
         t,
         FrostedButton.glass(
-          'Save',
           onPressed: () {},
           style: FrostedStyle(
             fill: WidgetStateProperty.resolveWith(
               (states) => states.contains(WidgetState.pressed) ? _red : null,
             ),
           ),
+          child: const Text('Save'),
         ),
       );
       // At rest the glass button is pane glass: no flat fill of its own.
@@ -144,9 +144,9 @@ void main() {
         t,
         Row(
           children: [
-            FrostedChip('Theme', onPressed: () {}),
+            FrostedChip(const Text('Theme'), onPressed: () {}),
             FrostedChip(
-              'Own',
+              const Text('Own'),
               onPressed: () {},
               style: const FrostedStyle(fill: WidgetStatePropertyAll(_blue)),
             ),
@@ -205,25 +205,17 @@ void main() {
     });
   });
 
-  group('the ink act keeps its pill (law 6)', () {
-    testWidgets('a shape of its own that squares its ends asserts', (t) async {
-      // Bounded, so the error's own widget stands in the button's room.
+  group('the ink act is a pill unless a style shapes it', () {
+    testWidgets('a shape of its own draws as given', (t) async {
       await _pump(
         t,
-        SizedBox(
-          width: 200,
-          height: 48,
-          child: FrostedButton(
-            'Save',
-            onPressed: () {},
-            style: const FrostedStyle(shape: WidgetStatePropertyAll(_square)),
-          ),
+        FrostedButton(
+          onPressed: () {},
+          style: const FrostedStyle(shape: WidgetStatePropertyAll(_square)),
+          child: const Text('Save'),
         ),
-        clean: false,
       );
-      final error = t.takeException();
-      expect(error, isA<AssertionError>());
-      expect('$error', contains('law 6, the ink pill'));
+      expect(_face(t, find.byType(FrostedButton)).shape, _square);
     });
 
     testWidgets('a rounder shape of its own is still a pill', (t) async {
@@ -233,15 +225,15 @@ void main() {
       await _pump(
         t,
         FrostedButton(
-          'Save',
           onPressed: () {},
           style: const FrostedStyle(shape: WidgetStatePropertyAll(round)),
+          child: const Text('Save'),
         ),
       );
       expect(_face(t, find.byType(FrostedButton)).shape, round);
     });
 
-    testWidgets('the theme\'s button shape squares the glass, not the act', (
+    testWidgets('the theme\'s button shape squares the act and the glass', (
       t,
     ) async {
       await _pump(
@@ -249,8 +241,8 @@ void main() {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            FrostedButton('Save', onPressed: () {}),
-            FrostedButton.glass('Share', onPressed: () {}),
+            FrostedButton(onPressed: () {}, child: const Text('Save')),
+            FrostedButton.glass(onPressed: () {}, child: const Text('Share')),
           ],
         ),
         theme: FrostedThemeData.opal().copyWith(
@@ -260,8 +252,7 @@ void main() {
         ),
       );
       final act = _face(t, find.widgetWithText(FrostedButton, 'Save'));
-      expect(act.shape, isNull);
-      expect(act.radius, BorderRadius.circular(22));
+      expect(act.shape, _square);
       expect(
         _face(t, find.widgetWithText(FrostedButton, 'Share')).shape,
         _square,
@@ -275,7 +266,7 @@ void main() {
     ) async {
       await _pump(
         t,
-        FrostedButton('Save', onPressed: () {}),
+        FrostedButton(onPressed: () {}, child: const Text('Save')),
         theme: FrostedThemeData.opal().copyWith(
           density: FrostedDensity.compact,
         ),
@@ -288,7 +279,7 @@ void main() {
       var pressed = 0;
       await _pump(
         t,
-        FrostedButton('Save', onPressed: () => pressed++),
+        FrostedButton(onPressed: () => pressed++, child: const Text('Save')),
         theme: FrostedThemeData.opal().copyWith(
           density: FrostedDensity.compact,
         ),
@@ -315,8 +306,8 @@ void main() {
               Expanded(
                 child: FrostedSegmentedButton<String>(
                   segments: const [
-                    FrostedButtonSegment('day', 'Day'),
-                    FrostedButtonSegment('night', 'Night'),
+                    FrostedButtonSegment('day', Text('Day')),
+                    FrostedButtonSegment('night', Text('Night')),
                   ],
                   value: 'day',
                   onChanged: (_) {},

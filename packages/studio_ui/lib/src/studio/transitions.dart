@@ -7,7 +7,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/curved.dart';
+import 'parts/curved.dart';
 
 /// Studio's page change, for a `PageTransitionsTheme` (Flutter's material
 /// library's or the one Studio is built on: it is a widgets-level builder).

@@ -8,21 +8,23 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'cap.dart';
-import 'internal/small_key.dart';
-import 'internal/spring_value.dart';
+import 'parts/small_key.dart';
+import 'parts/spring_value.dart';
 import 'theme.dart';
 
 /// One place on the way to a [KeycapBreadcrumb]'s current one.
 @immutable
 class KeycapCrumb {
   /// A place called [label]; [onPressed] goes back to it.
-  const KeycapCrumb(this.label, {this.onPressed});
+  const KeycapCrumb(this.label, {this.onPressed, this.semanticLabel});
 
   /// Its name.
-  final String label;
+  final Widget label;
+
+  /// What a screen reader calls it: [label]'s words when it is a [Text].
+  final String? semanticLabel;
 
   /// Goes there; null for the current place (the last).
   final VoidCallback? onPressed;
@@ -33,11 +35,24 @@ class KeycapCrumb {
 /// last. Below 600 wide only the place above shows, with a back chevron.
 ///
 /// ```dart
-/// KeycapBreadcrumb(crumbs: [KeycapCrumb('Folders', onPressed: toFolders), KeycapCrumb('Garden', onPressed: toGarden), const KeycapCrumb('Seed list')])
+/// KeycapBreadcrumb(crumbs: [KeycapCrumb(const Text('Folders'), onPressed: toFolders), KeycapCrumb(const Text('Garden'), onPressed: toGarden), const KeycapCrumb(Text('Seed list'))])
 /// ```
 class KeycapBreadcrumb extends StatelessWidget {
   /// A breadcrumb of [crumbs], the last the current place.
-  const KeycapBreadcrumb({super.key, required this.crumbs, this.semanticLabel});
+  const KeycapBreadcrumb({
+    super.key,
+    required this.crumbs,
+    this.semanticLabel,
+    this.style,
+  });
+
+  /// Overrides, over [KeycapThemeData.breadcrumbStyle], per state (the
+  /// current place is selected): [RawStyle.foreground] a place's words,
+  /// [RawStyle.textStyle] their style.
+  ///
+  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `textStyle` and `mouseCursor`.
+  final KeycapStyle? style;
 
   /// The places, first to current.
   final List<KeycapCrumb> crumbs;
@@ -51,10 +66,10 @@ class KeycapBreadcrumb extends StatelessWidget {
     final c = theme.colors;
     assert(crumbs.isNotEmpty, 'A breadcrumb needs at least its current place.');
     if (crumbs.isEmpty) return const SizedBox.shrink();
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final narrow = MediaQuery.sizeOf(context).width < 600;
-    final sep = Icon(
-      rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
+    final sep = keycapGlyph(
+      context,
+      RawGlyph.chevronEnd,
       size: 14,
       color: c.inkMuted,
     );
@@ -65,10 +80,13 @@ class KeycapBreadcrumb extends StatelessWidget {
         label: semanticLabel,
         child: _Crumb(
           label: up.label,
+          semanticLabel: up.semanticLabel,
+          style: style,
           onPressed: up.onPressed,
           current: false,
-          leading: Icon(
-            rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
+          leading: keycapGlyph(
+            context,
+            RawGlyph.chevronStart,
             size: 16,
             color: c.inkMuted,
           ),
@@ -86,6 +104,8 @@ class KeycapBreadcrumb extends StatelessWidget {
             if (i > 0) ExcludeSemantics(child: sep),
             _Crumb(
               label: crumb.label,
+              semanticLabel: crumb.semanticLabel,
+              style: style,
               onPressed: i == crumbs.length - 1 ? null : crumb.onPressed,
               current: i == crumbs.length - 1,
             ),
@@ -107,10 +127,14 @@ class _Crumb extends StatelessWidget {
     required this.label,
     required this.onPressed,
     required this.current,
+    this.semanticLabel,
+    this.style,
     this.leading,
   });
 
-  final String label;
+  final Widget label;
+  final String? semanticLabel;
+  final KeycapStyle? style;
   final VoidCallback? onPressed;
   final bool current;
   final Widget? leading;
@@ -119,53 +143,96 @@ class _Crumb extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
-    Widget words(Color color) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ?leading,
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.secondary.copyWith(
-            color: color,
-            fontWeight: current ? FontWeight.w600 : FontWeight.w500,
+    Widget words(Color color, Set<WidgetState> states) {
+      final s = RawStyleOf([style, theme.breadcrumbStyle], states);
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ?leading,
+          keycapWords(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.secondary
+                .merge(s.textStyle)
+                .copyWith(
+                  color: s.foreground ?? color,
+                  fontWeight:
+                      s.textStyle?.fontWeight ??
+                      (current ? FontWeight.w600 : FontWeight.w500),
+                ),
           ),
-        ),
-      ],
-    );
-    const pad = EdgeInsets.symmetric(
-      horizontal: KeycapSpacing.tight + 2,
-      vertical: KeycapSpacing.tight,
-    );
+        ],
+      );
+    }
+
+    final name = semanticLabel ?? keycapWordsOf(label);
+    final sized = RawStyleOf([style, theme.breadcrumbStyle], const {});
+    final pad =
+        sized.padding(Directionality.of(context)) ??
+        const EdgeInsets.symmetric(
+          horizontal: KeycapSpacing.tight + 2,
+          vertical: KeycapSpacing.tight,
+        );
+    // The focus band in the style's outline, its edge at rest the style's
+    // side.
+    final outline = keycapStyledOutline(theme, sized, RawCorner.extraSmall);
+    final edge = sized.side;
     if (current || onPressed == null) {
       return Semantics(
-        label: label,
-        excludeSemantics: true,
-        child: Padding(padding: pad, child: words(c.ink)),
+        label: name,
+        excludeSemantics: name != null,
+        child: Padding(
+          padding: pad,
+          child: words(c.ink, {
+            if (current) WidgetState.selected,
+            if (!current) WidgetState.disabled,
+          }),
+        ),
       );
     }
     return RawButton(
+      mouseCursor: keycapCursor([style, theme.breadcrumbStyle]),
       onPressed: onPressed,
-      semanticLabel: label,
+      semanticLabel: name,
       button: false,
       link: true,
-      excludeSemantics: true,
+      excludeSemantics: name != null,
       builder: (context, states, _) {
         final pressed = states.contains(WidgetState.pressed);
         final focused = states.contains(WidgetState.focused);
-        return TapTargetPadding(
+        final band = focused
+            ? BorderSide(color: c.focus, width: KeycapMetrics.focusWidth)
+            : edge ??
+                  BorderSide(
+                    color: c.focus.withValues(alpha: 0),
+                    width: KeycapMetrics.focusWidth,
+                  );
+        return RawTapTargetPadding(
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(KeycapMetrics.smallKeyRadius),
-              border: Border.all(
-                color: focused ? c.focus : c.focus.withValues(alpha: 0),
-                width: KeycapMetrics.focusWidth,
-              ),
-            ),
+            decoration: outline == null && edge == null
+                ? BoxDecoration(
+                    borderRadius: BorderRadius.circular(
+                      theme.radius(RawCorner.extraSmall),
+                    ),
+                    border: Border.all(
+                      color: focused ? c.focus : c.focus.withValues(alpha: 0),
+                      width: KeycapMetrics.focusWidth,
+                    ),
+                  )
+                : ShapeDecoration(
+                    shape:
+                        (outline ??
+                                RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    theme.radius(RawCorner.extraSmall),
+                                  ),
+                                ))
+                            .copyWith(side: band),
+                  ),
             child: Padding(
               padding: pad,
-              child: words(pressed ? c.ink : c.inkMuted),
+              child: words(pressed ? c.ink : c.inkMuted, states),
             ),
           ),
         );
@@ -189,6 +256,7 @@ class KeycapPagination extends StatelessWidget {
     required this.pageCount,
     required this.onPageChanged,
     this.semanticLabel,
+    this.style,
   }) : assert(page >= 1 && page <= pageCount);
 
   /// The current page, from 1.
@@ -202,6 +270,16 @@ class KeycapPagination extends StatelessWidget {
 
   /// Its name, for a screen reader.
   final String? semanticLabel;
+
+  /// Overrides for the page keys, over [KeycapThemeData.paginationStyle], as
+  /// a key's (the current page is selected): fill (the cap's top),
+  /// foreground (its figure), edge, side, shape; foreground also inks
+  /// "Page 3 of 12" below 600 wide.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `mouseCursor`, `depth`, `shadows` and `motion`.
+  final KeycapStyle? style;
 
   /// A page key's side.
   static const double keySide = 40;
@@ -225,20 +303,21 @@ class KeycapPagination extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final narrow = MediaQuery.sizeOf(context).width < 600;
     final go = onPageChanged;
+    final sized = RawStyleOf([style, theme.paginationStyle], const {});
+    final key = keycapFaceSize(sized, const Size.square(keySide));
     final prev = KeycapSmallKey(
-      icon: rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
+      icon: keycapGlyph(context, RawGlyph.chevronStart),
       semanticLabel: words.previousPageTooltip,
       onPressed: go == null || page <= 1 ? null : () => go(page - 1),
-      side: keySide,
+      side: key.height,
     );
     final next = KeycapSmallKey(
-      icon: rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
+      icon: keycapGlyph(context, RawGlyph.chevronEnd),
       semanticLabel: words.nextPageTooltip,
       onPressed: go == null || page >= pageCount ? null : () => go(page + 1),
-      side: keySide,
+      side: key.height,
     );
     final List<Widget> middle;
     if (narrow) {
@@ -247,7 +326,11 @@ class KeycapPagination extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: KeycapSpacing.medium),
           child: Text(
             words.positionLabel(page, pageCount),
-            style: theme.textTheme.figure.copyWith(color: c.ink),
+            style: theme.textTheme.figure
+                .merge(sized.textStyle)
+                .copyWith(
+                  color: sized.foreground ?? sized.textStyle?.color ?? c.ink,
+                ),
           ),
         ),
       ];
@@ -256,7 +339,7 @@ class KeycapPagination extends StatelessWidget {
         for (final p in _pages())
           if (p == null)
             SizedBox(
-              width: keySide / 1.5,
+              width: key.width / 1.5,
               child: Center(
                 child: Text(
                   '…',
@@ -271,6 +354,7 @@ class KeycapPagination extends StatelessWidget {
               ),
               child: _PageKey(
                 page: p,
+                style: style,
                 current: p == page,
                 onPressed: go == null ? null : () => go(p),
               ),
@@ -306,56 +390,80 @@ class KeycapPagination extends StatelessWidget {
 class _PageKey extends StatelessWidget {
   const _PageKey({
     required this.page,
+    required this.style,
     required this.current,
     required this.onPressed,
   });
 
   final int page;
+  final KeycapStyle? style;
   final bool current;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
-    const side = KeycapPagination.keySide;
+    final sized = RawStyleOf([style, theme.paginationStyle], const {});
+    final key = keycapFaceSize(
+      sized,
+      const Size.square(KeycapPagination.keySide),
+    );
+    final side = key.height;
     return RawButton(
+      mouseCursor: keycapCursor([style, theme.paginationStyle]),
       onPressed: onPressed,
-      semanticLabel: '$page',
+      semanticLabel: RawWidgetsLocalizations.of(context).formatDecimal(page),
       selected: current,
       semanticSelected: current,
       excludeSemantics: true,
       builder: (context, states, _) {
-        final face = keycapKeyFace(
-          theme,
-          KeycapKind.alpha,
-          states,
-          latched: current,
-          radius: KeycapMetrics.smallKeyRadius,
-        );
-        return TapTargetPadding(
+        final face =
+            RawStyleOf(
+              [style, theme.paginationStyle],
+              {...states, if (current) WidgetState.selected},
+            ).on(
+              keycapKeyFace(
+                theme,
+                KeycapKind.alpha,
+                states,
+                latched: current,
+                radius: theme.radius(RawCorner.extraSmall),
+              ),
+              theme.shapeScheme.corners,
+              RawCorner.extraSmall,
+            );
+        return RawTapTargetPadding(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: side),
+            constraints: keycapConstraints(sized, minWidth: key.width),
             child: SizedBox(
               height: side,
               child: AnimatedKeycapCap(
+                motion: RawStyleOf([
+                  style,
+                  theme.paginationStyle,
+                ], states).motion,
                 face: face,
-                walls: KeycapMetrics.walls(side),
+                walls: theme.profile.walls(side),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: KeycapSpacing.small,
-                  ),
+                  padding:
+                      sized.padding(Directionality.of(context)) ??
+                      const EdgeInsets.symmetric(
+                        horizontal: KeycapSpacing.small,
+                      ),
                   child: Center(
                     widthFactor: 1,
                     child: RawCapCenter(
-                      capHeightFactor: theme.capHeightFactor,
                       child: Text(
                         RawWidgetsLocalizations.of(context).formatDecimal(page),
-                        style: theme.textTheme.figure.copyWith(
-                          color: face.legend,
-                          fontWeight: current
-                              ? FontWeight.w600
-                              : FontWeight.w400,
-                        ),
+                        style: theme.textTheme.figure
+                            .merge(sized.textStyle)
+                            .copyWith(
+                              color: face.legend,
+                              fontWeight: current
+                                  ? FontWeight.w600
+                                  : sized.textStyle?.fontWeight ??
+                                        FontWeight.w400,
+                            ),
                       ),
                     ),
                   ),
@@ -376,7 +484,7 @@ class _PageKey extends StatelessWidget {
 /// it from 600 wide; below, only the current one's, beside the count.
 ///
 /// ```dart
-/// KeycapStepProgress(steps: const ['Format', 'Contents', 'Share'], currentStep: 1)
+/// KeycapStepProgress(steps: const [Text('Format'), Text('Contents'), Text('Share')], currentStep: 1)
 /// ```
 class KeycapStepProgress extends StatelessWidget {
   /// Progress through [steps], at [currentStep] (from 0).
@@ -384,10 +492,20 @@ class KeycapStepProgress extends StatelessWidget {
     super.key,
     required this.steps,
     required this.currentStep,
+    this.style,
   });
 
-  /// Each step's name.
-  final List<String> steps;
+  /// Each step's name: a [Text], or any widget laid out as given.
+  final List<Widget> steps;
+
+  /// Overrides, over [KeycapThemeData.stepProgressStyle]: [RawStyle.fill]
+  /// a done step's tab and the slot as far as the work has gone,
+  /// [RawStyle.edge] the current step's ring, [RawStyle.textStyle] the
+  /// steps' names.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  final KeycapStyle? style;
 
   /// The step under way (from 0); [steps]' length once all are done.
   final int currentStep;
@@ -402,21 +520,39 @@ class KeycapStepProgress extends StatelessWidget {
       'current is a step (or steps.length when all are done).',
     );
     final wide = MediaQuery.sizeOf(context).width >= 600;
-    final dot = KeycapMetrics.grown(context, 28, theme.textTheme.figure);
+    final layered = RawStyleOf([style, theme.stepProgressStyle], const {});
+    final face = keycapFaceSize(
+      layered,
+      Size.square(KeycapMetrics.grown(context, 28, theme.textTheme.figure)),
+    );
+    final tab = layered.fill ?? c.accent.top;
+    final ring = layered.edge ?? c.accentInk;
+    // A done step's tab sits in its well, the style's padding in from it;
+    // under an outline the style gives, concentric with the well.
+    final inset =
+        layered.padding(Directionality.of(context)) ??
+        const EdgeInsets.all(KeycapSpacing.hairline);
+    final outline = keycapStyledOutline(theme, layered, RawCorner.extraSmall);
     Widget mark(int i) {
       final done = i < currentStep;
       final here = i == currentStep;
       final Widget inner = done
           ? DecoratedBox(
-              decoration: BoxDecoration(
-                color: c.accent.top,
-                borderRadius: BorderRadius.circular(
-                  KeycapMetrics.smallKeyRadius,
-                ),
-              ),
+              decoration: outline == null
+                  ? BoxDecoration(
+                      color: tab,
+                      borderRadius: BorderRadius.circular(
+                        theme.radius(RawCorner.extraSmall),
+                      ),
+                    )
+                  : ShapeDecoration(
+                      color: tab,
+                      shape: keycapInset(outline, inset),
+                    ),
               child: Center(
-                child: Icon(
-                  LucideIcons.check,
+                child: keycapGlyph(
+                  context,
+                  RawGlyph.check,
                   size: 16,
                   color: c.accent.legend,
                 ),
@@ -424,19 +560,20 @@ class KeycapStepProgress extends StatelessWidget {
             )
           : Center(
               child: Text(
-                '${i + 1}',
+                RawWidgetsLocalizations.of(context).formatDecimal(i + 1),
                 style: theme.textTheme.figure.copyWith(
                   color: here ? c.accentInk : c.inkMuted,
                   fontWeight: here ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
             );
-      return SizedBox.square(
-        dimension: dot,
+      return SizedBox.fromSize(
+        size: face,
         child: KeycapWell(
-          radius: BorderRadius.circular(KeycapMetrics.smallKeyRadius + 2),
-          rim: here ? c.accentInk : null,
-          padding: EdgeInsets.all(done ? KeycapSpacing.hairline : 0),
+          radius: BorderRadius.circular(theme.radius(RawCorner.extraSmall) + 2),
+          style: keycapWellStyle(layered),
+          rim: here ? ring : null,
+          padding: done ? inset : EdgeInsets.zero,
           child: inner,
         ),
       );
@@ -449,7 +586,7 @@ class KeycapStepProgress extends StatelessWidget {
           height: 4,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: i < currentStep ? c.accent.top : c.well,
+              color: i < currentStep ? tab : c.well,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -457,7 +594,8 @@ class KeycapStepProgress extends StatelessWidget {
       ),
     );
 
-    final label = currentStep >= steps.length ? steps.last : steps[currentStep];
+    final step = currentStep >= steps.length ? steps.last : steps[currentStep];
+    final label = keycapWordsOf(step);
     return Semantics(
       container: true,
       label: words.positionLabel(
@@ -484,7 +622,7 @@ class KeycapStepProgress extends StatelessWidget {
               children: [
                 for (var i = 0; i < steps.length; i++)
                   Expanded(
-                    child: Text(
+                    child: keycapWords(
                       steps[i],
                       textAlign: i == 0
                           ? TextAlign.start
@@ -492,19 +630,33 @@ class KeycapStepProgress extends StatelessWidget {
                           ? TextAlign.end
                           : TextAlign.center,
                       maxLines: 2,
-                      style: theme.textTheme.secondary.copyWith(
-                        color: i == currentStep ? c.ink : c.inkMuted,
-                        fontWeight: i == currentStep
-                            ? FontWeight.w500
-                            : FontWeight.w400,
-                      ),
+                      style: theme.textTheme.secondary
+                          .merge(layered.textStyle)
+                          .copyWith(
+                            color: i == currentStep ? c.ink : c.inkMuted,
+                            fontWeight: i == currentStep
+                                ? FontWeight.w500
+                                : FontWeight.w400,
+                          ),
                     ),
                   ),
               ],
             )
-          else
+          else if (label != null)
             Text(
               '${words.positionLabel((currentStep + 1).clamp(1, steps.length), steps.length)} · $label',
+              style: theme.textTheme.secondary.copyWith(color: c.ink),
+            )
+          else
+            keycapWords(
+              Row(
+                children: [
+                  Text(
+                    '${words.positionLabel((currentStep + 1).clamp(1, steps.length), steps.length)} · ',
+                  ),
+                  Flexible(child: step),
+                ],
+              ),
               style: theme.textTheme.secondary.copyWith(color: c.ink),
             ),
         ],
@@ -516,7 +668,7 @@ class KeycapStepProgress extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IterableProperty<String>('steps', steps))
+      ..add(IntProperty('steps', steps.length))
       ..add(IntProperty('currentStep', currentStep));
   }
 }
@@ -537,6 +689,7 @@ class KeycapPageDots extends StatelessWidget {
     required this.pageCount,
     required this.page,
     this.onPageChanged,
+    this.style,
   }) : assert(page >= 0 && page < pageCount);
 
   /// How many pages.
@@ -548,34 +701,68 @@ class KeycapPageDots extends StatelessWidget {
   /// Goes to a page; the dots only show when null.
   final ValueChanged<int>? onPageChanged;
 
+  /// Overrides, over [KeycapThemeData.pageDotsStyle]: [RawStyle.fill] the
+  /// page showing, [RawStyle.edge] the rest.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
+  final KeycapStyle? style;
+
   @override
   Widget build(BuildContext context) {
-    final c = KeycapTheme.of(context).colors;
+    final theme = KeycapTheme.of(context);
+    final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
+    final layered = RawStyleOf([style, theme.pageDotsStyle], const {});
     // A page not showing is a small well. By night a well is lighter than
     // the case (the plastic's wall shade): a darker one vanished into it.
-    final rest = c.brightness == Brightness.dark ? c.alpha.wall : c.wellPressed;
-    Widget dot(int i) => KeycapSpringValue(
-      value: i == page ? 1 : 0,
-      spring: KeycapMotion.latch,
-      builder: (context, t, _) => SizedBox(
-        width: 8 + 12 * t.clamp(0.0, 1.0),
-        height: 8,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: Color.lerp(rest, c.accent.top, t.clamp(0.0, 1.0)),
-            borderRadius: BorderRadius.circular(4),
-            border: Border(
-              top: BorderSide(
-                color: c.wellShade.withValues(
-                  alpha: c.wellShade.a * (1 - t.clamp(0.0, 1.0)),
-                ),
-              ),
-            ),
+    final rest =
+        layered.edge ??
+        (c.brightness == Brightness.dark ? c.alpha.wall : c.wellPressed);
+    final shown = layered.fill ?? c.accent.top;
+    final face = keycapFaceSize(layered, const Size.square(8));
+    final outline = keycapStyledOutline(theme, layered, RawCorner.full);
+    final edge = layered.side;
+    final room = layered.padding(Directionality.of(context));
+    Widget dot(int i) {
+      Widget one = KeycapSpringValue(
+        value: i == page ? 1 : 0,
+        spring: KeycapTheme.of(context).motion.latch,
+        builder: (context, t, _) => SizedBox(
+          // The page showing stretches to two and a half dots.
+          width: face.width + face.width * 1.5 * t.clamp(0.0, 1.0),
+          height: face.height,
+          child: DecoratedBox(
+            decoration: outline == null && edge == null
+                ? BoxDecoration(
+                    color: Color.lerp(rest, shown, t.clamp(0.0, 1.0)),
+                    borderRadius: BorderRadius.circular(face.height / 2),
+                    border: Border(
+                      top: BorderSide(
+                        color: c.wellShade.withValues(
+                          alpha: c.wellShade.a * (1 - t.clamp(0.0, 1.0)),
+                        ),
+                      ),
+                    ),
+                  )
+                : ShapeDecoration(
+                    color: Color.lerp(rest, shown, t.clamp(0.0, 1.0)),
+                    shape:
+                        (outline ??
+                                RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    face.height / 2,
+                                  ),
+                                ))
+                            .copyWith(side: edge ?? BorderSide.none),
+                  ),
           ),
         ),
-      ),
-    );
+      );
+      if (room != null) one = Padding(padding: room, child: one);
+      return one;
+    }
+
     final go = onPageChanged;
     if (go == null) {
       return Semantics(
@@ -697,7 +884,9 @@ class _DotsStepperState extends State<_DotsStepper> {
             },
             child: DecoratedBox(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(KeycapMetrics.keyRadius),
+                borderRadius: BorderRadius.circular(
+                  KeycapTheme.of(context).radius(RawCorner.small),
+                ),
                 border: Border.all(
                   color: _focused ? c.focus : c.focus.withValues(alpha: 0),
                   width: KeycapMetrics.focusWidth,

@@ -6,7 +6,6 @@
 import 'dart:async' show unawaited;
 
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
@@ -39,15 +38,15 @@ void main() {
             home: TermScaffold(
               destinations: bar
                   ? const [
-                      TermNavigationDestination(label: 'runs'),
-                      TermNavigationDestination(label: 'deploys'),
+                      TermNavigationDestination(label: Text('runs')),
+                      TermNavigationDestination(label: Text('deploys')),
                     ]
                   : const [],
               body: Builder(
                 builder: (context) => Center(
                   child: TermButton(
-                    label: 'deploy',
-                    onPressed: () => TermToaster.show(
+                    label: const Text('deploy'),
+                    onPressed: () => showTermToast(
                       context,
                       message: 'deployed atlas-api to staging',
                     ),

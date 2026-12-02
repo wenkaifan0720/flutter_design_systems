@@ -12,7 +12,6 @@ import 'package:material_ui/material_ui.dart'
         MaterialApp,
         ThemeData;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_review/ui_core_review.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
@@ -27,7 +26,7 @@ const _densities = {
 
 /// The look as an app's page gets it, at [density], [scale] and under a
 /// host [theme]: Material's app, then the look's host.
-DesignAlignmentTheme _under(
+DesignThemeWrap _under(
   ExpressiveDensity density, {
   double scale = 1,
   ThemeData? theme,
@@ -39,10 +38,8 @@ DesignAlignmentTheme _under(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(scale)),
         child: ExpressiveHost(
-          theme: ExpressiveThemeData.preset(
-            'baseline',
-            Brightness.light,
-          ).copyWith(density: density),
+          theme: ExpressiveThemeData.baseline(Brightness.light)
+              .copyWith(density: density),
           brightness: Brightness.light,
           child: child,
         ),
@@ -71,15 +68,15 @@ final DesignAlignmentMatrix expressiveAlignment = DesignAlignmentMatrix(
         DesignAlignmentEntry(
           DesignInlineControl.button,
           (context, label) => ExpressiveFilledButton(
-            label,
             size: ExpressiveButtonSize.medium,
             onPressed: _none,
+            child: Text(label),
           ),
         ),
         DesignAlignmentEntry(
           DesignInlineControl.iconButton,
           (context, label) => const ExpressiveIconButton(
-            ExpressiveSymbols.add,
+            Icon(ExpressiveSymbols.add),
             size: ExpressiveIconButtonSize.medium,
             semanticLabel: 'Add',
             onPressed: _none,
@@ -113,15 +110,18 @@ final DesignAlignmentMatrix expressiveAlignment = DesignAlignmentMatrix(
         DesignAlignmentEntry(
           DesignInlineControl.labeledCheckbox,
           (context, label) => ExpressiveCheckboxRow(
-            label: label,
+            label: Text(label),
             value: true,
             onChanged: (_) {},
           ),
         ),
         DesignAlignmentEntry(
           DesignInlineControl.labeledSwitch,
-          (context, label) =>
-              ExpressiveSwitchRow(label: label, value: true, onChanged: (_) {}),
+          (context, label) => ExpressiveSwitchRow(
+            label: Text(label),
+            value: true,
+            onChanged: (_) {},
+          ),
         ),
       ],
     ),
@@ -133,15 +133,15 @@ final DesignAlignmentMatrix expressiveAlignment = DesignAlignmentMatrix(
         DesignAlignmentEntry(
           DesignInlineControl.button,
           (context, label) => ExpressiveFilledButton(
-            label,
             size: ExpressiveButtonSize.small,
             onPressed: _none,
+            child: Text(label),
           ),
         ),
         DesignAlignmentEntry(
           DesignInlineControl.iconButton,
           (context, label) => const ExpressiveIconButton(
-            ExpressiveSymbols.add,
+            Icon(ExpressiveSymbols.add),
             semanticLabel: 'Add',
             onPressed: _none,
           ),
@@ -151,8 +151,8 @@ final DesignAlignmentMatrix expressiveAlignment = DesignAlignmentMatrix(
           (context, label) => ExpressiveSegmentedButton<String>(
             expand: false,
             segments: [
-              ExpressiveButtonSegment('a', label),
-              const ExpressiveButtonSegment('b', 'Other'),
+              ExpressiveButtonSegment('a', Text(label)),
+              const ExpressiveButtonSegment('b', Text('Other')),
             ],
             value: 'a',
             onChanged: (_) {},
@@ -165,7 +165,7 @@ final DesignAlignmentMatrix expressiveAlignment = DesignAlignmentMatrix(
         ),
         DesignAlignmentEntry(
           DesignInlineControl.chip,
-          (context, label) => ExpressiveChip(label, onPressed: _none),
+          (context, label) => ExpressiveChip(Text(label), onPressed: _none),
         ),
       ],
       heightExceptions: {

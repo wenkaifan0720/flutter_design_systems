@@ -177,12 +177,12 @@ void main() {
               GlossSwipeRow(
                 endActions: [
                   GlossSwipeAction(
-                    label: 'Delete',
+                    label: Text('Delete'),
                     isDestructiveAction: true,
                     onPressed: _none,
                   ),
                 ],
-                child: GlossListTile(title: 'Lemon risotto'),
+                child: GlossListTile(title: Text('Lemon risotto')),
               ),
             ],
           ),
@@ -294,9 +294,9 @@ void main() {
               selected: v,
               onChanged: change,
               segments: const [
-                GlossSegment(value: 0, label: 'Day'),
-                GlossSegment(value: 1, label: 'Week'),
-                GlossSegment(value: 2, label: 'Month'),
+                GlossSegment(value: 0, label: Text('Day')),
+                GlossSegment(value: 1, label: Text('Week')),
+                GlossSegment(value: 2, label: Text('Month')),
               ],
             ),
           ),
@@ -308,7 +308,7 @@ void main() {
           _Held<int>(
             0,
             (context, v, change) => GlossTabBar(
-              tabs: const ['Method', 'Ingredients', 'Notes'],
+              tabs: const [Text('Method'), Text('Ingredients'), Text('Notes')],
               selectedIndex: v,
               onTap: change,
             ),
@@ -332,7 +332,7 @@ void main() {
         await show(
           tester,
           const GlossDisclosure(
-            title: 'Storage',
+            title: Text('Storage'),
             child: Text(
               'Keeps three days in the fridge in a closed box. Freeze it '
               'before the lemon goes in, and stir the lemon in once it is hot.',
@@ -418,8 +418,8 @@ void main() {
               onRefresh: () async {},
               child: ListView(
                 children: const [
-                  GlossListTile(title: 'Lemon risotto'),
-                  GlossListTile(title: 'Green curry'),
+                  GlossListTile(title: Text('Lemon risotto')),
+                  GlossListTile(title: Text('Green curry')),
                 ],
               ),
             ),
@@ -485,22 +485,25 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 GlossButton(
-                  'Open a sheet',
+                  child: const Text('Open a sheet'),
                   onPressed: () => showGlossSheet<void>(
                     context: context,
-                    title: 'Filters',
+                    title: const Text('Filters'),
                     builder: (context) => const Text('Courses'),
                   ),
                 ),
                 const SizedBox(height: GlossSpacing.regular),
                 GlossButton(
-                  'Ask',
+                  child: const Text('Ask'),
                   onPressed: () => showGlossDialog<void>(
                     context: context,
                     builder: (context) => const GlossDialog(
-                      title: 'Delete this plan?',
+                      title: Text('Delete this plan?'),
                       actions: [
-                        GlossDialogAction(label: 'Keep', onPressed: _none),
+                        GlossDialogAction(
+                          label: Text('Keep'),
+                          onPressed: _none,
+                        ),
                       ],
                     ),
                   ),
@@ -553,7 +556,7 @@ void main() {
           tester,
           Builder(
             builder: (context) => GlossButton(
-              'Open',
+              child: const Text('Open'),
               onPressed: () => Navigator.of(context).push(page()),
             ),
           ),

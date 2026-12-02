@@ -1,6 +1,5 @@
 // A paged data table's count starts on the table's leading edge, its check
 // boxes'.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 

@@ -1,7 +1,6 @@
 // A date tab and a range picker's days are written in the reader's digits,
 // as the date picker's are (ui_core's RawWidgetsLocalizations): Arabic-Indic
 // in Arabic, Western in English.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
@@ -20,6 +19,7 @@ Future<void> _pump(WidgetTester t, Locale locale, Widget part) async {
             ? TextDirection.rtl
             : TextDirection.ltr,
         child: LedgerHost(
+          currency: 'USD',
           brightness: Brightness.light,
           child: Align(
             alignment: Alignment.topCenter,

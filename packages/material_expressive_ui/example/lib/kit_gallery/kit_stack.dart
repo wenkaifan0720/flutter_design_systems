@@ -5,8 +5,8 @@
 /// keyed by it.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:material_expressive_ui/material_expressive_host.dart';
+import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'kit.dart';
 
@@ -92,24 +92,23 @@ class _KitStackState extends State<KitStack> with WidgetsBindingObserver {
     // only what it paints, never the gallery around it.
     child: Semantics(
       container: true,
-      child: MaterialApp(
+      child: ExpressiveApp(
         debugShowCheckedModeBanner: false,
-        theme: kitAppTheme,
+        theme: kitTheme(Brightness.light),
+        darkTheme: kitTheme(Brightness.dark),
+        brightness: widget.brightness,
         // The stack's own app reads in the page's direction (its English
         // locale would turn a right-to-left page's demo left to right).
         builder: (inner, _) => Directionality(
           textDirection:
               Directionality.maybeOf(context) ?? Directionality.of(inner),
-          child: kitHost(
-            brightness: widget.brightness,
-            child: Navigator(
-              key: _navigator,
-              pages: <Page<void>>[
-                for (final location in _locations)
-                  widget.page(location, ValueKey<String>(location)),
-              ],
-              onDidRemovePage: _removed,
-            ),
+          child: Navigator(
+            key: _navigator,
+            pages: <Page<void>>[
+              for (final location in _locations)
+                widget.page(location, ValueKey<String>(location)),
+            ],
+            onDidRemovePage: _removed,
           ),
         ),
       ),

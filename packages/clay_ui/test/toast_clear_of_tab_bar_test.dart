@@ -4,7 +4,6 @@
 import 'dart:async';
 
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -22,18 +21,24 @@ Widget _shell({required bool tabs}) => MaterialApp(
   home: ClayScaffold(
     destinations: tabs
         ? const [
-            ClayDestination(icon: IconData(0xe000), label: 'Today'),
-            ClayDestination(icon: IconData(0xe001), label: 'Habits'),
-            ClayDestination(icon: IconData(0xe002), label: 'Settings'),
+            ClayDestination(icon: Icon(IconData(0xe000)), label: Text('Today')),
+            ClayDestination(
+              icon: Icon(IconData(0xe001)),
+              label: Text('Habits'),
+            ),
+            ClayDestination(
+              icon: Icon(IconData(0xe002)),
+              label: Text('Settings'),
+            ),
           ]
         : const [],
     onDestinationSelected: tabs ? (_) {} : null,
     body: Builder(
       builder: (context) => Center(
         child: ClayButton(
-          'Archive',
           onPressed: () =>
               showClayToast(context, 'Habit archived', actionLabel: 'Undo'),
+          child: const Text('Archive'),
         ),
       ),
     ),
@@ -46,9 +51,9 @@ Widget _page() => ColoredBox(
   child: Builder(
     builder: (context) => Center(
       child: ClayButton(
-        'Archive',
         onPressed: () =>
             showClayToast(context, 'Habit archived', actionLabel: 'Undo'),
+        child: const Text('Archive'),
       ),
     ),
   ),

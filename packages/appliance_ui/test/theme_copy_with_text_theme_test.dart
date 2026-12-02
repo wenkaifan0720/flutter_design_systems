@@ -1,16 +1,15 @@
 // A theme copied with new colours recolours its text and keeps its face: a
 // brand's family (and the package it comes from) set through
-// ApplianceThemeData.from stays, as do its sizes; the words take the new
+// ApplianceThemeData.from(typeface:) stays, as do its sizes; the words take the new
 // colours' print.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('copyWith(colors:) keeps the family set through from(fontFamily:)', () {
+  test('copyWith(colors:) keeps the family set through from(typeface:)', () {
     final branded = ApplianceThemeData.from(
       brightness: Brightness.light,
-      fontFamily: 'Inter',
+      typeface: const RawTypeface(family: 'Inter'),
     );
     final night = branded.copyWith(colors: ApplianceColors.dark);
     expect(night.textTheme.body.fontFamily, 'Inter');
@@ -23,8 +22,7 @@ void main() {
   test('copyWith(colors:) keeps the package a family comes from', () {
     final branded = ApplianceThemeData.from(
       brightness: Brightness.light,
-      fontFamily: 'Inter',
-      fontPackage: 'brand_fonts',
+      typeface: const RawTypeface(family: 'Inter', package: 'brand_fonts'),
     );
     final night = branded.copyWith(colors: ApplianceColors.dark);
     expect(night.textTheme.body.fontFamily, 'packages/brand_fonts/Inter');

@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
+import 'palettes.dart';
+
 void _noop() {}
 
 class _WidgetWords extends DefaultWidgetsLocalizations {
@@ -68,7 +70,7 @@ void main() {
       MaterialApp(
         localizationsDelegates: const [_SharedDelegate()],
         home: RetroDesktopTheme(
-          data: RetroDesktopThemeData.preset('classic', Brightness.light),
+          data: paletteTheme('classic', Brightness.light),
           child: const Center(
             child: RetroDesktopBackButton(close: true, onPressed: _noop),
           ),

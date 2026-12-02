@@ -1,6 +1,5 @@
 // Overlays: the dialog with its hazard band (red when it confirms a loss),
 // the sheet from the foot, and the toast with its bar of the fill ink.
-import 'package:material_ui/material_ui.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 import '../kit.dart';
@@ -23,12 +22,12 @@ class _Overlays extends StatelessWidget {
         title: 'Dialogs',
         children: [
           const CyberdeckDialog(
-            title: 'Rename shelf',
+            title: Text('Rename shelf'),
             content: Text('The shelf keeps its books and its notes.'),
           ),
           const CyberdeckDialog(
-            title: 'Delete “Piranesi”?',
-            isDestructive: true,
+            title: Text('Delete “Piranesi”?'),
+            isDestructiveAction: true,
             content: Text(
               'The book and its 3 notes leave your shelf. This can’t be undone.',
             ),
@@ -39,8 +38,8 @@ class _Overlays extends StatelessWidget {
                 onPressed: () => showCyberdeckDialog<void>(
                   context: context,
                   builder: (context) => CyberdeckDialog(
-                    title: 'Delete “Piranesi”?',
-                    isDestructive: true,
+                    title: Text('Delete “Piranesi”?'),
+                    isDestructiveAction: true,
                     content: const Text(
                       'The book and its 3 notes leave your shelf. This can’t be undone.',
                     ),
@@ -62,7 +61,7 @@ class _Overlays extends StatelessWidget {
               CyberdeckButton(
                 onPressed: () => showCyberdeckBottomSheet<void>(
                   context: context,
-                  title: 'Sort by',
+                  title: Text('Sort by'),
                   builder: (context) => CyberdeckRadioGroup<String>(
                     options: const ['Title', 'Author', 'Date added'],
                     groupValue: 'Title',
@@ -75,8 +74,8 @@ class _Overlays extends StatelessWidget {
               CyberdeckButton(
                 onPressed: () => showCyberdeckToast(
                   context,
-                  'Book deleted',
-                  actionLabel: 'Undo',
+                  Text('Book deleted'),
+                  actionLabel: Text('Undo'),
                   onAction: () {},
                 ),
                 child: const Text('Show a toast'),

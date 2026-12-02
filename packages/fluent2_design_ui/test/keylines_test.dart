@@ -15,15 +15,15 @@ class _Settings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Fluent2Scaffold(
-    topBar: const Fluent2AppBar(title: 'Settings'),
+    topBar: const Fluent2AppBar(title: Text('Settings')),
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Fluent2Spacing.xxl,
       children: [
         Fluent2FormSection(
-          title: 'Notifications',
-          description: 'How Northwind reaches you.',
-          footnote: 'You can change these at any time.',
+          title: const Text('Notifications'),
+          description: const Text('How Northwind reaches you.'),
+          footnote: const Text('You can change these at any time.'),
           children: [
             Fluent2FormField(
               labelText: 'Email',
@@ -35,30 +35,30 @@ class _Settings extends StatelessWidget {
             Fluent2Checkbox(
               value: true,
               onChanged: (_) {},
-              label: 'Email me a digest',
+              label: const Text('Email me a digest'),
             ),
             Fluent2Checkbox(
               value: false,
               onChanged: (_) {},
-              label: 'Mentions only',
+              label: const Text('Mentions only'),
               labelPosition: Fluent2LabelPosition.before,
             ),
             Fluent2Switch(
               value: true,
               onChanged: (_) {},
-              label: 'Push notifications',
+              label: const Text('Push notifications'),
             ),
             Fluent2Switch(
               value: false,
               onChanged: (_) {},
-              label: 'Sounds',
+              label: const Text('Sounds'),
               labelPosition: Fluent2LabelPosition.above,
             ),
             Fluent2RadioGroup<String>(
-              label: 'Digest',
+              label: const Text('Digest'),
               options: const [
-                Fluent2Radio('daily', 'Daily'),
-                Fluent2Radio('weekly', 'Weekly'),
+                Fluent2Radio('daily', Text('Daily')),
+                Fluent2Radio('weekly', Text('Weekly')),
               ],
               value: 'weekly',
               onChanged: (_) {},
@@ -66,24 +66,24 @@ class _Settings extends StatelessWidget {
           ],
         ),
         const Fluent2ListSection(
-          title: 'Account',
+          title: Text('Account'),
           rows: [
             Fluent2ListItem(
-              icon: Fluent2Icons.person,
-              title: 'Profile',
+              icon: Fluent2Icon(Fluent2Icons.person),
+              title: Text('Profile'),
               chevron: true,
               onTap: _none,
             ),
             Fluent2ListItem(
-              icon: Fluent2Icons.lockClosed,
-              title: 'Sign-in and security',
-              value: 'On',
+              icon: Fluent2Icon(Fluent2Icons.lockClosed),
+              title: Text('Sign-in and security'),
+              value: Text('On'),
               chevron: true,
               onTap: _none,
             ),
             Fluent2ListItem(
-              icon: Fluent2Icons.signOut,
-              title: 'Sign out',
+              icon: Fluent2Icon(Fluent2Icons.signOut),
+              title: Text('Sign out'),
               onTap: _none,
             ),
           ],
@@ -91,13 +91,13 @@ class _Settings extends StatelessWidget {
         const Fluent2Card(
           children: [
             Fluent2CardHeader(
-              header: 'Storage',
-              description: '62 GB of 100 GB used',
+              header: Text('Storage'),
+              description: Text('62 GB of 100 GB used'),
             ),
             Text('Files you share count against the owner\'s storage.'),
             Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: Fluent2Button('Manage', onPressed: _none),
+              child: Fluent2Button(onPressed: _none, child: Text('Manage')),
             ),
           ],
         ),
@@ -150,18 +150,18 @@ void main() {
                 children: [
                   Fluent2Switch(
                     value: false,
-                    label: 'Away',
+                    label: const Text('Away'),
                     labelPosition: Fluent2LabelPosition.before,
                     onChanged: (_) => toggles++,
                   ),
                   Fluent2Checkbox(
                     value: false,
-                    label: 'Team',
+                    label: const Text('Team'),
                     onChanged: (_) {},
                   ),
                   Fluent2RadioGroup<String>(
                     value: 'daily',
-                    options: const [Fluent2Radio('daily', 'Daily')],
+                    options: const [Fluent2Radio('daily', Text('Daily'))],
                     onChanged: (_) {},
                   ),
                 ],
@@ -262,12 +262,12 @@ void main() {
           t,
           Fluent2Scaffold(
             body: Fluent2FormSection(
-              title: 'Notifications',
+              title: const Text('Notifications'),
               children: [
                 Fluent2Checkbox(
                   value: false,
                   onChanged: (_) => taps++,
-                  label: 'Email me a digest',
+                  label: const Text('Email me a digest'),
                 ),
               ],
             ),

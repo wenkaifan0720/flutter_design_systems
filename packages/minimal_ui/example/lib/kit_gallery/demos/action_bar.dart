@@ -5,7 +5,6 @@
 /// own, so the dock never cuts the strips above it.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import '../kit.dart';
@@ -13,7 +12,7 @@ import '../kit.dart';
 /// The strip a screen docks as its footer.
 Widget _docked() => MinimalActionBar(
   summaryContent: const _Summary('3/5', ' kept', 'Two to go today'),
-  label: 'Log all',
+  label: Text('Log all'),
   onPressed: () {},
 );
 
@@ -26,26 +25,28 @@ Widget kitActionBarDemo(Brightness brightness) => kitScreen(
       'Summary and action',
       children: [
         MinimalActionBar(
-          summary: '€1,284',
-          detail: '38 orders · 6 open',
-          label: 'Close day',
+          summary: Text('€1,284'),
+          detail: Text('38 orders · 6 open'),
+          label: Text('Close day'),
           onPressed: () {},
         ),
       ],
     ),
     kitSection(
       'Action alone',
-      children: [MinimalActionBar(label: 'Create habit', onPressed: () {})],
+      children: [
+        MinimalActionBar(label: Text('Create habit'), onPressed: () {}),
+      ],
     ),
     kitSection(
       'Busy',
       children: [
         MinimalActionBar(
-          summary: '21:30',
-          detail: 'Stretch before bed · every evening',
-          label: 'Create habit',
+          summary: Text('21:30'),
+          detail: Text('Stretch before bed · every evening'),
+          label: Text('Create habit'),
           busy: true,
-          busyLabel: 'Creating…',
+          busyLabel: Text('Creating…'),
           onPressed: () {},
         ),
       ],
@@ -59,7 +60,7 @@ Widget kitActionBarDemo(Brightness brightness) => kitScreen(
             ' selected',
             'Morning run, Journal',
           ),
-          label: 'Archive',
+          label: Text('Archive'),
           floating: true,
           onPressed: () {},
         ),
@@ -151,9 +152,9 @@ class _Summary extends StatelessWidget {
 Widget kitSpecimenActionBarDocked() => MinimalScaffold(
   body: const SizedBox.shrink(),
   footer: MinimalActionBar(
-    summary: '€1,284',
-    detail: '38 orders · 6 open',
-    label: 'Close day',
+    summary: Text('€1,284'),
+    detail: Text('38 orders · 6 open'),
+    label: Text('Close day'),
     onPressed: () {},
   ),
 );
@@ -161,14 +162,14 @@ Widget kitSpecimenActionBarDocked() => MinimalScaffold(
 /// The action alone, taking the whole width of the footer.
 Widget kitSpecimenActionBarAlone() => MinimalScaffold(
   body: const SizedBox.shrink(),
-  footer: MinimalActionBar(label: 'Create habit', onPressed: () {}),
+  footer: MinimalActionBar(label: Text('Create habit'), onPressed: () {}),
 );
 
 /// A composed summary on the bar's own card, for a body that keeps its
 /// edges.
 Widget kitSpecimenActionBarFloating() => MinimalActionBar(
   summaryContent: const _Summary('2', ' selected', 'Morning run, Journal'),
-  label: 'Archive',
+  label: Text('Archive'),
   floating: true,
   onPressed: () {},
 );

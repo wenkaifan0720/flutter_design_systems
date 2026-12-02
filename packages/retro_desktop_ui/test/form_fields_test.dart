@@ -1,7 +1,6 @@
 // A form in Retro Desktop: a text field checks itself in a RawForm, as TextFormField does in a Form; the first wrong field
 // takes the focus; an error changes the field's edge as well as the note under it. The date field holds a nullable day,
 // opens the date dialog, shows the day in the one medium date, and checks itself in the form too.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
@@ -36,7 +35,7 @@ void main() {
         retroDesktopApp(
           RawForm(
             key: form,
-            onSubmit: () => saved++,
+            onSubmitted: () => saved++,
             child: Column(
               children: [
                 RetroDesktopTextField(
@@ -159,7 +158,7 @@ void main() {
       retroDesktopApp(
         RawForm(
           key: form,
-          onSubmit: () {},
+          onSubmitted: () {},
           child: RetroDesktopDateField(
             labelText: 'Due',
             value: null,

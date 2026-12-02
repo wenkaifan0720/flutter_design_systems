@@ -8,7 +8,6 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -56,17 +55,20 @@ final _touch = TargetPlatformVariant.only(TargetPlatform.android);
 
 void main() {
   final parts = <String, Widget Function()>{
-    'button': () => MinimalButton('Save', onPressed: () {}),
+    'button': () => MinimalButton(onPressed: () {}, child: const Text('Save')),
     'segmented button': () => MinimalSegmentedButton<int>(
-      segments: const [
-        MinimalButtonSegment(0, 'Day'),
-        MinimalButtonSegment(1, 'Week'),
+      segments: [
+        const MinimalButtonSegment(0, Text('Day')),
+        const MinimalButtonSegment(1, Text('Week')),
       ],
       value: 0,
       onChanged: (_) {},
     ),
-    'slider': () =>
-        MinimalSlider(label: 'Volume', value: 0.5, onChanged: (_) {}),
+    'slider': () => MinimalSlider(
+      label: const Text('Volume'),
+      value: 0.5,
+      onChanged: (_) {},
+    ),
     'pagination': () =>
         MinimalPagination(page: 1, pageCount: 5, onPageChanged: (_) {}),
   };

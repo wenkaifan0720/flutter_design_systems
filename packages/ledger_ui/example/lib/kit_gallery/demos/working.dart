@@ -5,9 +5,9 @@ library;
 
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
+import '../kit_format.dart';
 import '../kit.dart';
 
 /// A measured piece of work, set by its slider.
@@ -26,18 +26,18 @@ class _MeasuredState extends State<_Measured> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: LedgerSpacing.s16,
     children: [
-      LedgerProgressBar(value: _done, label: 'Uploading the statement'),
+      LedgerProgressBar(value: _done, label: Text('Uploading the statement')),
       Row(
         spacing: LedgerSpacing.s16,
         children: [
           LedgerProgressRing(
             value: _done,
-            label: 'Saving the budget',
+            label: Text('Saving the budget'),
             showValue: true,
           ),
           Expanded(
             child: LedgerSlider(
-              label: 'How far',
+              label: Text('How far'),
               value: _done,
               onChanged: (v) => setState(() => _done = v),
             ),
@@ -82,10 +82,10 @@ class _OpenState extends State<_Open> {
       spacing: LedgerSpacing.s16,
       children: [
         if (running) ...[
-          const LedgerProgressBar(label: 'Fetching the bank feed'),
+          const LedgerProgressBar(label: Text('Fetching the bank feed')),
           const Align(
             alignment: AlignmentDirectional.centerStart,
-            child: LedgerProgressRing(label: 'Fetching the bank feed'),
+            child: LedgerProgressRing(label: Text('Fetching the bank feed')),
           ),
         ] else
           Text(
@@ -97,7 +97,7 @@ class _OpenState extends State<_Open> {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: LedgerButton(
-            running ? 'Fetching…' : 'Fetch the bank feed',
+            Text(running ? 'Fetching…' : 'Fetch the bank feed'),
             size: LedgerButtonSize.medium,
             onPressed: running ? null : _run,
           ),
@@ -167,7 +167,7 @@ class _LoadingState extends State<_Loading> {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: LedgerButton(
-            'Load again',
+            Text('Load again'),
             size: LedgerButtonSize.medium,
             onPressed: _timer == null ? _load : null,
           ),
@@ -188,8 +188,8 @@ Widget kitWorkingDemo(Brightness brightness) => kitScreen(
       'Shares of October',
       children: const [
         LedgerPieChart(
-          label: 'October by category',
-          format: LedgerFormat.money,
+          label: Text('October by category'),
+          format: KitFormat.money,
           shares: [
             LedgerShare('Rent', 1150),
             LedgerShare('Groceries', 486.20),

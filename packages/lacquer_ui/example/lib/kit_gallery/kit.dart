@@ -3,21 +3,40 @@
 /// every demo is laid out with.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
-import 'theme.dart';
+/// The lacquers the gallery offers: Laque noire and one of an app's own.
+const List<RawNamedPalette> kitPalettes = [
+  LacquerThemeData.defaultPalette,
+  kitOwnPalette,
+];
 
-/// The preset the gallery shows; its picker changes it.
-String kitShownPreset = kitPreset;
+/// A lacquer of an app's own, built as an app builds one: its ground, its
+/// brass and its red lacquer, by day and by night.
+const RawNamedPalette kitOwnPalette = RawNamedPalette(
+  id: 'indigo',
+  label: 'Indigo',
+  swatches: [Color(0xFFE3E7EE), Color(0xFF7A6230), Color(0xFFA8283A)],
+  darkSwatches: [Color(0xFF0D1A3A), Color(0xFFCDAE6A), Color(0xFFC23A48)],
+);
+
+/// The lacquer [id]'s theme by [brightness], one of [kitPalettes]; Laque
+/// noire for an id the gallery doesn't offer.
+LacquerThemeData kitLacquer(String id, Brightness brightness) =>
+    LacquerThemeData.fromPalette(
+      kitPalettes.firstWhere(
+        (p) => p.id == id,
+        orElse: () => LacquerThemeData.defaultPalette,
+      ),
+      brightness,
+    );
 
 /// A theme the gallery shows instead of a preset (a brand's), when set.
 LacquerThemeData Function(Brightness brightness)? kitShownTheme;
 
 /// The theme a demo shows in.
 LacquerThemeData kitTheme(Brightness brightness) =>
-    kitShownTheme?.call(brightness) ??
-    LacquerThemeData.preset(kitShownPreset, brightness);
+    kitShownTheme?.call(brightness) ?? LacquerThemeData.of(brightness);
 
 /// Marks a demo shown inside the gallery's own app, which brings its theme.
 class KitGalleryScope extends InheritedWidget {
@@ -36,23 +55,12 @@ class KitGalleryScope extends InheritedWidget {
 Widget kitApp({required Brightness brightness, required Widget home}) =>
     Semantics(
       container: true,
-      child: MaterialApp(
+      child: LacquerApp(
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: lacquerPageTransitions,
-          ),
-        ),
-        localizationsDelegates: const [
-          RawWidgetsLocalizations.delegate,
-          DefaultMaterialLocalizations.delegate,
-          DefaultWidgetsLocalizations.delegate,
-        ],
+        theme: kitTheme(brightness),
+        darkTheme: kitTheme(brightness),
+        brightness: brightness,
         supportedLocales: RawWidgetsLocalizations.supportedLocales,
-        builder: (context, child) => LacquerTheme(
-          data: kitTheme(brightness),
-          child: LacquerToaster(child: child ?? const SizedBox.shrink()),
-        ),
         home: home,
       ),
     );
@@ -82,7 +90,7 @@ class _KitPage extends StatelessWidget {
     return LacquerScreen(
       maxWidth: 720,
       topBar: LacquerAppBar(
-        title: title,
+        title: Text(title),
         onBack: route?.canPop ?? false
             ? () => Navigator.of(context).maybePop()
             : null,
@@ -137,7 +145,7 @@ class KitSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          LacquerSectionHeader(title),
+          LacquerSectionHeader(Text(title)),
           if (note != null)
             Padding(
               padding: const EdgeInsets.only(bottom: LacquerSpacing.regular),

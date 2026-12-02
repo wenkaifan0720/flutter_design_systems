@@ -1,6 +1,5 @@
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,16 +46,16 @@ void main() {
     ]) {
       testWidgets('stands off a filled face by 2 px of the ground it stands '
           'on, so it reads on a face in its own ink: $name', (tester) async {
-        final t = MinimalThemeData.preset('standard', brightness);
+        final t = MinimalThemeData.standard(brightness);
         const shot = Key('shot');
         final button = Padding(
           padding: const EdgeInsets.all(8),
           child: MinimalButton(
-            'Save',
             variant: inCard
                 ? MinimalButtonVariant.destructive
                 : MinimalButtonVariant.primary,
             onPressed: () {},
+            child: const Text('Save'),
           ),
         );
         await tester.pumpWidget(
@@ -106,14 +105,17 @@ void main() {
         ],
         onChanged: (_) {},
       ),
-      'MinimalFormRow': MinimalFormRow(label: 'Plan', onPressed: () {}),
-      'MinimalChoiceRow': MinimalChoiceRow(
-        title: 'Plan',
-        selected: false,
+      'MinimalFormRow': MinimalFormRow(
+        label: const Text('Plan'),
         onPressed: () {},
       ),
+      'MinimalChoiceRow': MinimalSelectionGroup<String>(
+        value: null,
+        onChanged: (_) {},
+        children: const [MinimalChoiceRow(value: 'plan', title: Text('Plan'))],
+      ),
       'MinimalProperty': MinimalProperty(
-        icon: LucideIcons.circleDot,
+        icon: const Icon(LucideIcons.circleDot),
         label: 'Plan',
         value: 'Pro',
         onPressed: () {},
@@ -128,7 +130,10 @@ void main() {
       testWidgets('$name: the wash and the ring reach 12 px past the row, '
           'its words where they stand at rest', (tester) async {
         await tester.pumpWidget(centredHost(SizedBox(width: 280, child: part)));
-        final pressable = find.byType(MinimalPressable).first;
+        // A choice row is a radio in its group, its press Flutter's RawRadio.
+        final pressable = find
+            .byWidgetPredicate((w) => w is MinimalPressable || w is RawRadio)
+            .first;
         final box = tester.getRect(pressable);
         final reach = tester.getRect(
           find.descendant(
@@ -156,7 +161,7 @@ void main() {
     for (final brightness in Brightness.values) {
       testWidgets('a select row\'s ring and press stand clear of its label, '
           '${brightness.name}', (tester) async {
-        final t = MinimalThemeData.preset('standard', brightness);
+        final t = MinimalThemeData.standard(brightness);
         const shot = Key('shot');
         await tester.pumpWidget(
           centredHost(

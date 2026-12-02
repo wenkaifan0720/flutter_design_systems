@@ -1,12 +1,11 @@
 /// Foundations: the theme's roles (the catalog's and Frosted's own: the glass,
 /// the act, the flow inks and their tints, the chrome's grounds), the
 /// spectrum and its rim, the three lights, its type slots, shapes and
-/// spacing in the preset on show, the format helpers, and the chrome's
-/// metrics. Everything below reads `context.frostedTheme`, so the page
-/// restyles with the preset and the appearance.
+/// spacing in the preset on show, and the chrome's metrics. Everything below
+/// reads the theme in scope (`FrostedTheme.pageOf`, as words straight on the
+/// page read it), so the page restyles with the preset and the appearance.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/frosted_host.dart';
 
@@ -25,7 +24,6 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
     kitSection('Type slots', children: [const _Slots()]),
     kitSection('Shape', children: [const _Shapes()]),
     kitSection('Spacing', children: [const _Spacing()]),
-    kitSection('Format', children: [const _Formats()]),
     kitSection('Chrome metrics', children: [const _Metrics()]),
   ],
 );
@@ -44,7 +42,7 @@ class _Swatches extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     return Column(
       children: [
         for (final (name, color) in roles)
@@ -60,7 +58,7 @@ class _Swatches extends StatelessWidget {
                   ),
                   child: const SizedBox(width: 32, height: 22),
                 ),
-                const FrostedGap(FrostedSpacing.s12),
+                const SizedBox.square(dimension: FrostedSpacing.s12),
                 Expanded(child: Text(name, style: t.textTheme.bodyMedium)),
                 Text(
                   _hex(color),
@@ -75,14 +73,14 @@ class _Swatches extends StatelessWidget {
   }
 }
 
-/// The six presets, each in its own colours in the appearance on show: its
-/// canvas under a pane of its glass with its ink, and its act.
+/// The palettes, each in its own colours in the appearance on show: its canvas under a pane of its glass
+/// with its ink, and its act.
 class _Palettes extends StatelessWidget {
   const _Palettes();
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     return LayoutBuilder(
       builder: (context, box) {
         const gap = FrostedSpacing.s12;
@@ -92,11 +90,10 @@ class _Palettes extends StatelessWidget {
           spacing: gap,
           runSpacing: gap,
           children: [
-            for (final id in [for (final p in FrostedThemeData.palettes) p.id])
-              SizedBox(
-                width: each,
-                child: _Palette(id, FrostedThemeData.preset(id, t.brightness)),
-              ),
+            SizedBox(
+              width: each,
+              child: _Palette(kitOpal, FrostedThemeData.opal(t.brightness)),
+            ),
           ],
         );
       },
@@ -105,14 +102,14 @@ class _Palettes extends StatelessWidget {
 }
 
 class _Palette extends StatelessWidget {
-  const _Palette(this.id, this.data);
+  const _Palette(this.named, this.data);
 
-  final String id;
+  final RawNamedPalette named;
   final FrostedThemeData data;
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     final s = data.colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,7 +148,7 @@ class _Palette extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const FrostedGap(FrostedSpacing.s8),
+                  const SizedBox.square(dimension: FrostedSpacing.s8),
                   DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: s.buttonFill,
@@ -164,10 +161,13 @@ class _Palette extends StatelessWidget {
             ),
           ),
         ),
-        const FrostedGap(FrostedSpacing.s4),
-        Text(
-          id[0].toUpperCase() + id.substring(1),
-          style: t.textTheme.labelMedium,
+        const SizedBox.square(dimension: FrostedSpacing.s4),
+        Row(
+          children: [
+            FrostedPaletteSwatch(named, size: 16),
+            const SizedBox.square(dimension: FrostedSpacing.s4),
+            Flexible(child: Text(named.label, style: t.textTheme.labelMedium)),
+          ],
         ),
       ],
     );
@@ -179,7 +179,7 @@ class _Roles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     return _Swatches([
       ('background', t.colorScheme.background),
       ('surface', t.colorScheme.surface),
@@ -211,7 +211,7 @@ class _OwnRoles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -239,7 +239,7 @@ class _OwnRoles extends StatelessWidget {
           ('menuFill', t.glass.menu),
           ('unreadDot', t.colorScheme.unreadDot),
         ]),
-        const FrostedGap(FrostedSpacing.s12),
+        const SizedBox.square(dimension: FrostedSpacing.s12),
         Row(
           spacing: FrostedSpacing.s12,
           children: [
@@ -299,7 +299,7 @@ class _Face extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.of(context);
     return DecoratedBox(
       decoration: decoration,
       child: SizedBox(
@@ -333,7 +333,7 @@ class _Spectrum extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     final hues = t.hues.categories;
     return Row(
       spacing: FrostedSpacing.s6,
@@ -381,7 +381,7 @@ class _Rim extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: FrostedSpacing.s8,
@@ -430,7 +430,7 @@ class _Lights extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     final lights = <(String, Color)>[
       ('Lilac', t.lights.lilac),
       ('Rose', t.lights.rose),
@@ -475,7 +475,7 @@ class _Slots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     final slots = <(String, TextStyle)>[
       ('giant 96', t.textTheme.displayLarge),
       ('display 64', t.textTheme.displayMedium),
@@ -533,7 +533,7 @@ class _Shapes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     final radii = <(String, double)>[
       ('sheet', FrostedCorners.r22),
       ('tile', FrostedCorners.r18),
@@ -570,7 +570,7 @@ class _Spacing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     const steps = <double>[
       FrostedSpacing.s4,
       FrostedSpacing.s8,
@@ -607,48 +607,12 @@ class _Spacing extends StatelessWidget {
   }
 }
 
-class _Formats extends StatelessWidget {
-  const _Formats();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
-    final now = DateTime(2026, 10, 28, 19, 40);
-    final lines = <(String, String)>[
-      ('money', FrostedFormat.money(78182.56)),
-      ('money out', FrostedFormat.money(-1326.44)),
-      ('money in', FrostedFormat.money(3412.5, sign: true)),
-      ('whole', FrostedFormat.money(2700, cents: false)),
-      ('day', FrostedFormat.day(DateTime(2026, 10, 26), now: now)),
-      ('date', FrostedFormat.date(DateTime(2026, 11, 12), weekday: true)),
-      ('in days', FrostedFormat.inDays(DateTime(2026, 11, 1), now: now)),
-      ('greeting', FrostedFormat.greeting('Maren', now: now)),
-      ('now', FrostedFormat.nowLabel(now)),
-      ('initials', FrostedFormat.initials('Blue Fern Café')),
-      ('percent', '${FrostedFormat.percent(2840, 4000)}%'),
-      ('plural', FrostedFormat.plural(3, 'bill')),
-    ];
-    return Column(
-      spacing: FrostedSpacing.s6,
-      children: [
-        for (final (name, value) in lines)
-          Row(
-            children: [
-              Expanded(child: Text(name, style: t.textTheme.bodyMedium)),
-              Text(value, style: t.textTheme.amount),
-            ],
-          ),
-      ],
-    );
-  }
-}
-
 class _Metrics extends StatelessWidget {
   const _Metrics();
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     const metrics = <(String, double)>[
       ('gutter', FrostedChromeMetrics.gutter),
       ('gutter, desktop', FrostedChromeMetrics.gutterWide),

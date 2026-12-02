@@ -2,14 +2,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/well.dart';
+import '../../parts/well.dart';
 import '../../theme.dart';
 import '../avatar/avatar.dart';
+import '../../styled.dart';
+import '../icon/icon.dart';
+import '../../parts/words.dart';
 
 /// The hue an icon tile or a category wears: the [brand], [neutral], or
 /// one of Fluent's thirty named hues (the colourful avatar's), each its
 /// `palette<Name>Background2` fill under its `palette<Name>Foreground2`
-/// glyph, a pair that holds 4.5:1 in light and dark. The brand is
+/// glyph, a pair that reads in light and dark. The brand is
 /// `brandBackground2` under `brandForeground2`; neutral Fluent's grey
 /// (laid over the ground it stands on) under `neutralForeground3`.
 enum Fluent2Hue {
@@ -177,7 +180,7 @@ enum Fluent2Hue {
 /// [semanticLabel]; with no label it is silent, its row saying what it is.
 ///
 /// ```dart
-/// Fluent2IconTile(Fluent2Icons.folder, hue: Fluent2Hue.cornflower, semanticLabel: 'Folder')
+/// Fluent2IconTile(Fluent2Icon(Fluent2Icons.folder), hue: Fluent2Hue.cornflower, semanticLabel: 'Folder')
 /// ```
 class Fluent2IconTile extends StatelessWidget {
   /// A tile showing [icon] on [hue]'s tint.
@@ -186,11 +189,12 @@ class Fluent2IconTile extends StatelessWidget {
     this.hue = Fluent2Hue.brand,
     this.size = 40,
     this.semanticLabel,
+    this.style,
     super.key,
   });
 
   /// The glyph on the tile.
-  final IconData icon;
+  final Widget icon;
 
   /// The tile's colour.
   final Fluent2Hue hue;
@@ -210,8 +214,23 @@ class Fluent2IconTile extends StatelessWidget {
       ? 20
       : 16;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.iconTile]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.iconTile],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final (fill, ink) = hue.of(t);
     final tile = Container(
@@ -224,7 +243,7 @@ class Fluent2IconTile extends StatelessWidget {
           Fluent2Avatar.squareRadius(size, context.fluent2Theme),
         ),
       ),
-      child: Icon(icon, size: glyphOf(size), color: ink),
+      child: fluent2IconSlot(icon, size: glyphOf(size), color: ink),
     );
     final name = semanticLabel;
     if (name == null) return ExcludeSemantics(child: tile);
@@ -239,8 +258,11 @@ class Fluent2IconTile extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(fluent2WidgetProperty('icon', icon))
       ..add(
         EnumProperty<Fluent2Hue>('hue', hue, defaultValue: Fluent2Hue.brand),
       )
@@ -268,6 +290,7 @@ class Fluent2DateBlock extends StatelessWidget {
     required this.date,
     this.emphasis = false,
     this.compact = false,
+    this.style,
     super.key,
   });
 
@@ -280,46 +303,23 @@ class Fluent2DateBlock extends StatelessWidget {
   /// Leave the weekday out.
   final bool compact;
 
-  static const List<String> _weekdays = [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
-  ];
-
-  static const List<String> _months = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
-
-  /// The weekday's English name, Monday to Sunday. The block itself says
-  /// the app's ([RawWidgetsLocalizations.formatShortWeekday]).
-  static String weekdayOf(DateTime d) => _weekdays[d.weekday - 1];
-
-  /// The month's English name. The block itself says the app's
-  /// ([RawWidgetsLocalizations.formatShortMonth]).
-  static String monthOf(DateTime d) => _months[d.month - 1];
-
-  /// [date] said whole in English: "Monday, November 3". The block is read
-  /// in the app's words ([RawWidgetsLocalizations.formatFullDate]).
-  static String spoken(DateTime date) =>
-      '${weekdayOf(date)}, ${monthOf(date)} ${date.day}';
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.calendar]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.calendar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final fill = emphasis ? fluent2BrandWell(t) : fluent2Well(t);
     final ink = emphasis ? t.colors.brandForeground2 : t.textSecondary;
@@ -331,9 +331,9 @@ class Fluent2DateBlock extends StatelessWidget {
       excludeSemantics: true,
       child: Container(
         constraints: const BoxConstraints(minWidth: 48),
-        padding: const EdgeInsets.symmetric(
-          horizontal: Fluent2Spacing.s,
-          vertical: Fluent2Spacing.xs,
+        padding: EdgeInsets.symmetric(
+          horizontal: t.spacing.s,
+          vertical: t.spacing.xs,
         ),
         decoration: BoxDecoration(
           color: fill,
@@ -351,7 +351,7 @@ class Fluent2DateBlock extends StatelessWidget {
             Text(
               names.formatDecimal(date.day),
               maxLines: 1,
-              style: t.title3.tabular.c(figure),
+              style: t.title3.figuresIn(t).c(figure),
             ),
             Text(
               names.formatShortMonth(date),
@@ -367,6 +367,9 @@ class Fluent2DateBlock extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(DiagnosticsProperty<DateTime>('date', date))
       ..add(FlagProperty('emphasis', value: emphasis, ifTrue: 'emphasis'))

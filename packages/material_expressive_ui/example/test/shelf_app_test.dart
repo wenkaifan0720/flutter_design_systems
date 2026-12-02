@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui_example/main.dart';
-import 'package:material_ui/material_ui.dart';
 
 Future<void> _open(WidgetTester tester, {double width = 390}) async {
   tester.view.physicalSize = Size(width, 900);
@@ -45,23 +44,42 @@ final _settingsPlace = find
     .hitTestable();
 
 void main() {
-  for (final width in [390.0, 1440.0]) {
-    testWidgets('a book opens on a page of its own and back returns to the '
-        'list (${width.toInt()})', (tester) async {
-      await _open(tester, width: width);
-      expect(_list, findsOneWidget);
-      await tester.tap(find.text('Middlemarch'));
-      await tester.pumpAndSettle();
-      expect(find.text('George Eliot'), findsOneWidget);
-      // A phone's bar steps aside for the pushed page; a desktop's rail
-      // stays beside it.
-      expect(_settingsPlace, width < 600 ? findsNothing : findsOneWidget);
-      await tester.tap(_back);
-      await tester.pumpAndSettle();
-      expect(_list, findsOneWidget);
-      expect(_settingsPlace, findsOneWidget);
-    });
-  }
+  testWidgets('a book opens on a page of its own and back returns to the '
+      'list on a phone', (tester) async {
+    await _open(tester);
+    expect(_list, findsOneWidget);
+    await tester.tap(find.text('Middlemarch'));
+    await tester.pumpAndSettle();
+    expect(find.text('George Eliot'), findsOneWidget);
+    // A phone's bar steps aside for the pushed page; a desktop's rail
+    // stays beside it.
+    expect(_settingsPlace, findsNothing);
+    await tester.tap(_back);
+    await tester.pumpAndSettle();
+    expect(_list, findsOneWidget);
+    expect(_settingsPlace, findsOneWidget);
+  });
+
+  testWidgets('on a desk the open book stands beside the list; Cancel puts '
+      'its answers back, Save changes keeps the change', (tester) async {
+    await _open(tester, width: 1440);
+    Finder field(String text) => find.byWidgetPredicate(
+      (w) => w is EditableText && w.controller.text == text,
+    );
+    // The first book stands open beside the list.
+    expect(field('George Eliot'), findsOneWidget);
+    await tester.tap(find.text('Beloved'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Toni Morrison'), 'Chloe Wofford');
+    await tester.pump();
+    await _press(tester, find.text('Cancel'));
+    expect(field('Toni Morrison'), findsOneWidget);
+    await tester.enterText(field('Toni Morrison'), 'Chloe Wofford');
+    await _press(tester, find.text('Save changes'));
+    // The row says it as the field does.
+    expect(find.textContaining('Chloe Wofford'), findsNWidgets(2));
+    await _wait(tester);
+  });
 
   testWidgets('a book without a title is not saved: the problem is said at '
       'the field', (tester) async {
@@ -132,16 +150,14 @@ void main() {
     await _open(tester);
     await tester.tap(find.byIcon(ExpressiveSymbols.settings));
     await tester.pumpAndSettle();
-    final ember = ExpressiveThemeData.palettes.firstWhere(
-      (p) => p.id == 'ember',
-    );
+    final teal = shelfPalettes.firstWhere((p) => p.id == 'teal');
     ExpressiveThemeData theme() =>
-        tester.element(find.text(ember.label)).expressiveTheme;
+        tester.element(find.text(teal.label)).expressiveTheme;
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
     expect(theme().brightness, Brightness.dark);
-    await _press(tester, find.text(ember.label));
-    expect(theme().colors.primary, ember.swatchesFor(Brightness.dark).first);
+    await _press(tester, find.text(teal.label));
+    expect(theme().colors.primary, teal.swatchesFor(Brightness.dark).first);
     await _press(tester, find.text('Light'));
     expect(theme().brightness, Brightness.light);
   });
@@ -152,19 +168,21 @@ void main() {
       await _open(tester, width: width);
       await tester.tap(find.byIcon(ExpressiveSymbols.settings).first);
       await tester.pumpAndSettle();
-      // A round of [colour] between the radio's ring and [name], on its line.
-      void swatchBefore(String name, Color colour) {
+      // [palette]'s swatch, drawn in the page's [brightness], between the
+      // radio's ring and its name, on its line.
+      void swatchBefore(RawNamedPalette palette, Brightness brightness) {
+        final name = palette.label;
         final swatch = find.descendant(
           of: find.byType(ExpressiveRadioGroup<String>),
           matching: find.byWidgetPredicate(
             (widget) =>
-                widget is DecoratedBox &&
-                widget.decoration is BoxDecoration &&
-                (widget.decoration as BoxDecoration).shape == BoxShape.circle &&
-                (widget.decoration as BoxDecoration).color == colour,
+                widget is ExpressivePaletteSwatch &&
+                widget.palette == palette &&
+                widget.brightness == null,
           ),
         );
-        expect(swatch, findsOneWidget, reason: '$name shows $colour');
+        expect(swatch, findsOneWidget, reason: '$name shows its swatch');
+        expect(tester.element(swatch).expressiveTheme.brightness, brightness);
         final words = tester.getRect(find.text(name));
         final round = tester.getRect(swatch);
         // The label's capitals centre on the row, as the round does; its
@@ -174,19 +192,16 @@ void main() {
         expect(gap, inInclusiveRange(8, 24), reason: '$name beside its colour');
       }
 
-      for (final palette in ExpressiveThemeData.palettes) {
-        swatchBefore(
-          palette.label,
-          palette.swatchesFor(Brightness.light).first,
-        );
+      for (final palette in shelfPalettes) {
+        swatchBefore(palette, Brightness.light);
       }
       await tester.tap(find.text('Dark'));
       await tester.pumpAndSettle();
-      for (final palette in ExpressiveThemeData.palettes) {
-        swatchBefore(palette.label, palette.swatchesFor(Brightness.dark).first);
+      for (final palette in shelfPalettes) {
+        swatchBefore(palette, Brightness.dark);
       }
       final handle = tester.ensureSemantics();
-      expect(find.bySemanticsLabel(RegExp('^Ember')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^Teal')), findsOneWidget);
       handle.dispose();
     });
   }

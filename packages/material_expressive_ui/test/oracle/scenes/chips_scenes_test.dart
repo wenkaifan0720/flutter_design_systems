@@ -2,7 +2,6 @@
 /// elevations and interaction states.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../harness/oracle.dart';
@@ -31,12 +30,12 @@ final OracleGroup chipsScenes = OracleGroup(
       build: (context) => _row(const [
         VisualTag(
           'assist-flat',
-          child: ExpressiveChip.assist('Share', onPressed: _none),
+          child: ExpressiveChip.assist(Text('Share'), onPressed: _none),
         ),
         VisualTag(
           'assist-elevated',
           child: ExpressiveChip.assist(
-            'Share',
+            Text('Share'),
             elevated: true,
             onPressed: _none,
           ),
@@ -50,7 +49,7 @@ final OracleGroup chipsScenes = OracleGroup(
         VisualTag(
           'filter-off',
           child: ExpressiveChip.filter(
-            'Jazz',
+            Text('Jazz'),
             selected: false,
             onPressed: _ignore,
           ),
@@ -58,7 +57,7 @@ final OracleGroup chipsScenes = OracleGroup(
         VisualTag(
           'filter-on',
           child: ExpressiveChip.filter(
-            'Soul',
+            Text('Soul'),
             selected: true,
             onPressed: _ignore,
           ),
@@ -66,7 +65,7 @@ final OracleGroup chipsScenes = OracleGroup(
         VisualTag(
           'filter-elevated-on',
           child: ExpressiveChip.filter(
-            'Folk',
+            Text('Folk'),
             selected: true,
             elevated: true,
             onPressed: _ignore,
@@ -80,12 +79,12 @@ final OracleGroup chipsScenes = OracleGroup(
       build: (context) => _row(const [
         VisualTag(
           'input-off',
-          child: ExpressiveChip.input('Lisbon', onPressed: _none),
+          child: ExpressiveChip.input(Text('Lisbon'), onPressed: _none),
         ),
         VisualTag(
           'input-on',
           child: ExpressiveChip.input(
-            'Porto',
+            Text('Porto'),
             selected: true,
             onPressed: _none,
           ),
@@ -98,12 +97,12 @@ final OracleGroup chipsScenes = OracleGroup(
       build: (context) => _row(const [
         VisualTag(
           'suggestion-flat',
-          child: ExpressiveChip.suggestion('Reply', onPressed: _none),
+          child: ExpressiveChip.suggestion(Text('Reply'), onPressed: _none),
         ),
         VisualTag(
           'suggestion-elevated',
           child: ExpressiveChip.suggestion(
-            'Reply',
+            Text('Reply'),
             elevated: true,
             onPressed: _none,
           ),
@@ -116,16 +115,20 @@ final OracleGroup chipsScenes = OracleGroup(
       build: (context) => _row(const [
         VisualTag(
           'assist',
-          child: ExpressiveChip.assist('Share', enabled: false),
+          child: ExpressiveChip.assist(Text('Share'), enabled: false),
         ),
         VisualTag(
           'filter-on',
-          child: ExpressiveChip.filter('Soul', selected: true, enabled: false),
+          child: ExpressiveChip.filter(
+            Text('Soul'),
+            selected: true,
+            enabled: false,
+          ),
         ),
         VisualTag(
           'suggestion-elevated',
           child: ExpressiveChip.suggestion(
-            'Reply',
+            Text('Reply'),
             elevated: true,
             enabled: false,
           ),
@@ -139,7 +142,7 @@ final OracleGroup chipsScenes = OracleGroup(
         VisualTag(
           'filter-off',
           child: ExpressiveChip.filter(
-            'Jazz',
+            Text('Jazz'),
             selected: false,
             morph: true,
             onPressed: _ignore,
@@ -148,7 +151,7 @@ final OracleGroup chipsScenes = OracleGroup(
         VisualTag(
           'filter-on',
           child: ExpressiveChip.filter(
-            'Soul',
+            Text('Soul'),
             selected: true,
             morph: true,
             onPressed: _ignore,
@@ -163,7 +166,7 @@ final OracleGroup chipsScenes = OracleGroup(
       build: (context) => const VisualTag(
         'filter',
         child: ExpressiveChip.filter(
-          'Jazz',
+          Text('Jazz'),
           selected: false,
           morph: true,
           onPressed: _ignore,

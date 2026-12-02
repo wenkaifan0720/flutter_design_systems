@@ -1,7 +1,6 @@
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:appliance_ui_example/kit_gallery/larder/larder.dart';
 import 'package:appliance_ui_example/kit_gallery/larder/shop.dart';
-import 'package:flutter/widgets.dart' show Size;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

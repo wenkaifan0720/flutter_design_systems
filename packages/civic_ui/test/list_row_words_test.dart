@@ -4,7 +4,6 @@
 // take the row's whole width. Every row of a list stands the same, whatever
 // its words; at the reader's text the glyphs stand beside the words.
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -42,7 +41,7 @@ Future<void> _pump(
     Directionality(
       textDirection: direction,
       child: CivicPageBody(
-        title: 'Books',
+        title: const Text('Books'),
         children: [
           if (grouped)
             CivicListGroup(children: [for (final t in _titles) row(t)])

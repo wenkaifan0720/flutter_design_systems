@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
 
 void _noop() {}
 void _take<T>(T _) {}
@@ -64,23 +65,26 @@ final Map<String, Widget? Function(String)> stateParts = {
   'Default button': (s) => s == 'selected' || s == 'error'
       ? null
       : RetroDesktopButton(
-          'Save',
+          const Text('Save'),
           isDefaultAction: true,
           onPressed: s == 'disabled' ? null : _noop,
         ),
   'Line button': (s) => s == 'selected' || s == 'error'
       ? null
-      : RetroDesktopButton('Open', onPressed: s == 'disabled' ? null : _noop),
+      : RetroDesktopButton(
+          const Text('Open'),
+          onPressed: s == 'disabled' ? null : _noop,
+        ),
   'Quiet button': (s) => s == 'selected' || s == 'error'
       ? null
       : RetroDesktopButton.text(
-          'Cancel',
+          const Text('Cancel'),
           onPressed: s == 'disabled' ? null : _noop,
         ),
   'Danger button': (s) => s == 'selected' || s == 'error'
       ? null
       : RetroDesktopButton(
-          'Delete',
+          const Text('Delete'),
           isDefaultAction: true,
           isDestructiveAction: true,
           onPressed: s == 'disabled' ? null : _noop,
@@ -88,7 +92,7 @@ final Map<String, Widget? Function(String)> stateParts = {
   'Icon button': (s) => s == 'error'
       ? null
       : RetroDesktopIconButton(
-          RetroDesktopGlyphs.search,
+          const Icon(RetroDesktopGlyphs.search),
           semanticLabel: 'Search',
           selected: s == 'selected',
           onPressed: s == 'disabled' ? null : _noop,
@@ -96,13 +100,13 @@ final Map<String, Widget? Function(String)> stateParts = {
   'Link': (s) => s == 'selected' || s == 'error'
       ? null
       : RetroDesktopLink(
-          'Read more',
+          const Text('Read more'),
           onPressed: s == 'disabled' ? null : _noop,
         ),
   'Popup': (s) => s == 'selected' || s == 'error'
       ? null
       : RetroDesktopPopupButton(
-          'Medium',
+          const Text('Medium'),
           onPressed: s == 'disabled' ? null : _noop,
         ),
   'Text field': (s) => s == 'selected' || s == 'pressed'
@@ -175,7 +179,7 @@ final Map<String, Widget? Function(String)> stateParts = {
   'Chip': (s) => s == 'error'
       ? null
       : RetroDesktopChip(
-          'Draft',
+          const Text('Draft'),
           selected: s == 'selected',
           isEnabled: s != 'disabled',
           onPressed: _noop,
@@ -183,7 +187,7 @@ final Map<String, Widget? Function(String)> stateParts = {
   'Segmented': (s) => s == 'error' || s == 'selected'
       ? null
       : RetroDesktopSegmentedButton<String>(
-          label: 'View',
+          label: const Text('View'),
           value: 'b',
           onChanged: s == 'disabled' ? null : _take,
           segments: const [
@@ -197,7 +201,7 @@ final Map<String, Widget? Function(String)> stateParts = {
       : SizedBox(
           width: 240,
           child: RetroDesktopSlider(
-            label: 'Volume',
+            label: const Text('Volume'),
             value: .4,
             onChanged: s == 'disabled' ? null : _take,
           ),
@@ -215,7 +219,7 @@ final Map<String, Widget? Function(String)> stateParts = {
       : SizedBox(
           width: 300,
           child: RetroDesktopTabBar(
-            tabs: const ['Mail', 'Files', 'Notes'],
+            tabs: const [Text('Mail'), Text('Files'), Text('Notes')],
             onChanged: s == 'disabled' ? null : _take,
           ),
         ),
@@ -239,8 +243,8 @@ final Map<String, Widget? Function(String)> stateParts = {
       : SizedBox(
           width: 300,
           child: RetroDesktopListTile(
-            title: 'Project notes',
-            subtitle: 'Edited today',
+            title: const Text('Project notes'),
+            subtitle: const Text('Edited today'),
             selected: s == 'selected',
             onPressed: _noop,
             enabled: s != 'disabled',
@@ -273,7 +277,7 @@ final Map<String, Widget? Function(String)> stateParts = {
   'Split button': (s) => s == 'selected' || s == 'error'
       ? null
       : RetroDesktopSplitButton(
-          label: 'Save',
+          label: const Text('Save'),
           onPressed: s == 'disabled' ? null : _noop,
           actions: [const RawSplitAction(label: 'Save as', onPressed: _noop)],
         ),
@@ -345,7 +349,7 @@ final Map<String, Widget? Function(String)> stateParts = {
       : SizedBox(
           width: 280,
           child: RetroDesktopRangeSlider(
-            label: 'Price',
+            label: const Text('Price'),
             values: const RawRangeValues(20, 80),
             max: 100,
             onChanged: s == 'disabled' ? null : _take,
@@ -480,14 +484,14 @@ final Map<String, Widget? Function(String)> stateParts = {
         )
       : null,
   'Tag': (s) => s == 'idle'
-      ? const RetroDesktopTag('Draft', icon: RetroDesktopGlyphs.tag)
+      ? const RetroDesktopTag(Text('Draft'), icon: Icon(RetroDesktopGlyphs.tag))
       : null,
   'Status view': (s) => s == 'idle'
       ? const SizedBox(
           width: 320,
           child: RetroDesktopStatusView(
             status: RetroDesktopStatus.error,
-            title: 'Could not load',
+            title: Text('Could not load'),
             onRetry: _noop,
           ),
         )
@@ -497,7 +501,7 @@ final Map<String, Widget? Function(String)> stateParts = {
           width: 320,
           height: 180,
           child: RetroDesktopSheet(
-            title: 'Filters',
+            title: Text('Filters'),
             onClose: _noop,
             child: Text('Kind and date'),
           ),
@@ -508,7 +512,7 @@ final Map<String, Widget? Function(String)> stateParts = {
       : const SizedBox(
           width: 320,
           child: RetroDesktopActionSheet(
-            title: 'Budget',
+            title: Text('Budget'),
             actions: [
               RetroDesktopActionSheetAction('Duplicate', onPressed: _noop),
               RetroDesktopActionSheetAction(
@@ -517,14 +521,14 @@ final Map<String, Widget? Function(String)> stateParts = {
                 onPressed: _noop,
               ),
             ],
-            cancelLabel: 'Cancel',
+            cancelLabel: Text('Cancel'),
             onCancel: _noop,
           ),
         ),
   'Popover': (s) => s == 'selected' || s == 'error' || s == 'disabled'
       ? null
       : RetroDesktopPopover(
-          label: 'Share',
+          label: const Text('Share'),
           content: (context) => const Text('Anyone with the link can read it.'),
         ),
   'Line chart': (s) => s == 'idle' ? _chart(RetroDesktopLineChart.new) : null,

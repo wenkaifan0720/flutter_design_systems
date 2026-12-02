@@ -4,16 +4,22 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/menu.dart';
+import 'parts/words.dart';
+import 'parts/menu.dart';
+import 'parts/styled.dart';
 import 'pencil.dart';
 import 'theme.dart';
 
 /// One item of a [SketchMenu], a [SketchContextMenu] or a
 /// [SketchMenuBar]'s menu.
+///
+/// {@category Overlays}
 @immutable
 class SketchMenuItem {
   /// An item named [label] that does [onPressed]; null shows it off.
@@ -32,7 +38,7 @@ class SketchMenuItem {
   final VoidCallback? onPressed;
 
   /// Its glyph, before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Its keys, as the reader's keyboard writes them (⌘D), after the words.
   final String? shortcut;
@@ -49,8 +55,10 @@ class SketchMenuItem {
 /// opens it; the arrows walk it; Escape closes it.
 ///
 /// ```dart
-/// SketchMenu(items: [SketchMenuItem(label: 'Rename', onPressed: rename)], builder: (context, toggle, open) => SketchIconButton(icon: const Icon(LucideIcons.ellipsis), semanticLabel: 'More', onPressed: toggle))
+/// SketchMenu(items: [SketchMenuItem(label: 'Rename', onPressed: rename)], builder: (context, toggle, open) => SketchIconButton(icon: const SketchIcon(SketchIcons.ellipsis), semanticLabel: 'More', onPressed: toggle))
 /// ```
+///
+/// {@category Overlays}
 class SketchMenu extends StatelessWidget {
   /// A menu of [items] under [builder]'s key.
   const SketchMenu({
@@ -59,6 +67,7 @@ class SketchMenu extends StatelessWidget {
     required this.builder,
     this.semanticLabel,
     this.alignEnd = false,
+    this.style,
   });
 
   /// What it holds.
@@ -74,82 +83,115 @@ class SketchMenu extends StatelessWidget {
   /// Whether it lines up with the key's end rather than its start.
   final bool alignEnd;
 
+  /// Overrides, over [SketchThemeData.menuStyle]: the sheet's paper
+  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
+  /// [RawStyle.corners]), [RawStyle.shadows], its size
+  /// ([RawStyle.minimumSize], [RawStyle.maximumSize]; 168 to 320 wide and
+  /// 360 tall at most of its own) and the spring it opens on
+  /// ([RawStyle.motion]); and each row's, for its state (disabled, focused,
+  /// hovered): its wash ([RawStyle.overlay]) and corners
+  /// ([RawStyle.borderRadius]), its words ([RawStyle.foreground],
+  /// [RawStyle.textStyle]), its glyphs ([RawStyle.iconColor],
+  /// [RawStyle.iconSize]), its room ([RawStyle.padding]), its height
+  /// ([RawStyle.minimumSize]) and its pointer ([RawStyle.mouseCursor]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows` and `motion`.
+  final SketchStyle? style;
+
   @override
-  Widget build(BuildContext context) => RawPopover(
-    arrowKeyNavigation: true,
-    semanticLabel: semanticLabel,
-    placement: RawPopoverPlacement(
-      align: alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
-      gap: SketchSpacing.tight + 2,
-      margin: SketchSpacing.small,
-      matchAnchorWidth: false,
-    ),
-    dampingRatio: SketchMotion.panel.dampingRatio,
-    stiffness: SketchMotion.panel.stiffness,
-    anchorBuilder: (context, anchor) => Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      includeSemantics: false,
-      onKeyEvent: (node, event) {
-        if (event is! KeyDownEvent ||
-            event.logicalKey != LogicalKeyboardKey.arrowDown ||
-            anchor.isOpen) {
-          return KeyEventResult.ignored;
-        }
-        anchor.open();
-        return KeyEventResult.handled;
-      },
-      child: builder(context, anchor.toggle, anchor.isOpen),
-    ),
-    overlayBuilder: (context, info) => SketchPanelReveal(
-      animation: info.animation,
-      below: info.side != RawPopoverSide.above,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          minWidth: sketchMenuMinWidth,
-          maxWidth: sketchMenuMaxWidth,
+  Widget build(BuildContext context) {
+    final menu = [style, SketchTheme.of(context).menuStyle];
+    final panel = RawStyleOf(menu, const {});
+    final spring = sketchSpring(panel) ?? SketchMotion.of(context).panelSpring;
+    return RawPopover(
+      arrowKeyNavigation: true,
+      semanticLabel: semanticLabel,
+      placement: RawPopoverPlacement(
+        align: alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
+        gap: SketchSpacing.tight + 2,
+        margin: SketchSpacing.small,
+        matchAnchorWidth: false,
+      ),
+      dampingRatio: spring.dampingRatio,
+      stiffness: spring.stiffness,
+      anchorBuilder: (context, anchor) => _AnchorOpen(
+        open: anchor.isOpen,
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          includeSemantics: false,
+          onKeyEvent: (node, event) {
+            if (event is! KeyDownEvent ||
+                event.logicalKey != LogicalKeyboardKey.arrowDown ||
+                anchor.isOpen) {
+              return KeyEventResult.ignored;
+            }
+            anchor.open();
+            return KeyEventResult.handled;
+          },
+          child: builder(context, anchor.toggle, anchor.isOpen),
         ),
-        child: IntrinsicWidth(
-          child: SketchPanel(
-            maxHeight: info.maxSize.height.clamp(120.0, 360.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (i, item) in items.indexed)
-                  RawButton(
-                    onPressed: item.onPressed == null
-                        ? null
-                        : () {
-                            info.close();
-                            item.onPressed!();
-                          },
-                    autofocus:
-                        i == items.indexWhere((x) => x.onPressed != null),
-                    semanticLabel: item.label,
-                    excludeSemantics: true,
-                    builder: (context, states, _) => SketchMenuRow(
-                      label: item.label,
-                      enabled: item.onPressed != null,
-                      isDestructiveAction: item.isDestructiveAction,
-                      leading: item.icon == null ? null : Icon(item.icon),
-                      trailing: item.shortcut == null
+      ),
+      overlayBuilder: (context, info) => SketchPanelReveal(
+        animation: info.animation,
+        below: info.side != RawPopoverSide.above,
+        child: ConstrainedBox(
+          constraints: sketchConstraints(
+            panel,
+            minWidth: sketchMenuMinWidth,
+            maxWidth: sketchMenuMaxWidth,
+          ),
+          child: IntrinsicWidth(
+            child: SketchPanel(
+              style: panel,
+              maxHeight: sketchMenuHeight(panel, info.maxSize.height),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, item) in items.indexed)
+                    RawButton(
+                      mouseCursor: sketchCursor(menu),
+                      onPressed: item.onPressed == null
                           ? null
-                          : Text(item.shortcut!),
-                      focused: states.contains(WidgetState.focused),
-                      lit:
-                          states.contains(WidgetState.focused) ||
-                          states.contains(WidgetState.hovered) ||
-                          states.contains(WidgetState.pressed),
+                          : () {
+                              info.close();
+                              item.onPressed!();
+                            },
+                      autofocus:
+                          i == items.indexWhere((x) => x.onPressed != null),
+                      semanticLabel: item.label,
+                      excludeSemantics: true,
+                      builder: (context, states, _) => SketchMenuRow(
+                        styles: menu,
+                        label: item.label,
+                        enabled: item.onPressed != null,
+                        isDestructiveAction: item.isDestructiveAction,
+                        leading: item.icon == null
+                            ? null
+                            : sketchIconSlot(item.icon!),
+                        trailing: item.shortcut == null
+                            ? null
+                            : Text(item.shortcut!),
+                        focused: states.contains(WidgetState.focused),
+                        lit:
+                            states.contains(WidgetState.focused) ||
+                            states.contains(WidgetState.hovered) ||
+                            states.contains(WidgetState.pressed),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -166,6 +208,8 @@ class SketchMenu extends StatelessWidget {
 /// ```dart
 /// SketchContextMenu(items: [SketchMenuItem(label: 'Mark as read', onPressed: markRead)], child: const Text('The Salt Orchard'))
 /// ```
+///
+/// {@category Overlays}
 class SketchContextMenu extends StatelessWidget {
   /// [items] for a menu at the pointer over [child].
   const SketchContextMenu({
@@ -173,6 +217,7 @@ class SketchContextMenu extends StatelessWidget {
     required this.items,
     required this.child,
     this.semanticLabel,
+    this.style,
   });
 
   /// What it holds.
@@ -184,45 +229,71 @@ class SketchContextMenu extends StatelessWidget {
   /// What a screen reader calls the menu.
   final String? semanticLabel;
 
+  /// Overrides, over [SketchThemeData.menuStyle]: the sheet's paper
+  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
+  /// [RawStyle.corners]), [RawStyle.shadows], its size
+  /// ([RawStyle.minimumSize], [RawStyle.maximumSize]; 168 to 320 wide and
+  /// 420 tall at most of its own) and the spring it opens on
+  /// ([RawStyle.motion]); and each row's, for its state (disabled, focused,
+  /// hovered): its wash ([RawStyle.overlay]) and corners
+  /// ([RawStyle.borderRadius]), its words ([RawStyle.foreground],
+  /// [RawStyle.textStyle]), its glyphs ([RawStyle.iconColor],
+  /// [RawStyle.iconSize]), its room ([RawStyle.padding]) and its height
+  /// ([RawStyle.minimumSize]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows` and
+  /// `motion`.
+  final SketchStyle? style;
+
   @override
-  Widget build(BuildContext context) => RawContextMenu(
-    semanticLabel: semanticLabel,
-    dampingRatio: SketchMotion.panel.dampingRatio,
-    stiffness: SketchMotion.panel.stiffness,
-    menuChildren: [
-      for (final item in items)
-        RawMenuEntry(
-          label: item.label,
-          onPressed: item.onPressed,
-          shortcut: item.shortcut,
-          isDestructiveAction: item.isDestructiveAction,
-          data: item,
-        ),
-    ],
-    itemBuilder: (context, entry, level, states) =>
-        sketchMenuEntryRow(entry, states),
-    surfaceBuilder: (context, info, rows) => SketchPanelReveal(
-      animation: info.animation,
-      below: info.side != RawPopoverSide.above,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          minWidth: sketchMenuMinWidth,
-          maxWidth: sketchMenuMaxWidth,
-        ),
-        child: IntrinsicWidth(
-          child: SketchPanel(
-            maxHeight: info.maxSize.height.clamp(120.0, 420.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: rows,
+  Widget build(BuildContext context) {
+    final menu = [style, SketchTheme.of(context).menuStyle];
+    final panel = RawStyleOf(menu, const {});
+    final spring = sketchSpring(panel) ?? SketchMotion.of(context).panelSpring;
+    return RawContextMenu(
+      semanticLabel: semanticLabel,
+      dampingRatio: spring.dampingRatio,
+      stiffness: spring.stiffness,
+      menuChildren: [
+        for (final item in items)
+          RawMenuEntry(
+            label: item.label,
+            onPressed: item.onPressed,
+            shortcut: item.shortcut,
+            isDestructiveAction: item.isDestructiveAction,
+            data: item,
+          ),
+      ],
+      itemBuilder: (context, entry, level, states) =>
+          sketchMenuEntryRow(entry, states, styles: menu),
+      surfaceBuilder: (context, info, rows) => SketchPanelReveal(
+        animation: info.animation,
+        below: info.side != RawPopoverSide.above,
+        child: ConstrainedBox(
+          constraints: sketchConstraints(
+            panel,
+            minWidth: sketchMenuMinWidth,
+            maxWidth: sketchMenuMaxWidth,
+          ),
+          child: IntrinsicWidth(
+            child: SketchPanel(
+              style: panel,
+              maxHeight: sketchMenuHeight(panel, info.maxSize.height, 420),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: rows,
+              ),
             ),
           ),
         ),
       ),
-    ),
-    child: child,
-  );
+      child: child,
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -231,42 +302,31 @@ class SketchContextMenu extends StatelessWidget {
   }
 }
 
-/// A menu entry's row, for ui_core's menus.
-Widget sketchMenuEntryRow(RawMenuEntry entry, Set<WidgetState> states) {
-  final item = entry.data is SketchMenuItem
-      ? entry.data! as SketchMenuItem
-      : null;
-  return SketchMenuRow(
-    label: entry.label,
-    enabled: entry.enabled,
-    leading: item?.icon == null ? null : Icon(item!.icon),
-    trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
-    selected: entry.checked ?? false,
-    isDestructiveAction: entry.isDestructiveAction,
-    focused: states.contains(WidgetState.focused),
-    lit:
-        states.contains(WidgetState.focused) ||
-        states.contains(WidgetState.hovered) ||
-        states.contains(WidgetState.pressed),
-  );
-}
-
-// A sheet of paper holding [child], [width] wide, its words in print.
+// A sheet of paper holding [child], [width] wide (the style's, else 280),
+// its words in print.
 class _Card extends StatelessWidget {
-  const _Card({required this.width, required this.child});
+  const _Card({required this.width, required this.style, required this.child});
 
-  final double width;
+  final double? width;
+  final RawStyleOf style;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     return SizedBox(
-      width: width,
+      width: width ?? style.fixedSize?.width ?? 280,
       child: SketchPanel(
-        padding: const EdgeInsets.all(SketchSpacing.regular),
+        style: style,
+        padding: sketchPadding(
+          style,
+          context,
+          const EdgeInsets.all(SketchSpacing.regular),
+        ),
         child: DefaultTextStyle(
-          style: theme.textTheme.body.copyWith(color: theme.colors.ink),
+          style: theme.textTheme.body
+              .merge(style.textStyle)
+              .copyWith(color: style.foreground ?? theme.colors.ink),
           child: child,
         ),
       ),
@@ -280,6 +340,8 @@ class _Card extends StatelessWidget {
 /// ```dart
 /// SketchPopover(builder: (context, toggle, open) => SketchButton(onPressed: toggle, child: const Text('Streak')), content: (context, close) => const Text('Nine days running'))
 /// ```
+///
+/// {@category Overlays}
 class SketchPopover extends StatelessWidget {
   /// A popover of [content] beside [builder]'s key.
   const SketchPopover({
@@ -287,8 +349,9 @@ class SketchPopover extends StatelessWidget {
     required this.builder,
     required this.content,
     this.side = RawPopoverSide.below,
-    this.width = 280,
+    this.width,
     this.semanticLabel,
+    this.style,
   });
 
   /// The key that opens it: given the toggle and whether it is open.
@@ -301,34 +364,58 @@ class SketchPopover extends StatelessWidget {
   /// Which side of the key it floats on.
   final RawPopoverSide side;
 
-  /// Its width.
-  final double width;
+  /// Its width; null: the style's [RawStyle.fixedSize] width, else 280.
+  final double? width;
 
   /// What a screen reader calls it.
   final String? semanticLabel;
 
+  /// Overrides, over [SketchThemeData.popoverStyle]: the sheet's paper
+  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
+  /// [RawStyle.corners]), [RawStyle.shadows], its room
+  /// ([RawStyle.padding]), its size, the words in it
+  /// ([RawStyle.foreground], [RawStyle.textStyle]) and the spring it
+  /// opens on ([RawStyle.motion]). `overlay` doesn't apply: a sheet of paper
+  /// takes no press.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `shadows` and `motion`.
+  final SketchStyle? style;
+
   @override
-  Widget build(BuildContext context) => RawPopover(
-    semanticLabel: semanticLabel,
-    placement: RawPopoverPlacement(
-      side: side,
-      gap: SketchSpacing.tight + 2,
-      margin: SketchSpacing.small,
-      matchAnchorWidth: false,
-    ),
-    dampingRatio: SketchMotion.panel.dampingRatio,
-    stiffness: SketchMotion.panel.stiffness,
-    anchorBuilder: (context, anchor) =>
-        builder(context, anchor.toggle, anchor.isOpen),
-    overlayBuilder: (context, info) => SketchPanelReveal(
-      animation: info.animation,
-      below: info.side != RawPopoverSide.above,
-      child: _Card(
-        width: width,
-        child: Builder(builder: (context) => content(context, info.close)),
+  Widget build(BuildContext context) {
+    final sheet = RawStyleOf([
+      style,
+      SketchTheme.of(context).popoverStyle,
+    ], const {});
+    final spring = sketchSpring(sheet) ?? SketchMotion.of(context).panelSpring;
+    return RawPopover(
+      semanticLabel: semanticLabel,
+      placement: RawPopoverPlacement(
+        side: side,
+        gap: SketchSpacing.tight + 2,
+        margin: SketchSpacing.small,
+        matchAnchorWidth: false,
       ),
-    ),
-  );
+      dampingRatio: spring.dampingRatio,
+      stiffness: spring.stiffness,
+      anchorBuilder: (context, anchor) => _AnchorOpen(
+        open: anchor.isOpen,
+        child: builder(context, anchor.toggle, anchor.isOpen),
+      ),
+      overlayBuilder: (context, info) => SketchPanelReveal(
+        animation: info.animation,
+        below: info.side != RawPopoverSide.above,
+        child: _Card(
+          width: width,
+          style: sheet,
+          child: Builder(builder: (context) => content(context, info.close)),
+        ),
+      ),
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -343,16 +430,19 @@ class SketchPopover extends StatelessWidget {
 /// pointer rests on it (or the keys are on it), holding [content].
 ///
 /// ```dart
-/// SketchHoverCard(content: (context) => const Text('Mira Okafor, b. 1979'), child: SketchLink('Mira Okafor', onPressed: openAuthor))
+/// SketchHoverCard(content: (context) => const Text('Mira Okafor, b. 1979'), child: SketchLink(const Text('Mira Okafor'), onPressed: openAuthor))
 /// ```
+///
+/// {@category Overlays}
 class SketchHoverCard extends StatelessWidget {
   /// A card of [content] over [child].
   const SketchHoverCard({
     super.key,
     required this.child,
     required this.content,
-    this.width = 280,
+    this.width,
     this.semanticLabel,
+    this.style,
   });
 
   /// What it is the card of.
@@ -361,34 +451,56 @@ class SketchHoverCard extends StatelessWidget {
   /// What it holds.
   final WidgetBuilder content;
 
-  /// Its width.
-  final double width;
+  /// Its width; null: the style's [RawStyle.fixedSize] width, else 280.
+  final double? width;
 
   /// What a screen reader calls it.
   final String? semanticLabel;
 
+  /// Overrides, over [SketchThemeData.popoverStyle]: the sheet's paper
+  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
+  /// [RawStyle.corners]), [RawStyle.shadows], its room
+  /// ([RawStyle.padding]), its size, the words in it
+  /// ([RawStyle.foreground], [RawStyle.textStyle]) and the spring it
+  /// floats in on ([RawStyle.motion]). `overlay` doesn't apply: a sheet of paper
+  /// takes no press.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `shadows` and `motion`.
+  final SketchStyle? style;
+
   @override
-  Widget build(BuildContext context) => RawPopover(
-    trigger: RawPopoverTrigger.hover,
-    focusOnOpen: false,
-    semanticLabel: semanticLabel,
-    placement: const RawPopoverPlacement(
-      gap: SketchSpacing.tight + 2,
-      margin: SketchSpacing.small,
-      matchAnchorWidth: false,
-    ),
-    dampingRatio: SketchMotion.panel.dampingRatio,
-    stiffness: SketchMotion.panel.stiffness,
-    anchorBuilder: (context, anchor) => child,
-    overlayBuilder: (context, info) => SketchPanelReveal(
-      animation: info.animation,
-      below: info.side != RawPopoverSide.above,
-      child: _Card(
-        width: width,
-        child: Builder(builder: content),
+  Widget build(BuildContext context) {
+    final sheet = RawStyleOf([
+      style,
+      SketchTheme.of(context).popoverStyle,
+    ], const {});
+    final spring = sketchSpring(sheet) ?? SketchMotion.of(context).panelSpring;
+    return RawPopover(
+      trigger: RawPopoverTrigger.hover,
+      focusOnOpen: false,
+      semanticLabel: semanticLabel,
+      placement: const RawPopoverPlacement(
+        gap: SketchSpacing.tight + 2,
+        margin: SketchSpacing.small,
+        matchAnchorWidth: false,
       ),
-    ),
-  );
+      dampingRatio: spring.dampingRatio,
+      stiffness: spring.stiffness,
+      anchorBuilder: (context, anchor) => child,
+      overlayBuilder: (context, info) => SketchPanelReveal(
+        animation: info.animation,
+        below: info.side != RawPopoverSide.above,
+        child: _Card(
+          width: width,
+          style: sheet,
+          child: Builder(builder: content),
+        ),
+      ),
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -402,18 +514,50 @@ class SketchHoverCard extends StatelessWidget {
 /// it. Where no overlay stands over it, it names [child] for a screen
 /// reader alone.
 ///
+/// As Material's tooltip, it hides when its control takes a press (a click,
+/// or Enter or Space on the focused control) and stays hidden until the
+/// pointer or the focus leaves the control; and it never stands over the
+/// surface its control opened: a [SketchMenu]'s or a [SketchPopover]'s key
+/// keeps its note hidden while the surface is open.
+///
 /// ```dart
 /// SketchTooltip(message: 'Pages read today', child: const Text('42'))
 /// ```
+///
+/// {@category Overlays}
 class SketchTooltip extends StatelessWidget {
   /// A tooltip saying [message] over [child].
-  const SketchTooltip({super.key, required this.message, required this.child});
+  const SketchTooltip({
+    super.key,
+    required this.message,
+    required this.child,
+    this.content,
+    this.style,
+  });
 
-  /// What it says.
+  /// What it says: what a screen reader hears, and what the note shows
+  /// unless [content] is given.
   final String message;
+
+  /// What the note shows instead of [message] (a [Text] takes the small
+  /// reading hand): rich words, a key's shortcut beside them.
+  final Widget? content;
 
   /// What it is the tooltip of.
   final Widget child;
+
+  /// Overrides, over [SketchThemeData.tooltipStyle]: the note's paper
+  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
+  /// [RawStyle.corners]), [RawStyle.shadows], its room
+  /// ([RawStyle.padding]), its size (260 wide at most of its own) and its
+  /// words ([RawStyle.foreground], [RawStyle.textStyle]). `overlay` and
+  /// `motion` don't apply: the note takes no press, and fades.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `shadows`.
+  final SketchStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -432,21 +576,32 @@ class SketchTooltip extends StatelessWidget {
         matchAnchorWidth: false,
       ),
       builder: (context, positionDelegate) => MergeSemantics(
-        child: RawTooltip(
-          semanticsTooltip: message,
-          hoverDelay: const Duration(milliseconds: 500),
-          dismissDelay: const Duration(milliseconds: 80),
-          positionDelegate: positionDelegate,
-          tooltipBuilder: (context, animation) => FadeTransition(
-            opacity: animation,
-            child: ExcludeSemantics(
-              child: SketchTheme(
-                data: theme,
-                child: _Tip(message: message),
-              ),
-            ),
+        child: _TipGuard(
+          builder: (context, hidden) => RawTooltip(
+            semanticsTooltip: message,
+            hoverDelay: const Duration(milliseconds: 500),
+            dismissDelay: const Duration(milliseconds: 80),
+            positionDelegate: positionDelegate,
+            tooltipBuilder: (context, animation) => hidden
+                ? const SizedBox.shrink()
+                : FadeTransition(
+                    opacity: animation,
+                    child: ExcludeSemantics(
+                      child: SketchTheme(
+                        data: theme,
+                        child: _Tip(
+                          message: message,
+                          content: content,
+                          style: RawStyleOf([
+                            style,
+                            theme.tooltipStyle,
+                          ], const {}),
+                        ),
+                      ),
+                    ),
+                  ),
+            child: RawTooltipFocusTrigger(child: child),
           ),
-          child: RawTooltipFocusFix(child: child),
         ),
       ),
     );
@@ -459,33 +614,155 @@ class SketchTooltip extends StatelessWidget {
   }
 }
 
+// Whether the surface a menu's or a popover's key opened is open, for a
+// tooltip round the key: its note stays hidden while it is.
+class _AnchorOpen extends InheritedWidget {
+  const _AnchorOpen({required this.open, required super.child});
+
+  final bool open;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_AnchorOpen>()?.open ?? false;
+
+  @override
+  bool updateShouldNotify(_AnchorOpen oldWidget) => open != oldWidget.open;
+}
+
+// Hides a tooltip whose control took a press, until the pointer or the focus
+// leaves it, and while the surface its control opened is open: a hover that
+// comes back over the key (a menu's opening moves what lies under a resting
+// pointer) shows no note over the menu.
+class _TipGuard extends StatefulWidget {
+  const _TipGuard({required this.builder});
+
+  final Widget Function(BuildContext context, bool hidden) builder;
+
+  @override
+  State<_TipGuard> createState() => _TipGuardState();
+}
+
+class _TipGuardState extends State<_TipGuard> {
+  // A press since the pointer or the focus came.
+  bool _pressed = false;
+  bool _hidden = false;
+  bool _listening = false;
+
+  void _press() {
+    if (_pressed) return;
+    setState(() => _pressed = true);
+  }
+
+  void _release() {
+    if (!_pressed) return;
+    setState(() => _pressed = false);
+  }
+
+  KeyEventResult _earlyKey(KeyEvent event) {
+    if (event is KeyDownEvent &&
+        (event.logicalKey == LogicalKeyboardKey.enter ||
+            event.logicalKey == LogicalKeyboardKey.numpadEnter ||
+            event.logicalKey == LogicalKeyboardKey.space)) {
+      _press();
+    }
+    return KeyEventResult.ignored;
+  }
+
+  void _focusChanged(bool focused) {
+    if (focused && !_listening) {
+      _listening = true;
+      FocusManager.instance.addEarlyKeyEventHandler(_earlyKey);
+    } else if (!focused) {
+      _stopListening();
+      _release();
+    }
+  }
+
+  void _stopListening() {
+    if (!_listening) return;
+    _listening = false;
+    FocusManager.instance.removeEarlyKeyEventHandler(_earlyKey);
+  }
+
+  @override
+  void dispose() {
+    _stopListening();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hidden = _pressed || _AnchorOpen.of(context);
+    if (hidden && !_hidden) {
+      // A note already up goes as the press lands or the surface opens.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _hidden) RawTooltip.dismissAllToolTips();
+      });
+    }
+    _hidden = hidden;
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      includeSemantics: false,
+      onFocusChange: _focusChanged,
+      child: MouseRegion(
+        opaque: false,
+        onExit: (_) => _release(),
+        child: Listener(
+          onPointerDown: (event) {
+            if (event.kind == PointerDeviceKind.mouse) _press();
+          },
+          child: widget.builder(context, hidden),
+        ),
+      ),
+    );
+  }
+}
+
 class _Tip extends StatelessWidget {
-  const _Tip({required this.message});
+  const _Tip({
+    required this.message,
+    required this.content,
+    required this.style,
+  });
 
   final String message;
+  final Widget? content;
+  final RawStyleOf style;
 
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 260),
+      constraints: sketchConstraints(style, maxWidth: 260),
       child: SketchFrame(
         seed: sketchSeed('tip$message'),
-        ink: SketchInk(
-          fill: c.raised,
-          edge: c.inkMuted,
-          stroke: 1.2,
-          wobbleScale: 0.8,
+        ink: sketchInk(
+          theme,
+          style,
+          SketchInk(
+            fill: c.raised,
+            edge: c.inkMuted,
+            stroke: 1.2,
+            wobbleScale: 0.8,
+          ),
+          corners: const RawCorners.all(RawCorner.small),
+          size: const Size(160, 32),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: SketchSpacing.medium,
-            vertical: SketchSpacing.tight + 2,
+          padding: sketchPadding(
+            style,
+            context,
+            const EdgeInsets.symmetric(
+              horizontal: SketchSpacing.medium,
+              vertical: SketchSpacing.tight + 2,
+            ),
           ),
-          child: Text(
-            message,
-            style: theme.textTheme.bodySmall.copyWith(color: c.ink),
+          child: sketchWords(
+            content ?? Text(message),
+            style: theme.textTheme.bodySmall
+                .merge(style.textStyle)
+                .copyWith(color: style.foreground ?? c.ink),
           ),
         ),
       ),

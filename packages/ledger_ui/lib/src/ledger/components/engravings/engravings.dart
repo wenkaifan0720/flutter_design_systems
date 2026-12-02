@@ -4,22 +4,24 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../internal/engraving.dart';
+import '../../book_marks.dart';
+import '../../parts/engraving.dart';
 import '../../theme.dart';
 
 /// The guilloche rosette (`art.guilloche`), a banknote's turned ornament
 /// on its 400 grid scaled to its box: eighteen waved rings (r 150 ± 24, ten
 /// waves) at .45 and twelve inside (r 100 ± 9, sixteen waves) at .4, in
-/// [color] (the green by default). Drawn behind a card's face and as a
-/// page's watermark; it says nothing to a screen reader.
+/// [color] (the green by default). Another [form] (the theme's
+/// [LedgerPaper.guilloche]) engraves a medallion of waves or the lathe's
+/// turned rings instead. Drawn behind a card's face and as a page's watermark; it
+/// says nothing to a screen reader.
 ///
 /// ```dart
 /// LedgerGuilloche(size: 320)
 /// ```
 class LedgerGuilloche extends StatelessWidget {
-  /// A rosette [size] across, in [color].
-  const LedgerGuilloche({this.size = 400, this.color, super.key})
-    : assert(size > 0);
+  /// A guilloche [size] across, in [color].
+  const LedgerGuilloche({this.size = 400, this.color, this.form, super.key});
 
   /// Its width and height.
   final double size;
@@ -27,21 +29,126 @@ class LedgerGuilloche extends StatelessWidget {
   /// Its ink; null takes the green.
   final Color? color;
 
+  /// Its form; null takes the theme's ([LedgerPaper.guilloche]: the
+  /// rosette).
+  final LedgerGuillocheForm? form;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('size', size))
-      ..add(ColorProperty('color', color, defaultValue: null));
+      ..add(ColorProperty('color', color, defaultValue: null))
+      ..add(
+        EnumProperty<LedgerGuillocheForm>('form', form, defaultValue: null),
+      );
   }
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: CustomPaint(
-      size: Size.square(size),
-      painter: _RosettePainter(color ?? context.ledgerTheme.accent),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final t = context.ledgerTheme;
+    final ink = color ?? t.accent;
+    return ExcludeSemantics(
+      child: CustomPaint(
+        size: Size.square(size),
+        painter: switch (form ?? t.marks.paper.guilloche) {
+          LedgerGuillocheForm.rosette => _RosettePainter(ink),
+          LedgerGuillocheForm.wave => _WavePainter(ink),
+          LedgerGuillocheForm.lathe => _LathePainter(ink),
+        },
+      ),
+    );
+  }
+}
+
+/// Waves across the 400 grid, as a banknote's field: twenty-two interlaced
+/// sine lines (six waves) whose swing swells to the middle and closes at
+/// the edges, at .45, held in a medallion: cut to a ring 186 round and
+/// framed by it and a second ring 6 past it, as the rosette and the
+/// lathe stand round.
+class _WavePainter extends CustomPainter {
+  _WavePainter(this.color);
+
+  final Color color;
+
+  static final Path _waves = () {
+    const lines = 22, waves = 6, steps = 240;
+    final path = Path();
+    for (var k = 0; k < lines; k++) {
+      final y0 = 40 + 320 * k / (lines - 1);
+      final ph = math.pi * k / 5;
+      for (var s = 0; s <= steps; s++) {
+        final x = 400 * s / steps;
+        final swell = math.sin(math.pi * x / 400);
+        final y =
+            y0 + 14 * swell * math.sin(2 * math.pi * waves * x / 400 + ph);
+        s == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
+      }
+    }
+    return path;
+  }();
+
+  static const Offset _centre = Offset(200, 200);
+  static const double _ring = 186;
+  static const double _outer = 192;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rule = ledgerStroke(color, .45);
+    canvas
+      ..save()
+      ..scale(size.width / 400, size.height / 400)
+      ..save()
+      ..clipPath(
+        Path()..addOval(Rect.fromCircle(center: _centre, radius: _ring)),
+      )
+      ..drawPath(_waves, rule)
+      ..restore()
+      ..drawCircle(_centre, _ring, rule)
+      ..drawCircle(_centre, _outer, rule)
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(_WavePainter old) => old.color != color;
+}
+
+/// The lathe's turned rings on the 400 grid: twenty-four rings from 40 to
+/// 186 round, each rippled finely (forty-eight ripples, ± 1.6) as the tool
+/// cuts it, at .4.
+class _LathePainter extends CustomPainter {
+  _LathePainter(this.color);
+
+  final Color color;
+
+  static final Path _rings = () {
+    const rings = 24, steps = 384;
+    final path = Path();
+    for (var k = 0; k < rings; k++) {
+      final r0 = 40 + 146 * k / (rings - 1);
+      final ph = k.isEven ? 0.0 : math.pi / 48;
+      for (var s = 0; s <= steps; s++) {
+        final a = 2 * math.pi * s / steps;
+        final r = r0 + 1.6 * math.sin(48 * a + ph);
+        final x = 200 + r * math.cos(a), y = 200 + r * math.sin(a);
+        s == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
+      }
+      path.close();
+    }
+    return path;
+  }();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas
+      ..save()
+      ..scale(size.width / 400, size.height / 400)
+      ..drawPath(_rings, ledgerStroke(color, .4))
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(_LathePainter old) => old.color != color;
 }
 
 class _RosettePainter extends CustomPainter {
@@ -91,8 +198,7 @@ class _RosettePainter extends CustomPainter {
 /// ```
 class LedgerGuillocheBand extends StatelessWidget {
   /// A band [height] tall, in [color].
-  const LedgerGuillocheBand({this.height = 14, this.color, super.key})
-    : assert(height > 0);
+  const LedgerGuillocheBand({this.height = 14, this.color, super.key});
 
   /// The band's height.
   final double height;
@@ -172,8 +278,7 @@ class LedgerCardChip extends StatelessWidget {
     required this.height,
     required this.color,
     super.key,
-  }) : assert(width > 0),
-       assert(height > 0);
+  });
 
   /// The chip's width.
   final double width;
@@ -252,46 +357,131 @@ class _ChipPainter extends CustomPainter {
 /// shaded by the rule's ink, 2.1
 /// round (fading out by 2.6) every 9 along a strip 6 tall, whole holes
 /// only, the spare length split between its ends (a hole cut at an end
-/// reads as sliced by a slip's notch); [vertical] runs it down.
-/// Says nothing.
+/// reads as sliced by a slip's notch); [vertical] runs it down. Another
+/// [edge] (the theme's [LedgerMarks.slipEdge]) tears, pinks, deckles or
+/// rules the line instead, in the same strip. Says nothing.
 ///
 /// ```dart
 /// LedgerPerforation()
 /// ```
 class LedgerPerforation extends StatelessWidget {
   /// A tear line across, or down when [vertical].
-  const LedgerPerforation({this.vertical = false, super.key});
+  const LedgerPerforation({this.vertical = false, this.edge, super.key});
 
   /// Whether the line runs down rather than across.
   final bool vertical;
 
+  /// How the slip parts there; null takes the theme's
+  /// ([LedgerMarks.slipEdge]: punched holes).
+  final LedgerSlipEdge? edge;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      FlagProperty('vertical', value: vertical, ifTrue: 'vertical'),
-    );
+    properties
+      ..add(FlagProperty('vertical', value: vertical, ifTrue: 'vertical'))
+      ..add(EnumProperty<LedgerSlipEdge>('edge', edge, defaultValue: null));
   }
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: SizedBox(
-      height: vertical ? null : 6,
-      width: vertical ? 6 : null,
-      child: CustomPaint(
-        // Ledger's holes of the darker paper alone read as nothing on
-        // the light paper (1.1:1, by day and by lamplight): each is shaded
-        // by the rule's ink as well, so the tear line is seen.
-        painter: _PerfPainter(
-          Color.alphaBlend(
-            context.ledgerTheme.border,
-            context.ledgerTheme.surfaceAlt,
-          ),
-          vertical,
+  Widget build(BuildContext context) {
+    final t = context.ledgerTheme;
+    final kind = edge ?? t.marks.slipEdge;
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: vertical ? null : 6,
+        width: vertical ? 6 : null,
+        child: CustomPaint(
+          painter: kind == LedgerSlipEdge.perforated
+              // Ledger's holes of the darker paper alone read as nothing on
+              // the light paper (1.1:1, by day and by lamplight): each is
+              // shaded by the rule's ink as well, so the tear line is seen.
+              ? _PerfPainter(Color.alphaBlend(t.border, t.surfaceAlt), vertical)
+              : _EdgePainter(kind, t.textFaint, vertical),
         ),
       ),
-    ),
-  );
+    );
+  }
+}
+
+/// A tear line drawn as a line down the strip's middle: torn (an uneven
+/// run of short tears), pinked (an even zigzag, 6 a tooth), deckled (a soft
+/// wave) or straight (a rule), a hair thick.
+class _EdgePainter extends CustomPainter {
+  _EdgePainter(this.edge, this.color, this.vertical);
+
+  final LedgerSlipEdge edge;
+  final Color color;
+  final bool vertical;
+
+  // The torn line's swings, a fixed run so a slip tears the same each
+  // time it is drawn.
+  static const List<double> _tears = [
+    .2,
+    -.9,
+    .5,
+    -.3,
+    1,
+    -.6,
+    .1,
+    -1,
+    .7,
+    -.2,
+    .4,
+    -.8,
+    .9,
+    -.5,
+    .3,
+    -.7,
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final run = vertical ? size.height : size.width;
+    if (run <= 0) return;
+    canvas.save();
+    if (vertical) {
+      // Drawn across, turned down the strip.
+      canvas
+        ..translate(size.width, 0)
+        ..rotate(math.pi / 2);
+    }
+    const mid = 3.0;
+    final path = Path()..moveTo(0, mid);
+    switch (edge) {
+      case LedgerSlipEdge.torn:
+        for (var x = 0.0, i = 0; x < run; i++) {
+          x = math.min(run, x + 3 + 2 * (i % 3));
+          path.lineTo(x, mid + 2.2 * _tears[i % _tears.length]);
+        }
+      case LedgerSlipEdge.pinked:
+        for (var x = 0.0, up = true; x < run; up = !up) {
+          x = math.min(run, x + 3);
+          path.lineTo(x, up ? mid - 2.4 : mid + 2.4);
+        }
+      case LedgerSlipEdge.deckle:
+        for (var x = 0.0; x <= run; x += 1) {
+          path.lineTo(x, mid + 1.4 * math.sin(x / 5) + .6 * math.sin(x / 1.7));
+        }
+      case LedgerSlipEdge.straight:
+      case LedgerSlipEdge.perforated:
+        path.lineTo(run, mid);
+    }
+    canvas
+      ..drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..strokeJoin = StrokeJoin.miter
+          ..color = color,
+      )
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(_EdgePainter old) =>
+      old.edge != edge || old.color != color || old.vertical != vertical;
 }
 
 class _PerfPainter extends CustomPainter {
@@ -353,6 +543,8 @@ class LedgerWatermark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
+    // A paper without its watermark ([LedgerPaper.watermark]) shows none.
+    if (!t.marks.paper.watermark) return const SizedBox.shrink();
     final wide = LedgerLayout.isWide(context);
     final size = wide ? _deskSize : _phoneSize;
     final art = IgnorePointer(

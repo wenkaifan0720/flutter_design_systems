@@ -3,7 +3,6 @@
 // page leads with and amounts read whole.
 import 'dart:convert';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 import '../kit.dart';
@@ -32,7 +31,12 @@ Widget kitPeopleDemo(Brightness brightness) => kitScreen(
       title: 'Badges',
       caption: 'A count after its words, read with its noun.',
       children: [
-        CivicBadge(count: 2, noun: 'update', child: Text('Your applications')),
+        CivicBadge(
+          count: 2,
+          noun: 'update',
+          nouns: 'updates',
+          child: Text('Your applications'),
+        ),
         CivicBadge(
           count: 1,
           noun: 'thing to do',
@@ -40,7 +44,12 @@ Widget kitPeopleDemo(Brightness brightness) => kitScreen(
           needsAction: true,
           child: Text('Your permits'),
         ),
-        CivicBadge(count: 140, noun: 'message', child: Text('Messages')),
+        CivicBadge(
+          count: 140,
+          noun: 'message',
+          nouns: 'messages',
+          child: Text('Messages'),
+        ),
       ],
     ),
     KitSection(
@@ -50,12 +59,12 @@ Widget kitPeopleDemo(Brightness brightness) => kitScreen(
         CivicImage(
           image: kitZoneMap,
           description: 'Map of Zone B: from the river to Mill Lane',
-          caption: 'Zone B runs from the river to Mill Lane.',
+          caption: const Text('Zone B runs from the river to Mill Lane.'),
         ),
         const CivicImage(
           image: null,
           description: 'Photo of the permit bay sign',
-          caption: 'The sign at each permit bay.',
+          caption: Text('The sign at each permit bay.'),
           aspectRatio: 16 / 9,
         ),
       ],
@@ -66,14 +75,14 @@ Widget kitPeopleDemo(Brightness brightness) => kitScreen(
         CivicGrid(
           children: [
             CivicKeyFigure(
-              label: 'Permits issued this year',
-              value: '1,240',
-              detail: 'To 31 October 2026',
+              label: Text('Permits issued this year'),
+              value: Text('1,240'),
+              detail: Text('To 31 October 2026'),
             ),
             CivicKeyFigure(
-              label: 'Average time to decide',
-              value: '3 days',
-              detail: 'Target: 5 working days',
+              label: Text('Average time to decide'),
+              value: Text('3 days'),
+              detail: Text('Target: 5 working days'),
             ),
           ],
         ),

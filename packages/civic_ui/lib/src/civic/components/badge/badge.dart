@@ -3,7 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../format.dart';
-import '../../internal/corners.dart';
+import '../../parts/corners.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// How many of something wait, after the words they belong to: [count] in
@@ -19,6 +20,7 @@ import '../../theme.dart';
 /// CivicBadge(
 ///   count: 2,
 ///   noun: 'update',
+///   nouns: 'updates',
 ///   child: Text('Your applications'),
 /// )
 /// ```
@@ -28,7 +30,7 @@ class CivicBadge extends StatelessWidget {
     super.key,
     required this.count,
     required this.noun,
-    this.nouns,
+    required this.nouns,
     this.child,
     this.needsAction = false,
     this.maxCount = 99,
@@ -41,8 +43,9 @@ class CivicBadge extends StatelessWidget {
   /// What one of them is, for a screen reader: "update", "new message".
   final String noun;
 
-  /// What more than one are, when it is not [noun] and an s: "people".
-  final String? nouns;
+  /// What more than one are, for a screen reader: "updates", "new
+  /// messages".
+  final String nouns;
 
   /// The words the count belongs to; null: the plate alone.
   final Widget? child;
@@ -54,6 +57,10 @@ class CivicBadge extends StatelessWidget {
   final int maxCount;
 
   /// Overrides for this badge's look.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -63,35 +70,52 @@ class CivicBadge extends StatelessWidget {
       [style, t.badgeStyle],
       {if (needsAction) WidgetState.error},
     );
-    final said = CivicFormat.plural(count, noun, nouns);
+    final said = CivicFormat.plural(context, count, noun, nouns);
     final words = child;
+    final figure = Text(
+      count > maxCount
+          ? '${CivicFormat.count(context, maxCount)}+'
+          : CivicFormat.count(context, count),
+      textAlign: TextAlign.center,
+      style: context.civicText.bodySmall
+          .copyWith(
+            fontWeight: FontWeight.w700,
+            height: 1.25,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          )
+          .merge(so.textStyle)
+          .copyWith(
+            color: so.foreground ?? (needsAction ? t.onDanger : t.background),
+          ),
+    );
     final plate = count == 0
         ? null
         : DecoratedBox(
             decoration: ShapeDecoration(
               color: so.fill ?? (needsAction ? t.danger : t.textPrimary),
-              shape: civicShape(t, so, RawCorner.extraSmall),
+              shape: civicShape(
+                t,
+                so,
+                RawCorner.extraSmall,
+                side: so.side ?? BorderSide.none,
+              ),
+              shadows: so.shadows,
             ),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 24),
+              // An app's size as given, the figure in its middle.
+              constraints: civicAsksSize(so)
+                  ? civicAskedBox(so, own: const Size(24, 0))
+                  : const BoxConstraints(minWidth: 24),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                child: Text(
-                  count > maxCount ? '$maxCount+' : CivicFormat.count(count),
-                  textAlign: TextAlign.center,
-                  style: context.civicText.bodySmall
-                      .copyWith(
-                        fontWeight: FontWeight.w700,
-                        height: 1.25,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      )
-                      .merge(so.textStyle)
-                      .copyWith(
-                        color:
-                            so.foreground ??
-                            (needsAction ? t.onDanger : t.background),
-                      ),
-                ),
+                padding:
+                    so.padding(Directionality.of(context)) ??
+                    const EdgeInsets.symmetric(
+                      horizontal: CivicSpacing.s4,
+                      vertical: CivicSpacing.s2,
+                    ),
+                child: civicAsksSize(so)
+                    ? Center(widthFactor: 1, heightFactor: 1, child: figure)
+                    : figure,
               ),
             ),
           );

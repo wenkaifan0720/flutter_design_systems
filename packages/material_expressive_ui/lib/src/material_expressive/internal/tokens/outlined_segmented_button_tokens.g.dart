@@ -12,7 +12,7 @@ import 'token_types.g.dart';
 /// Compose's `OutlinedSegmentedButtonTokens`.
 abstract final class OutlinedSegmentedButtonTokens {
   /// md.comp.outlined-segmented-button.container.height
-  static const Dp containerHeight = Dp(40.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(40.0);
 
   /// md.comp.outlined-segmented-button.disabled.icon.color
   static const ExpressiveColorRole disabledIconColor =
@@ -42,7 +42,7 @@ abstract final class OutlinedSegmentedButtonTokens {
   static const ExpressiveColorRole outlineColor = ExpressiveColorRole.outline;
 
   /// md.comp.outlined-segmented-button.outline.width
-  static const Dp outlineWidth = Dp(1.0);
+  static const ExpressiveDp outlineWidth = ExpressiveDp(1.0);
 
   /// md.comp.outlined-segmented-button.selected.container.color
   static const ExpressiveColorRole selectedContainerColor =
@@ -120,5 +120,5 @@ abstract final class OutlinedSegmentedButtonTokens {
       ExpressiveColorRole.onSurface;
 
   /// md.comp.outlined-segmented-button.with-icon.icon.size
-  static const Dp iconSize = Dp(18.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(18.0);
 }

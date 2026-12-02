@@ -1,6 +1,5 @@
 import 'dart:ui' show Tristate;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -11,20 +10,32 @@ typedef _Button = Widget Function(bool busy, VoidCallback? action);
 void main() {
   setUpAll(loadNeumorphicFonts);
   final buttons = <String, _Button>{
-    'act': (busy, action) =>
-        NeumorphicButton.filled('Save', busy: busy, onPressed: action),
-    'line': (busy, action) =>
-        NeumorphicButton('Save', busy: busy, onPressed: action),
-    'quiet': (busy, action) =>
-        NeumorphicButton.text('Save', busy: busy, onPressed: action),
+    'act': (busy, action) => NeumorphicButton.filled(
+      busy: busy,
+      onPressed: action,
+      child: const Text('Save'),
+    ),
+    'line': (busy, action) => NeumorphicButton(
+      busy: busy,
+      onPressed: action,
+      child: const Text('Save'),
+    ),
+    'quiet': (busy, action) => NeumorphicButton.text(
+      busy: busy,
+      onPressed: action,
+      child: const Text('Save'),
+    ),
     'danger': (busy, action) => NeumorphicButton(
-      'Save',
       isDestructiveAction: true,
       busy: busy,
       onPressed: action,
+      child: const Text('Save'),
     ),
-    'button': (busy, action) =>
-        NeumorphicButton('Save', busy: busy, onPressed: action),
+    'button': (busy, action) => NeumorphicButton(
+      busy: busy,
+      onPressed: action,
+      child: const Text('Save'),
+    ),
   };
   for (final entry in buttons.entries) {
     testWidgets(
@@ -83,40 +94,40 @@ void main() {
   }
   final delayedButtons = <Widget Function(bool, bool, FocusNode, VoidCallback)>[
     (busy, shown, node, action) => NeumorphicButton.filled(
-      'Continue',
       busy: busy,
       showBusy: shown,
       focusNode: node,
       onPressed: action,
+      child: const Text('Continue'),
     ),
     (busy, shown, node, action) => NeumorphicButton(
-      'Continue',
       busy: busy,
       showBusy: shown,
       focusNode: node,
       onPressed: action,
+      child: const Text('Continue'),
     ),
     (busy, shown, node, action) => NeumorphicButton.text(
-      'Continue',
       busy: busy,
       showBusy: shown,
       focusNode: node,
       onPressed: action,
+      child: const Text('Continue'),
     ),
     (busy, shown, node, action) => NeumorphicButton(
-      'Continue',
       isDestructiveAction: true,
       busy: busy,
       showBusy: shown,
       focusNode: node,
       onPressed: action,
+      child: const Text('Continue'),
     ),
     (busy, shown, node, action) => NeumorphicButton(
-      'Continue',
       busy: busy,
       showBusy: shown,
       focusNode: node,
       onPressed: action,
+      child: const Text('Continue'),
     ),
   ];
   for (final (index, button) in delayedButtons.indexed) {
@@ -175,7 +186,7 @@ void main() {
         neumorphicApp(
           Center(
             child: NeumorphicChip(
-              'Studio',
+              label: const Text('Studio'),
               onPressed: () => presses++,
               onDeleted: () => deletes++,
             ),
@@ -192,7 +203,7 @@ void main() {
       await tester.pumpWidget(
         neumorphicApp(
           NeumorphicChip(
-            'Studio',
+            label: const Text('Studio'),
             isEnabled: false,
             onPressed: () => presses++,
             onDeleted: () => deletes++,
@@ -219,7 +230,7 @@ void main() {
           Center(
             child: StatefulBuilder(
               builder: (context, update) => NeumorphicChip(
-                'Terrace',
+                label: const Text('Terrace'),
                 selected: selected,
                 onPressed: () => update(() => selected = !selected),
               ),
@@ -253,14 +264,26 @@ void main() {
       'button size ${size.name}',
       () => Column(
         children: [
-          NeumorphicButton.filled(longLine, size: size, onPressed: () {}),
-          NeumorphicButton(longLine, size: size, onPressed: () {}),
-          NeumorphicButton.text(longLine, size: size, onPressed: () {}),
+          NeumorphicButton.filled(
+            size: size,
+            onPressed: () {},
+            child: const Text(longLine),
+          ),
           NeumorphicButton(
-            longLine,
+            size: size,
+            onPressed: () {},
+            child: const Text(longLine),
+          ),
+          NeumorphicButton.text(
+            size: size,
+            onPressed: () {},
+            child: const Text(longLine),
+          ),
+          NeumorphicButton(
             isDestructiveAction: true,
             size: size,
             onPressed: () {},
+            child: const Text(longLine),
           ),
         ],
       ),
@@ -269,7 +292,7 @@ void main() {
   check(
     'removable chip',
     () => NeumorphicChip(
-      longLine,
+      label: const Text(longLine),
       selected: true,
       onPressed: () {},
       onDeleted: () {},
@@ -280,22 +303,22 @@ void main() {
   // turns the ring in the glyph's place and keeps its words, at its width.
   final glyphKeys = <String, Widget Function(bool busy)>{
     'act': (busy) => NeumorphicButton.filled(
-      'Uploading',
-      icon: NeumorphicGlyphs.upload,
+      icon: const Icon(NeumorphicGlyphs.upload),
       busy: busy,
       onPressed: () {},
+      child: const Text('Uploading'),
     ),
     'line': (busy) => NeumorphicButton(
-      'Uploading',
-      icon: NeumorphicGlyphs.upload,
+      icon: const Icon(NeumorphicGlyphs.upload),
       busy: busy,
       onPressed: () {},
+      child: const Text('Uploading'),
     ),
     'quiet': (busy) => NeumorphicButton.text(
-      'Uploading',
-      icon: NeumorphicGlyphs.upload,
+      icon: const Icon(NeumorphicGlyphs.upload),
       busy: busy,
       onPressed: () {},
+      child: const Text('Uploading'),
     ),
   };
   for (final entry in glyphKeys.entries) {

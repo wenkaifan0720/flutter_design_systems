@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
@@ -27,10 +26,13 @@ void main() {
       final answer = showMinimalDialog<bool>(
         page,
         builder: (_) => MinimalDialog(
-          title: 'Delete habit?',
-          message: 'Its history goes too.',
-          confirmLabel: 'Delete',
-          cancelLabel: cancelLabel,
+          title: const Text('Delete habit?'),
+          message: const Text('Its history goes too.'),
+          confirmLabel: const Text('Delete'),
+          cancelLabel: switch (cancelLabel) {
+            final cancel? => Text(cancel),
+            null => null,
+          },
           destructive: destructive,
         ),
       );
@@ -134,9 +136,9 @@ void main() {
       await tester.pumpWidget(
         centredHost(
           MinimalDialog(
-            title: 'Archive Morning run?',
-            confirmLabel: 'Archive',
-            cancelLabel: 'Cancel',
+            title: const Text('Archive Morning run?'),
+            confirmLabel: const Text('Archive'),
+            cancelLabel: const Text('Cancel'),
             onConfirm: () => confirmed += 1,
             onCancel: () => cancelled += 1,
           ),
@@ -171,8 +173,8 @@ void main() {
       await tester.pumpWidget(
         centredHost(
           MinimalDialog(
-            title: 'Discard this draft?',
-            confirmLabel: 'Discard',
+            title: const Text('Discard this draft?'),
+            confirmLabel: const Text('Discard'),
             onConfirm: () {},
           ),
         ),

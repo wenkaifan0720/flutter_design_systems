@@ -4,7 +4,6 @@
 /// pick, and scrolling.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
 
@@ -30,10 +29,10 @@ Widget kitSegmentedTabsDemo(Brightness brightness) => kitScreen(
       children: [
         MinimalSegmentedButton(
           segments: const [
-            MinimalButtonSegment(0, 'Day'),
-            MinimalButtonSegment(1, 'Week'),
-            MinimalButtonSegment(2, 'Month'),
-            MinimalButtonSegment(3, 'Year'),
+            MinimalButtonSegment(0, Text('Day')),
+            MinimalButtonSegment(1, Text('Week')),
+            MinimalButtonSegment(2, Text('Month')),
+            MinimalButtonSegment(3, Text('Year')),
           ],
           value: 2,
           semanticLabel: 'Range',
@@ -46,8 +45,8 @@ Widget kitSegmentedTabsDemo(Brightness brightness) => kitScreen(
       children: const [
         MinimalSegmentedButton(
           segments: [
-            MinimalButtonSegment(0, 'Streak'),
-            MinimalButtonSegment(1, 'Total'),
+            MinimalButtonSegment(0, Text('Streak')),
+            MinimalButtonSegment(1, Text('Total')),
           ],
           value: 0,
           semanticLabel: 'Metric',
@@ -64,12 +63,12 @@ Widget kitSegmentedTabsDemo(Brightness brightness) => kitScreen(
         _bleed(
           (inset) => MinimalTabBar(
             tabs: const [
-              'All habits',
-              'Morning',
-              'Evening',
-              'Weekends',
-              'Paused',
-              'Archived',
+              Text('All habits'),
+              Text('Morning'),
+              Text('Evening'),
+              Text('Weekends'),
+              Text('Paused'),
+              Text('Archived'),
             ],
             counts: const [6, 3, 2, 1, 1, 0],
             selectedIndex: 1,
@@ -84,7 +83,7 @@ Widget kitSegmentedTabsDemo(Brightness brightness) => kitScreen(
       children: [
         _bleed(
           (inset) => MinimalTabBar(
-            tabs: const ['Overview', 'History'],
+            tabs: const [Text('Overview'), Text('History')],
             selectedIndex: 0,
             padding: inset,
           ),
@@ -128,21 +127,21 @@ class _RangeState extends State<_Range> {
       children: [
         MinimalSegmentedButton(
           segments: const [
-            MinimalButtonSegment(0, 'Week'),
-            MinimalButtonSegment(1, 'Month'),
-            MinimalButtonSegment(2, '12 weeks'),
+            MinimalButtonSegment(0, Text('Week')),
+            MinimalButtonSegment(1, Text('Month')),
+            MinimalButtonSegment(2, Text('12 weeks')),
           ],
           value: _view,
           semanticLabel: 'Range',
           onChanged: (v) => setState(() => _view = v),
         ),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
             Text(_kept[_view], style: t.figure),
-            const MinimalGap(MinimalSpacing.s8),
+            const SizedBox.square(dimension: MinimalSpacing.s8),
             Expanded(
               child: Text(
                 'days kept',
@@ -185,8 +184,8 @@ class _LayoutState extends State<_Layout> {
         ),
         MinimalSegmentedButton(
           segments: const [
-            MinimalButtonSegment(0, 'List'),
-            MinimalButtonSegment(1, 'Board'),
+            MinimalButtonSegment(0, Text('List')),
+            MinimalButtonSegment(1, Text('Board')),
           ],
           value: _view,
           semanticLabel: 'Layout',
@@ -247,7 +246,7 @@ class _DetailTabsState extends State<_DetailTabs> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         MinimalTabBar(
-          tabs: const ['Overview', 'Activity', 'Notes'],
+          tabs: const [Text('Overview'), Text('Activity'), Text('Notes')],
           counts: const [null, 12, 3],
           selectedIndex: _tab,
           padding: inset,
@@ -267,13 +266,13 @@ class _DetailTabsState extends State<_DetailTabs> {
                   SizedBox(
                     width: MediaQuery.textScalerOf(context).scale(_stamp),
                     child: Text(
-                      MinimalFormat.stamp(at),
+                      MinimalFormat.stamp(context, at),
                       style: t.mono.c(t.mutedForeground),
                       maxLines: 1,
                       softWrap: false,
                     ),
                   ),
-                  const MinimalGap(10),
+                  const SizedBox.square(dimension: 10),
                   Expanded(
                     child: Text(
                       event,
@@ -309,9 +308,9 @@ class _DetailTabsState extends State<_DetailTabs> {
 /// Three views of the same content, sharing the whole width.
 Widget kitSpecimenSegmentedFull() => MinimalSegmentedButton(
   segments: const [
-    MinimalButtonSegment(0, 'Week'),
-    MinimalButtonSegment(1, 'Month'),
-    MinimalButtonSegment(2, 'Year'),
+    MinimalButtonSegment(0, Text('Week')),
+    MinimalButtonSegment(1, Text('Month')),
+    MinimalButtonSegment(2, Text('Year')),
   ],
   value: 1,
   semanticLabel: 'Range',
@@ -327,8 +326,8 @@ Widget kitSpecimenSegmentedBeside() => Builder(
         Expanded(child: Text('Habits', style: t.h2, maxLines: 1)),
         MinimalSegmentedButton(
           segments: const [
-            MinimalButtonSegment(0, 'List'),
-            MinimalButtonSegment(1, 'Board'),
+            MinimalButtonSegment(0, Text('List')),
+            MinimalButtonSegment(1, Text('Board')),
           ],
           value: 0,
           semanticLabel: 'Layout',
@@ -346,7 +345,7 @@ Widget kitSpecimenSegmentedBeside() => Builder(
 Widget kitSpecimenTabsCounts() => _Body(
   bleed: true,
   child: MinimalTabBar(
-    tabs: const ['Overview', 'Activity', 'Notes'],
+    tabs: const [Text('Overview'), Text('Activity'), Text('Notes')],
     counts: const [null, 12, 3],
     selectedIndex: 1,
     padding: MinimalInsets.gutter,
@@ -356,7 +355,13 @@ Widget kitSpecimenTabsCounts() => _Body(
 
 /// More sections than the width holds: the strip scrolls sideways.
 Widget kitSpecimenTabsScroll() => MinimalTabBar(
-  tabs: const ['All habits', 'Morning', 'Evening', 'Weekends', 'Paused'],
+  tabs: const [
+    Text('All habits'),
+    Text('Morning'),
+    Text('Evening'),
+    Text('Weekends'),
+    Text('Paused'),
+  ],
   counts: const [6, 3, 2, 1, 1],
   selectedIndex: 1,
   onChanged: (_) {},

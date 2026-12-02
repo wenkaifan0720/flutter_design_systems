@@ -5,7 +5,6 @@
 // and a desk; ui_core_test's DesignDialogActionsCheck reads each.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
@@ -58,15 +57,15 @@ void main() {
         _app(
           Center(
             child: Fluent2Dialog(
-              title: 'Save changes?',
-              message: 'The form has edits that are not saved.',
+              title: const Text('Save changes?'),
+              message: const Text('The form has edits that are not saved.'),
               actions: [
-                Fluent2Button(_keys[0], onPressed: () {}),
-                Fluent2Button(_keys[1], onPressed: () {}),
+                Fluent2Button(onPressed: () {}, child: Text(_keys[0])),
+                Fluent2Button(onPressed: () {}, child: Text(_keys[1])),
                 Fluent2Button(
-                  _keys[2],
                   appearance: Fluent2ButtonAppearance.primary,
                   onPressed: () {},
+                  child: Text(_keys[2]),
                 ),
               ],
             ),
@@ -131,13 +130,13 @@ void main() {
           Align(
             alignment: Alignment.bottomCenter,
             child: Fluent2BottomSheet(
-              title: 'Unsaved changes',
+              title: const Text('Unsaved changes'),
               actions: [
-                Fluent2Button(_keys[1], onPressed: () {}),
+                Fluent2Button(onPressed: () {}, child: Text(_keys[1])),
                 Fluent2Button(
-                  _keys[2],
                   appearance: Fluent2ButtonAppearance.primary,
                   onPressed: () {},
+                  child: Text(_keys[2]),
                 ),
               ],
               child: const Text('The form has edits that are not saved.'),

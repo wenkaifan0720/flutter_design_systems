@@ -11,15 +11,15 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'fonts.dart';
+import 'component_themes.dart';
+import 'glyphs.dart';
+import 'signature.dart';
+import 'parts/fonts.dart';
 import 'transitions.dart' show studioPageTransitions;
 
 // Below this chroma an indicator is a white or a grey: a light with no hue of
 // its own, which keeps the set it lights hue-free.
 const double _hueFreeChroma = 10;
-
-// The tone a hue-free light shows at by day: a graphite ink.
-const double _hueFreeInkTone = 22;
 
 // The tone of that light itself, where it shows through the dark by day.
 const double _hueFreeLightTone = 90;
@@ -149,34 +149,114 @@ abstract final class StudioSpacing {
       : medium;
 }
 
-/// Studio's motion, from the objects: springs only, critically damped unless
-/// the object has a click in it. Run them through `RawMotionPolicy`, which
-/// honours Reduce Motion.
-abstract final class StudioMotion {
-  /// The damping ratio of every spring that should stop dead.
-  static const double dampingRatio = 1;
+/// Studio's motion, from the objects: springs, critically damped unless the object has a click in it (a knob's
+/// detent). Each role is a spring an app can change on [StudioThemeData.motion], as the overlays, tabs and toasts
+/// that run them take one; the parts run them through [RawMotionPolicy], which honours Reduce Motion and
+/// [RawMotionScope]. A part's style can give its own [RawMotion] (`RawStyle.motion`), a timed one included.
+///
+/// ```dart
+/// StudioThemeData.dark().copyWith(motion: const StudioMotion(press: RawSpringMotion(dampingRatio: .8, stiffness: 1400)))
+/// ```
+@immutable
+class StudioMotion with Diagnosticable {
+  /// The roles given; each left out is the look's.
+  const StudioMotion({
+    this.press = const RawSpringMotion(dampingRatio: 1, stiffness: 2200),
+    this.toggle = const RawSpringMotion(dampingRatio: 1, stiffness: 2000),
+    this.detent = const RawSpringMotion(dampingRatio: 0.72, stiffness: 1800),
+    this.move = const RawSpringMotion(dampingRatio: 1, stiffness: 2000),
+    this.lamp = const RawSpringMotion(dampingRatio: 1, stiffness: 2000),
+    this.overlay = const RawSpringMotion(dampingRatio: 1, stiffness: 650),
+  });
 
-  /// A key sinking under a press and coming back.
-  static const double pressStiffness = 2200;
+  /// The look's own.
+  static const StudioMotion standard = StudioMotion();
 
-  /// A toggle's cap snapping through its throw.
-  static const double throwStiffness = 1500;
+  /// A key sinking under a press and coming back: settled (within 1%) in about 142 ms.
+  final RawSpringMotion press;
+
+  /// A toggle's cap snapping through its throw: settled in about 148 ms.
+  final RawSpringMotion toggle;
 
   /// A knob settling into its detent: a little under critical, the click.
-  static const double detentDampingRatio = 0.72;
+  final RawSpringMotion detent;
 
-  /// A knob settling into its detent.
-  static const double detentStiffness = 1800;
+  /// A fader's cap or a lit bar moving to a new place by itself (a key, a tab): settled in about 148 ms, so a held
+  /// arrow key never outruns it.
+  final RawSpringMotion move;
 
-  /// A fader's cap or a lit bar moving to a new place by itself (a key, a
-  /// tab).
-  static const double moveStiffness = 900;
-
-  /// A lamp warming up or going dark.
-  static const double lampStiffness = 1100;
+  /// A lamp warming up or going dark (a hover, a chosen row): settled in about 148 ms.
+  final RawSpringMotion lamp;
 
   /// A dialog, a drawer, a menu or a message arriving or leaving.
-  static const double overlayStiffness = 650;
+  final RawSpringMotion overlay;
+
+  /// A copy with the given roles replaced.
+  StudioMotion copyWith({
+    RawSpringMotion? press,
+    RawSpringMotion? toggle,
+    RawSpringMotion? detent,
+    RawSpringMotion? move,
+    RawSpringMotion? lamp,
+    RawSpringMotion? overlay,
+  }) => StudioMotion(
+    press: press ?? this.press,
+    toggle: toggle ?? this.toggle,
+    detent: detent ?? this.detent,
+    move: move ?? this.move,
+    lamp: lamp ?? this.lamp,
+    overlay: overlay ?? this.overlay,
+  );
+
+  /// [a] before half way, [b] from there: a spring does not blend.
+  static StudioMotion lerp(StudioMotion a, StudioMotion b, double t) =>
+      t < 0.5 ? a : b;
+
+  @override
+  bool operator ==(Object other) =>
+      other is StudioMotion &&
+      other.press == press &&
+      other.toggle == toggle &&
+      other.detent == detent &&
+      other.move == move &&
+      other.lamp == lamp &&
+      other.overlay == overlay;
+
+  @override
+  int get hashCode => Object.hash(press, toggle, detent, move, lamp, overlay);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    const d = StudioMotion.standard;
+    properties
+      ..add(
+        DiagnosticsProperty<RawMotion>('press', press, defaultValue: d.press),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>(
+          'toggle',
+          toggle,
+          defaultValue: d.toggle,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>(
+          'detent',
+          detent,
+          defaultValue: d.detent,
+        ),
+      )
+      ..add(DiagnosticsProperty<RawMotion>('move', move, defaultValue: d.move))
+      ..add(DiagnosticsProperty<RawMotion>('lamp', lamp, defaultValue: d.lamp))
+      ..add(
+        DiagnosticsProperty<RawMotion>(
+          'overlay',
+          overlay,
+          defaultValue: d.overlay,
+        ),
+      );
+  }
 }
 
 /// Studio's colours by role.
@@ -193,7 +273,8 @@ abstract final class StudioMotion {
 @immutable
 class StudioColors with Diagnosticable {
   /// Colours given one by one; [StudioColors.light] and [StudioColors.dark]
-  /// are the look's own.
+  /// are the look's own. The last six (`lampEdge` to `keyDangerLegend`) may be left out: each is then drawn from the
+  /// colours it sits on, as its getter says.
   const StudioColors({
     required this.brightness,
     required this.chassis,
@@ -229,6 +310,12 @@ class StudioColors with Diagnosticable {
     required this.dangerLegend,
     required this.focusRing,
     required this.shadow,
+    this._lampEdge,
+    this._onLitKey,
+    this._onReadoutMuted,
+    this._readoutLit,
+    this._readoutDim,
+    this._keyDangerLegend,
   });
 
   /// The gear in a bright room: light silver anodised panels, pale warm
@@ -271,7 +358,14 @@ class StudioColors with Diagnosticable {
       onDanger = const Color(0xFFFFFFFF),
       dangerLegend = const Color(0xFFA0140E),
       focusRing = const Color(0xFF9A5200),
-      shadow = const Color(0xFF000000);
+      shadow = const Color(0xFF000000),
+      // The figures 1.0 drew on the lit glass: the amber deepened to read there.
+      _readoutLit = const Color(0xFF835300),
+      _readoutDim = const Color(0xFF95733A),
+      _lampEdge = null,
+      _onLitKey = null,
+      _onReadoutMuted = null,
+      _keyDangerLegend = null;
 
   /// The same gear in low light: graphite panels, dark glass displays with
   /// warm-white words, legends faintly backlit.
@@ -309,7 +403,14 @@ class StudioColors with Diagnosticable {
       onDanger = const Color(0xFF1F0402),
       dangerLegend = const Color(0xFFFF7468),
       focusRing = const Color(0xFFFFAE3A),
-      shadow = const Color(0xFF000000);
+      shadow = const Color(0xFF000000),
+      // The unlit lamp's edge and a destructive key's legend as 1.0 drew them.
+      _lampEdge = const Color(0xFF9A8C77),
+      _keyDangerLegend = const Color(0xFFFF8276),
+      _onLitKey = null,
+      _onReadoutMuted = null,
+      _readoutLit = null,
+      _readoutDim = null;
 
   /// Bright room or low light.
   final Brightness brightness;
@@ -335,7 +436,7 @@ class StudioColors with Diagnosticable {
   /// Words printed on the metal.
   final Color legend;
 
-  /// Secondary print on the metal, at 4.5:1 on every metal it is printed on:
+  /// Secondary print on the metal, readable on every metal it is printed on:
   /// the chassis, a panel and a bar, at their tops and their lower tones.
   final Color legendMuted;
 
@@ -354,7 +455,7 @@ class StudioColors with Diagnosticable {
   /// Words on a display.
   final Color onDisplay;
 
-  /// Supporting words on a display, at 4.5:1 on its glass and on the metal
+  /// Supporting words on a display, readable on its glass and on the metal
   /// round it (a row laid on a panel or on the chassis).
   final Color onDisplayMuted;
 
@@ -397,7 +498,7 @@ class StudioColors with Diagnosticable {
   final Color onIndicator;
 
   /// A lit legend on the metal, a display or a key: [indicator] by night, a
-  /// deeper amber by day, reading at 4.5:1 on each.
+  /// deeper amber by day, readable on each.
   final Color litLegend;
 
   /// A lamp that is off: a dark dimple.
@@ -409,10 +510,10 @@ class StudioColors with Diagnosticable {
   /// Words on [danger].
   final Color onDanger;
 
-  /// A destructive legend on the metal or a display, at 4.5:1 on each.
+  /// A destructive legend on the metal or a display, readable on each.
   final Color dangerLegend;
 
-  /// The keyboard focus ring, at 3:1 on the metal and the keys.
+  /// The keyboard focus ring, standing out from the metal and the keys.
   final Color focusRing;
 
   /// Every cast and inner shadow.
@@ -421,13 +522,19 @@ class StudioColors with Diagnosticable {
   /// The glow round a lit lamp or a backlit legend.
   Color get glow => indicator.withValues(alpha: 0.55);
 
-  /// An unlit lamp's edge by night: the bezel round its dark glass, an
-  /// unlit star's outline. [lampOff] lifted toward [legend] until it stands
-  /// a little over 3:1 on [key], the lightest metal a lamp is set in (more
-  /// on a panel, the bar or a display), so an unlit lamp still reads as a
-  /// lamp: the 3:1 WCAG asks of a part's outline, with room for the light
-  /// across the metal. A lit lamp covers it. Its hue is the lamp's own.
-  Color get lampEdge => RawPalette.readableTone(lampOff, on: [key], ratio: 3.3);
+  final Color? _lampEdge, _onLitKey, _onReadoutMuted, _readoutLit, _readoutDim;
+  final Color? _keyDangerLegend;
+
+  /// An unlit lamp's edge: the bezel round its dark glass, an unlit star's outline. The colour given, else by night
+  /// [lampOff] a third of the way to [legend] (the look's own night stores the edge 1.0 drew), by day [lampOff].
+  Color get lampEdge =>
+      _lampEdge ??
+      (brightness == Brightness.dark
+          ? Color.lerp(lampOff, legend, 0.3)!
+          : lampOff);
+
+  /// A destructive plain key's legend: the colour given, else [dangerLegend].
+  Color get keyDangerLegend => _keyDangerLegend ?? dangerLegend;
 
   /// The light where it shows through the dark: in a switch's or a fader's
   /// slot, in the graphite main key's lamp and legend. [indicator], save by
@@ -456,18 +563,14 @@ class StudioColors with Diagnosticable {
       ? const Color(0xFF34373C)
       : const Color(0xFF26282C);
 
-  /// The main key's lit legend: the indicator, a little whiter, and
-  /// lightened further until it reads on [litKey] at 4.5:1 (an app's own
-  /// indicator included).
-  Color get onLitKey => RawPalette.readableTone(
-    Color.lerp(lightInDark, const Color(0xFFFFFFFF), 0.12)!,
-    on: [litKey],
-  );
+  /// The main key's lit legend: the colour given, else the indicator a little whiter.
+  Color get onLitKey =>
+      _onLitKey ?? Color.lerp(lightInDark, const Color(0xFFFFFFFF), 0.12)!;
 
-  /// A destructive main key's lit legend: red light, at 4.5:1 on [litKey].
+  /// A destructive main key's lit legend: red light, readable on [litKey].
   Color get onLitKeyDanger => const Color(0xFFFF8A7E);
 
-  /// The main key's legend with no power: unlit, still read at 4.5:1.
+  /// The main key's legend with no power: unlit, still readable.
   Color get onLitKeyOff => const Color(0xFFA19C92);
 
   /// Whether the readout windows are pale glass lit from behind (by day)
@@ -481,14 +584,13 @@ class StudioColors with Diagnosticable {
       ? _paneInk(const Color(0xFF2A2116))
       : _nightInk(const Color(0xFFF1EBDF));
 
-  /// Supporting words on a readout window's glass (a drum's figures round
-  /// the chosen one), at 4.5:1 on both its tones.
-  Color get onReadoutMuted => RawPalette.readableTone(
-    litReadout
-        ? _paneInk(const Color(0xFF5E4C33))
-        : _nightInk(const Color(0xFFBDB6A8)),
-    on: [readout, readoutLow],
-  );
+  /// Supporting words on a readout window's glass (a drum's figures round the chosen one): the colour given, else the
+  /// look's muted ink in the glass's hue.
+  Color get onReadoutMuted =>
+      _onReadoutMuted ??
+      (litReadout
+          ? _paneInk(const Color(0xFF5E4C33))
+          : _nightInk(const Color(0xFFBDB6A8)));
 
   // [ink] as the look prints it on its own lit pane; on a pane lit in
   // another hue, the same depth in that pane's hue, at no more chroma than
@@ -520,24 +622,18 @@ class StudioColors with Diagnosticable {
   // own.
   bool get _hueFreeLight => RawHct.fromColor(indicator).chroma < _hueFreeChroma;
 
-  /// A readout's lit figures and segments: [indicator], glowing, on the dark
-  /// glass (lifted until it reads there at 4.5:1, for a brand too dim); on
-  /// the lit glass the indicator deepened until it reads there at 4.5:1, as
-  /// a backlit LCD's figures do; under a white light, the pane's own
-  /// near-black ([onReadout]).
+  /// A readout's lit figures and segments: the colour given, else [indicator] glowing on the dark glass, on the lit
+  /// glass the indicator half-way to the pane's ink (as a backlit LCD's figures are dark), under a white light the
+  /// pane's own near-black ([onReadout]). The look's own day stores the figures 1.0 drew.
   Color get readoutLit =>
-      litReadout && _hueFreeLight ? onReadout : _onGlass(indicator, 4.5);
+      _readoutLit ??
+      (litReadout
+          ? (_hueFreeLight ? onReadout : Color.lerp(indicator, onReadout, 0.5)!)
+          : indicator);
 
-  // [light] deepened by day, or lifted by night, until it reads at [ratio]
-  // on both ends of the glass.
-  Color _onGlass(Color light, double ratio) =>
-      RawPalette.readableTone(light, on: [readout, readoutLow], ratio: ratio);
-
-  /// A dimmer light on a readout (a third trace): the indicator half-way to
-  /// the glass, kept at 3:1 on it.
-  Color get readoutDim {
-    return _onGlass(Color.lerp(readoutLit, readout, 0.45)!, 3);
-  }
+  /// A dimmer light on a readout (a third trace): the colour given, else [readoutLit] a little under half-way to the
+  /// glass.
+  Color get readoutDim => _readoutDim ?? Color.lerp(readoutLit, readout, 0.45)!;
 
   /// The glow round a readout's lit figures: on the dark glass only; the lit
   /// glass is lit from behind, and its figures stay sharp.
@@ -601,6 +697,12 @@ class StudioColors with Diagnosticable {
     Color? onDanger,
     Color? dangerLegend,
     Color? shadow,
+    Color? lampEdge,
+    Color? onLitKey,
+    Color? onReadoutMuted,
+    Color? readoutLit,
+    Color? readoutDim,
+    Color? keyDangerLegend,
   }) => StudioColors(
     brightness: brightness,
     chassis: chassis ?? this.chassis,
@@ -636,6 +738,29 @@ class StudioColors with Diagnosticable {
     dangerLegend: dangerLegend ?? this.dangerLegend,
     focusRing: focusRing ?? this.focusRing,
     shadow: shadow ?? this.shadow,
+    // A stored role follows the colours it is drawn from: changing one of them drops it back to its recipe.
+    lampEdge:
+        lampEdge ?? (lampOff == null && legend == null ? _lampEdge : null),
+    onLitKey: onLitKey ?? (indicator == null ? _onLitKey : null),
+    onReadoutMuted:
+        onReadoutMuted ??
+        (readout == null && indicator == null ? _onReadoutMuted : null),
+    readoutLit:
+        readoutLit ??
+        (readout == null && indicator == null ? _readoutLit : null),
+    readoutDim:
+        readoutDim ??
+        (readout == null &&
+                readoutLow == null &&
+                indicator == null &&
+                readoutLit == null
+            ? _readoutDim
+            : null),
+    keyDangerLegend:
+        keyDangerLegend ??
+        (dangerLegend == null && key == null && keyLow == null
+            ? _keyDangerLegend
+            : null),
   );
 
   /// Between [a] and [b] at [t].
@@ -677,6 +802,12 @@ class StudioColors with Diagnosticable {
       dangerLegend: c(a.dangerLegend, b.dangerLegend),
       focusRing: c(a.focusRing, b.focusRing),
       shadow: c(a.shadow, b.shadow),
+      lampEdge: c(a.lampEdge, b.lampEdge),
+      onLitKey: c(a.onLitKey, b.onLitKey),
+      onReadoutMuted: c(a.onReadoutMuted, b.onReadoutMuted),
+      readoutLit: c(a.readoutLit, b.readoutLit),
+      readoutDim: c(a.readoutDim, b.readoutDim),
+      keyDangerLegend: c(a.keyDangerLegend, b.keyDangerLegend),
     );
   }
 
@@ -715,6 +846,12 @@ class StudioColors with Diagnosticable {
     dangerLegend,
     focusRing,
     shadow,
+    lampEdge,
+    onLitKey,
+    onReadoutMuted,
+    readoutLit,
+    readoutDim,
+    keyDangerLegend,
   ];
 
   @override
@@ -732,61 +869,31 @@ class StudioColors with Diagnosticable {
       ..add(ColorProperty('panel', panel))
       ..add(ColorProperty('display', display))
       ..add(ColorProperty('indicator', indicator))
-      ..add(ColorProperty('danger', danger));
+      ..add(ColorProperty('danger', danger))
+      ..add(ColorProperty('readoutLit', readoutLit))
+      ..add(ColorProperty('lampEdge', lampEdge));
   }
 }
 
-/// The face Studio sets its words in: Barlow unless an app gives its own.
+/// The face Studio sets its words in: Barlow unless an app gives its own. A [RawTypeface], so the theme takes any
+/// face an app builds ([RawTypeface.fromAsset] included) as it is.
 @immutable
-class StudioTypeface with Diagnosticable {
-  /// A face of [family], bundled by [package] (null when the app bundles it),
-  /// whose capitals stand [capHeightFactor] of its size.
+class StudioTypeface extends RawTypeface {
+  /// A face of [family], bundled by [package] (null when the app bundles it), whose capitals stand [capHeight] of
+  /// its size.
   const StudioTypeface({
-    required this.family,
-    this.package,
-    this.capHeightFactor = 0.7,
-    this.fallback = const [],
+    required String super.family,
+    super.package,
+    super.capHeight = 0.7,
+    super.fallback,
   });
 
   /// Barlow, the look's own.
   static const StudioTypeface barlow = StudioTypeface(
     family: studioFontFamily,
     package: studioFontPackage,
-    capHeightFactor: studioCapHeightFactor,
+    capHeight: studioCapHeightFactor,
   );
-
-  /// The family.
-  final String family;
-
-  /// The package that bundles it, or null.
-  final String? package;
-
-  /// The capitals' height as a fraction of the size.
-  final double capHeightFactor;
-
-  /// Families to fall back to for scripts the face lacks.
-  final List<String> fallback;
-
-  @override
-  bool operator ==(Object other) =>
-      other is StudioTypeface &&
-      other.family == family &&
-      other.package == package &&
-      other.capHeightFactor == capHeightFactor &&
-      listEquals(other.fallback, fallback);
-
-  @override
-  int get hashCode =>
-      Object.hash(family, package, capHeightFactor, Object.hashAll(fallback));
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(StringProperty('family', family))
-      ..add(StringProperty('package', package, defaultValue: null))
-      ..add(DoubleProperty('capHeightFactor', capHeightFactor));
-  }
 }
 
 /// Studio's type, in its colours. At most four on a screen: a title, body,
@@ -809,13 +916,12 @@ class StudioTextTheme with Diagnosticable {
   /// The scale in [colors], set in [typeface].
   factory StudioTextTheme.of(
     StudioColors colors, {
-    StudioTypeface typeface = StudioTypeface.barlow,
+    RawTypeface typeface = StudioTypeface.barlow,
   }) {
     TextStyle s(double size, double height, FontWeight weight, Color color) =>
         TextStyle(
           inherit: false,
-          fontFamily: typeface.family,
-          package: typeface.package,
+          fontFamily: typeface.fontFamily,
           fontFamilyFallback: typeface.fallback.isEmpty
               ? null
               : typeface.fallback,
@@ -876,6 +982,29 @@ class StudioTextTheme with Diagnosticable {
   /// A short note under a field, a timestamp.
   final TextStyle caption;
 
+  /// This scale with the given styles in place of its own.
+  StudioTextTheme copyWith({
+    TextStyle? display,
+    TextStyle? headline,
+    TextStyle? title,
+    TextStyle? body,
+    TextStyle? label,
+    TextStyle? secondary,
+    TextStyle? legend,
+    TextStyle? readout,
+    TextStyle? caption,
+  }) => StudioTextTheme(
+    display: display ?? this.display,
+    headline: headline ?? this.headline,
+    title: title ?? this.title,
+    body: body ?? this.body,
+    label: label ?? this.label,
+    secondary: secondary ?? this.secondary,
+    legend: legend ?? this.legend,
+    readout: readout ?? this.readout,
+    caption: caption ?? this.caption,
+  );
+
   /// Between [a] and [b] at [t].
   static StudioTextTheme lerp(StudioTextTheme a, StudioTextTheme b, double t) {
     if (identical(a, b)) return a;
@@ -935,75 +1064,40 @@ class StudioThemeData with Diagnosticable {
   /// A theme from its parts; [StudioThemeData.light] and
   /// [StudioThemeData.dark] are the look's own.
   ///
-  /// [textureStrength] stands from 0 (smooth anodised metal) to 1 (the
-  /// look's brush); the brush always goes in high contrast.
+  /// [textureStrength] is the brush's strength: 0 is smooth anodised metal, 1 the look's brush, more a heavier grain.
+  /// Every value is drawn as given.
   StudioThemeData({
-    required this.colors,
+    required StudioColors colors,
     StudioTextTheme? textTheme,
     this.typeface = StudioTypeface.barlow,
     StudioDensity? density,
-    double textureStrength = 1,
-    this.buttonStyle,
-    this.litButtonStyle,
-    this.textButtonStyle,
-    this.destructiveButtonStyle,
-    this.iconButtonStyle,
-    this.textFieldStyle,
-    this.selectStyle,
-    this.checkboxStyle,
-    this.radioStyle,
-    this.switchStyle,
-    this.segmentedButtonStyle,
-    this.faderStyle,
-    this.knobStyle,
-    this.meterStyle,
-    this.listTileStyle,
-    this.sectionHeaderStyle,
-    this.panelStyle,
-    this.displayStyle,
-    this.appBarStyle,
-    this.tabBarStyle,
-    this.popoverStyle,
-    this.tooltipStyle,
-    this.sideSheetStyle,
-    this.tagStyle,
-    this.dataTableStyle,
-    this.breadcrumbStyle,
-    this.menuBarStyle,
-    this.commandPaletteStyle,
-    this.calendarStyle,
-    this.chipStyle,
-    this.ratingStyle,
-    this.fileDropStyle,
-    this.floatingKeyStyle,
-    this.keyRowStyle,
-    this.toggleBankStyle,
-    this.linkStyle,
-    this.kbdStyle,
-    this.navigationBarStyle,
-    this.navigationRailStyle,
-    this.sideNavigationStyle,
-    this.dialogStyle,
-    this.bottomSheetStyle,
-    this.toastStyle,
+    this.textureStrength = 1,
+    this.panel = StudioPanelMaterial.brushed,
+    this.display = StudioDisplayTech.glass,
+    this.knob = StudioKnobForm.standard,
+    this.key = StudioKeyForm.cap,
+    this.legend = StudioLegendPrint.printed,
+    this.lamp = StudioLampForm.round,
+    this.components = const StudioComponentThemes(),
     RawShapeScheme? shapeScheme,
-  }) : assert(
-         textureStrength >= 0 && textureStrength <= 1,
-         'Studio brushes its metal from 0 (smooth) to 1: textureStrength '
-         'stands in that range, not $textureStrength.',
-       ),
-       textureStrength = textureStrength.clamp(0.0, 1.0),
-       shapeScheme = shapeLimits.clamp(
-         shapeScheme ?? defaultShapeScheme,
-         look: 'Studio',
-       ),
-       textTheme = textTheme ?? StudioTextTheme.of(colors, typeface: typeface),
+    RawGlyphs? glyphs,
+    this.motion = StudioMotion.standard,
+    this.tapTargets,
+    Iterable<RawThemeExtension<dynamic>> extensions = const [],
+  }) : colors = _behind(display, colors),
+       glyphs = StudioGlyphs.roles.merge(glyphs),
+       extensions = RawThemeExtensions(extensions),
+       _givenColors = colors,
+       shapeScheme = shapeScheme ?? defaultShapeScheme,
+       textTheme =
+           textTheme ??
+           StudioTextTheme.of(_behind(display, colors), typeface: typeface),
        density = density ?? StudioDensity.adaptivePlatformDensity;
 
   /// The gear in a bright room.
   factory StudioThemeData.light({
     StudioDensity? density,
-    StudioTypeface typeface = StudioTypeface.barlow,
+    RawTypeface typeface = StudioTypeface.barlow,
   }) => StudioThemeData(
     colors: const StudioColors.light(),
     density: density,
@@ -1013,7 +1107,7 @@ class StudioThemeData with Diagnosticable {
   /// The gear in low light.
   factory StudioThemeData.dark({
     StudioDensity? density,
-    StudioTypeface typeface = StudioTypeface.barlow,
+    RawTypeface typeface = StudioTypeface.barlow,
   }) => StudioThemeData(
     colors: const StudioColors.dark(),
     density: density,
@@ -1025,7 +1119,7 @@ class StudioThemeData with Diagnosticable {
   factory StudioThemeData.anodised(
     Brightness brightness, {
     StudioDensity? density,
-    StudioTypeface typeface = StudioTypeface.barlow,
+    RawTypeface typeface = StudioTypeface.barlow,
   }) => brightness == Brightness.dark
       ? StudioThemeData.dark(density: density, typeface: typeface)
       : StudioThemeData.light(density: density, typeface: typeface);
@@ -1035,16 +1129,12 @@ class StudioThemeData with Diagnosticable {
   /// anodised in. The corners, the light from the top and the three depths
   /// stay the look's.
   ///
-  /// The indicator stays the lamps' colour; a lit key's words over it are
-  /// dark or light, whichever reads there at 4.5:1 (the indicator moves, as
-  /// little as it must, only for a colour neither reads on); an unlit lamp is
-  /// the same lamp, dark. Every word and
-  /// lit legend is then walked in its own hue until it reads at 4.5:1 on
-  /// each metal, glass and key it is painted on, the focus ring at 3:1. By
-  /// day the readout windows' pale glass is lit from behind by the
-  /// indicator's hue and keeps the look's brightness, a dark indicator
-  /// included. The finish tints the metal at the metal's own tones, so by
-  /// night a cream or a sand gives a warm charcoal, never brown.
+  /// The indicator is used as given: the lamps, a lit key, the lit legends and the focus ring are that colour, and a
+  /// lit key's words over it are the look's dark ink or white, whichever stands further from it. An unlit lamp is the
+  /// same lamp, dark. By day the readout windows' pale glass is lit from behind by the indicator's hue and keeps the
+  /// look's brightness. The finish tints the metal at the metal's own tones, so by night a cream or a sand gives a warm
+  /// charcoal, never brown. No colour is moved to reach a contrast: an app that wants other words passes them on
+  /// [StudioColors] (`copyWith`).
   ///
   /// ```dart
   /// final theme = StudioThemeData.from(indicator: const Color(0xFF4FD1C5));
@@ -1054,7 +1144,7 @@ class StudioThemeData with Diagnosticable {
     Color? finish,
     Brightness brightness = Brightness.light,
     StudioDensity? density,
-    StudioTypeface typeface = StudioTypeface.barlow,
+    RawTypeface typeface = StudioTypeface.barlow,
   }) => StudioThemeData._lit(
     indicator: indicator,
     finish: finish,
@@ -1070,36 +1160,30 @@ class StudioThemeData with Diagnosticable {
     Color? finish,
     required Brightness brightness,
     StudioDensity? density,
-    StudioTypeface typeface = StudioTypeface.barlow,
+    RawTypeface typeface = StudioTypeface.barlow,
     double lift = 0,
   }) {
     final base = brightness == Brightness.dark
         ? const StudioColors.dark()
         : const StudioColors.light();
     final metal = finish == null ? base : _anodise(base, finish, lift);
-    // A light with no hue of its own (a white, a grey) keeps the set
-    // hue-free: a neutral black for the words on it, and the glass lit as
-    // the light is, not in the look's cream.
+    // A light with no hue of its own (a white, a grey) keeps the set hue-free: a neutral black for the words on it,
+    // and the glass lit as the light is, not in the look's cream.
     final hueFree = RawHct.fromColor(indicator).chroma < _hueFreeChroma;
-    // By day a white light can't be seen on the silver, so a hue-free set
-    // shows it as ink: a graphite lamp, bar and latched key, as a
-    // monochrome display shows what is on in black.
-    final shown = hueFree && brightness == Brightness.light
-        ? RawHct.fromColor(indicator).withTone(_hueFreeInkTone).toColor()
-        : indicator;
-    final lit = RawPalette.accentFill(
-      shown,
-      brightness: brightness,
-      rule: RawAccentRule.named,
-      darkInk: hueFree ? const Color(0xFF141414) : const Color(0xFF1A1206),
-    );
-    // An unlit lamp is the indicator's lamp, dark: the look's unlit depth
-    // in the indicator's hue, at no more chroma than the lamp's own.
+    final ink = StudioColors.wordsOn(indicator) == const Color(0xFFFFFFFF)
+        ? const Color(0xFFFFFFFF)
+        : hueFree
+        ? const Color(0xFF141414)
+        : const Color(0xFF1A1206);
+    // An unlit lamp is the indicator's lamp, dark: the look's unlit depth in the indicator's hue, at no more chroma
+    // than the lamp's own.
     final off = RawHct.fromColor(base.lampOff);
-    final lamp = RawHct.fromColor(lit.fill);
+    final lamp = RawHct.fromColor(indicator);
     var colors = metal.copyWith(
-      indicator: lit.fill,
-      onIndicator: lit.ink,
+      indicator: indicator,
+      onIndicator: ink,
+      litLegend: indicator,
+      focusRing: indicator,
       lampOff: lamp
           .withChroma(math.min(off.chroma, lamp.chroma))
           .withTone(off.tone)
@@ -1109,7 +1193,7 @@ class StudioThemeData with Diagnosticable {
       // The glass keeps the look's brightness, tinted by the indicator.
       Color glass(Color own, double t) => hueFree
           ? RawNeutralTones.of(indicator).tone(RawHct.fromColor(own).tone)
-          : RawHct.fromColor(Color.lerp(const Color(0xFFF4F1E7), lit.fill, t)!)
+          : RawHct.fromColor(Color.lerp(const Color(0xFFF4F1E7), indicator, t)!)
                 .withTone(RawHct.fromColor(own).tone)
                 .toColor();
       colors = colors.copyWith(
@@ -1117,36 +1201,8 @@ class StudioThemeData with Diagnosticable {
         readoutLow: glass(base.readoutLow, 0.38),
       );
     }
-    final metals = [
-      colors.chassis,
-      colors.panel,
-      colors.panelLow,
-      colors.bar,
-      colors.barLow,
-    ];
-    final glass = [colors.display, colors.displayLow];
-    final keys = [colors.key, colors.keyLow];
     return StudioThemeData(
-      colors: colors.copyWith(
-        legendMuted: RawPalette.readableTone(base.legendMuted, on: metals),
-        onDisplayMuted: RawPalette.readableTone(
-          base.onDisplayMuted,
-          on: [...glass, ...metals],
-        ),
-        dangerLegend: RawPalette.readableTone(
-          base.dangerLegend,
-          on: [...metals, ...glass],
-        ),
-        litLegend: RawPalette.readableTone(
-          lit.fill,
-          on: [...metals, ...glass, ...keys],
-        ),
-        focusRing: RawPalette.readableTone(
-          lit.fill,
-          on: [...metals, ...keys],
-          ratio: 3,
-        ),
-      ),
+      colors: colors,
       density: density,
       typeface: typeface,
     );
@@ -1190,103 +1246,17 @@ class StudioThemeData with Diagnosticable {
   // The most chroma a finish lends the display glass.
   static const double _glassChroma = 4;
 
-  // By day moss's olive at the silver's own tones reads as khaki, so its
-  // metal stands this many tones lighter, a pale anodised olive. Two is as
-  // far as it goes while a key's top stays under white, proud of the panel.
-  static const double _mossDayLift = 2;
-
-  /// The look's six palettes, the first its default, each by day and by
-  /// night: what an app's palette picker lists (each [RawNamedPalette] its
-  /// label, and its lamp and its metal as swatches) and the
-  /// [RawNamedPalette.id] an app stores and hands back to [preset] or
-  /// [StudioHost.palette]. anodised: amber lamps on silver and graphite;
-  /// cobalt: blue light on blue-anodised metal; teal: cyan lamps on
-  /// blue-green steel; moss: green lamps on olive, a pale olive by day;
-  /// violet: violet light on plum; graphite: cool white lamps on neutral
-  /// steel, the one set with no hue.
-  static const List<RawNamedPalette> palettes = <RawNamedPalette>[
-    RawNamedPalette(
-      id: 'anodised',
-      label: 'Anodised',
-      swatches: [Color(0xFFFFAE3A), Color(0xFFE3E5E8)],
-      darkSwatches: [Color(0xFFFFAE3A), Color(0xFF292B2F)],
-    ),
-    RawNamedPalette(
-      id: 'cobalt',
-      label: 'Cobalt',
-      swatches: [Color(0xFF4DA3FF), Color(0xFFE3E5ED)],
-      darkSwatches: [Color(0xFF4DA3FF), Color(0xFF292B30)],
-    ),
-    RawNamedPalette(
-      id: 'teal',
-      label: 'Teal',
-      swatches: [Color(0xFF2CD4C0), Color(0xFFDFE6E7)],
-      darkSwatches: [Color(0xFF2CD4C0), Color(0xFF262C2D)],
-    ),
-    RawNamedPalette(
-      id: 'moss',
-      label: 'Moss',
-      swatches: [Color(0xFF7BD34F), Color(0xFFEAECDE)],
-      darkSwatches: [Color(0xFF7BD34F), Color(0xFF2A2C24)],
-    ),
-    RawNamedPalette(
-      id: 'violet',
-      label: 'Violet',
-      swatches: [Color(0xFFB38CFF), Color(0xFFECE2EC)],
-      darkSwatches: [Color(0xFFB38CFF), Color(0xFF2E2A2F)],
-    ),
-    RawNamedPalette(
-      id: 'graphite',
-      label: 'Graphite',
-      swatches: [Color(0xFF313539), Color(0xFFE7E4E3)],
-      darkSwatches: [Color(0xFFDFE3E8), Color(0xFF2B2B2A)],
-    ),
-  ];
-
-  /// The preset of the palette [id] (one of [palettes]) in [brightness]:
-  /// [StudioThemeData.anodised], or [StudioThemeData.from] its indicator
-  /// and finish.
-  ///
-  /// ```dart
-  /// final theme = StudioThemeData.preset('cobalt', Brightness.dark);
-  /// ```
-  factory StudioThemeData.preset(
-    String id,
-    Brightness brightness, {
-    StudioDensity? density,
-  }) {
-    assert(
-      palettes.any((p) => p.id == id),
-      'Studio has no palette "$id": ${[for (final p in palettes) p.id]}',
-    );
-    final (Color, Color)? light = switch (id) {
-      'cobalt' => (const Color(0xFF4DA3FF), const Color(0xFF2C5A8C)),
-      'teal' => (const Color(0xFF2CD4C0), const Color(0xFF7FA8AC)),
-      'moss' => (const Color(0xFF7BD34F), const Color(0xFF5C6B45)),
-      'violet' => (const Color(0xFFB38CFF), const Color(0xFF5B4570)),
-      'graphite' => (const Color(0xFFDFE3E8), const Color(0xFF8E8E8E)),
-      _ => null,
-    };
-    if (light == null) {
-      return StudioThemeData.anodised(brightness, density: density);
-    }
-    return StudioThemeData._lit(
-      indicator: light.$1,
-      finish: light.$2,
-      brightness: brightness,
-      density: density,
-      lift: id == 'moss' && brightness == Brightness.light ? _mossDayLift : 0,
-    );
-  }
-
-  /// The colours.
+  /// The colours, with [display]'s glass and figures on the readout windows.
   final StudioColors colors;
+
+  // The colours as given, before [display]: what copyWith starts from.
+  final StudioColors _givenColors;
 
   /// The type, set in [typeface].
   final StudioTextTheme textTheme;
 
-  /// The face every word is set in.
-  final StudioTypeface typeface;
+  /// The face every word is set in: [StudioTypeface.barlow] unless an app gives its own.
+  final RawTypeface typeface;
 
   /// How tight the controls stand. By default the platform's: compact under
   /// a pointer (macOS, Windows, Linux), standard on touch.
@@ -1296,8 +1266,26 @@ class StudioThemeData with Diagnosticable {
   /// is always smooth.
   final double textureStrength;
 
-  /// The corners an app can change, held to [shapeLimits]: Studio's milled
-  /// radii. [RawCorner.extraSmall] is a switch's cap and a fader's handle
+  /// What the panels are made of: brushed aluminium by default ([StudioPanelMaterial]).
+  final StudioPanelMaterial panel;
+
+  /// The technology behind the readout windows: the look's glass by default ([StudioDisplayTech]).
+  final StudioDisplayTech display;
+
+  /// The knobs' form: a ridged ring round a lit cap by default ([StudioKnobForm]).
+  final StudioKnobForm knob;
+
+  /// The keys' form: hard caps by default ([StudioKeyForm]).
+  final StudioKeyForm key;
+
+  /// How legends are put on the keys and panels: printed by default ([StudioLegendPrint]).
+  final StudioLegendPrint legend;
+
+  /// The lamps' form: round LEDs by default ([StudioLampForm]).
+  final StudioLampForm lamp;
+
+  /// The corners an app can change, drawn as given (any radius, a square or a pill): Studio's milled
+  /// radii by default. [RawCorner.extraSmall] is a switch's cap and a fader's handle
   /// (3), [RawCorner.small] a readout's window and a toggle's slot (5),
   /// [RawCorner.medium] a key, a field's glass, a select's window (6),
   /// [RawCorner.large] a glass display pane (10) and [RawCorner.extraLarge]
@@ -1329,26 +1317,15 @@ class StudioThemeData with Diagnosticable {
   );
 
   /// The bands Studio holds a [shapeScheme] to, so every end still reads as
-  /// milled hardware: round corners alone; a key from 4 to 10 (under 4 a key
-  /// reads as a tile, over 10 as a pebble); each other step in proportion,
-  /// a milled part keeping a visible radius; no stroke and no depth. An
-  /// app's part may take its own step on each corner (a part's style's
-  /// `corners`), held to the steps from extra small to extra large: a
-  /// milled corner is never sharp, and a key is never a pill.
-  static const RawShapeLimits shapeLimits = RawShapeLimits(
+  /// milled hardware: a key from 4 to 10 (under 4 a key reads as a tile, over 10 as a pebble), each other step in
+  /// proportion. A suggestion for an app that wants to stay near the look ([studioBandOf] reads it); the theme and
+  /// the parts never hold a corner to it.
+  static const RawShapeRanges shapeLimits = RawShapeRanges(
     extraSmall: RawBand(2, 5),
     small: RawBand(3, 8),
     medium: RawBand(4, 10),
     large: RawBand(6, 14),
     extraLarge: RawBand(8, 18),
-    cornerFreedom: RawCornerFreedom.perCorner,
-    cornerSteps: {
-      RawCorner.extraSmall,
-      RawCorner.small,
-      RawCorner.medium,
-      RawCorner.large,
-      RawCorner.extraLarge,
-    },
   );
 
   /// A switch's cap, a fader's handle: 3 by default ([RawCorner.extraSmall]).
@@ -1372,134 +1349,45 @@ class StudioThemeData with Diagnosticable {
   /// ([RawCorner.extraLarge]).
   double get radiusPanel => shapeScheme.corners.extraLarge;
 
-  /// Every ordinary key ([StudioButton]).
-  final StudioStyle? buttonStyle;
+  /// Every part's own theme: its style under the part's `style:` and over the theme-wide settings.
+  final StudioComponentThemes components;
 
-  /// Every lit key ([StudioButton.lit]).
-  final StudioStyle? litButtonStyle;
+  /// The glyph each role draws ([RawGlyph]): [StudioGlyphs.roles] with an app's roles over them.
+  ///
+  /// ```dart
+  /// StudioThemeData.dark().copyWith(glyphs: const RawGlyphs.icons({RawGlyph.close: LucideIcons.circleX}))
+  /// ```
+  final RawGlyphs glyphs;
 
-  /// Every key with no cap ([StudioButton.text]).
-  final StudioStyle? textButtonStyle;
+  /// How the parts move: [StudioMotion.standard], the look's springs, by default.
+  final StudioMotion motion;
 
-  /// Every destructive key, over its kind's style.
-  final StudioStyle? destructiveButtonStyle;
+  /// The least tap area each control stands at; null: an enclosing [RawTapTargetScope]'s, else ui_core's own
+  /// (40 by 40 for a finger, 24 by 24 for a pointer).
+  final RawTapTargets? tapTargets;
 
-  /// Every [StudioIconButton].
-  final StudioStyle? iconButtonStyle;
+  /// An app's own tokens, kept on the theme by type and lerped with it ([RawThemeExtension]).
+  final RawThemeExtensions extensions;
 
-  /// Every [StudioTextField].
-  final StudioStyle? textFieldStyle;
+  /// The extension of type [T] in [extensions], or null.
+  T? extension<T>() => extensions.get<T>();
 
-  /// Every [StudioSelect].
-  final StudioStyle? selectStyle;
-
-  /// Every [StudioCheckbox].
-  final StudioStyle? checkboxStyle;
-
-  /// Every [StudioRadio].
-  final StudioStyle? radioStyle;
-
-  /// Every [StudioSwitch].
-  final StudioStyle? switchStyle;
-
-  /// Every [StudioSegmentedButton].
-  final StudioStyle? segmentedButtonStyle;
-
-  /// Every [StudioFader].
-  final StudioStyle? faderStyle;
-
-  /// Every [StudioKnob].
-  final StudioStyle? knobStyle;
-
-  /// Every [StudioMeter].
-  final StudioStyle? meterStyle;
-
-  /// Every [StudioListTile].
-  final StudioStyle? listTileStyle;
-
-  /// Every [StudioSectionHeader].
-  final StudioStyle? sectionHeaderStyle;
-
-  /// Every [StudioPanel].
-  final StudioStyle? panelStyle;
-
-  /// Every [StudioDisplay].
-  final StudioStyle? displayStyle;
-
-  /// Every [StudioAppBar].
-  final StudioStyle? appBarStyle;
-
-  /// Every [StudioTabBar].
-  final StudioStyle? tabBarStyle;
-
-  /// Every [StudioPopover] and [StudioHoverCard].
-  final StudioStyle? popoverStyle;
-
-  /// Every [StudioTooltip].
-  final StudioStyle? tooltipStyle;
-
-  /// Every the panel [showStudioSideSheet] shows.
-  final StudioStyle? sideSheetStyle;
-
-  /// Every [StudioTag].
-  final StudioStyle? tagStyle;
-
-  /// Every [StudioDataTable].
-  final StudioStyle? dataTableStyle;
-
-  /// Every [StudioBreadcrumb].
-  final StudioStyle? breadcrumbStyle;
-
-  /// Every [StudioMenuBar].
-  final StudioStyle? menuBarStyle;
-
-  /// Every [StudioCommandPalette].
-  final StudioStyle? commandPaletteStyle;
-
-  /// Every [StudioCalendar] and the date pickers' calendars.
-  final StudioStyle? calendarStyle;
-
-  /// Every [StudioChip].
-  final StudioStyle? chipStyle;
-
-  /// Every [StudioRating].
-  final StudioStyle? ratingStyle;
-
-  /// Every [StudioFileDrop].
-  final StudioStyle? fileDropStyle;
-
-  /// Every [StudioFloatingKey].
-  final StudioStyle? floatingKeyStyle;
-
-  /// Every [StudioKeyRow].
-  final StudioStyle? keyRowStyle;
-
-  /// Every [StudioToggleBank].
-  final StudioStyle? toggleBankStyle;
-
-  /// Every [StudioLink].
-  final StudioStyle? linkStyle;
-
-  /// Every [StudioKbd].
-  final StudioStyle? kbdStyle;
-
-  /// Every [StudioNavigationBar].
-  final StudioStyle? navigationBarStyle;
-
-  /// Every [StudioNavigationRail].
-  final StudioStyle? navigationRailStyle;
-
-  /// Every [StudioSideNavigation].
-  final StudioStyle? sideNavigationStyle;
-
-  /// Every [StudioDialog].
-  final StudioStyle? dialogStyle;
-
-  /// Every sheet [showStudioBottomSheet] raises.
-  final StudioStyle? bottomSheetStyle;
-
-  /// Every toast.
-  final StudioStyle? toastStyle;
+  /// The glow round a readout's lit figures in [light], at [display]'s glow: [StudioColors.readoutGlow] scaled, none
+  /// when the display's figures are crisp.
+  List<Shadow> readoutGlow(
+    Color light, {
+    double alpha = 0.55,
+    double blur = 6,
+  }) {
+    final g = display.glow;
+    if (g <= 0) return const [];
+    if (g == 1) return colors.readoutGlow(light, alpha: alpha, blur: blur);
+    return colors.readoutGlow(
+      light,
+      alpha: (alpha * g).clamp(0.0, 1.0),
+      blur: blur * g,
+    );
+  }
 
   /// A key's height at this density.
   double get controlHeight => density.height(StudioMetrics.controlHeight);
@@ -1507,16 +1395,23 @@ class StudioThemeData with Diagnosticable {
   /// A row's height at this density.
   double get rowHeight => density.height(StudioMetrics.rowHeight);
 
-  /// The capitals' height as a fraction of the face's size.
-  double get capHeightFactor => typeface.capHeightFactor;
+  /// The capitals' height as a fraction of the face's size: the typeface's own; null when it gives none (a
+  /// [RawCapCenter] then finds it).
+  double? get capHeightFactor => typeface.capHeight;
 
   /// A copy with the given fields replaced.
   StudioThemeData copyWith({
     StudioColors? colors,
     StudioTextTheme? textTheme,
-    StudioTypeface? typeface,
+    RawTypeface? typeface,
     StudioDensity? density,
     double? textureStrength,
+    StudioPanelMaterial? panel,
+    StudioDisplayTech? display,
+    StudioKnobForm? knob,
+    StudioKeyForm? key,
+    StudioLegendPrint? legend,
+    StudioLampForm? lamp,
     StudioStyle? buttonStyle,
     StudioStyle? litButtonStyle,
     StudioStyle? textButtonStyle,
@@ -1560,65 +1455,88 @@ class StudioThemeData with Diagnosticable {
     StudioStyle? dialogStyle,
     StudioStyle? bottomSheetStyle,
     StudioStyle? toastStyle,
+    StudioComponentThemes? components,
     RawShapeScheme? shapeScheme,
+    RawGlyphs? glyphs,
+    StudioMotion? motion,
+    RawTapTargets? tapTargets,
+    Iterable<RawThemeExtension<dynamic>>? extensions,
   }) {
-    final nextColors = colors ?? this.colors;
+    final nextColors = colors ?? _givenColors;
     final nextFace = typeface ?? this.typeface;
+    final nextDisplay = display ?? this.display;
     return StudioThemeData(
       colors: nextColors,
       typeface: nextFace,
       textTheme:
           textTheme ??
-          (colors == null && typeface == null
+          (colors == null && typeface == null && display == null
               ? this.textTheme
-              : StudioTextTheme.of(nextColors, typeface: nextFace)),
+              : StudioTextTheme.of(
+                  _behind(nextDisplay, nextColors),
+                  typeface: nextFace,
+                )),
       density: density ?? this.density,
       textureStrength: textureStrength ?? this.textureStrength,
-      buttonStyle: buttonStyle ?? this.buttonStyle,
-      litButtonStyle: litButtonStyle ?? this.litButtonStyle,
-      textButtonStyle: textButtonStyle ?? this.textButtonStyle,
-      destructiveButtonStyle:
-          destructiveButtonStyle ?? this.destructiveButtonStyle,
-      iconButtonStyle: iconButtonStyle ?? this.iconButtonStyle,
-      textFieldStyle: textFieldStyle ?? this.textFieldStyle,
-      selectStyle: selectStyle ?? this.selectStyle,
-      checkboxStyle: checkboxStyle ?? this.checkboxStyle,
-      radioStyle: radioStyle ?? this.radioStyle,
-      switchStyle: switchStyle ?? this.switchStyle,
-      segmentedButtonStyle: segmentedButtonStyle ?? this.segmentedButtonStyle,
-      faderStyle: faderStyle ?? this.faderStyle,
-      knobStyle: knobStyle ?? this.knobStyle,
-      meterStyle: meterStyle ?? this.meterStyle,
-      listTileStyle: listTileStyle ?? this.listTileStyle,
-      sectionHeaderStyle: sectionHeaderStyle ?? this.sectionHeaderStyle,
-      panelStyle: panelStyle ?? this.panelStyle,
-      displayStyle: displayStyle ?? this.displayStyle,
-      appBarStyle: appBarStyle ?? this.appBarStyle,
-      tabBarStyle: tabBarStyle ?? this.tabBarStyle,
-      popoverStyle: popoverStyle ?? this.popoverStyle,
-      tooltipStyle: tooltipStyle ?? this.tooltipStyle,
-      sideSheetStyle: sideSheetStyle ?? this.sideSheetStyle,
-      tagStyle: tagStyle ?? this.tagStyle,
-      dataTableStyle: dataTableStyle ?? this.dataTableStyle,
-      breadcrumbStyle: breadcrumbStyle ?? this.breadcrumbStyle,
-      menuBarStyle: menuBarStyle ?? this.menuBarStyle,
-      commandPaletteStyle: commandPaletteStyle ?? this.commandPaletteStyle,
-      calendarStyle: calendarStyle ?? this.calendarStyle,
-      chipStyle: chipStyle ?? this.chipStyle,
-      ratingStyle: ratingStyle ?? this.ratingStyle,
-      fileDropStyle: fileDropStyle ?? this.fileDropStyle,
-      floatingKeyStyle: floatingKeyStyle ?? this.floatingKeyStyle,
-      keyRowStyle: keyRowStyle ?? this.keyRowStyle,
-      toggleBankStyle: toggleBankStyle ?? this.toggleBankStyle,
-      linkStyle: linkStyle ?? this.linkStyle,
-      kbdStyle: kbdStyle ?? this.kbdStyle,
-      navigationBarStyle: navigationBarStyle ?? this.navigationBarStyle,
-      navigationRailStyle: navigationRailStyle ?? this.navigationRailStyle,
-      sideNavigationStyle: sideNavigationStyle ?? this.sideNavigationStyle,
-      dialogStyle: dialogStyle ?? this.dialogStyle,
-      bottomSheetStyle: bottomSheetStyle ?? this.bottomSheetStyle,
-      toastStyle: toastStyle ?? this.toastStyle,
+      panel: panel ?? this.panel,
+      display: nextDisplay,
+      knob: knob ?? this.knob,
+      key: key ?? this.key,
+      legend: legend ?? this.legend,
+      lamp: lamp ?? this.lamp,
+      components: (components ?? this.components).copyWith(
+        button: buttonStyle,
+        litButton: litButtonStyle,
+        textButton: textButtonStyle,
+        destructiveButton: destructiveButtonStyle,
+        iconButton: iconButtonStyle,
+        textField: textFieldStyle,
+        select: selectStyle,
+        checkbox: checkboxStyle,
+        radio: radioStyle,
+        switchTheme: switchStyle,
+        segmentedButton: segmentedButtonStyle,
+        fader: faderStyle,
+        knob: knobStyle,
+        meter: meterStyle,
+        listTile: listTileStyle,
+        sectionHeader: sectionHeaderStyle,
+        panel: panelStyle,
+        display: displayStyle,
+        appBar: appBarStyle,
+        tabBar: tabBarStyle,
+        popover: popoverStyle,
+        tooltip: tooltipStyle,
+        sideSheet: sideSheetStyle,
+        tag: tagStyle,
+        dataTable: dataTableStyle,
+        breadcrumb: breadcrumbStyle,
+        menuBar: menuBarStyle,
+        commandPalette: commandPaletteStyle,
+        calendar: calendarStyle,
+        chip: chipStyle,
+        rating: ratingStyle,
+        fileDrop: fileDropStyle,
+        floatingKey: floatingKeyStyle,
+        keyRow: keyRowStyle,
+        toggleBank: toggleBankStyle,
+        link: linkStyle,
+        kbd: kbdStyle,
+        navigationBar: navigationBarStyle,
+        navigationRail: navigationRailStyle,
+        sideNavigation: sideNavigationStyle,
+        dialog: dialogStyle,
+        bottomSheet: bottomSheetStyle,
+        toast: toastStyle,
+      ),
       shapeScheme: shapeScheme ?? this.shapeScheme,
+      glyphs: glyphs == null ? this.glyphs : this.glyphs.merge(glyphs),
+      motion: motion ?? this.motion,
+      tapTargets: tapTargets ?? this.tapTargets,
+      // The extensions given go over the ones held, as `ThemeData`'s do.
+      extensions: this.extensions
+          .merge(extensions == null ? null : RawThemeExtensions(extensions))
+          .values,
     );
   }
 
@@ -1626,7 +1544,6 @@ class StudioThemeData with Diagnosticable {
   /// move; the part styles move where both name one.
   static StudioThemeData lerp(StudioThemeData a, StudioThemeData b, double t) {
     if (identical(a, b)) return a;
-    StudioStyle? s(StudioStyle? x, StudioStyle? y) => StudioStyle.lerp(x, y, t);
     return StudioThemeData(
       colors: StudioColors.lerp(a.colors, b.colors, t),
       textTheme: StudioTextTheme.lerp(a.textTheme, b.textTheme, t),
@@ -1634,53 +1551,22 @@ class StudioThemeData with Diagnosticable {
       density: StudioDensity.lerp(a.density, b.density, t),
       textureStrength:
           a.textureStrength + (b.textureStrength - a.textureStrength) * t,
-      buttonStyle: s(a.buttonStyle, b.buttonStyle),
-      litButtonStyle: s(a.litButtonStyle, b.litButtonStyle),
-      textButtonStyle: s(a.textButtonStyle, b.textButtonStyle),
-      destructiveButtonStyle: s(
-        a.destructiveButtonStyle,
-        b.destructiveButtonStyle,
+      panel: StudioPanelMaterial.lerp(a.panel, b.panel, t),
+      // The colours already carry each side's display; between them only its glow and figures move.
+      display: StudioDisplayTech(
+        glow: a.display.glow + (b.display.glow - a.display.glow) * t,
+        figures: t < 0.5 ? a.display.figures : b.display.figures,
       ),
-      iconButtonStyle: s(a.iconButtonStyle, b.iconButtonStyle),
-      textFieldStyle: s(a.textFieldStyle, b.textFieldStyle),
-      selectStyle: s(a.selectStyle, b.selectStyle),
-      checkboxStyle: s(a.checkboxStyle, b.checkboxStyle),
-      radioStyle: s(a.radioStyle, b.radioStyle),
-      switchStyle: s(a.switchStyle, b.switchStyle),
-      segmentedButtonStyle: s(a.segmentedButtonStyle, b.segmentedButtonStyle),
-      faderStyle: s(a.faderStyle, b.faderStyle),
-      knobStyle: s(a.knobStyle, b.knobStyle),
-      meterStyle: s(a.meterStyle, b.meterStyle),
-      listTileStyle: s(a.listTileStyle, b.listTileStyle),
-      sectionHeaderStyle: s(a.sectionHeaderStyle, b.sectionHeaderStyle),
-      panelStyle: s(a.panelStyle, b.panelStyle),
-      displayStyle: s(a.displayStyle, b.displayStyle),
-      appBarStyle: s(a.appBarStyle, b.appBarStyle),
-      tabBarStyle: s(a.tabBarStyle, b.tabBarStyle),
-      popoverStyle: s(a.popoverStyle, b.popoverStyle),
-      tooltipStyle: s(a.tooltipStyle, b.tooltipStyle),
-      sideSheetStyle: s(a.sideSheetStyle, b.sideSheetStyle),
-      tagStyle: s(a.tagStyle, b.tagStyle),
-      dataTableStyle: s(a.dataTableStyle, b.dataTableStyle),
-      breadcrumbStyle: s(a.breadcrumbStyle, b.breadcrumbStyle),
-      menuBarStyle: s(a.menuBarStyle, b.menuBarStyle),
-      commandPaletteStyle: s(a.commandPaletteStyle, b.commandPaletteStyle),
-      calendarStyle: s(a.calendarStyle, b.calendarStyle),
-      chipStyle: s(a.chipStyle, b.chipStyle),
-      ratingStyle: s(a.ratingStyle, b.ratingStyle),
-      fileDropStyle: s(a.fileDropStyle, b.fileDropStyle),
-      floatingKeyStyle: s(a.floatingKeyStyle, b.floatingKeyStyle),
-      keyRowStyle: s(a.keyRowStyle, b.keyRowStyle),
-      toggleBankStyle: s(a.toggleBankStyle, b.toggleBankStyle),
-      linkStyle: s(a.linkStyle, b.linkStyle),
-      kbdStyle: s(a.kbdStyle, b.kbdStyle),
-      navigationBarStyle: s(a.navigationBarStyle, b.navigationBarStyle),
-      navigationRailStyle: s(a.navigationRailStyle, b.navigationRailStyle),
-      sideNavigationStyle: s(a.sideNavigationStyle, b.sideNavigationStyle),
-      dialogStyle: s(a.dialogStyle, b.dialogStyle),
-      bottomSheetStyle: s(a.bottomSheetStyle, b.bottomSheetStyle),
-      toastStyle: s(a.toastStyle, b.toastStyle),
+      knob: StudioKnobForm.lerp(a.knob, b.knob, t),
+      key: StudioKeyForm.lerp(a.key, b.key, t),
+      legend: t < 0.5 ? a.legend : b.legend,
+      lamp: StudioLampForm.lerp(a.lamp, b.lamp, t),
+      components: StudioComponentThemes.lerp(a.components, b.components, t),
       shapeScheme: RawShapeScheme.lerp(a.shapeScheme, b.shapeScheme, t),
+      glyphs: RawGlyphs.lerp(a.glyphs, b.glyphs, t),
+      motion: StudioMotion.lerp(a.motion, b.motion, t),
+      tapTargets: t < 0.5 ? a.tapTargets : b.tapTargets,
+      extensions: RawThemeExtensions.lerp(a.extensions, b.extensions, t).values,
     );
   }
 
@@ -1690,50 +1576,18 @@ class StudioThemeData with Diagnosticable {
     typeface,
     density,
     textureStrength,
-    buttonStyle,
-    litButtonStyle,
-    textButtonStyle,
-    destructiveButtonStyle,
-    iconButtonStyle,
-    textFieldStyle,
-    selectStyle,
-    checkboxStyle,
-    radioStyle,
-    switchStyle,
-    segmentedButtonStyle,
-    faderStyle,
-    knobStyle,
-    meterStyle,
-    listTileStyle,
-    sectionHeaderStyle,
-    panelStyle,
-    displayStyle,
-    appBarStyle,
-    tabBarStyle,
-    popoverStyle,
-    tooltipStyle,
-    sideSheetStyle,
-    tagStyle,
-    dataTableStyle,
-    breadcrumbStyle,
-    menuBarStyle,
-    commandPaletteStyle,
-    calendarStyle,
-    chipStyle,
-    ratingStyle,
-    fileDropStyle,
-    floatingKeyStyle,
-    keyRowStyle,
-    toggleBankStyle,
-    linkStyle,
-    kbdStyle,
-    navigationBarStyle,
-    navigationRailStyle,
-    sideNavigationStyle,
-    dialogStyle,
-    bottomSheetStyle,
-    toastStyle,
+    panel,
+    display,
+    knob,
+    key,
+    legend,
+    lamp,
+    components,
     shapeScheme,
+    glyphs,
+    motion,
+    tapTargets,
+    extensions,
   ];
 
   @override
@@ -1748,16 +1602,45 @@ class StudioThemeData with Diagnosticable {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<StudioColors>('colors', colors))
-      ..add(DiagnosticsProperty<StudioTypeface>('typeface', typeface))
+      ..add(DiagnosticsProperty<RawTypeface>('typeface', typeface))
       ..add(DiagnosticsProperty<StudioDensity>('density', density))
       ..add(DoubleProperty('textureStrength', textureStrength))
+      ..add(DiagnosticsProperty<StudioPanelMaterial>('panel', panel))
+      ..add(DiagnosticsProperty<StudioDisplayTech>('display', display))
+      ..add(DiagnosticsProperty<StudioKnobForm>('knob', knob))
+      ..add(DiagnosticsProperty<StudioKeyForm>('key', key))
+      ..add(EnumProperty<StudioLegendPrint>('legend', legend))
+      ..add(DiagnosticsProperty<StudioLampForm>('lamp', lamp))
+      ..add(
+        DiagnosticsProperty<StudioComponentThemes>(
+          'components',
+          components,
+          defaultValue: const StudioComponentThemes(),
+        ),
+      )
       ..add(
         DiagnosticsProperty<RawShapeScheme>(
           'shapeScheme',
           shapeScheme,
           defaultValue: defaultShapeScheme,
         ),
-      );
+      )
+      ..add(DiagnosticsProperty<RawGlyphs>('glyphs', glyphs))
+      ..add(
+        DiagnosticsProperty<StudioMotion>(
+          'motion',
+          motion,
+          defaultValue: StudioMotion.standard,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawTapTargets>(
+          'tapTargets',
+          tapTargets,
+          defaultValue: null,
+        ),
+      )
+      ..add(DiagnosticsProperty<RawThemeExtensions>('extensions', extensions));
   }
 }
 
@@ -1777,10 +1660,6 @@ class StudioTheme extends StatelessWidget {
 
   /// What wears it.
   final Widget child;
-
-  /// The tap floors every Studio control stands at: 40 by 40 for a finger,
-  /// 24 by 24 for a pointer (ui_core's own floors).
-  static const RawTapTargets tapTargets = RawTapTargets.fallback;
 
   static final StudioThemeData _fallback = StudioThemeData.light();
 
@@ -1808,22 +1687,29 @@ class StudioTheme extends StatelessWidget {
             outer == bridge.pageTransitionsTheme
         ? bridge
         : bridge.copyWith(pageTransitionsTheme: outer);
-    Widget under = _InheritedStudioTheme(
-      theme: this,
-      child: Theme(
-        data: material,
-        child: RawSpacingScope(
-          spacing: RawSpacing.fallback,
-          child: RawTapTargetScope(
-            targets: tapTargets,
-            child: DefaultSelectionStyle(
-              cursorColor: colors.indicator,
-              selectionColor: colors.indicator.withValues(alpha: 0.35),
-              child: IconTheme(
-                data: IconThemeData(color: colors.legend, size: 20),
-                child: DefaultTextStyle(
-                  style: data.textTheme.body,
-                  child: child,
+    // The face in use, so a label in it centres by its own capitals; an app's own faces above stay below it.
+    Widget under = RawTypefaceScope.merge(
+      typefaces: [data.typeface],
+      child: _InheritedStudioTheme(
+        theme: this,
+        child: Theme(
+          data: material,
+          child: RawSpacingScope(
+            spacing: RawSpacing.fallback,
+            child: RawTapTargetScope(
+              targets:
+                  data.tapTargets ??
+                  RawTapTargets.maybeOf(context) ??
+                  RawTapTargets.fallback,
+              child: DefaultSelectionStyle(
+                cursorColor: colors.indicator,
+                selectionColor: colors.indicator.withValues(alpha: 0.35),
+                child: IconTheme(
+                  data: IconThemeData(color: colors.legend, size: 20),
+                  child: DefaultTextStyle(
+                    style: data.textTheme.body,
+                    child: child,
+                  ),
                 ),
               ),
             ),
@@ -1866,42 +1752,41 @@ class StudioTheme extends StatelessWidget {
 
   static final Expando<ThemeData> _bridges = Expando('StudioTheme bridges');
 
-  static ThemeData _materialUnder(
-    StudioColors colors,
-    StudioTypeface typeface,
-  ) => ThemeData(
-    brightness: colors.brightness,
-    fontFamily: typeface.family,
-    package: typeface.package,
-    fontFamilyFallback: typeface.fallback.isEmpty ? null : typeface.fallback,
-    useMaterial3: true,
-    pageTransitionsTheme: const PageTransitionsTheme(
-      builders: studioPageTransitions,
-    ),
-    visualDensity: VisualDensity.standard,
-    materialTapTargetSize: MaterialTapTargetSize.padded,
-    splashFactory: NoSplash.splashFactory,
-    highlightColor: const Color(0x00000000),
-    splashColor: const Color(0x00000000),
-    hoverColor: const Color(0x00000000),
-    focusColor: const Color(0x00000000),
-    scaffoldBackgroundColor: colors.chassis,
-    canvasColor: colors.chassis,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: colors.indicator,
-      brightness: colors.brightness,
-      primary: colors.indicator,
-      onPrimary: colors.onIndicator,
-      surface: colors.panel,
-      onSurface: colors.legend,
-      error: colors.danger,
-    ),
-    textSelectionTheme: TextSelectionThemeData(
-      cursorColor: colors.indicator,
-      selectionColor: colors.indicator.withValues(alpha: 0.35),
-      selectionHandleColor: colors.indicator,
-    ),
-  );
+  static ThemeData _materialUnder(StudioColors colors, RawTypeface typeface) =>
+      ThemeData(
+        brightness: colors.brightness,
+        fontFamily: typeface.fontFamily,
+        fontFamilyFallback: typeface.fallback.isEmpty
+            ? null
+            : typeface.fallback,
+        useMaterial3: true,
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: studioPageTransitions,
+        ),
+        visualDensity: VisualDensity.standard,
+        materialTapTargetSize: MaterialTapTargetSize.padded,
+        splashFactory: NoSplash.splashFactory,
+        highlightColor: const Color(0x00000000),
+        splashColor: const Color(0x00000000),
+        hoverColor: const Color(0x00000000),
+        focusColor: const Color(0x00000000),
+        scaffoldBackgroundColor: colors.chassis,
+        canvasColor: colors.chassis,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: colors.indicator,
+          brightness: colors.brightness,
+          primary: colors.indicator,
+          onPrimary: colors.onIndicator,
+          surface: colors.panel,
+          onSurface: colors.legend,
+          error: colors.danger,
+        ),
+        textSelectionTheme: TextSelectionThemeData(
+          cursorColor: colors.indicator,
+          selectionColor: colors.indicator.withValues(alpha: 0.35),
+          selectionHandleColor: colors.indicator,
+        ),
+      );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -2016,4 +1901,19 @@ class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
 
   @override
   bool shouldReload(_CupertinoWords old) => false;
+}
+
+/// [colors] behind [display]: its readout glass and figures replaced where the display sets them. Kept here, beside
+/// the theme that calls it, so a copy of this file that owns [StudioColors] reads the display's tokens as given.
+StudioColors _behind(StudioDisplayTech display, StudioColors colors) {
+  final StudioDisplayTech(:glassTone, :glassLow, :ink) = display;
+  if (glassTone == null && glassLow == null && ink == null) return colors;
+  return colors.copyWith(
+    readout: glassTone,
+    readoutLow: glassLow ?? glassTone,
+    readoutLit: ink,
+    readoutDim: ink == null
+        ? null
+        : Color.lerp(ink, glassTone ?? colors.readout, 0.55),
+  );
 }

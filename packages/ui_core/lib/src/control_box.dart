@@ -34,6 +34,8 @@ Widget _evenLeading(BuildContext context, Widget child) {
 /// ```dart
 /// const RawControlBox(minHeight: 40, child: Text('Save'))
 /// ```
+///
+/// {@category Recipes}
 class RawControlBox extends StatelessWidget {
   /// A box at least [minHeight] tall around [child].
   const RawControlBox({
@@ -105,8 +107,10 @@ class RawControlBox extends StatelessWidget {
 /// `Semantics(hint: ...)`.
 ///
 /// ```dart
-/// RawTextEntryBox(minHeight: 40, controller: controller, hint: const Text('Search'), child: TextField(controller: controller, decoration: null))
+/// RawTextEntryBox(minHeight: 40, controller: controller, hint: const Text('Search'), child: EditableText(controller: controller, focusNode: focusNode, style: const TextStyle(fontSize: 16), cursorColor: const Color(0xFF1B1F24), backgroundCursorColor: const Color(0xFF8C959F)))
 /// ```
+///
+/// {@category Recipes}
 class RawTextEntryBox extends StatelessWidget {
   /// A box at least [minHeight] tall around the editable [child].
   const RawTextEntryBox({

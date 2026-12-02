@@ -11,12 +11,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -136,24 +134,24 @@ class _LongMonthDelegate
 }
 
 const _barItems = <ExpressiveNavItem>[
-  ExpressiveNavItem(ExpressiveSymbols.home, 'Today'),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.home), Text('Today')),
   ExpressiveNavItem(
-    ExpressiveSymbols.inbox,
-    'Inbox',
-    badge: ExpressiveBadge(label: '8', semanticLabel: '8 new'),
+    Icon(ExpressiveSymbols.inbox),
+    Text('Inbox'),
+    badge: ExpressiveBadge(label: Text('8'), semanticLabel: '8 new'),
   ),
-  ExpressiveNavItem(ExpressiveSymbols.event, 'Tasks'),
-  ExpressiveNavItem(ExpressiveSymbols.settings, 'Settings'),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.event), Text('Tasks')),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.settings), Text('Settings')),
 ];
 
 const _drawerItems = <ExpressiveNavItem>[
-  ExpressiveNavItem(ExpressiveSymbols.inbox, 'Inbox'),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.inbox), Text('Inbox')),
   ExpressiveNavItem(
-    ExpressiveSymbols.chat,
-    'Chats',
-    badge: ExpressiveBadge(label: '12', semanticLabel: '12 unread chats'),
+    Icon(ExpressiveSymbols.chat),
+    Text('Chats'),
+    badge: ExpressiveBadge(label: Text('12'), semanticLabel: '12 unread chats'),
   ),
-  ExpressiveNavItem(ExpressiveSymbols.group, 'Rooms'),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.group), Text('Rooms')),
 ];
 
 Finder _headline() => find.descendant(
@@ -187,7 +185,7 @@ void main() {
       for (final item in _barItems) {
         _whole(
           tester,
-          find.text(item.label),
+          find.text((item.label as Text).data!),
           scale: scale,
           cap: ExpressiveNavigationBar.maxTextScale,
           within: bar,
@@ -223,7 +221,7 @@ void main() {
       for (final item in _drawerItems) {
         _whole(
           tester,
-          find.text(item.label),
+          find.text((item.label as Text).data!),
           scale: scale,
           cap: ExpressiveNavigationBar.maxTextScale,
           within: drawer,
@@ -265,7 +263,7 @@ void main() {
       for (final item in _barItems) {
         _whole(
           tester,
-          find.text(item.label),
+          find.text((item.label as Text).data!),
           scale: scale,
           cap: ExpressiveNavigationBar.maxTextScale,
         );

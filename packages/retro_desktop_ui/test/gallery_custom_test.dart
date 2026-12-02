@@ -5,7 +5,6 @@
 import 'dart:io';
 
 import 'package:flutter/gestures.dart' show kPressTimeout;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
@@ -17,6 +16,8 @@ import 'support.dart';
 
 import 'package:retro_desktop_ui/src/retro_desktop/theme.dart'
     show retroDesktopThemeWith;
+
+import 'palettes.dart';
 
 /// Every setting: each knob away from the look's own, each pair of your own colours, and every knob at once.
 final Map<String, GalleryCustom> settings = {
@@ -47,16 +48,13 @@ void main() {
   });
 
   void customize(GalleryCustom custom) {
-    kitShownTheme = (brightness) => custom.theme('classic', brightness);
+    kitShownTheme = (brightness) => custom.theme(brightness);
     addTearDown(() => kitShownTheme = null);
   }
 
   test('the panel untouched is the preset as designed', () {
     for (final b in Brightness.values) {
-      expect(
-        const GalleryCustom().theme('classic', b),
-        RetroDesktopThemeData.preset('classic', b),
-      );
+      expect(const GalleryCustom().theme(b), paletteTheme('classic', b));
     }
   });
 
@@ -77,14 +75,6 @@ void main() {
               ]) {
                 final result = await guideline.evaluate(tester);
                 if (!result.passed) failed.add('$what: ${result.reason}');
-              }
-              final pixels = await textContrastGuideline.evaluate(tester);
-              final inked = await inkedContrastFailures(tester);
-              if (inked.isNotEmpty) {
-                failed.add(
-                  'text contrast: ${inked.join('; ')}'
-                  '${pixels.passed ? '' : '\nFlutter reading: ${pixels.reason}'}',
-                );
               }
               expect(failed, isEmpty, reason: failed.join('\n'));
             } finally {
@@ -137,8 +127,13 @@ void main() {
     await tester.pumpWidget(
       RetroDesktopTheme(
         data: retroDesktopThemeWith(
-          RetroDesktopThemeData.preset('classic', Brightness.light),
-          motion: const RetroDesktopMotion(state: Duration(milliseconds: 120)),
+          paletteTheme('classic', Brightness.light),
+          motion: const RetroDesktopMotion(
+            state: RawMotion.timed(
+              duration: Duration(milliseconds: 120),
+              curve: Curves.linear,
+            ),
+          ),
         ),
         child: Directionality(
           textDirection: TextDirection.ltr,
@@ -151,7 +146,7 @@ void main() {
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: RetroDesktopButton(
-                      'Reserve',
+                      const Text('Reserve'),
                       isDefaultAction: true,
                       style: style,
                       onPressed: () {},

@@ -1,6 +1,5 @@
 import 'dart:ui' show CheckedState;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -233,13 +232,13 @@ void main() {
                           semanticLabel: 'Period',
                           value: value,
                           segments: const [
-                            NeumorphicButtonSegment('a', 'First'),
+                            NeumorphicButtonSegment('a', label: Text('First')),
                             NeumorphicButtonSegment(
                               'b',
-                              'Unavailable',
+                              label: Text('Unavailable'),
                               enabled: false,
                             ),
-                            NeumorphicButtonSegment('c', 'Last'),
+                            NeumorphicButtonSegment('c', label: Text('Last')),
                           ],
                           onChanged: (v) => setState(() => value = v),
                         )
@@ -248,13 +247,20 @@ void main() {
                           semanticLabel: 'Space',
                           value: value,
                           options: const [
-                            NeumorphicRadio('a', 'First'),
-                            NeumorphicRadio('b', 'Unavailable', enabled: false),
-                            NeumorphicRadio('c', 'Last'),
+                            NeumorphicRadio('a', label: Text('First')),
+                            NeumorphicRadio(
+                              'b',
+                              label: Text('Unavailable'),
+                              enabled: false,
+                            ),
+                            NeumorphicRadio('c', label: Text('Last')),
                           ],
                           onChanged: (v) => setState(() => value = v),
                         ),
-                      NeumorphicButton('After', onPressed: () => after++),
+                      NeumorphicButton(
+                        onPressed: () => after++,
+                        child: const Text('After'),
+                      ),
                     ],
                   ),
                 ),
@@ -313,8 +319,8 @@ void main() {
                 labelText: 'Room',
                 value: value,
                 options: const [
-                  NeumorphicMenuItem(1, 'One'),
-                  NeumorphicMenuItem(2, 'Two'),
+                  NeumorphicMenuItem(1, label: Text('One')),
+                  NeumorphicMenuItem(2, label: Text('Two')),
                 ],
                 onChanged: (v) => setState(() => value = v),
               ),
@@ -345,8 +351,8 @@ void main() {
         neumorphicApp(
           Center(
             child: NeumorphicCheckRow(
-              label: 'Remember',
-              subtitle: 'On this device',
+              label: const Text('Remember'),
+              subtitle: const Text('On this device'),
               value: true,
               onChanged: (_) {},
             ),
@@ -380,7 +386,7 @@ void main() {
     () => NeumorphicSelect<String>(
       labelText: longLine,
       value: 'a',
-      options: const [NeumorphicMenuItem('a', longLine)],
+      options: const [NeumorphicMenuItem('a', label: Text(longLine))],
       errorText: longLine,
       onChanged: (_) {},
     ),
@@ -388,8 +394,8 @@ void main() {
   check(
     'check row with long note',
     () => NeumorphicCheckRow(
-      label: longLine,
-      subtitle: longLine,
+      label: const Text(longLine),
+      subtitle: const Text(longLine),
       value: true,
       onChanged: (_) {},
     ),
@@ -398,7 +404,9 @@ void main() {
     'radio with long labels',
     () => NeumorphicRadioGroup<int>(
       semanticLabel: 'Space',
-      options: const [NeumorphicRadio(1, longLine, note: longLine)],
+      options: const [
+        NeumorphicRadio(1, label: Text(longLine), note: Text(longLine)),
+      ],
       onChanged: (_) {},
     ),
   );
@@ -406,7 +414,7 @@ void main() {
     'segment with long label',
     () => NeumorphicSegmentedButton<int>(
       semanticLabel: 'Period',
-      segments: const [NeumorphicButtonSegment(1, longLine)],
+      segments: const [NeumorphicButtonSegment(1, label: Text(longLine))],
       onChanged: (_) {},
     ),
   );

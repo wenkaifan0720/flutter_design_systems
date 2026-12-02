@@ -5,10 +5,10 @@ import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
 import 'frames.dart';
-import 'layout.dart';
+import 'helpers/part_layout.dart';
 import 'shapes.dart';
 import 'theme.dart';
-import 'internal/out_of_use.dart';
+import 'helpers/out_of_use.dart';
 
 /// One value from a short ordered list, turned on a wheel in a well: the chosen row stands on a raised lens across
 /// the middle, in the ink and bold; the rest curve away in the quiet ink. On ui_core's [RawPicker]: drag or
@@ -59,6 +59,10 @@ class NeumorphicWheelPicker<T> extends StatelessWidget {
   final double? width;
 
   /// The well's own style, before the text-field theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   String _words(T value) => displayStringForOption?.call(value) ?? '$value';

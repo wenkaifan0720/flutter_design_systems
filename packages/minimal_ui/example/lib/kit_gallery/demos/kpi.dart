@@ -4,7 +4,6 @@
 /// key, and an empty record).
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import '../kit.dart';
@@ -142,7 +141,7 @@ Widget kitKpiDemo(Brightness brightness) => kitScreen(
                     ),
                   ],
                 ),
-                const MinimalGap(MinimalSpacing.s8),
+                const SizedBox.square(dimension: MinimalSpacing.s8),
                 MinimalHeatmap(
                   levels: record,
                   weeks: 12,
@@ -217,7 +216,7 @@ class _FilterStripState extends State<_FilterStrip> {
             cell('Late', '2', tone: MinimalTone.warning),
           ],
         ),
-        const MinimalGap(MinimalSpacing.s8),
+        const SizedBox.square(dimension: MinimalSpacing.s8),
         Text(
           'Showing $_showing orders. Tap a cell to filter.',
           style: t.bodySmall.c(t.mutedForeground),

@@ -1,6 +1,5 @@
 // Exercise the actual specimen builders shipped in the example, not replicas.
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
@@ -210,7 +209,6 @@ void main() {
     ('search', kitSpecimenSearch, 'Issue 12'),
     ('code', kitSpecimenCode, '123456'),
     ('text area', kitSpecimenTextArea, 'A note'),
-    ('input', kitSpecimenInput, 'Hello'),
   ]) {
     testWidgets('$name accepts editing', (tester) async {
       await _mount(tester, build());
@@ -336,8 +334,8 @@ void main() {
       tester.getSemantics(find.bySemanticsLabel('Preview pages')),
       matchesSemantics(
         label: 'Preview pages',
-        value: '1 / 4',
-        increasedValue: '2 / 4',
+        value: '1 of 4',
+        increasedValue: '2 of 4',
         isSlider: true,
         isFocusable: true,
         isFocused: true,

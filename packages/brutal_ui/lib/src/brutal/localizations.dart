@@ -29,4 +29,24 @@ class BrutalLocalizations {
   /// How many rows a data table holds after its filter, under its pages
   /// (English: 1 row, 2 rows).
   String rowCount(int count) => count == 1 ? '1 row' : '$count rows';
+
+  /// A file drop's call to action, under its arrow, when the app gives none
+  /// (English: Choose a file).
+  String get chooseFileLabel => 'Choose a file';
+
+  /// The shell's floating action's name, when the app gives none (English:
+  /// New).
+  String get newActionTooltip => 'New';
+
+  /// What a screen reader calls a breadcrumb's path as a whole (English:
+  /// Breadcrumb).
+  String get breadcrumbLabel => 'Breadcrumb';
+
+  /// What a screen reader calls a pagination's strip as a whole (English:
+  /// Pages).
+  String get paginationLabel => 'Pages';
+
+  /// A data table's box that selects every row on the page (English: Select
+  /// the page).
+  String get selectPageLabel => 'Select the page';
 }

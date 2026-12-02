@@ -10,8 +10,8 @@ import 'token_types.g.dart';
 /// DB).
 abstract final class ButtonGroupLargeTokens {
   /// md.comp.button-group.standard.large.between-space
-  static const Dp betweenSpace = Dp(8.0);
+  static const ExpressiveDp betweenSpace = ExpressiveDp(8.0);
 
   /// md.comp.button-group.standard.large.container.height
-  static const Dp containerHeight = Dp(96.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(96.0);
 }

@@ -4,13 +4,17 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/cap_label.dart';
-import '../internal/field.dart';
-import '../internal/menu_keys.dart';
-import '../internal/trailing_glyph.dart';
+import '../component_themes.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/field.dart';
+import '../helpers/menu_keys.dart';
+import '../helpers/styled.dart';
+import '../helpers/trailing_glyph.dart';
 import '../localizations.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'menu.dart';
 import 'pressable.dart';
@@ -22,7 +26,7 @@ import 'sheet.dart';
 /// chosen.
 ///
 /// ```dart
-/// MinimalSelectOption('evening', 'Evening', icon: LucideIcons.moon)
+/// MinimalSelectOption('evening', 'Evening', icon: Icon(LucideIcons.moon))
 /// ```
 @immutable
 class MinimalSelectOption<T> {
@@ -30,6 +34,7 @@ class MinimalSelectOption<T> {
   const MinimalSelectOption(
     this.value,
     this.label, {
+    this.labelWidget,
     this.subtitle,
     this.enabled = true,
     this.icon,
@@ -38,22 +43,27 @@ class MinimalSelectOption<T> {
   /// What choosing this option reports.
   final T value;
 
-  /// What it says.
+  /// What it says: the words drawn, heard and found by a letter key.
   final String label;
+
+  /// A widget drawn in [label]'s place (as Flutter's
+  /// `DropdownMenuEntry.labelWidget`), in the menu, the sheet and the row;
+  /// [label] stays what a screen reader hears.
+  final Widget? labelWidget;
 
   /// A line under the label, in the sheet's list (a menu prints labels
   /// only).
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// Whether it can be chosen.
   final bool enabled;
 
   /// A glyph before the label.
-  final IconData? icon;
+  final Widget? icon;
 }
 
 /// Where a [MinimalSelect] opens its choices: the anchored [MinimalMenu] for
-/// a short set, a sheet holding a [MinimalSelectionList] for a longer one or
+/// a short set, a sheet holding a [MinimalSelectionGroup] for a longer one or
 /// one whose options need their subtitles.
 enum MinimalSelectPresentation {
   /// The anchored menu, for a short set.
@@ -82,18 +92,26 @@ class MinimalSelect<T> extends StatefulWidget {
   const MinimalSelect({
     super.key,
     required this.labelText,
+    this.label,
     required this.value,
     required this.options,
     this.onChanged,
     this.presentation = MinimalSelectPresentation.menu,
     this.hintText,
+    this.hint,
     this.icon,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
-  /// What it chooses.
+  /// What it chooses: the row's words, the sheet's title and the menu's
+  /// name for a screen reader.
   final String labelText;
+
+  /// The row's label as a widget, drawn in [labelText]'s place in the
+  /// label's type and ink; [labelText] stays what a screen reader hears.
+  final Widget? label;
 
   /// The chosen option's [MinimalSelectOption.value]; null prints
   /// [hintText].
@@ -111,14 +129,29 @@ class MinimalSelect<T> extends StatefulWidget {
   /// What the row prints while nothing is chosen.
   final String? hintText;
 
+  /// The hint as a widget, drawn in [hintText]'s place while nothing is
+  /// chosen; [hintText] (else "Choose") stays what a screen reader hears.
+  final Widget? hint;
+
   /// A glyph before the label, the property-row register.
-  final IconData? icon;
+  final Widget? icon;
 
   /// {@macro minimal.focusNode}
   final FocusNode? focusNode;
 
   /// {@macro minimal.autofocus}
   final bool autofocus;
+
+  /// The row's style, over `components.select`, for its state
+  /// (`disabled`): `fill` is its face (none unless given), `shape`,
+  /// `borderRadius` and `corners` outline the face and its press wash,
+  /// `side` (or `edge`) is the rule at its foot, `depth` and `shadows`
+  /// lift it, `padding` is its room above and below, `minimumSize`,
+  /// `maximumSize` and `fixedSize` hold its height, `foreground` inks the
+  /// chosen value (the label keeps the quiet ink), `textStyle` merges over
+  /// both, `iconColor` and `iconSize` set the glyphs, and `tapTargetSize`
+  /// raises its press target.
+  final MinimalStyle? style;
 
   @override
   State<MinimalSelect<T>> createState() => _MinimalSelectState<T>();
@@ -138,8 +171,10 @@ class MinimalSelect<T> extends StatefulWidget {
           defaultValue: MinimalSelectPresentation.menu,
         ),
       )
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         DiagnosticsProperty<FocusNode>(
           'focusNode',
@@ -147,7 +182,10 @@ class MinimalSelect<T> extends StatefulWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -173,6 +211,7 @@ class _MinimalSelectState<T> extends State<MinimalSelect<T>> {
           for (final option in widget.options)
             MinimalMenuItem(
               option.label,
+              labelWidget: option.labelWidget,
               icon: option.icon,
               selected: option.value == widget.value,
               onPressed: option.enabled ? () => onChanged(option.value) : null,
@@ -183,12 +222,29 @@ class _MinimalSelectState<T> extends State<MinimalSelect<T>> {
     }
     final result = await showMinimalBottomSheet<T>(
       context,
-      title: widget.labelText,
-      builder: (sheetContext) => MinimalSelectionList<T>(
+      title: Text(widget.labelText),
+      builder: (sheetContext) => MinimalSelectionGroup<T>(
         value: widget.value,
-        options: widget.options,
-        autofocus: true,
         onChanged: (v) => Navigator.of(sheetContext).pop(v),
+        children: [
+          for (final option in widget.options)
+            MinimalChoiceRow<T>(
+              value: option.value,
+              title: switch (option.labelWidget) {
+                final words? => minimalWords(
+                  words,
+                  semanticsLabel: option.label,
+                ),
+                null => Text(option.label),
+              },
+              subtitle: option.subtitle,
+              enabled: option.enabled,
+              // The chosen option takes the focus as the sheet opens, so the
+              // keys go on from it.
+              autofocus: option.value == widget.value,
+              leading: option.icon == null ? null : minimalGlyph(option.icon!),
+            ),
+        ],
       ),
     );
     if (result != null && mounted) widget.onChanged?.call(result);
@@ -209,13 +265,22 @@ class _MinimalSelectState<T> extends State<MinimalSelect<T>> {
 
   Widget _row(
     MinimalThemeData t,
-    IconData? icon,
+    Widget? icon,
     MinimalSelectOption<T>? chosen,
-    IconData? chosenIcon,
+    Widget? chosenIcon,
   ) {
+    final so = RawStyleOf([
+      widget.style,
+      t.components.select,
+    ], minimalStates(enabled: _enabled));
     // Disabled, the value prints in the label's quiet ink: in the full ink
     // it would read stronger, once dimmed, than an enabled row's prompt.
-    final valueInk = _enabled ? t.foreground : t.mutedForeground;
+    final valueInk =
+        so.foreground ?? (_enabled ? t.foreground : t.mutedForeground);
+    final OutlinedBorder? face =
+        so.shape != null || so.borderRadius != null || so.corners != null
+        ? so.outline(t, RawCorner.none)
+        : null;
     // Painted over the row's foot: the label and value are centred on the
     // whole row, the rule's pixel with it. Outside the press, so a disabled
     // row dims its words and keeps its rule as strong as its neighbours'.
@@ -225,154 +290,123 @@ class _MinimalSelectState<T> extends State<MinimalSelect<T>> {
           ? _open
           : null,
       child: Container(
-        foregroundDecoration: BoxDecoration(border: Border(bottom: t.rule)),
+        foregroundDecoration: BoxDecoration(
+          border: Border(bottom: so.rule(t.rule)),
+        ),
         child: MinimalPressable(
           focusNode: widget.focusNode,
           autofocus: widget.autofocus,
           onPressed: _enabled ? _open : null,
           enabled: _enabled,
-          radius: 0,
+          radius: face == null ? 0 : null,
+          shape: face,
+          style: so.press,
           outset: MinimalFieldMetrics.rowReach,
           child: Container(
             key: _fieldKey,
-            constraints: BoxConstraints(minHeight: t.rowHeight),
-            alignment: AlignmentDirectional.centerStart,
-            padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s8),
-            child: OverflowBar(
-              alignment: MainAxisAlignment.spaceBetween,
-              spacing: MinimalSpacing.s12,
-              overflowSpacing: MinimalSpacing.s4,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (icon != null) ...[
-                      MinimalIcon(icon),
-                      const MinimalGap(MinimalFieldMetrics.rowIconGap),
-                    ],
-                    Flexible(
-                      child: minimalCapLabel(
-                        Text(
+            constraints: so.faceBox(BoxConstraints(minHeight: t.rowHeight)),
+            padding:
+                so.paddingIn(context) ??
+                const EdgeInsets.symmetric(vertical: MinimalSpacing.s8),
+            decoration:
+                so.fill == null && so.shadows == null && so.depth == null
+                ? null
+                : minimalFrame(
+                    face ?? const RoundedRectangleBorder(),
+                    fill: so.fill,
+                    shadows: so.lift(t, null),
+                  ),
+            // The row's own height in a loose box (a dialog, a centred
+            // column), its words on its middle.
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              heightFactor: 1,
+              child: OverflowBar(
+                alignment: MainAxisAlignment.spaceBetween,
+                spacing: MinimalSpacing.s12,
+                overflowSpacing: MinimalSpacing.s4,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (icon != null) ...[
+                        minimalGlyph(
+                          icon,
+                          size: so.iconSize ?? MinimalIconSize.i18,
+                          color: so.iconColor,
+                        ),
+                        const SizedBox.square(
+                          dimension: MinimalFieldMetrics.rowIconGap,
+                        ),
+                      ],
+                      Flexible(
+                        child: _words(
+                          widget.label,
                           widget.labelText,
-                          style: t.body.c(t.mutedForeground),
+                          so.text(t.body, t.mutedForeground),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (chosenIcon != null) ...[
-                      MinimalIcon(
-                        chosenIcon,
-                        size: MinimalIconSize.i16,
-                        color: valueInk,
-                      ),
-                      const MinimalGap(MinimalChromeMetrics.iconGap),
                     ],
-                    Flexible(
-                      child: minimalCapLabel(
-                        Text(
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (chosenIcon != null) ...[
+                        minimalGlyph(
+                          chosenIcon,
+                          size: so.iconSize ?? MinimalIconSize.i16,
+                          color: so.iconColor ?? valueInk,
+                        ),
+                        const SizedBox.square(
+                          dimension: MinimalChromeMetrics.iconGap,
+                        ),
+                      ],
+                      Flexible(
+                        child: _words(
+                          chosen == null ? widget.hint : chosen.labelWidget,
                           chosen?.label ??
                               widget.hintText ??
                               MinimalLocalizations.of(context).choose,
-                          style: t.body.c(
+                          so.text(
+                            t.body,
                             chosen == null ? t.mutedForeground : valueInk,
                           ),
                         ),
                       ),
-                    ),
-                    const MinimalGap(MinimalChromeMetrics.iconGap),
-                    // Its ink, not its box, ends on the row's end keyline,
-                    // as a row's chevron does.
-                    MinimalTrailingChevron(
-                      color: t.textTertiary,
-                      upDown:
-                          widget.presentation == MinimalSelectPresentation.menu,
-                    ),
-                  ],
-                ),
-              ],
+                      const SizedBox.square(
+                        dimension: MinimalChromeMetrics.iconGap,
+                      ),
+                      // Its ink, not its box, ends on the row's end keyline,
+                      // as a row's chevron does.
+                      MinimalTrailingChevron(
+                        color: t.textTertiary,
+                        upDown:
+                            widget.presentation ==
+                            MinimalSelectPresentation.menu,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
-}
 
-/// A single-choice list of [MinimalSelectOption]s: hairline rows with the
-/// accent check on the chosen one and each option's subtitle under its
-/// label — the body of a picker sheet, or a preference page of its own.
-///
-/// ```dart
-/// MinimalSelectionList(value: part, options: parts, onChanged: setPart)
-/// ```
-class MinimalSelectionList<T> extends StatelessWidget {
-  /// The rows of [options], one checked.
-  const MinimalSelectionList({
-    super.key,
-    required this.value,
-    required this.options,
-    this.onChanged,
-    this.padding = EdgeInsets.zero,
-    this.autofocus = false,
-  });
-
-  /// The chosen option's value; null checks none.
-  final T? value;
-
-  /// The choices, in order.
-  final List<MinimalSelectOption<T>> options;
-
-  /// Called with the chosen option's value; null disables the list.
-  final ValueChanged<T>? onChanged;
-
-  /// The side padding of every row's words and check, as
-  /// [MinimalSelectionGroup.padding]: pass the screen's gutter when the list
-  /// runs edge to edge.
-  final EdgeInsetsGeometry padding;
-
-  /// Whether the chosen option takes the focus as the list mounts, as it does
-  /// in a select's sheet, so the keys go on from it.
-  final bool autofocus;
-
-  @override
-  Widget build(BuildContext context) {
-    final onChanged = this.onChanged;
-    return MinimalSelectionGroup(
-      padding: padding,
-      children: [
-        for (final option in options)
-          MinimalChoiceRow(
-            title: option.label,
-            subtitle: option.subtitle,
-            selected: option.value == value,
-            autofocus: autofocus && option.value == value,
-            leading: option.icon == null ? null : MinimalIcon(option.icon!),
-            onPressed: option.enabled && onChanged != null
-                ? () => onChanged(option.value)
-                : null,
-          ),
-      ],
-    );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DiagnosticsProperty<T>('value', value, defaultValue: null))
-      ..add(IterableProperty<MinimalSelectOption<T>>('options', options))
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
-      ..add(ObjectFlagProperty<ValueChanged<T>>.has('onChanged', onChanged))
-      ..add(
-        DiagnosticsProperty<EdgeInsetsGeometry>(
-          'padding',
-          padding,
-          defaultValue: EdgeInsets.zero,
+  // A row's words: [slot] in [words]' place when the app gave one (its
+  // words heard), else [words]; a Text stands on the row's capitals.
+  static Widget _words(Widget? slot, String words, TextStyle style) =>
+      switch (slot) {
+        final Text text => minimalCapLabel(
+          minimalWords(text, style: style, semanticsLabel: words),
         ),
-      );
-  }
+        final other? => minimalWords(
+          other,
+          style: style,
+          semanticsLabel: words,
+        ),
+        null => minimalCapLabel(Text(words, style: style)),
+      };
 }

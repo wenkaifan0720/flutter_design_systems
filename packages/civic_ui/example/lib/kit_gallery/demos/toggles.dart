@@ -1,7 +1,6 @@
 // Toggles, chips and keys: a toggle group to show some of a list, a
 // segmented control for one view of it, chips to filter and to remove a
 // filter, and the keys a shortcut takes, named in a sentence.
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -93,20 +92,24 @@ class _ChipsState extends State<_Chips> {
         runSpacing: CivicSpacing.s8,
         children: [
           CivicChip(
-            label: 'Open now',
-            icon: LucideIcons.clock,
+            label: const Text('Open now'),
+            icon: Icon(LucideIcons.clock),
             selected: _openNow,
             onSelected: (on) => setState(() => _openNow = on),
           ),
           CivicChip(
-            label: 'Under review',
+            label: const Text('Under review'),
             selected: _review,
             onSelected: (on) => setState(() => _review = on),
           ),
-          const CivicChip(label: 'Closed', selected: false, onSelected: null),
+          const CivicChip(
+            label: Text('Closed'),
+            selected: false,
+            onSelected: null,
+          ),
           for (final zone in _zones)
             CivicChip.removable(
-              label: zone,
+              label: Text(zone),
               onDeleted: () => setState(() => _zones.remove(zone)),
             ),
         ],

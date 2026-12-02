@@ -10,8 +10,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/host.dart';
 import 'package:ui_core/ui_core.dart';
+import 'package:ui_core/host.dart';
 
 import 'cap.dart';
 import 'feedback.dart';
@@ -19,8 +19,11 @@ import 'theme.dart';
 
 // A face's side under the reader's text size: it grows with text up to
 // twice its side, as its initials do, and no further.
-double _faceSide(BuildContext context, double size) =>
-    MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 2).scale(size);
+double _faceSide(BuildContext context, double size, double? cap) =>
+    (cap == null
+            ? MediaQuery.textScalerOf(context)
+            : MediaQuery.textScalerOf(context).clamp(maxScaleFactor: cap))
+        .scale(size);
 
 String _initials(String name) {
   final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
@@ -42,9 +45,19 @@ class KeycapAvatar extends StatelessWidget {
     super.key,
     required this.name,
     this.slotId,
+    this.image,
     this.size = 40,
     this.style,
+    this.maxTextScale = 2,
   });
+
+  /// The most the reader's text size grows the face, its initials with it.
+  /// Null lets it grow in full.
+  final double? maxTextScale;
+
+  /// A picture of them, in place of [slotId]'s; the initials show while it
+  /// loads and if it fails.
+  final ImageProvider? image;
 
   /// The person's name: its initials are printed, and a screen reader hears
   /// it.
@@ -58,6 +71,9 @@ class KeycapAvatar extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.avatarStyle]: [RawStyle.fill] the
   /// tile, [RawStyle.foreground] the initials.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -65,41 +81,79 @@ class KeycapAvatar extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.avatarStyle], const {});
-    final side = _faceSide(context, size);
+    final face = keycapFaceSize(
+      layered,
+      Size.square(_faceSide(context, size, maxTextScale)),
+    );
+    final side = face.shortestSide;
     final r = BorderRadius.circular(side / 4);
+    final edge = layered.side;
+    final outline =
+        keycapStyledOutline(theme, layered, RawCorner.small) ??
+        (edge == null ? null : RoundedRectangleBorder(borderRadius: r));
     final letters = Center(
       child: Text(
         _initials(name),
         maxLines: 1,
         // Printed on the tile at its side, which has grown with text.
         textScaler: TextScaler.noScaling,
-        style: theme.textTheme.label.copyWith(
-          fontSize: side * 0.38,
-          height: 1,
-          fontWeight: FontWeight.w600,
-          color: layered.foreground ?? c.modifier.legend,
-        ),
+        style: theme.textTheme.label
+            .copyWith(
+              fontSize: side * 0.38,
+              height: 1,
+              fontWeight: FontWeight.w600,
+            )
+            .merge(layered.textStyle)
+            .copyWith(
+              color:
+                  layered.foreground ??
+                  layered.textStyle?.color ??
+                  c.modifier.legend,
+            ),
       ),
     );
+    final picture = image;
+    final shown = picture != null
+        ? Image(
+            image: picture,
+            fit: BoxFit.cover,
+            frameBuilder: (context, child, frame, sync) =>
+                frame == null && !sync ? letters : child,
+            errorBuilder: (context, error, stack) => letters,
+          )
+        : slotId == null
+        ? letters
+        : MediaSlotImage(slotId: slotId!, fallback: letters);
     return Semantics(
       label: name,
-      image: slotId != null,
+      image: slotId != null || picture != null,
       excludeSemantics: true,
-      child: SizedBox.square(
-        dimension: side,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: layered.fill ?? c.modifier.top,
-            borderRadius: r,
-            border: Border.all(color: c.edge, width: 0.5),
-          ),
-          child: ClipRRect(
-            borderRadius: r,
-            child: slotId == null
-                ? letters
-                : MediaSlotImage(slotId: slotId!, fallback: letters),
-          ),
-        ),
+      child: SizedBox.fromSize(
+        size: face,
+        child: outline == null
+            ? DecoratedBox(
+                decoration: BoxDecoration(
+                  color: layered.fill ?? c.modifier.top,
+                  borderRadius: r,
+                  border: Border.all(color: c.edge, width: 0.5),
+                ),
+                child: ClipRRect(borderRadius: r, child: shown),
+              )
+            : DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: layered.fill ?? c.modifier.top,
+                  shape: outline.copyWith(
+                    side: edge ?? BorderSide(color: c.edge, width: 0.5),
+                  ),
+                ),
+                child: ClipPath(
+                  clipper: ShapeBorderClipper(
+                    shape: outline,
+                    textDirection: Directionality.of(context),
+                  ),
+                  child: shown,
+                ),
+              ),
       ),
     );
   }
@@ -127,7 +181,21 @@ class KeycapAvatarGroup extends StatelessWidget {
     required this.names,
     this.max = 4,
     this.size = 32,
+    this.style,
+    this.maxTextScale = 2,
   });
+
+  /// The most the reader's text size grows each face. Null lets them grow
+  /// in full.
+  final double? maxTextScale;
+
+  /// Overrides for each face, over [KeycapThemeData.avatarStyle]: as
+  /// [KeycapAvatar.style]; [RawStyle.edge] the ring between faces.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
+  final KeycapStyle? style;
 
   /// The people.
   final List<String> names;
@@ -145,53 +213,85 @@ class KeycapAvatarGroup extends StatelessWidget {
     final shown = names.take(max).toList();
     final rest = names.length - shown.length;
     const ring = 2.0;
+    final layered = RawStyleOf([style, theme.avatarStyle], const {});
     // Each face grows with text, as a lone one does.
-    final side = _faceSide(context, size);
+    final face = keycapFaceSize(
+      layered,
+      Size.square(_faceSide(context, size, maxTextScale)),
+    );
+    final side = face.height;
     // Overlapped by a fifth: enough to read as one group, little enough
     // that each face's initials stay whole.
-    final step = side * 0.8;
+    final step = face.width * 0.8;
     final count = shown.length + (rest > 0 ? 1 : 0);
+    final ringInk = layered.edge ?? c.ground;
+    // The ring round each face: the style's padding, concentric with the
+    // face's outline when the style gives one.
+    final around =
+        layered
+            .padding(Directionality.of(context))
+            ?.resolve(Directionality.of(context)) ??
+        const EdgeInsets.all(ring);
+    final outline = keycapStyledOutline(theme, layered, RawCorner.small);
+    final ringShape = outline == null
+        ? null
+        : keycapOutset(outline, around.top);
     Widget ringed(Widget child) => Container(
-      padding: const EdgeInsets.all(ring),
-      decoration: BoxDecoration(
-        color: c.ground,
-        borderRadius: BorderRadius.circular(side / 4 + ring),
-      ),
+      padding: around,
+      decoration: ringShape == null
+          ? BoxDecoration(
+              color: ringInk,
+              borderRadius: BorderRadius.circular(side / 4 + around.top),
+            )
+          : ShapeDecoration(color: ringInk, shape: ringShape),
       child: child,
     );
     return Semantics(
-      label: rest > 0 ? '${shown.join(', ')} and $rest more' : shown.join(', '),
+      label: rest <= 0
+          ? shown.join(', ')
+          : _english(context)
+          ? '${shown.join(', ')} and $rest more'
+          : '${shown.join(', ')}, +${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
       excludeSemantics: true,
       child: SizedBox(
-        width: step * math.max(0, count - 1) + side + 2 * ring,
-        height: side + 2 * ring,
+        width: step * math.max(0, count - 1) + face.width + around.horizontal,
+        height: side + around.vertical,
         child: Stack(
           children: [
             for (final (i, n) in shown.indexed)
               PositionedDirectional(
                 start: i * step,
-                child: ringed(KeycapAvatar(name: n, size: size)),
+                child: ringed(
+                  KeycapAvatar(
+                    name: n,
+                    size: size,
+                    style: style,
+                    maxTextScale: maxTextScale,
+                  ),
+                ),
               ),
             if (rest > 0)
               PositionedDirectional(
                 start: shown.length * step,
                 child: ringed(
-                  SizedBox.square(
-                    dimension: side,
+                  SizedBox.fromSize(
+                    size: face,
                     child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: c.well,
-                        borderRadius: BorderRadius.circular(side / 4),
-                      ),
+                      decoration: outline == null
+                          ? BoxDecoration(
+                              color: c.well,
+                              borderRadius: BorderRadius.circular(side / 4),
+                            )
+                          : ShapeDecoration(color: c.well, shape: outline),
                       child: Center(
                         child: Text(
-                          '+$rest',
+                          '+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
                           // Printed on a face's size, as initials are.
                           textScaler: TextScaler.noScaling,
-                          style: theme.textTheme.figure.copyWith(
-                            fontSize: side * 0.36,
-                            color: c.inkMuted,
-                          ),
+                          style: theme.textTheme.figure
+                              .copyWith(fontSize: side * 0.36)
+                              .merge(layered.textStyle)
+                              .copyWith(color: c.inkMuted),
                         ),
                       ),
                     ),
@@ -239,6 +339,10 @@ class KeycapBadge extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.tagStyle]: [RawStyle.fill] the
   /// tab, [RawStyle.foreground] the figure.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -248,44 +352,68 @@ class KeycapBadge extends StatelessWidget {
     final layered = RawStyleOf([style, theme.tagStyle], const {});
     final fill = layered.fill ?? c.accent.top;
     final n = count;
+    final edge = layered.side;
+    Decoration plate(double radius) {
+      final outline = keycapStyledOutline(theme, layered, RawCorner.extraSmall);
+      if (outline == null && edge == null) {
+        return BoxDecoration(
+          color: fill,
+          borderRadius: BorderRadius.circular(radius),
+        );
+      }
+      return ShapeDecoration(
+        color: fill,
+        shape:
+            (outline ??
+                    RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(radius),
+                    ))
+                .copyWith(side: edge ?? BorderSide.none),
+      );
+    }
+
     final child = n == null
-        ? SizedBox.square(
-            dimension: 8,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: fill,
-                borderRadius: BorderRadius.circular(3),
-              ),
-            ),
+        ? SizedBox.fromSize(
+            size: keycapFaceSize(layered, const Size.square(8)),
+            child: DecoratedBox(decoration: plate(3)),
           )
         : Container(
-            constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
-            padding: const EdgeInsets.symmetric(
-              horizontal: KeycapSpacing.tight,
+            constraints: keycapConstraints(
+              layered,
+              minWidth: 20,
+              minHeight: 20,
             ),
-            decoration: BoxDecoration(
-              color: fill,
-              borderRadius: BorderRadius.circular(6),
-            ),
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                const EdgeInsets.symmetric(horizontal: KeycapSpacing.tight),
+            decoration: plate(6),
             // Hugs its figure: an alignment here would stretch it across
             // whatever room its parent offers.
             child: Center(
               widthFactor: 1,
               heightFactor: 1,
               child: Text(
-                n > 99 ? '99+' : '$n',
+                n > 99
+                    ? '${RawWidgetsLocalizations.of(context).formatDecimal(99)}+'
+                    : RawWidgetsLocalizations.of(context).formatDecimal(n),
                 maxLines: 1,
-                style: theme.textTheme.figure.copyWith(
-                  fontSize: 12,
-                  height: 1,
-                  fontWeight: FontWeight.w600,
-                  color: layered.foreground ?? c.accent.legend,
-                ),
+                style: theme.textTheme.figure
+                    .copyWith(
+                      fontSize: 12,
+                      height: 1,
+                      fontWeight: FontWeight.w600,
+                    )
+                    .merge(layered.textStyle)
+                    .copyWith(color: layered.foreground ?? c.accent.legend),
               ),
             ),
           );
     return Semantics(
-      label: semanticLabel ?? (n == null ? null : '$n'),
+      label:
+          semanticLabel ??
+          (n == null
+              ? null
+              : RawWidgetsLocalizations.of(context).formatDecimal(n)),
       excludeSemantics: true,
       child: child,
     );
@@ -303,23 +431,27 @@ class KeycapBadge extends StatelessWidget {
 /// is pressed is a [KeycapChip]). [tone] sets its ink.
 ///
 /// ```dart
-/// const KeycapTag('Draft')
+/// const KeycapTag(Text('Draft'))
 /// ```
 class KeycapTag extends StatelessWidget {
   /// A tag reading [label].
   const KeycapTag(this.label, {super.key, this.tone, this.icon, this.style});
 
-  /// Its word.
-  final String label;
+  /// Its word: a [Text], or any widget laid out as given.
+  final Widget label;
 
-  /// Its ink; the muted ink when null.
+  /// Its ink; the words' ink when null. A warning prints in the words' ink
+  /// too, so it carries the warning glyph when [icon] is null.
   final KeycapTone? tone;
 
-  /// A glyph before the word.
-  final IconData? icon;
+  /// A glyph before the word; a warning's own when null.
+  final Widget? icon;
 
   /// Overrides, over [KeycapThemeData.tagStyle]: [RawStyle.foreground]
   /// its ink, [RawStyle.fill] its floor.
+  ///
+  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final KeycapStyle? style;
 
   @override
@@ -328,40 +460,62 @@ class KeycapTag extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tagStyle], const {});
     final ink = layered.foreground ?? tone?.inkIn(c) ?? c.ink;
-    return SizedBox(
-      height: KeycapMetrics.grown(
-        context,
-        26,
-        theme.textTheme.secondary.copyWith(fontSize: 13, height: 1.2),
-      ),
-      child: KeycapWell(
-        radius: BorderRadius.circular(KeycapMetrics.smallKeyRadius),
-        floor: layered.fill,
-        padding: const EdgeInsets.symmetric(horizontal: KeycapSpacing.small),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              // The glyph grows with the word beside it.
-              Icon(
-                icon,
-                size: MediaQuery.textScalerOf(context).scale(14),
-                color: ink,
-              ),
-              const SizedBox(width: KeycapSpacing.tight),
-            ],
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.secondary.copyWith(
-                fontSize: 13,
-                height: 1.2,
-                color: ink,
-                fontWeight: FontWeight.w500,
-              ),
+    // A warning prints in the words' ink, as a tag with no tone does: its
+    // glyph tells the two apart.
+    final glyph =
+        icon ??
+        (tone == KeycapTone.warning
+            ? keycapGlyph(context, RawGlyph.warning)
+            : null);
+    final words = theme.textTheme.secondary
+        .copyWith(fontSize: 13, height: 1.2)
+        .merge(layered.textStyle);
+    return keycapSized(
+      layered,
+      SizedBox(
+        height: keycapFaceSize(
+          layered,
+          Size(
+            0,
+            KeycapMetrics.grown(
+              context,
+              layered.minimumSize?.height ?? 26,
+              theme.textTheme.secondary.copyWith(fontSize: 13, height: 1.2),
             ),
-          ],
+          ),
+        ).height,
+        child: KeycapWell(
+          radius: BorderRadius.circular(theme.radius(RawCorner.extraSmall)),
+          floor: layered.fill,
+          padding:
+              layered.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(horizontal: KeycapSpacing.small),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (glyph != null) ...[
+                // The glyph grows with the word beside it.
+                IconTheme.merge(
+                  data: IconThemeData(
+                    size: MediaQuery.textScalerOf(context)
+                        .scale(layered.iconSize ?? 14),
+                    color: ink,
+                  ),
+                  child: glyph,
+                ),
+                const SizedBox(width: KeycapSpacing.tight),
+              ],
+              keycapWords(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: words.copyWith(
+                  color: ink,
+                  fontWeight: layered.textStyle?.fontWeight ?? FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -371,7 +525,7 @@ class KeycapTag extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(EnumProperty<KeycapTone>('tone', tone, defaultValue: null));
   }
 }
@@ -387,14 +541,28 @@ class KeycapMedia extends StatelessWidget {
   /// A picture.
   const KeycapMedia({
     super.key,
-    required this.slotId,
+    this.slotId,
     required this.semanticLabel,
+    this.image,
     this.aspectRatio = 16 / 9,
     this.placeholder,
+    this.style,
   });
 
-  /// The media slot.
-  final String slotId;
+  /// The picture, in place of [slotId]'s; [placeholder] shows while it
+  /// loads and if it fails.
+  final ImageProvider? image;
+
+  /// Overrides, over [KeycapThemeData.mediaStyle]: [RawStyle.fill] the
+  /// well's floor, [RawStyle.edge] its rim, [RawStyle.padding] the inset
+  /// round the picture.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding` and `iconSize`.
+  final KeycapStyle? style;
+
+  /// The media slot; with neither it nor [image], [placeholder] stands.
+  final String? slotId;
 
   /// What the picture shows, for a screen reader.
   final String semanticLabel;
@@ -407,14 +575,32 @@ class KeycapMedia extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = KeycapTheme.of(context).colors;
-    const inset = KeycapSpacing.tight;
+    final theme = KeycapTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf([style, theme.mediaStyle], const {});
+    final pad =
+        layered.padding(Directionality.of(context)) ??
+        const EdgeInsets.all(KeycapSpacing.tight);
+    final inset = pad.top;
+    final outline = keycapStyledOutline(theme, layered);
+    final picture = image;
     final floor = Center(
       child: IconTheme.merge(
-        data: IconThemeData(size: 32, color: c.inkDisabled),
+        data: IconThemeData(size: layered.iconSize ?? 32, color: c.inkDisabled),
         child: placeholder ?? const SizedBox.shrink(),
       ),
     );
+    final shown = picture != null
+        ? Image(
+            image: picture,
+            fit: BoxFit.cover,
+            frameBuilder: (context, child, frame, sync) =>
+                frame == null && !sync ? floor : child,
+            errorBuilder: (context, error, stack) => floor,
+          )
+        : slotId == null
+        ? floor
+        : MediaSlotImage(slotId: slotId!, fallback: floor);
     return Semantics(
       image: true,
       label: semanticLabel,
@@ -422,13 +608,26 @@ class KeycapMedia extends StatelessWidget {
         child: AspectRatio(
           aspectRatio: aspectRatio,
           child: KeycapWell(
-            padding: const EdgeInsets.all(inset),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(
-                KeycapMetrics.wellRadius - inset,
-              ),
-              child: MediaSlotImage(slotId: slotId, fallback: floor),
-            ),
+            padding: pad,
+            style: keycapWellStyle(layered),
+            floor: layered.fill,
+            rim: layered.edge,
+            // The picture sits concentric in the well: its radius less the
+            // inset.
+            child: outline == null
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(
+                      math.max(0, theme.radius(RawCorner.medium) - inset),
+                    ),
+                    child: shown,
+                  )
+                : ClipPath(
+                    clipper: ShapeBorderClipper(
+                      shape: keycapInset(outline, pad),
+                      textDirection: Directionality.of(context),
+                    ),
+                    child: shown,
+                  ),
           ),
         ),
       ),
@@ -450,16 +649,19 @@ class KeycapMedia extends StatelessWidget {
 /// pair as one.
 ///
 /// ```dart
-/// const KeycapDescriptionList(items: [(term: 'Created', value: '12 March'), (term: 'Words', value: '1,204')])
+/// const KeycapDescriptionList(items: [(term: Text('Created'), value: Text('12 March')), (term: Text('Words'), value: Text('1,204'))])
 /// ```
 class KeycapDescriptionList extends StatelessWidget {
   /// A list of [items].
   const KeycapDescriptionList({super.key, required this.items, this.style});
 
   /// The pairs.
-  final List<({String term, String value})> items;
+  final List<({Widget term, Widget value})> items;
 
   /// Overrides, over [KeycapThemeData.tableStyle].
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -472,42 +674,48 @@ class KeycapDescriptionList extends StatelessWidget {
     final valueStyle = theme.textTheme.body
         .merge(layered.textStyle)
         .copyWith(color: layered.foreground ?? c.ink);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (i, it) in items.indexed) ...[
-          if (i > 0) SizedBox(height: 1, child: ColoredBox(color: c.hairline)),
-          MergeSemantics(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: KeycapSpacing.medium,
+    return keycapSized(
+      layered,
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, it) in items.indexed) ...[
+            if (i > 0)
+              SizedBox(height: 1, child: ColoredBox(color: c.hairline)),
+            MergeSemantics(
+              child: Padding(
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    const EdgeInsets.symmetric(vertical: KeycapSpacing.medium),
+                child: wide
+                    ? Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          SizedBox(
+                            width: 180,
+                            child: keycapWords(it.term, style: termStyle),
+                          ),
+                          const SizedBox(width: KeycapSpacing.regular),
+                          Expanded(
+                            child: keycapWords(it.value, style: valueStyle),
+                          ),
+                        ],
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          keycapWords(it.term, style: termStyle),
+                          const SizedBox(height: KeycapSpacing.tight / 2),
+                          keycapWords(it.value, style: valueStyle),
+                        ],
+                      ),
               ),
-              child: wide
-                  ? Row(
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        SizedBox(
-                          width: 180,
-                          child: Text(it.term, style: termStyle),
-                        ),
-                        const SizedBox(width: KeycapSpacing.regular),
-                        Expanded(child: Text(it.value, style: valueStyle)),
-                      ],
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(it.term, style: termStyle),
-                        const SizedBox(height: KeycapSpacing.tight / 2),
-                        Text(it.value, style: valueStyle),
-                      ],
-                    ),
             ),
-          ),
+          ],
         ],
-      ],
+      ),
     );
   }
 
@@ -517,3 +725,8 @@ class KeycapDescriptionList extends StatelessWidget {
     properties.add(IntProperty('items', items.length));
   }
 }
+
+// Whether the reader's language is English, where Keycap keeps its own
+// words; another language takes ui_core's or Material's.
+bool _english(BuildContext context) =>
+    (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en';

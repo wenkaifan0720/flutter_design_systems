@@ -4,7 +4,6 @@
 /// sample bank's.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -25,16 +24,20 @@ final Widget _live = LedgerSwipeActions(
   leading: [
     LedgerSwipeAction(
       'Done',
-      icon: LucideIcons.check,
+      icon: const Icon(LucideIcons.check),
       tone: LedgerSwipeTone.accent,
       onPressed: () {},
     ),
   ],
   trailing: [
-    LedgerSwipeAction('Snooze', icon: LucideIcons.clock, onPressed: () {}),
+    LedgerSwipeAction(
+      'Snooze',
+      icon: const Icon(LucideIcons.clock),
+      onPressed: () {},
+    ),
     LedgerSwipeAction(
       'Delete',
-      icon: LucideIcons.trash2,
+      icon: const Icon(LucideIcons.trash2),
       tone: LedgerSwipeTone.destructive,
       onPressed: () {},
     ),
@@ -44,9 +47,9 @@ final Widget _live = LedgerSwipeActions(
 
 /// The row a swipe reveals acts under: an invoice.
 const Widget _row = LedgerRow(
-  title: 'Studio rent, November',
+  title: Text('Studio rent, November'),
   value: LedgerAmount(1240),
-  subtitle: 'Due Nov 1',
+  subtitle: Text('Due Nov 1'),
 );
 
 // --- Specimens --------------------------------------------------------------
@@ -57,10 +60,14 @@ const Widget _row = LedgerRow(
 Widget kitSpecimenSwipeTrailing() => LedgerSwipeActions(
   initiallyOpen: true,
   trailing: [
-    LedgerSwipeAction('Snooze', icon: LucideIcons.clock, onPressed: () {}),
+    LedgerSwipeAction(
+      'Snooze',
+      icon: const Icon(LucideIcons.clock),
+      onPressed: () {},
+    ),
     LedgerSwipeAction(
       'Delete',
-      icon: LucideIcons.trash2,
+      icon: const Icon(LucideIcons.trash2),
       tone: LedgerSwipeTone.destructive,
       onPressed: () {},
     ),
@@ -74,7 +81,7 @@ Widget kitSpecimenSwipeLeading() => LedgerSwipeActions(
   leading: [
     LedgerSwipeAction(
       'Done',
-      icon: LucideIcons.check,
+      icon: const Icon(LucideIcons.check),
       tone: LedgerSwipeTone.accent,
       onPressed: () {},
     ),

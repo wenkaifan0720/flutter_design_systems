@@ -6,7 +6,6 @@
 /// the page restyles with the preset and the appearance.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_host.dart';
 
@@ -28,7 +27,6 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
     kitSection('Elevation', children: [const _Elevation()]),
     kitSection('Icons', children: [const _Icons()]),
     kitSection('Chrome metrics', children: [const _Metrics()]),
-    kitSection('Words and figures', children: [const _Format()]),
   ],
 );
 
@@ -39,9 +37,9 @@ String _hex(Color c) {
   return c.a < 1 ? '$rgb ${(c.a * 100).round()}%' : rgb;
 }
 
-/// The six palettes ([Fluent2ThemeData.palettes.map((p) => p.id)]) in the page's appearance,
-/// each on its own ground: its name, its brand fill with the words on it,
-/// its brand words, and five steps of its brand ramp.
+/// The palette in the page's appearance on its own ground: its name, its
+/// brand fill with the words on it, its brand words, and five steps of its
+/// brand ramp.
 class _Palettes extends StatelessWidget {
   const _Palettes();
 
@@ -51,18 +49,15 @@ class _Palettes extends StatelessWidget {
     return Wrap(
       spacing: Fluent2Spacing.m,
       runSpacing: Fluent2Spacing.m,
-      children: [
-        for (final id in Fluent2ThemeData.palettes.map((p) => p.id))
-          _Palette(id, Fluent2ThemeData.preset(id, t.brightness)),
-      ],
+      children: [_Palette(kitLapis, Fluent2ThemeData.lapis(t.brightness))],
     );
   }
 }
 
 class _Palette extends StatelessWidget {
-  const _Palette(this.id, this.palette);
+  const _Palette(this.named, this.palette);
 
-  final String id;
+  final RawNamedPalette named;
   final Fluent2ThemeData palette;
 
   @override
@@ -70,7 +65,7 @@ class _Palette extends StatelessWidget {
     final t = context.fluent2Theme;
     final p = palette;
     final c = p.colors;
-    final name = '${id[0].toUpperCase()}${id.substring(1)}';
+    final name = named.label;
     return ConstrainedBox(
       constraints: const BoxConstraints(minWidth: 104),
       child: DecoratedBox(
@@ -86,7 +81,15 @@ class _Palette extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: Fluent2Spacing.s,
               children: [
-                Text(name, style: p.caption1Strong.c(c.neutralForeground1)),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: Fluent2Spacing.xs,
+                  children: [
+                    // The palette as a settings choice draws it.
+                    Fluent2PaletteSwatch(named, size: 16),
+                    Text(name, style: p.caption1Strong.c(c.neutralForeground1)),
+                  ],
+                ),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: Fluent2Spacing.s,
@@ -153,7 +156,7 @@ class _Swatches extends StatelessWidget {
                   ),
                   child: const SizedBox(width: 32, height: 20),
                 ),
-                const Fluent2Gap(Fluent2Spacing.m),
+                const SizedBox.square(dimension: Fluent2Spacing.m),
                 // A token's name is one word: past the row's room (a large
                 // text size) its value goes under it and a name still too
                 // wide is drawn smaller, never broken inside the word.
@@ -258,7 +261,7 @@ class _Ramp extends StatelessWidget {
                 ),
                 child: const SizedBox(width: 36, height: 28),
               ),
-              const Fluent2Gap(Fluent2Spacing.xxs),
+              const SizedBox.square(dimension: Fluent2Spacing.xxs),
               Text('$shade', style: t.caption2.c(t.textSecondary)),
             ],
           ),
@@ -360,7 +363,7 @@ class _Type extends StatelessWidget {
               ],
             ),
           ),
-        const Fluent2Gap(Fluent2Spacing.s),
+        const SizedBox.square(dimension: Fluent2Spacing.s),
         Text('1,204,385.60 · 09:41', style: t.body1.tabular),
       ],
     );
@@ -431,7 +434,7 @@ class _Corners extends StatelessWidget {
               ),
               child: const SizedBox(width: 56, height: 40),
             ),
-            const Fluent2Gap(Fluent2Spacing.xs),
+            const SizedBox.square(dimension: Fluent2Spacing.xs),
             Text(name, style: t.caption1.c(t.textSecondary)),
           ],
         ),
@@ -470,12 +473,12 @@ class _OwnCorners extends StatelessWidget {
             ),
           ),
           Fluent2Button(
-            'Next',
             appearance: Fluent2ButtonAppearance.primary,
             style: const Fluent2Style(
               corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.full)),
             ),
             onPressed: () {},
+            child: Text('Next'),
           ),
         ]),
         Text(
@@ -623,51 +626,6 @@ class _Metrics extends StatelessWidget {
           ('hit target floor', '${Fluent2Layout.hitTargetOf(context).round()}'),
           ('desktop from', '${Fluent2Layout.wide.round()}'),
         ])
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: Fluent2Spacing.xxs),
-            child: Row(
-              children: [
-                Expanded(child: Text(name, style: t.body1)),
-                Text(value, style: t.body1.c(t.textSecondary).tabular),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// Fluent2Format's shapes, measured against one fixed moment (a demo never
-/// reads the clock).
-class _Format extends StatelessWidget {
-  const _Format();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.fluent2Theme;
-    final now = DateTime(2026, 11, 3, 14, 30);
-    final rows = [
-      ('date', Fluent2Format.date(now, weekday: true)),
-      ('longDate', Fluent2Format.longDate(now)),
-      (
-        'timeRange',
-        Fluent2Format.timeRange(
-          DateTime(2026, 11, 3, 9),
-          DateTime(2026, 11, 3, 9, 30),
-        ),
-      ),
-      (
-        'ago',
-        Fluent2Format.ago(now.subtract(const Duration(hours: 2)), now: now),
-      ),
-      ('duration', Fluent2Format.duration(const Duration(minutes: 90))),
-      ('bytes', Fluent2Format.bytes(2516582)),
-      ('count', Fluent2Format.count(12400, compact: true)),
-      ('plural', Fluent2Format.plural(3, 'reply', 'replies')),
-    ];
-    return Column(
-      children: [
-        for (final (name, value) in rows)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: Fluent2Spacing.xxs),
             child: Row(

@@ -6,7 +6,6 @@
 // English and in Arabic (screens_matrix.dart).
 // ignore_for_file: avoid_relative_lib_imports
 import 'package:civic_ui/civic_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../example/lib/gallery_pages.dart';

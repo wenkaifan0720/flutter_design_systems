@@ -19,7 +19,7 @@ abstract final class BaselineButtonTokens {
       ExpressiveElevationLevel.level0;
 
   /// md.comp.button.container.height
-  static const Dp containerHeight = Dp(40.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(40.0);
 
   /// md.comp.button.container.shape.round
   static const ExpressiveShapeKey containerShapeRound =
@@ -85,10 +85,10 @@ abstract final class BaselineButtonTokens {
   static const ExpressiveColorRole iconColor = ExpressiveColorRole.onPrimary;
 
   /// md.comp.button.icon-label-space
-  static const Dp iconLabelSpace = Dp(8.0);
+  static const ExpressiveDp iconLabelSpace = ExpressiveDp(8.0);
 
   /// md.comp.button.icon.size
-  static const Dp iconSize = Dp(20.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(20.0);
 
   /// md.comp.button.label-text.color
   static const ExpressiveColorRole labelTextColor =
@@ -103,7 +103,7 @@ abstract final class BaselineButtonTokens {
       ExpressiveColorRole.onSurfaceVariant;
 
   /// md.comp.button.leading-space
-  static const Dp leadingSpace = Dp(24.0);
+  static const ExpressiveDp leadingSpace = ExpressiveDp(24.0);
 
   /// md.comp.button.pressed.container.elevation
   static const ExpressiveElevationLevel pressedContainerElevation =
@@ -164,7 +164,7 @@ abstract final class BaselineButtonTokens {
       ExpressiveColorRole.onPrimary;
 
   /// md.comp.button.trailing-space
-  static const Dp trailingSpace = Dp(24.0);
+  static const ExpressiveDp trailingSpace = ExpressiveDp(24.0);
 
   /// md.comp.button.unselected.container.color
   static const ExpressiveColorRole unselectedContainerColor =

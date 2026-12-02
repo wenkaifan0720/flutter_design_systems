@@ -1,13 +1,15 @@
-// ui_core_test 0.6.0's package checks: the README works as an adopter follows
+// ui_core_review's package checks: the README works as an adopter follows
 // it (its install line, its imports, every Dart block compiling), the example
 // resolves from pub.dev alone, the docs speak to the people who use the
 // package, and the status tones stay apart in the six palettes, by day and by
 // night.
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core_test/ui_core_test.dart';
+import 'package:ui_core_review/ui_core_review.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 void main() {
@@ -46,7 +48,7 @@ void main() {
 
   test('the status tones stay apart in every palette, day and night', () {
     const DesignToneCheck(look: 'Fluent 2').check([
-      for (final palette in Fluent2ThemeData.palettes)
+      for (final palette in testPalettes)
         for (final brightness in Brightness.values)
           DesignToneSet(
             palette: palette.label,
@@ -56,10 +58,7 @@ void main() {
             tones: {
               for (final tone in Fluent2Tone.values)
                 if (tone != Fluent2Tone.brand)
-                  tone.name: Fluent2ThemeData.preset(
-                    palette.id,
-                    brightness,
-                  ).tone(tone).ink,
+                  tone.name: testTheme(palette.id, brightness).tone(tone).ink,
             },
           ),
     ]).verify();

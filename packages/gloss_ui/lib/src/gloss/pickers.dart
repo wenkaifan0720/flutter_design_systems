@@ -4,6 +4,9 @@
 /// colour picker.
 library;
 
+import 'parts/part_style.dart';
+import 'parts/content.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -14,12 +17,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'fonts.dart';
-import 'internal/field_frame.dart';
-import 'internal/menu_parts.dart';
-import 'internal/corners.dart';
+import 'parts/field_frame.dart';
+import 'parts/menu_parts.dart';
+import 'parts/corners.dart';
 import 'overlays.dart' show showGlossSheet;
 import 'popovers.dart';
 import 'surface.dart';
+import 'parts/glyph.dart';
 import 'theme.dart';
 import 'words.dart';
 
@@ -107,6 +111,9 @@ class GlossTime {
 /// GlossCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), selectedDate: DateTime(2026, 11, 16), onDateChanged: (day) {})
 /// ```
 class GlossCalendar extends StatefulWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A calendar choosing one day.
   const GlossCalendar({
     super.key,
@@ -171,6 +178,11 @@ class GlossCalendar extends StatefulWidget {
   final bool autofocus;
 
   /// Its own style, over [GlossThemeData.calendarStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   final bool _range;
@@ -244,7 +256,13 @@ class _GlossCalendarState extends State<GlossCalendar> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([widget.style, GlossTheme.of(context).calendarStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
@@ -258,7 +276,7 @@ class _GlossCalendarState extends State<GlossCalendar> {
       MediaQuery.textScalerOf(context).scale(15) * 1.4 + 12,
     );
     const turnStyle = GlossStyle(
-      minimumSize: WidgetStatePropertyAll(Size(32, 32)),
+      fixedSize: WidgetStatePropertyAll(Size(32, 32)),
       iconSize: WidgetStatePropertyAll(18),
     );
     // A month is at most 420 wide (its days at 60), and it lays out where
@@ -297,7 +315,7 @@ class _GlossCalendarState extends State<GlossCalendar> {
                 onPressed: header.previous,
                 tooltip: words.previousMonthTooltip,
                 style: turnStyle,
-                icon: Icon(
+                icon: GlossRoleIcon(
                   rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
                 ),
               ),
@@ -306,7 +324,7 @@ class _GlossCalendarState extends State<GlossCalendar> {
                 onPressed: header.next,
                 tooltip: words.nextMonthTooltip,
                 style: turnStyle,
-                icon: Icon(
+                icon: GlossRoleIcon(
                   rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
                 ),
               ),
@@ -482,7 +500,10 @@ class _PickerField extends StatelessWidget {
     required this.open,
     required this.text,
     required this.hint,
+    this.hintWidget,
     required this.icon,
+    required this.style,
+    required this.partStyle,
     required this.enabled,
     required this.error,
     required this.semanticLabel,
@@ -492,7 +513,9 @@ class _PickerField extends StatelessWidget {
   final bool open;
   final String? text;
   final String? hint;
+  final Widget? hintWidget;
   final IconData icon;
+  final GlossStyle? style, partStyle;
   final bool enabled;
   final bool error;
   final String? semanticLabel;
@@ -511,38 +534,57 @@ class _PickerField extends StatelessWidget {
       builder: (context, states, _) {
         // Focused by the keys, the well lights jade from inside, as a
         // text field's does.
+        final layers = RawStyleOf(
+          [style, partStyle],
+          {...states, if (error) WidgetState.error},
+        );
         final keyed = states.contains(WidgetState.focused);
         var well = GlossFace.well(
           c,
           radius: glossCorner(theme, RawCorner.small),
         );
         well = well.copyWith(
+          shape: glossMould(layers, theme),
+          corners: glossCornersOf(
+            theme,
+            layers,
+            RawCorner.small,
+            Directionality.of(context),
+          ),
+          side: glossStateSide(layers, c.danger),
+          shadows: layers.shadows,
+          depth: layers.depth,
           lift: enabled ? -1 : -0.45,
           edge: error ? c.danger : (keyed ? c.focus : null),
           glow: keyed && !error ? glossFocusGlow(c) : null,
           focus: glossGlazeOf(c, {...states, if (open) WidgetState.focused}),
           travel: states.contains(WidgetState.pressed) ? 1 : 0,
         );
-        final bead = height - 14;
+        if (layers.fill != null) well = well.glazed(layers.fill!);
+        final bead = math.max(0.0, height - 14);
         // Its height is a floor: a date on two lines makes the well taller.
         return ConstrainedBox(
-          constraints: BoxConstraints(minHeight: height),
+          constraints: glossConstraints(layers, minimum: Size(0, height)),
           child: AnimatedGlossSurface(
             face: well,
             child: Row(
               children: [
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: GlossSpacing.regular,
-                      end: GlossSpacing.small,
-                      top: 6,
-                      bottom: 6,
-                    ),
+                    padding:
+                        layers.padding(Directionality.of(context)) ??
+                        const EdgeInsetsDirectional.only(
+                          start: GlossSpacing.regular,
+                          end: GlossSpacing.small,
+                          top: 6,
+                          bottom: 6,
+                        ),
                     child: RawCapCenter(
                       capHeightFactor: glossCapHeightFactor,
-                      child: Text(
-                        text ?? hint ?? '',
+                      child: glossContent(
+                        text != null
+                            ? Text(text!)
+                            : hintWidget ?? Text(hint ?? ''),
                         // A long date at a large text size takes a second
                         // line rather than losing its month.
                         maxLines:
@@ -575,7 +617,9 @@ class _PickerField extends StatelessWidget {
                               foreground: open ? c.jadeInk : c.inkSecondary,
                             )
                           : GlossFace.pearlOff(c),
-                      child: Center(child: Icon(icon, size: 18)),
+                      child: Center(
+                        child: GlossRoleIcon(icon, size: layers.iconSize ?? 18),
+                      ),
                     ),
                   ),
                 ),
@@ -589,12 +633,18 @@ class _PickerField extends StatelessWidget {
 }
 
 Widget _fieldColumn({
+  Widget? labelWidget,
+  Widget? helperWidget,
+  Widget? errorWidget,
   required String? label,
   required bool enabled,
   required Widget box,
   required String? helper,
   required String? error,
 }) => GlossFieldFrame(
+  label: labelWidget,
+  helper: helperWidget,
+  error: errorWidget,
   labelText: label,
   helperText: helper,
   errorText: error,
@@ -665,7 +715,7 @@ class _SheetDateFieldState extends State<_SheetDateField> {
     setState(() => _open = true);
     await showGlossSheet<void>(
       context: context,
-      title: RawWidgetsLocalizations.of(context).datePickerHelpText,
+      title: Text(RawWidgetsLocalizations.of(context).datePickerHelpText),
       builder: (context) => Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: _sheetMonthWidth),
@@ -699,16 +749,32 @@ class _SheetMonth extends InheritedWidget {
 /// GlossDatePicker(labelText: 'Cook on', value: DateTime(2026, 11, 18), firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (day) {})
 /// ```
 class GlossDatePicker extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.datePickerStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A date field at [value].
   const GlossDatePicker({
+    this.style,
     super.key,
     required this.value,
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
+    this.label,
     this.labelText,
+    this.hint,
     this.hintText,
+    this.helper,
     this.helperText,
+    this.error,
     this.errorText,
     this.currentDate,
   });
@@ -728,37 +794,66 @@ class GlossDatePicker extends StatelessWidget {
   /// The words above the well.
   final String? labelText;
 
+  /// Custom label content.
+  final Widget? label;
+
   /// What the empty well says.
   final String? hintText;
+
+  /// Custom hint content.
+  final Widget? hint;
 
   /// Help under the well.
   final String? helperText;
 
+  /// Custom helper content.
+  final Widget? helper;
+
   /// What is wrong, under the well.
   final String? errorText;
+
+  /// Custom error content.
+  final Widget? error;
 
   /// Today; null: the clock's.
   final DateTime? currentDate;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).datePickerStyle], const {}),
+    _buildPart,
+    decorate: false,
+    pad: false,
+    size: false,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final enabled = onChanged != null;
     Widget field(VoidCallback? onPressed, bool open) => _fieldColumn(
+      labelWidget: label,
+      helperWidget: helper,
+      errorWidget: error,
       label: labelText,
       enabled: enabled,
       helper: helperText,
       error: errorText,
       box: _PickerField(
+        style: style,
+        partStyle: GlossTheme.of(context).datePickerStyle,
         onPressed: onPressed,
         open: open,
         text: value == null ? null : GlossFormat.mediumDate(context, value!),
         hint: hintText,
+        hintWidget: hint,
         icon: LucideIcons.calendar,
         enabled: enabled,
-        error: errorText != null,
+        error: error != null || errorText != null,
         // Named by its field (ui_core's RawInputDecorator), or else by its
         // hint.
-        semanticLabel: labelText == null ? hintText : null,
+        semanticLabel: label == null && labelText == null
+            ? (hint == null ? hintText : glossLabelText(hint))
+            : null,
       ),
     );
     GlossCalendar calendar(VoidCallback close) => GlossCalendar(
@@ -791,8 +886,8 @@ class GlossDatePicker extends StatelessWidget {
         matchAnchorWidth: false,
         fit: RawPopoverFit.whole,
       ),
-      dampingRatio: GlossMotion.panelDamping,
-      stiffness: GlossMotion.panelStiffness,
+      dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
+      stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
       anchorBuilder: (context, anchor) => field(anchor.toggle, anchor.isOpen),
       overlayBuilder: (context, info) => glossPanelArrival(
         info,
@@ -817,16 +912,32 @@ class GlossDatePicker extends StatelessWidget {
 /// GlossDateRangePicker(labelText: 'Plan', value: null, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (range) {})
 /// ```
 class GlossDateRangePicker extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.dateRangePickerStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A date-range field at [value].
   const GlossDateRangePicker({
+    this.style,
     super.key,
     required this.value,
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
+    this.label,
     this.labelText,
+    this.hint,
     this.hintText,
+    this.helper,
     this.helperText,
+    this.error,
     this.errorText,
     this.currentDate,
   });
@@ -846,28 +957,54 @@ class GlossDateRangePicker extends StatelessWidget {
   /// The words above the well.
   final String? labelText;
 
+  /// Custom label content.
+  final Widget? label;
+
   /// What the empty well says.
   final String? hintText;
+
+  /// Custom hint content.
+  final Widget? hint;
 
   /// Help under the well.
   final String? helperText;
 
+  /// Custom helper content.
+  final Widget? helper;
+
   /// What is wrong, under the well.
   final String? errorText;
+
+  /// Custom error content.
+  final Widget? error;
 
   /// Today; null: the clock's.
   final DateTime? currentDate;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).dateRangePickerStyle], const {}),
+    _buildPart,
+    decorate: false,
+    pad: false,
+    size: false,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final enabled = onChanged != null;
     final wide = MediaQuery.sizeOf(context).width >= 760;
     Widget field(VoidCallback? onPressed, bool open) => _fieldColumn(
+      labelWidget: label,
+      helperWidget: helper,
+      errorWidget: error,
       label: labelText,
       enabled: enabled,
       helper: helperText,
       error: errorText,
       box: _PickerField(
+        style: style,
+        partStyle: GlossTheme.of(context).dateRangePickerStyle,
         onPressed: onPressed,
         open: open,
         text: value == null
@@ -875,12 +1012,15 @@ class GlossDateRangePicker extends StatelessWidget {
             : '${GlossFormat.mediumDate(context, value!.start)} – '
                   '${GlossFormat.mediumDate(context, value!.end)}',
         hint: hintText,
+        hintWidget: hint,
         icon: LucideIcons.calendarRange,
         enabled: enabled,
-        error: errorText != null,
+        error: error != null || errorText != null,
         // Named by its field (ui_core's RawInputDecorator), or else by its
         // hint.
-        semanticLabel: labelText == null ? hintText : null,
+        semanticLabel: label == null && labelText == null
+            ? (hint == null ? hintText : glossLabelText(hint))
+            : null,
       ),
     );
     GlossCalendar calendar(VoidCallback close) => GlossCalendar.range(
@@ -914,8 +1054,8 @@ class GlossDateRangePicker extends StatelessWidget {
         matchAnchorWidth: false,
         fit: RawPopoverFit.whole,
       ),
-      dampingRatio: GlossMotion.panelDamping,
-      stiffness: GlossMotion.panelStiffness,
+      dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
+      stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
       anchorBuilder: (context, anchor) => field(anchor.toggle, anchor.isOpen),
       overlayBuilder: (context, info) => glossPanelArrival(
         info,
@@ -1083,8 +1223,20 @@ Widget _drumWell(GlossThemeData theme, Widget child) => GlossSurface(
 /// GlossWheelPicker<int>(items: const [1, 2, 3, 4, 5, 6], value: 4, labelOf: (n) => '$n', onChanged: (n) {}, semanticLabel: 'Servings')
 /// ```
 class GlossWheelPicker<T> extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.wheelPickerStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A wheel of [items] at [value].
   const GlossWheelPicker({
+    this.style,
     super.key,
     required this.items,
     required this.value,
@@ -1117,7 +1269,13 @@ class GlossWheelPicker<T> extends StatelessWidget {
   final double width;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).wheelPickerStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final at = math.max(0, items.indexOf(value));
     return _drumWell(
       GlossTheme.of(context),
@@ -1158,8 +1316,20 @@ class GlossWheelPicker<T> extends StatelessWidget {
 /// GlossTimePicker(value: const GlossTime(hour: 18, minute: 30), onChanged: (time) {})
 /// ```
 class GlossTimePicker extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.timePickerStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A time picker at [value].
   const GlossTimePicker({
+    this.style,
     super.key,
     required this.value,
     required this.onChanged,
@@ -1180,7 +1350,13 @@ class GlossTimePicker extends StatelessWidget {
   final String? semanticLabel;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).timePickerStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final h24 = MediaQuery.maybeAlwaysUse24HourFormatOf(context) ?? false;
@@ -1311,8 +1487,20 @@ class GlossTimePicker extends StatelessWidget {
 /// GlossColorPicker(value: const Color(0xFF1FA77A), onChanged: (color) {})
 /// ```
 class GlossColorPicker extends StatefulWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.colorPickerStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A colour picker at [value].
   const GlossColorPicker({
+    this.style,
     super.key,
     required this.value,
     required this.onChanged,
@@ -1389,7 +1577,16 @@ class _GlossColorPickerState extends State<GlossColorPicker> {
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([
+      widget.style,
+      GlossTheme.of(context).colorPickerStyle,
+    ], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     return RawColorPicker(

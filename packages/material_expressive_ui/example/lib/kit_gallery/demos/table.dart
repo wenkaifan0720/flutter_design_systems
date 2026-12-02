@@ -2,7 +2,6 @@
 /// same records stacked as list items under the medium window class.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';
@@ -49,9 +48,9 @@ Widget _watering(RawWindowSizeClass stackBelow) => ExpressiveTable(
 );
 
 const List<ExpressiveTableColumn> _columns = <ExpressiveTableColumn>[
-  ExpressiveTableColumn('Plant', flex: 2),
-  ExpressiveTableColumn('Light'),
-  ExpressiveTableColumn('Water', numeric: true),
+  ExpressiveTableColumn(Text('Plant'), flex: 2),
+  ExpressiveTableColumn(Text('Light')),
+  ExpressiveTableColumn(Text('Water'), numeric: true),
 ];
 
 List<ExpressiveTableRow> _rows() => <ExpressiveTableRow>[

@@ -14,39 +14,39 @@ import 'token_types.g.dart';
 abstract final class AlertDialogBehavior {
   /// A dialog action's (TextButton's) content padding at its start and end.
   /// (`Button.kt` line 1015.)
-  static const Dp actionHorizontalPadding = Dp(12.0);
+  static const ExpressiveDp actionHorizontalPadding = ExpressiveDp(12.0);
 
   /// A dialog action's (a small button's) least width. (`Button.kt` line 1053.)
-  static const Dp actionMinWidth = Dp(58.0);
+  static const ExpressiveDp actionMinWidth = ExpressiveDp(58.0);
 
   /// The gap between a dialog's actions when they stack, less what each
   /// action's minimum touch target already adds around its 40dp container.
   /// (`AlertDialog.kt` line 417.)
-  static const Dp actionRunSpacing = Dp(8.0);
+  static const ExpressiveDp actionRunSpacing = ExpressiveDp(8.0);
 
   /// The gap between a dialog's actions side by side. (`AlertDialog.kt` line
   /// 415.)
-  static const Dp actionSpacing = Dp(8.0);
+  static const ExpressiveDp actionSpacing = ExpressiveDp(8.0);
 
   /// The gap below a dialog's icon. (`AlertDialog.kt` line 419.)
-  static const Dp iconPaddingBottom = Dp(16.0);
+  static const ExpressiveDp iconPaddingBottom = ExpressiveDp(16.0);
 
   /// A dialog's greatest width. (`AlertDialog.kt` line 412.)
-  static const Dp maxWidth = Dp(560.0);
+  static const ExpressiveDp maxWidth = ExpressiveDp(560.0);
 
   /// A dialog's least width. (`AlertDialog.kt` line 410.)
-  static const Dp minWidth = Dp(280.0);
+  static const ExpressiveDp minWidth = ExpressiveDp(280.0);
 
   /// The padding inside a dialog's container, on every side (touch sizing).
   /// (`AlertDialog.kt` line 230.)
-  static const Dp padding = Dp(24.0);
+  static const ExpressiveDp padding = ExpressiveDp(24.0);
 
   /// The gap below a dialog's supporting text, above its actions (touch
   /// sizing). (`AlertDialog.kt` line 233.)
-  static const Dp textPaddingBottom = Dp(24.0);
+  static const ExpressiveDp textPaddingBottom = ExpressiveDp(24.0);
 
   /// The gap below a dialog's title. (`AlertDialog.kt` line 420.)
-  static const Dp titlePaddingBottom = Dp(16.0);
+  static const ExpressiveDp titlePaddingBottom = ExpressiveDp(16.0);
 }
 
 /// What Compose's `AppBar` sets in code (behavior.yaml, verified at the pin).
@@ -81,22 +81,22 @@ abstract final class AppBarBehavior {
   /// The padding a top app bar puts before its navigation icon, after its
   /// actions and either side of its title (TopAppBarHorizontalPadding).
   /// (`AppBar.kt` line 3553.)
-  static const Dp horizontalPadding = Dp(4.0);
+  static const ExpressiveDp horizontalPadding = ExpressiveDp(4.0);
 
   /// A large flexible bar's expanded title: the distance from its last baseline
   /// to the bottom of the bar (LargeTitleBottomPadding). (`AppBar.kt` line
   /// 3551.)
-  static const Dp largeTitleBottomPadding = Dp(28.0);
+  static const ExpressiveDp largeTitleBottomPadding = ExpressiveDp(28.0);
 
   /// A medium flexible bar's expanded title: the distance from its last
   /// baseline to the bottom of the bar (MediumTitleBottomPadding). (`AppBar.kt`
   /// line 3549.)
-  static const Dp mediumTitleBottomPadding = Dp(24.0);
+  static const ExpressiveDp mediumTitleBottomPadding = ExpressiveDp(24.0);
 
   /// Where a title starts with no navigation icon: TopAppBarTitleInset is this
   /// less the horizontal padding the title box carries, the least start space
   /// the layout reserves before the title. (`AppBar.kt` line 3557.)
-  static const Dp titleStart = Dp(16.0);
+  static const ExpressiveDp titleStart = ExpressiveDp(16.0);
 
   /// The spring a top app bar snaps fully collapsed or expanded with after a
   /// fling or drag. (`AppBar.kt` line 1530.)
@@ -108,19 +108,19 @@ abstract final class AppBarBehavior {
 abstract final class BadgeBehavior {
   /// How far a count badge's start edge stands in from its anchor's end edge
   /// (BadgedBox). (`Badge.kt` line 209.)
-  static const Dp contentHorizontalOffset = Dp(12.0);
+  static const ExpressiveDp contentHorizontalOffset = ExpressiveDp(12.0);
 
   /// A count badge's horizontal padding around its label. (`Badge.kt` line
   /// 202.)
-  static const Dp contentHorizontalPadding = Dp(4.0);
+  static const ExpressiveDp contentHorizontalPadding = ExpressiveDp(4.0);
 
   /// How far a count badge's bottom edge stands below its anchor's top edge
   /// (BadgedBox). (`Badge.kt` line 211.)
-  static const Dp contentVerticalOffset = Dp(14.0);
+  static const ExpressiveDp contentVerticalOffset = ExpressiveDp(14.0);
 
   /// How far a dot badge stands in from its anchor's end edge and below its top
   /// edge (BadgedBox's BadgeOffset). (`Badge.kt` line 218.)
-  static const Dp dotOffset = Dp(6.0);
+  static const ExpressiveDp dotOffset = ExpressiveDp(6.0);
 }
 
 /// What Compose's `BottomSheet` sets in code (behavior.yaml, verified at the
@@ -134,55 +134,59 @@ abstract final class BottomSheetBehavior {
   /// How much narrower a sheet grows at a predictive back gesture's full
   /// progress (the sheet's scaleX is 1 − 48dp · progress / width).
   /// (`BottomSheet.kt` line 502.)
-  static const Dp predictiveBackMaxScaleXDistance = Dp(48.0);
+  static const ExpressiveDp predictiveBackMaxScaleXDistance = ExpressiveDp(
+    48.0,
+  );
 
   /// How much shorter a sheet grows at a predictive back gesture's full
   /// progress (the sheet's scaleY is 1 − 24dp · progress / height).
   /// (`BottomSheet.kt` line 504.)
-  static const Dp predictiveBackMaxScaleYDistance = Dp(24.0);
+  static const ExpressiveDp predictiveBackMaxScaleYDistance = ExpressiveDp(
+    24.0,
+  );
 }
 
 /// What Compose's `Button` sets in code (behavior.yaml, verified at the pin).
 abstract final class ButtonBehavior {
   /// The extra-large (136dp) button's top and bottom content padding; no token
   /// states it. (`Button.kt` line 1011.)
-  static const Dp extraLargeVerticalPadding = Dp(48.0);
+  static const ExpressiveDp extraLargeVerticalPadding = ExpressiveDp(48.0);
 
   /// The extra-small button's bottom padding; no token states it. (`Button.kt`
   /// line 965.)
-  static const Dp extraSmallContentPaddingBottom = Dp(6.0);
+  static const ExpressiveDp extraSmallContentPaddingBottom = ExpressiveDp(6.0);
 
   /// The extra-small button's trailing padding (as
   /// extraSmallContentPaddingStart). (`Button.kt` line 963.)
-  static const Dp extraSmallContentPaddingEnd = Dp(12.0);
+  static const ExpressiveDp extraSmallContentPaddingEnd = ExpressiveDp(12.0);
 
   /// The extra-small button's leading padding. Compose hard-codes 12dp beside a
   /// TODO until ButtonXSmallTokens.LeadingSpace (16) is corrected; the DB
   /// already says 12 (overrides.yaml xsmall-button-padding). (`Button.kt` line
   /// 963.)
-  static const Dp extraSmallContentPaddingStart = Dp(12.0);
+  static const ExpressiveDp extraSmallContentPaddingStart = ExpressiveDp(12.0);
 
   /// The extra-small button's top padding; no token states it. (`Button.kt`
   /// line 965.)
-  static const Dp extraSmallContentPaddingTop = Dp(6.0);
+  static const ExpressiveDp extraSmallContentPaddingTop = ExpressiveDp(6.0);
 
   /// The gap between an extra-small button's icon and label. Compose hard-codes
   /// 4dp beside a TODO until ButtonXSmallTokens.IconLabelSpace (8) is
   /// corrected; the DB already says 4. (`Button.kt` line 1108.)
-  static const Dp extraSmallIconSpacing = Dp(4.0);
+  static const ExpressiveDp extraSmallIconSpacing = ExpressiveDp(4.0);
 
   /// The large (96dp) button's top and bottom content padding; no token states
   /// it. (`Button.kt` line 1663.)
-  static const Dp largeVerticalPadding = Dp(32.0);
+  static const ExpressiveDp largeVerticalPadding = ExpressiveDp(32.0);
 
   /// The medium (56dp) button's top and bottom content padding; no token states
   /// it. (`Button.kt` line 1660.)
-  static const Dp mediumVerticalPadding = Dp(16.0);
+  static const ExpressiveDp mediumVerticalPadding = ExpressiveDp(16.0);
 
   /// A common button's smallest width (ButtonDefaults.MinWidth, the Row's
   /// defaultMinSize in Button); toggle buttons set none. (`Button.kt` line
   /// 1053.)
-  static const Dp minWidth = Dp(58.0);
+  static const ExpressiveDp minWidth = ExpressiveDp(58.0);
 
   /// The spring a button's shape morphs with on press; an effects spring on
   /// purpose, so the press never bounces. (`Button.kt` line 253.)
@@ -192,7 +196,7 @@ abstract final class ButtonBehavior {
   /// The small (40dp) button's top and bottom content padding on a touch screen
   /// (contentPaddingFor below the medium height); no token states it.
   /// (`Button.kt` line 1653.)
-  static const Dp smallVerticalPadding = Dp(10.0);
+  static const ExpressiveDp smallVerticalPadding = ExpressiveDp(10.0);
 
   /// A text button's label and icon colour. Compose passes Primary beside a
   /// TODO until TextButtonTokens' colours (OnSurfaceVariant) are corrected; the
@@ -203,7 +207,7 @@ abstract final class ButtonBehavior {
 
   /// The default (baseline) button's top and bottom content padding; no token
   /// states it. (`Button.kt` line 915.)
-  static const Dp verticalPadding = Dp(8.0);
+  static const ExpressiveDp verticalPadding = ExpressiveDp(8.0);
 }
 
 /// What Compose's `ButtonGroup` sets in code (behavior.yaml, verified at the
@@ -212,7 +216,8 @@ abstract final class ButtonGroupBehavior {
   /// How far a neighbour may be compressed by default: ButtonGroup.kt takes
   /// ButtonDefaults.ContentPadding's end padding, which Button.kt sets to
   /// ButtonTrailingSpace = this token (24dp). (`Button.kt` line 911.)
-  static const Dp compressionLimit = BaselineButtonTokens.trailingSpace;
+  static const ExpressiveDp compressionLimit =
+      BaselineButtonTokens.trailingSpace;
 
   /// How much a pressed button in a group widens, as a share of its width; its
   /// neighbours give way. (`ButtonGroup.kt` line 186.)
@@ -240,11 +245,11 @@ abstract final class CarouselBehavior {
   /// The size of the anchor keylines just outside either edge, where an item
   /// leaving or entering the carousel is masked to
   /// (CarouselDefaults.AnchorSize). (`Carousel.kt` line 800.)
-  static const Dp anchorSize = Dp(10.0);
+  static const ExpressiveDp anchorSize = ExpressiveDp(10.0);
 
   /// The largest a small (peeking) item of a multi-browse or hero carousel may
   /// be (CarouselDefaults.MaxSmallItemSize). (`Carousel.kt` line 798.)
-  static const Dp maxSmallItemSize = Dp(56.0);
+  static const ExpressiveDp maxSmallItemSize = ExpressiveDp(56.0);
 
   /// An uncontained carousel's cut-off item may grow to this fraction of the
   /// large item before it is sized by the fifth cut-off instead
@@ -253,7 +258,7 @@ abstract final class CarouselBehavior {
 
   /// The smallest a small (peeking) item of a multi-browse or hero carousel may
   /// be (CarouselDefaults.MinSmallItemSize). (`Carousel.kt` line 795.)
-  static const Dp minSmallItemSize = Dp(40.0);
+  static const ExpressiveDp minSmallItemSize = ExpressiveDp(40.0);
 }
 
 /// What Compose's `Checkbox` sets in code (behavior.yaml, verified at the pin).
@@ -270,12 +275,12 @@ abstract final class CheckboxBehavior {
 
   /// The padding around the box, inside the touch target
   /// (CheckboxDefaultPadding). (`Checkbox.kt` line 1065.)
-  static const Dp boxPadding = Dp(2.0);
+  static const ExpressiveDp boxPadding = ExpressiveDp(2.0);
 
   /// The checkbox's drawn box (CheckboxSize) while the styling-fix flag is off,
   /// the jar's default; CheckboxTokens.ContainerSize (18) applies only with it.
   /// (`Checkbox.kt` line 1067.)
-  static const Dp boxSize = Dp(20.0);
+  static const ExpressiveDp boxSize = ExpressiveDp(20.0);
 
   /// Where the indeterminate dash gathers the check's points: the box's centre
   /// line, as a fraction (the crossCenterGravitation lerp target).
@@ -311,11 +316,11 @@ abstract final class CheckboxBehavior {
   static const double checkRightY = 0.3;
 
   /// The box's corner radius (RadiusSize). (`Checkbox.kt` line 1069.)
-  static const Dp cornerRadius = Dp(2.0);
+  static const ExpressiveDp cornerRadius = ExpressiveDp(2.0);
 
   /// The outline and check-mark stroke (CheckboxDefaults.StrokeWidth).
   /// (`Checkbox.kt` line 482.)
-  static const Dp strokeWidth = Dp(2.0);
+  static const ExpressiveDp strokeWidth = ExpressiveDp(2.0);
 }
 
 /// What Compose's `Chip` sets in code (behavior.yaml, verified at the pin).
@@ -323,19 +328,19 @@ abstract final class ChipBehavior {
   /// The tighter gap beside a filter or input chip's icon
   /// (CompactHorizontalSpacing, ChipArrangement's leading or trailing side).
   /// (`Chip.kt` line 2232.)
-  static const Dp compactHorizontalSpacing = Dp(4.0);
+  static const ExpressiveDp compactHorizontalSpacing = ExpressiveDp(4.0);
 
   /// The assist, filter and suggestion chips' horizontal content padding.
   /// (`Chip.kt` line 1956.)
-  static const Dp contentPadding = Dp(8.0);
+  static const ExpressiveDp contentPadding = ExpressiveDp(8.0);
 
   /// The gap between a chip's icon, label and trailing icon
   /// (HorizontalElementsPadding; each chip default's HorizontalSpacing).
   /// (`Chip.kt` line 4298.)
-  static const Dp horizontalSpacing = Dp(8.0);
+  static const ExpressiveDp horizontalSpacing = ExpressiveDp(8.0);
 
   /// A selectable chip's widest content (maxChipWidth). (`Chip.kt` line 4307.)
-  static const Dp maxWidth = Dp(1000.0);
+  static const ExpressiveDp maxWidth = ExpressiveDp(1000.0);
 
   /// The spring a chip's shape morphs with on press and selection. (`Chip.kt`
   /// line 3306.)
@@ -349,19 +354,19 @@ abstract final class DateInputBehavior {
   /// The padding under the field while it shows no error; an error's supporting
   /// line takes its place, so the input keeps one height
   /// (InputTextNonErroneousBottomPadding). (`DateInput.kt` line 451.)
-  static const Dp fieldPaddingBottom = Dp(16.0);
+  static const ExpressiveDp fieldPaddingBottom = ExpressiveDp(16.0);
 
   /// The padding either side of the date input's text field
   /// (InputTextFieldPadding). (`DateInput.kt` line 446.)
-  static const Dp fieldPaddingHorizontal = Dp(24.0);
+  static const ExpressiveDp fieldPaddingHorizontal = ExpressiveDp(24.0);
 
   /// The padding above the date input's text field (InputTextFieldPadding).
   /// (`DateInput.kt` line 446.)
-  static const Dp fieldPaddingTop = Dp(10.0);
+  static const ExpressiveDp fieldPaddingTop = ExpressiveDp(10.0);
 
   /// The gap between the range input's start and end fields (DateRangeInput's
   /// TextFieldSpacing). (`DateRangeInput.kt` line 130.)
-  static const Dp rangeFieldSpacing = Dp(8.0);
+  static const ExpressiveDp rangeFieldSpacing = ExpressiveDp(8.0);
 }
 
 /// What Compose's `DatePicker` sets in code (behavior.yaml, verified at the
@@ -370,7 +375,7 @@ abstract final class DatePickerBehavior {
   /// A calendar cell's side and a week row's height
   /// (RecommendedSizeForAccessibility): the 40dp day sits centred in it, and
   /// the weekday letters share it. (`DatePicker.kt` line 2618.)
-  static const Dp cellSize = Dp(48.0);
+  static const ExpressiveDp cellSize = ExpressiveDp(48.0);
 
   /// A disabled day's and year's colours: the enabled ones at this alpha
   /// (DatePickerColors' and TimePicker's defaults apply ColorScheme.kt's
@@ -383,11 +388,11 @@ abstract final class DatePickerBehavior {
 
   /// The padding under the header's headline (DatePickerHeadlinePadding).
   /// (`DatePicker.kt` line 2626.)
-  static const Dp headlinePaddingBottom = Dp(12.0);
+  static const ExpressiveDp headlinePaddingBottom = ExpressiveDp(12.0);
 
   /// The padding either side of the month navigation, the weekdays and the
   /// calendar (DatePickerHorizontalPadding). (`DatePicker.kt` line 2622.)
-  static const Dp horizontalPadding = Dp(12.0);
+  static const ExpressiveDp horizontalPadding = ExpressiveDp(12.0);
 
   /// The default year range's last year (DatePickerDefaults.YearRange).
   /// (`DatePicker.kt` line 787.)
@@ -401,31 +406,31 @@ abstract final class DatePickerBehavior {
   /// when the picker switches between calendar and input
   /// (SwitchableDateEntryContent's parallaxTarget). (`DatePicker.kt` line
   /// 1487.)
-  static const Dp modeParallax = Dp(48.0);
+  static const ExpressiveDp modeParallax = ExpressiveDp(48.0);
 
   /// The padding under the header's mode toggle (DatePickerModeTogglePadding).
   /// (`DatePicker.kt` line 2623.)
-  static const Dp modeTogglePaddingBottom = Dp(12.0);
+  static const ExpressiveDp modeTogglePaddingBottom = ExpressiveDp(12.0);
 
   /// The padding after the header's mode toggle (DatePickerModeTogglePadding).
   /// (`DatePicker.kt` line 2623.)
-  static const Dp modeTogglePaddingEnd = Dp(12.0);
+  static const ExpressiveDp modeTogglePaddingEnd = ExpressiveDp(12.0);
 
   /// The height of the row with the year menu button and the month arrows
   /// (MonthYearHeight). (`DatePicker.kt` line 2620.)
-  static const Dp monthYearHeight = Dp(56.0);
+  static const ExpressiveDp monthYearHeight = ExpressiveDp(56.0);
 
   /// The padding after the header's title and headline. (`DatePicker.kt` line
   /// 2625.)
-  static const Dp titlePaddingEnd = Dp(12.0);
+  static const ExpressiveDp titlePaddingEnd = ExpressiveDp(12.0);
 
   /// The padding before the header's title and headline
   /// (DatePickerTitlePadding, DatePickerHeadlinePadding). (`DatePicker.kt` line
   /// 2625.)
-  static const Dp titlePaddingStart = Dp(24.0);
+  static const ExpressiveDp titlePaddingStart = ExpressiveDp(24.0);
 
   /// The padding above the header's title. (`DatePicker.kt` line 2625.)
-  static const Dp titlePaddingTop = Dp(16.0);
+  static const ExpressiveDp titlePaddingTop = ExpressiveDp(16.0);
 
   /// The alpha the year grid fades in from as it expands over the calendar
   /// (YearPicker's AnimatedVisibility, fadeIn(initialAlpha = 0.6f)).
@@ -437,7 +442,7 @@ abstract final class DatePickerBehavior {
 
   /// The gap between the year grid's rows (YearsVerticalPadding).
   /// (`DatePicker.kt` line 2629.)
-  static const Dp yearsVerticalSpacing = Dp(16.0);
+  static const ExpressiveDp yearsVerticalSpacing = ExpressiveDp(16.0);
 }
 
 /// What Compose's `DateRangePicker` sets in code (behavior.yaml, verified at
@@ -445,25 +450,25 @@ abstract final class DatePickerBehavior {
 abstract final class DateRangePickerBehavior {
   /// Subtracted from the range header's token height: Compose draws no Save and
   /// close row above it (HeaderHeightOffset). (`DateRangePicker.kt` line 1153.)
-  static const Dp headerHeightOffset = Dp(60.0);
+  static const ExpressiveDp headerHeightOffset = ExpressiveDp(60.0);
 
   /// The gap either side of the dash between the headline's start and end
   /// dates. (`DateRangePicker.kt` line 521.)
-  static const Dp headlineSpacing = Dp(4.0);
+  static const ExpressiveDp headlineSpacing = ExpressiveDp(4.0);
 
   /// The padding under each month's subhead. (`DateRangePicker.kt` line 966.)
-  static const Dp monthSubheadPaddingBottom = Dp(8.0);
+  static const ExpressiveDp monthSubheadPaddingBottom = ExpressiveDp(8.0);
 
   /// The padding before each month's subhead in the range list
   /// (CalendarMonthSubheadPadding). (`DateRangePicker.kt` line 966.)
-  static const Dp monthSubheadPaddingStart = Dp(24.0);
+  static const ExpressiveDp monthSubheadPaddingStart = ExpressiveDp(24.0);
 
   /// The padding above each month's subhead. (`DateRangePicker.kt` line 966.)
-  static const Dp monthSubheadPaddingTop = Dp(20.0);
+  static const ExpressiveDp monthSubheadPaddingTop = ExpressiveDp(20.0);
 
   /// The padding before the range picker's title and headline
   /// (DateRangePickerTitlePadding). (`DateRangePicker.kt` line 1145.)
-  static const Dp titlePaddingStart = Dp(64.0);
+  static const ExpressiveDp titlePaddingStart = ExpressiveDp(64.0);
 }
 
 /// What Compose's `DockedToolbar` sets in code (behavior.yaml, verified at the
@@ -510,22 +515,22 @@ abstract final class FloatingActionButtonBehavior {
 
   /// The extended FAB's leading padding before its icon; no token states it.
   /// (`FloatingActionButton.kt` line 1459.)
-  static const Dp extendedFabStartIconPadding = Dp(16.0);
+  static const ExpressiveDp extendedFabStartIconPadding = ExpressiveDp(16.0);
 
   /// The large extended FAB's icon-to-label gap. Compose uses 16dp and marks
   /// ExtendedFabLargeTokens.IconLabelSpace (20) incorrect; the DB says 16.
   /// (`FloatingActionButton.kt` line 1455.)
-  static const Dp largeExtendedFabIconPadding = Dp(16.0);
+  static const ExpressiveDp largeExtendedFabIconPadding = ExpressiveDp(16.0);
 
   /// The large FAB's icon. Compose uses 36dp and marks FabLargeTokens.IconSize
   /// (32) incorrect; the DB says 36 (overrides.yaml fab-large-icon-size).
   /// (`FloatingActionButton.kt` line 996.)
-  static const Dp largeIconSize = Dp(36.0);
+  static const ExpressiveDp largeIconSize = ExpressiveDp(36.0);
 
   /// The medium extended FAB's icon-to-label gap. Compose uses 12dp and marks
   /// ExtendedFabMediumTokens.IconLabelSpace (16) incorrect; the DB says 12.
   /// (`FloatingActionButton.kt` line 1442.)
-  static const Dp mediumExtendedFabIconPadding = Dp(12.0);
+  static const ExpressiveDp mediumExtendedFabIconPadding = ExpressiveDp(12.0);
 
   /// The medium extended FAB's shape, set in code (as mediumShape).
   /// (`FloatingActionButton.kt` line 1024.)
@@ -544,7 +549,7 @@ abstract final class FloatingActionButtonBehavior {
 abstract final class FloatingActionButtonMenuBehavior {
   /// The FAB menu's padding below its toggle button.
   /// (`FloatingActionButtonMenu.kt` line 738.)
-  static const Dp buttonPaddingBottom = Dp(16.0);
+  static const ExpressiveDp buttonPaddingBottom = ExpressiveDp(16.0);
 
   /// The spring a FAB menu item fades with. (`FloatingActionButtonMenu.kt` line
   /// 341.)
@@ -558,7 +563,7 @@ abstract final class FloatingActionButtonMenuBehavior {
 
   /// The FAB menu's padding either side of its items and button.
   /// (`FloatingActionButtonMenu.kt` line 734.)
-  static const Dp paddingHorizontal = Dp(16.0);
+  static const ExpressiveDp paddingHorizontal = ExpressiveDp(16.0);
 
   /// The spring the FAB menu's items stagger in with.
   /// (`FloatingActionButtonMenu.kt` line 206.)
@@ -567,20 +572,22 @@ abstract final class FloatingActionButtonMenuBehavior {
 
   /// The closed toggle FAB's corner (baseline size); it morphs to a circle as
   /// it opens. (`FloatingActionButtonMenu.kt` line 712.)
-  static const Dp toggleInitialCornerRadius = Dp(16.0);
+  static const ExpressiveDp toggleInitialCornerRadius = ExpressiveDp(16.0);
 
   /// The closed large toggle FAB's corner. (`FloatingActionButtonMenu.kt` line
   /// 724.)
-  static const Dp toggleLargeInitialCornerRadius = Dp(28.0);
+  static const ExpressiveDp toggleLargeInitialCornerRadius = ExpressiveDp(28.0);
 
   /// The closed large toggle FAB's icon. Compose uses 36dp and marks
   /// FabLargeTokens.IconSize (32) incorrect. (`FloatingActionButtonMenu.kt`
   /// line 725.)
-  static const Dp toggleLargeInitialIconSize = Dp(36.0);
+  static const ExpressiveDp toggleLargeInitialIconSize = ExpressiveDp(36.0);
 
   /// The closed medium toggle FAB's corner. (`FloatingActionButtonMenu.kt` line
   /// 718.)
-  static const Dp toggleMediumInitialCornerRadius = Dp(20.0);
+  static const ExpressiveDp toggleMediumInitialCornerRadius = ExpressiveDp(
+    20.0,
+  );
 
   /// The spring the menu's toggle FAB morphs with between closed and open.
   /// (`FloatingActionButtonMenu.kt` line 456.)
@@ -602,7 +609,7 @@ abstract final class FloatingToolbarBehavior {
   /// (FloatingToolbarDefaults.ScrollDistanceThreshold, the default of both
   /// thresholds of floatingToolbarVerticalNestedScroll). (`FloatingToolbar.kt`
   /// line 1140.)
-  static const Dp scrollDistanceThreshold = Dp(40.0);
+  static const ExpressiveDp scrollDistanceThreshold = ExpressiveDp(40.0);
 
   /// The spring an exit-always floating toolbar snaps on to fully shown or
   /// fully hidden after a scroll or drag stops part way
@@ -614,7 +621,7 @@ abstract final class FloatingToolbarBehavior {
   /// The gap between a floating toolbar and the FAB beside it
   /// (FloatingToolbarDefaults.ToolbarToFabGap). (`FloatingToolbar.kt` line
   /// 1152.)
-  static const Dp toolbarToFabGap = Dp(8.0);
+  static const ExpressiveDp toolbarToFabGap = ExpressiveDp(8.0);
 }
 
 /// What Compose's `Host` sets in code (behavior.yaml, verified at the pin).
@@ -623,7 +630,9 @@ abstract final class HostBehavior {
   /// that draws smaller (Modifier.minimumInteractiveComponentSize,
   /// LocalMinimumInteractiveComponentSize's default).
   /// (`InteractiveComponentSize.kt` line 268.)
-  static const Dp minimumInteractiveComponentSize = Dp(48.0);
+  static const ExpressiveDp minimumInteractiveComponentSize = ExpressiveDp(
+    48.0,
+  );
 
   /// Selected text's background is the primary role at this opacity; its
   /// handles and cursor are primary (MaterialTheme's
@@ -656,12 +665,12 @@ abstract final class InputChipBehavior {
   /// An input chip's start padding beside an avatar or a bare label, and its
   /// end padding without a trailing icon (InputChipDefaults.contentPadding).
   /// (`Chip.kt` line 2677.)
-  static const Dp compactPadding = Dp(4.0);
+  static const ExpressiveDp compactPadding = ExpressiveDp(4.0);
 
   /// An input chip's start padding beside a leading icon, and its end padding
   /// beside a trailing icon (InputChipDefaults.contentPadding). (`Chip.kt` line
   /// 2678.)
-  static const Dp iconPadding = Dp(8.0);
+  static const ExpressiveDp iconPadding = ExpressiveDp(8.0);
 }
 
 /// What Compose's `ListItem` sets in code (behavior.yaml, verified at the pin).
@@ -703,7 +712,7 @@ abstract final class LoadingIndicatorBehavior {
 
   /// One full turn of the indicator's linear global rotation.
   /// (`LoadingIndicator.kt` line 684.)
-  static const Ms globalRotation = Ms(4666);
+  static const ExpressiveMs globalRotation = ExpressiveMs(4666);
 
   /// The shapes an indeterminate loading indicator morphs through, in order.
   /// (`LoadingIndicator.kt` line 546.)
@@ -724,7 +733,7 @@ abstract final class LoadingIndicatorBehavior {
   /// An indeterminate loading indicator starts a morph to its next shape every
   /// 650ms (each morph a spring that settles within it). (`LoadingIndicator.kt`
   /// line 685.)
-  static const Ms morphInterval = Ms(650);
+  static const ExpressiveMs morphInterval = ExpressiveMs(650);
 
   /// Each finished morph advances the shape's resting angle by a quarter turn
   /// (QuarterRotation = FullRotation / 4); the drawn angle is progress × 90 +
@@ -757,20 +766,20 @@ abstract final class MenuBehavior {
   static const double closedScale = 0.8;
 
   /// A divider's inset from its group's sides. (`MenuDefaults.kt` line 180.)
-  static const Dp dividerHorizontalPadding = Dp(12.0);
+  static const ExpressiveDp dividerHorizontalPadding = ExpressiveDp(12.0);
 
   /// The gap above and below a divider between a group's items.
   /// (`MenuDefaults.kt` line 180.)
-  static const Dp dividerVerticalPadding = Dp(2.0);
+  static const ExpressiveDp dividerVerticalPadding = ExpressiveDp(2.0);
 
   /// A group label's least height. (`Menu.kt` line 2394.)
-  static const Dp groupLabelMinHeight = Dp(32.0);
+  static const ExpressiveDp groupLabelMinHeight = ExpressiveDp(32.0);
 
   /// A group label's padding at its end. (`MenuDefaults.kt` line 187.)
-  static const Dp groupLabelPaddingEnd = Dp(4.0);
+  static const ExpressiveDp groupLabelPaddingEnd = ExpressiveDp(4.0);
 
   /// A group label's padding at its start. (`MenuDefaults.kt` line 187.)
-  static const Dp groupLabelPaddingStart = Dp(12.0);
+  static const ExpressiveDp groupLabelPaddingStart = ExpressiveDp(12.0);
 
   /// The spring a group's corners morph with between active and inactive (hover
   /// left the group). (`Menu.kt` line 294.)
@@ -779,11 +788,11 @@ abstract final class MenuBehavior {
 
   /// The padding above the first and below the last item of a menu group.
   /// (`Menu.kt` line 2379.)
-  static const Dp groupVerticalPadding = Dp(2.0);
+  static const ExpressiveDp groupVerticalPadding = ExpressiveDp(2.0);
 
   /// The least gap a menu keeps to the window's start and end edges when it is
   /// placed. (`Menu.kt` line 2373.)
-  static const Dp horizontalMargin = Dp(8.0);
+  static const ExpressiveDp horizontalMargin = ExpressiveDp(8.0);
 
   /// The spring an item's container colour changes with when it is selected.
   /// (`Menu.kt` line 2016.)
@@ -791,25 +800,27 @@ abstract final class MenuBehavior {
       ExpressiveMotionKey.fastEffects;
 
   /// An item's content padding at its start and end. (`Menu.kt` line 2377.)
-  static const Dp itemHorizontalPadding = Dp(12.0);
+  static const ExpressiveDp itemHorizontalPadding = ExpressiveDp(12.0);
 
   /// The gap between an item's leading icon and its text, and between its text
   /// and trailing content (touch sizing). (`MenuDefaults.kt` line 855.)
-  static const Dp itemIconSpacing = Dp(8.0);
+  static const ExpressiveDp itemIconSpacing = ExpressiveDp(8.0);
 
   /// The gap between an item's container and its group's sides. (`Menu.kt` line
   /// 2381.)
-  static const Dp itemInset = Dp(4.0);
+  static const ExpressiveDp itemInset = ExpressiveDp(4.0);
 
   /// The gap above and below an item's container when the item has supporting
   /// text. (`Menu.kt` line 2383.)
-  static const Dp itemInsetVerticalWithSupportingText = Dp(2.0);
+  static const ExpressiveDp itemInsetVerticalWithSupportingText = ExpressiveDp(
+    2.0,
+  );
 
   /// A menu item's (and group label's) greatest width. (`Menu.kt` line 2391.)
-  static const Dp itemMaxWidth = Dp(280.0);
+  static const ExpressiveDp itemMaxWidth = ExpressiveDp(280.0);
 
   /// A menu item's (and group label's) least width. (`Menu.kt` line 2389.)
-  static const Dp itemMinWidth = Dp(112.0);
+  static const ExpressiveDp itemMinWidth = ExpressiveDp(112.0);
 
   /// The spring an item's corners morph with between rest and selected.
   /// (`Menu.kt` line 2013.)
@@ -818,7 +829,7 @@ abstract final class MenuBehavior {
 
   /// An expressive (grouped, checkable or selectable) item's content padding at
   /// its top and bottom. (`MenuDefaults.kt` line 863.)
-  static const Dp itemVerticalPadding = Dp(12.0);
+  static const ExpressiveDp itemVerticalPadding = ExpressiveDp(12.0);
 
   /// The spring a dropdown menu fades open and closed with (both menu
   /// overloads). (`Menu.kt` line 1831.)
@@ -832,7 +843,7 @@ abstract final class MenuBehavior {
 
   /// The least gap a menu keeps to the window's top and bottom edges when it is
   /// placed. (`Menu.kt` line 2325.)
-  static const Dp verticalMargin = Dp(48.0);
+  static const ExpressiveDp verticalMargin = ExpressiveDp(48.0);
 }
 
 /// What Compose's `ModalBottomSheet` sets in code (behavior.yaml, verified at
@@ -922,7 +933,7 @@ abstract final class ProgressIndicatorBehavior {
   /// CircularAnimationProgressDuration: Compose runs the indeterminate
   /// keyframes on an infinite transition; Expressive evaluates the same
   /// timeline off the frame clock. (`ProgressIndicator.kt` line 1072.)
-  static const Ms circularDuration = Ms(6000);
+  static const ExpressiveMs circularDuration = ExpressiveMs(6000);
 
   /// The linear global rotation of one indeterminate circular cycle.
   /// (`ProgressIndicator.kt` line 1076.)
@@ -939,12 +950,12 @@ abstract final class ProgressIndicatorBehavior {
   /// CircularAnimationAdditionalRotationDelay: Compose runs the indeterminate
   /// keyframes on an infinite transition; Expressive evaluates the same
   /// timeline off the frame clock. (`ProgressIndicator.kt` line 1073.)
-  static const Ms circularRotationDelay = Ms(1500);
+  static const ExpressiveMs circularRotationDelay = ExpressiveMs(1500);
 
   /// CircularAnimationAdditionalRotationDuration: Compose runs the
   /// indeterminate keyframes on an infinite transition; Expressive evaluates
   /// the same timeline off the frame clock. (`ProgressIndicator.kt` line 1074.)
-  static const Ms circularRotationDuration = Ms(300);
+  static const ExpressiveMs circularRotationDuration = ExpressiveMs(300);
 
   /// The additional rotation one indeterminate circular cycle adds in four
   /// quarter steps. (`ProgressIndicator.kt` line 1075.)
@@ -953,64 +964,64 @@ abstract final class ProgressIndicatorBehavior {
   /// FirstLineHeadDelay: Compose runs the indeterminate keyframes on an
   /// infinite transition; Expressive evaluates the same timeline off the frame
   /// clock. (`ProgressIndicator.kt` line 1058.)
-  static const Ms firstLineHeadDelay = Ms(0);
+  static const ExpressiveMs firstLineHeadDelay = ExpressiveMs(0);
 
   /// FirstLineHeadDuration: Compose runs the indeterminate keyframes on an
   /// infinite transition; Expressive evaluates the same timeline off the frame
   /// clock. (`ProgressIndicator.kt` line 1052.)
-  static const Ms firstLineHeadDuration = Ms(1000);
+  static const ExpressiveMs firstLineHeadDuration = ExpressiveMs(1000);
 
   /// FirstLineTailDelay: Compose runs the indeterminate keyframes on an
   /// infinite transition; Expressive evaluates the same timeline off the frame
   /// clock. (`ProgressIndicator.kt` line 1059.)
-  static const Ms firstLineTailDelay = Ms(250);
+  static const ExpressiveMs firstLineTailDelay = ExpressiveMs(250);
 
   /// FirstLineTailDuration: Compose runs the indeterminate keyframes on an
   /// infinite transition; Expressive evaluates the same timeline off the frame
   /// clock. (`ProgressIndicator.kt` line 1053.)
-  static const Ms firstLineTailDuration = Ms(1000);
+  static const ExpressiveMs firstLineTailDuration = ExpressiveMs(1000);
 
   /// LinearAnimationDuration: Compose runs the indeterminate keyframes on an
   /// infinite transition; Expressive evaluates the same timeline off the frame
   /// clock. (`ProgressIndicator.kt` line 1049.)
-  static const Ms linearDuration = Ms(1750);
+  static const ExpressiveMs linearDuration = ExpressiveMs(1750);
 
   /// The linear indicator's default width (LinearIndicatorWidth; the wavy one's
   /// LinearContainerWidth is the same 240dp). (`ProgressIndicator.kt` line
   /// 1031.)
-  static const Dp linearWidth = Dp(240.0);
+  static const ExpressiveDp linearWidth = ExpressiveDp(240.0);
 
   /// SecondLineHeadDelay: Compose runs the indeterminate keyframes on an
   /// infinite transition; Expressive evaluates the same timeline off the frame
   /// clock. (`ProgressIndicator.kt` line 1060.)
-  static const Ms secondLineHeadDelay = Ms(650);
+  static const ExpressiveMs secondLineHeadDelay = ExpressiveMs(650);
 
   /// SecondLineHeadDuration: Compose runs the indeterminate keyframes on an
   /// infinite transition; Expressive evaluates the same timeline off the frame
   /// clock. (`ProgressIndicator.kt` line 1054.)
-  static const Ms secondLineHeadDuration = Ms(850);
+  static const ExpressiveMs secondLineHeadDuration = ExpressiveMs(850);
 
   /// SecondLineTailDelay: Compose runs the indeterminate keyframes on an
   /// infinite transition; Expressive evaluates the same timeline off the frame
   /// clock. (`ProgressIndicator.kt` line 1061.)
-  static const Ms secondLineTailDelay = Ms(900);
+  static const ExpressiveMs secondLineTailDelay = ExpressiveMs(900);
 
   /// SecondLineTailDuration: Compose runs the indeterminate keyframes on an
   /// infinite transition; Expressive evaluates the same timeline off the frame
   /// clock. (`ProgressIndicator.kt` line 1055.)
-  static const Ms secondLineTailDuration = Ms(850);
+  static const ExpressiveMs secondLineTailDuration = ExpressiveMs(850);
 
   /// The most the flat linear stop indicator is inset from the track's end
   /// (StopIndicatorTrailingSpace), coerced to (height - stop) / 2.
   /// (`ProgressIndicator.kt` line 1038.)
-  static const Dp stopTrailingSpace = Dp(6.0);
+  static const ExpressiveDp stopTrailingSpace = ExpressiveDp(6.0);
 
   /// VerticalSemanticsBoundsPadding: the linear and linear wavy indicators
   /// (IncreaseVerticalSemanticsBounds) grow their semantics node this far above
   /// and below the track while keeping the track's layout height (a negative
   /// padding), so a screen reader gets a minimum-size box.
   /// (`AccessibilityUtil.kt` line 33.)
-  static const Dp verticalSemanticsBoundsPadding = Dp(10.0);
+  static const ExpressiveDp verticalSemanticsBoundsPadding = ExpressiveDp(10.0);
 }
 
 /// What Compose's `PullToRefresh` sets in code (behavior.yaml, verified at the
@@ -1032,7 +1043,7 @@ abstract final class PullToRefreshBehavior {
   /// How far (after the drag multiplier) a pull must travel to refresh, and how
   /// far the indicator travels (IndicatorMaxDistance). (`PullToRefresh.kt` line
   /// 490.)
-  static const Dp positionalThreshold = Dp(80.0);
+  static const ExpressiveDp positionalThreshold = ExpressiveDp(80.0);
 }
 
 /// What Compose's `RadioButton` sets in code (behavior.yaml, verified at the
@@ -1049,21 +1060,21 @@ abstract final class RadioButtonBehavior {
 
   /// The selected dot's diameter (RadioButtonDotSize). (`RadioButton.kt` line
   /// 321.)
-  static const Dp dotSize = Dp(12.0);
+  static const ExpressiveDp dotSize = ExpressiveDp(12.0);
 
   /// The padding around the 20 dp ring, inside the touch target
   /// (RadioButtonPadding). (`RadioButton.kt` line 319.)
-  static const Dp padding = Dp(2.0);
+  static const ExpressiveDp padding = ExpressiveDp(2.0);
 
   /// The ring's stroke (RadioStrokeWidth). (`RadioButton.kt` line 323.)
-  static const Dp strokeWidth = Dp(2.0);
+  static const ExpressiveDp strokeWidth = ExpressiveDp(2.0);
 }
 
 /// What Compose's `Scaffold` sets in code (behavior.yaml, verified at the pin).
 abstract final class ScaffoldBehavior {
   /// The FAB's gap to the screen's end edge and to the bar below it.
   /// (`Scaffold.kt` line 370.)
-  static const Dp fabSpacing = Dp(16.0);
+  static const ExpressiveDp fabSpacing = ExpressiveDp(16.0);
 }
 
 /// What Compose's `ScrollField` sets in code (behavior.yaml, verified at the
@@ -1071,7 +1082,7 @@ abstract final class ScaffoldBehavior {
 abstract final class ScrollFieldBehavior {
   /// A scroll field's height; it shows three values, so each is a third
   /// (ScrollFieldDefaults.ScrollFieldHeight). (`ScrollField.kt` line 357.)
-  static const Dp height = Dp(200.0);
+  static const ExpressiveDp height = ExpressiveDp(200.0);
 }
 
 /// What Compose's `SearchBar` sets in code (behavior.yaml, verified at the
@@ -1079,16 +1090,16 @@ abstract final class ScrollFieldBehavior {
 abstract final class SearchBarBehavior {
   /// A search app bar's padding before its navigation icon and after its
   /// actions (AppBarWithSearchHorizontalPadding). (`SearchBar.kt` line 4157.)
-  static const Dp appBarHorizontalPadding = Dp(4.0);
+  static const ExpressiveDp appBarHorizontalPadding = ExpressiveDp(4.0);
 
   /// The vertical padding around the search bar inside a search app bar, and
   /// above the contained search view's field (AppBarWithSearchVerticalPadding).
   /// (`SearchBar.kt` line 4159.)
-  static const Dp appBarVerticalPadding = Dp(4.0);
+  static const ExpressiveDp appBarVerticalPadding = ExpressiveDp(4.0);
 
   /// The horizontal padding around the search bar inside a search app bar
   /// (SearchBarAsTopBarPadding). (`SearchBar.kt` line 4155.)
-  static const Dp asTopBarPadding = Dp(8.0);
+  static const ExpressiveDp asTopBarPadding = ExpressiveDp(8.0);
 
   /// The spring the full-screen search view collapses back into the bar on
   /// (rememberSearchBarState's animationSpecForCollapse). (`SearchBar.kt` line
@@ -1105,34 +1116,36 @@ abstract final class SearchBarBehavior {
   /// The contained full-screen search view's horizontal padding around its
   /// input field (FullScreenExpandedHorizontalPadding). (`SearchBar.kt` line
   /// 4165.)
-  static const Dp fullScreenExpandedHorizontalPadding = Dp(8.0);
+  static const ExpressiveDp fullScreenExpandedHorizontalPadding = ExpressiveDp(
+    8.0,
+  );
 
   /// How far the input field's leading and trailing icons move inwards from a
   /// text field's, for the search bar's 16dp icon margins
   /// (SearchBarIconOffsetX). (`SearchBar.kt` line 4179.)
-  static const Dp iconOffsetX = Dp(4.0);
+  static const ExpressiveDp iconOffsetX = ExpressiveDp(4.0);
 
   /// The search bar's greatest width (SearchBarMaxWidth). (`SearchBar.kt` line
   /// 4173.)
-  static const Dp maxWidth = Dp(720.0);
+  static const ExpressiveDp maxWidth = ExpressiveDp(720.0);
 
   /// The search bar's least width, where the space allows (SearchBarMinWidth).
   /// (`SearchBar.kt` line 4171.)
-  static const Dp minWidth = Dp(360.0);
+  static const ExpressiveDp minWidth = ExpressiveDp(360.0);
 
   /// The furthest the shrinking search view follows the finger vertically
   /// during a predictive back gesture (SearchBarPredictiveBackMaxOffsetY).
   /// (`SearchBar.kt` line 4185.)
-  static const Dp predictiveBackMaxOffsetY = Dp(24.0);
+  static const ExpressiveDp predictiveBackMaxOffsetY = ExpressiveDp(24.0);
 
   /// The least margin the search view keeps to the screen's edges while a
   /// predictive back gesture shrinks it (SearchBarPredictiveBackMinMargin).
   /// (`SearchBar.kt` line 4182.)
-  static const Dp predictiveBackMinMargin = Dp(8.0);
+  static const ExpressiveDp predictiveBackMinMargin = ExpressiveDp(8.0);
 
   /// The full-screen search view's padding above (uncontained) and below its
   /// input field (SearchBarVerticalPadding). (`SearchBar.kt` line 4175.)
-  static const Dp verticalPadding = Dp(8.0);
+  static const ExpressiveDp verticalPadding = ExpressiveDp(8.0);
 }
 
 /// What Compose's `SheetDefaults` sets in code (behavior.yaml, verified at the
@@ -1142,26 +1155,26 @@ abstract final class SheetDefaultsBehavior {
   /// fling's speed is damped quadratically, so the expressive spring cannot
   /// overshoot the bottom edge (BottomSheetDefaults.BoundaryDampeningZone).
   /// (`SheetDefaults.kt` line 567.)
-  static const Dp boundaryDampeningZone = Dp(125.0);
+  static const ExpressiveDp boundaryDampeningZone = ExpressiveDp(125.0);
 
   /// The space above and below a sheet's drag handle. (`SheetDefaults.kt` line
   /// 789.)
-  static const Dp dragHandleVerticalPadding = Dp(22.0);
+  static const ExpressiveDp dragHandleVerticalPadding = ExpressiveDp(22.0);
 
   /// The widest a modal bottom sheet grows (BottomSheetDefaults.SheetMaxWidth);
   /// on a wider window it stands centred at this width. (`SheetDefaults.kt`
   /// line 536.)
-  static const Dp maxWidth = Dp(640.0);
+  static const ExpressiveDp maxWidth = ExpressiveDp(640.0);
 
   /// How far a released sheet must have travelled from its anchor towards the
   /// next one to settle there rather than spring back
   /// (BottomSheetDefaults.PositionalThreshold). (`SheetDefaults.kt` line 557.)
-  static const Dp positionalThreshold = Dp(56.0);
+  static const ExpressiveDp positionalThreshold = ExpressiveDp(56.0);
 
   /// The release speed, in dp per second, above which a sheet settles on the
   /// next anchor in the fling's direction whatever its travel
   /// (BottomSheetDefaults.VelocityThreshold). (`SheetDefaults.kt` line 559.)
-  static const Dp velocityThreshold = Dp(125.0);
+  static const ExpressiveDp velocityThreshold = ExpressiveDp(125.0);
 }
 
 /// What Compose's `ShortNavigationBar` sets in code (behavior.yaml, verified at
@@ -1170,12 +1183,12 @@ abstract final class ShortNavigationBarBehavior {
   /// The flexible (short) navigation bar's height is ContainerHeight (64dp);
   /// the plain NavigationBar uses the hand-added TallContainerHeight (80dp).
   /// (`ShortNavigationBar.kt` line 105.)
-  static const Dp minHeight = NavigationBarTokens.containerHeight;
+  static const ExpressiveDp minHeight = NavigationBarTokens.containerHeight;
 
   /// A top-icon (vertical) bar item's gap between its active indicator and its
   /// label (TopIconIndicatorToLabelPadding, set in code beside the tokens).
   /// (`ShortNavigationBar.kt` line 505.)
-  static const Dp topIconIndicatorToLabelPadding = Dp(4.0);
+  static const ExpressiveDp topIconIndicatorToLabelPadding = ExpressiveDp(4.0);
 }
 
 /// What Compose's `Slider` sets in code (behavior.yaml, verified at the pin).
@@ -1201,45 +1214,45 @@ abstract final class SliderBehavior {
   /// The corner radius of a track segment's inside ends, where it meets the gap
   /// around the handle (SliderDefaults' TrackInsideCornerSize). (`Slider.kt`
   /// line 3088.)
-  static const Dp trackInsideCornerSize = Dp(2.0);
+  static const ExpressiveDp trackInsideCornerSize = ExpressiveDp(2.0);
 }
 
 /// What Compose's `Snackbar` sets in code (behavior.yaml, verified at the pin).
 abstract final class SnackbarBehavior {
   /// The greatest width of a snackbar's content row (inside its start and end
   /// padding). (`Snackbar.kt` line 604.)
-  static const Dp containerMaxWidth = Dp(600.0);
+  static const ExpressiveDp containerMaxWidth = ExpressiveDp(600.0);
 
   /// A multi-line snackbar's first text baseline, from the container's top.
   /// (`Snackbar.kt` line 606.)
-  static const Dp heightToFirstLine = Dp(30.0);
+  static const ExpressiveDp heightToFirstLine = ExpressiveDp(30.0);
 
   /// The padding before a snackbar's text. (`Snackbar.kt` line 608.)
-  static const Dp horizontalSpacing = Dp(16.0);
+  static const ExpressiveDp horizontalSpacing = ExpressiveDp(16.0);
 
   /// The padding after a snackbar's action when it has no dismiss button.
   /// (`Snackbar.kt` line 610.)
-  static const Dp horizontalSpacingButtonSide = Dp(8.0);
+  static const ExpressiveDp horizontalSpacingButtonSide = ExpressiveDp(8.0);
 
   /// With the action on its own line, the text's last baseline to the action
   /// row's top. (`Snackbar.kt` line 618.)
-  static const Dp longButtonVerticalOffset = Dp(12.0);
+  static const ExpressiveDp longButtonVerticalOffset = ExpressiveDp(12.0);
 
   /// The space a shown snackbar keeps around itself, on every side
   /// (Snackbar(snackbarData)). (`Snackbar.kt` line 272.)
-  static const Dp margin = Dp(12.0);
+  static const ExpressiveDp margin = ExpressiveDp(12.0);
 
   /// The padding below the action row of a snackbar whose action sits on its
   /// own line. (`Snackbar.kt` line 612.)
-  static const Dp separateButtonExtraY = Dp(2.0);
+  static const ExpressiveDp separateButtonExtraY = ExpressiveDp(2.0);
 
   /// The gap a one-row snackbar keeps after its text when it has no dismiss
   /// button. (`Snackbar.kt` line 616.)
-  static const Dp textEndExtraSpacing = Dp(8.0);
+  static const ExpressiveDp textEndExtraSpacing = ExpressiveDp(8.0);
 
   /// The padding above and below a one-row snackbar's text. (`Snackbar.kt` line
   /// 614.)
-  static const Dp verticalPadding = Dp(6.0);
+  static const ExpressiveDp verticalPadding = ExpressiveDp(6.0);
 }
 
 /// What Compose's `SnackbarHost` sets in code (behavior.yaml, verified at the
@@ -1250,7 +1263,7 @@ abstract final class SnackbarHostBehavior {
   static const double hiddenScale = 0.8;
 
   /// How long a long snackbar stays up. (`SnackbarHost.kt` line 305.)
-  static const Ms longDuration = Ms(10000);
+  static const ExpressiveMs longDuration = ExpressiveMs(10000);
 
   /// The spring a snackbar fades in and out with. (`SnackbarHost.kt` line 342.)
   static const ExpressiveMotionKey opacityMotion =
@@ -1262,7 +1275,7 @@ abstract final class SnackbarHostBehavior {
       ExpressiveMotionKey.fastSpatial;
 
   /// How long a short snackbar stays up. (`SnackbarHost.kt` line 306.)
-  static const Ms shortDuration = Ms(4000);
+  static const ExpressiveMs shortDuration = ExpressiveMs(4000);
 }
 
 /// What Compose's `SplitButton` sets in code (behavior.yaml, verified at the
@@ -1278,7 +1291,7 @@ abstract final class SplitButtonBehavior {
   /// defaultMinSize in SplitButtonDefaults.LeadingButton); the trailing
   /// button's minimum is the same constant (TrailingButtonMinWidth =
   /// LeadingButtonMinWidth). (`SplitButton.kt` line 397.)
-  static const Dp leadingButtonMinWidth = Dp(48.0);
+  static const ExpressiveDp leadingButtonMinWidth = ExpressiveDp(48.0);
 
   /// The spring each half of a split button morphs with on press and check.
   /// (`SplitButton.kt` line 697.)
@@ -1293,12 +1306,12 @@ abstract final class SwipeToDismissBoxBehavior {
   /// one when released slower than the velocity threshold
   /// (SwipeToDismissBoxDefaults.positionalThreshold). (`SwipeToDismissBox.kt`
   /// line 375.)
-  static const Dp positionalThreshold = Dp(56.0);
+  static const ExpressiveDp positionalThreshold = ExpressiveDp(56.0);
 
   /// The release speed, in dp per second, at or above which a swipe settles on
   /// the next anchor in its direction whatever its distance
   /// (DismissVelocityThreshold). (`SwipeToDismissBox.kt` line 406.)
-  static const Dp velocityThreshold = Dp(125.0);
+  static const ExpressiveDp velocityThreshold = ExpressiveDp(125.0);
 }
 
 /// What Compose's `Switch` sets in code (behavior.yaml, verified at the pin).
@@ -1314,7 +1327,7 @@ abstract final class TabBehavior {
   /// In an icon-and-label tab, the distance from a two-line label's last
   /// baseline to the indicator above the tab's bottom edge. (`Tab.kt` line
   /// 434.)
-  static const Dp doubleLineTextBaselineWithIcon = Dp(6.0);
+  static const ExpressiveDp doubleLineTextBaselineWithIcon = ExpressiveDp(6.0);
 
   /// The spring a tab's content colour fades in with when it is selected.
   /// (`Tab.kt` line 280.)
@@ -1329,7 +1342,7 @@ abstract final class TabBehavior {
   /// A tab's horizontal padding around its label; the tab row subtracts it
   /// twice from a tab's width to size the primary indicator to the label.
   /// (`Tab.kt` line 424.)
-  static const Dp horizontalTextPadding = Dp(16.0);
+  static const ExpressiveDp horizontalTextPadding = ExpressiveDp(16.0);
 
   /// In an icon-and-label tab, the distance from the icon's bottom to the
   /// label's first baseline, in sp (scaled with the text). (`Tab.kt` line 438.)
@@ -1338,18 +1351,18 @@ abstract final class TabBehavior {
   /// The height of a tab with both an icon and a label (LargeTabHeight; the
   /// token IconAndLabelTextContainerHeight says 64, the code 72). (`Tab.kt`
   /// line 420.)
-  static const Dp largeHeight = Dp(72.0);
+  static const ExpressiveDp largeHeight = ExpressiveDp(72.0);
 
   /// In an icon-and-label tab, the distance from a one-line label's baseline to
   /// the indicator above the tab's bottom edge. (`Tab.kt` line 429.)
-  static const Dp singleLineTextBaselineWithIcon = Dp(14.0);
+  static const ExpressiveDp singleLineTextBaselineWithIcon = ExpressiveDp(14.0);
 }
 
 /// What Compose's `TabRow` sets in code (behavior.yaml, verified at the pin).
 abstract final class TabRowBehavior {
   /// The narrowest a primary tab indicator draws: the label's width, but never
   /// under this. (`TabRow.kt` line 461.)
-  static const Dp indicatorMinWidth = Dp(24.0);
+  static const ExpressiveDp indicatorMinWidth = ExpressiveDp(24.0);
 
   /// The spring a tab row's indicator slides with. (`TabRow.kt` line 406.)
   static const ExpressiveMotionKey indicatorMotion =
@@ -1362,11 +1375,11 @@ abstract final class TabRowBehavior {
 
   /// A scrollable tab row's padding before its first tab and after its last
   /// (ScrollableTabRowEdgeStartPadding). (`TabRow.kt` line 987.)
-  static const Dp scrollableEdgeStartPadding = Dp(52.0);
+  static const ExpressiveDp scrollableEdgeStartPadding = ExpressiveDp(52.0);
 
   /// A scrollable tab row's narrowest tab (ScrollableTabRowMinTabWidth).
   /// (`TabRow.kt` line 981.)
-  static const Dp scrollableMinTabWidth = Dp(90.0);
+  static const ExpressiveDp scrollableMinTabWidth = ExpressiveDp(90.0);
 }
 
 /// What Compose's `TextField` sets in code (behavior.yaml, verified at the
@@ -1374,11 +1387,11 @@ abstract final class TabRowBehavior {
 abstract final class TextFieldBehavior {
   /// The gap between a prefix or suffix and the input
   /// (PrefixSuffixTextPadding). (`TextFieldImpl.kt` line 2244.)
-  static const Dp affixPadding = Dp(2.0);
+  static const ExpressiveDp affixPadding = ExpressiveDp(2.0);
 
   /// The gap the outline leaves on each side of a cut-out label
   /// (OutlinedTextFieldInnerPadding). (`OutlinedTextField.kt` line 594.)
-  static const Dp cutoutPadding = Dp(4.0);
+  static const ExpressiveDp cutoutPadding = ExpressiveDp(4.0);
 
   /// The spring the placeholder fades on (but for the two slow legs), the
   /// prefix and suffix fade on, and every colour changes on (label, container,
@@ -1418,32 +1431,32 @@ abstract final class TextFieldBehavior {
   /// A filled field with its label inside: from the top edge to the minimized
   /// label, and from the input to the bottom edge
   /// (TextFieldWithLabelVerticalPadding). (`TextField.kt` line 843.)
-  static const Dp labelVerticalPadding = Dp(8.0);
+  static const ExpressiveDp labelVerticalPadding = ExpressiveDp(8.0);
 
   /// The minimized label's smallest height (MinFocusedLabelLineHeight).
   /// (`TextFieldImpl.kt` line 2248.)
-  static const Dp minFocusedLabelLineHeight = Dp(16.0);
+  static const ExpressiveDp minFocusedLabelLineHeight = ExpressiveDp(16.0);
 
   /// The smallest height of a text field, supporting text included
   /// (TextFieldDefaults.MinHeight and OutlinedTextFieldDefaults.MinHeight).
   /// (`TextFieldDefaults.kt` line 83.)
-  static const Dp minHeight = Dp(56.0);
+  static const ExpressiveDp minHeight = ExpressiveDp(56.0);
 
   /// The supporting text's smallest height (MinSupportingTextLineHeight).
   /// (`TextFieldImpl.kt` line 2250.)
-  static const Dp minSupportingTextLineHeight = Dp(16.0);
+  static const ExpressiveDp minSupportingTextLineHeight = ExpressiveDp(16.0);
 
   /// The input's, placeholder's and affixes' smallest height, and the expanded
   /// label's (MinTextLineHeight). (`TextFieldImpl.kt` line 2246.)
-  static const Dp minTextLineHeight = Dp(24.0);
+  static const ExpressiveDp minTextLineHeight = ExpressiveDp(24.0);
 
   /// The smallest width of a text field (TextFieldDefaults.MinWidth and
   /// OutlinedTextFieldDefaults.MinWidth). (`TextFieldDefaults.kt` line 89.)
-  static const Dp minWidth = Dp(280.0);
+  static const ExpressiveDp minWidth = ExpressiveDp(280.0);
 
   /// The content's start and end padding, and its top and bottom padding with
   /// no label inside (TextFieldPadding). (`TextFieldImpl.kt` line 2236.)
-  static const Dp padding = Dp(16.0);
+  static const ExpressiveDp padding = ExpressiveDp(16.0);
 
   /// The Expressive rounded shape of a filled or outlined field
   /// (TextFieldDefaults.roundedShape, OutlinedTextFieldDefaults.roundedShape;
@@ -1458,7 +1471,7 @@ abstract final class TextFieldBehavior {
 
   /// The gap between the container and the supporting text
   /// (SupportingTopPadding). (`TextFieldImpl.kt` line 2242.)
-  static const Dp supportingTopPadding = Dp(4.0);
+  static const ExpressiveDp supportingTopPadding = ExpressiveDp(4.0);
 
   /// A tonal filled field's container, focused or not (beside a TODO until a
   /// token states it). (`TextFieldDefaults.kt` line 754.)
@@ -1491,123 +1504,127 @@ abstract final class TextFieldBehavior {
 abstract final class TimePickerBehavior {
   /// The pause after an hour is tapped before the dial switches to minutes.
   /// (`TimePicker.kt` line 1929.)
-  static const Ms autoSwitchDelay = Ms(100);
+  static const ExpressiveMs autoSwitchDelay = ExpressiveMs(100);
 
   /// The gap between the hour and minute fields and the dial
   /// (ClockDisplayBottomMargin). (`TimePicker.kt` line 4043.)
-  static const Dp clockDisplayBottomMargin = Dp(36.0);
+  static const ExpressiveDp clockDisplayBottomMargin = ExpressiveDp(36.0);
 
   /// The space under the dial (ClockFaceBottomMargin). (`TimePicker.kt` line
   /// 4045.)
-  static const Dp clockFaceBottomMargin = Dp(24.0);
+  static const ExpressiveDp clockFaceBottomMargin = ExpressiveDp(24.0);
 
   /// The radius a 24-hour dial's inner ring (13–00) sits on
   /// (InnerCircleToSizeRatio). (`TimePicker.kt` line 4041.)
-  static const Dp innerCircleRadius = Dp(69.0);
+  static const ExpressiveDp innerCircleRadius = ExpressiveDp(69.0);
 
   /// A touch nearer the dial's centre than this picks the 24-hour inner ring
   /// (MaxDistance). (`TimePicker.kt` line 4052.)
-  static const Dp innerRingDistance = Dp(74.0);
+  static const ExpressiveDp innerRingDistance = ExpressiveDp(74.0);
 
   /// A dial number's touch target and ripple (MinimumInteractiveSize).
   /// (`TimePicker.kt` line 4054.)
-  static const Dp numberTarget = Dp(48.0);
+  static const ExpressiveDp numberTarget = ExpressiveDp(48.0);
 
   /// The radius the dial's outer ring of numbers sits on, on the 256dp dial
   /// (OuterCircleToSizeRatio). (`TimePicker.kt` line 4039.)
-  static const Dp outerCircleRadius = Dp(101.0);
+  static const ExpressiveDp outerCircleRadius = ExpressiveDp(101.0);
 
   /// The corner an AM/PM half takes while checked or pressed
   /// (ToggleButtonShapes' checkedShape / pressedShape). (`TimePicker.kt` line
   /// 2949.)
-  static const Dp periodToggleCheckedCorner = Dp(12.0);
+  static const ExpressiveDp periodToggleCheckedCorner = ExpressiveDp(12.0);
 
   /// The gap before the AM/PM toggle and between its two halves
   /// (PeriodTogglePaddingSmall). (`TimePicker.kt` line 4063.)
-  static const Dp periodTogglePadding = Dp(4.0);
+  static const ExpressiveDp periodTogglePadding = ExpressiveDp(4.0);
 
   /// TimeScroll's hour and minute scroll fields' width. (`TimePicker.kt` line
   /// 2313.)
-  static const Dp scrollFieldWidth = Dp(100.0);
+  static const ExpressiveDp scrollFieldWidth = ExpressiveDp(100.0);
 
   /// The outline a vibrant picker's selected hour or minute field wears
   /// (TimeSelector's border). (`TimePicker.kt` line 3107.)
-  static const Dp selectedFieldBorder = Dp(2.0);
+  static const ExpressiveDp selectedFieldBorder = ExpressiveDp(2.0);
 
   /// The colon sits this far above the fields' centre line (DisplaySeparator's
   /// offset). (`TimePicker.kt` line 3053.)
-  static const Dp separatorLift = Dp(4.0);
+  static const ExpressiveDp separatorLift = ExpressiveDp(4.0);
 
   /// The width of the colon between the hour and minute fields
   /// (DisplaySeparatorWidth). (`TimePicker.kt` line 4047.)
-  static const Dp separatorWidth = Dp(24.0);
+  static const ExpressiveDp separatorWidth = ExpressiveDp(24.0);
 
   /// The gap above a time input field's supporting text (SupportLabelTop).
   /// (`TimePicker.kt` line 4050.)
-  static const Dp supportingTextTop = Dp(7.0);
+  static const ExpressiveDp supportingTextTop = ExpressiveDp(7.0);
 
   /// A vibrant picker's hour and minute field height (VibrantTimeFieldHeight).
   /// (`TimePicker.kt` line 1459.)
-  static const Dp vibrantFieldHeight = Dp(120.0);
+  static const ExpressiveDp vibrantFieldHeight = ExpressiveDp(120.0);
 
   /// A vibrant picker's hour and minute field width (VibrantTimeFieldWidth).
   /// (`TimePicker.kt` line 1455.)
-  static const Dp vibrantFieldWidth = Dp(100.0);
+  static const ExpressiveDp vibrantFieldWidth = ExpressiveDp(100.0);
 
   /// A vibrant 24-hour picker's field width in portrait
   /// (VibrantTimeFieldWidthPortrait). (`TimePicker.kt` line 1457.)
-  static const Dp vibrantFieldWidthPortrait = Dp(132.0);
+  static const ExpressiveDp vibrantFieldWidthPortrait = ExpressiveDp(132.0);
 
   /// A vibrant landscape picker's gap between the fields and the dial.
   /// (`TimePicker.kt` line 1477.)
-  static const Dp vibrantHorizontalGap = Dp(52.0);
+  static const ExpressiveDp vibrantHorizontalGap = ExpressiveDp(52.0);
 
   /// A vibrant picker's vertical AM/PM toggle height
   /// (VibrantPeriodToggleHeight). (`TimePicker.kt` line 1465.)
-  static const Dp vibrantPeriodToggleHeight = Dp(120.0);
+  static const ExpressiveDp vibrantPeriodToggleHeight = ExpressiveDp(120.0);
 
   /// A vibrant landscape picker's horizontal AM/PM toggle height.
   /// (`TimePicker.kt` line 1471.)
-  static const Dp vibrantPeriodToggleHorizontalHeight = Dp(40.0);
+  static const ExpressiveDp vibrantPeriodToggleHorizontalHeight = ExpressiveDp(
+    40.0,
+  );
 
   /// A vibrant picker's gap before the AM/PM toggle beside the dial's fields.
   /// (`TimePicker.kt` line 1475.)
-  static const Dp vibrantPeriodToggleLargePadding = Dp(16.0);
+  static const ExpressiveDp vibrantPeriodToggleLargePadding = ExpressiveDp(
+    16.0,
+  );
 
   /// A vibrant picker's gap between the AM/PM halves and before a time input's
   /// toggle. (`TimePicker.kt` line 1473.)
-  static const Dp vibrantPeriodTogglePadding = Dp(8.0);
+  static const ExpressiveDp vibrantPeriodTogglePadding = ExpressiveDp(8.0);
 
   /// A vibrant picker's vertical AM/PM toggle width (VibrantPeriodToggleWidth).
   /// (`TimePicker.kt` line 1463.)
-  static const Dp vibrantPeriodToggleWidth = Dp(56.0);
+  static const ExpressiveDp vibrantPeriodToggleWidth = ExpressiveDp(56.0);
 
   /// A vibrant picker's colon width (VibrantSeparatorWidth). (`TimePicker.kt`
   /// line 1461.)
-  static const Dp vibrantSeparatorWidth = Dp(16.0);
+  static const ExpressiveDp vibrantSeparatorWidth = ExpressiveDp(16.0);
 
   /// A vibrant portrait picker's gap between the fields and the dial.
   /// (`TimePicker.kt` line 1479.)
-  static const Dp vibrantVerticalGap = Dp(12.0);
+  static const ExpressiveDp vibrantVerticalGap = ExpressiveDp(12.0);
 }
 
 /// What Compose's `TimePickerDialog` sets in code (behavior.yaml, verified at
 /// the pin).
 abstract final class TimePickerDialogBehavior {
   /// The gap between the dialog's actions. (`TimePickerDialog.kt` line 184.)
-  static const Dp actionsSpacing = Dp(8.0);
+  static const ExpressiveDp actionsSpacing = ExpressiveDp(8.0);
 
   /// The dialog's padding either side of its content, and above its title and
   /// under its actions. (`TimePickerDialog.kt` line 246.)
-  static const Dp contentPadding = Dp(24.0);
+  static const ExpressiveDp contentPadding = ExpressiveDp(24.0);
 
   /// The gap under the dialog's title (TimePickerDialogDefaults.Title).
   /// (`TimePickerDialog.kt` line 530.)
-  static const Dp titleBottomPadding = Dp(20.0);
+  static const ExpressiveDp titleBottomPadding = ExpressiveDp(20.0);
 
   /// A vibrant dialog's padding around its content and between the content and
   /// its actions. (`TimePickerDialog.kt` line 341.)
-  static const Dp vibrantPadding = Dp(12.0);
+  static const ExpressiveDp vibrantPadding = ExpressiveDp(12.0);
 }
 
 /// What Compose's `ToggleButton` sets in code (behavior.yaml, verified at the
@@ -1633,7 +1650,7 @@ abstract final class ToggleButtonBehavior {
   /// The small toggle button's pressed corner radius: Compose uses
   /// RoundedCornerShape(6.dp), not ButtonSmallTokens.PressedContainerShape (8).
   /// (`ToggleButton.kt` line 711.)
-  static const Dp pressedShape = Dp(6.0);
+  static const ExpressiveDp pressedShape = ExpressiveDp(6.0);
 
   /// The spring a toggle button's shape morphs with between unchecked, pressed
   /// and checked. (`ToggleButton.kt` line 176.)
@@ -1644,50 +1661,50 @@ abstract final class ToggleButtonBehavior {
 /// What Compose's `Tooltip` sets in code (behavior.yaml, verified at the pin).
 abstract final class TooltipBehavior {
   /// The gap below a rich tooltip's action row. (`Tooltip.kt` line 1471.)
-  static const Dp actionBottomPadding = Dp(8.0);
+  static const ExpressiveDp actionBottomPadding = ExpressiveDp(8.0);
 
   /// A rich tooltip's action row's least height. (`Tooltip.kt` line 1469.)
-  static const Dp actionMinHeight = Dp(36.0);
+  static const ExpressiveDp actionMinHeight = ExpressiveDp(36.0);
 
   /// The spring a tooltip fades in and out with. (`Tooltip.kt` line 215.)
   static const ExpressiveMotionKey alphaMotion =
       ExpressiveMotionKey.fastEffects;
 
   /// The gap between a tooltip and its anchor. (`Tooltip.kt` line 1449.)
-  static const Dp anchorSpacing = Dp(4.0);
+  static const ExpressiveDp anchorSpacing = ExpressiveDp(4.0);
 
   /// A tooltip caret's height, from the tooltip's edge to its tip.
   /// (`Tooltip.kt` line 532.)
-  static const Dp caretHeight = Dp(8.0);
+  static const ExpressiveDp caretHeight = ExpressiveDp(8.0);
 
   /// A tooltip caret's width at its base. (`Tooltip.kt` line 532.)
-  static const Dp caretWidth = Dp(16.0);
+  static const ExpressiveDp caretWidth = ExpressiveDp(16.0);
 
   /// The scale a tooltip grows from when it shows and shrinks to when it hides.
   /// (`Tooltip.kt` line 223.)
   static const double closedScale = 0.8;
 
   /// A tooltip's least height. (`Tooltip.kt` line 1451.)
-  static const Dp minHeight = Dp(24.0);
+  static const ExpressiveDp minHeight = ExpressiveDp(24.0);
 
   /// A tooltip's least width. (`Tooltip.kt` line 1453.)
-  static const Dp minWidth = Dp(40.0);
+  static const ExpressiveDp minWidth = ExpressiveDp(40.0);
 
   /// A plain tooltip's padding beside its text. (`Tooltip.kt` line 1457.)
-  static const Dp plainHorizontalPadding = Dp(8.0);
+  static const ExpressiveDp plainHorizontalPadding = ExpressiveDp(8.0);
 
   /// A plain tooltip's greatest width. (`Tooltip.kt` line 535.)
-  static const Dp plainMaxWidth = Dp(200.0);
+  static const ExpressiveDp plainMaxWidth = ExpressiveDp(200.0);
 
   /// A plain tooltip's padding above and below its text (and a rich tooltip's
   /// text with neither title nor action). (`Tooltip.kt` line 1455.)
-  static const Dp plainVerticalPadding = Dp(4.0);
+  static const ExpressiveDp plainVerticalPadding = ExpressiveDp(4.0);
 
   /// A rich tooltip's padding beside its content. (`Tooltip.kt` line 1461.)
-  static const Dp richHorizontalPadding = Dp(16.0);
+  static const ExpressiveDp richHorizontalPadding = ExpressiveDp(16.0);
 
   /// A rich tooltip's greatest width. (`Tooltip.kt` line 538.)
-  static const Dp richMaxWidth = Dp(320.0);
+  static const ExpressiveDp richMaxWidth = ExpressiveDp(320.0);
 
   /// The spring a tooltip scales in and out with. (`Tooltip.kt` line 214.)
   static const ExpressiveMotionKey scaleMotion =
@@ -1695,19 +1712,19 @@ abstract final class TooltipBehavior {
 
   /// How long a non-persistent (plain) tooltip stays up after it shows, unless
   /// dismissed sooner. (`BasicTooltip.kt` line 465.)
-  static const Ms showDuration = Ms(1500);
+  static const ExpressiveMs showDuration = ExpressiveMs(1500);
 
   /// From the top of a titled or actioned rich tooltip's text to its first
   /// baseline. (`Tooltip.kt` line 1465.)
-  static const Dp textBaseline = Dp(24.0);
+  static const ExpressiveDp textBaseline = ExpressiveDp(24.0);
 
   /// The gap below a titled or actioned rich tooltip's text. (`Tooltip.kt` line
   /// 1467.)
-  static const Dp textBottomPadding = Dp(16.0);
+  static const ExpressiveDp textBottomPadding = ExpressiveDp(16.0);
 
   /// From a rich tooltip's top to its title's first baseline. (`Tooltip.kt`
   /// line 1463.)
-  static const Dp titleBaseline = Dp(28.0);
+  static const ExpressiveDp titleBaseline = ExpressiveDp(28.0);
 }
 
 /// What Compose's `WavyProgressIndicator` sets in code (behavior.yaml, verified
@@ -1752,5 +1769,5 @@ abstract final class WideNavigationRailBehavior {
   /// A rail item's horizontal padding either side of its indicator: a collapsed
   /// rail's 96dp column is the 56dp indicator plus 20dp each side.
   /// (`WideNavigationRail.kt` line 1388.)
-  static const Dp itemHorizontalPadding = Dp(20.0);
+  static const ExpressiveDp itemHorizontalPadding = ExpressiveDp(20.0);
 }

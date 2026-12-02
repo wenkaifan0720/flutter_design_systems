@@ -21,11 +21,20 @@ class RawSplitAction {
   const RawSplitAction({
     required this.label,
     required this.onPressed,
+    this.labelWidget,
+    this.leading,
     this.data,
   });
 
   /// Its name.
   final String label;
+
+  /// What the look paints in place of [label]; null: [label]. [label] stays
+  /// its name and what type-ahead matches.
+  final Widget? labelWidget;
+
+  /// What the look paints before the label (an icon); null: none.
+  final Widget? leading;
 
   /// Runs it, after the menu closed; null disables it.
   final VoidCallback? onPressed;
@@ -48,10 +57,41 @@ enum RawSplitPart {
   toggle,
 }
 
+/// What a look paints a split button's half from.
+@immutable
+class RawSplitButtonDetails {
+  /// The half's state; the button makes it.
+  const RawSplitButtonDetails({
+    required this.part,
+    required this.states,
+    required this.isOpen,
+    this.labelWidget,
+  });
+
+  /// Which half: the main action or the toggle.
+  final RawSplitPart part;
+
+  /// The half's pressable states; the toggle is [WidgetState.selected] while
+  /// the menu shows.
+  final Set<WidgetState> states;
+
+  /// Whether the menu shows.
+  final bool isOpen;
+
+  /// The main half's [RawSplitButton.labelWidget]; null on the toggle.
+  final Widget? labelWidget;
+}
+
+/// Paints a split button's half from its [RawSplitButtonDetails].
+typedef RawSplitButtonBuilder = Widget Function(
+  BuildContext context,
+  RawSplitButtonDetails details,
+);
+
 /// A main action with a menu of [actions] beside it.
 ///
 /// ```dart
-/// RawSplitButton(label: 'Save', onPressed: () {}, actions: [RawSplitAction(label: 'Save as', onPressed: () {})], buttonBuilder: (context, part, states, open) => Text(part.name), itemBuilder: (context, action, states) => Text(action.label), surfaceBuilder: (context, info, items) => Column(mainAxisSize: MainAxisSize.min, children: items))
+/// RawSplitButton(label: 'Save', onPressed: () {}, actions: [RawSplitAction(label: 'Save as', onPressed: () {})], buttonBuilder: (context, details) => Text(details.part.name), itemBuilder: (context, action, states) => Text(action.label), surfaceBuilder: (context, info, items) => Column(mainAxisSize: MainAxisSize.min, children: items))
 /// ```
 class RawSplitButton extends StatelessWidget {
   /// A split button whose main action is [onPressed].
@@ -69,6 +109,8 @@ class RawSplitButton extends StatelessWidget {
     this.controller,
     this.placement = const RawPopoverPlacement(align: RawPopoverAlign.end),
     this.highlightFollowsPointer = true,
+    this.labelWidget,
+    this.mouseCursor,
   });
 
   /// The main action's name.
@@ -81,14 +123,19 @@ class RawSplitButton extends StatelessWidget {
   /// The menu's actions.
   final List<RawSplitAction> actions;
 
-  /// Paints a half; `open` while the menu shows.
-  final Widget Function(
-    BuildContext context,
-    RawSplitPart part,
-    Set<WidgetState> states,
-    bool open,
-  )
-  buttonBuilder;
+  /// What the look paints in place of [label] on the main half, given to
+  /// [buttonBuilder] as [RawSplitButtonDetails.labelWidget]; null: the look's
+  /// own. [label] stays the main action's name.
+  final Widget? labelWidget;
+
+  /// The cursor over either half and the menu's items; a
+  /// [WidgetStateMouseCursor] resolves per state. Null: a click cursor over
+  /// what presses, the one under it over what does not.
+  final MouseCursor? mouseCursor;
+
+  /// Paints a half, from which half it is, its states and whether the menu
+  /// shows.
+  final RawSplitButtonBuilder buttonBuilder;
 
   /// Paints a menu item.
   final Widget Function(
@@ -156,15 +203,24 @@ class RawSplitButton extends StatelessWidget {
           onPressed: onPressed,
           onKeyEvent: open,
           minimumSize: minimumSize,
+          mouseCursor: mouseCursor,
           semanticLabel: label,
           excludeSemantics: true,
-          builder: (context, states, _) =>
-              buttonBuilder(context, RawSplitPart.main, states, anchor.isOpen),
+          builder: (context, states, _) => buttonBuilder(
+            context,
+            RawSplitButtonDetails(
+              part: RawSplitPart.main,
+              states: states,
+              isOpen: anchor.isOpen,
+              labelWidget: labelWidget,
+            ),
+          ),
         );
         final toggle = RawButton(
           onPressed: actions.isEmpty ? null : anchor.toggle,
           onKeyEvent: open,
           minimumSize: minimumSize,
+          mouseCursor: mouseCursor,
           selected: anchor.isOpen,
           expanded: anchor.isOpen,
           semanticLabel:
@@ -173,9 +229,11 @@ class RawSplitButton extends StatelessWidget {
           excludeSemantics: true,
           builder: (context, states, _) => buttonBuilder(
             context,
-            RawSplitPart.toggle,
-            states,
-            anchor.isOpen,
+            RawSplitButtonDetails(
+              part: RawSplitPart.toggle,
+              states: states,
+              isOpen: anchor.isOpen,
+            ),
           ),
         );
         return layoutBuilder?.call(context, main, toggle) ??
@@ -189,6 +247,7 @@ class RawSplitButton extends StatelessWidget {
           for (final a in actions)
             RawMenuRow(
               highlightFollowsPointer: highlightFollowsPointer,
+              mouseCursor: mouseCursor,
               onPressed: a.enabled
                   ? () {
                       info.close();
@@ -211,14 +270,10 @@ class RawSplitButton extends StatelessWidget {
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(IterableProperty<RawSplitAction>('actions', actions))
       ..add(
-        ObjectFlagProperty<
-          Widget Function(
-            BuildContext context,
-            RawSplitPart part,
-            Set<WidgetState> states,
-            bool open,
-          )
-        >.has('buttonBuilder', buttonBuilder),
+        ObjectFlagProperty<RawSplitButtonBuilder>.has(
+          'buttonBuilder',
+          buttonBuilder,
+        ),
       )
       ..add(
         ObjectFlagProperty<
@@ -239,6 +294,20 @@ class RawSplitButton extends StatelessWidget {
         >.has('surfaceBuilder', surfaceBuilder),
       )
       ..add(StringProperty('menuLabel', menuLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'labelWidget',
+          labelWidget,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MouseCursor>(
+          'mouseCursor',
+          mouseCursor,
+          defaultValue: null,
+        ),
+      )
       ..add(
         DiagnosticsProperty<RawPopoverPlacement>(
           'placement',

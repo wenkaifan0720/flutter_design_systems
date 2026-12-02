@@ -2,7 +2,6 @@
 /// hover cards and tips.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:clay_ui/clay_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -17,12 +16,12 @@ Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
       title: 'A dialog at rest',
       children: [
         ClayDialog(
-          title: 'Delete “Morning walk”?',
+          title: Text('Delete “Morning walk”?'),
           content: Text('Its 12-day streak and its notes go with it.'),
           actions: [
-            ClayDialogAction(label: 'Keep', onPressed: _atRest),
+            ClayDialogAction(label: Text('Keep'), onPressed: _atRest),
             ClayDialogAction(
-              label: 'Delete',
+              label: Text('Delete'),
               onPressed: _atRest,
               isDefaultAction: true,
               isDestructiveAction: true,
@@ -38,22 +37,21 @@ Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
           builder: (context) => KitRow(
             children: [
               ClayButton(
-                'Dialog',
                 onPressed: () => showClayDialog<void>(
                   context: context,
                   isAlert: true,
                   builder: (context) => ClayDialog(
-                    title: 'Delete “Morning walk”?',
+                    title: Text('Delete “Morning walk”?'),
                     content: const Text(
                       'Its 12-day streak and its notes go with it.',
                     ),
                     actions: [
                       ClayDialogAction(
-                        label: 'Keep',
+                        label: Text('Keep'),
                         onPressed: () => Navigator.of(context).pop(),
                       ),
                       ClayDialogAction(
-                        label: 'Delete',
+                        label: Text('Delete'),
                         isDefaultAction: true,
                         isDestructiveAction: true,
                         onPressed: () => Navigator.of(context).pop(),
@@ -61,28 +59,29 @@ Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
                     ],
                   ),
                 ),
+                child: Text('Dialog'),
               ),
               ClayButton(
-                'Sheet',
                 onPressed: () => showClayBottomSheet<void>(
                   context: context,
                   title: 'Reminder time',
                   builder: (context) =>
                       const Text('Remind me at 8:00 every morning.'),
                   footerBuilder: (context) => ClayButton.filled(
-                    'Set reminder',
                     onPressed: () => Navigator.of(context).pop(),
+                    child: Text('Set reminder'),
                   ),
                 ),
+                child: Text('Sheet'),
               ),
               ClayButton(
-                'Toast',
                 onPressed: () => showClayToast(
                   context,
                   'Habit archived',
                   actionLabel: 'Undo',
                   onAction: () {},
                 ),
+                child: Text('Toast'),
               ),
             ],
           ),
@@ -113,25 +112,24 @@ class _Sheets extends StatelessWidget {
   Widget build(BuildContext context) => KitRow(
     children: [
       ClayButton(
-        'Filters',
         icon: const Icon(LucideIcons.slidersHorizontal),
         onPressed: () => showClaySideSheet<void>(
           context: context,
           title: 'Filters',
           builder: (context) => const Text('Every habit, any time of day.'),
         ),
+        child: Text('Filters'),
       ),
       ClayButton(
-        'Habit actions',
         onPressed: () async {
           final picked = await showClayActionSheet<String>(
             context: context,
             title: 'Drink water',
             actions: const [
-              ClaySheetAction(label: 'Pause', value: 'pause'),
-              ClaySheetAction(label: 'Archive', value: 'archive'),
+              ClaySheetAction(label: Text('Pause'), value: 'pause'),
+              ClaySheetAction(label: Text('Archive'), value: 'archive'),
               ClaySheetAction(
-                label: 'Delete',
+                label: Text('Delete'),
                 value: 'delete',
                 isDestructiveAction: true,
               ),
@@ -141,6 +139,7 @@ class _Sheets extends StatelessWidget {
             showClayToast(context, 'Chose $picked');
           }
         },
+        child: Text('Habit actions'),
       ),
     ],
   );
@@ -160,18 +159,18 @@ class _Popovers extends StatelessWidget {
             ClayMenu(
               items: [
                 ClayMenuItem(
-                  label: 'Edit',
-                  icon: LucideIcons.pencil,
+                  label: Text('Edit'),
+                  icon: const Icon(LucideIcons.pencil),
                   onPressed: () {},
                 ),
                 ClayMenuItem(
-                  label: 'Pause',
-                  icon: LucideIcons.pause,
+                  label: Text('Pause'),
+                  icon: const Icon(LucideIcons.pause),
                   onPressed: () {},
                 ),
                 ClayMenuItem(
-                  label: 'Delete',
-                  icon: LucideIcons.trash2,
+                  label: Text('Delete'),
+                  icon: const Icon(LucideIcons.trash2),
                   isDestructiveAction: true,
                   onPressed: () {},
                 ),
@@ -186,7 +185,7 @@ class _Popovers extends StatelessWidget {
             ClayPopover(
               semanticLabel: 'Streak',
               builder: (context, toggle, open) =>
-                  ClayButton('Streak', onPressed: toggle),
+                  ClayButton(onPressed: toggle, child: Text('Streak')),
               content: (context, close) => Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,7 +201,7 @@ class _Popovers extends StatelessWidget {
                     style: theme.textTheme.secondary,
                   ),
                   const SizedBox(height: ClaySpacing.regular),
-                  ClayButton('Close', onPressed: close),
+                  ClayButton(onPressed: close, child: Text('Close')),
                 ],
               ),
             ),
@@ -221,7 +220,7 @@ class _Popovers extends StatelessWidget {
                   ),
                 ],
               ),
-              child: ClayLink('Mia', onPressed: () {}),
+              child: ClayLink(Text('Mia'), onPressed: () {}),
             ),
             ClayTooltip(
               message: 'Edit this habit',
@@ -237,14 +236,14 @@ class _Popovers extends StatelessWidget {
         ClayContextMenu(
           semanticLabel: 'Drink water, more',
           items: [
-            ClayMenuItem(label: 'Pause', onPressed: () {}),
-            ClayMenuItem(label: 'Archive', onPressed: () {}),
+            ClayMenuItem(label: Text('Pause'), onPressed: () {}),
+            ClayMenuItem(label: Text('Archive'), onPressed: () {}),
           ],
           child: const ClayGroup(
             children: [
               ClayListTile(
-                title: 'Drink water',
-                subtitle: 'Right-click or long-press for more',
+                title: Text('Drink water'),
+                subtitle: Text('Right-click or long-press for more'),
               ),
             ],
           ),

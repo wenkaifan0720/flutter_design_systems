@@ -1,7 +1,6 @@
 // An app's fallback faces reach every one of Minimal's text styles, as
 // ThemeData.fontFamilyFallback does, so a script Geist lacks (Japanese, say)
 // is drawn in the app's face and not the platform's.
-import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
@@ -19,7 +18,7 @@ void main() {
 
   test("every style falls back to the app's faces", () {
     final t = MinimalThemeData.standard().copyWith(
-      typeface: const MinimalTypeface(fallback: fallback),
+      typeface: MinimalTypeface.look.withFallback(fallback),
     );
     for (final style in _styles(t)) {
       expect(style.fontFamilyFallback, fallback);
@@ -29,7 +28,7 @@ void main() {
 
   test("an app's own faces keep their names with the fallback", () {
     final t = MinimalThemeData.standard().copyWith(
-      typeface: const MinimalTypeface.app(
+      typeface: MinimalTypeface.app(
         sans: 'Inter',
         mono: 'JetBrainsMono',
         fallback: fallback,
@@ -48,9 +47,20 @@ void main() {
     }
   });
 
+  test("an app's face carries its cap height to every label", () {
+    const inter = RawTypeface(family: 'Inter', capHeight: 0.73);
+    final face = const MinimalTypeface(sans: inter);
+    expect(face.sans.capHeight, 0.73);
+    expect(face.mono, MinimalTypeface.geistMono);
+    expect(
+      MinimalTypeface.look.sans.capHeight,
+      MinimalTypeface.geist.capHeight,
+    );
+  });
+
   test('two typefaces with different fallbacks differ', () {
     expect(
-      const MinimalTypeface(fallback: fallback),
+      MinimalTypeface.look.withFallback(fallback),
       isNot(MinimalTypeface.look),
     );
   });

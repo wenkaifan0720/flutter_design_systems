@@ -32,7 +32,7 @@ Widget _tipped(String label, {VoidCallback? onPressed}) => MergeSemantics(
   child: RawTooltip(
     semanticsTooltip: 'Tip of $label',
     tooltipBuilder: (context, animation) => Text('Tip of $label'),
-    child: RawTooltipFocusFix(
+    child: RawTooltipFocusTrigger(
       child: RawButton(
         semanticLabel: label,
         onPressed: onPressed ?? () {},
@@ -104,7 +104,7 @@ void main() {
       await tester.pump();
       expect(
         FocusManager.instance.primaryFocus?.context
-            ?.findAncestorWidgetOfExactType<RawTooltipFocusFix>(),
+            ?.findAncestorWidgetOfExactType<RawTooltipFocusTrigger>(),
         isNotNull,
         reason: 'the node took the focus',
       );

@@ -1,3 +1,22 @@
+## 0.3.0
+
+- The package checks leave ui_core_test 0.7.0 for this package, unchanged: `DesignDocsCheck` (a package's docs speak to
+  the people who use it), `DesignReadmeCheck` (its README works as an adopter follows it) and `DesignExampleDepsCheck`
+  (its example resolves from pub.dev alone). They hold a look's package to this repository's release rules, not what is
+  wrong in any design. A look's test that runs them imports `package:ui_core_review/ui_core_review.dart` in place of
+  `package:ui_core_test/ui_core_test.dart` (this library re-exports that one), and the look takes this package as a dev
+  dependency.
+- `DesignReadmeCheck.template` holds a look's README to the README round's template, rule by rule (the rules a
+  reader can count): the title and its one sentence, the four pictures and the pubspec's `screenshots` that describe them
+  in the same words, the links line, the eight H2s and nothing below, the two code blocks (an `sh` install line naming
+  the package; a first app of 12 lines or fewer that imports the package and material_ui, calls `runApp` and mounts the
+  host), the `| Group | Parts |` table, a bullet per palette with one default, bullets with a bold lead below, the
+  Flutter, Dart and ui_core floors the pubspec has, and `THIRD_PARTY_NOTICES/`. A look's test opts in with it; `check`
+  keeps its rules, none of which the template breaks.
+- `DesignReadmeCheck.analysis(warnings: true)` counts each warning in a block as a problem too, as the template asks of
+  the first app (`a Dart block (the 1st) has a warning: …`).
+- Needs ui_core 0.9.0 and ui_core_test 0.7.0.
+
 ## 0.2.2
 
 - `DesignWidthCheck` reads a tree's row as a row, not a select: a control that says it is open or closed beside whether it is chosen (`RawTree`'s rows, as a tree's items do) shows its children under it, no menu, so a tree's folder rows across a 960 column no longer read `a select "Projects": a field of a form, 960 px wide …`. A control that says only open or closed is still a select.

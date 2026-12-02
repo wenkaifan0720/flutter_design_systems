@@ -1,8 +1,9 @@
 // Settings on a desk: Appearance and Effects stand side by side, each at
 // its readable width and on the page title's start edge, with one column
 // below them; on a tablet and a phone every group stays in one column.
+// The package's gallery offers no ink (it wears Sketch's own blue); the
+// six inks are on the docs site.
 // ignore_for_file: avoid_relative_lib_imports
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
@@ -71,4 +72,14 @@ void main() {
       expect(effects.width, look.width);
     });
   }
+
+  testWidgets("the package's gallery offers no ink: it wears Sketch's own "
+      'blue (the six inks are on the docs site)', (tester) async {
+    await _pump(tester, 1440, Brightness.light);
+    expect(find.byType(SketchRadioGroup<RawNamedPalette>), findsNothing);
+    expect(
+      SketchTheme.of(tester.element(find.text('Theme').first)).colors.accent,
+      SketchColors.light.accent,
+    );
+  });
 }

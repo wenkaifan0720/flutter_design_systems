@@ -64,6 +64,7 @@ class RawContextMenu extends StatefulWidget {
     this.useRootOverlay = false,
     this.dampingRatio = 1,
     this.stiffness = 1400,
+    this.mouseCursor,
   }) : assert(dampingRatio > 0 && stiffness > 0);
 
   /// The menu's rows: commands, submenus and dividers. Empty: no menu, no
@@ -107,6 +108,10 @@ class RawContextMenu extends StatefulWidget {
   /// default: the nearest overlay.
   final bool useRootOverlay;
 
+  /// The cursor over the menu's rows; a [WidgetStateMouseCursor] resolves per state.
+  /// Null: a click cursor over a row that presses, the one under it over one that does not.
+  final MouseCursor? mouseCursor;
+
   /// The open and close spring's damping ratio (a look's motion token); 1 by
   /// default, critically damped.
   final double dampingRatio;
@@ -120,6 +125,13 @@ class RawContextMenu extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(IterableProperty<RawMenuEntry>('menuChildren', menuChildren))
       ..add(
@@ -375,6 +387,7 @@ class _RawContextMenuState extends State<RawContextMenu> {
           surfaceBuilder: widget.surfaceBuilder,
           dividerBuilder: widget.dividerBuilder,
           highlightFollowsPointer: widget.highlightFollowsPointer,
+          mouseCursor: widget.mouseCursor,
         ),
       ),
     );

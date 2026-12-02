@@ -1,5 +1,5 @@
 // Clay's single choices are Flutter's RadioGroup, each choice a RawRadio,
-// with ui_core's RadioGroupKeyboardFix, and answer the keyboard as it does
+// with ui_core's RawRadioGroupTraversal, and answer the keyboard as it does
 // (ui_core_test's DesignRadioGroupCheck): one Tab stop, on the choice or on
 // the first that can be chosen; arrows that choose as they move, round the
 // ends and past a choice turned off, Left onward right to left; and each
@@ -10,10 +10,11 @@
 import 'dart:ui' show CheckedState;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:clay_ui/clay_ui.dart';
+// Parts helpers, which the package's main library keeps back.
+import 'package:clay_ui/src/clay/choices.dart' show ClayRadioMark;
 
 const _options = ['A', 'B', 'C', 'D'];
 
@@ -46,21 +47,25 @@ Future<void> _check(
   addTearDown(before.dispose);
   var value = start;
   await tester.pumpWidget(
-    ClayPreview(
-      child: Directionality(
+    ClayApp(
+      home: Directionality(
         textDirection: direction,
         child: ClayScreen(
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ClayButton('Before', focusNode: before, onPressed: () {}),
+              ClayButton(
+                focusNode: before,
+                onPressed: () {},
+                child: const Text('Before'),
+              ),
               StatefulBuilder(
                 builder: (context, setState) => KeyedSubtree(
                   key: const ValueKey('radios'),
                   child: choice(value, (v) => setState(() => value = v)),
                 ),
               ),
-              ClayButton('After', onPressed: () {}),
+              ClayButton(onPressed: () {}, child: const Text('After')),
             ],
           ),
         ),
@@ -102,7 +107,7 @@ void main() {
         ClayToggleGroup<String>(
           toggles: [
             for (final o in _options)
-              ClayToggle(value: o, label: o, enabled: o != 'B'),
+              ClayToggle(value: o, label: Text(o), enabled: o != 'B'),
           ],
           selected: {?value},
           onSelectionChanged: (next) {
@@ -133,7 +138,9 @@ void main() {
       await _check(
         tester,
         (value, choose) => ClaySegmentedButton<String>(
-          segments: [for (final o in _options) ClaySegment(value: o, label: o)],
+          segments: [
+            for (final o in _options) ClaySegment(value: o, label: Text(o)),
+          ],
           selected: value ?? 'A',
           onChanged: choose,
           semanticLabel: 'Letters',
@@ -163,7 +170,7 @@ void main() {
             onChanged: (v) {
               if (v != null) choose(v);
             },
-            child: RadioGroupKeyboardFix<String>(
+            child: RawRadioGroupTraversal<String>(
               child: Row(
                 children: [
                   for (final o in _options)
@@ -208,8 +215,8 @@ void main() {
   ) async {
     String? chosen;
     await tester.pumpWidget(
-      ClayPreview(
-        child: Center(
+      ClayApp(
+        home: Center(
           child: ClayRadioGroup<String>(
             options: _options,
             groupValue: 'A',
@@ -233,8 +240,8 @@ void main() {
   testWidgets("a press in a ClayRadio's tap margin chooses it", (tester) async {
     String? chosen;
     await tester.pumpWidget(
-      ClayPreview(
-        child: Center(
+      ClayApp(
+        home: Center(
           child: ClayRadio<String>(
             value: 'A',
             groupValue: null,

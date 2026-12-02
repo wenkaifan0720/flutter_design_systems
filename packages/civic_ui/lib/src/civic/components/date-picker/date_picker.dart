@@ -1,17 +1,20 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart'
+    show DefaultMaterialLocalizations, MaterialLocalizations;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/field_frame.dart';
-import '../../internal/paint.dart';
-import '../../internal/segment_well.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/paint.dart';
+import '../../parts/segment_well.dart';
+import '../../parts/words.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../calendar/calendar.dart';
+import '../../parts/glyph_slot.dart';
 
 // A date's caller reads the range it holds; a time's caller, the time.
 export 'package:ui_core/ui_core.dart' show RawTimeOfDay;
@@ -64,7 +67,7 @@ class CivicDatePicker extends StatefulWidget {
     this.labelText,
     this.helperText,
     this.errorText,
-    this.chooseLabel = 'Choose date',
+    this.chooseLabel,
     this.autofocus = false,
     this.style,
   });
@@ -93,12 +96,21 @@ class CivicDatePicker extends StatefulWidget {
   final String? errorText;
 
   /// The words on the button that opens the calendar.
-  final String chooseLabel;
+  ///
+  /// Null says Civic's words in English ("Choose date", "Choose dates"), the
+  /// platform's date picker title in another language.
+  final String? chooseLabel;
 
   /// {@macro civic.autofocus}
   final bool autofocus;
 
   /// Overrides for the well's look.
+  ///
+  /// `textStyle` doesn't apply: a date's figures keep the field's figures, so
+  /// each box holds its widest.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final CivicStyle? style;
 
   /// [day] written as the date fields at [context] write it: the reader's
@@ -218,7 +230,13 @@ class _CivicDatePickerState extends State<CivicDatePicker> {
         widget.helperText != null ||
         widget.errorText != null;
     return _CalendarButton(
-      label: widget.chooseLabel,
+      label:
+          widget.chooseLabel ??
+          civicWord(
+            context,
+            'Choose date',
+            RawWidgetsLocalizations.of(context).datePickerHelpText,
+          ),
       enabled: change != null,
       // The calendar opens from the whole field, its label and help too, so
       // above the field it stands clear of the label.
@@ -301,7 +319,7 @@ class _CalendarButton extends StatelessWidget {
       anchorBuilder: (context, anchor) => around(
         CivicButton.secondary(
           onPressed: enabled ? anchor.toggle : null,
-          icon: LucideIcons.calendarDays,
+          icon: const CivicGlyph(RawGlyph.calendar),
           expand: false,
           child: Text(label),
         ),
@@ -313,7 +331,7 @@ class _CalendarButton extends StatelessWidget {
           child: DecoratedBox(
             decoration: civicFloating(
               face: face,
-              hairline: t.rule,
+              hairline: t.floatingEdge,
               dark: t.isDark,
               shape: t.shapeScheme.corners.border(RawCorner.small),
             ),
@@ -365,9 +383,9 @@ class CivicDateRangePicker extends StatefulWidget {
     this.labelText,
     this.helperText,
     this.errorText,
-    this.startLabel = 'From',
-    this.endLabel = 'To',
-    this.chooseLabel = 'Choose dates',
+    this.startLabel,
+    this.endLabel,
+    this.chooseLabel,
     this.style,
   });
 
@@ -394,15 +412,28 @@ class CivicDateRangePicker extends StatefulWidget {
   final String? errorText;
 
   /// The first date's label.
-  final String startLabel;
+  ///
+  /// Null says "From" in English, Material's `dateRangeStartLabel` in another language.
+  final String? startLabel;
 
   /// The second date's label.
-  final String endLabel;
+  ///
+  /// Null says "To" in English, Material's `dateRangeEndLabel` in another language.
+  final String? endLabel;
 
   /// The words on the button that opens the calendar.
-  final String chooseLabel;
+  ///
+  /// Null says Civic's words in English ("Choose date", "Choose dates"), the
+  /// platform's date picker title in another language.
+  final String? chooseLabel;
 
   /// Overrides for the wells' look.
+  ///
+  /// `textStyle` doesn't apply: a date's figures keep the field's figures, so
+  /// each box holds its widest.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final CivicStyle? style;
 
   @override
@@ -525,7 +556,13 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
         (MediaQuery.maybeSizeOf(context)?.width ?? 1024) >= CivicLayout.medium;
     final months = wide ? 2 : 1;
     return _CalendarButton(
-      label: widget.chooseLabel,
+      label:
+          widget.chooseLabel ??
+          civicWord(
+            context,
+            'Choose dates',
+            _material(context).dateRangePickerHelpText,
+          ),
       months: months,
       enabled: change != null,
       // The calendar opens from the whole field, its legend and help too.
@@ -540,14 +577,34 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
           spacing: CivicSpacing.s16,
           runSpacing: CivicSpacing.s12,
           slots: [
-            _field(context, widget.startLabel, _start, (d) {
-              _start = d;
-              _typed();
-            }),
-            _field(context, widget.endLabel, _end, (d) {
-              _end = d;
-              _typed();
-            }),
+            _field(
+              context,
+              widget.startLabel ??
+                  civicWord(
+                    context,
+                    'From',
+                    _material(context).dateRangeStartLabel,
+                  ),
+              _start,
+              (d) {
+                _start = d;
+                _typed();
+              },
+            ),
+            _field(
+              context,
+              widget.endLabel ??
+                  civicWord(
+                    context,
+                    'To',
+                    _material(context).dateRangeEndLabel,
+                  ),
+              _end,
+              (d) {
+                _end = d;
+                _typed();
+              },
+            ),
             (null, button),
           ],
         ),
@@ -906,6 +963,12 @@ class CivicTimeInput extends StatelessWidget {
   final bool autofocus;
 
   /// Overrides for the well's look.
+  ///
+  /// `textStyle` doesn't apply: a time's figures keep the field's figures, so
+  /// each box holds its widest.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final CivicStyle? style;
 
   @override
@@ -963,3 +1026,8 @@ class CivicTimeInput extends StatelessWidget {
       );
   }
 }
+
+/// Material's words in scope, English when none are.
+MaterialLocalizations _material(BuildContext context) =>
+    Localizations.of<MaterialLocalizations>(context, MaterialLocalizations) ??
+    const DefaultMaterialLocalizations();

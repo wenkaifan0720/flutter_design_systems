@@ -3,7 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/src/frosted/internal/well.dart';
+import 'package:frosted_ui/src/frosted/parts/well.dart';
 
 Future<void> _pump(WidgetTester t, Widget field) async {
   await t.pumpWidget(
@@ -31,7 +31,7 @@ void main() {
     );
     expect(_inWell(FrostedGlyphs.danger), findsOneWidget);
     final c = FrostedTheme.of(t.element(find.byType(FrostedWell))).colorScheme;
-    expect(t.widget<Icon>(_inWell(FrostedGlyphs.danger)).color, c.over);
+    expect(_drawnIcon(t, _inWell(FrostedGlyphs.danger)).color, c.over);
     // At the end of the well, past the entry.
     final well = t.getRect(find.byType(FrostedWell));
     final mark = t.getRect(_inWell(FrostedGlyphs.danger));
@@ -77,4 +77,16 @@ void main() {
     expect(_inWell(FrostedGlyphs.calendar), findsNothing);
     expect(_inWell(FrostedGlyphs.danger), findsOneWidget);
   });
+}
+
+// The glyph as it is drawn: its own ink and size, else its IconTheme's (a
+// part hands its glyph a size and an ink through IconTheme).
+Icon _drawnIcon(WidgetTester t, Finder glyph) {
+  final icon = t.widget<Icon>(glyph);
+  final theme = IconTheme.of(t.element(glyph));
+  return Icon(
+    icon.icon,
+    color: icon.color ?? theme.color,
+    size: icon.size ?? theme.size,
+  );
 }

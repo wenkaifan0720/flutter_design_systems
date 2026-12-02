@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminal_ui/terminal_parts.dart' show termInventory;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
@@ -45,23 +46,30 @@ MovingStateLook _golden(String name) =>
 
 /// Parts a press and a focus are held halfway into.
 final Map<String, Widget> _parts = {
-  'button': TermButton(label: 'cancel', onPressed: () {}),
-  'filled-button': TermButton.filled(label: 'deploy', onPressed: () {}),
+  'button': TermButton(label: const Text('cancel'), onPressed: () {}),
+  'filled-button': TermButton.filled(
+    label: const Text('deploy'),
+    onPressed: () {},
+  ),
   'destructive-button': TermButton(
-    label: 'delete',
+    label: const Text('delete'),
     isDestructiveAction: true,
     onPressed: () {},
   ),
-  'chip': TermChip(label: 'failed', selected: false, onSelected: (_) {}),
+  'chip': TermChip(
+    label: const Text('failed'),
+    selected: false,
+    onSelected: (_) {},
+  ),
   'checkbox': TermCheckbox(
     value: false,
     onChanged: (_) {},
-    label: 'run the tests first',
+    label: const Text('run the tests first'),
   ),
   'switch': TermSwitch(
     value: false,
     onChanged: (_) {},
-    label: 'deploy on merge',
+    label: const Text('deploy on merge'),
   ),
   'list-tile': SizedBox(
     width: 324,
@@ -121,7 +129,7 @@ void main() {
         showTermSideSheet<void>(
           context: page,
           builder: (_) => const TermSideSheet(
-            title: 'run #1482',
+            title: Text('run #1482'),
             child: Text('fix the cache key'),
           ),
         ),
@@ -138,11 +146,11 @@ void main() {
       () => unawaited(
         showTermActionSheet<int>(
           context: page,
-          title: 'run #1482',
+          title: const Text('run #1482'),
           actions: const [
-            TermSheetAction(label: 'rerun', value: 1),
+            TermSheetAction(label: Text('rerun'), value: 1),
             TermSheetAction(
-              label: 'delete logs',
+              label: Text('delete logs'),
               value: 2,
               isDestructiveAction: true,
             ),
@@ -162,7 +170,7 @@ void main() {
         showTermDialog<void>(
           context: page,
           builder: (_) => const TermDialog(
-            title: 'delete project',
+            title: Text('delete project'),
             content: Text('its runs and logs go with it'),
           ),
         ),

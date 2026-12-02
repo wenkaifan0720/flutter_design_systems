@@ -9,9 +9,8 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:clay_ui/clay_ui.dart';
+import 'package:clay_ui/clay_parts.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _stage = GlobalKey();
@@ -86,7 +85,11 @@ Future<(Rect, ClayColors)> _key(
                 key: _part,
                 width: 200,
                 height: 48,
-                child: ClayButtonFace(label: 'OK', states: states, kind: kind),
+                child: ClayButtonFace(
+                  states: states,
+                  kind: kind,
+                  child: const Text('OK'),
+                ),
               ),
             ),
           ),

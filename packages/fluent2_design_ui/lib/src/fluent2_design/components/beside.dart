@@ -1,13 +1,15 @@
 import 'package:flutter/widgets.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/layer.dart';
+import '../parts/layer.dart';
+import '../parts/windows.dart';
 import '../theme.dart';
 
 /// The desktop's two columns: the [pane] at the start on the ground, and
 /// [child] on the content layer beside it, the layer's top-start corner
-/// rounded at 8 with a hairline along its top and start edges. Plumbing
-/// of the shell and the preview.
+/// rounded at 8 with a hairline along its top and start edges (on Windows,
+/// NavigationView's content grid: `CardStrokeColorDefaultBrush`, 1 at the
+/// top and start). Plumbing of the shell and the preview.
 class Fluent2Beside extends StatelessWidget {
   /// Stands [pane] beside [child].
   const Fluent2Beside({required this.pane, required this.child, super.key});
@@ -44,7 +46,9 @@ class Fluent2Beside extends StatelessWidget {
                 ),
                 child: CustomPaint(
                   foregroundPainter: _LayerEdge(
-                    color: t.colors.neutralStroke2,
+                    color: fluent2OnWindows(t)
+                        ? Fluent2WinColors.of(t).cardStrokeColorDefault
+                        : t.colors.neutralStroke2,
                     rtl: Directionality.of(context) == TextDirection.rtl,
                     radius: t.radiusXLarge,
                   ),

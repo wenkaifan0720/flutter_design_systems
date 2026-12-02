@@ -4,10 +4,9 @@
 library;
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderProxyBox, ScrollCacheExtent;
-import 'package:material_expressive_ui/material_expressive_host.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+import 'package:material_expressive_ui/material_expressive_host.dart';
 
 import 'kit_focus.dart';
 import 'kit_text.dart';
@@ -15,14 +14,6 @@ import 'theme.dart';
 
 export 'kit_focus.dart';
 export 'kit_glyphs.dart';
-
-/// The Flutter `ThemeData` of the gallery's own apps: the look's push and pop
-/// for Flutter's `MaterialPageRoute`, which reads this theme, not the look's.
-final ThemeData kitAppTheme = ThemeData(
-  pageTransitionsTheme: const PageTransitionsTheme(
-    builders: expressivePageTransitions,
-  ),
-);
 
 /// The preview frame for the current platform. Desktop platforms use the
 /// Android frame.
@@ -46,9 +37,36 @@ ExpressiveThemeData kitTheme(Brightness brightness) {
   final base = _kitPresetThemes.putIfAbsent((
     kitShownPreset,
     brightness,
-  ), () => ExpressiveThemeData.preset(kitShownPreset, brightness));
+  ), () => kitPresetTheme(kitShownPreset, brightness));
   return kitShownTheme?.call(base) ?? base;
 }
+
+/// Preset [id]'s theme in [brightness]: one of the six presets where the
+/// build carries them; the package carries Baseline alone.
+ExpressiveThemeData kitPresetTheme(String id, Brightness brightness) =>
+    ExpressiveThemeData.baseline(brightness);
+
+/// The presets' ids, Baseline first: six where the build carries them; the
+/// package's one.
+List<String> get kitPresetIds => const ['baseline'];
+
+/// Preset [id] as a palette choice names it, for [ExpressivePaletteSwatch].
+RawNamedPalette kitPalette(String id) => kitBaseline;
+
+/// Baseline as a palette choice names it: its primary and its surface, by
+/// day and by night.
+final RawNamedPalette kitBaseline = RawNamedPalette(
+  id: 'baseline',
+  label: 'Baseline',
+  swatches: [
+    ExpressiveThemeData.baseline().colors.primary,
+    ExpressiveThemeData.baseline().colors.surface,
+  ],
+  darkSwatches: [
+    ExpressiveThemeData.baseline(Brightness.dark).colors.primary,
+    ExpressiveThemeData.baseline(Brightness.dark).colors.surface,
+  ],
+);
 
 /// The demo page's meta line: the system and the shown preset
 /// (`expressive · baseline`).
@@ -515,18 +533,15 @@ Widget kitSpecimenStage({
     // only what it paints, never the gallery around it.
     child: Semantics(
       container: true,
-      child: MaterialApp(
+      child: ExpressiveApp(
         debugShowCheckedModeBanner: false,
-        theme: kitAppTheme,
+        theme: kitPresetTheme(style, Brightness.light),
+        darkTheme: kitPresetTheme(style, Brightness.dark),
+        brightness: brightness,
         // The stage reads in its page's direction, not its English locale's.
         builder: (context, home) => Directionality(
           textDirection: Directionality.maybeOf(outer) ?? TextDirection.ltr,
-          child: ExpressiveHost(
-            theme: ExpressiveThemeData.preset(style, Brightness.light),
-            darkTheme: ExpressiveThemeData.preset(style, Brightness.dark),
-            brightness: brightness,
-            child: home ?? const SizedBox.shrink(),
-          ),
+          child: home ?? const SizedBox.shrink(),
         ),
         home: _KitStage(frame: frame, child: child),
       ),
@@ -567,16 +582,6 @@ class _KitStage extends StatelessWidget {
     },
   );
 }
-
-/// [child] under the look's host ([ExpressiveHost]): the gallery's light and
-/// dark themes in [brightness], with the host's page transitions and ground.
-Widget kitHost({required Brightness brightness, required Widget child}) =>
-    ExpressiveHost(
-      theme: kitTheme(Brightness.light),
-      darkTheme: kitTheme(Brightness.dark),
-      brightness: brightness,
-      child: child,
-    );
 
 /// [child] as a route page with the platform's push and back
 /// ([ExpressivePage]), keyed [key].

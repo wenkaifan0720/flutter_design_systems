@@ -1,8 +1,8 @@
 // A bar of blocks stands on whole pixels, as a terminal's block glyphs do:
 // an edge astride two pixels paints one of them at part strength, a soft
 // line along the bar. Its cells are each a block or a dot.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminal_ui/terminal_parts.dart' show TermBlocksPainter;
 import 'package:terminal_ui/terminal_ui.dart';
 
 class _Recorder implements Canvas {

@@ -4,7 +4,6 @@
 /// as it looks, and the combobox filtering as you type — every select live.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';
@@ -37,20 +36,20 @@ const List<ExpressiveSelectOption<String>> _delivery =
       ExpressiveSelectOption<String>(
         'pickup',
         'Pick up in store',
-        icon: ExpressiveSymbols.storefront,
-        supportingText: 'Ready in 2 hours',
+        icon: Icon(ExpressiveSymbols.storefront),
+        supportingText: Text('Ready in 2 hours'),
       ),
       ExpressiveSelectOption<String>(
         'standard',
         'Standard delivery',
-        icon: ExpressiveSymbols.localShipping,
-        supportingText: '3–5 days',
+        icon: Icon(ExpressiveSymbols.localShipping),
+        supportingText: Text('3–5 days'),
       ),
       ExpressiveSelectOption<String>(
         'express',
         'Express delivery',
-        icon: ExpressiveSymbols.bolt,
-        supportingText: 'Tomorrow before noon',
+        icon: Icon(ExpressiveSymbols.bolt),
+        supportingText: Text('Tomorrow before noon'),
       ),
     ];
 
@@ -293,7 +292,7 @@ class _OpenState extends State<_Open> {
             ExpressiveMenuGroup(<ExpressiveMenuEntry>[
               for (final option in _sizes)
                 ExpressiveMenuRadioItem(
-                  option.label,
+                  Text(option.label),
                   selected: option.value == _selected,
                   check: false,
                   onSelected: () => setState(() {
@@ -349,7 +348,7 @@ class _Combobox extends StatelessWidget {
           ExpressiveSelectOption<String>(
             city,
             city,
-            icon: ExpressiveSymbols.locationOn,
+            icon: Icon(ExpressiveSymbols.locationOn),
           ),
       ];
 

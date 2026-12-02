@@ -6,10 +6,10 @@
 /// months.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';
+import '../kit_format.dart';
 
 /// The pickers group's demo, in [brightness].
 Widget kitPickersDemo(Brightness brightness) => kitScreen(
@@ -184,8 +184,7 @@ class _DockedState extends State<_Docked> {
         label: 'Check-out',
         value: _day,
         currentDate: _today,
-        format: (d) =>
-            '${ExpressiveFormat.weekday(d)} ${ExpressiveFormat.date(d)}',
+        format: (d) => '${KitFormat.weekday(d)} ${KitFormat.date(d)}',
         onChanged: (d) => setState(() => _day = d),
       ),
       const ExpressiveDockedDatePicker(label: 'Unavailable'),
@@ -207,7 +206,7 @@ class _DialogsState extends State<_Dialogs> {
     if (mounted) setState(() => _result = what);
   }
 
-  String _clock(({int hour, int minute}) t) => ExpressiveFormat.time(
+  String _clock(({int hour, int minute}) t) => KitFormat.time(
     context,
     DateTime(_today.year, _today.month, _today.day, t.hour, t.minute),
   );
@@ -216,20 +215,19 @@ class _DialogsState extends State<_Dialogs> {
   Widget build(BuildContext context) {
     final actions = <ExpressiveButton>[
       ExpressiveFilledButton.tonal(
-        'Date',
-        icon: ExpressiveSymbols.calendarToday,
+        icon: Icon(ExpressiveSymbols.calendarToday),
         onPressed: () async {
           final d = await showExpressiveDatePicker(
             context: context,
             initialDate: DateTime(2026, 9, 18),
             currentDate: _today,
           );
-          if (d != null) _show('Date: ${ExpressiveFormat.date(d)}');
+          if (d != null) _show('Date: ${KitFormat.date(d)}');
         },
+        child: Text('Date'),
       ),
       ExpressiveFilledButton.tonal(
-        'Range',
-        icon: ExpressiveSymbols.calendarMonth,
+        icon: Icon(ExpressiveSymbols.calendarMonth),
         onPressed: () async {
           final r = await showExpressiveDateRangePicker(
             context: context,
@@ -237,26 +235,26 @@ class _DialogsState extends State<_Dialogs> {
           );
           if (r != null) {
             _show(
-              'Range: ${ExpressiveFormat.date(r.start)} to '
-              '${ExpressiveFormat.date(r.end)}',
+              'Range: ${KitFormat.date(r.start)} to '
+              '${KitFormat.date(r.end)}',
             );
           }
         },
+        child: Text('Range'),
       ),
       ExpressiveFilledButton.tonal(
-        'Delivery day',
-        icon: ExpressiveSymbols.calendarMonth,
+        icon: Icon(ExpressiveSymbols.calendarMonth),
         onPressed: () async {
           final d = await showExpressiveDialog<DateTime>(
             context: context,
             builder: (context) => const _DeliveryDialog(),
           );
-          if (d != null) _show('Delivery: ${ExpressiveFormat.date(d)}');
+          if (d != null) _show('Delivery: ${KitFormat.date(d)}');
         },
+        child: Text('Delivery day'),
       ),
       ExpressiveFilledButton.tonal(
-        'Time',
-        icon: ExpressiveSymbols.schedule,
+        icon: Icon(ExpressiveSymbols.schedule),
         onPressed: () async {
           final t = await showExpressiveTimePicker(
             context: context,
@@ -266,10 +264,10 @@ class _DialogsState extends State<_Dialogs> {
           );
           if (t != null) _show('Time: ${_clock(t)}');
         },
+        child: Text('Time'),
       ),
       ExpressiveFilledButton.tonal(
-        'Vibrant time',
-        icon: ExpressiveSymbols.schedule,
+        icon: Icon(ExpressiveSymbols.schedule),
         onPressed: () async {
           final t = await showExpressiveTimePicker(
             context: context,
@@ -279,10 +277,10 @@ class _DialogsState extends State<_Dialogs> {
           );
           if (t != null) _show('Time: ${_clock(t)}');
         },
+        child: Text('Vibrant time'),
       ),
       ExpressiveFilledButton.tonal(
-        'Scroll time',
-        icon: ExpressiveSymbols.unfoldMore,
+        icon: Icon(ExpressiveSymbols.unfoldMore),
         onPressed: () async {
           final t = await showExpressiveTimePicker(
             context: context,
@@ -292,6 +290,7 @@ class _DialogsState extends State<_Dialogs> {
           );
           if (t != null) _show('Time: ${_clock(t)}');
         },
+        child: Text('Scroll time'),
       ),
     ];
     return kitSection(
@@ -306,16 +305,16 @@ class _DialogsState extends State<_Dialogs> {
               entries: <ExpressiveMenuEntry>[
                 for (final action in actions)
                   ExpressiveMenuItem(
-                    action.label,
+                    action.child,
                     icon: action.icon,
                     onPressed: action.onPressed,
                   ),
               ],
               builder: (context, menu) => ExpressiveFilledButton.tonal(
-                'Choose a picker',
                 key: const ValueKey('gallery-picker-dialogs'),
-                icon: ExpressiveSymbols.calendarMonth,
+                icon: Icon(ExpressiveSymbols.calendarMonth),
                 onPressed: menu.toggle,
+                child: Text('Choose a picker'),
               ),
             ),
           )
@@ -342,15 +341,15 @@ class _DeliveryDialogState extends State<_DeliveryDialog> {
   @override
   Widget build(BuildContext context) => ExpressiveDatePickerDialog(
     dismiss: ExpressiveTextButton(
-      'Cancel',
+      child: Text('Cancel'),
       onPressed: () => Navigator.of(context).pop(),
     ),
     confirm: ExpressiveTextButton(
-      'Deliver',
       onPressed: _day == null ? null : () => Navigator.of(context).pop(_day),
+      child: Text('Deliver'),
     ),
     child: ExpressiveDatePicker(
-      title: 'Pick a delivery day',
+      title: Text('Pick a delivery day'),
       selected: _day,
       currentDate: _today,
       initialMonth: _today,
@@ -388,18 +387,18 @@ class _DialogSurfaceState extends State<_DialogSurface> {
     children: <Widget>[
       Center(
         child: ExpressiveTimePickerDialog(
-          title: 'Enter time',
+          title: Text('Enter time'),
           modeToggle: ExpressiveTimePickerModeToggle(
             mode: _mode,
             onChanged: (mode) => setState(() => _mode = mode),
           ),
           dismiss: ExpressiveTextButton(
-            'Cancel',
+            child: Text('Cancel'),
             onPressed: () =>
                 setState(() => _mode = ExpressiveTimePickerMode.input),
           ),
           confirm: ExpressiveTextButton(
-            'OK',
+            child: Text('OK'),
             onPressed: () => showExpressiveSnackBar(context, 'Time selected'),
           ),
           child: _mode == ExpressiveTimePickerMode.input

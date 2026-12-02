@@ -3,7 +3,6 @@
 /// bar by bar) and the sparkline in its registers.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -33,13 +32,13 @@ Widget kitStatsDemo(Brightness brightness) => kitScreen(
               value: '12d',
               delta: '3d',
               detail: 'best 21d',
-              icon: LucideIcons.flame,
+              icon: Icon(LucideIcons.flame),
             ),
             MinimalStat(
               label: 'August',
               value: '23/28',
               detail: 'days kept',
-              icon: LucideIcons.calendarCheck,
+              icon: Icon(LucideIcons.calendarCheck),
             ),
           ],
         ),
@@ -179,7 +178,7 @@ class _RangeTileState extends State<_RangeTile> {
       value: _month ? '23/28' : '5/7',
       delta: _month ? '4' : '1',
       detail: _month ? 'vs July' : 'vs last week',
-      icon: LucideIcons.repeat,
+      icon: Icon(LucideIcons.repeat),
       onPressed: () => setState(() => _month = !_month),
     );
   }
@@ -214,11 +213,11 @@ class _ProgressDemoState extends State<_ProgressDemo> {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            const MinimalGap(MinimalSpacing.s8),
+            const SizedBox.square(dimension: MinimalSpacing.s8),
             Text(figure, style: t.mono.c(t.mutedForeground)),
           ],
         ),
-        const MinimalGap(6),
+        const SizedBox.square(dimension: 6),
         bar,
       ],
     );
@@ -234,26 +233,26 @@ class _ProgressDemoState extends State<_ProgressDemo> {
             semanticLabel: 'Read 20 pages',
           ),
         ),
-        const MinimalGap(MinimalSpacing.s8),
+        const SizedBox.square(dimension: MinimalSpacing.s8),
         kitRow([
           MinimalButton(
-            'Less',
-            icon: LucideIcons.minus,
+            icon: Icon(LucideIcons.minus),
             size: MinimalButtonSize.small,
             variant: MinimalButtonVariant.secondary,
             onPressed: _pages > 0 ? () => setState(() => _pages -= 4) : null,
+            child: Text('Less'),
           ),
           MinimalButton(
-            'More',
-            icon: LucideIcons.plus,
+            icon: Icon(LucideIcons.plus),
             size: MinimalButtonSize.small,
             variant: MinimalButtonVariant.secondary,
             onPressed: _pages < _goal
                 ? () => setState(() => _pages += 4)
                 : null,
+            child: Text('More'),
           ),
         ]),
-        const MinimalGap(MinimalSpacing.s16),
+        const SizedBox.square(dimension: MinimalSpacing.s16),
         line(
           'Drink water · goal met',
           '8/8',
@@ -263,7 +262,7 @@ class _ProgressDemoState extends State<_ProgressDemo> {
             tone: MinimalTone.success,
           ),
         ),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         line(
           'Reminder quota',
           '43/50',
@@ -273,7 +272,7 @@ class _ProgressDemoState extends State<_ProgressDemo> {
             tone: MinimalTone.warning,
           ),
         ),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         line(
           'Storage',
           '1.94 of 2 GB',
@@ -283,7 +282,7 @@ class _ProgressDemoState extends State<_ProgressDemo> {
             tone: MinimalTone.destructive,
           ),
         ),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         line(
           'Not started',
           '0%',
@@ -292,7 +291,7 @@ class _ProgressDemoState extends State<_ProgressDemo> {
             semanticLabel: 'Not started',
           ),
         ),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         line(
           'Neutral, thicker',
           '40%',
@@ -366,7 +365,7 @@ class _BarsDemoState extends State<_BarsDemo> {
             ),
           ],
         ),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         MinimalBarChart(
           _minutes,
           labels: _days,
@@ -400,7 +399,7 @@ class _Sparklines extends StatelessWidget {
             ),
           ),
           SizedBox(width: 88, child: spark),
-          const MinimalGap(MinimalSpacing.s12),
+          const SizedBox.square(dimension: MinimalSpacing.s12),
           SizedBox(
             width: 56,
             child: FittedBox(
@@ -418,7 +417,7 @@ class _Sparklines extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(words, style: t.caption),
-        const MinimalGap(MinimalSpacing.s8),
+        const SizedBox.square(dimension: MinimalSpacing.s8),
         SizedBox(width: 88, child: spark),
       ],
     );
@@ -432,13 +431,13 @@ class _Sparklines extends StatelessWidget {
             Text('27', style: t.mono.c(t.mutedForeground)),
           ],
         ),
-        const MinimalGap(MinimalSpacing.s8),
+        const SizedBox.square(dimension: MinimalSpacing.s8),
         const MinimalSparkline(
           [12, 15, 14, 18, 17, 21, 19, 24, 23, 27],
           height: 48,
           semanticLabel: 'Sessions, rising',
         ),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         DecoratedBox(
           decoration: BoxDecoration(border: Border(top: t.rule)),
           child: Column(
@@ -467,7 +466,7 @@ class _Sparklines extends StatelessWidget {
             ],
           ),
         ),
-        const MinimalGap(MinimalSpacing.s16),
+        const SizedBox.square(dimension: MinimalSpacing.s16),
         // The options, each under the words that name it.
         Wrap(
           spacing: MinimalSpacing.s32,
@@ -499,7 +498,7 @@ Widget kitSpecimenStatTileDelta() => const MinimalStat(
   value: '12d',
   delta: '3d',
   detail: 'best 21d',
-  icon: LucideIcons.flame,
+  icon: Icon(LucideIcons.flame),
 );
 
 /// The large figure with its trend line.
@@ -527,7 +526,7 @@ Widget kitSpecimenStatRowPair() => const MinimalStatRow(
       label: 'August',
       value: '23/28',
       detail: 'days kept',
-      icon: LucideIcons.calendarCheck,
+      icon: Icon(LucideIcons.calendarCheck),
     ),
   ],
 );
@@ -593,7 +592,7 @@ Widget kitSpecimenSparklinePace() => Builder(
             Text('5:42 /km', style: t.mono.c(t.mutedForeground)),
           ],
         ),
-        const MinimalGap(MinimalSpacing.s8),
+        const SizedBox.square(dimension: MinimalSpacing.s8),
         const MinimalSparkline(_pace, semanticLabel: 'Pace over ten runs'),
       ],
     );
@@ -618,11 +617,11 @@ class _ProgressLine extends StatelessWidget {
         Row(
           children: [
             Expanded(child: Text(label, style: t.bodySmall, maxLines: 1)),
-            const MinimalGap(MinimalSpacing.s8),
+            const SizedBox.square(dimension: MinimalSpacing.s8),
             Text(figure, style: t.mono.c(t.mutedForeground)),
           ],
         ),
-        const MinimalGap(6),
+        const SizedBox.square(dimension: 6),
         bar,
       ],
     );

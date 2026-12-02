@@ -12,13 +12,15 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'fonts.dart';
-import 'internal/page_column.dart';
+import 'shared/page_column.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/glyph_slot.dart';
+import 'shared/slot.dart';
+import 'shared/corners.dart';
 
 /// A Clay top bar, on the ground: a back ball at its start, the place's
 /// [title], its [actions] at the end. The title keeps to one line and ends
@@ -32,7 +34,7 @@ import 'theme.dart';
 /// keep to it.
 ///
 /// ```dart
-/// ClayTopBar(title: 'Habits', onBack: () {})
+/// ClayTopBar(title: const Text('Habits'), onBack: () {})
 /// ```
 class ClayTopBar extends StatelessWidget {
   /// A bar titled [title].
@@ -51,12 +53,12 @@ class ClayTopBar extends StatelessWidget {
   /// a close ball on a sheet, nothing at a root.
   ///
   /// ```dart
-  /// ClayTopBar(title: 'Edit habit', leading: ClayTopBar.autoLeading(context))
+  /// ClayTopBar(title: const Text('Edit habit'), leading: ClayTopBar.autoLeading(context))
   /// ```
   static Widget? autoLeading(BuildContext context, {Key? key}) {
-    final presentation = RoutePresentation.of(context);
-    if (presentation == RoutePresentation.root) return null;
-    final close = presentation == RoutePresentation.sheet;
+    final presentation = RawRoutePresentation.of(context);
+    if (presentation == RawRoutePresentation.root) return null;
+    final close = presentation == RawRoutePresentation.sheet;
     final words = RawWidgetsLocalizations.of(context);
     return _way(
       context,
@@ -74,24 +76,20 @@ class ClayTopBar extends StatelessWidget {
     required String tooltip,
     bool close = false,
   }) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return ClayIconButton(
       key: key,
       onPressed: onPressed,
       tooltip: tooltip,
-      icon: Icon(
-        close
-            ? LucideIcons.x
-            : rtl
-            ? LucideIcons.chevronRight
-            : LucideIcons.chevronLeft,
+      icon: clayGlyph(
+        context,
+        close ? RawGlyph.close : RawGlyph.back,
         size: 20,
       ),
     );
   }
 
   /// The place's name.
-  final String title;
+  final Widget title;
 
   /// Called by the back ball; null shows none (unless [leading] is set).
   final VoidCallback? onBack;
@@ -110,6 +108,9 @@ class ClayTopBar extends StatelessWidget {
 
   /// This bar's own style, over [ClayThemeData.topBarStyle]: `fill` its
   /// ground, `foreground` its title.
+  ///
+  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final ClayStyle? style;
 
   /// The bar's height, under the status bar.
@@ -135,8 +136,10 @@ class ClayTopBar extends StatelessWidget {
                 onPressed: onBack,
                 tooltip: RawWidgetsLocalizations.of(context).backButtonTooltip,
               ));
-    final row = SizedBox(
-      height: height,
+    // The title's padding, in the row and under it when large.
+    final pad = layered.padding(Directionality.of(context));
+    final row = ConstrainedBox(
+      constraints: layered.boxOf(const BoxConstraints.tightFor(height: height)),
       child: Row(
         children: [
           if (lead != null)
@@ -148,26 +151,35 @@ class ClayTopBar extends StatelessWidget {
             child: large
                 ? const SizedBox.shrink()
                 : Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: lead == null ? margin : ClaySpacing.medium,
-                      end: ClaySpacing.small,
-                    ),
+                    padding:
+                        pad ??
+                        EdgeInsetsDirectional.only(
+                          start: lead == null ? margin : ClaySpacing.medium,
+                          end: ClaySpacing.small,
+                        ),
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: Semantics(
                         header: true,
-                        child: RawCapCenter(
-                          capHeightFactor: clayCapHeightFactor,
-                          child: Text(
-                            title,
-                            textScaler: MediaQuery.textScalerOf(context)
-                                .clamp(maxScaleFactor: 1.5),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.title
-                                .copyWith(color: ink)
-                                .merge(layered.textStyle),
+                        child: claySlot(
+                          title,
+                          theme.textTheme.title
+                              .copyWith(color: ink)
+                              .merge(layered.textStyle),
+                          (w, s) => RawCapCenter(
+                            capHeightFactor: ClayTheme.of(context)
+                                .capHeightFactor,
+                            child: Text(
+                              w,
+                              textScaler: MediaQuery.textScalerOf(context)
+                                  .clamp(maxScaleFactor: 1.5),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: s,
+                            ),
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ),
@@ -204,18 +216,28 @@ class ClayTopBar extends StatelessWidget {
                   row,
                   if (large)
                     Padding(
-                      padding: EdgeInsetsDirectional.only(
-                        start: margin,
-                        end: margin,
-                        bottom: ClaySpacing.medium,
-                      ),
+                      padding:
+                          pad ??
+                          EdgeInsetsDirectional.only(
+                            start: margin,
+                            end: margin,
+                            bottom: ClaySpacing.medium,
+                          ),
                       child: Semantics(
                         header: true,
-                        child: Text(
+                        child: claySlot(
                           title,
+                          theme.textTheme.display
+                              .copyWith(color: ink)
+                              .merge(layered.textStyle),
+                          (w, s) => Text(
+                            w,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: s,
+                          ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.display.copyWith(color: ink),
                         ),
                       ),
                     ),
@@ -241,12 +263,14 @@ class ClayTopBar extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(FlagProperty('large', value: large, ifTrue: 'large'))
       ..add(FlagProperty('back', value: onBack != null, ifTrue: 'back'));
   }
 }
 
+// What ui_core's destination carries for a glyph Clay's places draw from their
+// own widget.
 /// One place of an app, for a [ClayNavigationBar], a [ClayNavigationRail],
 /// a [ClaySidebar] or a [ClayScaffold].
 @immutable
@@ -262,14 +286,15 @@ class ClayDestination {
   /// A key for the place's control (a test finds it by it).
   final Key? key;
 
-  /// Its glyph.
-  final IconData icon;
+  /// Its glyph: an [Icon] or any widget, drawn at the place's icon size in
+  /// its ink.
+  final Widget icon;
 
-  /// Its glyph while it is the current place.
-  final IconData? selectedIcon;
+  /// Its glyph while it is the current place; null, [icon].
+  final Widget? selectedIcon;
 
   /// Its name.
-  final String label;
+  final Widget label;
 }
 
 // A place's control: one press target.
@@ -293,7 +318,7 @@ class _Place extends StatelessWidget {
       onPressed: onPressed,
       selected: chosen,
       semanticSelected: chosen,
-      semanticLabel: destination.label,
+      semanticLabel: clayWordsOf(destination.label),
       excludeSemantics: true,
       builder: (context, states, _) => face(states),
     ),
@@ -306,7 +331,12 @@ class _DockFace extends StatelessWidget {
     required this.destination,
     required this.states,
     required this.style,
+    this.within,
   });
+
+  // The pill's corners under a bar whose style outlines it: the bar's less
+  // the inset (family rule 8).
+  final ClayFace? within;
 
   final ClayDestination destination;
   final Set<WidgetState> states;
@@ -321,35 +351,42 @@ class _DockFace extends StatelessWidget {
     final ink = chosen ? (layered.foreground ?? c.ink) : c.inkSecondary;
     final weight = chosen ? FontWeight.w600 : FontWeight.w500;
     final pill = layered.fill ?? clayChosenFill(c);
-    return TapTargetPadding(
+    // The pill in the style's outline, line, depth and shadows.
+    return RawTapTargetPadding(
       child: Padding(
         padding: const EdgeInsets.all(ClaySpacing.tight),
         child: AnimatedClaySurface(
           face:
-              (chosen
-                      ? ClayFace.raised(c, color: pill, radius: 22)
-                      : ClayFace.raised(
-                          c,
-                          color: c.clay.withValues(alpha: 0),
-                          radius: 22,
-                        ).copyWith(
-                          elevation: 0,
-                          shadowOpacity: 0,
-                          lightOpacity: 0,
-                          shadeOpacity: 0,
-                        ))
-                  .copyWith(
-                    press: states.contains(WidgetState.pressed) ? 1 : 0,
-                    focus: states.contains(WidgetState.focused) ? 1 : 0,
-                  ),
+              clayStyledFace(
+                chosen
+                    ? ClayFace.raised(c, color: pill, radius: 22)
+                    : ClayFace.raised(
+                        c,
+                        color: c.clay.withValues(alpha: 0),
+                        radius: 22,
+                      ).copyWith(
+                        elevation: 0,
+                        shadowOpacity: 0,
+                        lightOpacity: 0,
+                        shadeOpacity: 0,
+                      ),
+                theme,
+                layered,
+                RawCorner.full,
+              ).copyWith(
+                radius: within?.radius,
+                shape: within?.shape,
+                press: states.contains(WidgetState.pressed) ? 1 : 0,
+                focus: states.contains(WidgetState.focused) ? 1 : 0,
+              ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
+              ClayGlyphSlot(
                 chosen
                     ? destination.selectedIcon ?? destination.icon
                     : destination.icon,
-                size: 22,
+                size: layered.iconSize ?? 22,
                 color: ink,
               ),
               const SizedBox(height: ClaySpacing.hairline),
@@ -362,14 +399,17 @@ class _DockFace extends StatelessWidget {
                 ),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(
+                  child: claySlot(
                     destination.label,
+                    theme.textTheme.caption
+                        .copyWith(
+                          fontWeight: weight,
+                          fontVariations: clayWeight(weight),
+                        )
+                        .merge(layered.textStyle)
+                        .copyWith(color: ink),
+                    (w, s) => Text(w, maxLines: 1, style: s),
                     maxLines: 1,
-                    style: theme.textTheme.caption.copyWith(
-                      color: ink,
-                      fontWeight: weight,
-                      fontVariations: clayWeight(weight),
-                    ),
                   ),
                 ),
               ),
@@ -408,47 +448,61 @@ class _RailFace extends StatelessWidget {
       lightOpacity: 0,
       shadeOpacity: 0,
     );
+    // The pill in the style's outline, line, depth and shadows.
     final face =
-        (chosen
-                ? ClayFace.raised(c, color: layered.fill ?? c.risen, radius: 18)
-                : states.contains(WidgetState.pressed)
-                ? ClayFace.well(c, radius: 18)
-                : rest)
-            .copyWith(
-              press: chosen && states.contains(WidgetState.pressed) ? 1 : 0,
-              focus: states.contains(WidgetState.focused) ? 1 : 0,
-            );
-    return TapTargetPadding(
+        clayStyledFace(
+          chosen
+              ? ClayFace.raised(c, color: layered.fill ?? c.risen, radius: 18)
+              : states.contains(WidgetState.pressed)
+              ? ClayFace.well(c, radius: 18)
+              : rest,
+          theme,
+          layered,
+          RawCorner.full,
+        ).copyWith(
+          press: chosen && states.contains(WidgetState.pressed) ? 1 : 0,
+          focus: states.contains(WidgetState.focused) ? 1 : 0,
+        );
+    final pill = layered.sizeOf(const Size(60, 36));
+    return RawTapTargetPadding(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           SizedBox(
-            width: 60,
-            height: 36,
+            width: pill.width,
+            height: pill.height,
             child: AnimatedClaySurface(
               face: face,
               child: Center(
-                child: Icon(
+                child: ClayGlyphSlot(
                   chosen
                       ? destination.selectedIcon ?? destination.icon
                       : destination.icon,
-                  size: 22,
+                  size: layered.iconSize ?? 22,
                   color: ink,
                 ),
               ),
             ),
           ),
           const SizedBox(height: ClaySpacing.tight),
-          Text(
+          claySlot(
             destination.label,
+            theme.textTheme.caption
+                .copyWith(
+                  fontWeight: weight,
+                  fontVariations: clayWeight(weight),
+                )
+                .merge(layered.textStyle)
+                .copyWith(color: ink),
+            (w, s) => Text(
+              w,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: s,
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.caption.copyWith(
-              color: ink,
-              fontWeight: weight,
-              fontVariations: clayWeight(weight),
-            ),
           ),
         ],
       ),
@@ -484,60 +538,69 @@ class _SideFace extends StatelessWidget {
           lightOpacity: 0,
           shadeOpacity: 0,
         );
+    // The row in the style's outline, line, depth and shadows.
     final face =
-        (chosen
-                ? ClayFace.raised(
-                    c,
-                    color: layered.fill ?? c.risen,
-                    radius: theme.shapeScheme.corners.medium,
-                  )
-                : states.contains(WidgetState.pressed)
-                ? ClayFace.well(c, radius: theme.shapeScheme.corners.medium)
-                : rest)
-            .copyWith(
-              press: chosen && states.contains(WidgetState.pressed) ? 1 : 0,
-              focus: states.contains(WidgetState.focused) ? 1 : 0,
-            );
-    return TapTargetPadding(
-      child: SizedBox(
-        height: theme.density.height(44),
+        clayStyledFace(
+          chosen
+              ? ClayFace.raised(
+                  c,
+                  color: layered.fill ?? c.risen,
+                  radius: theme.shapeScheme.corners.medium,
+                )
+              : states.contains(WidgetState.pressed)
+              ? ClayFace.well(c, radius: theme.shapeScheme.corners.medium)
+              : rest,
+          theme,
+          layered,
+          RawCorner.medium,
+        ).copyWith(
+          press: chosen && states.contains(WidgetState.pressed) ? 1 : 0,
+          focus: states.contains(WidgetState.focused) ? 1 : 0,
+        );
+    return RawTapTargetPadding(
+      child: ConstrainedBox(
+        constraints: layered.boxOf(
+          BoxConstraints.tightFor(height: theme.density.height(44, least: 16)),
+        ),
         child: AnimatedClaySurface(
           face: face,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: ClaySpacing.medium),
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                const EdgeInsets.symmetric(horizontal: ClaySpacing.medium),
             child: Row(
               children: [
-                Icon(
+                ClayGlyphSlot(
                   chosen
                       ? destination.selectedIcon ?? destination.icon
                       : destination.icon,
-                  size: 20,
-                  // The chosen place's glyph in the accent's ink, as dark (or
-                  // as light) as standing 3:1 on its risen clay takes: a
-                  // brand's ink that reads on the ground can sink into it.
-                  color: chosen
-                      ? RawPalette.readableTone(
-                          c.accentInk,
-                          on: [layered.fill ?? c.risen],
-                          ratio: 3,
-                        )
-                      : ink,
+                  size: layered.iconSize ?? 20,
+                  // The chosen place's glyph in the accent's ink.
+                  color: chosen ? c.accentInk : ink,
                 ),
                 const SizedBox(width: ClaySpacing.medium),
                 Expanded(
-                  child: RawCapCenter(
-                    capHeightFactor: clayCapHeightFactor,
-                    child: Text(
-                      destination.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.label.copyWith(
-                        fontSize: 15,
-                        color: ink,
-                        fontWeight: weight,
-                        fontVariations: clayWeight(weight),
+                  child: claySlot(
+                    destination.label,
+                    theme.textTheme.label
+                        .copyWith(
+                          fontSize: 15,
+                          fontWeight: weight,
+                          fontVariations: clayWeight(weight),
+                        )
+                        .merge(layered.textStyle)
+                        .copyWith(color: ink),
+                    (w, s) => RawCapCenter(
+                      capHeightFactor: ClayTheme.of(context).capHeightFactor,
+                      child: Text(
+                        w,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: s,
                       ),
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -559,7 +622,7 @@ Widget _clamped(Widget child) =>
 /// pill; an [action] (the screen's one key, a coral ball) at its end.
 ///
 /// ```dart
-/// ClayNavigationBar(destinations: const [ClayDestination(icon: LucideIcons.sun, label: 'Today'), ClayDestination(icon: LucideIcons.listChecks, label: 'Habits')], selectedIndex: 0, onDestinationSelected: (index) {})
+/// ClayNavigationBar(destinations: const [ClayDestination(icon: Icon(LucideIcons.sun), label: Text('Today')), ClayDestination(icon: Icon(LucideIcons.listChecks), label: Text('Habits'))], selectedIndex: 0, onDestinationSelected: (index) {})
 /// ```
 class ClayNavigationBar extends StatelessWidget {
   /// A dock of [destinations], [selectedIndex] current.
@@ -601,6 +664,10 @@ class ClayNavigationBar extends StatelessWidget {
 
   /// The dock's own style, over [ClayThemeData.navigationBarStyle]: `fill`
   /// the current place's pill, `foreground` its words.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final ClayStyle? style;
 
   /// The dock's height.
@@ -608,10 +675,31 @@ class ClayNavigationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ClayTheme.of(context).colors;
+    final theme = ClayTheme.of(context);
+    final c = theme.colors;
     final bottom = MediaQuery.paddingOf(context).bottom;
     final width = MediaQuery.sizeOf(context).width;
     final margin = ClaySpacing.pageMargin(width) - 4;
+    // The dock in the style's outline, line, depth, shadows, sizes and
+    // padding; under an outline of the style's the pills keep to its
+    // corners less their inset (family rule 8).
+    final frame = RawStyleOf([style, theme.navigationBarStyle], const {});
+    final dock = clayStyledFace(
+      ClayFace.raised(c, radius: 26),
+      theme,
+      frame,
+      RawCorner.extraLarge,
+    );
+    final pad =
+        frame.padding(Directionality.of(context)) ??
+        const EdgeInsets.all(ClaySpacing.tight);
+    final within = clayOutlines(frame)
+        ? clayNestedIn(
+            ClayFace.raised(c),
+            dock,
+            pad + const EdgeInsets.all(ClaySpacing.tight),
+          )
+        : null;
     final places =
         _places ??
         [
@@ -620,8 +708,12 @@ class ClayNavigationBar extends StatelessWidget {
               destination: d,
               chosen: i == selectedIndex,
               onPressed: () => onDestinationSelected(i),
-              face: (states) =>
-                  _DockFace(destination: d, states: states, style: style),
+              face: (states) => _DockFace(
+                destination: d,
+                states: states,
+                style: style,
+                within: within,
+              ),
             ),
         ];
     final row = Row(
@@ -641,12 +733,14 @@ class ClayNavigationBar extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: SizedBox(
-                  height: height,
+                child: ConstrainedBox(
+                  constraints: frame.boxOf(
+                    const BoxConstraints.tightFor(height: height),
+                  ),
                   child: ClaySurface(
-                    face: ClayFace.raised(c, radius: 26),
+                    face: dock,
                     child: Padding(
-                      padding: const EdgeInsets.all(ClaySpacing.tight),
+                      padding: pad,
                       child: _group?.call(row) ?? row,
                     ),
                   ),
@@ -670,7 +764,7 @@ class ClayNavigationBar extends StatelessWidget {
       ..add(
         IterableProperty<String>(
           'destinations',
-          destinations.map((d) => d.label),
+          destinations.map((d) => clayWordsOf(d.label) ?? ''),
         ),
       )
       ..add(IntProperty('selectedIndex', selectedIndex));
@@ -681,7 +775,7 @@ class ClayNavigationBar extends StatelessWidget {
 /// glyph over name, the current glyph's pill risen as white clay.
 ///
 /// ```dart
-/// ClayNavigationRail(destinations: const [ClayDestination(icon: LucideIcons.sun, label: 'Today'), ClayDestination(icon: LucideIcons.listChecks, label: 'Habits')], selectedIndex: 0, onDestinationSelected: (index) {})
+/// ClayNavigationRail(destinations: const [ClayDestination(icon: Icon(LucideIcons.sun), label: Text('Today')), ClayDestination(icon: Icon(LucideIcons.listChecks), label: Text('Habits'))], selectedIndex: 0, onDestinationSelected: (index) {})
 /// ```
 class ClayNavigationRail extends StatelessWidget {
   /// A rail of [destinations], [selectedIndex] current.
@@ -717,6 +811,10 @@ class ClayNavigationRail extends StatelessWidget {
   final Widget? leading;
 
   /// The rail's own style, over [ClayThemeData.navigationRailStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final ClayStyle? style;
 
   /// The rail's width.
@@ -724,8 +822,16 @@ class ClayNavigationRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ClayTheme.of(context).colors;
+    final theme = ClayTheme.of(context);
+    final c = theme.colors;
     final top = MediaQuery.paddingOf(context).top;
+    // The padding round the places, below the system's top inset.
+    final pad =
+        RawStyleOf([
+          style,
+          theme.navigationRailStyle,
+        ], const {}).padding(Directionality.of(context)) ??
+        const EdgeInsets.only(top: ClaySpacing.regular);
     final places =
         _places ??
         [
@@ -744,7 +850,7 @@ class ClayNavigationRail extends StatelessWidget {
         child: SizedBox(
           width: width,
           child: Padding(
-            padding: EdgeInsets.only(top: top + ClaySpacing.regular),
+            padding: EdgeInsets.only(top: top) + pad,
             child: Column(
               children: [
                 if (leading != null) ...[
@@ -767,7 +873,7 @@ class ClayNavigationRail extends StatelessWidget {
       ..add(
         IterableProperty<String>(
           'destinations',
-          destinations.map((d) => d.label),
+          destinations.map((d) => clayWordsOf(d.label) ?? ''),
         ),
       )
       ..add(IntProperty('selectedIndex', selectedIndex));
@@ -779,7 +885,7 @@ class ClayNavigationRail extends StatelessWidget {
 /// above and a [footer] under.
 ///
 /// ```dart
-/// ClaySidebar(destinations: const [ClayDestination(icon: LucideIcons.sun, label: 'Today'), ClayDestination(icon: LucideIcons.listChecks, label: 'Habits')], selectedIndex: 0, onDestinationSelected: (index) {})
+/// ClaySidebar(destinations: const [ClayDestination(icon: Icon(LucideIcons.sun), label: Text('Today')), ClayDestination(icon: Icon(LucideIcons.listChecks), label: Text('Habits'))], selectedIndex: 0, onDestinationSelected: (index) {})
 /// ```
 class ClaySidebar extends StatelessWidget {
   /// A sidebar of [destinations], [selectedIndex] current.
@@ -820,6 +926,10 @@ class ClaySidebar extends StatelessWidget {
   final Widget? footer;
 
   /// The sidebar's own style, over [ClayThemeData.sidebarStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final ClayStyle? style;
 
   /// The sidebar's width at the reader's usual text size. With larger text
@@ -862,10 +972,8 @@ class ClaySidebar extends StatelessWidget {
             // The first place stands on the top bar's line, level with the
             // page's title and its back ball.
             top +
-                ((ClayTopBar.height - theme.density.height(44)) / 2).clamp(
-                  0.0,
-                  ClaySpacing.roomy,
-                ),
+                ((ClayTopBar.height - theme.density.height(44, least: 16)) / 2)
+                    .clamp(0.0, ClaySpacing.roomy),
             ClaySpacing.regular,
             ClaySpacing.regular,
           ),
@@ -904,7 +1012,7 @@ class ClaySidebar extends StatelessWidget {
       ..add(
         IterableProperty<String>(
           'destinations',
-          destinations.map((d) => d.label),
+          destinations.map((d) => clayWordsOf(d.label) ?? ''),
         ),
       )
       ..add(IntProperty('selectedIndex', selectedIndex));
@@ -928,7 +1036,7 @@ class ClaySidebar extends StatelessWidget {
 /// the dock with [showNavigation] while a page of its own is pushed.
 ///
 /// ```dart
-/// ClayScaffold.branches(destinations: const [ClayDestination(icon: LucideIcons.sun, label: 'Today'), ClayDestination(icon: LucideIcons.listChecks, label: 'Habits')], selectedIndex: 0, onDestinationSelected: (index) {}, branches: [(context) => const Text('Today'), (context) => const Text('Habits')])
+/// ClayScaffold.branches(destinations: const [ClayDestination(icon: Icon(LucideIcons.sun), label: Text('Today')), ClayDestination(icon: Icon(LucideIcons.listChecks), label: Text('Habits'))], selectedIndex: 0, onDestinationSelected: (index) {}, branches: [(context) => const Text('Today'), (context) => const Text('Habits')])
 /// ```
 class ClayScaffold extends StatelessWidget {
   /// A frame round the app's own [body].
@@ -1020,7 +1128,12 @@ class ClayScaffold extends StatelessWidget {
   final bool showNavigation;
 
   /// Its own style, over [ClayThemeData.scaffoldStyle]: `fill` the ground
-  /// the page and its navigation stand on.
+  /// the page and its navigation stand on. `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows` don't apply: a scaffold is the
+  /// page's ground, and its places take the navigation parts' theme styles.
+  ///
+  /// Reads only `fill`.
   final ClayStyle? style;
 
   static RawNavigationMode _modeFor(double width) =>
@@ -1047,7 +1160,8 @@ class ClayScaffold extends StatelessWidget {
     final raw = [
       for (final d in destinations)
         RawNavigationDestination(
-          label: d.label,
+          label: clayWordsOf(d.label) ?? '',
+          labelWidget: d.label,
           icon: d.icon,
           selectedIcon: d.selectedIcon,
           data: d,
@@ -1163,9 +1277,7 @@ class ClayScaffold extends StatelessWidget {
   Widget? _head(bool wide) {
     // The mark keeps its own size: a sidebar's head would stretch it across.
     final own = brand;
-    final mark = own == null || !wide
-        ? own
-        : Align(alignment: AlignmentDirectional.centerStart, child: own);
+    final mark = own == null || !wide ? own : _SideMark(own);
     final act = action;
     if (act == null) return mark;
     return Column(
@@ -1192,7 +1304,7 @@ class ClayScaffold extends StatelessWidget {
       ..add(
         IterableProperty<String>(
           'destinations',
-          destinations.map((d) => d.label),
+          destinations.map((d) => clayWordsOf(d.label) ?? ''),
         ),
       )
       ..add(IntProperty('selectedIndex', selectedIndex))
@@ -1226,6 +1338,23 @@ class ClayScaffold extends StatelessWidget {
         ),
       );
   }
+}
+
+// A sidebar's mark, at its own size, stands where the sidebar's first place
+// would: centred in a place's height from the head's top, so on the top bar's
+// line, level with the page's title, at every density.
+class _SideMark extends StatelessWidget {
+  const _SideMark(this.child);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: BoxConstraints(
+      minHeight: ClayTheme.of(context).density.height(44, least: 16),
+    ),
+    child: Align(alignment: AlignmentDirectional.centerStart, child: child),
+  );
 }
 
 // A phone's dock in the frame: the page fades into the ground above it,
@@ -1277,7 +1406,7 @@ class _Dock extends StatelessWidget {
 /// 600 px; above, they hug their names. The arrows move between them.
 ///
 /// ```dart
-/// ClayTabBar(tabs: const ['Week', 'Month', 'Year'], selectedIndex: 0, onTap: (index) {})
+/// ClayTabBar(tabs: const [Text('Week'), Text('Month'), Text('Year')], selectedIndex: 0, onTap: (index) {})
 /// ```
 class ClayTabBar extends StatefulWidget {
   /// Tabs named [tabs], [selectedIndex] current.
@@ -1291,7 +1420,7 @@ class ClayTabBar extends StatefulWidget {
   });
 
   /// The tabs' names, two or more.
-  final List<String> tabs;
+  final List<Widget> tabs;
 
   /// The current tab.
   final int selectedIndex;
@@ -1304,6 +1433,10 @@ class ClayTabBar extends StatefulWidget {
 
   /// The tabs' own style, over [ClayThemeData.tabBarStyle]: `fill` the
   /// pill, `foreground` the current name.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -1313,7 +1446,7 @@ class ClayTabBar extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IterableProperty<String>('tabs', tabs))
+      ..add(IntProperty('tabs', tabs.length))
       ..add(IntProperty('selectedIndex', selectedIndex));
   }
 }
@@ -1326,8 +1459,8 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
     length: widget.tabs.length,
     initialIndex: widget.selectedIndex,
     vsync: this,
-    dampingRatio: ClayMotion.slideDamping,
-    stiffness: ClayMotion.slideStiffness,
+    dampingRatio: ClayTheme.of(context).motion.slideSpring.dampingRatio,
+    stiffness: ClayTheme.of(context).motion.slideSpring.stiffness,
   )..addListener(_chosen);
 
   void _chosen() {
@@ -1366,7 +1499,21 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final fill = widget.expand ?? MediaQuery.sizeOf(context).width < 600;
-    final height = theme.controlHeight - 4;
+    final layered = RawStyleOf(
+      [widget.style, theme.tabBarStyle],
+      const {WidgetState.selected},
+    );
+    // The bar's height, and its pill in the style's outline, line, depth
+    // and shadows.
+    final height = layered
+        .sizeOf(Size(double.infinity, theme.controlHeight - 4))
+        .height;
+    final pill = clayStyledFace(
+      ClayFace.raised(c, color: layered.fill ?? c.risen, radius: height / 2),
+      theme,
+      layered,
+      RawCorner.full,
+    );
     final label = theme.textTheme.label.copyWith(
       fontWeight: FontWeight.w600,
       fontVariations: clayWeight(FontWeight.w600),
@@ -1375,7 +1522,7 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
     var widest = 0.0;
     for (final t in tabs) {
       painter
-        ..text = TextSpan(text: t, style: label)
+        ..text = TextSpan(text: clayWordsOf(t) ?? '', style: label)
         ..layout();
       widest = math.max(widest, painter.width);
     }
@@ -1383,10 +1530,6 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
     final slot =
         widest * MediaQuery.textScalerOf(context).scale(1) +
         2 * ClaySpacing.roomy;
-    final layered = RawStyleOf(
-      [widget.style, theme.tabBarStyle],
-      const {WidgetState.selected},
-    );
     return LayoutBuilder(
       builder: (context, box) {
         final width = fill && box.hasBoundedWidth
@@ -1404,16 +1547,13 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
             height: height,
             child: RawTabBar(
               controller: _tabs,
-              tabs: [for (final t in tabs) RawTab(label: t)],
-              indicatorBuilder: (context, details) => ClaySurface(
-                face: ClayFace.raised(
-                  c,
-                  color: layered.fill ?? c.risen,
-                  radius: height / 2,
-                ),
-              ),
+              tabs: [
+                for (final t in tabs)
+                  RawTab(label: clayWordsOf(t) ?? '', data: t),
+              ],
+              indicatorBuilder: (context, details) => ClaySurface(face: pill),
               tabBuilder: (context, tab, details) =>
-                  _tab(context, tab, details, height),
+                  _tab(context, tab, details, height, pill.radius),
             ),
           ),
         );
@@ -1426,6 +1566,7 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
     RawTab tab,
     RawTabDetails details,
     double height,
+    double radius,
   ) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
@@ -1437,37 +1578,43 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
     final weight = chosen ? FontWeight.w600 : FontWeight.w500;
     final focused = details.states.contains(WidgetState.focused);
     final hovered = details.states.contains(WidgetState.hovered);
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: SizedBox(
         height: height,
         child: CustomPaint(
           painter: !chosen && hovered
-              ? _Plate(c.well.withValues(alpha: 0.6), height / 2)
+              ? _Plate(c.well.withValues(alpha: 0.6), radius)
               : null,
-          foregroundPainter: focused ? _Rim(c.focus, height / 2) : null,
+          foregroundPainter: focused ? _Rim(c.focus, radius) : null,
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: ClaySpacing.small,
-              ),
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(horizontal: ClaySpacing.small),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: RawCapCenter(
-                  capHeightFactor: clayCapHeightFactor,
-                  child: Text(
-                    tab.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.label
-                        .copyWith(
-                          color:
-                              layered.foreground ??
-                              (chosen ? c.ink : c.inkSecondary),
-                          fontWeight: weight,
-                          fontVariations: clayWeight(weight),
-                        )
-                        .merge(layered.textStyle),
+                child: claySlot(
+                  tab.data! as Widget,
+                  theme.textTheme.label
+                      .copyWith(
+                        color:
+                            layered.foreground ??
+                            (chosen ? c.ink : c.inkSecondary),
+                        fontWeight: weight,
+                        fontVariations: clayWeight(weight),
+                      )
+                      .merge(layered.textStyle),
+                  (w, s) => RawCapCenter(
+                    capHeightFactor: ClayTheme.of(context).capHeightFactor,
+                    child: Text(
+                      w,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: s,
+                    ),
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ),
@@ -1507,7 +1654,7 @@ class _Rim extends CustomPainter {
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         (Offset.zero & size).deflate(1),
-        Radius.circular(radius - 1),
+        Radius.circular(math.max(0, radius - 1)),
       ),
       Paint()
         ..style = PaintingStyle.stroke

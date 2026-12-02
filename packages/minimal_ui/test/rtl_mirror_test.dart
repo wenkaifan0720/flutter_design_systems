@@ -13,8 +13,8 @@ Widget _app(TextDirection direction, Widget part) => MaterialApp(
   builder: (context, navigator) => Directionality(
     textDirection: direction,
     child: MinimalHost(
-      light: MinimalThemeData.preset('standard', Brightness.light),
-      dark: MinimalThemeData.preset('standard', Brightness.dark),
+      light: MinimalThemeData.standard(Brightness.light),
+      dark: MinimalThemeData.standard(Brightness.dark),
       brightness: Brightness.light,
       child: navigator!,
     ),
@@ -33,23 +33,34 @@ Finder _icon() => find.byType(MinimalIcon).first;
 
 final Map<String, _Case> _cases = {
   'MinimalButton': (
-    part: MinimalButton('Save', icon: LucideIcons.plus, onPressed: () {}),
+    part: MinimalButton(
+      icon: const Icon(LucideIcons.plus),
+      onPressed: () {},
+      child: const Text('Save'),
+    ),
     mark: _icon,
   ),
   'MinimalListTile': (
     part: MinimalListTile(
-      title: 'Inbox',
-      icon: LucideIcons.inbox,
+      title: const Text('Inbox'),
+      icon: const Icon(LucideIcons.inbox),
       onTap: () {},
     ),
     mark: _icon,
   ),
   'MinimalListTile chevron': (
-    part: MinimalListTile(title: 'Inbox', chevron: true, onTap: () {}),
+    part: MinimalListTile(
+      title: const Text('Inbox'),
+      chevron: true,
+      onTap: () {},
+    ),
     mark: _icon,
   ),
   'MinimalTextField': (
-    part: const MinimalTextField(labelText: 'Name', icon: LucideIcons.user),
+    part: const MinimalTextField(
+      labelText: 'Name',
+      icon: Icon(LucideIcons.user),
+    ),
     mark: _icon,
   ),
   'MinimalSearchField': (
@@ -57,19 +68,23 @@ final Map<String, _Case> _cases = {
     mark: _icon,
   ),
   'MinimalChip': (
-    part: MinimalChip('Open', icon: LucideIcons.circle, onPressed: () {}),
+    part: MinimalChip(
+      const Text('Open'),
+      icon: const Icon(LucideIcons.circle),
+      onPressed: () {},
+    ),
     mark: _icon,
   ),
   'MinimalFilter': (
-    part: MinimalFilter('Open', count: 2, onPressed: () {}),
+    part: MinimalFilter(const Text('Open'), count: 2, onPressed: () {}),
     mark: () => find.text('2'),
   ),
   'MinimalSegmentedButton': (
     part: const MinimalSegmentedButton<int>(
       segments: [
-        MinimalButtonSegment(0, 'Day'),
-        MinimalButtonSegment(1, 'Week'),
-        MinimalButtonSegment(2, 'Month'),
+        MinimalButtonSegment(0, Text('Day')),
+        MinimalButtonSegment(1, Text('Week')),
+        MinimalButtonSegment(2, Text('Month')),
       ],
       value: 0,
       semanticLabel: 'Range',
@@ -80,9 +95,9 @@ final Map<String, _Case> _cases = {
   'MinimalToggleGroup': (
     part: const MinimalToggleGroup<String>(
       items: [
-        MinimalToggleItem('a', label: 'Bold'),
-        MinimalToggleItem('b', label: 'Italic'),
-        MinimalToggleItem('c', label: 'Underline'),
+        MinimalToggleItem('a', label: Text('Bold')),
+        MinimalToggleItem('b', label: Text('Italic')),
+        MinimalToggleItem('c', label: Text('Underline')),
       ],
       selected: {'a'},
       onSelectionChanged: _ignore,
@@ -91,7 +106,7 @@ final Map<String, _Case> _cases = {
   ),
   'MinimalTabBar': (
     part: const MinimalTabBar(
-      tabs: ['Overview', 'Activity', 'Notes'],
+      tabs: [Text('Overview'), Text('Activity'), Text('Notes')],
       selectedIndex: 0,
       onChanged: _ignore,
     ),
@@ -100,9 +115,9 @@ final Map<String, _Case> _cases = {
   'MinimalNavigationBar': (
     part: const MinimalNavigationBar(
       items: [
-        MinimalNavItem(LucideIcons.inbox, 'Inbox'),
-        MinimalNavItem(LucideIcons.folder, 'Projects'),
-        MinimalNavItem(LucideIcons.user, 'You'),
+        MinimalNavItem(Icon(LucideIcons.inbox), 'Inbox'),
+        MinimalNavItem(Icon(LucideIcons.folder), 'Projects'),
+        MinimalNavItem(Icon(LucideIcons.user), 'You'),
       ],
       selectedIndex: 0,
       onDestinationSelected: _ignore,
@@ -114,14 +129,14 @@ final Map<String, _Case> _cases = {
       value: 'free',
       onChanged: _ignore,
       options: [
-        MinimalRadioOption(value: 'free', label: 'Free'),
-        MinimalRadioOption(value: 'pro', label: 'Pro'),
+        MinimalRadioOption(value: 'free', label: Text('Free')),
+        MinimalRadioOption(value: 'pro', label: Text('Pro')),
       ],
     ),
     mark: () => find.byType(MinimalRadio).first,
   ),
   'MinimalDisclosure': (
-    part: const MinimalDisclosure(title: 'Advanced', child: Text('More')),
+    part: const MinimalDisclosure(title: Text('Advanced'), child: Text('More')),
     mark: _icon,
   ),
   'MinimalAppBar': (
@@ -129,7 +144,7 @@ final Map<String, _Case> _cases = {
       title: 'Today',
       actions: [
         MinimalIconButton(
-          LucideIcons.plus,
+          const Icon(LucideIcons.plus),
           semanticLabel: 'Add',
           onPressed: () {},
         ),
@@ -165,12 +180,12 @@ void main() {
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            MinimalLink('Terms', external: true, onPressed: () {}),
+            MinimalLink(const Text('Terms'), external: true, onPressed: () {}),
             const MinimalToggleGroup<String>(
               items: [
                 MinimalToggleItem(
                   'bold',
-                  icon: LucideIcons.bold,
+                  icon: Icon(LucideIcons.bold),
                   semanticLabel: 'Bold',
                 ),
               ],
@@ -201,7 +216,7 @@ void main() {
         TextDirection.rtl,
         StatefulBuilder(
           builder: (context, setState) => MinimalSlider(
-            label: 'Volume',
+            label: const Text('Volume'),
             showLabel: false,
             value: got ?? 0.5,
             onChanged: (v) => setState(() => got = v),

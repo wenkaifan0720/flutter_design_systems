@@ -7,7 +7,6 @@
 /// Below it, a subtree that mounts its own host in the other appearance.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -26,10 +25,10 @@ Widget kitPreviewDemo(Brightness brightness) => kitScreen(
 );
 
 const List<MinimalNavItem> _tabs = [
-  MinimalNavItem(LucideIcons.calendarCheck, 'Today'),
-  MinimalNavItem(LucideIcons.listChecks, 'Habits'),
-  MinimalNavItem(LucideIcons.activity, 'Trends'),
-  MinimalNavItem(LucideIcons.settings, 'Settings'),
+  MinimalNavItem(Icon(LucideIcons.calendarCheck), 'Today'),
+  MinimalNavItem(Icon(LucideIcons.listChecks), 'Habits'),
+  MinimalNavItem(Icon(LucideIcons.activity), 'Trends'),
+  MinimalNavItem(Icon(LucideIcons.settings), 'Settings'),
 ];
 
 class _Presentations extends StatefulWidget {
@@ -64,7 +63,7 @@ class _PresentationsState extends State<_Presentations> {
                 for (final p in MinimalPresentation.values)
                   MinimalButtonSegment(
                     p,
-                    p.name[0].toUpperCase() + p.name.substring(1),
+                    Text(p.name[0].toUpperCase() + p.name.substring(1)),
                   ),
               ],
               value: _presentation,
@@ -152,8 +151,8 @@ class _HabitsRoot extends StatelessWidget {
           MinimalListTile(
             leading: MinimalStatusIcon(status, semanticLabel: name),
             muted: status != MinimalTaskStatus.todo,
-            title: name,
-            meta: streak,
+            title: Text(name),
+            meta: Text(streak),
             chevron: true,
             onTap: () {},
           ),
@@ -183,7 +182,7 @@ class _HabitPage extends StatelessWidget {
         LucideIcons.bell,
         'Reminder',
         TextSpan(
-          text: MinimalFormat.clock(DateTime(2026, 8, 28, 7)),
+          text: MinimalFormat.clock(context, DateTime(2026, 8, 28, 7)),
           style: t.mono,
         ),
       ),
@@ -215,12 +214,12 @@ class _HabitPage extends StatelessWidget {
         subtitle: 'HAB-4',
         actions: [
           MinimalIconButton(
-            LucideIcons.star,
+            Icon(LucideIcons.star),
             semanticLabel: 'Favourite',
             onPressed: () {},
           ),
           MinimalIconButton(
-            LucideIcons.ellipsis,
+            Icon(LucideIcons.ellipsis),
             semanticLabel: 'More',
             onPressed: () {},
           ),
@@ -230,12 +229,12 @@ class _HabitPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Morning run', style: t.h1),
-          const MinimalGap(MinimalSpacing.s4),
+          const SizedBox.square(dimension: MinimalSpacing.s4),
           Text(
             'Out the door before 8. Any distance counts.',
             style: t.bodySmall.c(t.mutedForeground),
           ),
-          const MinimalGap(MinimalSpacing.s12),
+          const SizedBox.square(dimension: MinimalSpacing.s12),
           for (final (icon, key, value) in rows)
             Container(
               height: t.rowHeightCompact,
@@ -243,7 +242,7 @@ class _HabitPage extends StatelessWidget {
               child: Row(
                 children: [
                   MinimalIcon(icon),
-                  const MinimalGap(MinimalSpacing.s8),
+                  const SizedBox.square(dimension: MinimalSpacing.s8),
                   SizedBox(
                     width: 92,
                     child: Text(key, style: t.bodySmall.c(t.mutedForeground)),
@@ -299,7 +298,7 @@ class _NestedHost extends StatelessWidget {
                             : LucideIcons.sun,
                         color: t.foreground,
                       ),
-                      const MinimalGap(10),
+                      const SizedBox.square(dimension: 10),
                       // Short enough for one line beside Open on a phone,
                       // so no word stands alone on a second.
                       Expanded(
@@ -310,11 +309,11 @@ class _NestedHost extends StatelessWidget {
                           style: t.body,
                         ),
                       ),
-                      const MinimalGap(MinimalSpacing.s12),
+                      const SizedBox.square(dimension: MinimalSpacing.s12),
                       MinimalButton(
-                        'Open',
                         size: MinimalButtonSize.small,
                         onPressed: () {},
+                        child: Text('Open'),
                       ),
                     ],
                   ),

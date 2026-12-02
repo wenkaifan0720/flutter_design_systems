@@ -3,12 +3,13 @@
 ui_core gives the design every behaviour a part needs and no paint. The
 design wraps each part's ui_core widget, reads the states it reports, and
 draws its own face for them. This page says how to wire each kind of part
-on ui_core 0.8.0, and ends with the API each kind of part is painted on.
+on ui_core 1.0, and ends with the API each kind of part is painted on.
 
 ui_core names its parts in Flutter's `Raw*` form, as Flutter names its
-unstyled widgets. The older `Design*` names left in 0.8.0, and
-`dart fix --apply` still renames them; write new code with the `Raw*`
-names only.
+unstyled widgets. The older `Design*` names left in 0.8.0, and the four
+0.9.0 renamed (`RadioGroupKeyboardFix`, `RawTooltipFocusFix`,
+`TapTargetPadding`, `RoutePresentation`) left in 0.9.0; `dart fix --apply`
+still renames both. Write new code with the `Raw*` names only.
 
 ## The builder pattern
 
@@ -78,18 +79,30 @@ child: RawButton(
 
 ## Style: `RawStyle` and `RawStyleOf`
 
-`RawStyle` has ten slots, each a `WidgetStateProperty`: `fill`,
-`foreground`, `edge`, `overlay`, `side`, `shape`, `padding`, `minimumSize`,
-`textStyle`, `iconSize`, with `copyWith`, `merge` and `lerp`. A design may
-give it its own name and put a slot per part in its theme:
+`RawStyle` is a part's style, as Material's `ButtonStyle` is a button's, with
+`copyWith`, `merge` and `lerp`. Its slots, each resolved for the part's
+states where a state can change it: colours (`fill`, `foreground`,
+`iconColor`, `edge`, `overlay`); the outline (`side`, and `shape`, any
+`OutlinedBorder` as given, or `borderRadius`, or `corners`, steps on a
+`RawCornerScale`); size and place (`padding`, `minimumSize`, `maximumSize`,
+`fixedSize`, `alignment`, `tapTargetSize`); `textStyle`, `iconSize`,
+`mouseCursor`; `depth` (the design's own relief) and `shadows`; `motion`;
+`backgroundBuilder` and `foregroundBuilder`; and `slots`, the design's own,
+each keyed by a `RawStyleSlot` and read with `RawStyleOf.slot` (a relief, a
+grain), so a design never subclasses `RawStyle`. `RawStyle.from(fill:,
+foreground:, ...)` builds one from single colours in the design's
+`RawStateTones`, as `ButtonStyle.styleFrom` does. Every value is drawn as
+given. A design may give it its own name and put a slot per part in its
+theme:
 
 ```dart
 typedef TendStyle = RawStyle;
 ```
 
 `RawStyleOf(layers, states)` resolves the layers nearest first, slot by
-slot: the part's own `style:`, then its theme slot. A slot no layer sets is
-null, and the design's default fills it:
+slot: the part's own `style:`, then its theme slot (and a theme-wide style
+after it, when the design has one). A slot no layer sets is null, and the
+design's default fills it:
 
 ```dart
 final styled = RawStyleOf([style, theme.buttonStyle], states);
@@ -108,7 +121,7 @@ that mean something in the material (a glass design may not take a `side`).
 
 ## Tap targets and layout
 
-**`TapTargetPadding`** lays a part out at the floor for the input that
+**`RawTapTargetPadding`** lays a part out at the floor for the input that
 reaches it (`RawTapTargets.of(context).floorOn()`: 40 for touch, 24 for a
 pointer by default), centring its face in the larger box, so layout, hit
 testing and the semantics box agree. Put it outermost, outside
@@ -124,8 +137,9 @@ content in a box of the control height, centred, with even leading.
 
 **`RawCapCenter(capHeightFactor:, child:)`** moves a one-line label so its
 capitals, not its line box, sit on the face's middle. The factor is the
-family's cap height over its size (Roboto 0.711; read it from the font's
-`OS/2` table for another family). Use the same factor for every label and
+family's cap height over its size (Roboto 0.711; `RawCapCenter.capHeightFactor`'s
+documentation lists the platforms' faces and common Google Fonts, and
+`RawCapCenter.capHeightFactorOf(bytes)` reads it from a font file). Use the same factor for every label and
 the text field's entry, so a row of mixed parts lines up.
 
 **`RawDensity`** shrinks or grows faces (`height(double)`,
@@ -138,20 +152,36 @@ the spacing grid.
 
 ## Motion
 
-ui_core runs motion on springs, written as a damping ratio and a stiffness:
-`rawSpring(dampingRatio:, stiffness:)`, and
+A design's motion tokens are `RawMotion`s: a spring
+(`RawMotion.spring(dampingRatio:, stiffness:)`), a duration on a curve
+(`RawMotion.timed`, as Flutter's `AnimationStyle` holds one), or
+`RawMotion.none`; a part's `RawStyle.motion` overrides its own, and
+`motion.drive(controller, target, mode: RawMotionScope.of(context))` runs one.
+A spring runs as `rawSpring(dampingRatio:, stiffness:)` and
 `controller.springTo(target, spring)` (the `RawSpringDrive` extension on
-`AnimationController`). `RawMotionPolicy.of(context)` turns a token into the
-spring to run:
+`AnimationController`). An app turns motion down below a
+`RawMotionScope(mode: RawMotionMode.reduced)` or off (`RawMotionMode.off`: every
+part lands at once), and the reader's Reduce Motion still holds.
+`RawMotionPolicy.of(context)` turns a token into the spring to run under the
+mode in force:
 
 - `spatial(...)` for anything that moves, resizes or reshapes. Under Reduce
   Motion it is critically damped: no overshoot, no bounce.
 - `effects(...)` for opacity and colour. Under Reduce Motion it settles
   within 150 ms: a short fade, never a cut that reads as a flash.
+- With motion off, both land at once.
+
+A part that animates by time (an `AnimatedContainer`, an `AnimatedOpacity`)
+takes its time and curve from the token:
+`RawMotion.durationOf(token, mode: RawMotionScope.of(context))` and
+`RawMotion.curveOf(token, mode: ...)`, with `effects: true` for opacity and
+colour. A spring gives its settling time and its own path, so the part moves
+as `drive` would; with motion off it lands at once.
 
 Read the policy where the motion starts (`didUpdateWidget`, a callback). A
 widget that builds differently under Reduce Motion reads
-`rawReduceMotionOf(context)` in `build`, so it rebuilds when the setting
+`rawReduceMotionOf(context)` (true when the reader or the app's scope reduces
+motion or turns it off) in `build`, so it rebuilds when the setting
 changes. Drive transitions with `animation.drive(...)`, not a
 `CurvedAnimation` made per build: that one must be disposed, and leak
 tracking reports it.
@@ -159,7 +189,7 @@ tracking reports it.
 ## Radio groups
 
 A radio group is Flutter's `RadioGroup<T>`, a `RawRadio<T>` per choice, and
-ui_core's `RadioGroupKeyboardFix<T>` round the choices. `RawRadio` takes a
+ui_core's `RawRadioGroupTraversal<T>` round the choices. `RawRadio` takes a
 focus node of its own (own one per radio and dispose it), the group's
 registry, and a builder that receives a `ToggleableStateMixin`: its `states`,
 its `value` (chosen or not) and its `downPosition` (non-null while pressed).
@@ -173,7 +203,7 @@ return RadioGroup<T>(
     RawHaptics.of(context).selectionChanged?.call();
     change(next);
   },
-  child: RadioGroupKeyboardFix<T>(
+  child: RawRadioGroupTraversal<T>(
 ```
 
 ```dart
@@ -197,11 +227,13 @@ stop when the chosen radio is turned off, and right-to-left arrows.
 
 ## Text fields
 
-Typing is Flutter's `TextField`: the IME, selection, autofill, spell check,
-the text-field role. The design sets its `decoration` to null and draws
-everything round it. `TextField` asks for a `Material` above it; a design on
-no Material adds a transparent one. Give it the design's cursor, selection and
-handle colours (`cursorColor`, a `TextSelectionTheme`), or Material's show.
+Typing is Flutter's `EditableText`: the IME, the caret and selection,
+autofill, the text-field role. The design draws everything round it and gives
+it the design's type and colours (`style`, `cursorColor`,
+`backgroundCursorColor`, `selectionColor`). Tend keeps it in one part,
+`TendEntry`, that its field and its combobox share. `TextField` is
+Material's: it asks for a `Material` above it, which an app on its own design
+does not have.
 
 - **`RawTextEntryBox`** stands the editable at the control height with
   one line centred, the hint drawn on the typed text's baseline while the
@@ -212,22 +244,27 @@ handle colours (`cursorColor`, a `TextSelectionTheme`), or Material's show.
 - **`RawInputDecorator`** takes the field's words and reads them with the
   field, as Material's `TextField` does: `labelText` names the entry,
   `errorText` and `helperText` are its hint, `required: true` puts the
-  required flag on its node, and `invalid: true` marks it invalid with no
+  required flag on its node, and `isError: true` marks it invalid with no
   words to say why. Its builder gets `RawInputDecoratorDetails`: `control`
   (the entry, carrying all of that), `label`, `helper` and `error` (the
   words as text a screen reader skips, since the control says them: draw
   these, not copies),
-  `required`, `invalid`, `enabled`, `focused`. Words drawn beside the
+  `required`, `isError`, `enabled`, `focused`. Words drawn beside the
   decorator instead are read on a node of their own, apart from the field.
+  A tap on its label focuses the entry, and a pointer over the label shows
+  the text cursor, as over Material's.
 - **A press anywhere on the face focuses the entry.** Leave that tap out of
   the semantics tree, as Flutter's own field does, so the entry stays the
   field's one node while controls come and go beside it.
 - **`RawForm`** and **`RawFormField`** validate and save a form.
 
 ```dart
-if (Material.maybeOf(context) == null) {
-  entry = Material(type: MaterialType.transparency, child: entry);
-}
+final entry = TendEntry(
+  controller: _controller,
+  focusNode: _focusNode,
+  enabled: widget.enabled,
+  onChanged: widget.onChanged,
+);
 // The words go to the decorator, which reads them with the field; the
 // design draws the parts it hands back.
 return RawInputDecorator(
@@ -251,7 +288,7 @@ if (parts.required)
 
 ```dart
 // Invalid with or without words to say why.
-error: parts.invalid,
+error: parts.isError,
 ```
 
 ```dart
@@ -478,7 +515,7 @@ RawRovingFocusItem(
 
 A tooltip is Flutter's `RawTooltip`, with `RawTooltipPlacement` round it
 (placing the tip clear of the edges and the keyboard, and telling its tail
-the side, `RawTooltipPlacement.sideOf(context)`) and `RawTooltipFocusFix`
+the side, `RawTooltipPlacement.sideOf(context)`) and `RawTooltipFocusTrigger`
 round the child (showing it on keyboard focus, hiding it on Escape). Put the
 whole in a `MergeSemantics`: `RawTooltip` alone puts the tip on a node of
 its own, read apart from its control.
@@ -495,7 +532,7 @@ return MergeSemantics(
 ```
 
 ```dart
-child: RawTooltipFocusFix(child: child),
+child: RawTooltipFocusTrigger(child: child),
 ```
 
 ## Lists, selects and menus
@@ -559,11 +596,11 @@ entry = Semantics(expanded: field.isOpen, child: entry);
 
 ```dart
 fieldBuilder: (context, field) {
-  Widget entry = TextField(
+  Widget entry = TendEntry(
     controller: field.controller,
     focusNode: field.focusNode,
     onEditingComplete: field.submit,
-    decoration: null,
+  );
 ```
 
 A calendar takes its field's width on a phone; from 600 px it keeps its own
@@ -571,16 +608,8 @@ A calendar takes its field's width on a phone; from 600 px it keeps its own
 
 ## Pages and where a screen stands
 
-The design owns its push and pop: a `PageTransitionsBuilder` and a map for
-`PageTransitionsTheme(builders:)`, keeping the iOS swipe back with
-`SwipeBackPageTransitionsBuilder`:
-
-```dart
-TargetPlatform.iOS: SwipeBackPageTransitionsBuilder(
-  TendPageTransitionsBuilder(),
-),
-```
-
+The design owns its push and pop: a `PageTransitionsBuilder`, which the
+app's `pageRouteBuilder` hands every page through the design's route.
 `RawPageRoute` (`Navigator.push`, with a `transitionsBuilder`) and `RawPage`
 (a router's pages) play the design's builder, wrap the swipe back round it
 on iOS alone, and fade under Reduce Motion.
@@ -599,17 +628,19 @@ class TendPage<T> extends RawPage<T> {
 ```
 
 A screen's bar follows how its route is presented:
-`RoutePresentation.of(context)` is `root` (no back or close), `pushed` (a
+`RawRoutePresentation.of(context)` is `root` (no back or close), `pushed` (a
 back key) or `sheet` (a popup or a `fullscreenDialog` page: a close key).
 `dismissLabel(context)` gives that key's words. Never read the navigator's
 `canPop`: a sheet over a root makes it true for the root too.
 
 ```dart
-final at = RoutePresentation.of(context);
+final at = RawRoutePresentation.of(context);
 final label = at.dismissLabel(context);
 if (label == null) return const SizedBox.shrink();
 return TendIconButton(
-  icon: at == RoutePresentation.sheet ? Icons.close : Icons.arrow_back,
+  icon: at == RawRoutePresentation.sheet
+      ? TendGlyphs.close
+      : TendGlyphs.back,
   semanticLabel: label,
   onPressed: () => Navigator.maybePop(context),
 );
@@ -629,6 +660,23 @@ is true. The design's own moments play from `RawHaptics`
 `RawHaptics.of(context).selectionChanged?.call()`, so an app can swap or
 silence them all with a `RawHapticsScope`.
 
+## Recipes
+
+ui_core's [recipes](https://pub.dev/documentation/ui_core/latest/topics/Recipes-topic.html) build eight controls most designs need, each
+with a face of placeholder colours to repaint in the design's own. Which part
+does what:
+
+| Control | Paints | Takes taps | Sets the cursor | Carries semantics |
+|---|---|---|---|---|
+| Text field | the decorator's builder (frame, label, help, error) | the editable, anywhere in `RawTextEntryBox`; the label focuses it | the editable: text; the label: text | the editable's node, named by `RawInputDecorator` |
+| Date field | `segmentBuilder`, `literalBuilder`, the popover's surface, `dayBuilder` | each segment; the opener's `RawButton`; each day | segments: text; opener and days: click | `RawDateField` and its segments; the opener; each day by its whole date |
+| Switch row | the `RawButton`'s builder (row and track) | the `RawButton`, the whole row | click | the `RawButton` with `toggled` (a switch, no button) |
+| Slider | the track and `RawValueHandle`'s builder | the track's `GestureDetector`, which sets `dragging` | handle: grab, grabbing; track: click | the handle (a slider) |
+| Segmented choice | `itemBuilder`, a frame round the group | each item, at least `minimumSize` | click | a radio group of radios |
+| List row | the `RawButton`'s builder | the `RawButton`, the whole row | click | one button merging its words (`mergeSemantics: false` with a control of its own inside) |
+| Dialog | `frameBuilder`, `titleBuilder`, `actionBuilder`, the barrier colour | each action; the barrier when `barrierDismissible` | click on the actions | the route: an alert dialog named by its title |
+| App shell | `destinationBuilder`, `navigationBuilder` | each destination | click | a tab bar of tabs, or the navigation menu |
+
 ## Parts and the API they are painted on
 
 Each part is built on the API beside it and painted by the design. A part
@@ -641,8 +689,8 @@ what it already announces, and which keys it takes.
 |---|---|
 | Button, icon button, chip, card or row that acts | `RawButton` |
 | Checkbox, switch, toggle button | `RawButton(checked:, mixed:)`, `RawButton(toggled:)`, `RawButton(semanticSelected:)` |
-| Radio group | `RadioGroup`, `RawRadio`, `RadioGroupKeyboardFix` |
-| Text field, search field | `TextField`, `RawTextEntryBox`, `RawInputDecorator` |
+| Radio group | `RadioGroup`, `RawRadio`, `RawRadioGroupTraversal` |
+| Text field, search field | `EditableText`, `RawTextEntryBox`, `RawInputDecorator` |
 | Segmented control | `RawSegmentedButton` |
 | Split button | `RawSplitButton` |
 | Toolbar, a grid of choices | `RawRovingFocusGroup`, `RawRovingFocusItem` |
@@ -668,7 +716,7 @@ what it already announces, and which keys it takes.
 | Modal page, not a dialog | `RawModalRoute` |
 | Bottom sheet, side sheet | `RawBottomSheetRoute`, `RawSideSheetRoute`, `RawActionBar` |
 | Toast | `RawToaster`, `RawToasterKeepClear` |
-| Tooltip | `RawTooltip`, `RawTooltipPlacement`, `RawTooltipFocusFix` |
+| Tooltip | `RawTooltip`, `RawTooltipPlacement`, `RawTooltipFocusTrigger` |
 | Charts | `RawChart`, `RawPieChart` |
 
 A reorderable list builds each row's grip with `reorder.buildHandle`: the

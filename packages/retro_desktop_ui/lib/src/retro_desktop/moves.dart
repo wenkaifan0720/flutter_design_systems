@@ -4,17 +4,18 @@ import 'package:flutter/widgets.dart';
 
 import 'places.dart' show RetroDesktopNavItem;
 import 'component_themes.dart';
-import 'internal/caps.dart';
-import 'internal/face.dart';
+import 'parts/caps.dart';
+import 'parts/face.dart';
 import 'localizations.dart';
 import 'press.dart';
 import 'theme.dart';
 import 'tokens.dart';
+import 'parts/glyph.dart';
 
 /// A permanent side navigator made from the same destinations as the bottom bar.
 ///
 /// ```dart
-/// RetroDesktopNavigationDrawer(items: const [RetroDesktopNavItem(label: 'Files', short: 'Files', icon: RetroDesktopGlyphs.folder)], onDestinationSelected: (_) {})
+/// RetroDesktopNavigationDrawer(items: const [RetroDesktopNavItem(label: 'Files', short: 'Files', icon: Icon(RetroDesktopGlyphs.folder))], onDestinationSelected: (_) {})
 /// ```
 class RetroDesktopNavigationDrawer extends StatelessWidget {
   /// Creates a [RetroDesktopNavigationDrawer].
@@ -48,6 +49,12 @@ class RetroDesktopNavigationDrawer extends StatelessWidget {
   final String? semanticLabel;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => _SideNavigation(
@@ -86,7 +93,7 @@ class RetroDesktopNavigationDrawer extends StatelessWidget {
 /// A compact side navigator whose icon buttons retain each destination's name.
 ///
 /// ```dart
-/// RetroDesktopNavigationRail(items: const [RetroDesktopNavItem(label: 'Files', short: 'Files', icon: RetroDesktopGlyphs.folder)], onDestinationSelected: (_) {})
+/// RetroDesktopNavigationRail(items: const [RetroDesktopNavItem(label: 'Files', short: 'Files', icon: Icon(RetroDesktopGlyphs.folder))], onDestinationSelected: (_) {})
 /// ```
 class RetroDesktopNavigationRail extends StatelessWidget {
   /// Creates a [RetroDesktopNavigationRail].
@@ -120,6 +127,12 @@ class RetroDesktopNavigationRail extends StatelessWidget {
   final String? semanticLabel;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => _SideNavigation(
@@ -236,7 +249,7 @@ class _SideNavigation extends StatelessWidget {
                             Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(items[i].icon),
+                                retroDesktopGlyph(items[i].icon),
                                 if (items[i].badgeLabel != null)
                                   Text(
                                     items[i].badgeLabel!,
@@ -245,7 +258,7 @@ class _SideNavigation extends StatelessWidget {
                               ],
                             )
                           else
-                            Icon(items[i].icon),
+                            retroDesktopGlyph(items[i].icon),
                           if (!rail) ...[
                             const SizedBox(width: RetroDesktopSpacing.s10),
                             // The place's name is the row's label: its
@@ -302,6 +315,12 @@ class RetroDesktopPageDots extends StatefulWidget {
   final ValueChanged<int>? onChanged;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   State<RetroDesktopPageDots> createState() => _PageDotsState();
@@ -424,6 +443,7 @@ class RetroDesktopStepProgress extends StatelessWidget {
   /// Creates a [RetroDesktopStepProgress].
   const RetroDesktopStepProgress({
     super.key,
+    this.style,
     required this.count,
     required this.currentStep,
     required this.name,
@@ -442,10 +462,30 @@ class RetroDesktopStepProgress extends StatelessWidget {
 
   /// The progress of the current step.
   final String? phase;
+
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: RetroDesktopTheme.of(context).progressTheme,
+    style: style,
+    // A style's sizes are each step's.
+    sized: false,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final localizations = RetroDesktopLocalizations.of(context);
+    // A step is 7 high and shares the row; a style's height sets its height, a fixed width its width.
+    final step = retroDesktopStyleSizes([style, t.progressTheme], const {});
+    final stepHeight = step.constrainHeight(7);
+    final stepWidth = step.hasTightWidth ? step.maxWidth : null;
     final fraction =
         '${localizations.formatInteger(currentStep + 1)} / ${localizations.formatInteger(count)}';
     return Semantics(
@@ -471,13 +511,15 @@ class RetroDesktopStepProgress extends StatelessWidget {
             Row(
               children: [
                 for (var i = 0; i < count; i++)
-                  Expanded(
+                  Flexible(
+                    fit: stepWidth == null ? FlexFit.tight : FlexFit.loose,
                     child: Padding(
                       padding: EdgeInsetsDirectional.only(
                         end: i == count - 1 ? 0 : 3,
                       ),
                       child: SizedBox(
-                        height: 7,
+                        width: stepWidth,
+                        height: stepHeight,
                         // Each step is a capsule in the theme's family.
                         child: DecoratedBox(
                           decoration: ShapeDecoration(
@@ -506,6 +548,13 @@ class RetroDesktopStepProgress extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(IntProperty('count', count))
       ..add(IntProperty('currentStep', currentStep))

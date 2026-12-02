@@ -7,12 +7,17 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/corners.dart';
-import '../../internal/face.dart';
-import '../../internal/position_words.dart';
+import '../../parts/corners.dart';
+import '../../parts/face.dart';
+import '../../parts/position_words.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
 import '../pressable/pressable.dart';
+import '../../localizations.dart';
+
+import '../../parts/end_glyph.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// The pages of a long register: the way back and the way on as ringed
 /// keys at the ends, between them the page figures in the mono, the page
@@ -33,6 +38,7 @@ class LedgerPagination extends StatelessWidget {
     required this.page,
     required this.pageCount,
     required this.onChanged,
+    this.style,
     super.key,
   }) : assert(pageCount > 0),
        assert(page >= 1 && page <= pageCount);
@@ -64,6 +70,13 @@ class LedgerPagination extends StatelessWidget {
     return out;
   }
 
+  /// Its look, over `components.pagination`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -71,22 +84,26 @@ class LedgerPagination extends StatelessWidget {
       ..add(IntProperty('page', page))
       ..add(IntProperty('pageCount', pageCount))
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onChanged', onChanged));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.pagination], const {});
     final words = RawWidgetsLocalizations.of(context);
     final change = onChanged;
     final back = LedgerIconButton.outlined(
-      LucideIcons.chevronLeft,
+      const LedgerRoleGlyph(RawGlyph.chevronStart, LucideIcons.chevronLeft),
       semanticLabel: words.previousPageTooltip,
       size: LedgerIconButtonSize.small,
       tapAlignment: AlignmentDirectional.centerStart,
       onPressed: change != null && page > 1 ? () => change(page - 1) : null,
     );
     final on = LedgerIconButton.outlined(
-      LucideIcons.chevronRight,
+      const LedgerRoleGlyph(RawGlyph.chevronEnd, LucideIcons.chevronRight),
       semanticLabel: words.nextPageTooltip,
       size: LedgerIconButtonSize.small,
       tapAlignment: AlignmentDirectional.centerEnd,
@@ -97,7 +114,8 @@ class LedgerPagination extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final shown = _shown();
-        final cell = RawTapTargets.of(context).floorOn().width;
+        final cell =
+            (so.tapTargetSize ?? RawTapTargets.of(context).floorOn()).width;
         final scale = MediaQuery.textScalerOf(context).scale(1);
         // The row as it lays out: the two ways at the floor, each figure a
         // target (wider with larger text), each gap mark half one, 8 apart.
@@ -106,9 +124,9 @@ class LedgerPagination extends StatelessWidget {
           need += p == null ? cell / 2 : cell * scale;
         }
         final figures = need <= box.maxWidth;
-        return Semantics(
+        final row = Semantics(
           container: true,
-          label: 'Pages',
+          label: LedgerLocalizations.of(context).pages,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             spacing: LedgerSpacing.s8,
@@ -123,13 +141,17 @@ class LedgerPagination extends StatelessWidget {
                         child: Center(
                           child: Text(
                             '…',
-                            style: t.amount.colored(t.textTertiary),
+                            style: so.words(
+                              t.amount,
+                              so.foreground ?? t.textTertiary,
+                            ),
                           ),
                         ),
                       ),
                     )
                   else
                     _Figure(
+                      style: style,
                       page: p,
                       shown: p == page,
                       onTap: change == null || p == page
@@ -146,48 +168,82 @@ class LedgerPagination extends StatelessWidget {
                       pageCount,
                     ).toUpperCase(),
                     textAlign: TextAlign.center,
-                    style: t.meta.medium.colored(t.textPrimary),
+                    style: so.words(
+                      t.meta.medium,
+                      so.foreground ?? t.textPrimary,
+                    ),
                   ),
                 ),
               on,
             ],
           ),
         );
+        final room = so.padding(Directionality.of(context));
+        return room == null ? row : Padding(padding: room, child: row);
       },
     );
   }
 }
 
 class _Figure extends StatelessWidget {
-  const _Figure({required this.page, required this.shown, required this.onTap});
+  const _Figure({
+    required this.page,
+    required this.shown,
+    required this.onTap,
+    this.style,
+  });
 
   final int page;
   final bool shown;
   final VoidCallback? onTap;
 
+  // The pagination's style, over `components.pagination`.
+  final LedgerStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    return TapTargetPadding(
+    final rest = LedgerStyleOf(
+      [style, t.components.pagination],
+      {if (shown) WidgetState.selected},
+    );
+    final corners = ledgerRadius(t, rest, RawCorner.small);
+    return RawTapTargetPadding(
+      minSize: rest.tapTargetSize,
       child: LedgerPressable(
         onTap: onTap ?? (shown ? _stay : null),
         semanticLabel: 'Page $page',
         selected: shown,
-        borderRadius: ledgerStep(t, RawCorner.small),
+        borderRadius: corners,
         child: Builder(
           builder: (context) {
             final hot = LedgerPressStates.isHot(context);
+            final so = LedgerStyleOf(
+              [style, t.components.pagination],
+              {
+                ...LedgerPressStates.of(context),
+                if (shown) WidgetState.selected,
+              },
+            );
+            final rule = so.side?.color ?? so.edge ?? t.textPrimary;
             return LedgerFace(
-              style: LedgerFaceStyle(
-                ink: shown || hot ? t.textPrimary : t.textSecondary,
+              style: so.dress(
+                LedgerFaceStyle(
+                  ink:
+                      so.foreground ??
+                      (shown || hot ? t.textPrimary : t.textSecondary),
+                  ground: const BoxDecoration(),
+                ),
               ),
-              builder: (context, s, _) => SizedBox(
-                width: _cell,
-                height: _cell,
+              builder: (context, s, _) => Container(
+                constraints: so.sized(
+                  const BoxConstraints.tightFor(width: _cell, height: _cell),
+                ),
+                decoration: s.ground,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    Text('$page', style: t.amount.colored(s.ink)),
+                    Text('$page', style: so.words(t.amount, s.ink)),
                     // The page shown: the accountant's double rule under it.
                     PositionedDirectional(
                       start: _rule,
@@ -204,7 +260,7 @@ class _Figure extends StatelessWidget {
                                 SizedBox(
                                   height: 1,
                                   width: double.infinity,
-                                  child: ColoredBox(color: t.textPrimary),
+                                  child: ColoredBox(color: rule),
                                 ),
                             ],
                           ),

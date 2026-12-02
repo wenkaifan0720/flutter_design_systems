@@ -3,7 +3,6 @@
 /// over the app.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 import '../kit.dart';
@@ -18,7 +17,6 @@ Widget kitDialogDemo(Brightness brightness) => kitScreen(
       children: [
         Builder(
           builder: (context) => FrostedButton(
-            kitSay('Freeze card'),
             expand: true,
             onPressed: () => FrostedDialog.show(
               context,
@@ -29,11 +27,11 @@ Widget kitDialogDemo(Brightness brightness) => kitScreen(
               confirmLabel: kitSay('Freeze'),
               cancelLabel: kitSay('Cancel'),
             ),
+            child: Text(kitSay('Freeze card')),
           ),
         ),
         Builder(
           builder: (context) => FrostedButton.glass(
-            kitSay('Delete goal'),
             expand: true,
             onPressed: () => FrostedDialog.show(
               context,
@@ -43,6 +41,7 @@ Widget kitDialogDemo(Brightness brightness) => kitScreen(
               cancelLabel: kitSay('Keep'),
               isDestructiveAction: true,
             ),
+            child: Text(kitSay('Delete goal')),
           ),
         ),
       ],
@@ -56,10 +55,10 @@ Widget kitDialogDemo(Brightness brightness) => kitScreen(
 /// The Freeze sheet: Cancel on the glass beside Freeze in the ink.
 Widget kitSpecimenDialogConfirm() => Center(
   child: FrostedDialog(
-    title: kitSay('Freeze this card?'),
-    message: kitSay('Payments stop until you unfreeze it.'),
-    confirmLabel: kitSay('Freeze'),
-    cancelLabel: kitSay('Cancel'),
+    title: Text(kitSay('Freeze this card?')),
+    message: Text(kitSay('Payments stop until you unfreeze it.')),
+    confirmLabel: Text(kitSay('Freeze')),
+    cancelLabel: Text(kitSay('Cancel')),
     onConfirm: () {},
     onCancel: () {},
   ),
@@ -68,10 +67,10 @@ Widget kitSpecimenDialogConfirm() => Center(
 /// A loss: Delete in the danger fill beside Keep.
 Widget kitSpecimenDialogDanger() => Center(
   child: FrostedDialog(
-    title: kitSay('Delete Lisbon in May?'),
-    message: kitSay('Its \$2,840.00 moves back to Everyday.'),
-    confirmLabel: kitSay('Delete'),
-    cancelLabel: kitSay('Keep'),
+    title: Text(kitSay('Delete Lisbon in May?')),
+    message: Text(kitSay('Its \$2,840.00 moves back to Everyday.')),
+    confirmLabel: Text(kitSay('Delete')),
+    cancelLabel: Text(kitSay('Keep')),
     isDestructiveAction: true,
     onConfirm: () {},
     onCancel: () {},
@@ -81,9 +80,9 @@ Widget kitSpecimenDialogDanger() => Center(
 /// One act and nothing to decide.
 Widget kitSpecimenDialogAck() => Center(
   child: FrostedDialog(
-    title: kitSay('Transfer sent'),
-    message: kitSay('\$500.00 reaches Jonah Reyes on Thursday.'),
-    confirmLabel: kitSay('Done'),
+    title: Text(kitSay('Transfer sent')),
+    message: Text(kitSay('\$500.00 reaches Jonah Reyes on Thursday.')),
+    confirmLabel: Text(kitSay('Done')),
     onConfirm: () {},
   ),
 );

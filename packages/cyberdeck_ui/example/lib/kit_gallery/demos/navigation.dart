@@ -1,6 +1,5 @@
 // Navigation: the top bar, the tabs on a rule, and the places as a bar,
 // a rail or a side column.
-import 'package:material_ui/material_ui.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -32,7 +31,12 @@ class _NavigationState extends State<_Navigation> {
         title: 'Tabs',
         children: [
           CyberdeckTabBar(
-            tabs: const ['All', 'Reading', 'Finished', 'To read'],
+            tabs: const [
+              Text('All'),
+              Text('Reading'),
+              Text('Finished'),
+              Text('To read'),
+            ],
             selectedIndex: tab,
             semanticLabel: 'Books',
             onChanged: (i) => setState(() => tab = i),
@@ -43,13 +47,13 @@ class _NavigationState extends State<_Navigation> {
         title: 'Top bar',
         children: [
           CyberdeckAppBar(
-            title: 'Settings',
+            title: Text('Settings'),
             onBack: () {},
             readouts: const [
-              CyberdeckReadout(label: 'Mode', value: 'Night'),
+              CyberdeckReadout(label: Text('Mode'), value: Text('Night')),
               CyberdeckReadout(
-                label: 'Palette',
-                value: 'Acid',
+                label: Text('Palette'),
+                value: Text('Acid'),
                 tone: CyberdeckTagTone.fill,
               ),
             ],
@@ -76,20 +80,20 @@ class _NavigationState extends State<_Navigation> {
               child: CyberdeckScaffold(
                 destinations: const [
                   CyberdeckDestination(
-                    icon: LucideIcons.library,
-                    label: 'Books',
+                    icon: Icon(LucideIcons.library),
+                    label: Text('Books'),
                   ),
                   CyberdeckDestination(
-                    icon: LucideIcons.search,
-                    label: 'Search',
+                    icon: Icon(LucideIcons.search),
+                    label: Text('Search'),
                   ),
                   CyberdeckDestination(
-                    icon: LucideIcons.chartBar,
-                    label: 'Stats',
+                    icon: Icon(LucideIcons.chartBar),
+                    label: Text('Stats'),
                   ),
                   CyberdeckDestination(
-                    icon: LucideIcons.settings,
-                    label: 'Settings',
+                    icon: Icon(LucideIcons.settings),
+                    label: Text('Settings'),
                   ),
                 ],
                 selectedIndex: place,

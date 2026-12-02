@@ -12,27 +12,27 @@ import 'token_types.g.dart';
 /// Compose's `FabMenuBaselineTokens`.
 abstract final class FabMenuBaselineTokens {
   /// md.comp.fab-menu.close-button.between-space
-  static const Dp closeButtonBetweenSpace = Dp(8.0);
+  static const ExpressiveDp closeButtonBetweenSpace = ExpressiveDp(8.0);
 
   /// md.comp.fab-menu.close-button.container.elevation
   static const ExpressiveElevationLevel closeButtonContainerElevation =
       ExpressiveElevationLevel.level3;
 
   /// md.comp.fab-menu.close-button.container.height
-  static const Dp closeButtonContainerHeight = Dp(56.0);
+  static const ExpressiveDp closeButtonContainerHeight = ExpressiveDp(56.0);
 
   /// md.comp.fab-menu.close-button.container.shape
   static const ExpressiveShapeKey closeButtonContainerShape =
       ExpressiveShapeKey.cornerFull;
 
   /// md.comp.fab-menu.close-button.container.width
-  static const Dp closeButtonContainerWidth = Dp(56.0);
+  static const ExpressiveDp closeButtonContainerWidth = ExpressiveDp(56.0);
 
   /// md.comp.fab-menu.close-button.icon.size
-  static const Dp closeButtonIconSize = Dp(20.0);
+  static const ExpressiveDp closeButtonIconSize = ExpressiveDp(20.0);
 
   /// md.comp.fab-menu.menu-item.between-space
-  static const Dp listItemBetweenSpace = Dp(4.0);
+  static const ExpressiveDp listItemBetweenSpace = ExpressiveDp(4.0);
 
   /// md.comp.fab-menu.menu-item.container.elevation — the jar's value, over the
   /// DB's n:0 (overrides.yaml unread-by-compose).
@@ -40,21 +40,21 @@ abstract final class FabMenuBaselineTokens {
       ExpressiveElevationLevel.level3;
 
   /// md.comp.fab-menu.menu-item.container.height
-  static const Dp listItemContainerHeight = Dp(56.0);
+  static const ExpressiveDp listItemContainerHeight = ExpressiveDp(56.0);
 
   /// md.comp.fab-menu.menu-item.container.shape
   static const ExpressiveShapeKey listItemContainerShape =
       ExpressiveShapeKey.cornerFull;
 
   /// md.comp.fab-menu.menu-item.icon-label-space
-  static const Dp listItemIconLabelSpace = Dp(8.0);
+  static const ExpressiveDp listItemIconLabelSpace = ExpressiveDp(8.0);
 
   /// md.comp.fab-menu.menu-item.icon.size
-  static const Dp listItemIconSize = Dp(24.0);
+  static const ExpressiveDp listItemIconSize = ExpressiveDp(24.0);
 
   /// md.comp.fab-menu.menu-item.leading-space
-  static const Dp listItemLeadingSpace = Dp(24.0);
+  static const ExpressiveDp listItemLeadingSpace = ExpressiveDp(24.0);
 
   /// md.comp.fab-menu.menu-item.trailing-space
-  static const Dp listItemTrailingSpace = Dp(24.0);
+  static const ExpressiveDp listItemTrailingSpace = ExpressiveDp(24.0);
 }

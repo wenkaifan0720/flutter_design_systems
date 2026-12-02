@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:neumorphism_ui/src/neumorphism/internal/reach.dart';
+import 'package:neumorphism_ui/src/neumorphism/helpers/reach.dart';
 
 import 'styled_controls_test.dart' show mount, pixel;
 import 'support.dart';
@@ -22,9 +22,7 @@ bool _fills(WidgetTester tester, Color color) =>
     tester
         .widgetList<NeumorphicSurface>(find.byType(NeumorphicSurface))
         .any(
-          (s) =>
-              NeumorphicStyleOf([s.style, s.themeStyle], s.states).fill ==
-              color,
+          (s) => RawStyleOf([s.style, s.themeStyle], s.states).fill == color,
         ) ||
     tester
         .widgetList<DecoratedBox>(find.byType(DecoratedBox))
@@ -42,24 +40,32 @@ void main() {
   final parts = <(String, _Part, _SetTheme)>[
     (
       'chip',
-      (s) => NeumorphicChip('Choice', style: s, onPressed: () {}),
-      (t, s) => t.copyWith(chipTheme: s),
+      (s) => NeumorphicChip(
+        label: const Text('Choice'),
+        style: s,
+        onPressed: () {},
+      ),
+      (t, s) => t.copyWith(chipStyle: s),
     ),
     (
       'chosen chip',
-      (s) =>
-          NeumorphicChip('Choice', style: s, selected: true, onPressed: () {}),
-      (t, s) => t.copyWith(chipTheme: s),
+      (s) => NeumorphicChip(
+        label: const Text('Choice'),
+        style: s,
+        selected: true,
+        onPressed: () {},
+      ),
+      (t, s) => t.copyWith(chipStyle: s),
     ),
     (
       'delete chip',
       (s) => NeumorphicChip(
-        'Choice',
+        label: const Text('Choice'),
         style: s,
         onPressed: () {},
         onDeleted: () {},
       ),
-      (t, s) => t.copyWith(chipTheme: s),
+      (t, s) => t.copyWith(chipStyle: s),
     ),
     (
       'choice box',
@@ -70,7 +76,7 @@ void main() {
         padding: const EdgeInsets.all(12),
         child: const Text('Choice'),
       ),
-      (t, s) => t.copyWith(optionTheme: s),
+      (t, s) => t.copyWith(optionStyle: s),
     ),
     (
       'choices',
@@ -78,22 +84,22 @@ void main() {
         style: s,
         value: 'One',
         options: const [
-          NeumorphicChoice('One'),
-          NeumorphicChoice('Two', note: 'Note'),
+          NeumorphicChoice(label: Text('One')),
+          NeumorphicChoice(label: Text('Two'), note: Text('Note')),
         ],
         onChanged: (_) {},
       ),
-      (t, s) => t.copyWith(optionTheme: s),
+      (t, s) => t.copyWith(optionStyle: s),
     ),
     (
       'select',
       (s) => NeumorphicSelect<int>(
         style: s,
         value: 1,
-        options: const [NeumorphicMenuItem(1, 'Choice')],
+        options: const [NeumorphicMenuItem(1, label: Text('Choice'))],
         onChanged: (_) {},
       ),
-      (t, s) => t.copyWith(textFieldTheme: s),
+      (t, s) => t.copyWith(textFieldStyle: s),
     ),
     (
       'checkbox',
@@ -103,18 +109,18 @@ void main() {
         semanticLabel: 'Choice',
         onChanged: (_) {},
       ),
-      (t, s) => t.copyWith(checkboxTheme: s),
+      (t, s) => t.copyWith(checkboxStyle: s),
     ),
     (
       'check row',
       (s) => NeumorphicCheckRow(
         style: s,
         value: true,
-        label: 'Choice',
-        subtitle: 'Note',
+        label: const Text('Choice'),
+        subtitle: const Text('Note'),
         onChanged: (_) {},
       ),
-      (t, s) => t.copyWith(checkboxTheme: s),
+      (t, s) => t.copyWith(checkboxStyle: s),
     ),
     (
       'radio',
@@ -122,10 +128,13 @@ void main() {
         style: s,
         semanticLabel: 'Choice',
         value: 1,
-        options: const [NeumorphicRadio(1, 'One'), NeumorphicRadio(2, 'Two')],
+        options: const [
+          NeumorphicRadio(1, label: Text('One')),
+          NeumorphicRadio(2, label: Text('Two')),
+        ],
         onChanged: (_) {},
       ),
-      (t, s) => t.copyWith(radioTheme: s),
+      (t, s) => t.copyWith(radioStyle: s),
     ),
     (
       'segments',
@@ -134,27 +143,30 @@ void main() {
         semanticLabel: 'Choice',
         value: 1,
         segments: const [
-          NeumorphicButtonSegment(1, 'One'),
-          NeumorphicButtonSegment(2, 'Two'),
+          NeumorphicButtonSegment(1, label: Text('One')),
+          NeumorphicButtonSegment(2, label: Text('Two')),
         ],
         onChanged: (_) {},
       ),
-      (t, s) => t.copyWith(segmentedButtonTheme: s),
+      (t, s) => t.copyWith(segmentedButtonStyle: s),
     ),
     (
       'latches',
       (s) => NeumorphicLatchGroup(
         style: s,
         value: 'One',
-        options: const [NeumorphicLatch('One'), NeumorphicLatch('Two')],
+        options: const [
+          NeumorphicLatch(label: Text('One')),
+          NeumorphicLatch(label: Text('Two')),
+        ],
         onChanged: (_) {},
       ),
-      (t, s) => t.copyWith(segmentedButtonTheme: s),
+      (t, s) => t.copyWith(segmentedButtonStyle: s),
     ),
     (
       'stepper',
       (s) => NeumorphicNumberField(style: s, value: 2, onChanged: (_) {}),
-      (t, s) => t.copyWith(stepperTheme: s),
+      (t, s) => t.copyWith(stepperStyle: s),
     ),
   ];
   for (final (name, build, setTheme) in parts) {

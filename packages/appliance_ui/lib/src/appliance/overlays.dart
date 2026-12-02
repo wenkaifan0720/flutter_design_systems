@@ -12,12 +12,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
-import 'internal/corners.dart';
+import 'finish.dart';
 import 'material.dart';
 import 'menus.dart';
+import 'shared/corners.dart';
+import 'shared/glyphs.dart';
+import 'shared/slot.dart';
+import 'shared/window.dart';
 import 'theme.dart';
 
 Color _none(Color c) => c.withValues(alpha: 0);
@@ -29,24 +32,30 @@ Color _none(Color c) => c.withValues(alpha: 0);
 /// side (long labels, large text), they stack, each as wide as the dialog,
 /// the main one on top.
 ///
-/// Reads [style]'s `fill`, `padding` and `textStyle` (the title), then
-/// [ApplianceThemeData.dialogStyle]'s.
+/// Reads [style]'s `fill`, `padding`, `textStyle` (the title) and
+/// `iconColor` (the [icon]), then [ApplianceThemeData.dialogStyle]'s.
 ///
 /// ```dart
-/// ApplianceDialog(title: 'Remove this item?', content: const Text('It goes back on the shelf.'), actions: [ApplianceButton('Keep', onPressed: () => Navigator.pop(context)), ApplianceButton.filled('Remove', isDestructiveAction: true, onPressed: () => Navigator.pop(context, true))])
+/// ApplianceDialog(title: const Text('Remove this item?'), content: const Text('It goes back on the shelf.'), actions: [ApplianceButton(onPressed: () => Navigator.pop(context), child: const Text('Keep')), ApplianceButton.filled(isDestructiveAction: true, onPressed: () => Navigator.pop(context, true), child: const Text('Remove'))])
 /// ```
 class ApplianceDialog extends StatelessWidget {
   /// A dialog.
   const ApplianceDialog({
     super.key,
+    this.icon,
     this.title,
     this.content,
     this.actions = const [],
     this.style,
   });
 
-  /// What it asks or says.
-  final String? title;
+  /// A glyph over [title] at its start, 24 across in the style's
+  /// `iconColor` (the print unless given).
+  final Widget? icon;
+
+  /// What it asks or says: a [Text] in the lid's title face, or any widget
+  /// as given.
+  final Widget? title;
 
   /// What it explains.
   final Widget? content;
@@ -55,6 +64,10 @@ class ApplianceDialog extends StatelessWidget {
   final List<Widget> actions;
 
   /// Its style, over [ApplianceThemeData.dialogStyle].
+  ///
+  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   /// The widest a dialog stands.
@@ -67,7 +80,7 @@ class ApplianceDialog extends StatelessWidget {
     final layered = RawStyleOf([style, theme.dialogStyle], const {});
     final narrow = MediaQuery.sizeOf(context).width < 600;
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: maxWidth),
+      constraints: layered.boxOf(const BoxConstraints(maxWidth: maxWidth)),
       // The route scopes it (a dialog, or an alert); its title names it,
       // else the word for a dialog.
       child: Semantics(
@@ -93,15 +106,30 @@ class ApplianceDialog extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (icon case final glyph?) ...[
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: IconTheme.merge(
+                      data: IconThemeData(
+                        size: layered.iconSize ?? 24,
+                        color: layered.iconColor ?? c.print,
+                      ),
+                      child: glyph,
+                    ),
+                  ),
+                  if (title != null || content != null)
+                    const SizedBox(height: ApplianceSpacing.medium),
+                ],
                 if (title != null)
                   Semantics(
                     header: true,
                     namesRoute: true,
-                    child: Text(
+                    child: applianceSlot(
                       title!,
-                      style: layered.text(
+                      layered.text(
                         theme.textTheme.title.copyWith(fontSize: 20),
                       ),
+                      (words, style) => Text(words, style: style),
                     ),
                   ),
                 if (content != null) ...[
@@ -134,7 +162,8 @@ class ApplianceDialog extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(IntProperty('actions', actions.length));
   }
 }
@@ -175,29 +204,30 @@ class _Lid extends StatelessWidget {
             topStart: outer.topStart,
             topEnd: outer.topEnd,
           );
+    final face = ApplianceFace(
+      top: fill ?? c.keyTop,
+      bottom: fill ?? c.face,
+      lift: 1,
+      radius: radius,
+      borderRadius: radii,
+      foreground: c.print,
+    );
     return DecoratedBox(
+      // A style's shadows are cast by the lid's face in place of its shade.
       decoration: applianceShadowed(
         radii: radii,
         own: radius,
-        shadows: [
-          BoxShadow(
-            color: c.shade.withValues(alpha: night ? 0.5 : 0.18),
-            blurRadius: 32,
-            offset: const Offset(0, 12),
-          ),
-        ],
+        shadows: look?.shadows != null
+            ? const []
+            : [
+                BoxShadow(
+                  color: c.shade.withValues(alpha: night ? 0.5 : 0.18),
+                  blurRadius: 32,
+                  offset: const Offset(0, 12),
+                ),
+              ],
       ),
-      child: ApplianceSurface(
-        face: ApplianceFace(
-          top: fill ?? c.keyTop,
-          bottom: fill ?? c.face,
-          lift: 1,
-          radius: radius,
-          borderRadius: radii,
-          foreground: c.print,
-        ),
-        child: child,
-      ),
+      child: ApplianceSurface(face: look?.rimOn(face) ?? face, child: child),
     );
   }
 }
@@ -212,7 +242,7 @@ class _Lid extends StatelessWidget {
 /// It stands clear of the keyboard.
 ///
 /// ```dart
-/// final remove = await showApplianceDialog<bool>(context: context, builder: (context) => const ApplianceDialog(title: 'Remove this item?'));
+/// final remove = await showApplianceDialog<bool>(context: context, builder: (context) => const ApplianceDialog(title: Text('Remove this item?')));
 /// ```
 Future<T?> showApplianceDialog<T>({
   required BuildContext context,
@@ -226,8 +256,10 @@ Future<T?> showApplianceDialog<T>({
       isAlert: isAlert,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      dampingRatio: ApplianceMotion.lid.dampingRatio,
-      stiffness: ApplianceMotion.lid.stiffness,
+      dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+          .dampingRatio,
+      stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+          .stiffness,
       builder: (context, details) => ApplianceTheme(
         data: theme,
         child: _ClearOfKeyboard(
@@ -346,7 +378,7 @@ class _AtTheFoot extends StatelessWidget {
 /// [ApplianceThemeData.dialogStyle]'s.
 ///
 /// ```dart
-/// ApplianceSheet(title: 'Filter', onClose: () => Navigator.pop(context), child: const Text('In stock only'))
+/// ApplianceSheet(title: const Text('Filter'), onClose: () => Navigator.pop(context), child: const Text('In stock only'))
 /// ```
 class ApplianceSheet extends StatelessWidget {
   /// A sheet of [child].
@@ -363,7 +395,7 @@ class ApplianceSheet extends StatelessWidget {
   final Widget child;
 
   /// Its name.
-  final String? title;
+  final Widget? title;
 
   /// Closes it; null: no close key.
   final VoidCallback? onClose;
@@ -371,7 +403,13 @@ class ApplianceSheet extends StatelessWidget {
   /// Keys at its foot, the main one last.
   final List<Widget> footer;
 
-  /// Its style, over [ApplianceThemeData.dialogStyle].
+  /// Its style, over [ApplianceThemeData.sheetStyle], then [ApplianceThemeData.dialogStyle].
+  ///
+  /// `iconSize` doesn't apply: a sheet draws no glyph of its own.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `depth`, `shadows` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// The widest a sheet stands.
@@ -381,13 +419,16 @@ class ApplianceSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([style, theme.dialogStyle], const {});
+    final layered = RawStyleOf([
+      style,
+      theme.sheetStyle,
+      theme.dialogStyle,
+    ], const {});
     final media = MediaQuery.of(context);
     final words = RawWidgetsLocalizations.of(context);
     return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxWidth: maxWidth,
-        maxHeight: media.size.height * 0.9,
+      constraints: layered.boxOf(
+        BoxConstraints(maxWidth: maxWidth, maxHeight: media.size.height * 0.9),
       ),
       // The route scopes and names it.
       child: Semantics(
@@ -420,19 +461,22 @@ class ApplianceSheet extends StatelessWidget {
                                 ? const SizedBox()
                                 : Semantics(
                                     header: true,
-                                    child: Text(
+                                    child: applianceSlot(
                                       title!,
-                                      style: layered.text(
+                                      layered.text(
                                         theme.textTheme.title.copyWith(
                                           fontSize: 20,
                                         ),
                                       ),
+                                      (words, style) =>
+                                          Text(words, style: style),
                                     ),
                                   ),
                           ),
                           if (onClose != null)
                             ApplianceIconButton(
-                              icon: const Icon(LucideIcons.x),
+                              icon: ApplianceTheme.of(context).glyphs
+                                  .build(context, RawGlyph.close),
                               semanticLabel: words.closeButtonLabel,
                               onPressed: onClose,
                               style: const RawStyle(
@@ -485,7 +529,9 @@ class ApplianceSheet extends StatelessWidget {
                   end: 0,
                   child: Center(
                     child: RawBottomSheetDragHandle(
-                      builder: (context, states) => TapTargetPadding(
+                      builder: (context, states) => applianceTapTarget(
+                        context,
+                        layered,
                         alignment: AlignmentDirectional.topCenter,
                         child: SizedBox.fromSize(
                           size: RawTapTargets.of(context).touch,
@@ -531,7 +577,7 @@ class ApplianceSheet extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(IntProperty('footer', footer.length));
   }
 }
@@ -547,7 +593,7 @@ class ApplianceSheet extends StatelessWidget {
 /// (null: the words for a bottom sheet).
 ///
 /// ```dart
-/// showApplianceSheet<void>(context: context, builder: (context) => ApplianceSheet(title: 'Filter', onClose: () => Navigator.pop(context), child: const Text('In stock only')))
+/// showApplianceSheet<void>(context: context, builder: (context) => ApplianceSheet(title: const Text('Filter'), onClose: () => Navigator.pop(context), child: const Text('In stock only')))
 /// ```
 Future<T?> showApplianceSheet<T>({
   required BuildContext context,
@@ -561,8 +607,10 @@ Future<T?> showApplianceSheet<T>({
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,
       semanticLabel: semanticLabel,
-      dampingRatio: ApplianceMotion.slide.dampingRatio,
-      stiffness: ApplianceMotion.slide.stiffness,
+      dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
+          .dampingRatio,
+      stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
+          .stiffness,
       builder: (context, details) => ApplianceTheme(
         data: theme,
         child: _SheetScroll(
@@ -581,18 +629,18 @@ Future<T?> showApplianceSheet<T>({
 /// [builder]'s content and a close key.
 ///
 /// ```dart
-/// showApplianceBottomSheet<void>(context: context, title: 'Filter', builder: (context) => const Text('In stock only'))
+/// showApplianceBottomSheet<void>(context: context, title: const Text('Filter'), builder: (context) => const Text('In stock only'))
 /// ```
 Future<T?> showApplianceBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
-  String? title,
+  Widget? title,
   List<Widget> footer = const [],
   bool barrierDismissible = true,
 }) => showApplianceSheet<T>(
   context: context,
   barrierDismissible: barrierDismissible,
-  semanticLabel: title,
+  semanticLabel: applianceWordsOf(title),
   builder: (context) => ApplianceSheet(
     title: title,
     footer: footer,
@@ -620,13 +668,25 @@ class ApplianceToaster extends StatelessWidget {
   final Widget child;
 
   /// Every toast's style, over [ApplianceThemeData.toastStyle].
+  ///
+  /// `iconSize` doesn't apply: a toast draws no glyph of its own.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
   Widget build(BuildContext context) => RawToaster(
-    dampingRatio: ApplianceMotion.lid.dampingRatio,
-    stiffness: ApplianceMotion.lid.stiffness,
-    constraints: const BoxConstraints(maxWidth: 440),
+    dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+        .dampingRatio,
+    stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+        .stiffness,
+    // A style's sizes hold each toast.
+    constraints: RawStyleOf([
+      style,
+      ApplianceTheme.of(context).toastStyle,
+    ], const {}).boxOf(const BoxConstraints(maxWidth: 440)),
     toastBuilder: (context, details) => _Toast(details, style),
     child: child,
   );
@@ -656,13 +716,10 @@ class _Toast extends StatelessWidget {
     final legend = layered.foreground ?? c.onDisplay;
     final words = RawWidgetsLocalizations.of(context);
     // The lamp and the action light in the signal: bright on the night's
-    // glass, a deep ink on the day's LCD, at the nearest tone of it whose
-    // words read at 4.5:1 there.
-    final glow = glass.computeLuminance() > 0.4 ? c.signal : c.signalTop;
-    final action = RawPalette.readableTone(
-      glass.computeLuminance() > 0.4 ? c.signalInk : c.signalTop,
-      on: [glass],
-    );
+    // glass, its words' deep ink on the day's LCD.
+    final lcd = glass.computeLuminance() > 0.4;
+    final glow = lcd ? c.signal : c.signalTop;
+    final action = lcd ? c.signalInk : c.signalTop;
     final glassRadius = theme.radiusLid - ApplianceMetrics.windowInset;
     // A style's corners shape the toast's lid; its glass follows them,
     // concentric, a window's inset in.
@@ -694,7 +751,9 @@ class _Toast extends StatelessWidget {
                 ? c.focus
                 : _none(c.focus),
           ),
-          child: TapTargetPadding(
+          child: applianceTapTarget(
+            context,
+            layered,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
               child: Padding(
@@ -719,79 +778,91 @@ class _Toast extends StatelessWidget {
         child: _Lid(
           look: layered,
           child: Padding(
-            padding: const EdgeInsets.all(ApplianceMetrics.windowInset),
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                const EdgeInsets.all(ApplianceMetrics.windowInset),
             child: ApplianceSurface(
-              face: ApplianceFace.well(c, fill: glass, radius: glassRadius)
-                  .copyWith(
-                    focus: details.focused ? c.focus : _none(c.focus),
-                    borderRadius: outer == null
-                        ? null
-                        : applianceKeyCorners(
-                            outer,
-                            glassRadius,
-                            inset: ApplianceMetrics.windowInset,
-                            starts: true,
-                            ends: true,
-                          ),
-                  ),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  ApplianceSpacing.medium,
-                  keyInset,
-                  keyInset,
-                  keyInset,
+              face: applianceWindowFace(
+                theme,
+                ApplianceFace.well(
+                  c,
+                  fill: glass,
+                  radius: glassRadius,
+                ).copyWith(
+                  focus: details.focused ? c.focus : _none(c.focus),
+                  borderRadius: outer == null
+                      ? null
+                      : applianceNestedCorners(
+                          outer,
+                          inset: ApplianceMetrics.windowInset,
+                        ),
                 ),
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Center(child: ApplianceLamp(lit: true, color: glow)),
-                      const SizedBox(width: ApplianceSpacing.medium),
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (t.title != null)
+              ),
+              child: applianceWindowFigures(
+                theme,
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    ApplianceSpacing.medium,
+                    keyInset,
+                    keyInset,
+                    keyInset,
+                  ),
+                  child: IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Center(child: ApplianceLamp(lit: true, color: glow)),
+                        const SizedBox(width: ApplianceSpacing.medium),
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (t.title != null)
+                                Text(
+                                  t.title!,
+                                  style: theme.textTheme.label.copyWith(
+                                    color: legend,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                               Text(
-                                t.title!,
-                                style: theme.textTheme.label.copyWith(
-                                  color: legend,
-                                  fontWeight: FontWeight.w600,
+                                t.message,
+                                style: layered.text(
+                                  theme.textTheme.body.copyWith(
+                                    color: legend,
+                                    fontSize: 15,
+                                  ),
                                 ),
                               ),
-                            Text(
-                              t.message,
-                              style: layered.text(
-                                theme.textTheme.body.copyWith(
-                                  color: legend,
-                                  fontSize: 15,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (t.actionLabel != null && details.runAction != null)
-                        key(
-                          label: t.actionLabel!,
-                          onPressed: details.runAction!,
-                          child: (ink) => Text(
-                            t.actionLabel!.toUpperCase(),
-                            style: theme.textTheme.legend.copyWith(
-                              color: action,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            ],
                           ),
                         ),
-                      key(
-                        label: words.closeButtonLabel,
-                        onPressed: details.dismiss,
-                        child: (ink) =>
-                            Icon(LucideIcons.x, size: 18, color: ink),
-                      ),
-                    ],
+                        if (t.actionLabel != null && details.runAction != null)
+                          key(
+                            label: t.actionLabel!,
+                            onPressed: details.runAction!,
+                            child: (ink) => Text(
+                              t.actionLabel!.toUpperCase(),
+                              style: theme.textTheme.legend.copyWith(
+                                color: action,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        key(
+                          label: words.closeButtonLabel,
+                          onPressed: details.dismiss,
+                          child: (ink) => applianceGlyph(
+                            context,
+                            RawGlyph.close,
+                            size: 18,
+                            color: ink,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -806,6 +877,9 @@ class _Toast extends StatelessWidget {
 /// Shows a toast saying [message] from the nearest [ApplianceToaster]: what
 /// just happened, with an optional [actionLabel] and [onAction] (Undo).
 ///
+/// It stays [duration]: unless given, 4 s, or 10 s with an action, time to
+/// reach its key. [persist] keeps it until it is dismissed.
+///
 /// ```dart
 /// showApplianceToast(context, 'Added to basket', actionLabel: 'Undo', onAction: () {})
 /// ```
@@ -815,14 +889,17 @@ RawToastController showApplianceToast(
   String? title,
   String? actionLabel,
   VoidCallback? onAction,
-  Duration? duration = const Duration(seconds: 4),
+  Duration? duration,
+  bool persist = false,
 }) => RawToaster.of(context).show(
   RawToast(
     message: message,
     title: title,
     actionLabel: actionLabel,
     onAction: onAction,
-    duration: duration,
+    duration: persist
+        ? null
+        : duration ?? Duration(seconds: actionLabel == null ? 4 : 10),
   ),
 );
 
@@ -831,7 +908,7 @@ RawToastController showApplianceToast(
 /// and [footer] keys at its foot. Drag it back toward its edge to close it.
 ///
 /// ```dart
-/// ApplianceSideSheet(title: 'Filters', onClose: () => Navigator.pop(context), child: const Text('In stock only'))
+/// ApplianceSideSheet(title: const Text('Filters'), onClose: () => Navigator.pop(context), child: const Text('In stock only'))
 /// ```
 class ApplianceSideSheet extends StatelessWidget {
   /// A side sheet of [child].
@@ -849,7 +926,7 @@ class ApplianceSideSheet extends StatelessWidget {
   final Widget child;
 
   /// Its name.
-  final String? title;
+  final Widget? title;
 
   /// Closes it; null: no close key.
   final VoidCallback? onClose;
@@ -860,14 +937,21 @@ class ApplianceSideSheet extends StatelessWidget {
   /// The screen side it stands against; its open side is rounded.
   final AxisDirection side;
 
-  /// Its style, over [ApplianceThemeData.dialogStyle].
+  /// Its style, over [ApplianceThemeData.sheetStyle], then [ApplianceThemeData.dialogStyle].
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([style, theme.dialogStyle], const {});
+    final layered = RawStyleOf([
+      style,
+      theme.sheetStyle,
+      theme.dialogStyle,
+    ], const {});
     final words = RawWidgetsLocalizations.of(context);
     final media = MediaQuery.of(context);
     final r = Radius.circular(theme.radiusLid);
@@ -897,28 +981,33 @@ class ApplianceSideSheet extends StatelessWidget {
       scopesRoute: true,
       namesRoute: true,
       explicitChildNodes: true,
-      label: title,
+      label: applianceWordsOf(title),
       child: DecoratedBox(
         decoration: applianceShadowed(
           radii: radii,
           own: radius,
-          shadows: [
-            BoxShadow(
-              color: c.shade.withValues(
-                alpha: c.brightness == Brightness.dark ? 0.5 : 0.18,
-              ),
-              blurRadius: 32,
-            ),
-          ],
+          shadows: layered.shadows != null
+              ? const []
+              : [
+                  BoxShadow(
+                    color: c.shade.withValues(
+                      alpha: c.brightness == Brightness.dark ? 0.5 : 0.18,
+                    ),
+                    blurRadius: 32,
+                  ),
+                ],
         ),
         child: ApplianceSurface(
-          face: ApplianceFace(
-            top: layered.fill ?? c.keyTop,
-            bottom: layered.fill ?? c.face,
-            lift: 1,
-            radius: radius,
-            borderRadius: radii,
-            foreground: c.print,
+          // A style's rim and relief; its shadows cast by the face.
+          face: layered.rimOn(
+            ApplianceFace(
+              top: layered.fill ?? c.keyTop,
+              bottom: layered.fill ?? c.face,
+              lift: 1,
+              radius: radius,
+              borderRadius: radii,
+              foreground: c.print,
+            ),
           ),
           child: Padding(
             padding: EdgeInsets.only(
@@ -942,19 +1031,21 @@ class ApplianceSideSheet extends StatelessWidget {
                             ? const SizedBox()
                             : Semantics(
                                 header: true,
-                                child: Text(
+                                child: applianceSlot(
                                   title!,
-                                  style: layered.text(
+                                  layered.text(
                                     theme.textTheme.title.copyWith(
                                       fontSize: 20,
                                     ),
                                   ),
+                                  (words, style) => Text(words, style: style),
                                 ),
                               ),
                       ),
                       if (onClose != null)
                         ApplianceIconButton(
-                          icon: const Icon(LucideIcons.x),
+                          icon: ApplianceTheme.of(context).glyphs
+                              .build(context, RawGlyph.close),
                           semanticLabel: words.closeButtonLabel,
                           onPressed: onClose,
                           style: const RawStyle(
@@ -1000,7 +1091,9 @@ class ApplianceSideSheet extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('title', title, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<Widget>('title', title, defaultValue: null),
+    );
   }
 }
 
@@ -1009,12 +1102,12 @@ class ApplianceSideSheet extends StatelessWidget {
 /// scrim, Escape, Back and the close key close it; so does a drag back.
 ///
 /// ```dart
-/// showApplianceSideSheet<void>(context: context, title: 'Filters', builder: (context) => const Text('In stock only'))
+/// showApplianceSideSheet<void>(context: context, title: const Text('Filters'), builder: (context) => const Text('In stock only'))
 /// ```
 Future<T?> showApplianceSideSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
-  String? title,
+  Widget? title,
   List<Widget> footer = const [],
   RawSheetEdge edge = RawSheetEdge.end,
   double width = 380,
@@ -1025,9 +1118,11 @@ Future<T?> showApplianceSideSheet<T>({
       edge: edge,
       width: width,
       barrierColor: theme.colors.scrim,
-      semanticLabel: title,
-      dampingRatio: ApplianceMotion.slide.dampingRatio,
-      stiffness: ApplianceMotion.slide.stiffness,
+      semanticLabel: applianceWordsOf(title),
+      dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
+          .dampingRatio,
+      stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
+          .stiffness,
       builder: (context, sheet) => ApplianceTheme(
         data: theme,
         child: ApplianceSideSheet(
@@ -1052,8 +1147,9 @@ class ApplianceSheetAction {
     this.isDestructiveAction = false,
   });
 
-  /// Its words.
-  final String label;
+  /// Its words: a [Text] in a menu row's print (said to a screen reader), or
+  /// any widget as given.
+  final Widget label;
 
   /// Runs it ([showApplianceActionSheet] closes the sheet first).
   final VoidCallback onPressed;
@@ -1067,7 +1163,7 @@ class ApplianceSheetAction {
 /// to cancel.
 ///
 /// ```dart
-/// ApplianceActionSheet(title: 'Order 1042', actions: [ApplianceSheetAction('Cancel the order', isDestructiveAction: true, onPressed: () {})], onCancel: () => Navigator.pop(context))
+/// ApplianceActionSheet(title: const Text('Order 1042'), actions: [ApplianceSheetAction(const Text('Cancel the order'), isDestructiveAction: true, onPressed: () {})], onCancel: () => Navigator.pop(context))
 /// ```
 class ApplianceActionSheet extends StatelessWidget {
   /// An action sheet of [actions].
@@ -1077,7 +1173,7 @@ class ApplianceActionSheet extends StatelessWidget {
     required this.onCancel,
     this.title,
     this.message,
-    this.cancelLabel = 'Cancel',
+    this.cancelLabel,
     this.style,
   });
 
@@ -1088,21 +1184,29 @@ class ApplianceActionSheet extends StatelessWidget {
   final VoidCallback onCancel;
 
   /// What they are about.
-  final String? title;
+  final Widget? title;
 
   /// A line more on it.
-  final String? message;
+  final Widget? message;
 
-  /// The cancel key's legend.
-  final String cancelLabel;
+  /// The cancel key's legend; null reads the reader's word ("Cancel").
+  final String? cancelLabel;
 
-  /// Its style, over [ApplianceThemeData.dialogStyle]: textStyle (the title).
+  /// Its style, over [ApplianceThemeData.sheetStyle], then
+  /// [ApplianceThemeData.dialogStyle]: textStyle (the title).
+  ///
+  /// `iconSize` doesn't apply: an action sheet draws no glyph of its own.
+  ///
+  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth` and
+  /// `shadows`.
   final ApplianceStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final look = RawStyleOf([
       style,
+      ApplianceTheme.of(context).sheetStyle,
       ApplianceTheme.of(context).dialogStyle,
     ], const {});
     final theme = ApplianceTheme.of(context);
@@ -1110,7 +1214,9 @@ class ApplianceActionSheet extends StatelessWidget {
     final t = theme.textTheme;
     final media = MediaQuery.of(context);
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: ApplianceSheet.maxWidth),
+      constraints: look.boxOf(
+        const BoxConstraints(maxWidth: ApplianceSheet.maxWidth),
+      ),
       // The route scopes and names it.
       child: Semantics(
         explicitChildNodes: true,
@@ -1118,12 +1224,16 @@ class ApplianceActionSheet extends StatelessWidget {
           top: false,
           look: look,
           child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              ApplianceSpacing.regular,
-              ApplianceSpacing.regular,
-              ApplianceSpacing.regular,
-              ApplianceSpacing.regular + media.padding.bottom,
-            ),
+            // A style's padding, above the screen's foot.
+            padding: switch (look.padding(Directionality.of(context))) {
+              final p? => p.copyWith(bottom: p.bottom + media.padding.bottom),
+              null => EdgeInsets.fromLTRB(
+                ApplianceSpacing.regular,
+                ApplianceSpacing.regular,
+                ApplianceSpacing.regular,
+                ApplianceSpacing.regular + media.padding.bottom,
+              ),
+            },
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1131,19 +1241,27 @@ class ApplianceActionSheet extends StatelessWidget {
                 if (title != null)
                   Semantics(
                     header: true,
-                    child: Text(
+                    child: applianceSlot(
                       title!,
-                      textAlign: TextAlign.center,
-                      style: look.text(t.label).copyWith(color: c.printMuted),
+                      look.text(t.label).copyWith(color: c.printMuted),
+                      (words, style) => Text(
+                        words,
+                        textAlign: TextAlign.center,
+                        style: style,
+                      ),
                     ),
                   ),
                 if (message != null)
                   Padding(
                     padding: const EdgeInsets.only(top: ApplianceSpacing.tight),
-                    child: Text(
+                    child: applianceSlot(
                       message!,
-                      textAlign: TextAlign.center,
-                      style: t.secondary.copyWith(color: c.printMuted),
+                      t.secondary.copyWith(color: c.printMuted),
+                      (words, style) => Text(
+                        words,
+                        textAlign: TextAlign.center,
+                        style: style,
+                      ),
                     ),
                   ),
                 if (title != null || message != null)
@@ -1151,8 +1269,8 @@ class ApplianceActionSheet extends StatelessWidget {
                 for (final a in actions)
                   RawButton(
                     onPressed: a.onPressed,
-                    semanticLabel: a.label,
-                    excludeSemantics: true,
+                    semanticLabel: applianceWordsOf(a.label),
+                    excludeSemantics: applianceWordsOf(a.label) != null,
                     builder: (context, states, _) => ApplianceMenuRow(
                       label: a.label,
                       states: states,
@@ -1160,7 +1278,13 @@ class ApplianceActionSheet extends StatelessWidget {
                     ),
                   ),
                 const SizedBox(height: ApplianceSpacing.regular),
-                ApplianceButton(cancelLabel, onPressed: onCancel),
+                ApplianceButton(
+                  onPressed: onCancel,
+                  child: Text(
+                    cancelLabel ??
+                        RawWidgetsLocalizations.of(context).cancelButtonLabel,
+                  ),
+                ),
               ],
             ),
           ),
@@ -1173,7 +1297,7 @@ class ApplianceActionSheet extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(IntProperty('actions', actions.length));
   }
 }
@@ -1182,17 +1306,17 @@ class ApplianceActionSheet extends StatelessWidget {
 /// a choice closes it and then runs.
 ///
 /// ```dart
-/// showApplianceActionSheet(context: context, title: 'Order 1042', actions: [ApplianceSheetAction('Cancel the order', isDestructiveAction: true, onPressed: () {})])
+/// showApplianceActionSheet(context: context, title: const Text('Order 1042'), actions: [ApplianceSheetAction(const Text('Cancel the order'), isDestructiveAction: true, onPressed: () {})])
 /// ```
 Future<void> showApplianceActionSheet({
   required BuildContext context,
   required List<ApplianceSheetAction> actions,
-  String? title,
-  String? message,
-  String cancelLabel = 'Cancel',
+  Widget? title,
+  Widget? message,
+  String? cancelLabel,
 }) => showApplianceSheet<void>(
   context: context,
-  semanticLabel: title,
+  semanticLabel: applianceWordsOf(title),
   builder: (context) => ApplianceActionSheet(
     title: title,
     message: message,
@@ -1262,8 +1386,10 @@ class ApplianceSheetPage<T> extends Page<T> {
         },
       ],
       barrierColor: theme.colors.scrim,
-      dampingRatio: ApplianceMotion.slide.dampingRatio,
-      stiffness: ApplianceMotion.slide.stiffness,
+      dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
+          .dampingRatio,
+      stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
+          .stiffness,
       builder: (sheetContext, details) {
         // Read as it builds: a page the router replaces, or a window that
         // grows, takes the sheet with it.
@@ -1293,8 +1419,8 @@ class ApplianceSheetPage<T> extends Page<T> {
                           ? media.padding
                           : media.padding.copyWith(top: 0),
                     ),
-                    child: RoutePresentationScope(
-                      presentation: RoutePresentation.sheet,
+                    child: RawRoutePresentationScope(
+                      presentation: RawRoutePresentation.sheet,
                       child: Semantics(
                         scopesRoute: true,
                         namesRoute: true,

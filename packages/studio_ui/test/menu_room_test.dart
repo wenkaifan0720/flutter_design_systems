@@ -2,7 +2,6 @@
 // on the side with the room: above the bar when the room under it is short
 // of what the menu wants, rather than a sliver scrolling under it.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 
@@ -16,9 +15,9 @@ void main() {
         addTearDown(tester.view.reset);
         final bar = StudioMenuBar(
           menus: [
-            StudioMenuBarMenu('Clip', [
+            StudioMenuBarMenu(const Text('Clip'), [
               for (var i = 0; i < 12; i++)
-                StudioMenuItem(label: 'Choice $i', onPressed: () {}),
+                StudioMenuItem(label: Text('Choice $i'), onPressed: () {}),
             ]),
           ],
         );

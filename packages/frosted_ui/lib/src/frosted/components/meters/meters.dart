@@ -15,18 +15,19 @@ import '../../glyphs.dart';
 
 import '../../chrome_metrics.dart';
 import '../../format.dart';
-import '../../internal/cap.dart';
-import '../../internal/face.dart';
-import '../../internal/pane_words.dart';
+import '../../localizations.dart';
+import '../../parts/cap.dart';
+import '../../parts/face.dart';
+import '../../parts/pane_words.dart';
 import '../../theme.dart';
 import '../marks/marks.dart';
 import '../money/money.dart';
-import '../pressable/pressable.dart';
-import '../../localizations.dart';
 
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/shared_words.dart';
+import '../../parts/shared_words.dart';
+import '../../parts/styled.dart';
+import '../../parts/words.dart';
 
 // The source's inks and hues the CSS names in place, which the theme has no
 // role for; its whites and its ink's hairlines are the theme's sheens
@@ -48,10 +49,9 @@ const List<double> _doneRingRadii = [58, 78, 98, 118];
 const List<double> _doneRingOpacities = [0.75, 0.52, 0.32, 0.18];
 const double _doneRingsBox = 240;
 const double _doneRingStroke = 1.5;
-// metric: the due line's rule, the pane's ink at .28, and its words at .8
-// (`.due-line::before`, `.due-l`).
+// metric: the due line's rule, the pane's ink at .28, and its words in the
+// hue's note ink (`.due-line::before`, `.due-l`).
 const double _dueRuleOpacity = 0.28;
-const double _dueWordsOpacity = 0.8;
 // metric: the width a track lays itself across when its parent sets none
 // (a Wrap); in a column it fills the width it is given.
 const double _looseWidth = 320;
@@ -66,18 +66,11 @@ const double _allocationRowInset = 10;
 const double _allocationName = 14;
 const int _legendAcross = 3;
 // metric: merchant cards across on the desktop (`.a-tm .merchants`).
-const int _merchantsAcross = 4;
 // metric: compare rows 16 apart, a row's head 8 over its tube, the head's
 // name and amount 12 apart (`.cmp`, `.cmp-r`, `.cmp-h`).
-const double _compareGap = 16;
-const double _compareRowGap = 8;
-const double _compareHeadGap = 12;
 // metric: merchant rows 2 apart on a phone (`.merchants`).
-const double _merchantsGap = 2;
 // metric: the statement's closed bead ring 2.5, its due bead ring 1.5
 // (`.stl-n--closed`, `.stl-n--due`).
-const double _statementClosedRing = 2.5;
-const double _statementDueRing = 1.5;
 // metric: the due line's second bead ring, 1.5 of the hue (`.due-line i + i`).
 const double _dueBeadRing = 1.5;
 // metric: a frozen card's limit stands at .45 (`.lim--off`).
@@ -92,6 +85,23 @@ LinearGradient _topSheen(Color color, double stop) => LinearGradient(
 );
 
 /// A single line of words that clips instead of wrapping.
+/// [_line] for a slot that takes a widget: a [Text] set as [_line] sets
+/// words, any other widget as given.
+Widget _lineOf(
+  BuildContext context,
+  Widget words,
+  TextStyle style, {
+  TextAlign? align,
+}) => frostedWords(
+  context,
+  words,
+  style,
+  maxLines: 1,
+  softWrap: false,
+  overflow: TextOverflow.clip,
+  textAlign: align,
+);
+
 Widget _line(
   String text,
   TextStyle style, {
@@ -226,6 +236,7 @@ class FrostedSegmentLabel extends StatelessWidget {
     this.amount, {
     this.align = FrostedSegmentAlign.start,
     this.ink,
+    this.style,
     super.key,
   });
 
@@ -241,9 +252,22 @@ class FrostedSegmentLabel extends StatelessWidget {
   /// The words' ink; the band's deep ink when null.
   final Color? ink;
 
+  /// This part's style, over the theme's `components.meter`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.meter],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final color =
         ink ??
         DefaultTextStyle.of(context).style.color ??
@@ -283,6 +307,9 @@ class FrostedSegmentLabel extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('name', name))
       ..add(StringProperty('amount', amount))
@@ -305,14 +332,27 @@ class FrostedSegmentLabel extends StatelessWidget {
 /// ```
 class FrostedPaceTick extends StatelessWidget {
   /// Creates a [FrostedPaceTick].
-  const FrostedPaceTick({this.height, super.key});
+  const FrostedPaceTick({this.height, this.style, super.key});
 
   /// The tick's height; null fills what its parent gives.
   final double? height;
 
+  /// This part's style, over the theme's `components.meter`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.meter],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     return SizedBox(
       width: FrostedChromeMetrics.paceTick,
       height: height,
@@ -334,6 +374,9 @@ class FrostedPaceTick extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties.add(DoubleProperty('height', height, defaultValue: null));
   }
 }
@@ -354,6 +397,7 @@ class FrostedScale extends StatelessWidget {
     this.trailing,
     this.paceAt,
     this.paceLabel,
+    this.style,
     super.key,
   });
 
@@ -369,9 +413,22 @@ class FrostedScale extends StatelessWidget {
   /// The pace's words, their end 8 before the tick.
   final String? paceLabel;
 
+  /// This part's style, over the theme's `components.meter`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.meter],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return Stack(
       clipBehavior: Clip.none,
@@ -409,6 +466,9 @@ class FrostedScale extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DoubleProperty('paceAt', paceAt, defaultValue: null))
       ..add(StringProperty('paceLabel', paceLabel, defaultValue: null));
@@ -566,6 +626,7 @@ class FrostedTrack extends StatelessWidget {
     this.scaleEnd,
     this.scaleGap = FrostedChromeMetrics.frostedScaleGap,
     this.label,
+    this.style,
     super.key,
   });
 
@@ -612,11 +673,45 @@ class FrostedTrack extends StatelessWidget {
     return parts.join(', ');
   }
 
+  /// This part's style, over the theme's `components.meter`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.meter],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final height = size.heightIn(context);
     final total = _total;
+    // An app's outline for the track: the track takes it, and the bands at
+    // its two ends take it on their outer ends (their joins square), so the
+    // bands run with the track; nothing given, the look's round ends.
+    final layers = FrostedStyleLayers(
+      style,
+      t.components.meter,
+      const <WidgetState>{},
+      t,
+    );
+    final textDirection = Directionality.of(context);
+    OutlinedBorder? cutOf({required bool starts, required bool ends}) =>
+        layers.within(
+          FrostedCorners.full,
+          own: 0,
+          by: 0,
+          starts: starts,
+          ends: ends,
+          height: height,
+          direction: textDirection,
+        );
+    final trackCut = cutOf(starts: true, ends: true);
     final hasScale =
         scaleStart != null || scaleEnd != null || paceLabel != null;
     return Semantics(
@@ -657,16 +752,29 @@ class FrostedTrack extends StatelessWidget {
               children: [
                 Positioned.fill(
                   child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: t.glass.track,
-                      borderRadius: BorderRadius.circular(FrostedCorners.rFull),
-                      boxShadow: [
-                        BoxShadow(
-                          color: t.glass.trackEdge,
-                          spreadRadius: FrostedChromeMetrics.outline,
-                        ),
-                      ],
-                    ),
+                    decoration: trackCut == null
+                        ? BoxDecoration(
+                            color: t.glass.track,
+                            borderRadius: BorderRadius.circular(
+                              FrostedCorners.rFull,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: t.glass.trackEdge,
+                                spreadRadius: FrostedChromeMetrics.outline,
+                              ),
+                            ],
+                          )
+                        : ShapeDecoration(
+                            color: t.glass.track,
+                            shape: trackCut,
+                            shadows: [
+                              BoxShadow(
+                                color: t.glass.trackEdge,
+                                spreadRadius: FrostedChromeMetrics.outline,
+                              ),
+                            ],
+                          ),
                   ),
                 ),
                 Positioned.fill(
@@ -685,6 +793,7 @@ class FrostedTrack extends StatelessWidget {
                               band: bands[i],
                               first: i == 0,
                               last: true,
+                              cut: cutOf(starts: i == 0, ends: true),
                             ),
                           )
                         else
@@ -695,6 +804,9 @@ class FrostedTrack extends StatelessWidget {
                               band: bands[i],
                               first: i == 0,
                               last: false,
+                              cut: i == 0
+                                  ? cutOf(starts: true, ends: false)
+                                  : null,
                             ),
                           ),
                       ],
@@ -733,6 +845,9 @@ class FrostedTrack extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<FrostedBand>('bands', bands))
       ..add(
@@ -762,6 +877,7 @@ class _BandBox extends StatelessWidget {
     required this.band,
     required this.first,
     required this.last,
+    this.cut,
     super.key,
   });
 
@@ -769,9 +885,13 @@ class _BandBox extends StatelessWidget {
   final bool first;
   final bool last;
 
+  // An app's outline at the track's ends, the joins square; null keeps the
+  // look's round ends.
+  final OutlinedBorder? cut;
+
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     final hue = band.hue ?? t.hues.iris;
     const full = Radius.circular(FrostedCorners.rFull);
     final radius = BorderRadiusDirectional.horizontal(
@@ -802,6 +922,7 @@ class _BandBox extends StatelessWidget {
       FrostedBandVariant.hue => FrostedFace(
         material: FrostedMaterial.paint,
         radius: radius,
+        shape: cut,
         gradients: [hue.band, _topSheen(t.sheens.bandSheen, 0.55)],
         sheen: t.sheens.bandLight,
         edge: t.sheens.bandShade,
@@ -812,6 +933,7 @@ class _BandBox extends StatelessWidget {
       FrostedBandVariant.part => FrostedFace(
         material: FrostedMaterial.paint,
         radius: radius,
+        shape: cut,
         color: hue.tintSolid,
         ring: hue.edge,
         clipChild: true,
@@ -820,6 +942,7 @@ class _BandBox extends StatelessWidget {
       FrostedBandVariant.left => FrostedFace(
         material: FrostedMaterial.paint,
         radius: radius,
+        shape: cut,
         color: t.glass.wash,
         clipChild: true,
         child: child,
@@ -827,6 +950,7 @@ class _BandBox extends StatelessWidget {
       FrostedBandVariant.kept => FrostedFace(
         material: FrostedMaterial.paint,
         radius: radius,
+        shape: cut,
         gradients: [
           LinearGradient(colors: [t.colorScheme.moneyInTint, _keptTo]),
         ],
@@ -837,6 +961,7 @@ class _BandBox extends StatelessWidget {
       FrostedBandVariant.leave => FrostedFace(
         material: FrostedMaterial.paint,
         radius: radius,
+        shape: cut,
         color: t.sheens.leaveFill,
         ring: hue.edge,
         clipChild: true,
@@ -845,6 +970,7 @@ class _BandBox extends StatelessWidget {
       FrostedBandVariant.arrive => FrostedFace(
         material: FrostedMaterial.paint,
         radius: radius,
+        shape: cut,
         gradients: [
           LinearGradient(colors: [hue.b, hue.a]),
           _topSheen(t.sheens.arriveSheen, 0.7),
@@ -911,6 +1037,7 @@ class FrostedLegendEntry extends StatelessWidget {
     this.share,
     this.part = false,
     this.current = false,
+    this.style,
     super.key,
   });
 
@@ -938,9 +1065,22 @@ class FrostedLegendEntry extends StatelessWidget {
     if (amount != null) FrostedFormat.money(amount!),
   ].join(', ');
 
+  /// This part's style, over the theme's `components.charts`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.charts],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final style = _LegendScope.of(context);
     final allocationRows =
         style == FrostedLegendVariant.allocation &&
@@ -1042,6 +1182,9 @@ class FrostedLegendEntry extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('name', name))
       ..add(DiagnosticsProperty<FrostedHue>('hue', hue))
@@ -1063,6 +1206,7 @@ class FrostedLegend extends StatelessWidget {
   const FrostedLegend({
     required this.children,
     this.variant = FrostedLegendVariant.columns,
+    this.style,
     super.key,
   });
 
@@ -1072,8 +1216,21 @@ class FrostedLegend extends StatelessWidget {
   /// How the entries lie.
   final FrostedLegendVariant variant;
 
+  /// This part's style, over the theme's `components.charts`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.charts],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final Widget body;
     switch (variant) {
       case FrostedLegendVariant.columns:
@@ -1104,7 +1261,7 @@ class FrostedLegend extends StatelessWidget {
         if (!FrostedBreakpoints.isWide(context)) {
           body = _three();
         } else {
-          final t = context.frostedTheme;
+          final t = FrostedTheme.pageOf(context);
           body = Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1174,6 +1331,9 @@ class FrostedLegend extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<FrostedLegendEntry>('children', children))
       ..add(
@@ -1234,6 +1394,7 @@ class FrostedBar extends StatelessWidget {
     this.scaleEnd,
     this.dimmed = false,
     this.label,
+    this.style,
     super.key,
   }) : assert(fraction >= 0, 'A bar\'s fill is not negative.');
 
@@ -1261,9 +1422,22 @@ class FrostedBar extends StatelessWidget {
   /// What a screen reader says; the percent when null.
   final String? label;
 
+  /// This part's style, over the theme's `components.meter`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.meter],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final f = fraction.clamp(0.0, 1.0);
     final height = variant._height;
     const reach =
@@ -1371,6 +1545,9 @@ class FrostedBar extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DoubleProperty('fraction', fraction))
       ..add(DiagnosticsProperty<FrostedHue>('hue', hue))
@@ -1413,6 +1590,7 @@ class FrostedMeter extends StatelessWidget {
     this.over = false,
     this.size = FrostedMeterSize.regular,
     this.label,
+    this.style,
     super.key,
   }) : assert(fraction >= 0, 'A meter\'s fill is not negative.');
 
@@ -1432,9 +1610,22 @@ class FrostedMeter extends StatelessWidget {
   /// What a screen reader says; the percent when null.
   final String? label;
 
+  /// This part's style, over the theme's `components.meter`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.meter],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final f = fraction.clamp(0.0, 1.0);
     final height = size == FrostedMeterSize.small
         ? FrostedChromeMetrics.meterSmall
@@ -1501,7 +1692,11 @@ class FrostedMeter extends StatelessWidget {
       );
     }
     return Semantics(
-      label: label ?? (over ? 'Over budget' : '${(f * 100).round()}%'),
+      label:
+          label ??
+          (over
+              ? FrostedLocalizations.of(context).overBudget
+              : RawWidgetsLocalizations.of(context).formatPercent(f)),
       excludeSemantics: true,
       child: meter,
     );
@@ -1510,6 +1705,9 @@ class FrostedMeter extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DoubleProperty('fraction', fraction))
       ..add(DiagnosticsProperty<FrostedHue>('hue', hue))
@@ -1525,1260 +1723,24 @@ class FrostedMeter extends StatelessWidget {
   }
 }
 
-/// How tall a [FrostedBudgetBar] stands.
-enum FrostedBudgetBarSize {
-  /// 6 tall: a budget's bar in a row or a tile.
-  regular,
-
-  /// 10 tall: a category page's own bar.
-  large,
-}
-
-/// A category over its budget as one bar: the budget's share of what was spent
-/// in the hue, the rest in the over red, 2 apart, and under it the budget at
-/// the start and the amount over at the end.
-///
-/// ```dart
-/// FrostedBudgetBar(spent: 286.40, budget: 250, hue: t.hues.coral)
-/// ```
-class FrostedBudgetBar extends StatelessWidget {
-  /// Creates a [FrostedBudgetBar].
-  const FrostedBudgetBar({
-    required this.spent,
-    required this.budget,
-    required this.hue,
-    this.size = FrostedBudgetBarSize.regular,
-    this.scaleStart,
-    this.scaleEnd,
-    this.ink,
-    this.label,
-    super.key,
-  });
-
-  /// What was spent.
-  final num spent;
-
-  /// The budget.
-  final num budget;
-
-  /// The budget's hue.
-  final FrostedHue hue;
-
-  /// How tall the bar stands: 6, or a category page's 10.
-  final FrostedBudgetBarSize size;
-
-  /// The budget caption's ink (the hero's ink, a card's quiet ink); the surrounding text's, else the page ink, when
-  /// null. The amount over is always in the over ink.
-  final Color? ink;
-
-  /// The caption at the start; "Budget $250" when null.
-  final String? scaleStart;
-
-  /// The caption at the end; "+$36.40 over" when null and over.
-  final String? scaleEnd;
-
-  /// What a screen reader says.
-  final String? label;
-
-  bool get _over => spent > budget;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
-    final over = _over;
-    final f = over && spent > 0 ? (budget / spent).clamp(0.0, 1.0) : 1.0;
-    final height = size == FrostedBudgetBarSize.large
-        ? FrostedChromeMetrics.overBarLarge
-        : FrostedChromeMetrics.overBar;
-    const full = Radius.circular(FrostedCorners.rFull);
-    const nick = Radius.circular(FrostedCorners.r2);
-    final start =
-        scaleStart ??
-        'Budget ${FrostedFormat.money(budget, cents: budget % 1 != 0)}';
-    final end =
-        scaleEnd ??
-        (over ? '+${FrostedFormat.money(spent - budget)} over' : null);
-    final bar = LayoutBuilder(
-      builder: (context, constraints) {
-        final width = _widthOf(constraints);
-        final room = over
-            ? math.max(0.0, width - FrostedChromeMetrics.overBarGap)
-            : width;
-        return SizedBox(
-          width: width,
-          height: height,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                width: room * f,
-                child: FrostedFace(
-                  material: FrostedMaterial.paint,
-                  radius: BorderRadiusDirectional.horizontal(
-                    start: full,
-                    end: over ? nick : full,
-                  ).resolve(Directionality.of(context)),
-                  gradients: [hue.band],
-                ),
-              ),
-              if (over) ...[
-                const SizedBox(width: FrostedChromeMetrics.overBarGap),
-                Expanded(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: t.colorScheme.over,
-                      borderRadius: const BorderRadiusDirectional.horizontal(
-                        start: nick,
-                        end: full,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        );
-      },
-    );
-    final caption = t.textTheme.labelMedium
-        .line(FrostedChromeMetrics.overBarScale)
-        .c(
-          ink ??
-              DefaultTextStyle.of(context).style.color ??
-              t.colorScheme.textPrimary,
-        );
-    return Semantics(
-      label:
-          label ??
-          (over
-              ? 'Over by ${FrostedFormat.money(spent - budget)}'
-              : '${FrostedFormat.percent(spent, budget)}% of the budget'),
-      excludeSemantics: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: FrostedChromeMetrics.overBarScaleGap,
-        children: [
-          bar,
-          SizedBox(
-            // Grown with large text: a 14 row cut 200% words in half.
-            height: frostedGrownHeight(
-              context,
-              FrostedChromeMetrics.overBarScale,
-              caption,
-            ),
-            child: Stack(
-              children: [
-                PositionedDirectional(
-                  start: 0,
-                  top: 0,
-                  child: _line(start, caption),
-                ),
-                if (end != null)
-                  PositionedDirectional(
-                    end: 0,
-                    top: 0,
-                    child: _line(
-                      end,
-                      caption.semibold.c(t.colorScheme.over),
-                      // Its own "+$12.00 over" keeps the sign before the
-                      // figure on a right-to-left page; given words keep
-                      // the page's direction.
-                      direction: scaleEnd == null ? TextDirection.ltr : null,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DiagnosticsProperty<num>('spent', spent))
-      ..add(DiagnosticsProperty<num>('budget', budget))
-      ..add(DiagnosticsProperty<FrostedHue>('hue', hue))
-      ..add(
-        EnumProperty<FrostedBudgetBarSize>(
-          'size',
-          size,
-          defaultValue: FrostedBudgetBarSize.regular,
-        ),
-      )
-      ..add(ColorProperty('ink', ink, defaultValue: null))
-      ..add(StringProperty('scaleStart', scaleStart, defaultValue: null))
-      ..add(StringProperty('scaleEnd', scaleEnd, defaultValue: null))
-      ..add(StringProperty('label', label, defaultValue: null));
-  }
-}
-
 // ---------------------------------------------------------------------------
 // Compare and merchant bars
 // ---------------------------------------------------------------------------
-
-/// One month of a [FrostedCompareBars]: its name and amount on a baseline over
-/// a tube, the budget's tick across it.
-///
-/// ```dart
-/// FrostedCompareRow(name: 'September', amount: 263.10, fraction: 0.92, hue: t.hues.coral, tick: 0.87)
-/// ```
-class FrostedCompareRow extends StatelessWidget {
-  /// Creates a [FrostedCompareRow].
-  const FrostedCompareRow({
-    required this.name,
-    required this.amount,
-    required this.fraction,
-    required this.hue,
-    this.tick,
-    super.key,
-  });
-
-  /// The month's name.
-  final String name;
-
-  /// What the month spent.
-  final num amount;
-
-  /// The month's share of the larger month, 0 to 1.
-  final double fraction;
-
-  /// The category's hue.
-  final FrostedHue hue;
-
-  /// Where the budget stands, 0 to 1; null draws no tick.
-  final double? tick;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
-    return Semantics(
-      label: '$name, ${FrostedFormat.money(amount)}',
-      excludeSemantics: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: _compareRowGap,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            spacing: _compareHeadGap,
-            children: [
-              Flexible(
-                child: Text(
-                  name,
-                  style: t.textTheme.titleMedium,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              FrostedAmount(amount, signed: false),
-            ],
-          ),
-          FrostedBar(fraction, hue: hue, tick: tick),
-        ],
-      ),
-    );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(StringProperty('name', name))
-      ..add(DiagnosticsProperty<num>('amount', amount))
-      ..add(DoubleProperty('fraction', fraction))
-      ..add(DiagnosticsProperty<FrostedHue>('hue', hue))
-      ..add(DoubleProperty('tick', tick, defaultValue: null));
-  }
-}
-
-/// A month against the month before: each a [FrostedCompareRow] on one scale,
-/// 16 apart, the budget's tick across both.
-///
-/// ```dart
-/// FrostedCompareBars(children: [FrostedCompareRow(name: 'September', amount: 263.10, fraction: 263.10 / 286.40, hue: hue), FrostedCompareRow(name: 'October so far', amount: 241.80, fraction: 241.80 / 286.40, hue: hue)])
-/// ```
-class FrostedCompareBars extends StatelessWidget {
-  /// Creates a [FrostedCompareBars].
-  const FrostedCompareBars({required this.children, super.key});
-
-  /// The months, the earlier first.
-  final List<FrostedCompareRow> children;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: _compareGap,
-    children: children,
-  );
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(IterableProperty<FrostedCompareRow>('children', children));
-  }
-}
-
-/// One merchant of a [FrostedMerchantBars]: its monogram, name and visits, its
-/// amount at the end and its share as a thin bar under them; a card of its own
-/// on the desktop. A link when [onPressed] is given.
-///
-/// ```dart
-/// FrostedMerchant(name: 'Blue Fern Café', subtitle: '13 visits', amount: 84.25, fraction: 1, hue: t.hues.coral, onPressed: open)
-/// ```
-class FrostedMerchant extends StatelessWidget {
-  /// Creates a [FrostedMerchant].
-  const FrostedMerchant({
-    required this.name,
-    required this.subtitle,
-    required this.amount,
-    required this.fraction,
-    required this.hue,
-    this.onPressed,
-    this.focusNode,
-    this.autofocus = false,
-    super.key,
-  });
-
-  /// The merchant's name.
-  final String name;
-
-  /// Its second line: how many visits.
-  final String subtitle;
-
-  /// What was spent there.
-  final num amount;
-
-  /// Its share of the top merchant, 0 to 1.
-  final double fraction;
-
-  /// The category's hue.
-  final FrostedHue hue;
-
-  /// Opens the merchant's transactions; null makes the row inert.
-  final VoidCallback? onPressed;
-
-  /// {@macro frosted.focusNode}
-  final FocusNode? focusNode;
-
-  /// {@macro frosted.autofocus}
-  final bool autofocus;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
-    final wide = FrostedBreakpoints.isWide(context);
-    final words = '$name, $subtitle, ${FrostedFormat.money(amount)}';
-    final title = Text(
-      name,
-      style: t.textTheme.titleMedium.line(20),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-    );
-    // .row-s { font: 400 14px/1.3 }: an 18.2 line.
-    final second = Text(
-      subtitle,
-      style: t.textTheme.bodyMedium
-          .c(t.colorScheme.textSecondary)
-          .line(_partLine),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-    );
-    final bar = FrostedBar(fraction, hue: hue, variant: FrostedBarVariant.thin);
-    final Widget body;
-    if (wide) {
-      body = FrostedFace(
-        material: FrostedMaterial.paint,
-        radius: BorderRadius.circular(FrostedBreakpoints.innerRadius(context)),
-        color: t.sheens.merchantCard,
-        ring: frostedLitEdge(t, t.colorScheme.border),
-        padding: const EdgeInsets.all(FrostedChromeMetrics.merchantCardInset),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          spacing: FrostedChromeMetrics.merchantCardGap,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                FrostedMonogram(name, hue: hue),
-                FrostedAmount(
-                  amount,
-                  signed: false,
-                  size: FrostedAmountSize.large,
-                ),
-              ],
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: FrostedChromeMetrics.rowLineGap,
-              children: [title, second],
-            ),
-            bar,
-          ],
-        ),
-      );
-    } else {
-      body = Padding(
-        padding: const EdgeInsets.symmetric(
-          vertical: FrostedChromeMetrics.merchantInset,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          spacing: FrostedChromeMetrics.merchantBarGap,
-          children: [
-            Row(
-              spacing: FrostedChromeMetrics.merchantGap,
-              children: [
-                FrostedMonogram(name, hue: hue),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: FrostedChromeMetrics.rowLineGap,
-                    children: [title, second],
-                  ),
-                ),
-                FrostedAmount(amount, signed: false),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start:
-                    FrostedChromeMetrics.mark +
-                    FrostedChromeMetrics.merchantGap,
-              ),
-              child: bar,
-            ),
-          ],
-        ),
-      );
-    }
-    if (onPressed == null) {
-      return Semantics(label: words, excludeSemantics: true, child: body);
-    }
-    return FrostedPressable(
-      focusNode: focusNode,
-      autofocus: autofocus,
-      onPressed: onPressed,
-      semanticLabel: words,
-      role: FrostedPressRole.link,
-      radius: wide ? FrostedBreakpoints.innerRadius(context) : 0,
-      child: body,
-    );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(StringProperty('name', name))
-      ..add(StringProperty('subtitle', subtitle))
-      ..add(DiagnosticsProperty<num>('amount', amount))
-      ..add(DoubleProperty('fraction', fraction))
-      ..add(DiagnosticsProperty<FrostedHue>('hue', hue))
-      ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
-      ..add(
-        DiagnosticsProperty<FocusNode>(
-          'focusNode',
-          focusNode,
-          defaultValue: null,
-        ),
-      )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
-  }
-}
-
-/// A category's merchants as bars: each a [FrostedMerchant] in falling order,
-/// rows 2 apart on a phone, cards four across on the desktop.
-///
-/// ```dart
-/// FrostedMerchantBars(children: [FrostedMerchant(name: 'Blue Fern Café', subtitle: '13 visits', amount: 84.25, fraction: 1, hue: hue), FrostedMerchant(name: 'Northside Market', subtitle: '6 visits', amount: 52.40, fraction: .62, hue: hue)])
-/// ```
-class FrostedMerchantBars extends StatelessWidget {
-  /// Creates a [FrostedMerchantBars].
-  const FrostedMerchantBars({required this.children, super.key});
-
-  /// The merchants, the largest first.
-  final List<FrostedMerchant> children;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!FrostedBreakpoints.isWide(context)) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: _merchantsGap,
-        children: children,
-      );
-    }
-    final gap = FrostedBreakpoints.gap(context);
-    final rows = <List<Widget>>[];
-    for (var i = 0; i < children.length; i += _merchantsAcross) {
-      final row = children.sublist(
-        i,
-        math.min(i + _merchantsAcross, children.length),
-      );
-      rows.add([
-        for (final merchant in row) Expanded(child: merchant),
-        for (var k = row.length; k < _merchantsAcross; k++)
-          const Expanded(child: SizedBox.shrink()),
-      ]);
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: gap,
-      children: [
-        for (final row in rows)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: gap,
-            children: row,
-          ),
-      ],
-    );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(IterableProperty<FrostedMerchant>('children', children));
-  }
-}
 
 // ---------------------------------------------------------------------------
 // In against out, the split
 // ---------------------------------------------------------------------------
 
-/// A month's money in against what went out: the two figures in their columns,
-/// under them a small track of where the money went with what was kept as its
-/// last band, and a line of captions under that.
-///
-/// ```dart
-/// FrostedInOut(moneyIn: 6825, spent: 2486.12, bands: [FrostedBand(1150, hue: t.hues.periwinkle, name: 'Rent'), FrostedBand(412.36, hue: t.hues.orchid, name: 'Groceries')])
-/// ```
-class FrostedInOut extends StatelessWidget {
-  /// Creates a [FrostedInOut].
-  const FrostedInOut({
-    required this.moneyIn,
-    required this.spent,
-    required this.bands,
-    this.inCaption,
-    this.outCaption,
-    this.outSigned = false,
-    this.note,
-    this.keptWord,
-    this.label,
-    this.scaleGap = FrostedChromeMetrics.flowScaleGap,
-    super.key,
-  });
-
-  /// What came in.
-  final num moneyIn;
-
-  /// What went out.
-  final num spent;
-
-  /// Where it went, each band's weight an amount; the kept band is added.
-  final List<FrostedBand> bands;
-
-  /// The caption over the money in.
-  final String? inCaption;
-
-  /// The caption over what went out.
-  final String? outCaption;
-
-  /// Whether the out figure carries a minus (an account's "Money out").
-  final bool outSigned;
-
-  /// The caption at the scale's start; "N% of what came in went to
-  /// spending" when null.
-  final String? note;
-
-  /// The word before the kept amount at the scale's end: "Net", "Kept".
-  final String? keptWord;
-
-  /// What a screen reader says.
-  final String? label;
-
-  /// The room between the track and its captions: 8 inside a flow, the
-  /// scale's own 10 ([FrostedChromeMetrics.frostedScaleGap]) where the track
-  /// stands loose in its tile (an account's).
-  final double scaleGap;
-
-  @override
-  Widget build(BuildContext context) {
-    final inCaption =
-        this.inCaption ?? FrostedLocalizations.of(context).moneyIn;
-    final outCaption =
-        this.outCaption ?? FrostedLocalizations.of(context).spent;
-    final keptWord = this.keptWord ?? FrostedLocalizations.of(context).net;
-    final t = context.frostedTheme;
-    final kept = moneyIn - spent;
-    final share = moneyIn > 0 ? FrostedFormat.percent(spent, moneyIn) : 0;
-    final words = note ?? '$share% of what came in went to spending';
-    final net = '$keptWord ${FrostedFormat.money(kept, sign: true)}';
-    return Semantics(
-      label:
-          label ??
-          '$inCaption ${FrostedFormat.money(moneyIn, sign: true)}, '
-              '$outCaption ${FrostedFormat.money(spent)}, $net',
-      excludeSemantics: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: FrostedChromeMetrics.flowGap,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: FrostedChromeMetrics.flowFiguresGap,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: FrostedChromeMetrics.flowFigureGap,
-                  children: [
-                    Text(inCaption, style: t.textTheme.labelMedium),
-                    FrostedMoney(
-                      moneyIn,
-                      size: FrostedMoneySize.small,
-                      flow: FrostedMoneyFlow.inflow,
-                      sign: true,
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: FrostedChromeMetrics.flowFigureGap,
-                  children: [
-                    Text(outCaption, style: t.textTheme.labelMedium),
-                    FrostedMoney(
-                      outSigned ? -spent : spent,
-                      size: FrostedMoneySize.small,
-                      flow: outSigned
-                          ? FrostedMoneyFlow.outflow
-                          : FrostedMoneyFlow.balance,
-                      sign: outSigned,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: scaleGap,
-            children: [
-              FrostedTrack(
-                size: FrostedTrackSize.small,
-                bands: [
-                  ...bands,
-                  if (kept > 0)
-                    FrostedBand(
-                      kept,
-                      variant: FrostedBandVariant.kept,
-                      name: FrostedLocalizations.of(context).kept,
-                    ),
-                ],
-              ),
-              // From 1.2 the net stands under the words: across from them
-              // its figure lost its tail ("Net +$4,3").
-              if (MediaQuery.textScalerOf(context).scale(1) >=
-                  FrostedChromeMetrics.actionBarStackScale)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: FrostedChromeMetrics.statementLabelsGap,
-                  children: [
-                    Text(words, style: t.textTheme.labelMedium),
-                    Text(
-                      net,
-                      style: t.textTheme.labelMedium.c(t.colorScheme.moneyIn),
-                    ),
-                  ],
-                )
-              else
-                FrostedScale(
-                  start: Text(words, style: t.textTheme.labelMedium),
-                  trailing: _line(
-                    net,
-                    t.textTheme.labelMedium.c(t.colorScheme.moneyIn),
-                  ),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DiagnosticsProperty<num>('moneyIn', moneyIn))
-      ..add(DiagnosticsProperty<num>('spent', spent))
-      ..add(IterableProperty<FrostedBand>('bands', bands))
-      ..add(StringProperty('inCaption', inCaption, defaultValue: null))
-      ..add(StringProperty('outCaption', outCaption, defaultValue: null))
-      ..add(FlagProperty('outSigned', value: outSigned, ifTrue: 'outSigned'))
-      ..add(StringProperty('note', note, defaultValue: null))
-      ..add(StringProperty('keptWord', keptWord, defaultValue: null))
-      ..add(StringProperty('label', label, defaultValue: null))
-      ..add(
-        DoubleProperty(
-          'scaleGap',
-          scaleGap,
-          defaultValue: FrostedChromeMetrics.flowScaleGap,
-        ),
-      );
-  }
-}
-
-/// One share of a [FrostedSplitBar]: whose and how much.
-///
-/// ```dart
-/// FrostedShare('Jonah', 14)
-/// ```
-@immutable
-final class FrostedShare {
-  /// Creates a [FrostedShare].
-  const FrostedShare(this.name, this.amount);
-
-  /// Whose share it is.
-  final String name;
-
-  /// The share's amount.
-  final num amount;
-}
-
-/// A split's shares as one track of the purchase's hue, each share's name and
-/// amount inside its band, the first at its start and the others at their ends.
-///
-/// ```dart
-/// FrostedSplitBar(hue: t.hues.lemon, shares: [FrostedShare('You', 14), FrostedShare('Jonah', 14)])
-/// ```
-class FrostedSplitBar extends StatelessWidget {
-  /// Creates a [FrostedSplitBar].
-  const FrostedSplitBar({
-    required this.hue,
-    required this.shares,
-    this.label,
-    super.key,
-  });
-
-  /// The purchase's hue.
-  final FrostedHue hue;
-
-  /// The shares, the owner's first.
-  final List<FrostedShare> shares;
-
-  /// What a screen reader says; the shares when null.
-  final String? label;
-
-  @override
-  Widget build(BuildContext context) => FrostedTrack(
-    label:
-        label ??
-        shares
-            .map((s) => '${s.name} ${FrostedFormat.money(s.amount)}')
-            .join(', '),
-    bands: [
-      for (var i = 0; i < shares.length; i++)
-        FrostedBand(
-          shares[i].amount,
-          hue: hue,
-          name: shares[i].name,
-          label: FrostedSegmentLabel(
-            shares[i].name,
-            FrostedFormat.money(shares[i].amount),
-            align: i == 0 ? FrostedSegmentAlign.start : FrostedSegmentAlign.end,
-          ),
-        ),
-    ],
-  );
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DiagnosticsProperty<FrostedHue>('hue', hue))
-      ..add(IterableProperty<FrostedShare>('shares', shares))
-      ..add(StringProperty('label', label, defaultValue: null));
-  }
-}
-
 // ---------------------------------------------------------------------------
 // The statement timeline, the visit strip, the due line
 // ---------------------------------------------------------------------------
-
-/// A statement's last payment, closing and due day on one rule, spaced by their
-/// dates: a pearl bead where it was paid, an ink ring where it closed, a faint
-/// ring where it is due; each with its caption and amount under it.
-///
-/// ```dart
-/// FrostedStatementTimeline(paid: DateTime(2026, 10, 12), closed: DateTime(2026, 10, 28), due: DateTime(2026, 11, 12), paidAmount: 1180.22, closedAmount: 1326.44)
-/// ```
-class FrostedStatementTimeline extends StatelessWidget {
-  /// Creates a [FrostedStatementTimeline].
-  const FrostedStatementTimeline({
-    required this.paid,
-    required this.closed,
-    required this.due,
-    required this.paidAmount,
-    required this.closedAmount,
-    this.dueLabel,
-    this.label,
-    super.key,
-  });
-
-  /// When the last payment went.
-  final DateTime paid;
-
-  /// When the statement closed.
-  final DateTime closed;
-
-  /// When it is due.
-  final DateTime due;
-
-  /// What was paid.
-  final num paidAmount;
-
-  /// The statement's balance.
-  final num closedAmount;
-
-  /// The word under the due day: how it will be paid.
-  final String? dueLabel;
-
-  /// What a screen reader says.
-  final String? label;
-
-  double get _closedAt {
-    final span = due.difference(paid).inDays;
-    if (span <= 0) return 0.5;
-    return (closed.difference(paid).inDays / span).clamp(0.0, 1.0);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final dueLabel = this.dueLabel ?? FrostedLocalizations.of(context).autopay;
-    final t = context.frostedTheme;
-    final at = _closedAt;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    const bead = FrostedChromeMetrics.statementBead;
-    Widget beadAt(double f, double width, Widget dot) => PositionedDirectional(
-      start: width * f - bead / 2,
-      top: 0,
-      child: SizedBox(width: bead, height: bead, child: dot),
-    );
-    final paidDot = DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: t.hues.iris.dot,
-      ),
-    );
-    final closedDot = DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: t.sheens.bead,
-        border: Border.all(
-          color: t.colorScheme.textPrimary,
-          width: _statementClosedRing,
-        ),
-      ),
-    );
-    final dueDot = DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: t.sheens.bead,
-        border: Border.fromBorderSide(
-          BorderSide(color: t.sheens.beadRing, width: _statementDueRing),
-        ),
-      ),
-    );
-    Widget words(String cap, Widget amount, CrossAxisAlignment align) => Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: align,
-      spacing: FrostedChromeMetrics.statementLabelLineGap,
-      children: [
-        Text(cap, style: t.textTheme.labelMedium),
-        amount,
-      ],
-    );
-    final paidWords = words(
-      'Paid ${FrostedFormat.date(paid)}',
-      FrostedAmount(paidAmount, signed: false, textAlign: TextAlign.start),
-      CrossAxisAlignment.start,
-    );
-    final closedWords = words(
-      'Closed ${FrostedFormat.date(closed)}',
-      FrostedAmount(closedAmount, signed: false, textAlign: TextAlign.center),
-      CrossAxisAlignment.center,
-    );
-    final dueWords = words(
-      'Due ${FrostedFormat.date(due)}',
-      Text(dueLabel, style: t.textTheme.amount),
-      CrossAxisAlignment.end,
-    );
-    // Large text stands the three one under another: side by side at 200%
-    // they run into each other.
-    final stack =
-        MediaQuery.textScalerOf(context).scale(1) >=
-        FrostedChromeMetrics.actionBarStackScale;
-    final stacked = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: FrostedChromeMetrics.statementLabelsGap,
-      children: [
-        paidWords,
-        words(
-          'Closed ${FrostedFormat.date(closed)}',
-          FrostedAmount(
-            closedAmount,
-            signed: false,
-            textAlign: TextAlign.start,
-          ),
-          CrossAxisAlignment.start,
-        ),
-        words(
-          'Due ${FrostedFormat.date(due)}',
-          Text(dueLabel, style: t.textTheme.amount),
-          CrossAxisAlignment.start,
-        ),
-      ],
-    );
-    return Semantics(
-      label:
-          label ??
-          'Paid ${FrostedFormat.money(paidAmount)} on '
-              '${FrostedFormat.date(paid)}, closed ${FrostedFormat.date(closed)} '
-              'at ${FrostedFormat.money(closedAmount)}, due '
-              '${FrostedFormat.date(due)}, $dueLabel',
-      excludeSemantics: true,
-      // .stl-x { margin: 10px 0 10px }: the words 10 under the line and 10
-      // over what follows. The line's own 2 over (`.stl { margin-top: 2px
-      // }`) collapses into the head's 12 in the source's block flow, so it
-      // adds nothing under a tile's head.
-      child: Padding(
-        padding: const EdgeInsets.only(
-          bottom: FrostedChromeMetrics.statementLabelsGap,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: FrostedChromeMetrics.statementLabelsGap,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: FrostedChromeMetrics.statementLineInset,
-              ),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final width = _widthOf(constraints);
-                  return SizedBox(
-                    width: width,
-                    height: FrostedChromeMetrics.statementLine,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        PositionedDirectional(
-                          start: 0,
-                          end: 0,
-                          top: FrostedChromeMetrics.statementRuleTop,
-                          height: FrostedChromeMetrics.outline,
-                          child: ColoredBox(color: t.sheens.rule),
-                        ),
-                        beadAt(0, width, paidDot),
-                        beadAt(at, width, closedDot),
-                        beadAt(1, width, dueDot),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ),
-            if (stack)
-              stacked
-            else
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final width = _widthOf(constraints);
-                  return SizedBox(
-                    width: width,
-                    height: FrostedChromeMetrics.statementLabels,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        PositionedDirectional(
-                          start: 0,
-                          top: 0,
-                          child: paidWords,
-                        ),
-                        PositionedDirectional(
-                          start: width * at,
-                          top: 0,
-                          child: FractionalTranslation(
-                            translation: Offset(rtl ? 0.5 : -0.5, 0),
-                            child: closedWords,
-                          ),
-                        ),
-                        PositionedDirectional(end: 0, top: 0, child: dueWords),
-                      ],
-                    ),
-                  );
-                },
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DiagnosticsProperty<DateTime>('paid', paid))
-      ..add(DiagnosticsProperty<DateTime>('closed', closed))
-      ..add(DiagnosticsProperty<DateTime>('due', due))
-      ..add(DiagnosticsProperty<num>('paidAmount', paidAmount))
-      ..add(DiagnosticsProperty<num>('closedAmount', closedAmount))
-      ..add(StringProperty('dueLabel', dueLabel, defaultValue: null))
-      ..add(StringProperty('label', label, defaultValue: null));
-  }
-}
-
-/// A merchant's visits across a month: a rule with a tick for each day, a dot
-/// of the hue on each day visited (stacked when more than one), the record's
-/// own visit a white dot ringed in the hue, and the month's first, middle and
-/// last day under it (Today in the last's place while the month runs).
-///
-/// ```dart
-/// FrostedVisitStrip(month: DateTime(2026, 9), visits: [DateTime(2026, 9, 29)], current: DateTime(2026, 9, 29), hue: t.hues.coral)
-/// ```
-class FrostedVisitStrip extends StatelessWidget {
-  /// Creates a [FrostedVisitStrip].
-  const FrostedVisitStrip({
-    required this.month,
-    required this.visits,
-    required this.hue,
-    this.current,
-    this.now,
-    this.label,
-    super.key,
-  });
-
-  /// Any day of the month shown.
-  final DateTime month;
-
-  /// The days visited.
-  final List<DateTime> visits;
-
-  /// The merchant's hue.
-  final FrostedHue hue;
-
-  /// The record's own visit, drawn as the white dot.
-  final DateTime? current;
-
-  /// Today, labelled in the month end's place when it falls in the month.
-  final DateTime? now;
-
-  /// What a screen reader says.
-  final String? label;
-
-  int get _days => DateTime(month.year, month.month + 1, 0).day;
-
-  bool _inMonth(DateTime d) => d.year == month.year && d.month == month.month;
-
-  @override
-  Widget build(BuildContext context) => Directionality(
-    // A month's days run left to right in any language, as every chart's
-    // time axis does.
-    textDirection: TextDirection.ltr,
-    child: Builder(builder: _ltrBuild),
-  );
-
-  Widget _ltrBuild(BuildContext context) {
-    final t = context.frostedTheme;
-    final days = _days;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final counts = <int, int>{};
-    for (final v in visits) {
-      if (_inMonth(v)) counts[v.day] = (counts[v.day] ?? 0) + 1;
-    }
-    final thisDay = current != null && _inMonth(current!) ? current!.day : null;
-    final short = FrostedFormat.month(month, short: true);
-    final captions = t.textTheme.labelMedium.line(
-      FrostedChromeMetrics.stripLabels,
-    );
-    double at(num day) => (day - 0.5) / days;
-    Widget dot(bool own) => own
-        ? SizedBox(
-            width: FrostedChromeMetrics.stripDotThis,
-            height: FrostedChromeMetrics.stripDotThis,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: t.sheens.bead,
-                border: Border.all(
-                  color: hue.b,
-                  width: FrostedChromeMetrics.stripDotRing,
-                ),
-              ),
-            ),
-          )
-        : SizedBox(
-            width: FrostedChromeMetrics.stripDot,
-            height: FrostedChromeMetrics.stripDot,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: hue.dot,
-              ),
-            ),
-          );
-    Widget centred(double f, double width, Widget child) =>
-        PositionedDirectional(
-          start: width * f,
-          top: 0,
-          child: FractionalTranslation(
-            translation: Offset(rtl ? 0.5 : -0.5, 0),
-            child: child,
-          ),
-        );
-    return Semantics(
-      label:
-          label ??
-          '${FrostedFormat.plural(visits.length, 'visit')} in '
-              '${FrostedFormat.month(month)}',
-      excludeSemantics: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: FrostedChromeMetrics.stripLabelsGap,
-        children: [
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final width = _widthOf(constraints);
-              return SizedBox(
-                width: width,
-                height: FrostedChromeMetrics.strip,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    PositionedDirectional(
-                      start: 0,
-                      end: 0,
-                      bottom: FrostedChromeMetrics.stripRuleBottom,
-                      height: FrostedChromeMetrics.outline,
-                      child: ColoredBox(color: t.sheens.stripRule),
-                    ),
-                    PositionedDirectional(
-                      start: 0,
-                      end: 0,
-                      bottom: 0,
-                      height: FrostedChromeMetrics.stripTick,
-                      child: Row(
-                        children: [
-                          for (var d = 0; d < days; d++)
-                            Expanded(
-                              child: Center(
-                                child: SizedBox(
-                                  width: FrostedChromeMetrics.outline,
-                                  height: FrostedChromeMetrics.stripTick,
-                                  child: ColoredBox(color: t.sheens.stripTick),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    for (final entry in counts.entries)
-                      PositionedDirectional(
-                        start:
-                            width * at(entry.key) -
-                            FrostedChromeMetrics.stripDotThis / 2,
-                        bottom: FrostedChromeMetrics.stripDotBottom,
-                        width: FrostedChromeMetrics.stripDotThis,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          verticalDirection: VerticalDirection.up,
-                          spacing: FrostedChromeMetrics.stripDotGap,
-                          children: [
-                            for (var i = 0; i < entry.value; i++)
-                              dot(i == 0 && entry.key == thisDay),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              );
-            },
-          ),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final width = _widthOf(constraints);
-              return SizedBox(
-                width: width,
-                height: FrostedChromeMetrics.stripLabels,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    PositionedDirectional(
-                      start: 0,
-                      top: 0,
-                      child: _line('$short 1', captions),
-                    ),
-                    centred(at(15), width, _line('15', captions)),
-                    // screens.py visit_strip(): the month's last day, or
-                    // Today in its place in the month that is running (both
-                    // drew over each other at a month's end).
-                    if (now == null || !_inMonth(now!))
-                      PositionedDirectional(
-                        end: 0,
-                        top: 0,
-                        child: _line('$short $days', captions),
-                      )
-                    else
-                      centred(
-                        at(now!.day),
-                        width,
-                        _line(
-                          RawWidgetsLocalizations.of(context).currentDateLabel,
-                          captions.semibold.c(t.colorScheme.textPrimary),
-                        ),
-                      ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DiagnosticsProperty<DateTime>('month', month))
-      ..add(IterableProperty<DateTime>('visits', visits))
-      ..add(DiagnosticsProperty<FrostedHue>('hue', hue))
-      ..add(
-        DiagnosticsProperty<DateTime>('current', current, defaultValue: null),
-      )
-      ..add(DiagnosticsProperty<DateTime>('now', now, defaultValue: null))
-      ..add(StringProperty('label', label, defaultValue: null));
-  }
-}
 
 /// The month between two due days on a pane's floor: a rule in the pane's ink
 /// from a dot of the hue (paid) to a white dot ringed in it (due next), their
 /// words under each end.
 ///
 /// ```dart
-/// FrostedDueLine(hue: t.hues.periwinkle, start: 'Paid Oct 1', end: 'Next due Nov 1')
+/// FrostedDueLine(hue: t.hues.periwinkle, start: Text('Paid Oct 1'), end: Text('Next due Nov 1'))
 /// ```
 class FrostedDueLine extends StatelessWidget {
   /// Creates a [FrostedDueLine].
@@ -2787,6 +1749,7 @@ class FrostedDueLine extends StatelessWidget {
     required this.start,
     required this.end,
     this.ink,
+    this.style,
     super.key,
   });
 
@@ -2794,25 +1757,38 @@ class FrostedDueLine extends StatelessWidget {
   final FrostedHue hue;
 
   /// The words under the first dot.
-  final String start;
+  final Widget start;
 
   /// The words under the second dot.
-  final String end;
+  final Widget end;
 
   /// The rule's and the words' ink; the surrounding text's, else the
   /// hue's ink, when null.
   final Color? ink;
 
+  /// This part's style, over the theme's `components.meter`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.meter],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final color = ink ?? DefaultTextStyle.of(context).style.color ?? hue.ink;
     final words = t.textTheme.labelSmall
         .line(15)
-        .c(frostedPaneQuiet(t, hue, color, _dueWordsOpacity));
+        .c(frostedPaneQuiet(hue, ink: color, note: true));
     const bead = FrostedChromeMetrics.dueBead;
     return Semantics(
-      label: '$start, $end',
+      label: [?frostedPlainWords(start), ?frostedPlainWords(end)].join(', '),
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2867,8 +1843,10 @@ class FrostedDueLine extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             spacing: FrostedChromeMetrics.dueLabelGap,
             children: [
-              Flexible(child: _line(start, words)),
-              Flexible(child: _line(end, words, align: TextAlign.end)),
+              Flexible(child: _lineOf(context, start, words)),
+              Flexible(
+                child: _lineOf(context, end, words, align: TextAlign.end),
+              ),
             ],
           ),
         ],
@@ -2879,10 +1857,13 @@ class FrostedDueLine extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DiagnosticsProperty<FrostedHue>('hue', hue))
-      ..add(StringProperty('start', start))
-      ..add(StringProperty('end', end))
+      ..add(DiagnosticsProperty<Widget>('start', start))
+      ..add(DiagnosticsProperty<Widget>('end', end))
       ..add(ColorProperty('ink', ink, defaultValue: null));
   }
 }
@@ -2891,324 +1872,9 @@ class FrostedDueLine extends StatelessWidget {
 // Balance changes
 // ---------------------------------------------------------------------------
 
-/// One account a move touches: its token, name and the amount moved, its
-/// balance after over the one before struck through, and a least track of the
-/// balance with the part leaving faint or the part arriving bright at its end.
-///
-/// ```dart
-/// FrostedBalanceChange(name: 'Everyday', icon: FrostedGlyphs.wallet, hue: t.hues.cyan, before: 6248.30, after: 5748.30)
-/// ```
-class FrostedBalanceChange extends StatelessWidget {
-  /// Creates a [FrostedBalanceChange].
-  const FrostedBalanceChange({
-    required this.name,
-    required this.icon,
-    required this.hue,
-    required this.before,
-    required this.after,
-    super.key,
-  });
-
-  /// The account's name.
-  final String name;
-
-  /// The account's glyph.
-  final IconData icon;
-
-  /// The account's hue.
-  final FrostedHue hue;
-
-  /// Its balance before the move.
-  final num before;
-
-  /// Its balance after.
-  final num after;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
-    final delta = after - before;
-    final leaving = delta < 0;
-    final moved = delta.abs();
-    return Semantics(
-      label:
-          '$name, ${FrostedFormat.money(delta, sign: true)}, from '
-          '${FrostedFormat.money(before)} to ${FrostedFormat.money(after)}',
-      excludeSemantics: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: FrostedChromeMetrics.changeGap,
-        children: [
-          Row(
-            spacing: FrostedChromeMetrics.changeHeadGap,
-            children: [
-              FrostedIconMark(icon, hue: hue),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: FrostedChromeMetrics.rowLineGap,
-                  children: [
-                    Text(
-                      name,
-                      style: t.textTheme.titleMedium.line(20),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    Text(
-                      FrostedFormat.money(delta, sign: true),
-                      // "+$12.00", never "$12.00+".
-                      textDirection: TextDirection.ltr,
-                      style: t.textTheme.bodyMedium.c(
-                        t.colorScheme.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                spacing: FrostedChromeMetrics.changeValueGap,
-                children: [
-                  Text(
-                    FrostedFormat.money(before),
-                    style: t.textTheme.labelMedium.copyWith(
-                      decoration: TextDecoration.lineThrough,
-                      decorationColor: t.sheens.struck,
-                    ),
-                  ),
-                  FrostedAmount(after, signed: false),
-                ],
-              ),
-            ],
-          ),
-          FrostedTrack(
-            size: FrostedTrackSize.extraSmall,
-            label: leaving
-                ? '${FrostedFormat.money(moved)} leaving'
-                : '${FrostedFormat.money(moved)} arriving',
-            bands: leaving
-                ? [
-                    FrostedBand(after, hue: hue, name: name),
-                    FrostedBand(
-                      moved,
-                      hue: hue,
-                      variant: FrostedBandVariant.leave,
-                      name: 'leaving',
-                    ),
-                  ]
-                : [
-                    FrostedBand(before, hue: hue, name: name),
-                    FrostedBand(
-                      moved,
-                      hue: hue,
-                      variant: FrostedBandVariant.arrive,
-                      name: 'arriving',
-                    ),
-                  ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(StringProperty('name', name))
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
-      ..add(DiagnosticsProperty<FrostedHue>('hue', hue))
-      ..add(DiagnosticsProperty<num>('before', before))
-      ..add(DiagnosticsProperty<num>('after', after));
-  }
-}
-
-/// The accounts a move touches, each a [FrostedBalanceChange], a hairline
-/// between them: a review's or a receipt's Balances now.
-///
-/// ```dart
-/// FrostedBalanceChanges(children: [FrostedBalanceChange(name: 'Everyday', icon: FrostedGlyphs.wallet, hue: t.hues.cyan, before: 6248.30, after: 5748.30), FrostedBalanceChange(name: 'Savings', icon: FrostedGlyphs.wallet, hue: t.hues.mint, before: 12400, after: 12900)])
-/// ```
-class FrostedBalanceChanges extends StatelessWidget {
-  /// Creates a [FrostedBalanceChanges].
-  const FrostedBalanceChanges({required this.children, super.key});
-
-  /// The accounts, the one the money left first.
-  final List<FrostedBalanceChange> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (var i = 0; i < children.length; i++)
-          DecoratedBox(
-            decoration: BoxDecoration(
-              border: i == 0
-                  ? null
-                  : Border(
-                      top: BorderSide(
-                        color: t.colorScheme.border,
-                        width: FrostedChromeMetrics.outline,
-                      ),
-                    ),
-            ),
-            child: Padding(
-              padding: EdgeInsets.only(
-                top: i == 0
-                    ? FrostedChromeMetrics.changeTop
-                    : FrostedChromeMetrics.changeBottom,
-                bottom: i == 0 ? FrostedChromeMetrics.changeBottom : 0,
-              ),
-              child: children[i],
-            ),
-          ),
-      ],
-    );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(
-      IterableProperty<FrostedBalanceChange>('children', children),
-    );
-  }
-}
-
 // ---------------------------------------------------------------------------
 // The route beam, the done mark
 // ---------------------------------------------------------------------------
-
-/// A move's route at the head of its review: Frosted's large token, a beam from
-/// its hue through the prism's lavender to the destination's with an arrow in
-/// the middle, and the destination's token.
-///
-/// ```dart
-/// FrostedRoute(fromName: 'Everyday', fromIcon: FrostedGlyphs.wallet, fromHue: t.hues.cyan, toName: 'Savings', toIcon: FrostedGlyphs.landmark, toHue: t.hues.seafoam)
-/// ```
-class FrostedRoute extends StatelessWidget {
-  /// Creates a [FrostedRoute].
-  const FrostedRoute({
-    required this.fromName,
-    required this.fromIcon,
-    required this.fromHue,
-    required this.toName,
-    required this.toIcon,
-    required this.toHue,
-    this.glyph = FrostedGlyphs.arrowRight,
-    this.label,
-    super.key,
-  });
-
-  /// Where the money comes from.
-  final String fromName;
-
-  /// Frosted's glyph.
-  final IconData fromIcon;
-
-  /// Frosted's hue.
-  final FrostedHue fromHue;
-
-  /// Where the money goes.
-  final String toName;
-
-  /// The destination's glyph.
-  final IconData toIcon;
-
-  /// The destination's hue.
-  final FrostedHue toHue;
-
-  /// The glyph between the beams.
-  final IconData glyph;
-
-  /// What a screen reader says; "From X to Y" when null.
-  final String? label;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
-    final mid = t.hues.iris.a;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    Widget beam(Color from, Color to) => SizedBox(
-      width: FrostedChromeMetrics.routeBeam.width,
-      height: FrostedChromeMetrics.routeBeam.height,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(FrostedCorners.r2),
-          gradient: LinearGradient(
-            begin: AlignmentDirectional.centerStart,
-            end: AlignmentDirectional.centerEnd,
-            colors: [from, to],
-          ),
-        ),
-      ),
-    );
-    return Semantics(
-      label: label ?? FrostedLocalizations.of(context).fromTo(fromName, toName),
-      excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.only(
-          bottom: FrostedChromeMetrics.routeBottom,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: FrostedChromeMetrics.routeGap,
-          children: [
-            FrostedIconMark(
-              fromIcon,
-              hue: fromHue,
-              size: FrostedMarkSize.large,
-            ),
-            // The beams give way to the marks as they grow with the text.
-            Flexible(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: FrostedChromeMetrics.routeLineGap,
-                children: [
-                  Flexible(child: beam(fromHue.b, mid)),
-                  // Points the way of the move: a glyph that mirrors itself
-                  // (the default arrow) was turned back by a second flip.
-                  Transform.flip(
-                    flipX: rtl && !glyph.matchTextDirection,
-                    child: Icon(
-                      glyph,
-                      size: FrostedChromeMetrics.routeGlyph,
-                      color: t.colorScheme.textSecondary,
-                    ),
-                  ),
-                  Flexible(child: beam(mid, toHue.a)),
-                ],
-              ),
-            ),
-            FrostedIconMark(toIcon, hue: toHue, size: FrostedMarkSize.large),
-          ],
-        ),
-      ),
-    );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(StringProperty('fromName', fromName))
-      ..add(DiagnosticsProperty<IconData>('fromIcon', fromIcon))
-      ..add(DiagnosticsProperty<FrostedHue>('fromHue', fromHue))
-      ..add(StringProperty('toName', toName))
-      ..add(DiagnosticsProperty<IconData>('toIcon', toIcon))
-      ..add(DiagnosticsProperty<FrostedHue>('toHue', toHue))
-      ..add(
-        DiagnosticsProperty<IconData>(
-          'glyph',
-          glyph,
-          defaultValue: FrostedGlyphs.arrowRight,
-        ),
-      )
-      ..add(StringProperty('label', label, defaultValue: null));
-  }
-}
 
 /// The mark at the head of a finished flow's page: four rings of the spectrum
 /// fading outward over a soft glow, the check on the ink act in a white halo in
@@ -3221,21 +1887,35 @@ class FrostedRoute extends StatelessWidget {
 class FrostedDoneMark extends StatelessWidget {
   /// Creates a [FrostedDoneMark].
   const FrostedDoneMark({
-    this.glyph = FrostedGlyphs.check,
+    this.glyph = const FrostedGlyph(RawGlyph.check),
     this.label,
+    this.style,
     super.key,
   });
 
   /// The glyph on the act.
-  final IconData glyph;
+  final Widget glyph;
 
   /// What a screen reader says.
   final String? label;
 
+  /// This part's style, over the theme's `components.mark`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.mark],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final label = this.label ?? FrostedSharedWords.of(context).done;
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     const art = FrostedChromeMetrics.doneArt;
     const pull =
         FrostedChromeMetrics.doneArtPullTop +
@@ -3280,10 +1960,12 @@ class FrostedDoneMark extends StatelessWidget {
                         ],
                       ),
                       child: Center(
-                        child: Icon(
-                          glyph,
-                          size: FrostedChromeMetrics.doneCheckGlyph,
-                          color: t.colorScheme.onButton,
+                        child: IconTheme.merge(
+                          data: IconThemeData(
+                            size: FrostedChromeMetrics.doneCheckGlyph,
+                            color: t.colorScheme.onButton,
+                          ),
+                          child: glyph,
                         ),
                       ),
                     ),
@@ -3300,12 +1982,15 @@ class FrostedDoneMark extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(
-        DiagnosticsProperty<IconData>(
+        DiagnosticsProperty<Widget>(
           'glyph',
           glyph,
-          defaultValue: FrostedGlyphs.check,
+          defaultValue: const FrostedGlyph(RawGlyph.check),
         ),
       )
       ..add(StringProperty('label', label, defaultValue: null));

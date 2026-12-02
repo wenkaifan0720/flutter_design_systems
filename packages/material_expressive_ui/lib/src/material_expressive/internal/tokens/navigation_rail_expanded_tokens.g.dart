@@ -20,10 +20,10 @@ abstract final class NavigationRailExpandedTokens {
       ExpressiveShapeKey.cornerNone;
 
   /// md.comp.nav-rail.expanded.container.width.maximum
-  static const Dp containerWidthMaximum = Dp(360.0);
+  static const ExpressiveDp containerWidthMaximum = ExpressiveDp(360.0);
 
   /// md.comp.nav-rail.expanded.container.width.minimum
-  static const Dp containerWidthMinimum = Dp(220.0);
+  static const ExpressiveDp containerWidthMinimum = ExpressiveDp(220.0);
 
   /// md.comp.nav-rail.expanded.modal.container.elevation
   static const ExpressiveElevationLevel modalContainerElevation =
@@ -34,7 +34,7 @@ abstract final class NavigationRailExpandedTokens {
       ExpressiveShapeKey.cornerLarge;
 
   /// md.comp.nav-rail.expanded.top-space
-  static const Dp topSpace = Dp(44.0);
+  static const ExpressiveDp topSpace = ExpressiveDp(44.0);
 
   /// md.comp.nav-rail.expanded.modal.container.color — hand-added upstream,
   /// after the generated tokens.

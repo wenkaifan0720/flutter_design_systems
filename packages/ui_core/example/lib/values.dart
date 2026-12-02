@@ -313,7 +313,7 @@ class _ValuesPageState extends State<ValuesPage> {
 // muted; a tap target at the floor.
 Widget _segment(BuildContext context, RawDateSegmentDetails details) {
   final focused = details.states.contains(WidgetState.focused);
-  return TapTargetPadding(
+  return RawTapTargetPadding(
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
       decoration: BoxDecoration(
@@ -380,7 +380,7 @@ Widget _number(BuildContext context, RawNumberFieldDetails field) => SizedBox(
 
 Widget _stepper(BuildContext context, RawNumberFieldButtonDetails button) {
   final off = button.states.contains(WidgetState.disabled);
-  return TapTargetPadding(
+  return RawTapTargetPadding(
     child: Container(
       width: 32,
       height: 32,
@@ -481,7 +481,7 @@ class _Toggle extends StatelessWidget {
     onPressed: onTap,
     semanticLabel: label,
     excludeSemantics: true,
-    builder: (context, states, _) => TapTargetPadding(
+    builder: (context, states, _) => RawTapTargetPadding(
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: states.contains(WidgetState.pressed) ? _band : null,

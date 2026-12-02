@@ -15,11 +15,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/control_light.dart';
-import 'internal/corners.dart';
+import 'component_themes.dart';
+import 'parts/control_light.dart';
+import 'parts/corners.dart';
 
 import 'surface.dart';
 import 'theme.dart';
+import 'lettering.dart';
 
 /// A checkbox: a small square key that latches in when checked, its check
 /// lit in the indicator light. A press sinks it; letting go latches it in or
@@ -30,7 +32,7 @@ import 'theme.dart';
 /// words beside it, use a [StudioCheckRow], whose whole row is the target.
 ///
 /// Reads [style]'s `fill` and `foreground` (the check's light), then
-/// [StudioThemeData.checkboxStyle].
+/// [StudioComponentThemes.checkbox].
 ///
 /// ```dart
 /// StudioCheckbox(value: explicit, onChanged: (v) => setState(() => explicit = v), semanticLabel: 'Explicit')
@@ -66,7 +68,12 @@ class StudioCheckbox extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Its style, over [StudioThemeData.checkboxStyle].
+  /// Its style, over [StudioComponentThemes.checkbox].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The key's side.
@@ -82,7 +89,14 @@ class StudioCheckbox extends StatelessWidget {
     checked: value,
     isError: isError,
     semanticLabel: semanticLabel,
-    builder: (context, states, _) => TapTargetPadding(
+    builder: (context, states, _) => RawTapTargetPadding(
+      minSize: studioTapFloor(
+        context,
+        RawStyleOf([
+          style,
+          StudioTheme.of(context).components.checkbox,
+        ], states).tapTargetSize,
+      ),
       child: _CheckKey(
         value: value,
         isError: isError,
@@ -124,8 +138,12 @@ class _CheckKey extends StatelessWidget {
     final c = theme.colors;
     const size = StudioCheckbox.size;
     final layered = RawStyleOf(
-      [style, theme.checkboxStyle],
-      {...states, if (value) WidgetState.selected},
+      [style, theme.components.checkbox],
+      {
+        ...states,
+        if (value) WidgetState.selected,
+        if (isError) WidgetState.error,
+      },
     );
     final disabled = states.contains(WidgetState.disabled);
     final pressed = states.contains(WidgetState.pressed);
@@ -146,9 +164,12 @@ class _CheckKey extends StatelessWidget {
           ),
     );
     final light = layered.foreground ?? c.litLegend;
-    return SizedBox.square(
-      dimension: size,
+    // A style's size is the key's; the check scales with it.
+    return SizedBox.fromSize(
+      size: layered.box(Size.zero).constrain(const Size.square(size)),
       child: AnimatedStudioSurface(
+        style: layered,
+        states: states,
         face: face,
         child: _Glyph(
           on: value,
@@ -177,7 +198,7 @@ class _CheckKey extends StatelessWidget {
 /// Reads [style] as [StudioCheckbox] does.
 ///
 /// ```dart
-/// StudioCheckRow(label: 'Done', value: done, onChanged: (v) => setState(() => done = v))
+/// StudioCheckRow(label: Text('Done'), value: done, onChanged: (v) => setState(() => done = v))
 /// ```
 class StudioCheckRow extends StatelessWidget {
   /// A row checking [label].
@@ -194,10 +215,10 @@ class StudioCheckRow extends StatelessWidget {
   });
 
   /// What it checks.
-  final String label;
+  final Widget label;
 
   /// A line under [label]; none when null.
-  final String? note;
+  final Widget? note;
 
   /// Whether it is checked.
   final bool value;
@@ -214,7 +235,12 @@ class StudioCheckRow extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// The key's style, over [StudioThemeData.checkboxStyle].
+  /// The key's style, over [StudioComponentThemes.checkbox].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -229,46 +255,63 @@ class StudioCheckRow extends StatelessWidget {
       button: false,
       checked: value,
       isError: isError,
-      semanticLabel: note == null ? label : '$label, $note',
+      semanticLabel: note == null
+          ? studioPlainText(label)
+          : '${studioPlainText(label) ?? ''}, ${studioPlainText(note) ?? ''}',
       excludeSemantics: true,
-      builder: (context, states, _) => ConstrainedBox(
-        constraints: BoxConstraints(minHeight: theme.controlHeight),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: StudioSpacing.small),
-          child: Row(
-            children: [
-              _CheckKey(
-                value: value,
-                isError: isError,
-                style: style,
-                states: states,
-              ),
-              const SizedBox(width: StudioSpacing.medium),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      label,
-                      style: theme.textTheme.label.copyWith(
-                        color: off ? c.disabled : c.legend,
-                      ),
-                    ),
-                    if (note != null)
-                      Text(
-                        note!,
-                        style: theme.textTheme.secondary.copyWith(
-                          color: off ? c.disabled : c.legendMuted,
+      builder: (context, states, _) {
+        // The row's padding and words take the checkbox's style.
+        final layered = RawStyleOf(
+          [style, theme.components.checkbox],
+          {
+            ...states,
+            if (value) WidgetState.selected,
+            if (isError) WidgetState.error,
+          },
+        );
+        return ConstrainedBox(
+          constraints: BoxConstraints(minHeight: theme.controlHeight),
+          child: Padding(
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                const EdgeInsets.symmetric(vertical: StudioSpacing.small),
+            child: Row(
+              children: [
+                _CheckKey(
+                  value: value,
+                  isError: isError,
+                  style: style,
+                  states: states,
+                ),
+                const SizedBox(width: StudioSpacing.medium),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      StudioWords(
+                        label,
+                        style: layered.text(
+                          theme.textTheme.label.copyWith(
+                            color: off ? c.disabled : c.legend,
+                          ),
                         ),
                       ),
-                  ],
+                      if (note != null)
+                        StudioWords(
+                          note!,
+                          style: theme.textTheme.secondary.copyWith(
+                            color: off ? c.disabled : c.legendMuted,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -276,7 +319,7 @@ class StudioCheckRow extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(StringProperty('label', studioPlainText(label)))
       ..add(FlagProperty('value', value: value, ifTrue: 'checked'))
       ..add(
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
@@ -308,8 +351,8 @@ class _GlyphState extends State<_Glyph> with SingleTickerProviderStateMixin {
       _t.springTo(
         widget.on ? 1 : 0,
         RawMotionPolicy.of(context).effects(
-          dampingRatio: StudioMotion.dampingRatio,
-          stiffness: StudioMotion.lampStiffness,
+          dampingRatio: StudioTheme.of(context).motion.lamp.dampingRatio,
+          stiffness: StudioTheme.of(context).motion.lamp.stiffness,
         ),
       );
     }
@@ -378,7 +421,7 @@ class _CheckPainter extends CustomPainter {
 /// A null [onChanged] disables it.
 ///
 /// Reads [style]'s `fill` and `foreground` (the lamp's light), then
-/// [StudioThemeData.radioStyle].
+/// [StudioComponentThemes.radio].
 ///
 /// ```dart
 /// StudioRadio<String>(value: 'mp3', groupValue: format, onChanged: (v) => setState(() => format = v), semanticLabel: 'MP3')
@@ -414,7 +457,12 @@ class StudioRadio<T> extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Its style, over [StudioThemeData.radioStyle].
+  /// Its style, over [StudioComponentThemes.radio].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -429,7 +477,14 @@ class StudioRadio<T> extends StatelessWidget {
       checked: chosen,
       inMutuallyExclusiveGroup: true,
       semanticLabel: semanticLabel,
-      builder: (context, states, _) => TapTargetPadding(
+      builder: (context, states, _) => RawTapTargetPadding(
+        minSize: studioTapFloor(
+          context,
+          RawStyleOf([
+            style,
+            StudioTheme.of(context).components.radio,
+          ], states).tapTargetSize,
+        ),
         child: _RadioKey(chosen: chosen, style: style, states: states),
       ),
     );
@@ -454,15 +509,19 @@ class _RadioKey extends StatelessWidget {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf(
-      [style, theme.radioStyle],
+      [style, theme.components.radio],
       {...states, if (chosen) WidgetState.selected},
     );
     final disabled = states.contains(WidgetState.disabled);
     final pressed = states.contains(WidgetState.pressed);
+    // A style's size is the key's, round at any size.
+    final drawn = layered
+        .box(Size.zero)
+        .constrain(const Size.square(StudioCheckbox.size));
     final face = layered.on(
       c.keyFace
           .copyWith(
-            radius: 12,
+            radius: drawn.shortestSide / 2,
             travel: chosen || pressed ? 1 : 0,
             fill: disabled ? Color.lerp(c.key, c.panelLow, 0.5) : null,
             presence: disabled ? studioUnpowered : 1,
@@ -474,9 +533,11 @@ class _RadioKey extends StatelessWidget {
             focused: states.contains(WidgetState.focused),
           ),
     );
-    return SizedBox.square(
-      dimension: StudioCheckbox.size,
+    return SizedBox.fromSize(
+      size: drawn,
       child: AnimatedStudioSurface(
+        style: layered,
+        states: states,
         face: face,
         child: Center(
           child: StudioControlLamp(
@@ -500,7 +561,7 @@ class _RadioKey extends StatelessWidget {
 /// it.
 ///
 /// Built on Flutter's RadioGroup, each row a RawRadio, with ui_core's
-/// RadioGroupKeyboardFix inside the group. Reads [style] as [StudioRadio]
+/// RawRadioGroupTraversal inside the group. Reads [style] as [StudioRadio]
 /// does.
 ///
 /// ```dart
@@ -548,7 +609,12 @@ class StudioRadioGroup<T> extends StatelessWidget {
   /// What a screen reader calls the group.
   final String? semanticLabel;
 
-  /// The keys' style, over [StudioThemeData.radioStyle].
+  /// The keys' style, over [StudioComponentThemes.radio].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -669,7 +735,7 @@ class _StudioRadioGroupBodyState<T> extends State<_StudioRadioGroupBody<T>> {
         onChanged: (next) {
           if (next != null && next != value) onChanged?.call(next);
         },
-        child: RadioGroupKeyboardFix<T>(
+        child: RawRadioGroupTraversal<T>(
           child: label == null
               ? layout
               : Semantics(label: label, child: layout),
@@ -722,6 +788,8 @@ class _StudioRadioRow<T> extends StatelessWidget {
             if (radio.downPosition != null) WidgetState.pressed,
           };
           final off = states.contains(WidgetState.disabled);
+          // The row's padding and words take the radio's style.
+          final layered = RawStyleOf([style, theme.components.radio], states);
           return Semantics(
             label: label,
             child: ExcludeSemantics(
@@ -732,9 +800,11 @@ class _StudioRadioRow<T> extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: theme.controlHeight),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: StudioSpacing.small,
-                    ),
+                    padding:
+                        layered.padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(
+                          vertical: StudioSpacing.small,
+                        ),
                     child: Row(
                       mainAxisSize: direction == Axis.vertical
                           ? MainAxisSize.max
@@ -749,8 +819,10 @@ class _StudioRadioRow<T> extends StatelessWidget {
                         Flexible(
                           child: Text(
                             label,
-                            style: theme.textTheme.label.copyWith(
-                              color: off ? c.disabled : c.legend,
+                            style: layered.text(
+                              theme.textTheme.label.copyWith(
+                                color: off ? c.disabled : c.legend,
+                              ),
                             ),
                           ),
                         ),
@@ -777,8 +849,9 @@ class _StudioRadioRow<T> extends StatelessWidget {
 ///
 /// A null [onChanged] disables it.
 ///
-/// Reads [style]'s `fill` (the lit slot) and `minimumSize`, then
-/// [StudioThemeData.switchStyle].
+/// Reads [style]'s `fill` (the lit slot), its sizes (the slot's, the cap standing in it a lip in), its `side`,
+/// `shape`, `borderRadius`, `corners`, `depth` and `shadows` (the slot's, the window and the cap concentric
+/// in it) and `tapTargetSize`, then [StudioComponentThemes.switchTheme].
 ///
 /// ```dart
 /// StudioSwitch(value: notify, onChanged: (v) => setState(() => notify = v), semanticLabel: 'New episodes')
@@ -810,7 +883,11 @@ class StudioSwitch extends StatefulWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Its style, over [StudioThemeData.switchStyle].
+  /// Its style, over [StudioComponentThemes.switchTheme].
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
   final StudioStyle? style;
 
   /// The slot's size.
@@ -844,10 +921,11 @@ class _StudioSwitchState extends State<StudioSwitch>
   );
   bool _dragging = false;
 
+  // The slot as last laid out: Studio's, or the size a style gives it.
+  Size _drawn = StudioSwitch.size;
+
   double get _throw =>
-      StudioSwitch.size.width -
-      2 * StudioSwitch.lip -
-      StudioSwitch.capSize.width;
+      _drawn.width - 2 * StudioSwitch.lip - _capOf(_drawn).width;
 
   @override
   void didUpdateWidget(StudioSwitch old) {
@@ -859,8 +937,8 @@ class _StudioSwitchState extends State<StudioSwitch>
     _at.springTo(
       on ? 1 : 0,
       RawMotionPolicy.of(context).spatial(
-        dampingRatio: StudioMotion.dampingRatio,
-        stiffness: StudioMotion.throwStiffness,
+        dampingRatio: StudioTheme.of(context).motion.toggle.dampingRatio,
+        stiffness: StudioTheme.of(context).motion.toggle.stiffness,
       ),
     );
   }
@@ -893,12 +971,28 @@ class _StudioSwitchState extends State<StudioSwitch>
         semanticLabel: widget.semanticLabel,
         builder: (context, states, _) {
           final layered = RawStyleOf(
-            [widget.style, theme.switchStyle],
+            [widget.style, theme.components.switchTheme],
             {...states, if (widget.value) WidgetState.selected},
           );
           final cue = studioControlLight(states);
           final pressed = states.contains(WidgetState.pressed);
-          return TapTargetPadding(
+          // A style's size is the slot's; the cap stands in it a lip in.
+          final drawn = layered.box(Size.zero).constrain(StudioSwitch.size);
+          _drawn = drawn;
+          final slotRadius = StudioTheme.of(context).radiusSmall + 1;
+          // An app's outline, rim, relief and shadows on the slot.
+          final framed = layered
+              .frameOn(
+                StudioFace(
+                  fill: const Color(0x00000000),
+                  fillLow: const Color(0x00000000),
+                  depth: StudioDepth.sunk,
+                  radius: slotRadius,
+                ),
+              )
+              .resolveCorners(theme);
+          return RawTapTargetPadding(
+            minSize: studioTapFloor(context, layered.tapTargetSize),
             child: GestureDetector(
               onHorizontalDragStart: enabled
                   ? (_) => setState(() => _dragging = true)
@@ -920,12 +1014,19 @@ class _StudioSwitchState extends State<StudioSwitch>
                   : null,
               dragStartBehavior: DragStartBehavior.down,
               child: SizedBox.fromSize(
-                size: StudioSwitch.size,
+                size: drawn,
                 child: AnimatedBuilder(
                   animation: _at,
                   builder: (context, _) => CustomPaint(
                     painter: _SwitchPainter(
-                      slotRadius: StudioTheme.of(context).radiusSmall + 1,
+                      slotRadius: slotRadius,
+                      slotRadii: framed.borderRadius?.resolve(
+                        Directionality.of(context),
+                      ),
+                      slotShape: framed.shape,
+                      slotRim: framed.rim,
+                      relief: framed.relief,
+                      shadows: framed.shadows,
                       capRadius: StudioTheme.of(context).radiusCap,
                       at: _at.value.clamp(0.0, 1.0),
                       rtl: rtl,
@@ -952,6 +1053,15 @@ class _StudioSwitchState extends State<StudioSwitch>
   }
 }
 
+// The cap in a slot of [slot]'s size: a lip short of it top and bottom, in Studio's proportions.
+Size _capOf(Size slot) {
+  final height = math.max(0.0, slot.height - 2 * StudioSwitch.lip);
+  return Size(
+    StudioSwitch.capSize.width * height / StudioSwitch.capSize.height,
+    height,
+  );
+}
+
 class _SwitchPainter extends CustomPainter {
   _SwitchPainter({
     required this.at,
@@ -965,6 +1075,11 @@ class _SwitchPainter extends CustomPainter {
     required this.ratio,
     required this.slotRadius,
     required this.capRadius,
+    this.slotRadii,
+    this.slotShape,
+    this.slotRim = const Color(0x00000000),
+    this.relief,
+    this.shadows,
   });
 
   final double at;
@@ -980,6 +1095,35 @@ class _SwitchPainter extends CustomPainter {
   // The slot's corners and the cap's, the theme's.
   final double slotRadius;
   final double capRadius;
+  // An app's outline for the slot (its corners, else a shape), its rim, its relief and its shadows. With corners of
+  // its own, the window and the cap stand concentric in them, a lip in.
+  final BorderRadius? slotRadii;
+  final ShapeBorder? slotShape;
+  final Color slotRim;
+  final double? relief;
+  final List<BoxShadow>? shadows;
+
+  // A corner [lip] in from [r], square at the least.
+  static Radius _in(Radius r) => Radius.elliptical(
+    math.max(0, r.x - StudioSwitch.lip),
+    math.max(0, r.y - StudioSwitch.lip),
+  );
+
+  // The window's corners and the cap's: the slot's own, a lip in.
+  BorderRadius? get _windowRadii {
+    final radii = slotRadii;
+    if (radii == null) return null;
+    return BorderRadius.only(
+      topLeft: _in(radii.topLeft),
+      topRight: _in(radii.topRight),
+      bottomLeft: _in(radii.bottomLeft),
+      bottomRight: _in(radii.bottomRight),
+    );
+  }
+
+  RRect _window(Rect rect) =>
+      _windowRadii?.toRRect(rect) ??
+      RRect.fromRectAndRadius(rect, Radius.circular(capRadius));
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -994,17 +1138,20 @@ class _SwitchPainter extends CustomPainter {
         fillLow: Color.lerp(c.slot, c.shadow, 0.3)!,
         depth: StudioDepth.sunk,
         radius: slotRadius,
+        borderRadius: slotRadii,
+        shape: slotShape,
+        rim: slotRim,
+        relief: relief,
+        shadows: shadows,
       ),
       light,
       ratio: ratio,
+      textDirection: rtl ? ui.TextDirection.rtl : ui.TextDirection.ltr,
     );
     // The slot is a lamp window: unlit glass when off, so an off switch
     // still shows where it stands on dark glass; at night its lip catches
     // the light as well.
-    final window = RRect.fromRectAndRadius(
-      slot.deflate(lip),
-      Radius.circular(capRadius),
-    );
+    final window = _window(slot.deflate(lip));
     // By night the unlit lens is fainter, so it never reads half lit.
     final night = c.brightness == ui.Brightness.dark;
     canvas.drawRRect(
@@ -1016,14 +1163,19 @@ class _SwitchPainter extends CustomPainter {
     );
     if (c.brightness == ui.Brightness.dark) {
       canvas.drawRRect(
-        RRect.fromRectAndRadius(slot.deflate(0.5), Radius.circular(slotRadius)),
+        slotRadii == null
+            ? RRect.fromRectAndRadius(
+                slot.deflate(0.5),
+                Radius.circular(slotRadius),
+              )
+            : slotRadii!.toRRect(slot).deflate(0.5),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1
           ..color = c.edgeLight.withValues(alpha: c.edgeLight.a * 1.6),
       );
     }
-    final cap = StudioSwitch.capSize;
+    final cap = _capOf(size);
     final travel = size.width - 2 * lip - cap.width;
     final x0 = rtl
         ? size.width - lip - cap.width - travel * at
@@ -1040,7 +1192,7 @@ class _SwitchPainter extends CustomPainter {
               size.height - lip,
             )
           : Rect.fromLTRB(lip, lip, capRect.center.dx, size.height - lip);
-      final rr = RRect.fromRectAndRadius(litRect, Radius.circular(capRadius));
+      final rr = _window(litRect);
       canvas.drawRRect(
         rr,
         Paint()
@@ -1080,9 +1232,11 @@ class _SwitchPainter extends CustomPainter {
         fillLow: enabled ? c.capLow : Color.lerp(c.capLow, c.slot, 0.35)!,
         depth: StudioDepth.raised,
         radius: capRadius,
+        borderRadius: _windowRadii,
         travel: pressed ? 0.6 : 0,
         brushed: true,
         rim: capFocus,
+        relief: relief,
       ),
       light,
       ratio: ratio,
@@ -1117,7 +1271,12 @@ class _SwitchPainter extends CustomPainter {
       old.capFocus != capFocus ||
       old.ratio != ratio ||
       old.slotRadius != slotRadius ||
-      old.capRadius != capRadius;
+      old.capRadius != capRadius ||
+      old.slotRadii != slotRadii ||
+      old.slotShape != slotShape ||
+      old.slotRim != slotRim ||
+      old.relief != relief ||
+      !listEquals(old.shadows, shadows);
 }
 
 /// One key of a [StudioSegmentedButton].
@@ -1135,7 +1294,7 @@ class StudioSegment<T> {
   final T value;
 
   /// Its legend.
-  final String label;
+  final Widget label;
 
   /// A glyph before the legend.
   final Widget? icon;
@@ -1156,10 +1315,10 @@ class StudioSegment<T> {
 /// additional rows when their legends no longer fit side by side.
 ///
 /// Reads [style]'s `fill`, `foreground`, `padding`, `minimumSize` and
-/// `textStyle`, then [StudioThemeData.segmentedButtonStyle].
+/// `textStyle`, then [StudioComponentThemes.segmentedButton].
 ///
 /// ```dart
-/// StudioSegmentedButton<double>(segments: const [StudioSegment(value: 1, label: '1×'), StudioSegment(value: 1.5, label: '1.5×')], value: speed, onChanged: (v) => setState(() => speed = v))
+/// StudioSegmentedButton<double>(segments: const [StudioSegment(value: 1, label: Text('1×')), StudioSegment(value: 1.5, label: Text('1.5×'))], value: speed, onChanged: (v) => setState(() => speed = v))
 /// ```
 class StudioSegmentedButton<T> extends StatefulWidget {
   /// A bank over [segments], [value] latched in.
@@ -1188,7 +1347,12 @@ class StudioSegmentedButton<T> extends StatefulWidget {
   /// What a screen reader calls the group.
   final String? semanticLabel;
 
-  /// Its style, over [StudioThemeData.segmentedButtonStyle].
+  /// Its style, over [StudioComponentThemes.segmentedButton].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -1226,12 +1390,12 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final segments = widget.segments;
-    final layers = [widget.style, theme.segmentedButtonStyle];
+    final layers = [widget.style, theme.components.segmentedButton];
     final frame = RawStyleOf(layers, {
       if (widget.onChanged == null) WidgetState.disabled,
     });
     final words = frame.text(theme.textTheme.label);
-    final height = frame.minimumSize?.height ?? theme.controlHeight;
+    final height = frame.heightOf(theme.controlHeight);
     final scale = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
     final widths = <double>[];
@@ -1240,7 +1404,7 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
     for (final segment in segments) {
       final painter = TextPainter(
         text: TextSpan(
-          text: segment.label,
+          text: studioPlainText(segment.label),
           style: words.copyWith(fontWeight: FontWeight.w600),
         ),
         textDirection: direction,
@@ -1325,7 +1489,7 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
                         widget.onChanged?.call(segments[i].value);
                       }
                     },
-                    child: RadioGroupKeyboardFix<int>(
+                    child: RawRadioGroupTraversal<int>(
                       child: Wrap(
                         children: [
                           for (var i = 0; i < segments.length; i++)
@@ -1428,6 +1592,8 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
           bottom: inset,
         ),
         child: AnimatedStudioSurface.inBank(
+          style: layered,
+          states: states,
           face: face,
           child: Padding(
             padding:
@@ -1451,7 +1617,7 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
                 Flexible(
                   child: RawCapCenter(
                     capHeightFactor: theme.capHeightFactor,
-                    child: Text(
+                    child: StudioWords(
                       s.label,
                       textAlign: TextAlign.center,
                       style: words.copyWith(
@@ -1468,7 +1634,7 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
       );
     }
 
-    final label = s.semanticLabel ?? s.label;
+    final label = s.semanticLabel ?? studioPlainText(s.label);
     // A radio of the bank's group: checked when latched, not a button.
     final child = Builder(
       builder: (context) => MergeSemantics(
@@ -1505,5 +1671,102 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
       ),
       child: child,
     );
+  }
+}
+
+/// A palette as a settings choice shows it: a small plate of the palette's
+/// metal, raised under Studio's light and edged in the groove, with its lamp
+/// lit on it, by day or by night. The relief and the groove edge it on any
+/// panel, a metal as pale or as dark as the panel included. Sized for a
+/// radio group's [StudioRadioGroup.secondaryOf], a menu row or a segment
+/// ([size], 36 by 20). Silent to a screen reader: the row names the palette.
+///
+/// It reads a [RawNamedPalette]'s swatches as Studio's own give them: the
+/// first the lamp, the last the metal (one swatch is a lamp on the theme's
+/// own panel).
+///
+/// ```dart
+/// StudioRadioGroup<RawNamedPalette>(options: palettes, value: palette, labelOf: (p) => p.label, secondaryOf: (p) => StudioPaletteSwatch(palette: p), onChanged: (p) => setState(() => palette = p))
+/// ```
+class StudioPaletteSwatch extends StatelessWidget {
+  /// A swatch of [palette]'s lamp and metal.
+  const StudioPaletteSwatch({
+    super.key,
+    required this.palette,
+    this.brightness,
+    this.style,
+  });
+
+  /// Its style, over [StudioComponentThemes.paletteSwatch].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
+
+  /// The palette shown.
+  final RawNamedPalette palette;
+
+  /// Which face of [palette] to show; null for the theme's (the one the app
+  /// shows now).
+  final Brightness? brightness;
+
+  /// The plate's size: 36 by 20.
+  static const Size size = Size(36, 20);
+
+  @override
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.paletteSwatch,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
+    final theme = StudioTheme.of(context);
+    final c = theme.colors;
+    final swatches = palette.swatchesFor(brightness ?? c.brightness);
+    final lamp = swatches.isEmpty ? c.indicator : swatches.first;
+    final metal = swatches.length > 1 ? swatches.last : c.panel;
+    final corner = BorderRadius.circular(theme.radiusCap);
+    return ExcludeSemantics(
+      child: SizedBox.fromSize(
+        size: size,
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: corner,
+            border: Border.all(color: c.groove),
+          ),
+          child: StudioSurface(
+            face:
+                RawStyleOf([
+                  style,
+                  StudioTheme.of(context).components.paletteSwatch,
+                ], const {}).reliefOn(
+                  StudioFace(
+                    fill: metal,
+                    fillLow: Color.lerp(metal, const Color(0xFF000000), 0.12)!,
+                    depth: StudioDepth.raised,
+                    radius: theme.radiusCap,
+                    brushed: true,
+                  ),
+                ),
+            child: Center(child: StudioLamp(on: true, size: 8, color: lamp)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('palette', palette.id))
+      ..add(
+        EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      );
   }
 }

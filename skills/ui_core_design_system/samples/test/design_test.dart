@@ -4,37 +4,37 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tend/design/design.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/guidelines.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 import 'fonts.dart';
 
-/// An app on the design: Flutter's MaterialApp, the design's theme in its
-/// builder, the design's page transitions in its ThemeData.
+/// An app on the design: Flutter's WidgetsApp, the design's theme in its
+/// builder, the design's route for every page.
 Widget tendApp({
   required Widget home,
   Brightness brightness = Brightness.light,
   TextDirection? direction,
   double textScale = 1,
   Locale? locale,
-}) => MaterialApp(
+}) => WidgetsApp(
   locale: locale,
+  color: TendColors.day.accent,
   // ui_core's built-in words (Close, Cancel, the scrim's name) in the
   // reader's language, beside Flutter's own.
   localizationsDelegates: const [
     RawWidgetsLocalizations.delegate,
-    ...GlobalMaterialLocalizations.delegates,
+    GlobalWidgetsLocalizations.delegate,
   ],
   supportedLocales: RawWidgetsLocalizations.supportedLocales,
-  theme: ThemeData(
-    pageTransitionsTheme: const PageTransitionsTheme(
-      builders: tendPageTransitions,
-    ),
-  ),
+  pageRouteBuilder: <T>(settings, builder) =>
+      TendPageRoute<T>(settings: settings, builder: builder),
   builder: (context, child) => MediaQuery.withClampedTextScaling(
     minScaleFactor: textScale,
     maxScaleFactor: textScale,
@@ -92,7 +92,7 @@ class _PartsScreenState extends State<PartsScreen> {
         ),
         const SizedBox(height: 16),
         TendIconButton(
-          icon: Icons.favorite_border,
+          icon: TendGlyphs.favourite,
           semanticLabel: 'Favourite',
           isSelected: _pinned,
           onPressed: () => setState(() => _pinned = !_pinned),
@@ -418,13 +418,11 @@ void main() {
   ) async {
     final navigator = GlobalKey<NavigatorState>();
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
         navigatorKey: navigator,
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: tendPageTransitions,
-          ),
-        ),
+        color: TendColors.day.accent,
+        pageRouteBuilder: <T>(settings, builder) =>
+            TendPageRoute<T>(settings: settings, builder: builder),
         builder: (context, child) =>
             TendTheme(data: TendThemeData.day(), child: child!),
         home: const Text('Inbox'),
@@ -432,7 +430,7 @@ void main() {
     );
     unawaited(
       navigator.currentState!.push(
-        MaterialPageRoute<void>(builder: (context) => const Text('Thread')),
+        TendPageRoute<void>(builder: (context) => const Text('Thread')),
       ),
     );
     await tester.pumpAndSettle();
@@ -942,7 +940,7 @@ void main() {
       final button = tester.getRect(
         find.descendant(
           of: find.byType(TendMoreMenu),
-          matching: find.byType(TapTargetPadding),
+          matching: find.byType(RawTapTargetPadding),
         ),
       );
       final menu = tester.getRect(find.byType(TendListSurface));
@@ -1219,14 +1217,14 @@ void main() {
             TendToolbar(
               toggles: [
                 for (final (label, icon) in [
-                  ('Bold', Icons.format_bold),
-                  ('Italic', Icons.format_italic),
-                  ('Underline', Icons.format_underline),
+                  ('Favourite', TendGlyphs.favourite),
+                  ('Water', TendGlyphs.water),
+                  ('Indoors', TendGlyphs.indoors),
                 ])
                   TendToolbarToggle(
                     icon: icon,
                     semanticLabel: label,
-                    isSelected: label == 'Italic',
+                    isSelected: label == 'Water',
                     onPressed: () {},
                   ),
               ],
@@ -1241,10 +1239,10 @@ void main() {
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
-    expect(tester.getSemantics(find.bySemanticsLabel('Bold')), focused());
+    expect(tester.getSemantics(find.bySemanticsLabel('Favourite')), focused());
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pumpAndSettle();
-    expect(tester.getSemantics(find.bySemanticsLabel('Italic')), focused());
+    expect(tester.getSemantics(find.bySemanticsLabel('Water')), focused());
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
     expect(focusedWords(tester), 'After');

@@ -14,11 +14,11 @@ part of '../alignment.dart';
 /// passes.
 ///
 /// It reads the semantics tree, which a widget test has unless it turns it
-/// off ([WidgetTester.ensureSemantics] turns it on), and no pixels. A test
+/// off (`tester.ensureSemantics()` turns it on), and no pixels. A test
 /// pumps a screen, then:
 ///
 /// ```dart
-/// const DesignTextFieldNameCheck(look: 'Comic')
+/// const DesignTextFieldNameCheck(look: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
@@ -31,10 +31,10 @@ class DesignTextFieldNameCheck {
   final String look;
 
   /// Checks every text field shown under [context].
-  DesignAlignmentReport check(BuildContext context) {
+  DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null || root is! RenderBox || !root.hasSize) {
-      return DesignAlignmentReport(look, const []);
+      return DesignReport(look, const []);
     }
     final semantics = root.owner?.semanticsOwner?.rootSemanticsNode;
     if (semantics == null || !SemanticsBinding.instance.semanticsEnabled) {
@@ -46,7 +46,7 @@ class DesignTextFieldNameCheck {
     }
     final ratio = View.of(context).devicePixelRatio;
     final area = _global(root).inflate(1);
-    return DesignAlignmentReport(look, [
+    return DesignReport(look, [
       for (final (node, rect) in _placedNodes(semantics, ratio))
         if (!node.isMergedIntoParent && area.contains(rect.center))
           ?_unnamedField(node.getSemanticsData(), rect),

@@ -1,7 +1,6 @@
 /// Gloss's fields and selects.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -114,9 +113,9 @@ class _SelectsState extends State<_Selects> {
         labelText: 'Units',
         value: _units,
         items: const [
-          GlossSelectItem(value: 'metric', label: 'Metric (g, ml)'),
-          GlossSelectItem(value: 'us', label: 'US cups and ounces'),
-          GlossSelectItem(value: 'uk', label: 'Imperial'),
+          GlossSelectItem(value: 'metric', label: Text('Metric (g, ml)')),
+          GlossSelectItem(value: 'us', label: Text('US cups and ounces')),
+          GlossSelectItem(value: 'uk', label: Text('Imperial')),
         ],
         onChanged: (v) => setState(() => _units = v),
       ),
@@ -126,9 +125,9 @@ class _SelectsState extends State<_Selects> {
         hintText: 'Choose a day',
         value: _week,
         items: const [
-          GlossSelectItem(value: 'mon', label: 'Monday'),
-          GlossSelectItem(value: 'sat', label: 'Saturday'),
-          GlossSelectItem(value: 'sun', label: 'Sunday'),
+          GlossSelectItem(value: 'mon', label: Text('Monday')),
+          GlossSelectItem(value: 'sat', label: Text('Saturday')),
+          GlossSelectItem(value: 'sun', label: Text('Sunday')),
         ],
         onChanged: (v) => setState(() => _week = v),
       ),
@@ -136,7 +135,7 @@ class _SelectsState extends State<_Selects> {
       const GlossSelect<String>(
         labelText: 'Household',
         value: 'a',
-        items: [GlossSelectItem(value: 'a', label: 'Set by the owner')],
+        items: [GlossSelectItem(value: 'a', label: Text('Set by the owner'))],
         onChanged: null,
       ),
     ],

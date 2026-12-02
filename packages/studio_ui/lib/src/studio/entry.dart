@@ -14,17 +14,20 @@ import 'package:material_ui/material_ui.dart'
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'component_themes.dart';
+import 'lettering.dart';
 import 'button.dart';
 import 'feedback.dart' show StudioSpinner;
-import 'internal/control_light.dart';
-import 'internal/field_frame.dart';
-import 'internal/stepper_glyph.dart';
+import 'parts/control_light.dart';
+import 'parts/field_frame.dart';
+import 'parts/stepper_glyph.dart';
 import 'select.dart';
 import 'surface.dart';
 import 'text_field.dart';
 import 'theme.dart';
+import 'words.dart';
+import 'glyphs.dart';
 
 // A window's face for [states]: the glass, its rim lit while focused and
 // red with an error, dimmed when off. Focus lights its edge as it does a
@@ -60,11 +63,12 @@ class _Entry extends StatelessWidget {
     this.keyboardType,
     this.inputFormatters,
     this.textStyle,
+    this.minHeight,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
-  final String? hint;
+  final Widget? hint;
   final bool enabled;
   final String? semanticLabel;
   final ValueChanged<String>? onChanged;
@@ -73,6 +77,8 @@ class _Entry extends StatelessWidget {
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
   final TextStyle? textStyle;
+  // Its least height: the control's, when null.
+  final double? minHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -84,11 +90,11 @@ class _Entry extends StatelessWidget {
     return Semantics(
       label: semanticLabel,
       child: RawTextEntryBox(
-        minHeight: theme.controlHeight,
+        minHeight: minHeight ?? theme.controlHeight,
         controller: controller,
         hint: hint == null
             ? null
-            : Text(
+            : StudioWords(
                 hint!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -123,19 +129,27 @@ class _WindowKey extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.style,
   });
 
-  final IconData icon;
+  final RawGlyph icon;
   final String label;
   final VoidCallback? onPressed;
+  // The field's style: its `iconSize` is the glyph's, its `tapTargetSize` raises the key's reach.
+  final StudioStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    final c = StudioTheme.of(context).colors;
+    final theme = StudioTheme.of(context);
+    final c = theme.colors;
     return RawButton(
       onPressed: onPressed,
       semanticLabel: label,
-      builder: (context, states, _) => TapTargetPadding(
+      builder: (context, states, _) => RawTapTargetPadding(
+        minSize: studioTapFloor(
+          context,
+          RawStyleOf([style, theme.components.textField], states).tapTargetSize,
+        ),
         child: SizedBox.square(
           dimension: 28,
           child: AnimatedStudioSurface(
@@ -146,9 +160,14 @@ class _WindowKey extends StatelessWidget {
                   ? c.focusRing
                   : c.focusRing.withValues(alpha: 0),
             ),
-            child: Icon(
+            child: StudioGlyph(
               icon,
-              size: StudioIconSizes.medium,
+              size:
+                  RawStyleOf([
+                    style,
+                    theme.components.textField,
+                  ], states).iconSize ??
+                  StudioIconSizes.medium,
               color: states.contains(WidgetState.disabled)
                   ? c.disabled
                   : c.onDisplayMuted,
@@ -165,7 +184,7 @@ class _WindowKey extends StatelessWidget {
 /// keyboard, as a search does.
 ///
 /// Reads [style] as [StudioTextField] does, then
-/// [StudioThemeData.textFieldStyle].
+/// [StudioComponentThemes.textField].
 ///
 /// ```dart
 /// StudioSearchField(hintText: 'Search episodes', onChanged: (q) => setState(() => query = q))
@@ -176,13 +195,14 @@ class StudioSearchField extends StatefulWidget {
     super.key,
     this.controller,
     this.focusNode,
-    this.hintText = 'Search',
+    this.hintText,
+    this.hint,
     this.onChanged,
     this.onSubmitted,
     this.enabled = true,
     this.autofocus = false,
     this.semanticLabel,
-    this.clearLabel = 'Clear',
+    this.clearLabel,
     this.style,
   });
 
@@ -192,8 +212,12 @@ class StudioSearchField extends StatefulWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// What it says while empty.
-  final String hintText;
+  /// What it says while empty; when null, the localized
+  /// [RawWidgetsLocalizations.searchFieldLabel] ("Search").
+  final String? hintText;
+
+  /// The hint as a widget, in [hintText]'s place (the widget wins).
+  final Widget? hint;
 
   /// Called as the words change (cleared included).
   final ValueChanged<String>? onChanged;
@@ -210,10 +234,16 @@ class StudioSearchField extends StatefulWidget {
   /// What a screen reader calls it; its [hintText] when null.
   final String? semanticLabel;
 
-  /// The clear key's name.
-  final String clearLabel;
+  /// The clear key's name; when null, the localized
+  /// [RawWidgetsLocalizations.clearButtonTooltip] ("Clear").
+  final String? clearLabel;
 
-  /// Its style, over [StudioThemeData.textFieldStyle].
+  /// Its style, over [StudioComponentThemes.textField].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
   final StudioStyle? style;
 
   @override
@@ -263,32 +293,39 @@ class _StudioSearchFieldState extends State<StudioSearchField> {
   }
 
   @override
-  Widget build(BuildContext context) => StudioTextField(
-    controller: _controller,
-    focusNode: widget.focusNode,
-    hintText: widget.hintText,
-    semanticLabel: widget.semanticLabel ?? widget.hintText,
-    enabled: widget.enabled,
-    autofocus: widget.autofocus,
-    textInputAction: TextInputAction.search,
-    textCapitalization: TextCapitalization.none,
-    onChanged: widget.onChanged,
-    onSubmitted: widget.onSubmitted,
-    style: widget.style,
-    prefixIcon: const Icon(LucideIcons.search),
-    suffix: _controller.text.isEmpty
-        ? null
-        : _WindowKey(
-            icon: LucideIcons.x,
-            label: widget.clearLabel,
-            onPressed: widget.enabled
-                ? () {
-                    _controller.clear();
-                    widget.onChanged?.call('');
-                  }
-                : null,
-          ),
-  );
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final hint = widget.hintText ?? words.searchFieldLabel;
+    return StudioTextField(
+      controller: _controller,
+      focusNode: widget.focusNode,
+      hintText: hint,
+      hint: widget.hint,
+      semanticLabel:
+          widget.semanticLabel ?? studioPlainText(widget.hint) ?? hint,
+      enabled: widget.enabled,
+      autofocus: widget.autofocus,
+      textInputAction: TextInputAction.search,
+      textCapitalization: TextCapitalization.none,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      style: widget.style,
+      prefixIcon: const StudioGlyph(RawGlyph.search),
+      suffix: _controller.text.isEmpty
+          ? null
+          : _WindowKey(
+              icon: RawGlyph.clear,
+              style: widget.style,
+              label: widget.clearLabel ?? words.clearButtonTooltip,
+              onPressed: widget.enabled
+                  ? () {
+                      _controller.clear();
+                      widget.onChanged?.call('');
+                    }
+                  : null,
+            ),
+    );
+  }
 }
 
 /// A password field: its words hidden as dots, with a key at its end that
@@ -310,12 +347,15 @@ class StudioPasswordField extends StatelessWidget {
     this.labelText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.helper,
+    this.error,
     this.onChanged,
     this.onSubmitted,
     this.enabled = true,
     this.autofillHints = const [AutofillHints.password],
-    this.showLabel = 'Show password',
-    this.hideLabel = 'Hide password',
+    this.showLabel,
+    this.hideLabel,
     this.style,
   });
 
@@ -334,6 +374,16 @@ class StudioPasswordField extends StatelessWidget {
   /// What is wrong, under it.
   final String? errorText;
 
+  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
+  /// widget as given.
+  final Widget? label;
+
+  /// The note under it as a widget, in [helperText]'s place (the widget wins).
+  final Widget? helper;
+
+  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
+  final Widget? error;
+
   /// Called as the words change.
   final ValueChanged<String>? onChanged;
 
@@ -346,27 +396,39 @@ class StudioPasswordField extends StatelessWidget {
   /// What autofill may put in it.
   final Iterable<String>? autofillHints;
 
-  /// The reveal key's name while the words are hidden.
-  final String showLabel;
+  /// The reveal key's name while the words are hidden; when null, the
+  /// localized [RawWidgetsLocalizations.showPasswordLabel] ("Show password").
+  final String? showLabel;
 
-  /// The reveal key's name while they show.
-  final String hideLabel;
+  /// The reveal key's name while they show; when null, the localized
+  /// [RawWidgetsLocalizations.hidePasswordLabel] ("Hide password").
+  final String? hideLabel;
 
-  /// Its style, over [StudioThemeData.textFieldStyle].
+  /// Its style, over [StudioComponentThemes.textField].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
   final StudioStyle? style;
 
   @override
   Widget build(BuildContext context) => RawPasswordReveal(
     focusNode: focusNode,
     hideOnBlur: true,
-    showLabel: showLabel,
-    hideLabel: hideLabel,
+    showLabel:
+        showLabel ?? RawWidgetsLocalizations.of(context).showPasswordLabel,
+    hideLabel:
+        hideLabel ?? RawWidgetsLocalizations.of(context).hidePasswordLabel,
     builder: (context, password) => StudioTextField(
       controller: controller,
       focusNode: focusNode,
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,
+      label: label,
+      helper: helper,
+      error: error,
       enabled: enabled,
       obscureText: password.obscured,
       autofillHints: autofillHints,
@@ -376,7 +438,8 @@ class StudioPasswordField extends StatelessWidget {
       onSubmitted: onSubmitted,
       style: style,
       suffix: _WindowKey(
-        icon: password.obscured ? LucideIcons.eye : LucideIcons.eyeOff,
+        icon: password.obscured ? RawGlyph.reveal : RawGlyph.conceal,
+        style: style,
         label: password.toggleLabel,
         onPressed: enabled ? password.toggle : null,
       ),
@@ -396,7 +459,7 @@ class StudioPasswordField extends StatelessWidget {
 /// keyboard.
 ///
 /// Built on ui_core's RawInputGroup; reads [style]'s `fill` and `edge`,
-/// then [StudioThemeData.textFieldStyle].
+/// then [StudioComponentThemes.textField].
 ///
 /// ```dart
 /// StudioInputGroup(labelText: 'Feed address', leading: const Text('https://'), hintText: 'roomtone.example/feed', onChanged: (v) => feed = v)
@@ -413,6 +476,10 @@ class StudioInputGroup extends StatefulWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
     this.onChanged,
     this.onSubmitted,
     this.keyboardType,
@@ -445,6 +512,19 @@ class StudioInputGroup extends StatefulWidget {
   /// What is wrong, under it.
   final String? errorText;
 
+  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
+  /// widget as given.
+  final Widget? label;
+
+  /// The hint as a widget, in [hintText]'s place (the widget wins).
+  final Widget? hint;
+
+  /// The note under it as a widget, in [helperText]'s place (the widget wins).
+  final Widget? helper;
+
+  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
+  final Widget? error;
+
   /// Called as the words change.
   final ValueChanged<String>? onChanged;
 
@@ -460,7 +540,12 @@ class StudioInputGroup extends StatefulWidget {
   /// Whether it takes words.
   final bool enabled;
 
-  /// Its style, over [StudioThemeData.textFieldStyle].
+  /// Its style, over [StudioComponentThemes.textField].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -492,6 +577,10 @@ class _StudioInputGroupState extends State<StudioInputGroup> {
 
   Widget _plate(BuildContext context, Widget child) {
     final theme = StudioTheme.of(context);
+    final layered = RawStyleOf([
+      widget.style,
+      theme.components.textField,
+    ], const {});
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: StudioSpacing.medium),
       child: DefaultTextStyle(
@@ -502,7 +591,7 @@ class _StudioInputGroupState extends State<StudioInputGroup> {
         ),
         child: IconTheme.merge(
           data: IconThemeData(
-            size: StudioIconSizes.medium,
+            size: layered.iconSize ?? StudioIconSizes.medium,
             color: theme.colors.onDisplayMuted,
           ),
           child: Center(widthFactor: 1, child: child),
@@ -521,58 +610,76 @@ class _StudioInputGroupState extends State<StudioInputGroup> {
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
+    final frame = RawStyleOf([
+      widget.style,
+      theme.components.textField,
+    ], const {});
     return StudioFieldFrame(
       labelText: widget.labelText,
       helperText: widget.helperText,
       errorText: widget.errorText,
+      label: widget.label,
+      helper: widget.helper,
+      error: widget.error,
       enabled: widget.enabled,
       focusNode: _focus,
-      child: RawInputGroup(
-        focusNode: _focus,
-        enabled: widget.enabled,
-        isError: widget.errorText != null,
-        builder: (context, states, child) {
-          final layered = RawStyleOf([
-            widget.style,
-            theme.textFieldStyle,
-          ], states);
-          return AnimatedStudioSurface(
-            face: layered.on(_window(theme, states)),
-            stiffness: StudioMotion.lampStiffness,
-            child: child,
-          );
-        },
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (widget.leading != null) ...[
-                ExcludeSemantics(child: _plate(context, widget.leading!)),
-                _groove(c),
-              ],
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: StudioSpacing.medium + StudioSpacing.hair,
-                  ),
-                  child: _Entry(
-                    controller: _controller,
-                    focusNode: _focus,
-                    hint: widget.hintText,
-                    enabled: widget.enabled,
-                    semanticLabel: widget.labelText,
-                    onChanged: widget.onChanged,
-                    onSubmitted: widget.onSubmitted,
-                    keyboardType: widget.keyboardType,
-                    inputFormatters: widget.inputFormatters,
+      // A style's sizes hold the window.
+      child: ConstrainedBox(
+        constraints: frame.box(Size.zero),
+        child: RawInputGroup(
+          focusNode: _focus,
+          enabled: widget.enabled,
+          isError: widget.errorText != null || widget.error != null,
+          builder: (context, states, child) {
+            final layered = RawStyleOf([
+              widget.style,
+              theme.components.textField,
+            ], states);
+            return AnimatedStudioSurface(
+              style: layered,
+              states: states,
+              face: layered.on(_window(theme, states)),
+              motion: StudioTheme.of(context).motion.lamp,
+              child: child,
+            );
+          },
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (widget.leading != null) ...[
+                  ExcludeSemantics(child: _plate(context, widget.leading!)),
+                  _groove(c),
+                ],
+                Expanded(
+                  child: Padding(
+                    padding:
+                        frame.padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(
+                          horizontal: StudioSpacing.medium + StudioSpacing.hair,
+                        ),
+                    child: _Entry(
+                      controller: _controller,
+                      focusNode: _focus,
+                      hint: studioWordsOr(widget.hint, widget.hintText),
+                      enabled: widget.enabled,
+                      textStyle: frame.textStyle,
+                      minHeight: frame.heightOf(theme.controlHeight),
+                      semanticLabel:
+                          widget.labelText ?? studioPlainText(widget.label),
+                      onChanged: widget.onChanged,
+                      onSubmitted: widget.onSubmitted,
+                      keyboardType: widget.keyboardType,
+                      inputFormatters: widget.inputFormatters,
+                    ),
                   ),
                 ),
-              ),
-              if (widget.trailing != null) ...[
-                _groove(c),
-                ExcludeSemantics(child: _plate(context, widget.trailing!)),
+                if (widget.trailing != null) ...[
+                  _groove(c),
+                  ExcludeSemantics(child: _plate(context, widget.trailing!)),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -602,10 +709,21 @@ class StudioCodeField extends StatelessWidget {
     this.labelText,
     this.semanticLabel,
     this.errorText,
+    this.label,
+    this.error,
     this.enabled = true,
     this.obscureText = false,
     this.autofocus = false,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.codeField].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// How many figures.
   final int length;
@@ -631,6 +749,13 @@ class StudioCodeField extends StatelessWidget {
   /// What is wrong, under it.
   final String? errorText;
 
+  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
+  /// widget as given.
+  final Widget? label;
+
+  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
+  final Widget? error;
+
   /// Whether it takes figures.
   final bool enabled;
 
@@ -641,12 +766,21 @@ class StudioCodeField extends StatelessWidget {
   final bool autofocus;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.codeField,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     return StudioFieldFrame(
       labelText: labelText,
       errorText: errorText,
+      label: label,
+      error: error,
       enabled: enabled,
       focusNode: focusNode,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -657,10 +791,10 @@ class StudioCodeField extends StatelessWidget {
         onChanged: onChanged,
         onCompleted: onCompleted,
         enabled: enabled,
-        isError: errorText != null,
+        isError: errorText != null || error != null,
         obscureText: obscureText,
         autofocus: autofocus,
-        semanticLabel: semanticLabel ?? labelText,
+        semanticLabel: semanticLabel ?? labelText ?? studioPlainText(label),
         layoutBuilder: (context, slots) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -681,15 +815,21 @@ class StudioCodeField extends StatelessWidget {
             width: 40,
             height: 52,
             child: AnimatedStudioSurface(
-              stiffness: StudioMotion.lampStiffness,
-              face: c.readoutFace.copyWith(
-                radius: StudioTheme.of(context).radiusSmall,
-                rim: slot.isError
-                    ? c.danger
-                    : slot.active && slot.focused
-                    ? c.readoutLit.withValues(alpha: 0.9)
-                    : c.readoutLit.withValues(alpha: 0),
-              ),
+              motion: StudioTheme.of(context).motion.lamp,
+              face:
+                  RawStyleOf([
+                    style,
+                    StudioTheme.of(context).components.codeField,
+                  ], const {}).reliefOn(
+                    c.readoutFace.copyWith(
+                      radius: StudioTheme.of(context).radiusSmall,
+                      rim: slot.isError
+                          ? c.danger
+                          : slot.active && slot.focused
+                          ? c.readoutLit.withValues(alpha: 0.9)
+                          : c.readoutLit.withValues(alpha: 0),
+                    ),
+                  ),
               child: Center(
                 child: Text(
                   figure.isEmpty
@@ -701,7 +841,7 @@ class StudioCodeField extends StatelessWidget {
                     fontSize: 24,
                     color: slot.enabled ? c.readoutLit : c.disabled,
                     shadows: slot.enabled
-                        ? c.readoutGlow(c.readoutLit, alpha: 0.5)
+                        ? theme.readoutGlow(c.readoutLit, alpha: 0.5)
                         : null,
                   ),
                 ),
@@ -744,9 +884,18 @@ class StudioStepper extends StatelessWidget {
     this.step = 1,
     this.semanticLabel,
     this.format,
-    this.decreaseLabel = 'Fewer',
-    this.increaseLabel = 'More',
+    this.decreaseLabel,
+    this.increaseLabel,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.stepper].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The count.
   final int value;
@@ -770,14 +919,23 @@ class StudioStepper extends StatelessWidget {
   /// digits when null.
   final String Function(int value)? format;
 
-  /// The take-away key's name.
-  final String decreaseLabel;
+  /// The take-away key's name; when null, the localized
+  /// [StudioLocalizations.stepperDecreaseLabel] ("Fewer").
+  final String? decreaseLabel;
 
-  /// The add key's name.
-  final String increaseLabel;
+  /// The add key's name; when null, the localized
+  /// [StudioLocalizations.stepperIncreaseLabel] ("More").
+  final String? increaseLabel;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.stepper,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final words = RawWidgetsLocalizations.of(context);
     String text(int v) => format?.call(v) ?? words.formatDecimal(v);
@@ -837,8 +995,10 @@ class StudioStepper extends StatelessWidget {
                 ExcludeSemantics(
                   child: ExcludeFocus(
                     child: StudioIconButton(
-                      icon: const Icon(LucideIcons.minus),
-                      tooltip: decreaseLabel,
+                      icon: const StudioGlyph(RawGlyph.remove),
+                      tooltip:
+                          decreaseLabel ??
+                          StudioLocalizations.of(context).stepperDecreaseLabel,
                       style: keyStyle,
                       onPressed: canDown ? down : null,
                     ),
@@ -847,13 +1007,19 @@ class StudioStepper extends StatelessWidget {
                 const SizedBox(width: StudioSpacing.small),
                 ExcludeSemantics(
                   child: AnimatedStudioSurface(
-                    stiffness: StudioMotion.lampStiffness,
-                    face: c.readoutFace.copyWith(
-                      radius: StudioTheme.of(context).radiusSmall,
-                      rim: focused
-                          ? c.readoutLit.withValues(alpha: 0.9)
-                          : c.readoutLit.withValues(alpha: 0),
-                    ),
+                    motion: StudioTheme.of(context).motion.lamp,
+                    face:
+                        RawStyleOf([
+                          style,
+                          StudioTheme.of(context).components.stepper,
+                        ], const {}).reliefOn(
+                          c.readoutFace.copyWith(
+                            radius: StudioTheme.of(context).radiusSmall,
+                            rim: focused
+                                ? c.readoutLit.withValues(alpha: 0.9)
+                                : c.readoutLit.withValues(alpha: 0),
+                          ),
+                        ),
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
                         minWidth: 64,
@@ -876,8 +1042,10 @@ class StudioStepper extends StatelessWidget {
                 ExcludeSemantics(
                   child: ExcludeFocus(
                     child: StudioIconButton(
-                      icon: const Icon(LucideIcons.plus),
-                      tooltip: increaseLabel,
+                      icon: const StudioGlyph(RawGlyph.add),
+                      tooltip:
+                          increaseLabel ??
+                          StudioLocalizations.of(context).stepperIncreaseLabel,
                       style: keyStyle,
                       onPressed: canUp ? up : null,
                     ),
@@ -925,10 +1093,22 @@ class StudioFormField extends StatelessWidget {
     this.labelText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.helper,
+    this.error,
     this.isRequired = false,
     this.enabled = true,
     this.mergeSemantics,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.formField].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The control.
   final Widget child;
@@ -941,6 +1121,16 @@ class StudioFormField extends StatelessWidget {
 
   /// What is wrong, in the help's place.
   final String? errorText;
+
+  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
+  /// widget as given.
+  final Widget? label;
+
+  /// The note under it as a widget, in [helperText]'s place (the widget wins).
+  final Widget? helper;
+
+  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
+  final Widget? error;
 
   /// Whether it must be filled in (a screen reader says so).
   final bool isRequired;
@@ -957,10 +1147,18 @@ class StudioFormField extends StatelessWidget {
   final bool? mergeSemantics;
 
   @override
-  Widget build(BuildContext context) => RawInputDecorator(
-    labelText: labelText,
-    helperText: helperText,
-    errorText: errorText,
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.formField,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) => RawInputDecorator(
+    labelText: labelText ?? studioPlainText(label),
+    helperText: helperText ?? studioPlainText(helper),
+    errorText: errorText ?? studioPlainText(error),
+    isError: error != null,
     required: isRequired,
     enabled: enabled,
     mergeSemantics: mergeSemantics,
@@ -971,12 +1169,10 @@ class StudioFormField extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (parts.labelText != null)
-            ExcludeSemantics(
-              child: StudioFieldLabel(parts.labelText!, enabled: enabled),
-            ),
+          if (studioWordsOr(label, parts.labelText) case final shown?)
+            ExcludeSemantics(child: StudioFieldLabel(shown, enabled: enabled)),
           parts.control,
-          if (parts.error != null)
+          if ((error ?? parts.error) case final wrong?)
             Padding(
               padding: const EdgeInsets.only(top: StudioSpacing.small),
               child: Row(
@@ -989,18 +1185,18 @@ class StudioFormField extends StatelessWidget {
                       style: theme.textTheme.caption.copyWith(
                         color: c.dangerLegend,
                       ),
-                      child: parts.error!,
+                      child: wrong,
                     ),
                   ),
                 ],
               ),
             )
-          else if (parts.helper != null)
+          else if ((helper ?? parts.helper) case final note?)
             Padding(
               padding: const EdgeInsets.only(top: StudioSpacing.small),
               child: DefaultTextStyle(
                 style: theme.textTheme.caption.copyWith(color: c.legendMuted),
-                child: parts.helper!,
+                child: note,
               ),
             ),
         ],
@@ -1166,7 +1362,7 @@ Widget _failed(BuildContext context, RawSearchError error) {
             behavior: HitTestBehavior.opaque,
             onTap: error.retry,
             child: StudioMenuRow(
-              label: words.retryButtonLabel,
+              label: Text(words.retryButtonLabel),
               highlighted: error.focused,
             ),
           ),
@@ -1198,13 +1394,18 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
     this.search,
     this.debounceDuration,
     required this.labelOf,
+    this.optionBuilder,
     this.value,
     this.onSelected,
     this.labelText,
     this.hintText,
     this.helperText,
     this.errorText,
-    this.emptyText = 'Nothing matches',
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
+    this.emptyText,
     this.requireSelection = true,
     this.enabled = true,
     this.isOptionEnabled,
@@ -1224,6 +1425,10 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
   /// Each option's words.
   final String Function(T option) labelOf;
 
+  /// An option's words in the list, in place of [labelOf]'s (which stays its name for typing and a screen reader): a
+  /// [Text] in the row's lettering, or any widget.
+  final Widget Function(BuildContext context, T option)? optionBuilder;
+
   /// The option chosen.
   final T? value;
 
@@ -1242,8 +1447,22 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
   /// What is wrong, under it.
   final String? errorText;
 
-  /// What the list says when nothing matches.
-  final String emptyText;
+  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
+  /// widget as given.
+  final Widget? label;
+
+  /// The hint as a widget, in [hintText]'s place (the widget wins).
+  final Widget? hint;
+
+  /// The note under it as a widget, in [helperText]'s place (the widget wins).
+  final Widget? helper;
+
+  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
+  final Widget? error;
+
+  /// What the list says when nothing matches; when null, the localized
+  /// [StudioLocalizations.comboboxEmptyLabel] ("Nothing matches").
+  final String? emptyText;
 
   /// Whether only an option may stand in it.
   final bool requireSelection;
@@ -1254,7 +1473,11 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
   /// Whether `option` may be taken.
   final bool Function(T option)? isOptionEnabled;
 
-  /// The window's style, over [StudioThemeData.textFieldStyle].
+  /// The window's style, over [StudioComponentThemes.textField].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final StudioStyle? style;
 
   @override
@@ -1264,6 +1487,9 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,
+      label: label,
+      helper: helper,
+      error: error,
       enabled: enabled,
       child: RawCombobox<T>(
         options: options,
@@ -1278,7 +1504,7 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
         isOptionEnabled: isOptionEnabled,
         // One lit slot: the pointer's row is the keys' row.
         highlightFollowsPointer: true,
-        semanticLabel: labelText,
+        semanticLabel: labelText ?? studioPlainText(label),
         // The entry says whether its list is expanded, as a select's
         // window does.
         fieldBuilder: (context, field) => Semantics(
@@ -1287,8 +1513,9 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
             controller: field.controller,
             focusNode: field.focusNode,
             hintText: hintText,
-            errorText: errorText == null ? null : '',
-            semanticLabel: labelText,
+            hint: hint,
+            errorText: errorText == null && error == null ? null : '',
+            semanticLabel: labelText ?? studioPlainText(label),
             enabled: enabled,
             style: style,
             textCapitalization: TextCapitalization.none,
@@ -1307,7 +1534,7 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
           ),
         ),
         optionBuilder: (context, option, states) => StudioMenuRow(
-          label: labelOf(option),
+          label: optionBuilder?.call(context, option) ?? Text(labelOf(option)),
           states: states,
           // Opened on its value by a pointer, the list marks the value as
           // chosen only (its lamp, heavier words), as a select's list does,
@@ -1322,7 +1549,10 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
         ),
         surfaceBuilder: (context, list) =>
             _OpenedList(child: _suggestions(context, list)),
-        emptyBuilder: (context) => _nothing(context, emptyText),
+        emptyBuilder: (context) => _nothing(
+          context,
+          emptyText ?? StudioLocalizations.of(context).comboboxEmptyLabel,
+        ),
       ),
     );
   }
@@ -1360,15 +1590,20 @@ class StudioTagInput<T extends Object> extends StatefulWidget {
     this.search,
     this.debounceDuration,
     required this.labelOf,
+    this.optionBuilder,
     this.onCreate,
     this.labelText,
     this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
     this.maxTags,
     this.enabled = true,
     this.isOptionEnabled,
-    this.removeLabel = 'Remove',
+    this.removeLabel,
     this.style,
   });
 
@@ -1391,6 +1626,10 @@ class StudioTagInput<T extends Object> extends StatefulWidget {
   /// Each value's words.
   final String Function(T value) labelOf;
 
+  /// An option's words in the list, in place of [labelOf]'s (which stays its name for typing and a screen reader): a
+  /// [Text] in the row's lettering, or any widget.
+  final Widget Function(BuildContext context, T option)? optionBuilder;
+
   /// Makes a value of typed words; null takes only [options].
   final T? Function(String words)? onCreate;
 
@@ -1406,6 +1645,19 @@ class StudioTagInput<T extends Object> extends StatefulWidget {
   /// What is wrong, under it.
   final String? errorText;
 
+  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
+  /// widget as given.
+  final Widget? label;
+
+  /// The hint as a widget, in [hintText]'s place (the widget wins).
+  final Widget? hint;
+
+  /// The note under it as a widget, in [helperText]'s place (the widget wins).
+  final Widget? helper;
+
+  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
+  final Widget? error;
+
   /// The most values it takes.
   final int? maxTags;
 
@@ -1415,10 +1667,17 @@ class StudioTagInput<T extends Object> extends StatefulWidget {
   /// Whether `option` may be taken.
   final bool Function(T option)? isOptionEnabled;
 
-  /// A plate's cross's name ("Remove Interviews").
-  final String removeLabel;
+  /// A plate's cross's name, before the plate's words ("Remove
+  /// Interviews"); when null, the localized
+  /// [RawWidgetsLocalizations.tagInputDeleteLabel] ("Remove").
+  final String? removeLabel;
 
-  /// The window's style, over [StudioThemeData.textFieldStyle].
+  /// The window's style, over [StudioComponentThemes.textField].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -1458,14 +1717,20 @@ class _StudioTagInputState<T extends Object> extends State<StudioTagInput<T>> {
     final theme = StudioTheme.of(context);
     final states = <WidgetState>{
       if (!widget.enabled) WidgetState.disabled,
-      if (widget.errorText != null) WidgetState.error,
+      if (widget.errorText != null || widget.error != null) WidgetState.error,
       if (_focus.hasFocus) WidgetState.focused,
     };
-    final layered = RawStyleOf([widget.style, theme.textFieldStyle], states);
+    final layered = RawStyleOf([
+      widget.style,
+      theme.components.textField,
+    ], states);
     return StudioFieldFrame(
       labelText: widget.labelText,
       helperText: widget.helperText,
       errorText: widget.errorText,
+      label: widget.label,
+      helper: widget.helper,
+      error: widget.error,
       enabled: widget.enabled,
       child: RawTagInput<T>(
         values: widget.values,
@@ -1481,8 +1746,10 @@ class _StudioTagInputState<T extends Object> extends State<StudioTagInput<T>> {
         isOptionEnabled: widget.isOptionEnabled,
         highlightFollowsPointer: true,
         focusNode: _focus,
-        semanticLabel: widget.labelText,
-        deleteLabel: widget.removeLabel,
+        semanticLabel: widget.labelText ?? studioPlainText(widget.label),
+        deleteLabel:
+            widget.removeLabel ??
+            RawWidgetsLocalizations.of(context).tagInputDeleteLabel,
         layoutBuilder: (context, tags, field) => MouseRegion(
           cursor: widget.enabled
               ? SystemMouseCursors.text
@@ -1494,16 +1761,22 @@ class _StudioTagInputState<T extends Object> extends State<StudioTagInput<T>> {
             excludeFromSemantics: true,
             onTap: widget.enabled ? _focus.requestFocus : null,
             child: AnimatedStudioSurface(
-              stiffness: StudioMotion.lampStiffness,
+              style: layered,
+              states: states,
+              motion: StudioTheme.of(context).motion.lamp,
               face: layered.on(
                 _window(theme, states).copyWith(
                   radius: theme.radiusSmall + StudioMetrics.recessInset,
                 ),
               ),
               child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: theme.controlHeight),
+                constraints: layered.within(
+                  BoxConstraints(minHeight: theme.controlHeight),
+                ),
                 child: Padding(
-                  padding: const EdgeInsets.all(StudioMetrics.recessInset),
+                  padding:
+                      layered.padding(Directionality.of(context)) ??
+                      const EdgeInsets.all(StudioMetrics.recessInset),
                   child: RawChipGroup(
                     spacing: StudioSpacing.tight,
                     runSpacing: StudioSpacing.tight,
@@ -1536,8 +1809,10 @@ class _StudioTagInputState<T extends Object> extends State<StudioTagInput<T>> {
               controller: field.controller,
               focusNode: field.focusNode,
               enabled: widget.enabled,
-              hint: widget.values.isEmpty ? widget.hintText : null,
-              semanticLabel: widget.labelText,
+              hint: widget.values.isEmpty
+                  ? studioWordsOr(widget.hint, widget.hintText)
+                  : null,
+              semanticLabel: widget.labelText ?? studioPlainText(widget.label),
               textStyle: layered.textStyle,
               // Enter takes a tag and leaves the keyboard here for the next.
               onEditingComplete: field.submit,
@@ -1548,11 +1823,17 @@ class _StudioTagInputState<T extends Object> extends State<StudioTagInput<T>> {
           label: widget.labelOf(value),
           focused: tag.focused,
           enabled: widget.enabled,
-          removeLabel: '${widget.removeLabel} ${widget.labelOf(value)}',
+          removeLabel:
+              '${widget.removeLabel ?? RawWidgetsLocalizations.of(context).tagInputDeleteLabel} '
+              '${widget.labelOf(value)}',
           onDeleted: tag.onDeleted,
         ),
-        optionBuilder: (context, option, states) =>
-            StudioMenuRow(label: widget.labelOf(option), states: states),
+        optionBuilder: (context, option, states) => StudioMenuRow(
+          label:
+              widget.optionBuilder?.call(context, option) ??
+              Text(widget.labelOf(option)),
+          states: states,
+        ),
         surfaceBuilder: _suggestions,
       ),
     );
@@ -1607,7 +1888,7 @@ class _Plate extends StatelessWidget {
         alignment: AlignmentDirectional.centerStart,
         children: [
           AnimatedStudioSurface(
-            stiffness: StudioMotion.lampStiffness,
+            motion: StudioTheme.of(context).motion.lamp,
             face: c.keyFace.copyWith(
               radius: StudioTheme.of(context).radiusSmall,
               focus: focused ? c.focusRing : c.focusRing.withValues(alpha: 0),
@@ -1643,8 +1924,8 @@ class _Plate extends StatelessWidget {
                 child: SizedBox(
                   width: _cross,
                   height: faceHeight,
-                  child: Icon(
-                    LucideIcons.x,
+                  child: StudioGlyph(
+                    RawGlyph.close,
                     size: StudioIconSizes.small,
                     color: states.contains(WidgetState.pressed)
                         ? c.dangerLegend

@@ -1,4 +1,4 @@
-/// Pull to refresh, headless: an overscroll past the top of [child] arms a
+/// Pull to refresh, headless: an overscroll past the top of its child arms a
 /// refresh; letting go past [RawRefreshIndicator.triggerDistance] runs it.
 /// The look paints the indicator from its state. A screen reader gets a
 /// "Refresh" action on the list and hears when it starts and ends; the

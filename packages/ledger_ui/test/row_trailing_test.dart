@@ -3,10 +3,16 @@
 // (a screen reader reaches the menu), and it takes half the row at most. A
 // row follows the density: 52 at standard, 4 off each step.
 import 'package:flutter/semantics.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+/// Ledger's three densities, loosest first.
+const List<LedgerDensity> _densities = [
+  LedgerDensity.standard,
+  LedgerDensity.comfortable,
+  LedgerDensity.compact,
+];
 
 Future<void> _pump(WidgetTester t, Widget row, {LedgerDensity? density}) async {
   t.view.physicalSize = const Size(390, 600);
@@ -18,6 +24,7 @@ Future<void> _pump(WidgetTester t, Widget row, {LedgerDensity? density}) async {
       color: const Color(0xFF000000),
       localizationsDelegates: const [RawWidgetsLocalizations.delegate],
       builder: (context, _) => LedgerHost(
+        currency: 'USD',
         brightness: Brightness.light,
         theme: day,
         child: Align(
@@ -41,11 +48,11 @@ void main() {
     await _pump(
       t,
       LedgerRow(
-        title: 'Rent',
-        subtitle: 'Monthly',
+        title: const Text('Rent'),
+        subtitle: const Text('Monthly'),
         onTap: () => opened++,
         trailing: LedgerIconButton(
-          LucideIcons.ellipsis,
+          const Icon(LucideIcons.ellipsis),
           semanticLabel: 'More for Rent',
           onPressed: () => menus++,
         ),
@@ -66,7 +73,7 @@ void main() {
     await _pump(
       t,
       const LedgerRow(
-        title: 'Rent',
+        title: Text('Rent'),
         trailing: SizedBox(key: Key('wide'), width: 2000, height: 20),
       ),
     );
@@ -77,8 +84,8 @@ void main() {
   testWidgets('a row follows the density', (t) async {
     double height(LedgerDensity d) => t.getSize(find.byType(LedgerRow)).height;
     final heights = <double>[];
-    for (final d in LedgerDensity.values) {
-      await _pump(t, const LedgerRow(title: 'Rent'), density: d);
+    for (final d in _densities) {
+      await _pump(t, const LedgerRow(title: Text('Rent')), density: d);
       heights.add(height(d));
     }
     expect(heights[0] - heights[1], 4);

@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 import '../kit.dart';
@@ -133,15 +132,15 @@ Widget kitPickersDemo(Brightness brightness) => kitScreen(
             children: [
               for (final t in const ['Interviews', 'Science', 'Music'])
                 StudioChip(
-                  label: t,
+                  label: Text(t),
                   selected: v.contains(t),
                   onSelected: (on) => set(on ? {...v, t} : ({...v}..remove(t))),
                 ),
               StudioChip(
-                label: 'Long reads',
+                label: Text('Long reads'),
                 onDeleted: () => kitFeedback(context, 'Removed'),
               ),
-              const StudioChip(label: 'Locked', enabled: false),
+              const StudioChip(label: Text('Locked'), enabled: false),
             ],
           ),
         ),

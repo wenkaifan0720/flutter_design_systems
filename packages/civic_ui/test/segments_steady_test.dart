@@ -2,9 +2,10 @@
 // is chosen: a chosen face's tick has its room in every face, so the band
 // stands in a row or stacks by its answers and the width alone (it flipped
 // between the two as a long answer was chosen, the tick widening it).
-import 'package:civic_ui/civic_parts.dart' show RenderCivicFitRow, CivicFitRow;
+
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:civic_ui/src/civic/parts/fit_row.dart'
+    show RenderCivicFitRow, CivicFitRow;
 import 'package:flutter_test/flutter_test.dart';
 
 const _segments = [

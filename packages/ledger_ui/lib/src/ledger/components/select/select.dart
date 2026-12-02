@@ -5,14 +5,17 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/cap_center.dart';
-import '../../internal/corners.dart';
-import '../../internal/end_glyph.dart';
-import '../../internal/field_frame.dart';
-import '../../internal/option_paper.dart';
+import '../../parts/cap_center.dart';
+import '../../parts/end_glyph.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/option_paper.dart';
+import '../../localizations.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
 import '../text-field/text_field.dart';
+
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// One choice of a [LedgerSelect]: its [value] and the words it shows.
 @immutable
@@ -32,7 +35,7 @@ class LedgerSelectItem<T> {
   final String label;
 
   /// A Lucide glyph before its words in the list.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether it can be chosen.
   final bool enabled;
@@ -71,6 +74,7 @@ class LedgerSelect<T> extends StatefulWidget {
     this.isRequired = false,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
@@ -105,6 +109,13 @@ class LedgerSelect<T> extends StatefulWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
+  /// Its look, over `components.select`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -125,6 +136,9 @@ class LedgerSelect<T> extends StatefulWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -154,7 +168,14 @@ class _LedgerSelectState<T> extends State<LedgerSelect<T>> {
     final words = LedgerTextField.wordsOf(t);
     final enabled = widget.onChanged != null;
     final chosen = _chosen;
-    final hint = widget.hintText ?? 'Choose one';
+    final hint = widget.hintText ?? LedgerLocalizations.of(context).chooseOne;
+    final so = LedgerStyleOf(
+      [widget.style, t.components.select],
+      {
+        if (!enabled) WidgetState.disabled,
+        if (widget.errorText != null) WidgetState.error,
+      },
+    );
     return RawInputDecorator(
       labelText: widget.labelText,
       helperText: widget.helperText,
@@ -166,6 +187,7 @@ class _LedgerSelectState<T> extends State<LedgerSelect<T>> {
         parts: parts,
         focusNode: _focus,
         line: parts.control,
+        style: ledgerLayered(widget.style, t.components.select),
       ),
       child: RawPopover(
         arrowKeyNavigation: true,
@@ -189,8 +211,10 @@ class _LedgerSelectState<T> extends State<LedgerSelect<T>> {
             value: chosen?.label,
             expanded: anchor.isOpen,
             isError: widget.errorText != null,
-            child: SizedBox(
-              height: LedgerTextField.heightOf(t),
+            child: ConstrainedBox(
+              constraints: so.sized(
+                BoxConstraints.tightFor(height: LedgerTextField.heightOf(t)),
+              ),
               child: Row(
                 spacing: LedgerSpacing.s8,
                 children: [
@@ -203,11 +227,14 @@ class _LedgerSelectState<T> extends State<LedgerSelect<T>> {
                         softWrap: false,
                         overflow: TextOverflow.ellipsis,
                         style: chosen == null
-                            ? words
-                                  .copyWith(fontWeight: FontWeight.w400)
-                                  .colored(t.textTertiary)
-                            : words.colored(
-                                enabled ? t.textPrimary : t.textTertiary,
+                            ? so.words(
+                                words.copyWith(fontWeight: FontWeight.w400),
+                                t.textTertiary,
+                              )
+                            : so.words(
+                                words,
+                                so.foreground ??
+                                    (enabled ? t.textPrimary : t.textTertiary),
                               ),
                       ),
                     ),
@@ -217,8 +244,11 @@ class _LedgerSelectState<T> extends State<LedgerSelect<T>> {
                     duration: const Duration(milliseconds: 160),
                     child: LedgerEndGlyph(
                       LucideIcons.chevronDown,
-                      size: _chevron,
-                      color: enabled ? t.textSecondary : t.textTertiary,
+                      role: RawGlyph.dropdown,
+                      size: so.iconSize ?? _chevron,
+                      color:
+                          so.foreground ??
+                          (enabled ? t.textSecondary : t.textTertiary),
                     ),
                   ),
                 ],
@@ -350,24 +380,23 @@ class _SelectListState<T> extends State<_SelectList<T>> {
     // The overlay holds the list to the field's width, wider only as far as
     // its widest option (its rows' intrinsic width) needs.
     final glyphs = items.any((i) => i.icon != null);
+    final mo = LedgerStyleOf([t.components.menu], const {});
+    final paper = ledgerMenuPaper(t, mo);
     return Focus(
       canRequestFocus: false,
       skipTraversal: true,
       includeSemantics: false,
       onKeyEvent: _typed,
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxHeight),
+        constraints: mo.sized(BoxConstraints(maxHeight: maxHeight)),
         child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: t.surface,
-            borderRadius: ledgerStep(t, RawCorner.medium),
-            border: Border.all(color: t.border),
-            boxShadow: t.menuShadow,
-          ),
+          decoration: paper,
           child: ClipRRect(
-            borderRadius: ledgerStep(t, RawCorner.medium),
+            borderRadius: paper.borderRadius ?? BorderRadius.zero,
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(vertical: LedgerSpacing.s4),
+              padding:
+                  mo.padding(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(vertical: LedgerSpacing.s4),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -397,14 +426,19 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                       rulesFocus: false,
                       child: Builder(
                         builder: (context) => Container(
-                          height: t.density.height(_row),
+                          height: t.density.height(_row, least: 24),
                           color: item.value == value ? t.menuSelected : null,
                           padding: const EdgeInsets.symmetric(horizontal: _pad),
                           child: Row(
                             spacing: _gap,
                             children: [
                               if (item.icon case final g?)
-                                Icon(g, size: _glyph, color: t.textSecondary)
+                                ledgerIcon(
+                                  context,
+                                  g,
+                                  size: _glyph,
+                                  color: t.textSecondary,
+                                )
                               else if (glyphs)
                                 // The glyphs' column, kept on every row so
                                 // every option's words start on one x.
@@ -413,22 +447,25 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                                 child: ledgerCapCenter(
                                   words,
                                   LedgerOptionWords(
-                                    item.label,
+                                    Text(item.label),
                                     states: {
                                       ...LedgerPressStates.of(context),
                                       if (item.value == value)
                                         WidgetState.selected,
                                     },
-                                    style: words.colored(
-                                      item.enabled
-                                          ? t.textPrimary
-                                          : t.textTertiary,
+                                    style: mo.words(
+                                      words,
+                                      mo.foreground ??
+                                          (item.enabled
+                                              ? t.textPrimary
+                                              : t.textTertiary),
                                     ),
                                   ),
                                 ),
                               ),
                               if (item.value == value)
-                                Icon(
+                                LedgerRoleGlyph(
+                                  RawGlyph.check,
                                   LucideIcons.check,
                                   size: _glyph,
                                   color: t.accent,

@@ -1,7 +1,6 @@
 // The gallery walked as a reader walks it: the phone's drawer and the desk's rail, the Overview's tour, a preset and
 // the appearance across every page, the Customize panel, and every widget the package exports live on some page. The
 // parts' own examples are gallery_live_test's.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/neumorphism_host.dart';
@@ -110,7 +109,7 @@ void main() {
     await tapLive(tester, find.text('Pickers'));
     expect(find.text('Autocomplete'), findsOneWidget);
   });
-  testWidgets('example preset and appearance change every page', (
+  testWidgets('example colours and appearance change every page', (
     tester,
   ) async {
     await pumpLive(tester, 'navigation');
@@ -119,11 +118,11 @@ void main() {
       (widget) =>
           widget is NeumorphicSelect<String> && widget.labelText == label,
     );
-    await tapLive(tester, select('Preset'));
-    await tapLive(tester, find.text('Siena'));
+    await tapLive(tester, select('Your own colours'));
+    await tapLive(tester, find.text('Sage and berry'));
     expect(
-      tester.widget<NeumorphicSelect<String>>(select('Preset')).value,
-      'siena',
+      tester.widget<NeumorphicSelect<String>>(select('Your own colours')).value,
+      'Sage and berry',
     );
     await tapLive(tester, find.byKey(const Key('gallery-brightness')));
     expect(
@@ -151,7 +150,9 @@ void main() {
       tester
           .getTopLeft(
             find.byWidgetPredicate(
-              (w) => w is NeumorphicSelect<String> && w.labelText == 'Preset',
+              (w) =>
+                  w is NeumorphicSelect<String> &&
+                  w.labelText == 'Your own colours',
             ),
           )
           .dx,

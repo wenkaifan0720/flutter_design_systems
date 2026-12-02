@@ -168,7 +168,6 @@ void main() {
       t,
       Builder(
         builder: (anchor) => Fluent2Button(
-          'Sort',
           focusNode: button,
           onPressed: () async {
             picked = await Fluent2Menu.show<String>(
@@ -186,6 +185,7 @@ void main() {
               ],
             );
           },
+          child: const Text('Sort'),
         ),
       ),
     );

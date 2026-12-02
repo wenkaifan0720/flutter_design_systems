@@ -59,7 +59,7 @@ void main() {
             _app(
               ExpressiveScaffold(
                 key: ValueKey<String?>(title),
-                title: title,
+                title: title == null ? null : Text(title),
                 body: _rows(),
               ),
             ),
@@ -99,7 +99,7 @@ void main() {
         await tester.pumpWidget(
           _app(
             ExpressiveScaffold(
-              title: 'Entry',
+              title: const Text('Entry'),
               body: ExpressiveTextField(
                 controller: controller,
                 labelText: 'Note',
@@ -141,8 +141,10 @@ void main() {
             .state<NavigatorState>(find.byType(Navigator))
             .push(
               PageRouteBuilder<void>(
-                pageBuilder: (context, _, _) =>
-                    const ExpressiveScaffold(title: 'Entry', body: SizedBox()),
+                pageBuilder: (context, _, _) => const ExpressiveScaffold(
+                  title: Text('Entry'),
+                  body: SizedBox(),
+                ),
               ),
             );
         await tester.pumpAndSettle();

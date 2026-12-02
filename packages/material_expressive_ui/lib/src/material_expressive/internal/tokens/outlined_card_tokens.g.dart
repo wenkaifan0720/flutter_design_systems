@@ -61,14 +61,14 @@ abstract final class OutlinedCardTokens {
   static const ExpressiveColorRole iconColor = ExpressiveColorRole.primary;
 
   /// md.comp.outlined-card.icon.size
-  static const Dp iconSize = Dp(24.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(24.0);
 
   /// md.comp.outlined-card.outline.color
   static const ExpressiveColorRole outlineColor =
       ExpressiveColorRole.outlineVariant;
 
   /// md.comp.outlined-card.outline.width
-  static const Dp outlineWidth = Dp(1.0);
+  static const ExpressiveDp outlineWidth = ExpressiveDp(1.0);
 
   /// md.comp.outlined-card.pressed.container.elevation
   static const ExpressiveElevationLevel pressedContainerElevation =

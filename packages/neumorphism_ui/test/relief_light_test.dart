@@ -6,7 +6,6 @@
 //
 // The words are drawn in the test's own face, a box to a letter (the look's faces are not loaded), so a part's words
 // mirror as exactly as its relief.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -156,19 +155,20 @@ Future<void> _focus(WidgetTester tester) async {
 }
 
 Future<void> _toast(WidgetTester tester) async {
-  showNeumorphicToast(tester.element(find.byKey(_spot)), message: 'Saved');
+  showNeumorphicSnackBar(tester.element(find.byKey(_spot)), message: 'Saved');
   await _settle(tester);
 }
 
 void main() {
-  Widget button() => NeumorphicButton('Save', onPressed: () {});
+  Widget button() =>
+      NeumorphicButton(onPressed: () {}, child: const Text('Save'));
   Widget field() => const SizedBox(
     width: 280,
     child: NeumorphicTextField(labelText: 'Name', initialValue: 'Ada'),
   );
   Widget card() => const SizedBox(
     width: 320,
-    child: NeumorphicCard(title: 'Living room', children: [Text('Warm')]),
+    child: NeumorphicCard(title: Text('Living room'), children: [Text('Warm')]),
   );
   Widget slider() => SizedBox(
     width: 280,
@@ -186,11 +186,12 @@ void main() {
     'a button pressed down': (part: button, act: _press),
     'a focused button': (part: button, act: _focus),
     'a button out of use': (
-      part: () => const NeumorphicButton('Save'),
+      part: () => const NeumorphicButton(child: Text('Save')),
       act: null,
     ),
     'a filled button': (
-      part: () => NeumorphicButton.filled('Save', onPressed: () {}),
+      part: () =>
+          NeumorphicButton.filled(onPressed: () {}, child: const Text('Save')),
       act: null,
     ),
     'a field': (part: field, act: null),
@@ -231,9 +232,14 @@ void main() {
     'a focused slider': (part: slider, act: _focus),
     'a split button': (
       part: () => NeumorphicSplitButton(
-        'Save',
+        label: const Text('Save'),
         onPressed: () {},
-        actions: [NeumorphicSplitAction('Save as copy', onPressed: () {})],
+        actions: [
+          NeumorphicSplitAction(
+            label: const Text('Save as copy'),
+            onPressed: () {},
+          ),
+        ],
       ),
       act: null,
     ),
@@ -241,8 +247,8 @@ void main() {
       part: () => NeumorphicSegmentedButton<String>(
         semanticLabel: 'Plan',
         segments: const [
-          NeumorphicButtonSegment('m', 'Month'),
-          NeumorphicButtonSegment('y', 'Year'),
+          NeumorphicButtonSegment('m', label: Text('Month')),
+          NeumorphicButtonSegment('y', label: Text('Year')),
         ],
         value: 'y',
         onChanged: (_) {},
@@ -278,11 +284,14 @@ void main() {
     ),
     'a dialog': (
       part: () => NeumorphicDialog(
-        title: 'Remove device',
-        message: 'The lamp leaves this home.',
+        title: const Text('Remove device'),
+        message: const Text('The lamp leaves this home.'),
         actions: [
-          NeumorphicButton('Cancel', onPressed: () {}),
-          NeumorphicButton.filled('Remove', onPressed: () {}),
+          NeumorphicButton(onPressed: () {}, child: const Text('Cancel')),
+          NeumorphicButton.filled(
+            onPressed: () {},
+            child: const Text('Remove'),
+          ),
         ],
       ),
       act: null,
@@ -292,7 +301,7 @@ void main() {
         width: 320,
         height: 360,
         child: NeumorphicSheet(
-          title: 'Filters',
+          title: const Text('Filters'),
           onClose: () {},
           child: const Text('Rooms'),
         ),

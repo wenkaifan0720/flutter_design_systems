@@ -6,13 +6,13 @@ dynamic any;
 void constructors() {
   RetroDesktopTextField(initialValue: any);
   RetroDesktopTextArea(initialValue: any);
-  RetroDesktopInput(initialValue: any);
+  RetroDesktopTextField(initialValue: any);
 }
 
 void getters(
   RetroDesktopTextField field,
   RetroDesktopTextArea area,
-  RetroDesktopInput input,
+  RetroDesktopTextField input,
 ) {
   any = field.initialValue;
   any = area.initialValue;

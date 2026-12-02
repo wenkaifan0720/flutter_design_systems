@@ -15,7 +15,6 @@
 // semantics on from the start, as a screen reader would.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter/scheduler.dart' show timeDilation;
-import 'package:flutter/widgets.dart';
 
 import 'gallery_pages.dart';
 import 'kit_gallery/permits/permits.dart';

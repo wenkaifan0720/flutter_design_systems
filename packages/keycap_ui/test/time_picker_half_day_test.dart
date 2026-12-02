@@ -1,8 +1,8 @@
 // On the 12-hour face the half day's two keys stand the same width, AM as
 // wide as PM, in either direction.
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keycap_ui/keycap_parts.dart' show KeycapRowKey;
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

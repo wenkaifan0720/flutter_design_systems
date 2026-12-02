@@ -3,7 +3,6 @@
 /// every part's page.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -75,7 +74,7 @@ class FolioOverview extends StatelessWidget {
                   ),
                   LacquerButton(
                     onPressed: () => frame.go(FolioPlace.settings),
-                    child: Text(w.sixLacquers),
+                    child: Text(w.lacquersTitle),
                   ),
                 ],
               ),
@@ -83,7 +82,7 @@ class FolioOverview extends StatelessWidget {
           ),
         ),
         folioGroupGap,
-        LacquerSectionHeader(w.threeMoves),
+        LacquerSectionHeader(Text(w.threeMoves)),
         if (width >= 768)
           IntrinsicHeight(
             child: Row(
@@ -102,19 +101,19 @@ class FolioOverview extends StatelessWidget {
             m,
           ],
         folioGroupGap,
-        LacquerSectionHeader(w.cornersOpened),
+        LacquerSectionHeader(Text(w.cornersOpened)),
         const _Corners(),
         folioGroupGap,
-        LacquerSectionHeader(w.inPlainFace),
+        LacquerSectionHeader(Text(w.inPlainFace)),
         const _PlainTile(),
         if (parts.isNotEmpty) ...[
           folioGroupGap,
-          LacquerSectionHeader(w.everyPart),
+          LacquerSectionHeader(Text(w.everyPart)),
           LacquerListGroup(
             children: [
               for (final p in parts)
                 LacquerListTile(
-                  title: p.title,
+                  title: Text(p.title),
                   trailing: Icon(
                     Directionality.of(context) == TextDirection.rtl
                         ? LucideIcons.chevronLeft

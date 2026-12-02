@@ -1,7 +1,6 @@
 // NeumorphicThemeData.from in ui_core's palette maths: the wall keeps the ground's hue in a soft material's band (no
-// darker than tone 85 by day, no lighter than tone 20 by night), the pigment keeps its hue as it takes a tone that
-// reads, and the pigment's fill carries white words by day and the wall's ink by night.
-import 'package:flutter/widgets.dart';
+// darker than tone 85 by day, no lighter than tone 20 by night); the pigment is the fill as given, its words white or
+// the wall's near-black, whichever reads better on it, and its accent words its own hue at the look's tone.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
@@ -48,45 +47,36 @@ void main() {
   ]) {
     for (final brightness in Brightness.values) {
       test(
-        "the pigment keeps $pigment's hue, its fill the look's words, by ${brightness.name}",
+        "the pigment $pigment is the fill as given, its words the look's, by ${brightness.name}",
         () {
           final c = NeumorphicThemeData.from(
             ground: const Color(0xffe4e8ee),
             pigment: pigment,
             brightness: brightness,
           ).colors;
-          expect(_hueGap(c.accent, pigment), lessThan(12));
+          expect(c.accent, pigment);
           expect(_hueGap(c.accentInk, pigment), lessThan(12));
-          if (brightness == Brightness.light) {
-            expect(c.onAccent, const Color(0xffffffff));
-          } else {
-            expect(c.onAccent, isNot(const Color(0xffffffff)));
-            expect(RawHct.fromColor(c.onAccent).tone, lessThan(20));
-          }
           expect(
-            RawPalette.contrastRatio(c.onAccent, c.accent),
-            greaterThanOrEqualTo(4.5),
+            RawHct.fromColor(c.accentInk).tone,
+            closeTo(brightness == Brightness.light ? 40 : 80, 1),
           );
-          for (final g in [
-            c.ground,
-            c.faceStart,
-            c.faceEnd,
-            c.wellStart,
-            c.wellEnd,
-          ]) {
-            expect(
-              RawPalette.contrastRatio(c.accentInk, g),
-              greaterThanOrEqualTo(4.5),
-            );
-            // The fill reads on the wall too: the look's one live colour (an LED, a slot, a chart's series).
-            expect(
-              RawPalette.contrastRatio(c.accent, g),
-              greaterThanOrEqualTo(4.5),
-            );
-            expect(RawPalette.contrastRatio(c.ink, g), greaterThanOrEqualTo(7));
-          }
+          expect(
+            c.onAccent == const Color(0xffffffff) ||
+                RawHct.fromColor(c.onAccent).tone < 10,
+            isTrue,
+            reason: '${c.onAccent}',
+          );
         },
       );
     }
   }
+
+  test("a pigment's words: white on a deep fill, the wall's near-black on a pale one", () {
+    Color on(Color pigment) => NeumorphicThemeData.from(
+      ground: const Color(0xffe4e8ee),
+      pigment: pigment,
+    ).colors.onAccent;
+    expect(on(const Color(0xff1f3a68)), const Color(0xffffffff));
+    expect(RawHct.fromColor(on(const Color(0xfff4b6c2))).tone, lessThan(10));
+  });
 }

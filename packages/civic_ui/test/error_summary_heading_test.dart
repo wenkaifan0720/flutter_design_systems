@@ -21,7 +21,7 @@ class _AddState extends State<_Add> {
 
   @override
   Widget build(BuildContext context) => CivicScreen(
-    topBar: const CivicTopBar(title: 'Add'),
+    topBar: const CivicTopBar(title: Text('Add')),
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: CivicSpacing.s24,
@@ -32,7 +32,7 @@ class _AddState extends State<_Add> {
         ),
         if (sends > 0)
           CivicErrorSummary(
-            title: 'There is a problem',
+            title: const Text('There is a problem'),
             submission: sends,
             errors: [
               CivicErrorSummaryItem(

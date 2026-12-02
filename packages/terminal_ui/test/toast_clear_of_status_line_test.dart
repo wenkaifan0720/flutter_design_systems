@@ -5,7 +5,6 @@
 // toasts above it; on a phone it stands on the window list, and the two keep
 // them above both, the window list still a tab bar of its windows alone.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
@@ -45,16 +44,16 @@ void main() {
           home: TermScaffold(
             destinations: places
                 ? const [
-                    TermNavigationDestination(label: 'runs'),
-                    TermNavigationDestination(label: 'deploys'),
+                    TermNavigationDestination(label: Text('runs')),
+                    TermNavigationDestination(label: Text('deploys')),
                   ]
                 : const [],
-            statusLine: const TermStatusLine(mode: 'RUNS'),
+            statusLine: const TermStatusLine(mode: Text('RUNS')),
             body: Builder(
               builder: (context) => Center(
                 child: TermButton(
-                  label: 'deploy',
-                  onPressed: () => TermToaster.show(
+                  label: const Text('deploy'),
+                  onPressed: () => showTermToast(
                     context,
                     message: 'deployed atlas-api to staging',
                   ),

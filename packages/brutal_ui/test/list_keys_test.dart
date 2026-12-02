@@ -7,7 +7,6 @@
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _app(Widget child) => MaterialApp(
@@ -58,11 +57,11 @@ Future<void> _letter(WidgetTester tester, String letter) async {
 }
 
 const _cities = [
-  BrutalSelectItem(value: 'north', label: 'North quarter'),
-  BrutalSelectItem(value: 'harbour', label: 'Harbour'),
-  BrutalSelectItem(value: 'old', label: 'Old town'),
-  BrutalSelectItem(value: 'river', label: 'Riverside'),
-  BrutalSelectItem(value: 'rail', label: 'Rail yards'),
+  BrutalSelectItem(value: 'north', label: Text('North quarter')),
+  BrutalSelectItem(value: 'harbour', label: Text('Harbour')),
+  BrutalSelectItem(value: 'old', label: Text('Old town')),
+  BrutalSelectItem(value: 'river', label: Text('Riverside')),
+  BrutalSelectItem(value: 'rail', label: Text('Rail yards')),
 ];
 
 void main() {
@@ -216,7 +215,7 @@ void main() {
               value: 'Hall 22',
               items: [
                 for (var i = 1; i <= 24; i++)
-                  BrutalSelectItem(value: 'Hall $i', label: 'Hall $i'),
+                  BrutalSelectItem(value: 'Hall $i', label: Text('Hall $i')),
               ],
               onChanged: (_) {},
             ),
@@ -262,20 +261,29 @@ void main() {
         _app(
           BrutalMenu(
             items: [
-              BrutalMenuItem(label: 'Share', onPressed: () => ran.add('Share')),
-              BrutalMenuItem(label: 'Save', onPressed: () => ran.add('Save')),
               BrutalMenuItem(
-                label: 'Duplicate',
+                label: const Text('Share'),
+                onPressed: () => ran.add('Share'),
+              ),
+              BrutalMenuItem(
+                label: const Text('Save'),
+                onPressed: () => ran.add('Save'),
+              ),
+              BrutalMenuItem(
+                label: const Text('Duplicate'),
                 onPressed: () => ran.add('Duplicate'),
               ),
               BrutalMenuItem(
-                label: 'Delete',
+                label: const Text('Delete'),
                 onPressed: () => ran.add('Delete'),
                 isDestructiveAction: true,
               ),
             ],
-            builder: (context, toggle, open) =>
-                BrutalButton('More', onPressed: toggle, focusNode: trigger),
+            builder: (context, toggle, open) => BrutalButton(
+              onPressed: toggle,
+              focusNode: trigger,
+              child: const Text('More'),
+            ),
           ),
         ),
       );
@@ -359,14 +367,14 @@ void main() {
   String? lineOn(WidgetTester tester) => tester
       .widgetList<BrutalMenuRow>(find.byType(BrutalMenuRow))
       .where((r) => r.states.contains(WidgetState.focused))
-      .map((r) => r.label)
+      .map((r) => (r.label as Text).data)
       .firstOrNull;
 
   List<String> rows(WidgetTester tester) => [
     for (final r in tester.widgetList<BrutalMenuRow>(
       find.byType(BrutalMenuRow),
     ))
-      r.label,
+      (r.label as Text).data!,
   ];
 
   FocusNode entryOf(WidgetTester tester) =>
@@ -454,7 +462,7 @@ void main() {
       await keyIn(tester);
       final art = tester
           .widgetList<BrutalMenuRow>(find.byType(BrutalMenuRow))
-          .firstWhere((r) => r.label == 'Art');
+          .firstWhere((r) => (r.label as Text).data == 'Art');
       expect(art.states, contains(WidgetState.disabled));
       expect(lineOn(tester), 'Music');
       await _key(tester, LogicalKeyboardKey.arrowDown);
@@ -543,7 +551,7 @@ void main() {
       await keyIn(tester);
       final yard = tester
           .widgetList<BrutalMenuRow>(find.byType(BrutalMenuRow))
-          .firstWhere((r) => r.label == 'The Yard');
+          .firstWhere((r) => (r.label as Text).data == 'The Yard');
       expect(yard.states, contains(WidgetState.disabled));
       await _key(tester, LogicalKeyboardKey.arrowDown);
       expect(lineOn(tester), 'Pier');
@@ -559,10 +567,10 @@ void main() {
             BrutalMenuBar(
               menus: [
                 BrutalMenuBarMenu('Ticket', [
-                  BrutalMenuItem(label: 'Print', onPressed: () {}),
-                  BrutalMenuItem(label: 'Pause', onPressed: () {}),
-                  BrutalMenuItem(label: 'Share', onPressed: () {}),
-                  BrutalMenuItem(label: 'Save', onPressed: () {}),
+                  BrutalMenuItem(label: const Text('Print'), onPressed: () {}),
+                  BrutalMenuItem(label: const Text('Pause'), onPressed: () {}),
+                  BrutalMenuItem(label: const Text('Share'), onPressed: () {}),
+                  BrutalMenuItem(label: const Text('Save'), onPressed: () {}),
                 ]),
               ],
             ),

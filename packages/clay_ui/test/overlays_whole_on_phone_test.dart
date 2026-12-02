@@ -3,7 +3,6 @@
 // screen: on the screen, nothing in it cut, and no month shrunk to scroll
 // where the other side of its field holds it whole (DesignOverlayCheck).
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core_test/ui_core_test.dart';
@@ -51,7 +50,7 @@ void main() {
         labelText: 'Repeat every',
         items: [
           for (var i = 1; i <= 14; i++)
-            ClaySelectItem(value: i, label: '$i days'),
+            ClaySelectItem(value: i, label: Text('$i days')),
         ],
         value: 3,
         onChanged: (_) {},
@@ -79,28 +78,29 @@ void main() {
       build: () => ClayMenu(
         items: [
           for (final h in _habits.take(5))
-            ClayMenuItem(label: h, onPressed: () {}),
+            ClayMenuItem(label: Text(h), onPressed: () {}),
           ClayMenuItem(
-            label: 'Delete',
+            label: const Text('Delete'),
             onPressed: () {},
             isDestructiveAction: true,
           ),
         ],
         builder: (context, toggle, open) =>
-            ClayButton('More', onPressed: toggle),
+            ClayButton(onPressed: toggle, child: const Text('More')),
       ),
       tapFoot: false,
     ),
     'bottom sheet': (
       build: () => Builder(
         builder: (context) => ClayButton(
-          'Reminder',
           onPressed: () => showClayBottomSheet<void>(
             context: context,
             title: 'Reminder time',
             builder: (context) => const Text('A nudge at 8:00 each morning.'),
-            footerBuilder: (context) => ClayButton('Save', onPressed: () {}),
+            footerBuilder: (context) =>
+                ClayButton(onPressed: () {}, child: const Text('Save')),
           ),
+          child: const Text('Reminder'),
         ),
       ),
       tapFoot: false,
@@ -108,19 +108,19 @@ void main() {
     'action sheet': (
       build: () => Builder(
         builder: (context) => ClayButton(
-          'Actions',
           onPressed: () => showClayActionSheet<String>(
             context: context,
             title: 'Drink water',
             actions: const [
-              ClaySheetAction(label: 'Pause', value: 'pause'),
+              ClaySheetAction(label: Text('Pause'), value: 'pause'),
               ClaySheetAction(
-                label: 'Delete',
+                label: Text('Delete'),
                 value: 'delete',
                 isDestructiveAction: true,
               ),
             ],
           ),
+          child: const Text('Actions'),
         ),
       ),
       tapFoot: false,
@@ -128,16 +128,15 @@ void main() {
     'dialog': (
       build: () => Builder(
         builder: (context) => ClayButton(
-          'Delete',
           onPressed: () => showClayDialog<void>(
             context: context,
             builder: (context) => ClayDialog(
-              title: 'Delete this habit?',
+              title: const Text('Delete this habit?'),
               content: const Text('Its 42-day streak goes with it.'),
               actions: [
-                ClayDialogAction(label: 'Keep', onPressed: () {}),
+                ClayDialogAction(label: const Text('Keep'), onPressed: () {}),
                 ClayDialogAction(
-                  label: 'Delete',
+                  label: const Text('Delete'),
                   onPressed: () {},
                   isDefaultAction: true,
                   isDestructiveAction: true,
@@ -145,6 +144,7 @@ void main() {
               ],
             ),
           ),
+          child: const Text('Delete'),
         ),
       ),
       tapFoot: false,

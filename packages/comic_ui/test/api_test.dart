@@ -19,13 +19,13 @@ void main() {
       ComicNavItem(
         label: 'Home',
         short: 'Home',
-        icon: Icons.home,
+        icon: const Icon(Icons.home),
         onPressed: () => itemPresses++,
       ),
       ComicNavItem(
         label: 'Saved',
         short: 'Saved',
-        icon: Icons.bookmark,
+        icon: const Icon(Icons.bookmark),
         onPressed: () => itemPresses++,
       ),
     ];
@@ -83,13 +83,13 @@ void main() {
   ) async {
     var calls = 0;
     final action = ComicAppAction(
-      icon: Icons.add,
+      icon: const Icon(Icons.add),
       label: 'New',
       onPressed: () => calls++,
     );
     const destinations = [
-      ComicNavItem(label: 'Home', short: 'Home', icon: Icons.home),
-      ComicNavItem(label: 'Saved', short: 'Saved', icon: Icons.bookmark),
+      ComicNavItem(label: 'Home', short: 'Home', icon: Icon(Icons.home)),
+      ComicNavItem(label: 'Saved', short: 'Saved', icon: Icon(Icons.bookmark)),
     ];
     for (var count = 0; count <= destinations.length; count++) {
       await tester.pumpWidget(
@@ -124,7 +124,8 @@ void main() {
             onChanged: (_) {},
             style: ComicStyle(
               side: WidgetStateProperty.resolveWith((states) {
-                sawError |= states.contains(WidgetState.error);
+                if (!states.contains(WidgetState.error)) return null;
+                sawError = true;
                 return const BorderSide(color: Color(0xff123456), width: 3);
               }),
             ),
@@ -166,8 +167,8 @@ void main() {
       try {
         var primary = 0, removed = 0;
         Widget chip(bool enabled) => ComicChip(
-          'Issue 12',
-          icon: ComicGlyphs.search,
+          const Text('Issue 12'),
+          icon: const Icon(ComicGlyphs.search),
           selected: true,
           onPressed: enabled ? () => primary++ : null,
           onDeleted: enabled ? () => removed++ : null,

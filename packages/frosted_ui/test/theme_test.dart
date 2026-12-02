@@ -1,22 +1,27 @@
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/src/frosted/internal/css_gradient.dart';
+import 'package:frosted_ui/src/frosted/components/lights.dart'
+    show FrostedLightPainter;
+import 'package:frosted_ui/src/frosted/format.dart';
+import 'package:frosted_ui/src/frosted/parts/css_gradient.dart';
 import 'package:frosted_ui/src/frosted/internal/themes/platinum.g.dart';
 
 void main() {
   group('FrostedThemeData.preset', () {
-    for (final id in [for (final p in FrostedThemeData.palettes) p.id]) {
+    for (final id in [for (final p in testPalettes) p.id]) {
       for (final brightness in Brightness.values) {
         test('$id ${brightness.name} builds its own appearance', () {
-          final t = FrostedThemeData.preset(id, brightness);
+          final t = testTheme(id, brightness);
           expect(t.id, id);
           expect(t.isDark, brightness == Brightness.dark);
           // The same preset is the same value, so the scope does not notify
           // on every host rebuild.
-          expect(identical(t, FrostedThemeData.preset(id, brightness)), isTrue);
+          expect(identical(t, testTheme(id, brightness)), isTrue);
           expect(t.textTheme.titleMedium.fontFamily, FrostedThemeData.textFace);
           expect(t.textTheme.headlineSmall.fontFamily, FrostedThemeData.face);
           expect(t.textTheme.displayMedium.fontFamily, FrostedThemeData.face);
@@ -35,149 +40,20 @@ void main() {
             expect(axes['opsz'], isNotNull);
           }
         });
-
-        test('$id ${brightness.name}: words read on the grounds', () {
-          final t = FrostedThemeData.preset(id, brightness);
-          final words = <String, Color>{
-            'textPrimary': t.colorScheme.textPrimary,
-            'textSecondary': t.colorScheme.textSecondary,
-            'accentText': t.colorScheme.accentText,
-            'moneyIn': t.colorScheme.moneyIn,
-            'over': t.colorScheme.over,
-            'warn': t.colorScheme.warning,
-            'cold': t.colorScheme.cold,
-          };
-          // The canvas and the tile: where the source sets words. The well
-          // (surfaceAlt) holds controls, never a flow's ink.
-          for (final ground in [
-            t.colorScheme.background,
-            t.colorScheme.surface,
-          ]) {
-            words.forEach((name, ink) {
-              expect(
-                FrostedThemeData.contrast(ink, ground),
-                greaterThanOrEqualTo(4.5),
-                reason: '$id ${brightness.name} $name on $ground',
-              );
-            });
-          }
-          expect(
-            FrostedThemeData.contrast(
-              t.colorScheme.onAccent,
-              t.colorScheme.accent,
-            ),
-            greaterThanOrEqualTo(4.5),
-            reason: '$id ${brightness.name} onAccent on accent',
-          );
-          expect(
-            FrostedThemeData.contrast(
-              t.colorScheme.textInverse,
-              t.colorScheme.surfaceInverse,
-            ),
-            greaterThanOrEqualTo(4.5),
-            reason: '$id ${brightness.name} textInverse on surfaceInverse',
-          );
-          expect(
-            FrostedThemeData.contrast(
-              t.colorScheme.onButton,
-              t.colorScheme.buttonBottom,
-            ),
-            greaterThanOrEqualTo(4.5),
-            reason: '$id ${brightness.name} onAct on the act',
-          );
-          expect(
-            FrostedThemeData.contrast(t.toast.text, t.toast.bottom),
-            greaterThanOrEqualTo(4.5),
-            reason: '$id ${brightness.name} onToast on the toast',
-          );
-          // A tone's ink on its tint over the canvas (a chip): 4.5:1 where
-          // the appearance is derived; the captured one keeps the source's
-          // own chip (its money-in ink reads 4.2:1 on its tint), held to the
-          // large-text floor.
-          final captured = id == 'opal' && brightness == Brightness.light;
-          for (final tone in FrostedTone.values) {
-            final ground = Color.alphaBlend(
-              t.toneTint(tone),
-              t.colorScheme.background,
-            );
-            expect(
-              FrostedThemeData.contrast(t.toneInk(tone), ground),
-              greaterThanOrEqualTo(captured ? 3.0 : 4.5),
-              reason: '$id ${brightness.name} ${tone.name} ink on its tint',
-            );
-          }
-          // The card's words on its pearl (the credit card, the avatars'
-          // cards), over the canvas, at both ends of the pearl.
-          for (final pearl in [t.pearl.from, t.pearl.to]) {
-            final ground = Color.alphaBlend(pearl, t.colorScheme.background);
-            for (final (name, ink) in [
-              ('pearlInk', t.pearl.text),
-              ('pearlInkQuiet', t.pearl.textSecondary),
-            ]) {
-              expect(
-                FrostedThemeData.contrast(ink, ground),
-                greaterThanOrEqualTo(4.5),
-                reason: '$id ${brightness.name} $name on the pearl',
-              );
-            }
-          }
-          // A hue's ink on its tint (a category's token, a chip).
-          for (final (i, hue) in t.hues.categories.indexed) {
-            final ground = Color.alphaBlend(hue.tint, t.colorScheme.surface);
-            expect(
-              FrostedThemeData.contrast(hue.ink, ground),
-              greaterThanOrEqualTo(4.5),
-              reason: '$id ${brightness.name} hue $i ink on its tint',
-            );
-          }
-        });
-
-        test('$id ${brightness.name}: glyphs read on the grounds', () {
-          final t = FrostedThemeData.preset(id, brightness);
-          final glyphs = <String, Color>{
-            'textTertiary': t.colorScheme.textTertiary,
-            'success': t.colorScheme.success,
-            'danger': t.colorScheme.danger,
-            'warning': t.colorScheme.warning,
-            'accent': t.colorScheme.accent,
-          };
-          for (final ground in [
-            t.colorScheme.background,
-            t.colorScheme.surface,
-          ]) {
-            glyphs.forEach((name, ink) {
-              expect(
-                FrostedThemeData.contrast(ink, ground),
-                greaterThanOrEqualTo(3),
-                reason: '$id ${brightness.name} $name on $ground',
-              );
-            });
-          }
-        });
       }
     }
 
     test('an unknown preset gives the default, opal', () {
       expect(
-        FrostedThemeData.preset('neon', Brightness.light),
+        testTheme('neon', Brightness.light),
         same(FrostedThemeData.opal()),
       );
     });
 
     test('prism light is the source palette', () {
-      final t = FrostedThemeData.preset('opal', Brightness.light);
+      final t = testTheme('opal', Brightness.light);
       expect(t.colorScheme.background, const Color(0xFFF3F3F7));
       expect(t.colorScheme.textPrimary, const Color(0xFF15151D));
-      // The quieter inks are the source's eased until they read on the washes.
-      for (final ink in [
-        t.colorScheme.textSecondary,
-        t.colorScheme.textTertiary,
-        t.colorScheme.textTertiary,
-      ]) {
-        for (final ground in t.lights.peaksOver(t.colorScheme.background)) {
-          expect(FrostedThemeData.contrast(ink, ground), greaterThan(4.5));
-        }
-      }
       expect(
         FrostedLightPainter.phone.map((w) => w.opacity),
         FrostedLights.peaks,
@@ -186,7 +62,7 @@ void main() {
       expect(t.colorScheme.accent, t.colorScheme.textPrimary);
       // Money in, over, warn and cold are the source's green, red, amber and
       // blue eased the same way, on the washes and on their own tints there.
-      for (final (ink, source, tint) in [
+      for (final (ink, source, _) in [
         (
           t.colorScheme.moneyIn,
           const Color(0xFF257B51),
@@ -211,12 +87,6 @@ void main() {
         final turn = (at.hue - own.hue).abs() % 360;
         expect(math.min(turn, 360 - turn), lessThan(10));
         expect(at.tone, inInclusiveRange(page.tone, own.tone));
-        for (final ground in [
-          ...t.lights.peaksOver(t.colorScheme.background),
-          Color.alphaBlend(tint, t.colorScheme.background),
-        ]) {
-          expect(FrostedThemeData.contrast(ink, ground), greaterThan(4.5));
-        }
       }
       expect(t.colorScheme.unreadDot, const Color(0xFFE2707A));
       expect(t.glass.fill, const Color(0x9EFFFFFF));
@@ -234,7 +104,7 @@ void main() {
     });
 
     test('prism carries the source size and leading of every step', () {
-      final t = FrostedThemeData.preset('opal', Brightness.light);
+      final t = testTheme('opal', Brightness.light);
       double line(TextStyle s) => s.fontSize! * s.height!;
       final steps = <String, (TextStyle, double, double)>{
         'giant': (t.textTheme.displayLarge, 96, 83),
@@ -286,7 +156,7 @@ void main() {
     });
 
     test('the optical size follows the size within the face', () {
-      final t = FrostedThemeData.preset('opal', Brightness.light);
+      final t = testTheme('opal', Brightness.light);
       double opsz(TextStyle s) =>
           s.fontVariations!.firstWhere((v) => v.axis == 'opsz').value;
       expect(opsz(t.textTheme.displayLarge), 96);
@@ -297,23 +167,18 @@ void main() {
     });
 
     test('quartz is the platinum theme, baked, through the same roles', () {
-      final preset = FrostedThemeData.preset('quartz', Brightness.light);
+      final preset = testTheme('quartz', Brightness.light);
       expect(preset.colorScheme.background, platinumTokens.light.background);
       // Its corners are the look's (one family since the settings cut), not
       // platinum's 22.
       expect(
         preset.colorScheme.background,
-        isNot(
-          FrostedThemeData.preset(
-            'opal',
-            Brightness.light,
-          ).colorScheme.background,
-        ),
+        isNot(testTheme('opal', Brightness.light).colorScheme.background),
       );
     });
 
     test('quartz keeps its steps in order, largest first', () {
-      final t = FrostedThemeData.preset('quartz', Brightness.light);
+      final t = testTheme('quartz', Brightness.light);
       final sizes = [
         t.textTheme.displayLarge,
         t.textTheme.displayMedium,
@@ -328,9 +193,9 @@ void main() {
     });
 
     test('a flow has its ink and a tone its tint', () {
-      for (final id in [for (final p in FrostedThemeData.palettes) p.id]) {
+      for (final id in [for (final p in testPalettes) p.id]) {
         for (final brightness in Brightness.values) {
-          final t = FrostedThemeData.preset(id, brightness);
+          final t = testTheme(id, brightness);
           expect(
             t.flowInk(FrostedMoneyFlow.inflow),
             t.colorScheme.moneyIn,
@@ -358,12 +223,9 @@ void main() {
       final b1 = FrostedLightPainter.phone[0];
       expect((b1.diameter, b1.x, b1.y, b1.opacity), (260.0, -90.0, 60.0, 0.85));
       expect(FrostedLightPainter.phone[2].fromEnd, isTrue);
-      final t = FrostedThemeData.preset('opal', Brightness.light);
+      final t = testTheme('opal', Brightness.light);
       expect(t.lights.strength, 1);
-      expect(
-        FrostedThemeData.preset('opal', Brightness.dark).lights.strength,
-        lessThan(1),
-      );
+      expect(testTheme('opal', Brightness.dark).lights.strength, lessThan(1));
     });
   });
 

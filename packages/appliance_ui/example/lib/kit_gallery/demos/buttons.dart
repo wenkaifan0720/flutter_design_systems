@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
@@ -31,25 +30,37 @@ class _KeysState extends State<_Keys> {
         children: [
           KitRow(
             children: [
-              ApplianceButton.filled('Add to basket', onPressed: () {}),
-              ApplianceButton('Save for later', onPressed: () {}),
-              ApplianceButton.text('Details', onPressed: () {}),
+              ApplianceButton.filled(
+                onPressed: () {},
+                child: const Text('Add to basket'),
+              ),
+              ApplianceButton(
+                onPressed: () {},
+                child: const Text('Save for later'),
+              ),
+              ApplianceButton.text(
+                onPressed: () {},
+                child: const Text('Details'),
+              ),
             ],
           ),
           KitRow(
             children: [
               ApplianceButton(
-                'Search',
                 icon: const Icon(LucideIcons.search),
                 onPressed: () {},
+                child: const Text('Search'),
               ),
               ApplianceButton.filled(
-                'Remove',
                 isDestructiveAction: true,
                 onPressed: () {},
+                child: const Text('Remove'),
               ),
-              const ApplianceButton('Disabled', onPressed: null),
-              const ApplianceButton.filled('Disabled', onPressed: null),
+              const ApplianceButton(onPressed: null, child: Text('Disabled')),
+              const ApplianceButton.filled(
+                onPressed: null,
+                child: Text('Disabled'),
+              ),
             ],
           ),
         ],
@@ -129,12 +140,12 @@ class _MoreKeysState extends State<_MoreKeys> {
           ApplianceToggleGroup<String>(
             semanticLabel: 'Programme',
             options: const [
-              ApplianceToggleOption(value: 'eco', label: 'Eco'),
-              ApplianceToggleOption(value: 'quick', label: 'Quick'),
-              ApplianceToggleOption(value: 'deep', label: 'Deep'),
+              ApplianceToggleOption(value: 'eco', label: Text('Eco')),
+              ApplianceToggleOption(value: 'quick', label: Text('Quick')),
+              ApplianceToggleOption(value: 'deep', label: Text('Deep')),
               ApplianceToggleOption(
                 value: 'steam',
-                label: 'Steam',
+                label: Text('Steam'),
                 enabled: false,
               ),
             ],
@@ -148,19 +159,19 @@ class _MoreKeysState extends State<_MoreKeys> {
             options: const [
               ApplianceToggleOption(
                 value: 'bold',
-                label: 'Bold',
+                label: Text('Bold'),
                 icon: Icon(LucideIcons.bold),
                 showLabel: false,
               ),
               ApplianceToggleOption(
                 value: 'italic',
-                label: 'Italic',
+                label: Text('Italic'),
                 icon: Icon(LucideIcons.italic),
                 showLabel: false,
               ),
               ApplianceToggleOption(
                 value: 'underline',
-                label: 'Underline',
+                label: Text('Underline'),
                 icon: Icon(LucideIcons.underline),
                 showLabel: false,
               ),
@@ -178,7 +189,7 @@ class _MoreKeysState extends State<_MoreKeys> {
           KitRow(
             children: [
               ApplianceSplitButton(
-                label: 'Save',
+                label: const Text('Save'),
                 onPressed: () {},
                 menuLabel: 'More ways to save',
                 actions: [
@@ -187,7 +198,7 @@ class _MoreKeysState extends State<_MoreKeys> {
                 ],
               ),
               ApplianceSplitButton(
-                label: 'Order',
+                label: const Text('Order'),
                 filled: true,
                 onPressed: () {},
                 menuLabel: 'More ways to order',
@@ -199,14 +210,17 @@ class _MoreKeysState extends State<_MoreKeys> {
           ),
           KitRow(
             children: [
-              ApplianceLink('Delivery and returns', onPressed: () {}),
-              const ApplianceLink('Gift cards (closed)', onPressed: null),
+              ApplianceLink(
+                const Text('Delivery and returns'),
+                onPressed: () {},
+              ),
+              const ApplianceLink(Text('Gift cards (closed)'), onPressed: null),
             ],
           ),
           KitRow(
             children: [
               ApplianceKbd.shortcut(kitShortcut(LogicalKeyboardKey.keyK)),
-              const ApplianceKbd('Esc'),
+              const ApplianceKbd(Text('Esc')),
             ],
           ),
         ],

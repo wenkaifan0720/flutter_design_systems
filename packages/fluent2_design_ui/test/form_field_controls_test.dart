@@ -9,7 +9,6 @@
 // its frame, and an info label leaves the label's words to the field.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
@@ -42,7 +41,7 @@ Widget _app(
           child: StatefulBuilder(
             builder: (context, set) => Fluent2FormField(
               labelText: label,
-              info: info,
+              info: info == null ? null : Text(info),
               helperText: 'Some help',
               mergeSemantics: merge,
               child: Align(

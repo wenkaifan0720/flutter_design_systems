@@ -1,6 +1,5 @@
 // A calendar's days are written in the reader's digits (ui_core's
 // RawWidgetsLocalizations): Arabic-Indic in Arabic, Western in English.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 

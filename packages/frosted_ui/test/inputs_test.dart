@@ -5,9 +5,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/frosted_host.dart';
-import 'package:frosted_ui/src/frosted/internal/face.dart';
-import 'package:frosted_ui/src/frosted/internal/sliding_pill.dart';
-import 'package:frosted_ui/src/frosted/internal/well.dart';
+import 'package:frosted_ui/src/frosted/parts/face.dart';
+import 'package:frosted_ui/src/frosted/parts/sliding_pill.dart';
+import 'package:frosted_ui/src/frosted/parts/well.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Pumps [child] across a phone's page, the gutter (16) in from each side,
@@ -73,26 +73,26 @@ class _OwnerState<T> extends State<_Owner<T>> {
 }
 
 const _scopes = [
-  FrostedFilterOption('all', 'All', key: ValueKey('search-again')),
-  FrostedFilterOption('in', 'Money in'),
-  FrostedFilterOption('out', 'Money out'),
+  FrostedFilterOption('all', Text('All'), key: ValueKey('search-again')),
+  FrostedFilterOption('in', Text('Money in')),
+  FrostedFilterOption('out', Text('Money out')),
 ];
 
 const _ranges = [
-  FrostedButtonSegment('1m', '1M'),
-  FrostedButtonSegment('3m', '3M'),
-  FrostedButtonSegment('1y', '1Y'),
-  FrostedButtonSegment('all', 'All'),
+  FrostedButtonSegment('1m', Text('1M')),
+  FrostedButtonSegment('3m', Text('3M')),
+  FrostedButtonSegment('1y', Text('1Y')),
+  FrostedButtonSegment('all', Text('All')),
 ];
 
 const _icons = [
-  FrostedIconChoice(LucideIcons.plane, 'Plane'),
-  FrostedIconChoice(LucideIcons.shield, 'Shield'),
-  FrostedIconChoice(LucideIcons.bike, 'Bike'),
-  FrostedIconChoice(LucideIcons.house, 'House'),
-  FrostedIconChoice(LucideIcons.car, 'Car'),
-  FrostedIconChoice(LucideIcons.gift, 'Gift', key: ValueKey('gift')),
-  FrostedIconChoice(LucideIcons.heart, 'Heart'),
+  FrostedIconChoice(Icon(LucideIcons.plane), 'Plane'),
+  FrostedIconChoice(Icon(LucideIcons.shield), 'Shield'),
+  FrostedIconChoice(Icon(LucideIcons.bike), 'Bike'),
+  FrostedIconChoice(Icon(LucideIcons.house), 'House'),
+  FrostedIconChoice(Icon(LucideIcons.car), 'Car'),
+  FrostedIconChoice(Icon(LucideIcons.gift), 'Gift', key: ValueKey('gift')),
+  FrostedIconChoice(Icon(LucideIcons.heart), 'Heart'),
 ];
 
 void main() {
@@ -143,7 +143,10 @@ void main() {
     );
     // The pill stands at the source's 44, over the finger's floor (40).
     expect(t.getSize(find.byType(FrostedSearchLink).first).height, 44);
-    expect(FrostedBreakpoints.targets.touch.height, lessThanOrEqualTo(44));
+    expect(
+      FrostedThemeData.defaultTapTargets.touch.height,
+      lessThanOrEqualTo(44),
+    );
     await t.tap(find.text('Search activity'));
     await t.tap(find.text('Blue Fern'));
     expect(opens, 1);
@@ -238,8 +241,8 @@ void main() {
             ),
             const FrostedFilterChipGroup(
               options: [
-                FrostedFilterOption('card', 'Tide Card'),
-                FrostedFilterOption('every', 'Everyday'),
+                FrostedFilterOption('card', Text('Tide Card')),
+                FrostedFilterOption('every', Text('Everyday')),
               ],
               value: 'every',
               semanticLabel: 'Accounts',
@@ -248,21 +251,21 @@ void main() {
           ],
         ),
       );
-      expect(_node(t, 'All'), isSemantics(isSelected: true, isEnabled: true));
-      expect(_node(t, 'Money in'), isSemantics(isSelected: false));
+      expect(_node(t, 'All'), isSemantics(isChecked: true, isEnabled: true));
+      expect(_node(t, 'Money in'), isSemantics(isChecked: false));
       expect(t.getSize(find.text('All')).height, lessThanOrEqualTo(32));
       // A 32 chip in its touch target.
       expect(
         t.getSize(find.widgetWithText(FrostedPressable, 'All')).height,
-        FrostedBreakpoints.targets.touch.height,
+        FrostedThemeData.defaultTapTargets.touch.height,
       );
       await t.tap(find.text('Money in'));
       await t.pump();
       expect(seen, ['in']);
-      expect(_node(t, 'Money in'), isSemantics(isSelected: true));
+      expect(_node(t, 'Money in'), isSemantics(isChecked: true));
       expect(
         _node(t, 'Everyday'),
-        isSemantics(isSelected: true, isEnabled: false),
+        isSemantics(isChecked: true, isEnabled: false),
       );
       await t.tap(find.text('Tide Card'));
       await t.pump();
@@ -342,9 +345,9 @@ void main() {
             // next test).
             FrostedSegmentedButton(
               segments: const [
-                FrostedButtonSegment('now', 'Now'),
-                FrostedButtonSegment('later', 'Later'),
-                FrostedButtonSegment('day', 'Pick a day'),
+                FrostedButtonSegment('now', Text('Now')),
+                FrostedButtonSegment('later', Text('Later')),
+                FrostedButtonSegment('day', Text('Pick a day')),
               ],
               value: 'now',
               label: 'When',
@@ -355,12 +358,12 @@ void main() {
         ),
       );
       expect(find.bySemanticsLabel('Range'), findsOneWidget);
-      expect(_node(t, '1Y'), isSemantics(isSelected: true));
+      expect(_node(t, '1Y'), isSemantics(isChecked: true));
       await t.tap(find.text('3M'));
       await t.pump();
       expect(seen, ['3m']);
-      expect(_node(t, '3M'), isSemantics(isSelected: true));
-      expect(_node(t, '1Y'), isSemantics(isSelected: false));
+      expect(_node(t, '3M'), isSemantics(isChecked: true));
+      expect(_node(t, '1Y'), isSemantics(isChecked: false));
       final range = t.getSize(
         find
             .descendant(
@@ -371,7 +374,7 @@ void main() {
       );
       // Each segment stands in its touch target round its face; the strip
       // is drawn as a band at the faces' height and its 3 inset round them.
-      final target = FrostedBreakpoints.targets.touch.height;
+      final target = FrostedThemeData.defaultTapTargets.touch.height;
       Size face(String word) => t.getSize(
         find
             .descendant(
@@ -417,7 +420,9 @@ void main() {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           FrostedSegmentedButton(
-            segments: [for (final l in labels) FrostedButtonSegment(l, l)],
+            segments: [
+              for (final l in labels) FrostedButtonSegment(l, Text(l)),
+            ],
             value: labels.first,
             label: 'When',
             fill: true,
@@ -444,7 +449,7 @@ void main() {
         // A 38 face in its touch target.
         expect(
           segment.height,
-          FrostedBreakpoints.targets.touch.height,
+          FrostedThemeData.defaultTapTargets.touch.height,
           reason: label,
         );
         expect(
@@ -485,7 +490,10 @@ void main() {
         );
         expect(stacked[i].width, stacked[0].width, reason: wide[i]);
         expect(stacked[i].left, stacked[0].left, reason: wide[i]);
-        expect(stacked[i].height, FrostedBreakpoints.targets.touch.height);
+        expect(
+          stacked[i].height,
+          FrostedThemeData.defaultTapTargets.touch.height,
+        );
         if (i > 0) {
           expect(stacked[i].top, greaterThanOrEqualTo(stacked[i - 1].bottom));
         }
@@ -526,7 +534,7 @@ void main() {
     // the floor's 40 tall, the track's 44 wide.
     expect(
       t.getSize(find.byType(FrostedSwitch).first),
-      Size(44, FrostedBreakpoints.targets.touch.height),
+      Size(44, FrostedThemeData.defaultTapTargets.touch.height),
     );
     await t.tap(find.bySemanticsLabel('Weekly summary'));
     await t.pump();
@@ -596,8 +604,8 @@ void main() {
       _Owner<bool>(
         true,
         (value, set) => FrostedSwitchRow(
-          label: 'Face ID',
-          note: 'To open Tide and approve payments',
+          label: const Text('Face ID'),
+          note: const Text('To open Tide and approve payments'),
           value: value,
           onChanged: set,
         ),
@@ -631,11 +639,14 @@ void main() {
       t,
       Column(
         children: [
-          FrostedValueRow(title: 'Change passcode', onPressed: () => opens++),
           FrostedValueRow(
-            title: 'Monthly spending limit',
-            subtitle: r'$1,259.82 spent in October',
-            value: r'$2,000',
+            title: const Text('Change passcode'),
+            onPressed: () => opens++,
+          ),
+          FrostedValueRow(
+            title: const Text('Monthly spending limit'),
+            subtitle: const Text(r'$1,259.82 spent in October'),
+            value: const Text(r'$2,000'),
             enabled: false,
             onPressed: () => opens++,
           ),
@@ -670,16 +681,23 @@ void main() {
     await _pump(
       t,
       FrostedSettingsGroup(
-        title: 'Security',
+        title: const Text('Security'),
         children: [
           FrostedSwitchRow(
-            label: 'Face ID',
-            note: 'To open Tide and approve payments',
+            label: const Text('Face ID'),
+            note: const Text('To open Tide and approve payments'),
             value: true,
             onChanged: (_) {},
           ),
-          FrostedValueRow(title: 'Change passcode', onPressed: () {}),
-          FrostedValueRow(title: 'Devices', value: '2', onPressed: () {}),
+          FrostedValueRow(
+            title: const Text('Change passcode'),
+            onPressed: () {},
+          ),
+          FrostedValueRow(
+            title: const Text('Devices'),
+            value: const Text('2'),
+            onPressed: () {},
+          ),
         ],
       ),
     );
@@ -717,18 +735,26 @@ void main() {
       'height they measured hold their rows', (t) async {
     final parts = <Widget>[
       FrostedSettingsGroup(
-        title: 'Security',
+        title: const Text('Security'),
         children: [
-          FrostedSwitchRow(label: 'Face ID', value: true, onChanged: (_) {}),
-          FrostedValueRow(title: 'Devices', value: '2', onPressed: () {}),
+          FrostedSwitchRow(
+            label: const Text('Face ID'),
+            value: true,
+            onChanged: (_) {},
+          ),
+          FrostedValueRow(
+            title: const Text('Devices'),
+            value: const Text('2'),
+            onPressed: () {},
+          ),
         ],
       ),
       const FrostedListSection(
-        title: 'October',
+        title: Text('October'),
         tile: true,
         rows: [
-          FrostedListTile(title: 'Rent'),
-          FrostedListTile(title: 'Groceries'),
+          FrostedListTile(title: Text('Rent')),
+          FrostedListTile(title: Text('Groceries')),
         ],
       ),
     ];
@@ -740,71 +766,6 @@ void main() {
     }
   });
 
-  testWidgets('FrostedMonthSwitch opens the months from itself; a step with '
-      'nowhere to go stands off and unspoken', (t) async {
-    BuildContext? anchor;
-    var earlier = 0;
-    var later = 0;
-    Widget at({VoidCallback? onLater}) => FrostedMonthSwitch(
-      month: 'October 2026',
-      previous: 'September',
-      onOpen: (c) => anchor = c,
-      onEarlier: () => earlier++,
-      onLater: onLater,
-      openKey: const ValueKey<String>('keep-month'),
-    );
-    await _pump(t, at());
-    expect(find.text('October 2026'), findsOneWidget);
-    expect(find.text('September'), findsOneWidget);
-    expect(find.bySemanticsLabel('Month'), findsOneWidget);
-    expect(
-      _node(t, 'Choose month'),
-      isSemantics(
-        isButton: true,
-        isEnabled: true,
-        hasTapAction: true,
-        value: 'October 2026',
-      ),
-    );
-    expect(
-      _node(t, 'Previous month'),
-      isSemantics(isButton: true, hasTapAction: true),
-    );
-    // Off, the later step is unspoken, as the source hides it.
-    expect(find.bySemanticsLabel('Next month'), findsNothing);
-    // The switch stands in its controls' touch targets, drawn as a 36 band.
-    expect(
-      t.getSize(find.byType(FrostedMonthSwitch)),
-      Size(358, FrostedBreakpoints.targets.touch.height),
-    );
-    expect(
-      t
-          .getSize(
-            find
-                .descendant(
-                  of: find.byType(FrostedMonthSwitch),
-                  matching: find.byType(FrostedFace),
-                )
-                .first,
-          )
-          .height,
-      36,
-    );
-    await t.tap(find.byKey(const ValueKey<String>('keep-month')));
-    expect(anchor, isNotNull);
-    // The months drop from the whole switch.
-    final box = anchor!.findRenderObject()! as RenderBox;
-    expect(
-      box.localToGlobal(Offset.zero) & box.size,
-      t.getRect(find.byType(FrostedMonthSwitch)),
-    );
-    await t.tap(find.bySemanticsLabel('Previous month'));
-    expect(earlier, 1);
-    await _pump(t, at(onLater: () => later++));
-    await t.tap(find.bySemanticsLabel('Next month'));
-    expect(later, 1);
-  });
-
   testWidgets('FrostedQuickActions: four links across a tile, each named by '
       'its word', (t) async {
     final gone = <String>[];
@@ -812,21 +773,25 @@ void main() {
       t,
       FrostedQuickActions([
         FrostedQuickAction(
-          LucideIcons.arrowLeftRight,
-          'Transfer',
+          const Icon(LucideIcons.arrowLeftRight),
+          const Text('Transfer'),
           onPressed: () => gone.add('transfer'),
         ),
         FrostedQuickAction(
-          LucideIcons.receipt,
-          'Pay a bill',
+          const Icon(LucideIcons.receipt),
+          const Text('Pay a bill'),
           onPressed: () => gone.add('bills'),
         ),
         FrostedQuickAction(
-          LucideIcons.piggyBank,
-          'Add to goal',
+          const Icon(LucideIcons.piggyBank),
+          const Text('Add to goal'),
           onPressed: () => gone.add('goal'),
         ),
-        const FrostedQuickAction(LucideIcons.split, 'Split', onPressed: null),
+        const FrostedQuickAction(
+          Icon(LucideIcons.split),
+          Text('Split'),
+          onPressed: null,
+        ),
       ]),
     );
     expect(find.bySemanticsLabel('Quick actions'), findsOneWidget);
@@ -850,95 +815,8 @@ void main() {
     expect(gone, ['bills']);
   });
 
-  testWidgets('FrostedActionTiles: two across, the tiles of a row equal in '
-      'height, each one link read as its word and line', (t) async {
-    var opens = 0;
-    await _pump(
-      t,
-      FrostedActionTiles([
-        FrostedActionTile(
-          LucideIcons.arrowLeftRight,
-          'Transfer',
-          note: 'Your accounts',
-          onPressed: () => opens++,
-        ),
-        FrostedActionTile(
-          LucideIcons.receipt,
-          'Pay a bill',
-          note: '6 in November',
-          tail: r'$2,541.40',
-          onPressed: () => opens++,
-        ),
-        FrostedActionTile(
-          LucideIcons.piggyBank,
-          'Add to goal',
-          note: 'Lisbon in May',
-          onPressed: () => opens++,
-        ),
-      ], semanticLabel: 'Ways to move money'),
-    );
-    expect(find.bySemanticsLabel('Ways to move money'), findsOneWidget);
-    expect(
-      _node(t, 'Transfer\nYour accounts'),
-      isSemantics(isLink: true, hasTapAction: true),
-    );
-    // The desktop's tail stays off a phone.
-    expect(find.text('6 in November'), findsOneWidget);
-    final a = t.getRect(find.widgetWithText(FrostedPressable, 'Transfer'));
-    final b = t.getRect(find.widgetWithText(FrostedPressable, 'Pay a bill'));
-    final c = t.getRect(find.widgetWithText(FrostedPressable, 'Add to goal'));
-    expect(a.height, b.height);
-    expect(b.left - a.right, 8);
-    expect(c.top - a.bottom, 8);
-    expect(a.width, moreOrLessEquals((358 - 8) / 2));
-    expect(t.getSize(find.byIcon(LucideIcons.receipt)).width, 16);
-    await t.tap(find.text('Add to goal'));
-    expect(opens, 1);
-  });
-
-  testWidgets('FrostedQuickAmounts: three wells across; a tap picks by its '
-      'amount, and the chosen one is selected', (t) async {
-    final seen = <num?>[];
-    await _pump(
-      t,
-      _Owner<num?>(
-        100,
-        (value, set) => FrostedQuickAmounts(
-          options: const [
-            FrostedQuickAmount(100, 'A month'),
-            FrostedQuickAmount(200, 'Two months'),
-            FrostedQuickAmount(1160, 'The rest'),
-            FrostedQuickAmount(50, 'A little', key: ValueKey('little')),
-          ],
-          value: value,
-          onChanged: set,
-        ),
-        seen: seen,
-      ),
-    );
-    expect(find.text(r'$1,160'), findsOneWidget);
-    expect(find.bySemanticsLabel('Quick amounts'), findsOneWidget);
-    expect(
-      _node(t, r'$100, A month'),
-      isSemantics(isButton: true, isSelected: true, hasTapAction: true),
-    );
-    expect(_node(t, r'$200, Two months'), isSemantics(isSelected: false));
-    final a = t.getRect(find.widgetWithText(FrostedPressable, 'A month'));
-    final b = t.getRect(find.widgetWithText(FrostedPressable, 'Two months'));
-    final d = t.getRect(find.byKey(const ValueKey('little')));
-    expect(a.width, moreOrLessEquals((358 - 16) / 3));
-    expect(b.left - a.right, 8);
-    expect(d.top - a.bottom, 8);
-    expect(d.left, a.left);
-    await t.tap(find.text('Two months'));
-    await t.pump();
-    expect(seen, [200]);
-    expect(_node(t, r'$200, Two months'), isSemantics(isSelected: true));
-    expect(_node(t, r'$100, A month'), isSemantics(isSelected: false));
-  });
-
   testWidgets('FrostedIconPicker sets its glyphs six to a row in 44 wells; the '
-      'picked one is selected, and a tap picks', (t) async {
+      'picked one is checked, and a tap picks', (t) async {
     final seen = <String?>[];
     await _pump(
       t,
@@ -966,7 +844,8 @@ void main() {
     }
     // The wells stay 8 apart, each its own target (44, over the floor).
     expect(wells[6].top - wells[0].bottom, 8);
-    Icon glyph(String label) => t.widget<Icon>(
+    Icon glyph(String label) => _drawnIcon(
+      t,
       find.descendant(of: well(label), matching: find.byType(Icon)),
     );
     final th = t.element(find.byType(FrostedIconPicker)).frostedTheme;
@@ -978,14 +857,19 @@ void main() {
     expect(find.bySemanticsLabel('Icon'), findsOneWidget);
     expect(
       _node(t, 'Bike'),
-      isSemantics(isButton: true, isSelected: true, hasTapAction: true),
+      isSemantics(
+        isButton: false,
+        isChecked: true,
+        isInMutuallyExclusiveGroup: true,
+        hasTapAction: true,
+      ),
     );
-    expect(_node(t, 'Gift'), isSemantics(isSelected: false));
+    expect(_node(t, 'Gift'), isSemantics(isChecked: false));
     await t.tap(find.byKey(const ValueKey('gift')));
     await t.pump();
     expect(seen, ['Gift']);
-    expect(_node(t, 'Gift'), isSemantics(isSelected: true));
-    expect(_node(t, 'Bike'), isSemantics(isSelected: false));
+    expect(_node(t, 'Gift'), isSemantics(isChecked: true));
+    expect(_node(t, 'Bike'), isSemantics(isChecked: false));
     await _pump(
       t,
       const FrostedIconPicker(icons: _icons, value: null, onChanged: null),
@@ -1081,10 +965,10 @@ void main() {
     await _pump(
       t,
       FrostedPickerRow(
-        label: 'From',
-        leading: const FrostedIconMark(LucideIcons.wallet),
-        title: 'Everyday',
-        subtitle: 'Checking ·· 4821',
+        label: const Text('From'),
+        leading: const FrostedIconMark(Icon(LucideIcons.wallet)),
+        title: const Text('Everyday'),
+        subtitle: const Text('Checking ·· 4821'),
         trailing: const FrostedAmount(6248.30, signed: false),
         onPressed: () => opens++,
       ),
@@ -1106,34 +990,6 @@ void main() {
     expect(opens, 1);
   });
 
-  testWidgets(
-    'FrostedSwapButton is the 16 between two pickers, its 32 disc centred '
-    'on it; with a tap it is a button',
-    (t) async {
-      var swaps = 0;
-      await _pump(
-        t,
-        Column(
-          children: [
-            const FrostedSwapButton(),
-            const SizedBox(height: 40),
-            FrostedSwapButton(onPressed: () => swaps++),
-          ],
-        ),
-      );
-      expect(FrostedSwapButton.height, 16);
-      final mark = t.getRect(find.byType(FrostedSwapButton).first);
-      expect(mark.height, 16);
-      final disc = t.getRect(find.byIcon(LucideIcons.arrowDown).first);
-      expect(disc.center, mark.center);
-      expect(disc.width, 16);
-      expect(find.bySemanticsLabel('Swap'), findsOneWidget);
-      expect(_node(t, 'Swap'), isSemantics(isButton: true, hasTapAction: true));
-      await t.tap(find.bySemanticsLabel('Swap'));
-      expect(swaps, 1);
-    },
-  );
-
   testWidgets('FrostedNumberField steps to its step, stops at its floor and '
       'ceiling, and takes a typed figure as Return takes it', (t) async {
     final seen = <int>[];
@@ -1144,7 +1000,7 @@ void main() {
         (value, set) => FrostedNumberField(
           value: value,
           labelText: 'the budget',
-          note: 'a month',
+          note: const Text('a month'),
           max: 260,
           money: true,
           onChanged: set,
@@ -1243,21 +1099,24 @@ void main() {
       Column(
         children: [
           FrostedFormRow(
-            label: 'Currency',
-            leading: LucideIcons.coins,
-            value: 'USD',
+            label: const Text('Currency'),
+            leading: const Icon(LucideIcons.coins),
+            value: const Text('USD'),
             onPressed: () => opens++,
           ),
           FrostedFormRow(
-            label: 'Weekly summary',
-            detail: 'Every Sunday evening',
+            label: const Text('Weekly summary'),
+            detail: const Text('Every Sunday evening'),
             trailing: FrostedSwitch(
               value: true,
               semanticLabel: 'Summary alerts',
               onChanged: (_) {},
             ),
           ),
-          const FrostedFormRow(label: 'Member since', value: '2021'),
+          const FrostedFormRow(
+            label: Text('Member since'),
+            value: Text('2021'),
+          ),
         ],
       ),
     );
@@ -1274,61 +1133,16 @@ void main() {
     await t.tap(find.text('Currency'));
     expect(opens, 1);
   });
+}
 
-  testWidgets(
-    'FrostedFormSection sets its fields 16 apart under its head, none '
-    'round a swap; FrostedFieldPair halves the line',
-    (t) async {
-      await _pump(
-        t,
-        FrostedFormSection(
-          title: 'New goal',
-          children: [
-            const FrostedTextField(labelText: 'Name', value: 'Lisbon'),
-            const FrostedFieldPair(
-              FrostedAmountField(
-                labelText: 'Target',
-                value: '1200',
-                size: FrostedAmountFieldSize.small,
-              ),
-              FrostedTextField(labelText: 'Date', value: 'May 2027'),
-            ),
-            FrostedPickerRow(
-              label: 'From',
-              title: 'Everyday',
-              onPressed: () {},
-            ),
-            const FrostedSwapButton(),
-            FrostedPickerRow(label: 'To', title: 'Savings', onPressed: () {}),
-          ],
-        ),
-      );
-      expect(_node(t, 'New goal'), isSemantics(isHeader: true));
-      final head = t.getRect(find.text('New goal'));
-      final name = t.getRect(find.byType(FrostedTextField).first);
-      final pair = t.getRect(find.byType(FrostedFieldPair));
-      final target = t.getRect(find.byType(FrostedAmountField));
-      final date = t.getRect(find.byType(FrostedTextField).last);
-      final from = t.getRect(find.byType(FrostedPickerRow).first);
-      final to = t.getRect(find.byType(FrostedPickerRow).last);
-      // The 20 line centred in the 24 head, then the 16: 18 under the words.
-      expect(name.top - head.bottom, 18);
-      expect(pair.top - name.bottom, 16);
-      expect(date.left - target.right, 12);
-      expect(target.width, date.width);
-      expect(to.top - from.bottom, 16);
-      expect(t.getRect(find.byType(FrostedSwapButton)).top, from.bottom);
-      expect(find.byType(FrostedCard), findsOneWidget);
-      await _pump(
-        t,
-        const FrostedFormSection(
-          bare: true,
-          children: [
-            FrostedTextField(labelText: 'Note', value: 'November top-up'),
-          ],
-        ),
-      );
-      expect(find.byType(FrostedCard), findsNothing);
-    },
+// The glyph as it is drawn: its own ink and size, else its IconTheme's (a
+// part hands its glyph a size and an ink through IconTheme).
+Icon _drawnIcon(WidgetTester t, Finder glyph) {
+  final icon = t.widget<Icon>(glyph);
+  final theme = IconTheme.of(t.element(glyph));
+  return Icon(
+    icon.icon,
+    color: icon.color ?? theme.color,
+    size: icon.size ?? theme.size,
   );
 }

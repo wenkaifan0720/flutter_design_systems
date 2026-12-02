@@ -3,10 +3,15 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import '../kit.dart';
+import 'controls.dart'
+    show
+        kitSpecimenDanger,
+        kitSpecimenFilter,
+        kitSpecimenQuiet,
+        kitSpecimenRemove;
 
 Widget kitCompleteDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
@@ -72,53 +77,16 @@ Widget kitCompleteDemo(Brightness brightness) => kitScreen(
 );
 // A quiet button has no frame to fill, so the phone's stretching column would leave its word floating mid-row: it
 // stands at the start, as the link does.
-Widget kitSpecimenQuiet() => Builder(
-  builder: (context) => Builder(
-    builder: (context) => Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: ComicButton.text(
-        kitSay(context, 'Later'),
-        onPressed: () =>
-            kitFeedback(context, kitSay(context, 'Saved for later.')),
-      ),
-    ),
-  ),
-);
-Widget kitSpecimenDanger() => Builder(
-  builder: (context) => Builder(
-    builder: (context) => ComicButton(
-      kitSay(context, 'Remove issue'),
-      isDestructiveAction: true,
-      icon: ComicGlyphs.trash2,
-      onPressed: () => kitFeedback(context, kitSay(context, 'Issue removed.')),
-    ),
-  ),
-);
+
 Widget kitSpecimenLink() => Builder(
   builder: (context) => Builder(
     builder: (context) => ComicLink(
-      kitSay(context, 'Read this issue'),
+      Text(kitSay(context, 'Read this issue')),
       onPressed: () => kitFeedback(context, kitSay(context, 'Issue opened.')),
     ),
   ),
 );
-Widget kitSpecimenFilter() => kitState(
-  true,
-  (context, value, change) => ComicChip.filter(
-    kitSay(context, 'In print'),
-    selected: value,
-    onSelected: change,
-  ),
-);
-Widget kitSpecimenRemove() => kitState(
-  true,
-  (context, value, change) => value
-      ? ComicChip(kitSay(context, 'History'), onDeleted: () => change(false))
-      : ComicButton.text(
-          kitSay(context, 'Restore History'),
-          onPressed: () => change(true),
-        ),
-);
+
 Widget kitSpecimenSlider() => kitState(
   40.0,
   (context, value, change) => ComicSlider(
@@ -172,13 +140,13 @@ Widget kitSpecimenSteps() => Builder(
   builder: (context) => ComicStepProgress(
     count: 4,
     currentStep: 1,
-    name: kitSay(context, 'Your issue'),
-    phase: kitSay(context, 'Choose a format'),
+    name: Text(kitSay(context, 'Your issue')),
+    phase: Text(kitSay(context, 'Choose a format')),
   ),
 );
 Widget kitSpecimenCard() => Builder(
   builder: (context) => ComicCard(
-    title: kitSay(context, 'This issue'),
+    title: Text(kitSay(context, 'This issue')),
     children: [Text(kitSay(context, 'Twelve pages, printed in two inks.'))],
   ),
 );
@@ -186,24 +154,24 @@ Widget kitSpecimenGrouped() => Builder(
   builder: (context) => ComicListSection(
     semanticLabel: kitSay(context, 'Publication'),
     children: [
-      ComicKvRow(kitSay(context, 'Pages'), '24', isFirst: true),
-      ComicKvRow(kitSay(context, 'Print run'), '500'),
+      ComicKvRow(Text(kitSay(context, 'Pages')), Text('24'), isFirst: true),
+      ComicKvRow(Text(kitSay(context, 'Print run')), Text('500')),
     ],
   ),
 );
 Widget kitSpecimenDisclosure() => Builder(
   builder: (context) => ComicDisclosure(
-    title: kitSay(context, 'About this edition'),
+    title: Text(kitSay(context, 'About this edition')),
     initiallyExpanded: true,
     child: Text(kitSay(context, 'An offset reprint of the original issue.')),
   ),
 );
 Widget kitSpecimenTable() => Builder(
   builder: (context) => ComicTable(
-    columns: [kitSay(context, 'Issue'), kitSay(context, 'Pages')],
+    columns: [Text(kitSay(context, 'Issue')), Text(kitSay(context, 'Pages'))],
     rows: [
-      [kitSay(context, 'Twelve'), '24'],
-      [kitSay(context, 'Thirteen'), '32'],
+      [Text(kitSay(context, 'Twelve')), Text('24')],
+      [Text(kitSay(context, 'Thirteen')), Text('32')],
     ],
   ),
 );
@@ -214,15 +182,18 @@ Widget kitSpecimenNotice() => Builder(
       for (final tone in ComicTone.values)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: ComicBanner(switch (tone) {
-            ComicTone.info => kitSay(context, 'A new issue arrives Friday.'),
-            ComicTone.success => kitSay(context, 'Your issue is saved.'),
-            ComicTone.warning => kitSay(context, 'Only a few copies remain.'),
-            ComicTone.danger => kitSay(
-              context,
-              'We could not save this issue.',
-            ),
-          }, tone: tone),
+          child: ComicBanner(
+            Text(switch (tone) {
+              ComicTone.info => kitSay(context, 'A new issue arrives Friday.'),
+              ComicTone.success => kitSay(context, 'Your issue is saved.'),
+              ComicTone.warning => kitSay(context, 'Only a few copies remain.'),
+              ComicTone.danger => kitSay(
+                context,
+                'We could not save this issue.',
+              ),
+            }),
+            tone: tone,
+          ),
         ),
     ],
   ),
@@ -263,8 +234,8 @@ Widget kitSpecimenBadge() => Builder(
 );
 Widget kitSpecimenSuccess() => Builder(
   builder: (context) => ComicSuccessState(
-    title: kitSay(context, 'Saved'),
-    message: kitSay(context, 'Your issue is ready to read.'),
+    title: Text(kitSay(context, 'Saved')),
+    message: Text(kitSay(context, 'Your issue is ready to read.')),
   ),
 );
 Widget kitSpecimenAvatar() => const Wrap(
@@ -285,7 +256,7 @@ Widget kitSpecimenPile() => Builder(
 );
 Widget kitSpecimenMeter() => Builder(
   builder: (context) => ComicMeter(
-    label: kitSay(context, 'Capacity'),
+    label: Text(kitSay(context, 'Capacity')),
     value: 35,
     max: 100,
     unit: kitSay(context, 'pages'),
@@ -550,5 +521,15 @@ Widget kitSpecimenBarChart() => Builder(
       ComicChartSeries(kitSay(context, 'Online'), [42, 51, 38, 60, 55, 64]),
       ComicChartSeries(kitSay(context, 'In store'), [30, 28, 35, 32, 40, 37]),
     ],
+  ),
+);
+
+Widget kitSpecimenDateField() => kitState<DateTime?>(
+  null,
+  (context, value, change) => ComicDateField(
+    labelText: kitSay(context, 'Started'),
+    value: value,
+    lastDate: kitToday,
+    onChanged: change,
   ),
 );

@@ -10,8 +10,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../component_themes.dart';
-import '../internal/corners.dart';
-import '../internal/styled_content.dart';
+import '../parts/corners.dart';
+import '../parts/styled_content.dart';
 import '../elevation.dart';
 import '../motion.dart';
 import '../states.dart';
@@ -23,8 +23,8 @@ import '../internal/tokens/fab_baseline_tokens.g.dart';
 import '../internal/tokens/fab_medium_tokens.g.dart';
 import '../internal/tokens/floating_toolbar_tokens.g.dart';
 import '../internal/tokens/keys.g.dart';
-import '../internal/style_layers.dart';
-import 'fab.dart' show ExpressiveFabMenu;
+import '../parts/style_layers.dart';
+import '../parts/slots.dart';
 
 // ---------------------------------------------------------------------------
 // Colours and positions
@@ -152,6 +152,12 @@ class ExpressiveFloatingToolbar extends StatefulWidget {
   final ExpressiveToolbarKind kind;
 
   /// Stateful visual overrides; null slots fall through to the theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Actions before [children], shown only while [expanded] (no FAB).
@@ -286,12 +292,6 @@ class _ExpressiveFloatingToolbarState extends State<ExpressiveFloatingToolbar> {
 
   @override
   Widget build(BuildContext context) {
-    assert(
-      ExpressiveFabMenu.debugCheckNoMenuBeside(
-        context,
-        'ExpressiveFloatingToolbar',
-      ),
-    );
     final touchExploration = MediaQuery.accessibleNavigationOf(context);
     final expanded = !_forceCollapse && (touchExploration || widget.expanded);
     final t = context.expressiveTheme;
@@ -435,7 +435,7 @@ class _ExpressiveFloatingToolbarState extends State<ExpressiveFloatingToolbar> {
     final theme = context.expressiveTheme;
     final resolved = theme.toolbarTheme.layeredUnder(widget.style);
     const states = <WidgetState>{};
-    final supplied = resolved.shape?.resolve(states);
+    final supplied = resolved.outlineIn(theme, states);
     final side =
         resolved.side?.resolve(states) ??
         BorderSide.none.copyWith(
@@ -577,7 +577,7 @@ class _ToolbarBody extends StatelessWidget {
     final theme = context.expressiveTheme;
     final resolved = theme.toolbarTheme.layeredUnder(style);
     const states = <WidgetState>{};
-    final supplied = resolved.shape?.resolve(states);
+    final supplied = resolved.outlineIn(theme, states);
     final side =
         resolved.side?.resolve(states) ??
         BorderSide.none.copyWith(color: resolved.outline?.resolve(states));
@@ -613,7 +613,7 @@ class _ToolbarBody extends StatelessWidget {
         painter: _BodyPainter(
           shape: shape,
           color: color,
-          elevation: ExpressiveElevation(context.expressiveTheme.colors),
+          elevation: context.expressiveTheme.elevation,
           elevationDp: elevation,
           textDirection: direction,
         ),
@@ -621,7 +621,7 @@ class _ToolbarBody extends StatelessWidget {
           clipper: ShapeBorderClipper(shape: shape, textDirection: direction),
           child: IconTheme.merge(
             data: IconThemeData(
-              color: contentColor,
+              color: resolved.iconColor?.resolve(states) ?? contentColor,
               size: resolved.iconSize?.resolve(states),
             ),
             child: DefaultTextStyle.merge(
@@ -954,7 +954,7 @@ class ExpressiveToolbarFab extends StatelessWidget {
   });
 
   /// The glyph: one of `ExpressiveSymbols`.
-  final IconData icon;
+  final Widget icon;
 
   /// What a tap does; null disables it.
   final VoidCallback? onPressed;
@@ -967,6 +967,12 @@ class ExpressiveToolbarFab extends StatelessWidget {
   final ExpressiveToolbarKind kind;
 
   /// Stateful visual overrides; null slots fall through to the theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// A tooltip message, announced as the FAB's hint.
@@ -1009,7 +1015,7 @@ class ExpressiveToolbarFab extends StatelessWidget {
       child: SizedBox.expand(
         child: ExpressiveStyledContent(
           iconSize: FabBaselineTokens.iconSize,
-          child: Icon(icon),
+          child: expressivePlainIconSlot(icon),
         ),
       ),
     );
@@ -1019,7 +1025,7 @@ class ExpressiveToolbarFab extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onPressed', onPressed))
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(
@@ -1078,6 +1084,12 @@ class ExpressiveDockedToolbar extends StatelessWidget {
   final ExpressiveToolbarKind kind;
 
   /// Stateful visual overrides; null slots fall through to the theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// How the actions are spaced.
@@ -1096,12 +1108,6 @@ class ExpressiveDockedToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    assert(
-      ExpressiveFabMenu.debugCheckNoMenuBeside(
-        context,
-        'ExpressiveDockedToolbar',
-      ),
-    );
     final t = context.expressiveTheme;
     final container = t.colors.role(
       kind == ExpressiveToolbarKind.standard

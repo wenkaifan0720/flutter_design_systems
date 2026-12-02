@@ -11,8 +11,8 @@ const _foot = Key('foot');
 
 Widget _page(TextDirection direction) => MaterialApp(
   builder: (context, app) => MinimalHost(
-    light: MinimalThemeData.preset('standard', Brightness.light),
-    dark: MinimalThemeData.preset('standard', Brightness.dark),
+    light: MinimalThemeData.standard(Brightness.light),
+    dark: MinimalThemeData.standard(Brightness.dark),
     brightness: Brightness.light,
     child: Directionality(textDirection: direction, child: app!),
   ),
@@ -23,7 +23,7 @@ Widget _page(TextDirection direction) => MaterialApp(
         title: 'Books',
         actions: [
           MinimalIconButton(
-            LucideIcons.plus,
+            const Icon(LucideIcons.plus),
             semanticLabel: 'Add',
             onPressed: () {},
           ),
@@ -75,8 +75,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         builder: (context, app) => MinimalHost(
-          light: MinimalThemeData.preset('standard', Brightness.light),
-          dark: MinimalThemeData.preset('standard', Brightness.dark),
+          light: MinimalThemeData.standard(Brightness.light),
+          dark: MinimalThemeData.standard(Brightness.dark),
           brightness: Brightness.light,
           child: app!,
         ),
@@ -85,7 +85,7 @@ void main() {
             title: 'Books',
             actions: [
               MinimalIconButton(
-                LucideIcons.plus,
+                const Icon(LucideIcons.plus),
                 semanticLabel: 'Add',
                 onPressed: () {},
               ),

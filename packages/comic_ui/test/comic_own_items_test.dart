@@ -1,10 +1,9 @@
 // Comic's own: a calendar's days outside its range are printed in a tint of the words' ink; a description list's term and its
 // detail, side by side, stand on one baseline.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
-import 'package:comic_ui/src/comic/internal/day_ink.dart';
+import 'package:comic_ui/src/comic/parts/day_ink.dart';
 
 import 'support.dart';
 
@@ -73,8 +72,8 @@ void main() {
       tester,
       const ComicDescriptionList(
         entries: [
-          ComicDescriptionItem('Writer', 'Susanna Clarke'),
-          ComicDescriptionItem('Pages', '272'),
+          ComicDescriptionItem(Text('Writer'), Text('Susanna Clarke')),
+          ComicDescriptionItem(Text('Pages'), Text('272')),
         ],
       ),
       width: 1440,

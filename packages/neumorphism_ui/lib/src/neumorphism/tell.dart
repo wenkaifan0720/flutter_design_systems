@@ -9,29 +9,30 @@ import 'package:flutter/widgets.dart';
 import 'chrome_metrics.dart';
 import 'controls.dart';
 import 'frames.dart';
-import 'internal/text_entry.dart' show neumorphicLineHeight;
+import 'helpers/text_entry.dart' show neumorphicLineHeight;
 import 'component_themes.dart';
 import 'styled.dart';
 import 'shapes.dart';
-import 'glyphs.dart';
-import 'layout.dart';
+import 'helpers/part_layout.dart';
 import 'localizations.dart';
 import 'theme.dart';
-import 'internal/reach.dart' show neumorphicAtEnd;
-import 'internal/corners.dart';
-import 'internal/moulded.dart';
-import 'internal/error_mark.dart' show NeumorphicBeadPainter;
-import 'internal/relief.dart';
+import 'helpers/reach.dart' show neumorphicAtEnd;
+import 'helpers/corners.dart';
+import 'helpers/moulded.dart';
+import 'helpers/error_mark.dart' show NeumorphicBeadPainter;
+import 'helpers/relief.dart';
+import 'helpers/slot.dart';
+import 'helpers/icon_slot.dart';
 
 /// A message on a soft well, with its tone's own mark and optional next action.
 ///
 /// ```dart
-/// NeumorphicBanner('Your card expires soon.', title: 'Renew your card', tone: NeumorphicTone.warning)
+/// NeumorphicBanner(message: Text('Your card expires soon.'), title: Text('Renew your card'), tone: NeumorphicTone.warning)
 /// ```
 class NeumorphicBanner extends StatelessWidget {
   /// Creates a [NeumorphicBanner].
-  const NeumorphicBanner(
-    this.message, {
+  const NeumorphicBanner({
+    required this.message,
     super.key,
     this.style,
     this.title,
@@ -44,13 +45,17 @@ class NeumorphicBanner extends StatelessWidget {
   });
 
   /// Frame styling before the shared card component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The explanatory message.
-  final String message;
+  final Widget message;
 
   /// The primary heading.
-  final String? title;
+  final Widget? title;
 
   /// The accessible label for dismissal; null uses localizations.
   final String? dismissLabel;
@@ -74,10 +79,10 @@ class NeumorphicBanner extends StatelessWidget {
     final t = NeumorphicTheme.of(context);
     final words = NeumorphicLocalizations.of(context);
     final (glyph, heading) = switch (tone) {
-      NeumorphicTone.info => (NeumorphicGlyphs.info, words.information),
-      NeumorphicTone.success => (NeumorphicGlyphs.circleCheck, words.success),
-      NeumorphicTone.warning => (NeumorphicGlyphs.triangleAlert, words.warning),
-      NeumorphicTone.danger => (NeumorphicGlyphs.circleAlert, words.error),
+      NeumorphicTone.info => (RawGlyph.info, words.information),
+      NeumorphicTone.success => (RawGlyph.success, words.success),
+      NeumorphicTone.warning => (RawGlyph.warning, words.warning),
+      NeumorphicTone.danger => (RawGlyph.error, words.error),
     };
     final headStyle = t.textTheme.title;
     // The mark grows with the words, a little, and stands on the title's line however tall that line grows.
@@ -112,13 +117,18 @@ class NeumorphicBanner extends StatelessWidget {
               t.colors,
               null,
               tone == NeumorphicTone.danger ? 1 : 0,
-              t.relief,
+              t.reliefDepth,
               NeumorphicFlatScope.of(context),
             ),
             child: SizedBox.square(
               dimension: glyphSize + 12,
               child: Center(
-                child: Icon(glyph, size: glyphSize, color: t.colors.ink),
+                child: neumorphicGlyph(
+                  context,
+                  glyph,
+                  size: glyphSize,
+                  color: t.colors.ink,
+                ),
               ),
             ),
           )
@@ -126,7 +136,12 @@ class NeumorphicBanner extends StatelessWidget {
         : SizedBox(
             width: glyphSize + 12,
             child: Center(
-              child: Icon(glyph, size: glyphSize + 4, color: t.colors.ink),
+              child: neumorphicGlyph(
+                context,
+                glyph,
+                size: glyphSize + 4,
+                color: t.colors.ink,
+              ),
             ),
           );
     return Semantics(
@@ -134,7 +149,7 @@ class NeumorphicBanner extends StatelessWidget {
       liveRegion: live,
       child: NeumorphicSurface(
         style: style,
-        themeStyle: NeumorphicTheme.of(context).cardTheme,
+        themeStyle: NeumorphicTheme.of(context).cardStyle,
         cast: NeumorphicSurfaceLevel.well,
         outlined: true,
         padding: const EdgeInsets.all(14),
@@ -164,11 +179,14 @@ class NeumorphicBanner extends StatelessWidget {
                         alignment: AlignmentDirectional.centerStart,
                         widthFactor: 1,
                         heightFactor: 1,
-                        child: Text(title ?? heading, style: headStyle),
+                        child: neumorphicText(
+                          title ?? Text(heading),
+                          style: headStyle,
+                        ),
                       ),
                     ),
                   ),
-                  Text(message, style: t.textTheme.body),
+                  neumorphicText(message, style: t.textTheme.body),
                   if (action != null) ...[const SizedBox(height: 10), action!],
                 ],
               ),
@@ -181,7 +199,7 @@ class NeumorphicBanner extends StatelessWidget {
                 child: Center(
                   child: neumorphicAtEnd(
                     NeumorphicIconButton(
-                      NeumorphicGlyphs.close,
+                      neumorphicGlyph(context, RawGlyph.close),
                       semanticLabel: dismissLabel ?? words.dismiss,
                       onPressed: onDismiss,
                     ),
@@ -205,8 +223,8 @@ class NeumorphicBanner extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('message', message))
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('message', message))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(StringProperty('dismissLabel', dismissLabel, defaultValue: null))
       ..add(
         EnumProperty<NeumorphicTone>(
@@ -283,12 +301,13 @@ class NeumorphicCircularProgressIndicator extends StatelessWidget {
   /// Creates a [NeumorphicCircularProgressIndicator].
   const NeumorphicCircularProgressIndicator({
     super.key,
+    this.style,
     this.value,
     this.semanticLabel,
     this.color,
     this.size = 28,
   }) : assert((value ?? 0) >= 0 && (value ?? 0) <= 1),
-       assert(size >= 12);
+       assert(size > 0);
 
   /// The fraction complete, or null for indeterminate motion.
   final double? value;
@@ -301,11 +320,22 @@ class NeumorphicCircularProgressIndicator extends StatelessWidget {
 
   /// The indicator diameter in logical pixels.
   final double size;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.progressIndicatorStyle].
+  ///
+  /// Reads only `fill`, `side`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `depth` and `shadows`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final words = NeumorphicLocalizations.of(context);
     final progress = value?.clamp(0.0, 1.0);
+    final look = neumorphicStyleOf([
+      style,
+      t.progressIndicatorStyle,
+    ], NeumorphicStatesScope.of(context));
+    final box = neumorphicSizeOf(look, Size.square(size));
     return Semantics(
       role: progress == null
           ? SemanticsRole.loadingSpinner
@@ -316,20 +346,21 @@ class NeumorphicCircularProgressIndicator extends StatelessWidget {
       maxValue: progress == null ? null : '100',
       value: progress == null ? null : (progress * 100).round().toString(),
       child: neumorphicOwnSize(
-        width: size,
-        height: size,
+        width: box.width,
+        height: box.height,
         child: ExcludeSemantics(
           child: _Repeat(
             enabled: progress == null,
             builder: (context, phase) => CustomPaint(
               painter: _CircleProgressPainter(
                 t.colors,
-                color ?? t.colors.pigment,
+                color ?? look.fill ?? t.colors.pigment,
                 progress,
                 phase,
                 NeumorphicFlatScope.of(context),
                 t.highContrast,
-                t.relief,
+                neumorphicElevation(t, look),
+                look.side,
               ),
             ),
           ),
@@ -341,6 +372,9 @@ class NeumorphicCircularProgressIndicator extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DoubleProperty('value', value, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
@@ -358,9 +392,13 @@ class _CircleProgressPainter extends CustomPainter {
     this.flat,
     this.highContrast,
     this.elevation,
+    this.side,
   );
   final NeumorphicColors colors;
   final Color ink;
+
+  /// The ring's width and its outline's colour; null: a width from the ring's size, outlined only in high contrast.
+  final BorderSide? side;
   final double? value;
   final double phase;
   final bool flat, highContrast;
@@ -368,7 +406,7 @@ class _CircleProgressPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = (Offset.zero & size).deflate(2);
-    final width = (size.shortestSide / 8).clamp(2.0, 5.0);
+    final width = side?.width ?? (size.shortestSide / 8).clamp(2.0, 5.0);
     final track = Path()
       ..fillType = PathFillType.evenOdd
       ..addOval(rect.inflate(width / 2))
@@ -385,14 +423,14 @@ class _CircleProgressPainter extends CustomPainter {
       flat: flat,
       elevation: elevation,
     );
-    if (highContrast) {
+    if (highContrast || (side != null && side!.style != BorderStyle.none)) {
       canvas.drawArc(
         rect,
         0,
         math.pi * 2,
         false,
         Paint()
-          ..color = colors.edge
+          ..color = side?.color ?? colors.edge
           ..style = PaintingStyle.stroke
           ..strokeWidth = width,
       );
@@ -418,18 +456,20 @@ class _CircleProgressPainter extends CustomPainter {
       old.phase != phase ||
       old.flat != flat ||
       old.highContrast != highContrast ||
-      old.elevation != elevation;
+      old.elevation != elevation ||
+      old.side != side;
 }
 
 /// A task's progress: a groove that fills with the pigment, or a slug of it travelling while the end is unknown.
 ///
 /// ```dart
-/// NeumorphicLinearProgressIndicator(value: .4, label: 'Uploading', note: '4 of 10 files')
+/// NeumorphicLinearProgressIndicator(value: .4, label: Text('Uploading'), note: Text('4 of 10 files'))
 /// ```
 class NeumorphicLinearProgressIndicator extends StatelessWidget {
   /// Creates a [NeumorphicLinearProgressIndicator].
   const NeumorphicLinearProgressIndicator({
     super.key,
+    this.style,
     this.value,
     required this.label,
     this.note,
@@ -440,23 +480,35 @@ class NeumorphicLinearProgressIndicator extends StatelessWidget {
   final double? value;
 
   /// The text identifying this item or control.
-  final String label;
+  final Widget label;
 
   /// Supporting text displayed with the primary content.
-  final String? note;
+  final Widget? note;
 
   /// Whether to use the quieter progress treatment.
   final bool quiet;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.progressIndicatorStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
+  /// and `shadows`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final progress = value?.clamp(0.0, 1.0);
+    final look = neumorphicStyleOf([
+      style,
+      t.progressIndicatorStyle,
+    ], NeumorphicStatesScope.of(context));
+    final barSize = neumorphicSizeOf(look, const Size(double.infinity, 8));
     final percent = progress == null
         ? null
         : NeumorphicLocalizations.of(context).formatPercent(progress);
     final bar = SizedBox(
-      height: 8,
-      width: double.infinity,
+      height: barSize.height,
+      width: barSize.width,
       child: _Repeat(
         enabled: progress == null,
         builder: (context, phase) => CustomPaint(
@@ -467,8 +519,10 @@ class NeumorphicLinearProgressIndicator extends StatelessWidget {
             Directionality.of(context),
             NeumorphicFlatScope.of(context),
             t.highContrast,
-            t.relief,
-            t.shapes.capsule,
+            neumorphicElevation(t, look),
+            neumorphicCut(context, look, t.shapes.capsule),
+            look.fill,
+            look.side,
           ),
         ),
       ),
@@ -478,8 +532,8 @@ class NeumorphicLinearProgressIndicator extends StatelessWidget {
       role: progress == null
           ? SemanticsRole.loadingSpinner
           : SemanticsRole.progressBar,
-      label: label,
-      hint: note,
+      label: neumorphicWordsOf(label),
+      hint: neumorphicWordsOf(note),
       minValue: progress == null ? null : '0',
       maxValue: progress == null ? null : '100',
       value: progress == null ? null : (progress * 100).round().toString(),
@@ -491,13 +545,25 @@ class NeumorphicLinearProgressIndicator extends StatelessWidget {
                 children: [
                   // With no figure its label stands alone (an empty end dropped under a wrapped label as a blank line).
                   if (note == null && percent == null)
-                    Text(label, style: t.textTheme.body)
+                    neumorphicText(
+                      label,
+                      style: t.textTheme.body
+                          .merge(look.textStyle)
+                          .copyWith(color: look.foreground),
+                    )
                   else
                     NeumorphicSplit(
-                      start: Text(label, style: t.textTheme.body),
-                      end: Text(
-                        (note ?? percent)!,
-                        style: t.textTheme.caption.tabular,
+                      start: neumorphicText(
+                        label,
+                        style: t.textTheme.body
+                            .merge(look.textStyle)
+                            .copyWith(color: look.foreground),
+                      ),
+                      end: neumorphicText(
+                        note ?? Text(percent!),
+                        style: t.textTheme.caption.tabular
+                            .merge(look.textStyle)
+                            .copyWith(color: look.foreground),
                       ),
                     ),
                   bar,
@@ -510,10 +576,13 @@ class NeumorphicLinearProgressIndicator extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DoubleProperty('value', value, defaultValue: null))
-      ..add(StringProperty('label', label))
-      ..add(StringProperty('note', note, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label))
+      ..add(DiagnosticsProperty<Widget>('note', note, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('quiet', quiet, defaultValue: false));
   }
 }
@@ -528,8 +597,16 @@ class _LineProgressPainter extends CustomPainter {
     this.highContrast,
     this.elevation,
     this.border,
+    this.tone,
+    this.side,
   );
   final OutlinedBorder border;
+
+  /// The fill's colour; null: the pigment.
+  final Color? tone;
+
+  /// The groove's outline; null: outlined only in high contrast.
+  final BorderSide? side;
   final NeumorphicColors colors;
   final double? value;
   final double phase;
@@ -554,7 +631,16 @@ class _LineProgressPainter extends CustomPainter {
     final start = value == null ? phase * .75 : 0.0;
     final amount = value ?? .25;
     if (amount > 0) _pour(canvas, size, shape, start, amount, light, dark);
-    if (highContrast) {
+    final rim = side;
+    if (rim != null && rim.style != BorderStyle.none) {
+      canvas.drawPath(
+        shape,
+        Paint()
+          ..color = rim.color
+          ..strokeWidth = rim.width
+          ..style = PaintingStyle.stroke,
+      );
+    } else if (highContrast) {
       canvas.drawPath(
         shape,
         Paint()
@@ -598,7 +684,13 @@ class _LineProgressPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [colors.pigmentDk, colors.pigment, colors.pigmentHi],
+          colors: tone == null
+              ? [colors.pigmentDk, colors.pigment, colors.pigmentHi]
+              : [
+                  Color.lerp(tone, const Color(0xFF000000), .12)!,
+                  tone!,
+                  Color.lerp(tone, const Color(0xFFFFFFFF), .12)!,
+                ],
           stops: const [0, .45, 1],
         ).createShader(fill),
     );
@@ -610,7 +702,7 @@ class _LineProgressPainter extends CustomPainter {
       dark: dark,
       face: const LinearGradient(colors: [Color(0x00000000), Color(0x00000000)])
           .createShader(fill),
-      tone: colors.pigment,
+      tone: tone ?? colors.pigment,
       flat: flat,
       elevation: elevation,
     );
@@ -626,7 +718,9 @@ class _LineProgressPainter extends CustomPainter {
       old.flat != flat ||
       old.highContrast != highContrast ||
       old.elevation != elevation ||
-      old.border != border;
+      old.border != border ||
+      old.tone != tone ||
+      old.side != side;
 }
 
 /// The shape of content being loaded, pressed into the wall as wells that slowly breathe (deeper, shallower); still
@@ -637,14 +731,19 @@ class _LineProgressPainter extends CustomPainter {
 /// ```
 class NeumorphicSkeleton extends StatelessWidget {
   /// Creates a [NeumorphicSkeleton.lines].
-  const NeumorphicSkeleton.lines(this.lines, {super.key, this.semanticLabel})
-    : aspect = null,
-      row = false,
-      assert(lines > 0);
+  const NeumorphicSkeleton.lines(
+    this.lines, {
+    super.key,
+    this.style,
+    this.semanticLabel,
+  }) : aspect = null,
+       row = false,
+       assert(lines > 0);
 
   /// Creates a [NeumorphicSkeleton.box].
   const NeumorphicSkeleton.box({
     super.key,
+    this.style,
     this.aspect = 16 / 9,
     this.semanticLabel,
   }) : lines = 0,
@@ -652,7 +751,7 @@ class NeumorphicSkeleton extends StatelessWidget {
        assert(aspect != null && aspect > 0);
 
   /// Creates a [NeumorphicSkeleton.row].
-  const NeumorphicSkeleton.row({super.key, this.semanticLabel})
+  const NeumorphicSkeleton.row({super.key, this.style, this.semanticLabel})
     : lines = 2,
       aspect = null,
       row = true;
@@ -668,10 +767,25 @@ class NeumorphicSkeleton extends StatelessWidget {
 
   /// The text identifying this item or control.
   final String? semanticLabel;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.skeletonStyle].
+  ///
+  /// Reads only `fill`, `shape`, `borderRadius`, `corners`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `depth` and `shadows`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
+    final look = neumorphicStyleOf([
+      style,
+      t.skeletonStyle,
+    ], NeumorphicStatesScope.of(context));
+    final shaped =
+        look.shape != null || look.corners != null || look.borderRadius != null;
+    final cut = shaped
+        ? neumorphicCut(context, look, t.shapes.corner(4))
+        : null;
     return Semantics(
       container: true,
       label: semanticLabel ?? NeumorphicLocalizations.of(context).loading,
@@ -686,9 +800,10 @@ class NeumorphicSkeleton extends StatelessWidget {
                 : row
                 ? 48.0
                 : lines * 12.0 + (lines - 1) * 10;
+            final area = neumorphicSizeOf(look, Size(width, height));
             return neumorphicOwnSize(
-              width: width,
-              height: height,
+              width: area.width,
+              height: area.height,
               child: _Repeat(
                 enabled: true,
                 builder: (context, phase) => CustomPaint(
@@ -698,9 +813,11 @@ class NeumorphicSkeleton extends StatelessWidget {
                     lines,
                     row,
                     t.shapes,
-                    t.relief,
+                    neumorphicElevation(t, look),
                     NeumorphicFlatScope.of(context),
                     Directionality.of(context) == TextDirection.rtl,
+                    look.fill,
+                    cut,
                   ),
                 ),
               ),
@@ -714,6 +831,9 @@ class NeumorphicSkeleton extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IntProperty('lines', lines))
       ..add(DoubleProperty('aspect', aspect, defaultValue: 16 / 9))
@@ -732,8 +852,16 @@ class _SkeletonPainter extends CustomPainter {
     this.elevation,
     this.flat,
     this.rtl,
+    this.floor,
+    this.cut,
   );
   final NeumorphicShapes shapes;
+
+  /// The wells' floor; null: the wall's well tones.
+  final Color? floor;
+
+  /// Every well's outline; null: the look's corners, a control's for a block and a small one for a line.
+  final OutlinedBorder? cut;
   final NeumorphicColors colors;
   final double phase;
   final int lines;
@@ -751,7 +879,9 @@ class _SkeletonPainter extends CustomPainter {
     final well = LinearGradient(
       begin: colors.light,
       end: -colors.light,
-      colors: [colors.wellStart, colors.wellEnd],
+      colors: floor == null
+          ? [colors.wellStart, colors.wellEnd]
+          : [floor!, floor!],
     ).createShader(Offset.zero & size);
     Rect start(Rect r) => rtl
         ? Rect.fromLTRB(
@@ -763,7 +893,7 @@ class _SkeletonPainter extends CustomPainter {
         : r;
     void bone(Rect rect, double radius) => neumorphicPaintPressed(
       canvas,
-      shapes.corner(radius).getOuterPath(start(rect)),
+      (cut ?? shapes.corner(radius)).getOuterPath(start(rect)),
       colors,
       light: (const Offset(-2, -2) * k, 4 * k),
       dark: (const Offset(2, 2) * k, 4 * k),
@@ -799,52 +929,72 @@ class _SkeletonPainter extends CustomPainter {
       old.shapes != shapes ||
       old.elevation != elevation ||
       old.flat != flat ||
-      old.rtl != rtl;
+      old.rtl != rtl ||
+      old.floor != floor ||
+      old.cut != cut;
 }
 
 /// A completed task, with a pressed check and the next action below its explanation.
 ///
 /// ```dart
-/// NeumorphicSuccessState(title: 'All set', message: 'Your changes are saved.', action: nextButton)
+/// NeumorphicSuccessState(title: Text('All set'), message: Text('Your changes are saved.'), action: nextButton)
 /// ```
 class NeumorphicSuccessState extends StatelessWidget {
   /// Creates a [NeumorphicSuccessState].
   const NeumorphicSuccessState({
     super.key,
+    this.style,
     required this.title,
     this.message,
     this.action,
   });
 
   /// The primary heading.
-  final String title;
+  final Widget title;
 
   /// The explanatory message.
-  final String? message;
+  final Widget? message;
 
   /// An optional action beneath the success message.
   final Widget? action;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.stateViewStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
+    final look = neumorphicStyleOf([
+      style,
+      t.stateViewStyle,
+    ], NeumorphicStatesScope.of(context));
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(28),
+        padding:
+            look.padding(Directionality.of(context)) ??
+            const EdgeInsets.all(28),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ExcludeSemantics(
-              child: SizedBox.square(
-                dimension: 56,
+              // The style sizes and moulds the well; its icon takes the style's size and ink.
+              child: SizedBox.fromSize(
+                size: neumorphicSizeOf(look, const Size.square(56)),
                 child: NeumorphicSurface(
                   cast: NeumorphicSurfaceLevel.groove,
                   round: true,
                   outlined: true,
+                  style: style,
+                  themeStyle: t.stateViewStyle,
                   child: Center(
-                    child: Icon(
-                      NeumorphicGlyphs.check,
-                      size: 30,
-                      color: t.colors.ink,
+                    child: neumorphicGlyph(
+                      context,
+                      RawGlyph.check,
+                      size: look.iconSize ?? 30,
+                      color: look.foreground ?? t.colors.ink,
                     ),
                   ),
                 ),
@@ -853,18 +1003,22 @@ class NeumorphicSuccessState extends StatelessWidget {
             const SizedBox(height: 16),
             Semantics(
               header: true,
-              child: Text(
+              child: neumorphicText(
                 title,
                 textAlign: TextAlign.center,
-                style: t.textTheme.value,
+                style: t.textTheme.value
+                    .merge(look.textStyle)
+                    .copyWith(color: look.foreground),
               ),
             ),
             if (message != null) ...[
               const SizedBox(height: 8),
-              Text(
+              neumorphicText(
                 message!,
                 textAlign: TextAlign.center,
-                style: t.textTheme.body,
+                style: t.textTheme.body
+                    .merge(look.textStyle)
+                    .copyWith(color: look.foreground),
               ),
             ],
             if (action != null) ...[const SizedBox(height: 18), action!],
@@ -877,9 +1031,14 @@ class NeumorphicSuccessState extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('message', message, defaultValue: null));
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(
+        DiagnosticsProperty<Widget>('message', message, defaultValue: null),
+      );
   }
 }
 
@@ -906,6 +1065,10 @@ class NeumorphicBadge extends StatelessWidget {
        assert(max > 0);
 
   /// Count plate and type before the badge theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The number represented by the badge.
@@ -927,7 +1090,7 @@ class NeumorphicBadge extends StatelessWidget {
     final number = count > max
         ? '${words.formatNumber(max)}+'
         : words.formatNumber(count);
-    final look = neumorphicStyleOf([style, t.badgeTheme], const {});
+    final look = neumorphicStyleOf([style, t.badgeStyle], const {});
     var shape = neumorphicCut(context, look, t.shapes.capsule);
     final text = t.textTheme.micro
         .copyWith(color: t.colors.ink, fontWeight: FontWeight.w700)
@@ -1025,13 +1188,14 @@ class NeumorphicBadge extends StatelessWidget {
                   ),
                 );
               }
+              content = neumorphicSized(look, content);
               return CustomPaint(
                 painter: NeumorphicBeadPainter(
                   outline,
                   t.colors,
                   look.fill,
                   fresh,
-                  t.relief,
+                  neumorphicElevation(t, look),
                   NeumorphicFlatScope.of(context),
                 ),
                 child: DecoratedBox(

@@ -46,7 +46,7 @@ class _TranslatedDelegate extends LocalizationsDelegate<MaterialLocalizations> {
 }
 
 void main() {
-  final theme = ExpressiveThemeData.preset('baseline', Brightness.light);
+  final theme = ExpressiveThemeData.baseline(Brightness.light);
   for (final locale in [const Locale('en'), const Locale('ar')]) {
     testWidgets(
       'WidgetsApp primitive fallback preserves $locale app words and direction',

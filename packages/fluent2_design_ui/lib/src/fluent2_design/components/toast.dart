@@ -7,15 +7,17 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/host.dart' show ShellInsets;
 import 'package:ui_core/ui_core.dart';
 
+import '../parts/relief.dart';
 import '../chrome_metrics.dart';
 import '../icons.dart';
-import '../internal/corners.dart';
-import '../internal/footer_band.dart';
 import '../localizations.dart';
+import '../parts/corners.dart';
+import '../parts/footer_band.dart';
 import '../styled.dart';
 import '../theme.dart';
 import 'host.dart';
 import 'pressable/pressable.dart';
+import '../parts/words.dart';
 
 /// What a snack bar says it is, Fluent's toast `intent`: each wears its
 /// status glyph in its ink.
@@ -75,7 +77,7 @@ _Overlaid? _up;
 /// [Fluent2Toaster] it queues there, after any already showing; with no
 /// toaster it stands alone: a new one replaces the one still up, gutter to
 /// gutter 16 over the tab bar on a phone, 292 wide at the window's bottom
-/// end on the desktop. It stays for [duration] (three seconds, six with
+/// end on the desktop. It stays for [duration] (four seconds, ten with
 /// its one inline action) and a tap on the action takes it down.
 ///
 /// ```dart
@@ -90,7 +92,7 @@ Fluent2Raised showFluent2Toast(
   VoidCallback? onAction,
   Duration? duration,
 }) {
-  final stays = duration ?? Duration(seconds: actionLabel == null ? 3 : 6);
+  final stays = duration ?? Duration(seconds: actionLabel == null ? 4 : 10);
   final toaster = RawToaster.maybeOf(context);
   if (toaster != null) {
     return _Queued(
@@ -134,10 +136,10 @@ Fluent2Raised showFluent2Toast(
     container: true,
     liveRegion: true,
     child: Fluent2Toast(
-      message,
-      title: title,
+      Text(message),
+      title: title == null ? null : Text(title),
       tone: tone,
-      actionLabel: actionLabel,
+      actionLabel: actionLabel == null ? null : Text(actionLabel),
       onAction: actionLabel == null
           ? null
           : () {
@@ -166,8 +168,8 @@ Fluent2Raised showFluent2Toast(
                 ? card
                 : TweenAnimationBuilder<double>(
                     tween: Tween(begin: 0, end: 1),
-                    duration: Fluent2Motion.normal,
-                    curve: Fluent2Motion.decelerateMid,
+                    duration: Fluent2Theme.of(context).motion.normal,
+                    curve: Fluent2Theme.of(context).motion.decelerateMid,
                     builder: (_, v, child) => Opacity(
                       opacity: v,
                       child: Transform.translate(
@@ -260,12 +262,14 @@ class Fluent2Toaster extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.only(top: Fluent2Spacing.s),
           child: Fluent2Toast(
-            v.toast.message,
-            title: v.toast.title,
+            Text(v.toast.message),
+            title: v.toast.title == null ? null : Text(v.toast.title!),
             tone: v.toast.data is Fluent2ToastIntent
                 ? v.toast.data! as Fluent2ToastIntent
                 : Fluent2ToastIntent.success,
-            actionLabel: v.toast.actionLabel,
+            actionLabel: v.toast.actionLabel == null
+                ? null
+                : Text(v.toast.actionLabel!),
             onAction: v.runAction,
           ),
         ),
@@ -289,7 +293,7 @@ class Fluent2Toaster extends StatelessWidget {
 /// its body.
 ///
 /// ```dart
-/// Fluent2Toast('File moved to Archive', actionLabel: 'Undo', onAction: undo)
+/// Fluent2Toast(Text('File moved to Archive'), actionLabel: Text('Undo'), onAction: undo)
 /// ```
 class Fluent2Toast extends StatelessWidget {
   /// A snack bar saying [message].
@@ -305,19 +309,22 @@ class Fluent2Toast extends StatelessWidget {
 
   /// This toast's own look, slot by slot, over its component theme
   /// ([Fluent2ThemeData.toastTheme]): the slots its doc names.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final Fluent2Style? style;
 
   /// What it says.
-  final String message;
+  final Widget message;
 
   /// A line over [message], when it has one.
-  final String? title;
+  final Widget? title;
 
   /// What it says it is.
   final Fluent2ToastIntent tone;
 
   /// The one inline action's words.
-  final String? actionLabel;
+  final Widget? actionLabel;
 
   /// What the action does.
   final VoidCallback? onAction;
@@ -357,33 +364,39 @@ class Fluent2Toast extends StatelessWidget {
         ),
         radius: BorderRadius.circular(t.radiusMedium),
         shape: look.outline(t, RawCorner.small),
-        shadows: t.shadows.shadow8,
+        shadows: fluent2Shadows(look, t.shadows.shadow8),
         padding:
             look.padding(Directionality.of(context)) ??
             const EdgeInsets.all(Fluent2ChromeMetrics.toastPadding),
         child: DefaultTextStyle(
-          style: t.body1,
+          style: t.body1.merge(look.textStyle),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: Fluent2Spacing.s,
+            spacing: t.spacing.s,
             children: [
               Padding(
-                padding: const EdgeInsets.only(top: Fluent2Spacing.xxs),
+                padding: EdgeInsets.only(top: t.spacing.xxs),
                 child: Icon(
                   glyph,
-                  size: Fluent2ChromeMetrics.toastGlyph,
+                  size: look.iconSize ?? Fluent2ChromeMetrics.toastGlyph,
                   color: ink,
                 ),
               ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: Fluent2Spacing.xs,
+                  spacing: t.spacing.xs,
                   children: [
-                    if (head != null) Text(head, style: t.body1Strong),
-                    Text(
+                    if (head != null)
+                      fluent2Words(
+                        head,
+                        style: t.body1Strong.merge(look.textStyle),
+                      ),
+                    fluent2Words(
                       message,
-                      style: head == null ? t.body1Strong : t.body1,
+                      style: (head == null ? t.body1Strong : t.body1).merge(
+                        look.textStyle,
+                      ),
                     ),
                   ],
                 ),
@@ -391,9 +404,9 @@ class Fluent2Toast extends StatelessWidget {
               if (label != null)
                 Fluent2Pressable(
                   onPressed: onAction,
-                  semanticLabel: label,
+                  semanticLabel: fluent2PlainText(label),
                   radius: t.radiusSmall,
-                  builder: (context, states) => Text(
+                  builder: (context, states) => fluent2Words(
                     label,
                     maxLines: 1,
                     style: t.body1Strong.c(
@@ -419,8 +432,8 @@ class Fluent2Toast extends StatelessWidget {
       ..add(
         DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
       )
-      ..add(StringProperty('message', message))
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(fluent2WidgetProperty('message', message))
+      ..add(fluent2WidgetProperty('title', title, defaultValue: null))
       ..add(
         EnumProperty<Fluent2ToastIntent>(
           'tone',
@@ -428,7 +441,9 @@ class Fluent2Toast extends StatelessWidget {
           defaultValue: Fluent2ToastIntent.success,
         ),
       )
-      ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
+      ..add(
+        fluent2WidgetProperty('actionLabel', actionLabel, defaultValue: null),
+      )
       ..add(ObjectFlagProperty<VoidCallback?>.has('onAction', onAction));
   }
 }

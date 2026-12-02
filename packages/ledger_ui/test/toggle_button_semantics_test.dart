@@ -14,7 +14,7 @@ void main() {
     final semantics = t.ensureSemantics();
     await t.pumpWidget(
       MaterialApp(
-        builder: (context, app) => LedgerHost(child: app!),
+        builder: (context, app) => LedgerHost(currency: 'USD', child: app!),
         home: Scaffold(
           body: Column(
             children: [

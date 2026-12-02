@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
+import 'palettes.dart';
 import 'support.dart';
 
 const _densities = {
@@ -23,7 +24,7 @@ Widget _host(NeumorphicDensity density, Brightness brightness, Widget child) =>
       debugShowCheckedModeBanner: false,
       builder: (context, navigator) => NeumorphicHost(
         theme: NeumorphicThemeData.porcelain().copyWith(density: density),
-        darkTheme: NeumorphicThemeData.preset(
+        darkTheme: neumorphicPaletteTheme(
           'porcelain',
           Brightness.dark,
         ).copyWith(density: density),
@@ -79,8 +80,8 @@ void main() {
                   key: const Key('select'),
                   labelText: 'Space',
                   options: const [
-                    NeumorphicMenuItem('quiet', 'Quiet room'),
-                    NeumorphicMenuItem('hall', 'The long hall'),
+                    NeumorphicMenuItem('quiet', label: Text('Quiet room')),
+                    NeumorphicMenuItem('hall', label: Text('The long hall')),
                   ],
                   value: 'quiet',
                   onChanged: (_) {},
@@ -183,15 +184,15 @@ void main() {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     NeumorphicButton(
-                      'Cancel',
                       key: const Key('line'),
                       onPressed: () {},
+                      child: const Text('Cancel'),
                     ),
                     const SizedBox(width: 12),
                     NeumorphicButton.filled(
-                      'Sign out',
                       key: const Key('act'),
                       onPressed: () {},
+                      child: const Text('Sign out'),
                     ),
                     const SizedBox(width: 12),
                     const SizedBox(
@@ -204,7 +205,9 @@ void main() {
                     const SizedBox(width: 12),
                     NeumorphicSelect<String>(
                       key: const Key('select'),
-                      options: const [NeumorphicMenuItem('a', 'Any room')],
+                      options: const [
+                        NeumorphicMenuItem('a', label: Text('Any room')),
+                      ],
                       value: 'a',
                       onChanged: (_) {},
                     ),

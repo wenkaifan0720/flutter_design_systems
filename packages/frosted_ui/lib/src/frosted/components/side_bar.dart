@@ -1,25 +1,25 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/host.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/css_shadow.dart';
-import '../internal/face.dart';
-import 'wordmark/wordmark.dart';
+import '../parts/chosen_plate.dart';
+import '../parts/css_shadow.dart';
+import '../parts/dim.dart';
+import '../parts/face.dart';
 import '../theme.dart';
 import 'account.dart';
 import 'avatar/avatar.dart';
 import 'nav_bar.dart';
 import 'pressable/pressable.dart';
-import '../internal/chosen_plate.dart';
-import '../internal/dim.dart';
+import 'wordmark/wordmark.dart';
+import '../parts/styled.dart';
+import '../parts/words.dart';
 
 /// The desktop sidebar from 1024 wide: a column 240 wide down the window's left
 /// edge in a translucent white over the light, a hairline at its right edge, 28
 /// above its parts, 20 at their start, 16 at their end and 24 under them, 24
 /// between: the app's wordmark ([brand], its mark on the ink), the main act as
-/// the ink button (the tab the phone draws as the pill, or the shell's
-/// [action]), the tabs as links in pills (the selected one on the brighter
+/// the ink button (the tab the phone draws as the pill), the tabs as links in pills (the selected one on the brighter
 /// glass, its glyph and word in the ink), and at the foot the account: the
 /// avatar, the name and its quiet line, on the lit pill while its profile is
 /// shown. On a page that lights none ([noneCurrent]: the notifications) no
@@ -41,11 +41,11 @@ class FrostedNavigationDrawer extends StatelessWidget {
     this.onDestinationSelected,
     this.header,
     this.footer,
-    this.action,
     this.brand,
     this.profileCurrent = false,
     this.noneCurrent = false,
     this.solid = false,
+    this.style,
     super.key,
   });
 
@@ -65,9 +65,6 @@ class FrostedNavigationDrawer extends StatelessWidget {
   /// What stands at the foot in place of the account.
   final Widget? footer;
 
-  /// The shell's act, drawn as the ink button under the wordmark.
-  final ShellAction? action;
-
   /// The app's wordmark.
   final String? brand;
 
@@ -80,15 +77,26 @@ class FrostedNavigationDrawer extends StatelessWidget {
   /// Paint the solid ground (the media ground).
   final bool solid;
 
+  /// This part's style, over the theme's `components.navigationDrawer`: its own
+  /// face's fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
+  /// `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [style, FrostedTheme.of(context).components.navigationDrawer],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final account = FrostedAccountScope.maybeOf(context);
-    final act = action;
-    final actTab = FrostedNavigationBar.actTab(
-      items.length,
-      action: act != null,
-    );
+    final actTab = FrostedNavigationBar.actTab(items.length, action: false);
     final name = brand;
     final select = onDestinationSelected;
     // The sidebar is a bar of glass the page's backdrop runs on under,
@@ -141,13 +149,6 @@ class FrostedNavigationDrawer extends StatelessWidget {
                       !profileCurrent &&
                       !noneCurrent,
                   onPressed: select == null ? null : () => select(actTab),
-                )
-              else if (act != null)
-                FrostedSidebarAction(
-                  key: act.key,
-                  icon: act.icon,
-                  label: act.label ?? '',
-                  onPressed: () => act.onPressed(context),
                 ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -180,6 +181,9 @@ class FrostedNavigationDrawer extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<FrostedNavItem>('items', items))
       ..add(IntProperty('selectedIndex', selectedIndex, defaultValue: 0))
@@ -188,9 +192,6 @@ class FrostedNavigationDrawer extends StatelessWidget {
           'onDestinationSelected',
           onDestinationSelected,
         ),
-      )
-      ..add(
-        DiagnosticsProperty<ShellAction>('action', action, defaultValue: null),
       )
       ..add(StringProperty('brand', brand, defaultValue: null))
       ..add(
@@ -212,7 +213,7 @@ class FrostedNavigationDrawer extends StatelessWidget {
 /// (Move money).
 ///
 /// ```dart
-/// FrostedSidebarAction(icon: FrostedGlyphs.arrowRightLeft, label: 'Move money', onPressed: openMove)
+/// FrostedSidebarAction(icon: Icon(FrostedGlyphs.arrowRightLeft), label: Text('Move money'), onPressed: openMove)
 /// ```
 class FrostedSidebarAction extends StatelessWidget {
   /// Creates a [FrostedSidebarAction].
@@ -223,14 +224,15 @@ class FrostedSidebarAction extends StatelessWidget {
     this.selected = false,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
   /// The act's glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// The act's words.
-  final String label;
+  final Widget label;
 
   /// What a press does.
   final VoidCallback? onPressed;
@@ -244,15 +246,29 @@ class FrostedSidebarAction extends StatelessWidget {
   /// Whether the act's page is the one shown.
   final bool selected;
 
+  /// This part's style, over the theme's `components.navigationDrawer`: its own
+  /// face's fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [style, FrostedTheme.of(context).components.navigationDrawer],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     const h = FrostedChromeMetrics.sideAct;
     return FrostedPressable(
       focusNode: focusNode,
       autofocus: autofocus,
       onPressed: onPressed,
-      semanticLabel: label,
+      semanticLabel: frostedPlainWords(label),
       role: FrostedPressRole.link,
       selected: selected ? true : null,
       radius: h / 2,
@@ -280,17 +296,20 @@ class FrostedSidebarAction extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: FrostedChromeMetrics.sideActGap,
             children: [
-              Icon(
-                icon,
-                size: FrostedChromeMetrics.sideActGlyph,
-                color: t.colorScheme.onButton,
+              IconTheme.merge(
+                data: IconThemeData(
+                  size: FrostedChromeMetrics.sideActGlyph,
+                  color: t.colorScheme.onButton,
+                ),
+                child: icon,
               ),
               Flexible(
-                child: Text(
+                child: frostedWords(
+                  context,
                   label,
+                  t.textTheme.labelLarge.c(t.colorScheme.onButton),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: t.textTheme.labelLarge.c(t.colorScheme.onButton),
                 ),
               ),
             ],
@@ -303,9 +322,12 @@ class FrostedSidebarAction extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -346,17 +368,20 @@ class _Link extends StatelessWidget {
       builder: (context, shown) => Row(
         spacing: FrostedChromeMetrics.navLinkGap,
         children: [
-          Icon(
-            selected ? (item.selectedIcon ?? item.icon) : item.icon,
-            size: FrostedChromeMetrics.navGlyph,
-            color: shown.$1,
+          IconTheme.merge(
+            data: IconThemeData(
+              size: FrostedChromeMetrics.navGlyph,
+              color: shown.$1,
+            ),
+            child: selected ? (item.selectedIcon ?? item.icon) : item.icon,
           ),
           Expanded(
-            child: Text(
+            child: frostedWords(
+              context,
               item.label,
+              shown.$2,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: shown.$2,
             ),
           ),
         ],
@@ -365,7 +390,7 @@ class _Link extends StatelessWidget {
     return FrostedPressable(
       key: item.key,
       onPressed: onTap,
-      semanticLabel: item.label,
+      semanticLabel: frostedPlainWords(item.label),
       selected: selected,
       radius: h / 2,
       child: SizedBox(
@@ -435,18 +460,20 @@ class _Foot extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: FrostedChromeMetrics.footLineGap,
               children: [
-                Text(
+                frostedWords(
+                  context,
                   account.name,
+                  t.textTheme.link.c(t.colorScheme.textPrimary).line(17),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: t.textTheme.link.c(t.colorScheme.textPrimary).line(17),
                 ),
                 if (meta != null)
-                  Text(
+                  frostedWords(
+                    context,
                     meta,
+                    t.textTheme.bodySmall.line(14),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: t.textTheme.bodySmall.line(14),
                   ),
               ],
             ),
@@ -456,7 +483,10 @@ class _Foot extends StatelessWidget {
     );
     return FrostedPressable(
       onPressed: open == null ? null : () => open(context),
-      semanticLabel: [account.name, ?meta].join(', '),
+      semanticLabel: [
+        ?frostedPlainWords(account.name),
+        ?frostedPlainWords(meta),
+      ].join(', '),
       role: FrostedPressRole.link,
       selected: current ? true : null,
       radius: FrostedCorners.rFull,

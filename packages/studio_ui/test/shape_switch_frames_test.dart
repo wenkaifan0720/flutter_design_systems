@@ -2,7 +2,6 @@
 // night does: a part's corner passes through the steps between, never
 // outside Studio's bands, and arrives; under Reduce Motion at once.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 

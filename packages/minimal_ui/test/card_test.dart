@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
@@ -85,7 +84,12 @@ void main() {
       await tester.pumpWidget(columnHost(const MinimalCard(child: Text('a'))));
       expect(fill(), lightTheme.card);
       await tester.pumpWidget(
-        columnHost(const MinimalCard(flat: true, child: Text('a'))),
+        columnHost(
+          const MinimalCard(
+            treatment: MinimalCardTreatment.flat,
+            child: Text('a'),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
       expect(fill(), lightTheme.muted);
@@ -123,7 +127,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         columnHost(
-          const MinimalCard(child: MinimalListTile(title: 'Meditate')),
+          const MinimalCard(child: MinimalListTile(title: Text('Meditate'))),
         ),
       );
       // The card's hairline and its 14 px padding; the row adds none.

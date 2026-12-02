@@ -5,13 +5,15 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/cap_label.dart';
-import '../internal/controls.dart';
-import '../internal/field.dart';
-import '../internal/menu_keys.dart';
-import '../internal/styled.dart';
+import '../component_themes.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
+import '../helpers/field.dart';
+import '../helpers/menu_keys.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
 import '../shapes.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'menu.dart';
 import 'pressable.dart';
@@ -38,33 +40,50 @@ abstract final class _PropertyMetrics {
 /// (it is not full-bleed): stand it in the screen's padding.
 ///
 /// ```dart
-/// MinimalDescriptionList(properties: [MinimalProperty(icon: LucideIcons.bell, label: 'Reminder', value: '07:00', mono: true)])
+/// MinimalDescriptionList(properties: [MinimalProperty(icon: Icon(LucideIcons.bell), label: 'Reminder', value: '07:00', mono: true)])
 /// ```
 class MinimalDescriptionList extends StatelessWidget {
   /// Rows of [properties].
-  const MinimalDescriptionList({super.key, required this.properties});
+  const MinimalDescriptionList({
+    super.key,
+    required this.properties,
+    this.style,
+  });
 
   /// The rows, top to bottom.
   final List<MinimalProperty> properties;
 
+  /// The list's style, over `components.descriptionList`: `side` (or
+  /// `edge`) the rule over the first row and `padding` the room round the
+  /// rows (none unless given). `fill`, `shape`, `borderRadius` or
+  /// `corners` frame the rows as one group instead, clipped to the outline,
+  /// with `side` (or `edge`) its rim and `shadows` and `depth` its lift.
+  final MinimalStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(border: Border(top: t.rule)),
-      child: Column(
+    final so = RawStyleOf([style, t.components.descriptionList], const {});
+    return so.group(
+      context,
+      t,
+      Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: properties,
       ),
+      own: t.rule,
     );
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      IterableProperty<MinimalProperty>('properties', this.properties),
-    );
+    properties
+      ..add(IterableProperty<MinimalProperty>('properties', this.properties))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -85,7 +104,7 @@ class MinimalDescriptionList extends StatelessWidget {
 /// words.
 ///
 /// ```dart
-/// MinimalProperty(icon: LucideIcons.circleDot, label: 'Status', value: 'Active', tone: MinimalTone.success, onPressed: pickStatus)
+/// MinimalProperty(icon: Icon(LucideIcons.circleDot), label: 'Status', value: 'Active', tone: MinimalTone.success, onPressed: pickStatus)
 /// ```
 class MinimalProperty extends StatelessWidget {
   /// A property: [label] and its [value].
@@ -104,16 +123,27 @@ class MinimalProperty extends StatelessWidget {
     this.items,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   }) : assert(
          onPressed == null || items == null,
          'onPressed or items, not both',
        );
 
   /// Its glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// What it is.
   final String label;
+
+  /// The row's style, over `components.property`: `fill` its face (none
+  /// unless given), `side` (or `edge`) the rule under it, `shape`,
+  /// `borderRadius` and `corners` the face's and the press wash's outline,
+  /// `shadows` and `depth` a lift, `padding` its room (none unless
+  /// given), `minimumSize`, `maximumSize` and `fixedSize` its height (the
+  /// compact row height at least unless given), `foreground` and
+  /// `textStyle` the value's ink and type, `iconColor` and `iconSize` the
+  /// glyph, and `tapTargetSize` the press target.
+  final MinimalStyle? style;
 
   /// Its value; null for none yet.
   final String? value;
@@ -153,6 +183,11 @@ class MinimalProperty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final so = RawStyleOf([style, t.components.property], const {});
+    final OutlinedBorder? face = so.shaped
+        ? so.outline(t, RawCorner.small)
+        : null;
+    final lift = so.lift(t, null);
     // The menu opens from the value, the part that changes: on its leading
     // edge and at least as wide, as a list that opens from a field does.
     BuildContext? valueContext;
@@ -162,6 +197,18 @@ class MinimalProperty extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     final type = t.bodySmall.copyWith(fontSize: _PropertyMetrics.valueType);
     final monoType = t.mono.copyWith(fontSize: _PropertyMetrics.monoType);
+    final layered = so.textStyle;
+    final ink = so.foreground;
+    final valueType = layered == null ? type : type.merge(layered);
+    final valueMono = layered == null ? monoType : monoType.merge(layered);
+    final shownType = mono ? valueMono : valueType;
+    // A larger glyph widens its column, keeping the air the look's has.
+    final glyphColumn = math.max(
+      _PropertyMetrics.glyphColumn,
+      (so.iconSize ?? MinimalIconSize.i18) +
+          _PropertyMetrics.glyphColumn -
+          MinimalIconSize.i18,
+    );
     final tone = this.tone;
     final value = this.value;
     final detail = this.detail;
@@ -178,7 +225,7 @@ class MinimalProperty extends StatelessWidget {
       // A child's text prints in the value's register unless it says
       // otherwise.
       shown = DefaultTextStyle.merge(
-        style: type.c(t.foreground),
+        style: valueType.c(ink ?? t.foreground),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         child: child,
@@ -195,7 +242,10 @@ class MinimalProperty extends StatelessWidget {
       shown = Text.rich(
         TextSpan(
           children: [
-            TextSpan(text: value, style: mono ? monoType : type),
+            TextSpan(
+              text: value,
+              style: ink == null ? shownType : shownType.c(ink),
+            ),
             if (detail != null) ...[
               TextSpan(text: ' · ', style: quiet),
               // A data row prints the detail's figures as data too:
@@ -220,7 +270,7 @@ class MinimalProperty extends StatelessWidget {
     final dot = [
       if (tone != null && value != null) ...[
         _Dot(color: t.tone(tone).indicator),
-        const MinimalGap(MinimalChromeMetrics.iconGap),
+        const SizedBox.square(dimension: MinimalChromeMetrics.iconGap),
       ],
     ];
     final name = minimalCapLabel(
@@ -235,13 +285,18 @@ class MinimalProperty extends StatelessWidget {
       mainAxisSize: stacked ? MainAxisSize.max : MainAxisSize.min,
       children: [
         SizedBox(
-          width: _PropertyMetrics.glyphColumn,
+          width: glyphColumn,
           child: Align(
             alignment: AlignmentDirectional.centerStart,
-            child: MinimalIcon(icon),
+            heightFactor: 1,
+            child: minimalGlyph(
+              icon,
+              size: so.iconSize ?? MinimalIconSize.i18,
+              color: so.iconColor,
+            ),
           ),
         ),
-        const MinimalGap(_PropertyMetrics.columnGap),
+        const SizedBox.square(dimension: _PropertyMetrics.columnGap),
         if (stacked)
           Flexible(child: name)
         else ...[
@@ -249,7 +304,7 @@ class MinimalProperty extends StatelessWidget {
             width: scaler.scale(_PropertyMetrics.labelColumn),
             child: name,
           ),
-          const MinimalGap(_PropertyMetrics.columnGap),
+          const SizedBox.square(dimension: _PropertyMetrics.columnGap),
           ...dot,
         ],
       ],
@@ -269,15 +324,27 @@ class MinimalProperty extends StatelessWidget {
     Widget row = Container(
       // A row that opens its picker stands at least the tap floor (40 at a
       // finger); a pointer keeps the compact row.
-      constraints: BoxConstraints(
-        minHeight: math.max(
-          t.rowHeightCompact,
-          onPressed == null ? 0 : minimalTapFloor(context),
+      constraints: so.faceBox(
+        BoxConstraints(
+          minHeight: math.max(
+            t.rowHeightCompact,
+            onPressed == null ? 0 : minimalTapFloor(context),
+          ),
         ),
       ),
+      padding: so.paddingIn(context),
+      decoration: so.fill == null && lift == null && face == null
+          ? null
+          : minimalFrame(
+              face ?? const RoundedRectangleBorder(),
+              fill: so.fill,
+              shadows: lift,
+            ),
       // Painted over the row's foot: the label and value are centred on
       // the whole row, the rule's pixel with it.
-      foregroundDecoration: BoxDecoration(border: Border(bottom: t.rule)),
+      foregroundDecoration: BoxDecoration(
+        border: Border(bottom: so.rule(t.rule)),
+      ),
       child: stacked
           ? Padding(
               padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s4),
@@ -287,10 +354,8 @@ class MinimalProperty extends StatelessWidget {
                 children: [
                   lead,
                   Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start:
-                          _PropertyMetrics.glyphColumn +
-                          _PropertyMetrics.columnGap,
+                    padding: EdgeInsetsDirectional.only(
+                      start: glyphColumn + _PropertyMetrics.columnGap,
                     ),
                     child: Row(
                       children: [
@@ -343,7 +408,8 @@ class MinimalProperty extends StatelessWidget {
         focusNode: focusNode,
         autofocus: autofocus,
         onPressed: onPressed,
-        shape: t.shapes.mark,
+        shape: face ?? t.shapes.mark,
+        style: so.press,
         // Reaching past the words, the ring stays inside the reach, clear of
         // a card's edge.
         outset: MinimalFieldMetrics.rowReach,
@@ -358,7 +424,7 @@ class MinimalProperty extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IconDataProperty('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(StringProperty('label', label))
       ..add(StringProperty('value', value, defaultValue: null))
       ..add(StringProperty('semanticValue', semanticValue, defaultValue: null))
@@ -377,7 +443,10 @@ class MinimalProperty extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -390,7 +459,7 @@ class MinimalProperty extends StatelessWidget {
 /// No [onPressed] means disabled. Line several up in a [MinimalPropertyBar].
 ///
 /// ```dart
-/// MinimalPropertyPill(icon: LucideIcons.bell, label: '21:30', name: 'Reminder', mono: true, hasValue: true, onPressed: pickTime)
+/// MinimalPropertyPill(icon: Icon(LucideIcons.bell), label: '21:30', name: 'Reminder', mono: true, hasValue: true, onPressed: pickTime)
 /// ```
 class MinimalPropertyPill extends StatelessWidget {
   /// A pill showing a property.
@@ -405,13 +474,24 @@ class MinimalPropertyPill extends StatelessWidget {
     this.items,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   }) : assert(
          onPressed == null || items == null,
          'onPressed or items, not both',
        );
 
   /// Its glyph.
-  final IconData icon;
+  final Widget icon;
+
+  /// The pill's style, over `components.propertyPill`, for its state
+  /// (`selected` when [hasValue], `disabled` with nothing to open): `fill`
+  /// its face (none unless given), `side` (or `edge`) its rim, `shape`,
+  /// `borderRadius` and `corners` its outline, `shadows` and `depth` a
+  /// lift, `padding` its room, `minimumSize`, `maximumSize` and
+  /// `fixedSize` its size, `foreground` and `textStyle` the label's ink and
+  /// type, `iconColor` and `iconSize` the glyph, and `tapTargetSize` the
+  /// press target.
+  final MinimalStyle? style;
 
   /// The value when [hasValue], else the property's name.
   final String label;
@@ -443,6 +523,19 @@ class MinimalPropertyPill extends StatelessWidget {
     final t = context.minimalTheme;
     final onPressed =
         this.onPressed ?? _menuOpener(() => context, items, this.name ?? label);
+    final so = RawStyleOf(
+      [style, t.components.propertyPill],
+      {
+        if (hasValue) WidgetState.selected,
+        if (onPressed == null) WidgetState.disabled,
+      },
+    );
+    final outline = so.outlineOr(
+      t,
+      RawCorner.small,
+      MinimalShapes.inset(t.shapes.small, 1),
+    );
+    final ink = so.foreground ?? (hasValue ? t.foreground : t.mutedForeground);
     final type = mono
         ? t.mono.copyWith(fontSize: _PropertyMetrics.pillType).medium
         : t.control.copyWith(fontSize: _PropertyMetrics.pillType);
@@ -458,39 +551,44 @@ class MinimalPropertyPill extends StatelessWidget {
         autofocus: autofocus,
         onPressed: onPressed,
         enabled: onPressed != null,
-        shape: MinimalShapes.inset(t.shapes.small, 1),
+        shape: outline,
+        style: so.press,
         semanticLabel: announced,
         child: ExcludeSemantics(
           child: Container(
-            constraints: const BoxConstraints(
-              minHeight: MinimalChromeMetrics.controlSm,
+            constraints: so.faceBox(
+              const BoxConstraints(minHeight: MinimalChromeMetrics.controlSm),
             ),
-            padding: const EdgeInsets.symmetric(
-              horizontal: _PropertyMetrics.pillPad,
-              vertical: MinimalSpacing.s2,
-            ),
+            padding:
+                so.paddingIn(context) ??
+                const EdgeInsets.symmetric(
+                  horizontal: _PropertyMetrics.pillPad,
+                  vertical: MinimalSpacing.s2,
+                ),
             decoration: minimalFrame(
-              MinimalShapes.inset(t.shapes.small, 1),
+              outline,
               // A set value prints in the ink, an unset name in the muted ink;
               // neither is filled (nothing on the page is a tinted pill).
-              side: BorderSide(color: t.border, width: t.hairline),
+              fill: so.fill,
+              side: so.side ?? minimalLineSide(so.edge ?? t.border, t.hairline),
+              shadows: so.lift(t, null),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                MinimalIcon(
+                minimalGlyph(
                   icon,
-                  size: MinimalIconSize.i14,
-                  color: hasValue ? t.foreground : t.mutedForeground,
+                  size: so.iconSize ?? MinimalIconSize.i14,
+                  color:
+                      so.iconColor ??
+                      (hasValue ? t.foreground : t.mutedForeground),
                 ),
-                const MinimalGap(MinimalChromeMetrics.iconGap),
+                const SizedBox.square(dimension: MinimalChromeMetrics.iconGap),
                 Flexible(
                   child: minimalCapLabel(
                     Text(
                       label,
-                      style: type.c(
-                        hasValue ? t.foreground : t.mutedForeground,
-                      ),
+                      style: so.text(type, ink),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -508,7 +606,7 @@ class MinimalPropertyPill extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IconDataProperty('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(StringProperty('label', label))
       ..add(StringProperty('name', name, defaultValue: null))
       ..add(FlagProperty('hasValue', value: hasValue, ifTrue: 'hasValue'))
@@ -524,7 +622,10 @@ class MinimalPropertyPill extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -535,7 +636,7 @@ class MinimalPropertyPill extends StatelessWidget {
 /// included, its target taking the air between the faces.
 ///
 /// ```dart
-/// MinimalPropertyBar(pills: [MinimalPropertyPill(icon: LucideIcons.repeat, label: 'Every evening', hasValue: true, onPressed: pickRepeat), MinimalPropertyPill(icon: LucideIcons.target, label: 'Goal', onPressed: pickGoal)])
+/// MinimalPropertyBar(pills: [MinimalPropertyPill(icon: Icon(LucideIcons.repeat), label: 'Every evening', hasValue: true, onPressed: pickRepeat), MinimalPropertyPill(icon: Icon(LucideIcons.target), label: 'Goal', onPressed: pickGoal)])
 /// ```
 class MinimalPropertyBar extends StatelessWidget {
   /// A row of [pills].

@@ -7,16 +7,18 @@ import 'package:ui_core/host.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/footer_band.dart';
-import '../internal/layer.dart';
-import '../internal/measure.dart';
-import '../internal/report_height.dart';
-import '../internal/side_inset.dart';
+import '../parts/footer_band.dart';
+import '../parts/layer.dart';
+import '../parts/measure.dart';
+import '../parts/report_height.dart';
+import '../parts/side_inset.dart';
 import '../theme.dart';
 import 'acrylic.dart';
+import 'collections.dart' show Fluent2ScrollArea;
 import 'field/field.dart' show Fluent2FormSection;
 import 'sheet.dart';
 import 'top_bar.dart';
+import '../parts/words.dart';
 
 /// Root of every page: the ground (the page's ground on a phone, the content layer
 /// on the desktop), its top bar and the [body] in a column at the gutter.
@@ -53,7 +55,7 @@ import 'top_bar.dart';
 /// under that.
 ///
 /// ```dart
-/// Fluent2Scaffold(topBar: const Fluent2AppBar(title: 'Files'), body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: sections))
+/// Fluent2Scaffold(topBar: const Fluent2AppBar(title: Text('Files')), body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: sections))
 /// ```
 class Fluent2Scaffold extends StatefulWidget {
   /// A page: [topBar] over [body].
@@ -86,7 +88,9 @@ class Fluent2Scaffold extends StatefulWidget {
   /// the screen's gutters.
   final Widget? footer;
 
-  /// Wrap the page in a scroll view.
+  /// Wrap the page in a scroll view: a page of sections scrolls as one.
+  /// Set it false when [body] scrolls itself (a [ListView], a
+  /// [Fluent2ScrollArea]), which then fills the page.
   final bool scroll;
 
   /// Override the page's room round its content.
@@ -139,17 +143,25 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
     if (authored != null) {
       return identical(authored, Fluent2AppBar.none) ? null : authored;
     }
-    if (RoutePresentation.of(context) == RoutePresentation.root) return null;
+    if (RawRoutePresentation.of(context) == RawRoutePresentation.root) {
+      return null;
+    }
     return const Fluent2AppBar();
   }
 
   @override
   Widget build(BuildContext context) {
+    assert(
+      !widget.scroll ||
+          (widget.body is! ScrollView && widget.body is! Fluent2ScrollArea),
+      'Fluent2Scaffold scrolls its page; a body that scrolls itself (a '
+      '${widget.body.runtimeType}) takes scroll: false.',
+    );
     final t = context.fluent2Theme;
     final mq = MediaQuery.of(context);
-    final register = RoutePresentation.of(context);
+    final register = RawRoutePresentation.of(context);
     final bar = _resolveBar(context);
-    if (register == RoutePresentation.sheet &&
+    if (register == RawRoutePresentation.sheet &&
         Fluent2SheetShell.around(context)) {
       return _onCard(context, bar);
     }
@@ -303,8 +315,8 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
                           )
                         : Padding(
                             padding: EdgeInsetsDirectional.only(
-                              start: side + roomStart - Fluent2Spacing.xs,
-                              end: roomEnd - Fluent2Spacing.xs,
+                              start: side + roomStart - t.spacing.xs,
+                              end: roomEnd - t.spacing.xs,
                             ),
                             child: bar,
                           ),
@@ -335,10 +347,10 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
                   child: Padding(
                     padding: EdgeInsetsDirectional.fromSTEB(
                       side + roomStart,
-                      Fluent2Spacing.m,
+                      t.spacing.m,
                       roomEnd,
                       math.max(
-                        Fluent2Spacing.m,
+                        t.spacing.m,
                         (mq.viewPadding.bottom - mq.viewInsets.bottom).clamp(
                           0.0,
                           double.infinity,
@@ -363,7 +375,7 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
   /// fields start on one line and end on another (the keyline check).
   Widget _held(Widget body) => RawKeylineRegion(
     label: switch (widget.topBar) {
-      Fluent2AppBar(:final title?) => title,
+      Fluent2AppBar(:final title?) => fluent2PlainText(title) ?? 'Screen',
       _ => 'Screen',
     },
     child: body,
@@ -376,10 +388,7 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
     Flex(:final children) =>
       children.any((child) => child is Fluent2FormSection) &&
           children.every(
-            (child) =>
-                child is Fluent2FormSection ||
-                child is Fluent2Gap ||
-                child is SizedBox,
+            (child) => child is Fluent2FormSection || child is SizedBox,
           ),
     _ => false,
   };

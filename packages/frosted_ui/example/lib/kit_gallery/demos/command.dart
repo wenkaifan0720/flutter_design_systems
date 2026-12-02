@@ -6,7 +6,6 @@
 library;
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
@@ -170,9 +169,9 @@ Widget kitCommandDemo(Brightness brightness) => kitScreen(
         Builder(
           builder: (context) => kitRow([
             FrostedButton.glass(
-              'Open the palette',
               onPressed: () =>
                   FrostedCommand.show(context, commands: _commands(context)),
+              child: Text('Open the palette'),
             ),
           ]),
         ),

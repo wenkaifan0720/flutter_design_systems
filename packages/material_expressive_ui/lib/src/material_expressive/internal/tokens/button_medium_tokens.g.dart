@@ -12,7 +12,7 @@ import 'token_types.g.dart';
 /// Compose's `ButtonMediumTokens`.
 abstract final class ButtonMediumTokens {
   /// md.comp.button.medium.container.height
-  static const Dp containerHeight = Dp(56.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(56.0);
 
   /// md.comp.button.medium.container.shape.round
   static const ExpressiveShapeKey containerShapeRound =
@@ -23,16 +23,16 @@ abstract final class ButtonMediumTokens {
       ExpressiveShapeKey.cornerLarge;
 
   /// md.comp.button.medium.icon-label-space
-  static const Dp iconLabelSpace = Dp(8.0);
+  static const ExpressiveDp iconLabelSpace = ExpressiveDp(8.0);
 
   /// md.comp.button.medium.icon.size
-  static const Dp iconSize = Dp(24.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(24.0);
 
   /// md.comp.button.medium.leading-space
-  static const Dp leadingSpace = Dp(24.0);
+  static const ExpressiveDp leadingSpace = ExpressiveDp(24.0);
 
   /// md.comp.button.medium.outlined.outline.width
-  static const Dp outlinedOutlineWidth = Dp(1.0);
+  static const ExpressiveDp outlinedOutlineWidth = ExpressiveDp(1.0);
 
   /// md.comp.button.medium.pressed.container.shape
   static const ExpressiveShapeKey pressedContainerShape =
@@ -50,5 +50,5 @@ abstract final class ButtonMediumTokens {
       ExpressiveShapeKey.cornerLarge;
 
   /// md.comp.button.medium.trailing-space
-  static const Dp trailingSpace = Dp(24.0);
+  static const ExpressiveDp trailingSpace = ExpressiveDp(24.0);
 }

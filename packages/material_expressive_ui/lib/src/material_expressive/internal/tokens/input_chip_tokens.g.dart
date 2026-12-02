@@ -15,7 +15,7 @@ abstract final class InputChipTokens {
       ExpressiveElevationLevel.level0;
 
   /// md.comp.input-chip.container.height
-  static const Dp containerHeight = Dp(32.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(32.0);
 
   /// md.comp.input-chip.container.shape
   static const ExpressiveShapeKey containerShape =
@@ -74,7 +74,7 @@ abstract final class InputChipTokens {
       ExpressiveColorRole.onSecondaryContainer;
 
   /// md.comp.input-chip.selected.outline.width
-  static const Dp selectedOutlineWidth = Dp(0.0);
+  static const ExpressiveDp selectedOutlineWidth = ExpressiveDp(0.0);
 
   /// md.comp.input-chip.selected.pressed.label-text.color
   static const ExpressiveColorRole selectedPressedLabelTextColor =
@@ -105,7 +105,7 @@ abstract final class InputChipTokens {
       ExpressiveColorRole.outlineVariant;
 
   /// md.comp.input-chip.unselected.outline.width
-  static const Dp unselectedOutlineWidth = Dp(1.0);
+  static const ExpressiveDp unselectedOutlineWidth = ExpressiveDp(1.0);
 
   /// md.comp.input-chip.unselected.pressed.label-text.color
   static const ExpressiveColorRole unselectedPressedLabelTextColor =
@@ -115,7 +115,7 @@ abstract final class InputChipTokens {
   static const ExpressiveShapeKey avatarShape = ExpressiveShapeKey.cornerFull;
 
   /// md.comp.input-chip.with-avatar.avatar.size
-  static const Dp avatarSize = Dp(24.0);
+  static const ExpressiveDp avatarSize = ExpressiveDp(24.0);
 
   /// md.comp.input-chip.with-avatar.disabled.avatar.opacity
   static const double disabledAvatarOpacity = 0.38;
@@ -128,7 +128,7 @@ abstract final class InputChipTokens {
   static const double disabledLeadingIconOpacity = 0.38;
 
   /// md.comp.input-chip.with-leading-icon.leading-icon.size
-  static const Dp leadingIconSize = Dp(18.0);
+  static const ExpressiveDp leadingIconSize = ExpressiveDp(18.0);
 
   /// md.comp.input-chip.with-leading-icon.selected.dragged.leading-icon.color
   static const ExpressiveColorRole selectedDraggedLeadingIconColor =
@@ -198,7 +198,7 @@ abstract final class InputChipTokens {
       ExpressiveColorRole.onSecondaryContainer;
 
   /// md.comp.input-chip.with-trailing-icon.trailing-icon.size
-  static const Dp trailingIconSize = Dp(18.0);
+  static const ExpressiveDp trailingIconSize = ExpressiveDp(18.0);
 
   /// md.comp.input-chip.with-trailing-icon.unselected.dragged.trailing-icon.color
   static const ExpressiveColorRole unselectedDraggedTrailingIconColor =

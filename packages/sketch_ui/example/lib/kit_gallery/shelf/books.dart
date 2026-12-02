@@ -2,9 +2,7 @@
 /// the list and the open book side by side, each pane its own Tab run.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:sketch_ui/sketch_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'book.dart';
 import 'data.dart';
@@ -36,7 +34,7 @@ class ShelfBooks extends StatelessWidget {
       runSpacing: SketchSpacing.small,
       children: [
         SketchChip(
-          label: l10n.all,
+          label: Text(l10n.all),
           selected: library.filter == null,
           onSelected: (_) => library.showFilter(null, prefs.sort),
         ),
@@ -46,7 +44,7 @@ class ShelfBooks extends StatelessWidget {
           ShelfStatus.finished,
         ])
           SketchChip(
-            label: l10n.status(s),
+            label: Text(l10n.status(s)),
             selected: library.filter == s,
             onSelected: (on) => library.showFilter(on ? s : null, prefs.sort),
           ),
@@ -69,10 +67,10 @@ class ShelfBooks extends StatelessWidget {
                 children: [
                   for (final b in shown)
                     SketchListTile(
-                      leading: Icon(switch (b.format) {
-                        'Ebook' => LucideIcons.tablet,
-                        'Audio' => LucideIcons.headphones,
-                        _ => LucideIcons.bookOpen,
+                      leading: SketchIcon(switch (b.format) {
+                        'Ebook' => SketchIcons.tablet,
+                        'Audio' => SketchIcons.headphones,
+                        _ => SketchIcons.bookOpen,
                       }),
                       title: Text(b.title),
                       subtitle: under
@@ -82,7 +80,7 @@ class ShelfBooks extends StatelessWidget {
                                 Text(b.author),
                                 const SizedBox(height: SketchSpacing.tight),
                                 SketchTag(
-                                  label: l10n.status(b.status),
+                                  label: Text(l10n.status(b.status)),
                                   tone: b.status.tone,
                                 ),
                               ],
@@ -91,7 +89,7 @@ class ShelfBooks extends StatelessWidget {
                       trailing: under
                           ? null
                           : SketchTag(
-                              label: l10n.status(b.status),
+                              label: Text(l10n.status(b.status)),
                               tone: b.status.tone,
                             ),
                       selected: open?.id == b.id,
@@ -120,13 +118,13 @@ class ShelfBooks extends StatelessWidget {
       maxWidth: split ? 1200 : SketchScreen.pageWidth,
       actions: [
         SketchIconButton(
-          icon: const Icon(LucideIcons.arrowUpDown),
+          icon: const SketchIcon(SketchIcons.arrowUpDown),
           semanticLabel: l10n.sortBooks,
           onPressed: () => frame.askSort(context),
         ),
         if (!frame.wide)
           SketchIconButton(
-            icon: const Icon(LucideIcons.plus),
+            icon: const SketchIcon(SketchIcons.plus),
             semanticLabel: l10n.addBook,
             onPressed: frame.add,
           ),

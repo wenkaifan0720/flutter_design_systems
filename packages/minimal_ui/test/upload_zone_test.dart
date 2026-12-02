@@ -1,5 +1,4 @@
 // The upload zone marks the words that open the picker.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
@@ -20,7 +19,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final t = MinimalThemeData.preset('standard', Brightness.light);
+    final t = MinimalThemeData.standard(Brightness.light);
     final words = find.text(title, findRichText: true);
     final spans = <TextSpan>[];
     tester.widget<RichText>(words).text.visitChildren((span) {

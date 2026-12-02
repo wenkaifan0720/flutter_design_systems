@@ -158,7 +158,7 @@ Widget _split(BuildContext context, {required bool follows}) {
   );
 }
 
-final Map<String, DesignAlignmentTheme> _densities = {
+final Map<String, DesignThemeWrap> _densities = {
   for (final (name, density) in [
     ('standard', VisualDensity.standard),
     ('compact', VisualDensity.compact),
@@ -209,7 +209,9 @@ const _paper = Color(0xFFF9F6F0);
 // density's adjustment and unfilled, so the page's rules show through it:
 // under compact (40) one runs 1.5 px above its capitals, inside their
 // columns; under standard (48) it is above the label's line. Its label is
-// centred with [factor] as its cap height.
+// centred with [factor] as Roboto's cap height: a scope's face, as Roboto is
+// in RawCapCenter.knownCapHeights, which a RawCapCenter's own factor does not
+// override.
 Widget _onRuledPage(BuildContext context, {double factor = _roboto}) {
   final face = 48 + Theme.of(context).visualDensity.baseSizeAdjustment.dy;
   return Align(
@@ -227,9 +229,11 @@ Widget _onRuledPage(BuildContext context, {double factor = _roboto}) {
               width: 140,
               height: face,
               child: Center(
-                child: RawCapCenter(
-                  capHeightFactor: factor,
-                  child: const Text('Try again', style: _lower),
+                child: RawTypefaceScope(
+                  typefaces: [RawTypeface(family: 'Roboto', capHeight: factor)],
+                  child: const RawCapCenter(
+                    child: Text('Try again', style: _lower),
+                  ),
                 ),
               ),
             ),
@@ -855,7 +859,7 @@ void main() {
                 onTap: () {},
                 selected: label == 'Posts',
                 role: SemanticsRole.tab,
-                child: TapTargetPadding(
+                child: RawTapTargetPadding(
                   minSize: const Size(66, 48),
                   child: SizedBox(
                     width: 56,

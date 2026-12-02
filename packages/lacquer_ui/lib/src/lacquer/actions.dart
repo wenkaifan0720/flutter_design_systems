@@ -6,16 +6,15 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'choices.dart';
 import 'fonts.dart';
-import 'internal/button_look.dart';
-import 'internal/corners.dart';
-import 'internal/plate.dart';
-import 'internal/states.dart';
-import 'internal/tracking.dart';
+import 'button_look.dart';
+import 'corners.dart';
+import 'plate.dart';
+import 'states.dart';
+import 'tracking.dart';
 import 'text_field.dart';
 import 'theme.dart';
 
@@ -31,13 +30,13 @@ class LacquerButtonGroupItem {
 
   /// Its words; with [LacquerButtonGroup.iconsOnly], its name to a screen
   /// reader.
-  final String label;
+  final Widget label;
 
   /// What a press does; null turns it off.
   final VoidCallback? onPressed;
 
   /// A glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 }
 
 /// Buttons set side by side in one lacquer plate strung with brass, a brass
@@ -48,7 +47,7 @@ class LacquerButtonGroupItem {
 /// it; buttons too wide for the row scroll along the plate.
 ///
 /// ```dart
-/// LacquerButtonGroup(items: [LacquerButtonGroupItem(label: 'Copy', onPressed: copy), LacquerButtonGroupItem(label: 'Share', onPressed: share)])
+/// LacquerButtonGroup(items: [LacquerButtonGroupItem(label: const Text('Copy'), onPressed: copy), LacquerButtonGroupItem(label: const Text('Share'), onPressed: share)])
 /// ```
 class LacquerButtonGroup extends StatelessWidget {
   /// A plate of [items].
@@ -66,8 +65,16 @@ class LacquerButtonGroup extends StatelessWidget {
   final bool iconsOnly;
 
   /// Overrides, over [LacquerThemeData.buttonStyle]: `fill` the plate,
-  /// `foreground` the words, `corners` (one step on all four, square to
-  /// medium) its outline.
+  /// `foreground` the words, `side` its rim, `shape` (as given),
+  /// `borderRadius` or `corners` (each corner's step in the theme's scale)
+  /// its outline.
+  ///
+  /// Also `padding` the room inside it; and `fixedSize`, `minimumSize` or
+  /// `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -79,6 +86,9 @@ class LacquerButtonGroup extends StatelessWidget {
       theme,
       RawCorner.small,
       corners: layered.corners,
+      shape: layered.shape,
+      borderRadius: layered.borderRadius,
+      styleSide: layered.side,
       side: BorderSide(
         color: c.metal.withValues(alpha: 0.75),
         width: theme.stroke,
@@ -89,7 +99,9 @@ class LacquerButtonGroup extends StatelessWidget {
       explicitChildNodes: true,
       child: DecoratedBox(
         decoration: ShapeDecoration(
-          color: layered.fill ?? (c.isNight ? c.ground : c.raised),
+          color:
+              layered.fill ??
+              (c.brightness == Brightness.dark ? c.ground : c.raised),
           shape: shape,
         ),
         child: ClipPath(
@@ -164,7 +176,7 @@ class _GroupButton extends StatelessWidget {
     final c = theme.colors;
     return RawButton(
       onPressed: item.onPressed,
-      semanticLabel: iconOnly ? item.label : null,
+      semanticLabel: iconOnly ? lacquerWordsOf(item.label) : null,
       excludeSemantics: iconOnly,
       builder: (context, states, _) => LacquerStateSprings(
         states: states,
@@ -172,18 +184,19 @@ class _GroupButton extends StatelessWidget {
           final layered = RawStyleOf([style, theme.buttonStyle], states);
           final off = states.contains(WidgetState.disabled);
           final ink = layered.foreground ?? (off ? c.inkDisabled : c.ink);
-          return TapTargetPadding(
+          return RawTapTargetPadding(
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: LacquerMetrics.controlHeight,
-                minWidth: iconOnly ? LacquerMetrics.controlHeight : 56,
+              constraints: lacquerConstraints(
+                layered,
+                minHeight: theme.metrics.controlHeight,
+                minWidth: iconOnly ? theme.metrics.controlHeight : 56,
               ),
               child: CustomPaint(
-                painter: PlatePainter(
-                  Plate(
+                painter: LacquerPlatePainter(
+                  LacquerPlate(
                     shape: const RoundedRectangleBorder(),
                     colors: c,
-                    overlay: plateOverlay(
+                    overlay: lacquerPlateOverlay(
                       v,
                       ink,
                       metal: c.metal,
@@ -199,26 +212,30 @@ class _GroupButton extends StatelessWidget {
                 child: Transform.translate(
                   offset: Offset(0, v.press),
                   child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: iconOnly
-                          ? 0
-                          : 18 + theme.density.paddingDelta,
-                    ),
+                    padding:
+                        layered.padding(Directionality.of(context)) ??
+                        EdgeInsets.symmetric(
+                          horizontal: iconOnly
+                              ? 0
+                              : 18 + theme.density.paddingDelta,
+                        ),
                     child: Center(
                       widthFactor: 1,
                       child: iconOnly
-                          ? Icon(
-                              item.icon,
-                              size: layered.iconSize ?? 18,
-                              color: ink,
+                          ? IconTheme.merge(
+                              data: IconThemeData(
+                                size: layered.iconSize ?? 18,
+                                color: ink,
+                              ),
+                              child: item.icon ?? const SizedBox.shrink(),
                             )
                           : LacquerLabel(
-                              icon: item.icon == null ? null : Icon(item.icon),
+                              icon: item.icon,
                               iconSize: layered.iconSize ?? 16,
                               style: theme.textTheme.button
                                   .copyWith(color: ink)
                                   .merge(layered.textStyle),
-                              child: lacquerCaps(Text(item.label)),
+                              child: lacquerCaps(item.label),
                             ),
                     ),
                   ),
@@ -248,10 +265,10 @@ class LacquerToggle<T> {
 
   /// Its words; with [LacquerToggleGroup.iconsOnly], its name to a screen
   /// reader.
-  final String label;
+  final Widget label;
 
   /// A glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether it can be pressed.
   final bool enabled;
@@ -263,7 +280,7 @@ class LacquerToggle<T> {
 /// or, with [multiSelectionEnabled] false, one of several.
 ///
 /// ```dart
-/// LacquerToggleGroup<String>(toggles: const [LacquerToggle(value: 'b', label: 'Bold'), LacquerToggle(value: 'i', label: 'Italic')], selected: on, onSelectionChanged: setOn)
+/// LacquerToggleGroup<String>(toggles: const [LacquerToggle(value: 'b', label: Text('Bold')), LacquerToggle(value: 'i', label: Text('Italic'))], selected: on, onSelectionChanged: setOn)
 /// ```
 class LacquerToggleGroup<T> extends StatelessWidget {
   /// A plate of [toggles], [selected] on.
@@ -301,7 +318,15 @@ class LacquerToggleGroup<T> extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [LacquerThemeData.toggleStyle]: `foreground` the
-  /// words, `corners` (one step on all four, square to medium) its rim.
+  /// words, `side` its rim, `shape` (as given), `borderRadius` or
+  /// `corners` (each corner's step in the theme's scale) its outline.
+  ///
+  /// Also `padding` the room inside it; `iconSize` its glyphs; and `fixedSize`,
+  /// `minimumSize` or `maximumSize` its size.
+  ///
+  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -315,6 +340,9 @@ class LacquerToggleGroup<T> extends StatelessWidget {
       theme,
       RawCorner.small,
       corners: layered.corners,
+      shape: layered.shape,
+      borderRadius: layered.borderRadius,
+      styleSide: layered.side,
       side: BorderSide(
         color: change == null
             ? Color.lerp(c.ground, c.ink, 0.14)!
@@ -322,6 +350,11 @@ class LacquerToggleGroup<T> extends StatelessWidget {
         width: theme.stroke,
       ),
     );
+    final framed =
+        layered.shape != null ||
+        layered.borderRadius != null ||
+        layered.corners != null ||
+        layered.side != null;
     return RawSegmentedButton<T>(
       options: [for (final t in toggles) t.value],
       selected: selected,
@@ -329,16 +362,28 @@ class LacquerToggleGroup<T> extends StatelessWidget {
       multiSelectionEnabled: multiSelectionEnabled,
       emptySelectionAllowed: emptySelectionAllowed,
       isEnabled: (v) => byValue[v]?.enabled ?? true,
-      labelOf: (v) => byValue[v]?.label ?? '$v',
+      // Words a screen reader can say for each toggle; any other widget
+      // speaks for itself.
+      labelOf: toggles.every((t) => lacquerWordsOf(t.label) != null)
+          ? (v) => lacquerWordsOf(byValue[v]?.label) ?? '$v'
+          : null,
       semanticLabel: semanticLabel,
       minimumSize: const Size(44, 40),
       layoutBuilder: (context, items) => DecoratedBox(
         decoration: ShapeDecoration(shape: shape),
         child: ClipPath(
-          clipper: ShapeBorderClipper(
-            shape: shape,
-            textDirection: Directionality.of(context),
-          ),
+          // An outline the app gives keeps the toggles inside its rim, a
+          // chosen one's corners concentric with it.
+          clipper: framed
+              ? LacquerInsideClipper(
+                  shape,
+                  shape.side.width,
+                  Directionality.of(context),
+                )
+              : ShapeBorderClipper(
+                  shape: shape,
+                  textDirection: Directionality.of(context),
+                ),
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: IntrinsicHeight(
@@ -366,7 +411,7 @@ class LacquerToggleGroup<T> extends StatelessWidget {
         return LacquerStateSprings(
           states: states,
           builder: (context, v, _) {
-            final plate = selectionPlate(
+            final plate = lacquerSelectionPlate(
               theme,
               v,
               off: states.contains(WidgetState.disabled),
@@ -375,31 +420,51 @@ class LacquerToggleGroup<T> extends StatelessWidget {
               lacquer: true,
             );
             final ink = layered.foreground ?? plate.ink;
-            return CustomPaint(
-              painter: PlatePainter(plate.plate, Directionality.of(context)),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 40, minWidth: 44),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: iconOnly ? 0 : 16),
-                  child: Center(
-                    widthFactor: 1,
-                    child: iconOnly
-                        ? Icon(toggle.icon, size: 18, color: ink)
-                        : LacquerLabel(
-                            icon: toggle.icon == null
-                                ? null
-                                : Icon(toggle.icon),
-                            iconSize: 15,
-                            style: theme.textTheme.body
-                                .copyWith(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w500,
-                                  letterSpacing: lacquerTracking(context, 0.3),
-                                  color: ink,
-                                )
-                                .merge(layered.textStyle),
-                            child: Text(toggle.label),
-                          ),
+            final at = RawStyleOf([style, theme.toggleStyle], states);
+            return lacquerTarget(
+              at,
+              CustomPaint(
+                painter: LacquerPlatePainter(
+                  plate.plate,
+                  Directionality.of(context),
+                ),
+                child: ConstrainedBox(
+                  constraints: lacquerConstraints(
+                    at,
+                    minHeight: 40,
+                    minWidth: 44,
+                  ),
+                  child: Padding(
+                    padding:
+                        at.padding(Directionality.of(context)) ??
+                        EdgeInsets.symmetric(horizontal: iconOnly ? 0 : 16),
+                    child: Center(
+                      widthFactor: 1,
+                      child: iconOnly
+                          ? IconTheme.merge(
+                              data: IconThemeData(
+                                size: at.iconSize ?? 18,
+                                color: ink,
+                              ),
+                              child: toggle.icon ?? const SizedBox.shrink(),
+                            )
+                          : LacquerLabel(
+                              icon: toggle.icon,
+                              iconSize: 15,
+                              style: theme.textTheme.body
+                                  .copyWith(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w500,
+                                    letterSpacing: lacquerTracking(
+                                      context,
+                                      0.3,
+                                    ),
+                                    color: ink,
+                                  )
+                                  .merge(layered.textStyle),
+                              child: toggle.label,
+                            ),
+                    ),
                   ),
                 ),
               ),
@@ -434,7 +499,7 @@ typedef LacquerSplitAction = RawSplitAction;
 /// its own. [LacquerSplitButton.primary] is the screen's main action.
 ///
 /// ```dart
-/// LacquerSplitButton(label: 'Save', onPressed: save, actions: [LacquerSplitAction(label: 'Save a copy', onPressed: saveCopy)])
+/// LacquerSplitButton(label: const Text('Save'), onPressed: save, actions: [LacquerSplitAction(label: 'Save a copy', onPressed: saveCopy)])
 /// ```
 class LacquerSplitButton extends StatelessWidget {
   /// A lacquer split button.
@@ -460,7 +525,7 @@ class LacquerSplitButton extends StatelessWidget {
   final LacquerButtonKind _kind;
 
   /// The main action's words (set in tracked capitals).
-  final String label;
+  final Widget label;
 
   /// The main action; null turns the main part off (the menu stays).
   final VoidCallback? onPressed;
@@ -472,7 +537,15 @@ class LacquerSplitButton extends StatelessWidget {
   final String? menuLabel;
 
   /// Overrides, over the theme's button style: `fill` the plate,
-  /// `foreground` the words, `corners` its outline.
+  /// `foreground` the words, `edge` and `side` its rim, `shape` (as
+  /// given), `borderRadius` or `corners` its outline.
+  ///
+  /// Also `padding` the room inside it; `iconSize` its glyphs; and `fixedSize`,
+  /// `minimumSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -483,22 +556,26 @@ class LacquerSplitButton extends StatelessWidget {
         ? theme.primaryButtonStyle
         : theme.buttonStyle;
     final layered = RawStyleOf([style, themed], const {});
-    final look = buttonLook(theme, _kind, off: false);
+    final look = lacquerButtonLook(theme, _kind, off: false);
     final shape = lacquerShape(
       theme,
       RawCorner.small,
       corners: layered.corners,
+      shape: layered.shape,
+      borderRadius: layered.borderRadius,
     );
-    const height = LacquerMetrics.controlHeight;
+    final height = LacquerTheme.of(context).metrics.controlHeight;
     return CustomPaint(
-      painter: PlatePainter(
-        Plate(
+      painter: LacquerPlatePainter(
+        LacquerPlate(
           shape: shape,
           colors: c,
           fill: layered.fill ?? look.fill,
           brass: look.brass && layered.fill == null ? 1 : 0,
-          edge: look.edge,
+          edge: layered.edge ?? look.edge,
+          side: layered.side,
           stroke: theme.stroke,
+          inlayInset: LacquerTheme.of(context).metrics.inlayInset,
           inlay: look.inlay,
           trim: theme.trim,
           trimColor: look.brass
@@ -510,11 +587,11 @@ class LacquerSplitButton extends StatelessWidget {
         Directionality.of(context),
       ),
       child: RawSplitButton(
-        label: label,
+        label: lacquerWordsOf(label) ?? '',
         onPressed: onPressed,
         actions: actions,
         menuLabel: menuLabel,
-        minimumSize: const Size(height, height),
+        minimumSize: Size(height, height),
         layoutBuilder: (context, main, toggle) => IntrinsicHeight(
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -536,7 +613,8 @@ class LacquerSplitButton extends StatelessWidget {
             ],
           ),
         ),
-        buttonBuilder: (context, part, states, open) {
+        buttonBuilder: (context, details) {
+          final RawSplitButtonDetails(:part, :states, isOpen: open) = details;
           final main = part == RawSplitPart.main;
           return LacquerStateSprings(
             states: {...states, if (!main && open) WidgetState.pressed},
@@ -545,18 +623,19 @@ class LacquerSplitButton extends StatelessWidget {
               final ink = off
                   ? c.inkDisabled
                   : (layered.foreground ?? look.ink);
-              return TapTargetPadding(
+              return RawTapTargetPadding(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(
+                  constraints: lacquerConstraints(
+                    layered,
                     minHeight: height,
                     minWidth: height,
                   ),
                   child: CustomPaint(
-                    painter: PlatePainter(
-                      Plate(
+                    painter: LacquerPlatePainter(
+                      LacquerPlate(
                         shape: const RoundedRectangleBorder(),
                         colors: c,
-                        overlay: plateOverlay(
+                        overlay: lacquerPlateOverlay(
                           v,
                           look.brass ? c.onMetal : ink,
                           metal: c.metal,
@@ -575,16 +654,18 @@ class LacquerSplitButton extends StatelessWidget {
                       offset: Offset(0, v.press),
                       child: main
                           ? Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 20 + theme.density.paddingDelta,
-                              ),
+                              padding:
+                                  layered.padding(Directionality.of(context)) ??
+                                  EdgeInsets.symmetric(
+                                    horizontal: 20 + theme.density.paddingDelta,
+                                  ),
                               child: Center(
                                 widthFactor: 1,
                                 child: LacquerLabel(
                                   style: theme.textTheme.button
                                       .copyWith(color: ink)
                                       .merge(layered.textStyle),
-                                  child: lacquerCaps(Text(label)),
+                                  child: lacquerCaps(label),
                                 ),
                               ),
                             )
@@ -592,9 +673,10 @@ class LacquerSplitButton extends StatelessWidget {
                               child: AnimatedRotation(
                                 turns: open ? 0.5 : 0,
                                 duration: const Duration(milliseconds: 180),
-                                child: Icon(
-                                  LucideIcons.chevronDown,
-                                  size: 18,
+                                child: lacquerGlyph(
+                                  context,
+                                  RawGlyph.dropdown,
+                                  size: layered.iconSize ?? 18,
                                   color: ink,
                                 ),
                               ),
@@ -607,7 +689,7 @@ class LacquerSplitButton extends StatelessWidget {
           );
         },
         itemBuilder: (context, action, states) => LacquerMenuRow(
-          label: action.label,
+          label: Text(action.label),
           enabled: !states.contains(WidgetState.disabled),
           lit:
               states.contains(WidgetState.focused) ||
@@ -629,7 +711,7 @@ class LacquerSplitButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(EnumProperty<LacquerButtonKind>('kind', _kind))
       ..add(IntProperty('actions', actions.length));
   }
@@ -641,7 +723,7 @@ class LacquerSplitButton extends StatelessWidget {
 /// lines at the words' ends.
 ///
 /// ```dart
-/// LacquerLink('Forgot your password?', onPressed: recover)
+/// LacquerLink(const Text('Forgot your password?'), onPressed: recover)
 /// ```
 class LacquerLink extends StatelessWidget {
   /// A link reading [label] that does [onPressed]; null turns it off.
@@ -655,7 +737,7 @@ class LacquerLink extends StatelessWidget {
   });
 
   /// The words.
-  final String label;
+  final Widget label;
 
   /// What a press does; null turns it off.
   final VoidCallback? onPressed;
@@ -667,7 +749,11 @@ class LacquerLink extends StatelessWidget {
   final bool autofocus;
 
   /// Overrides, over [LacquerThemeData.textButtonStyle]: `foreground` the
-  /// words, `textStyle` their style.
+  /// words, `textStyle` their style, `padding` the room round them.
+  /// `side`, `shape`, `borderRadius` and `corners` don't apply: a link
+  /// is words with an underline, never an outline.
+  ///
+  /// Reads only `foreground`, `padding` and `textStyle`.
   final LacquerStyle? style;
 
   @override
@@ -686,10 +772,10 @@ class LacquerLink extends StatelessWidget {
           final layered = RawStyleOf([style, theme.textButtonStyle], states);
           final off = states.contains(WidgetState.disabled);
           final ink = layered.foreground ?? (off ? c.inkDisabled : c.accent);
-          return TapTargetPadding(
+          return RawTapTargetPadding(
             child: CustomPaint(
-              painter: PlatePainter(
-                Plate(
+              painter: LacquerPlatePainter(
+                LacquerPlate(
                   shape: const RoundedRectangleBorder(),
                   colors: c,
                   lines: c.accent,
@@ -700,13 +786,15 @@ class LacquerLink extends StatelessWidget {
                 Directionality.of(context),
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: LacquerSpacing.small,
-                  vertical: 2,
-                ),
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    const EdgeInsets.symmetric(
+                      horizontal: LacquerSpacing.small,
+                      vertical: 2,
+                    ),
                 child: Opacity(
                   opacity: 1 - 0.3 * v.press,
-                  child: Text(
+                  child: lacquerWords(
                     label,
                     style: theme.textTheme.body
                         .copyWith(
@@ -732,7 +820,7 @@ class LacquerLink extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(
         FlagProperty('enabled', value: onPressed != null, ifFalse: 'disabled'),
       );
@@ -744,30 +832,43 @@ class LacquerLink extends StatelessWidget {
 /// rim, its figure in the figure face.
 ///
 /// ```dart
-/// Row(children: const [LacquerKbd('⌘'), SizedBox(width: 4), LacquerKbd('K')])
+/// Row(children: const [LacquerKbd(Text('⌘')), SizedBox(width: 4), LacquerKbd(Text('K'))])
 /// ```
 class LacquerKbd extends StatelessWidget {
   /// A key cap reading [label].
-  const LacquerKbd(this.label, {super.key, this.semanticLabel});
+  const LacquerKbd(this.label, {super.key, this.semanticLabel, this.style});
 
   /// What is printed on the cap.
-  final String label;
+  final Widget label;
 
   /// What a screen reader says for it; null, [label].
   final String? semanticLabel;
+
+  /// Overrides: `fill` the cap, `side` its rim, `shape`, `borderRadius` or
+  /// `corners` its outline, `padding` round the words, `foreground` and
+  /// `textStyle` the words.
+  ///
+  /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
+  final LacquerStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
+    final look = RawStyleOf([style], const {});
+    final said = semanticLabel ?? lacquerWordsOf(label);
     return Semantics(
-      label: semanticLabel ?? label,
-      excludeSemantics: true,
+      label: said,
+      excludeSemantics: said != null,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
+        constraints: lacquerConstraints(look, minWidth: 26, minHeight: 26),
         child: DecoratedBox(
           decoration: ShapeDecoration(
-            color: c.raised,
+            color: look.fill ?? c.raised,
             shape: lacquerShape(
               theme,
               RawCorner.extraSmall,
@@ -775,27 +876,35 @@ class LacquerKbd extends StatelessWidget {
                 color: c.metal.withValues(alpha: 0.7),
                 width: theme.stroke,
               ),
+              styleSide: look.side,
+              corners: look.corners,
+              shape: look.shape,
+              borderRadius: look.borderRadius,
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              LacquerSpacing.small,
-              3,
-              LacquerSpacing.small,
-              4,
-            ),
+            padding:
+                look.padding(Directionality.of(context)) ??
+                const EdgeInsets.fromLTRB(
+                  LacquerSpacing.small,
+                  3,
+                  LacquerSpacing.small,
+                  4,
+                ),
             child: Center(
               widthFactor: 1,
               heightFactor: 1,
               child: RawCapCenter(
                 capHeightFactor: lacquerCapHeightFactor,
-                child: Text(
+                child: lacquerWords(
                   label,
-                  style: theme.textTheme.label.copyWith(
-                    color: c.ink,
-                    letterSpacing: lacquerTracking(context, 0.4),
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+                  style: theme.textTheme.label
+                      .copyWith(
+                        color: look.foreground ?? c.ink,
+                        letterSpacing: lacquerTracking(context, 0.4),
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      )
+                      .merge(look.textStyle),
                 ),
               ),
             ),
@@ -808,6 +917,10 @@ class LacquerKbd extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('label', label));
+    properties
+      ..add(DiagnosticsProperty<Widget>('label', label))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
   }
 }

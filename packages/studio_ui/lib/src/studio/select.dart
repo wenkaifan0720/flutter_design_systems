@@ -12,11 +12,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/control_light.dart';
-import 'internal/field_frame.dart';
+import 'component_themes.dart';
+import 'lettering.dart';
+import 'parts/control_light.dart';
+import 'parts/field_frame.dart';
 
-import 'internal/list_keys.dart';
-import 'internal/stepper_glyph.dart';
+import 'parts/list_keys.dart';
+import 'parts/stepper_glyph.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -52,7 +54,7 @@ class StudioSelectItem<T> {
 /// same column.
 ///
 /// Reads [style]'s `fill`, `foreground`, `padding`, `minimumSize` and
-/// `textStyle`, then [StudioThemeData.selectStyle].
+/// `textStyle`, then [StudioComponentThemes.select].
 ///
 /// ```dart
 /// StudioSelect<String>(labelText: 'Quality', value: q, items: const [StudioSelectItem(value: 'hi', label: 'High')], onChanged: (v) => setState(() => q = v))
@@ -68,7 +70,12 @@ class StudioSelect<T> extends StatefulWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
     this.focusNode,
+    this.optionBuilder,
     this.style,
   });
 
@@ -93,10 +100,32 @@ class StudioSelect<T> extends StatefulWidget {
   /// What is wrong, under it.
   final String? errorText;
 
+  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
+  /// widget as given.
+  final Widget? label;
+
+  /// The hint as a widget, in [hintText]'s place (the widget wins).
+  final Widget? hint;
+
+  /// The note under it as a widget, in [helperText]'s place (the widget wins).
+  final Widget? helper;
+
+  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
+  final Widget? error;
+
+  /// An option's words in the list and in the window when chosen, in place of its [StudioSelectItem.label] (which
+  /// stays its name for typeahead and a screen reader): a [Text] in the row's lettering, or any widget.
+  final Widget Function(BuildContext context, T value)? optionBuilder;
+
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Its style, over [StudioThemeData.selectStyle].
+  /// Its style, over [StudioComponentThemes.select].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -142,12 +171,16 @@ class _StudioSelectState<T> extends State<StudioSelect<T>> {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final enabled = onChanged != null;
+    final invalid = error != null || widget.error != null;
     final chosen = items.where((i) => i.value == value).firstOrNull;
     // As tall as a text field: the control height, or the chosen line at
     // the reader's text size where that is taller.
     final body = theme.textTheme.body;
     final height = math.max(
-      RawStyleOf([style, theme.selectStyle], const {}).minimumSize?.height ??
+      RawStyleOf([
+            style,
+            theme.components.select,
+          ], const {}).minimumSize?.height ??
           theme.controlHeight,
       MediaQuery.textScalerOf(context).scale(body.fontSize ?? 16) *
           (body.height ?? 1.5),
@@ -187,8 +220,8 @@ class _StudioSelectState<T> extends State<StudioSelect<T>> {
         semanticValue: chosen?.label,
         builder: (context, states, _) {
           final layered = RawStyleOf(
-            [style, theme.selectStyle],
-            {...states, if (error != null) WidgetState.error},
+            [style, theme.components.select],
+            {...states, if (invalid) WidgetState.error},
           );
           final words =
               layered.foreground ??
@@ -203,7 +236,7 @@ class _StudioSelectState<T> extends State<StudioSelect<T>> {
               fill: enabled ? null : Color.lerp(c.display, c.panelLow, 0.4),
               // The window's rim lights as it opens; half lit under a
               // finger, before it does.
-              rim: error != null
+              rim: invalid
                   ? c.danger
                   : open
                   ? c.indicator.withValues(alpha: 0.9)
@@ -218,8 +251,10 @@ class _StudioSelectState<T> extends State<StudioSelect<T>> {
           return SizedBox(
             height: height,
             child: AnimatedStudioSurface(
+              style: layered,
+              states: states,
               face: face,
-              stiffness: StudioMotion.lampStiffness,
+              motion: StudioTheme.of(context).motion.lamp,
               child: Row(
                 children: [
                   Expanded(
@@ -231,8 +266,15 @@ class _StudioSelectState<T> extends State<StudioSelect<T>> {
                           ),
                       child: RawCapCenter(
                         capHeightFactor: theme.capHeightFactor,
-                        child: Text(
-                          chosen?.label ?? hint ?? '',
+                        child: StudioWords(
+                          chosen != null
+                              ? widget.optionBuilder?.call(
+                                      context,
+                                      chosen.value,
+                                    ) ??
+                                    Text(chosen.label)
+                              : studioWordsOr(widget.hint, hint) ??
+                                    const Text(''),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: layered.text(
@@ -274,8 +316,8 @@ class _StudioSelectState<T> extends State<StudioSelect<T>> {
               gap: StudioSpacing.tight,
               margin: StudioSpacing.small,
             ),
-            dampingRatio: StudioMotion.dampingRatio,
-            stiffness: StudioMotion.overlayStiffness,
+            dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
+            stiffness: StudioTheme.of(context).motion.overlay.stiffness,
             anchorBuilder: (context, anchor) =>
                 MergeSemantics(child: window(anchor)),
             overlayBuilder: (context, info) => FadeTransition(
@@ -285,7 +327,9 @@ class _StudioSelectState<T> extends State<StudioSelect<T>> {
                   for (final i in items)
                     StudioMenuEntry(
                       value: i.value,
-                      label: i.label,
+                      label:
+                          widget.optionBuilder?.call(context, i.value) ??
+                          Text(i.label),
                       enabled: i.enabled,
                     ),
                 ],
@@ -302,6 +346,9 @@ class _StudioSelectState<T> extends State<StudioSelect<T>> {
       labelText: label,
       helperText: helper,
       errorText: error,
+      label: widget.label,
+      helper: widget.helper,
+      error: widget.error,
       enabled: enabled,
       child: box,
     );
@@ -325,7 +372,7 @@ class StudioMenuEntry<T> {
   final T value;
 
   /// What it says.
-  final String label;
+  final Widget label;
 
   /// Whether it can be chosen.
   final bool enabled;
@@ -348,7 +395,7 @@ class StudioMenuEntry<T> {
 /// no row until it moves.
 ///
 /// ```dart
-/// StudioMenuList<int>(items: const [StudioMenuEntry(value: 1, label: 'One')], value: 1, onChosen: print)
+/// StudioMenuList<int>(items: const [StudioMenuEntry(value: 1, label: Text('One'))], value: 1, onChosen: print)
 /// ```
 class StudioMenuList<T> extends StatefulWidget {
   /// A list of [items], [value] chosen.
@@ -359,7 +406,16 @@ class StudioMenuList<T> extends StatefulWidget {
     this.value,
     this.rowHeight,
     this.showLamps = true,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.menuRow].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The rows.
   final List<StudioMenuEntry<T>> items;
@@ -383,7 +439,8 @@ class StudioMenuList<T> extends StatefulWidget {
 
 class _StudioMenuListState<T> extends State<StudioMenuList<T>> {
   late final List<FocusNode> _nodes = [
-    for (final item in widget.items) FocusNode(debugLabel: item.label),
+    for (final item in widget.items)
+      FocusNode(debugLabel: studioPlainText(item.label)),
   ];
 
   bool _pointer = false;
@@ -411,7 +468,14 @@ class _StudioMenuListState<T> extends State<StudioMenuList<T>> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: widget.style,
+    component: StudioTheme.of(context).components.menuRow,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final items = widget.items;
     final rowHeight = widget.rowHeight ?? theme.controlHeight;
@@ -423,7 +487,9 @@ class _StudioMenuListState<T> extends State<StudioMenuList<T>> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(inset),
           child: StudioTypeAhead(
-            labels: [for (final item in items) item.label],
+            labels: [
+              for (final item in items) studioPlainText(item.label) ?? '',
+            ],
             nodes: [
               for (final (i, item) in items.indexed)
                 item.enabled ? _nodes[i] : null,
@@ -460,7 +526,7 @@ class _StudioMenuListState<T> extends State<StudioMenuList<T>> {
       autofocus: i == _first,
       selected: isChosen,
       semanticSelected: widget.showLamps ? isChosen : null,
-      semanticLabel: item.label,
+      semanticLabel: studioPlainText(item.label),
       builder: (context, states, _) => StudioMenuRow(
         label: item.label,
         icon: item.icon,
@@ -486,8 +552,8 @@ class _StudioMenuListState<T> extends State<StudioMenuList<T>> {
 /// By day the rim is the bars' anodised tone and the shadow parts the list
 /// from the pale panel under it. By night the rim is the caps' brushed
 /// aluminium with a lit top edge, so a list over a field's black glass or a
-/// pane still reads as a plate above it: the rim stands at least 3:1 from
-/// the glass on both sides of it.
+/// pane still reads as a plate above it: the rim stands clear of the glass
+/// on both sides of it.
 ///
 /// Every open list draws on it: a select's, a combobox's, a tag input's,
 /// a date picker's calendar, a menu's, the menu bar's and the command
@@ -578,7 +644,7 @@ const Color _nightEdgeLight = Color(0x59FFFFFF);
 // what lies under it. By night a field's glass is as black as the list's and
 // no shadow reads on it, so the rim is the caps' brushed aluminium, lit from
 // above: falling from the caps' tone to halfway to their lower tone, it
-// stands at least 3:1 from the glass on both sides of it, all round, and its
+// stands clear of the glass on both sides of it, all round, and its
 // top edge catches the room's light.
 class _BezelRimPainter extends CustomPainter {
   _BezelRimPainter(this.colors, this.radius, {this.over = false});
@@ -640,7 +706,7 @@ class _BezelRimPainter extends CustomPainter {
 /// the paint every Studio list shares.
 ///
 /// ```dart
-/// StudioMenuRow(label: 'High', states: states, chosen: true, showLamp: true)
+/// StudioMenuRow(label: Text('High'), states: states, chosen: true, showLamp: true)
 /// ```
 class StudioMenuRow extends StatelessWidget {
   /// A row reading [label].
@@ -655,10 +721,19 @@ class StudioMenuRow extends StatelessWidget {
     this.trailing,
     this.isDestructiveAction = false,
     this.height,
+    this.style,
   });
 
+  /// Its style, over [StudioComponentThemes.menuRow].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
+
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// Its states: focused (the keyboard's row), hovered, pressed, selected,
   /// disabled.
@@ -686,7 +761,14 @@ class StudioMenuRow extends StatelessWidget {
   final double? height;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.menuRow,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final disabled = states.contains(WidgetState.disabled);
@@ -702,19 +784,21 @@ class StudioMenuRow extends StatelessWidget {
         : isDestructiveAction
         ? c.dangerLegend
         : Color.lerp(c.onDisplay, c.litLegend, cue)!;
-    final slot = StudioFace(
-      fill: Color.lerp(c.displayLow, c.shadow, 0.06)!,
-      fillLow: Color.lerp(c.display, c.shadow, 0.03)!,
-      depth: StudioDepth.sunk,
-      radius: theme.radiusBank - StudioMetrics.recessInset,
-      foreground: words,
-      presence: pressed && !disabled ? 1 : 0,
+    final slot = RawStyleOf([style, theme.components.menuRow], states).reliefOn(
+      StudioFace(
+        fill: Color.lerp(c.displayLow, c.shadow, 0.06)!,
+        fillLow: Color.lerp(c.display, c.shadow, 0.03)!,
+        depth: StudioDepth.sunk,
+        radius: theme.radiusBank - StudioMetrics.recessInset,
+        foreground: words,
+        presence: pressed && !disabled ? 1 : 0,
+      ),
     );
     return SizedBox(
       height: height ?? theme.controlHeight,
       child: AnimatedStudioSurface(
         face: slot,
-        stiffness: StudioMotion.lampStiffness,
+        motion: StudioTheme.of(context).motion.lamp,
         // A row's words stand on the field's words (the list hangs from the
         // field's edge, inside its bezel); the lamp at the end.
         child: Padding(
@@ -740,7 +824,7 @@ class StudioMenuRow extends StatelessWidget {
               Expanded(
                 child: RawCapCenter(
                   capHeightFactor: theme.capHeightFactor,
-                  child: Text(
+                  child: StudioWords(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -775,7 +859,7 @@ class StudioMenuRow extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(DiagnosticsProperty<bool>('chosen', chosen, defaultValue: null));
   }
 }

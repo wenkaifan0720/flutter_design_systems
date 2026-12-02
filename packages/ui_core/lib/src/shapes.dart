@@ -1,7 +1,11 @@
 /// Shapes a look can open: one corner style for every corner of a border
 /// ([RawCornerStyle], drawn by [RawCornerBorder]), the look's corner steps
-/// ([RawCornerScale]), the stroke and depth it opens ([RawShapeScheme]), and
-/// the band it holds each to ([RawShapeLimits]).
+/// ([RawCornerScale]), the stroke and depth it opens ([RawShapeScheme]), the
+/// ranges its docs and an editor's sliders show for each ([RawShapeRanges]),
+/// and how far a part's shadows reach past it ([rawShadowExtent]).
+///
+/// Nothing here holds an app's shape to a look's ranges: every radius,
+/// style, stroke and depth given is drawn as given.
 ///
 /// A look puts a [RawShapeScheme] on its own theme data beside its colours,
 /// lerps it in its theme's lerp (so a theme change animates, corners
@@ -246,9 +250,102 @@ List<double>? _mixOrNull(List<double> weights) {
   return null;
 }
 
+/// Each corner's own [RawCornerStyle] on a [RawCornerBorder]: a chamfer at
+/// one corner and a notch at another. Start and end follow the text
+/// direction, so the corners mirror in a right-to-left app. A corner left
+/// null takes the border's [RawCornerBorder.style].
+///
+/// ```dart
+/// const RawCornerStyles(topStart: RawCornerStyle.bevel, bottomEnd: RawCornerStyle.notch)
+/// ```
+@immutable
+class RawCornerStyles with Diagnosticable {
+  /// The corners given; each one left null takes the border's style.
+  const RawCornerStyles({
+    this.topStart,
+    this.topEnd,
+    this.bottomStart,
+    this.bottomEnd,
+  });
+
+  /// The top corner where the text starts: the top left in a left-to-right
+  /// app.
+  final RawCornerStyle? topStart;
+
+  /// The top corner where the text ends.
+  final RawCornerStyle? topEnd;
+
+  /// The bottom corner where the text starts.
+  final RawCornerStyle? bottomStart;
+
+  /// The bottom corner where the text ends.
+  final RawCornerStyle? bottomEnd;
+
+  // Top start, top end, bottom start, bottom end.
+  List<RawCornerStyle?> get _all => [topStart, topEnd, bottomStart, bottomEnd];
+
+  /// Whether no corner is given.
+  bool get isEmpty => _all.every((s) => s == null);
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RawCornerStyles &&
+          other.topStart == topStart &&
+          other.topEnd == topEnd &&
+          other.bottomStart == bottomStart &&
+          other.bottomEnd == bottomEnd;
+
+  @override
+  int get hashCode => Object.hash(topStart, topEnd, bottomStart, bottomEnd);
+
+  @override
+  String toStringShort() {
+    final given = [
+      for (final (name, style) in [
+        ('topStart', topStart),
+        ('topEnd', topEnd),
+        ('bottomStart', bottomStart),
+        ('bottomEnd', bottomEnd),
+      ])
+        if (style != null) '$name: ${style.name}',
+    ];
+    return '${objectRuntimeType(this, 'RawCornerStyles')}(${given.join(', ')})';
+  }
+
+  @override
+  String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) =>
+      toStringShort();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        EnumProperty<RawCornerStyle>('topStart', topStart, defaultValue: null),
+      )
+      ..add(EnumProperty<RawCornerStyle>('topEnd', topEnd, defaultValue: null))
+      ..add(
+        EnumProperty<RawCornerStyle>(
+          'bottomStart',
+          bottomStart,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        EnumProperty<RawCornerStyle>(
+          'bottomEnd',
+          bottomEnd,
+          defaultValue: null,
+        ),
+      );
+  }
+}
+
 /// A rectangle's outline whose four corners are cut in one [style], each to
 /// its own radius in [borderRadius] (elliptical and directional radii
-/// allowed), or round as a stadium ([full]). A look's border for a part
+/// allowed), or round as a stadium ([full]). A corner may take a style of
+/// its own ([styles]): a chamfer and a notch on one part. A look's border for a part
 /// whose corners each take their own step comes from
 /// [RawCornerScale.borderOf], where a single corner may be full.
 ///
@@ -256,7 +353,7 @@ List<double>? _mixOrNull(List<double> weights) {
 /// [RawCornerStyle.round]), [RoundedSuperellipseBorder] (as
 /// [RawCornerStyle.continuous]), [BeveledRectangleBorder] (as
 /// [RawCornerStyle.bevel]) and [StadiumBorder] (round and [full]), and
-/// between any two styles, morphing the outline: a [ShapeBorderTween] from a
+/// between any two styles, morphing the outline: a `ShapeBorderTween` from a
 /// bevel to a round corner moves the corner continuously, where Flutter's
 /// own borders of two kinds switch halfway.
 ///
@@ -269,16 +366,19 @@ List<double>? _mixOrNull(List<double> weights) {
 /// ```
 @immutable
 class RawCornerBorder extends OutlinedBorder {
-  /// Corners cut in [style] to [borderRadius]; with [full], to half the
-  /// shorter side (a stadium), at most [maxRadius] when given.
+  /// Corners cut in [style] (or each in its own of [styles]) to
+  /// [borderRadius]; with [full], to half the shorter side (a stadium), at
+  /// most [maxRadius] when given.
   const RawCornerBorder({
     super.side,
     this.style = RawCornerStyle.round,
+    this.styles,
     this.borderRadius = BorderRadius.zero,
     bool full = false,
     this.maxRadius,
   }) : _fullness = full ? _allFull : _noneFull,
        _mix = null,
+       _cornerMix = null,
        _inset = null,
        _floor = 0,
        assert(maxRadius == null || maxRadius >= 0);
@@ -286,17 +386,24 @@ class RawCornerBorder extends OutlinedBorder {
   const RawCornerBorder._raw({
     required super.side,
     required this.style,
+    this.styles,
     required this.borderRadius,
     required this._fullness,
     required this.maxRadius,
     required this._mix,
+    this._cornerMix,
     required this._inset,
     required this._floor,
   });
 
-  /// How every corner is cut: while lerping between two styles, the style
-  /// with the larger share.
+  /// How every corner is cut that [styles] leaves to it: while lerping
+  /// between two styles, the style with the larger share.
   final RawCornerStyle style;
+
+  /// Each corner's own style, where one is given; null: [style] on all four.
+  /// While lerping between two borders whose corners differ, each corner's
+  /// style with the larger share.
+  final RawCornerStyles? styles;
 
   /// Each corner's radius: how far along each side the corner reaches.
   final BorderRadiusGeometry borderRadius;
@@ -311,6 +418,11 @@ class RawCornerBorder extends OutlinedBorder {
 
   // Each style's share while lerping between styles; null: [style] alone.
   final List<double>? _mix;
+
+  // Each corner's shares (top start, top end, bottom start, bottom end)
+  // while lerping between borders whose corners differ; null: each corner's
+  // own style, or [_mix].
+  final List<List<double>>? _cornerMix;
 
   // The concentric inset from the border this one was made from (inset).
   final EdgeInsetsGeometry? _inset;
@@ -328,7 +440,22 @@ class RawCornerBorder extends OutlinedBorder {
 
   List<double> get _weights => _mix ?? _oneHot(style);
 
-  bool get _roundOnly => _mix == null && style == RawCornerStyle.round;
+  // Whether a corner differs from the others in style.
+  bool get _perCorner => _cornerMix != null || !(styles?.isEmpty ?? true);
+
+  // Corner [c]'s shares: top start, top end, bottom start, bottom end.
+  List<double> _weightsAt(int c) {
+    if (_cornerMix case final mix?) return mix[c];
+    if (styles?._all[c] case final own?) return _oneHot(own);
+    return _weights;
+  }
+
+  bool get _roundOnly =>
+      _mix == null &&
+      _cornerMix == null &&
+      style == RawCornerStyle.round &&
+      (styles?._all.every((s) => s == null || s == RawCornerStyle.round) ??
+          true);
 
   /// The face [by] inside this one, its corners concentric with these: given
   /// the rect deflated by [by], its outline runs parallel to this one's. A
@@ -347,10 +474,12 @@ class RawCornerBorder extends OutlinedBorder {
     return RawCornerBorder._raw(
       side: side,
       style: style,
+      styles: styles,
       borderRadius: borderRadius,
       fullness: _fullness,
       maxRadius: maxRadius,
       mix: _mix,
+      cornerMix: _cornerMix,
       inset: (_inset ?? EdgeInsets.zero).add(by),
       floor: math.max(_floor, floor),
     );
@@ -368,10 +497,12 @@ class RawCornerBorder extends OutlinedBorder {
   RawCornerBorder scale(double t) => RawCornerBorder._raw(
     side: side.scale(t),
     style: style,
+    styles: styles,
     borderRadius: borderRadius * t,
     fullness: _fullness,
     maxRadius: maxRadius == null ? null : maxRadius! * t,
     mix: _mix,
+    cornerMix: _cornerMix,
     inset: _inset == null ? null : _inset * t,
     floor: _floor * t,
   );
@@ -380,23 +511,33 @@ class RawCornerBorder extends OutlinedBorder {
   RawCornerBorder copyWith({
     BorderSide? side,
     RawCornerStyle? style,
+    RawCornerStyles? styles,
     BorderRadiusGeometry? borderRadius,
     bool? full,
     double? maxRadius,
   }) => RawCornerBorder._raw(
     side: side ?? this.side,
     style: style ?? this.style,
+    styles: styles ?? this.styles,
     borderRadius: borderRadius ?? this.borderRadius,
     fullness: full == null ? _fullness : (full ? _allFull : _noneFull),
     maxRadius: maxRadius ?? this.maxRadius,
     mix: style == null ? _mix : null,
+    cornerMix: style == null && styles == null ? _cornerMix : null,
     inset: _inset,
     floor: _floor,
   );
 
-  // [s] as a corner border, when it is one of Flutter's this one stands in
-  // for.
-  static RawCornerBorder? _from(ShapeBorder? s) => switch (s) {
+  /// [s] as a corner border, when it is one or one of Flutter's this one
+  /// stands in for ([RoundedRectangleBorder], [RoundedSuperellipseBorder],
+  /// [BeveledRectangleBorder], [StadiumBorder]); null for any other border.
+  /// How a look insets an app's border concentrically ([inset]) for an
+  /// inner pane or a focus ring, and draws any other border as given.
+  ///
+  /// ```dart
+  /// RawCornerBorder.maybeFrom(const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))))?.inset(const EdgeInsets.all(3))
+  /// ```
+  static RawCornerBorder? maybeFrom(ShapeBorder? s) => switch (s) {
     RawCornerBorder() => s,
     RoundedRectangleBorder(:final side, :final borderRadius) => RawCornerBorder(
       side: side,
@@ -420,6 +561,39 @@ class RawCornerBorder extends OutlinedBorder {
   static RawCornerBorder _lerp(RawCornerBorder a, RawCornerBorder b, double t) {
     if (identical(a, b)) return a;
     final weights = _lerpWeights(a._weights, b._weights, t);
+    if (a._perCorner || b._perCorner) {
+      if (t == 0) return a;
+      if (t == 1) return b;
+      // Each corner lerps from its style to its style.
+      final corners = [
+        for (var c = 0; c < 4; c++)
+          _lerpWeights(a._weightsAt(c), b._weightsAt(c), t),
+      ];
+      final settled = corners.every((w) => _mixOrNull(w) == null);
+      return RawCornerBorder._raw(
+        side: BorderSide.lerp(a.side, b.side, t),
+        style: _dominant(weights),
+        styles: RawCornerStyles(
+          topStart: _dominant(corners[0]),
+          topEnd: _dominant(corners[1]),
+          bottomStart: _dominant(corners[2]),
+          bottomEnd: _dominant(corners[3]),
+        ),
+        borderRadius: BorderRadiusGeometry.lerp(
+          a.borderRadius,
+          b.borderRadius,
+          t,
+        )!,
+        fullness: _lerpFullness(a._fullness, b._fullness, t),
+        maxRadius: a.maxRadius != null && b.maxRadius != null
+            ? lerpDouble(a.maxRadius, b.maxRadius, t)
+            : (t < 0.5 ? a.maxRadius : b.maxRadius),
+        mix: _mixOrNull(weights),
+        cornerMix: settled ? null : corners,
+        inset: EdgeInsetsGeometry.lerp(a._inset, b._inset, t),
+        floor: lerpDouble(a._floor, b._floor, t)!,
+      );
+    }
     return RawCornerBorder._raw(
       side: BorderSide.lerp(a.side, b.side, t),
       style: _dominant(weights),
@@ -440,14 +614,14 @@ class RawCornerBorder extends OutlinedBorder {
 
   @override
   ShapeBorder? lerpFrom(ShapeBorder? a, double t) {
-    final from = _from(a);
+    final from = maybeFrom(a);
     if (from != null) return _lerp(from, this, t);
     return super.lerpFrom(a, t);
   }
 
   @override
   ShapeBorder? lerpTo(ShapeBorder? b, double t) {
-    final to = _from(b);
+    final to = maybeFrom(b);
     if (to != null) return _lerp(this, to, t);
     return super.lerpTo(b, t);
   }
@@ -455,7 +629,9 @@ class RawCornerBorder extends OutlinedBorder {
   // The rect drawn and its four corners' radii (top left, top right, bottom
   // right, bottom left) for [rect], [extra] further in on every side (a
   // stroke's centre line; out when negative), concentric.
-  (Rect, List<Radius>) _resolve(
+  // Also each corner's shares in the same order when the corners differ
+  // in style (null: [_weights] on all four).
+  (Rect, List<Radius>, List<List<double>>?) _resolve(
     Rect rect,
     TextDirection? textDirection,
     double extra,
@@ -463,9 +639,8 @@ class RawCornerBorder extends OutlinedBorder {
     final r = borderRadius.resolve(textDirection);
     final pending = _inset?.resolve(textDirection) ?? EdgeInsets.zero;
     final box = rect.deflate(extra);
-    final weights = _weights;
     // Between styles, each style's concentric radius by its share.
-    double moved(double radius, double inset) {
+    double moved(List<double> weights, double radius, double inset) {
       var out = 0.0;
       for (final style in RawCornerStyle.values) {
         final w = weights[style.index];
@@ -474,23 +649,32 @@ class RawCornerBorder extends OutlinedBorder {
       return out;
     }
 
-    double along(double radius, double inset) {
+    double along(List<double> weights, double radius, double inset) {
       if (radius <= 0) return 0;
-      final to = moved(radius, inset);
+      final to = moved(weights, radius, inset);
       return math.max(math.max(to, math.min(radius, _floor)), 0);
     }
 
     final half = math.max(box.shortestSide / 2, 0.0);
-    double fullAlong(double inset) => maxRadius == null
+    double fullAlong(List<double> weights, double inset) => maxRadius == null
         ? half
-        : math.min(half, math.max(moved(maxRadius!, inset), 0.0));
-    Radius corner(Radius base, double dx, double dy, double fullness) {
-      final own = Radius.elliptical(along(base.x, dx), along(base.y, dy));
+        : math.min(half, math.max(moved(weights, maxRadius!, inset), 0.0));
+    Radius corner(
+      Radius base,
+      double dx,
+      double dy,
+      double fullness,
+      List<double> weights,
+    ) {
+      final own = Radius.elliptical(
+        along(weights, base.x, dx),
+        along(weights, base.y, dy),
+      );
       fullness = fullness.clamp(0.0, 1.0);
       if (fullness == 0) return own;
       return Radius.lerp(
         own,
-        Radius.elliptical(fullAlong(dx), fullAlong(dy)),
+        Radius.elliptical(fullAlong(weights, dx), fullAlong(weights, dy)),
         fullness,
       )!;
     }
@@ -502,16 +686,30 @@ class RawCornerBorder extends OutlinedBorder {
       'A RawCornerBorder whose corners are not all equally full needs a '
       'text direction: start and end are read from it.',
     );
-    final f = textDirection == TextDirection.rtl
-        ? [te, ts, bs, be]
-        : [ts, te, be, bs];
+    final rtl = textDirection == TextDirection.rtl;
+    final f = rtl ? [te, ts, bs, be] : [ts, te, be, bs];
+    // Each corner's shares, top left first round to bottom left.
+    List<List<double>>? styled;
+    if (_perCorner) {
+      final own = [for (var c = 0; c < 4; c++) _weightsAt(c)];
+      assert(
+        textDirection != null ||
+            (listEquals(own[0], own[1]) && listEquals(own[2], own[3])),
+        'A RawCornerBorder whose start and end corners differ in style needs '
+        'a text direction: start and end are read from it.',
+      );
+      styled = rtl
+          ? [own[1], own[0], own[2], own[3]]
+          : [own[0], own[1], own[3], own[2]];
+    }
+    final w = styled ?? List.filled(4, _weights);
     final left = pending.left + extra, right = pending.right + extra;
     final top = pending.top + extra, bottom = pending.bottom + extra;
     final radii = [
-      corner(r.topLeft, left, top, f[0]),
-      corner(r.topRight, right, top, f[1]),
-      corner(r.bottomRight, right, bottom, f[2]),
-      corner(r.bottomLeft, left, bottom, f[3]),
+      corner(r.topLeft, left, top, f[0], w[0]),
+      corner(r.topRight, right, top, f[1], w[1]),
+      corner(r.bottomRight, right, bottom, f[2], w[2]),
+      corner(r.bottomLeft, left, bottom, f[3], w[3]),
     ];
     // Corners that would overlap shrink together, as an RRect's do.
     final rrect = RRect.fromRectAndCorners(
@@ -524,11 +722,12 @@ class RawCornerBorder extends OutlinedBorder {
     return (
       box,
       [rrect.tlRadius, rrect.trRadius, rrect.brRadius, rrect.blRadius],
+      styled,
     );
   }
 
   RRect _rrect(Rect rect, TextDirection? textDirection, double extra) {
-    final (box, radii) = _resolve(rect, textDirection, extra);
+    final (box, radii, _) = _resolve(rect, textDirection, extra);
     return RRect.fromRectAndCorners(
       box,
       topLeft: radii[0],
@@ -551,7 +750,7 @@ class RawCornerBorder extends OutlinedBorder {
     Offset(0, -1),
   ];
 
-  Path _build(Rect box, List<Radius> radii) {
+  Path _build(Rect box, List<Radius> radii, List<List<double>>? styled) {
     final corners = [
       box.topLeft,
       box.topRight,
@@ -572,7 +771,15 @@ class RawCornerBorder extends OutlinedBorder {
         path.lineTo(start.dx, start.dy);
       }
       final mix = _mix;
-      final cubics = mix == null ? _corner(style, ea, eb) : _mixed(mix, ea, eb);
+      final List<_Cubic> cubics;
+      if (styled == null) {
+        cubics = mix == null ? _corner(style, ea, eb) : _mixed(mix, ea, eb);
+      } else {
+        final own = styled[i];
+        cubics = _mixOrNull(own) == null
+            ? _corner(_dominant(own), ea, eb)
+            : _mixed(own, ea, eb);
+      }
       for (final (_, p1, p2, p3) in cubics) {
         final a = at(p1), b = at(p2), c = at(p3);
         path.cubicTo(a.dx, a.dy, b.dx, b.dy, c.dx, c.dy);
@@ -595,12 +802,12 @@ class RawCornerBorder extends OutlinedBorder {
     var path = cache[key];
     if (path == null) {
       if (cache.length >= 8) cache.clear();
-      final (box, radii) = _resolve(
+      final (box, radii, styled) = _resolve(
         Offset.zero & rect.size,
         textDirection,
         extra,
       );
-      path = cache[key] = _build(box, radii);
+      path = cache[key] = _build(box, radii, styled);
     }
     return path.shift(rect.topLeft);
   }
@@ -663,10 +870,12 @@ class RawCornerBorder extends OutlinedBorder {
     return other is RawCornerBorder &&
         other.side == side &&
         other.style == style &&
+        other.styles == styles &&
         other.borderRadius == borderRadius &&
         other._fullness == _fullness &&
         other.maxRadius == maxRadius &&
         listEquals(other._mix, _mix) &&
+        _sameCornerMix(other._cornerMix, _cornerMix) &&
         other._inset == _inset &&
         other._floor == _floor;
   }
@@ -675,13 +884,23 @@ class RawCornerBorder extends OutlinedBorder {
   int get hashCode => Object.hash(
     side,
     style,
+    styles,
     borderRadius,
     _fullness,
     maxRadius,
     _mix == null ? null : Object.hashAll(_mix),
+    _cornerMix == null ? null : Object.hashAll(_cornerMix.expand((w) => w)),
     _inset,
     _floor,
   );
+
+  static bool _sameCornerMix(List<List<double>>? a, List<List<double>>? b) {
+    if (a == null || b == null) return a == b;
+    for (var c = 0; c < 4; c++) {
+      if (!listEquals(a[c], b[c])) return false;
+    }
+    return true;
+  }
 
   @override
   String toString() {
@@ -697,9 +916,203 @@ class RawCornerBorder extends OutlinedBorder {
         : fullAt.isEmpty
         ? '$borderRadius'
         : '$borderRadius, full at ${fullAt.join(', ')}';
-    return '${objectRuntimeType(this, 'RawCornerBorder')}(${style.name}, '
+    final own = styles == null || styles!.isEmpty
+        ? ''
+        : ' ${styles!.toStringShort()},';
+    return '${objectRuntimeType(this, 'RawCornerBorder')}(${style.name},$own '
         '$corners, $side)';
   }
+}
+
+/// [border]'s outline drawn in dashes: its side's colour and width along
+/// the line the side would draw, [dashes] long and apart (a dash, a gap, a
+/// dash...; an odd count repeats), starting [phase] into the pattern. It
+/// fills, clips and lays out as [border] does. Each closed outline starts
+/// the pattern afresh; a dash longer than the outline draws it whole.
+///
+/// Lerps from and to another dashed border, and from and to a plain
+/// [OutlinedBorder], whose gaps open from nothing.
+///
+/// ```dart
+/// const DecoratedBox(decoration: ShapeDecoration(shape: RawDashedBorder(border: RoundedRectangleBorder(side: BorderSide(color: Color(0xFF5B6270)), borderRadius: BorderRadius.all(Radius.circular(8))), dashes: [6, 3])), child: SizedBox(width: 120, height: 48))
+/// ```
+@immutable
+class RawDashedBorder extends OutlinedBorder {
+  /// [border] drawn in [dashes].
+  const RawDashedBorder({
+    required this.border,
+    this.dashes = const [4, 4],
+    this.phase = 0,
+  });
+
+  /// The outline dashed, whose side gives the dashes' colour and width.
+  final OutlinedBorder border;
+
+  /// Each dash's and gap's length, in turn: `[6, 3]` is a dash of 6 and a gap
+  /// of 3. None negative, and not all 0.
+  final List<double> dashes;
+
+  /// How far into [dashes] the outline starts.
+  final double phase;
+
+  /// [border]'s side.
+  @override
+  BorderSide get side => border.side;
+
+  @override
+  EdgeInsetsGeometry get dimensions => border.dimensions;
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
+      border.getOuterPath(rect, textDirection: textDirection);
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      border.getInnerPath(rect, textDirection: textDirection);
+
+  @override
+  bool get preferPaintInterior => border.preferPaintInterior;
+
+  @override
+  void paintInterior(
+    Canvas canvas,
+    Rect rect,
+    Paint paint, {
+    TextDirection? textDirection,
+  }) => border.paintInterior(canvas, rect, paint, textDirection: textDirection);
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    final side = this.side;
+    if (side.style == BorderStyle.none) return;
+    assert(
+      dashes.isNotEmpty &&
+          dashes.every((d) => d >= 0) &&
+          dashes.any((d) => d > 0),
+      'RawDashedBorder.dashes needs a length above 0 and none below.',
+    );
+    // The stroke's centre line: concentric with the outline where the
+    // border is one of the corner borders, else the outline moved out or in.
+    final corner = border is RoundedSuperellipseBorder
+        ? null
+        : RawCornerBorder.maybeFrom(border);
+    final line = side.width == 0
+        ? border.getOuterPath(rect, textDirection: textDirection)
+        : corner != null
+        ? corner._path(rect, textDirection, -side.strokeOffset / 2)
+        : border.getOuterPath(
+            rect.inflate(side.strokeOffset / 2),
+            textDirection: textDirection,
+          );
+    canvas.drawPath(_dashed(line, dashes, phase), side.toPaint());
+  }
+
+  @override
+  RawDashedBorder copyWith({
+    BorderSide? side,
+    OutlinedBorder? border,
+    List<double>? dashes,
+    double? phase,
+  }) => RawDashedBorder(
+    border: (border ?? this.border).copyWith(side: side),
+    dashes: dashes ?? this.dashes,
+    phase: phase ?? this.phase,
+  );
+
+  @override
+  ShapeBorder scale(double t) {
+    final scaled = border.scale(t);
+    if (scaled is! OutlinedBorder) return scaled;
+    return RawDashedBorder(
+      border: scaled,
+      dashes: [for (final d in dashes) d * t],
+      phase: phase * t,
+    );
+  }
+
+  static RawDashedBorder _lerp(RawDashedBorder a, RawDashedBorder b, double t) {
+    final from = _even(a.dashes), to = _even(b.dashes);
+    return RawDashedBorder(
+      border: OutlinedBorder.lerp(a.border, b.border, t)!,
+      dashes: from.length == to.length
+          ? [
+              for (var i = 0; i < from.length; i++)
+                from[i] + (to[i] - from[i]) * t,
+            ]
+          : (t < .5 ? a.dashes : b.dashes),
+      phase: a.phase + (b.phase - a.phase) * t,
+    );
+  }
+
+  // [border] as these dashes with no gaps.
+  RawDashedBorder _solid(OutlinedBorder border) => RawDashedBorder(
+    border: border,
+    dashes: [for (final (i, d) in _even(dashes).indexed) i.isEven ? d : 0],
+    phase: phase,
+  );
+
+  @override
+  ShapeBorder? lerpFrom(ShapeBorder? a, double t) => switch (a) {
+    final RawDashedBorder a => _lerp(a, this, t),
+    final OutlinedBorder a => _lerp(_solid(a), this, t),
+    _ => super.lerpFrom(a, t),
+  };
+
+  @override
+  ShapeBorder? lerpTo(ShapeBorder? b, double t) => switch (b) {
+    final RawDashedBorder b => _lerp(this, b, t),
+    final OutlinedBorder b => _lerp(this, _solid(b), t),
+    _ => super.lerpTo(b, t),
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RawDashedBorder &&
+          other.border == border &&
+          listEquals(other.dashes, dashes) &&
+          other.phase == phase;
+
+  @override
+  int get hashCode => Object.hash(border, Object.hashAll(dashes), phase);
+
+  @override
+  String toString() =>
+      '${objectRuntimeType(this, 'RawDashedBorder')}($border, $dashes'
+      '${phase == 0 ? '' : ', phase: $phase'})';
+}
+
+// [dashes] with an even count: an odd one repeats, as SVG's dash arrays do.
+List<double> _even(List<double> dashes) =>
+    dashes.length.isOdd ? [...dashes, ...dashes] : dashes;
+
+// [source] cut into [dashes], [phase] into the pattern at each contour's
+// start.
+Path _dashed(Path source, List<double> dashes, double phase) {
+  final pattern = _even(dashes);
+  final total = pattern.fold(0.0, (a, b) => a + b);
+  if (pattern.isEmpty || total <= 0) return source;
+  final out = Path();
+  for (final metric in source.computeMetrics()) {
+    var into = phase % total;
+    var i = 0;
+    while (into >= pattern[i]) {
+      into -= pattern[i];
+      i = (i + 1) % pattern.length;
+    }
+    var left = pattern[i] - into;
+    var at = 0.0;
+    while (at < metric.length) {
+      final run = math.min(left, metric.length - at);
+      if (i.isEven && run > 0) {
+        out.addPath(metric.extractPath(at, at + run), Offset.zero);
+      }
+      at += run;
+      i = (i + 1) % pattern.length;
+      left = pattern[i];
+    }
+  }
+  return out;
 }
 
 /// A step of a [RawCornerScale]: Material 3's corner tokens.
@@ -731,9 +1144,11 @@ enum RawCorner {
 /// and end follow the text direction, so the corners mirror in a
 /// right-to-left app. A corner left null keeps the part's own ([over]).
 ///
-/// A look holds it to what it allows ([RawShapeLimits.clampCorners]) and
-/// draws it in its own corner scale ([RawCornerScale.borderOf]), so an
-/// overridden corner follows the theme as the part's own corners do.
+/// A look draws every corner given, in its own corner scale
+/// ([RawCornerScale.borderOf]), so an overridden corner follows the theme as
+/// the part's own corners do. A look whose design keeps its corners
+/// symmetric says so in its docs and presets ([RawCorners.vertical],
+/// [RawCorners.horizontal]); it never ignores a corner an app gives.
 ///
 /// ```dart
 /// const RawCorners(topEnd: RawCorner.none, bottomStart: RawCorner.none)
@@ -767,6 +1182,32 @@ class RawCorners with Diagnosticable {
     RawCorner this.bottomStart = RawCorner.none,
     RawCorner this.bottomEnd = RawCorner.none,
   });
+
+  /// [top] on both top corners, [bottom] on both bottom ones: a sheet's
+  /// rounded top and square foot, mirrored top to bottom. A side left null
+  /// keeps the part's own.
+  ///
+  /// ```dart
+  /// const RawCorners.vertical(top: RawCorner.extraLarge, bottom: RawCorner.none)
+  /// ```
+  const RawCorners.vertical({RawCorner? top, RawCorner? bottom})
+    : topStart = top,
+      topEnd = top,
+      bottomStart = bottom,
+      bottomEnd = bottom;
+
+  /// [start] on both corners where the text starts, [end] on both where it
+  /// ends: the outer ends of a segmented row, mirrored in a right-to-left
+  /// app. A side left null keeps the part's own.
+  ///
+  /// ```dart
+  /// const RawCorners.horizontal(start: RawCorner.full, end: RawCorner.none)
+  /// ```
+  const RawCorners.horizontal({RawCorner? start, RawCorner? end})
+    : topStart = start,
+      bottomStart = start,
+      topEnd = end,
+      bottomEnd = end;
 
   /// The top corner where the text starts: the top left in a left-to-right
   /// app.
@@ -983,8 +1424,7 @@ class RawCornerScale with Diagnosticable {
   }
 
   /// Every step times [factor], [fullMaxRadius] too: an app's "rounder" or
-  /// "squarer" in one value. A look holds the result to its band
-  /// ([RawShapeLimits.clamp]).
+  /// "squarer" in one value, drawn as given.
   RawCornerScale scaled(double factor) {
     assert(factor >= 0 && factor < double.infinity);
     return RawCornerScale._raw(
@@ -1157,8 +1597,9 @@ class RawShapeScheme with Diagnosticable {
   }
 }
 
-/// The values a look allows one of its shape constants: [min] to [max],
-/// one value when [isFixed].
+/// A range of one of a look's shape constants: [min] to [max], one value
+/// when [isFixed]. A look's docs and an editor's slider read it
+/// ([RawShapeRanges]); nothing holds an app's value to it.
 ///
 /// ```dart
 /// const RawBand(10, 20).clamp(40)
@@ -1168,10 +1609,10 @@ class RawBand {
   /// From [min] to [max].
   const RawBand(this.min, this.max) : assert(min >= 0), assert(min <= max);
 
-  /// [value] alone: a constant the look keeps on its scheme, not open.
+  /// [value] alone: a constant the look's design keeps.
   const RawBand.fixed(double value) : this(value, value);
 
-  /// Any length: a step the look leaves free.
+  /// Any length.
   static const RawBand any = RawBand(0, double.infinity);
 
   /// The least value.
@@ -1186,7 +1627,7 @@ class RawBand {
   /// Whether [value] is in the band.
   bool contains(double value) => value >= min && value <= max;
 
-  /// [value] held to the band.
+  /// [value] moved to the nearer end when outside: a slider's own bounds.
   double clamp(double value) => value.clamp(min, max).toDouble();
 
   @override
@@ -1212,42 +1653,26 @@ const List<List<RawCornerStyle>> _kin = [
   [RawCornerStyle.concave],
 ];
 
-/// How far a look lets an app's per-part corners ([RawCorners]) go: the
-/// part's own corners, one step on every corner, or a step per corner.
-enum RawCornerFreedom {
-  /// The part's own corners: an override is ignored, and debug says so.
-  fixed,
-
-  /// One step on every corner: an override is taken when, over the part's
-  /// own corners, all four take one step (every corner given, or a partial
-  /// one that leaves the four equal); one that leaves them differing is
-  /// ignored, and debug says so.
-  uniform,
-
-  /// A step per corner: each corner given is taken.
-  perCorner,
-}
-
-/// The bands a look holds its [RawShapeScheme] to: the corner [styles] it
-/// allows (the first its default), a band per corner step, and bands for the
-/// stroke and depth it opens (null: not opened). One const per look, the
-/// code twin of the table in its theme's docs. How far an app's per-part
-/// corners go is its [cornerFreedom] and [cornerSteps], held by
-/// [clampCorners].
+/// The ranges a look's design keeps its [RawShapeScheme] in: the corner
+/// [styles] its own presets use (the first its default), a band per corner
+/// step, and bands for the stroke and depth it opens. One const per look,
+/// the code twin of the table in its theme's docs, for those docs, an
+/// editor's sliders ([RawBand.min], [RawBand.max]) and a look's tests of its
+/// own presets ([describe]).
 ///
-/// A look holds every scheme it is given to its bands ([clamp]) where its
-/// theme data takes it, in debug and release alike: a value from an app's
-/// settings shows the same on a developer's phone as in production. A lerp
-/// between two held schemes is not held again, so a spring may pass a band's
-/// end for a moment.
+/// Nothing applies them: a look draws every scheme it is given as given, a
+/// radius past a band's end, a style outside [styles] and a stroke or depth
+/// the look has no band for included. [fit] moves a scheme into the ranges
+/// for an editor's "reset to the look's ranges"; a look never calls it on an
+/// app's value.
 ///
 /// ```dart
-/// const RawShapeLimits(medium: RawBand(10, 20), stroke: RawBand(1, 3)).clamp(const RawShapeScheme(corners: RawCornerScale(medium: 40), stroke: 2))
+/// const RawShapeRanges(medium: RawBand(10, 20), stroke: RawBand(1, 3)).describe(const RawShapeScheme(corners: RawCornerScale(medium: 40), stroke: 2))
 /// ```
 @immutable
-class RawShapeLimits with Diagnosticable {
-  /// Bands for a look's scheme.
-  const RawShapeLimits({
+class RawShapeRanges with Diagnosticable {
+  /// Ranges for a look's scheme.
+  const RawShapeRanges({
     this.styles = const {RawCornerStyle.round},
     this.extraSmall = RawBand.any,
     this.small = RawBand.any,
@@ -1257,180 +1682,58 @@ class RawShapeLimits with Diagnosticable {
     this.fullMaxRadius,
     this.stroke,
     this.depth,
-    this.cornerFreedom = RawCornerFreedom.fixed,
-    this.cornerSteps,
   });
 
-  /// The corner styles the look allows, its default first; one: fixed.
+  /// The corner styles the look's design uses, its default first.
   final Set<RawCornerStyle> styles;
 
-  /// [RawCornerScale.extraSmall]'s band.
+  /// [RawCornerScale.extraSmall]'s range.
   final RawBand extraSmall;
 
-  /// [RawCornerScale.small]'s band.
+  /// [RawCornerScale.small]'s range.
   final RawBand small;
 
-  /// [RawCornerScale.medium]'s band.
+  /// [RawCornerScale.medium]'s range.
   final RawBand medium;
 
-  /// [RawCornerScale.large]'s band.
+  /// [RawCornerScale.large]'s range.
   final RawBand large;
 
-  /// [RawCornerScale.extraLarge]'s band.
+  /// [RawCornerScale.extraLarge]'s range.
   final RawBand extraLarge;
 
-  /// [RawCornerScale.fullMaxRadius]'s band, when the scheme gives one; null
-  /// leaves it as given.
+  /// [RawCornerScale.fullMaxRadius]'s range, when the scheme gives one; null:
+  /// no range.
   final RawBand? fullMaxRadius;
 
-  /// [RawShapeScheme.stroke]'s band; null: the look opens no stroke, and a
-  /// stroke given is dropped.
+  /// [RawShapeScheme.stroke]'s range; null: the look's design has no stroke
+  /// of its own to open (one given is still drawn).
   final RawBand? stroke;
 
-  /// [RawShapeScheme.depth]'s band; null: the look opens no depth, and a
-  /// depth given is dropped.
+  /// [RawShapeScheme.depth]'s range; null: the look's design has no depth of
+  /// its own to open (one given is still drawn).
   final RawBand? depth;
 
-  /// How far an app's per-part corners go ([clampCorners]): fixed, the
-  /// default, so a look opens them on purpose.
-  final RawCornerFreedom cornerFreedom;
+  /// Whether every value of [scheme] lies in these ranges: [describe] finds
+  /// nothing.
+  bool contains(RawShapeScheme scheme) => _outside(scheme).isEmpty;
 
-  /// The steps an app's per-part corner may take; null, every step. A step
-  /// outside them goes to the nearest ([nearestStep]).
-  final Set<RawCorner>? cornerSteps;
+  /// What of [scheme] lies outside these ranges, one line each ("medium 40,
+  /// past the range's most, 20"), for a look's tests of its presets and an
+  /// editor's hint. Empty when [contains]. The words are not API: a minor
+  /// version may reword them; test [contains] or the count instead.
+  List<String> describe(RawShapeScheme scheme) => _outside(scheme);
 
-  /// The allowed step nearest [step]: [step] itself when [cornerSteps]
-  /// allows it (or is null), else the nearest in step order (none, extra
-  /// small … extra large, full), the larger on a tie.
-  RawCorner nearestStep(RawCorner step) {
-    final allowed = cornerSteps;
-    assert(allowed == null || allowed.isNotEmpty, 'cornerSteps allows none');
-    if (allowed == null || allowed.contains(step)) return step;
-    RawCorner? best;
-    for (final s in allowed) {
-      if (best == null) {
-        best = s;
-        continue;
-      }
-      final d = (s.index - step.index).abs(),
-          b = (best.index - step.index).abs();
-      if (d < b || (d == b && s.index > best.index)) best = s;
-    }
-    return best!;
-  }
-
-  /// The corners a part draws: [override] (an app's, from the part's style)
-  /// over [base] (the part's own), as [cornerFreedom] allows, each step
-  /// given held to [cornerSteps]. The steps resolve through the look's held
-  /// [RawCornerScale] ([RawCornerScale.borderOf]), so every corner lies in
-  /// its step's band. In debug, an override ignored, or a step moved, is
-  /// printed once per look and what changed, [look] naming whose limits.
-  ///
-  /// ```dart
-  /// const RawShapeLimits(cornerFreedom: RawCornerFreedom.perCorner).clampCorners(const RawCorners(topEnd: RawCorner.none, bottomStart: RawCorner.none), base: const RawCorners.all(RawCorner.medium))
-  /// ```
-  RawCorners clampCorners(
-    RawCorners? override, {
-    required RawCorners base,
-    String? look,
-  }) {
-    final (held, notes) = _corners(override, base);
-    assert(() {
-      final name = look ?? 'The look';
-      for (final (what, line) in notes) {
-        if (_reported.add('$name $what')) debugPrint('$name $line.');
-      }
-      return true;
-    }());
-    return held;
-  }
-
-  // What [clampCorners] gives, and what it tells, each with what it is.
-  (RawCorners, List<(String, String)>) _corners(
-    RawCorners? override,
-    RawCorners base,
-  ) {
-    if (override == null || override.isEmpty) return (base, const []);
-    final notes = <(String, String)>[];
-    RawCorner? step(RawCorner? given) {
-      if (given == null) return null;
-      final to = nearestStep(given);
-      if (to != given) {
-        notes.add((
-          'corner ${given.name}',
-          'holds corner ${given.name} to ${to.name}, the nearest step it '
-              'allows',
-        ));
-      }
-      return to;
-    }
-
-    switch (cornerFreedom) {
-      case RawCornerFreedom.fixed:
-        if (override.over(base) == base) return (base, const []);
-        return (
-          base,
-          const [
-            (
-              'corners fixed',
-              'ignores a corners override: its corners are fixed',
-            ),
-          ],
-        );
-      case RawCornerFreedom.uniform:
-        final resolved = override.over(base);
-        if (!resolved.isUniform) {
-          return (
-            base,
-            const [
-              (
-                'corners mixed',
-                'ignores a corners override whose corners differ: it takes '
-                    'one step on every corner',
-              ),
-            ],
-          );
-        }
-        final agreed = resolved._all.nonNulls.firstOrNull;
-        if (agreed == null || resolved == base) return (base, const []);
-        return (RawCorners.all(step(agreed)!), notes);
-      case RawCornerFreedom.perCorner:
-        return (
-          RawCorners(
-            topStart: step(override.topStart),
-            topEnd: step(override.topEnd),
-            bottomStart: step(override.bottomStart),
-            bottomEnd: step(override.bottomEnd),
-          ).over(base),
-          notes,
-        );
-    }
-  }
-
-  /// The allowed style nearest [style]: [style] itself when allowed, else
-  /// the first allowed of its kin (round and continuous; bevel, notch and
-  /// step), else the look's default.
-  RawCornerStyle nearestStyle(RawCornerStyle style) {
-    assert(styles.isNotEmpty, 'a look allows at least one corner style');
-    if (styles.contains(style)) return style;
-    for (final kin in _kin) {
-      if (!kin.contains(style)) continue;
-      for (final s in kin) {
-        if (styles.contains(s)) return s;
-      }
-    }
-    return styles.first;
-  }
-
-  /// [scheme] held to these bands: each value to its band's nearer end, the
-  /// style to [nearestStyle]. In debug, what changed is printed once per
-  /// look, value and band end (a slider dragged past a band prints one
-  /// line), [look] naming whose bands they are.
-  RawShapeScheme clamp(RawShapeScheme scheme, {String? look}) {
+  /// [scheme] moved into these ranges: each value to its range's nearer end,
+  /// the style to the nearest of [styles] (its kin first: round and
+  /// continuous; bevel, notch and step), a stroke or depth with no range kept
+  /// as given. For an editor's reset; a look draws an app's scheme as given
+  /// and never fits it.
+  RawShapeScheme fit(RawShapeScheme scheme) {
     final c = scheme.corners;
-    final held = RawShapeScheme(
+    return RawShapeScheme(
       corners: RawCornerScale(
-        style: nearestStyle(c.style),
+        style: _nearestStyle(c.style),
         extraSmall: extraSmall.clamp(math.max(c.extraSmall, 0)),
         small: small.clamp(math.max(c.small, 0)),
         medium: medium.clamp(math.max(c.medium, 0)),
@@ -1441,74 +1744,63 @@ class RawShapeLimits with Diagnosticable {
             : fullMaxRadius!.clamp(c.fullMaxRadius!),
       ),
       stroke: stroke == null || scheme.stroke == null
-          ? null
+          ? scheme.stroke
           : stroke!.clamp(math.max(scheme.stroke!, 0)),
       depth: depth == null || scheme.depth == null
-          ? null
+          ? scheme.depth
           : depth!.clamp(math.max(scheme.depth!, 0)),
     );
-    assert(() {
-      // Once per look, value and end: a slider dragged past a band prints
-      // one line, not one per frame.
-      for (final (what, change) in _changes(scheme)) {
-        final name = look ?? 'The look';
-        if (_reported.add('$name $what')) debugPrint('$name holds $change.');
-      }
-      return true;
-    }());
-    return held;
   }
 
-  static final Set<String> _reported = {};
+  // The allowed style nearest [style]: itself when allowed, else the first
+  // allowed of its kin, else the default.
+  RawCornerStyle _nearestStyle(RawCornerStyle style) {
+    assert(styles.isNotEmpty, 'a look uses at least one corner style');
+    if (styles.contains(style)) return style;
+    for (final kin in _kin) {
+      if (!kin.contains(style)) continue;
+      for (final s in kin) {
+        if (styles.contains(s)) return s;
+      }
+    }
+    return styles.first;
+  }
 
-  /// What [clamp] changes in [scheme], one line each ("medium 40 to 20, the
-  /// band's most").
-  List<String> debugDescribeClamps(RawShapeScheme scheme) => [
-    for (final (_, change) in _changes(scheme)) change,
-  ];
-
-  // What [clamp] changes, each with what it is (the value and the band's
-  // end), the same however far past it.
-  List<(String, String)> _changes(RawShapeScheme scheme) {
+  List<String> _outside(RawShapeScheme scheme) {
     final c = scheme.corners;
-    final out = <(String, String)>[];
-    void held(String name, double value, RawBand band) {
-      if (band.contains(value)) return;
-      final to = band.clamp(value);
-      final end = to == band.max ? 'most' : 'least';
-      out.add((
-        '$name $end',
-        '$name ${_number(value)} to ${_number(to)}, the band\'s $end',
-      ));
+    final out = <String>[];
+    void band(String name, double value, RawBand range) {
+      if (range.contains(value)) return;
+      final end = value > range.max ? 'most' : 'least';
+      out.add(
+        '$name ${_number(value)}, past the range\'s $end, '
+        '${_number(value > range.max ? range.max : range.min)}',
+      );
     }
 
-    final style = nearestStyle(c.style);
-    if (style != c.style) {
-      out.add((
-        'style ${c.style.name}',
-        'style ${c.style.name} to ${style.name}',
-      ));
+    if (!styles.contains(c.style)) {
+      out.add(
+        'style ${c.style.name}, not one of '
+        '${styles.map((s) => s.name).join(', ')}',
+      );
     }
-    held('extraSmall', c.extraSmall, extraSmall);
-    held('small', c.small, small);
-    held('medium', c.medium, medium);
-    held('large', c.large, large);
-    held('extraLarge', c.extraLarge, extraLarge);
+    band('extraSmall', c.extraSmall, extraSmall);
+    band('small', c.small, small);
+    band('medium', c.medium, medium);
+    band('large', c.large, large);
+    band('extraLarge', c.extraLarge, extraLarge);
     if (c.fullMaxRadius != null && fullMaxRadius != null) {
-      held('fullMaxRadius', c.fullMaxRadius!, fullMaxRadius!);
+      band('fullMaxRadius', c.fullMaxRadius!, fullMaxRadius!);
     }
-    for (final (name, value, band) in [
+    for (final (name, value, range) in [
       ('stroke', scheme.stroke, stroke),
       ('depth', scheme.depth, depth),
     ]) {
       if (value == null) continue;
-      if (band == null) {
-        out.add((
-          '$name dropped',
-          '$name ${_number(value)}: not opened, dropped',
-        ));
+      if (range == null) {
+        out.add('$name ${_number(value)}, a look with no $name range');
       } else {
-        held(name, value, band);
+        band(name, value, range);
       }
     }
     return out;
@@ -1517,7 +1809,7 @@ class RawShapeLimits with Diagnosticable {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is RawShapeLimits &&
+      other is RawShapeRanges &&
           setEquals(other.styles, styles) &&
           other.extraSmall == extraSmall &&
           other.small == small &&
@@ -1526,9 +1818,7 @@ class RawShapeLimits with Diagnosticable {
           other.extraLarge == extraLarge &&
           other.fullMaxRadius == fullMaxRadius &&
           other.stroke == stroke &&
-          other.depth == depth &&
-          other.cornerFreedom == cornerFreedom &&
-          setEquals(other.cornerSteps, cornerSteps);
+          other.depth == depth;
 
   @override
   int get hashCode => Object.hash(
@@ -1541,8 +1831,6 @@ class RawShapeLimits with Diagnosticable {
     fullMaxRadius,
     stroke,
     depth,
-    cornerFreedom,
-    cornerSteps == null ? null : Object.hashAllUnordered(cornerSteps!),
   );
 
   @override
@@ -1563,20 +1851,29 @@ class RawShapeLimits with Diagnosticable {
         ),
       )
       ..add(DiagnosticsProperty<RawBand>('stroke', stroke, defaultValue: null))
-      ..add(DiagnosticsProperty<RawBand>('depth', depth, defaultValue: null))
-      ..add(
-        EnumProperty<RawCornerFreedom>(
-          'cornerFreedom',
-          cornerFreedom,
-          defaultValue: RawCornerFreedom.fixed,
-        ),
-      )
-      ..add(
-        IterableProperty<RawCorner>(
-          'cornerSteps',
-          cornerSteps,
-          defaultValue: null,
-        ),
-      );
+      ..add(DiagnosticsProperty<RawBand>('depth', depth, defaultValue: null));
   }
+}
+
+/// How far [shadows] reach past the box they are drawn round, side by side:
+/// each shadow's spread and twice its blur radius, moved by its offset (the
+/// reach `DesignShadowClipCheck` reads), the most of every shadow on each
+/// side, never under 0. An inner shadow ([BlurStyle.inner]) reaches nothing
+/// outside. A look sizes the room it keeps round a part, and its clips, from
+/// the shadows it draws (an app's own included), never from constants.
+///
+/// ```dart
+/// rawShadowExtent(const [BoxShadow(color: Color(0x33000000), offset: Offset(0, 4), blurRadius: 8)])
+/// ```
+EdgeInsets rawShadowExtent(List<BoxShadow> shadows) {
+  var left = 0.0, top = 0.0, right = 0.0, bottom = 0.0;
+  for (final s in shadows) {
+    if (s.blurStyle == BlurStyle.inner) continue;
+    final reach = s.spreadRadius + s.blurRadius * 2;
+    left = math.max(left, reach - s.offset.dx);
+    right = math.max(right, reach + s.offset.dx);
+    top = math.max(top, reach - s.offset.dy);
+    bottom = math.max(bottom, reach + s.offset.dy);
+  }
+  return EdgeInsets.fromLTRB(left, top, right, bottom);
 }

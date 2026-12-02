@@ -1,7 +1,6 @@
 // A split button's menu and a popover low on a phone open on the side with
 // the room: above their trigger when the room under it is short of what they
 // want, rather than a sliver scrolling under it.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
@@ -40,12 +39,12 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         final button = Fluent2SplitButton(
-          'Reply',
           onPressed: () {},
           actions: [
             for (var i = 0; i < 12; i++)
               Fluent2SplitAction('Choice $i', onPressed: () {}),
           ],
+          child: const Text('Reply'),
         );
         await tester.pumpWidget(_app(_low(above, button)));
         await tester.pumpAndSettle();
@@ -76,7 +75,7 @@ void main() {
         final popover = Fluent2Popover(
           semanticLabel: 'Notes',
           trigger: (context, toggle) =>
-              Fluent2Button('Notes', onPressed: toggle),
+              Fluent2Button(onPressed: toggle, child: const Text('Notes')),
           content: content,
         );
         await tester.pumpWidget(_app(_low(above, popover)));

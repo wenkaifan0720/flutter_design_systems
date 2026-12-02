@@ -4,6 +4,9 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../../styled.dart';
+import '../icon/icon.dart';
+import '../../parts/words.dart';
 
 /// One act a swiped row reveals, as a mail app's rows set them: its
 /// [label] under its [icon] on a full-height pane of its [tone]'s solid
@@ -11,12 +14,13 @@ import '../pressable/pressable.dart';
 /// orange, read in the brand, a quiet act in the informative grey).
 ///
 /// ```dart
-/// Fluent2SwipeAction(label: 'Archive', icon: Fluent2Icons.archive, tone: Fluent2Tone.success, onPressed: archive)
+/// Fluent2SwipeAction(label: 'Archive', icon: Fluent2Icon(Fluent2Icons.archive), tone: Fluent2Tone.success, onPressed: archive)
 /// ```
 @immutable
 class Fluent2SwipeAction {
   /// A swipe action labelled [label].
   const Fluent2SwipeAction({
+    this.labelWidget,
     required this.label,
     required this.icon,
     required this.onPressed,
@@ -26,8 +30,12 @@ class Fluent2SwipeAction {
   /// The word, and what a screen reader calls the act.
   final String label;
 
+  /// [label] as a widget of the app's own, drawn in its place; [label]
+  /// still names it (for a screen reader, search and type-ahead).
+  final Widget? labelWidget;
+
   /// The act's glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// Called when the act is pressed or swiped through.
   final VoidCallback onPressed;
@@ -51,7 +59,7 @@ class Fluent2SwipeAction {
 /// the panes.
 ///
 /// ```dart
-/// Fluent2SwipeActions(leading: [Fluent2SwipeAction(label: 'Archive', icon: Fluent2Icons.archive, tone: Fluent2Tone.success, onPressed: archive)], trailing: [Fluent2SwipeAction(label: 'Delete', icon: Fluent2Icons.delete, tone: Fluent2Tone.danger, onPressed: delete)], child: row)
+/// Fluent2SwipeActions(leading: [Fluent2SwipeAction(label: 'Archive', icon: Fluent2Icon(Fluent2Icons.archive), tone: Fluent2Tone.success, onPressed: archive)], trailing: [Fluent2SwipeAction(label: 'Delete', icon: Fluent2Icon(Fluent2Icons.delete), tone: Fluent2Tone.danger, onPressed: delete)], child: row)
 /// ```
 class Fluent2SwipeActions extends StatelessWidget {
   /// Swipe actions on [child].
@@ -61,6 +69,7 @@ class Fluent2SwipeActions extends StatelessWidget {
     this.trailing = const [],
     this.fullSwipe = false,
     this.initiallyOpen = false,
+    this.style,
     super.key,
   });
 
@@ -89,13 +98,28 @@ class Fluent2SwipeActions extends StatelessWidget {
       RawSwipeAction(
         label: a.label,
         onPressed: a.onPressed,
-        destructive: a.tone == Fluent2Tone.danger,
+        isDestructiveAction: a.tone == Fluent2Tone.danger,
         data: a,
       ),
   ];
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.swipeActions]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.swipeActions],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     // The row slides inside its own bounds: the face moved aside is cut at
     // the row's start and end, never carried past the page's margin, and
     // only there, so a ring or shadow above and below stays whole. The whole row
@@ -125,6 +149,9 @@ class Fluent2SwipeActions extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         IterableProperty<Fluent2SwipeAction>(
@@ -173,19 +200,21 @@ class _Pane extends StatelessWidget {
               maxWidth: Fluent2SwipeActions.paneWidth,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
-                spacing: Fluent2Spacing.xs,
+                spacing: t.spacing.xs,
                 children: [
-                  Icon(action.icon, size: Fluent2IconSize.i20, color: ink),
+                  fluent2IconSlot(
+                    action.icon,
+                    size: Fluent2IconSize.i20,
+                    color: ink,
+                  ),
                   // Whole, 8 in from the pane's sides: drawn smaller where
                   // a large text size would run it past them, never cut.
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Fluent2Spacing.s,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: t.spacing.s),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(
-                        action.label,
+                      child: fluent2Words(
+                        action.labelWidget ?? Text(action.label),
                         maxLines: 1,
                         softWrap: false,
                         style: t.caption1Strong.c(ink),

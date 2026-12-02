@@ -6,7 +6,6 @@ import 'package:brutal_ui/brutal_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart' show DesignFieldSemanticsCheck;
 
@@ -55,9 +54,9 @@ class _FormState extends State<_Form> {
         labelText: 'Priority',
         child: BrutalSegmentedButton<String>(
           segments: const [
-            BrutalSegment(value: 'low', label: 'Low'),
-            BrutalSegment(value: 'normal', label: 'Normal'),
-            BrutalSegment(value: 'high', label: 'High'),
+            BrutalSegment(value: 'low', label: Text('Low')),
+            BrutalSegment(value: 'normal', label: Text('Normal')),
+            BrutalSegment(value: 'high', label: Text('High')),
           ],
           value: _priority,
           onChanged: (v) {
@@ -74,7 +73,7 @@ class _FormState extends State<_Form> {
           children: [
             for (final l in ['Planning', 'Review', 'Fieldwork'])
               BrutalChip(
-                label: l,
+                label: Text(l),
                 selected: _labels.contains(l),
                 onSelected: (on) {
                   _say('label $l');

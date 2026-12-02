@@ -5,7 +5,6 @@
 /// own (Compose's `RichTooltip` action slot).
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';
@@ -86,37 +85,39 @@ class _Dialogs extends StatelessWidget {
         runSpacing: ExpressiveSpacing.s24,
         children: <Widget>[
           ExpressiveDialog(
-            title: 'Discard draft?',
-            text: 'Your changes to this message will be lost.',
+            title: Text('Discard draft?'),
+            text: Text('Your changes to this message will be lost.'),
             actions: <ExpressiveDialogAction>[
-              ExpressiveDialogAction('Cancel'),
-              ExpressiveDialogAction('Discard'),
+              ExpressiveDialogAction(Text('Cancel')),
+              ExpressiveDialogAction(Text('Discard')),
             ],
           ),
           ExpressiveDialog(
-            icon: ExpressiveSymbols.notifications,
-            title: 'Turn on notifications?',
-            text: 'Hear about replies and reminders the moment they happen.',
+            icon: Icon(ExpressiveSymbols.notifications),
+            title: Text('Turn on notifications?'),
+            text: Text(
+              'Hear about replies and reminders the moment they happen.',
+            ),
             actions: <ExpressiveDialogAction>[
-              ExpressiveDialogAction('Not now'),
-              ExpressiveDialogAction('Turn on'),
+              ExpressiveDialogAction(Text('Not now')),
+              ExpressiveDialogAction(Text('Turn on')),
             ],
           ),
           // A destructive confirm, filled.
           ExpressiveDialog(
-            title: 'Empty trash?',
-            text: '2 notes will be deleted forever.',
+            title: Text('Empty trash?'),
+            text: Text('2 notes will be deleted forever.'),
             actions: <ExpressiveDialogAction>[
-              ExpressiveDialogAction('Cancel'),
-              ExpressiveDialogAction('Empty', filled: true),
+              ExpressiveDialogAction(Text('Cancel')),
+              ExpressiveDialogAction(Text('Empty'), filled: true),
             ],
           ),
           ExpressiveDialog(
-            title: 'Leave the group?',
-            text: 'You can rejoin later if someone invites you back.',
+            title: Text('Leave the group?'),
+            text: Text('You can rejoin later if someone invites you back.'),
             actions: <ExpressiveDialogAction>[
-              ExpressiveDialogAction('Stay in the group'),
-              ExpressiveDialogAction('Leave and delete messages'),
+              ExpressiveDialogAction(Text('Stay in the group')),
+              ExpressiveDialogAction(Text('Leave and delete messages')),
             ],
           ),
         ],
@@ -139,12 +140,12 @@ class _LiveDialogState extends State<_LiveDialog> {
     final answer = await showExpressiveDialog<String>(
       context: context,
       builder: (context) => const ExpressiveDialog(
-        icon: ExpressiveSymbols.delete,
-        title: 'Delete 3 photos?',
-        text: 'They move to the bin and are removed for good in 30 days.',
+        icon: Icon(ExpressiveSymbols.delete),
+        title: Text('Delete 3 photos?'),
+        text: Text('They move to the bin and are removed for good in 30 days.'),
         actions: <ExpressiveDialogAction>[
-          ExpressiveDialogAction('Cancel', value: 'Kept them'),
-          ExpressiveDialogAction('Delete', value: 'Deleted them'),
+          ExpressiveDialogAction(Text('Cancel'), value: 'Kept them'),
+          ExpressiveDialogAction(Text('Delete'), value: 'Deleted them'),
         ],
       ),
     );
@@ -178,12 +179,14 @@ class _Tooltips extends StatelessWidget {
   Widget build(BuildContext context) => kitSection(
     'Tooltips',
     children: const <Widget>[
-      _Inline(ExpressivePlainTooltip('Add to favourites')),
+      _Inline(ExpressivePlainTooltip(Text('Add to favourites'))),
       _Inline(
         ExpressiveRichTooltip(
-          title: 'Offline mode',
-          text: 'Saved pages stay readable when you lose your connection.',
-          actionLabel: 'Learn more',
+          title: Text('Offline mode'),
+          text: Text(
+            'Saved pages stay readable when you lose your connection.',
+          ),
+          actionLabel: Text('Learn more'),
           // Live, so the sample shows the action as the spec draws it,
           // not greyed out as a disabled one.
           onAction: _learnMore,
@@ -208,13 +211,15 @@ class _LiveTooltips extends StatelessWidget {
         runSpacing: kitGap,
         children: <Widget>[
           const ExpressiveTooltip.plain(
-            message: 'Add to favourites',
+            message: Text('Add to favourites'),
             child: _Trigger('Hold me', icon: ExpressiveSymbols.favorite),
           ),
           ExpressiveTooltip.rich(
-            title: 'Offline mode',
-            text: 'Saved pages stay readable when you lose your connection.',
-            actionLabel: 'Got it',
+            title: Text('Offline mode'),
+            text: Text(
+              'Saved pages stay readable when you lose your connection.',
+            ),
+            actionLabel: Text('Got it'),
             onAction: () {},
             position: ExpressiveTooltipPosition.below,
             child: const _Trigger('Rich tooltip', icon: ExpressiveSymbols.info),
@@ -246,9 +251,9 @@ class _CoachMarkState extends State<_CoachMark> {
     children: <Widget>[
       const _Inline(
         ExpressiveRichTooltip(
-          title: 'New: filters',
-          text: 'Narrow the list to what matters today.',
-          actionLabel: 'Got it',
+          title: Text('New: filters'),
+          text: Text('Narrow the list to what matters today.'),
+          actionLabel: Text('Got it'),
           onAction: _learnMore,
           // From the start edge: it points at the trigger's start in RTL too.
           caret: ExpressiveTooltipCaret.start(
@@ -260,9 +265,9 @@ class _CoachMarkState extends State<_CoachMark> {
       _Inline(
         ExpressiveCoachMark(
           visible: _visible,
-          title: 'New: filters',
-          text: 'Narrow the list to what matters today.',
-          actionLabel: 'Got it',
+          title: Text('New: filters'),
+          text: Text('Narrow the list to what matters today.'),
+          actionLabel: Text('Got it'),
           onAction: () => setState(() => _visible = false),
           onDismissed: () => setState(() => _visible = false),
           child: _Trigger(
@@ -276,8 +281,8 @@ class _CoachMarkState extends State<_CoachMark> {
       // cannot draw.
       _Inline(
         ExpressiveRichTooltip(
-          title: 'Share the list',
-          text: 'Anyone you send it to can add to it too.',
+          title: Text('Share the list'),
+          text: Text('Anyone you send it to can add to it too.'),
           action: _StepActions(onSkip: () {}, onNext: () {}),
           caret: const ExpressiveTooltipCaret.start(
             below: false,
@@ -288,8 +293,8 @@ class _CoachMarkState extends State<_CoachMark> {
       _Inline(
         ExpressiveCoachMark(
           visible: _step,
-          title: 'Share the list',
-          text: 'Anyone you send it to can add to it too.',
+          title: Text('Share the list'),
+          text: Text('Anyone you send it to can add to it too.'),
           action: _StepActions(onSkip: _endStep, onNext: _endStep),
           onDismissed: _endStep,
           child: _Trigger(
@@ -316,8 +321,8 @@ class _StepActions extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     spacing: ExpressiveSpacing.s8,
     children: <Widget>[
-      ExpressiveTextButton('Skip', onPressed: onSkip),
-      ExpressiveFilledButton('Next', onPressed: onNext),
+      ExpressiveTextButton(onPressed: onSkip, child: Text('Skip')),
+      ExpressiveFilledButton(onPressed: onNext, child: Text('Next')),
     ],
   );
 }
@@ -325,12 +330,12 @@ class _StepActions extends StatelessWidget {
 /// A confirmation with its icon, title, text and two actions, in place.
 Widget kitSpecimenAlertDialogDiscard() => const Center(
   child: ExpressiveDialog(
-    icon: ExpressiveSymbols.delete,
-    title: 'Discard this draft?',
-    text: 'The note and its photo are removed from this phone.',
+    icon: Icon(ExpressiveSymbols.delete),
+    title: Text('Discard this draft?'),
+    text: Text('The note and its photo are removed from this phone.'),
     actions: <ExpressiveDialogAction>[
-      ExpressiveDialogAction('Cancel'),
-      ExpressiveDialogAction('Discard'),
+      ExpressiveDialogAction(Text('Cancel')),
+      ExpressiveDialogAction(Text('Discard')),
     ],
   ),
 );
@@ -343,9 +348,9 @@ Widget kitSpecimenCoachMarkFilters() => Center(
     children: <Widget>[
       ExpressiveCoachMark(
         visible: true,
-        title: 'New: filters',
-        text: 'Narrow the list to what matters today.',
-        actionLabel: 'Got it',
+        title: Text('New: filters'),
+        text: Text('Narrow the list to what matters today.'),
+        actionLabel: Text('Got it'),
         onAction: () {},
         child: _Trigger(
           'Filters',

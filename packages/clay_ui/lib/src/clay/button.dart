@@ -7,10 +7,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
-import 'internal/corners.dart';
+import 'shared/corners.dart';
 import 'popovers.dart' show ClayTooltip;
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/slot.dart';
 
 /// The three kinds of Clay key, for [ClayButtonFace].
 enum ClayButtonKind {
@@ -33,12 +34,12 @@ enum ClayButtonKind {
 /// its words grey.
 ///
 /// ```dart
-/// ClayButton.filled('Add habit', onPressed: () {})
+/// ClayButton.filled(onPressed: () {}, child: const Text('Add habit'))
 /// ```
 class ClayButton extends StatelessWidget {
   /// A white clay key: any action that is not the screen's one.
-  const ClayButton(
-    this.label, {
+  const ClayButton({
+    required this.child,
     super.key,
     required this.onPressed,
     this.icon,
@@ -52,8 +53,8 @@ class ClayButton extends StatelessWidget {
   /// The coral key: the one action a screen is for. With
   /// [isDestructiveAction] it is moulded in the danger colour, for a
   /// dialog's confirm.
-  const ClayButton.filled(
-    this.label, {
+  const ClayButton.filled({
+    required this.child,
     super.key,
     required this.onPressed,
     this.icon,
@@ -67,8 +68,8 @@ class ClayButton extends StatelessWidget {
   /// Words with no key: the least action, a link-like one, and a destructive
   /// one where it lives. Its words stand on the keyline; its tap target
   /// reaches round them.
-  const ClayButton.text(
-    this.label, {
+  const ClayButton.text({
+    required this.child,
     super.key,
     required this.onPressed,
     this.icon,
@@ -80,7 +81,7 @@ class ClayButton extends StatelessWidget {
   }) : _kind = ClayButtonKind.text;
 
   /// The words on the key.
-  final String label;
+  final Widget child;
 
   /// Called on a press; null turns the key off.
   final VoidCallback? onPressed;
@@ -96,6 +97,11 @@ class ClayButton extends StatelessWidget {
   final bool isDestructiveAction;
 
   /// This key's own style, over [ClayThemeData]'s part theme for its kind.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`
+  /// and `tapTargetSize`.
   final ClayStyle? style;
 
   /// {@macro design.focusNode}
@@ -106,22 +112,90 @@ class ClayButton extends StatelessWidget {
 
   final ClayButtonKind _kind;
 
+  /// A [ClayStyle] from single values, as Material's
+  /// `ElevatedButton.styleFrom`, for [style] or a part theme: the [fill] and
+  /// [foreground] hold in every state, as Clay answers a press, a hover and
+  /// focus with its relief and rim rather than a tint; disabled, the key lies
+  /// flat in its fill and its words fade, unless [disabledForeground] says
+  /// otherwise. [depth] scales how far the key stands from the ground (0
+  /// flat), [shadows] cast in place of the clay's own, and the rest are
+  /// [RawStyle]'s.
+  ///
+  /// ```dart
+  /// ClayButton.filled(onPressed: () {}, style: ClayButton.styleFrom(fill: const Color(0xFF2F9E8F), shape: const StadiumBorder()), child: const Text('Save'))
+  /// ```
+  static ClayStyle styleFrom({
+    Color? fill,
+    Color? foreground,
+    Color? iconColor,
+    Color? disabledForeground,
+    BorderSide? side,
+    OutlinedBorder? shape,
+    BorderRadiusGeometry? borderRadius,
+    RawCorners? corners,
+    EdgeInsetsGeometry? padding,
+    Size? minimumSize,
+    Size? maximumSize,
+    Size? fixedSize,
+    AlignmentGeometry? alignment,
+    TextStyle? textStyle,
+    double? iconSize,
+    MouseCursor? enabledMouseCursor,
+    MouseCursor? disabledMouseCursor,
+    double? depth,
+    List<BoxShadow>? shadows,
+    Size? tapTargetSize,
+    RawMotion? motion,
+  }) => RawStyle.from(
+    fill: fill,
+    foreground: foreground,
+    iconColor: iconColor,
+    disabledForeground: disabledForeground,
+    tones: const _ClayTones(),
+    side: side,
+    shape: shape,
+    borderRadius: borderRadius,
+    corners: corners,
+    padding: padding,
+    minimumSize: minimumSize,
+    maximumSize: maximumSize,
+    fixedSize: fixedSize,
+    alignment: alignment,
+    textStyle: textStyle,
+    iconSize: iconSize,
+    enabledMouseCursor: enabledMouseCursor,
+    disabledMouseCursor: disabledMouseCursor,
+    depth: depth,
+    shadows: shadows,
+    tapTargetSize: tapTargetSize,
+    motion: motion,
+  );
+
   @override
   Widget build(BuildContext context) {
+    final theme = ClayTheme.of(context);
     return RawButton(
       onPressed: onPressed,
       onLongPress: onLongPress,
       focusNode: focusNode,
       autofocus: autofocus,
-      semanticLabel: label,
-      excludeSemantics: true,
+      mouseCursor: clayCursor([
+        style,
+        switch (_kind) {
+          ClayButtonKind.filled => theme.filledButtonStyle,
+          ClayButtonKind.text => theme.textButtonStyle,
+          ClayButtonKind.clay => theme.buttonStyle,
+        },
+      ]),
+      semanticLabel: clayWordsOf(child),
+      excludeSemantics: clayWordsOf(child) != null,
       builder: (context, states, _) => ClayButtonFace(
-        label: label,
         states: states,
         kind: _kind,
         icon: icon,
         isDestructiveAction: isDestructiveAction,
         style: style,
+        child: child,
       ),
     );
   }
@@ -130,7 +204,7 @@ class ClayButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('child', child))
       ..add(EnumProperty<ClayButtonKind>('kind', _kind))
       ..add(
         FlagProperty('enabled', value: onPressed != null, ifFalse: 'disabled'),
@@ -150,13 +224,13 @@ class ClayButton extends StatelessWidget {
 /// part whose control is ui_core's (a dialog's keys) or the app's own.
 ///
 /// ```dart
-/// const ClayButtonFace(label: 'Save', states: {}, kind: ClayButtonKind.filled)
+/// const ClayButtonFace(states: {}, kind: ClayButtonKind.filled, child: Text('Save'))
 /// ```
 class ClayButtonFace extends StatelessWidget {
-  /// The face of a key of [kind] reading [label].
+  /// The face of a key of [kind] reading [child].
   const ClayButtonFace({
     super.key,
-    required this.label,
+    required this.child,
     required this.states,
     this.kind = ClayButtonKind.clay,
     this.icon,
@@ -165,7 +239,7 @@ class ClayButtonFace extends StatelessWidget {
   });
 
   /// The words on the key.
-  final String label;
+  final Widget child;
 
   /// The key's states.
   final Set<WidgetState> states;
@@ -180,6 +254,11 @@ class ClayButtonFace extends StatelessWidget {
   final bool isDestructiveAction;
 
   /// The key's own style, over [ClayThemeData]'s part theme for its kind.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
   final ClayStyle? style;
 
   @override
@@ -218,9 +297,13 @@ class ClayButtonFace extends StatelessWidget {
     // A disabled key lies level with the ground: no float, as Material's
     // disabled keys lose their elevation.
     var face = disabled
-        ? ClayFace.flat(c, radius: radius).copyWith(shadowOpacity: 0)
+        ? ClayFace.flat(
+            c,
+            color: layered.fill,
+            radius: radius,
+          ).copyWith(shadowOpacity: 0)
         : ClayFace.raised(c, color: fill, radius: radius);
-    face = face.copyWith(
+    face = clayStyledFace(face, theme, layered, RawCorner.medium).copyWith(
       press: states.contains(WidgetState.pressed) ? 1 : 0,
       lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
       focus: states.contains(WidgetState.focused) ? 1 : 0,
@@ -234,12 +317,15 @@ class ClayButtonFace extends StatelessWidget {
             horizontal: ClaySpacing.large,
             vertical: ClaySpacing.small,
           ),
+          least: 4,
         );
-    return TapTargetPadding(
+    return clayTapTarget(
+      context,
+      layered,
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: layered.minimumSize?.height ?? theme.controlHeight,
-          minWidth: layered.minimumSize?.width ?? theme.controlHeight,
+        constraints: clayBox(
+          layered,
+          layered.minimumSize ?? Size(theme.controlHeight, theme.controlHeight),
         ),
         child: AnimatedClaySurface(
           face: face,
@@ -269,11 +355,16 @@ class ClayButtonFace extends StatelessWidget {
             : c.accentInk);
     final padding =
         layered.padding(Directionality.of(context)) ?? EdgeInsets.zero;
-    return TapTargetPadding(
+    return clayTapTarget(
+      context,
+      layered,
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: layered.minimumSize?.height ?? theme.controlHeight,
-          minWidth: layered.minimumSize?.width ?? 0,
+        constraints: clayBox(
+          layered,
+          Size(
+            layered.minimumSize?.width ?? 0,
+            layered.minimumSize?.height ?? theme.controlHeight,
+          ),
         ),
         child: ClayPressDepth(
           pressed: states.contains(WidgetState.pressed),
@@ -306,7 +397,8 @@ class ClayButtonFace extends StatelessWidget {
           fontVariations: clayWeight(weight),
         )
         .merge(layered.textStyle);
-    return Center(
+    return Align(
+      alignment: layered.alignment ?? Alignment.center,
       widthFactor: 1,
       heightFactor: 1,
       child: Row(
@@ -320,15 +412,21 @@ class ClayButtonFace extends StatelessWidget {
             const SizedBox(width: ClaySpacing.small),
           ],
           Flexible(
-            child: RawCapCenter(
-              capHeightFactor: clayCapHeightFactor,
-              child: Text(
-                label,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: text,
+            child: claySlot(
+              child,
+              text,
+              (w, s) => RawCapCenter(
+                capHeightFactor: theme.capHeightFactor,
+                child: Text(
+                  w,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: s,
+                ),
               ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
@@ -340,7 +438,7 @@ class ClayButtonFace extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('child', child))
       ..add(EnumProperty<ClayButtonKind>('kind', kind))
       ..add(IterableProperty<WidgetState>('states', states));
   }
@@ -391,8 +489,8 @@ class _ClayPressDepthState extends State<ClayPressDepth>
       _depth.springTo(
         widget.pressed ? 1 : 0,
         policy.spatial(
-          dampingRatio: ClayMotion.pressDamping,
-          stiffness: ClayMotion.pressStiffness,
+          dampingRatio: ClayTheme.of(context).motion.pressSpring.dampingRatio,
+          stiffness: ClayTheme.of(context).motion.pressSpring.stiffness,
         ),
       );
     }
@@ -524,6 +622,10 @@ class ClayIconButton extends StatelessWidget {
   final bool? isSelected;
 
   /// This ball's own style, over [ClayThemeData.iconButtonStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows` and `tapTargetSize`.
   final ClayStyle? style;
 
   /// {@macro design.focusNode}
@@ -549,8 +651,12 @@ class ClayIconButton extends StatelessWidget {
         selected: isSelected ?? false,
         semanticSelected: isSelected,
         excludeSemantics: true,
+        mouseCursor: clayCursor([style, theme.iconButtonStyle]),
         builder: (context, states, _) {
           final layered = RawStyleOf([style, theme.iconButtonStyle], states);
+          // The ball's side (a style's `minimumSize` names it, as Clay's
+          // always has), then the style's sizes on each axis they give.
+          Size box(double side) => layered.sizeOf(Size.square(side));
           final disabled = states.contains(WidgetState.disabled);
           final pressed = states.contains(WidgetState.pressed);
           final focused = states.contains(WidgetState.focused);
@@ -565,9 +671,11 @@ class ClayIconButton extends StatelessWidget {
                     : on
                     ? c.accentInk
                     : c.ink);
-            return TapTargetPadding(
-              child: SizedBox.square(
-                dimension: side,
+            return clayTapTarget(
+              context,
+              layered,
+              child: SizedBox.fromSize(
+                size: box(side),
                 child: AnimatedClaySurface(
                   // A bare glyph shows its press and its focus as a small well
                   // opening under it.
@@ -608,11 +716,18 @@ class ClayIconButton extends StatelessWidget {
           } else {
             face = ClayFace.raised(c, color: fill, radius: side / 2);
           }
-          face = face.copyWith(
-            press: pressed ? 1 : 0,
-            lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
-            focus: focused ? 1 : 0,
-          );
+          face =
+              clayStyledFace(
+                face,
+                theme,
+                layered,
+                RawCorner.medium,
+                own: side / 2,
+              ).copyWith(
+                press: pressed ? 1 : 0,
+                lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
+                focus: focused ? 1 : 0,
+              );
           final colour =
               layered.foreground ??
               (disabled
@@ -622,9 +737,11 @@ class ClayIconButton extends StatelessWidget {
                   : filled
                   ? c.onColor(fill)
                   : c.ink);
-          return TapTargetPadding(
-            child: SizedBox.square(
-              dimension: side,
+          return clayTapTarget(
+            context,
+            layered,
+            child: SizedBox.fromSize(
+              size: box(side),
               child: AnimatedClaySurface(
                 face: face,
                 child: Center(
@@ -654,4 +771,23 @@ class ClayIconButton extends StatelessWidget {
         DiagnosticsProperty<bool>('isSelected', isSelected, defaultValue: null),
       );
   }
+}
+
+// Clay's rule for a style made from single colours: the clay keeps its
+// colour in every state, as Clay answers a press, a hover and focus with its
+// relief and rim; disabled, its words fade to 38 %.
+final class _ClayTones extends RawStateTones {
+  const _ClayTones();
+
+  @override
+  Color fill(Color base, Set<WidgetState> states) => base;
+
+  @override
+  Color foreground(Color base, Set<WidgetState> states) =>
+      states.contains(WidgetState.disabled)
+      ? base.withValues(alpha: base.a * 0.38)
+      : base;
+
+  @override
+  Color? overlay(Color foreground, Set<WidgetState> states) => null;
 }

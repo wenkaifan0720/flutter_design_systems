@@ -2,7 +2,6 @@
 // one width with the confirming action on top, at 320 and 390 wide, at 1x
 // and 2x text (DesignDialogActionsCheck).
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core_test/ui_core_test.dart';
@@ -31,22 +30,22 @@ void main() {
               home: Builder(
                 builder: (context) => Center(
                   child: ClayButton(
-                    'Open',
                     onPressed: () => showClayDialog<void>(
                       context: context,
                       builder: (context) => ClayDialog(
-                        title: 'Leave without saving?',
+                        title: const Text('Leave without saving?'),
                         content: const Text('Your changes to this habit go.'),
                         actions: [
                           for (final (i, a) in actions.indexed)
                             ClayDialogAction(
-                              label: a,
+                              label: Text(a),
                               onPressed: () {},
                               isDefaultAction: i == actions.length - 1,
                             ),
                         ],
                       ),
                     ),
+                    child: const Text('Open'),
                   ),
                 ),
               ),

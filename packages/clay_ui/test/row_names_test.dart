@@ -3,7 +3,6 @@
 // out of the row's name, a status tag at its end is in it; a control in a
 // ClayFormField takes the field's label once.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -30,14 +29,14 @@ void main() {
         children: [
           ClayListTile(
             leading: const ClayAvatar(name: 'Mia Okafor'),
-            title: 'Mia Okafor',
-            subtitle: 'Designer',
+            title: const Text('Mia Okafor'),
+            subtitle: const Text('Designer'),
             onTap: () {},
           ),
           ClayListTile(
             leading: const ClayAvatar(name: 'George Eliot'),
-            title: 'Middlemarch',
-            trailing: const ClayTag('Reading'),
+            title: const Text('Middlemarch'),
+            trailing: const ClayTag(Text('Reading')),
             onTap: () {},
           ),
         ],
@@ -65,8 +64,8 @@ void main() {
             labelText: 'Status',
             child: ClaySegmentedButton<int>(
               segments: const [
-                ClaySegment(value: 0, label: 'To read'),
-                ClaySegment(value: 1, label: 'Done'),
+                ClaySegment(value: 0, label: Text('To read')),
+                ClaySegment(value: 1, label: Text('Done')),
               ],
               selected: 0,
               onChanged: (_) {},

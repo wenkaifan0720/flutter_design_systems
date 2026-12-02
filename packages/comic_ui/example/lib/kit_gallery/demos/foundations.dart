@@ -1,7 +1,6 @@
 /// The theme's type and colours and the page frame: ComicRow's spans give a desktop its columns and stack on a phone.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import '../kit.dart';
@@ -12,7 +11,6 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
   sections: [
     kitSection('Type', children: [const KitTypeScale()]),
     kitSection('The colours', children: [const KitSwatches()]),
-    kitSection('The print runs', children: [const KitPrintRuns()]),
     kitSection(
       'The page frame',
       children: [
@@ -20,12 +18,12 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
           spans: [7, 5],
           children: [
             const ComicPanel(
-              caption: 'Seven',
-              child: ComicKvRow('Spans', '7 of 12', isFirst: true),
+              caption: Text('Seven'),
+              child: ComicKvRow(Text('Spans'), Text('7 of 12'), isFirst: true),
             ),
             const ComicPanel(
-              caption: 'Five',
-              child: ComicKvRow('Spans', '5 of 12', isFirst: true),
+              caption: Text('Five'),
+              child: ComicKvRow(Text('Spans'), Text('5 of 12'), isFirst: true),
             ),
           ],
         ),
@@ -41,10 +39,10 @@ Widget kitSpecimenBeside() => Builder(
     child: ComicColumn(
       gap: 4,
       children: [
-        ComicLabel(kitSay(context, 'A label')),
+        ComicLabel(Text(kitSay(context, 'A label'))),
         ComicKvRow(
-          kitSay(context, 'A name'),
-          kitSay(context, 'A value'),
+          Text(kitSay(context, 'A name')),
+          Text(kitSay(context, 'A value')),
           isFirst: true,
         ),
       ],
@@ -75,70 +73,6 @@ class KitTypeScale extends StatelessWidget {
           style: t.small,
         ),
         Text(kitSay(context, 'A LABEL'), style: t.label),
-      ],
-    );
-  }
-}
-
-/// The six print runs ([ComicThemeData.presets]) in the page's appearance, each a page of its own under its own
-/// theme: a panel on its gutter, its name in a caption, its act's button and its group's link, the parts themselves.
-/// Six across on a desk, two on a phone.
-class KitPrintRuns extends StatelessWidget {
-  /// The look's print runs.
-  const KitPrintRuns({super.key});
-  @override
-  Widget build(BuildContext context) {
-    final t = ComicTheme.of(context);
-    return ComicGridOf(
-      columns: t.desk ? 6 : 2,
-      children: [
-        for (final id in ComicThemeData.presets)
-          ComicTheme(
-            data: ComicThemeData.preset(id, t.colors.brightness),
-            child: Builder(
-              builder: (context) {
-                final run = ComicTheme.of(context);
-                final frame = run.shapes.small.copyWith(
-                  side: BorderSide(color: run.colors.nightLine, width: 2.5),
-                );
-                // The run's gutter around its panel: the two grounds a screen shows most.
-                return DecoratedBox(
-                  decoration: ShapeDecoration(
-                    color: run.colors.background,
-                    shape: frame,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: DecoratedBox(
-                      decoration: ShapeDecoration(
-                        color: run.colors.card,
-                        shape: frame,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: ComicColumn(
-                          gap: 8,
-                          children: [
-                            // The run's name as the code names it, in its caption box; its act and its group's link.
-                            ComicCaption(id, free: true, tight: true),
-                            ComicButton.filled(
-                              kitSay(context, 'Read on'),
-                              onPressed: () {},
-                            ),
-                            ComicLink(
-                              kitSay(context, 'See all'),
-                              inSentence: false,
-                              onPressed: () {},
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
       ],
     );
   }
@@ -183,7 +117,7 @@ class KitSwatches extends StatelessWidget {
                   ),
                 ),
               ),
-              ComicLabel(name),
+              ComicLabel(Text(name)),
             ],
           ),
       ],

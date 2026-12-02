@@ -1,7 +1,6 @@
 /// A page's opening panel. The cover is the look's whole home, once; a splash opens any other page. Both have a band of about 130 on a phone so the work shows first.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import '../kit.dart';
@@ -90,7 +89,7 @@ Widget kitSpecimenSplash() => Builder(
 
 Widget kitSpecimenEmpty() => Builder(
   builder: (context) => ComicEmptyState(
-    title: kitSay(context, 'Nothing here yet'),
-    body: kitSay(context, 'The first one will show up here.'),
+    title: Text(kitSay(context, 'Nothing here yet')),
+    body: Text(kitSay(context, 'The first one will show up here.')),
   ),
 );

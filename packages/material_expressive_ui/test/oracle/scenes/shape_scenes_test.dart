@@ -2,9 +2,7 @@
 /// scale, its inner-corner variants, and the 35 library shapes.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/src/material_expressive/internal/tokens/keys.g.dart';
 
 import '../harness/oracle.dart';
 

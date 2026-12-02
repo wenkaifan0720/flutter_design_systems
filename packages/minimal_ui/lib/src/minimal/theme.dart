@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
@@ -9,22 +8,22 @@ import 'package:ui_core/ui_core.dart';
 import 'chrome_metrics.dart';
 import 'component_themes.dart';
 import 'components/routes.dart';
-import 'internal/lucide_cut.g.dart';
-import 'internal/platform_words.dart';
+import 'glyphs.dart';
+import 'helpers/bundled.dart';
 import 'knobs.dart';
 import 'shapes.dart';
 
 /// Design tokens and theme assembly — the only styling vocabulary a
 /// Minimal screen uses.
 ///
-/// Fixed scales (spacing, radius, icon size, motion) are compile-time consts.
+/// Fixed scales (spacing, radius, icon size) are compile-time consts.
 /// Theme-dependent tokens (colour, type, the corner scale, the row and
 /// hairline geometry) live on [MinimalThemeData], a value an app installs
 /// once with a [MinimalTheme] in its `builder:` and every widget reads via
 /// `context.minimalTheme`. Screens never write raw numbers, hex colours or
 /// TextStyles — everything routes through this file's names. A theme comes
-/// from a preset ([MinimalThemeData.preset]) or an app's own colours
-/// ([MinimalThemeData.from]), and [MinimalThemeData.copyWith] moves it
+/// from Minimal's own palette ([MinimalThemeData.standard]) or an app's own
+/// colours ([MinimalThemeData.from]), and [MinimalThemeData.copyWith] moves it
 /// toward a brand.
 ///
 /// Material's `ThemeData` is not the token carrier: [MinimalTheme] installs
@@ -113,27 +112,193 @@ abstract final class MinimalIconSize {
   static const double i32 = 32;
 }
 
-/// Motion durations and curves. Minimal motion is instant: fades finish
-/// inside [base], nothing bounces and nothing scales.
-abstract final class MinimalMotion {
-  /// A press, a check: 90 ms.
-  static const Duration fast = Duration(milliseconds: 90);
+/// Minimal's motion: how long a press, a change of state and an entrance
+/// take, and the one curve they run on. Minimal motion is instant: fades
+/// finish inside [base], nothing bounces and nothing scales.
+///
+/// A theme holds one ([MinimalThemeData.motion]); a part reads
+/// [MinimalMotion.of], which is [off] where the platform asks for less
+/// motion or a `RawMotionScope` turns it down, so every part lands at once.
+///
+/// ```dart
+/// MinimalThemeData.standard().copyWith(motion: const MinimalMotion(base: Duration(milliseconds: 200)))
+/// ```
+@immutable
+class MinimalMotion with Diagnosticable {
+  /// Minimal's own timings unless named.
+  const MinimalMotion({
+    this.fast = const Duration(milliseconds: 90),
+    this.base = const Duration(milliseconds: 120),
+    this.slow = const Duration(milliseconds: 160),
+    this.curve = Curves.easeOutCubic,
+  });
 
-  /// A fade or a change of state: 120 ms.
-  static const Duration base = Duration(milliseconds: 120);
+  /// Minimal's own: 90, 120 and 160 ms on a decelerate.
+  static const MinimalMotion standard = MinimalMotion();
 
-  /// An entrance, a slide between pages: 160 ms.
-  static const Duration slow = Duration(milliseconds: 160);
+  /// No motion: every change lands at once.
+  static const MinimalMotion off = MinimalMotion(
+    fast: Duration.zero,
+    base: Duration.zero,
+    slow: Duration.zero,
+  );
 
-  /// Minimal's one curve: a decelerate, no overshoot.
-  static const Curve out = Curves.easeOutCubic;
+  /// The motion in force at [context]: the theme's, or [off] where the
+  /// platform asks for less motion or a `RawMotionScope` turns it down.
+  static MinimalMotion of(BuildContext context) =>
+      rawReduceMotionOf(context) ? off : MinimalTheme.of(context).motion;
 
-  /// The decelerating curve for spring-style transitions. Equivalent to [out].
-  static const Curve spring = Curves.easeOutCubic;
+  /// A press, a check: 90 ms in Minimal's own.
+  final Duration fast;
 
-  /// Whether continuous animations and page transitions are enabled.
-  /// Set to false to keep indicators still and present pages immediately.
-  static bool animate = true;
+  /// A fade or a change of state: 120 ms in Minimal's own.
+  final Duration base;
+
+  /// An entrance, a slide between pages: 160 ms in Minimal's own.
+  final Duration slow;
+
+  /// The curve every change runs on: a decelerate, no overshoot, in
+  /// Minimal's own.
+  final Curve curve;
+
+  /// This with the named timings changed.
+  MinimalMotion copyWith({
+    Duration? fast,
+    Duration? base,
+    Duration? slow,
+    Curve? curve,
+  }) => MinimalMotion(
+    fast: fast ?? this.fast,
+    base: base ?? this.base,
+    slow: slow ?? this.slow,
+    curve: curve ?? this.curve,
+  );
+
+  /// Between [a] and [b]: the timings blend; the curve flips at the middle.
+  static MinimalMotion lerp(MinimalMotion a, MinimalMotion b, double t) {
+    if (identical(a, b)) return a;
+    Duration between(Duration x, Duration y) => Duration(
+      microseconds: lerpDouble(x.inMicroseconds, y.inMicroseconds, t)!.round(),
+    );
+    return MinimalMotion(
+      fast: between(a.fast, b.fast),
+      base: between(a.base, b.base),
+      slow: between(a.slow, b.slow),
+      curve: t < .5 ? a.curve : b.curve,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MinimalMotion &&
+          other.fast == fast &&
+          other.base == base &&
+          other.slow == slow &&
+          other.curve == curve;
+
+  @override
+  int get hashCode => Object.hash(fast, base, slow, curve);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<Duration>('fast', fast))
+      ..add(DiagnosticsProperty<Duration>('base', base))
+      ..add(DiagnosticsProperty<Duration>('slow', slow))
+      ..add(DiagnosticsProperty<Curve>('curve', curve));
+  }
+}
+
+/// The three shadows Minimal casts: [sm] under a raised chip or a pressed
+/// segment's plate, [md] under what floats over the page (a menu, a snack
+/// bar), [lg] under a sheet or a dialog. Minimal separates with hairlines, so
+/// only what floats casts one.
+///
+/// ```dart
+/// MinimalThemeData.standard().copyWith(elevation: MinimalElevation.none)
+/// ```
+@immutable
+class MinimalElevation with Diagnosticable {
+  /// The shadows as given; each empty unless named.
+  const MinimalElevation({
+    this.sm = const [],
+    this.md = const [],
+    this.lg = const [],
+  });
+
+  /// Minimal's own, cast for [brightness]: soft neutral drops, deeper by
+  /// night.
+  factory MinimalElevation.of(Brightness brightness) =>
+      brightness == Brightness.dark ? _lookDark : _lookLight;
+
+  /// No shadows: what floats is set off by its hairline alone.
+  static const MinimalElevation none = MinimalElevation();
+
+  static final MinimalElevation _lookLight = MinimalElevation(
+    sm: _shadowsLight[0],
+    md: _shadowsLight[1],
+    lg: _shadowsLight[2],
+  );
+  static final MinimalElevation _lookDark = MinimalElevation(
+    sm: _shadowsDark[0],
+    md: _shadowsDark[1],
+    lg: _shadowsDark[2],
+  );
+
+  /// The faintest lift: a pressed segment's plate, a raised chip, a raised
+  /// card.
+  final List<BoxShadow> sm;
+
+  /// What floats over the page: a menu or a snack bar.
+  final List<BoxShadow> md;
+
+  /// A sheet or a dialog.
+  final List<BoxShadow> lg;
+
+  /// This with the named shadows changed.
+  MinimalElevation copyWith({
+    List<BoxShadow>? sm,
+    List<BoxShadow>? md,
+    List<BoxShadow>? lg,
+  }) =>
+      MinimalElevation(sm: sm ?? this.sm, md: md ?? this.md, lg: lg ?? this.lg);
+
+  /// Between [a] and [b], shadow by shadow.
+  static MinimalElevation lerp(
+    MinimalElevation a,
+    MinimalElevation b,
+    double t,
+  ) {
+    if (identical(a, b)) return a;
+    return MinimalElevation(
+      sm: BoxShadow.lerpList(a.sm, b.sm, t) ?? const [],
+      md: BoxShadow.lerpList(a.md, b.md, t) ?? const [],
+      lg: BoxShadow.lerpList(a.lg, b.lg, t) ?? const [],
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MinimalElevation &&
+          listEquals(other.sm, sm) &&
+          listEquals(other.md, md) &&
+          listEquals(other.lg, lg);
+
+  @override
+  int get hashCode =>
+      Object.hash(Object.hashAll(sm), Object.hashAll(md), Object.hashAll(lg));
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<BoxShadow>('sm', sm))
+      ..add(IterableProperty<BoxShadow>('md', md))
+      ..add(IterableProperty<BoxShadow>('lg', lg));
+  }
 }
 
 /// EdgeInsets shortcuts on the spacing scale.
@@ -236,24 +401,6 @@ abstract final class MinimalInsets {
   );
 }
 
-/// Square gap for Rows and Columns: `MinimalGap(MinimalSpacing.s16)`.
-class MinimalGap extends StatelessWidget {
-  /// A [size] square of space.
-  const MinimalGap(this.size, {super.key});
-
-  /// Its width and height: one of [MinimalSpacing]'s steps.
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(width: size, height: size);
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(DoubleProperty('size', size));
-  }
-}
-
 /// Minimal's glyph: an icon drawn at the theme's stroke, in the quiet ink
 /// unless told otherwise. Every Minimal component draws its icons through
 /// it, and a page should too.
@@ -311,10 +458,7 @@ class MinimalIcon extends StatelessWidget {
         (stroke - _cutStroke).abs() >= (stroke - _faceStroke).abs()) {
       return icon;
     }
-    final cuts = icon.matchTextDirection
-        ? minimalLucideCutMirrored
-        : minimalLucideCut;
-    return cuts[icon.codePoint] ?? icon;
+    return minimalLucideCutOf(icon) ?? icon;
   }
 
   @override
@@ -419,7 +563,7 @@ abstract final class MinimalLayout {
 /// Minimal's colour roles in one appearance, as Material's `ColorScheme`:
 /// the grounds, the hairlines, the inks, the one accent and the three
 /// status tones. Every role is materialised — components read values, they
-/// never derive them. `MinimalThemeData.preset` and `MinimalThemeData.from`
+/// never derive them. `MinimalThemeData.standard` and `MinimalThemeData.from`
 /// build them with every contrast bar held; [copyWith] changes roles as
 /// given and checks nothing.
 ///
@@ -795,7 +939,7 @@ class MinimalColors with Diagnosticable {
 /// ```dart
 /// final t = MinimalThemeData.standard();
 /// final own = t.copyWith(
-///   typeface: const MinimalTypeface.app(sans: 'Inter', mono: 'JetBrainsMono'),
+///   typeface: MinimalTypeface.app(sans: 'Inter', mono: 'JetBrainsMono'),
 /// );
 /// ```
 @immutable
@@ -1047,15 +1191,19 @@ class MinimalTextTheme with Diagnosticable {
 /// scale, the elevation, the corner scale and the other knobs, Minimal's own
 /// row geometry, and the component themes. What `MinimalTheme.of(context)`
 /// (and `context.minimalTheme`) returns. Immutable: [copyWith] and [lerp]
-/// make new ones. Install it with a [MinimalTheme] in the app's `builder:`,
-/// under a `MaterialApp`, a `CupertinoApp` or a `WidgetsApp` alike.
+/// make new ones. Hand it to `MinimalApp(light:, dark:)`, or install it with
+/// a [MinimalTheme] in the app's `builder:`, under a `MaterialApp`, a
+/// `CupertinoApp` or a `WidgetsApp` alike.
 ///
 /// Every colour role and type step reads straight off the theme as well
 /// (`t.primary` is `t.colors.primary`, `t.body` is `t.text.body`), the way a
 /// Minimal screen writes them.
 ///
 /// ```dart
-/// final night = MinimalThemeData.preset('ember', Brightness.dark);
+/// final night = MinimalThemeData.from(
+///   primary: const Color(0xFFFF8A5C),
+///   brightness: Brightness.dark,
+/// );
 /// final mine = night.copyWith(
 ///   shapeScheme: const MinimalShapes(radius: 12).scheme,
 ///   density: MinimalDensity.compact,
@@ -1067,185 +1215,51 @@ class MinimalTextTheme with Diagnosticable {
 @immutable
 class MinimalThemeData with Diagnosticable {
   /// A theme from [colors]; every other part the look's own unless named.
-  /// [text] defaults to the look's scale in [typeface], inked in [colors];
-  /// the shadows to the look's, cast for [colors]' appearance.
+  /// [text] defaults to the look's scale in [typeface], inked in [colors].
+  /// The shadows are the look's, cast for [colors]' appearance.
   MinimalThemeData({
     this.id = 'custom',
     required this.colors,
     MinimalTextTheme? text,
-    List<BoxShadow>? shadowSm,
-    List<BoxShadow>? shadowMd,
-    List<BoxShadow>? shadowLg,
     RawShapeScheme? shapeScheme,
-    @Deprecated(
-      'Use shapeScheme: MinimalShapes(radius: r).scheme. '
-      'Removed in 0.10.0.',
-    )
-    MinimalShapes? shapes,
     MinimalDensity? density,
     this.typeface = MinimalTypeface.look,
     this.components = const MinimalComponentThemes(),
     this.iconStroke = 1.75,
-  }) : assert(
-         shapeScheme == null || shapes == null,
-         'MinimalThemeData takes shapeScheme or the deprecated shapes, not '
-         'both.',
-       ),
-       assert(
-         iconStroke >= 1.5 && iconStroke <= 2,
-         'MinimalThemeData.iconStroke is $iconStroke. Minimal\'s strokes are '
-         'thin: between 1.5 and 2, the strokes of the two Lucide cuts its '
-         'icon font draws. Outside them a painted glyph (a status mark, a '
-         'check) no longer matches the icons, and past 2 they stop reading '
-         'thin.',
-       ),
+    this.hairline = 1,
+    this.rim = 1,
+    this.focusWidth = 2,
+    this.disabledOpacity = .45,
+    MinimalElevation? elevation,
+    this.cardTreatment = MinimalCardTreatment.outlined,
+    this.dividers = MinimalDividers.standard,
+    this.motion = MinimalMotion.standard,
+    this.glyphs = MinimalGlyphs.lucide,
+    this.extensions = RawThemeExtensions.empty,
+  }) : assert(iconStroke > 0, 'MinimalThemeData.iconStroke is $iconStroke.'),
+       assert(hairline >= 0 && rim >= 0 && focusWidth >= 0),
+       assert(disabledOpacity >= 0 && disabledOpacity <= 1),
        _chosenDensity = density,
-       shapeScheme = shapeLimits.clamp(
-         shapeScheme ?? shapes?.scheme ?? defaultShapeScheme,
-         look: 'Minimal',
-       ),
+       shapeScheme = shapeScheme ?? defaultShapeScheme,
        text = text ?? MinimalTextTheme.from(colors, typeface),
-       shadowSm = shadowSm ?? _shadow(colors, 0),
-       shadowMd = shadowMd ?? _shadow(colors, 1),
-       shadowLg = shadowLg ?? _shadow(colors, 2);
+       elevation = elevation ?? MinimalElevation.of(colors.brightness);
 
-  /// The standard preset: neutral greys under a blue accent.
+  /// Minimal's own palette: neutral greys under a blue accent, by day or by
+  /// night, the theme an app gets when it names none. The same brightness
+  /// always returns the same instance, so a rebuild that asks again notifies
+  /// nothing. An app's own colours: [MinimalThemeData.from] draws every role
+  /// from an accent and a neutral, and the constructor takes them all as a
+  /// [MinimalColors].
   factory MinimalThemeData.standard([
     Brightness brightness = Brightness.light,
-  ]) => MinimalThemeData.preset('standard', brightness);
-
-  /// The graphite preset: the ink itself is the accent.
-  factory MinimalThemeData.graphite([
-    Brightness brightness = Brightness.light,
-  ]) => MinimalThemeData.preset('graphite', brightness);
-
-  /// The ember preset: warm neutrals under an orange accent, with a cooler
-  /// crimson for danger.
-  factory MinimalThemeData.ember([Brightness brightness = Brightness.light]) =>
-      MinimalThemeData.preset('ember', brightness);
-
-  /// The iris preset: cool greys under a purple accent.
-  factory MinimalThemeData.iris([Brightness brightness = Brightness.light]) =>
-      MinimalThemeData.preset('iris', brightness);
-
-  /// The lagoon preset: slate greys under a cyan accent.
-  factory MinimalThemeData.lagoon([Brightness brightness = Brightness.light]) =>
-      MinimalThemeData.preset('lagoon', brightness);
-
-  /// The berry preset: zinc greys under a magenta accent.
-  factory MinimalThemeData.berry([Brightness brightness = Brightness.light]) =>
-      MinimalThemeData.preset('berry', brightness);
-
-  /// The palettes [preset] builds, the default first, each designed by day
-  /// and by night: what an app's palette picker lists (each [RawNamedPalette]
-  /// its label and its accent and ground as swatches) and the [RawNamedPalette.id]
-  /// an app stores and hands back to [preset] or [MinimalHost.palette].
-  /// `standard` spends a blue accent, `graphite` the ink itself, `ember`
-  /// an orange on warm neutrals, `iris` a purple on cool greys, `lagoon` a
-  /// cyan on slate greys and `berry` a magenta on zinc greys.
-  static const List<RawNamedPalette> palettes = <RawNamedPalette>[
-    RawNamedPalette(
-      id: 'standard',
-      label: 'Standard',
-      swatches: [Color(0xFF3E63DD), Color(0xFFFFFFFF)],
-      darkSwatches: [Color(0xFF4669E0), Color(0xFF0E0E11)],
+  ]) => _presets[('standard', brightness)] ??= MinimalThemeData(
+    id: 'standard',
+    colors: _colors(
+      brightness == Brightness.dark ? _standardDark : _standardLight,
     ),
-    RawNamedPalette(
-      id: 'graphite',
-      label: 'Graphite',
-      swatches: [Color(0xFF17171A), Color(0xFFFFFFFF)],
-      darkSwatches: [Color(0xFFEDEDF0), Color(0xFF0E0E11)],
-    ),
-    RawNamedPalette(
-      id: 'ember',
-      label: 'Ember',
-      swatches: [Color(0xFFE5602F), Color(0xFFFFFFFF)],
-      darkSwatches: [Color(0xFFFF8A5C), Color(0xFF110F0E)],
-    ),
-    RawNamedPalette(
-      id: 'iris',
-      label: 'Iris',
-      swatches: [Color(0xFF9417CF), Color(0xFFFFFFFF)],
-      darkSwatches: [Color(0xFFC05EED), Color(0xFF0E0E13)],
-    ),
-    RawNamedPalette(
-      id: 'lagoon',
-      label: 'Lagoon',
-      swatches: [Color(0xFF0E7490), Color(0xFFFFFFFF)],
-      darkSwatches: [Color(0xFF22B8D6), Color(0xFF0C0E13)],
-    ),
-    RawNamedPalette(
-      id: 'berry',
-      label: 'Berry',
-      swatches: [Color(0xFFB0278F), Color(0xFFFFFFFF)],
-      darkSwatches: [Color(0xFFE86AB8), Color(0xFF0D0E13)],
-    ),
-  ];
-
-  /// The theme for one of [palettes], by its id, in one appearance. Throws
-  /// [ArgumentError] for an id that is not one of theirs (an app restoring a
-  /// stored id it no longer trusts reads [palettes] first). The same id and
-  /// brightness always return the same instance, so a rebuild that asks
-  /// again notifies nothing.
-  ///
-  /// ```dart
-  /// MinimalThemeData.preset(MinimalThemeData.palettes[2].id, Brightness.dark)
-  /// ```
-  factory MinimalThemeData.preset(String id, Brightness brightness) {
-    // Iris, lagoon and berry are drawn from their two colours as [from]
-    // draws a brand: every role in its own hue, at the presets' bars.
-    if (_seeds[id] case final seed?) {
-      return _presets[(id, brightness)] ??= MinimalThemeData(
-        id: id,
-        colors: _derive(
-          brightness == Brightness.dark ? seed.night : seed.day,
-          seed.neutral,
-          brightness,
-        ),
-      );
-    }
-    final palette = switch ((id, brightness)) {
-      ('standard', Brightness.light) => _standardLight,
-      ('standard', Brightness.dark) => _standardDark,
-      ('graphite', Brightness.light) => _graphiteLight,
-      ('graphite', Brightness.dark) => _graphiteDark,
-      ('ember', Brightness.light) => _emberLight,
-      ('ember', Brightness.dark) => _emberDark,
-      _ => throw ArgumentError.value(
-        id,
-        'id',
-        'not one of Minimal\'s palettes '
-            '(${[for (final palette in palettes) palette.id].join(', ')})',
-      ),
-    };
-    return _presets[(id, brightness)] ??= MinimalThemeData(
-      id: id,
-      colors: _colors(palette),
-    );
-  }
+  );
 
   static final Map<(String, Brightness), MinimalThemeData> _presets = {};
-
-  /// The presets drawn from an accent (by day, and lifted by night where the
-  /// day's tone would sit dim on the dark ground, as ember's orange is) and
-  /// a neutral, by id.
-  static const Map<String, ({Color day, Color night, Color neutral})> _seeds = {
-    'iris': (
-      day: Color(0xFF9417CF),
-      night: Color(0xFFC05EED),
-      neutral: Color(0xFF8E8C99),
-    ),
-    'lagoon': (
-      day: Color(0xFF0E7490),
-      night: Color(0xFF22B8D6),
-      neutral: Color(0xFF64748B),
-    ),
-    'berry': (
-      day: Color(0xFFB0278F),
-      night: Color(0xFFE86AB8),
-      neutral: Color(0xFF71717A),
-    ),
-  };
 
   /// A theme in an app's own colours, in either appearance as the presets
   /// are: [primary] for the one thing to act on (the primary button, a
@@ -1256,7 +1270,8 @@ class MinimalThemeData with Diagnosticable {
   /// It adjusts rather than asserts, so any colours give a theme that holds
   /// the presets' bars: the label on the accent, the accent's ink (links,
   /// checks) on every ground and on its own quiet fill, the inks on the
-  /// grounds, the control edge and every mark at 3:1. A colour that already
+  /// grounds, the control edge, the faint ink of secondary icons and every
+  /// mark at 3:1. A colour that already
   /// holds is kept as given; read `colors.primary` and `colors.primaryInk` to
   /// see where they landed. When the accent sits too close to the danger or
   /// the warning tone to tell apart, that tone moves (a cooler crimson, a
@@ -1283,7 +1298,8 @@ class MinimalThemeData with Diagnosticable {
   /// What's in scope at [context]; the same as [MinimalTheme.of].
   static MinimalThemeData of(BuildContext context) => MinimalTheme.of(context);
 
-  /// Which of [palettes] this is (its id), or `custom`.
+  /// Its palette's name: `standard` for Minimal's own, else what the app
+  /// calls it (`custom` unless given).
   final String id;
 
   /// The colour roles.
@@ -1292,23 +1308,50 @@ class MinimalThemeData with Diagnosticable {
   /// The type scale.
   final MinimalTextTheme text;
 
-  /// The faintest lift: a pressed segment's plate, a raised chip.
-  ///
-  /// Each of the three shadows is a soft neutral drop. A coloured or spread
-  /// shadow in any of them is a glow, which Minimal never draws.
-  final List<BoxShadow> shadowSm;
+  /// The shadows the theme casts: Minimal's own soft neutral drops for the
+  /// colours' appearance unless given; [MinimalElevation.none] casts none.
+  final MinimalElevation elevation;
 
-  /// What floats over the page: a menu or a snack bar. Minimal separates
-  /// with hairlines, so only what floats casts a shadow.
-  final List<BoxShadow> shadowMd;
+  /// The faintest lift: [elevation]'s small shadow.
+  List<BoxShadow> get shadowSm => elevation.sm;
 
-  /// A sheet or a dialog.
-  final List<BoxShadow> shadowLg;
+  /// What floats over the page (a menu, a snack bar): [elevation]'s middle
+  /// shadow.
+  List<BoxShadow> get shadowMd => elevation.md;
+
+  /// A sheet or a dialog: [elevation]'s large shadow.
+  List<BoxShadow> get shadowLg => elevation.lg;
+
+  /// How a card sets itself off the page, unless a card names its own:
+  /// [MinimalCardTreatment.outlined], the card fill inside its hairline, in
+  /// Minimal's own.
+  final MinimalCardTreatment cardTreatment;
+
+  /// How a [MinimalListSection] divides its rows, unless a section names its
+  /// own: [MinimalDividers.standard], a hairline under every row but the
+  /// last, in Minimal's own.
+  final MinimalDividers dividers;
+
+  /// The timings and the curve every part moves on; parts read them through
+  /// [MinimalMotion.of], which stills them where the platform asks.
+  final MinimalMotion motion;
+
+  /// The glyphs the parts draw for their own marks (a close, a chevron, a
+  /// check, the status marks): Lucide's, at [iconStroke], unless given. An
+  /// app swaps a role with `glyphs.merge(RawGlyphs({...}))`.
+  final RawGlyphs glyphs;
+
+  /// An app's own values riding on the theme, read with [extension].
+  final RawThemeExtensions extensions;
+
+  /// The extension of type [T] on [extensions], or null:
+  /// `context.minimalTheme.extension<BrandTokens>()`.
+  T? extension<T>() => extensions.get<T>();
 
   /// The corners every framed part reads, through [shapes]: Minimal's own
-  /// by default ([defaultShapeScheme]: 4, 8, 10, 14 and 18), held to
-  /// [shapeLimits] whatever an app asks. Round corners only; no stroke and
-  /// no depth are opened (Minimal draws hairlines and casts shadows only
+  /// by default ([defaultShapeScheme]: 4, 8, 10, 14 and 18), drawn as given
+  /// ([shapeRanges] holds the bands Minimal's own design keeps to). Round
+  /// corners only; no stroke and no depth are opened (Minimal draws hairlines and casts shadows only
   /// under what floats). A change of corners eases across with the theme
   /// ([lerp]). `MinimalShapes(radius: r).scheme` sets every step from one
   /// radius.
@@ -1331,21 +1374,21 @@ class MinimalThemeData with Diagnosticable {
     ),
   );
 
-  /// The bands Minimal holds a [shapeScheme] to: round corners alone; each
-  /// step from square (Minimal reads as itself square, its hairlines and
+  /// The bands Minimal's own design keeps a [shapeScheme] in: round corners
+  /// alone; each step from square (Minimal reads as itself square, its hairlines and
   /// dense rows carrying it) to the most a 32 px control holds before it
   /// reads as a pill: a mark to 8, a control to 12, a card to 14, a dialog
   /// to 20, the extra large step to 24; no stroke and no depth. An app's
   /// part may take its own step on each corner (its style's `corners`),
   /// any step from square to a capsule: Minimal's corners carry no material
-  /// or light, so no step breaks it.
-  static const RawShapeLimits shapeLimits = RawShapeLimits(
+  /// or light, so no step breaks it. Nothing applies these bands: a scheme
+  /// past them is drawn as given.
+  static const RawShapeRanges shapeRanges = RawShapeRanges(
     extraSmall: RawBand(0, 8),
     small: RawBand(0, 12),
     medium: RawBand(0, 14),
     large: RawBand(0, 20),
     extraLarge: RawBand(0, 24),
-    cornerFreedom: RawCornerFreedom.perCorner,
   );
 
   /// The corner scale every framed part reads: [shapeScheme] as the outline
@@ -1397,9 +1440,9 @@ class MinimalThemeData with Diagnosticable {
       density.height(MinimalChromeMetrics.rowCompact);
 
   /// The stroke weight of a Lucide glyph (the icon font draws it; a painted
-  /// status glyph matches it). Between 1.5 and 2, the strokes of the two
-  /// Lucide cuts the font draws; a debug build asserts it, since past 2 the
-  /// icons stop reading thin.
+  /// status glyph matches it): 1.75 in Minimal's own, any width above 0. The
+  /// font ships two cuts (1.55 and 2.0) and [MinimalIcon] draws the nearer;
+  /// a painted mark draws the width itself.
   final double iconStroke;
 
   /// Which appearance this theme is for.
@@ -1408,17 +1451,24 @@ class MinimalThemeData with Diagnosticable {
   /// Which appearance this theme IS: true in light.
   bool get isLightAppearance => colors.brightness == Brightness.light;
 
-  /// The width of every rule between rows and around a section.
-  double get hairline => 1;
+  /// The width of every rule between rows and around a section: 1 in
+  /// Minimal's own; 0.5 for a print feel, 0 for none (rows keep their
+  /// rhythm).
+  final double hairline;
 
-  /// The width of a control's rim.
-  double get rim => 1;
+  /// The width of a control's rim: 1 in Minimal's own, 0 for none.
+  final double rim;
 
-  /// The width of the keyboard's focus ring.
-  double get focusWidth => 2;
+  /// The width of the keyboard's focus ring: 2 in Minimal's own, 0 for none.
+  final double focusWidth;
+
+  /// How far a disabled control fades: its opacity, 0.45 in Minimal's own.
+  final double disabledOpacity;
 
   /// A rule in the theme's hairline colour and width, for a Border.
-  BorderSide get rule => BorderSide(color: colors.border, width: hairline);
+  BorderSide get rule => hairline <= 0
+      ? BorderSide.none
+      : BorderSide(color: colors.border, width: hairline);
 
   /// The corner radius of a card, a list section, a menu and a snack bar:
   /// [shapeScheme]'s medium step.
@@ -1583,21 +1633,26 @@ class MinimalThemeData with Diagnosticable {
     String? id,
     MinimalColors? colors,
     MinimalTextTheme? text,
-    List<BoxShadow>? shadowSm,
-    List<BoxShadow>? shadowMd,
-    List<BoxShadow>? shadowLg,
     RawShapeScheme? shapeScheme,
-    @Deprecated(
-      'Use shapeScheme: MinimalShapes(radius: r).scheme. '
-      'Removed in 0.10.0.',
-    )
-    MinimalShapes? shapes,
     MinimalDensity? density,
     MinimalTypeface? typeface,
     MinimalComponentThemes? components,
     double? iconStroke,
+    double? hairline,
+    double? rim,
+    double? focusWidth,
+    double? disabledOpacity,
+    MinimalElevation? elevation,
+    MinimalCardTreatment? cardTreatment,
+    MinimalDividers? dividers,
+    MinimalMotion? motion,
+    RawGlyphs? glyphs,
+    RawThemeExtensions? extensions,
   }) {
     final nextColors = colors ?? this.colors;
+    // The look's own shadows are recast for a new appearance; an app's stay.
+    final lookShadows =
+        this.elevation == MinimalElevation.of(this.colors.brightness);
     final nextFace = typeface ?? this.typeface;
     final MinimalTextTheme nextText;
     if (text != null) {
@@ -1607,28 +1662,29 @@ class MinimalThemeData with Diagnosticable {
     } else {
       nextText = this.text.reinked(this.colors, nextColors);
     }
-    final recast = colors != null && colors != this.colors;
-    List<BoxShadow> shadow(
-      List<BoxShadow>? given,
-      List<BoxShadow> own,
-      int i,
-    ) =>
-        given ??
-        (recast && listEquals(own, _shadow(this.colors, i))
-            ? _shadow(nextColors, i)
-            : own);
     return MinimalThemeData(
       id: id ?? this.id,
       colors: nextColors,
       text: nextText,
-      shadowSm: shadow(shadowSm, this.shadowSm, 0),
-      shadowMd: shadow(shadowMd, this.shadowMd, 1),
-      shadowLg: shadow(shadowLg, this.shadowLg, 2),
-      shapeScheme: shapeScheme ?? shapes?.scheme ?? this.shapeScheme,
+      shapeScheme: shapeScheme ?? this.shapeScheme,
       density: density ?? _chosenDensity,
       typeface: nextFace,
       components: components ?? this.components,
       iconStroke: iconStroke ?? this.iconStroke,
+      hairline: hairline ?? this.hairline,
+      rim: rim ?? this.rim,
+      focusWidth: focusWidth ?? this.focusWidth,
+      disabledOpacity: disabledOpacity ?? this.disabledOpacity,
+      elevation:
+          elevation ??
+          (lookShadows
+              ? MinimalElevation.of(nextColors.brightness)
+              : this.elevation),
+      cardTreatment: cardTreatment ?? this.cardTreatment,
+      dividers: dividers ?? this.dividers,
+      motion: motion ?? this.motion,
+      glyphs: glyphs ?? this.glyphs,
+      extensions: extensions ?? this.extensions,
     );
   }
 
@@ -1645,17 +1701,28 @@ class MinimalThemeData with Diagnosticable {
       id: t < .5 ? a.id : b.id,
       colors: MinimalColors.lerp(a.colors, b.colors, t),
       text: MinimalTextTheme.lerp(a.text, b.text, t),
-      shadowSm: BoxShadow.lerpList(a.shadowSm, b.shadowSm, t)!,
-      shadowMd: BoxShadow.lerpList(a.shadowMd, b.shadowMd, t)!,
-      shadowLg: BoxShadow.lerpList(a.shadowLg, b.shadowLg, t)!,
       shapeScheme: RawShapeScheme.lerp(a.shapeScheme, b.shapeScheme, t),
       density: a._chosenDensity == null && b._chosenDensity == null
           ? null
           : MinimalDensity.lerp(a.density, b.density, t),
       typeface: MinimalTypeface.lerp(a.typeface, b.typeface, t),
       components: MinimalComponentThemes.lerp(a.components, b.components, t),
-      // An overshooting curve stays in the stroke's range.
-      iconStroke: lerpDouble(a.iconStroke, b.iconStroke, t)!.clamp(1.5, 2.0),
+      // An overshooting curve never reaches a stroke of nothing.
+      iconStroke: math.max(lerpDouble(a.iconStroke, b.iconStroke, t)!, .01),
+      hairline: math.max(lerpDouble(a.hairline, b.hairline, t)!, 0),
+      rim: math.max(lerpDouble(a.rim, b.rim, t)!, 0),
+      focusWidth: math.max(lerpDouble(a.focusWidth, b.focusWidth, t)!, 0),
+      disabledOpacity: clampDouble(
+        lerpDouble(a.disabledOpacity, b.disabledOpacity, t)!,
+        0,
+        1,
+      ),
+      elevation: MinimalElevation.lerp(a.elevation, b.elevation, t),
+      cardTreatment: t < .5 ? a.cardTreatment : b.cardTreatment,
+      dividers: t < .5 ? a.dividers : b.dividers,
+      motion: MinimalMotion.lerp(a.motion, b.motion, t),
+      glyphs: RawGlyphs.lerp(a.glyphs, b.glyphs, t),
+      extensions: RawThemeExtensions.lerp(a.extensions, b.extensions, t),
     );
   }
 
@@ -1666,28 +1733,44 @@ class MinimalThemeData with Diagnosticable {
           other.id == id &&
           other.colors == colors &&
           other.text == text &&
-          listEquals(other.shadowSm, shadowSm) &&
-          listEquals(other.shadowMd, shadowMd) &&
-          listEquals(other.shadowLg, shadowLg) &&
+          other.elevation == elevation &&
           other.shapeScheme == shapeScheme &&
           other._chosenDensity == _chosenDensity &&
           other.typeface == typeface &&
           other.components == components &&
-          other.iconStroke == iconStroke;
+          other.iconStroke == iconStroke &&
+          other.hairline == hairline &&
+          other.rim == rim &&
+          other.focusWidth == focusWidth &&
+          other.disabledOpacity == disabledOpacity &&
+          other.cardTreatment == cardTreatment &&
+          other.dividers == dividers &&
+          other.motion == motion &&
+          other.glyphs == glyphs &&
+          other.extensions == extensions;
 
   @override
   int get hashCode => Object.hash(
     id,
     colors,
     text,
-    Object.hashAll(shadowSm),
-    Object.hashAll(shadowMd),
-    Object.hashAll(shadowLg),
+    elevation,
     shapeScheme,
     _chosenDensity,
     typeface,
     components,
     iconStroke,
+    Object.hash(
+      hairline,
+      rim,
+      focusWidth,
+      disabledOpacity,
+      cardTreatment,
+      dividers,
+      motion,
+      glyphs,
+      extensions,
+    ),
   );
 
   @override
@@ -1726,7 +1809,49 @@ class MinimalThemeData with Diagnosticable {
           defaultValue: const MinimalComponentThemes(),
         ),
       )
-      ..add(DoubleProperty('iconStroke', iconStroke, defaultValue: 1.75));
+      ..add(DoubleProperty('iconStroke', iconStroke, defaultValue: 1.75))
+      ..add(DoubleProperty('hairline', hairline, defaultValue: 1.0))
+      ..add(DoubleProperty('rim', rim, defaultValue: 1.0))
+      ..add(DoubleProperty('focusWidth', focusWidth, defaultValue: 2.0))
+      ..add(
+        DoubleProperty('disabledOpacity', disabledOpacity, defaultValue: .45),
+      )
+      ..add(DiagnosticsProperty<MinimalElevation>('elevation', elevation))
+      ..add(
+        EnumProperty<MinimalCardTreatment>(
+          'cardTreatment',
+          cardTreatment,
+          defaultValue: MinimalCardTreatment.outlined,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalDividers>(
+          'dividers',
+          dividers,
+          defaultValue: MinimalDividers.standard,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalMotion>(
+          'motion',
+          motion,
+          defaultValue: MinimalMotion.standard,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawGlyphs>(
+          'glyphs',
+          glyphs,
+          defaultValue: MinimalGlyphs.lucide,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawThemeExtensions>(
+          'extensions',
+          extensions,
+          defaultValue: RawThemeExtensions.empty,
+        ),
+      );
   }
 }
 
@@ -1752,7 +1877,8 @@ class _MinimalScope extends InheritedTheme {
 /// Puts Minimal in scope for everything under it, as Material's `Theme`
 /// does. It is the whole install: put one in any app's `builder:`, under a
 /// `MaterialApp`, a `CupertinoApp` or a `WidgetsApp` alike, and every look
-/// installs the same way (`<Look>Theme(data: <Look>ThemeData.preset(...))`).
+/// installs the same way (`<Look>Theme(data: <Look>ThemeData.standard())`).
+/// [MinimalApp] puts one in for an app that is Minimal alone.
 /// Under it, Flutter's own text field and scroll bar wear Minimal's caret,
 /// selection, handles and bar, with no ink, every text has Minimal's body
 /// style to fall back on, and a page route the app pushes (a
@@ -1766,8 +1892,7 @@ class _MinimalScope extends InheritedTheme {
 /// ```dart
 /// MaterialApp(
 ///   builder: (context, child) => MinimalTheme(
-///     data: MinimalThemeData.preset(
-///       'standard',
+///     data: MinimalThemeData.standard(
 ///       MediaQuery.platformBrightnessOf(context),
 ///     ),
 ///     child: child!,
@@ -1822,22 +1947,9 @@ class MinimalTheme extends StatelessWidget {
     // CupertinoApp or a WidgetsApp, under an app whose words are another
     // library's (flutter_localizations' under the look's own Material), or
     // under one in a language they lack. Where the app gives none, the look
-    // gives its own (internal/platform_words.dart). On iOS a field's text
+    // gives its own (helpers/bundled.dart). On iOS a field's text
     // menu reads Cupertino's.
-    final words = <LocalizationsDelegate<Object?>>[
-      if (Localizations.of<MaterialLocalizations>(
-            context,
-            MaterialLocalizations,
-          ) ==
-          null)
-        minimalMaterialWords,
-      if (Localizations.of<CupertinoLocalizations>(
-            context,
-            CupertinoLocalizations,
-          ) ==
-          null)
-        minimalCupertinoWords,
-    ];
+    final words = minimalMissingWords(context);
     if (Localizations.maybeLocaleOf(context) != null && words.isNotEmpty) {
       // An override sets the direction from its locale's words again; the
       // app's own direction (a Directionality it placed) stands.
@@ -1877,7 +1989,12 @@ class MinimalTheme extends StatelessWidget {
               // Minimal's tap-target floors, which its parts lay out at.
               child: RawTapTargetScope(
                 targets: MinimalLayout.tapTargets,
-                child: under,
+                // Each label centres its capitals by its own face's cap
+                // height: an app's face as the look's.
+                child: RawTypefaceScope.merge(
+                  typefaces: [shown.typeface.sans, shown.typeface.mono],
+                  child: under,
+                ),
               ),
             ),
           ),
@@ -1975,8 +2092,7 @@ class MinimalTheme extends StatelessWidget {
 ///
 /// ```dart
 /// AnimatedMinimalTheme(
-///   data: MinimalThemeData.preset(
-///     'standard',
+///   data: MinimalThemeData.standard(
 ///     dark ? Brightness.dark : Brightness.light,
 ///   ),
 ///   child: page,
@@ -2101,9 +2217,10 @@ extension MinimalThemeContext on BuildContext {
 extension MinimalMotionContext on BuildContext {
   /// Whether to show the final frame immediately.
   ///
-  /// Returns true when [MinimalMotion.animate] is false or the platform
-  /// requests reduced motion. Read it during build to follow changes.
-  bool get minimalStill => !MinimalMotion.animate || rawReduceMotionOf(this);
+  /// Returns true when the platform asks for reduced motion
+  /// (`MediaQuery.disableAnimations`, or iOS's Reduce Motion). Read it during
+  /// build to follow changes.
+  bool get minimalStill => rawReduceMotionOf(this);
 }
 
 /// Scale-step adjustments that keep a style on the scale.
@@ -2248,139 +2365,6 @@ const _Palette _standardDark = (
   dark: true,
 );
 
-final _Palette _graphiteLight = (
-  background: _standardLight.background,
-  card: _standardLight.card,
-  muted: _standardLight.muted,
-  sunken: _standardLight.sunken,
-  border: _standardLight.border,
-  borderStrong: _standardLight.borderStrong,
-  input: _standardLight.input,
-  text1: _standardLight.text1,
-  text2: _standardLight.text2,
-  text3: _standardLight.text3,
-  textInverse: _standardLight.textInverse,
-  primary: const Color(0xFF17171A),
-  primaryForeground: const Color(0xFFFFFFFF),
-  primarySubtle: const Color(0xFFF0F0F2),
-  primaryInk: const Color(0xFF17171A),
-  success: _successLight,
-  successSubtle: _successSubtleLight,
-  successInk: _successInkLight,
-  warning: _warningLight,
-  warningSubtle: _warningSubtleLight,
-  warningInk: _warningInkLight,
-  destructive: _dangerLight,
-  destructiveSubtle: _dangerSubtleLight,
-  destructiveInk: _dangerInkLight,
-  overlay: _overlayLight,
-  dark: false,
-);
-
-final _Palette _graphiteDark = (
-  background: _standardDark.background,
-  card: _standardDark.card,
-  muted: _standardDark.muted,
-  sunken: _standardDark.sunken,
-  border: _standardDark.border,
-  borderStrong: _standardDark.borderStrong,
-  input: _standardDark.input,
-  text1: _standardDark.text1,
-  text2: _standardDark.text2,
-  text3: _standardDark.text3,
-  textInverse: _standardDark.textInverse,
-  primary: const Color(0xFFEDEDF0),
-  primaryForeground: const Color(0xFF0E0E11),
-  primarySubtle: const Color(0xFF1F1F24),
-  primaryInk: const Color(0xFFEDEDF0),
-  success: _successDark,
-  successSubtle: _successSubtleDark,
-  successInk: _successDark,
-  warning: _warningDark,
-  warningSubtle: _warningSubtleDark,
-  warningInk: _warningDark,
-  // As in the standard preset: the deep red fill, the lighter red ink.
-  destructive: _dangerLight,
-  destructiveSubtle: _dangerSubtleDark,
-  destructiveInk: _dangerDark,
-  overlay: _overlayDark,
-  dark: true,
-);
-
-const _Palette _emberLight = (
-  background: Color(0xFFFFFFFF),
-  card: Color(0xFFFFFFFF),
-  muted: Color(0xFFF8F7F5),
-  sunken: Color(0xFFF3F1EE),
-  border: Color(0xFFEAE7E3),
-  borderStrong: Color(0xFFD7D2CC),
-  input: Color(0xFF8F8A84),
-  text1: Color(0xFF1B1917),
-  // 4.5:1 on the sunken fill, where a read-only field's prompt stands.
-  text2: Color(0xFF726D67),
-  text3: Color(0xFFA8A29B),
-  textInverse: Color(0xFFFFFFFF),
-  primary: Color(0xFFE5602F),
-  // White on the orange is 3.47:1; the ink is 5.05:1.
-  primaryForeground: Color(0xFF1B1917),
-  primarySubtle: Color(0xFFFCEEE8),
-  // The orange is 3.5:1 on the paper: words and thin glyphs in the accent
-  // take this burnt cut (5.4:1, 4.8:1 on the subtle fill).
-  primaryInk: Color(0xFFB5461C),
-  success: _successLight,
-  successSubtle: _successSubtleLight,
-  successInk: _successInkLight,
-  // The shared amber is a second orange beside this accent (ΔE 33); a
-  // yellower, deeper ochre keeps `Late` and `Baking` apart (ΔE 47) and
-  // reads better on the paper (3.5:1 against 2.8:1).
-  warning: Color(0xFFA88400),
-  warningSubtle: Color(0xFFFAF4DC),
-  warningInk: Color(0xFF846800),
-  // The shared red sits 16° of hue from the orange accent; a cooler crimson
-  // keeps Create and Delete apart, colour-blind eyes included.
-  destructive: Color(0xFFC2305A),
-  destructiveSubtle: Color(0xFFFBE9EE),
-  destructiveInk: Color(0xFFC2305A),
-  overlay: Color(0x61110F0E),
-  dark: false,
-);
-
-const _Palette _emberDark = (
-  background: Color(0xFF110F0E),
-  // By night as by day a card is the ground in a hairline, and every quiet
-  // fill steps away from the ground the same way: lighter, the well more.
-  card: Color(0xFF110F0E),
-  muted: Color(0xFF1E1B19),
-  sunken: Color(0xFF221F1C),
-  border: Color(0xFF2B2724),
-  borderStrong: Color(0xFF3F3934),
-  input: Color(0xFF716A64),
-  text1: Color(0xFFF2EFEC),
-  text2: Color(0xFF968F88),
-  text3: Color(0xFF5F5953),
-  textInverse: Color(0xFF110F0E),
-  primary: Color(0xFFFF8A5C),
-  primaryForeground: Color(0xFF110F0E),
-  primarySubtle: Color(0xFF2E1B13),
-  primaryInk: Color(0xFFFF8A5C),
-  success: _successDark,
-  successSubtle: _successSubtleDark,
-  successInk: _successDark,
-  // As in light: a yellower amber than the shared one, clear of the
-  // orange accent (ΔE 47 against 36).
-  warning: Color(0xFFEACB5A),
-  warningSubtle: Color(0xFF26210F),
-  warningInk: Color(0xFFEACB5A),
-  // The light crimson, lifted for the dark ground: a deep rose-red rather
-  // than a hot magenta, so it reads as the light crimson's sibling. It sits
-  // at hue 344 because a redder crimson falls within ΔE 40 of the orange.
-  destructive: Color(0xFFEA4E78),
-  destructiveSubtle: Color(0xFF2E1520),
-  destructiveInk: Color(0xFFEA4E78),
-  overlay: _overlayDark,
-  dark: true,
-);
-
 const List<FontFeature> _tabular = <FontFeature>[FontFeature.tabularFigures()];
 
 /// The faces' space advances, in em: Geist Mono's is a full cell (600 of
@@ -2407,25 +2391,23 @@ TextStyle _type(
   double tracking = 0,
   bool mono = false,
 }) {
-  final family = mono ? face.mono : face.sans;
-  final package = mono ? face.monoPackage : face.sansPackage;
-  return TextStyle(
-    // The look's own face carries its package; the app's fallback faces keep
-    // their own names (TextStyle.package would prefix them too).
-    fontFamily: package == null ? family : 'packages/$package/$family',
-    fontFamilyFallback: face.fallback.isEmpty ? null : face.fallback,
-    fontSize: size,
-    height: lineHeight / size,
-    fontWeight: weight,
-    letterSpacing: tracking,
-    color: color,
-    fontFeatures: mono ? _tabular : null,
-    wordSpacing: mono && face.mono == MinimalTypeface.look.mono
-        ? _monoWordSpacing(size)
-        : null,
-    // Dense rows centre their type: the leading splits evenly above and below
-    // the glyphs rather than all landing under them.
-    leadingDistribution: TextLeadingDistribution.even,
+  // The face carries its package; its fallback faces keep their own names
+  // (TextStyle.package would prefix them too).
+  return (mono ? face.mono : face.sans).apply(
+    TextStyle(
+      fontSize: size,
+      height: lineHeight / size,
+      fontWeight: weight,
+      letterSpacing: tracking,
+      color: color,
+      fontFeatures: mono ? _tabular : null,
+      wordSpacing: mono && face.mono == MinimalTypeface.geistMono
+          ? _monoWordSpacing(size)
+          : null,
+      // Dense rows centre their type: the leading splits evenly above and below
+      // the glyphs rather than all landing under them.
+      leadingDistribution: TextLeadingDistribution.even,
+    ),
   );
 }
 
@@ -2442,7 +2424,13 @@ MinimalColors _colors(_Palette p) => MinimalColors(
   input: p.input,
   foreground: p.text1,
   mutedForeground: p.text2,
-  textTertiary: p.text3,
+  // A secondary icon (a row's chevron, a meta glyph) is a mark: 3:1 on
+  // every ground it stands on.
+  textTertiary: RawPalette.readableTone(
+    p.text3,
+    on: [p.background, p.card, p.sunken],
+    ratio: 3,
+  ),
   textInverse: p.textInverse,
   primary: p.primary,
   primaryForeground: p.primaryForeground,
@@ -2475,11 +2463,6 @@ MinimalColors _colors(_Palette p) => MinimalColors(
 
 /// Returns the shadows for [colors] at [level].
 /// Levels 0, 1 and 2 are used for raised surfaces, floating controls and dialogs.
-List<BoxShadow> _shadow(MinimalColors colors, int level) =>
-    (colors.brightness == Brightness.dark
-    ? _shadowsDark
-    : _shadowsLight)[level];
-
 final List<List<BoxShadow>> _shadowsLight = _shadows(
   const Color(0xFF0A0A0E),
   0.06,
@@ -2623,6 +2606,7 @@ MinimalColors _derive(Color primary, Color? neutral, Brightness brightness) {
   final text2 = RawPalette.readableTone(
     tint(p.text2),
     on: [...grounds, tint(p.sunken)],
+    ratio: 4.5,
   );
   final controlBorder = RawPalette.readableTone(
     tint(p.input),
@@ -2631,27 +2615,23 @@ MinimalColors _derive(Color primary, Color? neutral, Brightness brightness) {
   );
   final textInverse = dark ? background : _white;
 
-  // The primary: opaque, a mark at 3:1 on the ground, and a fill its label
-  // reads on at 4.5:1 in white or in the ink. The named colour stays the
-  // fill whenever either ink reads on it (a gold keeps its gold, with the
-  // dark ink), and moves only as far as it must when neither does.
-  final mark = RawPalette.readableTone(
-    primary.withValues(alpha: 1),
-    on: [background],
-    ratio: 3,
-  );
+  // The primary as given (opaque): the fill and the focus ring. Its label
+  // takes Minimal's white or its ink, as the named accent rule picks (a gold
+  // keeps the dark ink).
+  final fill = primary.withValues(alpha: 1);
   final accent = RawPalette.accentFill(
-    mark,
+    fill,
     brightness: brightness,
     rule: RawAccentRule.named,
     lightInk: _white,
     darkInk: dark ? background : text1,
+    ratio: 4.5,
   );
-  final fill = accent.fill;
   final accentSubtle = Color.lerp(background, fill, dark ? 0.16 : 0.1)!;
   final accentInk = RawPalette.readableTone(
     fill,
     on: [...grounds, accentSubtle],
+    ratio: 4.5,
   );
 
   _Tone settled(_Tone tone) => (
@@ -2660,6 +2640,7 @@ MinimalColors _derive(Color primary, Color? neutral, Brightness brightness) {
     ink: RawPalette.readableTone(
       tone.ink,
       on: [background, surface, tone.subtle],
+      ratio: 4.5,
     ),
   );
 
@@ -2671,7 +2652,11 @@ MinimalColors _derive(Color primary, Color? neutral, Brightness brightness) {
     ink: p.successInk,
   ));
   // The danger fill carries the destructive button's label.
-  final dangerFill = RawPalette.readableTone(danger.fill, on: [textInverse]);
+  final dangerFill = RawPalette.readableTone(
+    danger.fill,
+    on: [textInverse],
+    ratio: 4.5,
+  );
 
   return MinimalColors(
     brightness: brightness,
@@ -2685,7 +2670,12 @@ MinimalColors _derive(Color primary, Color? neutral, Brightness brightness) {
     input: controlBorder,
     foreground: text1,
     mutedForeground: text2,
-    textTertiary: tint(p.text3),
+    // A secondary icon (a row's chevron, a meta glyph) is a mark: 3:1.
+    textTertiary: RawPalette.readableTone(
+      tint(p.text3),
+      on: [background, surface, tint(p.sunken)],
+      ratio: 3,
+    ),
     textInverse: textInverse,
     primary: fill,
     primaryForeground: accent.ink,

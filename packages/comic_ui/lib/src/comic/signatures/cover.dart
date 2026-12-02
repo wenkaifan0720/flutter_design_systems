@@ -3,6 +3,8 @@
 // stands about 380 tall with the work beside it.
 import 'package:flutter/foundation.dart';
 
+import '../component_themes.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
@@ -15,7 +17,7 @@ import '../print.dart';
 import '../rows.dart';
 import '../theme.dart';
 import '../press.dart';
-import '../internal/lettering.dart' show ComicPrintGround, comicLetteringScaler;
+import '../parts/lettering.dart' show ComicPrintGround, comicLetteringScaler;
 import '../knobs.dart' show ComicSpace;
 
 /// The masthead keeps clear of the cover's figure, which stands at the end of the band: the figure's width and its gap.
@@ -115,6 +117,7 @@ class ComicCover extends StatelessWidget {
   /// Creates a [ComicCover].
   const ComicCover({
     super.key,
+    this.style,
     required this.masthead,
     this.subtitle,
     this.emphasis,
@@ -130,6 +133,13 @@ class ComicCover extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
   });
+
+  /// This cover's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  final ComicStyle? style;
 
   /// The publication or application name at the top of the cover.
   final String masthead;
@@ -241,6 +251,7 @@ class ComicCover extends StatelessWidget {
                     ?.on ??
                 false));
     return ComicPanel(
+      style: style,
       focusNode: focusNode,
       autofocus: autofocus,
       bleed: true,
@@ -392,7 +403,7 @@ class ComicCover extends StatelessWidget {
                               );
                         Widget balloon(double left, double width) =>
                             ComicBalloon(
-                              say!,
+                              Text(say!),
                               small: true,
                               fill: true,
                               room: false,
@@ -466,7 +477,7 @@ class ComicCover extends StatelessWidget {
                     top: 344,
                     width: sayW,
                     child: ComicBalloon(
-                      say,
+                      say == null ? null : Text(say!),
                       fill: true,
                       room: false,
                       tailAt: tailFor(sayStart, sayW),
@@ -484,6 +495,7 @@ class ComicCover extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('masthead', masthead))
       ..add(StringProperty('subtitle', subtitle, defaultValue: null))
       ..add(StringProperty('emphasis', emphasis, defaultValue: null))
@@ -572,6 +584,7 @@ class ComicSplash extends StatelessWidget {
   /// Creates a [ComicSplash].
   const ComicSplash({
     super.key,
+    this.style,
     required this.title,
     this.art,
     this.caption,
@@ -587,6 +600,13 @@ class ComicSplash extends StatelessWidget {
     this.compact = false,
     this.heroSize,
   });
+
+  /// This splash's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  final ComicStyle? style;
 
   /// The primary heading.
   final String title;
@@ -610,7 +630,7 @@ class ComicSplash extends StatelessWidget {
   final String? sfx;
 
   /// An optional glyph beside the narration caption.
-  final IconData? captionIcon;
+  final Widget? captionIcon;
 
   /// The optional burst displayed beside the main content.
   final ComicCoverBurst? burst;
@@ -640,6 +660,7 @@ class ComicSplash extends StatelessWidget {
                     ?.on ??
                 false));
     return ComicPanel(
+      style: style,
       bleed: true,
       semanticLabel: title,
       child: short
@@ -685,7 +706,7 @@ class ComicSplash extends StatelessWidget {
           child: ComicColumn(
             children: [
               if (caption != null)
-                ComicCaption(caption!, icon: captionIcon, tight: true),
+                ComicCaption(Text(caption!), icon: captionIcon, tight: true),
               const SizedBox(height: ComicSpace.close),
               Padding(
                 padding: const EdgeInsetsDirectional.only(
@@ -743,7 +764,8 @@ class ComicSplash extends StatelessWidget {
           Positioned.fill(child: art ?? ColoredBox(color: t.colors.sky)),
           ComicColumn(
             children: [
-              if (caption != null) ComicCaption(caption!, icon: captionIcon),
+              if (caption != null)
+                ComicCaption(Text(caption!), icon: captionIcon),
               // The note keeps clear of the burst at its end: under large text it wraps before the burst, never under it.
               if (note != null)
                 Padding(
@@ -752,7 +774,7 @@ class ComicSplash extends StatelessWidget {
                     top: desk ? 10 : 8,
                     end: burst != null ? (desk ? 300 : 150) : 12,
                   ),
-                  child: ComicCaption(note!, free: true),
+                  child: ComicCaption(Text(note!), free: true),
                 ),
               ComicGrow(child: SizedBox(height: desk && compact ? 60 : 180)),
               Padding(
@@ -791,7 +813,7 @@ class ComicSplash extends StatelessWidget {
     final c = t.colors;
     final words = ComicColumn(
       children: [
-        if (caption != null) ComicCaption(caption!, icon: captionIcon),
+        if (caption != null) ComicCaption(Text(caption!), icon: captionIcon),
         Padding(
           padding: desk
               ? const EdgeInsets.fromLTRB(
@@ -891,6 +913,7 @@ class ComicSplash extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('title', title))
       ..add(DiagnosticsProperty<Widget>('art', art, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('figure', figure, defaultValue: null))
@@ -899,7 +922,7 @@ class ComicSplash extends StatelessWidget {
       ..add(StringProperty('note', note, defaultValue: null))
       ..add(StringProperty('sfx', sfx, defaultValue: null))
       ..add(
-        DiagnosticsProperty<IconData>(
+        DiagnosticsProperty<Widget>(
           'captionIcon',
           captionIcon,
           defaultValue: null,

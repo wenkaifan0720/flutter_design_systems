@@ -3,9 +3,13 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
+import 'components/content.dart' show ExpressiveTextRole;
 import 'fonts.dart';
 import 'internal/tokens/keys.g.dart';
+
+export 'internal/tokens/keys.g.dart' show ExpressiveTypeKey;
 import 'internal/tokens/token_types.g.dart';
 import 'internal/tokens/typography_tokens.g.dart';
 import 'internal/type/language_height.g.dart';
@@ -37,22 +41,28 @@ enum ExpressiveLanguageHeight {
   }
 
   /// A style's line height [token] in this category: the token, always.
-  double lineHeight(Sp token) => token;
+  double lineHeight(ExpressiveSp token) => token;
 }
 
 /// The type scale of one theme: the 30 styles by [ExpressiveTypeKey]
 /// ([of]) and by name.
 ///
-/// A brand's typeface replaces the families; the faces Expressive bundles
-/// (Roboto Flex and Jost) come from where it bundles them, an app's own
-/// from the app's assets, or from [fontPackage]. Roboto Flex draws Latin,
-/// Greek and Cyrillic; the faces an app ships for the scripts it lacks
-/// (Japanese, Arabic) are named in [fontFamilyFallback]:
+/// A brand's typeface replaces the faces ([display], [text]): the faces
+/// Expressive bundles ([robotoFlex], [jost]) come from where it bundles
+/// them, an app's own from the app's assets or the `package` it names.
+/// Roboto Flex draws Latin, Greek and Cyrillic; the faces an app ships for
+/// the scripts it lacks (Japanese, Arabic) are a face's `fallback`:
 ///
 /// ```dart
-/// final type = const ExpressiveTextTheme().copyWith(textFamily: 'Inter');
+/// final type = const ExpressiveTextTheme().copyWith(
+///   text: const RawTypeface(family: 'Inter'),
+/// );
 /// const world = ExpressiveTextTheme(
-///   fontFamilyFallback: ['NotoSansJP', 'NotoSansArabic'],
+///   text: RawTypeface(
+///     family: ExpressiveTextTheme.family,
+///     fallback: ['NotoSansJP', 'NotoSansArabic'],
+///     capHeight: 0.711,
+///   ),
 /// );
 /// ```
 @immutable
@@ -60,61 +70,96 @@ class ExpressiveTextTheme with Diagnosticable {
   /// A type scale of the given [languageHeight].
   const ExpressiveTextTheme({
     this.languageHeight = ExpressiveLanguageHeight.englishLike,
-    this.displayFamily = family,
-    this.textFamily = family,
-    this.fontPackage,
-    this.fontFamilyFallback = const <String>[],
+    this.display = robotoFlex,
+    this.text = robotoFlex,
+    this.overrides = const <ExpressiveTextRole, TextStyle>{},
   });
 
-  /// The family used for display and headline styles.
-  final String displayFamily;
+  /// The face of the display and headline styles: Roboto Flex
+  /// ([robotoFlex]) unless the app gives its own. A face's `fallback` names
+  /// the families that draw a letter it has no glyph for (the app's
+  /// `'NotoSansJP'`, `'NotoSansArabic'`), and its `capHeight` the height of
+  /// its capitals, by which every part centres its labels; a family
+  /// ui_core's `RawCapCenter.knownCapHeights` lists needs none. A face
+  /// Expressive bundles (`'RobotoFlex'`, `'Jost'`) named with no `package`
+  /// comes from this package.
+  ///
+  /// ```dart
+  /// const ExpressiveTextTheme(display: ExpressiveTextTheme.jost, text: RawTypeface(family: 'Inter', package: 'brand_fonts'))
+  /// ```
+  final RawTypeface display;
 
-  /// The family used for title, body and label styles.
-  final String textFamily;
+  /// The face of the title, body and label styles, as [display] is for the
+  /// display and headline ones. The Material theme [ExpressiveHost] lays
+  /// under the look's parts takes its `fallback`, as Material's
+  /// `ThemeData.fontFamilyFallback` does: on the web a face the app loads
+  /// at run time draws only where a style names it.
+  final RawTypeface text;
 
-  /// The package that bundles [displayFamily] and [textFamily] when they
-  /// are an app's faces from a package of its own (`'brand_fonts'`); null
-  /// when the app bundles them in its assets. The faces Expressive bundles
-  /// (Roboto Flex, Jost) always come from [expressiveFontPackage], whatever
-  /// this names.
-  final String? fontPackage;
-
-  /// The families that draw a letter [displayFamily] and [textFamily] have
-  /// no glyph for, in order: the app's own faces for the scripts the look's
-  /// lack, under the names the app registers them by (`'NotoSansJP'`,
-  /// `'NotoSansArabic'`). Every style of the scale names them, and so does
-  /// the Material theme [ExpressiveHost] lays under the look's parts, as
-  /// Material's `ThemeData.fontFamilyFallback` does: on the web a face the
-  /// app loads at run time draws only where a style names it. Empty, the
-  /// platform's own fallback draws those letters.
-  final List<String> fontFamilyFallback;
+  /// Styles laid over a role's three sizes (and their emphasized forms), as
+  /// Material's `TextTheme` styles are given one by one: a heavier display
+  /// (`FontWeight.w700`), tracked labels (`letterSpacing: 1.2`), an italic
+  /// body. A `fontWeight` turns the variable face's weight axis too, a
+  /// `fontSize` its optical size, unless the style gives its own
+  /// `fontVariations`. The face itself comes from [display] and [text].
+  /// Empty, the scale is Material's.
+  final Map<ExpressiveTextRole, TextStyle> overrides;
 
   /// This scale with the supplied settings replaced.
   ExpressiveTextTheme copyWith({
     ExpressiveLanguageHeight? languageHeight,
-    String? displayFamily,
-    String? textFamily,
-    String? fontPackage,
-    List<String>? fontFamilyFallback,
+    RawTypeface? display,
+    RawTypeface? text,
+    Map<ExpressiveTextRole, TextStyle>? overrides,
   }) => ExpressiveTextTheme(
     languageHeight: languageHeight ?? this.languageHeight,
-    displayFamily: displayFamily ?? this.displayFamily,
-    textFamily: textFamily ?? this.textFamily,
-    fontPackage: fontPackage ?? this.fontPackage,
-    fontFamilyFallback: fontFamilyFallback ?? this.fontFamilyFallback,
+    display: display ?? this.display,
+    text: text ?? this.text,
+    overrides: overrides ?? this.overrides,
+  );
+
+  /// The bundled variable Roboto Flex's family (declared in pubspec.yaml), in
+  /// [expressiveFontPackage] when a package bundles it.
+  static const String family = 'RobotoFlex';
+
+  /// Roboto Flex, the face Expressive bundles and draws by default, its
+  /// capitals at 0.711 of its size.
+  static const RawTypeface robotoFlex = RawTypeface(
+    family: family,
+    package: expressiveFontPackage,
+    capHeight: 0.711,
+  );
+
+  /// Jost, the geometric face Expressive bundles beside Roboto Flex (static
+  /// weights 400, 500 and 600), centred as Roboto Flex is.
+  static const RawTypeface jost = RawTypeface(
+    family: 'Jost',
+    package: expressiveFontPackage,
+    capHeight: 0.711,
   );
 
   /// The faces Expressive bundles, which come from [expressiveFontPackage].
   static const Set<String> _bundled = <String>{family, 'Jost'};
 
-  /// The package [face] comes from: Expressive's for the faces it
-  /// bundles, else [fontPackage].
-  String? _packageOf(String face) =>
-      _bundled.contains(face) ? expressiveFontPackage : fontPackage;
+  /// [face] as a style names it: a face Expressive bundles named with no
+  /// package comes from Expressive's.
+  static RawTypeface _resolved(RawTypeface face) =>
+      face.package == null && _bundled.contains(face.family)
+      ? RawTypeface(
+          family: face.family,
+          package: expressiveFontPackage,
+          fallback: face.fallback,
+          capHeight: face.capHeight,
+        )
+      : face;
 
-  /// The bundled variable Roboto Flex's family (declared in pubspec.yaml), in
-  /// [expressiveFontPackage] when a package bundles it.
-  static const String family = 'RobotoFlex';
+  /// The faces in use, as the theme's `RawTypefaceScope` lists them: what
+  /// centres each label by its own capitals.
+  List<RawTypeface> get typefaces {
+    final shown = _resolved(display);
+    final body = _resolved(text);
+    return shown == body ? [shown] : [shown, body];
+  }
 
   /// The language-height category the line heights follow.
   final ExpressiveLanguageHeight languageHeight;
@@ -143,19 +188,16 @@ class ExpressiveTextTheme with Diagnosticable {
   TextStyle _build(ExpressiveTypeKey key) {
     final token = TypographyTokens.of(key);
     final double size = token.fontSize;
-    final display =
+    final isDisplay =
         key.name.startsWith('display') || key.name.startsWith('headline');
     final weight = token.fontWeight;
-    final face = display ? displayFamily : textFamily;
-    final package = _packageOf(face);
-    return TextStyle(
+    final face = _resolved(isDisplay ? display : text);
+    final base = TextStyle(
       // The face under the name its package registers it by, rather than
       // through `package`, which would prefix the fallback families too:
       // those are the app's own.
-      fontFamily: package == null ? face : 'packages/$package/$face',
-      fontFamilyFallback: fontFamilyFallback.isEmpty
-          ? null
-          : fontFamilyFallback,
+      fontFamily: face.fontFamily,
+      fontFamilyFallback: face.fallback.isEmpty ? null : face.fallback,
       fontSize: size,
       fontWeight: weight,
       letterSpacing: token.letterSpacing,
@@ -164,6 +206,20 @@ class ExpressiveTextTheme with Diagnosticable {
       fontVariations: <FontVariation>[
         FontVariation.weight(weight.value.toDouble()),
         FontVariation.opticalSize(size),
+      ],
+    );
+    final over = overrides.isEmpty
+        ? null
+        : overrides[ExpressiveTextRole.values.firstWhere(
+            (role) => key.name.startsWith(role.name),
+          )];
+    if (over == null) return base;
+    final merged = base.merge(over);
+    if (over.fontVariations != null) return merged;
+    return merged.copyWith(
+      fontVariations: <FontVariation>[
+        FontVariation.weight((over.fontWeight ?? weight).value.toDouble()),
+        FontVariation.opticalSize(merged.fontSize ?? size),
       ],
     );
   }
@@ -277,38 +333,49 @@ class ExpressiveTextTheme with Diagnosticable {
   bool operator ==(Object other) =>
       other is ExpressiveTextTheme &&
       other.languageHeight == languageHeight &&
-      other.displayFamily == displayFamily &&
-      other.textFamily == textFamily &&
-      other.fontPackage == fontPackage &&
-      listEquals(other.fontFamilyFallback, fontFamilyFallback);
+      other.display == display &&
+      other.text == text &&
+      mapEquals(other.overrides, overrides);
 
   @override
   int get hashCode => Object.hash(
     languageHeight,
-    displayFamily,
-    textFamily,
-    fontPackage,
-    Object.hashAll(fontFamilyFallback),
+    display,
+    text,
+    Object.hashAllUnordered(
+      overrides.entries.map((entry) => Object.hash(entry.key, entry.value)),
+    ),
   );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('displayFamily', displayFamily))
-      ..add(StringProperty('textFamily', textFamily))
-      ..add(StringProperty('fontPackage', fontPackage))
       ..add(
-        IterableProperty<String>(
-          'fontFamilyFallback',
-          fontFamilyFallback,
-          defaultValue: const <String>[],
+        DiagnosticsProperty<RawTypeface>(
+          'display',
+          display,
+          defaultValue: robotoFlex,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawTypeface>(
+          'text',
+          text,
+          defaultValue: robotoFlex,
         ),
       )
       ..add(
         EnumProperty<ExpressiveLanguageHeight>(
           'languageHeight',
           languageHeight,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Map<ExpressiveTextRole, TextStyle>>(
+          'overrides',
+          overrides,
+          defaultValue: const <ExpressiveTextRole, TextStyle>{},
         ),
       );
   }

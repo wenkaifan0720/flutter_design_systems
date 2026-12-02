@@ -1,6 +1,4 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:sketch_ui/sketch_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../kit.dart';
 
@@ -35,7 +33,7 @@ class _Keys extends StatelessWidget {
       KitRow(
         children: [
           SketchButton(
-            icon: const Icon(LucideIcons.share2),
+            icon: const SketchIcon(SketchIcons.share2),
             onPressed: () {},
             child: const Text('Share'),
           ),
@@ -94,23 +92,23 @@ class _GlyphsState extends State<_Glyphs> {
       KitRow(
         children: [
           SketchIconButton(
-            icon: const Icon(LucideIcons.search),
+            icon: const SketchIcon(SketchIcons.search),
             semanticLabel: 'Search',
             onPressed: () {},
           ),
           SketchIconButton(
-            icon: const Icon(LucideIcons.arrowUpDown),
+            icon: const SketchIcon(SketchIcons.arrowUpDown),
             semanticLabel: 'Sort',
             onPressed: () {},
           ),
           SketchIconButton(
-            icon: const Icon(LucideIcons.star),
+            icon: const SketchIcon(SketchIcons.star),
             semanticLabel: 'Starred',
             selected: _starred,
             onPressed: () => setState(() => _starred = !_starred),
           ),
           const SketchIconButton(
-            icon: Icon(LucideIcons.trash2),
+            icon: SketchIcon(SketchIcons.trash2),
             semanticLabel: 'Delete',
             onPressed: null,
           ),

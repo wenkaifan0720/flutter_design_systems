@@ -3,16 +3,19 @@
 /// smoke-gel capsule.
 library;
 
+import 'parts/part_style.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
-import 'internal/menu_parts.dart';
+import 'parts/menu_parts.dart';
 import 'surface.dart';
+import 'parts/content.dart';
 import 'theme.dart';
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 
 /// One row of a [GlossMenu].
 @immutable
@@ -20,6 +23,8 @@ class GlossMenuItem {
   /// A row named [label] that does [onPressed]; null disables it.
   const GlossMenuItem({
     required this.label,
+    this.semanticLabel,
+    this.leading,
     required this.onPressed,
     this.icon,
     this.shortcut,
@@ -27,13 +32,23 @@ class GlossMenuItem {
   });
 
   /// What the row says.
-  final String label;
+  final Widget label;
+
+  /// Custom leading adornment.
+  final Widget? leading;
+
+  /// Spoken name for content that has no plain text.
+  final String? semanticLabel;
+
+  /// The name used for announcements and keyboard matching.
+  String get spokenLabel => semanticLabel ?? glossLabelText(label);
 
   /// What it does; the menu closes first. Null disables it.
   final VoidCallback? onPressed;
 
-  /// Its glyph, before its words.
-  final IconData? icon;
+  /// Its glyph, before its words: an [Icon] (sized and inked by the row),
+  /// an SVG, a painted mark.
+  final Widget? icon;
 
   /// The keys that do it too, written at the row's end (⌘D).
   final String? shortcut;
@@ -47,6 +62,9 @@ class GlossMenuItem {
 /// press. Menus, the menubar and the split key's list draw their rows with
 /// it.
 class GlossMenuRow extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A row reading [label].
   const GlossMenuRow({
     super.key,
@@ -60,13 +78,14 @@ class GlossMenuRow extends StatelessWidget {
   });
 
   /// What it says.
-  final String label;
+  final Widget label;
 
   /// Its states: hovered or focused lights it, pressed sinks it.
   final Set<WidgetState> states;
 
-  /// Its glyph.
-  final IconData? icon;
+  /// Its glyph: an [Icon] (sized and inked by the row), an SVG, a painted
+  /// mark.
+  final Widget? icon;
 
   /// At its end: a shortcut's words, a chevron to a submenu.
   final Widget? trailing;
@@ -77,14 +96,34 @@ class GlossMenuRow extends StatelessWidget {
   /// Whether it is ticked (a menu of options).
   final bool checked;
 
-  /// This row's own style, over [GlossThemeData.menuStyle].
+  /// This row's own style, over [GlossThemeData.menuRowStyle] and [GlossThemeData.menuStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([
+      style,
+      GlossTheme.of(context).menuRowStyle,
+      GlossTheme.of(context).menuStyle,
+    ], const {}),
+    _buildPart,
+    decorate: false,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([style, theme.menuStyle], states);
+    final layered = RawStyleOf([
+      style,
+      theme.menuRowStyle,
+      theme.menuStyle,
+    ], states);
     final disabled = states.contains(WidgetState.disabled);
     final ink =
         layered.foreground ??
@@ -133,13 +172,16 @@ class GlossMenuRow extends StatelessWidget {
           child: Row(
             children: [
               if (icon != null) ...[
-                Icon(icon, size: layered.iconSize ?? 18, color: ink),
+                IconTheme.merge(
+                  data: IconThemeData(size: layered.iconSize ?? 18, color: ink),
+                  child: icon!,
+                ),
                 const SizedBox(width: GlossSpacing.medium),
               ],
               Expanded(
                 child: RawCapCenter(
                   capHeightFactor: glossCapHeightFactor,
-                  child: Text(
+                  child: glossContent(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -179,7 +221,7 @@ class GlossMenuRow extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Object?>('label', label))
       ..add(IterableProperty<WidgetState>('states', states))
       ..add(
         FlagProperty(
@@ -221,8 +263,20 @@ class _TickPainter extends CustomPainter {
 /// The raised porcelain panel a menu's rows stand on, scrolling past
 /// [maxHeight]; as wide as its widest row, at least [minWidth].
 class GlossMenuPanel extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.menuPanelStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A panel of [children] (rows).
   const GlossMenuPanel({
+    this.style,
     super.key,
     required this.children,
     this.maxHeight = 360,
@@ -239,7 +293,13 @@ class GlossMenuPanel extends StatelessWidget {
   final double minWidth;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).menuPanelStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final c = GlossTheme.of(context).colors;
     return GlossSurface(
       face: glossPanelFace(
@@ -307,6 +367,9 @@ Widget _arrival(
 /// The rows of an open menu: the pointer's row is the keys' row, and a
 /// press closes the menu before the row's action.
 class GlossMenuList extends StatefulWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// The rows for [items], closing through [close].
   const GlossMenuList({
     super.key,
@@ -326,6 +389,11 @@ class GlossMenuList extends StatefulWidget {
   final double maxHeight;
 
   /// The rows' style.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
@@ -362,6 +430,7 @@ class _GlossMenuListState extends State<GlossMenuList> {
   @override
   Widget build(BuildContext context) => GlossMenuPanel(
     maxHeight: widget.maxHeight,
+    style: GlossTheme.of(context).menuListStyle,
     children: [
       for (final (i, item) in widget.items.indexed)
         MouseRegion(
@@ -376,13 +445,16 @@ class _GlossMenuListState extends State<GlossMenuList> {
                     widget.close();
                     item.onPressed!();
                   },
-            semanticLabel: item.label,
+            semanticLabel: item.spokenLabel,
             builder: (context, states, _) => GlossMenuRow(
               label: item.label,
               states: states,
-              icon: item.icon,
+              icon: item.leading ?? item.icon,
               isDestructiveAction: item.isDestructiveAction,
-              style: widget.style,
+              style: GlossStyle.layered([
+                widget.style,
+                GlossTheme.of(context).menuListStyle,
+              ]),
               trailing: item.shortcut == null ? null : Text(item.shortcut!),
             ),
           ),
@@ -397,9 +469,12 @@ class _GlossMenuListState extends State<GlossMenuList> {
 /// back.
 ///
 /// ```dart
-/// GlossMenu(items: [GlossMenuItem(label: 'Share', onPressed: () {})], builder: (context, toggle, open) => GlossButton('More', onPressed: toggle))
+/// GlossMenu(items: [GlossMenuItem(label: Text('Share'), onPressed: () {})], builder: (context, toggle, open) => GlossButton(child: Text('More'), onPressed: toggle))
 /// ```
 class GlossMenu extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A menu of [items] opened by [builder]'s key.
   const GlossMenu({
     super.key,
@@ -426,6 +501,11 @@ class GlossMenu extends StatelessWidget {
   final bool alignEnd;
 
   /// The rows' own style, over [GlossThemeData.menuStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
@@ -438,8 +518,8 @@ class GlossMenu extends StatelessWidget {
       margin: GlossSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: GlossMotion.panelDamping,
-    stiffness: GlossMotion.panelStiffness,
+    dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
+    stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
     anchorBuilder: (context, anchor) => Focus(
       canRequestFocus: false,
       skipTraversal: true,
@@ -481,9 +561,12 @@ class GlossMenu extends StatelessWidget {
 /// outside closes it.
 ///
 /// ```dart
-/// GlossPopover(builder: (context, toggle, open) => GlossButton('Share', onPressed: toggle), content: (context, close) => const Text('Share this recipe'))
+/// GlossPopover(builder: (context, toggle, open) => GlossButton(child: Text('Share'), onPressed: toggle), content: (context, close) => const Text('Share this recipe'))
 /// ```
 class GlossPopover extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A popover opened by [builder]'s key.
   const GlossPopover({
     super.key,
@@ -512,6 +595,10 @@ class GlossPopover extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its own style, over [GlossThemeData.popoverStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final GlossStyle? style;
 
   @override
@@ -523,8 +610,8 @@ class GlossPopover extends StatelessWidget {
       margin: GlossSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: GlossMotion.panelDamping,
-    stiffness: GlossMotion.panelStiffness,
+    dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
+    stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
     anchorBuilder: (context, anchor) =>
         builder(context, anchor.toggle, anchor.isOpen),
     overlayBuilder: (context, info) => glossPanelArrival(
@@ -556,6 +643,9 @@ class GlossPopover extends StatelessWidget {
 /// GlossHoverCard(content: (context) => const Text('Noa Ferreira, 42 recipes'), child: const Text('Noa'))
 /// ```
 class GlossHoverCard extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A hover card over [child].
   const GlossHoverCard({
     super.key,
@@ -579,6 +669,10 @@ class GlossHoverCard extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its own style, over [GlossThemeData.popoverStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final GlossStyle? style;
 
   @override
@@ -591,15 +685,15 @@ class GlossHoverCard extends StatelessWidget {
       margin: GlossSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: GlossMotion.panelDamping,
-    stiffness: GlossMotion.panelStiffness,
+    dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
+    stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
     anchorBuilder: (context, anchor) => child,
     overlayBuilder: (context, info) => glossPanelArrival(
       info,
       _Card(
         width: width,
         style: style,
-        styleOf: (t) => t.popoverStyle,
+        styleOf: (t) => GlossStyle.layered([t.hoverCardStyle, t.popoverStyle]),
         child: Builder(builder: content),
       ),
     ),
@@ -635,6 +729,10 @@ class _Card extends StatelessWidget {
           c,
           radius: glossCorner(GlossTheme.of(context), RawCorner.medium),
         ).copyWith(
+          shape: glossMould(layered, theme),
+          side: layered.side,
+          depth: layered.depth,
+          shadows: layered.shadows,
           corners: glossCornersOf(
             theme,
             layered,
@@ -643,17 +741,20 @@ class _Card extends StatelessWidget {
           ),
         );
     if (layered.fill != null) face = face.glazed(layered.fill!);
-    return SizedBox(
-      width: width,
-      child: GlossSurface(
-        face: face.copyWith(foreground: layered.foreground ?? c.ink),
-        child: Padding(
-          padding:
-              layered.padding(Directionality.of(context)) ??
-              const EdgeInsets.all(GlossSpacing.regular),
-          child: DefaultTextStyle.merge(
-            style: theme.textTheme.body.merge(layered.textStyle),
-            child: child,
+    return ConstrainedBox(
+      constraints: glossConstraints(layered),
+      child: SizedBox(
+        width: width,
+        child: GlossSurface(
+          face: face.copyWith(foreground: layered.foreground ?? c.ink),
+          child: Padding(
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                const EdgeInsets.all(GlossSpacing.regular),
+            child: DefaultTextStyle.merge(
+              style: theme.textTheme.body.merge(layered.textStyle),
+              child: child,
+            ),
           ),
         ),
       ),
@@ -665,7 +766,7 @@ class _Card extends StatelessWidget {
 /// long press shows [message] on a small smoke-gel capsule over it. Escape
 /// hides it; the pointer may move onto it and it stays.
 ///
-/// Built on Flutter's RawTooltip, with ui_core's RawTooltipFocusFix (it
+/// Built on Flutter's RawTooltip, with ui_core's RawTooltipFocusTrigger (it
 /// shows on the keyboard's focus) and RawTooltipPlacement (above [child],
 /// below where there is no room); the capsule arrives as Gloss's panels do.
 ///
@@ -673,21 +774,32 @@ class _Card extends StatelessWidget {
 /// GlossTooltip(message: 'Add to week', child: Icon(LucideIcons.calendarPlus))
 /// ```
 class GlossTooltip extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A tooltip saying [message] over [child].
   const GlossTooltip({
     super.key,
-    required this.message,
+    this.message,
+    this.richMessage,
     required this.child,
     this.style,
-  });
+  }) : assert((message == null) != (richMessage == null));
 
   /// What it says.
-  final String message;
+  final String? message;
+
+  /// Styled tooltip content with a plain-text accessibility equivalent.
+  final InlineSpan? richMessage;
 
   /// What it explains.
   final Widget child;
 
   /// Its own style, over [GlossThemeData.tooltipStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final GlossStyle? style;
 
   @override
@@ -704,7 +816,7 @@ class GlossTooltip extends StatelessWidget {
       // made: a screen reader hears the tip with the control. RawTooltip's
       // own tooltip semantics do not merge, and went to the node above.
       child: RawTooltip(
-        semanticsTooltip: message,
+        semanticsTooltip: message ?? richMessage!.toPlainText(),
         hoverDelay: const Duration(milliseconds: 500),
         dismissDelay: const Duration(milliseconds: 80),
         positionDelegate: positionDelegate,
@@ -713,9 +825,12 @@ class GlossTooltip extends StatelessWidget {
         tooltipBuilder: (context, animation) => _arrival(
           animation,
           RawTooltipPlacement.sideOf(context) ?? RawPopoverSide.above,
-          _Smoke(message: message, style: style),
+          _Smoke(
+            message: richMessage ?? TextSpan(text: message),
+            style: style,
+          ),
         ),
-        child: RawTooltipFocusFix(child: child),
+        child: RawTooltipFocusTrigger(child: child),
       ),
     ),
   );
@@ -732,7 +847,7 @@ class GlossTooltip extends StatelessWidget {
 class _Smoke extends StatelessWidget {
   const _Smoke({required this.message, required this.style});
 
-  final String message;
+  final InlineSpan message;
   final GlossStyle? style;
 
   @override
@@ -751,6 +866,10 @@ class _Smoke extends StatelessWidget {
       lens: 0.6,
       lift: 0.6,
       radius: glossCorner(theme, RawCorner.small, 10),
+      shape: glossMould(layered, theme),
+      side: layered.side,
+      depth: layered.depth,
+      shadows: layered.shadows,
       corners: glossCornersOf(
         theme,
         layered,
@@ -760,15 +879,20 @@ class _Smoke extends StatelessWidget {
     );
     if (layered.fill != null) face = face.glazed(layered.fill!);
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 260),
+      constraints: glossConstraints(
+        layered,
+        maximum: const Size(260, double.infinity),
+      ),
       child: GlossSurface(
         face: face,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: GlossSpacing.small + GlossMetrics.rimRoom,
-            vertical: GlossSpacing.tight + GlossMetrics.rimRoom,
-          ),
-          child: Text(
+          padding:
+              layered.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(
+                horizontal: GlossSpacing.small + GlossMetrics.rimRoom,
+                vertical: GlossSpacing.tight + GlossMetrics.rimRoom,
+              ),
+          child: Text.rich(
             message,
             style: theme.textTheme.caption
                 .copyWith(

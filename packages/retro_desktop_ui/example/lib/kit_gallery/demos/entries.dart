@@ -1,7 +1,6 @@
 /// The rest of the desktop's entry controls, with working controlled values.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import '../kit.dart';
@@ -58,7 +57,7 @@ Widget kitSpecimenSwitch() => kitValue(
 Widget kitSpecimenSwitchRow() => kitValue(
   true,
   (value, change) => RetroDesktopSwitchRow(
-    label: 'Keep a local copy',
+    label: Text('Keep a local copy'),
     subtitle: 'Available when you are offline',
     value: value,
     onChanged: change,
@@ -80,7 +79,7 @@ Widget kitSpecimenRadioGroup() => kitValue(
 Widget kitSpecimenSegmentedButton() => kitValue(
   'list',
   (value, change) => RetroDesktopSegmentedButton<String>(
-    label: 'View',
+    label: Text('View'),
     value: value,
     onChanged: change,
     segments: const [
@@ -92,7 +91,7 @@ Widget kitSpecimenSegmentedButton() => kitValue(
 Widget kitSpecimenSlider() => kitValue(
   .4,
   (value, change) => RetroDesktopSlider(
-    label: 'Volume',
+    label: Text('Volume'),
     value: value,
     divisions: 10,
     onChanged: change,

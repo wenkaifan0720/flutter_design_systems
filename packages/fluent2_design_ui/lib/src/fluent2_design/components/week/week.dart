@@ -1,11 +1,13 @@
-import '../../internal/well.dart';
+import '../../parts/well.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../localizations.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../../styled.dart';
 
 /// One week as a row of days to pick from, the strip a phone's calendar
 /// heads its agenda with: seven equal cells, each the short
@@ -30,6 +32,7 @@ class Fluent2WeekStrip extends StatelessWidget {
     this.today,
     this.hasEvents,
     this.firstDayOfWeek = DateTime.monday,
+    this.style,
     super.key,
   });
 
@@ -67,8 +70,23 @@ class Fluent2WeekStrip extends StatelessWidget {
   static bool _same(DateTime a, DateTime? b) =>
       b != null && a.year == b.year && a.month == b.month && a.day == b.day;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.calendar]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.calendar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final pick = onChanged;
     // Seven days share the row, so the strip's words grow with the
@@ -87,7 +105,7 @@ class Fluent2WeekStrip extends StatelessWidget {
       return Fluent2Pressable(
         onPressed: pick == null ? null : () => pick(day),
         semanticLabel: isToday ? '$spoken, ${names.currentDateLabel}' : spoken,
-        value: events ? 'Has events' : null,
+        value: events ? Fluent2Localizations.of(context).hasEvents : null,
         selected: picked,
         builder: (context, states) {
           final press = states.press;
@@ -103,12 +121,12 @@ class Fluent2WeekStrip extends StatelessWidget {
                   fluent2Step(t, t.colors.subtleBackgroundPressed),
                 );
           final number = picked
-              ? t.body1Strong.tabular.c(t.colors.neutralForegroundOnBrand)
+              ? t.body1Strong.figuresIn(t).c(t.colors.neutralForegroundOnBrand)
               : isToday
-              ? t.body1Strong.tabular.c(t.accentText)
-              : t.body1.tabular.c(t.textPrimary);
+              ? t.body1Strong.figuresIn(t).c(t.accentText)
+              : t.body1.figuresIn(t).c(t.textPrimary);
           return Padding(
-            padding: const EdgeInsets.symmetric(vertical: Fluent2Spacing.xs),
+            padding: EdgeInsets.symmetric(vertical: t.spacing.xs),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -118,7 +136,7 @@ class Fluent2WeekStrip extends StatelessWidget {
                   overflow: TextOverflow.clip,
                   style: t.caption1.c(t.textTertiary),
                 ),
-                const SizedBox(height: Fluent2Spacing.xs),
+                SizedBox(height: t.spacing.xs),
                 Container(
                   width: disc,
                   height: disc,
@@ -135,7 +153,7 @@ class Fluent2WeekStrip extends StatelessWidget {
                     style: number,
                   ),
                 ),
-                const SizedBox(height: Fluent2Spacing.xs),
+                SizedBox(height: t.spacing.xs),
                 SizedBox(
                   width: 4,
                   height: 4,
@@ -176,6 +194,9 @@ class Fluent2WeekStrip extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(DiagnosticsProperty<DateTime>('value', value))
       ..add(

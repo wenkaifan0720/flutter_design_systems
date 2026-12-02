@@ -7,7 +7,6 @@ import 'dart:convert';
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _loadSpaceGrotesk() async {
@@ -45,8 +44,8 @@ void main() {
               child: BrutalSegmentedButton<String>(
                 expand: false,
                 segments: const [
-                  BrutalSegment(value: 'en', label: 'English'),
-                  BrutalSegment(value: 'fr', label: 'Français'),
+                  BrutalSegment(value: 'en', label: Text('English')),
+                  BrutalSegment(value: 'fr', label: Text('Français')),
                 ],
                 value: 'fr',
                 onChanged: (_) {},

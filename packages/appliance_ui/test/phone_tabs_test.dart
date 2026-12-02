@@ -4,15 +4,23 @@
 import 'dart:ui' show Tristate;
 
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 const _places = [
-  ApplianceDestination(icon: LucideIcons.listChecks, label: 'Lists'),
-  ApplianceDestination(icon: LucideIcons.shoppingBasket, label: 'Basket'),
-  ApplianceDestination(icon: LucideIcons.settings, label: 'Settings'),
+  ApplianceDestination(
+    icon: Icon(LucideIcons.listChecks),
+    label: Text('Lists'),
+  ),
+  ApplianceDestination(
+    icon: Icon(LucideIcons.shoppingBasket),
+    label: Text('Basket'),
+  ),
+  ApplianceDestination(
+    icon: Icon(LucideIcons.settings),
+    label: Text('Settings'),
+  ),
 ];
 
 void main() {
@@ -33,8 +41,8 @@ void main() {
           selectedIndex: 1,
           onSelected: (_) {},
           action: ApplianceShellAction(
-            icon: LucideIcons.plus,
-            label: 'New list',
+            icon: const Icon(LucideIcons.plus),
+            label: const Text('New list'),
             onPressed: (context) {},
           ),
           body: const ApplianceScreen(body: Text('Basket body')),

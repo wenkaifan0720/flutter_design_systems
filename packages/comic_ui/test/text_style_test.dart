@@ -2,7 +2,6 @@
 // is built under a bare WidgetsApp whose root text style IS that fallback, with only Comic's theme installed in its
 // builder. Then every press on the page is pressed once, so each menu, dialog, sheet, picker, toast and tooltip it
 // opens is drawn in an Overlay or a new route, and every paragraph and edited line on screen must carry a Comic face.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
@@ -13,6 +12,7 @@ import '../example/lib/kit_gallery/kit.dart';
 import 'gallery_support.dart';
 import 'support.dart';
 import 'tiers.dart';
+import 'palettes.dart';
 
 /// Material's fallback for text with no style above it.
 const _fallback = TextStyle(
@@ -113,7 +113,7 @@ void main() {
     (id: 'review-corners', title: 'Corners', build: reviewCorners),
   ];
   for (final mode in Brightness.values) {
-    final theme = ComicThemeData.preset('offset', mode);
+    final theme = printRunTheme('offset', mode);
     // Every run presses through each page once, by day and by night in turn; the sweep in the other mode.
     for (final (p, page) in pages.indexed) {
       testWidgets('${mode.name}: ${page.id} and all it opens are styled', (
@@ -186,17 +186,17 @@ void main() {
             builder: (context) => ComicColumn(
               children: [
                 ComicButton.filled(
-                  'Snack',
                   onPressed: () => showComicSnackBar(
                     context,
                     'Saved to drafts',
                     actionLabel: 'Undo',
                     onAction: () {},
                   ),
+                  child: const Text('Snack'),
                 ),
                 ComicButton.filled(
-                  'Toast',
                   onPressed: () => showComicToast(context, 'Link copied'),
+                  child: const Text('Toast'),
                 ),
               ],
             ),

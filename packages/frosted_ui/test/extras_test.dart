@@ -284,7 +284,11 @@ void main() {
             _Owner<int>(
               0,
               (i, set) => FrostedTabBar(
-                tabs: const ['Overview', 'Activity', 'Statements'],
+                tabs: const [
+                  Text('Overview'),
+                  Text('Activity'),
+                  Text('Statements'),
+                ],
                 selectedIndex: i,
                 expand: true,
                 onChanged: set,
@@ -293,13 +297,13 @@ void main() {
             ),
             FrostedTabBar(
               tabs: const [
-                'Cards',
-                'Budgets',
-                'Goals',
-                'Reports',
-                'Alerts',
-                'Limits',
-                'Rewards',
+                Text('Cards'),
+                Text('Budgets'),
+                Text('Goals'),
+                Text('Reports'),
+                Text('Alerts'),
+                Text('Limits'),
+                Text('Rewards'),
               ],
               selectedIndex: 1,
               semanticLabel: 'More sections',
@@ -343,12 +347,12 @@ void main() {
         Column(
           children: [
             FrostedActionBar(
-              summary: '\$500.00',
-              detail: 'To Maren Holt',
-              label: 'Transfer',
+              summary: const Text('\$500.00'),
+              detail: const Text('To Maren Holt'),
+              label: const Text('Transfer'),
               onPressed: () => taps++,
             ),
-            FrostedActionBar(label: 'Continue', onPressed: () {}),
+            FrostedActionBar(label: const Text('Continue'), onPressed: () {}),
           ],
         ),
         gutter: 0,
@@ -374,8 +378,8 @@ void main() {
       await _pump(
         t,
         FrostedActionBar(
-          summary: '\$500.00',
-          label: 'Transfer',
+          summary: const Text('\$500.00'),
+          label: const Text('Transfer'),
           busy: true,
           onPressed: () => taps++,
         ),
@@ -394,7 +398,11 @@ void main() {
     testWidgets('floating, it stands off the edges', (t) async {
       await _pump(
         t,
-        FrostedActionBar(floating: true, label: 'Remind me', onPressed: () {}),
+        FrostedActionBar(
+          floating: true,
+          label: const Text('Remind me'),
+          onPressed: () {},
+        ),
         gutter: 0,
       );
       final bar = t.getRect(find.byType(FrostedActionBar));
@@ -514,9 +522,9 @@ void main() {
       t,
       Center(
         child: FrostedDialog(
-          title: 'Freeze this card?',
-          confirmLabel: confirm,
-          cancelLabel: 'Cancel',
+          title: const Text('Freeze this card?'),
+          confirmLabel: Text(confirm),
+          cancelLabel: const Text('Cancel'),
           isDestructiveAction: true,
           onConfirm: () {},
           onCancel: () {},
@@ -549,9 +557,9 @@ void main() {
     await _pump(
       t,
       FrostedDialog(
-        title: 'Transfer sent',
-        message: 'It arrives Thursday.',
-        confirmLabel: 'Done',
+        title: const Text('Transfer sent'),
+        message: const Text('It arrives Thursday.'),
+        confirmLabel: const Text('Done'),
         onConfirm: () => taps++,
       ),
     );
@@ -595,61 +603,6 @@ void main() {
     expect(find.bySemanticsLabel('Lisbon in May'), findsOneWidget);
   });
 
-  group('sign-in', () {
-    testWidgets('names its provider, hears its press and goes inert while a '
-        'window is open', (t) async {
-      final seen = <String>[];
-      await _pump(
-        t,
-        Column(
-          children: [
-            FrostedSignInButton('apple', onPressed: () => seen.add('apple')),
-            FrostedSignInButton('google', onPressed: () => seen.add('google')),
-            FrostedSignInButton('email', onPressed: () => seen.add('email')),
-            FrostedSignInButton(
-              'sso',
-              label: 'Use single sign-on',
-              onPressed: () {},
-            ),
-            FrostedSignInButton('apple', busy: true, onPressed: () {}),
-          ],
-        ),
-      );
-      expect(find.text('Continue with Apple'), findsOneWidget);
-      expect(find.text('Continue with Google'), findsOneWidget);
-      expect(find.text('Continue with email'), findsOneWidget);
-      expect(find.text('Use single sign-on'), findsOneWidget);
-      expect(find.text('Working…'), findsOneWidget);
-      await t.tap(find.text('Continue with Apple'));
-      await t.tap(find.text('Continue with Google'));
-      await t.tap(find.text('Continue with email'));
-      expect(seen, ['apple', 'google', 'email']);
-    });
-
-    testWidgets('a stack hears which provider was chosen; without a callback '
-        'every button is disabled', (t) async {
-      final seen = <String>[];
-      await _pump(
-        t,
-        Column(
-          children: [
-            FrostedSignInStack(
-              const ['apple', 'google', 'email'],
-              leadWithFirst: false,
-              onPressed: seen.add,
-            ),
-            const FrostedSignInStack(['google']),
-          ],
-        ),
-      );
-      await t.tap(find.text('Continue with Google').first);
-      expect(seen, ['google']);
-      final buttons = find.byType(FrostedSignInButton);
-      expect(buttons, findsNWidgets(4));
-      expect(t.widget<FrostedSignInButton>(buttons.last).onPressed, isNull);
-    });
-  });
-
   group('FrostedSwipeActions', () {
     testWidgets('a drag uncovers the actions, the first nearest the edge; a '
         'press on one does it and closes the row', (t) async {
@@ -659,14 +612,14 @@ void main() {
         FrostedSwipeActions(
           trailing: [
             FrostedSwipeAction(
-              label: 'Delete',
-              icon: LucideIcons.trash2,
+              label: const Text('Delete'),
+              icon: const Icon(LucideIcons.trash2),
               tone: FrostedSwipeTone.destructive,
               onPressed: () => done.add('delete'),
             ),
             FrostedSwipeAction(
-              label: 'Pin',
-              icon: LucideIcons.pin,
+              label: const Text('Pin'),
+              icon: const Icon(LucideIcons.pin),
               tone: FrostedSwipeTone.accent,
               onPressed: () => done.add('pin'),
             ),
@@ -699,8 +652,8 @@ void main() {
           fullSwipe: true,
           trailing: [
             FrostedSwipeAction(
-              label: 'Delete',
-              icon: LucideIcons.trash2,
+              label: const Text('Delete'),
+              icon: const Icon(LucideIcons.trash2),
               tone: FrostedSwipeTone.destructive,
               onPressed: () => done.add('delete'),
             ),
@@ -727,8 +680,8 @@ void main() {
           initiallyOpen: true,
           leading: const [
             FrostedSwipeAction(
-              label: 'Paid',
-              icon: LucideIcons.check,
+              label: Text('Paid'),
+              icon: Icon(LucideIcons.check),
               onPressed: _noop0,
             ),
           ],
@@ -772,9 +725,12 @@ void main() {
     await t.tap(find.text('30'));
     await t.tap(find.text('31'), warnIfMissed: false);
     expect(seen, [DateTime(2026, 10, 28), DateTime(2026, 10, 30)]);
-    expect(find.bySemanticsLabel(RegExp('Wednesday .*missed')), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('Wednesday, .*missed')),
+      findsOneWidget,
+    );
     expect(find.bySemanticsLabel(RegExp('.*to come')), findsNWidgets(2));
-    expect(find.bySemanticsLabel(RegExp('Monday .*kept')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Monday, .*kept')), findsOneWidget);
   });
 
   testWidgets('a keycap and a lone badge are as wide as their words, and a '
@@ -805,8 +761,8 @@ void main() {
       t,
       FrostedNavigationBar(
         items: const [
-          FrostedNavItem(FrostedGlyphs.house, 'Home'),
-          FrostedNavItem(FrostedGlyphs.person, 'You'),
+          FrostedNavItem(Icon(FrostedGlyphs.house), Text('Home')),
+          FrostedNavItem(Icon(FrostedGlyphs.person), Text('You')),
         ],
         onDestinationSelected: went.add,
       ),
@@ -819,8 +775,8 @@ void main() {
       t,
       const FrostedNavigationBar(
         items: [
-          FrostedNavItem(FrostedGlyphs.house, 'Home'),
-          FrostedNavItem(FrostedGlyphs.person, 'You'),
+          FrostedNavItem(Icon(FrostedGlyphs.house), Text('Home')),
+          FrostedNavItem(Icon(FrostedGlyphs.person), Text('You')),
         ],
       ),
     );
@@ -843,8 +799,8 @@ void main() {
     for (final part in <Widget>[
       FrostedSegmentedButton<int>(
         segments: const [
-          FrostedButtonSegment(0, 'Day'),
-          FrostedButtonSegment(1, 'Week'),
+          FrostedButtonSegment(0, Text('Day')),
+          FrostedButtonSegment(1, Text('Week')),
         ],
         value: 0,
         label: 'Range',
@@ -870,8 +826,8 @@ void main() {
       'start, its wash as wide as its toggles', (t) async {
     final strip = FrostedToggleGroup<String>(
       segments: const [
-        FrostedButtonSegment('l', 'Left'),
-        FrostedButtonSegment('r', 'Right'),
+        FrostedButtonSegment('l', Text('Left')),
+        FrostedButtonSegment('r', Text('Right')),
       ],
       selected: const {'l'},
       onSelectionChanged: (_) {},

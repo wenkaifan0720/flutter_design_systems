@@ -1,6 +1,5 @@
-import 'dart:ui' show SemanticsAction, Tristate;
+import 'dart:ui' show CheckedState, SemanticsAction, Tristate;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
@@ -12,9 +11,8 @@ import 'support/value_owner.dart';
 
 void main() {
   group('MinimalSegmentedButton', () {
-    testWidgets('a tap picks a segment, which announces itself selected', (
-      tester,
-    ) async {
+    testWidgets('a tap picks a segment, which announces itself checked, '
+        'one of a radio group', (tester) async {
       final handle = tester.ensureSemantics();
       final seen = <int>[];
       await tester.pumpWidget(
@@ -24,10 +22,10 @@ void main() {
             child: ValueOwner<int>(
               initial: 0,
               builder: (v, set) => MinimalSegmentedButton(
-                segments: const [
-                  MinimalButtonSegment(0, 'Week'),
-                  MinimalButtonSegment(1, 'Month'),
-                  MinimalButtonSegment(2, 'Year'),
+                segments: [
+                  const MinimalButtonSegment(0, Text('Week')),
+                  const MinimalButtonSegment(1, Text('Month')),
+                  const MinimalButtonSegment(2, Text('Year')),
                 ],
                 value: v,
                 semanticLabel: 'Range',
@@ -45,8 +43,10 @@ void main() {
       expect(seen, [2]);
       final year = tester.getSemantics(find.text('Year')).getSemanticsData();
       expect(year.label, 'Year');
-      expect(year.flagsCollection.isButton, isTrue);
-      expect(year.flagsCollection.isSelected, Tristate.isTrue);
+      expect(year.flagsCollection.isButton, isFalse);
+      expect(year.flagsCollection.isChecked, CheckedState.isTrue);
+      expect(year.flagsCollection.isInMutuallyExclusiveGroup, isTrue);
+      expect(year.flagsCollection.isSelected, Tristate.none);
       expect(year.flagsCollection.isEnabled, Tristate.isTrue);
       expect(year.hasAction(SemanticsAction.tap), isTrue);
       // Tapping the current segment reports nothing.
@@ -70,9 +70,9 @@ void main() {
               initial: 0,
               builder: (v, set) => Center(
                 child: MinimalSegmentedButton(
-                  segments: const [
-                    MinimalButtonSegment(0, 'List'),
-                    MinimalButtonSegment(1, 'Board'),
+                  segments: [
+                    const MinimalButtonSegment(0, Text('List')),
+                    const MinimalButtonSegment(1, Text('Board')),
                   ],
                   value: v,
                   onChanged: (next) {
@@ -119,10 +119,10 @@ void main() {
                 child: ValueOwner<int>(
                   initial: 0,
                   builder: (v, set) => MinimalSegmentedButton(
-                    segments: const [
-                      MinimalButtonSegment(0, 'Week'),
-                      MinimalButtonSegment(1, 'Month'),
-                      MinimalButtonSegment(2, 'Year'),
+                    segments: [
+                      const MinimalButtonSegment(0, Text('Week')),
+                      const MinimalButtonSegment(1, Text('Month')),
+                      const MinimalButtonSegment(2, Text('Year')),
                     ],
                     value: v,
                     onChanged: (next) {
@@ -132,7 +132,7 @@ void main() {
                   ),
                 ),
               ),
-              MinimalButton('After', onPressed: () {}),
+              MinimalButton(onPressed: () {}, child: const Text('After')),
             ],
           ),
         ),
@@ -172,8 +172,8 @@ void main() {
               alignment: Alignment.centerRight,
               child: MinimalSegmentedButton(
                 segments: [
-                  MinimalButtonSegment(0, 'List'),
-                  MinimalButtonSegment(1, 'Board'),
+                  MinimalButtonSegment(0, Text('List')),
+                  MinimalButtonSegment(1, Text('Board')),
                 ],
                 value: 0,
                 small: true,
@@ -206,7 +206,7 @@ void main() {
       expect(find.byType(MinimalPressable), findsNothing);
       // The disabled choice is the thumb's hairline alone: its words keep
       // the rest's muted ink and regular weight.
-      final t = MinimalThemeData.preset('standard', Brightness.light);
+      final t = MinimalThemeData.standard(Brightness.light);
       final chosen = tester.widget<Text>(find.text('List')).style!;
       expect(chosen.color, t.mutedForeground);
       expect(chosen.fontWeight, FontWeight.w400);

@@ -2,7 +2,6 @@
 // a wide window the title starts where the body starts, the bar's actions
 // and the footer end where it ends; full bleed, the bar spans the page.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -19,7 +18,7 @@ Future<void> _show(WidgetTester tester, {bool fullBleed = false}) async {
         maxWidth: 640,
         fullBleed: fullBleed,
         topBar: ApplianceAppBar(
-          title: 'Orders',
+          title: const Text('Orders'),
           actions: [
             ApplianceIconButton(
               icon: const Icon(LucideIcons.search),
@@ -29,7 +28,10 @@ Future<void> _show(WidgetTester tester, {bool fullBleed = false}) async {
           ],
         ),
         body: const SizedBox(height: 200, child: Placeholder()),
-        footer: ApplianceButton('Check out', onPressed: () {}),
+        footer: ApplianceButton(
+          onPressed: () {},
+          child: const Text('Check out'),
+        ),
       ),
     ),
   );

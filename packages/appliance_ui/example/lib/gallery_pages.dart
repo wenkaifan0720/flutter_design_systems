@@ -13,7 +13,6 @@ import 'kit_gallery/demos/feedback.dart';
 import 'kit_gallery/demos/charts.dart';
 import 'kit_gallery/demos/foundations.dart';
 import 'kit_gallery/demos/app.dart';
-import 'kit_gallery/demos/inventory.dart';
 
 /// One page of the gallery: its title and the screen it shows, by day or by night.
 typedef GalleryPage = ({
@@ -36,5 +35,4 @@ const List<GalleryPage> galleryPages = [
   (id: 'charts', title: 'Charts', build: kitChartsDemo),
   (id: 'foundations', title: 'Type and colour', build: kitFoundationsDemo),
   (id: 'app', title: 'App frame', build: kitAppDemo),
-  (id: 'inventory', title: 'Inventory', build: kitInventoryDemo),
 ];

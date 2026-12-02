@@ -267,9 +267,9 @@ void main() {
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TermButton(label: 'before', onPressed: () {}),
+              TermButton(label: const Text('before'), onPressed: () {}),
               field(),
-              TermButton(label: 'after', onPressed: () {}),
+              TermButton(label: const Text('after'), onPressed: () {}),
             ],
           ),
         ),

@@ -4,7 +4,6 @@
 // IconButton says its tooltip once). A tooltip with words of its own stays
 // the control's tooltip.
 import 'package:flutter/semantics.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:material_ui/material_ui.dart'
@@ -30,7 +29,7 @@ void main() {
       const FrostedTooltip(
         message: 'Back',
         child: FrostedIconButton(
-          FrostedGlyphs.back,
+          Icon(FrostedGlyphs.back),
           semanticLabel: 'Back',
           onPressed: _none,
         ),
@@ -50,7 +49,7 @@ void main() {
       const FrostedTooltip(
         message: 'Copy the link',
         child: FrostedIconButton(
-          FrostedGlyphs.share,
+          Icon(FrostedGlyphs.share),
           semanticLabel: 'Share',
           onPressed: _none,
         ),
@@ -72,17 +71,17 @@ void main() {
         builder: (context, app) => FrostedHost(child: app!),
         home: Builder(
           builder: (context) => FrostedScaffold(
-            topBar: const FrostedAppBar(title: 'Books'),
+            topBar: const FrostedAppBar(title: Text('Books')),
             body: FrostedButton(
-              'Open',
               onPressed: () => Navigator.of(context).push(
                 PageRouteBuilder<void>(
                   pageBuilder: (context, _, _) => const FrostedScaffold(
-                    topBar: FrostedAppBar(title: 'Dune'),
+                    topBar: FrostedAppBar(title: Text('Dune')),
                     body: Text('A book'),
                   ),
                 ),
               ),
+              child: const Text('Open'),
             ),
           ),
         ),

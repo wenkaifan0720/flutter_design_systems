@@ -3,7 +3,6 @@
 // a dialog and a toast work under each.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -22,23 +21,26 @@ class _TodayPage extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           ClayButton.filled(
-            'Add habit',
             onPressed: () => showClayDialog<void>(
               context: context,
               builder: (context) => ClayDialog(
-                title: 'Add a habit?',
+                title: const Text('Add a habit?'),
                 content: const Text('It starts today.'),
                 actions: [
                   ClayDialogAction(
-                    label: 'Add',
+                    label: const Text('Add'),
                     isDefaultAction: true,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
               ),
             ),
+            child: const Text('Add habit'),
           ),
-          ClayButton('Save', onPressed: () => showClayToast(context, 'Saved')),
+          ClayButton(
+            onPressed: () => showClayToast(context, 'Saved'),
+            child: const Text('Save'),
+          ),
         ],
       ),
     ),

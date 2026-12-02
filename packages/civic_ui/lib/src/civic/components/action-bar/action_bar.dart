@@ -2,8 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/content.dart';
+import '../../parts/corners.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../link/link.dart';
 
@@ -54,12 +57,19 @@ class CivicActionBar extends StatefulWidget {
   final VoidCallback? onClear;
 
   /// The count in words; null: "2 items selected" in the reader's language.
-  final String? label;
+  final Widget? label;
 
   /// The clear link's words; null: "Clear" in the reader's language.
   final String? clearLabel;
 
   /// Overrides for this bar's look.
+  ///
+  /// `depth` doesn't apply: the band lies flat on the page, with no solid edge
+  /// to stand on.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// `shadows`.
   final CivicStyle? style;
 
   @override
@@ -72,7 +82,7 @@ class CivicActionBar extends StatefulWidget {
       ..add(IntProperty('count', count))
       ..add(IntProperty('actions', actions.length))
       ..add(ObjectFlagProperty<VoidCallback>.has('onClear', onClear))
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('clearLabel', clearLabel, defaultValue: null))
       ..add(
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
@@ -98,50 +108,67 @@ class _CivicActionBarState extends State<CivicActionBar> {
     final l = RawWidgetsLocalizations.of(context);
     final open = widget.count > 0;
     final words =
-        (open ? widget.label : null) ?? l.selectedRowCountTitle(_shown);
+        (open ? widget.label : null) ?? Text(l.selectedRowCountTitle(_shown));
     final onClear = widget.onClear;
-    final band = DecoratedBox(
-      decoration: BoxDecoration(
-        color: so.fill ?? t.surface,
-        border: Border(
-          top: BorderSide(
-            color: so.edge ?? t.action,
-            width: CivicMetrics.edge * 2,
+    // Civic's band stands on a rule across its top; an app's outline draws
+    // the band in it, its side round it.
+    final band = civicSized(
+      so,
+      DecoratedBox(
+        decoration: civicGivesOutline(so)
+            ? ShapeDecoration(
+                color: so.fill ?? t.surface,
+                shape: civicShape(
+                  t,
+                  so,
+                  RawCorner.none,
+                  side: so.side ?? BorderSide.none,
+                ),
+                shadows: so.shadows,
+              )
+            : BoxDecoration(
+                color: so.fill ?? t.surface,
+                border: Border(
+                  top: BorderSide(
+                    color: so.edge ?? so.side?.color ?? t.action,
+                    width: so.side?.width ?? CivicMetrics.edge * 2,
+                  ),
+                ),
+                boxShadow: so.shadows,
+              ),
+        child: Padding(
+          padding:
+              so.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(
+                horizontal: CivicSpacing.s16,
+                vertical: CivicSpacing.s16,
+              ),
+          child: Wrap(
+            spacing: CivicSpacing.s16,
+            runSpacing: CivicSpacing.s12,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Semantics(
+                liveRegion: open,
+                child: civicText(
+                  words,
+                  text.label.copyWith(color: t.textPrimary).merge(so.textStyle),
+                ),
+              ),
+              ...widget.actions,
+              if (onClear != null)
+                CivicLink(
+                  onPressed: onClear,
+                  child: Text(widget.clearLabel ?? l.clearButtonTooltip),
+                ),
+            ],
           ),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: CivicSpacing.s16,
-          vertical: CivicSpacing.s16,
-        ),
-        child: Wrap(
-          spacing: CivicSpacing.s16,
-          runSpacing: CivicSpacing.s12,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Semantics(
-              liveRegion: open,
-              child: Text(
-                words,
-                style: text.label
-                    .copyWith(color: t.textPrimary)
-                    .merge(so.textStyle),
-              ),
-            ),
-            ...widget.actions,
-            if (onClear != null)
-              CivicLink(
-                onPressed: onClear,
-                child: Text(widget.clearLabel ?? l.clearButtonTooltip),
-              ),
-          ],
         ),
       ),
     );
     return CivicSpringValue(
       value: open ? 1 : 0,
-      spring: CivicMotion.panel,
+      role: CivicMotionRole.panel,
       child: band,
       builder: (context, shown, band) {
         final at = shown.clamp(0.0, 1.0);

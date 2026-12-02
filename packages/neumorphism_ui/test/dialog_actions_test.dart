@@ -1,7 +1,6 @@
 // A dialog's keys stand side by side at the end while they fit. When they don't (long labels on a 390-wide phone, or
 // the words at twice the size), they stack, each as wide as the slab, the main key (the last) on top, in both reading
 // directions: never a staircase of keys at their own widths. A side sheet's keys at its foot do the same.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:ui_core_review/ui_core_review.dart'
@@ -29,19 +28,21 @@ Future<void> _show(
       Builder(
         builder: (context) => Center(
           child: NeumorphicButton(
-            'Open',
             onPressed: () {
               final keys = [
                 for (final (i, label) in labels.indexed)
                   i == labels.length - 1
-                      ? NeumorphicButton.filled(label, onPressed: () {})
-                      : NeumorphicButton(label, onPressed: () {}),
+                      ? NeumorphicButton.filled(
+                          onPressed: () {},
+                          child: Text(label),
+                        )
+                      : NeumorphicButton(onPressed: () {}, child: Text(label)),
               ];
               sheet
                   ? showNeumorphicSheet<void>(
                       context,
                       builder: (context, close) => NeumorphicSheet(
-                        title: 'Remove this item?',
+                        title: const Text('Remove this item?'),
                         actions: keys,
                         child: const Text(_message),
                       ),
@@ -49,12 +50,13 @@ Future<void> _show(
                   : showNeumorphicDialog<void>(
                       context,
                       builder: (context) => NeumorphicDialog(
-                        title: 'Remove this item?',
-                        message: _message,
+                        title: const Text('Remove this item?'),
+                        message: const Text(_message),
                         actions: keys,
                       ),
                     );
             },
+            child: const Text('Open'),
           ),
         ),
       ),

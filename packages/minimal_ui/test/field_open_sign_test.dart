@@ -1,7 +1,6 @@
 // Every field that opens a list or a calendar from its face ends in one
 // sign: the select, the combobox and the date range picker all end in the
 // up-down chevron.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

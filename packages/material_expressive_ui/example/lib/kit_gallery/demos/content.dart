@@ -5,7 +5,6 @@
 /// headline and a lead number).
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';
@@ -83,11 +82,11 @@ class _Emphasis extends StatelessWidget {
                     color: t.colors.onPrimaryContainer,
                   ),
                   const ExpressiveStat(
-                    label: 'Minutes read',
+                    label: Text('Minutes read'),
                     value: 318,
                     size: ExpressiveStatSize.large,
                     emphasized: true,
-                    supporting: '+64 on last week',
+                    supporting: Text('+64 on last week'),
                     trend: ExpressiveTrend.up,
                   ),
                 ],
@@ -196,27 +195,27 @@ class _StatsState extends State<_Stats> {
         runSpacing: ExpressiveSpacing.s16,
         children: <Widget>[
           ExpressiveStat(
-            label: 'Pages this week',
+            label: Text('Pages this week'),
             value: _pages,
-            icon: ExpressiveSymbols.book,
-            supporting: '+${_pages - 36} on last week',
+            icon: Icon(ExpressiveSymbols.book),
+            supporting: Text('+${_pages - 36} on last week'),
             trend: ExpressiveTrend.up,
           ),
           const ExpressiveStat(
-            label: 'Streak',
+            label: Text('Streak'),
             value: 12,
-            icon: ExpressiveSymbols.bolt,
+            icon: Icon(ExpressiveSymbols.bolt),
             format: _days,
-            supporting: 'Same as your best',
+            supporting: Text('Same as your best'),
             trend: ExpressiveTrend.flat,
           ),
           const ExpressiveStat(
-            label: 'Avg. session',
+            label: Text('Avg. session'),
             value: 18.5,
-            icon: ExpressiveSymbols.timer,
+            icon: Icon(ExpressiveSymbols.timer),
             fractionDigits: 1,
             size: ExpressiveStatSize.small,
-            supporting: '−2.5 min',
+            supporting: Text('−2.5 min'),
             trend: ExpressiveTrend.down,
           ),
         ],
@@ -345,38 +344,38 @@ class _Thread extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           ExpressiveMessageBubble(
-            text: 'Are we still on for the tide pools?',
+            text: Text('Are we still on for the tide pools?'),
             side: ExpressiveMessageSide.incoming,
             position: ExpressiveMessagePosition.first,
-            author: 'Noor',
+            author: Text('Noor'),
           ),
           ExpressiveMessageBubble(
-            text: 'Low tide is at 7:10',
+            text: Text('Low tide is at 7:10'),
             side: ExpressiveMessageSide.incoming,
             position: ExpressiveMessagePosition.middle,
           ),
           ExpressiveMessageBubble(
-            text: 'I’ll bring the flask',
+            text: Text('I’ll bring the flask'),
             side: ExpressiveMessageSide.incoming,
             position: ExpressiveMessagePosition.last,
-            timestamp: '6:02',
+            timestamp: Text('6:02'),
           ),
           ExpressiveMessageBubble(
-            text: 'Yes! Meet at the steps',
+            text: Text('Yes! Meet at the steps'),
             side: ExpressiveMessageSide.outgoing,
             position: ExpressiveMessagePosition.first,
           ),
           ExpressiveMessageBubble(
-            text: 'Boots, not sandals this time',
+            text: Text('Boots, not sandals this time'),
             side: ExpressiveMessageSide.outgoing,
             position: ExpressiveMessagePosition.last,
-            timestamp: '6:04',
+            timestamp: Text('6:04'),
             status: ExpressiveMessageStatus.read,
           ),
           ExpressiveMessageBubble(
-            text: 'Running five minutes late',
+            text: Text('Running five minutes late'),
             side: ExpressiveMessageSide.outgoing,
-            timestamp: '6:58',
+            timestamp: Text('6:58'),
             status: ExpressiveMessageStatus.failed,
           ),
         ],
@@ -401,10 +400,10 @@ Widget kitSpecimenCounterTotal() => Builder(
 
 /// Minutes read this week, rising.
 Widget kitSpecimenStatWeek() => const ExpressiveStat(
-  label: 'Minutes read',
+  label: Text('Minutes read'),
   value: 318,
-  icon: ExpressiveSymbols.book,
-  supporting: '+64 on last week',
+  icon: Icon(ExpressiveSymbols.book),
+  supporting: Text('+64 on last week'),
   trend: ExpressiveTrend.up,
 );
 
@@ -480,10 +479,10 @@ List<ExpressiveTimelineEntry> _orderEntries(int at) =>
     <ExpressiveTimelineEntry>[
       for (var i = 0; i < _orderSteps.length; i++)
         ExpressiveTimelineEntry(
-          title: _orderSteps[i].$1,
-          time: _orderSteps[i].$2,
-          description: _orderSteps[i].$3,
-          icon: i <= at ? _orderSteps[i].$4 : null,
+          title: Text(_orderSteps[i].$1),
+          time: Text(_orderSteps[i].$2),
+          description: Text(_orderSteps[i].$3),
+          icon: i <= at ? Icon(_orderSteps[i].$4) : null,
         ),
     ];
 
@@ -504,9 +503,12 @@ class _Details extends StatelessWidget {
 /// An order's details.
 Widget kitSpecimenDescriptionList() => const ExpressiveDescriptionList(
   items: <ExpressiveDescriptionItem>[
-    ExpressiveDescriptionItem('Order', '#4821'),
-    ExpressiveDescriptionItem('Placed', '14 March, 09:12'),
-    ExpressiveDescriptionItem('Ship to', 'Ada Park, 12 Mill Lane, Leeds'),
-    ExpressiveDescriptionItem('Total', r'$1,299.00'),
+    ExpressiveDescriptionItem(Text('Order'), Text('#4821')),
+    ExpressiveDescriptionItem(Text('Placed'), Text('14 March, 09:12')),
+    ExpressiveDescriptionItem(
+      Text('Ship to'),
+      Text('Ada Park, 12 Mill Lane, Leeds'),
+    ),
+    ExpressiveDescriptionItem(Text('Total'), Text(r'$1,299.00')),
   ],
 );

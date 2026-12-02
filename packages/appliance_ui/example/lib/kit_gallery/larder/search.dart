@@ -3,7 +3,6 @@
 /// nothing with words to try instead.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 import 'data.dart';
@@ -70,13 +69,13 @@ class _LarderSearchPageState extends State<LarderSearchPage> {
     Widget tries(String header) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ApplianceSectionHeader(header),
+        ApplianceSectionHeader(Text(header)),
         Wrap(
           spacing: ApplianceSpacing.small,
           runSpacing: ApplianceSpacing.small,
           children: [
             for (final word in _tries)
-              ApplianceChip(word, onSelected: (_) => _try(word)),
+              ApplianceChip(Text(word), onSelected: (_) => _try(word)),
           ],
         ),
       ],
@@ -95,30 +94,31 @@ class _LarderSearchPageState extends State<LarderSearchPage> {
           tries('Try'),
           larderGroupGap,
           ApplianceListGroup(
-            header: 'Shelves',
+            header: const Text('Shelves'),
             children: [
               for (final c in LarderCategory.values)
                 ApplianceListTile(
                   leading: Icon(c.icon),
-                  title: c.label,
+                  title: Text(c.label),
                   onTap: () => _try(c.label.split(' ').first.toLowerCase()),
                 ),
             ],
           ),
         ] else if (hits.isEmpty) ...[
           ApplianceEmptyState(
-            title: 'Nothing called “$query”',
-            message:
-                'Check the spelling, or try a shorter word: a kettle, a '
-                'jar, a bowl.',
+            title: Text('Nothing called “$query”'),
+            message: const Text(
+              'Check the spelling, or try a shorter word: a kettle, a '
+              'jar, a bowl.',
+            ),
             reading: '0',
             action: ApplianceButton(
-              'Browse the shop',
               icon: const Icon(LucideIcons.layoutGrid),
               onPressed: () {
                 Navigator.of(context).maybePop();
                 frame.go(LarderPlace.shop);
               },
+              child: const Text('Browse the shop'),
             ),
           ),
           larderGroupGap,

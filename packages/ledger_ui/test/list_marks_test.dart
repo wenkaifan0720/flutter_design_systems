@@ -13,7 +13,8 @@ import 'package:ledger_ui/ledger_ui.dart';
 
 Widget _host(Widget child, Brightness brightness) => MaterialApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, page) => LedgerHost(brightness: brightness, child: page!),
+  builder: (context, page) =>
+      LedgerHost(currency: 'USD', brightness: brightness, child: page!),
   home: Builder(
     builder: (context) => SingleChildScrollView(
       padding: EdgeInsets.symmetric(
@@ -112,17 +113,26 @@ final List<_List> _lists = [
   ),
   (
     'a menu',
-    const LedgerMenu(
-      head: 'Spent by month',
+    const LedgerMenu<String>(
+      head: Text('Spent by month'),
+      value: 'October 2026',
+      onChanged: _pick,
       items: [
-        LedgerMenuItem('September 2026', amount: 2310.40, onTap: _none),
         LedgerMenuItem(
-          'October 2026',
-          amount: 2486.12,
-          selected: true,
-          onTap: _none,
+          value: 'September 2026',
+          label: 'September 2026',
+          amount: 2310.40,
         ),
-        LedgerMenuItem('November 2026', amount: 412.08, onTap: _none),
+        LedgerMenuItem(
+          value: 'October 2026',
+          label: 'October 2026',
+          amount: 2486.12,
+        ),
+        LedgerMenuItem(
+          value: 'November 2026',
+          label: 'November 2026',
+          amount: 412.08,
+        ),
       ],
     ),
     (t) async {},
@@ -131,7 +141,7 @@ final List<_List> _lists = [
   ),
 ];
 
-void _none() {}
+void _pick(String _) {}
 
 void main() {
   for (final (name, list, open, chosen, other) in _lists) {

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -38,6 +40,14 @@ class RawSpacing with Diagnosticable {
   /// This with the given fields changed.
   RawSpacing copyWith({double? grid}) => RawSpacing(grid: grid ?? this.grid);
 
+  /// Between [a] and [b], for a theme that lerps. A grid a curve would take
+  /// to 0 or under (past either end) stays at the finer of the two.
+  static RawSpacing lerp(RawSpacing a, RawSpacing b, double t) {
+    if (identical(a, b)) return a;
+    final grid = a.grid + (b.grid - a.grid) * t;
+    return RawSpacing(grid: grid > 0 ? grid : math.min(a.grid, b.grid));
+  }
+
   @override
   bool operator ==(Object other) => other is RawSpacing && other.grid == grid;
 
@@ -53,6 +63,10 @@ class RawSpacing with Diagnosticable {
 
 /// Declares the [spacing] a look's parts stand on for the subtree, as a
 /// theme does; [RawSpacing.of] reads it.
+///
+/// ```dart
+/// RawSpacingScope(spacing: const RawSpacing(grid: 2), child: const Text('App'))
+/// ```
 class RawSpacingScope extends InheritedTheme {
   /// Declares [spacing] for [child].
   const RawSpacingScope({

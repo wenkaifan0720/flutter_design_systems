@@ -1,6 +1,5 @@
 // The example pages are what a unit copies, so they stand under the same law as the parts: every preset, both modes,
 // a small phone, a phone and a desktop, no exception, no overflow, and no column crushed to a word's width.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
@@ -16,15 +15,20 @@ import 'pages/readings_page.dart';
 import 'pages/shelf_page.dart';
 import 'pages/table_page.dart';
 import 'support.dart';
+import 'palettes.dart';
 
 const _nav = [
-  RetroDesktopNavItem(label: 'Today', short: 'Today', icon: LucideIcons.house),
+  RetroDesktopNavItem(
+    label: 'Today',
+    short: 'Today',
+    icon: Icon(LucideIcons.house),
+  ),
   RetroDesktopNavItem(
     label: 'Places',
     short: 'Places',
-    icon: LucideIcons.compass,
+    icon: Icon(LucideIcons.compass),
   ),
-  RetroDesktopNavItem(label: 'You', short: 'You', icon: LucideIcons.user),
+  RetroDesktopNavItem(label: 'You', short: 'You', icon: Icon(LucideIcons.user)),
 ];
 const _brand = 'Your name';
 
@@ -106,7 +110,7 @@ void main() {
   // Every day each page runs on a small phone, in two presets (light on a phone, dark on a desk: the presets turn round
   // the pages, so each is seen both ways) and at 2x text once (the pages turn round the widths and directions, so each
   // width is seen both ways); the rest of the matrix in the sweep.
-  final presets = RetroDesktopThemeData.presets.toList();
+  final presets = paletteIds.toList();
   for (final (i, page) in _pages.entries.indexed) {
     testWidgets(
       '${page.key} on a small phone',

@@ -6,12 +6,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'fonts.dart';
-import 'internal/corners.dart';
-import 'internal/entry_parts.dart' show ClayFieldDecorator;
-import 'internal/menu.dart';
+import 'shared/corners.dart';
+import 'shared/entry_parts.dart' show ClayFieldDecorator;
+import 'shared/menu.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/slot.dart';
 
 /// One choice of a [ClaySelect].
 @immutable
@@ -28,7 +28,7 @@ class ClaySelectItem<T> {
   final T value;
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// A glyph before its words in the list.
   final Widget? leading;
@@ -47,7 +47,7 @@ class ClaySelectItem<T> {
 /// Down move, Enter chooses, Escape closes and gives focus back.
 ///
 /// ```dart
-/// ClaySelect<String>(labelText: 'Repeat', value: 'daily', items: const [ClaySelectItem(value: 'daily', label: 'Every day'), ClaySelectItem(value: 'weekdays', label: 'Weekdays')], onChanged: (value) {})
+/// ClaySelect<String>(labelText: 'Repeat', value: 'daily', items: const [ClaySelectItem(value: 'daily', label: Text('Every day')), ClaySelectItem(value: 'weekdays', label: Text('Weekdays'))], onChanged: (value) {})
 /// ```
 class ClaySelect<T> extends StatelessWidget {
   /// A select over [items], [value] chosen.
@@ -57,9 +57,13 @@ class ClaySelect<T> extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.labelText,
+    this.label,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.focusNode,
     this.style,
   });
@@ -76,19 +80,37 @@ class ClaySelect<T> extends StatelessWidget {
   /// The label above the key.
   final String? labelText;
 
+  /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
+  final Widget? label;
+
   /// What the key says while nothing is chosen.
   final String? hintText;
+
+  /// The hint in the empty field, as a widget. Used over [hintText].
+  final Widget? hint;
 
   /// Help under the key.
   final String? helperText;
 
+  /// Help under the field, as a widget. Used over [helperText].
+  final Widget? helper;
+
   /// What is wrong, under the key in the danger ink.
   final String? errorText;
+
+  /// What is wrong, as a widget, in the danger ink; it replaces the help. Used over [errorText].
+  final Widget? error;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
   /// This select's own style, over [ClayThemeData.selectStyle].
+  ///
+  /// Its open list takes [ClayThemeData.menuStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -106,39 +128,47 @@ class ClaySelect<T> extends StatelessWidget {
       focusNode: focusNode,
       expanded: enabled ? open : null,
       // The field names it (its label, once); the key says the choice.
-      semanticValue: chosen?.label,
+      semanticValue: clayWordsOf(chosen?.label),
       builder: (context, states, _) {
         final layered = RawStyleOf(
           [style, theme.selectStyle],
-          {...states, if (errorText != null) WidgetState.error},
+          {
+            ...states,
+            if ((errorText != null || error != null)) WidgetState.error,
+          },
         );
         final radius = clayCornerRadius(theme, layered, RawCorner.medium);
         final fill = layered.fill ?? c.clay;
         var face = enabled
             ? ClayFace.raised(c, color: fill, radius: radius)
             : ClayFace.flat(c, color: fill, radius: radius);
-        face = face.copyWith(
+        face = clayStyledFace(face, theme, layered, RawCorner.medium).copyWith(
           press: states.contains(WidgetState.pressed) || open ? 1 : 0,
           lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
-          focus: states.contains(WidgetState.focused) || errorText != null
+          focus:
+              states.contains(WidgetState.focused) ||
+                  (errorText != null || error != null)
               ? 1
               : 0,
-          focusColor: errorText != null ? c.danger : null,
+          focusColor: (errorText != null || error != null) ? c.danger : null,
         );
         final ink = !enabled
             ? c.inkDisabled
             : chosen == null
             ? c.inkSecondary
             : (layered.foreground ?? c.ink);
-        return SizedBox(
-          height: height,
+        final glyph = layered.iconSize ?? 20;
+        return ConstrainedBox(
+          constraints: layered.boxOf(BoxConstraints.tightFor(height: height)),
           child: AnimatedClaySurface(
             face: face,
             child: Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: ClaySpacing.regular,
-                end: ClaySpacing.medium,
-              ),
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsetsDirectional.only(
+                    start: ClaySpacing.regular,
+                    end: ClaySpacing.medium,
+                  ),
               child: Row(
                 children: [
                   // Where its options carry glyphs, the value keeps the
@@ -147,7 +177,7 @@ class ClaySelect<T> extends StatelessWidget {
                   // the place, never a bare indent.
                   if (glyphs) ...[
                     SizedBox.square(
-                      dimension: 20,
+                      dimension: glyph,
                       child: chosen == null
                           ? Center(
                               child: SizedBox.square(
@@ -160,23 +190,29 @@ class ClaySelect<T> extends StatelessWidget {
                           : chosen.leading == null
                           ? null
                           : IconTheme.merge(
-                              data: IconThemeData(size: 20, color: ink),
+                              data: IconThemeData(size: glyph, color: ink),
                               child: chosen.leading!,
                             ),
                     ),
                     const SizedBox(width: ClaySpacing.medium),
                   ],
                   Expanded(
-                    child: RawCapCenter(
-                      capHeightFactor: clayCapHeightFactor,
-                      child: Text(
-                        chosen?.label ?? hintText ?? '',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.body
-                            .merge(layered.textStyle)
-                            .copyWith(color: ink),
+                    child: claySlot(
+                      chosen?.label ?? hint ?? Text(hintText ?? ''),
+                      theme.textTheme.body
+                          .merge(layered.textStyle)
+                          .copyWith(color: ink),
+                      (w, s) => RawCapCenter(
+                        capHeightFactor: ClayTheme.of(context).capHeightFactor,
+                        child: Text(
+                          w,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: s,
+                        ),
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   const SizedBox(width: ClaySpacing.small),
@@ -205,13 +241,13 @@ class ClaySelect<T> extends StatelessWidget {
         ? anchorKey(null, false)
         : RawPopover(
             arrowKeyNavigation: true,
-            semanticLabel: labelText,
+            semanticLabel: labelText ?? clayWordsOf(label),
             placement: const RawPopoverPlacement(
               gap: ClaySpacing.small,
               margin: ClaySpacing.small,
             ),
-            dampingRatio: ClayMotion.panelDamping,
-            stiffness: ClayMotion.panelStiffness,
+            dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
+            stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
             anchorBuilder: (context, anchor) =>
                 anchorKey(anchor.toggle, anchor.isOpen),
             overlayBuilder: (context, info) => ClayMenuReveal(
@@ -239,8 +275,11 @@ class ClaySelect<T> extends StatelessWidget {
           );
     return ClayFieldDecorator(
       labelText: labelText,
+      label: label,
       helperText: helperText,
+      helper: helper,
       errorText: errorText,
+      error: error,
       enabled: enabled,
       focusNode: focusNode,
       child: box,
@@ -254,6 +293,7 @@ class ClaySelect<T> extends StatelessWidget {
       ..add(DiagnosticsProperty<T>('value', value))
       ..add(IntProperty('items', items.length))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
       );

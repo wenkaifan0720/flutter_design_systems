@@ -3,10 +3,11 @@
 // in HCT, and success stands at least 30 degrees of hue from the accent, on
 // its plate and in its words, so a green palette's accent never reads as
 // done. In jade 0.7.0's accent and success were one green.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
+
+import 'palette_fixtures.dart';
 
 double _hueApart(Color a, Color b) {
   final d = (RawHct.fromColor(a).hue - RawHct.fromColor(b).hue).abs() % 360;
@@ -25,7 +26,7 @@ Future<Map<GlossTagTone, GlossFace>> _faces(
         child: Column(
           children: [
             for (final tone in GlossTagTone.values)
-              GlossTag(tone.name, tone: tone),
+              GlossTag(Text(tone.name), tone: tone),
           ],
         ),
       ),
@@ -47,16 +48,13 @@ Future<Map<GlossTagTone, GlossFace>> _faces(
 }
 
 void main() {
-  for (final palette in GlossThemeData.palettes) {
+  for (final palette in testPalettes) {
     for (final brightness in Brightness.values) {
       final when = brightness == Brightness.light ? 'by day' : 'by night';
       testWidgets("${palette.label} $when: a tag's four tones stand apart", (
         tester,
       ) async {
-        final faces = await _faces(
-          tester,
-          GlossThemeData.preset(palette.id, brightness),
-        );
+        final faces = await _faces(tester, testTheme(palette.id, brightness));
         final tones = GlossTagTone.values;
         final close = <String>[];
         for (var i = 0; i < tones.length; i++) {
@@ -77,10 +75,7 @@ void main() {
 
       testWidgets('${palette.label} $when: success is a hue of its own, '
           'apart from the accent', (tester) async {
-        final faces = await _faces(
-          tester,
-          GlossThemeData.preset(palette.id, brightness),
-        );
+        final faces = await _faces(tester, testTheme(palette.id, brightness));
         final accent = faces[GlossTagTone.accent]!;
         final success = faces[GlossTagTone.success]!;
         expect(

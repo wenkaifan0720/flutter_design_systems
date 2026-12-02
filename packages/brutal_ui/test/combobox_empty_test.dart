@@ -2,11 +2,10 @@
 // as its list stands: not a scrap the size of its words.
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets("a combobox's 'Nothing matches' stands the field's width", (
+  testWidgets("a combobox's 'No results' stands the field's width", (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1440, 900);
@@ -37,7 +36,7 @@ void main() {
     await tester.enterText(find.byType(EditableText), 'Zzz');
     await tester.pumpAndSettle();
     final field = tester.getRect(find.byType(EditableText));
-    final words = find.text('Nothing matches');
+    final words = find.text('No results');
     expect(words, findsOneWidget);
     final panel = tester.getRect(
       find.ancestor(of: words, matching: find.byType(BrutalSurface)).first,

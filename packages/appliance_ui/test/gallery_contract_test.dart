@@ -30,7 +30,8 @@ void main() {
     );
     final source = <String, String>{};
     for (final f in _dart('lib')) {
-      if (f.path.contains('/internal/')) continue;
+      // A shared helper is parts-level: the parts it serves build it.
+      if (f.path.contains('/shared/')) continue;
       final text = f.readAsStringSync();
       for (final m in declaration.allMatches(text)) {
         source[m.group(1)!] = text;

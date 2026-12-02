@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
@@ -14,7 +13,7 @@ void main() {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             MinimalTabBar(
-              tabs: const ['Overview', 'Activity'],
+              tabs: const [Text('Overview'), Text('Activity')],
               selectedIndex: 0,
               onChanged: (_) {},
             ),

@@ -28,16 +28,15 @@
 /// its error tones.
 ///
 /// ```dart
-/// final data = ExpressiveThemeData.preset('baseline', Brightness.light)
-///     .copyWith(
-///       chipTheme: ExpressiveComponentThemeData(
-///         backgroundColor: WidgetStateProperty.resolveWith(
-///           (states) => states.contains(WidgetState.selected)
-///               ? const Color(0xFFFFD8E4)
-///               : null,
-///         ),
-///       ),
-///     );
+/// final data = ExpressiveThemeData.baseline().copyWith(
+///   chipTheme: ExpressiveComponentThemeData(
+///     backgroundColor: WidgetStateProperty.resolveWith(
+///       (states) => states.contains(WidgetState.selected)
+///           ? const Color(0xFFFFD8E4)
+///           : null,
+///     ),
+///   ),
+/// );
 /// ```
 library;
 
@@ -70,6 +69,18 @@ class ExpressiveComponentThemeData with Diagnosticable {
     this.minimumSize,
     this.textStyle,
     this.iconSize,
+    this.iconColor,
+    this.borderRadius,
+    this.maximumSize,
+    this.fixedSize,
+    this.alignment,
+    this.mouseCursor,
+    this.elevation,
+    this.shadows,
+    this.tapTargetSize,
+    this.motion,
+    this.backgroundBuilder,
+    this.foregroundBuilder,
   });
 
   /// [layers] in priority order, as one style: each slot is the first
@@ -119,6 +130,15 @@ class ExpressiveComponentThemeData with Diagnosticable {
       });
     }
 
+    // A slot that holds for every state: the first layer's that gives one.
+    T? first<T>(T? Function(ExpressiveComponentThemeData) slot) {
+      for (final layer in source) {
+        final value = slot(layer);
+        if (value != null) return value;
+      }
+      return null;
+    }
+
     return ExpressiveComponentThemeData(
       backgroundColor: combine((s) => s.backgroundColor),
       foregroundColor: combine((s) => s.foregroundColor),
@@ -131,6 +151,18 @@ class ExpressiveComponentThemeData with Diagnosticable {
       minimumSize: combine((s) => s.minimumSize),
       textStyle: combine((s) => s.textStyle),
       iconSize: combine((s) => s.iconSize),
+      iconColor: combine((s) => s.iconColor),
+      borderRadius: combine((s) => s.borderRadius),
+      maximumSize: combine((s) => s.maximumSize),
+      fixedSize: combine((s) => s.fixedSize),
+      alignment: first((s) => s.alignment),
+      mouseCursor: combine((s) => s.mouseCursor),
+      elevation: combine((s) => s.elevation),
+      shadows: combine((s) => s.shadows),
+      tapTargetSize: first((s) => s.tapTargetSize),
+      motion: first((s) => s.motion),
+      backgroundBuilder: first((s) => s.backgroundBuilder),
+      foregroundBuilder: first((s) => s.foregroundBuilder),
     );
   }
 
@@ -155,8 +187,8 @@ class ExpressiveComponentThemeData with Diagnosticable {
   final WidgetStateProperty<OutlinedBorder?>? shape;
 
   /// The part's own corners: a step of the theme's scale at each corner
-  /// (ui_core's `RawCorners`), start and end as the text reads, held to
-  /// `ExpressiveThemeData.shapeLimits`. A corner left null keeps the part's
+  /// (ui_core's `RawCorners`), start and end as the text reads, drawn as
+  /// given. A corner left null keeps the part's
   /// own, and its press and selection morphs with it.
   final WidgetStateProperty<RawCorners?>? corners;
 
@@ -172,6 +204,61 @@ class ExpressiveComponentThemeData with Diagnosticable {
   /// The foregroundColor icon size.
   final WidgetStateProperty<double?>? iconSize;
 
+  /// The glyphs' colour, where it differs from [foregroundColor], as
+  /// `ButtonStyle.iconColor`; null: [foregroundColor]'s.
+  final WidgetStateProperty<Color?>? iconColor;
+
+  /// Each corner's radius, drawn in the theme's corner style
+  /// (`shapeScheme.corners.style`), every corner free and drawn as given.
+  /// Wins over [corners]; [shape] wins over it.
+  final WidgetStateProperty<BorderRadiusGeometry?>? borderRadius;
+
+  /// The most size of the face, as `ButtonStyle.maximumSize`;
+  /// [Size.infinite] or null: no most.
+  final WidgetStateProperty<Size?>? maximumSize;
+
+  /// The face's size, held between [minimumSize] and [maximumSize], as
+  /// `ButtonStyle.fixedSize`: an infinite side is the least on that side.
+  final WidgetStateProperty<Size?>? fixedSize;
+
+  /// Where the content stands in the face when the face is larger than it
+  /// (a [minimumSize] or [fixedSize] past the content), for every state.
+  final AlignmentGeometry? alignment;
+
+  /// The cursor over the part; a `WidgetStateMouseCursor` resolves per
+  /// state as well.
+  final WidgetStateProperty<MouseCursor?>? mouseCursor;
+
+  /// The shadow's elevation, in dp, as `ButtonStyle.elevation`: drawn as
+  /// the theme draws elevation (its `shapeScheme.depth` scales it), and
+  /// springing between states as the part's own does. [shadows] win over it.
+  final WidgetStateProperty<double?>? elevation;
+
+  /// Raw shadows round the face, drawn as given in place of the elevation's.
+  final WidgetStateProperty<List<BoxShadow>?>? shadows;
+
+  /// The least area a tap reaches round the face, for every state:
+  /// [Size.zero] hugs the face (Material's shrink-wrap), null takes the
+  /// floor of the nearest `RawTapTargetScope` (40 × 40 under the theme).
+  final Size? tapTargetSize;
+
+  /// How the part moves between its states (its shape, colours and
+  /// elevation), for every state: a spring (`RawMotion.spring`), a duration
+  /// on a curve (`RawMotion.timed`, or `RawMotion.fromAnimationStyle` of a
+  /// Flutter `AnimationStyle`), or `RawMotion.none`; null takes the
+  /// theme's springs. A `RawMotionScope` or the reader's Reduce Motion
+  /// still holds.
+  final RawMotion? motion;
+
+  /// Drawn under the part's content, inside its outline, as
+  /// `ButtonStyle.backgroundBuilder`: `child` is null, the face's fill
+  /// being drawn by the part.
+  final RawStyleWidgetBuilder? backgroundBuilder;
+
+  /// Drawn over or round the part's content, as
+  /// `ButtonStyle.foregroundBuilder`: `child` is the content.
+  final RawStyleWidgetBuilder? foregroundBuilder;
+
   /// Whether every slot is unset.
   bool get isEmpty =>
       backgroundColor == null &&
@@ -184,7 +271,19 @@ class ExpressiveComponentThemeData with Diagnosticable {
       padding == null &&
       minimumSize == null &&
       textStyle == null &&
-      iconSize == null;
+      iconSize == null &&
+      iconColor == null &&
+      borderRadius == null &&
+      maximumSize == null &&
+      fixedSize == null &&
+      alignment == null &&
+      mouseCursor == null &&
+      elevation == null &&
+      shadows == null &&
+      tapTargetSize == null &&
+      motion == null &&
+      backgroundBuilder == null &&
+      foregroundBuilder == null;
 
   /// A colour slot for the states, falling through when it resolves to null.
   static Color resolve(
@@ -206,6 +305,18 @@ class ExpressiveComponentThemeData with Diagnosticable {
     WidgetStateProperty<Size?>? minimumSize,
     WidgetStateProperty<TextStyle?>? textStyle,
     WidgetStateProperty<double?>? iconSize,
+    WidgetStateProperty<Color?>? iconColor,
+    WidgetStateProperty<BorderRadiusGeometry?>? borderRadius,
+    WidgetStateProperty<Size?>? maximumSize,
+    WidgetStateProperty<Size?>? fixedSize,
+    AlignmentGeometry? alignment,
+    WidgetStateProperty<MouseCursor?>? mouseCursor,
+    WidgetStateProperty<double?>? elevation,
+    WidgetStateProperty<List<BoxShadow>?>? shadows,
+    Size? tapTargetSize,
+    RawMotion? motion,
+    RawStyleWidgetBuilder? backgroundBuilder,
+    RawStyleWidgetBuilder? foregroundBuilder,
   }) => ExpressiveComponentThemeData(
     backgroundColor: backgroundColor ?? this.backgroundColor,
     foregroundColor: foregroundColor ?? this.foregroundColor,
@@ -218,6 +329,18 @@ class ExpressiveComponentThemeData with Diagnosticable {
     minimumSize: minimumSize ?? this.minimumSize,
     textStyle: textStyle ?? this.textStyle,
     iconSize: iconSize ?? this.iconSize,
+    iconColor: iconColor ?? this.iconColor,
+    borderRadius: borderRadius ?? this.borderRadius,
+    maximumSize: maximumSize ?? this.maximumSize,
+    fixedSize: fixedSize ?? this.fixedSize,
+    alignment: alignment ?? this.alignment,
+    mouseCursor: mouseCursor ?? this.mouseCursor,
+    elevation: elevation ?? this.elevation,
+    shadows: shadows ?? this.shadows,
+    tapTargetSize: tapTargetSize ?? this.tapTargetSize,
+    motion: motion ?? this.motion,
+    backgroundBuilder: backgroundBuilder ?? this.backgroundBuilder,
+    foregroundBuilder: foregroundBuilder ?? this.foregroundBuilder,
   );
 
   /// This style, with [other]'s slots where this has none, as
@@ -242,6 +365,18 @@ class ExpressiveComponentThemeData with Diagnosticable {
       minimumSize: minimumSize ?? other.minimumSize,
       textStyle: textStyle ?? other.textStyle,
       iconSize: iconSize ?? other.iconSize,
+      iconColor: iconColor ?? other.iconColor,
+      borderRadius: borderRadius ?? other.borderRadius,
+      maximumSize: maximumSize ?? other.maximumSize,
+      fixedSize: fixedSize ?? other.fixedSize,
+      alignment: alignment ?? other.alignment,
+      mouseCursor: mouseCursor ?? other.mouseCursor,
+      elevation: elevation ?? other.elevation,
+      shadows: shadows ?? other.shadows,
+      tapTargetSize: tapTargetSize ?? other.tapTargetSize,
+      motion: motion ?? other.motion,
+      backgroundBuilder: backgroundBuilder ?? other.backgroundBuilder,
+      foregroundBuilder: foregroundBuilder ?? other.foregroundBuilder,
     );
   }
 
@@ -321,6 +456,48 @@ class ExpressiveComponentThemeData with Diagnosticable {
         t,
         lerpDouble,
       ),
+      iconColor: WidgetStateProperty.lerp<Color?>(
+        a.iconColor,
+        b.iconColor,
+        t,
+        Color.lerp,
+      ),
+      borderRadius: WidgetStateProperty.lerp<BorderRadiusGeometry?>(
+        a.borderRadius,
+        b.borderRadius,
+        t,
+        BorderRadiusGeometry.lerp,
+      ),
+      maximumSize: WidgetStateProperty.lerp<Size?>(
+        a.maximumSize,
+        b.maximumSize,
+        t,
+        Size.lerp,
+      ),
+      fixedSize: WidgetStateProperty.lerp<Size?>(
+        a.fixedSize,
+        b.fixedSize,
+        t,
+        Size.lerp,
+      ),
+      alignment: AlignmentGeometry.lerp(a.alignment, b.alignment, t),
+      mouseCursor: t < .5 ? a.mouseCursor : b.mouseCursor,
+      elevation: WidgetStateProperty.lerp<double?>(
+        a.elevation,
+        b.elevation,
+        t,
+        lerpDouble,
+      ),
+      shadows: WidgetStateProperty.lerp<List<BoxShadow>?>(
+        a.shadows,
+        b.shadows,
+        t,
+        BoxShadow.lerpList,
+      ),
+      tapTargetSize: Size.lerp(a.tapTargetSize, b.tapTargetSize, t),
+      motion: t < .5 ? a.motion : b.motion,
+      backgroundBuilder: t < .5 ? a.backgroundBuilder : b.backgroundBuilder,
+      foregroundBuilder: t < .5 ? a.foregroundBuilder : b.foregroundBuilder,
     );
   }
 
@@ -338,7 +515,19 @@ class ExpressiveComponentThemeData with Diagnosticable {
           other.padding == padding &&
           other.minimumSize == minimumSize &&
           other.textStyle == textStyle &&
-          other.iconSize == iconSize;
+          other.iconSize == iconSize &&
+          other.iconColor == iconColor &&
+          other.borderRadius == borderRadius &&
+          other.maximumSize == maximumSize &&
+          other.fixedSize == fixedSize &&
+          other.alignment == alignment &&
+          other.mouseCursor == mouseCursor &&
+          other.elevation == elevation &&
+          other.shadows == shadows &&
+          other.tapTargetSize == tapTargetSize &&
+          other.motion == motion &&
+          other.backgroundBuilder == backgroundBuilder &&
+          other.foregroundBuilder == foregroundBuilder;
 
   @override
   int get hashCode => Object.hashAll([
@@ -353,6 +542,18 @@ class ExpressiveComponentThemeData with Diagnosticable {
     minimumSize,
     textStyle,
     iconSize,
+    iconColor,
+    borderRadius,
+    maximumSize,
+    fixedSize,
+    alignment,
+    mouseCursor,
+    elevation,
+    shadows,
+    tapTargetSize,
+    motion,
+    backgroundBuilder,
+    foregroundBuilder,
   ]);
 
   @override
@@ -433,6 +634,84 @@ class ExpressiveComponentThemeData with Diagnosticable {
         'iconSize',
         iconSize,
         defaultValue: null,
+      ),
+    );
+    properties.add(
+      DiagnosticsProperty<WidgetStateProperty<Color?>>(
+        'iconColor',
+        iconColor,
+        defaultValue: null,
+      ),
+    );
+    properties.add(
+      DiagnosticsProperty<WidgetStateProperty<BorderRadiusGeometry?>>(
+        'borderRadius',
+        borderRadius,
+        defaultValue: null,
+      ),
+    );
+    properties.add(
+      DiagnosticsProperty<WidgetStateProperty<Size?>>(
+        'maximumSize',
+        maximumSize,
+        defaultValue: null,
+      ),
+    );
+    properties.add(
+      DiagnosticsProperty<WidgetStateProperty<Size?>>(
+        'fixedSize',
+        fixedSize,
+        defaultValue: null,
+      ),
+    );
+    properties.add(
+      DiagnosticsProperty<AlignmentGeometry>(
+        'alignment',
+        alignment,
+        defaultValue: null,
+      ),
+    );
+    properties.add(
+      DiagnosticsProperty<WidgetStateProperty<MouseCursor?>>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
+    properties.add(
+      DiagnosticsProperty<WidgetStateProperty<double?>>(
+        'elevation',
+        elevation,
+        defaultValue: null,
+      ),
+    );
+    properties.add(
+      DiagnosticsProperty<WidgetStateProperty<List<BoxShadow>?>>(
+        'shadows',
+        shadows,
+        defaultValue: null,
+      ),
+    );
+    properties.add(
+      DiagnosticsProperty<Size>(
+        'tapTargetSize',
+        tapTargetSize,
+        defaultValue: null,
+      ),
+    );
+    properties.add(
+      DiagnosticsProperty<RawMotion>('motion', motion, defaultValue: null),
+    );
+    properties.add(
+      ObjectFlagProperty<RawStyleWidgetBuilder>.has(
+        'backgroundBuilder',
+        backgroundBuilder,
+      ),
+    );
+    properties.add(
+      ObjectFlagProperty<RawStyleWidgetBuilder>.has(
+        'foregroundBuilder',
+        foregroundBuilder,
       ),
     );
   }

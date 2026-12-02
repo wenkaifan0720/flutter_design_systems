@@ -3,14 +3,15 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
-import '../internal/cap_label.dart';
-import '../internal/give_way_row.dart';
-import '../internal/styled.dart';
-import '../internal/tap_band.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/give_way_row.dart';
+import '../helpers/styled.dart';
+import '../helpers/tap_band.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
@@ -31,10 +32,10 @@ class MinimalButtonGroupItem {
        );
 
   /// What the cell says.
-  final String? label;
+  final Widget? label;
 
   /// Its glyph.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Null disables this action alone.
   final VoidCallback? onPressed;
@@ -62,7 +63,7 @@ class MinimalButtonGroupItem {
 /// foreground, edge or side, shape, padding, textStyle and iconSize.
 ///
 /// ```dart
-/// MinimalButtonGroup(items: [MinimalButtonGroupItem(label: 'Day', onPressed: day), MinimalButtonGroupItem(label: 'Week', onPressed: week)])
+/// MinimalButtonGroup(items: [MinimalButtonGroupItem(label: Text('Day'), onPressed: day), MinimalButtonGroupItem(label: Text('Week'), onPressed: week)])
 /// ```
 class MinimalButtonGroup extends StatelessWidget {
   /// Buttons joined in one outline.
@@ -77,6 +78,9 @@ class MinimalButtonGroup extends StatelessWidget {
   final List<MinimalButtonGroupItem> items;
 
   /// The bar's style, over `components.secondaryButton`.
+  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final MinimalStyle? style;
 
   /// Fill the available width, every action an equal share: a phone's
@@ -91,11 +95,15 @@ class MinimalButtonGroup extends StatelessWidget {
     assert(items.isNotEmpty, 'a group holds at least one action');
     final t = context.minimalTheme;
     final layers = <MinimalStyle?>[style, t.components.secondaryButton];
-    final so = MinimalStyleOf(layers, const {});
+    final so = RawStyleOf(layers, const {});
     final frame = so.outline(t, RawCorner.small);
     final held = so.heldCorners(t, RawCorner.small);
     final rim = so.rim(t.border, t.rim);
-    final height = t.density.height(MinimalChromeMetrics.control);
+    // A style's `minimumSize`, `fixedSize` and `maximumSize` hold the
+    // group's height; the press of each cell keeps the tap floor.
+    final height = so
+        .faceSize(Size(0, t.density.height(MinimalChromeMetrics.control)))
+        .height;
     final n = items.length;
     // The hairline between two cells, the frame's own rim: full height
     // inside the frame, so it meets the rim top and bottom.
@@ -116,7 +124,12 @@ class MinimalButtonGroup extends StatelessWidget {
       explicitChildNodes: true,
       child: Container(
         height: height,
-        decoration: minimalFrame(frame, fill: so.fill ?? t.card, side: rim),
+        decoration: minimalFrame(
+          frame,
+          fill: so.fill ?? t.card,
+          side: rim,
+          shadows: so.lift(t, null),
+        ),
         child: expand
             // Even shares in whole pixels (the leftover pixels one each to
             // the first cells), so every hairline lands on a pixel and
@@ -160,7 +173,7 @@ class MinimalButtonGroup extends StatelessWidget {
     );
     // At a finger the strip stands in a band as tall as the floor, each
     // cell a finger wide.
-    final banded = minimalTapStrip(context, bar);
+    final banded = minimalTapStrip(context, so.sizedAcross(bar));
     // Expanded, it fills a phone's column and stops at the control measure
     // (320) from a tablet up, as an expanded button.
     if (expand) return MinimalLayout.capControl(context, banded);
@@ -212,11 +225,11 @@ class _Cell extends StatelessWidget {
       focusInside: true,
       semanticLabel: item.semanticLabel,
       builder: (context, states) {
-        final so = MinimalStyleOf(layers, states);
+        final so = RawStyleOf(layers, states);
         final ink = so.foreground ?? t.foreground;
         final glyph = icon == null
             ? null
-            : MinimalIcon(
+            : minimalGlyph(
                 icon,
                 size: so.iconSize ?? MinimalIconSize.i16,
                 color: ink,
@@ -239,11 +252,11 @@ class _Cell extends StatelessWidget {
             children: [
               if (glyph != null && !trails) glyph,
               if (glyph != null && label != null && !trails)
-                const MinimalGap(MinimalChromeMetrics.iconGap),
+                const SizedBox.square(dimension: MinimalChromeMetrics.iconGap),
               if (label != null)
                 Flexible(
                   child: minimalCapLabel(
-                    Text(
+                    minimalWords(
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -252,7 +265,7 @@ class _Cell extends StatelessWidget {
                   ),
                 ),
               if (glyph != null && trails) ...[
-                const MinimalGap(MinimalChromeMetrics.iconGap),
+                const SizedBox.square(dimension: MinimalChromeMetrics.iconGap),
                 glyph,
               ],
             ],

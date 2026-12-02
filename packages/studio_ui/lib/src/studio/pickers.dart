@@ -16,16 +16,20 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'internal/corners.dart';
-import 'internal/control_light.dart';
-import 'internal/field_frame.dart';
+import 'component_themes.dart';
+import 'lettering.dart';
+import 'parts/corners.dart';
+import 'parts/control_light.dart';
+import 'parts/field_frame.dart';
 
 import 'button.dart';
 import 'controls.dart';
-import 'internal/focus_light.dart';
+import 'parts/focus_light.dart';
 import 'select.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'words.dart';
+import 'glyphs.dart';
 
 Color _ring(StudioColors c, Set<WidgetState> states) =>
     states.contains(WidgetState.focused)
@@ -106,7 +110,7 @@ DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 /// Built on ui_core's RawCalendarDatePicker: the arrows walk the days, Page Up and
 /// Page Down the months, Enter takes a day. A null callback disables it.
 ///
-/// Reads [style]'s `fill` (the glass), then [StudioThemeData.calendarStyle].
+/// Reads [style]'s `fill` (the glass), then [StudioComponentThemes.calendar].
 ///
 /// ```dart
 /// StudioCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), selectedDate: day, onDateChanged: (d) => setState(() => day = d))
@@ -175,7 +179,12 @@ class StudioCalendar extends StatefulWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Its style, over [StudioThemeData.calendarStyle].
+  /// Its style, over [StudioComponentThemes.calendar].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   final bool _range;
@@ -265,22 +274,23 @@ class _StudioCalendarState extends State<StudioCalendar> {
     final c = theme.colors;
     final t = theme.textTheme;
     final words = RawWidgetsLocalizations.of(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final layers = [widget.style, theme.calendarStyle];
+    final layers = [widget.style, theme.components.calendar];
     final frame = RawStyleOf(layers, const {});
     final dayHeight = _dayHeight(context);
     final night = c.brightness == Brightness.dark;
-    Widget turn(IconData icon, String label, VoidCallback? onPressed) =>
+    Widget turn(RawGlyph icon, String label, VoidCallback? onPressed) =>
         ExcludeSemantics(
           excluding: false,
           child: StudioIconButton(
-            icon: Transform.flip(flipX: rtl, child: Icon(icon)),
+            icon: StudioGlyph(icon),
             tooltip: label,
             onPressed: onPressed,
           ),
         );
     final body = Padding(
-      padding: const EdgeInsets.all(StudioSpacing.small),
+      padding:
+          frame.padding(Directionality.of(context)) ??
+          const EdgeInsets.all(StudioSpacing.small),
       child: RawCalendarDatePicker(
         controller: _controller,
         months: widget.months,
@@ -291,7 +301,7 @@ class _StudioCalendarState extends State<StudioCalendar> {
           child: Row(
             children: [
               turn(
-                LucideIcons.chevronLeft,
+                RawGlyph.chevronStart,
                 words.previousMonthTooltip,
                 header.previous,
               ),
@@ -307,11 +317,7 @@ class _StudioCalendarState extends State<StudioCalendar> {
                   ),
                 ),
               ),
-              turn(
-                LucideIcons.chevronRight,
-                words.nextMonthTooltip,
-                header.next,
-              ),
+              turn(RawGlyph.chevronEnd, words.nextMonthTooltip, header.next),
             ],
           ),
         ),
@@ -343,8 +349,7 @@ class _StudioCalendarState extends State<StudioCalendar> {
           });
           // A chosen day is lit in its slot: by day the slot glows in the
           // indicator's light under a dark figure, by night its figure glows
-          // in the dark glass. Each figure is toned to read at 4.5:1 on the
-          // slot it sits on, whatever the light.
+          // in the dark glass.
           final lit = end && day.enabled;
           final litFill = Color.lerp(
             c.display,
@@ -360,10 +365,7 @@ class _StudioCalendarState extends State<StudioCalendar> {
           if (!day.enabled) {
             figures = end ? c.onDisplayMuted : c.disabled;
           } else if (end) {
-            figures = RawPalette.readableTone(
-              night ? c.indicator : c.onIndicator,
-              on: [litFill, litFillLow],
-            );
+            figures = night ? c.indicator : c.onIndicator;
           } else if (middle) {
             figures = night
                 ? Color.lerp(c.onDisplay, c.indicator, 0.6)!
@@ -412,7 +414,9 @@ class _StudioCalendarState extends State<StudioCalendar> {
                                 : c.focusRing.withValues(alpha: 0),
                             radius: theme.radiusSmall,
                             child: AnimatedStudioSurface(
-                              stiffness: StudioMotion.lampStiffness,
+                              style: layered,
+                              states: states,
+                              motion: StudioTheme.of(context).motion.lamp,
                               face: StudioFace(
                                 fill: lit
                                     ? litFill
@@ -494,14 +498,16 @@ class _StudioCalendarState extends State<StudioCalendar> {
               child: body,
             );
     }
-    return StudioSurface(
-      face: c.displayFace.copyWith(
-        radius: theme.radiusBank,
-        fill: frame.fill,
-        corners: frame.corners,
-        borderRadius: studioRadiiOf(frame.shape),
+    // A style's sizes hold the bezel; its outline, rim, relief and shadows
+    // are the bezel's.
+    return ConstrainedBox(
+      constraints: frame.box(Size.zero),
+      child: StudioSurface(
+        face: frame.frameOn(
+          c.displayFace.copyWith(radius: theme.radiusBank, fill: frame.fill),
+        ),
+        child: body,
       ),
-      child: body,
     );
   }
 }
@@ -528,8 +534,8 @@ class _PickerWindow extends StatelessWidget {
 
   final RawOverlayAnchor? anchor;
   final String? text;
-  final String hint;
-  final IconData icon;
+  final Widget hint;
+  final Widget icon;
   final bool enabled;
   final bool error;
 
@@ -548,8 +554,12 @@ class _PickerWindow extends StatelessWidget {
       builder: (context, states, _) {
         final pressed = enabled && states.contains(WidgetState.pressed);
         final hovered = enabled && states.contains(WidgetState.hovered);
-        final now = {...states, if (open) WidgetState.focused};
-        final layered = RawStyleOf([theme.textFieldStyle], now);
+        final now = {
+          ...states,
+          if (open) WidgetState.focused,
+          if (error) WidgetState.error,
+        };
+        final layered = RawStyleOf([theme.components.textField], now);
         final face = layered.on(
           c.displayFace.copyWith(
             radius: theme.radiusKey,
@@ -581,8 +591,10 @@ class _PickerWindow extends StatelessWidget {
             edge: _ring(c, states),
             radius: face.radius,
             child: AnimatedStudioSurface(
+              style: layered,
+              states: states,
               face: face,
-              stiffness: StudioMotion.lampStiffness,
+              motion: StudioTheme.of(context).motion.lamp,
               child: Padding(
                 padding: const EdgeInsetsDirectional.only(
                   start: StudioSpacing.medium + 2,
@@ -595,8 +607,8 @@ class _PickerWindow extends StatelessWidget {
                     Expanded(
                       child: RawCapCenter(
                         capHeightFactor: theme.capHeightFactor,
-                        child: Text(
-                          text ?? hint,
+                        child: StudioWords(
+                          text == null ? hint : Text(text!),
                           style: theme.textTheme.body.copyWith(
                             color: !enabled
                                 ? c.onDisplayMuted
@@ -608,14 +620,16 @@ class _PickerWindow extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: StudioSpacing.small),
-                    Icon(
-                      icon,
-                      size: StudioIconSizes.medium,
-                      color: !enabled
-                          ? c.disabled
-                          : open
-                          ? c.litLegend
-                          : c.onDisplayMuted,
+                    IconTheme.merge(
+                      data: IconThemeData(
+                        size: StudioIconSizes.medium,
+                        color: !enabled
+                            ? c.disabled
+                            : open
+                            ? c.litLegend
+                            : c.onDisplayMuted,
+                      ),
+                      child: icon,
                     ),
                   ],
                 ),
@@ -633,11 +647,17 @@ Widget _labelled(
   String? label,
   String? helper,
   String? error,
+  Widget? labelWord,
+  Widget? helperWord,
+  Widget? errorWord,
   required bool enabled,
 }) => StudioFieldFrame(
   labelText: label,
   helperText: helper,
   errorText: error,
+  label: labelWord,
+  helper: helperWord,
+  error: errorWord,
   enabled: enabled,
   child: box,
 );
@@ -681,7 +701,7 @@ Widget _clearable(BuildContext context, Widget calendar, VoidCallback? clear) {
         child: Align(
           alignment: AlignmentDirectional.centerEnd,
           child: StudioButton.text(
-            RawWidgetsLocalizations.of(context).clearButtonTooltip,
+            Text(RawWidgetsLocalizations.of(context).clearButtonTooltip),
             onPressed: clear,
           ),
         ),
@@ -728,9 +748,13 @@ class StudioDatePicker extends StatelessWidget {
     required this.firstDate,
     required this.lastDate,
     this.labelText,
-    this.hintText = 'Choose a day',
+    this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
     this.currentDate,
     this.clearable = true,
     this.style,
@@ -756,8 +780,9 @@ class StudioDatePicker extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// What it says while empty.
-  final String hintText;
+  /// What it says while empty; when null, the localized
+  /// [StudioLocalizations.datePickerHintText] ("Choose a day").
+  final String? hintText;
 
   /// A note under it.
   final String? helperText;
@@ -765,15 +790,38 @@ class StudioDatePicker extends StatelessWidget {
   /// What is wrong, under it.
   final String? errorText;
 
+  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
+  /// widget as given.
+  final Widget? label;
+
+  /// The hint as a widget, in [hintText]'s place (the widget wins).
+  final Widget? hint;
+
+  /// The note under it as a widget, in [helperText]'s place (the widget wins).
+  final Widget? helper;
+
+  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
+  final Widget? error;
+
   /// Today; the clock's when null.
   final DateTime? currentDate;
 
   /// The calendar's style.
+  ///
+  /// `iconSize` doesn't apply: the style is the calendar's, whose days are figures; the field's glyph is the text field's.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
+    final hint =
+        this.hint ??
+        Text(hintText ?? StudioLocalizations.of(context).datePickerHintText);
     final enabled = onChanged != null;
     final text = value == null ? null : words.formatMediumDate(value!);
     return _labelled(
@@ -781,25 +829,25 @@ class StudioDatePicker extends StatelessWidget {
           ? _PickerWindow(
               anchor: null,
               text: text,
-              hint: hintText,
-              icon: LucideIcons.calendar,
+              hint: hint,
+              icon: const StudioGlyph(RawGlyph.calendar),
               enabled: false,
-              error: errorText != null,
+              error: errorText != null || error != null,
             )
           : RawPopover(
               // The calendar's surface is named for its purpose; the field
               // is heard by its label once, on the field.
               semanticLabel: words.datePickerHelpText,
               placement: _calendarPlacement(context),
-              dampingRatio: StudioMotion.dampingRatio,
-              stiffness: StudioMotion.overlayStiffness,
+              dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
+              stiffness: StudioTheme.of(context).motion.overlay.stiffness,
               anchorBuilder: (context, anchor) => _PickerWindow(
                 anchor: anchor,
                 text: text,
-                hint: hintText,
-                icon: LucideIcons.calendar,
+                hint: hint,
+                icon: const StudioGlyph(RawGlyph.calendar),
                 enabled: true,
-                error: errorText != null,
+                error: errorText != null || error != null,
               ),
               overlayBuilder: (context, info) => _panel(
                 context,
@@ -830,6 +878,9 @@ class StudioDatePicker extends StatelessWidget {
       label: labelText,
       helper: helperText,
       error: errorText,
+      labelWord: label,
+      helperWord: helper,
+      errorWord: error,
       enabled: enabled,
     );
   }
@@ -866,9 +917,13 @@ class StudioDateRangePicker extends StatelessWidget {
     required this.firstDate,
     required this.lastDate,
     this.labelText,
-    this.hintText = 'Choose the days',
+    this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
     this.currentDate,
     this.clearable = true,
     this.style,
@@ -894,8 +949,9 @@ class StudioDateRangePicker extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// What it says while empty.
-  final String hintText;
+  /// What it says while empty; when null, the localized
+  /// [StudioLocalizations.dateRangePickerHintText] ("Choose the days").
+  final String? hintText;
 
   /// A note under it.
   final String? helperText;
@@ -903,15 +959,40 @@ class StudioDateRangePicker extends StatelessWidget {
   /// What is wrong, under it.
   final String? errorText;
 
+  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
+  /// widget as given.
+  final Widget? label;
+
+  /// The hint as a widget, in [hintText]'s place (the widget wins).
+  final Widget? hint;
+
+  /// The note under it as a widget, in [helperText]'s place (the widget wins).
+  final Widget? helper;
+
+  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
+  final Widget? error;
+
   /// Today; the clock's when null.
   final DateTime? currentDate;
 
   /// The calendar's style.
+  ///
+  /// `iconSize` doesn't apply: the style is the calendar's, whose days are figures; the field's glyph is the text field's.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
+    final hint =
+        this.hint ??
+        Text(
+          hintText ?? StudioLocalizations.of(context).dateRangePickerHintText,
+        );
     final enabled = onChanged != null;
     final text = value == null
         ? null
@@ -922,25 +1003,25 @@ class StudioDateRangePicker extends StatelessWidget {
           ? _PickerWindow(
               anchor: null,
               text: text,
-              hint: hintText,
-              icon: LucideIcons.calendarRange,
+              hint: hint,
+              icon: const Icon(LucideIcons.calendarRange),
               enabled: false,
-              error: errorText != null,
+              error: errorText != null || error != null,
             )
           : RawPopover(
               // The calendar's surface is named for its purpose; the field
               // is heard by its label once, on the field.
               semanticLabel: words.datePickerHelpText,
               placement: _calendarPlacement(context),
-              dampingRatio: StudioMotion.dampingRatio,
-              stiffness: StudioMotion.overlayStiffness,
+              dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
+              stiffness: StudioTheme.of(context).motion.overlay.stiffness,
               anchorBuilder: (context, anchor) => _PickerWindow(
                 anchor: anchor,
                 text: text,
-                hint: hintText,
-                icon: LucideIcons.calendarRange,
+                hint: hint,
+                icon: const Icon(LucideIcons.calendarRange),
                 enabled: true,
-                error: errorText != null,
+                error: errorText != null || error != null,
               ),
               overlayBuilder: (context, info) => _panel(
                 context,
@@ -971,6 +1052,9 @@ class StudioDateRangePicker extends StatelessWidget {
       label: labelText,
       helper: helperText,
       error: errorText,
+      labelWord: label,
+      helperWord: helper,
+      errorWord: error,
       enabled: enabled,
     );
   }
@@ -1023,8 +1107,8 @@ Widget _drums(
     diameterRatio: 1.4,
     perspective: 0.004,
     squeeze: 1,
-    dampingRatio: StudioMotion.dampingRatio,
-    stiffness: StudioMotion.moveStiffness,
+    dampingRatio: StudioTheme.of(context).motion.move.dampingRatio,
+    stiffness: StudioTheme.of(context).motion.move.stiffness,
     semanticLabel: semanticLabel,
     layoutBuilder:
         layout ??
@@ -1036,8 +1120,8 @@ Widget _drums(
           ? c.disabled
           : here
           ? c.readoutLit
-          // By day the rows round the chosen one read on the lit glass at
-          // 4.5:1; by night they fade into the dark glass and still read.
+          // By day the rows round the chosen one read on the lit glass; by
+          // night they fade into the dark glass and still read.
           : c.litReadout
           ? c.onReadoutMuted
           : c.onReadout.withValues(alpha: 0.55);
@@ -1054,9 +1138,8 @@ Widget _drums(
       );
     },
     columnBuilder: (context, column, wheel) {
-      final focused =
-          column.states.contains(WidgetState.focused) &&
-          FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+      // ui_core's column is focused for the keyboard only (RawFocusShown).
+      final focused = column.states.contains(WidgetState.focused);
       return SizedBox(
         width: width,
         height: _drumRow * _drumRows,
@@ -1069,7 +1152,7 @@ Widget _drums(
                 child: SizedBox(
                   height: _drumRow,
                   child: AnimatedStudioSurface(
-                    stiffness: StudioMotion.lampStiffness,
+                    motion: StudioTheme.of(context).motion.lamp,
                     face: StudioFace(
                       fill: Color.lerp(c.readout, c.shadow, 0.1)!,
                       fillLow: c.readout,
@@ -1111,9 +1194,14 @@ Widget _drums(
   );
 }
 
-// The dark housing a drum or two turn in.
-Widget _housing(StudioColors c, double radius, Widget child) => StudioSurface(
-  face: c.readoutFace.copyWith(radius: radius),
+// The dark housing a drum or two turn in, at the relief and corners of [layered] (the picker's style).
+Widget _housing(
+  StudioColors c,
+  double radius,
+  Widget child, {
+  required RawStyleOf layered,
+}) => StudioSurface(
+  face: layered.reliefOn(c.readoutFace.copyWith(radius: radius)),
   child: ClipRRect(
     borderRadius: BorderRadius.circular(radius),
     child: Padding(
@@ -1143,7 +1231,17 @@ class StudioWheelPicker<T> extends StatelessWidget {
     required this.labelOf,
     this.semanticLabel,
     this.width = 120,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.wheelPicker].
+
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// What it offers, in order.
   final List<T> items;
@@ -1164,10 +1262,21 @@ class StudioWheelPicker<T> extends StatelessWidget {
   final double width;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.wheelPicker,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final c = StudioTheme.of(context).colors;
     final change = onChanged;
     return _housing(
+      layered: RawStyleOf([
+        style,
+        StudioTheme.of(context).components.wheelPicker,
+      ], const {}),
       c,
       StudioTheme.of(context).radiusBank,
       _drums(
@@ -1213,7 +1322,16 @@ class StudioTimePicker extends StatelessWidget {
     required this.onChanged,
     this.minuteInterval = 5,
     this.semanticLabel,
+    this.style,
   }) : assert(minuteInterval > 0 && 60 % minuteInterval == 0);
+
+  /// Its style, over [StudioComponentThemes.timePicker].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The time.
   final StudioTime value;
@@ -1229,7 +1347,14 @@ class StudioTimePicker extends StatelessWidget {
   final String? semanticLabel;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.timePicker,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final change = onChanged;
@@ -1245,6 +1370,10 @@ class StudioTimePicker extends StatelessWidget {
         ? '${words.formatDecimal(0)}${words.formatDecimal(n)}'
         : words.formatDecimal(n);
     return _housing(
+      layered: RawStyleOf([
+        style,
+        StudioTheme.of(context).components.timePicker,
+      ], const {}),
       c,
       StudioTheme.of(context).radiusBank,
       // Hours then minutes, left to right, in a right-to-left language too,
@@ -1320,7 +1449,16 @@ class StudioColorPicker extends StatefulWidget {
     required this.value,
     required this.onChanged,
     this.showAlpha = false,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.colorPicker].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The colour.
   final Color value;
@@ -1388,14 +1526,24 @@ class _StudioColorPickerState extends State<StudioColorPicker> {
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: widget.style,
+    component: StudioTheme.of(context).components.colorPicker,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     // The picture in its window is concentric with it: the window's radius
     // less the lip round it.
     const lip = StudioMetrics.recessInset - 1;
     Widget window(Widget child, double radius) => StudioSurface(
-      face: c.recessFace.copyWith(radius: radius),
+      face: RawStyleOf([
+        widget.style,
+        StudioTheme.of(context).components.colorPicker,
+      ], const {}).reliefOn(c.recessFace.copyWith(radius: radius)),
       child: Padding(
         padding: const EdgeInsets.all(lip),
         child: ClipRRect(
@@ -1643,7 +1791,10 @@ class StudioRangeFader extends StatelessWidget {
   /// How a screen reader says a value.
   final String Function(double value)? semanticFormatter;
 
-  /// Its style, over [StudioThemeData.faderStyle].
+  /// Its style, over [StudioComponentThemes.fader].
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
   final StudioStyle? style;
 
   @override
@@ -1651,71 +1802,92 @@ class StudioRangeFader extends StatelessWidget {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final change = onChanged;
-    final lit =
-        RawStyleOf([style, theme.faderStyle], const {}).fill ?? c.indicator;
+    final frame = RawStyleOf([style, theme.components.fader], const {});
+    final lit = frame.fill ?? c.indicator;
     const cap = StudioFader.cap;
-    return RawRangeSlider(
-      values: RawRangeValues(values.start, values.end),
-      onChanged: change == null
-          ? null
-          : (v) => change(StudioRangeValues(v.start, v.end)),
-      min: min,
-      max: max,
-      divisions: divisions,
-      startLabel: startLabel,
-      endLabel: endLabel,
-      semanticFormatterCallback: semanticFormatter,
-      thumbSize: Size(
-        cap.width + 8,
-        math.max(cap.height, RawTapTargets.of(context).floorOn().height),
-      ),
-      trackBuilder: (context, track) => SizedBox(
-        height: StudioFader.slot,
-        child: CustomPaint(
-          painter: _RangeSlotPainter(
-            start: track.start,
-            end: track.end,
-            light: StudioLight.of(context),
-            lit: lit,
-            enabled: track.enabled,
-            rtl: Directionality.of(context) == TextDirection.rtl,
-            ratio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
+    // An app's outline, rim, relief and shadows on the slot.
+    final framed = frame
+        .frameOn(
+          const StudioFace(
+            fill: Color(0x00000000),
+            fillLow: Color(0x00000000),
+            depth: StudioDepth.sunk,
+            radius: StudioFader.slot / 2,
           ),
-          size: Size.infinite,
+        )
+        .resolveCorners(theme);
+    final direction = Directionality.of(context);
+    // A style's sizes hold the whole fader.
+    return ConstrainedBox(
+      constraints: frame.box(Size.zero),
+      child: RawRangeSlider(
+        values: RawRangeValues(values.start, values.end),
+        onChanged: change == null
+            ? null
+            : (v) => change(StudioRangeValues(v.start, v.end)),
+        min: min,
+        max: max,
+        divisions: divisions,
+        startLabel: startLabel,
+        endLabel: endLabel,
+        semanticFormatterCallback: semanticFormatter,
+        thumbSize: Size(
+          cap.width + 8,
+          math.max(cap.height, RawTapTargets.of(context).floorOn().height),
         ),
-      ),
-      thumbBuilder: (context, index, states) {
-        final enabled = !states.contains(WidgetState.disabled);
-        final held =
-            states.contains(WidgetState.pressed) ||
-            states.contains(WidgetState.dragged);
-        return Center(
-          child: SizedBox(
-            width: cap.width,
-            height: cap.height,
-            child: StudioSurface(
-              face: StudioFace(
-                fill: enabled ? c.cap : Color.lerp(c.cap, c.panelLow, 0.4)!,
-                fillLow: enabled
-                    ? c.capLow
-                    : Color.lerp(c.capLow, c.panelLow, 0.4)!,
-                depth: StudioDepth.raised,
-                radius: theme.radiusCap,
-                travel: held ? 0.5 : 0,
-                brushed: true,
-                focus: _ring(c, states),
-              ),
-              child: Center(
-                child: Container(
-                  width: 2,
-                  height: cap.height - 10,
-                  color: enabled ? c.legend : c.disabled,
+        trackBuilder: (context, track) => SizedBox(
+          height: StudioFader.slot,
+          child: CustomPaint(
+            painter: _RangeSlotPainter(
+              start: track.start,
+              end: track.end,
+              light: StudioLight.of(context),
+              lit: lit,
+              enabled: track.enabled,
+              rtl: direction == TextDirection.rtl,
+              ratio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
+              slotRadii: framed.borderRadius?.resolve(direction),
+              slotShape: framed.shape,
+              slotRim: framed.rim,
+              relief: framed.relief,
+              shadows: framed.shadows,
+            ),
+            size: Size.infinite,
+          ),
+        ),
+        thumbBuilder: (context, index, states) {
+          final enabled = !states.contains(WidgetState.disabled);
+          final held =
+              states.contains(WidgetState.pressed) ||
+              states.contains(WidgetState.dragged);
+          return Center(
+            child: SizedBox(
+              width: cap.width,
+              height: cap.height,
+              child: StudioSurface(
+                face: StudioFace(
+                  fill: enabled ? c.cap : Color.lerp(c.cap, c.panelLow, 0.4)!,
+                  fillLow: enabled
+                      ? c.capLow
+                      : Color.lerp(c.capLow, c.panelLow, 0.4)!,
+                  depth: StudioDepth.raised,
+                  radius: theme.radiusCap,
+                  travel: held ? 0.5 : 0,
+                  brushed: true,
+                  focus: _ring(c, states),
+                ),
+                child: Center(
+                  child: Container(
+                    width: 2,
+                    height: cap.height - 10,
+                    color: enabled ? c.legend : c.disabled,
+                  ),
                 ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -1740,6 +1912,11 @@ class _RangeSlotPainter extends CustomPainter {
     required this.enabled,
     required this.rtl,
     required this.ratio,
+    this.slotRadii,
+    this.slotShape,
+    this.slotRim = const Color(0x00000000),
+    this.relief,
+    this.shadows,
   });
 
   final double start;
@@ -1749,6 +1926,13 @@ class _RangeSlotPainter extends CustomPainter {
   final bool enabled;
   final bool rtl;
   final double ratio;
+  // An app's outline for the slot (its corners, else a shape), its rim, relief and shadows; the lit run stands
+  // concentric in its corners.
+  final BorderRadius? slotRadii;
+  final ShapeBorder? slotShape;
+  final Color slotRim;
+  final double? relief;
+  final List<BoxShadow>? shadows;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1767,18 +1951,37 @@ class _RangeSlotPainter extends CustomPainter {
         fillLow: Color.lerp(c.slot, c.shadow, 0.3)!,
         depth: StudioDepth.sunk,
         radius: StudioFader.slot / 2,
+        borderRadius: slotRadii,
+        shape: slotShape,
+        rim: slotRim,
+        relief: relief,
+        shadows: shadows,
       ),
       light,
       ratio: ratio,
+      textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
     );
     double x(double f) => (rtl ? 1 - f : f) * size.width;
     final a = math.min(x(start), x(end));
     final b = math.max(x(start), x(end));
     if (b - a < 0.5) return;
-    final rr = RRect.fromRectAndRadius(
-      Rect.fromLTRB(a, 1, b, size.height - 1),
-      const Radius.circular(StudioFader.slot / 2),
-    );
+    final run = Rect.fromLTRB(a, 1, b, size.height - 1);
+    // A hair in from the slot's corners, concentric.
+    Radius hairIn(Radius r) =>
+        Radius.elliptical(math.max(0, r.x - 1), math.max(0, r.y - 1));
+    final radii = slotRadii;
+    final rr = radii == null
+        ? RRect.fromRectAndRadius(
+            run,
+            const Radius.circular(StudioFader.slot / 2),
+          )
+        : RRect.fromRectAndCorners(
+            run,
+            topLeft: hairIn(radii.topLeft),
+            topRight: hairIn(radii.topRight),
+            bottomLeft: hairIn(radii.bottomLeft),
+            bottomRight: hairIn(radii.bottomRight),
+          );
     final strength = enabled ? 1.0 : 0.3;
     canvas
       ..drawRRect(
@@ -1798,7 +2001,12 @@ class _RangeSlotPainter extends CustomPainter {
       old.lit != lit ||
       old.enabled != enabled ||
       old.rtl != rtl ||
-      old.ratio != ratio;
+      old.ratio != ratio ||
+      old.slotRadii != slotRadii ||
+      old.slotShape != slotShape ||
+      old.slotRim != slotRim ||
+      old.relief != relief ||
+      !listEquals(old.shadows, shadows);
 }
 
 /// A chip: a small latching key with its lamp. Pressed in, it stays down
@@ -1811,10 +2019,10 @@ class _RangeSlotPainter extends CustomPainter {
 ///
 /// Reads [style]'s `fill`, `foreground`, `minimumSize` (its height) and
 /// `textStyle` in its states, selected among them, then
-/// [StudioThemeData.chipStyle].
+/// [StudioComponentThemes.chip].
 ///
 /// ```dart
-/// StudioChip(label: 'Interviews', selected: interviews, onSelected: (on) => setState(() => interviews = on))
+/// StudioChip(label: Text('Interviews'), selected: interviews, onSelected: (on) => setState(() => interviews = on))
 /// ```
 class StudioChip extends StatelessWidget {
   /// A chip reading [label].
@@ -1826,12 +2034,12 @@ class StudioChip extends StatelessWidget {
     this.onDeleted,
     this.icon,
     this.enabled = true,
-    this.deleteLabel = 'Remove',
+    this.deleteLabel,
     this.style,
   });
 
   /// Its legend.
-  final String label;
+  final Widget label;
 
   /// Whether it is latched in.
   final bool selected;
@@ -1848,10 +2056,18 @@ class StudioChip extends StatelessWidget {
   /// Whether it can be pressed.
   final bool enabled;
 
-  /// The cross's name ("Remove Interviews").
-  final String deleteLabel;
+  /// The cross's name, before the chip's words ("Remove Interviews"); when
+  /// null, the localized [RawWidgetsLocalizations.tagInputDeleteLabel]
+  /// ("Remove").
+  final String? deleteLabel;
 
-  /// Its style, over [StudioThemeData.chipStyle].
+  /// Its style, over [StudioComponentThemes.chip].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final StudioStyle? style;
 
   /// Its height.
@@ -1866,13 +2082,13 @@ class StudioChip extends StatelessWidget {
     final c = theme.colors;
     final latching = onSelected != null;
     final rest = RawStyleOf(
-      [style, theme.chipStyle],
+      [style, theme.components.chip],
       {if (selected) WidgetState.selected, if (!enabled) WidgetState.disabled},
     );
-    final faceHeight = rest.minimumSize?.height ?? height;
+    final faceHeight = rest.heightOf(height);
     Widget body(Set<WidgetState> states) {
       final layered = RawStyleOf(
-        [style, theme.chipStyle],
+        [style, theme.components.chip],
         {...states, if (selected) WidgetState.selected},
       );
       final disabled = states.contains(WidgetState.disabled);
@@ -1899,50 +2115,61 @@ class StudioChip extends StatelessWidget {
           rim: studioLitFocus(c, states, lit: true),
         ),
       );
-      return SizedBox(
-        height: layered.minimumSize?.height ?? height,
-        child: AnimatedStudioSurface(
-          face: face,
-          child: Padding(
-            padding: EdgeInsetsDirectional.only(
-              start: StudioSpacing.small + StudioSpacing.hair,
-              end: onDeleted == null ? StudioSpacing.medium : 0,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (latching) ...[
-                  StudioControlLamp(
-                    on: selected && !disabled,
-                    states: states.difference(const {WidgetState.focused}),
-                    size: 6,
+      // A style's sizes hold the face: its height Studio's reading of them, its width within the rest.
+      return ConstrainedBox(
+        constraints: layered.box(Size.zero),
+        child: SizedBox(
+          height: layered.heightOf(height),
+          child: AnimatedStudioSurface(
+            style: layered,
+            states: states,
+            face: face,
+            child: Padding(
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  EdgeInsetsDirectional.only(
+                    start: StudioSpacing.small + StudioSpacing.hair,
+                    end: onDeleted == null ? StudioSpacing.medium : 0,
                   ),
-                  const SizedBox(width: StudioSpacing.small),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (latching) ...[
+                    StudioControlLamp(
+                      on: selected && !disabled,
+                      states: states.difference(const {WidgetState.focused}),
+                      size: 6,
+                    ),
+                    const SizedBox(width: StudioSpacing.small),
+                  ],
+                  if (icon != null) ...[
+                    IconTheme.merge(
+                      data: IconThemeData(
+                        size: layered.iconSize ?? 16,
+                        color: ink,
+                      ),
+                      child: icon!,
+                    ),
+                    const SizedBox(width: StudioSpacing.tight),
+                  ],
+                  RawCapCenter(
+                    capHeightFactor: theme.capHeightFactor,
+                    child: StudioWords(
+                      label,
+                      maxLines: 1,
+                      style: theme.textTheme.secondary
+                          .copyWith(
+                            color: ink,
+                            // One weight latched or not: a latch never
+                            // moves what stands beside it.
+                            fontWeight: FontWeight.w500,
+                          )
+                          .merge(layered.textStyle),
+                    ),
+                  ),
+                  if (onDeleted != null) const SizedBox(width: _cross),
                 ],
-                if (icon != null) ...[
-                  IconTheme.merge(
-                    data: IconThemeData(size: 16, color: ink),
-                    child: icon!,
-                  ),
-                  const SizedBox(width: StudioSpacing.tight),
-                ],
-                RawCapCenter(
-                  capHeightFactor: theme.capHeightFactor,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    style: theme.textTheme.secondary
-                        .copyWith(
-                          color: ink,
-                          // One weight latched or not: a latch never
-                          // moves what stands beside it.
-                          fontWeight: FontWeight.w500,
-                        )
-                        .merge(layered.textStyle),
-                  ),
-                ),
-                if (onDeleted != null) const SizedBox(width: _cross),
-              ],
+              ),
             ),
           ),
         ),
@@ -1952,15 +2179,23 @@ class StudioChip extends StatelessWidget {
     final Widget chip = latching
         ? RawButton(
             onPressed: enabled ? () => onSelected!(!selected) : null,
-            semanticLabel: label,
+            semanticLabel: studioPlainText(label),
             selected: selected,
             semanticSelected: selected,
             excludeSemantics: onDeleted == null,
-            builder: (context, states, _) =>
-                TapTargetPadding(child: body(states)),
+            builder: (context, states, _) => RawTapTargetPadding(
+              minSize: studioTapFloor(
+                context,
+                RawStyleOf(
+                  [style, theme.components.chip],
+                  {...states, if (selected) WidgetState.selected},
+                ).tapTargetSize,
+              ),
+              child: body(states),
+            ),
           )
         : Semantics(
-            label: label,
+            label: studioPlainText(label),
             enabled: enabled,
             child: body({if (!enabled) WidgetState.disabled}),
           );
@@ -1989,14 +2224,15 @@ class StudioChip extends StatelessWidget {
             width: math.max(_cross, floor.width),
             child: RawButton(
               onPressed: enabled ? onDeleted : null,
-              semanticLabel: '$deleteLabel $label',
+              semanticLabel:
+                  '${deleteLabel ?? RawWidgetsLocalizations.of(context).tagInputDeleteLabel} ${studioPlainText(label) ?? ''}',
               builder: (context, cross, _) => Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: SizedBox(
                   width: _cross,
                   height: faceHeight,
-                  child: Icon(
-                    LucideIcons.x,
+                  child: StudioGlyph(
+                    RawGlyph.close,
                     size: StudioIconSizes.small,
                     color: cross.contains(WidgetState.pressed)
                         ? c.dangerLegend
@@ -2015,7 +2251,7 @@ class StudioChip extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));
   }
@@ -2027,7 +2263,7 @@ class StudioChip extends StatelessWidget {
 /// readout only.
 ///
 /// Reads [style]'s `fill` (a lit lens) and `minimumSize` (a lens's side),
-/// then [StudioThemeData.ratingStyle].
+/// then [StudioComponentThemes.rating].
 ///
 /// ```dart
 /// StudioRating(value: stars, semanticLabel: 'Your rating', onChanged: (v) => setState(() => stars = v))
@@ -2055,7 +2291,11 @@ class StudioRating extends StatefulWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
-  /// Its style, over [StudioThemeData.ratingStyle].
+  /// Its style, over [StudioComponentThemes.rating].
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows`
+  /// and `tapTargetSize`.
   final StudioStyle? style;
 
   @override
@@ -2124,8 +2364,8 @@ class _StudioRatingState extends State<StudioRating> {
     final c = theme.colors;
     final value = widget.value.clamp(0, widget.max);
     final dead = widget.onChanged == null;
-    final frame = RawStyleOf([widget.style, theme.ratingStyle], const {});
-    final side = frame.minimumSize?.height ?? 32.0;
+    final frame = RawStyleOf([widget.style, theme.components.rating], const {});
+    final side = frame.heightOf(32.0);
     final light = frame.fill ?? c.indicator;
     Widget lens(int i, Set<WidgetState> states) {
       final on = i < value;
@@ -2137,7 +2377,7 @@ class _StudioRatingState extends State<StudioRating> {
       // A rating that takes no score has its lenses dead: the unlit stars
       // in the disabled ink, the lit ones dimmed and without their glow.
       // By night an unlit star is dark glass whose edge catches the light,
-      // at 3:1 on the metal, as an unlit lamp's bezel does.
+      // and stands out from the metal, as an unlit lamp's bezel does.
       final edged = !on && !dead && c.brightness == Brightness.dark;
       final star = on
           ? dead
@@ -2151,11 +2391,14 @@ class _StudioRatingState extends State<StudioRating> {
       return SizedBox.square(
         dimension: side,
         child: AnimatedStudioSurface(
-          stiffness: StudioMotion.lampStiffness,
-          face: c.recessFace.copyWith(
-            radius: side / 2,
-            presence: pressed ? 1 : 0,
-            focus: here ? _ring(c, states) : _ring(c, const {}),
+          motion: StudioTheme.of(context).motion.lamp,
+          // An app's outline, rim, relief and shadows on each lens.
+          face: frame.frameOn(
+            c.recessFace.copyWith(
+              radius: side / 2,
+              presence: pressed ? 1 : 0,
+              focus: here ? _ring(c, states) : _ring(c, const {}),
+            ),
           ),
           child: Center(
             child: CustomPaint(
@@ -2183,9 +2426,12 @@ class _StudioRatingState extends State<StudioRating> {
       itemBuilder: (context, item) {
         // The same room for a dead lens as a live one: a rating that stops
         // taking a score keeps its place.
-        final cell = TapTargetPadding(
+        final cell = RawTapTargetPadding(
+          minSize: studioTapFloor(context, frame.tapTargetSize),
           child: Padding(
-            padding: const EdgeInsets.all(StudioSpacing.hair),
+            padding:
+                frame.padding(Directionality.of(context)) ??
+                const EdgeInsets.all(StudioSpacing.hair),
             child: lens(item.index, item.states),
           ),
         );
@@ -2235,7 +2481,7 @@ class StudioFile {
 /// `file_selector` or the like) and hands them back in [files]. A null
 /// [onChoose] disables it.
 ///
-/// Reads [style]'s `fill` (the tray), then [StudioThemeData.fileDropStyle].
+/// Reads [style]'s `fill` (the tray), then [StudioComponentThemes.fileDrop].
 ///
 /// ```dart
 /// StudioFileDrop(labelText: 'Audio', hintText: 'WAV or MP3, up to 500 MB', files: files, onChoose: pick, onRemove: (f) => setState(() => files.remove(f)))
@@ -2250,8 +2496,11 @@ class StudioFileDrop extends StatelessWidget {
     this.labelText,
     this.hintText,
     this.errorText,
-    this.chooseLabel = 'Choose a file',
-    this.removeLabel = 'Remove',
+    this.label,
+    this.hint,
+    this.error,
+    this.chooseLabel,
+    this.removeLabel,
     this.multiple = true,
     this.style,
   });
@@ -2278,13 +2527,30 @@ class StudioFileDrop extends StatelessWidget {
   /// What is wrong (it would not go up), under it.
   final String? errorText;
 
-  /// The chooser key's legend.
-  final String chooseLabel;
+  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
+  /// widget as given.
+  final Widget? label;
 
-  /// A remove key's name ("Remove take-3.wav").
-  final String removeLabel;
+  /// The hint as a widget, in [hintText]'s place (the widget wins).
+  final Widget? hint;
 
-  /// Its style, over [StudioThemeData.fileDropStyle].
+  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
+  final Widget? error;
+
+  /// The chooser key's legend; when null, the localized
+  /// [StudioLocalizations.fileDropChooseLabel] ("Choose a file").
+  final String? chooseLabel;
+
+  /// A remove key's name, before the file's name ("Remove take-3.wav");
+  /// when null, the localized [RawWidgetsLocalizations.tagInputDeleteLabel]
+  /// ("Remove").
+  final String? removeLabel;
+
+  /// Its style, over [StudioComponentThemes.fileDrop].
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
   final StudioStyle? style;
 
   @override
@@ -2293,10 +2559,10 @@ class StudioFileDrop extends StatelessWidget {
     final c = theme.colors;
     final enabled = onChoose != null;
     final frame = RawStyleOf(
-      [style, theme.fileDropStyle],
+      [style, theme.components.fileDrop],
       {
         if (!enabled) WidgetState.disabled,
-        if (errorText != null) WidgetState.error,
+        if (errorText != null || error != null) WidgetState.error,
       },
     );
     final direction = Directionality.of(context);
@@ -2308,59 +2574,82 @@ class StudioFileDrop extends StatelessWidget {
         StudioFieldFrame(
           labelText: labelText,
           errorText: errorText,
+          label: label,
+          error: error,
           enabled: enabled,
           // The drop is a pane of glass with a cut edge: what lands on it is
           // read there. Taking one file, the file stands in its place.
           child: multiple || files.isEmpty
-              ? StudioSurface(
-                  face: c.displayFace.copyWith(
-                    radius: theme.radiusBank,
-                    fill: frame.fill,
-                    borderRadius: outer,
-                  ),
-                  child: CustomPaint(
-                    painter: _DashedEdge(
-                      errorText != null ? c.danger : c.groove,
-                      c.edgeLight,
-                      theme.radiusBank,
-                      outer == null
-                          ? null
-                          : studioKeyCorners(
-                              outer,
-                              theme.radiusBank,
-                              inset: StudioSpacing.small,
-                              starts: true,
-                              ends: true,
-                            ),
-                      direction,
+              // A style's sizes hold the pane; its line, relief and shadows
+              // are the pane's.
+              ? ConstrainedBox(
+                  constraints: frame.box(Size.zero),
+                  child: StudioSurface(
+                    face: c.displayFace.copyWith(
+                      radius: theme.radiusBank,
+                      fill: frame.fill,
+                      borderRadius: outer,
+                      rim: frame.rimLight,
+                      relief: frame.depth,
+                      shadows: frame.shadows,
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(StudioSpacing.large),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            LucideIcons.upload,
-                            size: StudioIconSizes.large,
-                            color: enabled ? c.onDisplayMuted : c.disabled,
-                          ),
-                          if (hintText != null) ...[
-                            const SizedBox(height: StudioSpacing.small),
-                            Text(
-                              hintText!,
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.secondary.copyWith(
-                                color: enabled ? c.onDisplayMuted : c.disabled,
+                    child: CustomPaint(
+                      painter: _DashedEdge(
+                        errorText != null || error != null
+                            ? c.danger
+                            : c.groove,
+                        c.edgeLight,
+                        theme.radiusBank,
+                        outer == null
+                            ? null
+                            : studioKeyCorners(
+                                outer,
+                                theme.radiusBank,
+                                inset: StudioSpacing.small,
+                                starts: true,
+                                ends: true,
                               ),
+                        direction,
+                      ),
+                      child: Padding(
+                        padding:
+                            frame.padding(direction) ??
+                            const EdgeInsets.all(StudioSpacing.large),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            StudioGlyph(
+                              RawGlyph.upload,
+                              size: frame.iconSize ?? StudioIconSizes.large,
+                              color: enabled ? c.onDisplayMuted : c.disabled,
+                            ),
+                            if (studioWordsOr(hint, hintText)
+                                case final hint?) ...[
+                              const SizedBox(height: StudioSpacing.small),
+                              StudioWords(
+                                hint,
+                                textAlign: TextAlign.center,
+                                style: frame.text(
+                                  theme.textTheme.secondary.copyWith(
+                                    color: enabled
+                                        ? c.onDisplayMuted
+                                        : c.disabled,
+                                  ),
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: StudioSpacing.medium),
+                            StudioButton(
+                              Text(
+                                chooseLabel ??
+                                    StudioLocalizations.of(context)
+                                        .fileDropChooseLabel,
+                              ),
+                              icon: const Icon(LucideIcons.folderOpen),
+                              onPressed: onChoose,
                             ),
                           ],
-                          const SizedBox(height: StudioSpacing.medium),
-                          StudioButton(
-                            chooseLabel,
-                            icon: const Icon(LucideIcons.folderOpen),
-                            onPressed: onChoose,
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -2371,7 +2660,8 @@ class StudioFileDrop extends StatelessWidget {
           const SizedBox(height: StudioSpacing.small),
           _FileRow(
             file: f,
-            removeLabel: '$removeLabel ${f.name}',
+            removeLabel:
+                '${removeLabel ?? RawWidgetsLocalizations.of(context).tagInputDeleteLabel} ${f.name}',
             onRemove: onRemove == null ? null : () => onRemove!(f),
           ),
         ],
@@ -2457,7 +2747,7 @@ class _FileRow extends StatelessWidget {
             ),
             if (onRemove != null)
               StudioIconButton(
-                icon: const Icon(LucideIcons.x),
+                icon: const StudioGlyph(RawGlyph.close),
                 tooltip: removeLabel,
                 onPressed: onRemove,
                 style: StudioStyle(fill: WidgetStatePropertyAll(c.display)),

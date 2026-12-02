@@ -12,6 +12,8 @@ import '../icon-button/icon_button.dart';
 import '../../style.dart';
 import '../text-field/text_field.dart';
 
+import '../../parts/end_glyph.dart';
+
 /// A password written on the rule, as [LedgerTextField] is, its letters
 /// hidden as dots, with the eye at its end that shows them and hides them
 /// again: the eye says "Show password" or "Hide password" and the field
@@ -42,6 +44,9 @@ class LedgerPasswordField extends StatefulWidget {
     this.autofillHints = const [AutofillHints.password],
     this.onChanged,
     this.onSubmitted,
+    this.validator,
+    this.onSaved,
+    this.autovalidateMode,
     this.style,
     super.key,
   });
@@ -88,10 +93,27 @@ class LedgerPasswordField extends StatefulWidget {
   /// Called when the keyboard's act key is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// The field's look, over `components.textField`. It reads `edge` (the
-  /// rule's ink), `fill` (a paper behind the written line), `padding` (round
-  /// the line), `foreground` (the words' ink) and `textStyle` (the words');
-  /// a field is `focused`, `error` or `disabled` as it stands.
+  /// Checks the words when the enclosing `RawForm` (or Flutter's `Form`)
+  /// validates, as `TextFormField`'s validator does: the words it returns
+  /// show under the field as its [errorText] would. Null, with [onSaved]
+  /// null too: the field takes no part in a form.
+  final FormFieldValidator<String>? validator;
+
+  /// Given the words when the enclosing form saves.
+  final FormFieldSetter<String>? onSaved;
+
+  /// When [validator] runs before the form is submitted; null: as the form
+  /// says.
+  final AutovalidateMode? autovalidateMode;
+
+  /// The field's look, over `components.textField`. Its `edge` is the rule's
+  /// ink, `fill` a paper behind the written line, `padding` round the line,
+  /// `foreground` the words' ink and `textStyle` the words'; a field is
+  /// `focused`, `error` or `disabled` as it stands.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override
@@ -144,6 +166,20 @@ class LedgerPasswordField extends StatefulWidget {
         ),
       )
       ..add(
+        ObjectFlagProperty<FormFieldValidator<String>>.has(
+          'validator',
+          validator,
+        ),
+      )
+      ..add(ObjectFlagProperty<FormFieldSetter<String>>.has('onSaved', onSaved))
+      ..add(
+        EnumProperty<AutovalidateMode>(
+          'autovalidateMode',
+          autovalidateMode,
+          defaultValue: null,
+        ),
+      )
+      ..add(
         DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
       );
   }
@@ -183,9 +219,15 @@ class _LedgerPasswordFieldState extends State<LedgerPasswordField> {
       autofillHints: widget.autofillHints,
       onChanged: widget.onChanged,
       onSubmitted: widget.onSubmitted,
+      validator: widget.validator,
+      onSaved: widget.onSaved,
+      autovalidateMode: widget.autovalidateMode,
       style: widget.style,
       trailing: LedgerIconButton(
-        password.obscured ? LucideIcons.eye : LucideIcons.eyeOff,
+        LedgerRoleGlyph(
+          password.obscured ? RawGlyph.reveal : RawGlyph.conceal,
+          password.obscured ? LucideIcons.eye : LucideIcons.eyeOff,
+        ),
         semanticLabel: password.toggleLabel,
         onPressed: widget.enabled ? password.toggle : null,
       ),

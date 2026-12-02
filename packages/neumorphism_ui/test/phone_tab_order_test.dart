@@ -1,6 +1,5 @@
 // On a phone the page stands over the app's tab bar, and Tab walks the page to its end before the bar: the rows the
 // page has scrolled below the bar's top come before the bar's places, never one row, then the whole bar, then the next.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -27,7 +26,10 @@ void main() {
                       Padding(
                         // Tall enough that the last rows start below the bar's top.
                         padding: const EdgeInsets.only(bottom: 180),
-                        child: NeumorphicButton(r, onPressed: () {}),
+                        child: NeumorphicButton(
+                          onPressed: () {},
+                          child: Text(r),
+                        ),
                       ),
                   ],
                 ),
@@ -36,12 +38,12 @@ void main() {
             NeumorphicNavigationBar(
               items: const [
                 NeumorphicNavItem(
-                  label: 'Home',
-                  icon: NeumorphicGlyphs.settings,
+                  label: Text('Home'),
+                  icon: Icon(NeumorphicGlyphs.settings),
                 ),
                 NeumorphicNavItem(
-                  label: 'Shop',
-                  icon: NeumorphicGlyphs.settings,
+                  label: Text('Shop'),
+                  icon: Icon(NeumorphicGlyphs.settings),
                 ),
               ],
               onDestinationSelected: (_) {},

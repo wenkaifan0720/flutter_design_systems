@@ -7,7 +7,6 @@
 /// it.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_host.dart';
 
@@ -190,7 +189,7 @@ class _Files extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Fluent2Scaffold(
-    topBar: Fluent2AppBar(title: 'Files'),
+    topBar: Fluent2AppBar(title: Text('Files')),
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -208,11 +207,11 @@ class _Folder extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Fluent2Scaffold(
     topBar: Fluent2AppBar(
-      title: 'Launch plan',
+      title: Text('Launch plan'),
       backLabel: 'Files',
       actions: [
         Fluent2IconButton(
-          Fluent2Icons.share,
+          Fluent2Icon(Fluent2Icons.share),
           semanticLabel: 'Share',
           onPressed: () {},
         ),
@@ -235,15 +234,15 @@ class _Share extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
     return Fluent2Scaffold(
-      topBar: const Fluent2AppBar(title: 'Share'),
+      topBar: const Fluent2AppBar(title: Text('Share')),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Fluent2Spacing.m,
         children: [
-          const Fluent2Gap(Fluent2Spacing.s),
+          const SizedBox.square(dimension: Fluent2Spacing.s),
           Text('People with access', style: t.caption1Strong),
           for (final person in kitPeople.take(3))
-            Fluent2Persona(name: person.name, secondary: 'Can edit'),
+            Fluent2Persona(name: person.name, secondary: Text('Can edit')),
         ],
       ),
     );

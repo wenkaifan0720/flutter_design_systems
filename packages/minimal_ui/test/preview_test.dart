@@ -6,13 +6,13 @@ import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
 
 const List<MinimalNavItem> _tabs = [
-  MinimalNavItem(Icons.today, 'Today'),
-  MinimalNavItem(Icons.list, 'Habits'),
+  MinimalNavItem(Icon(Icons.today), 'Today'),
+  MinimalNavItem(Icon(Icons.list), 'Habits'),
 ];
 
 Widget _preview(MinimalPresentation presentation) => MinimalPreview(
-  light: MinimalThemeData.preset('standard', Brightness.light),
-  dark: MinimalThemeData.preset('standard', Brightness.dark),
+  light: MinimalThemeData.standard(Brightness.light),
+  dark: MinimalThemeData.standard(Brightness.dark),
   brightness: Brightness.light,
   presentation: presentation,
   tabs: _tabs,
@@ -92,7 +92,7 @@ void main() {
     unawaited(
       showMinimalBottomSheet<void>(
         tester.element(find.text('Detail body')),
-        title: 'New habit',
+        title: const Text('New habit'),
         builder: (_) => const Text('Sheet body'),
       ),
     );
@@ -114,8 +114,8 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MinimalPreview(
-        light: MinimalThemeData.preset('standard', Brightness.light),
-        dark: MinimalThemeData.preset('standard', Brightness.dark),
+        light: MinimalThemeData.standard(Brightness.light),
+        dark: MinimalThemeData.standard(Brightness.dark),
         presentation: MinimalPresentation.pushed,
         child: const MinimalScaffold(body: Text('Bare')),
       ),

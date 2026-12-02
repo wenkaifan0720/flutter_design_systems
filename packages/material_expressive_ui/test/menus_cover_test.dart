@@ -10,10 +10,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 
-final ExpressiveThemeData bloom = ExpressiveThemeData.preset(
-  'bloom',
-  Brightness.light,
-);
+import 'palette_fixtures.dart';
+
+final ExpressiveThemeData bloom = testTheme('bloom', Brightness.light);
 
 /// Expressive's host round a page holding [child] at its start, 24dp in.
 Widget host(
@@ -127,8 +126,8 @@ void main() {
             ExpressiveMenu(
               matchAnchorWidth: true,
               entries: [
-                ExpressiveMenuItem('A', onPressed: () {}),
-                ExpressiveMenuItem('Photography', onPressed: () {}),
+                ExpressiveMenuItem(const Text('A'), onPressed: () {}),
+                ExpressiveMenuItem(const Text('Photography'), onPressed: () {}),
               ],
               child: const SizedBox(width: 120, height: 56),
             ),
@@ -174,7 +173,9 @@ void main() {
             alignment: Alignment.topCenter,
             child: ExpressiveMenu(
               matchAnchorWidth: true,
-              entries: [ExpressiveMenuItem('Small', onPressed: () {})],
+              entries: [
+                ExpressiveMenuItem(const Text('Small'), onPressed: () {}),
+              ],
               child: const SizedBox(width: 390, height: 56),
             ),
           ),
@@ -303,7 +304,7 @@ void main() {
       await tester.pumpWidget(
         host(
           ExpressiveSplitButton(
-            'Send',
+            const Text('Send'),
             onPressed: () {},
             onMenuOpenChanged: changes.add,
             menu: (context, close) => const Text('Schedule send'),
@@ -336,7 +337,7 @@ void main() {
         ExpressiveMenu(
           trigger: ExpressiveMenuTrigger.longPress,
           label: 'Message',
-          entries: [ExpressiveMenuItem('Reply', onPressed: () {})],
+          entries: [ExpressiveMenuItem(const Text('Reply'), onPressed: () {})],
           // A message's bubble: it takes a press itself.
           child: const ColoredBox(
             color: Color(0xFFE8DEF8),

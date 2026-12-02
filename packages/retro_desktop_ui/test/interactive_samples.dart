@@ -1,7 +1,7 @@
 // Every interactive part, each built with a press callback: the inventory the reach and keyboard tests walk.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 // The demo art is the example's; a test or page that draws it reads it from there.
@@ -11,18 +11,22 @@ import '../example/lib/demo_art.dart';
 final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
   'RetroDesktopPressable': (hit) =>
       RetroDesktopPressable(onPressed: hit, child: const Text('Press')),
-  'RetroDesktopButton (isDefaultAction)': (hit) =>
-      RetroDesktopButton('Save', isDefaultAction: true, onPressed: hit),
-  'RetroDesktopButton': (hit) => RetroDesktopButton('Back', onPressed: hit),
+  'RetroDesktopButton (isDefaultAction)': (hit) => RetroDesktopButton(
+    const Text('Save'),
+    isDefaultAction: true,
+    onPressed: hit,
+  ),
+  'RetroDesktopButton': (hit) =>
+      RetroDesktopButton(const Text('Back'), onPressed: hit),
   'RetroDesktopButton (wide)': (hit) =>
-      RetroDesktopButton('Go', wide: true, onPressed: hit),
+      RetroDesktopButton(const Text('Go'), wide: true, onPressed: hit),
   'RetroDesktopIconButton': (hit) => RetroDesktopIconButton(
-    LucideIcons.tag,
+    const Icon(LucideIcons.tag),
     semanticLabel: 'Tag',
     onPressed: hit,
   ),
   'RetroDesktopPopupButton': (hit) =>
-      RetroDesktopPopupButton('Pick one', onPressed: hit),
+      RetroDesktopPopupButton(const Text('Pick one'), onPressed: hit),
   'RetroDesktopTextField': (hit) => RetroDesktopTextField(
     hintText: 'Search',
     enabled: hit != null,
@@ -32,11 +36,6 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
     labelText: 'Started',
     hintText: 'Not yet',
     value: null,
-    onChanged: hit == null ? null : (_) => hit(),
-  ),
-  'RetroDesktopInput': (hit) => RetroDesktopInput(
-    hintText: 'Your name',
-    enabled: hit != null,
     onChanged: hit == null ? null : (_) => hit(),
   ),
   'RetroDesktopCheckbox': (hit) => RetroDesktopCheckbox(
@@ -54,16 +53,17 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
     onChanged: hit == null ? null : (_) => hit(),
   ),
   'RetroDesktopCheckRow': (hit) => RetroDesktopCheckRow(
-    label: 'Before something is due',
+    label: const Text('Before something is due'),
     value: true,
     onChanged: hit == null ? null : (_) => hit(),
   ),
-  'RetroDesktopChip': (hit) => RetroDesktopChip('All', onPressed: hit),
+  'RetroDesktopChip': (hit) =>
+      RetroDesktopChip(const Text('All'), onPressed: hit),
   'RetroDesktopDisclosure': (hit) => RetroDesktopDisclosure(
     enabled: hit != null,
     onExpansionChanged: hit == null ? null : (_) => hit(),
-    subtitle: '12',
-    title: 'Versions',
+    subtitle: const Text('12'),
+    title: const Text('Versions'),
     child: const Text('Inside'),
   ),
   'RetroDesktopChoiceBox': (hit) => RetroDesktopChoiceBox(
@@ -86,35 +86,35 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
     onChanged: hit == null ? null : (_) => hit(),
   ),
   'RetroDesktopTabBar': (hit) => RetroDesktopTabBar(
-    tabs: ['Today', 'Soon', 'Later'],
+    tabs: [const Text('Today'), const Text('Soon'), const Text('Later')],
     onChanged: hit == null ? null : (_) => hit(),
     selectedIndex: 0,
     counts: ['3', '4', '5'],
     child: const RetroDesktopWell(child: Text('One row')),
   ),
   'RetroDesktopWindow': (hit) => RetroDesktopWindow(
-    title: 'A window',
+    title: const Text('A window'),
     onClose: hit,
     child: const Text('Inside'),
   ),
   'RetroDesktopWindowShade': (hit) => RetroDesktopWindowShade(
-    title: 'Inbox, 4 new',
-    icon: LucideIcons.inbox,
+    title: const Text('Inbox, 4 new'),
+    icon: const Icon(LucideIcons.inbox),
     onPressed: hit,
   ),
   'RetroDesktopListTile': (hit) => RetroDesktopListTile(
-    title: 'A row',
-    subtitle: 'Under it',
+    title: const Text('A row'),
+    subtitle: const Text('Under it'),
     onPressed: hit,
   ),
   'RetroDesktopTaskRow': (hit) => RetroDesktopTaskRow(
-    title: 'The first thing',
-    subtitle: 'First folder',
+    title: const Text('The first thing'),
+    subtitle: const Text('First folder'),
     onPressed: hit,
     onChanged: hit == null ? null : (_) => hit(),
   ),
   'RetroDesktopMonthHead': (hit) => RetroDesktopMonthHead(
-    'March 2026',
+    const Text('March 2026'),
     onPrevious: hit,
     onToday: hit,
     onNext: hit,
@@ -217,7 +217,7 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
     ],
   ),
   'RetroDesktopCheckItem': (hit) => RetroDesktopChecklist(
-    title: 'Checklist',
+    title: const Text('Checklist'),
     items: [
       RetroDesktopCheckItem(
         'The first step',
@@ -237,12 +237,12 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
   ),
   'RetroDesktopPictureCard': (hit) => RetroDesktopPictureCard(
     art: const RetroDesktopObjectArt(RetroDesktopObject.folder),
-    title: 'One thing',
+    title: const Text('One thing'),
     onPressed: hit,
   ),
   'RetroDesktopErrorState': (hit) => RetroDesktopErrorState(
-    title: 'That did not load',
-    message: 'Try again.',
+    title: const Text('That did not load'),
+    message: const Text('Try again.'),
     onRetry: hit,
   ),
   'RetroDesktopBackButton': (hit) => RetroDesktopBackButton(onPressed: hit),
@@ -251,32 +251,33 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
       RetroDesktopNavItem(
         label: 'Today',
         short: 'Today',
-        icon: LucideIcons.house,
+        icon: const Icon(LucideIcons.house),
         onPressed: hit,
       ),
       RetroDesktopNavItem(
         label: 'Places',
         short: 'Places',
-        icon: LucideIcons.compass,
+        icon: const Icon(LucideIcons.compass),
         onPressed: hit,
       ),
       RetroDesktopNavItem(
         label: 'You',
         short: 'You',
-        icon: LucideIcons.user,
+        icon: const Icon(LucideIcons.user),
         onPressed: hit,
       ),
     ],
   ),
   'RetroDesktopButton.text': (hit) =>
-      RetroDesktopButton.text('More', onPressed: hit),
+      RetroDesktopButton.text(const Text('More'), onPressed: hit),
   'RetroDesktopButton (isDestructiveAction)': (hit) => RetroDesktopButton(
-    'Delete',
+    const Text('Delete'),
     isDefaultAction: true,
     isDestructiveAction: true,
     onPressed: hit,
   ),
-  'RetroDesktopLink': (hit) => RetroDesktopLink('Help', onPressed: hit),
+  'RetroDesktopLink': (hit) =>
+      RetroDesktopLink(const Text('Help'), onPressed: hit),
   'RetroDesktopSearchField': (hit) => RetroDesktopSearchField(
     hintText: 'Search',
     enabled: hit != null,
@@ -299,11 +300,11 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
   ),
   'RetroDesktopSwitchRow': (hit) => RetroDesktopSwitchRow(
     value: true,
-    label: 'Sync',
+    label: const Text('Sync'),
     onChanged: hit == null ? null : (_) => hit(),
   ),
   'RetroDesktopSegmentedButton': (hit) => RetroDesktopSegmentedButton<String>(
-    label: 'View',
+    label: const Text('View'),
     value: 'list',
     segments: const [
       RetroDesktopButtonSegment('list', 'List'),
@@ -312,7 +313,7 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
     onChanged: hit == null ? null : (_) => hit(),
   ),
   'RetroDesktopSlider': (hit) => RetroDesktopSlider(
-    label: 'Volume',
+    label: const Text('Volume'),
     value: .5,
     onChanged: hit == null ? null : (_) => hit(),
   ),
@@ -327,12 +328,12 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
     onChanged: hit == null ? null : (_) => hit(),
   ),
   'RetroDesktopBottomSheet': (hit) => RetroDesktopBottomSheet(
-    title: 'Folder',
+    title: const Text('Folder'),
     onClose: hit,
     child: const Text('Contents'),
   ),
   'RetroDesktopDialogAction': (hit) => RetroDesktopDialogAction<void>(
-    'Close',
+    const Text('Close'),
     enabled: hit != null,
     onPressed: hit,
   ),
@@ -344,14 +345,15 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
   'RetroDesktopMenuAnchor': (hit) => RetroDesktopMenuAnchor<String>(
     items: const [RetroDesktopMenuItem('open', 'Open')],
     onSelected: hit == null ? null : (_) => hit(),
-    builder: (context, open) => RetroDesktopButton('Commands', onPressed: open),
+    builder: (context, open) =>
+        RetroDesktopButton(const Text('Commands'), onPressed: open),
   ),
   'RetroDesktopNavigationBar': (hit) => RetroDesktopNavigationBar(
     items: const [
       RetroDesktopNavItem(
         label: 'Files',
         short: 'Files',
-        icon: RetroDesktopGlyphs.fileText,
+        icon: Icon(RetroDesktopGlyphs.fileText),
       ),
     ],
     onDestinationSelected: hit == null ? null : (_) => hit(),
@@ -361,7 +363,7 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
       RetroDesktopNavItem(
         label: 'Files',
         short: 'Files',
-        icon: RetroDesktopGlyphs.fileText,
+        icon: Icon(RetroDesktopGlyphs.fileText),
       ),
     ],
     onDestinationSelected: hit == null ? null : (_) => hit(),
@@ -371,7 +373,7 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
       RetroDesktopNavItem(
         label: 'Files',
         short: 'Files',
-        icon: RetroDesktopGlyphs.fileText,
+        icon: Icon(RetroDesktopGlyphs.fileText),
       ),
     ],
     onDestinationSelected: hit == null ? null : (_) => hit(),
@@ -405,9 +407,12 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
     onRemove: hit == null ? null : (_) => hit(),
   ),
   'RetroDesktopBanner': (hit) =>
-      RetroDesktopBanner(title: 'Saved', onDismissed: hit),
-  'RetroDesktopSnackBar': (hit) =>
-      RetroDesktopSnackBar('Saved', actionLabel: 'Undo', onAction: hit),
+      RetroDesktopBanner(title: const Text('Saved'), onDismissed: hit),
+  'RetroDesktopSnackBar': (hit) => RetroDesktopSnackBar(
+    const Text('Saved'),
+    actionLabel: const Text('Undo'),
+    onAction: hit,
+  ),
   'RetroDesktopSurface': (hit) => RetroDesktopSurface(
     semanticLabel: 'Open',
     onPressed: hit,
@@ -419,7 +424,7 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
     items: [RetroDesktopButtonGroupItem(label: 'Next', onPressed: hit)],
   ),
   'RetroDesktopSplitButton': (hit) => RetroDesktopSplitButton(
-    label: 'Save',
+    label: const Text('Save'),
     onPressed: hit,
     actions: [RawSplitAction(label: 'Save as', onPressed: () {})],
   ),
@@ -446,7 +451,7 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
     onSelected: hit == null ? null : (_) => hit(),
   ),
   'RetroDesktopRangeSlider': (hit) => RetroDesktopRangeSlider(
-    label: 'Price',
+    label: const Text('Price'),
     values: const RawRangeValues(20, 80),
     max: 100,
     onChanged: hit == null ? null : (_) => hit(),
@@ -503,18 +508,18 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
     onActivate: hit == null ? null : (_) => hit(),
   ),
   'RetroDesktopSheet': (hit) => RetroDesktopSheet(
-    title: 'Filters',
+    title: const Text('Filters'),
     onClose: hit,
     child: const Text('Contents'),
   ),
   'RetroDesktopActionSheet': (hit) => RetroDesktopActionSheet(
     actions: const [],
-    cancelLabel: 'Cancel',
+    cancelLabel: const Text('Cancel'),
     onCancel: hit,
   ),
   'RetroDesktopStatusView': (hit) => RetroDesktopStatusView(
     status: RetroDesktopStatus.error,
-    title: 'Could not load',
+    title: const Text('Could not load'),
     onRetry: hit,
   ),
 };

@@ -2,7 +2,6 @@
 // the bar too (the example's _RaisedOver): softened as the page below it is, gone with the route, and a tap on it
 // dismisses the route as a tap on the page's scrim does. ui_core's routes give no barrierColor while they paint their
 // own barrier, which the bar read until 0.3.0.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';

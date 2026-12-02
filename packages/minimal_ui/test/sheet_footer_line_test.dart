@@ -24,8 +24,8 @@ Future<void> _footer(
         child: Directionality(
           textDirection: direction,
           child: MinimalHost(
-            light: MinimalThemeData.preset('standard', Brightness.light),
-            dark: MinimalThemeData.preset('standard', Brightness.dark),
+            light: MinimalThemeData.standard(Brightness.light),
+            dark: MinimalThemeData.standard(Brightness.dark),
             brightness: Brightness.light,
             child: app!,
           ),
@@ -39,13 +39,13 @@ Future<void> _footer(
             child: MinimalSheetFooter(
               accessory: MinimalSwitch(
                 value: true,
-                label: 'Create another',
+                label: const Text('Create another'),
                 showLabel: true,
                 onChanged: (_) {},
               ),
-              leading: const MinimalSheetAction.cancel('Cancel'),
+              leading: const MinimalSheetAction.cancel(Text('Cancel')),
               trailing: MinimalSheetAction(
-                'Create habit',
+                const Text('Create habit'),
                 isDefaultAction: true,
                 onPressed: () {},
               ),

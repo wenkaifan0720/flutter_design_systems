@@ -9,17 +9,14 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
-final MinimalThemeData _light = MinimalThemeData.preset(
-  'standard',
-  Brightness.light,
-);
+final MinimalThemeData _light = MinimalThemeData.standard(Brightness.light);
 const Key _frame = Key('frame');
 
 Widget _host(Widget child) => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, navigator) => MinimalHost(
     light: _light,
-    dark: MinimalThemeData.preset('standard', Brightness.dark),
+    dark: MinimalThemeData.standard(Brightness.dark),
     brightness: Brightness.light,
     child: RepaintBoundary(key: _frame, child: navigator!),
   ),

@@ -14,11 +14,10 @@
 // ignore_for_file: avoid_relative_lib_imports
 import 'dart:convert';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ledger_ui/ledger_parts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core_review/ui_core_review.dart';
 
@@ -313,7 +312,12 @@ List<double> _lines(Iterable<double> xs) {
 
 String _sectionName(Element e) {
   final head = (e.widget as LedgerSection).head;
-  return head is LedgerHead ? head.label : '${head.runtimeType}';
+  return head is LedgerHead
+      ? switch (head.label) {
+          Text(:final data?) => data,
+          _ => '',
+        }
+      : '${head.runtimeType}';
 }
 
 /// The [i]th case's everyday value of [all], turning over the cases; or, not [everyday], the rest of [all].

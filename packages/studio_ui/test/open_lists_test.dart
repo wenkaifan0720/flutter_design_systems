@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:studio_ui/studio_ui.dart';
+import 'package:studio_ui/studio_parts.dart';
 
 const _projects = ['Open studio', 'Field guide', 'Workshop series'];
 
@@ -229,9 +229,9 @@ void main() {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    StudioMenuRow(label: 'Open studio', chosen: true),
-                    StudioMenuRow(label: 'Field guide'),
-                    StudioMenuRow(label: 'Workshop series'),
+                    StudioMenuRow(label: Text('Open studio'), chosen: true),
+                    StudioMenuRow(label: Text('Field guide')),
+                    StudioMenuRow(label: Text('Workshop series')),
                   ],
                 ),
               ),

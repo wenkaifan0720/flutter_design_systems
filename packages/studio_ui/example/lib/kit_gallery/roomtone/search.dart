@@ -3,7 +3,6 @@
 /// answer when nothing matches.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 import 'data.dart';
@@ -65,19 +64,19 @@ class _RoomtoneSearchPageState extends State<RoomtoneSearchPage> {
                 e,
           ];
     final showsGroup = StudioListGroup(
-      header: RoomtoneWords.of(context).shows(shows.length),
+      header: Text(RoomtoneWords.of(context).shows(shows.length)),
       children: [
         for (final s in shows)
           StudioListTile(
             leading: RoomtoneCover(show: s, size: 44),
-            title: s.name,
-            subtitle: s.host,
+            title: Text(s.name),
+            subtitle: Text(s.host),
             onTap: () => showStudioToast(context, s.blurb),
           ),
       ],
     );
     final episodesGroup = StudioListGroup(
-      header: RoomtoneWords.of(context).episodes(episodes.length),
+      header: Text(RoomtoneWords.of(context).episodes(episodes.length)),
       dividerIndent: StudioSpacing.regular + StudioListTile.leadingExtent + 20,
       children: [
         for (final e in episodes)
@@ -100,12 +99,12 @@ class _RoomtoneSearchPageState extends State<RoomtoneSearchPage> {
         roomtoneGroupGap,
         if (q.isEmpty)
           StudioListGroup(
-            header: 'Recent',
+            header: Text('Recent'),
             children: [
               for (final r in _recent)
                 StudioListTile(
                   leading: const Icon(LucideIcons.history),
-                  title: r,
+                  title: Text(r),
                   onTap: () => _query.text = r,
                 ),
             ],
@@ -113,9 +112,11 @@ class _RoomtoneSearchPageState extends State<RoomtoneSearchPage> {
         else if (shows.isEmpty && episodes.isEmpty)
           StudioStatusView(
             icon: const Icon(LucideIcons.searchX),
-            title: 'Nothing for “${_query.text.trim()}”',
-            message: "Try a show’s name, a host, or a word from the notes.",
-            actionLabel: 'Clear the search',
+            title: Text('Nothing for “${_query.text.trim()}”'),
+            message: Text(
+              "Try a show’s name, a host, or a word from the notes.",
+            ),
+            actionLabel: Text('Clear the search'),
             onAction: _query.clear,
           )
         else if (shows.isNotEmpty && episodes.isNotEmpty)

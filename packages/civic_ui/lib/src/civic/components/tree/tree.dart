@@ -3,10 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/glyph_slot.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 // A tree's caller builds its controller and reads what is open and
@@ -59,7 +60,7 @@ class CivicTree<T extends Object> extends StatelessWidget {
   final String Function(T node) labelOf;
 
   /// A node's glyph; null, or null for a node: none.
-  final IconData? Function(T node)? iconOf;
+  final Widget? Function(T node)? iconOf;
 
   /// A press on a row with nothing under it, or its Enter.
   final ValueChanged<T>? onActivate;
@@ -68,6 +69,12 @@ class CivicTree<T extends Object> extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides for this tree's look.
+  ///
+  /// `side`, `shape`, `borderRadius` and `corners` don't apply: its rows are
+  /// full-width bands, as a list's, with no outline.
+  ///
+  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final CivicStyle? style;
 
   @override
@@ -94,13 +101,13 @@ class CivicTree<T extends Object> extends StatelessWidget {
         final glyph = iconOf?.call(item.row.node);
         return CivicSpringValue(
           value: item.selected ? 1 : 0,
-          spring: CivicMotion.state,
+          role: CivicMotionRole.state,
           builder: (context, sel, _) => CivicSpringValue(
             value: wash,
-            spring: CivicMotion.press,
+            role: CivicMotionRole.press,
             builder: (context, w, _) => CivicSpringValue(
               value: states.contains(WidgetState.focused) ? 1 : 0,
-              spring: CivicMotion.focus,
+              role: CivicMotionRole.focus,
               effects: true,
               builder: (context, focus, _) {
                 final rest =
@@ -123,77 +130,90 @@ class CivicTree<T extends Object> extends StatelessWidget {
                   t.onFocus,
                   focus,
                 )!;
-                return DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: face,
-                    border: Border(
-                      bottom: BorderSide(
-                        color: t.focusBar.withValues(alpha: focus),
-                        width: CivicMetrics.bar,
+                return civicSized(
+                  so,
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: face,
+                      border: Border(
+                        bottom: BorderSide(
+                          color: t.focusBar.withValues(alpha: focus),
+                          width: CivicMetrics.bar,
+                        ),
                       ),
                     ),
-                  ),
-                  child: Row(
-                    children: [
-                      // The selected row's bar at its start.
-                      SizedBox(
-                        width: CivicMetrics.bar,
-                        height: CivicMetrics.controlHeight - CivicMetrics.bar,
-                        child: ColoredBox(
-                          color: t.action.withValues(alpha: sel * (1 - focus)),
-                        ),
-                      ),
-                      SizedBox(width: CivicSpacing.s8 + 24.0 * item.row.depth),
-                      SizedBox(
-                        width: 24,
-                        child: item.hasChildren
-                            ? CivicSpringValue(
-                                value: item.expanded ? 1 : 0,
-                                spring: CivicMotion.state,
-                                builder: (context, turn, _) => Transform.rotate(
-                                  angle:
-                                      (rtl ? -1 : 1) * (turn - 1) * math.pi / 2,
-                                  child: Icon(
-                                    LucideIcons.chevronDown,
-                                    size: 20,
-                                    color: ink,
-                                  ),
-                                ),
-                              )
-                            : null,
-                      ),
-                      const SizedBox(width: CivicSpacing.s4),
-                      if (glyph != null) ...[
-                        Icon(
-                          glyph,
-                          size: 20,
-                          color: ink,
-                          applyTextScaling: true,
-                        ),
-                        const SizedBox(width: CivicSpacing.s8),
-                      ],
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: CivicSpacing.s12,
+                    child: Row(
+                      children: [
+                        // The selected row's bar at its start.
+                        SizedBox(
+                          width: CivicMetrics.bar,
+                          height: t.controlHeight - CivicMetrics.bar,
+                          child: ColoredBox(
+                            color: t.action.withValues(
+                              alpha: sel * (1 - focus),
+                            ),
                           ),
-                          child: Text(
-                            labelOf(item.row.node),
-                            // Selected, the words go bold at the body's
-                            // size and line, so the row keeps its height.
-                            style: text.body
-                                .copyWith(
-                                  fontWeight: item.selected
-                                      ? text.label.fontWeight
-                                      : null,
+                        ),
+                        SizedBox(
+                          width: CivicSpacing.s8 + 24.0 * item.row.depth,
+                        ),
+                        SizedBox(
+                          width: 24,
+                          child: item.hasChildren
+                              ? CivicSpringValue(
+                                  value: item.expanded ? 1 : 0,
+                                  role: CivicMotionRole.state,
+                                  builder: (context, turn, _) =>
+                                      Transform.rotate(
+                                        angle:
+                                            (rtl ? -1 : 1) *
+                                            (turn - 1) *
+                                            math.pi /
+                                            2,
+                                        child: CivicGlyph(
+                                          RawGlyph.expand,
+                                          size: so.iconSize ?? 20,
+                                          color: ink,
+                                        ),
+                                      ),
                                 )
-                                .merge(so.textStyle)
-                                .copyWith(color: ink),
+                              : null,
+                        ),
+                        const SizedBox(width: CivicSpacing.s4),
+                        if (glyph != null) ...[
+                          CivicGlyphSlot(
+                            glyph,
+                            size: so.iconSize ?? 20,
+                            color: ink,
+                            applyTextScaling: true,
+                          ),
+                          const SizedBox(width: CivicSpacing.s8),
+                        ],
+                        Expanded(
+                          child: Padding(
+                            padding:
+                                so.padding(Directionality.of(context)) ??
+                                const EdgeInsets.symmetric(
+                                  vertical: CivicSpacing.s12,
+                                ),
+                            child: Text(
+                              labelOf(item.row.node),
+                              // Selected, the words go bold at the body's
+                              // size and line, so the row keeps its height.
+                              style: text.body
+                                  .copyWith(
+                                    fontWeight: item.selected
+                                        ? text.label.fontWeight
+                                        : null,
+                                  )
+                                  .merge(so.textStyle)
+                                  .copyWith(color: ink),
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: CivicSpacing.s16),
-                    ],
+                        const SizedBox(width: CivicSpacing.s16),
+                      ],
+                    ),
                   ),
                 );
               },

@@ -5,14 +5,12 @@
 /// two motion rows the family owns — the press morph and the group squish.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/button_large_tokens.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/button_medium_tokens.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/button_small_tokens.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/button_x_large_tokens.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/button_x_small_tokens.g.dart';
-import 'package:material_expressive_ui/src/material_expressive/internal/tokens/keys.g.dart';
 
 import '../harness/oracle.dart';
 
@@ -124,44 +122,39 @@ Widget _button(
       : null;
   return switch (style) {
     ExpressiveButtonKind.filled => ExpressiveFilledButton(
-      'Button',
       size: size,
       shape: shape,
       onPressed: onPressed,
       leading: leading,
-      child: content,
+      child: content ?? const Text('Button'),
     ),
     ExpressiveButtonKind.tonal => ExpressiveFilledButton.tonal(
-      'Button',
       size: size,
       shape: shape,
       onPressed: onPressed,
       leading: leading,
-      child: content,
+      child: content ?? const Text('Button'),
     ),
     ExpressiveButtonKind.outlined => ExpressiveOutlinedButton(
-      'Button',
       size: size,
       shape: shape,
       onPressed: onPressed,
       leading: leading,
-      child: content,
+      child: content ?? const Text('Button'),
     ),
     ExpressiveButtonKind.elevated => ExpressiveElevatedButton(
-      'Button',
       size: size,
       shape: shape,
       onPressed: onPressed,
       leading: leading,
-      child: content,
+      child: content ?? const Text('Button'),
     ),
     ExpressiveButtonKind.text => ExpressiveTextButton(
-      'Button',
       size: size,
       shape: shape,
       onPressed: onPressed,
       leading: leading,
-      child: content,
+      child: content ?? const Text('Button'),
     ),
   };
 }
@@ -196,7 +189,7 @@ Widget _standardGroup() => SizedBox(
       for (final label in ['Day', 'Week', 'Month'])
         _tagged(
           label.toLowerCase(),
-          ExpressiveFilledButton.tonal(label, onPressed: () {}),
+          ExpressiveFilledButton.tonal(child: Text(label), onPressed: () {}),
         ),
     ],
   ),
@@ -213,9 +206,9 @@ Widget _connected(ExpressiveButtonSize size) => SizedBox(
       value: 1,
       onChanged: (_) {},
       segments: const [
-        ExpressiveButtonSegment(0, 'Day'),
-        ExpressiveButtonSegment(1, 'Week'),
-        ExpressiveButtonSegment(2, 'Month'),
+        ExpressiveButtonSegment(0, Text('Day')),
+        ExpressiveButtonSegment(1, Text('Week')),
+        ExpressiveButtonSegment(2, Text('Month')),
       ],
     ),
   ),
@@ -342,7 +335,7 @@ final OracleGroup buttonScenes = OracleGroup(
               ExpressiveToggleButton(
                 value: checked,
                 onChanged: (_) {},
-                label: 'Button',
+                label: const Text('Button'),
                 kind: style,
               ),
               shape: context.expressiveTheme.shapes.of(

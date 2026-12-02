@@ -4,7 +4,6 @@
 // the plate's edge, in either reading direction.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _list(TextDirection direction, {ApplianceStyle? style}) => WidgetsApp(
@@ -20,15 +19,15 @@ Widget _list(TextDirection direction, {ApplianceStyle? style}) => WidgetsApp(
             for (final title in ['Stoner', 'Pachinko'])
               ApplianceSwipeActions(
                 endActions: [
-                  RawSwipeAction(
-                    label: 'Delete',
-                    destructive: true,
+                  ApplianceSwipeAction(
+                    label: const Text('Delete'),
+                    isDestructiveAction: true,
                     onPressed: () {},
                   ),
                 ],
                 child: ApplianceListTile(
                   leading: const Icon(LucideIcons.heart),
-                  title: title,
+                  title: Text(title),
                   onTap: () {},
                 ),
               ),

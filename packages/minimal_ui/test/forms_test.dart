@@ -8,8 +8,8 @@ import 'package:minimal_ui/minimal_ui.dart';
 
 Widget _app(Widget child) => MaterialApp(
   builder: (context, app) => MinimalHost(
-    light: MinimalThemeData.preset('standard', Brightness.light),
-    dark: MinimalThemeData.preset('standard', Brightness.dark),
+    light: MinimalThemeData.standard(Brightness.light),
+    dark: MinimalThemeData.standard(Brightness.dark),
     brightness: Brightness.light,
     child: app!,
   ),
@@ -42,7 +42,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final t = MinimalThemeData.preset('standard', Brightness.light);
+    final t = MinimalThemeData.standard(Brightness.light);
     final edges = _edges(tester, find.byType(MinimalTextField));
     expect(edges, contains(t.destructive));
     expect(edges, isNot(contains(t.ring)));
@@ -55,7 +55,7 @@ void main() {
       _app(const MinimalTextField(labelText: 'Title', autofocus: true)),
     );
     await tester.pumpAndSettle();
-    final t = MinimalThemeData.preset('standard', Brightness.light);
+    final t = MinimalThemeData.standard(Brightness.light);
     expect(_edges(tester, find.byType(MinimalTextField)), contains(t.ring));
   });
 
@@ -81,7 +81,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         MinimalForm(
-          onSubmit: () => submitted++,
+          onSubmitted: () => submitted++,
           child: Builder(
             builder: (context) {
               formContext = context;
@@ -154,5 +154,96 @@ void main() {
     await tester.pumpAndSettle();
     expect(picked, DateTime(2026, 11, 18));
     expect(find.text('Nov 18, 2026'), findsOneWidget);
+  });
+
+  testWidgets('a boxed date field prints its value in the sans, as the text '
+      'field beside it', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const MinimalTextField(labelText: 'Title'),
+            MinimalDatePicker(
+              labelText: 'Date started',
+              presentation: MinimalDatePickerPresentation.field,
+              value: DateTime(2026, 11, 18),
+              onChanged: (_) {},
+            ),
+          ],
+        ),
+      ),
+    );
+    final text = tester.widget<EditableText>(find.byType(EditableText)).style;
+    final value = tester.widget<Text>(find.text('Nov 18, 2026')).style!;
+    expect(value.fontFamily, text.fontFamily);
+    expect(value.fontFamily, isNot(contains('Mono')));
+    expect(value.fontSize, text.fontSize);
+  });
+
+  testWidgets('an Add form empties after a save through submit\'s answer, '
+      'from a button in a Builder under the form', (tester) async {
+    final title = TextEditingController();
+    addTearDown(title.dispose);
+    final saved = <String>[];
+    await tester.pumpWidget(
+      _app(
+        MinimalForm(
+          onSubmitted: () => saved.add(title.text),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: MinimalSpacing.s16,
+            children: [
+              MinimalTextFormField(
+                controller: title,
+                labelText: 'Title',
+                required: true,
+                validator: (value) =>
+                    (value ?? '').trim().isEmpty ? 'Enter a title' : null,
+              ),
+              Builder(
+                builder: (context) => MinimalButton(
+                  onPressed: () {
+                    if (MinimalForm.submit(context)) {
+                      MinimalForm.reset(context);
+                      title.clear();
+                    }
+                  },
+                  child: const Text('Add'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(EditableText), 'Gilead');
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(saved, ['Gilead']);
+    expect(title.text, isEmpty);
+    // Emptied, not failed: no error stands under the field.
+    expect(find.text('Enter a title'), findsNothing);
+    // The next add starts from the empty form and checks it again.
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(saved, ['Gilead']);
+    expect(find.text('Enter a title'), findsOneWidget);
+  });
+
+  testWidgets('submit from a context above the form says the form is not '
+      'there', (tester) async {
+    late BuildContext above;
+    await tester.pumpWidget(
+      _app(
+        Builder(
+          builder: (context) {
+            above = context;
+            return const MinimalForm(child: SizedBox());
+          },
+        ),
+      ),
+    );
+    expect(() => MinimalForm.submit(above), throwsA(anything));
   });
 }

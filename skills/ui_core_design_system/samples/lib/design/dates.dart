@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
 import 'face.dart';
+import 'glyphs.dart';
 import 'lists.dart';
 import 'theme.dart';
 
@@ -147,7 +147,7 @@ class _TendDateFieldState extends State<TendDateField> {
                     headerBuilder: (context, header) => Row(
                       children: [
                         TendIconButton(
-                          icon: Icons.chevron_left,
+                          icon: TendGlyphs.previous,
                           semanticLabel: words.previousMonthTooltip,
                           onPressed: header.previous,
                         ),
@@ -161,7 +161,7 @@ class _TendDateFieldState extends State<TendDateField> {
                           ),
                         ),
                         TendIconButton(
-                          icon: Icons.chevron_right,
+                          icon: TendGlyphs.next,
                           semanticLabel: words.nextMonthTooltip,
                           onPressed: header.next,
                         ),

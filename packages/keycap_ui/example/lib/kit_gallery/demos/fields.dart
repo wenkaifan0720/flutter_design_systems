@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -92,10 +91,10 @@ class _SelectsState extends State<_Selects> {
         labelText: 'Export as',
         value: _format,
         items: const [
-          KeycapSelectItem(value: 'md', label: 'Markdown'),
-          KeycapSelectItem(value: 'txt', label: 'Plain text'),
-          KeycapSelectItem(value: 'pdf', label: 'PDF'),
-          KeycapSelectItem(value: 'html', label: 'Web page'),
+          KeycapSelectItem(value: 'md', label: Text('Markdown')),
+          KeycapSelectItem(value: 'txt', label: Text('Plain text')),
+          KeycapSelectItem(value: 'pdf', label: Text('PDF')),
+          KeycapSelectItem(value: 'html', label: Text('Web page')),
         ],
         onChanged: (v) => setState(() => _format = v),
       ),
@@ -104,17 +103,21 @@ class _SelectsState extends State<_Selects> {
         hintText: 'Choose a folder',
         value: _folder,
         items: const [
-          KeycapSelectItem(value: 'inbox', label: 'Inbox'),
-          KeycapSelectItem(value: 'work', label: 'Work'),
-          KeycapSelectItem(value: 'garden', label: 'Garden'),
-          KeycapSelectItem(value: 'archive', label: 'Archive', enabled: false),
+          KeycapSelectItem(value: 'inbox', label: Text('Inbox')),
+          KeycapSelectItem(value: 'work', label: Text('Work')),
+          KeycapSelectItem(value: 'garden', label: Text('Garden')),
+          KeycapSelectItem(
+            value: 'archive',
+            label: Text('Archive'),
+            enabled: false,
+          ),
         ],
         onChanged: (v) => setState(() => _folder = v),
       ),
       const KeycapSelect<String>(
         labelText: 'Disabled',
         value: 'a',
-        items: [KeycapSelectItem(value: 'a', label: 'Markdown')],
+        items: [KeycapSelectItem(value: 'a', label: Text('Markdown'))],
         onChanged: null,
       ),
     ],

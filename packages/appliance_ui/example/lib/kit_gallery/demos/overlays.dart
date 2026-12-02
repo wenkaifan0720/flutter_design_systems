@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 import '../kit.dart';
@@ -21,42 +20,42 @@ class _Overlays extends StatelessWidget {
       KitRow(
         children: [
           ApplianceButton(
-            'Dialog',
             onPressed: () => showApplianceDialog<void>(
               context: context,
               builder: (context) => ApplianceDialog(
-                title: 'Remove from the basket?',
+                title: const Text('Remove from the basket?'),
                 content: const Text('It goes back on the shelf.'),
                 actions: [
                   ApplianceButton(
-                    'Keep it',
                     onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Keep it'),
                   ),
                   ApplianceButton.filled(
-                    'Remove',
                     isDestructiveAction: true,
                     onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Remove'),
                   ),
                 ],
               ),
             ),
+            child: const Text('Dialog'),
           ),
           ApplianceButton(
-            'Sheet',
             onPressed: () => showApplianceBottomSheet<void>(
               context: context,
-              title: 'Filter',
+              title: const Text('Filter'),
               builder: (context) => const Text('In stock only'),
             ),
+            child: const Text('Sheet'),
           ),
           ApplianceButton(
-            'Toast',
             onPressed: () => showApplianceToast(
               context,
               'Added to basket',
               actionLabel: 'Undo',
               onAction: () {},
             ),
+            child: const Text('Toast'),
           ),
         ],
       ),
@@ -80,27 +79,30 @@ class _Anchored extends StatelessWidget {
           KitRow(
             children: [
               ApplianceButton(
-                'Side sheet',
                 onPressed: () => showApplianceSideSheet<void>(
                   context: context,
-                  title: 'Filters',
+                  title: const Text('Filters'),
                   builder: (context) => const Text('In stock only'),
                 ),
+                child: const Text('Side sheet'),
               ),
               ApplianceButton(
-                'Action sheet',
                 onPressed: () => showApplianceActionSheet(
                   context: context,
-                  title: 'Order 1042',
+                  title: const Text('Order 1042'),
                   actions: [
-                    ApplianceSheetAction('Track the order', onPressed: () {}),
                     ApplianceSheetAction(
-                      'Cancel the order',
+                      const Text('Track the order'),
+                      onPressed: () {},
+                    ),
+                    ApplianceSheetAction(
+                      const Text('Cancel the order'),
                       isDestructiveAction: true,
                       onPressed: () {},
                     ),
                   ],
                 ),
+                child: const Text('Action sheet'),
               ),
             ],
           ),
@@ -115,15 +117,20 @@ class _Anchored extends StatelessWidget {
             children: [
               AppliancePopover(
                 semanticLabel: 'Delivery note',
-                builder: (context, anchor) =>
-                    ApplianceButton('Delivery note', onPressed: anchor.toggle),
+                builder: (context, anchor) => ApplianceButton(
+                  onPressed: anchor.toggle,
+                  child: const Text('Delivery note'),
+                ),
                 content: (context, close) => Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const ApplianceTextField(labelText: 'Note', maxLines: 3),
                     const SizedBox(height: ApplianceSpacing.medium),
-                    ApplianceButton.filled('Save', onPressed: close),
+                    ApplianceButton.filled(
+                      onPressed: close,
+                      child: const Text('Save'),
+                    ),
                   ],
                 ),
               ),
@@ -151,7 +158,7 @@ class _Anchored extends StatelessWidget {
               ),
               ApplianceHoverCard(
                 card: (context) => const Text('Ships in two days from Leith.'),
-                child: ApplianceLink('Kettle', onPressed: () {}),
+                child: ApplianceLink(const Text('Kettle'), onPressed: () {}),
               ),
             ],
           ),
@@ -166,8 +173,8 @@ class _Anchored extends StatelessWidget {
               ),
             ],
             child: const ApplianceListTile(
-              title: 'Kettle',
-              subtitle: 'Right-click or long-press for its menu',
+              title: Text('Kettle'),
+              subtitle: Text('Right-click or long-press for its menu'),
             ),
           ),
         ],
@@ -184,24 +191,28 @@ class _Anchored extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ApplianceMenuRow(label: 'Track', states: {}),
+                ApplianceMenuRow(label: Text('Track'), states: {}),
                 ApplianceMenuRow(
-                  label: 'Reorder',
+                  label: Text('Reorder'),
                   states: {WidgetState.hovered},
                 ),
                 ApplianceMenuRow(
-                  label: 'Sort by price',
+                  label: Text('Sort by price'),
                   states: {},
                   selected: true,
                 ),
                 ApplianceMenuRow(
-                  label: 'Sort by name',
+                  label: Text('Sort by name'),
                   states: {},
                   selected: false,
                 ),
-                ApplianceMenuRow(label: 'Archive', states: {}, enabled: false),
                 ApplianceMenuRow(
-                  label: 'Cancel the order',
+                  label: Text('Archive'),
+                  states: {},
+                  enabled: false,
+                ),
+                ApplianceMenuRow(
+                  label: Text('Cancel the order'),
                   states: {},
                   isDestructiveAction: true,
                 ),
@@ -217,18 +228,21 @@ class _Anchored extends StatelessWidget {
         plate: false,
         children: [
           ApplianceBanner(
-            title: 'Card expiring',
-            message: 'Your card on file runs out this month.',
-            action: ApplianceButton.text('Update', onPressed: () {}),
+            title: const Text('Card expiring'),
+            message: const Text('Your card on file runs out this month.'),
+            action: ApplianceButton.text(
+              onPressed: () {},
+              child: const Text('Update'),
+            ),
             onClose: () {},
           ),
           const ApplianceBanner(
-            title: 'Order placed',
+            title: Text('Order placed'),
             tone: ApplianceBannerTone.ready,
           ),
           const ApplianceBanner(
-            title: 'Payment failed',
-            message: 'Nothing was taken.',
+            title: Text('Payment failed'),
+            message: Text('Nothing was taken.'),
             tone: ApplianceBannerTone.danger,
           ),
         ],

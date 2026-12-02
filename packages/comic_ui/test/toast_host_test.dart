@@ -14,13 +14,13 @@ const _places = [
     key: ValueKey('place Books'),
     label: 'Books',
     short: 'Books',
-    icon: ComicGlyphs.house,
+    icon: Icon(ComicGlyphs.house),
   ),
   ComicNavItem(
     key: ValueKey('place Me'),
     label: 'Me',
     short: 'Me',
-    icon: ComicGlyphs.person,
+    icon: Icon(ComicGlyphs.person),
   ),
 ];
 
@@ -40,17 +40,16 @@ class _ShelfState extends State<_Shelf> {
     onDestinationSelected: (index) => setState(() => place = index),
     branches: [
       (context) => ComicScaffold(
-        topBar: const ComicAppBar(title: 'Reading list'),
+        topBar: const ComicAppBar(title: Text('Reading list')),
         body: Builder(
           builder: (context) => ComicColumn(
             children: [
               ComicButton(
-                'Toast',
                 key: const ValueKey('Toast'),
                 onPressed: () => showComicToast(context, 'Saved'),
+                child: const Text('Toast'),
               ),
               ComicButton(
-                'Snack',
                 key: const ValueKey('Snack'),
                 onPressed: () => showComicSnackBar(
                   context,
@@ -58,36 +57,37 @@ class _ShelfState extends State<_Shelf> {
                   actionLabel: 'Undo',
                   onAction: () {},
                 ),
+                child: const Text('Snack'),
               ),
               ComicButton(
-                'Open',
                 key: const ValueKey('Open'),
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (context) => ComicScaffold(
-                      topBar: const ComicAppBar(title: 'Stoner'),
+                      topBar: const ComicAppBar(title: Text('Stoner')),
                       footer: ComicButton.filled(
-                        'Save',
                         key: const ValueKey('save'),
                         onPressed: () {},
+                        child: const Text('Save'),
                       ),
                       body: Builder(
                         builder: (context) => ComicButton(
-                          'Toast here',
                           key: const ValueKey('Toast here'),
                           onPressed: () => showComicToast(context, 'Kept'),
+                          child: const Text('Toast here'),
                         ),
                       ),
                     ),
                   ),
                 ),
+                child: const Text('Open'),
               ),
             ],
           ),
         ),
       ),
       (context) => const ComicScaffold(
-        topBar: ComicAppBar(title: 'Account'),
+        topBar: ComicAppBar(title: Text('Account')),
         body: Text('Account body'),
       ),
     ],
@@ -151,7 +151,9 @@ void main() {
         tester.getRect(find.byType(ComicToast)).bottom,
         lessThanOrEqualTo(_barTop(tester)),
       );
-      await tester.pumpAndSettle(const Duration(seconds: 3));
+      // A toast stays its four seconds, then leaves.
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
       expect(find.byType(ComicToast), findsNothing);
     },
   );

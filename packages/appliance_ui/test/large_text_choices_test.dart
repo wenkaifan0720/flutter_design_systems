@@ -6,7 +6,6 @@
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _show(WidgetTester tester, Widget child, double scale) async {
@@ -41,9 +40,9 @@ void main() {
           tester,
           ApplianceSegmentedButton<int>(
             segments: const [
-              ApplianceSegment(value: 0, label: 'Low'),
-              ApplianceSegment(value: 1, label: 'Normal'),
-              ApplianceSegment(value: 2, label: 'High'),
+              ApplianceSegment(value: 0, label: Text('Low')),
+              ApplianceSegment(value: 1, label: Text('Normal')),
+              ApplianceSegment(value: 2, label: Text('High')),
             ],
             value: 2,
             onChanged: (_) {},
@@ -111,8 +110,12 @@ void main() {
           spacing: 8,
           runSpacing: 8,
           children: [
-            ApplianceChip('Planning', selected: true, onSelected: (_) {}),
-            ApplianceChip('Fieldwork', onDeleted: () {}),
+            ApplianceChip(
+              const Text('Planning'),
+              selected: true,
+              onSelected: (_) {},
+            ),
+            ApplianceChip(const Text('Fieldwork'), onDeleted: () {}),
           ],
         ),
         scale,

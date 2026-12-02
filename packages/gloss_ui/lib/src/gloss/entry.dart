@@ -4,6 +4,9 @@
 /// that gives any control its label, help and error.
 library;
 
+import 'parts/part_style.dart';
+import 'parts/content.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -13,16 +16,18 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 import 'feedback.dart' show GlossSpinner;
 import 'fonts.dart';
-import 'internal/chevron.dart';
-import 'internal/entry_parts.dart';
-import 'internal/field_frame.dart';
-import 'internal/glaze_state.dart';
-import 'internal/menu_parts.dart';
+import 'parts/chevron.dart';
+import 'parts/entry_parts.dart';
+import 'parts/field_frame.dart';
+import 'parts/glaze_state.dart';
+import 'parts/menu_parts.dart';
 import 'surface.dart';
 import 'text_field.dart';
+import 'parts/glyph.dart';
+
 import 'theme.dart';
 
 String _words(Object option) => option.toString();
@@ -30,7 +35,7 @@ String _words(Object option) => option.toString();
 /// A small bead set at a well's end (clear, show, open): 32 px, its glyph
 /// 18.
 const GlossStyle _wellBead = GlossStyle(
-  minimumSize: WidgetStatePropertyAll(Size(32, 32)),
+  fixedSize: WidgetStatePropertyAll(Size(32, 32)),
   iconSize: WidgetStatePropertyAll(18),
 );
 
@@ -75,14 +80,21 @@ mixin _OwnsEntry<W extends StatefulWidget> on State<W> {
 /// GlossTextArea(labelText: 'Notes', hintText: 'What to remember next time')
 /// ```
 class GlossTextArea extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A text area.
   const GlossTextArea({
     super.key,
     this.controller,
     this.focusNode,
+    this.label,
     this.labelText,
+    this.hint,
     this.hintText,
+    this.helper,
     this.helperText,
+    this.error,
     this.errorText,
     this.onChanged,
     this.enabled = true,
@@ -102,14 +114,26 @@ class GlossTextArea extends StatelessWidget {
   /// The words above the well.
   final String? labelText;
 
+  /// Custom label content.
+  final Widget? label;
+
   /// What the empty area says.
   final String? hintText;
+
+  /// Custom hint content.
+  final Widget? hint;
 
   /// Help under the well.
   final String? helperText;
 
+  /// Custom helper content.
+  final Widget? helper;
+
   /// What is wrong, under the well, in the danger ink.
   final String? errorText;
+
+  /// Custom error content.
+  final Widget? error;
 
   /// Each change of the words.
   final ValueChanged<String>? onChanged;
@@ -127,12 +151,20 @@ class GlossTextArea extends StatelessWidget {
   final int? maxLines;
 
   /// This area's own style, over [GlossThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final GlossStyle? style;
 
   @override
   Widget build(BuildContext context) => GlossTextField(
     controller: controller,
     focusNode: focusNode,
+    label: label,
+    hint: hint,
+    helper: helper,
+    error: error,
     labelText: labelText,
     hintText: hintText,
     helperText: helperText,
@@ -144,7 +176,7 @@ class GlossTextArea extends StatelessWidget {
     maxLines: maxLines,
     keyboardType: TextInputType.multiline,
     textInputAction: TextInputAction.newline,
-    style: style,
+    style: GlossStyle.layered([style, GlossTheme.of(context).textAreaStyle]),
   );
 
   @override
@@ -164,11 +196,15 @@ class GlossTextArea extends StatelessWidget {
 /// GlossSearchField(hintText: 'Search recipes', onChanged: (query) {})
 /// ```
 class GlossSearchField extends StatefulWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A search field.
   const GlossSearchField({
     super.key,
     this.controller,
     this.focusNode,
+    this.hint,
     this.hintText,
     this.onChanged,
     this.onSubmitted,
@@ -188,6 +224,9 @@ class GlossSearchField extends StatefulWidget {
   /// What the empty field says; null: the platform's word for search.
   final String? hintText;
 
+  /// Custom hint content.
+  final Widget? hint;
+
   /// Each change of the query.
   final ValueChanged<String>? onChanged;
 
@@ -204,6 +243,10 @@ class GlossSearchField extends StatefulWidget {
   final String? semanticLabel;
 
   /// This field's own style, over [GlossThemeData.searchFieldStyle].
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
   final GlossStyle? style;
 
   @override
@@ -240,6 +283,7 @@ class _GlossSearchFieldState extends State<GlossSearchField>
           theme.searchFieldStyle,
         ], states);
         return GlossEntryWell(
+          styles: layered,
           focusNode: focusNode,
           enabled: widget.enabled,
           face:
@@ -250,6 +294,10 @@ class _GlossSearchFieldState extends State<GlossSearchField>
                 edge: layered.edge,
                 radius: theme.controlHeight / 2,
               ).copyWith(
+                shape: glossMould(layered, theme),
+                side: glossStateSide(layered, theme.colors.danger),
+                depth: layered.depth,
+                shadows: layered.shadows,
                 corners: glossCornersOf(
                   theme,
                   layered,
@@ -257,7 +305,7 @@ class _GlossSearchFieldState extends State<GlossSearchField>
                   Directionality.of(context),
                 ),
               ),
-          leading: const Icon(LucideIcons.search),
+          leading: const GlossRoleIcon(LucideIcons.search),
           trailing: ListenableBuilder(
             listenable: controller,
             builder: (context, _) => controller.text.isEmpty || !widget.enabled
@@ -266,13 +314,17 @@ class _GlossSearchFieldState extends State<GlossSearchField>
                     onPressed: _clear,
                     tooltip: words.clearButtonTooltip,
                     style: _wellBead,
-                    icon: const Icon(LucideIcons.x),
+                    icon: const GlossRoleIcon(
+                      LucideIcons.x,
+                      role: RawGlyph.clear,
+                    ),
                   ),
           ),
           child: GlossEntryText(
             controller: controller,
             focusNode: focusNode,
             hint: hint,
+            hintWidget: widget.hint,
             enabled: widget.enabled,
             autofocus: widget.autofocus,
             textInputAction: TextInputAction.search,
@@ -294,14 +346,21 @@ class _GlossSearchFieldState extends State<GlossSearchField>
 /// GlossPasswordField(labelText: 'Password', onChanged: (value) {})
 /// ```
 class GlossPasswordField extends StatefulWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A password field.
   const GlossPasswordField({
     super.key,
     this.controller,
     this.focusNode,
+    this.label,
     this.labelText,
+    this.hint,
     this.hintText,
+    this.helper,
     this.helperText,
+    this.error,
     this.errorText,
     this.onChanged,
     this.onSubmitted,
@@ -320,14 +379,26 @@ class GlossPasswordField extends StatefulWidget {
   /// The words above the well.
   final String? labelText;
 
+  /// Custom label content.
+  final Widget? label;
+
   /// What the empty field says.
   final String? hintText;
+
+  /// Custom hint content.
+  final Widget? hint;
 
   /// Help under the well.
   final String? helperText;
 
+  /// Custom helper content.
+  final Widget? helper;
+
   /// What is wrong, under the well.
   final String? errorText;
+
+  /// Custom error content.
+  final Widget? error;
 
   /// Each change of the password.
   final ValueChanged<String>? onChanged;
@@ -343,6 +414,10 @@ class GlossPasswordField extends StatefulWidget {
   final Iterable<String> autofillHints;
 
   /// This field's own style, over [GlossThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
   final GlossStyle? style;
 
   @override
@@ -360,6 +435,9 @@ class _GlossPasswordFieldState extends State<GlossPasswordField>
   Widget build(BuildContext context) {
     final theme = GlossTheme.of(context);
     return GlossFieldFrame(
+      label: widget.label,
+      helper: widget.helper,
+      error: widget.error,
       labelText: widget.labelText,
       helperText: widget.helperText,
       errorText: widget.errorText,
@@ -372,13 +450,16 @@ class _GlossPasswordFieldState extends State<GlossPasswordField>
             final states = {
               if (!widget.enabled) WidgetState.disabled,
               if (focused) WidgetState.focused,
-              if (widget.errorText != null) WidgetState.error,
+              if (widget.error != null || widget.errorText != null)
+                WidgetState.error,
             };
             final layered = RawStyleOf([
               widget.style,
+              theme.passwordFieldStyle,
               theme.textFieldStyle,
             ], states);
             return GlossEntryWell(
+              styles: layered,
               focusNode: focusNode,
               enabled: widget.enabled,
               face:
@@ -388,6 +469,10 @@ class _GlossPasswordFieldState extends State<GlossPasswordField>
                     fill: layered.fill,
                     edge: layered.edge,
                   ).copyWith(
+                    shape: glossMould(layered, theme),
+                    side: glossStateSide(layered, theme.colors.danger),
+                    depth: layered.depth,
+                    shadows: layered.shadows,
                     corners: glossCornersOf(
                       theme,
                       layered,
@@ -408,6 +493,7 @@ class _GlossPasswordFieldState extends State<GlossPasswordField>
                 controller: controller,
                 focusNode: focusNode,
                 hint: widget.hintText,
+                hintWidget: widget.hint,
                 obscureText: password.obscured,
                 enabled: widget.enabled,
                 autofillHints: widget.autofillHints,
@@ -432,14 +518,21 @@ class _GlossPasswordFieldState extends State<GlossPasswordField>
 /// GlossInputGroup(labelText: 'Weight', suffixText: 'kg', keyboardType: TextInputType.number)
 /// ```
 class GlossInputGroup extends StatefulWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A field with add-ons.
   const GlossInputGroup({
     super.key,
     this.controller,
     this.focusNode,
+    this.label,
     this.labelText,
+    this.hint,
     this.hintText,
+    this.helper,
     this.helperText,
+    this.error,
     this.errorText,
     this.prefixText,
     this.suffixText,
@@ -463,14 +556,26 @@ class GlossInputGroup extends StatefulWidget {
   /// The words above the well.
   final String? labelText;
 
+  /// Custom label content.
+  final Widget? label;
+
   /// What the empty field says.
   final String? hintText;
+
+  /// Custom hint content.
+  final Widget? hint;
 
   /// Help under the well.
   final String? helperText;
 
+  /// Custom helper content.
+  final Widget? helper;
+
   /// What is wrong, under the well.
   final String? errorText;
+
+  /// Custom error content.
+  final Widget? error;
 
   /// Words engraved at the well's start, behind a seam (https://).
   final String? prefixText;
@@ -500,6 +605,11 @@ class GlossInputGroup extends StatefulWidget {
   final bool enabled;
 
   /// This group's own style, over [GlossThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
@@ -537,6 +647,9 @@ class _GlossInputGroupState extends State<GlossInputGroup>
   Widget build(BuildContext context) {
     final theme = GlossTheme.of(context);
     return GlossFieldFrame(
+      label: widget.label,
+      helper: widget.helper,
+      error: widget.error,
       labelText: widget.labelText,
       helperText: widget.helperText,
       errorText: widget.errorText,
@@ -544,15 +657,19 @@ class _GlossInputGroupState extends State<GlossInputGroup>
       child: RawInputGroup(
         focusNode: focusNode,
         enabled: widget.enabled,
-        isError: widget.errorText != null,
+        isError: widget.error != null || widget.errorText != null,
         builder: (context, states, child) {
           final layered = RawStyleOf([
             widget.style,
+            theme.inputGroupStyle,
             theme.textFieldStyle,
           ], states);
-          return SizedBox(
-            height: theme.controlHeight,
-            child: GlazePointerSurface(
+          return ConstrainedBox(
+            constraints: glossConstraints(
+              layered,
+              minimum: Size(0, theme.controlHeight),
+            ),
+            child: GlossGlazePointerSurface(
               enabled: widget.enabled,
               face:
                   glossEntryFace(
@@ -561,6 +678,10 @@ class _GlossInputGroupState extends State<GlossInputGroup>
                     fill: layered.fill,
                     edge: layered.edge,
                   ).copyWith(
+                    shape: glossMould(layered, theme),
+                    side: glossStateSide(layered, theme.colors.danger),
+                    depth: layered.depth,
+                    shadows: layered.shadows,
                     corners: glossCornersOf(
                       theme,
                       layered,
@@ -568,7 +689,13 @@ class _GlossInputGroupState extends State<GlossInputGroup>
                       Directionality.of(context),
                     ),
                   ),
-              child: child,
+              child: glossPartBody(
+                context,
+                layered,
+                (_) => child,
+                decorate: false,
+                size: false,
+              ),
             ),
           );
         },
@@ -598,6 +725,7 @@ class _GlossInputGroupState extends State<GlossInputGroup>
                   controller: controller,
                   focusNode: focusNode,
                   hint: widget.hintText,
+                  hintWidget: widget.hint,
                   enabled: widget.enabled,
                   keyboardType: widget.keyboardType,
                   inputFormatters: widget.inputFormatters,
@@ -650,6 +778,9 @@ class _Seam extends StatelessWidget {
 /// GlossOtpField(length: 6, onCompleted: (code) {})
 /// ```
 class GlossOtpField extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A code of [length] characters.
   const GlossOtpField({
     super.key,
@@ -693,14 +824,26 @@ class GlossOtpField extends StatelessWidget {
   /// Whether it takes the focus when it first shows.
   final bool autofocus;
 
-  /// What a screen reader calls it.
+  /// What a screen reader calls it; null says ui_core's word
+  /// (`RawWidgetsLocalizations.oneTimeCodeLabel`, One-time code).
   final String? semanticLabel;
 
   /// This field's own style, over [GlossThemeData.otpFieldStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).otpFieldStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     // A code reads left to right in any app, but each box is the app's
@@ -723,7 +866,7 @@ class GlossOtpField extends StatelessWidget {
         obscureText: obscureText,
         autofocus: autofocus,
         textDirection: TextDirection.ltr,
-        semanticLabel: semanticLabel ?? 'One-time code',
+        semanticLabel: semanticLabel,
         layoutBuilder: (context, slots) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -748,7 +891,7 @@ class GlossOtpField extends StatelessWidget {
           final box = SizedBox(
             width: 44,
             height: theme.controlHeight + 4,
-            child: GlazePointerSurface(
+            child: GlossGlazePointerSurface(
               enabled: slot.enabled,
               face:
                   glossEntryFace(
@@ -757,6 +900,10 @@ class GlossOtpField extends StatelessWidget {
                     fill: layered.fill,
                     edge: layered.edge,
                   ).copyWith(
+                    shape: glossMould(layered, theme),
+                    side: glossStateSide(layered, theme.colors.danger),
+                    depth: layered.depth,
+                    shadows: layered.shadows,
                     corners: glossCornersOf(
                       theme,
                       layered,
@@ -846,7 +993,7 @@ class _OptionRow extends StatelessWidget {
                 ),
               ),
               if (chosen)
-                Icon(
+                GlossRoleIcon(
                   LucideIcons.check,
                   size: MediaQuery.textScalerOf(context).scale(18),
                   color: ink,
@@ -953,6 +1100,9 @@ Widget _failed(BuildContext context, RawSearchError error) {
 /// GlossCombobox<String>(labelText: 'Cuisine', options: const ['Indian', 'Italian', 'Japanese'], onSelected: (cuisine) {})
 /// ```
 class GlossCombobox<T extends Object> extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A combobox over [options].
   const GlossCombobox({
     super.key,
@@ -966,9 +1116,13 @@ class GlossCombobox<T extends Object> extends StatelessWidget {
     this.debounceDuration,
     this.controller,
     this.focusNode,
+    this.label,
     this.labelText,
+    this.hint,
     this.hintText,
+    this.helper,
     this.helperText,
+    this.error,
     this.errorText,
     this.enabled = true,
     this.semanticLabel,
@@ -1012,14 +1166,26 @@ class GlossCombobox<T extends Object> extends StatelessWidget {
   /// The words above the well.
   final String? labelText;
 
+  /// Custom label content.
+  final Widget? label;
+
   /// What the empty field says.
   final String? hintText;
+
+  /// Custom hint content.
+  final Widget? hint;
 
   /// Help under the well.
   final String? helperText;
 
+  /// Custom helper content.
+  final Widget? helper;
+
   /// What is wrong, under the well.
   final String? errorText;
+
+  /// Custom error content.
+  final Widget? error;
 
   /// Whether it takes input.
   final bool enabled;
@@ -1028,6 +1194,10 @@ class GlossCombobox<T extends Object> extends StatelessWidget {
   final String? semanticLabel;
 
   /// This field's own style, over [GlossThemeData.comboboxStyle].
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
   final GlossStyle? style;
 
   @override
@@ -1035,6 +1205,9 @@ class GlossCombobox<T extends Object> extends StatelessWidget {
     final theme = GlossTheme.of(context);
     final words = displayStringForOption ?? _words;
     return GlossFieldFrame(
+      label: label,
+      helper: helper,
+      error: error,
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,
@@ -1057,10 +1230,11 @@ class GlossCombobox<T extends Object> extends StatelessWidget {
             final states = {
               if (!enabled) WidgetState.disabled,
               if (focused) WidgetState.focused,
-              if (errorText != null) WidgetState.error,
+              if (error != null || errorText != null) WidgetState.error,
             };
             final layered = RawStyleOf([style, theme.comboboxStyle], states);
             return GlossEntryWell(
+              styles: layered,
               focusNode: field.focusNode,
               enabled: enabled,
               face:
@@ -1070,6 +1244,10 @@ class GlossCombobox<T extends Object> extends StatelessWidget {
                     fill: layered.fill,
                     edge: layered.edge,
                   ).copyWith(
+                    shape: glossMould(layered, theme),
+                    side: glossStateSide(layered, theme.colors.danger),
+                    depth: layered.depth,
+                    shadows: layered.shadows,
                     corners: glossCornersOf(
                       theme,
                       layered,
@@ -1096,6 +1274,7 @@ class GlossCombobox<T extends Object> extends StatelessWidget {
                 controller: field.controller,
                 focusNode: field.focusNode,
                 hint: hintText,
+                hintWidget: hint,
                 enabled: enabled,
                 // The field is named as its label reads (ui_core's
                 // semanticLabel names the list of options).
@@ -1129,6 +1308,9 @@ class GlossCombobox<T extends Object> extends StatelessWidget {
 /// GlossTagInput<String>(labelText: 'Pantry', values: const ['Rice'], onChanged: (values) {}, onCreate: (text) => text)
 /// ```
 class GlossTagInput<T extends Object> extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A tag input over [values].
   const GlossTagInput({
     super.key,
@@ -1143,9 +1325,13 @@ class GlossTagInput<T extends Object> extends StatelessWidget {
     this.debounceDuration,
     this.controller,
     this.focusNode,
+    this.label,
     this.labelText,
+    this.hint,
     this.hintText,
+    this.helper,
     this.helperText,
+    this.error,
     this.errorText,
     this.enabled = true,
     this.semanticLabel,
@@ -1191,14 +1377,26 @@ class GlossTagInput<T extends Object> extends StatelessWidget {
   /// The words above the well.
   final String? labelText;
 
+  /// Custom label content.
+  final Widget? label;
+
   /// What the empty field says.
   final String? hintText;
+
+  /// Custom hint content.
+  final Widget? hint;
 
   /// Help under the well.
   final String? helperText;
 
+  /// Custom helper content.
+  final Widget? helper;
+
   /// What is wrong, under the well.
   final String? errorText;
+
+  /// Custom error content.
+  final Widget? error;
 
   /// Whether it takes input.
   final bool enabled;
@@ -1207,6 +1405,10 @@ class GlossTagInput<T extends Object> extends StatelessWidget {
   final String? semanticLabel;
 
   /// This input's own style, over [GlossThemeData.tagInputStyle].
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
+  /// and `shadows`.
   final GlossStyle? style;
 
   @override
@@ -1252,9 +1454,14 @@ class GlossTagInput<T extends Object> extends StatelessWidget {
               height: _tagSlot(context),
               // Enter makes a tag and keeps the focus for the next one.
               child: GlossEntryText(
+                textStyle: RawStyleOf(
+                  [style, theme.tagInputStyle],
+                  {if (!enabled) WidgetState.disabled},
+                ).textStyle,
                 controller: field.controller,
                 focusNode: field.focusNode,
                 hint: values.isEmpty ? hintText : null,
+                hintWidget: values.isEmpty ? hint : null,
                 enabled: enabled,
                 semanticLabel: semanticLabel ?? labelText,
                 expanded: field.isOpen,
@@ -1275,13 +1482,16 @@ class GlossTagInput<T extends Object> extends StatelessWidget {
       errorBuilder: _failed,
       layoutBuilder: (context, tags, field) => _TagWell(
         enabled: enabled,
-        error: errorText != null,
+        error: error != null || errorText != null,
         style: style,
         tags: tags,
         field: field,
       ),
     );
     return GlossFieldFrame(
+      label: label,
+      helper: helper,
+      error: error,
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,
@@ -1334,8 +1544,11 @@ class _TagWellState extends State<_TagWell> {
             ? SystemMouseCursors.text
             : SystemMouseCursors.basic,
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: theme.controlHeight),
-          child: GlazePointerSurface(
+          constraints: glossConstraints(
+            layered,
+            minimum: Size(0, theme.controlHeight),
+          ),
+          child: GlossGlazePointerSurface(
             enabled: widget.enabled,
             face:
                 glossEntryFace(
@@ -1344,6 +1557,10 @@ class _TagWellState extends State<_TagWell> {
                   fill: layered.fill,
                   edge: layered.edge,
                 ).copyWith(
+                  shape: glossMould(layered, theme),
+                  side: glossStateSide(layered, theme.colors.danger),
+                  depth: layered.depth,
+                  shadows: layered.shadows,
                   corners: glossCornersOf(
                     theme,
                     layered,
@@ -1354,13 +1571,15 @@ class _TagWellState extends State<_TagWell> {
             // Each tag and the line stand in a slot a finger's height; the
             // well round them is a control's height for one row.
             child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: _tagInset(context, theme),
-                vertical: math.max(
-                  0,
-                  (theme.controlHeight - _tagSlot(context)) / 2,
-                ),
-              ),
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  EdgeInsets.symmetric(
+                    horizontal: _tagInset(context, theme),
+                    vertical: math.max(
+                      0,
+                      (theme.controlHeight - _tagSlot(context)) / 2,
+                    ),
+                  ),
               child: RawChipGroup(
                 spacing: GlossSpacing.tight,
                 crossAxisAlignment: WrapCrossAlignment.center,
@@ -1410,7 +1629,7 @@ class _Tag extends StatelessWidget {
         children: [
           SizedBox(
             height: _tagHeight(theme),
-            child: GlazePointerSurface(
+            child: GlossGlazePointerSurface(
               enabled: enabled,
               face: GlossFace.pearl(c).copyWith(
                 foreground: enabled ? c.ink : c.inkDisabled,
@@ -1456,7 +1675,7 @@ class _Tag extends StatelessWidget {
                   child: SizedBox.square(
                     dimension: 22,
                     child: Center(
-                      child: Icon(
+                      child: GlossRoleIcon(
                         LucideIcons.x,
                         size: 14,
                         color: enabled ? c.inkSecondary : c.inkDisabled,
@@ -1477,10 +1696,10 @@ class _Tag extends StatelessWidget {
 /// or any Flutter [FormField]) are checked together; a submit that fails
 /// shows every error, moves the focus to the first field that is wrong and
 /// tells a screen reader how many need attention, and one that passes runs
-/// each field's `onSaved`, then [RawForm.onSubmit].
+/// each field's `onSaved`, then [RawForm.onSubmitted].
 ///
 /// ```dart
-/// GlossForm(onSubmit: save, child: GlossTextFormField(labelText: 'Title', validator: (v) => (v ?? '').trim().isEmpty ? 'Enter the title' : null))
+/// GlossForm(onSubmitted: save, child: GlossTextFormField(labelText: 'Title', validator: (v) => (v ?? '').trim().isEmpty ? 'Enter the title' : null))
 /// ```
 typedef GlossForm = RawForm;
 
@@ -1494,12 +1713,27 @@ typedef GlossForm = RawForm;
 /// GlossFormField(labelText: 'Units', helperText: 'For every recipe', child: GlossSwitch(value: true, onChanged: (_) {}))
 /// ```
 class GlossFormField extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.formFieldStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A field around [child].
   const GlossFormField({
+    this.style,
     super.key,
     required this.child,
+    this.label,
     this.labelText,
+    this.helper,
     this.helperText,
+    this.error,
     this.errorText,
     this.isRequired = false,
     this.enabled = true,
@@ -1513,11 +1747,20 @@ class GlossFormField extends StatelessWidget {
   /// The words above it.
   final String? labelText;
 
+  /// Custom label content.
+  final Widget? label;
+
   /// Help under it.
   final String? helperText;
 
+  /// Custom helper content.
+  final Widget? helper;
+
   /// What is wrong, under it.
   final String? errorText;
+
+  /// Custom error content.
+  final Widget? error;
 
   /// Whether it must be filled: a jade mark after the label.
   final bool isRequired;
@@ -1537,13 +1780,19 @@ class GlossFormField extends StatelessWidget {
   final bool? mergeSemantics;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).formFieldStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     return RawInputDecorator(
-      labelText: labelText,
-      helperText: helperText,
-      errorText: errorText,
+      labelText: label == null ? labelText : glossLabelText(label),
+      helperText: helper == null ? helperText : glossLabelText(helper),
+      errorText: error == null ? errorText : glossLabelText(error),
       required: isRequired,
       enabled: enabled,
       focusNode: focusNode,
@@ -1552,7 +1801,7 @@ class GlossFormField extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (parts.label != null)
+          if (label != null || parts.label != null)
             Padding(
               padding: const EdgeInsets.only(bottom: GlossSpacing.small),
               child: DefaultTextStyle.merge(
@@ -1560,7 +1809,7 @@ class GlossFormField extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Flexible(child: parts.label!),
+                    Flexible(child: label ?? parts.label!),
                     if (isRequired)
                       Text(
                         ' *',
@@ -1577,20 +1826,20 @@ class GlossFormField extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: parts.control,
           ),
-          if (parts.error != null)
+          if (error != null || parts.error != null)
             Padding(
               padding: const EdgeInsets.only(top: GlossSpacing.tight + 2),
               child: DefaultTextStyle.merge(
                 style: theme.textTheme.secondary.copyWith(color: c.danger),
-                child: parts.error!,
+                child: error ?? parts.error!,
               ),
             )
-          else if (parts.helper != null)
+          else if (helper != null || parts.helper != null)
             Padding(
               padding: const EdgeInsets.only(top: GlossSpacing.tight + 2),
               child: DefaultTextStyle.merge(
                 style: theme.textTheme.secondary,
-                child: parts.helper!,
+                child: helper ?? parts.helper!,
               ),
             ),
         ],

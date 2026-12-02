@@ -2,7 +2,6 @@
 // field, so it reads like the calendar it opens: "Nov 9, 2026" in English,
 // "9 Nov 2026" in British English, Arabic in its own months and digits.
 // MinimalFormat.date stays the app's own day-first helper.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
@@ -67,8 +66,8 @@ void main() {
           expect(find.text(day), findsOneWidget);
           // The day's figure as the calendar writes it, in the app's digits.
           expect(day, contains(MinimalLocalizations.of(context).digits(9)));
-          if (MinimalFormat.date(_day) != day) {
-            expect(find.text(MinimalFormat.date(_day)), findsNothing);
+          if (MinimalFormat.date(context, _day) != day) {
+            expect(find.text(MinimalFormat.date(context, _day)), findsNothing);
           }
           await tester.tap(find.text(day));
           await tester.pumpAndSettle();

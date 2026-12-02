@@ -1,10 +1,13 @@
-/// The n-of-m segmented summary bar and a row's inline week of squares.
+/// A count out of a small whole as segments, and a week as seven squares.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../localizations.dart';
+import '../helpers/styled.dart';
+import '../component_themes.dart';
 import '../theme.dart';
 import 'tag.dart';
 
@@ -15,14 +18,13 @@ import 'tag.dart';
 /// instead.
 ///
 /// With [label] the bar leads with its figure (`3` in the ink, `/5 kept`
-/// quiet); [showPercent] ends it with the mono percentage — the Today
-/// summary line. The percentage stands in a slot as wide as `100%`, so the
+/// quiet); [showPercent] ends it with the mono percentage. The percentage stands in a slot as wide as `100%`, so the
 /// bar's end holds still as the figure changes. Bars stacked in a column
 /// give each the same [labelWidth], so their segments start on one line
 /// too.
 ///
 /// ```dart
-/// MinimalSegmentBar(value: 3, total: 5, label: 'kept', showPercent: true)
+/// MinimalSegmentBar(value: 3, total: 5, label: 'done', showPercent: true)
 /// ```
 class MinimalSegmentBar extends StatelessWidget {
   /// A count out of a whole, as segments.
@@ -35,6 +37,7 @@ class MinimalSegmentBar extends StatelessWidget {
     this.labelWidth,
     this.showPercent = false,
     this.semanticLabel,
+    this.style,
   }) : assert(total >= 0 && total <= 24, 'a segment bar holds 0–24 units'),
        assert(value >= 0, 'a segment bar counts up from zero');
 
@@ -60,6 +63,15 @@ class MinimalSegmentBar extends StatelessWidget {
 
   /// What a screen reader announces; null composes `3 of 5 kept`.
   final String? semanticLabel;
+
+  /// The bar's style, over `components.segmentBar` (`selected` for a
+  /// filled segment): `fill` a segment's ink (the tone filled, the hairline
+  /// colour else, unless given), `shape`, `borderRadius` and `corners` its
+  /// outline, `minimumSize`, `maximumSize` and `fixedSize` its thickness,
+  /// and `foreground` and `textStyle` the figure's ink and type. The
+  /// segments stand on nothing: `edge`, `side`, `padding`, `iconColor`,
+  /// `iconSize`, `shadows` and `depth` do not apply.
+  final MinimalStyle? style;
 
   /// A segment's height, and the gap between two.
   static const double thickness = 6;
@@ -94,21 +106,14 @@ class MinimalSegmentBar extends StatelessWidget {
     final filled = value.clamp(0, total);
     final percent = total == 0 ? '—' : '${(filled * 100 / total).round()}%';
     final noun = label;
-    final duration = context.minimalStill ? Duration.zero : MinimalMotion.fast;
+    final duration = MinimalMotion.of(context).fast;
+    final so = RawStyleOf([style, t.components.segmentBar], const {});
+    final height = so.faceSize(const Size(0, thickness)).height;
     final segments = Row(
       children: [
         for (var i = 0; i < (total == 0 ? 1 : total); i++) ...[
-          if (i > 0) const MinimalGap(gap),
-          Expanded(
-            child: AnimatedContainer(
-              duration: duration,
-              height: thickness,
-              decoration: BoxDecoration(
-                color: i < filled ? t.tone(tone).indicator : t.border,
-                borderRadius: BorderRadius.circular(cornerOf(t)),
-              ),
-            ),
-          ),
+          if (i > 0) const SizedBox.square(dimension: gap),
+          Expanded(child: _segment(t, i < filled, height, duration)),
         ],
       ],
     );
@@ -130,9 +135,16 @@ class MinimalSegmentBar extends StatelessWidget {
               children: [
                 TextSpan(
                   text: '$filled',
-                  style: t.bodySmall.semibold.copyWith(
-                    fontFeatures: t.mono.fontFeatures,
-                  ),
+                  style: so.textStyle == null && so.foreground == null
+                      ? t.bodySmall.semibold.copyWith(
+                          fontFeatures: t.mono.fontFeatures,
+                        )
+                      : so.text(
+                          t.bodySmall.semibold.copyWith(
+                            fontFeatures: t.mono.fontFeatures,
+                          ),
+                          so.foreground ?? t.bodySmall.color ?? t.foreground,
+                        ),
                 ),
                 TextSpan(
                   text: '/$total $noun',
@@ -186,10 +198,13 @@ class MinimalSegmentBar extends StatelessWidget {
           }
           return Row(
             children: [
-              if (lead != null) ...[lead, const MinimalGap(spacing)],
+              if (lead != null) ...[
+                lead,
+                const SizedBox.square(dimension: spacing),
+              ],
               Expanded(child: segments),
               if (showPercent) ...[
-                const MinimalGap(spacing),
+                const SizedBox.square(dimension: spacing),
                 SizedBox(
                   width: percentWidth,
                   child: Text(
@@ -225,15 +240,42 @@ class MinimalSegmentBar extends StatelessWidget {
       ..add(
         FlagProperty('showPercent', value: showPercent, ifTrue: 'showPercent'),
       )
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
+  }
+
+  /// One segment, filled or not, in its state's ink and outline.
+  Widget _segment(
+    MinimalThemeData t,
+    bool on,
+    double height,
+    Duration duration,
+  ) {
+    final so = RawStyleOf(
+      [style, t.components.segmentBar],
+      {if (on) WidgetState.selected},
+    );
+    final ink = so.fill ?? (on ? t.tone(tone).indicator : t.border);
+    return AnimatedContainer(
+      duration: duration,
+      height: height,
+      decoration: so.shaped
+          ? minimalFrame(so.outline(t, RawCorner.none), fill: ink)
+          : BoxDecoration(
+              color: ink,
+              borderRadius: BorderRadius.circular(cornerOf(t)),
+            ),
+    );
   }
 }
 
-/// A row's inline week — seven 7 px squares, oldest first: the kept days
-/// in the ink, the rest in the hairline colour, and today ringed in the ink
-/// with its own day inside (kept or not, as the heatmap marks today), so the
-/// row never loses its place in the week and a kept today shows. It sits
-/// [MinimalSegmentBar.spacing] before a row's trailing streak count.
+/// A week at a glance — seven 7 px squares, oldest first: the days marked
+/// done in the ink, the rest in the hairline colour, and today ringed in the
+/// ink with its own day inside (done or not, as the heatmap marks today), so
+/// the week never loses its place and a done today shows. In a list row it
+/// sits [MinimalSegmentBar.spacing] before the row's trailing part.
 ///
 /// ```dart
 /// MinimalWeekDots(completedDays: [false, true, true, true, true, false, false], currentDay: 4)
@@ -246,16 +288,26 @@ class MinimalWeekDots extends StatelessWidget {
     this.currentDay,
     this.color,
     this.semanticLabel,
+    this.style,
   });
 
-  /// Whether each day of the week was kept, oldest first.
+  /// Whether each day of the week was done, oldest first.
   final List<bool> completedDays;
 
   /// The index of today, ringed; null when the week is past.
   final int? currentDay;
 
-  /// The kept days' colour; null takes the ink.
+  /// The kept days' colour; null takes the style's `fill`, else the ink.
   final Color? color;
+
+  /// The squares' style, over `components.weekDots` (`selected` for a kept
+  /// day): `fill` a square's ink (under [color] for a kept day), `side`
+  /// today's ring (colour and width), `shape`, `borderRadius` and `corners`
+  /// a square's outline, and `minimumSize`, `maximumSize` and `fixedSize`
+  /// its size. The squares stand on nothing and say no words: `edge`,
+  /// `padding`, `foreground`, `textStyle`, `iconColor`, `iconSize`,
+  /// `shadows` and `depth` do not apply.
+  final MinimalStyle? style;
 
   /// What a screen reader announces; null composes `4 of 7 days kept`.
   final String? semanticLabel;
@@ -274,9 +326,10 @@ class MinimalWeekDots extends StatelessWidget {
     // A const list's length is not a constant, so the week is checked here.
     assert(completedDays.length == 7, 'a week has seven days');
     final t = context.minimalTheme;
-    final ink = color ?? t.foreground.withValues(alpha: 0.78);
     final count = completedDays.where((k) => k).length;
     final corner = MinimalSegmentBar.cornerOf(t);
+    final so = RawStyleOf([style, t.components.weekDots], const {});
+    final side = so.faceSize(const Size.square(square));
     return Semantics(
       label: semanticLabel ?? MinimalLocalizations.of(context).daysKept(count),
       excludeSemantics: true,
@@ -284,17 +337,11 @@ class MinimalWeekDots extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var i = 0; i < 7; i++) ...[
-            if (i > 0) const MinimalGap(gap),
+            if (i > 0) const SizedBox.square(dimension: gap),
             Container(
-              width: square,
-              height: square,
-              decoration: BoxDecoration(
-                color: completedDays[i] ? ink : t.border,
-                borderRadius: BorderRadius.circular(corner),
-                border: i == currentDay
-                    ? Border.all(color: t.foreground, width: ring)
-                    : null,
-              ),
+              width: side.width,
+              height: side.height,
+              decoration: _day(t, completedDays[i], i == currentDay, corner),
             ),
           ],
         ],
@@ -309,6 +356,31 @@ class MinimalWeekDots extends StatelessWidget {
       ..add(IterableProperty<bool>('completedDays', completedDays))
       ..add(IntProperty('currentDay', currentDay, defaultValue: null))
       ..add(ColorProperty('color', color, defaultValue: null))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
+  }
+
+  /// A day's square: kept or not, and ringed when it is today.
+  Decoration _day(MinimalThemeData t, bool kept, bool today, double corner) {
+    final so = RawStyleOf(
+      [style, t.components.weekDots],
+      {if (kept) WidgetState.selected},
+    );
+    final ink = kept
+        ? color ?? so.fill ?? t.foreground.withValues(alpha: 0.78)
+        : so.fill ?? t.border;
+    final rim = today
+        ? so.side ?? BorderSide(color: t.foreground, width: ring)
+        : BorderSide.none;
+    if (so.shaped) {
+      return minimalFrame(so.outline(t, RawCorner.none), fill: ink, side: rim);
+    }
+    return BoxDecoration(
+      color: ink,
+      borderRadius: BorderRadius.circular(corner),
+      border: today ? Border.fromBorderSide(rim) : null,
+    );
   }
 }

@@ -1,8 +1,8 @@
 /// Shared host for the Civic gallery's demo screens.
 ///
 /// Every demo renders inside the environment a Civic page gets live: a
-/// MaterialApp with Civic's theme (the preset in theme.dart's [kitPreset])
-/// and its toaster above the navigator, in the brightness the demo is
+/// [CivicApp] in Civic's theme (the preset in theme.dart's [kitPreset]),
+/// its toaster above the navigator, in the brightness the demo is
 /// given, under a [CivicScaffold] with the service's top bar and the
 /// demo's sections in a reading column.
 ///
@@ -10,15 +10,20 @@
 /// Civic depends on.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 import 'gallery_words.dart';
 import 'theme.dart';
 
+/// The theme [preset] stands for by [brightness]; the published gallery
+/// has Civic's own.
+CivicThemeData kitPresetTheme(String preset, Brightness brightness) {
+  return CivicThemeData.fromPalette(CivicThemeData.defaultPalette, brightness);
+}
+
 /// The theme a demo is drawn in.
 CivicThemeData kitTheme(Brightness brightness) =>
-    CivicThemeData.preset(kitPreset, brightness);
+    kitPresetTheme(kitPreset, brightness);
 
 /// The app every demo stands in: Civic's theme and toaster over the
 /// navigator, [home] its one page, in [direction]: by default the direction
@@ -32,26 +37,19 @@ Widget kitApp({
   builder: (context) => Semantics(
     // A nested app stands in a semantics container of its own: the
     // modal barrier under its routes hides only what it paints, never the
-    // page round it (material_ui's MaterialApp has no container).
+    // page round it (an app widget has no container of its own).
     container: true,
-    child: MaterialApp(
+    child: CivicApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: civicPageTransitions,
-        ),
-      ),
       locale:
           (direction ?? Directionality.maybeOf(context)) == TextDirection.rtl
           ? const Locale('ar')
           : const Locale('en'),
       localizationsDelegates: galleryDelegates,
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
-      color: kitTheme(brightness).action,
-      builder: (context, child) => CivicTheme(
-        data: kitTheme(brightness),
-        child: CivicToaster(child: child ?? const SizedBox.shrink()),
-      ),
+      theme: kitTheme(brightness),
+      darkTheme: kitTheme(brightness),
+      brightness: brightness,
       home: home,
     ),
   ),
@@ -88,14 +86,13 @@ Widget kitSpecimenStage({
   required Widget child,
 }) => Semantics(
   container: true,
-  child: MaterialApp(
+  child: CivicApp(
     debugShowCheckedModeBanner: false,
     localizationsDelegates: galleryDelegates,
     supportedLocales: RawWidgetsLocalizations.supportedLocales,
-    builder: (context, home) => CivicTheme(
-      data: CivicThemeData.preset(style, brightness),
-      child: home ?? const SizedBox.shrink(),
-    ),
+    theme: kitPresetTheme(style, brightness),
+    darkTheme: kitPresetTheme(style, brightness),
+    brightness: brightness,
     home: _KitStage(frame: frame, child: child),
   ),
 );
@@ -141,9 +138,9 @@ Widget kitScreen({
 }) => kitApp(
   brightness: brightness,
   home: CivicScaffold(
-    topBar: const CivicTopBar(title: 'Civic', emblem: KitEmblem()),
+    topBar: const CivicTopBar(title: Text('Civic'), emblem: KitEmblem()),
     body: CivicPageBody(
-      title: title,
+      title: Text(title),
       maxWidth: maxWidth,
       children: [
         if (intro != null) ...[
@@ -188,7 +185,7 @@ class KitSection extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     mainAxisSize: MainAxisSize.min,
     children: [
-      CivicSectionHeader(title: title),
+      CivicSectionHeader(title: Text(title)),
       if (caption != null) ...[
         Text(caption!, style: context.civicText.caption),
         const SizedBox(height: CivicSpacing.s16),

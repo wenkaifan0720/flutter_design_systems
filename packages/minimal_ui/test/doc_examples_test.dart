@@ -19,6 +19,7 @@ import 'package:minimal_ui/minimal_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'doc_examples.dart';
+import 'support/palettes.dart';
 
 /// What the caller made for an example, disposed once its tree is gone.
 final List<VoidCallback> _disposers = [];
@@ -74,6 +75,7 @@ void refund([Object? _]) {}
 void remove([Object? _]) {}
 void rename([Object? _]) {}
 void reset([Object? _]) {}
+void setPalette([Object? _]) {}
 void restore([Object? _]) {}
 void save([Object? _]) {}
 void saveAs([Object? _]) {}
@@ -133,6 +135,7 @@ final RawDateRange stay = RawDateRange(
 );
 const Color colour = Color(0xFF2563EB);
 const String plan = 'free';
+final RawNamedPalette chosen = minimalPalettes.first;
 const String value = 'pro';
 const String city = 'Lisbon';
 const String sort = 'Name';
@@ -167,8 +170,8 @@ const Map<String, List<String>> folders = {
   'test': [],
 };
 const List<MinimalNavItem> tabs = [
-  MinimalNavItem(LucideIcons.calendarCheck, 'Today'),
-  MinimalNavItem(LucideIcons.listChecks, 'Habits'),
+  MinimalNavItem(Icon(LucideIcons.calendarCheck), 'Today'),
+  MinimalNavItem(Icon(LucideIcons.listChecks), 'Habits'),
 ];
 final List<({String name, double total})> orders = [
   (name: 'Hanna Berg', total: 24.5),
@@ -242,6 +245,24 @@ class BookForm extends StatelessWidget {
 }
 
 /// An app's page, as the docs name one.
+class ShelfPage extends StatelessWidget {
+  /// The shelf.
+  const ShelfPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Text('Shelf');
+}
+
+/// An app's page, as the docs name one.
+class BookPage extends StatelessWidget {
+  /// A book.
+  const BookPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Text('Book');
+}
+
+/// An app's page, as the docs name one.
 class TodayPage extends StatelessWidget {
   /// Today.
   const TodayPage({super.key});
@@ -279,12 +300,12 @@ class MyApp extends StatelessWidget {
 
 final Map<String, DocExample> _examples = {
   'MinimalButton': (context) => const MinimalButton(
-    'Save',
     onPressed: save,
     style: MinimalStyle(
       shape: WidgetStatePropertyAll(StadiumBorder()),
       padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20)),
     ),
+    child: Text('Save'),
   ),
   'MinimalThemeData': (context) {
     final theme = MinimalThemeData.standard().copyWith(
@@ -296,19 +317,19 @@ final Map<String, DocExample> _examples = {
     return null;
   },
   'MinimalActionBar': (context) => const MinimalActionBar(
-    summary: '3 of 5 kept',
-    detail: 'Two to go',
-    label: 'Log all',
+    summary: Text('3 of 5 kept'),
+    detail: Text('Two to go'),
+    label: Text('Log all'),
     onPressed: logAll,
   ),
   'showMinimalActionSheet': (context) => _later(
     () => showMinimalActionSheet(
       context,
-      title: 'Photo',
+      title: const Text('Photo'),
       actions: [
-        const MinimalActionSheetAction('Share', onPressed: share),
+        const MinimalActionSheetAction(Text('Share'), onPressed: share),
         const MinimalActionSheetAction(
-          'Delete',
+          Text('Delete'),
           destructive: true,
           onPressed: delete,
         ),
@@ -335,13 +356,13 @@ final Map<String, DocExample> _examples = {
       const MinimalBadge(count: 3, child: MinimalIcon(LucideIcons.bell)),
   'MinimalBanner': (context) => const MinimalBanner(
     tone: MinimalTone.warning,
-    title: 'Your trial ends Friday',
-    message: 'Add a card to keep your projects.',
+    title: Text('Your trial ends Friday'),
+    message: Text('Add a card to keep your projects.'),
     actions: [
       MinimalButton(
-        'Add card',
         size: MinimalButtonSize.small,
         onPressed: billing,
+        child: Text('Add card'),
       ),
     ],
   ),
@@ -354,11 +375,11 @@ final Map<String, DocExample> _examples = {
     ],
   ),
   'MinimalButton 2': (context) =>
-      const MinimalButton('Create habit', onPressed: create),
+      const MinimalButton(onPressed: create, child: Text('Create habit')),
   'MinimalButtonGroup': (context) => const MinimalButtonGroup(
     items: [
-      MinimalButtonGroupItem(label: 'Day', onPressed: day),
-      MinimalButtonGroupItem(label: 'Week', onPressed: week),
+      MinimalButtonGroupItem(label: Text('Day'), onPressed: day),
+      MinimalButtonGroupItem(label: Text('Week'), onPressed: week),
     ],
   ),
   'MinimalCalendar': (context) {
@@ -393,7 +414,7 @@ final Map<String, DocExample> _examples = {
   ),
   'MinimalCheckMark': (context) => const MinimalCheckMark(value: picked),
   'MinimalChip': (context) => MinimalChip(
-    'Open',
+    const Text('Open'),
     count: 2,
     selected: filter == 1,
     onPressed: () => setFilter(1),
@@ -405,7 +426,7 @@ final Map<String, DocExample> _examples = {
       children: [
         for (final f in filters)
           MinimalChip(
-            f.name,
+            Text(f.name),
             count: f.count,
             selected: f == on,
             onPressed: () => pick(f),
@@ -440,7 +461,7 @@ final Map<String, DocExample> _examples = {
   ),
   'MinimalCommandItem': (context) => const MinimalCommandItem(
     'New habit',
-    icon: LucideIcons.plus,
+    icon: Icon(LucideIcons.plus),
     group: 'Habits',
     shortcut: 'N',
     onSelected: create,
@@ -451,7 +472,7 @@ final Map<String, DocExample> _examples = {
       actions: [
         const MinimalCommandItem(
           'New habit',
-          icon: LucideIcons.plus,
+          icon: Icon(LucideIcons.plus),
           shortcut: 'N',
           onSelected: create,
         ),
@@ -472,7 +493,7 @@ final Map<String, DocExample> _examples = {
     ),
   ),
   'MinimalCounter': (context) =>
-      MinimalCounter(streak, style: t.giant, format: (v) => '${v}d'),
+      MinimalCounter(streak, textStyle: t.giant, format: (v) => '${v}d'),
   'MinimalDataColumn': (context) =>
       MinimalDataColumn<({String name, double total})>(
         'Total',
@@ -505,10 +526,10 @@ final Map<String, DocExample> _examples = {
     final sure = await showMinimalDialog<bool>(
       context,
       builder: (context) => const MinimalDialog(
-        title: 'Delete habit?',
-        message: 'Its history goes too.',
-        confirmLabel: 'Delete',
-        cancelLabel: 'Keep',
+        title: Text('Delete habit?'),
+        message: Text('Its history goes too.'),
+        confirmLabel: Text('Delete'),
+        cancelLabel: Text('Keep'),
         destructive: true,
       ),
     );
@@ -520,19 +541,19 @@ final Map<String, DocExample> _examples = {
           context,
           isAlert: true,
           builder: (context) => const MinimalDialog(
-            title: 'Archive habit?',
-            confirmLabel: 'Archive',
-            cancelLabel: 'Keep',
+            title: Text('Archive habit?'),
+            confirmLabel: Text('Archive'),
+            cancelLabel: Text('Keep'),
           ),
         ) ??
         false;
     _use(sure);
   }),
   'MinimalDisclosure': (context) => const MinimalDisclosure(
-    title: 'Advanced',
+    title: Text('Advanced'),
     child: Text('Webhooks, API keys and audit logs.'),
   ),
-  'MinimalDivider': (context) => const MinimalDivider(label: 'or'),
+  'MinimalDivider': (context) => const MinimalDivider(label: Text('or')),
   'MinimalCircularProgressIndicator': (context) => const TickerMode(
     enabled: false,
     child: MinimalCircularProgressIndicator(semanticLabel: 'Syncing'),
@@ -540,7 +561,7 @@ final Map<String, DocExample> _examples = {
   'MinimalSkeleton': (context) =>
       const TickerMode(enabled: false, child: MinimalSkeleton.text(lines: 3)),
   'MinimalMeter': (context) => const MinimalMeter(
-    label: 'Storage',
+    label: Text('Storage'),
     value: 7.2,
     max: 10,
     valueLabel: '7.2 of 10 GB',
@@ -555,7 +576,7 @@ final Map<String, DocExample> _examples = {
     onRemove: remove,
   ),
   'MinimalFilter': (context) => MinimalFilter(
-    'Open',
+    const Text('Open'),
     count: 2,
     selected: view == 1,
     onPressed: () => setView(1),
@@ -566,7 +587,7 @@ final Map<String, DocExample> _examples = {
       children: [
         for (final (i, f) in filters.indexed)
           MinimalFilter(
-            f.label,
+            Text(f.label),
             count: f.count,
             selected: i == view,
             onPressed: () => setView(i),
@@ -576,12 +597,12 @@ final Map<String, DocExample> _examples = {
   },
   'MinimalFormSection': (context) => const MinimalFormSection(
     title: 'Schedule',
-    footer: 'Reminders follow your device time zone.',
+    footer: Text('Reminders follow your device time zone.'),
     children: rows,
   ),
   'MinimalFormRow': (context) => const MinimalFormRow(
-    label: 'Remind me',
-    icon: LucideIcons.bell,
+    label: Text('Remind me'),
+    icon: Icon(LucideIcons.bell),
     trailing: MinimalSwitch(value: on, onChanged: setOn),
   ),
   'MinimalInputRow': (context) {
@@ -600,25 +621,22 @@ final Map<String, DocExample> _examples = {
       value: plan,
       onChanged: setPlan,
       options: [
-        MinimalRadioOption(value: 'free', label: 'Free'),
-        MinimalRadioOption(value: 'pro', label: 'Pro'),
+        MinimalRadioOption(value: 'free', label: Text('Free')),
+        MinimalRadioOption(value: 'pro', label: Text('Pro')),
       ],
     ),
   ),
   'MinimalForm': (context) => const MinimalForm(
-    onSubmit: save,
+    onSubmitted: save,
     child: Column(children: fields),
   ),
   'MinimalSectionHeader': (context) =>
-      const MinimalSectionHeader('Morning', count: '2/3'),
+      const MinimalSectionHeader('Morning', count: Text('2/3')),
   'MinimalHeatmap': (context) => MinimalHeatmap(levels: last84, today: 81),
   'MaterialApp': (context) =>
       () => MaterialApp(
-        builder: (context, child) => MinimalHost(
-          palette: MinimalThemeData.palettes[2],
-          density: MinimalDensity.compact,
-          child: child!,
-        ),
+        builder: (context, child) =>
+            MinimalHost(density: MinimalDensity.compact, child: child!),
         home: const HomePage(),
       ),
   'MinimalHost.density': (context) => MaterialApp(
@@ -626,16 +644,10 @@ final Map<String, DocExample> _examples = {
         MinimalHost(density: MinimalDensity.compact, child: child!),
     home: const HomePage(),
   ),
-  'MinimalThemeData.preset': (context) {
-    _use(
-      MinimalThemeData.preset(MinimalThemeData.palettes[2].id, Brightness.dark),
-    );
-    return null;
-  },
   'MinimalAppShell': (context) => MinimalAppShell.branches(
-    destinations: const [
-      MinimalNavItem(LucideIcons.bookOpen, 'Books'),
-      MinimalNavItem(LucideIcons.settings, 'Settings'),
+    destinations: [
+      const MinimalNavItem(Icon(LucideIcons.bookOpen), 'Books'),
+      const MinimalNavItem(Icon(LucideIcons.settings), 'Settings'),
     ],
     selectedIndex: place,
     onDestinationSelected: (index) => setState(() => place = index),
@@ -645,9 +657,9 @@ final Map<String, DocExample> _examples = {
     ],
   ),
   'MinimalAppShell.onExtendedChanged': (context) => MinimalAppShell(
-    destinations: const [
-      MinimalNavItem(LucideIcons.bookOpen, 'Books'),
-      MinimalNavItem(LucideIcons.settings, 'Settings'),
+    destinations: [
+      const MinimalNavItem(Icon(LucideIcons.bookOpen), 'Books'),
+      const MinimalNavItem(Icon(LucideIcons.settings), 'Settings'),
     ],
     selectedIndex: place,
     onDestinationSelected: go,
@@ -658,7 +670,7 @@ final Map<String, DocExample> _examples = {
   'MinimalShellAction': (context) {
     _use(
       MinimalShellAction(
-        icon: LucideIcons.plus,
+        icon: const Icon(LucideIcons.plus),
         label: 'Add a book',
         onPressed: (context) => Navigator.of(
           context,
@@ -668,7 +680,7 @@ final Map<String, DocExample> _examples = {
     return null;
   },
   'MinimalForm, a column': (context) => MinimalForm(
-    onSubmit: save,
+    onSubmitted: save,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: MinimalSpacing.s16,
@@ -682,6 +694,68 @@ final Map<String, DocExample> _examples = {
       ],
     ),
   ),
+  'MinimalForm, Save in a Builder': (context) {
+    final titleController = _own(TextEditingController());
+    return MinimalForm(
+      onSubmitted: save,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: MinimalSpacing.s16,
+        children: [
+          MinimalTextFormField(
+            controller: titleController,
+            labelText: 'Title',
+            required: true,
+          ),
+          Builder(
+            builder: (context) => MinimalButton(
+              onPressed: () => MinimalForm.submit(context),
+              child: const Text('Save'),
+            ),
+          ),
+        ],
+      ),
+    );
+  },
+  'MinimalForm, emptied after a save': (context) {
+    final titleController = _own(TextEditingController());
+    return MinimalForm(
+      child: Builder(
+        builder: (context) => MinimalButton(
+          onPressed: () {
+            if (MinimalForm.submit(context)) {
+              MinimalForm.reset(context);
+              titleController.clear();
+            }
+          },
+          child: const Text('Add'),
+        ),
+      ),
+    );
+  },
+  'MinimalPaletteSwatch': (context) {
+    final palettes = minimalPalettes;
+    return MinimalRadioGroup<RawNamedPalette>(
+      value: chosen,
+      onChanged: setPalette,
+      options: [
+        for (final palette in palettes)
+          MinimalRadioOption(
+            value: palette,
+            label: Text(palette.label),
+            secondary: MinimalPaletteSwatch(palette),
+          ),
+      ],
+    );
+  },
+  'MinimalPageRoute': (context) => _later(
+    () => Navigator.of(context)
+        .push(MinimalPageRoute<void>(builder: (context) => const BookPage())),
+  ),
+  'MinimalApp': (context) =>
+      () => const MinimalApp(title: 'Shelf', home: ShelfPage()),
+  'MinimalApp.router': (context) =>
+      () => MinimalApp.router(title: 'Shelf', routerConfig: router),
   'MinimalTextFormField': (context) => MinimalTextFormField(
     labelText: 'Title',
     required: true,
@@ -692,15 +766,15 @@ final Map<String, DocExample> _examples = {
     title: 'Today',
     actions: [
       MinimalIconButton(
-        LucideIcons.search,
+        Icon(LucideIcons.search),
         semanticLabel: 'Search',
         onPressed: search,
       ),
     ],
   ),
   'MinimalListTile': (context) => const MinimalListTile(
-    title: 'Notifications',
-    leading: MinimalIconTile(LucideIcons.bell),
+    title: Text('Notifications'),
+    leading: MinimalIconTile(Icon(LucideIcons.bell)),
   ),
   'MinimalPlaceholderImage': (context) =>
       const MinimalPlaceholderImage(MinimalMediaKind.product, 3),
@@ -737,7 +811,7 @@ final Map<String, DocExample> _examples = {
     onCompleted: verify,
   ),
   'MinimalLink': (context) =>
-      const MinimalLink('Forgot password?', onPressed: reset),
+      const MinimalLink(Text('Forgot password?'), onPressed: reset),
   'MinimalReorderableListView': (context) => MinimalReorderableListView<String>(
     items: steps,
     labelOf: (s) => s,
@@ -755,15 +829,15 @@ final Map<String, DocExample> _examples = {
     onActivate: open,
   ),
   'MinimalListTile 2': (context) => const MinimalListTile(
-    icon: LucideIcons.circleDashed,
-    title: 'Drink water',
-    meta: '10d',
+    icon: Icon(LucideIcons.circleDashed),
+    title: Text('Drink water'),
+    meta: Text('10d'),
     onTap: open,
   ),
   'MinimalListSection': (context) => MinimalListSection(
     children: [
       for (final h in habits)
-        MinimalListTile(title: h.name, meta: '${h.streak}d'),
+        MinimalListTile(title: Text(h.name), meta: Text('${h.streak}d')),
     ],
   ),
   'Image': (context) =>
@@ -777,7 +851,7 @@ final Map<String, DocExample> _examples = {
       const MinimalMediaImage(slotId: 'face-hanna', fallback: initials),
   'MinimalMenuItem': (context) => const MinimalMenuItem(
     'Rename',
-    icon: LucideIcons.pencil,
+    icon: Icon(LucideIcons.pencil),
     shortcut: SingleActivator(LogicalKeyboardKey.keyR),
     onPressed: rename,
   ),
@@ -787,8 +861,8 @@ final Map<String, DocExample> _examples = {
     child: moreGlyph,
   ),
   'MinimalMenu 2': (context) => const MinimalMenu.button(
-    LucideIcons.arrowDownUp,
-    text: 'Sort: $sort',
+    Icon(LucideIcons.arrowDownUp),
+    text: Text('Sort: $sort'),
     semanticLabel: 'Sort habits',
     items: sorts,
   ),
@@ -819,29 +893,29 @@ final Map<String, DocExample> _examples = {
     trailing: Text('09:30'),
   ),
   'MinimalNavItem': (context) =>
-      const MinimalNavItem.media(LucideIcons.play, 'Watch'),
+      const MinimalNavItem.media(Icon(LucideIcons.play), 'Watch'),
   'MinimalNavigationBar': (context) => const MinimalNavigationBar(
     items: [
-      MinimalNavItem(LucideIcons.calendarCheck, 'Today'),
-      MinimalNavItem(LucideIcons.listChecks, 'Habits'),
+      MinimalNavItem(Icon(LucideIcons.calendarCheck), 'Today'),
+      MinimalNavItem(Icon(LucideIcons.listChecks), 'Habits'),
     ],
     selectedIndex: tab,
     onDestinationSelected: go,
   ),
   'MinimalNavigationRail': (context) => const MinimalNavigationRail(
     destinations: [
-      MinimalNavItem(LucideIcons.inbox, 'Inbox'),
-      MinimalNavItem(LucideIcons.folder, 'Projects'),
+      MinimalNavItem(Icon(LucideIcons.inbox), 'Inbox'),
+      MinimalNavItem(Icon(LucideIcons.folder), 'Projects'),
     ],
     selectedIndex: tab,
     onDestinationSelected: setTab,
   ),
   'MinimalNavigationDrawer': (context) => MinimalNavigationDrawer(
-    sections: const [
-      MinimalNavigationSection(
+    sections: [
+      const MinimalNavigationSection(
         destinations: [
-          MinimalNavItem(LucideIcons.inbox, 'Inbox'),
-          MinimalNavItem(LucideIcons.listTodo, 'My issues'),
+          MinimalNavItem(Icon(LucideIcons.inbox), 'Inbox'),
+          MinimalNavItem(Icon(LucideIcons.listTodo), 'My issues'),
         ],
       ),
     ],
@@ -853,7 +927,7 @@ final Map<String, DocExample> _examples = {
     return _later(
       () => showMinimalSheet<void>(
         context,
-        title: 'Filters',
+        title: const Text('Filters'),
         builder: (context) => filters,
       ),
     );
@@ -861,25 +935,25 @@ final Map<String, DocExample> _examples = {
   'showMinimalSheet 2': (context) => _later(() async {
     await showMinimalSheet<void>(
       context,
-      title: 'Order #1042',
+      title: const Text('Order #1042'),
       builder: (context) => details,
-      trailing: const MinimalSheetAction('Refund', onPressed: refund),
+      trailing: const MinimalSheetAction(Text('Refund'), onPressed: refund),
     );
   }),
   'MinimalPopover': (context) {
     const filters = Text('Filters');
     return MinimalPopover(
       anchor: (context, toggle, open) => MinimalButton(
-        'Filters',
         variant: MinimalButtonVariant.secondary,
         onPressed: toggle,
+        child: const Text('Filters'),
       ),
       content: (context, close) => filters,
     );
   },
   'MinimalHoverCard': (context) => const MinimalHoverCard(
     card: personCard,
-    child: MinimalLink('@ana', onPressed: openProfile),
+    child: MinimalLink(Text('@ana'), onPressed: openProfile),
   ),
   'MinimalPage': (context) =>
       const MinimalPage<void>(key: ValueKey('habit'), child: HabitPage()),
@@ -911,26 +985,24 @@ final Map<String, DocExample> _examples = {
     minFirst: 220,
     minSecond: 320,
   ),
-  'MinimalSelectOption': (context) =>
-      const MinimalSelectOption('evening', 'Evening', icon: LucideIcons.moon),
+  'MinimalSelectOption': (context) => const MinimalSelectOption(
+    'evening',
+    'Evening',
+    icon: Icon(LucideIcons.moon),
+  ),
   'MinimalSelect': (context) => const MinimalSelect(
     labelText: 'Repeats',
     value: repeat,
     options: repeats,
     onChanged: setRepeat,
   ),
-  'MinimalSelectionList': (context) => const MinimalSelectionList(
-    value: part,
-    options: parts,
-    onChanged: setPart,
-  ),
   'MinimalPressable': (context) =>
       MinimalPressable(onPressed: open, shape: t.shapes.medium, child: tile),
   'MinimalHitTarget': (context) =>
       const MinimalHitTarget(line: 28, child: Row(children: pills)),
   'MinimalPreview': (context) => MinimalPreview(
-    light: MinimalThemeData.preset('standard', Brightness.light),
-    dark: MinimalThemeData.preset('standard', Brightness.dark),
+    light: MinimalThemeData.standard(Brightness.light),
+    dark: MinimalThemeData.standard(Brightness.dark),
     tabs: tabs,
     child: const TodayPage(),
   ),
@@ -942,7 +1014,7 @@ final Map<String, DocExample> _examples = {
   'MinimalDescriptionList': (context) => const MinimalDescriptionList(
     properties: [
       MinimalProperty(
-        icon: LucideIcons.bell,
+        icon: Icon(LucideIcons.bell),
         label: 'Reminder',
         value: '07:00',
         mono: true,
@@ -950,14 +1022,14 @@ final Map<String, DocExample> _examples = {
     ],
   ),
   'MinimalProperty': (context) => const MinimalProperty(
-    icon: LucideIcons.circleDot,
+    icon: Icon(LucideIcons.circleDot),
     label: 'Status',
     value: 'Active',
     tone: MinimalTone.success,
     onPressed: pickStatus,
   ),
   'MinimalPropertyPill': (context) => const MinimalPropertyPill(
-    icon: LucideIcons.bell,
+    icon: Icon(LucideIcons.bell),
     label: '21:30',
     name: 'Reminder',
     mono: true,
@@ -967,13 +1039,13 @@ final Map<String, DocExample> _examples = {
   'MinimalPropertyBar': (context) => const MinimalPropertyBar(
     pills: [
       MinimalPropertyPill(
-        icon: LucideIcons.repeat,
+        icon: Icon(LucideIcons.repeat),
         label: 'Every evening',
         hasValue: true,
         onPressed: pickRepeat,
       ),
       MinimalPropertyPill(
-        icon: LucideIcons.target,
+        icon: Icon(LucideIcons.target),
         label: 'Goal',
         onPressed: pickGoal,
       ),
@@ -990,12 +1062,12 @@ final Map<String, DocExample> _examples = {
     value: plan,
     onChanged: setPlan,
     options: [
-      MinimalRadioOption(value: 'free', label: 'Free'),
-      MinimalRadioOption(value: 'pro', label: 'Pro'),
+      MinimalRadioOption(value: 'free', label: Text('Free')),
+      MinimalRadioOption(value: 'pro', label: Text('Pro')),
     ],
   ),
   'MinimalRangeSlider': (context) => MinimalRangeSlider(
-    label: 'Price',
+    label: const Text('Price'),
     values: const RawRangeValues(20, 80),
     min: 0,
     max: 200,
@@ -1009,7 +1081,7 @@ final Map<String, DocExample> _examples = {
   ),
   'MinimalReveal': (context) => const MinimalReveal(
     visible: showNote,
-    child: MinimalListTile(title: 'Note'),
+    child: MinimalListTile(title: Text('Note')),
   ),
   'Navigator': (context) => _later(
     () =>
@@ -1036,13 +1108,13 @@ final Map<String, DocExample> _examples = {
   ),
   'MinimalSection': (context) => const MinimalSection(
     title: 'Last 12 weeks',
-    count: '71 / 84',
+    count: Text('71 / 84'),
     child: heatmap,
   ),
   'MinimalSegmentBar': (context) => const MinimalSegmentBar(
     value: 3,
     total: 5,
-    label: 'kept',
+    label: 'done',
     showPercent: true,
   ),
   'MinimalWeekDots': (context) => const MinimalWeekDots(
@@ -1053,27 +1125,32 @@ final Map<String, DocExample> _examples = {
     const view = 'week';
     return const MinimalSegmentedButton<String>(
       segments: [
-        MinimalButtonSegment('week', 'Week'),
-        MinimalButtonSegment('month', 'Month'),
+        MinimalButtonSegment('week', Text('Week')),
+        MinimalButtonSegment('month', Text('Month')),
       ],
       value: view,
       onChanged: setView,
     );
   },
-  'MinimalButtonSegment': (context) =>
-      const MinimalButtonSegment('board', 'Board', icon: LucideIcons.kanban),
-  'MinimalChoiceRow': (context) => MinimalChoiceRow(
-    title: 'Every day',
-    selected: repeat == 'daily',
-    onPressed: () => setRepeat('daily'),
+  'MinimalButtonSegment': (context) => const MinimalButtonSegment(
+    'board',
+    Text('Board'),
+    icon: Icon(LucideIcons.kanban),
   ),
-  'MinimalSelectionGroup': (context) => MinimalSelectionGroup(
+  'MinimalChoiceRow': (context) => const MinimalSelectionGroup(
+    value: repeat,
+    onChanged: setRepeat,
     children: [
-      MinimalChoiceRow(
-        title: 'Morning',
-        selected: part == 'am',
-        onPressed: () => setPart('am'),
-      ),
+      MinimalChoiceRow(value: 'daily', title: Text('Every day')),
+      MinimalChoiceRow(value: 'weekly', title: Text('Once a week')),
+    ],
+  ),
+  'MinimalSelectionGroup': (context) => const MinimalSelectionGroup(
+    value: part,
+    onChanged: setPart,
+    children: [
+      MinimalChoiceRow(value: 'am', title: Text('Morning')),
+      MinimalChoiceRow(value: 'pm', title: Text('Evening')),
     ],
   ),
   'MinimalLineChart': (context) => const MinimalLineChart(
@@ -1094,7 +1171,7 @@ final Map<String, DocExample> _examples = {
     centerLabel: 'Hours',
   ),
   'MinimalSheetAction': (context) => const MinimalSheetAction(
-    'Create habit',
+    Text('Create habit'),
     onPressed: create,
     isDefaultAction: true,
   ),
@@ -1104,12 +1181,12 @@ final Map<String, DocExample> _examples = {
       accessory: MinimalSwitch(
         value: another,
         onChanged: setAnother,
-        label: 'Create another',
+        label: Text('Create another'),
         showLabel: true,
       ),
-      leading: MinimalSheetAction.cancel('Cancel'),
+      leading: MinimalSheetAction.cancel(Text('Cancel')),
       trailing: MinimalSheetAction(
-        'Create habit',
+        Text('Create habit'),
         onPressed: create,
         isDefaultAction: true,
       ),
@@ -1117,11 +1194,11 @@ final Map<String, DocExample> _examples = {
     body: form,
   ),
   'MinimalBottomSheet': (context) => const MinimalBottomSheet(
-    title: 'New habit',
-    subtitle: 'Habits',
+    title: Text('New habit'),
+    subtitle: Text('Habits'),
     floating: true,
     trailing: MinimalSheetAction(
-      'Create habit',
+      Text('Create habit'),
       onPressed: create,
       isDefaultAction: true,
     ),
@@ -1130,10 +1207,10 @@ final Map<String, DocExample> _examples = {
   'showMinimalBottomSheet': (context) => _later(() async {
     await showMinimalBottomSheet<void>(
       context,
-      title: 'New habit',
-      subtitle: 'Habits',
+      title: const Text('New habit'),
+      subtitle: const Text('Habits'),
       trailing: const MinimalSheetAction(
-        'Create habit',
+        Text('Create habit'),
         onPressed: create,
         isDefaultAction: true,
       ),
@@ -1145,7 +1222,7 @@ final Map<String, DocExample> _examples = {
   'MinimalSignInStack': (context) =>
       const MinimalSignInStack(['apple', 'google', 'email'], onPressed: signIn),
   'MinimalSlider': (context) => const MinimalSlider(
-    label: 'Daily reading goal',
+    label: Text('Daily reading goal'),
     value: pages,
     min: 10,
     max: 50,
@@ -1181,25 +1258,25 @@ final Map<String, DocExample> _examples = {
   'MinimalScaffold 3': (context) => const TickerMode(
     enabled: false,
     child: MinimalScaffold(
-      body: MinimalLoadingState(message: 'Loading habits'),
+      body: MinimalLoadingState(message: Text('Loading habits')),
     ),
   ),
   'MinimalErrorState': (context) => const MinimalErrorState(
-    title: 'Could not sync',
-    message: 'Check your connection and try again.',
+    title: Text('Could not sync'),
+    message: Text('Check your connection and try again.'),
     onRetry: reload,
   ),
   'MinimalEmptyState': (context) => const MinimalEmptyState(
-    icon: LucideIcons.inbox,
-    title: 'No habits yet',
-    body: 'Habits you add show up here.',
-    actionLabel: 'New habit',
+    icon: Icon(LucideIcons.inbox),
+    title: Text('No habits yet'),
+    body: Text('Habits you add show up here.'),
+    actionLabel: Text('New habit'),
     onAction: add,
   ),
   'MinimalStatusView': (context) => const MinimalStatusView.success(
-    title: 'Invite sent',
-    message: 'Ana will get an email in a minute.',
-    actionLabel: 'Done',
+    title: Text('Invite sent'),
+    message: Text('Ana will get an email in a minute.'),
+    actionLabel: Text('Done'),
     onAction: close,
   ),
   'MinimalStatusIcon': (context) =>
@@ -1207,7 +1284,7 @@ final Map<String, DocExample> _examples = {
   'MinimalPriorityIcon': (context) =>
       const MinimalPriorityIcon(MinimalPriority.high),
   'MinimalStatusBadge': (context) =>
-      const MinimalStatusBadge('Late', tone: MinimalTone.warning),
+      const MinimalStatusBadge(Text('Late'), tone: MinimalTone.warning),
   'MinimalNumberField': (context) {
     const pages = 20;
     return const MinimalNumberField(
@@ -1222,7 +1299,7 @@ final Map<String, DocExample> _examples = {
   },
   'MinimalSwipeAction': (context) => const MinimalSwipeAction(
     'Archive',
-    icon: LucideIcons.archive,
+    icon: Icon(LucideIcons.archive),
     onPressed: archive,
   ),
   'MinimalSwipeActions': (context) => const MinimalSwipeActions(
@@ -1230,7 +1307,7 @@ final Map<String, DocExample> _examples = {
       MinimalSwipeAction(
         'Delete',
         destructive: true,
-        icon: LucideIcons.trash2,
+        icon: Icon(LucideIcons.trash2),
         onPressed: delete,
       ),
     ],
@@ -1269,7 +1346,7 @@ final Map<String, DocExample> _examples = {
     );
   },
   'MinimalTabBar': (context) => const MinimalTabBar(
-    tabs: ['Overview', 'Activity', 'Notes'],
+    tabs: [Text('Overview'), Text('Activity'), Text('Notes')],
     counts: [null, 12, 3],
     selectedIndex: tab,
     onChanged: go,
@@ -1277,14 +1354,14 @@ final Map<String, DocExample> _examples = {
   'MinimalTabBar.controller': (context) {
     final tabs = _own(RawTabController(length: 2, vsync: const TestVSync()));
     return MinimalTabBar(
-      tabs: const ['Overview', 'Activity'],
+      tabs: const [Text('Overview'), Text('Activity')],
       controller: tabs,
     );
   },
   'MinimalTag': (context) =>
-      const MinimalTag('Overdue', tone: MinimalTone.destructive),
+      const MinimalTag(Text('Overdue'), tone: MinimalTone.destructive),
   'MinimalTag 2': (context) =>
-      const MinimalTag('Bug', dot: MinimalTone.destructive),
+      const MinimalTag(Text('Bug'), dot: MinimalTone.destructive),
   'MinimalTextArea': (context) {
     final notes = _own(TextEditingController());
     return MinimalTextArea(
@@ -1308,25 +1385,33 @@ final Map<String, DocExample> _examples = {
   }),
   'MinimalToaster': (context) => const MinimalToaster(child: app),
   'MinimalSnackBar': (context) => const MinimalSnackBar(
-    'Habit archived',
-    icon: LucideIcons.archive,
+    Text('Habit archived'),
+    icon: Icon(LucideIcons.archive),
     actionLabel: 'Undo',
     onAction: restore,
   ),
   'MinimalSwitch': (context) => MinimalSwitch(
     value: remind,
-    label: 'Reminders',
+    label: const Text('Reminders'),
     onChanged: (v) => setState(() => remind = v),
   ),
   'MinimalToggleItem': (context) => const MinimalToggleItem(
     'bold',
-    icon: LucideIcons.bold,
+    icon: Icon(LucideIcons.bold),
     semanticLabel: 'Bold',
   ),
   'MinimalToggleGroup': (context) => const MinimalToggleGroup<String>(
     items: [
-      MinimalToggleItem('b', icon: LucideIcons.bold, semanticLabel: 'Bold'),
-      MinimalToggleItem('i', icon: LucideIcons.italic, semanticLabel: 'Italic'),
+      MinimalToggleItem(
+        'b',
+        icon: Icon(LucideIcons.bold),
+        semanticLabel: 'Bold',
+      ),
+      MinimalToggleItem(
+        'i',
+        icon: Icon(LucideIcons.italic),
+        semanticLabel: 'Italic',
+      ),
     ],
     selected: formats,
     multiSelectionEnabled: true,
@@ -1335,7 +1420,7 @@ final Map<String, DocExample> _examples = {
   'MinimalTooltip': (context) => const MinimalTooltip(
     message: 'Archive',
     child: MinimalIconButton(
-      LucideIcons.archive,
+      Icon(LucideIcons.archive),
       semanticLabel: 'Archive',
       onPressed: archive,
     ),
@@ -1345,23 +1430,18 @@ final Map<String, DocExample> _examples = {
     subtitle: 'Fri 28 Aug',
     actions: [
       MinimalIconButton(
-        LucideIcons.search,
+        Icon(LucideIcons.search),
         semanticLabel: 'Search',
         onPressed: search,
       ),
       MinimalIconButton(
-        LucideIcons.plus,
+        Icon(LucideIcons.plus),
         semanticLabel: 'New habit',
         variant: MinimalIconButtonVariant.primary,
         onPressed: add,
       ),
     ],
   ),
-  'FontLoader': (context) => () async {
-    final loader = FontLoader(minimalFontFamily('Geist'))..addFont(bytes);
-    await loader.load();
-    _use(loader);
-  },
   'main': (context) {
     Future<void> main() async {
       WidgetsFlutterBinding.ensureInitialized();
@@ -1372,7 +1452,7 @@ final Map<String, DocExample> _examples = {
     return main;
   },
   'Text': (context) => Text(
-    MinimalFormat.money(128400, symbol: '€', cents: false),
+    MinimalFormat.money(context, 128400, symbol: '€', cents: false),
     style: t.giant,
   ),
   'MinimalThemeData 2': (context) {
@@ -1384,7 +1464,7 @@ final Map<String, DocExample> _examples = {
   },
   'MinimalThemeData 3': (context) {
     final theme = MinimalThemeData.standard().copyWith(
-      typeface: const MinimalTypeface.app(sans: 'Inter', mono: 'JetBrainsMono'),
+      typeface: MinimalTypeface.app(sans: 'Inter', mono: 'JetBrainsMono'),
     );
     _use(theme);
     return null;
@@ -1414,6 +1494,47 @@ final Map<String, DocExample> _examples = {
     _use(softer);
     return null;
   },
+  'MinimalCardTreatment': (context) {
+    _use(
+      MinimalThemeData.standard().copyWith(
+        cardTreatment: MinimalCardTreatment.raised,
+      ),
+    );
+    return null;
+  },
+  'MinimalGlyphs': (context) {
+    _use(
+      MinimalThemeData.standard().copyWith(
+        glyphs: MinimalGlyphs.lucide.merge(
+          RawGlyphs({RawGlyph.close: (context) => const Text('×')}),
+        ),
+      ),
+    );
+    return null;
+  },
+  'MinimalGlyph': (context) => const MinimalGlyph(RawGlyph.close, size: 16),
+  'MinimalMotion': (context) {
+    _use(
+      MinimalThemeData.standard().copyWith(
+        motion: const MinimalMotion(base: Duration(milliseconds: 200)),
+      ),
+    );
+    return null;
+  },
+  'MinimalElevation': (context) {
+    _use(
+      MinimalThemeData.standard().copyWith(elevation: MinimalElevation.none),
+    );
+    return null;
+  },
+  'MinimalDividers': (context) {
+    _use(
+      MinimalThemeData.standard().copyWith(
+        dividers: const MinimalDividers.none(gap: 8),
+      ),
+    );
+    return null;
+  },
   'MinimalThemeData.shapeScheme': (context) {
     final square = MinimalThemeData.standard().copyWith(
       shapeScheme: const MinimalShapes(radius: 0).scheme,
@@ -1435,14 +1556,17 @@ final Map<String, DocExample> _examples = {
   'MinimalThemeData 6': (context) {
     final t = MinimalThemeData.standard();
     final own = t.copyWith(
-      typeface: const MinimalTypeface.app(sans: 'Inter', mono: 'JetBrainsMono'),
+      typeface: MinimalTypeface.app(sans: 'Inter', mono: 'JetBrainsMono'),
     );
     _use(t);
     _use(own);
     return null;
   },
   'MinimalThemeData 7': (context) {
-    final night = MinimalThemeData.preset('ember', Brightness.dark);
+    final night = MinimalThemeData.from(
+      primary: const Color(0xFFFF8A5C),
+      brightness: Brightness.dark,
+    );
     final mine = night.copyWith(
       shapeScheme: const MinimalShapes(radius: 12).scheme,
       density: MinimalDensity.compact,
@@ -1466,8 +1590,7 @@ final Map<String, DocExample> _examples = {
   'MaterialApp 3': (context) =>
       () => MaterialApp(
         builder: (context, child) => MinimalTheme(
-          data: MinimalThemeData.preset(
-            'standard',
+          data: MinimalThemeData.standard(
             MediaQuery.platformBrightnessOf(context),
           ),
           child: child!,
@@ -1488,8 +1611,7 @@ final Map<String, DocExample> _examples = {
   'AnimatedMinimalTheme': (context) {
     const page = Text('Page');
     return AnimatedMinimalTheme(
-      data: MinimalThemeData.preset(
-        'standard',
+      data: MinimalThemeData.standard(
         dark ? Brightness.dark : Brightness.light,
       ),
       child: page,

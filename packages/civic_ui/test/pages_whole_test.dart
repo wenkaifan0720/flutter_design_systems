@@ -19,7 +19,6 @@ import 'dart:ui' show Tristate;
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../example/lib/gallery_pages.dart';
@@ -161,7 +160,7 @@ Future<void> _openAll(WidgetTester tester, String where) async {
           .toList()) {
     final show = find.descendant(
       of: find.byWidget(accordion),
-      matching: find.text(accordion.showAllLabel),
+      matching: find.text(accordion.showAllLabel ?? 'Show all sections'),
     );
     if (show.evaluate().isEmpty) continue;
     await tester.ensureVisible(show.first);
@@ -177,7 +176,7 @@ Future<void> _openAll(WidgetTester tester, String where) async {
   for (final fold in folds) {
     final title = find.descendant(
       of: find.byWidget(fold),
-      matching: find.text(fold.title),
+      matching: find.byWidget(fold.title),
     );
     if (title.evaluate().isEmpty) continue;
     await tester.ensureVisible(title.first);

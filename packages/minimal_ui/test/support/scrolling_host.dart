@@ -6,8 +6,8 @@ import 'package:minimal_ui/minimal_ui.dart';
 /// calendar, a sheet) read the same tokens as the page.
 Widget scrollingHost(Widget child) => MaterialApp(
   builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.preset('standard', Brightness.light),
-    dark: MinimalThemeData.preset('standard', Brightness.dark),
+    light: MinimalThemeData.standard(Brightness.light),
+    dark: MinimalThemeData.standard(Brightness.dark),
     brightness: Brightness.light,
     child: navigator!,
   ),

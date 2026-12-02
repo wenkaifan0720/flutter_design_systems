@@ -949,7 +949,7 @@ class RawInventoryError extends Error {
 /// A look's inventory: one entry per [RawInventoryRow].
 ///
 /// ```dart
-/// const RawInventory(look: 'Comic', entries: [RawInventoryEntry.absent('FloatingActionButton', 'A floating action button is Material vocabulary')])
+/// const RawInventory(look: 'Sample', entries: [RawInventoryEntry.absent('FloatingActionButton', 'A floating action button is Material vocabulary')])
 /// ```
 @immutable
 class RawInventory {
@@ -1059,6 +1059,10 @@ typedef RawInventoryRowBuilder = Widget Function(
 /// The look paints it through [groupBuilder] and [rowBuilder]; without
 /// them each row is its name over its specimen or its reason, in the
 /// ambient text style.
+///
+/// ```dart
+/// RawInventoryGallery(inventory: const RawInventory(look: 'Sample', entries: [RawInventoryEntry.absent('FloatingActionButton', 'A floating action button is Material vocabulary')]))
+/// ```
 class RawInventoryGallery extends StatelessWidget {
   /// A gallery of [inventory].
   const RawInventoryGallery({

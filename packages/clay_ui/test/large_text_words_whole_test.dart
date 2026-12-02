@@ -4,7 +4,6 @@
 // keys scroll inside their slab, never past its ends.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -193,10 +192,22 @@ void main() {
             width: 300,
             child: ClayNavigationBar(
               destinations: const [
-                ClayDestination(icon: LucideIcons.sun, label: 'Today'),
-                ClayDestination(icon: LucideIcons.listChecks, label: 'Habits'),
-                ClayDestination(icon: LucideIcons.smile, label: 'Mood'),
-                ClayDestination(icon: LucideIcons.settings, label: 'Settings'),
+                ClayDestination(
+                  icon: Icon(LucideIcons.sun),
+                  label: Text('Today'),
+                ),
+                ClayDestination(
+                  icon: Icon(LucideIcons.listChecks),
+                  label: Text('Habits'),
+                ),
+                ClayDestination(
+                  icon: Icon(LucideIcons.smile),
+                  label: Text('Mood'),
+                ),
+                ClayDestination(
+                  icon: Icon(LucideIcons.settings),
+                  label: Text('Settings'),
+                ),
               ],
               selectedIndex: 0,
               onDestinationSelected: (_) {},
@@ -309,9 +320,18 @@ void main() {
               alignment: AlignmentDirectional.topStart,
               child: ClayButtonGroup(
                 items: [
-                  ClayButtonGroupItem(label: 'Skip today', onPressed: () {}),
-                  ClayButtonGroupItem(label: 'Snooze', onPressed: () {}),
-                  ClayButtonGroupItem(label: 'Add a note', onPressed: () {}),
+                  ClayButtonGroupItem(
+                    label: const Text('Skip today'),
+                    onPressed: () {},
+                  ),
+                  ClayButtonGroupItem(
+                    label: const Text('Snooze'),
+                    onPressed: () {},
+                  ),
+                  ClayButtonGroupItem(
+                    label: const Text('Add a note'),
+                    onPressed: () {},
+                  ),
                 ],
               ),
             ),

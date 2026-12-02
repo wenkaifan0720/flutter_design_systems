@@ -368,12 +368,13 @@ abstract final class LedgerChromeMetrics {
   /// The toast act's padding.
   static const double toastActPad = 14;
 
-  /// How long a toast stays: 3.2 s, 5.6 s with an act to reach for; it
+  /// How long a toast stays: 4 s, long enough to read a line twice; it
   /// rises 12 as it comes.
-  static const Duration toastDwell = Duration(milliseconds: 3200);
+  static const Duration toastDwell = Duration(seconds: 4);
 
-  /// How long a toast with an act stays.
-  static const Duration toastDwellAction = Duration(milliseconds: 5600);
+  /// How long a toast with an act stays: 10 s, time to read it and reach
+  /// the act (Undo) with a finger, a pointer or the keyboard.
+  static const Duration toastDwellAction = Duration(seconds: 10);
 
   /// How far a toast rises as it comes.
   static const double toastRise = 12;

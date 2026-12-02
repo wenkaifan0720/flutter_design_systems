@@ -1,6 +1,6 @@
-// Shelf, a reading list built on Ledger: one app you can copy. LedgerHost
-// over MaterialApp (by day, by night or as the device is, in any of Ledger's
-// six palettes), LedgerAppShell with three places (a tab bar along a
+// Shelf, a reading list built on Ledger: one app you can copy. LedgerApp
+// (by day, by night or as the device is, in Ledger's own book or the app's
+// own colours), LedgerAppShell with three places (a tab bar along a
 // phone's foot, a rail from 600 wide, the side bar from 1024), each keeping
 // its own pages; the list of books with a pushed page for each, a form that
 // checks its answers, a dialog popped with its answer, and the settings.
@@ -8,13 +8,15 @@
 // `flutter run -t lib/gallery.dart`.
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ledgerLoadFonts();
   runApp(ShelfApp(shelf: Shelf.sample()));
 }
+
+/// The shelf's count in the app's English: "1 book", "12 books".
+String _bookCount(int n) => n == 1 ? '1 book' : '$n books';
 
 /// The app: Ledger over the whole of it, in the reader's appearance and
 /// palette.
@@ -28,21 +30,16 @@ class ShelfApp extends StatelessWidget {
     shelf: shelf,
     child: ListenableBuilder(
       listenable: shelf,
-      builder: (context, _) => MaterialApp(
+      builder: (context, _) => LedgerApp(
+        currency: 'USD',
         title: 'Shelf',
         debugShowCheckedModeBanner: false,
-        // Ledger's own words in 30 languages, and material_ui's, Cupertino's and
-        // the widgets'; no flutter_localizations on material_ui.
-        localizationsDelegates: const [
-          RawWidgetsLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
+        theme: LedgerThemeData.fromPalette(shelf.palette, Brightness.light),
+        darkTheme: LedgerThemeData.fromPalette(shelf.palette, Brightness.dark),
+        brightness: shelf.appearance.brightness,
+        // Ledger's own words in its 30 languages (the app installs the
+        // widgets' and the text selection menu's itself).
         supportedLocales: RawWidgetsLocalizations.supportedLocales,
-        builder: (context, child) => LedgerHost(
-          brightness: shelf.appearance.brightness,
-          palette: shelf.palette,
-          child: child!,
-        ),
         home: const ShelfShell(),
       ),
     ),
@@ -63,11 +60,11 @@ class _ShelfShellState extends State<ShelfShell> {
 
   @override
   Widget build(BuildContext context) => LedgerAppShell.branches(
-    brand: 'Shelf',
+    brand: Text('Shelf'),
     destinations: const [
-      LedgerNavItem(LucideIcons.libraryBig, 'Books'),
-      LedgerNavItem(LucideIcons.plus, 'Add'),
-      LedgerNavItem(LucideIcons.settings, 'Settings'),
+      LedgerNavItem(Icon(LucideIcons.libraryBig), 'Books'),
+      LedgerNavItem(Icon(LucideIcons.plus), 'Add'),
+      LedgerNavItem(Icon(LucideIcons.settings), 'Settings'),
     ],
     selectedIndex: _place,
     onDestinationSelected: (place) => setState(() => _place = place),
@@ -88,33 +85,92 @@ class BooksPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final shelf = ShelfScope.of(context);
     final books = shelf.books;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Where there is room for both, the list keeps its column and the
+        // open book's form stands beside it; on a phone a row pushes the
+        // book's page.
+        final split = books.isNotEmpty && constraints.maxWidth >= splitWidth;
+        final open = !split
+            ? null
+            : shelf.byId(shelf.selected ?? '') ?? books.first;
+        final list = _list(context, shelf, books, open);
+        if (open == null) return list;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(width: listWidth, child: list),
+            Expanded(
+              child: LedgerScreen.form(
+                // Beside the list the open book's Delete stands in its bar;
+                // on a phone the book's own page has it.
+                topBar: LedgerTopBar(
+                  title: Text(open.title),
+                  actions: [
+                    LedgerIconButton(
+                      const Icon(LucideIcons.trash2),
+                      semanticLabel: 'Delete book',
+                      onPressed: () => deleteBook(context, open),
+                    ),
+                  ],
+                ),
+                body: BookForm(
+                  key: ValueKey(open.id),
+                  saveLabel: 'Save changes',
+                  initial: open,
+                  cancellable: true,
+                  onSaved: (changed) {
+                    shelf.put(changed);
+                    LedgerToast.show(context, 'Saved “${changed.title}”');
+                  },
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// The width from which the list and the open book stand side by side.
+  static const double splitWidth = 720;
+
+  /// The list's column beside the open book.
+  static const double listWidth = 440;
+
+  Widget _list(
+    BuildContext context,
+    Shelf shelf,
+    List<Book> books,
+    Book? open,
+  ) {
     return LedgerScreen(
-      topBar: const LedgerTopBar(title: 'Books'),
+      topBar: const LedgerTopBar(title: Text('Books')),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: LedgerSpacing.s32,
         children: [
           LedgerSection(
             head: LedgerHead(
-              'Reading goal for 2026',
-              note: '${shelf.finished} of ${shelf.goal} finished',
+              Text('Reading goal for 2026'),
+              note: Text('${shelf.finished} of ${shelf.goal} finished'),
             ),
             child: LedgerGauge(
               ratio: (shelf.finished / shelf.goal).clamp(0.0, 1.0),
               tick: false,
-              startLabel: LedgerFormat.plural(0, 'book'),
-              endLabel: LedgerFormat.plural(shelf.goal, 'book'),
+              startLabel: Text(_bookCount(0)),
+              endLabel: Text(_bookCount(shelf.goal)),
               semanticLabel: 'Reading goal',
             ),
           ),
           if (books.isEmpty)
             const LedgerEmptyState(
-              title: 'No books yet',
-              body: 'Books you add show here.',
+              title: Text('No books yet'),
+              body: Text('Books you add show here.'),
             )
           else
             LedgerSection(
-              head: LedgerHead(LedgerFormat.plural(books.length, 'book')),
+              head: LedgerHead(Text(_bookCount(books.length))),
               child: LedgerRows(
                 children: [
                   for (final book in books)
@@ -123,22 +179,24 @@ class BooksPage extends StatelessWidget {
                       trailing: [
                         LedgerSwipeAction(
                           'Delete',
-                          icon: LucideIcons.trash2,
+                          icon: const Icon(LucideIcons.trash2),
                           tone: LedgerSwipeTone.destructive,
                           onPressed: () => deleteBook(context, book),
                         ),
                       ],
                       child: LedgerRow(
-                        title: book.title,
-                        subtitle: book.byline,
+                        title: Text(book.title),
+                        subtitle: Text(book.byline),
                         tag: book.status.mark,
                         // A page pushed on the Books place: the rail or the
                         // side bar stays beside it.
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (context) => BookPage(id: book.id),
-                          ),
-                        ),
+                        onTap: open != null
+                            ? () => shelf.select(book.id)
+                            : () => Navigator.of(context).push(
+                                LedgerPageRoute<void>(
+                                  builder: (context) => BookPage(id: book.id),
+                                ),
+                              ),
                       ),
                     ),
                 ],
@@ -162,9 +220,12 @@ class BookPage extends StatelessWidget {
     final book = ShelfScope.of(context).byId(id);
     if (book == null) return const SizedBox.shrink();
     void edit() => Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      LedgerPageRoute<void>(
         builder: (context) => LedgerScreen.form(
-          topBar: const LedgerTopBar(title: 'Change book', backLabel: 'Book'),
+          topBar: const LedgerTopBar(
+            title: Text('Change book'),
+            backLabel: 'Book',
+          ),
           body: BookForm(
             saveLabel: 'Save changes',
             initial: book,
@@ -178,27 +239,36 @@ class BookPage extends StatelessWidget {
     );
     // A record's page stands on the form's column, as its form does.
     return LedgerScreen.form(
-      topBar: LedgerTopBar(title: book.title, backLabel: 'Books'),
+      topBar: LedgerTopBar(title: Text(book.title), backLabel: 'Books'),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: LedgerSpacing.s32,
         children: [
           LedgerSection(
-            head: const LedgerHead('Details'),
+            head: const LedgerHead(Text('Details')),
             child: LedgerRows(
               children: [
                 LedgerKeyValue(
-                  'Author',
-                  book.author.isEmpty ? 'Not given' : book.author,
+                  Text('Author'),
+                  Text(book.author.isEmpty ? 'Not given' : book.author),
                 ),
-                LedgerKeyValue('Format', book.format.label),
-                LedgerKeyValue('Status', book.status.label),
-                LedgerKeyValue('Favourite', book.favourite ? 'Yes' : 'No'),
+                LedgerKeyValue(Text('Format'), Text(book.format.label)),
+                LedgerKeyValue(Text('Status'), Text(book.status.label)),
                 LedgerKeyValue(
-                  'Date started',
-                  book.started == null
-                      ? 'Not given'
-                      : LedgerFormat.date(book.started!, showYear: true),
+                  Text('Favourite'),
+                  Text(book.favourite ? 'Yes' : 'No'),
+                ),
+                LedgerKeyValue(
+                  Text('Date started'),
+                  Text(
+                    book.started == null
+                        ? 'Not given'
+                        : LedgerFormat.date(
+                            context,
+                            book.started!,
+                            showYear: true,
+                          ),
+                  ),
                 ),
               ],
             ),
@@ -206,14 +276,14 @@ class BookPage extends StatelessWidget {
           LedgerButtonRow(
             children: [
               LedgerButton.filled(
-                'Change book',
-                icon: LucideIcons.pencil,
+                Text('Change book'),
+                icon: const Icon(LucideIcons.pencil),
                 expand: true,
                 onPressed: edit,
               ),
               LedgerButton(
-                'Delete book',
-                icon: LucideIcons.trash2,
+                Text('Delete book'),
+                icon: const Icon(LucideIcons.trash2),
                 expand: true,
                 isDestructiveAction: true,
                 onPressed: () async {
@@ -257,7 +327,7 @@ class AddBookPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LedgerScreen.form(
-    topBar: const LedgerTopBar(title: 'Add a book'),
+    topBar: const LedgerTopBar(title: Text('Add a book')),
     body: BookForm(
       saveLabel: 'Save book',
       onSaved: (book) {
@@ -277,6 +347,7 @@ class BookForm extends StatefulWidget {
     required this.saveLabel,
     required this.onSaved,
     this.initial,
+    this.cancellable = false,
   });
 
   final String saveLabel;
@@ -286,6 +357,10 @@ class BookForm extends StatefulWidget {
 
   /// The book being changed; null for a new one.
   final Book? initial;
+
+  /// Whether a Cancel stands beside Save, putting every answer back to the
+  /// book as saved.
+  final bool cancellable;
 
   @override
   State<BookForm> createState() => _BookFormState();
@@ -332,6 +407,19 @@ class _BookFormState extends State<BookForm> {
     );
   }
 
+  void _revert() {
+    final book = widget.initial;
+    _title.text = book?.title ?? '';
+    _author.text = book?.author ?? '';
+    setState(() {
+      _format = book?.format ?? BookFormat.paperback;
+      _status = book?.status ?? BookStatus.toRead;
+      _favourite = book?.favourite ?? false;
+      _started = book?.started;
+      _titleError = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -373,7 +461,7 @@ class _BookFormState extends State<BookForm> {
               LedgerRadio<BookStatus>(
                 value: status,
                 groupValue: _status,
-                label: status.label,
+                label: Text(status.label),
                 onChanged: (status) =>
                     setState(() => _status = status ?? _status),
               ),
@@ -381,8 +469,8 @@ class _BookFormState extends State<BookForm> {
         ),
       ),
       LedgerToggleRow(
-        title: 'Favourite',
-        subtitle: 'Favourites are marked in your list.',
+        title: Text('Favourite'),
+        subtitle: Text('Favourites are marked in your list.'),
         value: _favourite,
         onChanged: (on) => setState(() => _favourite = on),
       ),
@@ -393,10 +481,48 @@ class _BookFormState extends State<BookForm> {
         lastDate: DateTime(2100),
         onChanged: (day) => setState(() => _started = day),
       ),
-      LedgerButton.filled(widget.saveLabel, expand: true, onPressed: _save),
+      if (widget.cancellable)
+        Row(
+          spacing: LedgerSpacing.s16,
+          children: [
+            Expanded(
+              child: LedgerButton(
+                Text('Cancel'),
+                expand: true,
+                onPressed: _revert,
+              ),
+            ),
+            Expanded(
+              child: LedgerButton.filled(
+                Text(widget.saveLabel),
+                expand: true,
+                onPressed: _save,
+              ),
+            ),
+          ],
+        )
+      else
+        LedgerButton.filled(
+          Text(widget.saveLabel),
+          expand: true,
+          onPressed: _save,
+        ),
     ],
   );
 }
+
+/// The palettes Settings offers: Ledger's own book, and the app's own
+/// Harbour (a Prussian seal on buff paper, by day and by lamplight), which
+/// [LedgerThemeData.fromPalette] builds from its swatches.
+const List<RawNamedPalette> shelfPalettes = [
+  LedgerThemeData.defaultPalette,
+  RawNamedPalette(
+    id: 'harbour',
+    label: 'Harbour',
+    swatches: [Color(0xFF1F4E86), Color(0xFFECE2C8)],
+    darkSwatches: [Color(0xFF6891CE), Color(0xFF0F1E33)],
+  ),
+];
 
 /// The appearance, the palette and the year's goal.
 class SettingsPage extends StatelessWidget {
@@ -406,14 +532,14 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final shelf = ShelfScope.of(context);
     return LedgerScreen.form(
-      topBar: const LedgerTopBar(title: 'Settings'),
+      topBar: const LedgerTopBar(title: Text('Settings')),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: LedgerSpacing.s32,
         children: [
           LedgerField(
             labelText: 'Appearance',
-            note: 'System follows your device.',
+            note: Text('System follows your device.'),
             child: LedgerToggleGroup<Appearance>(
               semanticLabel: 'Appearance',
               options: Appearance.values,
@@ -422,67 +548,43 @@ class SettingsPage extends StatelessWidget {
               onSelectionChanged: (chosen) => shelf.appearance = chosen.first,
             ),
           ),
-          // Ledger's six palettes, each by its colours as they show now and
+          // Ledger's own book and the app's own colours, each by its slip
+          // (LedgerPaletteSwatch: its seal on its paper, as they show now) and
           // its name; an app stores the id.
           LedgerSection(
-            head: const LedgerHead('Colour', note: 'Seal and paper'),
+            head: const LedgerHead(
+              Text('Colour'),
+              note: Text('Seal and paper'),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final palette in LedgerThemeData.palettes)
+                for (final palette in shelfPalettes)
                   LedgerRadio<String>(
                     value: palette.id,
                     groupValue: shelf.palette.id,
-                    label: palette.label,
-                    leading: PaletteSwatch(palette: palette),
-                    onChanged: (id) => shelf.palette = LedgerThemeData.palettes
-                        .firstWhere((palette) => palette.id == id),
+                    label: Text(palette.label),
+                    leading: LedgerPaletteSwatch(palette),
+                    onChanged: (id) => shelf.palette = shelfPalettes.firstWhere(
+                      (palette) => palette.id == id,
+                    ),
                   ),
               ],
             ),
           ),
           LedgerSlider(
-            label: 'Books to finish this year',
+            label: Text('Books to finish this year'),
             value: shelf.goal.toDouble(),
             min: 4,
             max: 52,
             divisions: 48,
             // The figure in the amount face, its word after it (the goal is
             // never one book).
-            format: (goal) => LedgerFormat.count(goal.round()),
+            format: (goal) => LedgerFormat.count(context, goal.round()),
             unit: 'books',
             onChanged: (goal) => shelf.goal = goal.round(),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// A palette's seal on its paper, as they show now (by day or by night),
-/// beside its name: what the name stands for, seen.
-class PaletteSwatch extends StatelessWidget {
-  const PaletteSwatch({super.key, required this.palette});
-
-  final RawNamedPalette palette;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.ledgerTheme;
-    final [seal, paper, ...] = palette.swatchesFor(t.brightness);
-    return Container(
-      width: 28,
-      height: 20,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: paper,
-        borderRadius: BorderRadius.circular(t.shapeScheme.corners.small),
-        border: Border.all(color: t.border),
-      ),
-      child: Container(
-        width: 12,
-        height: 12,
-        decoration: BoxDecoration(color: seal, shape: BoxShape.circle),
       ),
     );
   }
@@ -502,9 +604,9 @@ enum BookStatus {
   /// Its mark in the list, a ringed word: in the green while it is read,
   /// in the faint ink while it waits and once it is done.
   Widget get mark => switch (this) {
-    toRead => LedgerTag(label),
-    reading => LedgerTag(label, tone: LedgerTagTone.unread),
-    done => LedgerTag(label),
+    toRead => LedgerTag(Text(label)),
+    reading => LedgerTag(Text(label), tone: LedgerTagTone.unread),
+    done => LedgerTag(Text(label)),
   };
 }
 
@@ -593,6 +695,62 @@ class Shelf extends ChangeNotifier {
           author: 'Chinua Achebe',
           format: BookFormat.audiobook,
         ),
+        Book(
+          id: '6',
+          title: 'Stoner',
+          author: 'John Williams',
+          status: BookStatus.done,
+          favourite: true,
+          started: DateTime(2026, 9, 2),
+        ),
+        Book(
+          id: '7',
+          title: 'The Remains of the Day',
+          author: 'Kazuo Ishiguro',
+          format: BookFormat.hardback,
+          status: BookStatus.reading,
+          started: DateTime(2026, 11, 18),
+        ),
+        Book(
+          id: '8',
+          title: 'Pachinko',
+          author: 'Min Jin Lee',
+          format: BookFormat.ebook,
+          status: BookStatus.reading,
+          started: DateTime(2026, 11, 3),
+        ),
+        Book(
+          id: '9',
+          title: 'Piranesi',
+          author: 'Susanna Clarke',
+          format: BookFormat.hardback,
+          status: BookStatus.done,
+          favourite: true,
+          started: DateTime(2026, 7, 14),
+        ),
+        const Book(
+          id: '10',
+          title: 'The Overstory',
+          author: 'Richard Powers',
+          format: BookFormat.audiobook,
+        ),
+        const Book(
+          id: '11',
+          title: 'A Gentleman in Moscow',
+          author: 'Amor Towles',
+        ),
+        const Book(
+          id: '12',
+          title: 'Never Let Me Go',
+          author: 'Kazuo Ishiguro',
+          format: BookFormat.ebook,
+        ),
+        const Book(
+          id: '13',
+          title: 'Gilead',
+          author: 'Marilynne Robinson',
+          format: BookFormat.hardback,
+        ),
       ]);
 
   final List<Book> _books;
@@ -614,8 +772,19 @@ class Shelf extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The id of the book open beside the list, where the window has room for
+  /// both; null opens the first.
+  String? get selected => _selected;
+  String? _selected;
+
+  void select(String id) {
+    _selected = id;
+    notifyListeners();
+  }
+
   void remove(String id) {
     _books.removeWhere((b) => b.id == id);
+    if (_selected == id) _selected = null;
     notifyListeners();
   }
 
@@ -634,7 +803,7 @@ class Shelf extends ChangeNotifier {
   }
 
   RawNamedPalette get palette => _palette;
-  RawNamedPalette _palette = LedgerThemeData.palettes.first;
+  RawNamedPalette _palette = LedgerThemeData.defaultPalette;
   set palette(RawNamedPalette value) {
     _palette = value;
     notifyListeners();

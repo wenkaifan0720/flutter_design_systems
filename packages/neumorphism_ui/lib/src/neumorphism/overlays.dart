@@ -11,24 +11,28 @@ import 'package:ui_core/ui_core.dart';
 import 'component_themes.dart';
 import 'controls.dart';
 import 'frames.dart';
-import 'glyphs.dart';
-import 'internal/panel.dart';
-import 'internal/veil.dart';
+import 'helpers/panel.dart';
+import 'helpers/veil.dart';
 import 'localizations.dart';
 import 'ornaments.dart';
 import 'raised.dart';
 import 'chrome_metrics.dart';
 import 'theme.dart';
-import 'internal/reach.dart' show neumorphicAtEnd;
-import 'internal/cap_label.dart';
-import 'internal/actions.dart' show NeumorphicActionBar;
-import 'internal/relief.dart';
+import 'helpers/reach.dart' show neumorphicAtEnd;
+import 'helpers/cap_label.dart';
+import 'helpers/actions.dart' show NeumorphicActionBar;
+import 'helpers/relief.dart';
+import 'styled.dart';
+import 'helpers/moulded.dart';
+import 'helpers/corners.dart';
+import 'helpers/slot.dart';
+import 'helpers/icon_slot.dart';
 
 /// Words or a small form on a raised panel beside its trigger, opened and closed by a press on it. Escape, a press
 /// outside and Tab out close it, and focus goes back to the trigger.
 ///
 /// ```dart
-/// NeumorphicPopover(semanticLabel: 'Opening hours', trigger: (context, toggle) => NeumorphicButton('Hours', onPressed: toggle), content: const Text('Nine to six'))
+/// NeumorphicPopover(semanticLabel: 'Opening hours', trigger: (context, toggle) => NeumorphicButton(onPressed: toggle, child: Text('Hours')), content: const Text('Nine to six'))
 /// ```
 class NeumorphicPopover extends StatelessWidget {
   /// A popover called [semanticLabel].
@@ -62,6 +66,10 @@ class NeumorphicPopover extends StatelessWidget {
   final double width;
 
   /// The panel's own style, before the menu theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   @override
@@ -128,7 +136,7 @@ class NeumorphicPopover extends StatelessWidget {
 /// person's card over their name. Touch has no hover: give the same words a page of their own.
 ///
 /// ```dart
-/// NeumorphicHoverCard(content: const Text('Host since 2019'), child: NeumorphicLink('Marta', onPressed: openMarta))
+/// NeumorphicHoverCard(content: const Text('Host since 2019'), child: NeumorphicLink(onPressed: openMarta, child: Text('Marta')))
 /// ```
 class NeumorphicHoverCard extends StatelessWidget {
   /// A preview, [content], over [child].
@@ -158,6 +166,10 @@ class NeumorphicHoverCard extends StatelessWidget {
   final Duration openDelay;
 
   /// The panel's own style, before the menu theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   @override
@@ -209,7 +221,7 @@ class NeumorphicHoverCard extends StatelessWidget {
 /// focus, closes on Escape, a press on the scrim or a drag toward its edge, and gives focus back.
 ///
 /// ```dart
-/// NeumorphicSheet(title: 'Filters', actions: [NeumorphicButton.filled('Show 12 rooms', onPressed: apply)], child: filters)
+/// NeumorphicSheet(title: Text('Filters'), actions: [NeumorphicButton.filled(onPressed: apply, child: Text('Show 12 rooms'))], child: filters)
 /// ```
 class NeumorphicSheet extends StatelessWidget {
   /// A sheet headed [title].
@@ -223,7 +235,7 @@ class NeumorphicSheet extends StatelessWidget {
   });
 
   /// The heading, also what a screen reader calls the panel.
-  final String title;
+  final Widget title;
 
   /// The body; it scrolls when taller than the panel.
   final Widget child;
@@ -235,6 +247,10 @@ class NeumorphicSheet extends StatelessWidget {
   final VoidCallback? onClose;
 
   /// The panel's own style, before the sheet theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   @override
@@ -245,11 +261,11 @@ class NeumorphicSheet extends StatelessWidget {
       scopesRoute: true,
       namesRoute: true,
       explicitChildNodes: true,
-      label: title,
+      label: neumorphicWordsOf(title),
       child: NeumorphicSurface(
         cast: NeumorphicSurfaceLevel.slab,
         style: style,
-        themeStyle: t.sheetTheme,
+        themeStyle: t.sheetStyle,
         radius: t.shapes.slab,
         child: SafeArea(
           child: Column(
@@ -264,14 +280,14 @@ class NeumorphicSheet extends StatelessWidget {
                       child: Semantics(
                         header: true,
                         child: neumorphicLabel(
-                          Text(title, style: t.textTheme.title),
+                          neumorphicText(title, style: t.textTheme.title),
                         ),
                       ),
                     ),
                     if (onClose != null)
                       neumorphicAtEnd(
                         NeumorphicIconButton(
-                          NeumorphicGlyphs.close,
+                          neumorphicGlyph(context, RawGlyph.close),
                           semanticLabel: words.close,
                           onPressed: onClose,
                         ),
@@ -304,7 +320,7 @@ class NeumorphicSheet extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(ObjectFlagProperty<VoidCallback>.has('onClose', onClose))
       ..add(
         DiagnosticsProperty<NeumorphicStyle>(
@@ -320,7 +336,7 @@ class NeumorphicSheet extends StatelessWidget {
 /// showing). The builder gets the sheet's close; the future completes with the value it closes with.
 ///
 /// ```dart
-/// showNeumorphicSheet<void>(context, builder: (context, close) => NeumorphicSheet(title: 'Filters', onClose: close, child: filters))
+/// showNeumorphicSheet<void>(context, builder: (context, close) => NeumorphicSheet(title: Text('Filters'), onClose: close, child: filters))
 /// ```
 Future<T?> showNeumorphicSheet<T>(
   BuildContext context, {
@@ -352,6 +368,7 @@ class NeumorphicCommand extends StatelessWidget {
   /// A palette of [commands].
   const NeumorphicCommand({
     super.key,
+    this.style,
     required this.commands,
     this.onRun,
     this.hintText,
@@ -378,23 +395,44 @@ class NeumorphicCommand extends StatelessWidget {
   /// Whether its field takes focus once built. Inline on a page it waits to be reached, so false by default.
   final bool autofocus;
 
+  /// The palette's own style, over the theme's [NeumorphicThemeData.commandStyle]: its rows take it over the menu
+  /// style, its most or fixed height is the list's, its words the group names' and the empty note's, its icon size and
+  /// ink the search glyph's.
+  ///
+  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final NeumorphicStyle? style;
   @override
-  Widget build(BuildContext context) => _palette(
-    commands: commands,
-    onRun: onRun,
-    hint: hintText ?? NeumorphicLocalizations.of(context).search,
-    // The list holds as many rows at any text size: at twice the text a 240 list would show a group's name with its
-    // one command cut off under it.
-    maxHeight:
-        maxHeight *
-        (MediaQuery.textScalerOf(context).scale(16) / 16).clamp(1.0, 2.0),
-    autofocus: autofocus,
-    focusNode: focusNode,
-  );
+  Widget build(BuildContext context) {
+    final t = NeumorphicTheme.of(context);
+    final rows = NeumorphicStyle.layered([style, t.commandStyle]);
+    final look = neumorphicStyleOf([rows], const {});
+    return _palette(
+      commands: commands,
+      onRun: onRun,
+      hint: hintText ?? NeumorphicLocalizations.of(context).search,
+      // The list holds as many rows at any text size: at twice the text a 240 list would show a group's name with
+      // its one command cut off under it. A style's most or fixed height is the list's.
+      maxHeight: neumorphicSizeConstraints(
+        look,
+        BoxConstraints(
+          maxHeight:
+              maxHeight *
+              math.max(1.0, MediaQuery.textScalerOf(context).scale(16) / 16),
+        ),
+      ).maxHeight,
+      autofocus: autofocus,
+      focusNode: focusNode,
+      style: rows,
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -420,6 +458,7 @@ RawCommandPalette _palette({
   double maxHeight = 360,
   bool autofocus = true,
   FocusNode? focusNode,
+  NeumorphicStyle? style,
 }) => RawCommandPalette(
   commands: commands,
   onSelected: onRun,
@@ -436,10 +475,18 @@ RawCommandPalette _palette({
       // Enter keeps the focus here, so it comes in onEditingComplete with no onSubmitted: a submit that keeps the
       // focus restarts the text input, and in a browser the restarted input takes no typing.
       onEditingComplete: field.submit,
-      leading: Icon(
-        NeumorphicGlyphs.search,
-        size: 18,
-        color: NeumorphicTheme.of(context).colors.inkTertiary,
+      leading: Builder(
+        builder: (context) {
+          final look = neumorphicStyleOf([style], const {});
+          return neumorphicGlyph(
+            context,
+            RawGlyph.search,
+            size: look.iconSize ?? 18,
+            color:
+                look.foreground ??
+                NeumorphicTheme.of(context).colors.inkTertiary,
+          );
+        },
       ),
     ),
   ),
@@ -447,7 +494,12 @@ RawCommandPalette _palette({
     padding: const EdgeInsetsDirectional.fromSTEB(8, 12, 8, 4),
     child: Semantics(
       header: true,
-      child: Text(group, style: NeumorphicTheme.of(context).textTheme.micro),
+      child: Text(
+        group,
+        style: NeumorphicTheme.of(context).textTheme.micro
+            .merge(neumorphicStyleOf([style], const {}).textStyle)
+            .copyWith(color: neumorphicStyleOf([style], const {}).foreground),
+      ),
     ),
   ),
   emptyBuilder: (context) => Padding(
@@ -455,19 +507,22 @@ RawCommandPalette _palette({
     child: Text(
       NeumorphicLocalizations.of(context).noResults,
       textAlign: TextAlign.center,
-      style: NeumorphicTheme.of(context).textTheme.caption,
+      style: NeumorphicTheme.of(context).textTheme.caption
+          .merge(neumorphicStyleOf([style], const {}).textStyle)
+          .copyWith(color: neumorphicStyleOf([style], const {}).foreground),
     ),
   ),
   itemBuilder: (context, command, states) => NeumorphicPanelRow(
-    label: command.label,
+    label: command.labelWidget ?? Text(command.label),
     // The palette's lit row is its active one, and the pointer moving onto a row makes it active: the pointer's row
     // standing up besides read as a second lit row when the page scrolled a row under a still pointer.
     states: {
       ...states.difference(const {WidgetState.hovered}),
       if (!command.enabled) WidgetState.disabled,
     },
-    icon: command.data is IconData ? command.data! as IconData : null,
-    trailing: command.shortcut,
+    icon: command.data is Widget ? command.data! as Widget : null,
+    trailing: neumorphicTextOf(command.shortcut),
+    style: style,
   ),
 );
 
@@ -509,7 +564,12 @@ Future<void> showNeumorphicCommand(
 /// ```
 class NeumorphicMenuBar extends StatelessWidget {
   /// A bar of [menus].
-  const NeumorphicMenuBar({super.key, required this.menus, this.semanticLabel});
+  const NeumorphicMenuBar({
+    super.key,
+    this.style,
+    required this.menus,
+    this.semanticLabel,
+  });
 
   /// The bar's menus, each with its entries.
   final List<RawMenuEntry> menus;
@@ -517,53 +577,92 @@ class NeumorphicMenuBar extends StatelessWidget {
   /// What a screen reader calls the bar; null: the localized Menu.
   final String? semanticLabel;
 
+  /// The part's own style, over the theme's [NeumorphicThemeData.menuBarStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
     final words = NeumorphicLocalizations.of(context);
-    final shape = t.shapes.corner(t.shapes.control);
+    final look = neumorphicStyleOf([
+      style,
+      t.menuBarStyle,
+    ], NeumorphicStatesScope.of(context));
     return RawMenuBar(
       menus: menus,
       semanticLabel: semanticLabel ?? words.menu,
       barBuilder: (context, items) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        padding:
+            look.padding(Directionality.of(context)) ??
+            const EdgeInsets.symmetric(horizontal: 4),
         // A column too narrow for every menu runs them on to a second line.
         child: Wrap(children: items),
       ),
       dividerBuilder: _menuDivider,
-      surfaceBuilder: _menuPanel,
+      surfaceBuilder: (context, info, items) =>
+          _menuPanel(context, info, items, style: style),
       itemBuilder: (context, entry, level, states) {
-        if (level == RawMenuLevel.menu) return _menuRow(entry, states);
+        if (level == RawMenuLevel.menu) {
+          return _menuRow(entry, states, style: style);
+        }
         final open = states.contains(WidgetState.selected);
         final sunk =
             entry.enabled && (open || states.contains(WidgetState.pressed));
-        final floor = NeumorphicChromeMetrics.targetOf(context);
+        final own = neumorphicStyleOf([style, t.menuBarStyle], states);
+        final shape = neumorphicCut(
+          context,
+          own,
+          t.shapes.corner(t.shapes.control),
+        );
+        final floor =
+            own.tapTargetSize ?? NeumorphicChromeMetrics.targetOf(context);
         return ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: floor.width,
-            minHeight: floor.height,
+          constraints: neumorphicSizeConstraints(
+            own,
+            BoxConstraints(minWidth: floor.width, minHeight: floor.height),
           ),
           child: Center(
             widthFactor: 1,
             child: CustomPaint(
               painter: sunk
-                  ? NeumorphicPanelRowRelief(c, t.relief, null, shape)
+                  ? NeumorphicPanelRowRelief(
+                      c,
+                      neumorphicElevation(t, own),
+                      own.fill,
+                      shape,
+                    )
                   : null,
               foregroundPainter: states.contains(WidgetState.focused)
                   ? neumorphicFocusLift(t, shape)
                   : null,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
+              // A style's side outlines the item.
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  shape: shape.copyWith(side: own.side ?? BorderSide.none),
                 ),
-                child: neumorphicLabel(
-                  Text(
-                    entry.label,
-                    style: t.textTheme.body.copyWith(
-                      color: entry.enabled ? c.ink : c.inkTertiary,
-                      fontWeight: open ? FontWeight.w700 : FontWeight.w500,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  child: neumorphicLabel(
+                    Text(
+                      entry.label,
+                      style: t.textTheme.body
+                          .copyWith(
+                            color: entry.enabled ? c.ink : c.inkTertiary,
+                            fontWeight: open
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                          )
+                          .merge(own.textStyle)
+                          .copyWith(
+                            color: entry.enabled ? own.foreground : null,
+                          ),
                     ),
                   ),
                 ),
@@ -578,6 +677,9 @@ class NeumorphicMenuBar extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<RawMenuEntry>('menus', menus))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
@@ -595,8 +697,10 @@ Widget _menuDivider(BuildContext context) => const Padding(
 Widget _menuPanel(
   BuildContext context,
   RawPopoverInfo info,
-  List<Widget> items,
-) => NeumorphicPanel(
+  List<Widget> items, {
+  NeumorphicStyle? style,
+}) => NeumorphicPanel(
+  style: style,
   presence: info.animation,
   side: info.side,
   width: math.min(284, info.maxSize.width),
@@ -615,15 +719,19 @@ Widget _menuPanel(
 
 // One row of a menu: its words (in the danger ink for one that destroys something), its keys at the end, its check
 // or its submenu's chevron.
-Widget _menuRow(RawMenuEntry entry, Set<WidgetState> states) =>
-    NeumorphicPanelRow(
-      label: entry.label,
-      states: {...states, if (!entry.enabled) WidgetState.disabled},
-      trailing: entry.shortcut,
-      checked: entry.checked ?? false,
-      danger: entry.isDestructiveAction,
-      submenu: entry.isSubmenu,
-    );
+Widget _menuRow(
+  RawMenuEntry entry,
+  Set<WidgetState> states, {
+  NeumorphicStyle? style,
+}) => NeumorphicPanelRow(
+  style: style,
+  label: entry.labelWidget ?? Text(entry.label),
+  states: {...states, if (!entry.enabled) WidgetState.disabled},
+  trailing: neumorphicTextOf(entry.shortcut),
+  checked: entry.checked ?? false,
+  danger: entry.isDestructiveAction,
+  submenu: entry.isSubmenu,
+);
 
 /// A menu of commands over [child], where the user asks for one: a right click or a long press opens it at the pointer,
 /// Shift+F10 or the Menu key at the focused control inside, and a screen reader finds Show menu among the region's
@@ -638,6 +746,7 @@ class NeumorphicContextMenu extends StatelessWidget {
   /// A menu of [menuChildren] over [child].
   const NeumorphicContextMenu({
     super.key,
+    this.style,
     required this.menuChildren,
     required this.child,
     this.semanticLabel,
@@ -660,6 +769,12 @@ class NeumorphicContextMenu extends StatelessWidget {
   /// Told when it opens (true) and when it has closed (false).
   final ValueChanged<bool>? onOpenChanged;
 
+  /// The menu's own style, over the theme's [NeumorphicThemeData.menuStyle]: its panel and its rows take it.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) => RawContextMenu(
     menuChildren: menuChildren,
@@ -667,14 +782,19 @@ class NeumorphicContextMenu extends StatelessWidget {
     controller: controller,
     onOpenChanged: onOpenChanged,
     dividerBuilder: _menuDivider,
-    surfaceBuilder: _menuPanel,
-    itemBuilder: (context, entry, level, states) => _menuRow(entry, states),
+    surfaceBuilder: (context, info, items) =>
+        _menuPanel(context, info, items, style: style),
+    itemBuilder: (context, entry, level, states) =>
+        _menuRow(entry, states, style: style),
     child: child,
   );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<RawMenuEntry>('menuChildren', menuChildren))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
@@ -696,16 +816,20 @@ class NeumorphicContextMenu extends StatelessWidget {
 
 /// The place transient messages queue in, above the whole app: up to three snack bars stacked at the foot, the newest
 /// nearest, each with its time running out as a thin line of the pigment, held while pointed at or focused; F6 reaches
-/// them from anywhere. [NeumorphicHost] installs one, so an app on the look has it; [showNeumorphicToast] and
-/// [showNeumorphicSnackBar] queue into it from anywhere below.
+/// them from anywhere. [NeumorphicHost] installs one, so an app on the look has it;
+/// [showNeumorphicSnackBar] queues into it from anywhere below.
 ///
 /// ```dart
 /// NeumorphicToaster(child: child)
 /// ```
 class NeumorphicToaster extends StatelessWidget {
   /// A toaster over [child].
-  const NeumorphicToaster({super.key, required this.child, this.maxVisible = 3})
-    : assert(maxVisible >= 1);
+  const NeumorphicToaster({
+    super.key,
+    this.style,
+    required this.child,
+    this.maxVisible = 3,
+  }) : assert(maxVisible >= 1);
 
   /// The app.
   final Widget child;
@@ -713,14 +837,28 @@ class NeumorphicToaster extends StatelessWidget {
   /// How many show at once; the rest wait their turn.
   final int maxVisible;
 
+  /// The toasts' own style, over the theme's [NeumorphicThemeData.snackBarStyle], as a [NeumorphicSnackBar]'s; its most
+  /// or fixed width is the stack's.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
+    final look = neumorphicStyleOf([
+      style,
+      t.snackBarStyle,
+    ], NeumorphicStatesScope.of(context));
     return RawToaster(
       maxVisible: maxVisible,
       regionLabel: NeumorphicLocalizations.of(context).notifications,
-      constraints: const BoxConstraints(maxWidth: 520),
+      constraints: neumorphicSizeConstraints(
+        look,
+        const BoxConstraints(maxWidth: 520),
+      ),
       toastBuilder: (context, v) => FadeTransition(
         // The spring can pass 1; the slide may overshoot, the fade can't.
         opacity: v.animation.drive(
@@ -736,14 +874,15 @@ class NeumorphicToaster extends StatelessWidget {
             child: Stack(
               children: [
                 NeumorphicSnackBar(
-                  v.toast.message,
-                  title: v.toast.title,
+                  message: v.toast.messageWidget ?? Text(v.toast.message),
+                  title: v.toast.titleWidget ?? neumorphicTextOf(v.toast.title),
                   tone: v.toast.data is NeumorphicTone
                       ? v.toast.data! as NeumorphicTone
                       : NeumorphicTone.info,
-                  actionLabel: v.toast.actionLabel,
+                  actionLabel: neumorphicTextOf(v.toast.actionLabel),
                   onAction: v.toast.actionLabel == null ? null : v.runAction,
                   onDismiss: v.dismiss,
+                  style: style,
                   live: false,
                 ),
                 // The time left: a line along the foot that shortens, and holds while the toast is paused.
@@ -781,31 +920,9 @@ class NeumorphicToaster extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties.add(IntProperty('maxVisible', maxVisible, defaultValue: 3));
   }
 }
-
-/// Queues a snack bar in the [NeumorphicToaster] above [context]: [message] with an optional [title], one action, and
-/// the [tone]'s mark. Returns its handle (`dismiss()`, `closed`).
-///
-/// ```dart
-/// showNeumorphicToast(context, message: 'Table held', actionLabel: 'Undo', onAction: release)
-/// ```
-RawToastController showNeumorphicToast(
-  BuildContext context, {
-  required String message,
-  String? title,
-  NeumorphicTone tone = NeumorphicTone.info,
-  String? actionLabel,
-  VoidCallback? onAction,
-  Duration duration = const Duration(seconds: 5),
-}) => RawToaster.of(context).show(
-  RawToast(
-    message: message,
-    title: title,
-    actionLabel: actionLabel,
-    onAction: onAction,
-    duration: duration,
-    data: tone,
-  ),
-);

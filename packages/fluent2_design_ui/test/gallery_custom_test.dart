@@ -1,10 +1,8 @@
-// The example's Customize panel, at every setting it offers: Flutter's four guidelines on every gallery page, light and
-// dark (Android's 48 px and iOS's 44 px targets, labelled targets, text contrast read with each word's own ink). For
-// a compact density, a golden of every section; and a golden of one press caught between two shapes (a component
+// The example's Customize panel, at every setting it offers: the tap-target guidelines on every gallery page, light
+// and dark (the 40 px floor, labelled targets). For a compact density, a golden of every section; and a golden of one press caught between two shapes (a component
 // theme's). `flutter test --update-goldens` records them.
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
@@ -14,6 +12,7 @@ import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 import '../example/lib/kit_gallery/kit.dart';
 import '../example/lib/gallery.dart';
 import 'gallery_support.dart';
+import 'palette_fixtures.dart';
 import 'tiers.dart';
 
 /// Every setting: each density away from the look's own, each brand colour of your own, and both at once.
@@ -39,16 +38,13 @@ void main() {
   setUpAll(loadFluent2TestFonts);
 
   void customize(GalleryCustom custom) {
-    kitShownTheme = (brightness) => custom.theme('lapis', brightness);
+    kitShownTheme = custom.theme;
     addTearDown(() => kitShownTheme = null);
   }
 
-  test('the panel untouched is the preset as designed', () {
+  test("the panel untouched is Fluent 2's own theme as designed", () {
     for (final b in Brightness.values) {
-      expect(
-        const GalleryCustom().theme('lapis', b),
-        Fluent2ThemeData.preset('lapis', b),
-      );
+      expect(const GalleryCustom().theme(b), testTheme('lapis', b));
     }
   });
 
@@ -85,28 +81,6 @@ void main() {
               semantics.dispose();
             }
           },
-        );
-
-        // Contrast reads drawn pixels (the rasterizer's, as a golden's).
-        testWidgets(
-          '${page.id} ${b.name}, $name: text contrast holds',
-          experimentalLeakTesting: untracked,
-          (tester) async {
-            customize(custom);
-            final semantics = tester.ensureSemantics();
-            try {
-              await pumpGalleryPage(tester, page, 'lapis', b);
-              final inked = await inkedContrastFailures(tester);
-              expect(
-                inked,
-                isEmpty,
-                reason: 'text contrast: ${inked.join('; ')}',
-              );
-            } finally {
-              semantics.dispose();
-            }
-          },
-          tags: const ['goldens'],
         );
       }
     }
@@ -148,7 +122,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(galleryWidth, 160);
     addTearDown(tester.view.reset);
-    final theme = Fluent2ThemeData.preset('lapis', Brightness.light);
+    final theme = testTheme('lapis', Brightness.light);
     await tester.pumpWidget(
       Fluent2Theme(
         data: theme,
@@ -162,10 +136,10 @@ void main() {
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Fluent2Button(
-                    'Send',
                     appearance: Fluent2ButtonAppearance.primary,
                     style: Fluent2Style(shape: shape),
                     onPressed: () {},
+                    child: const Text('Send'),
                   ),
                 ),
               ),

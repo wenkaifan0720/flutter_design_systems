@@ -10,11 +10,13 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'internal/focus_ink.dart';
+import 'localizations.dart';
+import 'shared/glyph_slot.dart';
+import 'shared/state_rule.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/slot.dart';
 
 /// A thumb's side.
 const double _thumb = 28;
@@ -50,14 +52,17 @@ class _Track extends StatelessWidget {
     final c = BrutalTheme.of(context).colors;
     final layered = RawStyleOf(layers, {if (!enabled) WidgetState.disabled});
     final ink = layered.foreground ?? (enabled ? c.ink : c.disabled);
-    final rule = layered.side?.color ?? layered.edge ?? ink;
+    final rule = layered.ruleColor(c) ?? ink;
     return SizedBox(
       height: _track,
       child: BrutalSurface(
-        face: BrutalFace(
-          fill: layered.fill ?? c.surface,
-          border: rule,
-          foreground: ink,
+        clipBehavior: Clip.antiAlias,
+        face: layered.form(
+          BrutalFace(
+            fill: layered.fill ?? c.surface,
+            border: rule,
+            foreground: ink,
+          ),
         ),
         child: LayoutBuilder(
           builder: (context, box) {
@@ -83,11 +88,12 @@ class _Track extends StatelessWidget {
 /// A slider's thumb in [states]: a square raised face that presses home
 /// into its shadow while it is dragged or pressed.
 Widget _thumbFace(
-  BrutalColors c,
+  BrutalThemeData theme,
   Set<WidgetState> states,
   bool dragging,
   List<BrutalStyle?> layers,
 ) {
+  final c = theme.colors;
   final disabled = states.contains(WidgetState.disabled);
   final pressed = dragging || states.contains(WidgetState.pressed);
   final layered = RawStyleOf(layers, {
@@ -98,18 +104,19 @@ Widget _thumbFace(
     child: SizedBox.square(
       dimension: _thumb,
       child: AnimatedBrutalSurface(
-        face: BrutalFace(
-          fill: layered.fill ?? c.surface,
-          border:
-              layered.side?.color ??
-              layered.edge ??
-              (disabled ? c.disabled : c.ink),
-          foreground: c.ink,
-          shadow: disabled ? c.ink.withValues(alpha: 0) : c.ink,
-          travel: pressed && !disabled ? 1 : 0,
-          focus: states.contains(WidgetState.focused)
-              ? brutalFocusInk(c, c.ink)
-              : c.ink.withValues(alpha: 0),
+        face: layered.form(
+          BrutalFace(
+            fill: layered.fill ?? c.surface,
+            border: layered.ruleColor(c) ?? (disabled ? c.disabled : c.ink),
+            foreground: c.ink,
+            shadow: disabled
+                ? theme.shadowInk.withValues(alpha: 0)
+                : theme.shadowInk,
+            travel: pressed && !disabled ? 1 : 0,
+            focus: states.contains(WidgetState.focused)
+                ? theme.focusInkOn(c.ink)
+                : c.ink.withValues(alpha: 0),
+          ),
         ),
       ),
     ),
@@ -170,6 +177,10 @@ class BrutalSlider extends StatefulWidget {
   final String Function(double value)? semanticFormatterCallback;
 
   /// Its style, over [BrutalThemeData.sliderStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -227,89 +238,91 @@ class _BrutalSliderState extends State<BrutalSlider> {
   @override
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
-    final c = theme.colors;
     final layers = [widget.style, theme.sliderStyle];
     final enabled = widget.onChanged != null;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final reach = _reachOf(context);
-    return LayoutBuilder(
-      builder: (context, box) {
-        final width = box.hasBoundedWidth ? box.maxWidth : _rowWidth;
-        final usable = width - reach;
-        final left = (rtl ? 1 - _fraction : _fraction) * usable;
-        void set(double dx) =>
-            widget.onChanged!(_last = _valueAt(dx, width, reach, rtl));
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          excludeFromSemantics: true,
-          // A tap moves it there and ends there, as Flutter's own.
-          onTapUp: enabled
-              ? (d) {
-                  set(d.localPosition.dx);
-                  widget.onChangeEnd?.call(_last ?? widget.value);
-                  _last = null;
-                }
-              : null,
-          onHorizontalDragDown: enabled ? (_) => _setPressed(true) : null,
-          onHorizontalDragCancel: enabled ? () => _setPressed(false) : null,
-          onHorizontalDragStart: enabled
-              ? (d) => set(d.localPosition.dx)
-              : null,
-          onHorizontalDragUpdate: enabled
-              ? (d) => set(d.localPosition.dx)
-              : null,
-          onHorizontalDragEnd: enabled
-              ? (_) {
-                  _setPressed(false);
-                  widget.onChangeEnd?.call(_last ?? widget.value);
-                  _last = null;
-                }
-              : null,
-          // The whole slider is the one control the keyboard and a screen
-          // reader find, as Flutter's own; the thumb is its face.
-          child: RawValueHandle(
-            value: widget.value.clamp(widget.min, widget.max),
-            min: widget.min,
-            max: widget.max,
-            divisions: widget.divisions,
-            dragging: _pressed,
-            minimumSize: Size(width, reach),
-            mouseCursor: enabled ? SystemMouseCursors.click : null,
-            semanticLabel: widget.semanticLabel,
-            semanticFormatterCallback: widget.semanticFormatterCallback,
-            onChanged: widget.onChanged,
-            onChangeEnd: widget.onChangeEnd,
-            builder: (context, states) => SizedBox(
-              height: reach,
-              width: width,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  // The track meets the column's edges; its ink runs from
-                  // the start to the thumb's centre.
-                  Positioned.fill(
-                    child: Center(
-                      child: _Track(
-                        start: 0,
-                        end: (reach / 2 + _fraction * usable) / width,
-                        enabled: enabled,
-                        layers: layers,
+    // Its sizes hold the row it runs along.
+    return RawStyleOf(layers, const {}).constrain(
+      LayoutBuilder(
+        builder: (context, box) {
+          final width = box.hasBoundedWidth ? box.maxWidth : _rowWidth;
+          final usable = width - reach;
+          final left = (rtl ? 1 - _fraction : _fraction) * usable;
+          void set(double dx) =>
+              widget.onChanged!(_last = _valueAt(dx, width, reach, rtl));
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            // A tap moves it there and ends there, as Flutter's own.
+            onTapUp: enabled
+                ? (d) {
+                    set(d.localPosition.dx);
+                    widget.onChangeEnd?.call(_last ?? widget.value);
+                    _last = null;
+                  }
+                : null,
+            onHorizontalDragDown: enabled ? (_) => _setPressed(true) : null,
+            onHorizontalDragCancel: enabled ? () => _setPressed(false) : null,
+            onHorizontalDragStart: enabled
+                ? (d) => set(d.localPosition.dx)
+                : null,
+            onHorizontalDragUpdate: enabled
+                ? (d) => set(d.localPosition.dx)
+                : null,
+            onHorizontalDragEnd: enabled
+                ? (_) {
+                    _setPressed(false);
+                    widget.onChangeEnd?.call(_last ?? widget.value);
+                    _last = null;
+                  }
+                : null,
+            // The whole slider is the one control the keyboard and a screen
+            // reader find, as Flutter's own; the thumb is its face.
+            child: RawValueHandle(
+              value: widget.value.clamp(widget.min, widget.max),
+              min: widget.min,
+              max: widget.max,
+              divisions: widget.divisions,
+              dragging: _pressed,
+              minimumSize: Size(width, reach),
+              mouseCursor: enabled ? SystemMouseCursors.click : null,
+              semanticLabel: widget.semanticLabel,
+              semanticFormatterCallback: widget.semanticFormatterCallback,
+              onChanged: widget.onChanged,
+              onChangeEnd: widget.onChangeEnd,
+              builder: (context, states) => SizedBox(
+                height: reach,
+                width: width,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    // The track meets the column's edges; its ink runs from
+                    // the start to the thumb's centre.
+                    Positioned.fill(
+                      child: Center(
+                        child: _Track(
+                          start: 0,
+                          end: (reach / 2 + _fraction * usable) / width,
+                          enabled: enabled,
+                          layers: layers,
+                        ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    left: left,
-                    top: 0,
-                    width: reach,
-                    height: reach,
-                    child: _thumbFace(c, states, _pressed, layers),
-                  ),
-                ],
+                    Positioned(
+                      left: left,
+                      top: 0,
+                      width: reach,
+                      height: reach,
+                      child: _thumbFace(theme, states, _pressed, layers),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
@@ -391,46 +404,52 @@ class BrutalRangeSlider extends StatelessWidget {
   final String Function(double value)? semanticFormatterCallback;
 
   /// Its style, over [BrutalThemeData.sliderStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
-    final c = theme.colors;
     final layers = [style, theme.sliderStyle];
     final reach = _reachOf(context);
-    return RawRangeSlider(
-      values: RawRangeValues(values.start, values.end),
-      onChanged: onChanged == null
-          ? null
-          : (v) => onChanged!(BrutalRangeValues(v.start, v.end)),
-      min: min,
-      max: max,
-      divisions: divisions,
-      startLabel: startLabel,
-      endLabel: endLabel,
-      semanticFormatterCallback: semanticFormatterCallback,
-      thumbSize: Size.square(reach),
-      // The track meets the column's edges, past the thumbs' centres, as a
-      // slider's does; its ink runs between the thumbs' centres.
-      trackBuilder: (context, track) => LayoutBuilder(
-        builder: (context, box) {
-          final w = box.maxWidth;
-          final full = w + reach;
-          return OverflowBox(
-            minWidth: full,
-            maxWidth: full,
-            child: _Track(
-              start: (reach / 2 + track.start * w) / full,
-              end: (reach / 2 + track.end * w) / full,
-              enabled: track.enabled,
-              layers: layers,
-            ),
-          );
-        },
+    // Its sizes hold the row it runs along.
+    return RawStyleOf(layers, const {}).constrain(
+      RawRangeSlider(
+        values: RawRangeValues(values.start, values.end),
+        onChanged: onChanged == null
+            ? null
+            : (v) => onChanged!(BrutalRangeValues(v.start, v.end)),
+        min: min,
+        max: max,
+        divisions: divisions,
+        startLabel: startLabel,
+        endLabel: endLabel,
+        semanticFormatterCallback: semanticFormatterCallback,
+        thumbSize: Size.square(reach),
+        // The track meets the column's edges, past the thumbs' centres, as a
+        // slider's does; its ink runs between the thumbs' centres.
+        trackBuilder: (context, track) => LayoutBuilder(
+          builder: (context, box) {
+            final w = box.maxWidth;
+            final full = w + reach;
+            return OverflowBox(
+              minWidth: full,
+              maxWidth: full,
+              child: _Track(
+                start: (reach / 2 + track.start * w) / full,
+                end: (reach / 2 + track.end * w) / full,
+                enabled: track.enabled,
+                layers: layers,
+              ),
+            );
+          },
+        ),
+        thumbBuilder: (context, index, states) =>
+            _thumbFace(theme, states, false, layers),
       ),
-      thumbBuilder: (context, index, states) =>
-          _thumbFace(c, states, false, layers),
     );
   }
 
@@ -456,7 +475,7 @@ class BrutalRangeSlider extends StatelessWidget {
 /// states, chosen among them, then [BrutalThemeData.chipStyle]'s.
 ///
 /// ```dart
-/// BrutalChip(label: 'Free', selected: free, onSelected: (on) => setState(() => free = on))
+/// BrutalChip(label: Text('Free'), selected: free, onSelected: (on) => setState(() => free = on))
 /// ```
 class BrutalChip extends StatelessWidget {
   /// A chip reading [label].
@@ -470,7 +489,7 @@ class BrutalChip extends StatelessWidget {
   });
 
   /// The words.
-  final String label;
+  final Widget label;
 
   /// Whether it is on.
   final bool selected;
@@ -479,9 +498,14 @@ class BrutalChip extends StatelessWidget {
   final ValueChanged<bool>? onSelected;
 
   /// A glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Its style, over [BrutalThemeData.chipStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// Its height at the reader's own text size; it grows with larger text.
@@ -491,14 +515,17 @@ class BrutalChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
-    return TapTargetPadding(
+    return brutalTapTarget(
+      context,
+      RawStyleOf([style, theme.chipStyle], const {}),
       child: RawButton(
+        mouseCursor: brutalCursor([style, theme.chipStyle]),
         onPressed: onSelected == null ? null : () => onSelected!(!selected),
         selected: selected,
         // A filter chip is a toggle button: a button that is selected.
         semanticSelected: selected,
-        semanticLabel: label,
-        excludeSemantics: true,
+        semanticLabel: brutalWordsOf(label),
+        excludeSemantics: brutalWordsOf(label) != null,
         builder: (context, states, _) {
           final disabled = states.contains(WidgetState.disabled);
           final lit = selected || states.contains(WidgetState.pressed);
@@ -515,24 +542,23 @@ class BrutalChip extends StatelessWidget {
                   : c.ink);
           final least = layered.minimumSize?.height ?? height;
           return ConstrainedBox(
-            constraints: BoxConstraints(minHeight: least),
+            constraints: layered.boxOf(BoxConstraints(minHeight: least)),
             child: AnimatedBrutalSurface(
-              stiffness: BrutalMotion.colorStiffness,
-              face: BrutalFace(
-                fill: lit
-                    ? (layered.fill ?? (disabled ? c.disabled : c.ink))
-                    : c.surface,
-                border:
-                    layered.side?.color ??
-                    layered.edge ??
-                    (disabled ? c.disabled : c.ink),
-                foreground: words,
-                focus: states.contains(WidgetState.focused)
-                    ? brutalFocusInk(
-                        c,
-                        lit ? (layered.fill ?? c.ink) : c.surface,
-                      )
-                    : c.ink.withValues(alpha: 0),
+              motion: BrutalTheme.of(context).motion.color,
+              face: layered.form(
+                BrutalFace(
+                  fill: lit
+                      ? (layered.fill ?? (disabled ? c.disabled : c.ink))
+                      : c.surface,
+                  border:
+                      layered.ruleColor(c) ?? (disabled ? c.disabled : c.ink),
+                  foreground: words,
+                  focus: states.contains(WidgetState.focused)
+                      ? theme.focusInkOn(
+                          lit ? (layered.fill ?? c.ink) : c.surface,
+                        )
+                      : c.ink.withValues(alpha: 0),
+                ),
               ),
               child: Padding(
                 padding:
@@ -551,28 +577,30 @@ class BrutalChip extends StatelessWidget {
                   children: [
                     if (icon != null) ...[
                       // The glyph grows with the words beside it.
-                      Icon(
-                        icon,
+                      BrutalGlyphSlot(
+                        icon!,
                         size: MediaQuery.textScalerOf(context)
                             .scale(layered.iconSize ?? 16),
                         color: words,
                       ),
                       const SizedBox(width: BrutalSpacing.small),
                     ],
-                    RawCapCenter(
-                      capHeightFactor: BrutalTheme.of(context).capHeightFactor,
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        style: layered
-                            .text(
-                              theme.textTheme.label.copyWith(
-                                fontSize: 14,
-                                height: 20 / 14,
-                              ),
-                            )
-                            .copyWith(color: words),
+                    brutalSlot(
+                      label,
+                      layered
+                          .text(
+                            theme.textTheme.label.copyWith(
+                              fontSize: 14,
+                              height: 20 / 14,
+                            ),
+                          )
+                          .copyWith(color: words),
+                      (w, s) => RawCapCenter(
+                        capHeightFactor: BrutalTheme.of(context)
+                            .capHeightFactor,
+                        child: Text(w, maxLines: 1, style: s),
                       ),
+                      maxLines: 1,
                     ),
                   ],
                 ),
@@ -588,7 +616,7 @@ class BrutalChip extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(
         FlagProperty('enabled', value: onSelected != null, ifFalse: 'disabled'),
@@ -639,6 +667,11 @@ class BrutalRating extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.ratingStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `iconSize`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -648,9 +681,8 @@ class BrutalRating extends StatelessWidget {
     final enabled = onChanged != null;
     final layers = [style, theme.ratingStyle];
     final strip = RawStyleOf(layers, {if (!enabled) WidgetState.disabled});
-    final rule =
-        strip.side?.color ?? strip.edge ?? (enabled ? c.ink : c.disabled);
-    final side = strip.minimumSize?.height ?? 40.0;
+    final rule = strip.ruleColor(c) ?? (enabled ? c.ink : c.disabled);
+    final side = strip.squareOf(strip.minimumSize?.height ?? 40.0);
     // The strip's states, the same for every cell (the strip is one stop).
     var focused = false;
     return Align(
@@ -682,7 +714,9 @@ class BrutalRating extends StatelessWidget {
                   : c.ink);
           // Each cell stands in its own target (40 under a finger), so a
           // lit cell is a block inside its rules.
-          return TapTargetPadding(
+          return brutalTapTarget(
+            context,
+            cell,
             child: SizedBox.square(
               dimension: side,
               child: ColoredBox(
@@ -690,8 +724,9 @@ class BrutalRating extends StatelessWidget {
                     ? (cell.fill ?? (enabled ? c.ink : c.disabled))
                     : c.ink.withValues(alpha: 0),
                 child: Center(
-                  child: Icon(
-                    LucideIcons.star,
+                  child: brutalGlyph(
+                    context,
+                    BrutalGlyph.rating,
                     size: cell.iconSize ?? 20,
                     color: glyph,
                   ),
@@ -702,16 +737,19 @@ class BrutalRating extends StatelessWidget {
         },
         // The rating takes keyboard focus as one control.
         layoutBuilder: (context, items) => BrutalSurface(
-          face: BrutalFace(
-            fill: strip.fill ?? c.surface,
-            border: rule,
-            foreground: c.ink,
-            focus:
-                focused &&
-                    FocusManager.instance.highlightMode ==
-                        FocusHighlightMode.traditional
-                ? c.ink
-                : c.ink.withValues(alpha: 0),
+          clipBehavior: Clip.antiAlias,
+          face: strip.form(
+            BrutalFace(
+              fill: strip.fill ?? c.surface,
+              border: rule,
+              foreground: c.ink,
+              focus:
+                  focused &&
+                      FocusManager.instance.highlightMode ==
+                          FocusHighlightMode.traditional
+                  ? c.ink
+                  : c.ink.withValues(alpha: 0),
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -774,6 +812,7 @@ class BrutalFileDrop extends StatelessWidget {
   const BrutalFileDrop({
     super.key,
     required this.onChoose,
+    this.buttonLabel,
     this.files = const [],
     this.onRemove,
     this.labelText,
@@ -783,6 +822,11 @@ class BrutalFileDrop extends StatelessWidget {
 
   /// Opens the picker; null disables the box.
   final VoidCallback? onChoose;
+
+  /// The call to action in the box: its words under the arrow, and the
+  /// first words a screen reader says for the box after [labelText]; null
+  /// says [BrutalLocalizations.chooseFileLabel] ("Choose a file").
+  final String? buttonLabel;
 
   /// The files it holds.
   final List<BrutalFile> files;
@@ -797,12 +841,22 @@ class BrutalFileDrop extends StatelessWidget {
   final String? hintText;
 
   /// Its style, over [BrutalThemeData.fileDropStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
-  static String _size(int bytes) {
-    if (bytes < 1024) return '$bytes B';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).round()} KB';
-    return '${(bytes / 1024 / 1024).toStringAsFixed(1)} MB';
+  static const String _dot = ' · ';
+
+  // A file's size in the reader's digits: "512 B", "48 KB", "1.4 MB".
+  static String _size(RawWidgetsLocalizations words, int bytes) {
+    if (bytes < 1024) return '${words.formatDecimal(bytes)} B';
+    if (bytes < 1024 * 1024) {
+      return '${words.formatDecimal((bytes / 1024).round())} KB';
+    }
+    return '${words.formatDecimal(bytes / 1024 / 1024, fractionDigits: 1)} MB';
   }
 
   @override
@@ -814,14 +868,13 @@ class BrutalFileDrop extends StatelessWidget {
     final rest = RawStyleOf(layers, {
       if (onChoose == null) WidgetState.disabled,
     });
-    final fileRule = rest.side?.color ?? rest.edge ?? c.ink;
+    final fileRule = rest.ruleColor(c) ?? theme.ruleInk;
+    final words = RawWidgetsLocalizations.of(context);
+    final call = buttonLabel ?? BrutalLocalizations.of(context).chooseFileLabel;
     final box = RawButton(
+      mouseCursor: brutalCursor(layers),
       onPressed: onChoose,
-      semanticLabel: [
-        labelText,
-        'Choose a file',
-        hintText,
-      ].whereType<String>().join(', '),
+      semanticLabel: [labelText, call, hintText].whereType<String>().join(', '),
       excludeSemantics: true,
       builder: (context, states, _) {
         final disabled = states.contains(WidgetState.disabled);
@@ -836,18 +889,14 @@ class BrutalFileDrop extends StatelessWidget {
                 : c.ink);
         return CustomPaint(
           painter: _DashedRule(
-            color:
-                layered.side?.color ??
-                layered.edge ??
-                (disabled ? c.disabled : c.ink),
+            color: layered.ruleColor(c) ?? (disabled ? c.disabled : c.ink),
             fill: pressed && !disabled ? c.ink : (layered.fill ?? c.surface),
             focus: states.contains(WidgetState.focused)
-                ? brutalFocusInk(
-                    c,
+                ? theme.focusInkOn(
                     pressed && !disabled ? c.ink : (layered.fill ?? c.surface),
                   )
                 : null,
-            width: theme.borderWidth,
+            width: layered.ruleWidth(theme.borderWidth),
           ),
           child: Padding(
             padding:
@@ -855,14 +904,15 @@ class BrutalFileDrop extends StatelessWidget {
                 const EdgeInsets.all(BrutalSpacing.large),
             child: Column(
               children: [
-                Icon(
-                  LucideIcons.upload,
+                brutalGlyph(
+                  context,
+                  RawGlyph.upload,
                   size: layered.iconSize ?? 24,
                   color: ink,
                 ),
                 const SizedBox(height: BrutalSpacing.small),
                 Text(
-                  'Choose a file',
+                  call,
                   style: layered.text(t.label).copyWith(color: ink),
                   textAlign: TextAlign.center,
                 ),
@@ -900,14 +950,17 @@ class BrutalFileDrop extends StatelessWidget {
               ),
             ),
           ),
-        box,
+        // Its sizes hold the drop box.
+        rest.constrain(box),
         for (final file in files) ...[
           const SizedBox(height: BrutalSpacing.small),
           BrutalSurface(
-            face: BrutalFace(
-              fill: rest.fill ?? c.surface,
-              border: fileRule,
-              foreground: c.ink,
+            face: rest.form(
+              BrutalFace(
+                fill: rest.fill ?? c.surface,
+                border: fileRule,
+                foreground: c.ink,
+              ),
             ),
             child: Padding(
               padding: const EdgeInsetsDirectional.only(
@@ -918,7 +971,12 @@ class BrutalFileDrop extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Icon(LucideIcons.file, size: 20, color: c.ink),
+                  brutalGlyph(
+                    context,
+                    BrutalGlyph.file,
+                    size: 20,
+                    color: c.ink,
+                  ),
                   const SizedBox(width: BrutalSpacing.medium),
                   Expanded(
                     child: Column(
@@ -935,9 +993,11 @@ class BrutalFileDrop extends StatelessWidget {
                         ),
                         Text(
                           file.progress == null
-                              ? _size(file.bytes)
-                              : '${(file.progress! * 100).round()}% of '
-                                    '${_size(file.bytes)}',
+                              ? _size(words, file.bytes)
+                              // How far, then how much: "42% · 1.4 MB".
+                              : '${words.formatPercent(file.progress!)}'
+                                    '${BrutalFileDrop._dot}'
+                                    '${_size(words, file.bytes)}',
                           style: t.secondary,
                         ),
                         if (file.progress != null) ...[
@@ -957,10 +1017,14 @@ class BrutalFileDrop extends StatelessWidget {
                     ),
                   ),
                   if (onRemove != null)
-                    TapTargetPadding(
+                    brutalTapTarget(
+                      context,
+                      rest,
                       child: RawButton(
+                        mouseCursor: brutalCursor(layers),
                         onPressed: () => onRemove!(file),
-                        semanticLabel: 'Remove ${file.name}',
+                        semanticLabel:
+                            '${RawWidgetsLocalizations.of(context).tagInputDeleteLabel} ${file.name}',
                         builder: (context, states, _) {
                           final pressed = states.contains(WidgetState.pressed);
                           return SizedBox.square(
@@ -976,8 +1040,9 @@ class BrutalFileDrop extends StatelessWidget {
                                 color: pressed
                                     ? c.ink
                                     : c.ink.withValues(alpha: 0),
-                                child: Icon(
-                                  LucideIcons.x,
+                                child: brutalGlyph(
+                                  context,
+                                  RawGlyph.close,
                                   size: 20,
                                   color: pressed ? c.paper : c.ink,
                                 ),

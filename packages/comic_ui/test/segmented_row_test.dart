@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 // ignore: implementation_imports
-import 'package:comic_ui/src/comic/internal/track.dart' show ComicTrackFace;
+import 'package:comic_ui/src/comic/parts/track.dart' show ComicTrackFace;
 
 Future<void> _settings(
   WidgetTester tester,
@@ -34,12 +34,12 @@ Future<void> _settings(
             Directionality(textDirection: direction, child: child!),
         home: ComicHost(
           child: ComicScaffold(
-            topBar: const ComicAppBar(title: 'Settings'),
+            topBar: const ComicAppBar(title: Text('Settings')),
             maxWidth: 640,
             body: ComicColumn(
               children: [
                 ComicFormField(
-                  'Density',
+                  const Text('Density'),
                   child: ComicSegmentedButton<int>(
                     segments: [
                       for (final (i, label) in labels.indexed)

@@ -3,7 +3,6 @@
 /// a tab.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';
@@ -22,10 +21,10 @@ Widget kitBadgeDemo(Brightness brightness) => kitScreen(
           crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
             const ExpressiveBadge(),
-            const ExpressiveBadge(label: '1'),
+            const ExpressiveBadge(label: Text('1')),
             ExpressiveBadge.count(28),
             ExpressiveBadge.count(1204),
-            const ExpressiveBadge(label: 'New'),
+            const ExpressiveBadge(label: Text('New')),
           ],
         ),
       ],
@@ -82,7 +81,9 @@ class _Badged extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExpressiveBadge(
-    label: badge.label,
+    label:
+        badge.label ??
+        (badge.countLabel == null ? null : Text(badge.countLabel!)),
     semanticLabel: badge.semanticLabel,
     child: Icon(icon, color: context.expressiveTheme.colors.onSurfaceVariant),
   );
@@ -111,18 +112,18 @@ class _BadgedBarState extends State<_BadgedBar> {
         selectedIndex: _selected,
         onDestinationSelected: (index) => setState(() => _selected = index),
         destinations: <ExpressiveNavItem>[
-          const ExpressiveNavItem(ExpressiveSymbols.home, 'Home'),
+          const ExpressiveNavItem(Icon(ExpressiveSymbols.home), Text('Home')),
           ExpressiveNavItem(
-            ExpressiveSymbols.inbox,
-            'Inbox',
+            Icon(ExpressiveSymbols.inbox),
+            Text('Inbox'),
             badge: ExpressiveBadge.count(8, semanticLabel: '8 new'),
           ),
           const ExpressiveNavItem(
-            ExpressiveSymbols.event,
-            'Events',
+            Icon(ExpressiveSymbols.event),
+            Text('Events'),
             badge: ExpressiveBadge(semanticLabel: 'Something new'),
           ),
-          const ExpressiveNavItem(ExpressiveSymbols.person, 'You'),
+          const ExpressiveNavItem(Icon(ExpressiveSymbols.person), Text('You')),
         ],
       ),
     ),
@@ -144,13 +145,13 @@ class _BadgedTabsState extends State<_BadgedTabs> {
     selectedIndex: _selected,
     onChanged: (index) => setState(() => _selected = index),
     tabs: <ExpressiveTab>[
-      const ExpressiveTab(label: 'Open'),
+      const ExpressiveTab(label: Text('Open')),
       ExpressiveTab(
-        label: 'Review',
+        label: Text('Review'),
         badge: ExpressiveBadge.count(4, semanticLabel: '4 to review'),
       ),
       const ExpressiveTab(
-        label: 'Done',
+        label: Text('Done'),
         badge: ExpressiveBadge(semanticLabel: 'New'),
       ),
     ],
@@ -183,12 +184,12 @@ Widget kitSpecimenTag() => const Wrap(
   spacing: kitGap,
   runSpacing: kitGap,
   children: <Widget>[
-    ExpressiveTag('Indoor'),
-    ExpressiveTag('New', tone: ExpressiveTone.primary),
+    ExpressiveTag(Text('Indoor')),
+    ExpressiveTag(Text('New'), tone: ExpressiveTone.primary),
     ExpressiveTag(
-      'Overdue',
+      Text('Overdue'),
       tone: ExpressiveTone.error,
-      icon: ExpressiveSymbols.schedule,
+      icon: Icon(ExpressiveSymbols.schedule),
     ),
   ],
 );

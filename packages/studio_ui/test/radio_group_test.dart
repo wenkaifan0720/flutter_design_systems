@@ -14,7 +14,6 @@ import 'package:material_ui/material_ui.dart'
     show Checkbox, MaterialApp, Radio, RadioGroup, Scaffold;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -123,7 +122,7 @@ void main() {
           SizedBox(
             width: 300,
             child: StudioCheckRow(
-              label: 'Studio check row',
+              label: const Text('Studio check row'),
               value: true,
               onChanged: (_) {},
             ),
@@ -183,9 +182,9 @@ void main() {
                 valueListenable: rate,
                 builder: (context, value, _) => StudioSegmentedButton<double>(
                   segments: const [
-                    StudioSegment(value: 1.0, label: '1×'),
-                    StudioSegment(value: 1.5, label: '1.5×'),
-                    StudioSegment(value: 2.0, label: '2×'),
+                    StudioSegment(value: 1.0, label: Text('1×')),
+                    StudioSegment(value: 1.5, label: Text('1.5×')),
+                    StudioSegment(value: 2.0, label: Text('2×')),
                   ],
                   value: value,
                   onChanged: (r) => rate.value = r,
@@ -285,7 +284,11 @@ void main() {
           builder: (context, setState) => Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              StudioButton('Before', focusNode: before, onPressed: () {}),
+              StudioButton(
+                const Text('Before'),
+                focusNode: before,
+                onPressed: () {},
+              ),
               SizedBox(
                 key: _group,
                 width: 360,
@@ -298,7 +301,11 @@ void main() {
                   onChanged: (f) => setState(() => chosen = f),
                 ),
               ),
-              StudioButton('After', focusNode: after, onPressed: () {}),
+              StudioButton(
+                const Text('After'),
+                focusNode: after,
+                onPressed: () {},
+              ),
             ],
           ),
         ),
@@ -383,7 +390,11 @@ void main() {
               builder: (context, setState) => Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  StudioButton('Before', focusNode: before, onPressed: () {}),
+                  StudioButton(
+                    const Text('Before'),
+                    focusNode: before,
+                    onPressed: () {},
+                  ),
                   SizedBox(
                     key: const ValueKey('radios'),
                     width: 310,
@@ -397,7 +408,7 @@ void main() {
                       onChanged: (v) => setState(() => chosen = v),
                     ),
                   ),
-                  StudioButton('After', onPressed: () {}),
+                  StudioButton(const Text('After'), onPressed: () {}),
                 ],
               ),
             ),
@@ -432,7 +443,11 @@ void main() {
         builder: (context, setState) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            StudioButton('Before', focusNode: before, onPressed: () {}),
+            StudioButton(
+              const Text('Before'),
+              focusNode: before,
+              onPressed: () {},
+            ),
             SizedBox(
               key: _group,
               width: 360,
@@ -487,22 +502,30 @@ void main() {
           builder: (context, setState) => Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              StudioButton('Before', focusNode: before, onPressed: () {}),
+              StudioButton(
+                const Text('Before'),
+                focusNode: before,
+                onPressed: () {},
+              ),
               SizedBox(
                 key: const ValueKey('segments'),
                 width: 360,
                 child: StudioSegmentedButton<String>(
                   segments: const [
-                    StudioSegment(value: 'full', label: 'Full'),
-                    StudioSegment(value: 'trailer', label: 'Trailer'),
-                    StudioSegment(value: 'bonus', label: 'Bonus'),
+                    StudioSegment(value: 'full', label: Text('Full')),
+                    StudioSegment(value: 'trailer', label: Text('Trailer')),
+                    StudioSegment(value: 'bonus', label: Text('Bonus')),
                   ],
                   value: chosen,
                   semanticLabel: 'Episode type',
                   onChanged: (v) => setState(() => chosen = v),
                 ),
               ),
-              StudioButton('After', focusNode: after, onPressed: () {}),
+              StudioButton(
+                const Text('After'),
+                focusNode: after,
+                onPressed: () {},
+              ),
             ],
           ),
         ),
@@ -574,23 +597,27 @@ void main() {
         builder: (context, setState) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            StudioButton('Before', focusNode: before, onPressed: () {}),
+            StudioButton(
+              const Text('Before'),
+              focusNode: before,
+              onPressed: () {},
+            ),
             SizedBox(
               key: const ValueKey('segments'),
               width: 360,
               child: StudioSegmentedButton<double>(
                 semanticLabel: 'Speed',
                 segments: const [
-                  StudioSegment(value: 1.0, label: '1×'),
-                  StudioSegment(value: 1.25, label: '1.25×'),
-                  StudioSegment(value: 1.5, label: '1.5×'),
-                  StudioSegment(value: 2.0, label: '2×'),
+                  StudioSegment(value: 1.0, label: Text('1×')),
+                  StudioSegment(value: 1.25, label: Text('1.25×')),
+                  StudioSegment(value: 1.5, label: Text('1.5×')),
+                  StudioSegment(value: 2.0, label: Text('2×')),
                 ],
                 value: chosen,
                 onChanged: (v) => setState(() => chosen = v),
               ),
             ),
-            StudioButton('After', onPressed: () {}),
+            StudioButton(const Text('After'), onPressed: () {}),
           ],
         ),
       ),
@@ -690,7 +717,11 @@ void main() {
       Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          StudioButton('Before', focusNode: before, onPressed: () {}),
+          StudioButton(
+            const Text('Before'),
+            focusNode: before,
+            onPressed: () {},
+          ),
           SizedBox(
             width: 380,
             child: StudioDataTable<(String, String, int)>(

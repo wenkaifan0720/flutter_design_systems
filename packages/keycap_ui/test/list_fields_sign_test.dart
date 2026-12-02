@@ -2,7 +2,6 @@
 // combobox beside a select in one form reads as the same kind of field, and
 // a combobox says it opens a list before it is typed in.
 // ignore_for_file: avoid_relative_lib_imports
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show Material;
@@ -31,8 +30,8 @@ void main() {
                   labelText: 'Folder',
                   value: 'Work',
                   items: const [
-                    KeycapSelectItem(value: 'Work', label: 'Work'),
-                    KeycapSelectItem(value: 'Home', label: 'Home'),
+                    KeycapSelectItem(value: 'Work', label: Text('Work')),
+                    KeycapSelectItem(value: 'Home', label: Text('Home')),
                   ],
                   onChanged: (_) {},
                 ),

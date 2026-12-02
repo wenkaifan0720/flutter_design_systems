@@ -1,6 +1,5 @@
 import 'dart:ui' show Tristate;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
@@ -99,7 +98,7 @@ void main() {
       );
       // Its value drops to the quiet ink, so dimmed it never reads
       // stronger than an enabled row's.
-      final t = MinimalThemeData.preset('standard', Brightness.light);
+      final t = MinimalThemeData.standard(Brightness.light);
       expect(
         tester.widget<Text>(find.text('Every day')).style?.color,
         t.mutedForeground,

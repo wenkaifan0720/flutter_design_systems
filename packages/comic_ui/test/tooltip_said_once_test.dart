@@ -2,7 +2,6 @@
 // once: a top bar's back key with the tooltip "Back" is "Back", not "Back, Back" (as Material's IconButton says its
 // tooltip once). A tooltip with words of its own stays the control's tooltip.
 import 'package:flutter/semantics.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:material_ui/material_ui.dart'
@@ -28,7 +27,7 @@ void main() {
       const ComicTooltip(
         message: 'Back',
         child: ComicIconButton(
-          ComicGlyphs.back,
+          Icon(ComicGlyphs.back),
           semanticLabel: 'Back',
           onPressed: _none,
         ),
@@ -48,7 +47,7 @@ void main() {
       const ComicTooltip(
         message: 'Copy the link',
         child: ComicIconButton(
-          ComicGlyphs.share,
+          Icon(ComicGlyphs.share),
           semanticLabel: 'Share',
           onPressed: _none,
         ),
@@ -72,11 +71,11 @@ void main() {
         builder: (context, app) => ComicHost(child: app!),
         home: const ComicScaffold(
           topBar: ComicAppBar(
-            title: 'Dune',
+            title: Text('Dune'),
             leading: ComicTooltip(
               message: 'Back',
               child: ComicIconButton(
-                ComicGlyphs.back,
+                Icon(ComicGlyphs.back),
                 semanticLabel: 'Back',
                 onPressed: _none,
               ),

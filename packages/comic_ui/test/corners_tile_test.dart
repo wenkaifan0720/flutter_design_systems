@@ -1,6 +1,5 @@
 // The gallery's own-corners tile shows a style's `corners` as a vertically symmetric shape: both top corners take one
 // step and both bottom corners another, never a diagonal or one-corner cut.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

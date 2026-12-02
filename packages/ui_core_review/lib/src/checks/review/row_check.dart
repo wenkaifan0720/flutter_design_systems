@@ -85,7 +85,7 @@ part of '../../review.dart';
 /// with it (a gallery's own bar, an app's top bar and navigation):
 ///
 /// ```dart
-/// final report = await const DesignRowCheck(look: 'Comic').check(
+/// final report = await const DesignRowCheck(look: 'Mine').check(
 ///   tester.element(find.byType(SettingsScreen)),
 ///   runAsync: tester.runAsync,
 /// );
@@ -123,12 +123,12 @@ class DesignRowCheck {
   /// Checks every row of controls under [context] (on screen, under a
   /// repaint boundary as every route is). A test passes its tester's
   /// `runAsync` (reading pixels takes real time); null reads them directly.
-  Future<DesignAlignmentReport> check(
+  Future<DesignReport> check(
     BuildContext context, {
     Future<T?> Function<T>(Future<T> Function() work)? runAsync,
   }) async {
     final root = context.findRenderObject();
-    if (root == null) return DesignAlignmentReport(look, const []);
+    if (root == null) return DesignReport(look, const []);
     final marked = _markedFaces(context);
     final finder = _DrawnReader(null, null, marked);
     // Each box that lays out two or more controls side by side, with them:
@@ -233,9 +233,9 @@ class DesignRowCheck {
       reader.fallback.clear();
     }
     if (fallback.isNotEmpty) {
-      return DesignAlignmentReport(look, [_testFontProblem(fallback)]);
+      return DesignReport(look, [_testFontProblem(fallback)]);
     }
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 
   // "a row of a button "Cancel" and a button "OK"".
@@ -287,7 +287,7 @@ class DesignRowCheck {
   }
 }
 
-// The boxes of the DesignKeylineRegions under [context], with them.
+// The boxes of the RawKeylineRegions under [context], with them.
 Map<RenderBox, RawKeylineRegion> _regionBoxes(BuildContext context) {
   final found = <RenderBox, RawKeylineRegion>{};
   void visit(Element element) {

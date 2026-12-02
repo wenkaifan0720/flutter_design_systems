@@ -54,7 +54,7 @@ abstract final class ElevatedCardTokens {
   static const ExpressiveColorRole iconColor = ExpressiveColorRole.primary;
 
   /// md.comp.elevated-card.icon.size
-  static const Dp iconSize = Dp(24.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(24.0);
 
   /// md.comp.elevated-card.pressed.container.elevation
   static const ExpressiveElevationLevel pressedContainerElevation =

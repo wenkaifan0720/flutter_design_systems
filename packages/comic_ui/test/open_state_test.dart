@@ -4,7 +4,6 @@
 // its list opens. A select opened from the keys puts them on its chosen
 // option, and the date picker on its chosen day.
 import 'package:comic_ui/comic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -137,13 +136,13 @@ void main() {
       tester,
       Builder(
         builder: (context) => ComicButton(
-          'Due',
           onPressed: () => showComicDatePicker(
             context,
             value: DateTime(2026, 11, 20),
             firstDate: DateTime(2026),
             lastDate: DateTime(2027, 12, 31),
           ),
+          child: const Text('Due'),
         ),
       ),
     );

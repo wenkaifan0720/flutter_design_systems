@@ -7,7 +7,7 @@
 /// so every screen shows them as they are set.
 library;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:studio_ui/studio_ui.dart';
 
 import '../kit.dart';
@@ -25,8 +25,8 @@ import 'words.dart';
 /// Where the app opens.
 enum RoomtonePlace { overview, home, library, record, settings }
 
-/// A state of a place Roomtone can open straight onto, as a link or the
-/// sweep of its everyday screens does.
+/// A state of a place Roomtone can open straight onto, as a link does, or
+/// a test of its everyday screens.
 enum RoomtoneScene {
   /// An episode's page with its player, over the Library.
   episode,
@@ -137,6 +137,7 @@ class RoomtoneApp extends StatefulWidget {
     this.textScale,
     this.parts = const [],
     this.initialPart,
+    this.theme,
   });
 
   /// The place it opens on.
@@ -165,6 +166,9 @@ class RoomtoneApp extends StatefulWidget {
 
   /// The index in [parts] of a part whose page opens after the first frame.
   final int? initialPart;
+
+  /// Its theme by brightness, as a preset gives it; null: the look's own, at the density Settings picks.
+  final StudioThemeData Function(Brightness brightness)? theme;
 
   @override
   State<RoomtoneApp> createState() => _RoomtoneAppState();
@@ -196,64 +200,122 @@ class _RoomtoneAppState extends State<RoomtoneApp> {
         parts: widget.parts,
         initialPart: widget.initialPart,
       );
-      return MaterialApp(
+      final appearance = switch (_prefs.appearance) {
+        RoomtoneAppearance.light => Brightness.light,
+        RoomtoneAppearance.dark => Brightness.dark,
+        RoomtoneAppearance.system => null,
+      };
+      Widget app = StudioApp(
         debugShowCheckedModeBanner: false,
         title: 'Roomtone',
-        // Roomtone is written on Flutter's own material library, whose
-        // routes read their page change from its own theme: Studio's, given
-        // here.
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: studioPageTransitions,
-          ),
-        ),
-        localizationsDelegates: const [
-          StudioLocalizations.delegate,
+        theme:
+            widget.theme?.call(Brightness.light) ??
+            StudioThemeData.light(density: _prefs.density),
+        darkTheme:
+            widget.theme?.call(Brightness.dark) ??
+            StudioThemeData.dark(density: _prefs.density),
+        brightness: appearance,
+        // Roomtone's own words, and the reading direction Settings picks
+        // (the toasts and every route read it too).
+        localizationsDelegates: [
           RoomtoneWords.delegate,
-          RawWidgetsLocalizations.delegate,
-          DefaultMaterialLocalizations.delegate,
-          DefaultWidgetsLocalizations.delegate,
+          _ReadingDirection(_prefs.direction),
         ],
         supportedLocales: RawWidgetsLocalizations.supportedLocales,
         onGenerateInitialRoutes: (_) => [
-          MaterialPageRoute<void>(builder: (_) => frame),
+          StudioPageRoute<void>(builder: (_) => frame),
         ],
-        onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => frame),
-        builder: (context, child) {
-          final platform = MediaQuery.platformBrightnessOf(context);
-          final brightness = switch (_prefs.appearance) {
-            RoomtoneAppearance.light => Brightness.light,
-            RoomtoneAppearance.dark => Brightness.dark,
-            RoomtoneAppearance.system => platform,
-          };
-          Widget app = AnimatedStudioTheme(
-            data: StudioThemeData.anodised(brightness, density: _prefs.density),
-            child: KitGalleryScope(
-              child: StudioToaster(child: child ?? const SizedBox.shrink()),
-            ),
-          );
-          final scale = widget.textScale;
-          if (scale != null) {
-            app = MediaQuery(
-              data: MediaQuery.of(context)
-                  .copyWith(textScaler: TextScaler.linear(scale)),
-              child: app,
-            );
-          }
-          return _RoomtoneScope(
-            prefs: _prefs,
-            child: _RoomtoneFrameScope(
-              frame: _frame,
-              child: Directionality(
-                textDirection: _prefs.direction,
-                child: app,
-              ),
-            ),
-          );
-        },
+        onGenerateRoute: (_) => StudioPageRoute<void>(builder: (_) => frame),
+        builder: (context, child) => _RoomtoneScope(
+          prefs: _prefs,
+          child: _RoomtoneFrameScope(
+            frame: _frame,
+            child: KitGalleryScope(child: child ?? const SizedBox.shrink()),
+          ),
+        ),
       );
+      final scale = widget.textScale;
+      if (scale != null) {
+        final unscaled = app;
+        app = Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(scale)),
+            child: unscaled,
+          ),
+        );
+      }
+      return app;
     },
   );
+}
+
+/// [text] a listener can select and copy, as a read-only field named
+/// [label]: its selection and its menu are the look's.
+class RoomtoneCopyable extends StatefulWidget {
+  /// [text] under [label].
+  const RoomtoneCopyable(this.text, {super.key, required this.label});
+
+  /// What is shown, to copy.
+  final String text;
+
+  /// The field's name.
+  final String label;
+
+  @override
+  State<RoomtoneCopyable> createState() => _RoomtoneCopyableState();
+}
+
+class _RoomtoneCopyableState extends State<RoomtoneCopyable> {
+  late final _text = TextEditingController(text: widget.text);
+
+  @override
+  void didUpdateWidget(RoomtoneCopyable old) {
+    super.didUpdateWidget(old);
+    if (old.text != widget.text) _text.text = widget.text;
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => StudioTextField(
+    controller: _text,
+    labelText: widget.label,
+    readOnly: true,
+  );
+}
+
+// The reading direction Settings picks, for the whole app: the app's own
+// delegate, so it wins over the language's.
+class _ReadingDirection extends LocalizationsDelegate<WidgetsLocalizations> {
+  const _ReadingDirection(this.direction);
+
+  final TextDirection direction;
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<WidgetsLocalizations> load(Locale locale) =>
+      SynchronousFuture<WidgetsLocalizations>(
+        direction == TextDirection.rtl
+            ? const _RightToLeft()
+            : const DefaultWidgetsLocalizations(),
+      );
+
+  @override
+  bool shouldReload(_ReadingDirection old) => old.direction != direction;
+}
+
+class _RightToLeft extends DefaultWidgetsLocalizations {
+  const _RightToLeft();
+
+  @override
+  TextDirection get textDirection => TextDirection.rtl;
 }
 
 /// The app's frame: the current place under the look's navigation. From the
@@ -355,7 +417,7 @@ class RoomtoneFrameState extends State<RoomtoneFrame> {
   /// Opens [page] over the current place: in the frame from 600, over the
   /// whole app on a phone.
   void push(Widget page) {
-    final route = MaterialPageRoute<void>(builder: (_) => page);
+    final route = StudioPageRoute<void>(builder: (_) => page);
     final desk = _desk.currentState;
     if (desk != null) {
       desk.push(route);
@@ -371,13 +433,19 @@ class RoomtoneFrameState extends State<RoomtoneFrame> {
   });
 
   static const _places = [
-    StudioDestination(icon: Icon(LucideIcons.audioLines), label: 'Studio'),
-    StudioDestination(icon: Icon(LucideIcons.house), label: 'Home'),
-    StudioDestination(icon: Icon(LucideIcons.libraryBig), label: 'Library'),
-    StudioDestination(icon: Icon(LucideIcons.mic), label: 'Record'),
+    StudioDestination(
+      icon: Icon(LucideIcons.audioLines),
+      label: Text('Studio'),
+    ),
+    StudioDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+    StudioDestination(
+      icon: Icon(LucideIcons.libraryBig),
+      label: Text('Library'),
+    ),
+    StudioDestination(icon: Icon(LucideIcons.mic), label: Text('Record')),
     StudioDestination(
       icon: Icon(LucideIcons.slidersHorizontal),
-      label: 'Settings',
+      label: Text('Settings'),
     ),
   ];
 
@@ -389,13 +457,14 @@ class RoomtoneFrameState extends State<RoomtoneFrame> {
       RoomtonePlace.home ||
       RoomtonePlace.library ||
       RoomtonePlace.record when !signedIn => RoomtonePage(
-        title: _places[_place.index].label,
+        title: (studioPlainText(_places[_place.index].label) ?? ''),
         children: [
           StudioStatusView(
-            title: 'Sign in to Roomtone',
-            message:
-                'Your library, drafts and recordings belong to your account.',
-            actionLabel: 'Sign in',
+            title: Text('Sign in to Roomtone'),
+            message: Text(
+              'Your library, drafts and recordings belong to your account.',
+            ),
+            actionLabel: Text('Sign in'),
             onAction: () => go(RoomtonePlace.settings),
           ),
         ],
@@ -435,14 +504,14 @@ class RoomtoneFrameState extends State<RoomtoneFrame> {
       ),
       navigationFooter: !signedIn
           ? StudioListTile(
-              title: 'Sign in',
+              title: Text('Sign in'),
               leading: const Icon(LucideIcons.userRound),
               onTap: () => go(RoomtonePlace.settings),
               showChevron: false,
             )
           : StudioListTile(
-              title: roomtoneListener.name,
-              subtitle: roomtoneBreakable(roomtoneListener.email),
+              title: Text(roomtoneListener.name),
+              subtitle: Text(roomtoneBreakable(roomtoneListener.email)),
               leading: StudioAvatar(name: roomtoneListener.name, size: 32),
               onTap: () => go(RoomtonePlace.settings),
               showChevron: false,
@@ -506,7 +575,7 @@ class RoomtonePage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          StudioAppBar(title: title, actions: actions),
+          StudioAppBar(title: Text(title), actions: actions),
           Expanded(
             child: MediaQuery.removePadding(
               context: context,

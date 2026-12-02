@@ -3,7 +3,6 @@
 /// views and dividers.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -20,13 +19,13 @@ Widget kitDisplayDemo(Brightness brightness) => kitScreen(
         LacquerDisclosureGroup(
           children: [
             LacquerDisclosure(
-              title: 'About this edition',
+              title: Text('About this edition'),
               initiallyExpanded: true,
               child: Text('First published by the Hogarth Press in 1928.'),
             ),
             LacquerDisclosure(
-              title: 'Translations',
-              subtitle: 'Eleven languages',
+              title: Text('Translations'),
+              subtitle: Text('Eleven languages'),
               child: Text('French, German, Italian, Japanese and seven more.'),
             ),
           ],
@@ -38,21 +37,21 @@ Widget kitDisplayDemo(Brightness brightness) => kitScreen(
       children: [
         LacquerTable(
           columns: [
-            LacquerTableColumn('Book', flex: 2),
-            LacquerTableColumn('Author', flex: 2),
-            LacquerTableColumn('Pages', numeric: true),
+            LacquerTableColumn(Text('Book'), flex: 2),
+            LacquerTableColumn(Text('Author'), flex: 2),
+            LacquerTableColumn(Text('Pages'), numeric: true),
           ],
           rows: [
-            ['Orlando', 'Virginia Woolf', '333'],
-            ['Beloved', 'Toni Morrison', '324'],
-            ['Persuasion', 'Jane Austen', '249'],
+            [Text('Orlando'), Text('Virginia Woolf'), Text('333')],
+            [Text('Beloved'), Text('Toni Morrison'), Text('324')],
+            [Text('Persuasion'), Text('Jane Austen'), Text('249')],
           ],
         ),
         LacquerDescriptionList(
           entries: [
-            LacquerDescription('Author', 'Virginia Woolf'),
-            LacquerDescription('Published', '1928'),
-            LacquerDescription('Shelf', 'Reading'),
+            LacquerDescription(Text('Author'), Text('Virginia Woolf')),
+            LacquerDescription(Text('Published'), Text('1928')),
+            LacquerDescription(Text('Shelf'), Text('Reading')),
           ],
         ),
       ],
@@ -62,13 +61,13 @@ Widget kitDisplayDemo(Brightness brightness) => kitScreen(
       children: [
         LacquerTimeline(
           entries: [
-            LacquerTimelineEntry(title: 'Started', time: 'Nov 2'),
+            LacquerTimelineEntry(title: Text('Started'), time: Text('Nov 2')),
             LacquerTimelineEntry(
-              title: 'Half way',
-              time: 'Nov 14',
-              body: 'The great frost.',
+              title: Text('Half way'),
+              time: Text('Nov 14'),
+              body: Text('The great frost.'),
             ),
-            LacquerTimelineEntry(title: 'Finished', done: false),
+            LacquerTimelineEntry(title: Text('Finished'), done: false),
           ],
         ),
       ],
@@ -134,11 +133,11 @@ Widget kitDisplayDemo(Brightness brightness) => kitScreen(
       title: 'Meter',
       maxWidth: 400,
       children: [
-        LacquerMeter(value: 0.62, label: 'Shelf space'),
+        LacquerMeter(value: 0.62, label: Text('Shelf space')),
         LacquerMeter(
           value: 0.92,
           high: 0.85,
-          label: 'Storage',
+          label: Text('Storage'),
           valueText: '92%',
         ),
       ],
@@ -147,18 +146,18 @@ Widget kitDisplayDemo(Brightness brightness) => kitScreen(
       title: 'Banners',
       children: [
         const LacquerBanner(
-          title: 'New in this edition',
-          message: 'Notes now follow the page you are on.',
+          title: Text('New in this edition'),
+          message: Text('Notes now follow the page you are on.'),
         ),
-        const LacquerBanner(title: 'Synced', tone: LacquerBannerTone.success),
+        const LacquerBanner(title: Text('Synced'), tone: LacquerTone.success),
         const LacquerBanner(
-          title: 'Sync paused',
-          message: 'Your notes save here until you are online.',
-          tone: LacquerBannerTone.warning,
+          title: Text('Sync paused'),
+          message: Text('Your notes save here until you are online.'),
+          tone: LacquerTone.warning,
         ),
         LacquerBanner(
-          title: "Couldn't sync",
-          tone: LacquerBannerTone.danger,
+          title: Text("Couldn't sync"),
+          tone: LacquerTone.danger,
           actions: [
             LacquerButton(onPressed: () {}, child: const Text('Try again')),
           ],
@@ -170,8 +169,8 @@ Widget kitDisplayDemo(Brightness brightness) => kitScreen(
       children: [
         LacquerStatusView(
           status: LacquerStatus.empty,
-          title: 'No books yet',
-          message: 'Add the first one to start a shelf.',
+          title: Text('No books yet'),
+          message: Text('Add the first one to start a shelf.'),
           actions: [
             LacquerButton.primary(
               onPressed: () {},
@@ -181,16 +180,16 @@ Widget kitDisplayDemo(Brightness brightness) => kitScreen(
         ),
         const LacquerStatusView(
           status: LacquerStatus.loading,
-          title: 'Opening the library',
+          title: Text('Opening the library'),
         ),
         const LacquerStatusView(
           status: LacquerStatus.success,
-          title: 'Moved to Finished',
+          title: Text('Moved to Finished'),
         ),
         LacquerStatusView(
           status: LacquerStatus.error,
-          title: "Couldn't sync",
-          message: 'Check the connection and try again.',
+          title: Text("Couldn't sync"),
+          message: Text('Check the connection and try again.'),
           actions: [
             LacquerButton(onPressed: () {}, child: const Text('Try again')),
           ],

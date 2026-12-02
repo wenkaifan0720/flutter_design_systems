@@ -5,9 +5,9 @@
 // of each other, at least a dot's radius of page between neighbours, so the screen reads as dots, never a checker.
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
+import 'package:comic_ui/src/comic/raised.dart' show comicScrimPitch;
 
 import 'support.dart';
 
@@ -26,11 +26,11 @@ void main() {
             Builder(
               builder: (context) => Center(
                 child: ComicButton(
-                  'Sign out',
                   onPressed: () => showComicDialog<void>(
                     context,
-                    builder: (_) => const ComicDialog(title: 'Sign out'),
+                    builder: (_) => const ComicDialog(title: Text('Sign out')),
                   ),
+                  child: const Text('Sign out'),
                 ),
               ),
             ),

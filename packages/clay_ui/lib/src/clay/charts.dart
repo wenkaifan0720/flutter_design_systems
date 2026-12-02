@@ -17,11 +17,12 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
-import 'internal/slices.dart';
-import 'internal/sprites.dart' show clayAddShape, clayDrawShape;
-import 'internal/volume.dart';
+import 'shared/slices.dart';
+import 'shared/sprites.dart' show clayAddShape, clayDrawShape;
+import 'shared/volume.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/corners.dart';
 
 /// A named run of points, in order along x.
 typedef ClayChartSeries = RawChartSeries;
@@ -52,8 +53,7 @@ const _pastels = [
 /// neighbours by its hue. By day the accent as it is, then each pastel's hue
 /// at the accent's lightness and chroma (as much of it as sRGB holds at that
 /// hue); legends, labels and values carry the data, not contrast. By night
-/// the accent (a dark brand accent lifted in its own hue until it stands
-/// 3:1 from the clay), then the pastels chalky.
+/// the accent, then the pastels chalky.
 Color claySliceColor(ClayColors c, int i) {
   if (c.brightness != Brightness.dark) return _dayColor(c, i);
   if (i == 0) return _nightAccent(c);
@@ -64,23 +64,16 @@ Color claySliceColor(ClayColors c, int i) {
 /// The colour of the [i]th line. By day it is [claySliceColor]'s, so a line,
 /// its area and its legend's ball share one colour and every line weighs as
 /// the accent does. By night the accent first, then the pastel kept matte
-/// (never saturated); each lifted only as far as a line of it needs to
-/// stand 3:1 from the clay.
+/// (never saturated).
 Color claySeriesColor(ClayColors c, int i) {
   if (c.brightness != Brightness.dark) return _dayColor(c, i);
   if (i == 0) return _nightAccent(c);
   final pastel = HSLColor.fromColor(claySliceColor(c, i));
-  final matte = pastel
-      .withSaturation(math.min(pastel.saturation, 0.42))
-      .toColor();
-  return RawPalette.readableTone(matte, on: [c.clay], ratio: 3);
+  return pastel.withSaturation(math.min(pastel.saturation, 0.42)).toColor();
 }
 
-// The accent by night: as it is where it stands 3:1 from the clay (Clay's
-// coral does), a dark brand accent (a navy) lifted in its own hue until it
-// does, as a line or a piece of it would otherwise sink into the clay.
-Color _nightAccent(ClayColors c) =>
-    RawPalette.readableTone(c.accent, on: [c.clay], ratio: 3);
+// The accent by night, as given.
+Color _nightAccent(ClayColors c) => c.accent;
 
 /// By day, the [i]th series: the accent itself first, then each pastel's hue
 /// at the accent's OKLCH lightness and chroma, so every series weighs as the
@@ -223,20 +216,42 @@ List<List<Offset>> _runs(RawChartDetails d, RawChartSeries s) {
 
 /// A coil of clay along [path]: its shadow straight down in its own hue,
 /// its body, a lit ridge along its top and a shaded one along its foot.
-void _coil(Canvas canvas, ClayColors c, Path path, Color color, double width) {
+void _coil(
+  Canvas canvas,
+  ClayColors c,
+  Path path,
+  Color color,
+  double width, {
+  double depth = 1,
+  List<BoxShadow>? shadows,
+}) {
   final shade = c.shadeOf(color);
   final night = c.brightness == Brightness.dark;
-  canvas
-    ..drawPath(
-      path.shift(Offset(0, width * 0.7)),
+  // Its shadow, or the style's in its place; its light and shade by the
+  // style's depth.
+  final casts = <(Offset, Color, double)>[
+    if (shadows == null)
+      (
+        Offset(0, width * 0.7),
+        shade.withValues(alpha: math.min(1.0, 0.32 * depth)),
+        width * 0.7,
+      )
+    else
+      for (final s in shadows) (s.offset, s.color, s.blurSigma),
+  ];
+  for (final (offset, colour, blur) in casts) {
+    canvas.drawPath(
+      path.shift(offset),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = width + 1
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
-        ..color = shade.withValues(alpha: 0.32)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, width * 0.7),
-    )
+        ..color = colour
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur),
+    );
+  }
+  canvas
     ..drawPath(
       path,
       Paint()
@@ -257,7 +272,7 @@ void _coil(Canvas canvas, ClayColors c, Path path, Color color, double width) {
           color,
           const Color(0xFFFFFFFF),
           0.55,
-        )!.withValues(alpha: 0.6),
+        )!.withValues(alpha: math.min(1.0, 0.6 * depth)),
     )
     ..drawPath(
       path.shift(Offset(0, width * 0.24)),
@@ -266,7 +281,9 @@ void _coil(Canvas canvas, ClayColors c, Path path, Color color, double width) {
         ..strokeWidth = width * 0.3
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
-        ..color = shade.withValues(alpha: night ? 0.5 : 0.32),
+        ..color = shade.withValues(
+          alpha: math.min(1.0, (night ? 0.5 : 0.32) * depth),
+        ),
     );
 }
 
@@ -290,7 +307,7 @@ void _focusRim(Canvas canvas, ClayColors c, Size size, double radius) {
   clayDrawShape(
     canvas,
     (Offset.zero & size).deflate(1),
-    radius - 1,
+    math.max(0, radius - 1),
     Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2
@@ -390,10 +407,17 @@ class _LinePainter extends _AxesPainter {
     required super.direction,
     required this.palette,
     required this.filled,
+    this.relief = 1,
+    this.shadows,
   });
 
   final List<Color> palette;
   final bool filled;
+
+  // The style's depth (the lines' and slabs' light and shade) and its
+  // shadows in place of the lines'.
+  final double relief;
+  final List<BoxShadow>? shadows;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -453,6 +477,7 @@ class _LinePainter extends _AxesPainter {
             color: slab,
             side: 48,
             mirrored: direction == TextDirection.rtl,
+            depth: relief,
           );
         }
       }
@@ -463,7 +488,15 @@ class _LinePainter extends _AxesPainter {
         if (run.length == 1) {
           _ball(canvas, c, run.first, color, 4);
         } else {
-          _coil(canvas, c, _smooth(run), color, 4);
+          _coil(
+            canvas,
+            c,
+            _smooth(run),
+            color,
+            4,
+            depth: relief,
+            shadows: shadows,
+          );
         }
       }
     }
@@ -485,7 +518,9 @@ class _LinePainter extends _AxesPainter {
   bool shouldRepaint(_LinePainter old) =>
       super.shouldRepaint(old) ||
       !listEquals(old.palette, palette) ||
-      old.filled != filled;
+      old.filled != filled ||
+      old.relief != relief ||
+      !listEquals(old.shadows, shadows);
 }
 
 /// Where each bar of [d] stands: series side by side in their band, each
@@ -751,6 +786,7 @@ class _Cartesian extends StatelessWidget {
     required this.palette,
     required this.labelColor,
     required this.paint,
+    required this.layered,
     this.marks,
     this.yIncludesZero = true,
     this.semanticSummary,
@@ -766,6 +802,9 @@ class _Cartesian extends StatelessWidget {
   final double height;
   final List<Color> palette;
   final Color? labelColor;
+
+  // The chart's style: its sizes, its padding and its words' style.
+  final RawStyleOf layered;
   final CustomPainter Function(
     RawChartDetails details,
     TextStyle labels,
@@ -783,12 +822,16 @@ class _Cartesian extends StatelessWidget {
     final c = theme.colors;
     final l = RawWidgetsLocalizations.of(context);
     final direction = Directionality.of(context);
-    final labels = theme.textTheme.caption.copyWith(
-      color: labelColor ?? c.inkSecondary,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
+    final labels = theme.textTheme.caption
+        .copyWith(
+          color: labelColor ?? c.inkSecondary,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        )
+        .merge(layered.textStyle);
+    final size = layered.sizeOf(Size(double.infinity, height));
     final chart = SizedBox(
-      height: height,
+      width: size.width.isFinite ? size.width : null,
+      height: size.height,
       child: RawChart(
         series: series,
         semanticLabel: semanticLabel,
@@ -799,13 +842,15 @@ class _Cartesian extends StatelessWidget {
         formatY: formatY,
         yIncludesZero: yIncludesZero,
         onActivePointChanged: onActivePointChanged,
-        padding: const EdgeInsetsDirectional.fromSTEB(
-          ClaySpacing.huge,
-          ClaySpacing.medium,
-          ClaySpacing.medium,
-          ClaySpacing.extraLarge,
-        ),
-        stiffness: ClayMotion.panelStiffness,
+        padding:
+            layered.padding(direction) ??
+            const EdgeInsetsDirectional.fromSTEB(
+              ClaySpacing.huge,
+              ClaySpacing.medium,
+              ClaySpacing.medium,
+              ClaySpacing.extraLarge,
+            ),
+        stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
         builder: (context, d) {
           final a = d.active;
           final at = d.activePosition;
@@ -920,6 +965,10 @@ class ClayLineChart extends StatelessWidget {
 
   /// This chart's own style, over [ClayThemeData.lineChartStyle]: `fill`
   /// the first series, `foreground` the axes' words.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -934,10 +983,12 @@ class ClayLineChart extends StatelessWidget {
     required bool filled,
     required ClayStyle? themeStyle,
   }) {
-    final c = ClayTheme.of(context).colors;
+    final theme = ClayTheme.of(context);
+    final c = theme.colors;
     final layered = RawStyleOf([style, themeStyle], const {});
     final palette = _palette(c, layered, series.length);
     return _Cartesian(
+      layered: layered,
       series: series,
       semanticLabel: semanticLabel,
       semanticSummary: semanticSummary,
@@ -951,13 +1002,16 @@ class ClayLineChart extends StatelessWidget {
       yIncludesZero: yIncludesZero,
       onActivePointChanged: onActivePointChanged,
       paint: (d, labels, direction) => _LinePainter(
-        corner: ClayTheme.of(context).shapeScheme.corners.medium,
+        // The focus rim keeps to the style's corners.
+        corner: clayCornerRadius(theme, layered, RawCorner.medium),
         details: d,
         colors: c,
         labelStyle: labels,
         direction: direction,
         palette: palette,
         filled: filled,
+        relief: layered.depth ?? 1,
+        shadows: layered.shadows,
       ),
     );
   }
@@ -1048,6 +1102,10 @@ class ClayBarChart extends StatelessWidget {
 
   /// This chart's own style, over [ClayThemeData.barChartStyle]: `fill` the
   /// first series, `foreground` the axes' words.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -1057,6 +1115,7 @@ class ClayBarChart extends StatelessWidget {
     final layered = RawStyleOf([style, theme.barChartStyle], const {});
     final palette = _palette(c, layered, series.length, pastel: true);
     return _Cartesian(
+      layered: layered,
       series: series,
       semanticLabel: semanticLabel,
       semanticSummary: semanticSummary,
@@ -1069,7 +1128,7 @@ class ClayBarChart extends StatelessWidget {
       labelColor: layered.foreground,
       onActivePointChanged: onActivePointChanged,
       paint: (d, labels, direction) => _BarPainter(
-        corner: ClayTheme.of(context).shapeScheme.corners.medium,
+        corner: clayCornerRadius(theme, layered, RawCorner.medium),
         details: d,
         colors: c,
         labelStyle: labels,
@@ -1083,19 +1142,21 @@ class ClayBarChart extends StatelessWidget {
             Positioned.fromRect(
               rect: bar.rect,
               child: IgnorePointer(
+                // Each bar in the style's outline, line, depth and shadows.
                 child: AnimatedClaySurface(
-                  face:
-                      ClayFace.raised(
-                        c,
-                        color: palette[bar.series],
-                        radius: math.min(
-                          12,
-                          math.min(bar.rect.width, bar.rect.height) / 2,
-                        ),
-                      ).copyWith(
-                        elevation: 0.7,
-                        lift: d.active?.index == bar.index ? 1 : 0,
+                  face: clayStyledFace(
+                    ClayFace.raised(
+                      c,
+                      color: palette[bar.series],
+                      radius: math.min(
+                        12,
+                        math.min(bar.rect.width, bar.rect.height) / 2,
                       ),
+                    ).copyWith(elevation: 0.7),
+                    theme,
+                    layered,
+                    RawCorner.medium,
+                  ).copyWith(lift: d.active?.index == bar.index ? 1 : 0),
                 ),
               ),
             ),
@@ -1128,7 +1189,16 @@ class _DonutPainter extends CustomPainter {
     required this.palette,
     required this.lift,
     required this.mirrored,
+    this.relief = 1,
+    this.shadows,
+    this.side,
   });
+
+  // The style's depth, its shadows in place of the pieces' and its line
+  // round each piece.
+  final double relief;
+  final List<BoxShadow>? shadows;
+  final BorderSide? side;
 
   // The corner of the chart's well, which its focus rim follows.
   final double corner;
@@ -1205,8 +1275,11 @@ class _DonutPainter extends CustomPainter {
         color: color,
         side: band,
         lift: up,
+        depth: relief,
+        shadows: shadows,
       );
     }
+    final line = side;
     for (final (path, color, _) in pieces) {
       clayPaintVolume(
         canvas,
@@ -1215,7 +1288,11 @@ class _DonutPainter extends CustomPainter {
         color: color,
         side: band,
         mirrored: mirrored,
+        depth: relief,
       );
+      if (line != null && line.style != BorderStyle.none && line.width > 0) {
+        canvas.drawPath(path, line.toPaint());
+      }
     }
     if (d.states.contains(WidgetState.focused)) {
       _focusRim(canvas, c, size, corner);
@@ -1227,6 +1304,9 @@ class _DonutPainter extends CustomPainter {
       old.details != details ||
       old.colors != colors ||
       old.mirrored != mirrored ||
+      old.relief != relief ||
+      old.side != side ||
+      !listEquals(old.shadows, shadows) ||
       !listEquals(old.palette, palette) ||
       !listEquals(old.lift, lift);
 }
@@ -1238,11 +1318,19 @@ class _Donut extends StatefulWidget {
     required this.details,
     required this.colors,
     required this.palette,
+    required this.corner,
+    required this.layered,
   });
 
   final RawPieChartDetails details;
   final ClayColors colors;
   final List<Color> palette;
+
+  // The corner of the chart's well, which its focus rim follows.
+  final double corner;
+
+  // The chart's style: the pieces' depth, shadows and line.
+  final RawStyleOf layered;
 
   @override
   State<_Donut> createState() => _DonutState();
@@ -1276,11 +1364,14 @@ class _DonutState extends State<_Donut> with SingleTickerProviderStateMixin {
         policy.reduceMotion
             ? policy.effects(
                 dampingRatio: 1,
-                stiffness: ClayMotion.liftStiffness,
+                stiffness: ClayTheme.of(context).motion.liftSpring.stiffness,
               )
             : policy.spatial(
-                dampingRatio: ClayMotion.liftDamping,
-                stiffness: ClayMotion.liftStiffness,
+                dampingRatio: ClayTheme.of(context)
+                    .motion
+                    .liftSpring
+                    .dampingRatio,
+                stiffness: ClayTheme.of(context).motion.liftSpring.stiffness,
               ),
       ),
     );
@@ -1296,12 +1387,15 @@ class _DonutState extends State<_Donut> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) => CustomPaint(
     size: widget.details.size,
     painter: _DonutPainter(
-      corner: ClayTheme.of(context).shapeScheme.corners.medium,
+      corner: widget.corner,
       details: widget.details,
       colors: widget.colors,
       palette: widget.palette,
       lift: [for (var i = 0; i < widget.details.slices.length; i++) _lift(i)],
       mirrored: Directionality.of(context) == TextDirection.rtl,
+      relief: widget.layered.depth ?? 1,
+      shadows: widget.layered.shadows,
+      side: widget.layered.side,
     ),
   );
 }
@@ -1367,6 +1461,10 @@ class ClayPieChart extends StatelessWidget {
 
   /// This chart's own style, over [ClayThemeData.pieChartStyle]: `fill`
   /// the first slice.
+  ///
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth` and
+  /// `shadows`.
   final ClayStyle? style;
 
   @override
@@ -1379,13 +1477,14 @@ class ClayPieChart extends StatelessWidget {
     final total = slices.fold<double>(0, (a, s) => a + s.value);
     String value(double v) => formatValue?.call(v) ?? l.formatDecimal(v);
     String share(double v) => total <= 0 ? '' : l.formatPercent(v / total);
+    final side = layered.squareOf(size);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Center(
           child: SizedBox.square(
-            dimension: size,
+            dimension: side,
             child: RawPieChart(
               slices: slices,
               semanticLabel: semanticLabel,
@@ -1393,20 +1492,32 @@ class ClayPieChart extends StatelessWidget {
               formatValue: formatValue,
               holeRadius: holeRadius,
               onActiveSliceChanged: onActiveSliceChanged,
-              stiffness: ClayMotion.panelStiffness,
+              stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
               builder: (context, d) {
                 final a = d.active;
                 final big = a == null ? centerLabel : share(slices[a].value);
                 final small = a == null ? centerCaption : slices[a].label;
                 final well = _DonutPainter.wellOf(d);
-                final bigStyle = theme.textTheme.headline.copyWith(
-                  color: c.ink,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                );
+                final bigStyle = theme.textTheme.headline
+                    .copyWith(
+                      color: c.ink,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    )
+                    .merge(layered.textStyle);
                 final smallStyle = theme.textTheme.caption;
                 return Stack(
                   children: [
-                    _Donut(details: d, colors: c, palette: palette),
+                    _Donut(
+                      details: d,
+                      colors: c,
+                      palette: palette,
+                      corner: clayCornerRadius(
+                        theme,
+                        layered,
+                        RawCorner.medium,
+                      ),
+                      layered: layered,
+                    ),
                     if (holeRadius > 0.3 &&
                         well != null &&
                         (big != null || small != null))
@@ -1575,6 +1686,9 @@ class ClaySparkline extends StatelessWidget {
 
   /// This sparkline's own style, over [ClayThemeData.sparklineStyle]:
   /// `fill` the line.
+  ///
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
   final ClayStyle? style;
 
   @override
@@ -1583,9 +1697,10 @@ class ClaySparkline extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.sparklineStyle], const {});
     final color = layered.fill ?? c.accent;
+    final size = layered.sizeOf(Size(width ?? double.infinity, height));
     return SizedBox(
-      width: width,
-      height: height,
+      width: size.width.isFinite ? size.width : null,
+      height: size.height,
       child: RawChart(
         semanticLabel: semanticLabel,
         series: [
@@ -1599,12 +1714,14 @@ class ClaySparkline extends StatelessWidget {
         ],
         yIncludesZero: false,
         formatY: formatValue,
-        padding: const EdgeInsets.all(ClaySpacing.tight),
-        stiffness: ClayMotion.panelStiffness,
+        padding:
+            layered.padding(Directionality.of(context)) ??
+            const EdgeInsets.all(ClaySpacing.tight),
+        stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
         builder: (context, d) => CustomPaint(
           size: d.size,
           painter: _SparkPainter(
-            corner: ClayTheme.of(context).shapeScheme.corners.medium,
+            corner: clayCornerRadius(theme, layered, RawCorner.medium),
             details: d,
             colors: c,
             color: color,

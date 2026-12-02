@@ -2,7 +2,6 @@
 // body's end, not at the window's far corner: a form's page on its 600
 // measure, another page on the 1200 column. The strip of metal still spans
 // the window. Right to left the act stands at the column's other end.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -27,7 +26,7 @@ Future<void> _at(
       ),
       home: StudioScreen(
         maxWidth: maxWidth ?? 1200,
-        topBar: const StudioAppBar(title: 'New book'),
+        topBar: const StudioAppBar(title: Text('New book')),
         body: const StudioForm(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -39,7 +38,11 @@ Future<void> _at(
         ),
         footer: Align(
           alignment: AlignmentDirectional.centerEnd,
-          child: StudioButton.lit('Save', key: _save, onPressed: () {}),
+          child: StudioButton.lit(
+            const Text('Save'),
+            key: _save,
+            onPressed: () {},
+          ),
         ),
       ),
     ),

@@ -2,7 +2,6 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
@@ -21,8 +20,12 @@ Widget _app(Widget home, {Brightness brightness = Brightness.light}) =>
 
 /// A key that opens what [open] shows.
 Widget _opener(void Function(BuildContext context) open) => Builder(
-  builder: (context) =>
-      Center(child: ApplianceButton('Open', onPressed: () => open(context))),
+  builder: (context) => Center(
+    child: ApplianceButton(
+      onPressed: () => open(context),
+      child: const Text('Open'),
+    ),
+  ),
 );
 
 /// Sizes the test's window to [width] by 900 logical pixels.
@@ -44,20 +47,20 @@ void main() {
             (context) => showApplianceDialog<void>(
               context: context,
               builder: (context) => ApplianceDialog(
-                title: 'Remove from the basket?',
+                title: const Text('Remove from the basket?'),
                 content: const Text('It goes back on the shelf.'),
                 actions: [
                   ApplianceButton(
-                    'Keep it',
                     onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Keep it'),
                   ),
                   ApplianceButton.filled(
-                    'Remove',
                     isDestructiveAction: true,
                     onPressed: () {
                       answer = 'removed';
                       Navigator.of(context).pop();
                     },
+                    child: const Text('Remove'),
                   ),
                 ],
               ),
@@ -91,11 +94,11 @@ void main() {
             context: context,
             isAlert: true,
             builder: (context) => ApplianceDialog(
-              title: 'Leave without paying?',
+              title: const Text('Leave without paying?'),
               actions: [
                 ApplianceButton(
-                  'Stay',
                   onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Stay'),
                 ),
               ],
             ),
@@ -120,7 +123,7 @@ void main() {
         _opener(
           (context) => showApplianceBottomSheet<void>(
             context: context,
-            title: 'Filter',
+            title: const Text('Filter'),
             builder: (context) => const Text('In stock only'),
           ),
         ),
@@ -150,9 +153,9 @@ void main() {
               builder: (context, setState) => ApplianceTabBar<String>(
                 semanticLabel: 'Orders',
                 tabs: const [
-                  ApplianceSegment(value: 'open', label: 'Open'),
-                  ApplianceSegment(value: 'past', label: 'Past'),
-                  ApplianceSegment(value: 'returns', label: 'Returns'),
+                  ApplianceSegment(value: 'open', label: Text('Open')),
+                  ApplianceSegment(value: 'past', label: Text('Past')),
+                  ApplianceSegment(value: 'returns', label: Text('Returns')),
                 ],
                 value: chosen.isEmpty ? 'open' : chosen.last,
                 onChanged: (v) => setState(() => chosen.add(v)),
@@ -175,13 +178,13 @@ void main() {
   });
 
   testWidgets('a rating takes a press on a star', (tester) async {
-    var value = 3;
+    var value = 3.0;
     await tester.pumpWidget(
       _app(
         Center(
           child: StatefulBuilder(
             builder: (context, setState) => ApplianceRating(
-              value: value.toDouble(),
+              value: value,
               semanticLabel: 'Your rating',
               onChanged: (v) => setState(() => value = v),
             ),
@@ -251,9 +254,18 @@ void main() {
           StatefulBuilder(
             builder: (context, setState) => ApplianceScaffold(
               destinations: const [
-                ApplianceDestination(icon: IconData(0x41), label: 'Home'),
-                ApplianceDestination(icon: IconData(0x42), label: 'Shop'),
-                ApplianceDestination(icon: IconData(0x43), label: 'Orders'),
+                ApplianceDestination(
+                  icon: Icon(IconData(0x41)),
+                  label: Text('Home'),
+                ),
+                ApplianceDestination(
+                  icon: Icon(IconData(0x42)),
+                  label: Text('Shop'),
+                ),
+                ApplianceDestination(
+                  icon: Icon(IconData(0x43)),
+                  label: Text('Orders'),
+                ),
               ],
               selectedIndex: place,
               onSelected: (i) => setState(() => place = i),
@@ -279,7 +291,7 @@ void main() {
         _opener(
           (context) => showApplianceBottomSheet<void>(
             context: context,
-            title: 'Filter',
+            title: const Text('Filter'),
             builder: (context) => const Text('In stock only'),
           ),
         ),

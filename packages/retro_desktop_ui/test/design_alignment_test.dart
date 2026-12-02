@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
@@ -23,19 +22,23 @@ void main() {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       RetroDesktopButton(
-                        'Save',
+                        const Text('Save'),
                         isDefaultAction: true,
                         size: size,
                         onPressed: () {},
                       ),
-                      RetroDesktopButton('Back', size: size, onPressed: () {}),
+                      RetroDesktopButton(
+                        const Text('Back'),
+                        size: size,
+                        onPressed: () {},
+                      ),
                       RetroDesktopButton.text(
-                        'Skip',
+                        const Text('Skip'),
                         size: size,
                         onPressed: () {},
                       ),
                       RetroDesktopButton(
-                        'Delete',
+                        const Text('Delete'),
                         isDefaultAction: true,
                         isDestructiveAction: true,
                         size: size,

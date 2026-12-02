@@ -5,7 +5,6 @@ import 'dart:math' as math;
 
 import 'package:studio_ui/studio_ui.dart';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

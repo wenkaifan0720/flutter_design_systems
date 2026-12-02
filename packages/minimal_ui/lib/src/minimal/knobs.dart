@@ -9,7 +9,10 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-import 'fonts.dart';
+import 'package:ui_core/ui_core.dart';
+
+import 'helpers/cap_label.dart';
+import 'helpers/fonts.dart';
 
 /// How compact the controls stand, in Flutter's `VisualDensity` steps and
 /// names: each step of [vertical] takes 2 from a control's height and each
@@ -31,10 +34,9 @@ import 'fonts.dart';
 /// ```
 @immutable
 class MinimalDensity with Diagnosticable {
-  /// Steps from the look's own, each between -4 and 4.
-  const MinimalDensity({this.horizontal = 0, this.vertical = 0})
-    : assert(horizontal >= -4 && horizontal <= 4),
-      assert(vertical >= -4 && vertical <= 4);
+  /// Steps from the look's own: negative tighter, positive roomier, any
+  /// step drawn as given.
+  const MinimalDensity({this.horizontal = 0, this.vertical = 0});
 
   /// The look's own: 32 px controls, 44 px rows. A touch platform's default.
   static const MinimalDensity standard = MinimalDensity();
@@ -131,71 +133,169 @@ class MinimalDensity with Diagnosticable {
   }
 }
 
-/// The two faces the type is set in: [sans] for every word (the look's
-/// Geist), [mono] for figures, stamps and code (the look's Geist Mono,
-/// tabular), each from [sansPackage] and [monoPackage] (the package that
-/// bundles it, null for the app's own fonts), and the [fallback] faces a
-/// glyph neither has is looked for in (a Noto Sans JP for Japanese, say),
-/// reaching every style as Material's `ThemeData.fontFamilyFallback` does.
-/// The look's faces are the default; an app's own fonts work when it
-/// declares them in its pubspec and loads them before the first frame.
+/// How a [MinimalCard] sets itself off the page: the theme's
+/// [MinimalThemeData.cardTreatment] for every card, a card's `treatment` for
+/// one.
+///
+/// ```dart
+/// MinimalThemeData.standard().copyWith(cardTreatment: MinimalCardTreatment.raised)
+/// ```
+enum MinimalCardTreatment {
+  /// The card fill inside a hairline rim: Minimal's own.
+  outlined,
+
+  /// The quiet panel: the muted fill inside the rim, a well for a strip of
+  /// figures or an aside rather than a sheet of paper.
+  flat,
+
+  /// The card fill on the theme's smallest shadow, no rim.
+  raised,
+
+  /// The accent's subtle tint, no rim.
+  tinted,
+
+  /// The sunken fill inside the rim: set into the page.
+  inset,
+}
+
+/// How a [MinimalListSection] divides its rows: the theme's
+/// [MinimalThemeData.dividers] for every section, a section's `dividers`
+/// for one. [MinimalDividers.rules] is Minimal's own, a hairline under every
+/// row but the last; [MinimalDividers.none] draws no line and lets a gap
+/// between the rows divide them.
+///
+/// ```dart
+/// MinimalThemeData.standard().copyWith(dividers: const MinimalDividers.none(gap: 8))
+/// ```
+@immutable
+class MinimalDividers with Diagnosticable {
+  /// A hairline under every row but the last, [indent] in from the rows'
+  /// sides: `EdgeInsetsDirectional.only(start: 52)` starts the rules at the
+  /// rows' words, past a leading glyph.
+  const MinimalDividers.rules({this.indent = EdgeInsets.zero})
+    : ruled = true,
+      gap = 0;
+
+  /// No line: the rows stand [gap] apart, their rhythm dividing them.
+  const MinimalDividers.none({this.gap = 0})
+    : assert(gap >= 0),
+      ruled = false,
+      indent = EdgeInsets.zero;
+
+  /// Minimal's own: [MinimalDividers.rules] edge to edge.
+  static const MinimalDividers standard = MinimalDividers.rules();
+
+  /// Whether a hairline divides the rows.
+  final bool ruled;
+
+  /// How far the rules stand in from the rows' sides, when [ruled].
+  final EdgeInsetsGeometry indent;
+
+  /// The space between two rows, when not [ruled].
+  final double gap;
+
+  @override
+  bool operator ==(Object other) =>
+      other is MinimalDividers &&
+      other.ruled == ruled &&
+      other.indent == indent &&
+      other.gap == gap;
+
+  @override
+  int get hashCode => Object.hash(ruled, indent, gap);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        FlagProperty('ruled', value: ruled, ifTrue: 'rules', ifFalse: 'none'),
+      )
+      ..add(
+        DiagnosticsProperty<EdgeInsetsGeometry>(
+          'indent',
+          indent,
+          defaultValue: EdgeInsets.zero,
+        ),
+      )
+      ..add(DoubleProperty('gap', gap, defaultValue: 0));
+  }
+}
+
+/// The two faces the type is set in, each a ui_core [RawTypeface] (its
+/// family, the package that bundles it, the faces a glyph it lacks is
+/// looked for in, and its cap height): [sans] for every word (the look's
+/// Geist) and [mono] for figures, stamps and code (the look's Geist Mono,
+/// tabular). Every one-line label centres its capitals by its face's cap
+/// height, so an app's face sits as the look's does. The look's faces are
+/// the default; an app's own fonts work when it declares them in its pubspec
+/// and loads them before the first frame.
 ///
 /// ```dart
 /// final theme = MinimalThemeData.standard().copyWith(
-///   typeface: const MinimalTypeface.app(sans: 'Inter', mono: 'JetBrainsMono'),
+///   typeface: MinimalTypeface.app(sans: 'Inter', mono: 'JetBrainsMono'),
 /// );
 /// ```
 @immutable
 class MinimalTypeface with Diagnosticable {
   /// The look's faces unless named.
-  const MinimalTypeface({
-    this.sans = 'Geist',
-    this.mono = 'GeistMono',
-    this.sansPackage = minimalFontPackage,
-    this.monoPackage = minimalFontPackage,
-    this.fallback = const [],
-  });
+  const MinimalTypeface({this.sans = geist, this.mono = geistMono});
 
-  /// The app's own faces, from its own assets: no package.
-  const MinimalTypeface.app({
-    required this.sans,
-    required this.mono,
-    this.fallback = const [],
-  }) : sansPackage = null,
-       monoPackage = null;
+  /// The app's own faces by family, from its own assets (no package), each
+  /// drawing what it lacks from [fallback]. Their cap heights are read from
+  /// ui_core's table of known faces; give [RawTypeface]s to the main
+  /// constructor to state them ([RawTypeface.fromAsset] reads them).
+  MinimalTypeface.app({
+    required String sans,
+    required String mono,
+    List<String> fallback = const [],
+  }) : sans = RawTypeface(family: sans, fallback: fallback),
+       mono = RawTypeface(family: mono, fallback: fallback);
+
+  /// Geist, the look's face for words.
+  static const RawTypeface geist = RawTypeface(
+    family: 'Geist',
+    package: minimalFontPackage,
+    capHeight: minimalCapHeight,
+  );
+
+  /// Geist Mono, the look's face for figures.
+  static const RawTypeface geistMono = RawTypeface(
+    family: 'GeistMono',
+    package: minimalFontPackage,
+    capHeight: minimalCapHeight,
+  );
 
   /// The look's: Geist and Geist Mono.
   static const MinimalTypeface look = MinimalTypeface();
 
   /// The face every word is set in.
-  final String sans;
+  final RawTypeface sans;
 
   /// The face figures, stamps and code are set in: it should have tabular
   /// figures.
-  final String mono;
+  final RawTypeface mono;
 
-  /// The package that bundles [sans]; null for the app's own.
-  final String? sansPackage;
+  /// This with the named faces changed.
+  MinimalTypeface copyWith({RawTypeface? sans, RawTypeface? mono}) =>
+      MinimalTypeface(sans: sans ?? this.sans, mono: mono ?? this.mono);
 
-  /// The package that bundles [mono]; null for the app's own.
-  final String? monoPackage;
-
-  /// The faces, in order, a glyph neither [sans] nor [mono] has is looked
-  /// for in before the platform's own: every style's `fontFamilyFallback`.
-  /// Empty: the platform's.
-  final List<String> fallback;
-
-  /// This with the named parts changed.
-  MinimalTypeface copyWith({
-    String? sans,
-    String? mono,
-    List<String>? fallback,
-  }) => MinimalTypeface(
-    sans: sans ?? this.sans,
-    mono: mono ?? this.mono,
-    sansPackage: sansPackage,
-    monoPackage: monoPackage,
-    fallback: fallback ?? this.fallback,
+  /// Both faces drawing a glyph they lack from [fallback], in order, before
+  /// the platform's own (a Noto Sans JP for Japanese, say): every style's
+  /// `fontFamilyFallback`, as Material's `ThemeData.fontFamilyFallback`.
+  MinimalTypeface withFallback(List<String> fallback) => MinimalTypeface(
+    sans: RawTypeface(
+      family: sans.family,
+      package: sans.package,
+      fallback: fallback,
+      capHeight: sans.capHeight,
+    ),
+    mono: RawTypeface(
+      family: mono.family,
+      package: mono.package,
+      fallback: fallback,
+      capHeight: mono.capHeight,
+    ),
   );
 
   /// Between [a] and [b]: the faces change at the middle.
@@ -204,34 +304,18 @@ class MinimalTypeface with Diagnosticable {
 
   @override
   bool operator ==(Object other) =>
-      other is MinimalTypeface &&
-      other.sans == sans &&
-      other.mono == mono &&
-      other.sansPackage == sansPackage &&
-      other.monoPackage == monoPackage &&
-      listEquals(other.fallback, fallback);
+      other is MinimalTypeface && other.sans == sans && other.mono == mono;
 
   @override
-  int get hashCode => Object.hash(
-    sans,
-    mono,
-    sansPackage,
-    monoPackage,
-    Object.hashAll(fallback),
-  );
+  int get hashCode => Object.hash(sans, mono);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('sans', sans, defaultValue: 'Geist'))
-      ..add(StringProperty('mono', mono, defaultValue: 'GeistMono'))
+      ..add(DiagnosticsProperty<RawTypeface>('sans', sans, defaultValue: geist))
       ..add(
-        IterableProperty<String>(
-          'fallback',
-          fallback,
-          defaultValue: const <String>[],
-        ),
+        DiagnosticsProperty<RawTypeface>('mono', mono, defaultValue: geistMono),
       );
   }
 }

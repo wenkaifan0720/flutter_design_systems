@@ -8,7 +8,7 @@ import 'package:ui_core/ui_core.dart';
 import '../color.dart';
 import '../component_themes.dart';
 import '../elevation.dart';
-import '../internal/corners.dart';
+import '../parts/corners.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../internal/tokens/elevated_card_tokens.g.dart';
 import '../internal/tokens/filled_card_tokens.g.dart';
@@ -16,7 +16,7 @@ import '../internal/tokens/outlined_card_tokens.g.dart';
 import '../motion.dart';
 import '../states.dart';
 import '../theme.dart';
-import '../internal/style_layers.dart';
+import '../parts/style_layers.dart';
 
 /// A card's three styles (Compose's `ElevatedCard`, `Card`, `OutlinedCard`).
 enum ExpressiveCardVariant {
@@ -277,6 +277,8 @@ class ExpressiveCard extends StatelessWidget {
   }) : variant = ExpressiveCardVariant.outlined;
 
   /// Stateful visual overrides before the card theme and global knobs.
+  ///
+  /// Reads every slot.
   final ExpressiveComponentThemeData? style;
 
   /// The card's content.
@@ -313,7 +315,6 @@ class ExpressiveCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    assert(_debugCheckContainment(context));
     final theme = context.expressiveTheme;
     final colors = ExpressiveCardColors.of(variant, theme.colors);
     final shape = theme.shapes.of(switch (variant) {
@@ -329,7 +330,7 @@ class ExpressiveCard extends StatelessWidget {
     final elevation = expressiveCardElevation(variant);
     final resolved = theme.cardTheme.layeredUnder(style);
     final restingStates = expressiveComponentStates(enabled: active);
-    final customShape = resolved.shape?.resolve(restingStates);
+    final customShape = resolved.outlineIn(theme, restingStates);
     final shownShape =
         customShape ??
         expressiveCornersOver(
@@ -344,21 +345,18 @@ class ExpressiveCard extends StatelessWidget {
           color: styledOutline,
           style: styledOutline == null ? null : BorderStyle.solid,
         );
-    final Widget content = _CardDepth(
-      depth: _CardDepth.of(context) + 1,
-      child: _StyledCardContent(
-        fallback: resolved,
-        states: restingStates,
-        inherit: clickable,
-        inset:
-            customShape != null ||
-                resolved.side?.resolve(restingStates) != null ||
-                styledOutline != null
-            ? shownShape.copyWith(side: shownSide).dimensions
-            : EdgeInsets.zero,
-        padding: padding,
-        child: child,
-      ),
+    final Widget content = _StyledCardContent(
+      fallback: resolved,
+      states: restingStates,
+      inherit: clickable,
+      inset:
+          customShape != null ||
+              resolved.side?.resolve(restingStates) != null ||
+              styledOutline != null
+          ? shownShape.copyWith(side: shownSide).dimensions
+          : EdgeInsets.zero,
+      padding: padding,
+      child: child,
     );
 
     // One keyline region per card: its title, rows and fields share its
@@ -410,34 +408,6 @@ class ExpressiveCard extends StatelessWidget {
     );
   }
 
-  /// Checks the nesting depth and child when assertions are enabled.
-  bool _debugCheckContainment(BuildContext context) {
-    final depth = _CardDepth.of(context) + 1;
-    if (depth > _CardDepth.maxDepth) {
-      throw FlutterError.fromParts(<DiagnosticsNode>[
-        ErrorSummary('ExpressiveCard is nested $depth deep.'),
-        ErrorDescription(
-          'Containment deeper than 2 is banned: a card may '
-          'hold a card, never a card holding a card.',
-        ),
-        ErrorHint('Flatten the inner cards into rows, sections or media.'),
-      ]);
-    }
-    final name = child.runtimeType.toString();
-    if (_CardDepth.bannedChildren.any(name.startsWith)) {
-      throw FlutterError.fromParts(<DiagnosticsNode>[
-        ErrorSummary('ExpressiveCard holds a single $name.'),
-        ErrorDescription(
-          'A row, list section or field already provides its own container.',
-        ),
-        ErrorHint(
-          'Drop the card, or give it a subject: media, text and actions.',
-        ),
-      ]);
-    }
-    return true;
-  }
-
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -478,34 +448,6 @@ class ExpressiveCard extends StatelessWidget {
 }
 
 /// How many cards enclose a subtree.
-class _CardDepth extends InheritedWidget {
-  const _CardDepth({required this.depth, required super.child});
-
-  /// Maximum supported card nesting depth.
-  static const int maxDepth = 2;
-
-  /// The components a card must never wrap alone, by class name (the
-  /// families that build them are not this family's dependencies).
-  static const List<String> bannedChildren = <String>[
-    'ExpressiveListRow',
-    'ExpressiveListTile',
-    'ExpressiveListSection',
-    'ExpressiveTextField',
-    'ExpressiveTextArea',
-    'ExpressiveInputOtp',
-    'ExpressiveSelect',
-    'ExpressiveCombobox',
-  ];
-
-  final int depth;
-
-  static int of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_CardDepth>()?.depth ?? 0;
-
-  @override
-  bool updateShouldNotify(_CardDepth oldWidget) => depth != oldWidget.depth;
-}
-
 class _StyledCardContent extends StatelessWidget {
   const _StyledCardContent({
     required this.fallback,

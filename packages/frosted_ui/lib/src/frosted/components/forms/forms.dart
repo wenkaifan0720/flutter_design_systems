@@ -17,25 +17,28 @@ import 'package:flutter/widgets.dart';
 import '../../glyphs.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/css_shadow.dart';
-import '../../internal/face.dart';
-import '../../internal/well.dart';
-import '../../internal/field_owner.dart';
-import '../../internal/styled.dart';
-import '../../internal/bare_field.dart';
-import '../../internal/hit_slop.dart';
+import '../../editing.dart';
+import '../../localizations.dart';
+import '../../parts/field_words.dart';
+import '../../parts/bare_field.dart';
+import '../../parts/cap.dart';
+import '../../parts/css_shadow.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/field_owner.dart';
+import '../../parts/hit_slop.dart';
+import '../../parts/measure.dart' show FrostedFieldWidth;
+import '../../parts/styled.dart';
+import '../../parts/well.dart';
 import '../../theme.dart';
 import '../icon-button/round_button.dart';
 import '../menu/menu.dart';
 import '../pickers/pickers.dart' show showFrostedDatePicker;
 import '../pressable/pressable.dart';
-import '../../localizations.dart';
-import '../../editing.dart';
-import '../../internal/dim.dart';
-import '../../internal/cap.dart';
-import '../../internal/measure.dart' show FrostedFieldWidth;
 
 import 'package:ui_core/ui_core.dart';
+
+import '../../parts/words.dart';
 
 // metric: `.stepper .inp--amt { width: 3ch }`, the stepper's figure room
 // (FrostedChromeMetrics names the well, not the input's width).
@@ -56,15 +59,6 @@ const double _searchTypedOpacity = 0.9;
 // metric: `.swap span { box-shadow: ..., 0 4px 10px -6px rgba(42,36,100,.3) }`,
 // the swap disc's lift in the raised shade (FrostedThemeData.raisedShadow is the
 // softer 0 2px 6px -2px at .18).
-const double _swapShadowY = 4;
-const double _swapShadowBlur = 10;
-const double _swapShadowSpread = -6;
-const double _swapShadowOpacity = 0.3;
-
-/// A hairline ring just outside a white or glass face, taking no room, as
-/// the tiles draw it.
-BoxShadow _edge(FrostedThemeData t) =>
-    frostedShadow(color: t.glass.edge, spread: FrostedChromeMetrics.outline);
 
 // ---------------------------------------------------------------------------
 // Text field
@@ -83,7 +77,8 @@ BoxShadow _edge(FrostedThemeData t) =>
 class FrostedTextField extends StatefulWidget {
   /// Creates a [FrostedTextField].
   const FrostedTextField({
-    required this.labelText,
+    this.labelText,
+    this.label,
     this.value,
     this.onChanged,
     this.onSubmitted,
@@ -91,13 +86,16 @@ class FrostedTextField extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.leading,
     this.trailing,
     this.keyboardType,
     this.textInputAction,
     this.autofocus = false,
     this.errorText,
+    this.error,
     this.enabled = true,
     this.obscureText = false,
     this.autofillHints,
@@ -108,10 +106,18 @@ class FrostedTextField extends StatefulWidget {
     this.style,
     this.textDirection,
     super.key,
-  });
+  }) : assert(
+         labelText != null || label != null,
+         'A field is named by labelText, label or both.',
+       );
 
   /// The label over the well, and the field's spoken name.
-  final String labelText;
+  final String? labelText;
+
+  /// [labelText] as a widget of the app's own, drawn in its place in the
+  /// label's type and ink; [labelText] (or a [Text]'s words) is the name a
+  /// screen reader hears.
+  final Widget? label;
 
   /// The direction the words are typed in; null follows the page. Codes,
   /// addresses and hex values read left to right in any language
@@ -129,6 +135,11 @@ class FrostedTextField extends StatefulWidget {
   /// What is wrong with the text: drawn under the well in the over ink, in
   /// place of [helperText], with the well's edge in the same ink.
   final String? errorText;
+
+  /// [errorText] as a widget of the app's own, drawn in its place in the
+  /// over ink; the field is wrong while either is given, and [errorText] (or
+  /// a [Text]'s words) is what a screen reader hears.
+  final Widget? error;
 
   /// Whether the field takes text; a disabled field stands at half strength
   /// and takes no focus.
@@ -172,8 +183,17 @@ class FrostedTextField extends StatefulWidget {
   /// What the empty well says (What are you saving for?).
   final String? hintText;
 
+  /// [hintText] as a widget of the app's own, drawn in the empty field in
+  /// its place.
+  final Widget? hint;
+
   /// {@macro frosted.helper}
   final String? helperText;
+
+  /// [helperText] as a widget of the app's own, drawn in its place in the
+  /// help's type and ink; [helperText] (or a [Text]'s words) is what a screen
+  /// reader hears.
+  final Widget? helper;
 
   /// A glyph or word before the text, drawn in the tertiary ink.
   final Widget? leading;
@@ -204,6 +224,12 @@ class FrostedTextField extends StatefulWidget {
   ///   ),
   /// )
   /// ```
+  /// `shadows` and `depth` don't apply: the well is recessed glass with no
+  /// lift of its own.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final FrostedStyle? style;
 
   /// The keyboard's done key.
@@ -219,6 +245,7 @@ class FrostedTextField extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('labelText', labelText))
       ..add(
         EnumProperty<TextDirection>(
@@ -229,6 +256,7 @@ class FrostedTextField extends StatefulWidget {
       )
       ..add(IntProperty('minLines', minLines, defaultValue: null))
       ..add(IntProperty('maxLines', maxLines, defaultValue: 1))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))
       ..add(
@@ -279,7 +307,9 @@ class FrostedTextField extends StatefulWidget {
           defaultValue: null,
         ),
       )
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(
         DiagnosticsProperty<TextInputType>(
@@ -316,6 +346,14 @@ class _FrostedTextFieldState extends State<FrostedTextField>
   @override
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
+    final fw = FrostedFieldWords(
+      label: widget.label,
+      labelText: widget.labelText,
+      helper: widget.helper,
+      helperText: widget.helperText,
+      error: widget.error,
+      errorText: widget.errorText,
+    );
     // .inp { height: 48px; padding: 0 14px; border-radius: 12px;
     //   font: 400 16px/1.2 var(--font-t); color: var(--ink) }
     // .inp::placeholder { color: var(--ink-3) }
@@ -328,7 +366,7 @@ class _FrostedTextFieldState extends State<FrostedTextField>
     final style = layers
         .at({
           if (fieldFocus.hasFocus) WidgetState.focused,
-          if (widget.errorText != null) WidgetState.error,
+          if (fw.hasError) WidgetState.error,
           if (!widget.enabled) WidgetState.disabled,
         })
         .words(t.textTheme.bodyLarge.line(19.2));
@@ -340,27 +378,27 @@ class _FrostedTextFieldState extends State<FrostedTextField>
     final line =
         MediaQuery.textScalerOf(context).scale(style.fontSize ?? 16) *
         (style.height ?? 1.2);
+    final room = layers.roomOr(FrostedChromeMetrics.field);
     final over = multi
-        ? ((FrostedChromeMetrics.field - line) / 2).clamp(0.0, double.infinity)
+        ? ((room.minHeight - line) / 2).clamp(0.0, double.infinity)
         : 0.0;
     final maxLength = widget.maxLength;
     // The label, help and error are read on the field's one node; what is
     // drawn of them stays out of the tree.
     return RawInputDecorator(
-      labelText: widget.labelText,
-      helperText: widget.helperText,
-      errorText: widget.errorText,
+      labelText: fw.labelWords,
+      helperText: fw.helperWords,
+      errorText: fw.errorWords,
+      isError: fw.hasError,
       enabled: widget.enabled,
       focusNode: fieldFocus,
-      builder: frostedFieldColumn,
+      builder: fw.builder(frostedFieldColumn),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          minHeight: FrostedChromeMetrics.field,
-        ),
+        constraints: room,
         child: FrostedWell(
           layers: layers,
           focused: fieldFocus.hasFocus,
-          error: widget.errorText != null,
+          error: fw.hasError,
           enabled: widget.enabled,
           padding: EdgeInsets.symmetric(
             horizontal: FrostedChromeMetrics.fieldInset,
@@ -378,7 +416,7 @@ class _FrostedTextFieldState extends State<FrostedTextField>
                     style: style.c(t.colorScheme.textTertiary),
                     child: IconTheme.merge(
                       data: IconThemeData(
-                        size: FrostedIconSize.i18,
+                        size: layers.iconSize ?? FrostedIconSize.i18,
                         color: t.colorScheme.textTertiary,
                       ),
                       child: leading,
@@ -388,7 +426,7 @@ class _FrostedTextFieldState extends State<FrostedTextField>
                 ],
                 Expanded(
                   child: FrostedFieldTarget(
-                    label: widget.labelText,
+                    label: fw.labelWords,
                     // The field round it names the node.
                     ownNode: false,
                     child: frostedOpenEntry(
@@ -433,6 +471,7 @@ class _FrostedTextFieldState extends State<FrostedTextField>
                             cursorColor: t.colorScheme.textPrimary,
                             decoration: _bareDecoration(
                               hint: widget.hintText,
+                              hintWidget: widget.hint,
                               hintStyle: style.c(t.colorScheme.textTertiary),
                             ),
                           ),
@@ -448,14 +487,22 @@ class _FrostedTextFieldState extends State<FrostedTextField>
                   const SizedBox(width: FrostedSpacing.s8),
                   FrostedTargetSide(
                     alignment: AlignmentDirectional.centerEnd,
-                    child: Semantics(container: true, child: trailing),
+                    child: Semantics(
+                      container: true,
+                      child: layers.iconSize == null
+                          ? trailing
+                          : IconTheme.merge(
+                              data: IconThemeData(size: layers.iconSize),
+                              child: trailing,
+                            ),
+                    ),
                   ),
                 ]
                 // Wrong, the field shows the danger's mark at its end; the
                 // message under it says what is wrong.
                 else
                   _ErrorMarkSlot(
-                    shown: widget.errorText != null,
+                    shown: fw.hasError,
                     gap: FrostedSpacing.s8,
                     mark: _errorMark(t),
                   ),
@@ -479,24 +526,37 @@ class _FrostedTextFieldState extends State<FrostedTextField>
 class FrostedTextArea extends StatelessWidget {
   /// A text area labelled [labelText].
   const FrostedTextArea({
-    required this.labelText,
+    this.labelText,
+    this.label,
     this.value,
     this.onChanged,
     this.controller,
     this.focusNode,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.enabled = true,
     this.autofocus = false,
     this.maxLength,
     this.minLines = 3,
     this.maxLines = 8,
+    this.style,
     super.key,
-  });
+  }) : assert(
+         labelText != null || label != null,
+         'A field is named by labelText, label or both.',
+       );
 
   /// The label over the well, and the field's spoken name.
-  final String labelText;
+  final String? labelText;
+
+  /// [labelText] as a widget of the app's own, drawn in its place in the
+  /// label's type and ink; [labelText] (or a [Text]'s words) is the name a
+  /// screen reader hears.
+  final Widget? label;
 
   /// The text, when the page owns it.
   final String? value;
@@ -513,11 +573,25 @@ class FrostedTextArea extends StatelessWidget {
   /// The words in the empty well.
   final String? hintText;
 
+  /// [hintText] as a widget of the app's own, drawn in the empty field in
+  /// its place.
+  final Widget? hint;
+
   /// One line of help under the well.
   final String? helperText;
 
+  /// [helperText] as a widget of the app's own, drawn in its place in the
+  /// help's type and ink; [helperText] (or a [Text]'s words) is what a screen
+  /// reader hears.
+  final Widget? helper;
+
   /// What is wrong with the text, in place of [helperText].
   final String? errorText;
+
+  /// [errorText] as a widget of the app's own, drawn in its place in the
+  /// over ink; the field is wrong while either is given, and [errorText] (or
+  /// a [Text]'s words) is what a screen reader hears.
+  final Widget? error;
 
   /// Whether it takes text.
   final bool enabled;
@@ -534,16 +608,30 @@ class FrostedTextArea extends StatelessWidget {
   /// The most lines it grows to before it scrolls.
   final int maxLines;
 
+  /// This field's own style, over `FrostedThemeData.components.textField`: the well's fill, the text's colour and style, the ring's colour or a whole side, an overlay, its shape, padding and least size, each per state.
+  /// `shadows` and `depth` don't apply: the well is recessed glass with no
+  /// lift of its own.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final FrostedStyle? style;
+
   @override
   Widget build(BuildContext context) => FrostedTextField(
+    style: style,
     labelText: labelText,
+    label: label,
     value: value,
     onChanged: onChanged,
     controller: controller,
     focusNode: focusNode,
     hintText: hintText,
+    hint: hint,
     helperText: helperText,
+    helper: helper,
     errorText: errorText,
+    error: error,
     enabled: enabled,
     autofocus: autofocus,
     maxLength: maxLength,
@@ -555,6 +643,10 @@ class FrostedTextArea extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+      )
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('labelText', labelText))
       ..add(StringProperty('value', value, defaultValue: null))
       ..add(
@@ -574,8 +666,11 @@ class FrostedTextArea extends StatelessWidget {
           defaultValue: null,
         ),
       )
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
@@ -618,7 +713,8 @@ enum FrostedAmountFieldSize {
 class FrostedAmountField extends StatefulWidget {
   /// Creates a [FrostedAmountField].
   const FrostedAmountField({
-    required this.labelText,
+    this.labelText,
+    this.label,
     this.value,
     this.onChanged,
     this.onSubmitted,
@@ -629,17 +725,27 @@ class FrostedAmountField extends StatefulWidget {
     this.keyboardType,
     this.hintText = '0',
     this.helperText,
+    this.helper,
     this.sign = r'$',
     this.suffix,
     this.size = FrostedAmountFieldSize.regular,
     this.centered = false,
     this.showLabel = true,
     this.autofocus = false,
+    this.style,
     super.key,
-  });
+  }) : assert(
+         labelText != null || label != null,
+         'A field is named by labelText, label or both.',
+       );
 
   /// The label over the well, and the field's spoken name.
-  final String labelText;
+  final String? labelText;
+
+  /// [labelText] as a widget of the app's own, drawn in its place in the
+  /// label's type and ink; [labelText] (or a [Text]'s words) is the name a
+  /// screen reader hears.
+  final Widget? label;
 
   /// The figure's text, when the page owns it (500.00).
   final String? value;
@@ -680,6 +786,11 @@ class FrostedAmountField extends StatefulWidget {
   /// {@macro frosted.helper}
   final String? helperText;
 
+  /// [helperText] as a widget of the app's own, drawn in its place in the
+  /// help's type and ink; [helperText] (or a [Text]'s words) is what a screen
+  /// reader hears.
+  final Widget? helper;
+
   /// How large the field stands: the 64 well, or the form's 48.
   final FrostedAmountFieldSize size;
 
@@ -693,6 +804,15 @@ class FrostedAmountField extends StatefulWidget {
   /// Whether it takes focus when it first shows.
   final bool autofocus;
 
+  /// This field's own style, over `FrostedThemeData.components.textField`: the well's fill, the ring's colour or a whole side, an overlay and its shape, each per state.
+  /// `shadows` and `depth` don't apply: the well is recessed glass with no
+  /// lift of its own.
+  ///
+  /// Reads only `fill`, `edge`, `overlay`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
+  final FrostedStyle? style;
+
   @override
   State<FrostedAmountField> createState() => _FrostedAmountFieldState();
 
@@ -700,6 +820,10 @@ class FrostedAmountField extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+      )
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('labelText', labelText))
       ..add(StringProperty('value', value, defaultValue: null))
       ..add(StringProperty('sign', sign, defaultValue: r'$'))
@@ -748,6 +872,7 @@ class FrostedAmountField extends StatefulWidget {
         ),
       )
       ..add(StringProperty('hintText', hintText, defaultValue: '0'))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(
         EnumProperty<FrostedAmountFieldSize>(
@@ -794,20 +919,34 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
     // .amount-in--sm { height: 48px; align-items: center; padding: 0 14px;
     //   border-radius: 12px }  .amount-in--sm .cur { margin-top: 0 }
     // .amount-in--sm .inp--amt { font: 400 16px/1.2 var(--font-t) }
-    final style = small
-        ? t.textTheme.bodyLarge.line(19.2)
-        : t.textTheme.displaySmall
-              .line(FrostedChromeMetrics.amountWellFigure)
-              .tracked(-0.03)
-              .tabular;
+    final layers = FrostedStyleLayers(
+      widget.style,
+      t.components.textField,
+      const <WidgetState>{},
+      t,
+    );
+    final style =
+        (small
+                ? t.textTheme.bodyLarge.line(19.2)
+                : t.textTheme.displaySmall
+                      .line(FrostedChromeMetrics.amountWellFigure)
+                      .tracked(-0.03)
+                      .tabular)
+            .merge(layers.textStyle);
     final placeholderInk = small
         ? t.colorScheme.textTertiary
         : t.colorScheme.textPrimary.withValues(
             alpha: _amountPlaceholderOpacity,
           );
     final readOnly = widget.onChanged == null && widget.controller == null;
+    final fw = FrostedFieldWords(
+      label: widget.label,
+      labelText: widget.labelText,
+      helper: widget.helper,
+      helperText: widget.helperText,
+    );
     Widget input = FrostedFieldTarget(
-      label: widget.labelText,
+      label: fw.labelWords,
       // Under its shown label the decorator names the field, and the line
       // joins that node; with the label hidden, the line names it.
       ownNode: !widget.showLabel,
@@ -920,12 +1059,13 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
     // and figure stand on its centre line by alignment, which at the
     // figure's own size is the source's 12 under the top.
     final well = ConstrainedBox(
-      constraints: BoxConstraints(
-        minHeight: small
+      constraints: layers.roomOr(
+        small
             ? FrostedChromeMetrics.amountWellSmall
             : FrostedChromeMetrics.amountWell,
       ),
       child: FrostedWell(
+        layers: layers,
         radius: small
             ? t.corner(
                 RawCorner.medium,
@@ -964,12 +1104,19 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
         ),
       ),
     );
-    if (!widget.showLabel && widget.helperText == null) return well;
+    if (!widget.showLabel && fw.helperWords == null && widget.helper == null) {
+      return well;
+    }
     return RawInputDecorator(
-      labelText: widget.showLabel ? widget.labelText : null,
-      helperText: widget.helperText,
+      labelText: widget.showLabel ? fw.labelWords : null,
+      helperText: fw.helperWords,
       focusNode: fieldFocus,
-      builder: frostedFieldColumn,
+      builder: (context, parts) => frostedFieldColumn(
+        context,
+        widget.showLabel
+            ? fw.drawn(parts)
+            : FrostedFieldWords(helper: widget.helper).drawn(parts),
+      ),
       child: well,
     );
   }
@@ -993,14 +1140,19 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
 /// FrostedTextFormField(labelText: 'Title', validator: (v) => (v ?? '').trim().isEmpty ? 'Give the book a title' : null, onSaved: (v) => title = v!)
 /// ```
 class FrostedTextFormField extends FormField<String> {
-  /// A text field named [labelText] that takes part in its [Form].
+  /// A text field named [labelText] (or drawn with [label]) that takes part
+  /// in its [Form]. [label], [hint] and [helper] are drawn in place of the
+  /// words beside them, as [FrostedTextField]'s are.
   FrostedTextFormField({
-    required String labelText,
+    String? labelText,
+    Widget? label,
     this.controller,
     String? initialValue,
     FocusNode? focusNode,
     String? hintText,
+    Widget? hint,
     String? helperText,
+    Widget? helper,
     Widget? leading,
     Widget? trailing,
     TextInputType? keyboardType,
@@ -1024,6 +1176,10 @@ class FrostedTextFormField extends FormField<String> {
     AutovalidateMode? autovalidateMode,
     super.key,
   }) : assert(
+         labelText != null || label != null,
+         'A field is named by labelText, label or both.',
+       ),
+       assert(
          initialValue == null || controller == null,
          'Start the text in the controller or at initialValue, not both.',
        ),
@@ -1034,10 +1190,13 @@ class FrostedTextFormField extends FormField<String> {
            final state = field as _FrostedTextFormFieldState;
            return FrostedTextField(
              labelText: labelText,
+             label: label,
              controller: state._controller,
              focusNode: focusNode,
              hintText: hintText,
+             hint: hint,
              helperText: helperText,
+             helper: helper,
              errorText: field.errorText,
              leading: leading,
              trailing: trailing,
@@ -1147,9 +1306,14 @@ class _SearchPill extends StatelessWidget {
     required this.child,
     this.clearing = false,
     this.focused = false,
+    this.style,
   });
 
   final bool typed;
+
+  /// The field's own style: the pill's fill, edge or side, shape, size,
+  /// padding, shadows and glyph size.
+  final FrostedStyle? style;
 
   /// Whether the clear round stands at the end, pulled 6 into the inset.
   final bool clearing;
@@ -1172,50 +1336,69 @@ class _SearchPill extends StatelessWidget {
     // pill is the box a tap reaches and a screen reader outlines), growing
     // with larger text; the line stands on its centre by the row's
     // alignment.
+    final s = FrostedStyleLayers(style, const FrostedStyle(), {
+      if (focused) WidgetState.focused,
+    }, t);
+    final room = s.roomOr(FrostedChromeMetrics.search);
     final height = math.max(
-      FrostedChromeMetrics.search,
+      room.minHeight,
       FrostedBreakpoints.touchTargetOf(context),
     );
+    final (edge, edges) = s.edgeOf(null, FrostedChromeMetrics.outline);
+    final cut = s.cut(FrostedCorners.full);
+    final round = FrostedStyleLayers.radiusOf(cut, height, height / 2);
     return FrostedFocusRing(
       shown: focused,
-      radius: height / 2,
+      radius: round,
       child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: height),
+        constraints: room.copyWith(
+          minHeight: height,
+          maxHeight: math.max(height, room.maxHeight),
+        ),
         child: FrostedFace(
           material: FrostedMaterial.well,
-          radius: BorderRadius.circular(height / 2),
-          color: typed || (focused && !t.isDark)
-              ? t.glass.plane.withValues(alpha: _searchTypedOpacity)
-              : null,
+          radius: BorderRadius.circular(round),
+          shape: cut,
+          color:
+              s.fill ??
+              (typed || (focused && !t.isDark)
+                  ? t.glass.plane.withValues(alpha: _searchTypedOpacity)
+                  : null),
           // By day the well wears one even lit rim all round, by night the
           // night glass's rim; holding focus the glass lights up as every
           // part's does (FrostedFocusRing, round the pill below). Never a dark
           // line.
           sheen: t.isDark ? t.glass.rim : null,
-          ring: t.isDark ? null : FrostedChromeMetrics.litEdge,
-          shadows: [
+          ring: s.side != null
+              ? null
+              : s.edge ?? (t.isDark ? null : FrostedChromeMetrics.litEdge),
+          edge: s.side != null ? edge : null,
+          edges: edges,
+          shadows: s.lift([
             if (t.isDark)
               frostedShadow(
                 color: t.controlEdge,
                 spread: FrostedChromeMetrics.outline,
               ),
-          ],
+          ]),
           child: Padding(
-            padding: EdgeInsetsDirectional.only(
-              start: FrostedChromeMetrics.searchInset,
-              end: clearing
-                  ? FrostedChromeMetrics.searchInset -
-                        FrostedChromeMetrics.searchClearPull
-                  : FrostedChromeMetrics.searchInset,
-            ),
+            padding:
+                s.paddingIn(Directionality.of(context)) ??
+                EdgeInsetsDirectional.only(
+                  start: FrostedChromeMetrics.searchInset,
+                  end: clearing
+                      ? FrostedChromeMetrics.searchInset -
+                            FrostedChromeMetrics.searchClearPull
+                      : FrostedChromeMetrics.searchInset,
+                ),
             // The line answers taps from the pill's top to its bottom.
             child: FrostedFieldRoom(
               child: Row(
                 spacing: FrostedChromeMetrics.searchGap,
                 children: [
-                  Icon(
-                    FrostedGlyphs.search,
-                    size: FrostedChromeMetrics.searchGlyph,
+                  FrostedGlyph(
+                    RawGlyph.search,
+                    size: s.iconSize ?? FrostedChromeMetrics.searchGlyph,
                     color: typed
                         ? t.colorScheme.textPrimary
                         : t.colorScheme.textTertiary,
@@ -1246,7 +1429,7 @@ class _SearchPill extends StatelessWidget {
 class FrostedSearchField extends StatefulWidget {
   /// Creates a [FrostedSearchField].
   const FrostedSearchField({
-    required this.hintText,
+    this.hintText,
     this.value,
     this.onChanged,
     this.onSubmitted,
@@ -1257,11 +1440,13 @@ class FrostedSearchField extends StatefulWidget {
     this.onClear,
     this.clearLabel,
     this.clearKey,
+    this.style,
     super.key,
   });
 
-  /// What the empty pill says (Search activity).
-  final String hintText;
+  /// What the empty pill says (Search activity); null says the platform's
+  /// word (`RawWidgetsLocalizations.searchFieldLabel`, Search).
+  final String? hintText;
 
   /// The query, when the page owns it.
   final String? value;
@@ -1294,6 +1479,13 @@ class FrostedSearchField extends StatefulWidget {
   /// The walkthrough key set on the clear's hit target.
   final Key? clearKey;
 
+  /// This field's own style: the pill's fill, its edge and its shape, each per state.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
   State<FrostedSearchField> createState() => _FrostedSearchFieldState();
 
@@ -1301,6 +1493,9 @@ class FrostedSearchField extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+      )
       ..add(StringProperty('hintText', hintText))
       ..add(StringProperty('value', value, defaultValue: null))
       ..add(
@@ -1354,7 +1549,15 @@ class _FrostedSearchFieldState extends State<FrostedSearchField>
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
     final typed = fieldController.text.isNotEmpty;
-    final style = t.textTheme.bodyLarge.line(_searchLine);
+    final hint =
+        widget.hintText ?? RawWidgetsLocalizations.of(context).searchFieldLabel;
+    final own = FrostedStyleLayers(
+      widget.style,
+      const FrostedStyle(),
+      const <WidgetState>{},
+      t,
+    );
+    final style = t.textTheme.bodyLarge.line(_searchLine).merge(own.textStyle);
     // .search-x { width: 28px; height: 28px; border-radius: 999px;
     //   background: var(--wash); color: var(--ink-2) }  .search-x .i { 14px }
     // The clear keeps to the pill's end keyline, its target growing inward.
@@ -1377,9 +1580,9 @@ class _FrostedSearchFieldState extends State<FrostedSearchField>
             radius: BorderRadius.circular(FrostedChromeMetrics.searchClear / 2),
             color: t.glass.wash,
             child: Center(
-              child: Icon(
-                FrostedGlyphs.close,
-                size: FrostedChromeMetrics.searchClearGlyph,
+              child: FrostedGlyph(
+                RawGlyph.close,
+                size: own.iconSize ?? FrostedChromeMetrics.searchClearGlyph,
                 color: t.colorScheme.textSecondary,
               ),
             ),
@@ -1388,6 +1591,7 @@ class _FrostedSearchFieldState extends State<FrostedSearchField>
       ),
     );
     return _SearchPill(
+      style: widget.style,
       typed: typed,
       clearing: typed,
       focused: fieldFocus.hasFocus,
@@ -1404,7 +1608,7 @@ class _FrostedSearchFieldState extends State<FrostedSearchField>
           children: [
             Expanded(
               child: FrostedFieldTarget(
-                label: widget.labelText ?? widget.hintText,
+                label: widget.labelText ?? hint,
                 child: Material(
                   type: MaterialType.transparency,
                   child: frostedCapCentredEntry(
@@ -1423,7 +1627,7 @@ class _FrostedSearchFieldState extends State<FrostedSearchField>
                       style: style.c(t.colorScheme.textPrimary),
                       cursorColor: t.colorScheme.textPrimary,
                       decoration: _bareDecoration(
-                        hint: widget.hintText,
+                        hint: hint,
                         hintStyle: style.c(t.colorScheme.textTertiary),
                       ),
                     ),
@@ -1450,17 +1654,19 @@ class _FrostedSearchFieldState extends State<FrostedSearchField>
 class FrostedSearchLink extends StatelessWidget {
   /// Creates a [FrostedSearchLink].
   const FrostedSearchLink({
-    required this.hintText,
+    this.hintText,
     required this.onPressed,
     this.value,
     this.labelText,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
-  /// What the pill says with no query (Search activity).
-  final String hintText;
+  /// What the pill says with no query (Search activity); null says the
+  /// platform's word (`RawWidgetsLocalizations.searchFieldLabel`, Search).
+  final String? hintText;
 
   /// Opens the search; null leaves the pill inert.
   final VoidCallback? onPressed;
@@ -1477,15 +1683,31 @@ class FrostedSearchLink extends StatelessWidget {
   /// The link's spoken name; null speaks [hintText].
   final String? labelText;
 
+  /// This part's style, over the theme's `components.row`: its own face's fill,
+  /// edge or side, outline, shadows, depth and room ([FrostedStyled.face]), its
+  /// size, and its words and glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [style, FrostedTheme.of(context).components.row],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final typed = value != null && value!.isNotEmpty;
+    final hint =
+        hintText ?? RawWidgetsLocalizations.of(context).searchFieldLabel;
     return FrostedPressable(
       focusNode: focusNode,
       autofocus: autofocus,
       onPressed: onPressed,
-      semanticLabel: labelText ?? hintText,
+      semanticLabel: labelText ?? hint,
       value: typed ? value : null,
       role: FrostedPressRole.link,
       radius: FrostedChromeMetrics.search / 2,
@@ -1495,7 +1717,7 @@ class FrostedSearchLink extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: frostedCapCentred(
             Text(
-              typed ? value! : hintText,
+              typed ? value! : hint,
               maxLines: 1,
               softWrap: false,
               overflow: TextOverflow.ellipsis,
@@ -1516,6 +1738,9 @@ class FrostedSearchLink extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('hintText', hintText))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
@@ -1544,7 +1769,7 @@ class FrostedSearchLink extends StatelessWidget {
 /// [onPressed] leaves it inert.
 ///
 /// ```dart
-/// FrostedPickerRow(label: 'From', title: 'Everyday', subtitle: 'Checking ·· 4821', leading: FrostedIconMark(FrostedGlyphs.wallet, hue: t.hues.cyan), trailing: const FrostedAmount(6248.30, signed: false), onPressed: pickFrom)
+/// FrostedPickerRow(label: Text('From'), title: Text('Everyday'), subtitle: Text('Checking ·· 4821'), leading: FrostedIconMark(Icon(FrostedGlyphs.wallet), hue: t.hues.cyan), trailing: const FrostedAmount(6248.30, signed: false), onPressed: pickFrom)
 /// ```
 class FrostedPickerRow extends StatelessWidget {
   /// Creates a [FrostedPickerRow].
@@ -1557,17 +1782,18 @@ class FrostedPickerRow extends StatelessWidget {
     this.trailing,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
   /// The label over the well (From, To).
-  final String label;
+  final Widget label;
 
   /// The choice's name (Everyday).
-  final String title;
+  final Widget title;
 
   /// The quiet line under the title (Checking ·· 4821).
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// The choice's mark, before the words.
   final Widget? leading;
@@ -1584,8 +1810,21 @@ class FrostedPickerRow extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
+  /// This part's style, over the theme's `components.row`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.row],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     // .pick-r { gap: 12px; min-height: 60px; padding: 10px 14px 10px 10px;
     //   border-radius: 14px }  .pick-r .i-chevron-down { 16px; ink-3 }
@@ -1606,27 +1845,29 @@ class FrostedPickerRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: FrostedChromeMetrics.rowLineGap,
                 children: [
-                  Text(
+                  frostedWords(
+                    context,
                     title,
+                    t.textTheme.titleMedium,
                     maxLines: 1,
-                    softWrap: false,
                     overflow: TextOverflow.ellipsis,
-                    style: t.textTheme.titleMedium,
+                    softWrap: false,
                   ),
                   if (subtitle case final subtitle?)
-                    Text(
+                    frostedWords(
+                      context,
                       subtitle,
+                      t.textTheme.bodyMedium.line(18.2),
                       maxLines: 1,
-                      softWrap: false,
                       overflow: TextOverflow.ellipsis,
-                      style: t.textTheme.bodyMedium.line(18.2),
+                      softWrap: false,
                     ),
                 ],
               ),
             ),
             ?trailing,
-            Icon(
-              FrostedGlyphs.chevronDown,
+            FrostedGlyph(
+              RawGlyph.dropdown,
               size: FrostedChromeMetrics.pickerGlyph,
               color: t.colorScheme.textTertiary,
             ),
@@ -1645,8 +1886,8 @@ class FrostedPickerRow extends StatelessWidget {
           autofocus: autofocus,
           onPressed: onPressed,
           semanticLabel: subtitle == null
-              ? '$label: $title'
-              : '$label: $title, $subtitle',
+              ? '${frostedPlainWords(label) ?? ''}: ${frostedPlainWords(title) ?? ''}'
+              : '${frostedPlainWords(label) ?? ''}: ${frostedPlainWords(title) ?? ''}, ${frostedPlainWords(subtitle) ?? ''}',
           radius: t.corner(RawCorner.medium, FrostedChromeMetrics.pickerRadius),
           child: well,
         ),
@@ -1657,10 +1898,15 @@ class FrostedPickerRow extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('label', label))
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(
+        DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
+      )
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -1670,117 +1916,6 @@ class FrostedPickerRow extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
-  }
-}
-
-/// The arrow between a transfer's From and To: a 32 white round with its
-/// hairline edge and lift, a 16 arrow down in the secondary ink, centred on the
-/// 16 between the two [FrostedPickerRow]s and over both wells. It is that 16: a
-/// [FrostedFormSection] puts no gap of its own round it. Frosted draws it as a
-/// mark a screen reader skips; with [onPressed] it is a button named [semanticLabel]
-/// that swaps the two.
-///
-/// ```dart
-/// FrostedSwapButton()
-/// ```
-class FrostedSwapButton extends StatelessWidget {
-  /// Creates a [FrostedSwapButton].
-  const FrostedSwapButton({
-    this.onPressed,
-    this.semanticLabel,
-    this.focusNode,
-    this.autofocus = false,
-    super.key,
-  });
-
-  /// Swaps From and To; null draws the mark alone.
-  final VoidCallback? onPressed;
-
-  /// {@macro frosted.focusNode}
-  final FocusNode? focusNode;
-
-  /// {@macro frosted.autofocus}
-  final bool autofocus;
-
-  /// The button's spoken name, with [onPressed].
-  final String? semanticLabel;
-
-  /// The height the swap stands in: the form's gap, the mark's own line and its
-  /// two negative margins, which come to the one gap again.
-  static const double height =
-      FrostedChromeMetrics.formGap -
-      FrostedChromeMetrics.swapPull +
-      FrostedChromeMetrics.swapLine -
-      FrostedChromeMetrics.swapPull +
-      FrostedChromeMetrics.formGap;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = semanticLabel ?? FrostedLocalizations.of(context).swap;
-    final t = context.frostedTheme;
-    const d = FrostedChromeMetrics.swap;
-    // .swap span { width: 32px; height: 32px; background: #fff;
-    //   color: var(--ink-2); box-shadow: var(--edge),
-    //   0 4px 10px -6px rgba(42,36,100,.3) }  .swap .i { 16px }
-    final shade = t.shadows.raised.first.color;
-    Widget disc = SizedBox.square(
-      dimension: d,
-      child: FrostedFace(
-        material: FrostedMaterial.paint,
-        radius: BorderRadius.circular(d / 2),
-        color: t.glass.plane,
-        shadows: [
-          _edge(t),
-          frostedShadow(
-            color: shade.withValues(alpha: _swapShadowOpacity),
-            y: _swapShadowY,
-            blur: _swapShadowBlur,
-            spread: _swapShadowSpread,
-          ),
-        ],
-        child: Center(
-          child: Icon(
-            FrostedGlyphs.arrowDown,
-            size: FrostedChromeMetrics.swapGlyph,
-            color: t.colorScheme.textSecondary,
-          ),
-        ),
-      ),
-    );
-    disc = onPressed == null
-        ? ExcludeSemantics(child: disc)
-        : FrostedPressable(
-            focusNode: focusNode,
-            autofocus: autofocus,
-            onPressed: onPressed,
-            semanticLabel: label,
-            radius: d / 2,
-            child: disc,
-          );
-    return SizedBox(
-      height: height,
-      child: OverflowBox(
-        minHeight: d,
-        maxHeight: d,
-        child: Center(child: disc),
-      ),
-    );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
-      ..add(
-        DiagnosticsProperty<FocusNode>(
-          'focusNode',
-          focusNode,
-          defaultValue: null,
-        ),
-      )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
 
@@ -1811,7 +1946,8 @@ class FrostedNumberField extends StatelessWidget {
   const FrostedNumberField({
     required this.value,
     required this.onChanged,
-    required this.labelText,
+    this.labelText,
+    this.label,
     this.step = 10,
     this.min = 0,
     this.max,
@@ -1820,8 +1956,13 @@ class FrostedNumberField extends StatelessWidget {
     this.money = false,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
-  }) : assert(step > 0, 'A number field steps by a positive amount.'),
+  }) : assert(
+         labelText != null || label != null,
+         'A field is named by labelText, label or both.',
+       ),
+       assert(step > 0, 'A number field steps by a positive amount.'),
        assert(
          max == null || max >= min,
          'A number field\'s max is at least its min.',
@@ -1844,7 +1985,12 @@ class FrostedNumberField extends StatelessWidget {
   final bool autofocus;
 
   /// What the rounds and the well are named by (the budget).
-  final String labelText;
+  final String? labelText;
+
+  /// [labelText] as a widget of the app's own, drawn in its place in the
+  /// label's type and ink; [labelText] (or a [Text]'s words) is the name a
+  /// screen reader hears.
+  final Widget? label;
 
   /// How far one press moves the value.
   final int step;
@@ -1856,7 +2002,7 @@ class FrostedNumberField extends StatelessWidget {
   final int? max;
 
   /// The quiet line centred under the stepper (a month).
-  final String? note;
+  final Widget? note;
 
   /// The words after the figure for a value, in the quiet ink, so a count says
   /// what it counts (`(n) => n == 1 ? 'person' : 'people'`); read with the
@@ -1866,6 +2012,15 @@ class FrostedNumberField extends StatelessWidget {
   /// Whether the figure is an amount of money: the currency sign before it
   /// (a budget's stepper). False, a plain number.
   final bool money;
+
+  /// This field's own style, over `FrostedThemeData.components.textField`: the well's fill, the ring's colour or a whole side, an overlay and its shape (the step rounds keep `components.numberField`), each per state.
+  /// `shadows` and `depth` don't apply: the well is recessed glass with no
+  /// lift of its own.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final FrostedStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -1889,7 +2044,7 @@ class FrostedNumberField extends StatelessWidget {
       fractionDigits: 0,
       focusNode: focusNode,
       autofocus: autofocus,
-      semanticLabel: labelText,
+      semanticLabel: labelText ?? frostedPlainWords(label),
       // Inert, the well dims with its rounds, as a disabled field does, and
       // shows its value alone.
       // The figure is the stepping node's value too. ui_core's field merges
@@ -1905,8 +2060,10 @@ class FrostedNumberField extends StatelessWidget {
         child: FrostedDim(
           off: !live,
           child: FrostedAmountField(
+            style: style,
             focusNode: field.focusNode,
             labelText: labelText,
+            label: label,
             controller: live ? field.controller : null,
             value: live ? null : '$value',
             onEditingComplete: field.onEditingComplete,
@@ -1942,7 +2099,7 @@ class FrostedNumberField extends StatelessWidget {
       buttonBuilder: (context, button) => LayoutBuilder(
         builder: (context, box) => frostedIconButtonFace(
           context,
-          button.isIncrement ? FrostedGlyphs.add : FrostedGlyphs.remove,
+          FrostedGlyph(button.isIncrement ? RawGlyph.add : RawGlyph.remove),
           states: button.states,
           enabled: !button.states.contains(WidgetState.disabled),
           size: FrostedIconButtonSize.large,
@@ -1964,10 +2121,11 @@ class FrostedNumberField extends StatelessWidget {
               FrostedChromeMetrics.formGap -
               FrostedChromeMetrics.stepperNotePull,
         ),
-        Text(
+        frostedWords(
+          context,
           note!,
+          t.textTheme.labelMedium.line(15.6),
           textAlign: TextAlign.center,
-          style: t.textTheme.labelMedium.line(15.6),
         ),
       ],
     );
@@ -1977,6 +2135,9 @@ class FrostedNumberField extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+      )
       ..add(IntProperty('value', value))
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onChanged', onChanged))
       ..add(
@@ -1987,11 +2148,12 @@ class FrostedNumberField extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('labelText', labelText))
       ..add(IntProperty('step', step, defaultValue: 10))
       ..add(IntProperty('min', min, defaultValue: 0))
       ..add(IntProperty('max', max, defaultValue: null))
-      ..add(StringProperty('note', note, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('note', note, defaultValue: null))
       ..add(ObjectFlagProperty<Function>.has('unit', unit))
       ..add(FlagProperty('money', value: money, ifTrue: 'money'));
   }
@@ -2185,10 +2347,10 @@ class FrostedSelectOption<T> {
   final T value;
 
   /// Its words, in the well once chosen and in the menu.
-  final String label;
+  final Widget label;
 
   /// A quiet note at the end of its menu row.
-  final String? note;
+  final Widget? note;
 
   /// Whether it can be chosen; a disabled one stands faded in the menu.
   final bool enabled;
@@ -2205,7 +2367,7 @@ class FrostedSelectOption<T> {
 /// its value.
 ///
 /// ```dart
-/// FrostedSelect<String>(labelText: 'Room', options: const [FrostedSelectOption('k', 'Kitchen'), FrostedSelectOption('s', 'Study')], value: room, onChanged: (v) => setState(() => room = v))
+/// FrostedSelect<String>(labelText: 'Room', options: const [FrostedSelectOption('k', Text('Kitchen')), FrostedSelectOption('s', Text('Study'))], value: room, onChanged: (v) => setState(() => room = v))
 /// ```
 class FrostedSelect<T> extends StatefulWidget {
   /// A select over [options]; a null [onChanged] disables it.
@@ -2214,9 +2376,13 @@ class FrostedSelect<T> extends StatefulWidget {
     this.value,
     this.onChanged,
     this.labelText,
+    this.label,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.style,
     this.focusNode,
     this.autofocus = false,
@@ -2241,18 +2407,43 @@ class FrostedSelect<T> extends StatefulWidget {
   /// The words over the well.
   final String? labelText;
 
+  /// [labelText] as a widget of the app's own, drawn in its place in the
+  /// label's type and ink; [labelText] (or a [Text]'s words) is the name a
+  /// screen reader hears.
+  final Widget? label;
+
   /// What the well says before anything is chosen (Select, by default).
   final String? hintText;
+
+  /// [hintText] as a widget of the app's own, drawn in the empty field in
+  /// its place.
+  final Widget? hint;
 
   /// A help line under the well.
   final String? helperText;
 
+  /// [helperText] as a widget of the app's own, drawn in its place in the
+  /// help's type and ink; [helperText] (or a [Text]'s words) is what a screen
+  /// reader hears.
+  final Widget? helper;
+
   /// What is wrong, under the well in place of the [helperText].
   final String? errorText;
+
+  /// [errorText] as a widget of the app's own, drawn in its place in the
+  /// over ink; the field is wrong while either is given, and [errorText] (or
+  /// a [Text]'s words) is what a screen reader hears.
+  final Widget? error;
 
   /// This select's own style, over `FrostedThemeData.components.textField`
   /// (a select wears a field's well): the well's fill, ring, shape,
   /// padding and least size, each per state.
+  /// `shadows` and `depth` don't apply: the well is recessed glass with no
+  /// lift of its own.
+  ///
+  /// Reads only `fill`, `edge`, `overlay`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final FrostedStyle? style;
 
   @override
@@ -2273,9 +2464,13 @@ class FrostedSelect<T> extends StatefulWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(
         DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
@@ -2295,19 +2490,32 @@ class _FrostedSelectState<T> extends State<FrostedSelect<T>> {
       :options,
       :value,
       :onChanged,
-      labelText: label,
+      labelText: labelWords,
       hintText: prompt,
-      helperText: helper,
-      errorText: error,
+      helperText: helperWords,
+      errorText: errorWords,
       :style,
     ) = widget;
+    final layers = FrostedStyleLayers(
+      style,
+      context.frostedTheme.components.textField,
+      const <WidgetState>{},
+      context.frostedTheme,
+    );
+    final fw = FrostedFieldWords(
+      label: widget.label,
+      labelText: labelWords,
+      helper: widget.helper,
+      helperText: helperWords,
+      error: widget.error,
+      errorText: errorWords,
+    );
+    final label = fw.labelWords;
     final t = context.frostedTheme;
     final words = FrostedLocalizations.of(context);
     final chosen = options.where((o) => o.value == value).firstOrNull;
     final change = onChanged;
-    final shown = chosen?.label ?? prompt ?? words.select;
-    final wrong = error;
-    final help = helper;
+    final shown = chosen?.label ?? widget.hint ?? Text(prompt ?? words.select);
     Future<void> open(BuildContext anchor, ValueChanged<T> change) async {
       setState(() => _open = true);
       final picked = await FrostedMenu.show<T>(
@@ -2323,7 +2531,7 @@ class _FrostedSelectState<T> extends State<FrostedSelect<T>> {
               enabled: o.enabled,
               trailing: o.note == null
                   ? null
-                  : Text(o.note!, style: t.textTheme.bodySmall),
+                  : frostedWords(context, o.note!, t.textTheme.bodySmall),
             ),
         ],
       );
@@ -2360,20 +2568,13 @@ class _FrostedSelectState<T> extends State<FrostedSelect<T>> {
           // a button's own name is not the field's, so both would be read);
           // with no label the press names itself.
           semanticLabel: label == null ? words.select : null,
-          value: chosen?.label,
+          value: frostedPlainWords(chosen?.label),
           radius: t.corner(RawCorner.medium, FrostedCorners.r12),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: FrostedChromeMetrics.field,
-            ),
+            constraints: layers.roomOr(FrostedChromeMetrics.field),
             child: FrostedWell(
-              layers: FrostedStyleLayers(
-                style,
-                t.components.textField,
-                const <WidgetState>{},
-                t,
-              ),
-              error: wrong != null,
+              layers: layers,
+              error: fw.hasError,
               enabled: change != null,
               padding: const EdgeInsets.symmetric(
                 horizontal: FrostedChromeMetrics.fieldInset,
@@ -2384,18 +2585,19 @@ class _FrostedSelectState<T> extends State<FrostedSelect<T>> {
                   Expanded(
                     // The press says the chosen option as its value.
                     child: ExcludeSemantics(
-                      child: frostedCapCentred(
-                        Text(
-                          shown,
-                          maxLines: 1,
-                          softWrap: false,
-                          overflow: TextOverflow.ellipsis,
-                          style: chosen == null
-                              ? t.textTheme.bodyLarge
-                                    .line(19.2)
-                                    .c(t.colorScheme.textTertiary)
-                              : t.textTheme.bodyLarge.line(19.2),
-                        ),
+                      child: frostedWords(
+                        context,
+                        shown,
+                        (chosen == null
+                                ? t.textTheme.bodyLarge
+                                      .line(19.2)
+                                      .c(t.colorScheme.textTertiary)
+                                : t.textTheme.bodyLarge.line(19.2))
+                            .merge(layers.textStyle),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        softWrap: false,
+                        cap: true,
                       ),
                     ),
                   ),
@@ -2404,9 +2606,9 @@ class _FrostedSelectState<T> extends State<FrostedSelect<T>> {
                     turns: _open ? .5 : 0,
                     duration: FrostedMotion.of(context).base,
                     curve: FrostedMotion.of(context).curve,
-                    child: Icon(
-                      FrostedGlyphs.chevronDown,
-                      size: FrostedChromeMetrics.pickerGlyph,
+                    child: FrostedGlyph(
+                      RawGlyph.dropdown,
+                      size: layers.iconSize ?? FrostedChromeMetrics.pickerGlyph,
                       color: t.colorScheme.textTertiary,
                     ),
                   ),
@@ -2422,13 +2624,14 @@ class _FrostedSelectState<T> extends State<FrostedSelect<T>> {
     return FrostedFieldWidth(
       child: RawInputDecorator(
         labelText: label,
-        helperText: help,
-        errorText: wrong,
+        helperText: fw.helperWords,
+        errorText: fw.errorWords,
+        isError: fw.hasError,
         enabled: change != null,
         focusNode: widget.focusNode,
         builder: (context, parts) => frostedFieldColumn(
           context,
-          parts,
+          fw.drawn(parts),
           hintBuilder: (hint) => AnimatedOpacity(
             opacity: _open ? 0 : 1,
             duration: FrostedMotion.of(context).fast,
@@ -2460,22 +2663,35 @@ class _FrostedSelectState<T> extends State<FrostedSelect<T>> {
 class FrostedDateField extends StatelessWidget {
   /// A field for a day named [labelText]; a null [onChanged] disables it.
   const FrostedDateField({
-    required this.labelText,
+    this.labelText,
+    this.label,
     required this.value,
     required this.onChanged,
     this.firstDate,
     this.lastDate,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
-  });
+  }) : assert(
+         labelText != null || label != null,
+         'A field is named by labelText, label or both.',
+       );
 
   /// The words over the well, the field's spoken name and the calendar's
   /// title.
-  final String labelText;
+  final String? labelText;
+
+  /// [labelText] as a widget of the app's own, drawn in its place in the
+  /// label's type and ink; [labelText] (or a [Text]'s words) is the name a
+  /// screen reader hears.
+  final Widget? label;
 
   /// The day shown; null shows the [hintText].
   final DateTime? value;
@@ -2493,11 +2709,25 @@ class FrostedDateField extends StatelessWidget {
   /// default).
   final String? hintText;
 
+  /// [hintText] as a widget of the app's own, drawn in the empty field in
+  /// its place.
+  final Widget? hint;
+
   /// {@macro frosted.helper}
   final String? helperText;
 
+  /// [helperText] as a widget of the app's own, drawn in its place in the
+  /// help's type and ink; [helperText] (or a [Text]'s words) is what a screen
+  /// reader hears.
+  final Widget? helper;
+
   /// {@macro frosted.error}
   final String? errorText;
+
+  /// [errorText] as a widget of the app's own, drawn in its place in the
+  /// over ink; the field is wrong while either is given, and [errorText] (or
+  /// a [Text]'s words) is what a screen reader hears.
+  final Widget? error;
 
   /// {@macro frosted.focusNode}
   final FocusNode? focusNode;
@@ -2505,19 +2735,43 @@ class FrostedDateField extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
+  /// This field's own style, over `FrostedThemeData.components.textField`: the well's fill, the ring's colour or a whole side, an overlay and its shape, each per state.
+  /// `shadows` and `depth` don't apply: the well is recessed glass with no
+  /// lift of its own.
+  ///
+  /// Reads only `fill`, `edge`, `overlay`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
+  final FrostedStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
     final words = FrostedLocalizations.of(context);
     final day = value;
     final change = onChanged;
+    final fw = FrostedFieldWords(
+      label: label,
+      labelText: labelText,
+      helper: helper,
+      helperText: helperText,
+      error: error,
+      errorText: errorText,
+    );
+    final ownHint = day == null ? hint : null;
+    final layers = FrostedStyleLayers(
+      style,
+      t.components.textField,
+      const <WidgetState>{},
+      t,
+    );
     Future<void> pick(ValueChanged<DateTime> change) async {
       final picked = await showFrostedDatePicker(
         context,
         initialDate: day,
         first: firstDate,
         last: lastDate,
-        title: labelText,
+        title: fw.labelWords,
       );
       if (picked != null && picked != day) change(picked);
     }
@@ -2530,11 +2784,10 @@ class FrostedDateField extends StatelessWidget {
       value: day == null ? null : words.shortDate(day),
       radius: t.corner(RawCorner.medium, FrostedCorners.r12),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          minHeight: FrostedChromeMetrics.field,
-        ),
+        constraints: layers.roomOr(FrostedChromeMetrics.field),
         child: FrostedWell(
-          error: errorText != null,
+          layers: layers,
+          error: fw.hasError,
           enabled: change != null,
           padding: const EdgeInsets.symmetric(
             horizontal: FrostedChromeMetrics.fieldInset,
@@ -2544,35 +2797,49 @@ class FrostedDateField extends StatelessWidget {
             children: [
               Expanded(
                 child: ExcludeSemantics(
-                  child: frostedCapCentred(
-                    Text(
-                      day == null
-                          ? hintText ?? words.selectDate
-                          : words.shortDate(day),
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                      style: day == null
-                          ? t.textTheme.bodyLarge
-                                .line(19.2)
-                                .c(t.colorScheme.textTertiary)
-                          : t.textTheme.bodyLarge.line(19.2),
-                    ),
-                  ),
+                  child: ownHint != null
+                      ? DefaultTextStyle.merge(
+                          style: t.textTheme.bodyLarge
+                              .line(19.2)
+                              .c(t.colorScheme.textTertiary)
+                              .merge(layers.textStyle),
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                          child: ownHint,
+                        )
+                      : frostedCapCentred(
+                          Text(
+                            day == null
+                                ? hintText ?? words.selectDate
+                                : words.shortDate(day),
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.ellipsis,
+                            style:
+                                (day == null
+                                        ? t.textTheme.bodyLarge
+                                              .line(19.2)
+                                              .c(t.colorScheme.textTertiary)
+                                        : t.textTheme.bodyLarge.line(19.2))
+                                    .merge(layers.textStyle),
+                          ),
+                        ),
                 ),
               ),
               // Wrong, the mark takes the calendar's place, crossing to it.
               AnimatedSwitcher(
                 duration: FrostedMotion.of(context).fast,
-                child: errorText != null
+                child: fw.hasError
                     ? KeyedSubtree(
                         key: const ValueKey<bool>(true),
                         child: _errorMark(t),
                       )
-                    : Icon(
+                    : FrostedGlyph(
                         key: const ValueKey<bool>(false),
-                        FrostedGlyphs.calendar,
-                        size: FrostedChromeMetrics.pickerGlyph,
+                        RawGlyph.calendar,
+                        size:
+                            layers.iconSize ?? FrostedChromeMetrics.pickerGlyph,
                         color: t.colorScheme.textTertiary,
                       ),
               ),
@@ -2584,12 +2851,13 @@ class FrostedDateField extends StatelessWidget {
     // Its column's width, as a text field's; alone in a row, its content's.
     return FrostedFieldWidth(
       child: RawInputDecorator(
-        labelText: labelText,
-        helperText: helperText,
-        errorText: errorText,
+        labelText: fw.labelWords,
+        helperText: fw.helperWords,
+        errorText: fw.errorWords,
+        isError: fw.hasError,
         enabled: change != null,
         focusNode: focusNode,
-        builder: frostedFieldColumn,
+        builder: fw.builder(frostedFieldColumn),
         child: field,
       ),
     );
@@ -2599,6 +2867,10 @@ class FrostedDateField extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+      )
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('labelText', labelText))
       ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null))
       ..add(
@@ -2614,8 +2886,11 @@ class FrostedDateField extends StatelessWidget {
       ..add(
         DiagnosticsProperty<DateTime>('lastDate', lastDate, defaultValue: null),
       )
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -2637,23 +2912,29 @@ class FrostedDateField extends StatelessWidget {
 // box round it and centres the line by alignment.
 // InputDecoration.collapsed alone leaves the constraints and density to the
 // theme.
-InputDecoration _bareDecoration({String? hint, TextStyle? hintStyle}) =>
-    InputDecoration(
-      hintText: hint,
-      hintStyle: hintStyle,
-      isCollapsed: true,
-      isDense: false,
-      contentPadding: EdgeInsets.zero,
-      visualDensity: VisualDensity.standard,
-      constraints: const BoxConstraints(),
-      filled: false,
-      border: InputBorder.none,
-      enabledBorder: InputBorder.none,
-      focusedBorder: InputBorder.none,
-      disabledBorder: InputBorder.none,
-      errorBorder: InputBorder.none,
-      focusedErrorBorder: InputBorder.none,
-    );
+InputDecoration _bareDecoration({
+  String? hint,
+  Widget? hintWidget,
+  TextStyle? hintStyle,
+}) => InputDecoration(
+  hintText: hintWidget == null ? hint : null,
+  hint: hintWidget == null
+      ? null
+      : DefaultTextStyle.merge(style: hintStyle, child: hintWidget),
+  hintStyle: hintStyle,
+  isCollapsed: true,
+  isDense: false,
+  contentPadding: EdgeInsets.zero,
+  visualDensity: VisualDensity.standard,
+  constraints: const BoxConstraints(),
+  filled: false,
+  border: InputBorder.none,
+  enabledBorder: InputBorder.none,
+  focusedBorder: InputBorder.none,
+  disabledBorder: InputBorder.none,
+  errorBorder: InputBorder.none,
+  focusedErrorBorder: InputBorder.none,
+);
 
 // The mark's place at a text field's end: while the field is wrong the mark
 // fades in there, the entry giving it its room ([gap] and the mark's width)
@@ -2700,8 +2981,8 @@ class _ErrorMarkSlot extends StatelessWidget {
 // A wrong field's mark at its end: the danger's glyph in its ink, silent (the
 // field reads its message).
 Widget _errorMark(FrostedThemeData t) => ExcludeSemantics(
-  child: Icon(
-    FrostedGlyphs.danger,
+  child: FrostedGlyph(
+    RawGlyph.error,
     size: FrostedChromeMetrics.pickerGlyph,
     color: t.colorScheme.over,
   ),

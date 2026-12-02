@@ -1,6 +1,5 @@
 // The testing recipe the README gives: a list tile is tapped by the tile (its words take no taps of their own), a
 // button by its type and words, and neumorphicLoadFonts() loads the look's faces in a widget test too.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
@@ -17,17 +16,23 @@ void main() {
           mainAxisSize: MainAxisSize.min,
           children: [
             NeumorphicListTile(
-              title: 'Stoner',
-              subtitle: 'John Williams',
-              trailing: const NeumorphicStatus('Reading', live: true),
+              title: const Text('Stoner'),
+              subtitle: const Text('John Williams'),
+              trailing: const NeumorphicStatus(
+                label: Text('Reading'),
+                live: true,
+              ),
               action: NeumorphicIconButton(
-                NeumorphicGlyphs.trash2,
+                const Icon(NeumorphicGlyphs.trash2),
                 semanticLabel: 'Delete Stoner',
                 onPressed: () {},
               ),
               onPressed: () => opened++,
             ),
-            NeumorphicButton.filled('Save', onPressed: () => saved++),
+            NeumorphicButton.filled(
+              onPressed: () => saved++,
+              child: const Text('Save'),
+            ),
           ],
         ),
       ),

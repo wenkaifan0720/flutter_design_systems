@@ -12,7 +12,7 @@ import 'token_types.g.dart';
 /// Compose's `ExtendedFabLargeTokens`.
 abstract final class ExtendedFabLargeTokens {
   /// md.comp.extended-fab.large.container.height
-  static const Dp containerHeight = Dp(96.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(96.0);
 
   /// md.comp.extended-fab.large.container.shape
   static const ExpressiveShapeKey containerShape =
@@ -20,15 +20,15 @@ abstract final class ExtendedFabLargeTokens {
 
   /// md.comp.extended-fab.large.icon-label-space — the DB's value, over the
   /// jar's n:20 (overrides.yaml extended-fab-icon-padding).
-  static const Dp iconLabelSpace = Dp(16.0);
+  static const ExpressiveDp iconLabelSpace = ExpressiveDp(16.0);
 
   /// md.comp.extended-fab.large.icon.size — the DB's value, over the jar's n:32
   /// (overrides.yaml fab-large-icon-size).
-  static const Dp iconSize = Dp(36.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(36.0);
 
   /// md.comp.extended-fab.large.leading-space
-  static const Dp leadingSpace = Dp(28.0);
+  static const ExpressiveDp leadingSpace = ExpressiveDp(28.0);
 
   /// md.comp.extended-fab.large.trailing-space
-  static const Dp trailingSpace = Dp(28.0);
+  static const ExpressiveDp trailingSpace = ExpressiveDp(28.0);
 }

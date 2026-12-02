@@ -45,7 +45,7 @@ part of '../alignment.dart';
 /// A test pumps a screen, then:
 ///
 /// ```dart
-/// const DesignTapTargetCheck(look: 'Comic')
+/// const DesignTapTargetCheck(look: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
@@ -53,7 +53,7 @@ part of '../alignment.dart';
 /// A phone's screen is read for a finger, a desk's for a pointer:
 ///
 /// ```dart
-/// const DesignTapTargetCheck(look: 'Comic', input: RawInput.pointer)
+/// const DesignTapTargetCheck(look: 'Mine', input: RawInput.pointer)
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
@@ -61,7 +61,7 @@ part of '../alignment.dart';
 /// See also:
 ///
 ///  * [RawTapTargets], the floors a look declares.
-///  * [TapTargetPadding], which lays a control out at its floor, so the
+///  * [RawTapTargetPadding], which lays a control out at its floor, so the
 ///    check holds.
 ///
 /// It reads the semantics tree and hit tests the layout, and no pixels.
@@ -93,7 +93,7 @@ class DesignTapTargetCheck {
   final double tolerance;
 
   /// Checks every live tap target under [context].
-  DesignAlignmentReport check(BuildContext context) {
+  DesignReport check(BuildContext context) {
     final targets =
         context.getInheritedWidgetOfExactType<RawTapTargetScope>()?.targets ??
         RawTapTargets.fallback;
@@ -126,10 +126,10 @@ class _TapReader {
     RawInput.pointer => 'a pointer needs',
   };
 
-  DesignAlignmentReport _check(BuildContext context) {
+  DesignReport _check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null || root is! RenderBox || !root.hasSize) {
-      return DesignAlignmentReport(look, const []);
+      return DesignReport(look, const []);
     }
     final semantics = root.owner?.semanticsOwner?.rootSemanticsNode;
     if (semantics == null || !SemanticsBinding.instance.semanticsEnabled) {
@@ -160,7 +160,7 @@ class _TapReader {
       final problem = _read(node, data, rect, viewId);
       if (problem != null) found.add(problem);
     }
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 
   String? _read(SemanticsNode node, SemanticsData data, Rect rect, int viewId) {

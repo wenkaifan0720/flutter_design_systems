@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
-import '../internal/styled.dart';
+import '../helpers/styled.dart';
 import '../theme.dart';
 
 /// A short line that names what is under the pointer — an icon button's
@@ -21,7 +21,7 @@ import '../theme.dart';
 /// The behaviour is Flutter's [RawTooltip], as WCAG 1.4.13 asks: the pointer
 /// may move onto the tip, Escape hides it without moving the focus, and it
 /// stays until the pointer or the focus leaves; one shows at a time.
-/// ui_core's [RawTooltipFocusFix] shows it on the keyboard's focus, and
+/// ui_core's [RawTooltipFocusTrigger] shows it on the keyboard's focus, and
 /// [RawTooltipPlacement] places it. Minimal paints the tip.
 ///
 /// A screen reader hears [message] as the child's tooltip. Never put the
@@ -31,7 +31,7 @@ import '../theme.dart';
 /// foreground, edge or side, shape, padding and textStyle.
 ///
 /// ```dart
-/// MinimalTooltip(message: 'Archive', child: MinimalIconButton(LucideIcons.archive, semanticLabel: 'Archive', onPressed: archive))
+/// MinimalTooltip(message: 'Archive', child: MinimalIconButton(Icon(LucideIcons.archive), semanticLabel: 'Archive', onPressed: archive))
 /// ```
 class MinimalTooltip extends StatelessWidget {
   /// [message], shown by [child] after a moment under the pointer or a long
@@ -51,6 +51,9 @@ class MinimalTooltip extends StatelessWidget {
   final Widget child;
 
   /// This tooltip's style, over `components.tooltip`.
+  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final MinimalStyle? style;
 
   /// How long a pointer rests before it shows.
@@ -72,7 +75,7 @@ class MinimalTooltip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final so = MinimalStyleOf([style, t.components.tooltip], const {});
+    final so = RawStyleOf([style, t.components.tooltip], const {});
     if (message.isEmpty) return child;
     final spring = RawMotionPolicy.of(context)
         .effects(dampingRatio: 1, stiffness: 1600);
@@ -100,24 +103,22 @@ class MinimalTooltip extends StatelessWidget {
               builder: (context, presence) => _tip(context, so, presence),
             ),
           ),
-          child: RawTooltipFocusFix(child: child),
+          child: RawTooltipFocusTrigger(child: child),
         ),
       ),
     );
   }
 
-  Widget _tip(
-    BuildContext context,
-    MinimalStyleOf so,
-    Animation<double> presence,
-  ) {
+  Widget _tip(BuildContext context, RawStyleOf so, Animation<double> presence) {
     final t = context.minimalTheme;
     return AnimatedBuilder(
       animation: presence,
       builder: (context, child) =>
           Opacity(opacity: presence.value.clamp(0.0, 1.0), child: child),
+      // At most 280 wide, or as a style's `minimumSize`, `fixedSize` and
+      // `maximumSize` hold the tip.
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 280),
+        constraints: so.faceBox(const BoxConstraints(maxWidth: 280)),
         child: Container(
           padding:
               so.paddingIn(context) ??
@@ -129,6 +130,7 @@ class MinimalTooltip extends StatelessWidget {
             so.outline(t, RawCorner.small),
             fill: so.fill ?? t.surfaceInverse,
             side: so.rim(null, t.rim),
+            shadows: so.lift(t, null),
           ),
           // The overlay may sit above any text style of the app's: the
           // words carry their whole style with them.

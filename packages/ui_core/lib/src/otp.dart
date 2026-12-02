@@ -14,6 +14,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'localizations.dart';
+
 /// Holds a code: its text, its length, whether it is whole.
 ///
 /// The caller makes it (a State's field, say), keeps it across rebuilds
@@ -218,14 +220,19 @@ class RawOtpField extends StatefulWidget {
     this.obscureText = false,
     this.keyboardType = TextInputType.number,
     this.textDirection = TextDirection.ltr,
-    this.semanticLabel = 'One-time code',
+    this.semanticLabel,
     this.textInputAction,
     this.onEditingComplete,
     this.contextMenuBuilder,
     this.onSubmitted,
     this.inputFormatters = const [],
     this.autofillHints = const [AutofillHints.oneTimeCode],
+    this.mouseCursor,
   });
+
+  /// The cursor over the boxes; a [WidgetStateMouseCursor] resolves per state.
+  /// Null: a text cursor, as over a text field.
+  final MouseCursor? mouseCursor;
 
   /// Paints one box.
   final RawOtpSlotBuilder slotBuilder;
@@ -270,12 +277,12 @@ class RawOtpField extends StatefulWidget {
   /// left text.
   final TextDirection textDirection;
 
-  /// What a screen reader calls it, as given (pass it in the app's
-  /// language). The length is not added to it: the node carries it as its
-  /// maximum length, which the platform reads out in the user's language.
-  /// Null gives the input no name of its own, for a caller whose own
-  /// semantics (a form field's) name it; so, unlike the other behaviours'
-  /// words, its default is English here rather than `RawWidgetsLocalizations`'.
+  /// What a screen reader calls it; null:
+  /// [RawWidgetsLocalizations.oneTimeCodeLabel], in the app's language. The
+  /// length is not added to it: the node carries it as its maximum length,
+  /// which the platform reads out in the user's language. An empty string
+  /// gives the input no name of its own, for a caller whose own semantics (a
+  /// form field's) name it.
   final String? semanticLabel;
 
   /// The keyboard's action key; null: the platform's for one line (done).
@@ -306,6 +313,13 @@ class RawOtpField extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(
         ObjectFlagProperty<RawOtpSlotBuilder>.has('slotBuilder', slotBuilder),
@@ -386,13 +400,7 @@ class RawOtpField extends StatefulWidget {
           defaultValue: TextDirection.ltr,
         ),
       )
-      ..add(
-        StringProperty(
-          'semanticLabel',
-          semanticLabel,
-          defaultValue: 'One-time code',
-        ),
-      )
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         EnumProperty<TextInputAction>(
           'textInputAction',
@@ -571,6 +579,13 @@ class _RawOtpFieldState extends State<RawOtpField> {
       autocorrect: false,
       enableSuggestions: false,
       showCursor: false,
+      mouseCursor: switch (widget.mouseCursor) {
+        null => null,
+        final cursor => WidgetStateProperty.resolveAs<MouseCursor>(cursor, {
+          if (!widget.enabled) WidgetState.disabled,
+          if (widget.isError) WidgetState.error,
+        }),
+      },
       textAlign: TextAlign.center,
       inputFormatters: [
         ...widget.inputFormatters,
@@ -588,7 +603,9 @@ class _RawOtpFieldState extends State<RawOtpField> {
     // double tap focuses the code and brings the keyboard back.
     return MergeSemantics(
       child: Semantics(
-        label: widget.semanticLabel,
+        label:
+            widget.semanticLabel ??
+            RawWidgetsLocalizations.of(context).oneTimeCodeLabel,
         onTap: widget.enabled ? _tapped : null,
         maxValueLength: c.length,
         currentValueLength: c.value.length,

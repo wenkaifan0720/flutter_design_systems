@@ -42,6 +42,43 @@ class FrostedPage<T> extends Page<T> {
   Route<T> createRoute(BuildContext context) => _FrostedPageRoute<T>(this);
 }
 
+/// A page pushed as Frosted pushes one, for [Navigator.push] and
+/// [FrostedApp]'s named routes: [builder]'s page on the theme's ground,
+/// settling in as a pane laid on the page under it and lifting off the way it
+/// came, the same on every platform; on iOS a drag from the start edge takes
+/// it back, under Reduce Motion it is a cut. [FrostedPage] is the same route
+/// for a router's pages.
+///
+/// ```dart
+/// Navigator.of(context).push(FrostedPageRoute<void>(builder: (context) => const AccountPage()))
+/// ```
+class FrostedPageRoute<T> extends PageRoute<T>
+    with MaterialRouteTransitionMixin<T> {
+  /// A route showing [builder]'s page.
+  FrostedPageRoute({
+    required this.builder,
+    super.settings,
+    this.maintainState = true,
+    super.fullscreenDialog,
+    super.allowSnapshotting,
+  });
+
+  /// Builds the page, under its scaffold.
+  final WidgetBuilder builder;
+
+  @override
+  final bool maintainState;
+
+  @override
+  Widget buildContent(BuildContext context) => ColoredBox(
+    color: context.frostedTheme.colorScheme.background,
+    child: builder(context),
+  );
+
+  @override
+  String get debugLabel => '${super.debugLabel}(${settings.name})';
+}
+
 // A route that reads its page on every build, so a page updated in place
 // (same key, new child) shows its new content.
 class _FrostedPageRoute<T> extends PageRoute<T>

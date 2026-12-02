@@ -4,10 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/option.dart';
-import '../../internal/overhang.dart';
-import '../../internal/paint.dart';
+import '../../parts/content.dart';
+import '../../parts/corners.dart';
+import '../../parts/option.dart';
+import '../../parts/overhang.dart';
+import '../../parts/paint.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../link/link.dart';
 
@@ -76,6 +78,10 @@ class CivicSummaryList extends StatelessWidget {
   final List<CivicSummaryRow> rows;
 
   /// Overrides for this list's look.
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -83,11 +89,12 @@ class CivicSummaryList extends StatelessWidget {
     final t = context.civicTheme;
     final so = RawStyleOf([style, t.summaryListStyle], const {});
     final words = so.foreground;
-    final text = words == null
+    final own = so.textStyle;
+    final text = words == null && own == null
         ? context.civicText
         : context.civicText.copyWith(
-            label: context.civicText.label.copyWith(color: words),
-            body: context.civicText.body.copyWith(color: words),
+            label: context.civicText.label.merge(own).copyWith(color: words),
+            body: context.civicText.body.merge(own).copyWith(color: words),
           );
     // An action's words stand centred in a tap target taller than their
     // line, by [half] over and under them. That room comes out of the row's
@@ -119,7 +126,11 @@ class CivicSummaryList extends StatelessWidget {
                       ? null
                       : Border(
                           bottom: BorderSide(
-                            color: so.edge ?? (card ? t.hairline : t.rule),
+                            color:
+                                so.edge ??
+                                so.side?.color ??
+                                (card ? t.hairline : t.rule),
+                            width: so.side?.width ?? 1,
                           ),
                         ),
                 ),
@@ -138,14 +149,17 @@ class CivicSummaryList extends StatelessWidget {
         );
       },
     );
-    if (!card) return list;
-    return ClipPath.shape(
-      shape: civicShape(t, so, RawCorner.medium),
-      child: ColoredBox(
-        color: t.background,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: CivicSpacing.s16),
-          child: CivicCardScope(child: list),
+    if (!card) return civicSized(so, list);
+    return civicSized(
+      so,
+      ClipPath.shape(
+        shape: civicShape(t, so, RawCorner.medium),
+        child: ColoredBox(
+          color: t.background,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: CivicSpacing.s16),
+            child: CivicCardScope(child: list),
+          ),
         ),
       ),
     );
@@ -266,7 +280,7 @@ bool _acts(CivicSummaryRow row) =>
 ///
 /// ```dart
 /// CivicSummaryCard(
-///   title: 'Vehicle 1',
+///   title: Text('Vehicle 1'),
 ///   actions: [CivicLink(onPressed: remove, child: const Text('Remove'))],
 ///   child: CivicSummaryList(rows: rows),
 /// )
@@ -281,8 +295,8 @@ class CivicSummaryCard extends StatelessWidget {
     this.style,
   });
 
-  /// The title.
-  final String title;
+  /// The title, most often a [Text].
+  final Widget title;
 
   /// What it holds: a summary list.
   final Widget child;
@@ -291,6 +305,9 @@ class CivicSummaryCard extends StatelessWidget {
   final List<Widget> actions;
 
   /// Overrides for this card's look.
+  ///
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `padding`.
   final CivicStyle? style;
 
   @override
@@ -298,54 +315,74 @@ class CivicSummaryCard extends StatelessWidget {
     final t = context.civicTheme;
     final text = context.civicText;
     final so = RawStyleOf([style, t.summaryListStyle], const {});
-    // A card: white on the page's ground, its corners rounded, no stroke.
-    return ClipPath.shape(
-      shape: civicShape(t, so, RawCorner.medium),
-      child: ColoredBox(
-        color: t.background,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ColoredBox(
-              color: so.fill ?? t.surface,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: CivicSpacing.s16,
-                  vertical: CivicSpacing.s12,
-                ),
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: CivicSpacing.s16,
-                  runSpacing: CivicSpacing.s8,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(title, style: text.headingS),
-                    ),
-                    if (actions.isNotEmpty)
-                      Wrap(spacing: CivicSpacing.s16, children: actions),
-                  ],
+    // A card: white on the page's ground, its corners rounded, no stroke
+    // (an app's side strokes it).
+    final shape = civicShape(t, so, RawCorner.medium);
+    return _stroked(
+      so.side,
+      shape,
+      ClipPath.shape(
+        shape: shape,
+        child: ColoredBox(
+          color: t.background,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ColoredBox(
+                color: so.fill ?? t.surface,
+                child: Padding(
+                  padding:
+                      so.padding(Directionality.of(context)) ??
+                      const EdgeInsets.symmetric(
+                        horizontal: CivicSpacing.s16,
+                        vertical: CivicSpacing.s12,
+                      ),
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: CivicSpacing.s16,
+                    runSpacing: CivicSpacing.s8,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: civicText(title, text.headingS),
+                      ),
+                      if (actions.isNotEmpty)
+                        Wrap(spacing: CivicSpacing.s16, children: actions),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: CivicSpacing.s16),
-              // The card is the list's: it stands no second one.
-              child: CivicCardScope(child: child),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: CivicSpacing.s16,
+                ),
+                // The card is the list's: it stands no second one.
+                child: CivicCardScope(child: child),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
+  // [card] with [side] stroked round its [shape]; as it is with none.
+  static Widget _stroked(BorderSide? side, OutlinedBorder shape, Widget card) =>
+      side == null
+      ? card
+      : DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: ShapeDecoration(shape: shape.copyWith(side: side)),
+          child: card,
+        );
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
       );

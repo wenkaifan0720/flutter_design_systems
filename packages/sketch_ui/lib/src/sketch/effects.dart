@@ -1,18 +1,24 @@
 /// Sketch's effects: the decorative layers an app may turn down, never the
 /// look itself. [SketchEffects.full] (the default) is the look as drawn;
 /// [SketchEffects.quiet] keeps the hand with the loud layers off;
-/// [SketchEffects.plain] is the identity core alone. Whatever the effects,
-/// a part keeps a fine steady line on a regular shape, paper and ink
+/// [SketchEffects.plain] keeps the type and the palette with the wobble
+/// gone: straight lines, true circles and Lucide's exact icons. Whatever the
+/// effects, a part keeps its line on a regular shape, paper and ink
 /// surfaces, its handwritten labels apart from the reading text, and every
-/// law: words at 4.5:1, marks at 3:1, the 40 dp touch floor, symmetric
-/// shapes, nothing behind words, focus inside the look's material, and
-/// mirroring right to left.
+/// law: the 40 dp touch floor, symmetric shapes, nothing behind words, focus
+/// inside the look's material, and mirroring right to left.
 library;
 
 import 'package:flutter/foundation.dart';
 
+import 'hatch.dart';
+
+export 'hatch.dart' show SketchHatch, SketchHatchPattern;
+
 /// How a second pass of the line marks emphasis (a chosen part, an error,
 /// a field's focus after a key).
+///
+/// {@category Theme}
 enum SketchSecondPass {
   /// A second line a hair outside the first, as a hand goes round twice:
   /// the look's.
@@ -26,33 +32,23 @@ enum SketchSecondPass {
   off,
 }
 
-/// How hatching fills a patch (a status tag's band, an on switch's track,
-/// the keyboard's focus inside a small control).
-enum SketchHatch {
-  /// Pencil strokes 3.6 apart: the look's.
-  dense,
-
-  /// Strokes twice as far apart.
-  sparse,
-
-  /// A flat tint of the hatch's ink, no strokes.
-  flat,
-}
-
 /// The decorative layers of [SketchThemeData], each its own knob: how much
-/// the line [wobble]s and [overshoot]s past corners, the [secondPass] of
-/// emphasis, the [hatch]ing, the focus scribble's [drawOn], the page's
+/// the line [wobble]s, [bowing]s along its length and [overshoot]s past
+/// corners, the [secondPass] of emphasis, the [hatch]ing, the focus scribble's [drawOn], the page's
 /// [pageTravel] and the dialog's [tilt]. Start from a preset and change
 /// what the app needs: SketchEffects.quiet.copyWith(hatch: SketchHatch.dense).
 ///
 /// ```dart
 /// SketchThemeData.light().copyWith(effects: SketchEffects.quiet)
 /// ```
+///
+/// {@category Theme}
 @immutable
 class SketchEffects with Diagnosticable {
   /// Each layer given; the look's (= [full]) by default.
   const SketchEffects({
     this.wobble = 1,
+    this.bowing = 0,
     this.overshoot = 1,
     this.secondPass = SketchSecondPass.apart,
     this.hatch = SketchHatch.dense,
@@ -77,11 +73,11 @@ class SketchEffects with Diagnosticable {
     tilt: false,
   );
 
-  /// The identity core alone: a steady line at [leastWobble], square
-  /// corners met exactly, one line (heavier for emphasis), flat tints, and
-  /// still motion.
+  /// The type and the palette without the wobble: straight lines, true
+  /// circles and Lucide's exact icons, square corners met exactly, one line
+  /// (heavier for emphasis), flat tints, and still motion.
   static const SketchEffects plain = SketchEffects(
-    wobble: leastWobble,
+    wobble: 0,
     overshoot: 0,
     secondPass: SketchSecondPass.off,
     hatch: SketchHatch.flat,
@@ -97,15 +93,20 @@ class SketchEffects with Diagnosticable {
     'plain': plain,
   };
 
-  /// The least a line wobbles, as a share of the look's: under it a line
-  /// would be a ruler's, and the look gone. A [wobble] below it draws at it.
-  static const double leastWobble = 0.3;
-
-  /// How much the line wobbles, [leastWobble] to 1 (the look's).
+  /// How much the line wobbles: 0 a ruler's line and a true circle, 1 the
+  /// look's, 2 twice the look's shake: every line, circle and icon the
+  /// pencil draws.
   final double wobble;
 
-  /// How far the line runs past a square corner (and a loop past its
-  /// start), 0 (meeting exactly) to 1 (the look's).
+  /// How much a line curves along its whole length, as a hand's long stroke
+  /// bows: 0 none (the look's), 1 a curve of about a hundredth of the
+  /// line's length, each side of a box its own way. A circle keeps its
+  /// round.
+  final double bowing;
+
+  /// How far the line runs past a square corner (and a framed loop past its
+  /// start): 0 meeting exactly, 1 the look's, 2 twice as far. A round
+  /// part's circle keeps its own short run past its start.
   final double overshoot;
 
   /// How a second pass marks emphasis.
@@ -126,11 +127,11 @@ class SketchEffects with Diagnosticable {
   /// settles.
   final bool tilt;
 
-  /// [wobble] held to [leastWobble] and 1: what the pencil draws with.
-  double get line => wobble.clamp(leastWobble, 1.0);
+  /// [wobble], as the pencil draws with it.
+  double get line => wobble;
 
-  /// [overshoot] held to 0 and 1.
-  double get past => overshoot.clamp(0.0, 1.0);
+  /// [overshoot], as the pencil draws with it.
+  double get past => overshoot;
 
   /// The preset these effects are, or null when a knob has moved.
   String? get presetName {
@@ -143,6 +144,7 @@ class SketchEffects with Diagnosticable {
   /// These effects with the knobs given.
   SketchEffects copyWith({
     double? wobble,
+    double? bowing,
     double? overshoot,
     SketchSecondPass? secondPass,
     SketchHatch? hatch,
@@ -151,6 +153,7 @@ class SketchEffects with Diagnosticable {
     bool? tilt,
   }) => SketchEffects(
     wobble: wobble ?? this.wobble,
+    bowing: bowing ?? this.bowing,
     overshoot: overshoot ?? this.overshoot,
     secondPass: secondPass ?? this.secondPass,
     hatch: hatch ?? this.hatch,
@@ -159,15 +162,18 @@ class SketchEffects with Diagnosticable {
     tilt: tilt ?? this.tilt,
   );
 
-  /// Between [a] and [b] at [t]: the wobble and the overshoot run between
-  /// them; each other knob is [a]'s to the middle, then [b]'s.
+  /// Between [a] and [b] at [t]: the wobble, the bowing, the overshoot and
+  /// the hatch's numbers run between them; each other knob is [a]'s to the
+  /// middle, then [b]'s.
   static SketchEffects lerp(SketchEffects a, SketchEffects b, double t) {
     if (identical(a, b) || t <= 0) return a;
     if (t >= 1) return b;
     final near = t < 0.5 ? a : b;
     return near.copyWith(
       wobble: a.wobble + (b.wobble - a.wobble) * t,
+      bowing: a.bowing + (b.bowing - a.bowing) * t,
       overshoot: a.overshoot + (b.overshoot - a.overshoot) * t,
+      hatch: SketchHatch.lerp(a.hatch, b.hatch, t),
     );
   }
 
@@ -175,6 +181,7 @@ class SketchEffects with Diagnosticable {
   bool operator ==(Object other) =>
       other is SketchEffects &&
       other.wobble == wobble &&
+      other.bowing == bowing &&
       other.overshoot == overshoot &&
       other.secondPass == secondPass &&
       other.hatch == hatch &&
@@ -185,6 +192,7 @@ class SketchEffects with Diagnosticable {
   @override
   int get hashCode => Object.hash(
     wobble,
+    bowing,
     overshoot,
     secondPass,
     hatch,
@@ -198,6 +206,7 @@ class SketchEffects with Diagnosticable {
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('wobble', wobble, defaultValue: 1))
+      ..add(DoubleProperty('bowing', bowing, defaultValue: 0))
       ..add(DoubleProperty('overshoot', overshoot, defaultValue: 1))
       ..add(
         EnumProperty<SketchSecondPass>(
@@ -207,7 +216,7 @@ class SketchEffects with Diagnosticable {
         ),
       )
       ..add(
-        EnumProperty<SketchHatch>(
+        DiagnosticsProperty<SketchHatch>(
           'hatch',
           hatch,
           defaultValue: SketchHatch.dense,

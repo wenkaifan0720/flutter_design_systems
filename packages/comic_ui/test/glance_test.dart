@@ -9,7 +9,6 @@ import 'package:comic_ui/src/comic/raised.dart'
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _root = Key('root');
@@ -84,12 +83,12 @@ Widget _dateOpener() => Builder(
     color: ComicTheme.of(context).colors.background,
     child: Center(
       child: ComicButton(
-        'Due',
         onPressed: () => showComicDatePicker(
           context,
           value: DateTime(2026, 11, 20),
           currentDate: DateTime(2026, 11, 22),
         ),
+        child: const Text('Due'),
       ),
     ),
   ),
@@ -129,14 +128,14 @@ Widget _screenedPage() => Builder(
             ),
             const SizedBox(height: 16),
             ComicButton(
-              'Keep',
               onPressed: () => showComicDialog<void>(
                 context,
                 builder: (_) => const ComicDialog(
-                  title: 'Keep this issue?',
-                  message: 'Read it again whenever you like.',
+                  title: Text('Keep this issue?'),
+                  message: Text('Read it again whenever you like.'),
                 ),
               ),
+              child: const Text('Keep'),
             ),
           ],
         ),
@@ -468,7 +467,10 @@ void main() {
         await tester.pumpAndSettle();
         Rect row(String label) => tester.getRect(
           find.byWidgetPredicate(
-            (w) => w is ComicMenuRowFace && w.label == label,
+            (w) =>
+                w is ComicMenuRowFace &&
+                w.label is Text &&
+                (w.label as Text).data == label,
           ),
         );
         final lit = row('Hall 2'), plain = row('Kino Arsenal');

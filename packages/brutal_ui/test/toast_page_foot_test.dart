@@ -2,7 +2,6 @@
 // as a Scaffold keeps a snackbar above its persistent footer buttons: on a
 // phone "Changes saved" stood over the page's Save.
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -26,8 +25,11 @@ void main() {
             ),
             home: BrutalScreen(
               key: page,
-              topBar: const BrutalAppBar(title: 'Task details'),
-              footer: BrutalButton.filled('Save changes', onPressed: () {}),
+              topBar: const BrutalAppBar(title: Text('Task details')),
+              footer: BrutalButton.filled(
+                onPressed: () {},
+                child: const Text('Save changes'),
+              ),
               body: const Text('Proof the studio map'),
             ),
           ),
@@ -39,7 +41,7 @@ void main() {
         final handle = showBrutalToast(
           page.currentContext!,
           'Changes saved',
-          duration: null,
+          persist: true,
         );
         await tester.pumpAndSettle();
         final toast = tester.getRect(
@@ -50,7 +52,7 @@ void main() {
               )
               .first,
         );
-        final shadow = BrutalThemeData.light().shadowOffset;
+        final shadow = BrutalThemeData.light().shadowReach;
         expect(
           toast.bottom + shadow,
           lessThanOrEqualTo(rule.top),

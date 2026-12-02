@@ -34,7 +34,7 @@ Widget _raised({
   return face;
 }
 
-Future<DesignAlignmentReport> _check(WidgetTester tester, Widget child) async {
+Future<DesignReport> _check(WidgetTester tester, Widget child) async {
   await tester.pumpWidget(
     Directionality(
       textDirection: TextDirection.ltr,
@@ -100,7 +100,7 @@ void main() {
         ),
       ),
     );
-    Future<DesignAlignmentReport> check({Rect? near}) =>
+    Future<DesignReport> check({Rect? near}) =>
         const DesignShadowClipCheck(look: 'Test').check(
           tester.element(find.byKey(const Key('page'))),
           runAsync: tester.runAsync,

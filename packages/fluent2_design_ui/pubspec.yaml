@@ -1,7 +1,7 @@
 name: fluent2_design_ui
 description: >-
-  Fluent 2 widgets and themes for Flutter. Build forms, navigation, data grids and charts with six light and dark presets, acrylic surfaces and Fluent icons.
-version: 0.9.1
+  Fluent 2 widgets and themes for Flutter: forms, navigation, data grids and charts in Fluent's colours or your brand's, by day and night, on acrylic with Fluent icons.
+version: 2.0.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/fluent2_design_ui
 issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
@@ -12,18 +12,14 @@ topics:
   - theme
   - fluent
 screenshots:
-  - description: "Fluent 2's sample app at 1440 px by day under its navigation pane, beside the same app on a 390 px phone by night over its tab bar."
-    path: screenshots/hero.png
-  - description: "A file list in dated groups with its search and tabs on a 1440 desktop by night."
-    path: screenshots/files_desktop_dark.png
-  - description: "A request form of fields, selects and a date picker on a 1440 desktop by day."
-    path: screenshots/request_desktop_light.png
-  - description: "Settings on a 390 phone by day, with switches, selects and grouped lists."
-    path: screenshots/settings_phone_light.png
-  - description: "Fluent's button appearances and sizes, split and toggle buttons, on a 390 phone by night."
-    path: screenshots/buttons_phone_dark.png
-  - description: "A request form's Type select open on a 1440 desktop by night, its chosen option marked by Fluent's brand pill and check."
-    path: screenshots/select_desktop_dark.png
+  - description: "Fluent 2 on a 1024 × 768 desktop by day: the book list with status badges beside the open book's form, with its switch, notes, Cancel and Save."
+    path: screenshots/desktop_light.webp
+  - description: "Fluent 2 on a 375 × 812 phone by day: the book list with status badges and chevrons above the tab bar."
+    path: screenshots/phone_light.webp
+  - description: "Fluent 2 on a 1024 × 768 desktop by night: the same list and form in Fluent's dark theme."
+    path: screenshots/desktop_dark.webp
+  - description: "Fluent 2 on a 375 × 812 phone by night: the book list and the tab bar in Fluent's dark theme."
+    path: screenshots/phone_dark.webp
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -34,7 +30,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^0.8.7
+  ui_core: ^2.0.0
   material_ui: ^1.9.0
   cupertino_ui: ^1.0.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
@@ -44,9 +40,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^0.6.3
+  ui_core_test: ^2.0.0
   # The layout review, in the repository alone (publish_to: none).
-  ui_core_review: ^0.2.2
+  ui_core_review: ^0.3.0
 
 flutter:
   fonts:

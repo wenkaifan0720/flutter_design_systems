@@ -1,6 +1,6 @@
-// What an Retro Desktop field shows while you edit in it, in place of Material's: the selection handles (a square on a stem in the
-// act edge) and the menu over a selection (a bevelled strip on a phone, a card of rows by a desktop's pointer). The field
-// itself is Flutter's, and so are its gestures, autofill, IME and semantics.
+// What an Retro Desktop field shows while you edit in it, in place of Material's: the selection handles (a square on a
+// stem in the act edge) and the menu over a selection (a bevelled strip on a phone, a card of rows by a desktop's
+// pointer). The field itself is Flutter's, and so are its gestures, autofill, IME and semantics.
 import 'package:flutter/foundation.dart';
 
 import 'dart:math' as math;
@@ -26,8 +26,8 @@ bool retroDesktopTouchEditing(TargetPlatform platform) => switch (platform) {
   TargetPlatform.linux => false,
 };
 
-/// Retro Desktop's selection handles: a square on a stem in the act edge, under the selection's ends. On a desktop there are
-/// none, as a pointer selects by dragging.
+/// Retro Desktop's selection handles: a square on a stem in the act edge, under the selection's ends. On a desktop
+/// there are none, as a pointer selects by dragging.
 ///
 /// ```dart
 /// TextField(selectionControls: RetroDesktopTextSelectionControls.of(Theme.of(context).platform))
@@ -153,16 +153,21 @@ class _RetroDesktopMagnifier extends StatelessWidget {
                 theme.menuTheme.edge?.resolve(const {}) ?? theme.colors.control,
             width: theme.strokes.regular / ratio,
           );
-      final shape =
-          theme.menuTheme.shape?.resolve(const {}) ?? theme.shapes.small;
+      final shape = theme.shapes.styled(
+        theme.menuTheme.shape?.resolve(const {}),
+        theme.shapes.small,
+        radius: theme.menuTheme.borderRadius?.resolve(const {}),
+        corners: theme.menuTheme.corners?.resolve(const {}),
+        textDirection: Directionality.of(context),
+      );
       return AnimatedPositioned(
         left: left,
         top: top,
         duration: RetroDesktopMotion.durationOf(
           context,
-          reduceMotion ? Duration.zero : theme.motion.move,
+          reduceMotion ? Duration.zero : theme.motion.timings.move,
         ),
-        curve: theme.motion.standard,
+        curve: theme.motion.timings.moveCurve,
         child: IgnorePointer(
           child: ExcludeSemantics(
             child: RawMagnifier(

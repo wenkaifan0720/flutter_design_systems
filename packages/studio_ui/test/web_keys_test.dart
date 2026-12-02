@@ -41,9 +41,11 @@ Widget _app(Widget child) => MaterialApp(
 
 void main() {
   final parts = <String, Widget Function(VoidCallback)>{
-    'a key': (hit) => StudioButton('Save', onPressed: hit),
-    'a lit key': (hit) => StudioButton.lit('Publish', onPressed: hit),
-    'a capless key': (hit) => StudioButton.text('Details', onPressed: hit),
+    'a key': (hit) => StudioButton(const Text('Save'), onPressed: hit),
+    'a lit key': (hit) =>
+        StudioButton.lit(const Text('Publish'), onPressed: hit),
+    'a capless key': (hit) =>
+        StudioButton.text(const Text('Details'), onPressed: hit),
     'an icon key': (hit) => StudioIconButton(
       icon: const Icon(LucideIcons.search),
       tooltip: 'Search',
@@ -55,12 +57,14 @@ void main() {
       onPressed: hit,
     ),
     'a row': (hit) => StudioListGroup(
-      children: [StudioListTile(title: 'Audio quality', onTap: hit)],
+      children: [
+        StudioListTile(title: const Text('Audio quality'), onTap: hit),
+      ],
     ),
     'a switch row': (hit) => StudioListGroup(
       children: [
         StudioListTile.toggle(
-          title: 'New episodes',
+          title: const Text('New episodes'),
           value: false,
           onChanged: (_) => hit(),
         ),
@@ -73,8 +77,8 @@ void main() {
     ),
     'the key bank bar': (hit) => StudioNavigationBar(
       destinations: const [
-        StudioDestination(icon: Icon(LucideIcons.house), label: 'Home'),
-        StudioDestination(icon: Icon(LucideIcons.mic), label: 'Record'),
+        StudioDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+        StudioDestination(icon: Icon(LucideIcons.mic), label: Text('Record')),
       ],
       selectedIndex: 0,
       onDestinationSelected: (_) => hit(),
@@ -83,8 +87,8 @@ void main() {
       height: 300,
       child: StudioSideNavigation(
         destinations: const [
-          StudioDestination(icon: Icon(LucideIcons.house), label: 'Home'),
-          StudioDestination(icon: Icon(LucideIcons.mic), label: 'Record'),
+          StudioDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+          StudioDestination(icon: Icon(LucideIcons.mic), label: Text('Record')),
         ],
         selectedIndex: 0,
         onDestinationSelected: (_) => hit(),
@@ -126,7 +130,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         StudioTabBar(
-          tabs: const ['Notes', 'Chapters'],
+          tabs: const [Text('Notes'), Text('Chapters')],
           selectedIndex: 0,
           onChanged: chosen.add,
         ),
@@ -148,8 +152,8 @@ void main() {
         StudioSegmentedButton<int>(
           semanticLabel: 'Speed',
           segments: const [
-            StudioSegment(value: 1, label: '1×'),
-            StudioSegment(value: 2, label: '2×'),
+            StudioSegment(value: 1, label: Text('1×')),
+            StudioSegment(value: 2, label: Text('2×')),
           ],
           value: 1,
           onChanged: chosen.add,

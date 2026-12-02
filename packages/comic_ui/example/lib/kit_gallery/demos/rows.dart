@@ -1,7 +1,6 @@
 /// The rows a list is built from.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import '../kit.dart';
@@ -25,8 +24,8 @@ Widget kitRowsDemo(Brightness brightness) => kitScreen(
 Widget kitSpecimenSwitchRow() => kitState(
   true,
   (context, value, change) => ComicSwitchRow(
-    label: kitSay(context, 'A note each week'),
-    note: kitSay(context, 'Monday morning'),
+    label: Text(kitSay(context, 'A note each week')),
+    note: Text(kitSay(context, 'Monday morning')),
     value: value,
     onChanged: change,
     isFirst: true,
@@ -54,8 +53,8 @@ Widget kitOpenRows() => Builder(
           ),
         ])
           ComicListTile(
-            title: title,
-            subtitle: meta,
+            title: Text(title),
+            subtitle: Text(meta),
             isFirst: i == 0,
             selected: i == value,
             trailing: const Icon(ComicGlyphs.forward),
@@ -72,14 +71,18 @@ Widget kitSpecimenActionRow() => Builder(
       kitState(
         false,
         (context, value, change) => ComicListTile(
-          title: kitSay(context, 'Confirm the first thing'),
-          subtitle: value
-              ? kitSay(context, 'Confirmed')
-              : kitSay(context, 'Before 15:00, it needs a yes'),
+          title: Text(kitSay(context, 'Confirm the first thing')),
+          subtitle: Text(
+            value
+                ? kitSay(context, 'Confirmed')
+                : kitSay(context, 'Before 15:00, it needs a yes'),
+          ),
           action: ComicButton(
-            value ? kitSay(context, 'Undo') : kitSay(context, 'Confirm'),
             size: ComicButtonSize.small,
             onPressed: () => change(!value),
+            child: Text(
+              value ? kitSay(context, 'Undo') : kitSay(context, 'Confirm'),
+            ),
           ),
           isFirst: true,
         ),
@@ -87,15 +90,17 @@ Widget kitSpecimenActionRow() => Builder(
       kitState(
         false,
         (context, value, change) => ComicListTile(
-          title: kitSay(context, 'Sign the long form for the second one'),
-          subtitle: value
-              ? kitSay(context, 'Signed')
-              : kitSay(context, 'Two minutes'),
+          title: Text(kitSay(context, 'Sign the long form for the second one')),
+          subtitle: Text(
+            value ? kitSay(context, 'Signed') : kitSay(context, 'Two minutes'),
+          ),
           leading: const ComicPerson(initials: 'AC'),
           action: ComicButton(
-            value ? kitSay(context, 'Undo') : kitSay(context, 'Sign'),
             size: ComicButtonSize.small,
             onPressed: () => change(!value),
+            child: Text(
+              value ? kitSay(context, 'Undo') : kitSay(context, 'Sign'),
+            ),
           ),
         ),
       ),
@@ -115,19 +120,19 @@ Widget kitSpecimenList() => Builder(
 Widget kitSpecimenKvRow() => Builder(
   builder: (context) => ComicColumn(
     children: [
-      ComicKvRow(kitSay(context, 'Each'), '18.00', isFirst: true),
+      ComicKvRow(Text(kitSay(context, 'Each')), Text('18.00'), isFirst: true),
       ComicKvRow(
-        kitSay(context, 'People'),
-        '2',
-        note: kitSay(context, 'Up to six'),
+        Text(kitSay(context, 'People')),
+        Text('2'),
+        note: Text(kitSay(context, 'Up to six')),
       ),
       ComicKvRow(
-        kitSay(context, 'Lit'),
-        kitSay(context, '14 of 20'),
-        share: '70%',
+        Text(kitSay(context, 'Lit')),
+        Text(kitSay(context, '14 of 20')),
+        share: Text('70%'),
         selected: true,
       ),
-      ComicTotalRow(kitSay(context, 'In all'), '36.00'),
+      ComicTotalRow(Text(kitSay(context, 'In all')), Text('36.00')),
     ],
   ),
 );
@@ -136,14 +141,14 @@ Widget kitSpecimenTimedRow() => Builder(
   builder: (context) => ComicColumn(
     children: [
       ComicTimedRow(
-        '09:00',
-        title: kitSay(context, 'The first thing'),
-        subtitle: kitSay(context, 'Its line'),
+        Text('09:00'),
+        title: Text(kitSay(context, 'The first thing')),
+        subtitle: Text(kitSay(context, 'Its line')),
         isFirst: true,
       ),
       ComicTimedRow(
-        '10:30',
-        title: kitSay(context, 'The thing that matters'),
+        Text('10:30'),
+        title: Text(kitSay(context, 'The thing that matters')),
         selected: true,
       ),
     ],
@@ -162,8 +167,8 @@ Widget kitSpecimenFacts() => Builder(
         Padding(
           padding: EdgeInsets.all(16),
           child: ComicPanelHead(
-            kitSay(context, 'The coast walk'),
-            sub: kitSay(context, 'Three days, one bag'),
+            Text(kitSay(context, 'The coast walk')),
+            sub: Text(kitSay(context, 'Three days, one bag')),
           ),
         ),
         ComicFacts([
@@ -178,7 +183,7 @@ Widget kitSpecimenFacts() => Builder(
 
 Widget kitSpecimenFormGroup() => Builder(
   builder: (context) => ComicFormField(
-    kitSay(context, 'Your name'),
+    Text(kitSay(context, 'Your name')),
     helperText: kitSay(context, 'As it should be on the list'),
     child: ComicTextField(),
   ),

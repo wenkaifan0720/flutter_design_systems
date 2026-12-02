@@ -1,6 +1,5 @@
 // What the adopters' study found on retro's pages: title-bar boxes that looked pressable and did nothing, a subtitle that
 // never showed and a description list that dropped its glyphs. Where a desk's footer stands: app_page_test.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
@@ -63,7 +62,10 @@ void main() {
           1440,
           wrap(
             _desk(
-              const RetroDesktopWindow(title: 'Notes', child: Text('A note')),
+              const RetroDesktopWindow(
+                title: Text('Notes'),
+                child: Text('A note'),
+              ),
             ),
           ),
         );
@@ -79,7 +81,7 @@ void main() {
           wrap(
             _desk(
               RetroDesktopWindow(
-                title: 'Notes',
+                title: const Text('Notes'),
                 onClose: () => closed++,
                 child: const Text('A note'),
               ),
@@ -104,7 +106,10 @@ void main() {
         tester,
         width,
         const RetroDesktopScaffold(
-          appBar: RetroDesktopAppBar(title: 'Inbox', subtitle: '3 unread'),
+          appBar: RetroDesktopAppBar(
+            title: Text('Inbox'),
+            subtitle: Text('3 unread'),
+          ),
           body: Text('Mail'),
         ),
       );
@@ -123,18 +128,21 @@ void main() {
               RetroDesktopNavItem(
                 label: 'Inbox',
                 short: 'Inbox',
-                icon: RetroDesktopGlyphs.folder,
+                icon: Icon(RetroDesktopGlyphs.folder),
               ),
               RetroDesktopNavItem(
                 label: 'Settings',
                 short: 'Settings',
-                icon: RetroDesktopGlyphs.settings,
+                icon: Icon(RetroDesktopGlyphs.settings),
               ),
             ],
             selectedIndex: 0,
             onDestinationSelected: (_) {},
             body: const RetroDesktopScaffold(
-              appBar: RetroDesktopAppBar(title: 'Inbox', subtitle: '3 unread'),
+              appBar: RetroDesktopAppBar(
+                title: Text('Inbox'),
+                subtitle: Text('3 unread'),
+              ),
               body: Text('Mail'),
             ),
           ),
@@ -153,7 +161,11 @@ void main() {
       tester,
       390,
       const RetroDesktopDescriptionList([
-        RetroDesktopFact('Wind', 'SW 24 km/h', icon: RetroDesktopGlyphs.wind),
+        RetroDesktopFact(
+          'Wind',
+          'SW 24 km/h',
+          icon: Icon(RetroDesktopGlyphs.wind),
+        ),
       ]),
     );
     expect(find.byIcon(RetroDesktopGlyphs.wind), findsOneWidget);

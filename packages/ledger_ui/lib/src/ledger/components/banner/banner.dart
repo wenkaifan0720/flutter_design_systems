@@ -6,12 +6,15 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/styled.dart';
+import '../../parts/corners.dart';
+import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../icon-button/icon_button.dart';
+import '../../parts/content.dart';
+
+import '../../parts/end_glyph.dart';
 
 /// What a [LedgerBanner] says: news, a thing done, a thing to mind, or a
 /// thing gone wrong.
@@ -37,7 +40,7 @@ enum LedgerBannerTone {
 /// appears when it is [LedgerBannerTone.wrong] or [LedgerBannerTone.mind].
 ///
 /// ```dart
-/// LedgerBanner(title: 'Your October statement is ready', tone: LedgerBannerTone.note, actionLabel: 'Open', onAction: () {})
+/// LedgerBanner(title: Text('Your October statement is ready'), tone: LedgerBannerTone.note, actionLabel: Text('Open'), onAction: () {})
 /// ```
 class LedgerBanner extends StatelessWidget {
   // The glyph's middle set on the first line's cap height: its box dropped a
@@ -57,16 +60,16 @@ class LedgerBanner extends StatelessWidget {
   }) : assert((actionLabel == null) == (onAction == null));
 
   /// What happened.
-  final String title;
+  final Widget title;
 
   /// The line under it.
-  final String? text;
+  final Widget? text;
 
   /// What kind of notice it is.
   final LedgerBannerTone tone;
 
   /// The words of the act under it.
-  final String? actionLabel;
+  final Widget? actionLabel;
 
   /// What the act does.
   final VoidCallback? onAction;
@@ -74,21 +77,24 @@ class LedgerBanner extends StatelessWidget {
   /// What its close does; null shows none.
   final VoidCallback? onDismiss;
 
-  /// The banner's look, over `components.banner`. It reads `fill`, `edge`,
-  /// `side`, `corners` (or `shape`), `foreground` (its title's ink) and
-  /// `textStyle` (its title's); a [LedgerBannerTone.wrong] banner is in the
-  /// `error` state. The tone's stroke and glyph keep their inks: they carry its
-  /// meaning.
+  /// The banner's look, over `components.banner`. Its `foreground` is its
+  /// title's ink and `textStyle` its title's; a [LedgerBannerTone.wrong] banner
+  /// is in the `error` state. The tone's stroke and glyph keep their inks: they
+  /// carry its meaning.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('text', text, defaultValue: null))
+      ..add(ledgerSlotProperty('title', title))
+      ..add(ledgerSlotProperty('text', text, defaultValue: null))
       ..add(EnumProperty<LedgerBannerTone>('tone', tone))
-      ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
+      ..add(ledgerSlotProperty('actionLabel', actionLabel, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onAction', onAction))
       ..add(ObjectFlagProperty<VoidCallback>.has('onDismiss', onDismiss))
       ..add(
@@ -99,11 +105,23 @@ class LedgerBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    final (stroke, glyph) = switch (tone) {
-      LedgerBannerTone.note => (t.textPrimary, LucideIcons.info),
-      LedgerBannerTone.done => (t.moneyIn, LucideIcons.circleCheck),
-      LedgerBannerTone.mind => (t.warning, LucideIcons.triangleAlert),
-      LedgerBannerTone.wrong => (t.danger, LucideIcons.circleAlert),
+    final (stroke, role, glyph) = switch (tone) {
+      LedgerBannerTone.note => (t.textPrimary, RawGlyph.info, LucideIcons.info),
+      LedgerBannerTone.done => (
+        t.moneyIn,
+        RawGlyph.success,
+        LucideIcons.circleCheck,
+      ),
+      LedgerBannerTone.mind => (
+        t.warning,
+        RawGlyph.warning,
+        LucideIcons.triangleAlert,
+      ),
+      LedgerBannerTone.wrong => (
+        t.danger,
+        RawGlyph.error,
+        LucideIcons.circleAlert,
+      ),
     };
     final urgent =
         tone == LedgerBannerTone.wrong || tone == LedgerBannerTone.mind;
@@ -122,78 +140,87 @@ class LedgerBanner extends StatelessWidget {
     return Semantics(
       container: true,
       liveRegion: urgent,
-      child: DecoratedBox(
-        decoration: ground,
-        child: ClipRRect(
-          borderRadius: ground.borderRadius ?? ledgerStep(t, RawCorner.medium),
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  width: _stroke,
-                  child: ColoredBox(color: stroke),
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(
-                      LedgerSpacing.s12,
-                      LedgerSpacing.s12,
-                      LedgerSpacing.s4,
-                      LedgerSpacing.s12,
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: LedgerSpacing.s10,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(top: _glyphDrop),
-                          child: Icon(
-                            glyph,
-                            size: LedgerIconSize.i18,
-                            color: stroke,
+      child: so.bounded(
+        DecoratedBox(
+          decoration: ground,
+          child: ClipRRect(
+            borderRadius:
+                ground.borderRadius ?? ledgerStep(t, RawCorner.medium),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    width: _stroke,
+                    child: ColoredBox(color: stroke),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding:
+                          so.padding(Directionality.of(context)) ??
+                          const EdgeInsetsDirectional.fromSTEB(
+                            LedgerSpacing.s12,
+                            LedgerSpacing.s12,
+                            LedgerSpacing.s4,
+                            LedgerSpacing.s12,
                           ),
-                        ),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: LedgerSpacing.s2,
-                            children: [
-                              Text(
-                                title,
-                                style: so.words(
-                                  t.rowTitle,
-                                  so.foreground ?? t.textPrimary,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: LedgerSpacing.s10,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: _glyphDrop),
+                            child: LedgerRoleGlyph(
+                              role,
+                              glyph,
+                              size: so.iconSize ?? LedgerIconSize.i18,
+                              color: stroke,
+                            ),
+                          ),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: LedgerSpacing.s2,
+                              children: [
+                                ledgerText(
+                                  title,
+                                  style: so.words(
+                                    t.rowTitle,
+                                    so.foreground ?? t.textPrimary,
+                                  ),
                                 ),
+                                if (text case final line?)
+                                  ledgerText(
+                                    line,
+                                    style: t.bodySmall.colored(t.textSecondary),
+                                  ),
+                                if (actionLabel case final act?)
+                                  LedgerButton.text(
+                                    act,
+                                    size: LedgerButtonSize.small,
+                                    onPressed: onAction,
+                                  ),
+                              ],
+                            ),
+                          ),
+                          if (close != null)
+                            LedgerIconButton(
+                              const LedgerRoleGlyph(
+                                RawGlyph.close,
+                                LucideIcons.x,
                               ),
-                              if (text case final line?)
-                                Text(
-                                  line,
-                                  style: t.bodySmall.colored(t.textSecondary),
-                                ),
-                              if (actionLabel case final act?)
-                                LedgerButton.text(
-                                  act,
-                                  size: LedgerButtonSize.small,
-                                  onPressed: onAction,
-                                ),
-                            ],
-                          ),
-                        ),
-                        if (close != null)
-                          LedgerIconButton(
-                            LucideIcons.x,
-                            semanticLabel: RawWidgetsLocalizations.of(context)
-                                .closeButtonLabel,
-                            size: LedgerIconButtonSize.small,
-                            tapAlignment: AlignmentDirectional.topEnd,
-                            onPressed: close,
-                          ),
-                      ],
+                              semanticLabel: RawWidgetsLocalizations.of(context)
+                                  .closeButtonLabel,
+                              size: LedgerIconButtonSize.small,
+                              tapAlignment: AlignmentDirectional.topEnd,
+                              onPressed: close,
+                            ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

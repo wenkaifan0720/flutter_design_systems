@@ -18,12 +18,12 @@ part of '../alignment.dart';
 ///   is now a group`.
 ///
 /// It reads the semantics tree, which a widget test has unless it turns it
-/// off ([WidgetTester.ensureSemantics] turns it on), and maps it to the
+/// off (`tester.ensureSemantics()` turns it on), and maps it to the
 /// fields' boxes as a debug build does. A test reads the fields, types,
 /// then checks them:
 ///
 /// ```dart
-/// const check = DesignFieldNodesCheck(look: 'Comic');
+/// const check = DesignFieldNodesCheck(look: 'Mine');
 /// final empty = check.read(tester.element(find.byType(TaskList)));
 /// await tester.enterText(find.byType(EditableText), 'p');
 /// await tester.pump();
@@ -64,7 +64,7 @@ class DesignFieldNodesCheck {
 
   /// Checks the fields read in [before] against them as they are now
   /// under [context].
-  DesignAlignmentReport check(DesignFieldNodes before, BuildContext context) {
+  DesignReport check(DesignFieldNodes before, BuildContext context) {
     final now = read(context)._fields;
     final problems = <String>[];
     for (final MapEntry(key: field, value: was) in before._fields.entries) {
@@ -88,7 +88,7 @@ class DesignFieldNodesCheck {
         );
       }
     }
-    return DesignAlignmentReport(look, problems);
+    return DesignReport(look, problems);
   }
 }
 

@@ -124,7 +124,7 @@ void main() {
             CivicMenuItem(
               value: 'print',
               label: 'Print your answers',
-              icon: Icons.print,
+              icon: Icon(Icons.print),
             ),
             CivicMenuItem(value: 'withdraw', label: 'Withdraw application'),
           ],
@@ -170,7 +170,7 @@ void main() {
       await _app(
         tester,
         CivicSplitButton(
-          label: 'Send application',
+          label: const Text('Send application'),
           onPressed: () => said.add('send'),
           actions: [
             CivicSplitAction(
@@ -199,7 +199,7 @@ void main() {
           await _app(
             tester,
             CivicSplitButton(
-              label: 'Send',
+              label: const Text('Send'),
               onPressed: () {},
               actions: [CivicSplitAction('Send later', onPressed: () {})],
             ),
@@ -242,7 +242,7 @@ void main() {
       await _app(
         tester,
         CivicSplitButton(
-          label: 'Send application',
+          label: const Text('Send application'),
           onPressed: null,
           actions: [
             CivicSplitAction('Save and come back later', onPressed: () {}),
@@ -271,7 +271,7 @@ void main() {
       await _app(
         tester,
         CivicSplitButton(
-          label: 'Send your application to the council',
+          label: const Text('Send your application to the council'),
           onPressed: () {},
           actions: [CivicSplitAction('Send later', onPressed: () {})],
         ),
@@ -293,7 +293,7 @@ void main() {
         SizedBox(
           width: 640,
           child: CivicSplitButton(
-            label: 'Send application',
+            label: const Text('Send application'),
             onPressed: () {},
             actions: [
               CivicSplitAction('Save', onPressed: () {}),
@@ -330,7 +330,7 @@ void main() {
         SizedBox(
           width: 640,
           child: CivicSplitButton(
-            label: 'Send',
+            label: const Text('Send'),
             onPressed: () {},
             actions: [
               CivicSplitAction('Save and come back later', onPressed: () {}),
@@ -365,7 +365,7 @@ void main() {
       await _app(
         tester,
         CivicSplitButton.secondary(
-          label: 'Download',
+          label: const Text('Download'),
           onPressed: () {},
           actions: [
             CivicSplitAction('As a PDF', onPressed: () {}),
@@ -406,7 +406,7 @@ void main() {
     await _app(
       tester,
       CivicPopover(
-        title: 'Who counts as a visitor',
+        title: const Text('Who counts as a visitor'),
         content: CivicLink(
           onPressed: () {},
           child: const Text('Read the rules'),
@@ -432,7 +432,7 @@ void main() {
     await _app(
       tester,
       CivicIconButton(
-        icon: Icons.print,
+        icon: const Icon(Icons.print),
         semanticLabel: 'Print this page',
         tooltip: 'Print this page',
         onPressed: () {},
@@ -455,7 +455,7 @@ void main() {
       final page = await _app(tester, const Text('Your applications'));
       final closed = showCivicBottomSheet<void>(
         context: page,
-        title: 'Filter applications',
+        title: const Text('Filter applications'),
         builder: (context) => const Text('Status'),
       );
       await tester.pumpAndSettle();
@@ -472,7 +472,7 @@ void main() {
       final page = await _app(tester, const Text('Your applications'));
       showCivicSideSheet<void>(
         context: page,
-        title: 'Filter applications',
+        title: const Text('Filter applications'),
         builder: (context) => const Text('Status'),
       ).ignore();
       await tester.pumpAndSettle();
@@ -491,7 +491,7 @@ void main() {
       );
       showCivicSideSheet<void>(
         context: page,
-        title: 'Filter applications',
+        title: const Text('Filter applications'),
         builder: (context) => const Text('Status'),
       ).ignore();
       await tester.pumpAndSettle();
@@ -510,7 +510,7 @@ void main() {
         final page = await _app(tester, const Text('Your application'));
         final answered = showCivicActionSheet<String>(
           context: page,
-          title: 'Application BRM-4821-K',
+          title: const Text('Application BRM-4821-K'),
           actions: const [
             CivicActionSheetAction(value: 'print', label: 'Print your answers'),
             CivicActionSheetAction(
@@ -569,7 +569,7 @@ void main() {
       await _app(
         tester,
         const CivicNotificationBanner(
-          title: 'Important',
+          title: Text('Important'),
           child: Text('Permits for Zone C are paused.'),
         ),
       );
@@ -594,7 +594,7 @@ void main() {
           await _app(
             tester,
             CivicNotificationBanner(
-              title: 'Notice',
+              title: const Text('Notice'),
               tone: tone,
               child: const Text('Permits for Zone C are paused.'),
             ),

@@ -5,9 +5,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart'
-    show DesignAlignmentReport, DesignLabelCheck;
-import 'package:neumorphism_ui/src/neumorphism/internal/cap_label.dart'
-    show neumorphicCapCentred;
+    show DesignReport, DesignLabelCheck;
 
 // ignore_for_file: avoid_relative_lib_imports — the gallery under test is the example app, not a package dependency.
 import '../example/lib/gallery.dart';
@@ -36,70 +34,57 @@ void main() {
         app.contains(screen) ? (width < 600 ? 1400 : 1100) : 2600,
       );
       addTearDown(tester.view.reset);
-      addTearDown(() => neumorphicCapCentred = true);
-      // Two passes: labels centred by their line boxes, then by their capitals (RawCapCenter). Only the second is
-      // held.
       final counts = <String>[];
-      var found = <String>[];
-      for (final centred in [false, true]) {
-        neumorphicCapCentred = centred;
-        found = [];
-        for (final density in [
-          GalleryDensity.standard,
-          GalleryDensity.compact,
-        ]) {
-          await tester.pumpWidget(
-            GalleryApp(
-              key: ValueKey((density, centred)),
-              initialPage: screen,
-              initialCustom: GalleryCustom(density: density),
-            ),
-          );
-          await settle(tester);
-          // Every picture decoded before the screen is read (a picture finishing mid-read repaints it).
-          await tester.runAsync(() async {
-            for (final e in find.byType(Image).evaluate()) {
-              await precacheImage((e.widget as Image).image, e);
-            }
-          });
-          // Bounded: a page with a placeholder's shimmer never settles.
-          await settle(tester);
-          Future<DesignAlignmentReport> read() =>
-              const DesignLabelCheck(
-                look: 'Neumorphism',
-                drawnTolerance: 0.5,
-              ).check(
-                tester.element(find.byType(GalleryApp)),
-                runAsync: tester.runAsync,
-              );
-          // A picture finished decoding while the screen was read: let it land, then read again, at most three
-          // times. A lazy list's rows built past the view are never painted: the view grows to hold the page.
-          DesignAlignmentReport report;
-          for (var attempt = 1; ; attempt++) {
-            try {
-              report = await read();
-              break;
-            } on StateError {
-              if (attempt == 3) rethrow;
-              await fitPage(tester);
-              await tester.runAsync(
-                () =>
-                    Future<void>.delayed(Duration(milliseconds: 400 * attempt)),
-              );
-              await settle(tester);
-            }
+      final found = <String>[];
+      for (final density in [GalleryDensity.standard, GalleryDensity.compact]) {
+        await tester.pumpWidget(
+          GalleryApp(
+            key: ValueKey(density),
+            initialPage: screen,
+            initialCustom: GalleryCustom(density: density),
+          ),
+        );
+        await settle(tester);
+        // Every picture decoded before the screen is read (a picture finishing mid-read repaints it).
+        await tester.runAsync(() async {
+          for (final e in find.byType(Image).evaluate()) {
+            await precacheImage((e.widget as Image).image, e);
           }
-          found.addAll([
-            for (final p in report.problems) '${density.name} · $p',
-          ]);
-          final drawn = report.problems
-              .where((p) => p.contains('device px'))
-              .length;
-          counts.add(
-            '${centred ? 'after' : 'before'} ${density.name}: '
-            '${report.problems.length - drawn} laid out, $drawn drawn',
-          );
+        });
+        // Bounded: a page with a placeholder's shimmer never settles.
+        await settle(tester);
+        Future<DesignReport> read() =>
+            const DesignLabelCheck(
+              look: 'Neumorphism',
+              drawnTolerance: 0.5,
+            ).check(
+              tester.element(find.byType(GalleryApp)),
+              runAsync: tester.runAsync,
+            );
+        // A picture finished decoding while the screen was read: let it land, then read again, at most three
+        // times. A lazy list's rows built past the view are never painted: the view grows to hold the page.
+        DesignReport report;
+        for (var attempt = 1; ; attempt++) {
+          try {
+            report = await read();
+            break;
+          } on StateError {
+            if (attempt == 3) rethrow;
+            await fitPage(tester);
+            await tester.runAsync(
+              () => Future<void>.delayed(Duration(milliseconds: 400 * attempt)),
+            );
+            await settle(tester);
+          }
         }
+        found.addAll([for (final p in report.problems) '${density.name} · $p']);
+        final drawn = report.problems
+            .where((p) => p.contains('device px'))
+            .length;
+        counts.add(
+          '${density.name}: '
+          '${report.problems.length - drawn} laid out, $drawn drawn',
+        );
       }
       final named = <String>[];
       final left = <String>[];

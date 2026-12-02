@@ -1,0 +1,13 @@
+import 'package:comic_ui/comic_ui.dart';
+
+void main() {
+  const themes = ComicComponentThemes(
+    filledButtonStyle: ComicStyle(),
+    buttonStyle: ComicStyle(),
+    textButtonStyle: ComicStyle(),
+    cardStyle: ComicStyle(),
+  );
+  themes.copyWith(menuStyle: const ComicStyle(), switchStyle: const ComicStyle());
+  print(themes.filledButtonStyle);
+  print(themes.timePickerStyle);
+}

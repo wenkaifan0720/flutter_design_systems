@@ -1,5 +1,3 @@
-import 'dart:ui' show Tristate;
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -77,13 +75,10 @@ void main() {
           ),
         ),
       );
+      // The scopes are a filter bar: one radio group, the current one checked.
       expect(
-        tester
-            .getSemantics(find.bySemanticsLabel('Open'))
-            .getSemanticsData()
-            .flagsCollection
-            .isSelected,
-        Tristate.isTrue,
+        tester.getSemantics(find.bySemanticsLabel('Open')),
+        isSemantics(isChecked: true, isInMutuallyExclusiveGroup: true),
       );
       await tester.tap(find.text('Done'));
       expect(scopes, [2]);

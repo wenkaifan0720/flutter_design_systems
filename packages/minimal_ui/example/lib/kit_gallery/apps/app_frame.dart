@@ -6,7 +6,6 @@
 /// appearance and Customize, so a preset can be tried on the app.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -143,7 +142,7 @@ class _KitAppState extends State<KitApp> {
             key: _keys[i],
             observers: [_depths[i]],
             onGenerateRoute: (settings) =>
-                MaterialPageRoute<void>(settings: settings, builder: d.root),
+                MinimalPageRoute<void>(settings: settings, builder: d.root),
           ),
         ),
     ],
@@ -302,7 +301,7 @@ class _KitListAndDetailState extends State<KitListAndDetail> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || _wide) return;
         Navigator.of(context).push(
-          MaterialPageRoute<void>(
+          MinimalPageRoute<void>(
             builder: (_) => widget.detail(widget.initial, widget.parent),
           ),
         );
@@ -325,7 +324,7 @@ class _KitListAndDetailState extends State<KitListAndDetail> {
       (id) => wide
           ? setState(() => _open = id)
           : Navigator.of(context).push(
-              MaterialPageRoute<void>(
+              MinimalPageRoute<void>(
                 builder: (_) => widget.detail(id, widget.parent),
               ),
             ),
@@ -404,25 +403,25 @@ class KitGalleryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MinimalMenu.button(
-    LucideIcons.layoutGrid,
+    Icon(LucideIcons.layoutGrid),
     semanticLabel: ar('Gallery', 'المعرض'),
     items: [
       MinimalMenuItem(
         ar('Back to the gallery', 'العودة إلى المعرض'),
-        icon: LucideIcons.arrowLeft,
+        icon: Icon(LucideIcons.arrowLeft),
         onPressed: link.onBack,
       ),
       MinimalMenuItem(
         link.dark
             ? ar('Light appearance', 'المظهر الفاتح')
             : ar('Dark appearance', 'المظهر الداكن'),
-        icon: link.dark ? LucideIcons.sun : LucideIcons.moon,
+        icon: Icon(link.dark ? LucideIcons.sun : LucideIcons.moon),
         startsGroup: true,
         onPressed: link.onAppearance,
       ),
       MinimalMenuItem(
         ar('Customize', 'تخصيص'),
-        icon: LucideIcons.slidersHorizontal,
+        icon: Icon(LucideIcons.slidersHorizontal),
         onPressed: () => link.onCustomize(context),
       ),
     ],

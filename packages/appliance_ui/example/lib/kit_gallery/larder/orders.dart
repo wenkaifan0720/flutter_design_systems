@@ -3,7 +3,6 @@
 /// and the order stand side by side, a grip between them.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 import 'data.dart';
@@ -12,7 +11,7 @@ import 'words.dart';
 
 /// An order's stage as a label plate.
 ApplianceTag _stageTag(LarderOrder order) => ApplianceTag(
-  order.stage.label,
+  Text(order.stage.label),
   tone: switch (order.stage) {
     LarderOrderStage.delivered => ApplianceTagTone.neutral,
     LarderOrderStage.onItsWay => ApplianceTagTone.signal,
@@ -68,11 +67,13 @@ class _LarderOrdersState extends State<LarderOrders> {
         title: 'Orders',
         children: [
           ApplianceEmptyState(
-            title: 'Sign in to see your orders',
-            message: 'Your order history and delivery details are available in your account.',
+            title: const Text('Sign in to see your orders'),
+            message: const Text(
+              'Your order history and delivery details are available in your account.',
+            ),
             action: ApplianceButton(
-              'Sign in to demo account',
               onPressed: prefs.signIn,
+              child: const Text('Sign in to demo account'),
             ),
           ),
         ],
@@ -88,7 +89,7 @@ class _LarderOrdersState extends State<LarderOrders> {
       return ApplianceScreen(
         scroll: false,
         maxWidth: larderDeskWidth,
-        topBar: const ApplianceAppBar(title: 'Orders'),
+        topBar: const ApplianceAppBar(title: Text('Orders')),
         body: ApplianceSplitView(
           initialFraction: 0.38,
           minFirst: 260,
@@ -132,9 +133,9 @@ class _LarderOrdersState extends State<LarderOrders> {
         tabs: [
           ApplianceSegment(
             value: 'current',
-            label: 'On their way (${current.length})',
+            label: Text('On their way (${current.length})'),
           ),
-          const ApplianceSegment(value: 'past', label: 'Delivered'),
+          const ApplianceSegment(value: 'past', label: Text('Delivered')),
         ],
         value: _tab,
         onChanged: (t) => setState(() => _tab = t),
@@ -143,11 +144,13 @@ class _LarderOrdersState extends State<LarderOrders> {
           ? [
               if (current.isEmpty)
                 ApplianceEmptyState(
-                  title: 'Nothing on its way',
-                  message: 'Orders you place stand here until they arrive.',
+                  title: const Text('Nothing on its way'),
+                  message: const Text(
+                    'Orders you place stand here until they arrive.',
+                  ),
                   action: ApplianceButton(
-                    'Go to Shop',
                     onPressed: () => frame.go(LarderPlace.shop),
+                    child: const Text('Go to Shop'),
                   ),
                 ),
               for (final (i, o) in current.indexed) ...[
@@ -161,11 +164,12 @@ class _LarderOrdersState extends State<LarderOrders> {
                   for (final o in past)
                     ApplianceListTile(
                       leading: const Icon(LucideIcons.packageCheck),
-                      title: 'Order ${o.number}',
-                      subtitle:
-                          '${o.due} · '
-                          '${LarderWords.of(context).things(o.count)}',
-                      trailingText: larderPrice(o.pence),
+                      title: Text('Order ${o.number}'),
+                      subtitle: Text(
+                        '${o.due} · '
+                        '${LarderWords.of(context).things(o.count)}',
+                      ),
+                      trailing: Text(larderPrice(o.pence)),
                       onTap: () => open(o),
                     ),
                 ],
@@ -190,9 +194,9 @@ class _OrderList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     ApplianceListTile row(LarderOrder o) => ApplianceListTile(
-      title: 'Order ${o.number}',
-      subtitle: o.current ? o.stage.label : o.due,
-      trailingText: larderPrice(o.pence),
+      title: Text('Order ${o.number}'),
+      subtitle: Text(o.current ? o.stage.label : o.due),
+      trailing: Text(larderPrice(o.pence)),
       selected: o.number == chosen,
       showChevron: false,
       onTap: () => onOpen(o),
@@ -201,12 +205,12 @@ class _OrderList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ApplianceListGroup(
-          header: 'On their way',
+          header: const Text('On their way'),
           children: [for (final o in orders.where((o) => o.current)) row(o)],
         ),
         const SizedBox(height: ApplianceSpacing.large),
         ApplianceListGroup(
-          header: 'Delivered',
+          header: const Text('Delivered'),
           children: [for (final o in orders.where((o) => !o.current)) row(o)],
         ),
       ],
@@ -244,16 +248,16 @@ class _CurrentCard extends StatelessWidget {
           ),
           const SizedBox(height: ApplianceSpacing.large),
           ApplianceStepProgress(
-            steps: [for (final s in LarderOrderStage.values) s.label],
+            steps: [for (final s in LarderOrderStage.values) Text(s.label)],
             current: order.stage.index,
           ),
           const SizedBox(height: ApplianceSpacing.large),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: ApplianceButton(
-              'Track the order',
               icon: const Icon(LucideIcons.mapPin),
               onPressed: onOpen,
+              child: const Text('Track the order'),
             ),
           ),
         ],
@@ -331,9 +335,9 @@ class LarderOrderDetail extends StatelessWidget {
                 entries: [
                   for (final s in order.tracking)
                     ApplianceTimelineEntry(
-                      title: s.what,
-                      detail: s.where,
-                      time: s.when,
+                      title: Text(s.what),
+                      detail: s.where == null ? null : Text(s.where!),
+                      time: Text(s.when),
                       state: order.current && s == order.tracking.last
                           ? ApplianceTimelineState.current
                           : ApplianceTimelineState.done,
@@ -341,7 +345,7 @@ class LarderOrderDetail extends StatelessWidget {
                   for (final s in steps)
                     if (!tracked.contains(s.label) && order.current)
                       ApplianceTimelineEntry(
-                        title: s.label,
+                        title: Text(s.label),
                         state: ApplianceTimelineState.upcoming,
                       ),
                 ],
@@ -350,13 +354,13 @@ class LarderOrderDetail extends StatelessWidget {
           ),
         ),
         larderGroupGap,
-        const ApplianceSectionHeader('In the order'),
+        const ApplianceSectionHeader(Text('In the order')),
         AppliancePanel(
           child: ApplianceTable(
             columns: const [
-              ApplianceTableColumn('Item', flex: 3),
-              ApplianceTableColumn('Qty', numeric: true),
-              ApplianceTableColumn('Price', numeric: true, flex: 2),
+              ApplianceTableColumn(Text('Item'), flex: 3),
+              ApplianceTableColumn(Text('Qty'), numeric: true),
+              ApplianceTableColumn(Text('Price'), numeric: true, flex: 2),
             ],
             rows: [
               for (final l in order.lines)
@@ -375,7 +379,7 @@ class LarderOrderDetail extends StatelessWidget {
           ),
         ),
         larderGroupGap,
-        const ApplianceSectionHeader('Delivery'),
+        const ApplianceSectionHeader(Text('Delivery')),
         AppliancePanel(
           child: ApplianceDescriptionList(
             items: [
@@ -396,16 +400,15 @@ class LarderOrderDetail extends StatelessWidget {
           children: [
             if (order.current)
               ApplianceButton(
-                'Get help with it',
                 icon: const Icon(LucideIcons.messageCircle),
                 onPressed: () => showApplianceToast(
                   context,
                   'We will call you about order ${order.number}.',
                 ),
+                child: const Text('Get help with it'),
               )
             else
               ApplianceButton.filled(
-                'Buy again',
                 icon: const Icon(LucideIcons.rotateCcw),
                 onPressed: () {
                   for (final l in order.lines) {
@@ -413,6 +416,7 @@ class LarderOrderDetail extends StatelessWidget {
                   }
                   showApplianceToast(context, 'Added to the basket');
                 },
+                child: const Text('Buy again'),
               ),
           ],
         ),

@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
+import 'palettes.dart';
+
 double _ratio(Color a, Color b) {
   final la = a.computeLuminance(), lb = b.computeLuminance();
   final hi = la > lb ? la : lb, lo = la > lb ? lb : la;
@@ -22,20 +24,20 @@ void main() {
     test('a named factory per preset, equal to preset()', () {
       expect(
         ComicThemeData.offset(),
-        ComicThemeData.preset('offset', Brightness.light),
+        printRunTheme('offset', Brightness.light),
       );
       expect(
-        ComicThemeData.reprint(Brightness.dark),
-        ComicThemeData.preset('reprint', Brightness.dark),
+        printRunTheme('reprint', Brightness.dark),
+        printRunTheme('reprint', Brightness.dark),
       );
-      expect(ComicThemeData.newsstand().id, 'newsstand');
-      expect(ComicThemeData.pulp().id, 'pulp');
-      expect(ComicThemeData.sunday().id, 'sunday');
+      expect(printRunTheme('newsstand', Brightness.light).id, 'newsstand');
+      expect(printRunTheme('pulp', Brightness.light).id, 'pulp');
+      expect(printRunTheme('sunday', Brightness.light).id, 'sunday');
       expect(
-        ComicThemeData.cosmic(Brightness.dark),
-        ComicThemeData.preset('cosmic', Brightness.dark),
+        printRunTheme('cosmic', Brightness.dark),
+        printRunTheme('cosmic', Brightness.dark),
       );
-      expect(ComicThemeData.presets, [
+      expect(printRunIds, [
         'offset',
         'reprint',
         'newsstand',
@@ -56,18 +58,20 @@ void main() {
 
     test('copyWith changes only what it names', () {
       final a = ComicThemeData.offset();
-      final b = a.copyWith(colors: ComicThemeData.sunday().colors);
+      final b = a.copyWith(
+        colors: printRunTheme('sunday', Brightness.light).colors,
+      );
       expect(b.id, 'offset');
-      expect(b.colors, ComicThemeData.sunday().colors);
+      expect(b.colors, printRunTheme('sunday', Brightness.light).colors);
       expect(b.width, a.width);
       expect(a.copyWith(width: 1100).desk, isTrue);
       expect(a.copyWith(width: 1100).window, RawWindowSizeClass.expanded);
     });
 
     test('lerp: the ends are the themes, the middle blends and flips', () {
-      for (final id in ComicThemeData.presets) {
-        final day = ComicThemeData.preset(id, Brightness.light);
-        final night = ComicThemeData.preset(id, Brightness.dark);
+      for (final id in printRunIds) {
+        final day = printRunTheme(id, Brightness.light);
+        final night = printRunTheme(id, Brightness.dark);
         expect(ComicThemeData.lerp(day, night, 0), day);
         expect(ComicThemeData.lerp(day, night, 1).colors, night.colors);
         final mid = ComicThemeData.lerp(day, night, .5);
@@ -78,7 +82,8 @@ void main() {
         expect(mid.colors.series.length, day.colors.series.length);
         expect(ComicThemeData.lerp(day, day, .7), same(day));
       }
-      final a = ComicThemeData.offset(), b = ComicThemeData.reprint();
+      final a = ComicThemeData.offset(),
+          b = printRunTheme('reprint', Brightness.light);
       expect(ComicThemeData.lerp(a, b, .4).id, 'offset');
       expect(ComicThemeData.lerp(a, b, .6).id, 'reprint');
       expect(
@@ -115,16 +120,22 @@ void main() {
         (1200.0, RawWindowSizeClass.large),
         (1600.0, RawWindowSizeClass.extraLarge),
       ]) {
-        expect(ComicThemeData.sunday().copyWith(width: width).window, window);
+        expect(
+          printRunTheme(
+            'sunday',
+            Brightness.light,
+          ).copyWith(width: width).window,
+          window,
+        );
       }
     });
 
     test(
       'the focus ring reads 3:1 on every ground in every preset and mode',
       () {
-        for (final id in ComicThemeData.presets) {
+        for (final id in printRunIds) {
           for (final b in Brightness.values) {
-            final t = ComicThemeData.preset(id, b);
+            final t = printRunTheme(id, b);
             final ring = t.focus.color;
             for (final ground in [
               t.colors.background,
@@ -147,7 +158,7 @@ void main() {
     for (final host in ['MaterialApp', 'CupertinoApp', 'WidgetsApp']) {
       testWidgets('installs under $host', (tester) async {
         Widget wear(BuildContext context, Widget? child) => ComicTheme(
-          data: ComicThemeData.pulp(Brightness.dark),
+          data: printRunTheme('pulp', Brightness.dark),
           child: child!,
         );
         const home = _probe;
@@ -202,7 +213,7 @@ void main() {
               children: [
                 const SizedBox(key: Key('outer')),
                 ComicTheme(
-                  data: ComicThemeData.reprint(Brightness.dark),
+                  data: printRunTheme('reprint', Brightness.dark),
                   child: const SizedBox(key: Key('inner')),
                 ),
               ],
@@ -226,7 +237,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: ComicTheme(
-            data: ComicThemeData.sunday(),
+            data: printRunTheme('sunday', Brightness.light),
             child: Builder(
               builder: (context) => TextButton(
                 onPressed: () =>

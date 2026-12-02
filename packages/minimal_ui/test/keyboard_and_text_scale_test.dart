@@ -16,7 +16,7 @@ Future<void> _page(
   await tester.pumpWidget(
     MaterialApp(
       builder: (context, navigator) => MinimalTheme(
-        data: MinimalThemeData.preset('standard', Brightness.light),
+        data: MinimalThemeData.standard(Brightness.light),
         child: Directionality(
           textDirection: direction,
           child: MediaQuery(
@@ -42,13 +42,13 @@ void main() {
         tester,
         Builder(
           builder: (context) => MinimalButton(
-            'Commands',
             focusNode: opener,
             autofocus: true,
             onPressed: () => MinimalCommand.show(
               context,
               actions: [MinimalCommandItem('Pin', onSelected: () {})],
             ),
+            child: const Text('Commands'),
           ),
         ),
       );
@@ -79,16 +79,19 @@ void main() {
           tester,
           Builder(
             builder: (context) => MinimalButton(
-              'File actions',
               focusNode: opener,
               autofocus: true,
               onPressed: () => showMinimalActionSheet(
                 context,
                 actions: [
-                  const MinimalActionSheetAction('Unavailable'),
-                  MinimalActionSheetAction('Pin', onPressed: () => activated++),
+                  const MinimalActionSheetAction(Text('Unavailable')),
+                  MinimalActionSheetAction(
+                    const Text('Pin'),
+                    onPressed: () => activated++,
+                  ),
                 ],
               ),
+              child: const Text('File actions'),
             ),
           ),
         );
@@ -142,9 +145,9 @@ void main() {
         SizedBox(
           height: 400,
           child: MinimalNavigationRail(
-            destinations: const [
-              MinimalNavItem(Icons.home, 'Home'),
-              MinimalNavItem(Icons.search, 'Search'),
+            destinations: [
+              const MinimalNavItem(Icon(Icons.home), 'Home'),
+              const MinimalNavItem(Icon(Icons.search), 'Search'),
             ],
             selectedIndex: 0,
             onDestinationSelected: (_) {},

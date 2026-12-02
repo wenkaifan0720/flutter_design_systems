@@ -1,10 +1,10 @@
-// ui_core_test 0.6.1's package checks, run on Terminal: the docs speak to the people who use the package, the README
+// ui_core_review's package checks, run on Terminal: the docs speak to the people who use the package, the README
 // works as an adopter follows it, and the example resolves from pub.dev. The tones are tones_distinct_test's: the
 // one-ink palettes draw every tone in the words' ink by design, a state there reading by its glyph.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core_test/ui_core_test.dart';
+import 'package:ui_core_review/ui_core_review.dart';
 
 void main() {
   test('the docs speak to the people who use the package', () {

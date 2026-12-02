@@ -22,7 +22,9 @@ import '../shape.dart';
 import '../spacing.dart';
 import '../theme.dart';
 import 'hero.dart';
-import '../internal/style_layers.dart';
+import '../parts/style_layers.dart';
+import '../parts/slots.dart';
+import '../parts/corners.dart';
 
 /// The largest positive 31-bit integer: the hash's mask.
 const int _mask31 = 2147483647;
@@ -100,6 +102,12 @@ class ExpressiveImagePlaceholder extends StatelessWidget {
   final bool _framed;
 
   /// Visual overrides for the fallback fill and image glyph.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// What picks the tone: the slot id.
@@ -361,7 +369,8 @@ class ExpressiveMedia extends StatelessWidget {
 
   /// A picture masked by the library [shape] (Compose's
   /// `Modifier.clip(MaterialShapes.X.toShape())`), square by default: a
-  /// hero moment, which asserts an [ExpressiveHeroMoment] ancestor.
+  /// hero moment by Material's guidance (one per page, in an
+  /// [ExpressiveHeroMoment]).
   const ExpressiveMedia.shaped({
     required this.slotId,
     required ExpressiveMaterialShape this.shape,
@@ -375,6 +384,12 @@ class ExpressiveMedia extends StatelessWidget {
   }) : corner = ExpressiveCorner.none;
 
   /// Stateful visual overrides for the image frame and fallback glyph.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The declared media slot the picture resolves from.
@@ -418,11 +433,6 @@ class ExpressiveMedia extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (shape != null) {
-      assert(
-        ExpressiveHeroMoment.debugCheck(context, 'ExpressiveMedia.shaped'),
-      );
-    }
     final theme = context.expressiveTheme;
     Widget picture = MediaSlotImage(
       slotId: slotId,
@@ -439,7 +449,7 @@ class ExpressiveMedia extends StatelessWidget {
       clipBehavior:
           corner == ExpressiveCorner.none &&
               shape == null &&
-              theme.imageTheme.layeredUnder(style).shape?.resolve({}) == null
+              theme.imageTheme.layeredUnder(style).outlineIn(theme, {}) == null
           ? Clip.none
           : Clip.antiAlias,
       shape: maskIn(theme),
@@ -570,8 +580,9 @@ enum ExpressiveAvatarSize {
 /// (`ExpressiveMediaTone.primary` is Material's list avatar exactly).
 ///
 /// The shape is a circle (`ListTokens.ItemLeadingAvatarShape`, corner
-/// full); [shape] masks it with a library shape instead — a hero moment,
-/// which asserts an [ExpressiveHeroMoment] ancestor. Announced as an image of
+/// full); [shape] masks it with a library shape instead — a hero moment by
+/// Material's guidance (one per page, in an [ExpressiveHeroMoment]).
+/// Announced as an image of
 /// [name].
 ///
 /// ```dart
@@ -591,6 +602,10 @@ class ExpressiveAvatar extends StatelessWidget {
   });
 
   /// Stateful visual overrides before the avatar theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `padding`, `minimumSize`, `textStyle`,
+  /// `iconSize` and `borderRadius`.
   final ExpressiveComponentThemeData? style;
 
   /// Whose face this is: its initials, and what a screen reader says.
@@ -600,7 +615,7 @@ class ExpressiveAvatar extends StatelessWidget {
   final String? slotId;
 
   /// A glyph in place of the initials (an entity, an unknown person).
-  final IconData? icon;
+  final Widget? icon;
 
   /// The avatar's size.
   final ExpressiveAvatarSize size;
@@ -624,11 +639,6 @@ class ExpressiveAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final library = shape;
-    if (library != null) {
-      assert(
-        ExpressiveHeroMoment.debugCheck(context, 'A shaped ExpressiveAvatar'),
-      );
-    }
     final theme = context.expressiveTheme;
     final colors = theme.colors;
     final resolved = tone ?? ExpressiveMediaTone.of(name);
@@ -636,7 +646,7 @@ class ExpressiveAvatar extends StatelessWidget {
     const states = <WidgetState>{};
     final ink =
         visual.foregroundColor?.resolve(states) ?? resolved.contentIn(colors);
-    final customMask = visual.shape?.resolve(states);
+    final customMask = visual.outlineIn(theme, states);
     final OutlinedBorder mask =
         customMask ??
         (library == null
@@ -686,8 +696,8 @@ class ExpressiveAvatar extends StatelessWidget {
             diameter:
                 dimension - math.max(padding.horizontal, padding.vertical),
             child: glyph != null || initials.isEmpty
-                ? Icon(
-                    glyph ?? ExpressiveSymbols.person,
+                ? expressivePlainIconSlot(
+                    glyph ?? const Icon(ExpressiveSymbols.person),
                     size: visual.iconSize?.resolve(states) ?? size.iconSize,
                     color: ink,
                   )
@@ -742,7 +752,7 @@ class ExpressiveAvatar extends StatelessWidget {
       )
       ..add(StringProperty('name', name))
       ..add(StringProperty('slotId', slotId, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData?>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         EnumProperty<ExpressiveAvatarSize>(
           'size',
@@ -802,6 +812,11 @@ class ExpressiveAvatarGroup extends StatelessWidget {
   }) : assert(max > 0, 'a pile shows at least one face');
 
   /// Stateful visual overrides for every face and the remaining count.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `padding`, `minimumSize`, `textStyle`,
+  /// `borderRadius`, `alignment`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The faces, in order; the first stands at the start.
@@ -824,7 +839,7 @@ class ExpressiveAvatarGroup extends StatelessWidget {
     final t = context.expressiveTheme;
     final visual = t.avatarTheme.layeredUnder(style);
     const states = <WidgetState>{};
-    final customMask = visual.shape?.resolve(states);
+    final customMask = visual.outlineIn(t, states);
     final mask = customMask ?? const CircleBorder();
     // No rim of its own: a face's edge is the style's side or outline.
     final outline = visual.outline?.resolve(states);

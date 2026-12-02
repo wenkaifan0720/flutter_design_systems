@@ -1,6 +1,5 @@
 // The lists the fields on slipway's screens and the gallery's pages open, one
 // at a time, as list_check_test.dart and menu_ground_test.dart read them.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 

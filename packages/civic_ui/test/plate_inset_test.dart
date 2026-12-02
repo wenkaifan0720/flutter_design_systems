@@ -2,7 +2,6 @@
 import 'dart:ui' as ui;
 
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -96,12 +95,12 @@ void main() {
                   onDestinationSelected: (_) {},
                   destinations: const [
                     CivicNavigationDestination(
-                      icon: LucideIcons.house,
+                      icon: Icon(LucideIcons.house),
                       label: 'Home',
                       key: ValueKey('home'),
                     ),
                     CivicNavigationDestination(
-                      icon: LucideIcons.user,
+                      icon: Icon(LucideIcons.user),
                       label: 'Account',
                     ),
                   ],

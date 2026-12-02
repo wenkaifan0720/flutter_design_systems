@@ -1,23 +1,11 @@
-/// Where Studio's faces come from. The `studio_ui` package bundles them
-/// and sets [studioFontPackage] to its own name; a host app that bundles the
-/// faces itself leaves it null.
+/// [studioLoadFonts]: Studio's faces and glyphs, loaded before the first
+/// frame.
 library;
 
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// The package that bundles Studio's face, or null when the app does. Every
-/// Studio text style passes it as `TextStyle.package`.
-// ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
-const String? studioFontPackage = 'studio_ui';
-
-/// Studio's primary typeface: Barlow, the plain grotesque of instrument legends,
-/// in four weights (400 to 700), with tabular figures for readouts.
-const String studioFontFamily = 'Barlow';
-
-/// Barlow's capitals as a fraction of its size (its OS/2 cap height, 700,
-/// over its 1000 units per em): what `RawCapCenter` centres a label by.
-const double studioCapHeightFactor = 0.7;
+import 'parts/fonts.dart';
 
 const List<(String, int)> _faces = [
   ('Barlow-Regular.ttf', 400),
@@ -25,16 +13,6 @@ const List<(String, int)> _faces = [
   ('Barlow-SemiBold.ttf', 600),
   ('Barlow-Bold.ttf', 700),
 ];
-
-/// [family] under the name Flutter registers it by: `Barlow` when the app
-/// bundles it, `packages/studio_ui/Barlow` from the package. A test that
-/// loads the face itself loads it under this name.
-///
-/// ```dart
-/// final loader = FontLoader(studioRegisteredFamily(studioFontFamily));
-/// ```
-String studioRegisteredFamily(String family) =>
-    studioFontPackage == null ? family : 'packages/$studioFontPackage/$family';
 
 /// Loads Barlow, the Arabic chart face and Lucide, the glyphs every part
 /// draws ([LucideIcons]), for the first frame. Await it before `runApp`: on

@@ -9,7 +9,6 @@
 /// sample bank's (wren.dart).
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 import '../kit.dart';
@@ -47,35 +46,40 @@ Widget kitRegisterDemo(Brightness brightness) => kitScreen(
           LedgerRegister(
             children: [
               _day(kitDays.last),
-              LedgerMonthRule(kitSpentByMonth[1].$1, note: 'Last month'),
+              LedgerMonthRule(
+                Text(kitSpentByMonth[1].$1),
+                note: Text('Last month'),
+              ),
             ],
           ),
         ),
       ],
-    ),
-    kitSection(
-      'The bill list',
-      children: [kitSpan(KitSpan.full, kitSpecimenBills())],
     ),
   ],
 );
 
 LedgerTransactionRow _row(KitTx t, {bool withDay = false}) =>
     LedgerTransactionRow(
-      title: t.title,
-      category: t.subtitle,
-      when: withDay ? '${t.day}, ${t.time}' : t.time,
-      account: t.account,
+      title: Text(t.title),
+      category: Text(t.subtitle),
+      when: Text(withDay ? '${t.day}, ${t.time}' : t.time),
+      account: Text(t.account),
       amount: t.amount,
       initials: t.lead,
-      glyph: t.icon,
+      glyph: switch (t.icon) {
+        final glyph? => Icon(glyph),
+        null => null,
+      },
       pending: t.pending,
       onTap: () {},
     );
 
 LedgerDayGroup _day(KitDay d) => LedgerDayGroup(
-  d.label,
-  note: d.note,
+  Text(d.label),
+  note: switch (d.note) {
+    final words? => Text(words),
+    null => null,
+  },
   net: d.net,
   rows: [for (final t in d.rows) _row(t)],
 );
@@ -94,8 +98,11 @@ Widget kitSpecimenRegister() => LedgerRegister(
 Widget kitSpecimenTransactionRow() => LedgerRegister(
   children: [
     LedgerDayGroup(
-      kitDays.first.label,
-      note: kitDays.first.note,
+      Text(kitDays.first.label),
+      note: switch (kitDays.first.note) {
+        final words? => Text(words),
+        null => null,
+      },
       net: kitDays.first.net,
       rows: <LedgerTransactionRow>[_row(kitBlueFern)],
     ),
@@ -109,36 +116,3 @@ Widget kitSpecimenRecent() => LedgerRegister(
     for (final t in kitRecent) _row(t, withDay: true),
   ],
 );
-
-/// November's bills under their column heads, then the month's total.
-Widget kitSpecimenBills() {
-  final month = LedgerFormat.month(kitBills.first.due);
-  return LedgerSection(
-    head: LedgerHead(
-      'Bills',
-      note: '$month · ${LedgerFormat.plural(kitBills.length, 'payee')}',
-    ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        LedgerBillList(
-          heads: const ['Due', 'Payee', 'Account', 'Status', 'Amount'],
-          children: [
-            for (final b in kitBills)
-              LedgerBillRow(
-                due: b.due,
-                name: b.name,
-                account: b.account,
-                status: b.status,
-                amount: b.amount,
-                autopay: b.autopay,
-                onTap: () {},
-              ),
-          ],
-        ),
-        LedgerStatementTotal(title: '$month total', amount: kitBillsTotal),
-      ],
-    ),
-  );
-}

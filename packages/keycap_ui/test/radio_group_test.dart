@@ -11,7 +11,6 @@ import 'dart:ui' show CheckedState, SemanticsFlags, Tristate;
 import 'package:material_ui/material_ui.dart'
     show Checkbox, Material, Radio, RadioGroup, Switch, SwitchListTile;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -120,7 +119,7 @@ void main() {
           SizedBox(
             width: 358,
             child: KeycapSwitchListTile(
-              title: 'Keycap switch row',
+              title: const Text('Keycap switch row'),
               value: true,
               onChanged: (_) {},
             ),
@@ -200,7 +199,11 @@ void main() {
               KeycapToggleGroup<String>(
                 options: [
                   for (final v in const ['A', 'B', 'C', 'D'])
-                    KeycapToggleOption(value: v, label: v, enabled: v != 'B'),
+                    KeycapToggleOption(
+                      value: v,
+                      label: Text(v),
+                      enabled: v != 'B',
+                    ),
                 ],
                 selected: {?down},
                 multiSelectionEnabled: false,
@@ -231,9 +234,9 @@ void main() {
               before,
               KeycapSegmentedButton<String>(
                 segments: const [
-                  KeycapSegment(value: 'day', label: 'Day'),
-                  KeycapSegment(value: 'week', label: 'Week'),
-                  KeycapSegment(value: 'month', label: 'Month'),
+                  KeycapSegment(value: 'day', label: Text('Day')),
+                  KeycapSegment(value: 'week', label: Text('Week')),
+                  KeycapSegment(value: 'month', label: Text('Month')),
                 ],
                 selected: {?chosen},
                 emptySelectionAllowed: initial == null,
@@ -289,8 +292,8 @@ void main() {
       StatefulBuilder(
         builder: (context, setState) => KeycapToggleGroup<String>(
           options: const [
-            KeycapToggleOption(value: 'bold', label: 'Bold'),
-            KeycapToggleOption(value: 'italic', label: 'Italic'),
+            KeycapToggleOption(value: 'bold', label: Text('Bold')),
+            KeycapToggleOption(value: 'italic', label: Text('Italic')),
           ],
           selected: down,
           multiSelectionEnabled: false,

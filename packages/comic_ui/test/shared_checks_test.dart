@@ -209,7 +209,7 @@ Map<String, String> _misreadTogether(List<String> problems) {
 }
 
 /// Prints [report] for [what], misreads apart, and returns the problems that are real.
-List<String> _report(String what, DesignAlignmentReport report) {
+List<String> _report(String what, DesignReport report) {
   final real = <String>[], misread = <String>[];
   final together = _misreadTogether(report.problems);
   for (final problem in report.problems) {

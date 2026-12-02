@@ -1,6 +1,5 @@
 // The names comic_ui 0.5.0 renames: comic_ui.dart calls them as before `dart fix --apply`,
 // comic_ui.dart.expect as after.
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 void calls(BuildContext context) {
@@ -16,8 +15,6 @@ void calls(BuildContext context) {
   print(v1.helper);
   print(v1.error);
   print(v1.prefix);
-  final v2 = ComicInput(hint: 'Text');
-  print(v2.hint);
   final v3 = ComicTextArea(
     label: 'Text',
     hint: 'Text',
@@ -165,7 +162,6 @@ void calls(BuildContext context) {
   ComicTextSelectionControls.of(TargetPlatform.android);
   print([
     v1,
-    v2,
     v3,
     v4,
     v5,

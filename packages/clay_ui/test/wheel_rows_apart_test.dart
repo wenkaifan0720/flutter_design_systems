@@ -2,7 +2,6 @@
 // rows grow with its figures, so "15 min" no longer touches "20 min". At the
 // usual size a row stays 40 high.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

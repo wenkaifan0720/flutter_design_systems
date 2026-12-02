@@ -43,7 +43,7 @@ Future<void> _openPicker(
     direction: direction,
     (context) => Center(
       child: ExpressiveFilledButton(
-        'Open',
+        child: const Text('Open'),
         onPressed: () => showExpressiveDatePicker(
           context: context,
           initialDate: DateTime(2026, 11, 20),

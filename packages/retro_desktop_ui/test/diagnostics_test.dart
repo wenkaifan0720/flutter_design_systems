@@ -4,7 +4,6 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
@@ -97,14 +96,14 @@ void main() {
   });
 
   test('a button says what it is built with and hides its defaults', () {
-    expect(_description(RetroDesktopButton('Save', onPressed: () {})), [
-      'label: "Save"',
-      'has onPressed',
-    ]);
+    expect(
+      _description(RetroDesktopButton(const Text('Save'), onPressed: () {})),
+      ['label: "Save"', 'has onPressed'],
+    );
     expect(
       _description(
         RetroDesktopButton(
-          'Delete',
+          const Text('Delete'),
           onPressed: () {},
           isDestructiveAction: true,
           wide: true,
@@ -118,7 +117,7 @@ void main() {
     expect(
       _description(
         RetroDesktopSlider(
-          label: 'Volume',
+          label: const Text('Volume'),
           value: 4,
           max: 10,
           divisions: 10,
@@ -138,9 +137,9 @@ void main() {
   group('a value out of its range asserts', () {
     final cases = <String, Object? Function()>{
       'a slider past its max': () =>
-          RetroDesktopSlider(label: 'Volume', value: 2),
+          RetroDesktopSlider(label: const Text('Volume'), value: 2),
       'a tab bar before its first tab': () =>
-          RetroDesktopTabBar(tabs: const ['One'], selectedIndex: -1),
+          RetroDesktopTabBar(tabs: const [Text('One')], selectedIndex: -1),
       'a text field of no lines': () => RetroDesktopTextField(lines: 0),
       'a text of no lines': () =>
           RetroDesktopText('Words', style: const TextStyle(), maxLines: 0),

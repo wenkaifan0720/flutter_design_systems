@@ -7,10 +7,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../internal/danger_mark.dart';
-import '../internal/pointer.dart';
+import '../primitives/danger_mark.dart';
+import '../primitives/words.dart';
+import '../primitives/pointer.dart';
 import '../primitives/box.dart';
 import '../primitives/control.dart';
+import '../primitives/style_slots.dart';
 import '../style.dart';
 import '../theme.dart';
 import 'key_hint.dart';
@@ -32,7 +34,7 @@ import 'key_hint.dart';
 ///
 /// ```dart
 /// TermButton(
-///   label: 'Cancel',
+///   label: Text('Cancel'),
 ///   shortcut: const SingleActivator(LogicalKeyboardKey.escape),
 ///   onPressed: () {},
 /// )
@@ -67,7 +69,9 @@ class TermButton extends StatelessWidget {
   }) : filled = true;
 
   /// The words in the brackets.
-  final String label;
+  /// What it says: a [Text] in Terminal's words, or any widget (an icon and
+  /// words in a row), snapped to whole cells.
+  final Widget label;
 
   /// Called on a press, Return or Space; null disables the button.
   final VoidCallback? onPressed;
@@ -97,6 +101,10 @@ class TermButton extends StatelessWidget {
 
   /// Overrides for the fill, the label, the brackets and the words' style,
   /// by state.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
   final TermStyle? style;
 
   @override
@@ -109,22 +117,32 @@ class TermButton extends StatelessWidget {
         : termKeyLabel(shortcut!);
     final ink = isDestructiveAction ? theme.danger : theme.accent;
     return TermTapTarget(
+      size: RawStyleOf([
+        style,
+        if (isDestructiveAction) theme.components.destructiveButton,
+        filled ? theme.components.filledButton : theme.components.button,
+      ], const {}).tapTargetSize,
       child: RawButton(
         onPressed: onPressed,
         focusNode: focusNode,
         autofocus: autofocus,
-        semanticLabel: label,
+        semanticLabel: termWordsOf(label),
         semanticHint: keys,
-        excludeSemantics: true,
-        mouseCursor: onPressed == null
-            ? SystemMouseCursors.basic
-            : SystemMouseCursors.click,
+        excludeSemantics: termWordsOf(label) != null,
+        mouseCursor: termMouseCursor([
+          style,
+          if (isDestructiveAction)
+            TermTheme.of(context).components.destructiveButton,
+          filled
+              ? TermTheme.of(context).components.filledButton
+              : TermTheme.of(context).components.button,
+        ], enabled: onPressed != null),
         builder: (context, states, _) {
           final disabled = states.contains(WidgetState.disabled);
-          final own = TermStyleOf([
+          final own = RawStyleOf([
             style,
-            if (isDestructiveAction) theme.destructiveButtonStyle,
-            filled ? theme.filledButtonStyle : theme.buttonStyle,
+            if (isDestructiveAction) theme.components.destructiveButton,
+            filled ? theme.components.filledButton : theme.components.button,
           ], states);
           return TermStateSprings(
             pressed: states.contains(WidgetState.pressed),
@@ -136,14 +154,7 @@ class TermButton extends StatelessWidget {
               final double fillAmount;
               if (disabled) {
                 fill = filled ? theme.rule.withValues(alpha: 0.35) : null;
-                words = filled
-                    ? RawPalette.readableTone(
-                        theme.dim,
-                        on: [
-                          Color.alphaBlend(own.fill ?? fill!, theme.surface),
-                        ],
-                      )
-                    : theme.rule;
+                words = filled ? theme.dimOnFill : theme.rule;
                 brackets = theme.rule.withValues(alpha: 0.6);
                 fillAmount = 1;
               } else if (filled) {
@@ -164,6 +175,22 @@ class TermButton extends StatelessWidget {
                   base,
                   states,
                   to: theme.foreground,
+                );
+              } else if (own.fill case final ground?) {
+                // An app's ground under the words at rest, as a style's fill
+                // is; a press deepens it.
+                fill = Color.lerp(ground, theme.foreground, press * 0.4);
+                fillAmount = 1;
+                words = termCursorInk(
+                  theme,
+                  isDestructiveAction ? theme.danger : theme.foreground,
+                  focus,
+                );
+                brackets = termHoverInk(
+                  theme,
+                  theme.rule,
+                  states,
+                  to: isDestructiveAction ? theme.danger : null,
                 );
               } else {
                 // The cursor over the rest: a block of the accent, the
@@ -186,49 +213,70 @@ class TermButton extends StatelessWidget {
                   to: isDestructiveAction ? theme.danger : null,
                 );
               }
-              final face = CustomPaint(
-                painter: TermBracketPainter(
-                  grid: grid,
-                  color: own.edge ?? brackets,
-                  stroke: stroke,
-                  fill: own.fill ?? fill,
-                  fillAmount: fillAmount,
-                  cursor: disabled ? 0 : focus,
-                  cursorColor: theme.accent,
-                  knockout: theme.onAccent,
-                  hollow: filled,
-                  spansHeight: true,
-                ),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: grid.lineHeight),
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.symmetric(
-                      horizontal: grid.cols(2),
+              final line = termSideOf(own, termEdgeOf(own) ?? brackets, stroke);
+              final face = termConstrained(
+                own,
+                CustomPaint(
+                  painter: TermBracketPainter(
+                    brackets: theme.brackets.button,
+                    glyphStyle: theme.textStyle,
+                    cursorShape: theme.cursor.shape,
+                    grid: grid,
+                    color: line.color,
+                    stroke: line.width,
+                    fill: !disabled && !filled ? fill : own.fill ?? fill,
+                    fillAmount: fillAmount,
+                    cursor: disabled ? 0 : focus,
+                    cursorColor: theme.cursorColor,
+                    knockout: theme.onAccent,
+                    hollow: filled,
+                    spansHeight: true,
+                    outline: termOutlineIn(
+                      context,
+                      own,
+                      style,
+                      states: states,
+                      control: true,
                     ),
-                    // Given more width than its words (a dialog's stacked
-                    // keys, each as wide as the dialog), the words stand in
-                    // the middle, between the brackets. Given less, they
-                    // wrap onto more lines and the brackets grow with them,
-                    // as a Material button's label wraps: an action is never
-                    // cut short.
-                    child: Center(
-                      widthFactor: 1,
-                      heightFactor: 1,
-                      child: Builder(
-                        builder: (context) {
-                          final wordStyle = theme.textStyle
-                              .merge(own.textStyle)
-                              .copyWith(color: own.foreground ?? words);
-                          return TermDangerMarked(
-                            marked: isDestructiveAction,
-                            style: wordStyle,
-                            child: Text(
-                              label,
-                              textAlign: TextAlign.center,
+                    textDirection: Directionality.of(context),
+                  ),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: grid.lineHeight),
+                    child: Padding(
+                      padding:
+                          own.padding(Directionality.of(context)) ??
+                          EdgeInsetsDirectional.symmetric(
+                            horizontal: grid.cols(2),
+                          ),
+                      // Given more width than its words (a dialog's stacked
+                      // keys, each as wide as the dialog), the words stand in
+                      // the middle, between the brackets. Given less, they
+                      // wrap onto more lines and the brackets grow with them,
+                      // as a Material button's label wraps: an action is never
+                      // cut short.
+                      // An app's alignment places them in a face it sized.
+                      child: Align(
+                        alignment: own.alignment ?? Alignment.center,
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: Builder(
+                          builder: (context) {
+                            final wordStyle = theme.textStyle
+                                .merge(own.textStyle)
+                                .copyWith(color: own.foreground ?? words);
+                            return TermDangerMarked(
+                              marked: isDestructiveAction,
                               style: wordStyle,
-                            ),
-                          );
-                        },
+                              child: termLabel(
+                                context,
+                                label,
+                                textAlign: TextAlign.center,
+                                style: wordStyle,
+                                iconSize: own.iconSize,
+                              ),
+                            );
+                          },
+                        ),
                       ),
                     ),
                   ),
@@ -256,7 +304,7 @@ class TermButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(
         FlagProperty('enabled', value: onPressed != null, ifFalse: 'disabled'),
       )
@@ -284,7 +332,7 @@ class TermButton extends StatelessWidget {
 /// brackets take the accent.
 ///
 /// ```dart
-/// TermIconButton(glyph: '?', semanticLabel: 'Help', onPressed: () {})
+/// TermIconButton(glyph: Text('?'), semanticLabel: 'Help', onPressed: () {})
 /// ```
 ///
 /// Reads [TermStyle]'s `fill`, `foreground`, `edge` and `textStyle`, as
@@ -303,7 +351,9 @@ class TermIconButton extends StatelessWidget {
   });
 
   /// The one character in the brackets (`?`, `≡`, `×`, `/`).
-  final String glyph;
+  /// The glyph: a [Text] of one character, or any widget (an [Icon] is a
+  /// line's size), in the button's ink.
+  final Widget glyph;
 
   /// What a screen reader says it does.
   final String semanticLabel;
@@ -322,6 +372,10 @@ class TermIconButton extends StatelessWidget {
   final bool autofocus;
 
   /// Overrides for the fill, the glyph, the brackets and the words' style.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `mouseCursor` and `tapTargetSize`.
   final TermStyle? style;
 
   @override
@@ -331,6 +385,10 @@ class TermIconButton extends StatelessWidget {
     final stroke = termStrokeWidth(theme, grid);
     final on = selected ?? false;
     return TermTapTarget(
+      size: RawStyleOf([
+        style,
+        theme.components.iconButton,
+      ], const {}).tapTargetSize,
       child: RawButton(
         onPressed: onPressed,
         focusNode: focusNode,
@@ -340,12 +398,13 @@ class TermIconButton extends StatelessWidget {
         // IconButton(isSelected:) is.
         semanticSelected: selected,
         semanticLabel: semanticLabel,
-        mouseCursor: onPressed == null
-            ? SystemMouseCursors.basic
-            : SystemMouseCursors.click,
+        mouseCursor: termMouseCursor([
+          style,
+          TermTheme.of(context).components.iconButton,
+        ], enabled: onPressed != null),
         builder: (context, states, _) {
           final disabled = states.contains(WidgetState.disabled);
-          final own = TermStyleOf([style, theme.iconButtonStyle], states);
+          final own = RawStyleOf([style, theme.components.iconButton], states);
           return TermStateSprings(
             pressed: states.contains(WidgetState.pressed),
             focused: states.contains(WidgetState.focused),
@@ -359,28 +418,49 @@ class TermIconButton extends StatelessWidget {
                       focus,
                       hollow: on,
                     );
+              final line = termSideOf(
+                own,
+                termEdgeOf(own) ??
+                    (disabled
+                        ? theme.rule.withValues(alpha: 0.6)
+                        : termHoverInk(theme, theme.rule, states)),
+                stroke,
+              );
+              final size = termFaceSize(
+                own,
+                Size(grid.cols(3), grid.lineHeight),
+              );
               return CustomPaint(
                 painter: TermBracketPainter(
+                  brackets: theme.brackets.button,
+                  glyphStyle: theme.textStyle,
+                  cursorShape: theme.cursor.shape,
                   grid: grid,
-                  color:
-                      own.edge ??
-                      (disabled
-                          ? theme.rule.withValues(alpha: 0.6)
-                          : termHoverInk(theme, theme.rule, states)),
-                  stroke: stroke,
+                  color: line.color,
+                  stroke: line.width,
                   fill: own.fill ?? (disabled ? null : theme.foreground),
                   fillAmount: amount,
                   cursor: disabled ? 0 : focus,
-                  cursorColor: theme.accent,
+                  cursorColor: theme.cursorColor,
                   knockout: theme.onAccent,
                   hollow: on,
+                  spansHeight: termSizes(own),
+                  outline: termOutlineIn(
+                    context,
+                    own,
+                    style,
+                    states: states,
+                    control: true,
+                  ),
+                  textDirection: Directionality.of(context),
                 ),
                 child: SizedBox(
-                  width: grid.cols(3),
-                  height: grid.lineHeight,
+                  width: size.width,
+                  height: size.height,
                   child: Center(
                     child: ExcludeSemantics(
-                      child: Text(
+                      child: termLabel(
+                        context,
                         glyph,
                         // As given, never mirrored: a `>` prompt stays `>` in
                         // a right-to-left app; a glyph that points (a back
@@ -391,6 +471,7 @@ class TermIconButton extends StatelessWidget {
                         style: theme.textStyle
                             .merge(own.textStyle)
                             .copyWith(color: own.foreground ?? words),
+                        iconSize: own.iconSize,
                       ),
                     ),
                   ),
@@ -407,7 +488,7 @@ class TermIconButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('glyph', glyph))
+      ..add(DiagnosticsProperty<Widget>('glyph', glyph))
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(
         FlagProperty('enabled', value: onPressed != null, ifFalse: 'disabled'),

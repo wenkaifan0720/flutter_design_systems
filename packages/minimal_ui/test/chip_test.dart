@@ -1,6 +1,5 @@
 import 'dart:ui' show Tristate;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
@@ -18,7 +17,7 @@ void main() {
       await tester.pumpWidget(
         paddedHost(
           MinimalChip(
-            'Open',
+            const Text('Open'),
             count: 2,
             selected: true,
             onPressed: () => taps += 1,
@@ -44,7 +43,7 @@ void main() {
 
     testWidgets('with no onPressed it is disabled', (tester) async {
       final handle = tester.ensureSemantics();
-      await tester.pumpWidget(paddedHost(const MinimalChip('Archived')));
+      await tester.pumpWidget(paddedHost(const MinimalChip(Text('Archived'))));
       final node = tester.getSemantics(find.text('Archived'));
       expect(
         node.getSemanticsData().flagsCollection.isEnabled,
@@ -55,15 +54,15 @@ void main() {
 
     testWidgets('a disabled chosen chip keeps the muted ink, so it never '
         'reads stronger than an enabled one', (tester) async {
-      final t = MinimalThemeData.preset('standard', Brightness.light);
+      final t = MinimalThemeData.standard(Brightness.light);
       await tester.pumpWidget(
         paddedHost(
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              MinimalChip('Idle', onPressed: () {}),
-              MinimalChip('Live', selected: true, onPressed: () {}),
-              const MinimalChip('Off', selected: true),
+              MinimalChip(const Text('Idle'), onPressed: () {}),
+              MinimalChip(const Text('Live'), selected: true, onPressed: () {}),
+              const MinimalChip(Text('Off'), selected: true),
             ],
           ),
         ),
@@ -84,7 +83,7 @@ void main() {
             child: MinimalChipRow(
               children: [
                 for (final day in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])
-                  MinimalChip(day, onPressed: () {}),
+                  MinimalChip(Text(day), onPressed: () {}),
               ],
             ),
           ),
@@ -109,7 +108,7 @@ void main() {
               child: MinimalChipRow(
                 children: [
                   for (final day in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])
-                    MinimalChip(day, onPressed: () => taps.add(day)),
+                    MinimalChip(Text(day), onPressed: () => taps.add(day)),
                 ],
               ),
             ),
@@ -142,7 +141,9 @@ void main() {
       await tester.pumpWidget(
         paddedHost(
           MinimalChipRow(
-            children: [MinimalChip('Open', onPressed: () => taps++)],
+            children: [
+              MinimalChip(const Text('Open'), onPressed: () => taps++),
+            ],
           ),
         ),
       );

@@ -7,7 +7,6 @@
 /// their specimens are here, with the group that claims the chart file.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';

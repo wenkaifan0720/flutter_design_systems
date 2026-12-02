@@ -2,7 +2,6 @@
 // sum and a date, stands on one width, the column's, and the column keeps
 // to a form's measure on a wide window (LedgerLayout.formMeasure, a sheet's
 // 640), at the start of the page.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
@@ -15,11 +14,12 @@ Future<void> _pump(WidgetTester t, double width) async {
       color: const Color(0xFF000000),
       localizationsDelegates: const [RawWidgetsLocalizations.delegate],
       builder: (context, _) => LedgerHost(
+        currency: 'USD',
         brightness: Brightness.light,
         child: Navigator(
           onGenerateRoute: (_) => PageRouteBuilder<void>(
             pageBuilder: (_, _, _) => LedgerScreen.form(
-              topBar: const LedgerTopBar(title: 'Add a book'),
+              topBar: const LedgerTopBar(title: Text('Add a book')),
               body: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -102,13 +102,14 @@ void main() {
         color: const Color(0xFF000000),
         localizationsDelegates: const [RawWidgetsLocalizations.delegate],
         builder: (context, _) => LedgerHost(
+          currency: 'USD',
           brightness: Brightness.light,
           child: Navigator(
             onGenerateRoute: (_) => PageRouteBuilder<void>(
               pageBuilder: (_, _, _) => const LedgerScreen.form(
-                topBar: LedgerTopBar(title: 'Change book'),
+                topBar: LedgerTopBar(title: Text('Change book')),
                 footer: LedgerButton.filled(
-                  'Save changes',
+                  Text('Save changes'),
                   onPressed: null,
                   expand: true,
                 ),

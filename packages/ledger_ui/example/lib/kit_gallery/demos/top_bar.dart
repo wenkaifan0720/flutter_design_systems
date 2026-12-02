@@ -10,11 +10,11 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:ledger_ui/ledger_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../kit_format.dart';
 import '../kit.dart';
 
 Widget kitTopBarDemo(Brightness brightness) => kitScreen(
@@ -27,14 +27,13 @@ Widget kitTopBarDemo(Brightness brightness) => kitScreen(
         Builder(
           builder: (context) => kitRow([
             LedgerButton(
-              'Push a page',
+              Text('Push a page'),
               size: LedgerButtonSize.small,
-              onPressed: () => Navigator.of(
-                context,
-              ).push(MaterialPageRoute<void>(builder: (_) => const _Detail())),
+              onPressed: () => Navigator.of(context)
+                  .push(LedgerPageRoute<void>(builder: (_) => const _Detail())),
             ),
             LedgerButton(
-              'As a sheet page',
+              Text('As a sheet page'),
               size: LedgerButtonSize.small,
               onPressed: () => Navigator.of(context).push(
                 LedgerSheet.pageRoute<void>(
@@ -55,7 +54,7 @@ Widget kitTopBarDemo(Brightness brightness) => kitScreen(
     ),
     kitSection(
       'As a sheet page draws it',
-      children: [_sheetHead(const LedgerTopBar(title: 'Category'))],
+      children: [_sheetHead(const LedgerTopBar(title: Text('Category')))],
     ),
     kitSection(
       "Home's masthead",
@@ -77,11 +76,14 @@ Widget _phone(Brightness brightness, double height, Widget screen) => Align(
     child: SizedBox(
       width: 390,
       height: height,
-      child: LedgerPreview(
-        theme: kitTheme(Brightness.light),
-        darkTheme: kitTheme(Brightness.dark),
-        brightness: brightness,
-        child: LedgerAccountScope(account: kitMaren, child: screen),
+      child: Builder(
+        builder: (context) => LedgerPreview(
+          currency: 'USD',
+          theme: kitThemeHere(context, Brightness.light),
+          darkTheme: kitThemeHere(context, Brightness.dark),
+          brightness: brightness,
+          child: LedgerAccountScope(account: kitMaren, child: screen),
+        ),
       ),
     ),
   ),
@@ -96,16 +98,19 @@ class _Detail extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     return LedgerScreen(
-      topBar: const LedgerTopBar(title: 'Card details', backLabel: 'Cards'),
+      topBar: const LedgerTopBar(
+        title: Text('Card details'),
+        backLabel: 'Cards',
+      ),
       footer: Builder(
         builder: (context) => LedgerButton.filled(
-          'Copy card number',
-          icon: LucideIcons.copy,
+          Text('Copy card number'),
+          icon: const Icon(LucideIcons.copy),
           expand: true,
           onPressed: () => LedgerToast.show(
             context,
             'Card number copied',
-            icon: LucideIcons.copy,
+            icon: const Icon(LucideIcons.copy),
           ),
         ),
       ),
@@ -113,9 +118,9 @@ class _Detail extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('CARD NUMBER', style: t.label),
-          const LedgerGap(LedgerSpacing.s8),
+          const SizedBox.square(dimension: LedgerSpacing.s8),
           Text('4242 4242 4242 7730', style: t.figureSmall),
-          const LedgerGap(LedgerSpacing.s20),
+          const SizedBox.square(dimension: LedgerSpacing.s20),
           Text(
             'Only you can see this. It hides again when you close it.',
             style: t.bodySmall.colored(t.textSecondary),
@@ -131,7 +136,7 @@ class _Detail extends StatelessWidget {
 Widget _sheetHead(LedgerTopBar bar) => Builder(
   builder: (context) {
     final card = kitInRegister(
-      RoutePresentation.sheet,
+      RawRoutePresentation.sheet,
       LedgerSheetCard(
         child: Builder(
           builder: (context) =>
@@ -167,13 +172,13 @@ const _accounts = <(String, num)>[
 /// its unread dot, and the avatar. Held a root's: a gallery page is pushed
 /// in Quill, where the bar would otherwise draw the way back.
 Widget kitSpecimenTopBarRoot() =>
-    kitInRegister(RoutePresentation.root, const LedgerTopBar());
+    kitInRegister(RawRoutePresentation.root, const LedgerTopBar());
 
 /// A pushed page's strip: the ringed way back, what the page is in the
 /// serif, centred.
 Widget kitSpecimenTopBarPushed() => kitInRegister(
-  RoutePresentation.pushed,
-  const LedgerTopBar(title: 'Account', backLabel: 'Home'),
+  RawRoutePresentation.pushed,
+  const LedgerTopBar(title: Text('Account'), backLabel: 'Home'),
 );
 
 /// Home's first screen: the strip over the masthead (the moment over the
@@ -185,9 +190,9 @@ Widget kitSpecimenScreenHome() => Stack(
   children: [
     LedgerScreen(
       topBar: LedgerTopBar(
-        title: 'Good evening,',
-        titleItalic: 'Maren',
-        meta: LedgerFormat.nowLabel(kitNow),
+        title: Text('Good evening,'),
+        titleItalic: Text('Maren'),
+        meta: Text(KitFormat.nowLabel(kitNow)),
       ),
       body: Builder(
         builder: (context) {
@@ -197,9 +202,9 @@ Widget kitSpecimenScreenHome() => Stack(
             children: [
               Text('NET WORTH', style: t.label),
               const LedgerFigure(78182.56, size: LedgerFigureSize.hero),
-              const LedgerGap(LedgerSpacing.s32),
+              const SizedBox.square(dimension: LedgerSpacing.s32),
               Text('ACCOUNTS', style: t.label),
-              const LedgerGap(LedgerSpacing.s4),
+              const SizedBox.square(dimension: LedgerSpacing.s4),
               for (final (name, balance) in _accounts)
                 Padding(
                   padding: const EdgeInsets.symmetric(
@@ -210,7 +215,10 @@ Widget kitSpecimenScreenHome() => Stack(
                     end: LedgerAmount(balance),
                   ),
                 ),
-              const LedgerStatementTotal(title: 'Net worth', amount: 78182.56),
+              const LedgerStatementTotal(
+                title: Text('Net worth'),
+                amount: 78182.56,
+              ),
             ],
           );
         },
@@ -232,11 +240,11 @@ Widget kitSpecimenScreenHome() => Stack(
 /// The transfer's review: the balances it leaves, and the act that sends it
 /// in the footer band at the page's foot.
 Widget kitSpecimenScreenFooter() => kitInRegister(
-  RoutePresentation.pushed,
+  RawRoutePresentation.pushed,
   LedgerScreen(
-    topBar: const LedgerTopBar(title: 'Review', backLabel: 'Transfer'),
+    topBar: const LedgerTopBar(title: Text('Review'), backLabel: 'Transfer'),
     footer: LedgerButton.filled(
-      'Transfer ${LedgerFormat.money(500)}',
+      Text('Transfer ${KitFormat.money(500)}'),
       expand: true,
       onPressed: () {},
     ),
@@ -248,9 +256,9 @@ Widget kitSpecimenScreenFooter() => kitInRegister(
           children: [
             Text('AMOUNT', style: t.label),
             const LedgerFigure(500, size: LedgerFigureSize.receipt),
-            const LedgerGap(LedgerSpacing.s32),
+            const SizedBox.square(dimension: LedgerSpacing.s32),
             Text('BALANCES AFTER', style: t.label),
-            const LedgerGap(LedgerSpacing.s4),
+            const SizedBox.square(dimension: LedgerSpacing.s4),
             // the sample data's transfer example: 500 from Everyday to
             // Savings.
             for (final (name, after) in const <(String, num)>[
@@ -279,7 +287,7 @@ Widget kitSpecimenScreenFooter() => kitInRegister(
 /// there.
 Widget kitSpecimenScreenHeading() => LedgerScreen(
   topBar: LedgerTopBar(
-    title: 'Spending',
+    title: Text('Spending'),
     heading: Builder(
       builder: (context) {
         final t = context.ledgerTheme;
@@ -300,7 +308,7 @@ Widget kitSpecimenScreenHeading() => LedgerScreen(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               LedgerIconButton.outlined(
-                LucideIcons.chevronLeft,
+                const Icon(LucideIcons.chevronLeft),
                 semanticLabel: 'Earlier months',
                 // The bar's own size, as its bell and desk search beside it.
                 size: LedgerIconButtonSize.medium,
@@ -328,7 +336,7 @@ Widget kitSpecimenScreenHeading() => LedgerScreen(
                 ),
               ),
               const LedgerIconButton.outlined(
-                LucideIcons.chevronRight,
+                Icon(LucideIcons.chevronRight),
                 semanticLabel: 'Next month, not yet',
                 size: LedgerIconButtonSize.medium,
                 tapAlignment: AlignmentDirectional.centerEnd,

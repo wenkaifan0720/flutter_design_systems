@@ -272,6 +272,59 @@ abstract class Fluent2Localizations {
   /// An error message's glyph, to a screen reader.
   String get error;
 
+  /// A week strip's day that holds events, to a screen reader.
+  String get hasEvents;
+
+  /// A task's status glyph, to a screen reader, when the task is not started.
+  String get taskNotStarted;
+
+  /// A task's status glyph, to a screen reader, when the task is in progress.
+  String get taskInProgress;
+
+  /// A task's status glyph, to a screen reader, when the task is done.
+  String get taskDone;
+
+  /// A task's status glyph, to a screen reader, when the task is at risk.
+  String get taskAtRisk;
+
+  /// A task's status glyph, to a screen reader, when the task is blocked.
+  String get taskBlocked;
+
+  /// A task's status glyph, to a screen reader, when the task is cancelled.
+  String get taskCancelled;
+
+  /// A presence badge, to a screen reader after a person's name, when they are
+  /// available.
+  String get presenceAvailable;
+
+  /// A presence badge, to a screen reader after a person's name, when they are
+  /// away.
+  String get presenceAway;
+
+  /// A presence badge, to a screen reader after a person's name, when they are
+  /// busy.
+  String get presenceBusy;
+
+  /// A presence badge, to a screen reader after a person's name, when they are
+  /// set to do not disturb.
+  String get presenceDoNotDisturb;
+
+  /// A presence badge, to a screen reader after a person's name, when they are
+  /// offline.
+  String get presenceOffline;
+
+  /// A presence badge, to a screen reader after a person's name, when they are
+  /// out of office.
+  String get presenceOutOfOffice;
+
+  /// A presence badge, to a screen reader after a person's name, when they are
+  /// blocked.
+  String get presenceBlocked;
+
+  /// A presence badge, to a screen reader after a person's name, when they are
+  /// of unknown status.
+  String get presenceUnknown;
+
   /// The day's name, for a [DateTime.weekday] (Monday is 1).
   List<String> get months;
 
@@ -490,6 +543,36 @@ class Fluent2LocalizationsEn extends Fluent2Localizations {
   String get warning => 'Warning';
   @override
   String get error => 'Error';
+  @override
+  String get hasEvents => 'Has events';
+  @override
+  String get taskNotStarted => 'Not started';
+  @override
+  String get taskInProgress => 'In progress';
+  @override
+  String get taskDone => 'Done';
+  @override
+  String get taskAtRisk => 'At risk';
+  @override
+  String get taskBlocked => 'Blocked';
+  @override
+  String get taskCancelled => 'Cancelled';
+  @override
+  String get presenceAvailable => 'available';
+  @override
+  String get presenceAway => 'away';
+  @override
+  String get presenceBusy => 'busy';
+  @override
+  String get presenceDoNotDisturb => 'do not disturb';
+  @override
+  String get presenceOffline => 'offline';
+  @override
+  String get presenceOutOfOffice => 'out of office';
+  @override
+  String get presenceBlocked => 'blocked';
+  @override
+  String get presenceUnknown => 'status unknown';
   @override
   List<String> get months => const [
     'January',

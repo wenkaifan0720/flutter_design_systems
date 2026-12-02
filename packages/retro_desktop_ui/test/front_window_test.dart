@@ -7,10 +7,12 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
 
 import '../example/lib/kit_gallery/demos/papers.dart';
 
 import 'support.dart';
+import 'palettes.dart';
 // The demo art is the example's; a test or page that draws it reads it from there.
 import '../example/lib/demo_art.dart';
 
@@ -26,7 +28,7 @@ Future<void> _pump(
   tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final base = RetroDesktopThemeData.preset('classic', Brightness.light);
+  final base = paletteTheme('classic', Brightness.light);
   await tester.pumpWidget(
     MaterialApp(
       key: ValueKey('$front/$width/$text/$moment'),
@@ -71,7 +73,7 @@ Map<String, bool> _defaults(WidgetTester tester) => {
 int _stripesIn(WidgetTester tester, String title) => find
     .descendant(
       of: find.byWidgetPredicate(
-        (w) => w is RetroDesktopWindow && w.title == title,
+        (w) => w is RetroDesktopWindow && (w.title as Text).data == title,
       ),
       matching: find.byWidgetPredicate(
         (w) =>
@@ -87,13 +89,13 @@ Future<bool?> _alert(WidgetTester tester, {Finder? at}) =>
     showRetroDesktopDialog<bool>(
       tester.element(at ?? find.byType(RetroDesktopWindow).last),
       builder: (context) => const RetroDesktopDialog(
-        title: 'The order wasn’t sent',
-        message: 'Papers couldn’t reach the print shop.',
+        title: Text('The order wasn’t sent'),
+        message: Text('Papers couldn’t reach the print shop.'),
         tone: RetroDesktopTone.danger,
         actions: [
-          RetroDesktopDialogAction('Cancel', value: false),
+          RetroDesktopDialogAction(Text('Cancel'), value: false),
           RetroDesktopDialogAction(
-            'Try again',
+            Text('Try again'),
             value: true,
             isDefaultAction: true,
           ),
@@ -113,7 +115,7 @@ String _windowOf(Element e) {
   var name = 'the alert';
   e.visitAncestorElements((a) {
     if (a.widget is RetroDesktopWindow) {
-      name = (a.widget as RetroDesktopWindow).title;
+      name = ((a.widget as RetroDesktopWindow).title as Text).data!;
       return false;
     }
     return true;
@@ -213,7 +215,7 @@ void main() {
       ..physicalSize = const Size(1440, 900)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final base = RetroDesktopThemeData.preset('classic', Brightness.light);
+    final base = paletteTheme('classic', Brightness.light);
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -320,7 +322,7 @@ void main() {
             : showRetroDesktopBottomSheet<void>(
                 at,
                 builder: (context) => RetroDesktopBottomSheet(
-                  title: 'Order',
+                  title: const Text('Order'),
                   child: body(context),
                 ),
               ),
@@ -347,7 +349,7 @@ void main() {
         showRetroDesktopBottomSheet<void>(
           tester.element(find.byType(RetroDesktopWindow).last),
           builder: (context) => const RetroDesktopBottomSheet(
-            title: 'Order',
+            title: Text('Order'),
             child: Text('Two copies, bound'),
           ),
         ),
@@ -475,7 +477,8 @@ void main() {
     await _pump(tester, KitPapersWindow.details, width: 1440, alone: true);
     final window = tester.getRect(
       find.byWidgetPredicate(
-        (w) => w is RetroDesktopWindow && w.title == 'Your details',
+        (w) =>
+            w is RetroDesktopWindow && (w.title as Text).data == 'Your details',
       ),
     );
     final save = tester.getRect(
@@ -488,7 +491,8 @@ void main() {
       'it', (tester) async {
     await _pump(tester, KitPapersWindow.details, width: 1440);
     final details = find.byWidgetPredicate(
-      (w) => w is RetroDesktopWindow && w.title == 'Your details',
+      (w) =>
+          w is RetroDesktopWindow && (w.title as Text).data == 'Your details',
     );
     final window = tester.getRect(details);
     for (final e in find.byType(RetroDesktopButton).evaluate()) {

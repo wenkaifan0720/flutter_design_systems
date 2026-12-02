@@ -44,7 +44,7 @@ Widget _slider({required bool wholeBar, bool enabled = true}) {
   );
 }
 
-Future<DesignAlignmentReport> _check(
+Future<DesignReport> _check(
   WidgetTester tester,
   Widget child, {
   bool web = true,
@@ -73,7 +73,7 @@ void main() {
         contains('a live control shows the click cursor'),
       ),
     );
-    expect(report.verify, throwsA(isA<DesignAlignmentError>()));
+    expect(report.verify, throwsA(isA<DesignCheckError>()));
   });
 
   testWidgets('a slider that shows the click cursor over all of it passes', (
@@ -400,7 +400,7 @@ void main() {
     unawaited(navigator.currentState!.push(page(button('Top'))));
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(Navigator));
-    final reports = <DesignAlignmentReport>[
+    final reports = <DesignReport>[
       const DesignCursorCheck(look: 'Test').check(context),
       await const DesignLabelCheck(look: 'Test')
           .check(context, runAsync: tester.runAsync),

@@ -1,6 +1,5 @@
 // A chosen row's words stay on the list's line: its yellow plate reaches past them at either side, rather than
 // stepping them in from every other row's.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:comic_ui/src/comic/press.dart' show ComicStateDecoration;
@@ -25,22 +24,22 @@ void main() {
                 child: Column(
                   children: [
                     ComicListTile(
-                      title: 'Proof the studio map',
-                      subtitle: 'Open studio',
+                      title: const Text('Proof the studio map'),
+                      subtitle: const Text('Open studio'),
                       selected: true,
                       onPressed: () {},
                       action: ComicIconButton(
-                        ComicGlyphs.more,
+                        const Icon(ComicGlyphs.more),
                         semanticLabel: 'More',
                         onPressed: () {},
                       ),
                     ),
                     ComicListTile(
-                      title: 'Edit the walking route',
-                      subtitle: 'Field guide',
+                      title: const Text('Edit the walking route'),
+                      subtitle: const Text('Field guide'),
                       onPressed: () {},
                       action: ComicIconButton(
-                        ComicGlyphs.more,
+                        const Icon(ComicGlyphs.more),
                         semanticLabel: 'More',
                         onPressed: () {},
                       ),

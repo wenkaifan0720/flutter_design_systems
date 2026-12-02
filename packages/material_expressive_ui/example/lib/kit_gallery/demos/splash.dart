@@ -4,7 +4,6 @@
 /// or hold the restore and release it.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';
@@ -36,17 +35,19 @@ class _Marks extends StatelessWidget {
   Widget build(BuildContext context) => kitSection(
     'Marks: a library shape on the surface, full-bleed primary, custom',
     children: <Widget>[
-      const _Window(child: ExpressiveSplashScreenMark(wordmark: 'Harbor')),
+      const _Window(
+        child: ExpressiveSplashScreenMark(wordmark: Text('Harbor')),
+      ),
       const _Window(
         child: ExpressiveSplashScreenMark(
           shape: ExpressiveMaterialShape.sunny,
-          wordmark: 'Isobar',
+          wordmark: Text('Isobar'),
           ground: ExpressiveSplashScreenGround.primary,
         ),
       ),
       _Window(
         child: ExpressiveSplashScreenMark.custom(
-          wordmark: 'Blocks',
+          wordmark: Text('Blocks'),
           builder: (context, restoring) {
             final c = context.expressiveTheme.colors;
             return Row(
@@ -96,7 +97,10 @@ class _Restoring extends StatelessWidget {
     'Restoring: the loading indicator\'s sequence',
     children: const <Widget>[
       _Window(
-        child: ExpressiveSplashScreenMark(wordmark: 'Harbor', restoring: true),
+        child: ExpressiveSplashScreenMark(
+          wordmark: Text('Harbor'),
+          restoring: true,
+        ),
       ),
     ],
   );
@@ -124,7 +128,7 @@ class _HandoffState extends State<_Handoff> {
             key: ValueKey<int>(_run),
             restoring: _restoring,
             restoringLabel: 'Restoring your session',
-            mark: const ExpressiveSplashScreenMark(wordmark: 'Harbor'),
+            mark: const ExpressiveSplashScreenMark(wordmark: Text('Harbor')),
             child: ColoredBox(
               color: t.colors.surface,
               child: Padding(
@@ -149,10 +153,10 @@ class _HandoffState extends State<_Handoff> {
                           corner: ExpressiveCorner.full,
                           color: t.colors.primary,
                           child: ExpressiveFilledButton(
-                            'Measure now',
                             size: ExpressiveButtonSize.medium,
                             expand: true,
                             onPressed: () {},
+                            child: Text('Measure now'),
                           ),
                         ),
                       ),
@@ -168,14 +172,14 @@ class _HandoffState extends State<_Handoff> {
           runSpacing: kitGap,
           children: <Widget>[
             ExpressiveFilledButton.tonal(
-              'Replay',
+              child: Text('Replay'),
               onPressed: () => setState(() {
                 _run++;
                 _restoring = false;
               }),
             ),
             ExpressiveOutlinedButton(
-              _restoring ? 'Finish restoring' : 'Restore again',
+              child: Text(_restoring ? 'Finish restoring' : 'Restore again'),
               onPressed: () => setState(() {
                 if (!_restoring) _run++;
                 _restoring = !_restoring;

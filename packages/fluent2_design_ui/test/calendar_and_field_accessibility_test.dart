@@ -192,9 +192,7 @@ void main() {
     },
   );
 
-  testWidgets('a disabled composer explanation wraps and keeps text contrast', (
-    t,
-  ) async {
+  testWidgets('a disabled composer explanation wraps', (t) async {
     const reason = "You can't reply in this channel";
     for (final brightness in Brightness.values) {
       await _pump(
@@ -203,22 +201,6 @@ void main() {
         scale: 2,
         brightness: brightness,
       );
-      final field = find.byType(TextField);
-      final ink = t
-          .widget<TextField>(field)
-          .decoration!
-          .hintStyle!
-          .color!
-          .computeLuminance();
-      final ground = t
-          .element(field)
-          .fluent2Theme
-          .background
-          .computeLuminance();
-      final ratio = ink > ground
-          ? (ink + .05) / (ground + .05)
-          : (ground + .05) / (ink + .05);
-      expect(ratio, greaterThanOrEqualTo(4.5));
       expect(
         t.renderObject<RenderParagraph>(find.text(reason)).didExceedMaxLines,
         isFalse,

@@ -10,6 +10,8 @@ import '../../localizations.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../input/field_core.dart';
+import '../icon/icon.dart';
+import '../../parts/words.dart';
 
 /// Where a [Fluent2Composer] writes: a chat's message box or an
 /// assistant's prompt box.
@@ -37,6 +39,7 @@ class Fluent2Composer extends StatefulWidget {
     required this.onSend,
     this.controller,
     this.hintText,
+    this.hint,
     this.semanticLabel,
     this.onAttach,
     this.onEmoji,
@@ -59,6 +62,11 @@ class Fluent2Composer extends StatefulWidget {
 
   /// Placeholder text. Defaults to the localized equivalent of “Type a message”.
   final String? hintText;
+
+  /// [hintText] as a widget of the app's own, drawn in its place in the
+  /// placeholder's type and ink; [hintText] (or a [Text]'s words) still names
+  /// the field to a screen reader.
+  final Widget? hint;
 
   /// The text field's spoken name; null is "Message" in the app's language.
   final String? semanticLabel;
@@ -105,6 +113,7 @@ class Fluent2Composer extends StatefulWidget {
         ),
       )
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(fluent2WidgetProperty('hint', hint, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onAttach', onAttach))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onEmoji', onEmoji))
@@ -210,6 +219,7 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
           live ? c.neutralForeground1 : c.neutralForegroundDisabled,
         ),
         hint: widget.hintText ?? own.typeAMessage,
+        hintWidget: widget.hint,
         hintStyle: type.c(live ? c.neutralForeground4 : c.neutralForeground2),
         hintMaxLines: !live && widget.hintText != null
             ? widget.maxLines
@@ -230,14 +240,14 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
     final commands = <Widget>[
       if (widget.onAttach != null)
         Fluent2IconButton(
-          Fluent2Icons.attach,
+          const Fluent2Icon(Fluent2Icons.attach),
           semanticLabel: own.attachFile,
           size: Fluent2ButtonSize.small,
           onPressed: live ? widget.onAttach : null,
         ),
       if (widget.onEmoji != null)
         Fluent2IconButton(
-          Fluent2Icons.emoji,
+          const Fluent2Icon(Fluent2Icons.emoji),
           semanticLabel: own.emoji,
           size: Fluent2ButtonSize.small,
           onPressed: live ? widget.onEmoji : null,
@@ -247,7 +257,7 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
     final canSend = live && draft;
     final send = assistant
         ? Fluent2IconButton(
-            Fluent2Icons.sendFilled,
+            const Fluent2Icon(Fluent2Icons.sendFilled),
             semanticLabel: own.send,
             appearance: Fluent2ButtonAppearance.primary,
             shape: Fluent2ButtonShape.circular,
@@ -255,7 +265,7 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
             onPressed: canSend ? _send : null,
           )
         : Fluent2IconButton(
-            draft ? Fluent2Icons.sendFilled : Fluent2Icons.send,
+            Fluent2Icon(draft ? Fluent2Icons.sendFilled : Fluent2Icons.send),
             semanticLabel: own.send,
             size: Fluent2ButtonSize.small,
             color: canSend ? c.compoundBrandForeground1 : null,
@@ -269,27 +279,27 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
         textNode: true,
         minHeight: 0,
         radius: t.radiusXLarge,
-        padding: const EdgeInsets.fromLTRB(
-          Fluent2Spacing.m,
-          Fluent2Spacing.m,
-          Fluent2Spacing.s,
-          Fluent2Spacing.s,
+        padding: EdgeInsets.fromLTRB(
+          t.spacing.m,
+          t.spacing.m,
+          t.spacing.s,
+          t.spacing.s,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsetsDirectional.only(end: Fluent2Spacing.xs),
+              padding: EdgeInsetsDirectional.only(end: t.spacing.xs),
               child: field,
             ),
-            const SizedBox(height: Fluent2Spacing.s),
+            SizedBox(height: t.spacing.s),
             Row(
               children: [
                 Expanded(
                   child: Wrap(
-                    spacing: Fluent2Spacing.xs,
-                    runSpacing: Fluent2Spacing.xs,
+                    spacing: t.spacing.xs,
+                    runSpacing: t.spacing.xs,
                     children: commands,
                   ),
                 ),
@@ -327,14 +337,14 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
       enabled: live,
       textNode: true,
       minHeight: 0,
-      padding: const EdgeInsetsDirectional.only(
-        start: Fluent2Spacing.m,
-        end: Fluent2Spacing.xs,
+      padding: EdgeInsetsDirectional.only(
+        start: t.spacing.m,
+        end: t.spacing.xs,
       ),
       child: _ComposerRow(
         // Past one line by half a line of text: the words run to a second.
         fold: line + MediaQuery.textScalerOf(context).scale(lineHeight) / 2,
-        gap: Fluent2Spacing.xs,
+        gap: t.spacing.xs,
         textDirection: Directionality.of(context),
         children: [
           level(

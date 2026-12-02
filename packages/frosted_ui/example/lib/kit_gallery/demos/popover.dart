@@ -3,7 +3,6 @@
 /// shown while the pointer rests on its trigger.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 import '../kit.dart';
@@ -22,9 +21,9 @@ Widget kitPopoverDemo(Brightness brightness) => kitScreen(
             (unread, set) => FrostedPopover(
               semanticLabel: 'Filter',
               builder: (context, controller, _) => FrostedButton.glass(
-                'Filter',
                 onPressed: () =>
                     controller.isOpen ? controller.close() : controller.open(),
+                child: Text('Filter'),
               ),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -32,7 +31,7 @@ Widget kitPopoverDemo(Brightness brightness) => kitScreen(
                 spacing: FrostedSpacing.s12,
                 children: [
                   FrostedSwitchRow(
-                    label: 'Only unread',
+                    label: Text('Only unread'),
                     value: unread,
                     onChanged: set,
                   ),
@@ -99,12 +98,12 @@ class _OpenPopoverState extends State<_OpenPopover> {
         semanticLabel: 'Reminders',
         controller: _controller,
         builder: (context, controller, _) => FrostedButton.glass(
-          'Remind me',
           onPressed: () =>
               controller.isOpen ? controller.close() : controller.open(),
+          child: Text('Remind me'),
         ),
         content: FrostedSwitchRow(
-          label: 'A day before it is due',
+          label: Text('A day before it is due'),
           value: _soon,
           onChanged: (v) => setState(() => _soon = v),
         ),

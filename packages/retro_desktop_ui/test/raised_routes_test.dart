@@ -2,7 +2,6 @@
 // Tab inside, gives the focus back to the button that opened it, and Escape closes it only when escapeDismissible
 // says so; a sheet page on a phone (RawBottomSheetRoute) follows a finger that drags it closed; each stands at once
 // under the look's default motion.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,19 +28,19 @@ void main() {
           Builder(
             builder: (context) => Center(
               child: RetroDesktopButton(
-                'Open',
+                const Text('Open'),
                 onPressed: () => showRetroDesktopDialog<void>(
                   context,
                   barrierDismissible: false,
                   escapeDismissible: escapes,
                   builder: (context) => RetroDesktopDialog(
-                    title: 'Save changes?',
+                    title: const Text('Save changes?'),
                     actions: [
                       RetroDesktopButton(
-                        'Cancel',
+                        const Text('Cancel'),
                         onPressed: () => Navigator.pop(context),
                       ),
-                      RetroDesktopButton('Save', onPressed: () {}),
+                      RetroDesktopButton(const Text('Save'), onPressed: () {}),
                     ],
                   ),
                 ),

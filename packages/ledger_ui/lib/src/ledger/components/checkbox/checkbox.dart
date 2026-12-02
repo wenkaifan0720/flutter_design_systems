@@ -3,12 +3,15 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/face.dart';
-import '../../internal/styled.dart';
+import '../../parts/corners.dart';
+import '../../parts/face.dart';
+import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../../parts/content.dart';
+
+import '../../parts/end_glyph.dart';
 
 /// The box a [LedgerCheckbox] and a [LedgerRadio] stand in: the mark
 /// alone, or the mark and its words on one line of the control height
@@ -29,6 +32,7 @@ class _Choice extends StatelessWidget {
     this.live,
     this.press,
     this.leading,
+    this.style,
   });
 
   final Widget mark;
@@ -59,10 +63,15 @@ class _Choice extends StatelessWidget {
   // Drawn between the mark and the words.
   final Widget? leading;
 
+  // The part's style at rest: its line's padding, its words and its
+  // target.
+  final RawStyleOf? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final live = this.live ?? onTap != null;
+    final so = style;
     final words = label;
     final Widget face;
     if (words == null) {
@@ -72,9 +81,13 @@ class _Choice extends StatelessWidget {
       // label, large text) grow it rather than being cut, 4 clear of the
       // next line's words.
       face = ConstrainedBox(
-        constraints: BoxConstraints(minHeight: t.density.height(_line)),
+        constraints: BoxConstraints(
+          minHeight: t.density.height(_line, least: 24),
+        ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: LedgerSpacing.s4),
+          padding:
+              so?.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(vertical: LedgerSpacing.s4),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             spacing: _gap,
@@ -84,12 +97,15 @@ class _Choice extends StatelessWidget {
               Flexible(
                 child: Text(
                   words,
-                  style: t.body
-                      .line(20)
-                      .copyWith(
-                        leadingDistribution: TextLeadingDistribution.even,
-                      )
-                      .colored(live ? t.textPrimary : t.textTertiary),
+                  style: _words(
+                    so,
+                    t.body
+                        .line(20)
+                        .copyWith(
+                          leadingDistribution: TextLeadingDistribution.even,
+                        ),
+                    live ? t.textPrimary : t.textTertiary,
+                  ),
                 ),
               ),
             ],
@@ -116,12 +132,16 @@ class _Choice extends StatelessWidget {
     // A bare mark stands on its column's start keyline, its target growing
     // toward the end.
     return words == null
-        ? TapTargetPadding(
+        ? RawTapTargetPadding(
             alignment: AlignmentDirectional.centerStart,
+            minSize: so?.tapTargetSize,
             child: drawn,
           )
         : drawn;
   }
+
+  static TextStyle _words(RawStyleOf? so, TextStyle base, Color ink) =>
+      so == null ? base.colored(ink) : so.words(base, ink);
 
   static const double _line = 48;
   static const double _gap = 12;
@@ -135,7 +155,7 @@ class _Choice extends StatelessWidget {
 /// [onChanged] disables it.
 ///
 /// ```dart
-/// LedgerCheckbox(value: true, label: 'Email me a receipt', onChanged: (v) {})
+/// LedgerCheckbox(value: true, label: Text('Email me a receipt'), onChanged: (v) {})
 /// ```
 class LedgerCheckbox extends StatelessWidget {
   /// A checkbox at [value], changed by [onChanged].
@@ -162,7 +182,7 @@ class LedgerCheckbox extends StatelessWidget {
   final bool tristate;
 
   /// Its words, after it on its line.
-  final String? label;
+  final Widget? label;
 
   /// The spoken name, when the words are not it (or there are none).
   final String? semanticLabel;
@@ -176,10 +196,14 @@ class LedgerCheckbox extends StatelessWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// This box's look, over `components.checkbox`. It reads `fill`,
-  /// `foreground` (the mark), `edge`, `side`, `overlay`, `shape`,
-  /// `minimumSize` (the box's side) and `iconSize` (the mark's); a ticked
-  /// or mixed box is `selected`, an error one `error`.
+  /// This box's look, over `components.checkbox`. Its `foreground` is the mark,
+  /// its sizes the box's side and `iconSize` the mark's; a ticked or mixed
+  /// box is `selected`, an error one `error`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
   final LedgerStyle? style;
 
   void _next() {
@@ -198,7 +222,7 @@ class LedgerCheckbox extends StatelessWidget {
       ..add(DiagnosticsProperty<bool>('value', value, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<bool?>>.has('onChanged', onChanged))
       ..add(FlagProperty('tristate', value: tristate, ifTrue: 'tristate'))
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(ledgerSlotProperty('label', label, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(FlagProperty('isError', value: isError, ifTrue: 'isError'))
       ..add(
@@ -219,6 +243,13 @@ class LedgerCheckbox extends StatelessWidget {
     final t = context.ledgerTheme;
     final on = value ?? true;
     final ring = isError ? t.danger : t.borderStrong;
+    final rest = LedgerStyleOf(
+      [style, t.components.checkbox],
+      {
+        if (isError) WidgetState.error,
+        if (onChanged == null) WidgetState.disabled,
+      },
+    );
     // The box fills with ink and its mark inks in, in Ledger's one motion.
     final mark = Builder(
       builder: (context) {
@@ -231,14 +262,18 @@ class LedgerCheckbox extends StatelessWidget {
             if (onChanged == null) WidgetState.disabled,
           },
         );
-        final side = so.minimumSize?.shortestSide ?? _size;
         return LedgerFace(
           style: so.dress(
             LedgerFaceStyle(
               ink: on ? t.background : t.background.withValues(alpha: 0),
               ground: BoxDecoration(
                 color: on ? (isError ? t.danger : t.textPrimary) : t.surface,
-                borderRadius: BorderRadius.circular(_radius),
+                borderRadius: ledgerOwnRadius(
+                  t,
+                  so,
+                  RawCorner.extraSmall,
+                  const BorderRadius.all(Radius.circular(_radius)),
+                ),
                 border: Border.all(
                   color: on ? const Color(0x00000000) : ring,
                   width: 1.5,
@@ -247,13 +282,15 @@ class LedgerCheckbox extends StatelessWidget {
             ),
           ),
           builder: (context, s, _) => Container(
-            width: side,
-            height: side,
+            constraints: so.sized(
+              BoxConstraints.tight(const Size.square(_size)),
+            ),
             decoration: s.ground,
             // No mark at all once it has faded out: an empty box carries none.
             child: s.ink.a == 0
                 ? null
-                : Icon(
+                : LedgerRoleGlyph(
+                    value == null ? RawGlyph.indeterminate : RawGlyph.check,
                     value == null ? LucideIcons.minus : LucideIcons.check,
                     size: so.iconSize ?? 14,
                     color: s.ink,
@@ -265,7 +302,7 @@ class LedgerCheckbox extends StatelessWidget {
     return _Choice(
       mark: mark,
       onTap: onChanged == null ? null : _next,
-      label: label,
+      label: ledgerWordsOf(label),
       semanticLabel: semanticLabel,
       checked: value ?? false,
       mixed: value == null,
@@ -273,7 +310,13 @@ class LedgerCheckbox extends StatelessWidget {
       isError: isError,
       focusNode: focusNode,
       autofocus: autofocus,
-      corners: const BorderRadius.all(Radius.circular(_radius)),
+      corners: ledgerOwnRadius(
+        t,
+        rest,
+        RawCorner.extraSmall,
+        const BorderRadius.all(Radius.circular(_radius)),
+      ),
+      style: rest,
     );
   }
 
@@ -290,13 +333,13 @@ class LedgerCheckbox extends StatelessWidget {
 /// Under a RadioGroup it is one of the group's radios, as Flutter's Radio
 /// is: the group holds the choice and takes it, Tab reaches the group at its
 /// choice and the arrows move and choose (with ui_core's
-/// RadioGroupKeyboardFix inside the group). Alone, [groupValue] is the
+/// RawRadioGroupTraversal inside the group). Alone, [groupValue] is the
 /// choice and [onChanged] takes it; a null [onChanged] disables it.
 ///
 /// Built on Flutter's RawRadio.
 ///
 /// ```dart
-/// LedgerRadio<String>(value: 'monthly', groupValue: plan, label: 'Monthly', onChanged: (v) {})
+/// LedgerRadio<String>(value: 'monthly', groupValue: plan, label: Text('Monthly'), onChanged: (v) {})
 /// ```
 class LedgerRadio<T> extends StatelessWidget {
   /// A radio for [value], of the RadioGroup above it or of the set at
@@ -312,6 +355,7 @@ class LedgerRadio<T> extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.leading,
+    this.style,
     super.key,
   });
 
@@ -338,7 +382,7 @@ class LedgerRadio<T> extends StatelessWidget {
   final bool toggleable;
 
   /// Its words, after it on its line.
-  final String? label;
+  final Widget? label;
 
   /// The spoken name, when the words are not it (or there are none).
   final String? semanticLabel;
@@ -348,6 +392,13 @@ class LedgerRadio<T> extends StatelessWidget {
 
   /// {@macro ledger.autofocus}
   final bool autofocus;
+
+  /// Its look, over `components.radio`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -360,7 +411,7 @@ class LedgerRadio<T> extends StatelessWidget {
       ..add(ObjectFlagProperty<ValueChanged<T?>>.has('onChanged', onChanged))
       ..add(DiagnosticsProperty<bool>('enabled', enabled, defaultValue: null))
       ..add(FlagProperty('toggleable', value: toggleable, ifTrue: 'toggleable'))
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(ledgerSlotProperty('label', label, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -370,9 +421,10 @@ class LedgerRadio<T> extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
-      ..add(
-        DiagnosticsProperty<Widget>('leading', leading, defaultValue: null),
-      );
+      ..add(ledgerSlotProperty('leading', leading, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -383,26 +435,46 @@ class LedgerRadio<T> extends StatelessWidget {
         group ?? _Alone<T>(groupValue, onChanged ?? (_) {});
     final live = enabled ?? (group != null || onChanged != null);
     final on = value == registry.groupValue;
-    final mark = Container(
-      width: _size,
-      height: _size,
-      decoration: BoxDecoration(
-        color: t.surface,
-        shape: BoxShape.circle,
-        border: Border.all(color: t.borderStrong, width: 1.5),
+    final so = LedgerStyleOf(
+      [style, t.components.radio],
+      {if (on) WidgetState.selected, if (!live) WidgetState.disabled},
+    );
+    final face = so.dress(
+      LedgerFaceStyle(
+        ink: t.textPrimary,
+        ground: BoxDecoration(
+          color: t.surface,
+          shape: BoxShape.circle,
+          border: Border.all(color: t.borderStrong, width: 1.5),
+        ),
       ),
+    );
+    final box = so.sized(BoxConstraints.tight(const Size.square(_size)));
+    final side = box.minWidth;
+    final dot = side * _dot / _size;
+    // A ring given corners keeps its dot concentric inside it.
+    final outer = face.ground.borderRadius;
+    final mark = Container(
+      constraints: box,
+      decoration: face.ground,
       alignment: Alignment.center,
       // The dot inks in where it stands (and fades when another is chosen).
       child: LedgerEase(
         value: on ? 1 : 0,
         builder: (context, ink, dot) => Opacity(opacity: ink, child: dot),
         child: Container(
-          width: _dot,
-          height: _dot,
-          decoration: BoxDecoration(
-            color: t.textPrimary,
-            shape: BoxShape.circle,
-          ),
+          width: dot,
+          height: dot,
+          decoration: outer == null
+              ? BoxDecoration(color: face.ink, shape: BoxShape.circle)
+              : BoxDecoration(
+                  color: face.ink,
+                  borderRadius: ledgerNested(
+                    outer,
+                    (side - dot) / 2,
+                    Directionality.of(context),
+                  ),
+                ),
         ),
       ),
     );
@@ -421,7 +493,7 @@ class LedgerRadio<T> extends StatelessWidget {
         autofocus: autofocus,
         child: face,
       ),
-      label: label,
+      label: ledgerWordsOf(label),
       semanticLabel: semanticLabel,
       checked: on,
       mixed: false,
@@ -429,8 +501,12 @@ class LedgerRadio<T> extends StatelessWidget {
       isError: false,
       focusNode: focusNode,
       autofocus: autofocus,
-      corners: const BorderRadius.all(Radius.circular(_size / 2)),
+      corners: outer ?? BorderRadius.all(Radius.circular(side / 2)),
       leading: leading,
+      style: LedgerStyleOf(
+        [style, t.components.radio],
+        {if (!live) WidgetState.disabled},
+      ),
     );
   }
 

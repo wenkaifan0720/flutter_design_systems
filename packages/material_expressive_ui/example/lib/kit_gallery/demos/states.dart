@@ -4,7 +4,6 @@
 /// state and the touch target (ui_core's 40dp floor) around a small control.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';
@@ -86,7 +85,7 @@ class _Layers extends StatelessWidget {
                         height: ExpressiveSpacing.s48,
                         child: DecoratedBox(
                           decoration: ShapeDecoration(
-                            color: t.states.composite(
+                            color: t.stateLayers.composite(
                               container,
                               content,
                               states,
@@ -135,22 +134,22 @@ class _Morph extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: <Widget>[
           ExpressiveFilledButton(
-            'Book table',
-            icon: ExpressiveSymbols.check,
+            icon: Icon(ExpressiveSymbols.check),
             size: ExpressiveButtonSize.medium,
             onPressed: () {},
+            child: Text('Book table'),
           ),
           ExpressiveFilledButton.tonal(
-            'Share',
-            icon: ExpressiveSymbols.share,
+            icon: Icon(ExpressiveSymbols.share),
             size: ExpressiveButtonSize.medium,
             shape: ExpressiveButtonShape.square,
             onPressed: () {},
+            child: Text('Share'),
           ),
           const ExpressiveFilledButton(
-            'Unavailable',
             size: ExpressiveButtonSize.medium,
             onPressed: null,
+            child: Text('Unavailable'),
           ),
         ],
       ),
@@ -177,8 +176,8 @@ class _ToggleState extends State<_Toggle> {
         ExpressiveToggleButton(
           value: on,
           onChanged: (_) => flip(),
-          label: label,
-          icon: icon,
+          label: Text(label),
+          icon: Icon(icon),
           kind: ExpressiveToggleButtonKind.tonal,
         );
     return kitSection(

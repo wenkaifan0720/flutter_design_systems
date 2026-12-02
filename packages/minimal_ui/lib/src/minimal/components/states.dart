@@ -1,8 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
+import '../component_themes.dart';
+import '../glyphs.dart';
+import '../helpers/slots.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'button.dart';
@@ -17,26 +22,40 @@ import 'button.dart';
 /// The icon stays still under reduced motion.
 ///
 /// ```dart
-/// MinimalScaffold(body: MinimalLoadingState(message: 'Loading habits'))
+/// MinimalScaffold(body: MinimalLoadingState(message: Text('Loading habits')))
 /// ```
 class MinimalLoadingState extends StatelessWidget {
   /// A page's loading state, saying [message].
-  const MinimalLoadingState({this.message, super.key});
+  const MinimalLoadingState({this.message, this.style, super.key});
 
   /// The line under the spinner; null says the localized "Loading".
-  final String? message;
+  final Widget? message;
+
+  /// The view's style, over `components.statusView` (in the `error` state
+  /// for an error): `iconColor` and `iconSize` set the glyph (24, in its
+  /// status's ink, unless given), `foreground` and `textStyle` the title's
+  /// ink and type, `padding` the room round it all (24 unless given), and
+  /// `fill`, `side` (or `edge`), `shape`, `borderRadius`, `corners`,
+  /// `shadows` and `depth` draw a panel behind it (none unless given),
+  /// held by `minimumSize`, `maximumSize` and `fixedSize`.
+  final MinimalStyle? style;
 
   @override
   Widget build(BuildContext context) => _CenteredState(
-    icon: LucideIcons.loaderCircle,
+    styles: [style, context.minimalTheme.components.statusView],
+    icon: const MinimalGlyph(RawGlyph.busy),
     spin: true,
-    title: message ?? MinimalLocalizations.of(context).loading,
+    title: message ?? Text(MinimalLocalizations.of(context).loading),
   );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('message', message, defaultValue: null));
+    properties
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -44,7 +63,7 @@ class MinimalLoadingState extends StatelessWidget {
 /// — the error render state for any page that can fail.
 ///
 /// ```dart
-/// MinimalErrorState(title: 'Could not sync', message: 'Check your connection and try again.', onRetry: reload)
+/// MinimalErrorState(title: Text('Could not sync'), message: Text('Check your connection and try again.'), onRetry: reload)
 /// ```
 class MinimalErrorState extends StatelessWidget {
   /// A page's error state, saying [title].
@@ -52,32 +71,43 @@ class MinimalErrorState extends StatelessWidget {
     required this.title,
     this.message,
     this.onRetry,
+    this.style,
     super.key,
   });
 
   /// What went wrong.
-  final String title;
+  final Widget title;
 
   /// What to do about it.
-  final String? message;
+  final Widget? message;
 
   /// Tries again: a Retry button; null hides it.
   final VoidCallback? onRetry;
 
+  /// The view's style, over `components.statusView` (in the `error` state
+  /// for an error): `iconColor` and `iconSize` set the glyph (24, in its
+  /// status's ink, unless given), `foreground` and `textStyle` the title's
+  /// ink and type, `padding` the room round it all (24 unless given), and
+  /// `fill`, `side` (or `edge`), `shape`, `borderRadius`, `corners`,
+  /// `shadows` and `depth` draw a panel behind it (none unless given),
+  /// held by `minimumSize`, `maximumSize` and `fixedSize`.
+  final MinimalStyle? style;
+
   @override
   Widget build(BuildContext context) => _CenteredState(
-    icon: LucideIcons.circleAlert,
+    styles: [style, context.minimalTheme.components.statusView],
+    icon: const MinimalGlyph(RawGlyph.error),
     destructive: true,
     title: title,
     message: message,
     action: onRetry == null
         ? null
         : MinimalButton(
-            MinimalLocalizations.of(context).tryAgain,
-            icon: LucideIcons.rotateCw,
+            icon: const Icon(LucideIcons.rotateCw),
             variant: MinimalButtonVariant.secondary,
             size: MinimalButtonSize.small,
             onPressed: onRetry,
+            child: Text(MinimalLocalizations.of(context).tryAgain),
           ),
   );
 
@@ -85,9 +115,12 @@ class MinimalErrorState extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('message', message, defaultValue: null))
-      ..add(ObjectFlagProperty<VoidCallback>.has('onRetry', onRetry));
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
+      ..add(ObjectFlagProperty<VoidCallback>.has('onRetry', onRetry))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -95,7 +128,7 @@ class MinimalErrorState extends StatelessWidget {
 /// render state for any page that lists things.
 ///
 /// ```dart
-/// MinimalEmptyState(icon: LucideIcons.inbox, title: 'No habits yet', body: 'Habits you add show up here.', actionLabel: 'New habit', onAction: add)
+/// MinimalEmptyState(icon: Icon(LucideIcons.inbox), title: Text('No habits yet'), body: Text('Habits you add show up here.'), actionLabel: Text('New habit'), onAction: add)
 /// ```
 class MinimalEmptyState extends StatelessWidget {
   /// A page's empty state, saying [title].
@@ -106,35 +139,46 @@ class MinimalEmptyState extends StatelessWidget {
     this.body,
     this.actionLabel,
     this.onAction,
+    this.style,
   });
 
   /// Its glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// What is empty.
-  final String title;
+  final Widget title;
 
   /// What fills it.
-  final String? body;
+  final Widget? body;
 
   /// What its button says.
-  final String? actionLabel;
+  final Widget? actionLabel;
 
   /// Its button's press; null hides the button.
   final VoidCallback? onAction;
 
+  /// The view's style, over `components.statusView` (in the `error` state
+  /// for an error): `iconColor` and `iconSize` set the glyph (24, in its
+  /// status's ink, unless given), `foreground` and `textStyle` the title's
+  /// ink and type, `padding` the room round it all (24 unless given), and
+  /// `fill`, `side` (or `edge`), `shape`, `borderRadius`, `corners`,
+  /// `shadows` and `depth` draw a panel behind it (none unless given),
+  /// held by `minimumSize`, `maximumSize` and `fixedSize`.
+  final MinimalStyle? style;
+
   @override
   Widget build(BuildContext context) => _CenteredState(
+    styles: [style, context.minimalTheme.components.statusView],
     icon: icon,
     title: title,
     message: body,
     action: actionLabel == null
         ? null
         : MinimalButton(
-            actionLabel!,
             variant: MinimalButtonVariant.secondary,
             size: MinimalButtonSize.small,
             onPressed: onAction,
+            child: actionLabel!,
           ),
   );
 
@@ -142,11 +186,20 @@ class MinimalEmptyState extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IconDataProperty('icon', icon))
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('body', body, defaultValue: null))
-      ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
-      ..add(ObjectFlagProperty<VoidCallback>.has('onAction', onAction));
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('body', body, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'actionLabel',
+          actionLabel,
+          defaultValue: null,
+        ),
+      )
+      ..add(ObjectFlagProperty<VoidCallback>.has('onAction', onAction))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -173,11 +226,11 @@ enum MinimalStatusKind {
 /// their older names.
 ///
 /// ```dart
-/// MinimalStatusView.success(title: 'Invite sent', message: 'Ana will get an email in a minute.', actionLabel: 'Done', onAction: close)
+/// MinimalStatusView.success(title: Text('Invite sent'), message: Text('Ana will get an email in a minute.'), actionLabel: Text('Done'), onAction: close)
 /// ```
 class MinimalStatusView extends StatelessWidget {
   /// The loading state.
-  const MinimalStatusView.loading({super.key, this.title})
+  const MinimalStatusView.loading({super.key, this.title, this.style})
     : status = MinimalStatusKind.loading,
       message = null,
       icon = null,
@@ -187,80 +240,94 @@ class MinimalStatusView extends StatelessWidget {
   /// The error state.
   const MinimalStatusView.error({
     super.key,
-    required String this.title,
+    required Widget this.title,
     this.message,
     this.actionLabel,
     this.onAction,
+    this.style,
   }) : status = MinimalStatusKind.error,
        icon = null;
 
   /// The done state.
   const MinimalStatusView.success({
     super.key,
-    required String this.title,
+    required Widget this.title,
     this.message,
     this.actionLabel,
     this.onAction,
+    this.style,
   }) : status = MinimalStatusKind.success,
        icon = null;
 
   /// The empty state.
   const MinimalStatusView.empty({
     super.key,
-    required String this.title,
+    required Widget this.title,
     this.message,
     this.icon,
     this.actionLabel,
     this.onAction,
+    this.style,
   }) : status = MinimalStatusKind.empty;
 
   /// Which of the four it is.
   final MinimalStatusKind status;
 
   /// The title; a loading view's null says the localized "Loading".
-  final String? title;
+  final Widget? title;
 
   /// A line under its title.
-  final String? message;
+  final Widget? message;
 
   /// An empty view's glyph; null takes an inbox.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The one action's words; an error's null with [onAction] says "Try
   /// again".
-  final String? actionLabel;
+  final Widget? actionLabel;
 
   /// Its button's press; null hides the button.
   final VoidCallback? onAction;
+
+  /// The view's style, over `components.statusView` (in the `error` state
+  /// for an error): `iconColor` and `iconSize` set the glyph (24, in its
+  /// status's ink, unless given), `foreground` and `textStyle` the title's
+  /// ink and type, `padding` the room round it all (24 unless given), and
+  /// `fill`, `side` (or `edge`), `shape`, `borderRadius`, `corners`,
+  /// `shadows` and `depth` draw a panel behind it (none unless given),
+  /// held by `minimumSize`, `maximumSize` and `fixedSize`.
+  final MinimalStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final l = MinimalLocalizations.of(context);
     final act = onAction;
     final words =
-        actionLabel ?? (status == MinimalStatusKind.error ? l.tryAgain : null);
+        actionLabel ??
+        (status == MinimalStatusKind.error ? Text(l.tryAgain) : null);
     return _CenteredState(
+      styles: [style, context.minimalTheme.components.statusView],
       icon: switch (status) {
-        MinimalStatusKind.loading => LucideIcons.loaderCircle,
-        MinimalStatusKind.error => LucideIcons.circleAlert,
-        MinimalStatusKind.success => LucideIcons.circleCheck,
-        MinimalStatusKind.empty => icon ?? LucideIcons.inbox,
+        MinimalStatusKind.loading => const MinimalGlyph(RawGlyph.busy),
+        MinimalStatusKind.error => const MinimalGlyph(RawGlyph.error),
+        MinimalStatusKind.success => const MinimalGlyph(RawGlyph.success),
+        MinimalStatusKind.empty => icon ?? const Icon(LucideIcons.inbox),
       },
       spin: status == MinimalStatusKind.loading,
       destructive: status == MinimalStatusKind.error,
       success: status == MinimalStatusKind.success,
-      title: title ?? l.loading,
+      title: title ?? Text(l.loading),
       message: message,
       action: act == null || words == null
           ? null
           : MinimalButton(
-              words,
               icon: status == MinimalStatusKind.error
-                  ? LucideIcons.rotateCw
+                  ? const Icon(LucideIcons.rotateCw)
                   : null,
               variant: MinimalButtonVariant.secondary,
               size: MinimalButtonSize.small,
               onPressed: act,
+              child: words,
             ),
     );
   }
@@ -270,16 +337,26 @@ class MinimalStatusView extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<MinimalStatusKind>('status', status))
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('message', message, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
-      ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      )
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'actionLabel',
+          actionLabel,
+          defaultValue: null,
+        ),
+      )
       ..add(ObjectFlagProperty<VoidCallback>.has('onAction', onAction));
   }
 }
 
 class _CenteredState extends StatelessWidget {
   const _CenteredState({
+    required this.styles,
     required this.icon,
     required this.title,
     this.message,
@@ -289,10 +366,11 @@ class _CenteredState extends StatelessWidget {
     this.spin = false,
   });
 
-  final IconData icon;
+  final List<MinimalStyle?> styles;
+  final Widget icon;
   final bool spin;
-  final String title;
-  final String? message;
+  final Widget title;
+  final Widget? message;
   final Widget? action;
   final bool destructive;
   final bool success;
@@ -300,48 +378,68 @@ class _CenteredState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final glyph = MinimalIcon(
+    final so = RawStyleOf(styles, {if (destructive) WidgetState.error});
+    final glyph = minimalGlyph(
       icon,
-      size: MinimalIconSize.i24,
-      color: destructive
-          ? t.destructiveInk
-          : success
-          ? t.successInk
-          : t.mutedForeground,
+      size: so.iconSize ?? MinimalIconSize.i24,
+      color:
+          so.iconColor ??
+          (destructive
+              ? t.destructiveInk
+              : success
+              ? t.successInk
+              : t.mutedForeground),
     );
+    final layered = so.textStyle;
+    final titleType = (layered == null ? t.h3 : t.h3.merge(layered)).copyWith(
+      color: so.foreground,
+    );
+    final rim = so.rim(null, t.hairline);
+    final lift = so.lift(t, null);
+    final panel = so.fill != null || rim != BorderSide.none || lift != null;
+    Widget body = Padding(
+      padding: so.paddingIn(context) ?? MinimalInsets.all24,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (spin) _Spin(child: glyph) else glyph,
+          const SizedBox.square(dimension: MinimalSpacing.s12),
+          minimalWords(title, textAlign: TextAlign.center, style: titleType),
+          if (message != null) ...<Widget>[
+            const SizedBox.square(dimension: MinimalSpacing.s4),
+            ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: MinimalChromeMetrics.stateMeasure,
+              ),
+              child: minimalWords(
+                message!,
+                textAlign: TextAlign.center,
+                style: t.bodySmall.c(t.mutedForeground),
+              ),
+            ),
+          ],
+          if (action != null) ...<Widget>[
+            const SizedBox.square(dimension: MinimalSpacing.s16),
+            action!,
+          ],
+        ],
+      ),
+    );
+    if (panel) {
+      body = DecoratedBox(
+        decoration: minimalFrame(
+          so.outline(t, RawCorner.large),
+          fill: so.fill,
+          side: rim,
+          shadows: lift,
+        ),
+        child: body,
+      );
+    }
     return Semantics(
       container: true,
       liveRegion: true,
-      child: Center(
-        child: Padding(
-          padding: MinimalInsets.all24,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              if (spin) _Spin(child: glyph) else glyph,
-              const MinimalGap(MinimalSpacing.s12),
-              Text(title, textAlign: TextAlign.center, style: t.h3),
-              if (message != null) ...<Widget>[
-                const MinimalGap(MinimalSpacing.s4),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: MinimalChromeMetrics.stateMeasure,
-                  ),
-                  child: Text(
-                    message!,
-                    textAlign: TextAlign.center,
-                    style: t.bodySmall.c(t.mutedForeground),
-                  ),
-                ),
-              ],
-              if (action != null) ...<Widget>[
-                const MinimalGap(MinimalSpacing.s16),
-                action!,
-              ],
-            ],
-          ),
-        ),
-      ),
+      child: Center(child: so.sized(body)),
     );
   }
 }

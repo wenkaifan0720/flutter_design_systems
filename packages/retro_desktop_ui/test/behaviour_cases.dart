@@ -9,7 +9,6 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
@@ -96,7 +95,6 @@ void behaviourTests({required int part, required int parts}) {
     if (index % parts != part) continue;
     final editor = [
       'RetroDesktopTextField',
-      'RetroDesktopInput',
       'RetroDesktopSearchField',
       'RetroDesktopInputOtp',
       'RetroDesktopTextArea',
@@ -123,11 +121,11 @@ void behaviourTests({required int part, required int parts}) {
             _host(
               Builder(
                 builder: (context) => RetroDesktopButton(
-                  'Open dialog',
+                  const Text('Open dialog'),
                   onPressed: () => showRetroDesktopDialog<void>(
                     context,
                     builder: (_) => RetroDesktopDialog(
-                      title: 'Dialog body',
+                      title: const Text('Dialog body'),
                       actions: [entry.value(() => hits++)],
                     ),
                   ),

@@ -1,6 +1,5 @@
 // At a desk, a page's footer act stands on the page's column: on a reading page (760) its end is the end of the
 // page's words, so a form that takes the column has its Save under its fields' end. On a phone it takes the width.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
@@ -20,12 +19,12 @@ void main() {
           neumorphicApp(
             NeumorphicScaffold(
               maxWidth: 760,
-              topBar: const NeumorphicAppBar(title: 'New book'),
+              topBar: const NeumorphicAppBar(title: Text('New book')),
               body: NeumorphicTextFormField(labelText: 'Title'),
               footer: NeumorphicButton.filled(
-                'Save',
                 wide: true,
                 onPressed: () {},
+                child: const Text('Save'),
               ),
             ),
             width: 1440,

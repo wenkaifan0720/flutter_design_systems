@@ -17,9 +17,9 @@ import '../chrome_metrics.dart';
 import '../component_themes.dart';
 import '../elevation.dart';
 import '../icons.dart';
-import '../internal/cap_label.dart';
-import '../internal/reach.dart';
-import '../internal/styled_content.dart';
+import '../parts/cap_label.dart';
+import '../parts/reach.dart';
+import '../parts/styled_content.dart';
 import '../internal/tokens/app_bar_large_flexible_tokens.g.dart';
 import '../internal/tokens/app_bar_medium_flexible_tokens.g.dart';
 import '../internal/tokens/app_bar_small_tokens.g.dart';
@@ -29,16 +29,20 @@ import '../internal/tokens/filled_text_field_tokens.g.dart';
 import '../internal/tokens/keys.g.dart';
 import '../internal/tokens/search_bar_tokens.g.dart';
 import '../internal/tokens/search_view_tokens.g.dart';
-import '../internal/word_scope.dart';
+import '../parts/word_scope.dart';
 import '../motion.dart';
 import '../states.dart';
 import '../strings.dart';
 import '../theme.dart';
 import 'icon_buttons.dart';
 import 'menus.dart';
-import '../internal/style_layers.dart';
+import '../parts/style_layers.dart';
 import 'overlays.dart' show ExpressiveBackHandleRoute, expressiveSettleTime;
 import 'page.dart' show ExpressivePage;
+import '../parts/slots.dart';
+
+import '../glyphs.dart';
+import '../parts/corners.dart';
 
 // ---------------------------------------------------------------------------
 // Easings Compose maps scroll and gesture fractions through (layout
@@ -81,7 +85,7 @@ const _predictiveBackMinScale = 9 / 10;
 /// screen stands at rest unless given one (a still of a bar mid-collapse).
 ///
 /// ```dart
-/// ExpressiveAppBar(title: 'Trips', large: true, scroll: ExpressiveAppBarScroll(heightOffset: -28))
+/// ExpressiveAppBar(title: Text('Trips'), large: true, scroll: ExpressiveAppBarScroll(heightOffset: -28))
 /// ```
 @immutable
 class ExpressiveAppBarScroll {
@@ -175,7 +179,7 @@ enum ExpressiveAppBarSize {
 /// bar's overflow menu as an item when the bar has more than two.
 ///
 /// ```dart
-/// ExpressiveAppBarAction(ExpressiveSymbols.share, label: 'Share', onPressed: share)
+/// ExpressiveAppBarAction(const Icon(ExpressiveSymbols.share), label: 'Share', onPressed: share)
 /// ```
 class ExpressiveAppBarAction extends StatelessWidget {
   /// An action showing [icon], named [label], that runs [onPressed].
@@ -190,10 +194,16 @@ class ExpressiveAppBarAction extends StatelessWidget {
   });
 
   /// Stateful visual overrides, retained when the action folds into a menu.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The glyph: one of [ExpressiveSymbols].
-  final IconData icon;
+  final Widget icon;
 
   /// What the action is called: the button's label and tooltip, the
   /// overflow item's text.
@@ -229,7 +239,7 @@ class ExpressiveAppBarAction extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(StringProperty('label', label))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onPressed', onPressed))
       ..add(
@@ -265,7 +275,7 @@ class ExpressiveAppBarAction extends StatelessWidget {
 /// [none] declines the bar a screen would otherwise derive.
 ///
 /// ```dart
-/// ExpressiveAppBar(title: 'Trips', subtitle: '3 upcoming', large: true, collapsing: true, actions: [ExpressiveAppBarAction(ExpressiveSymbols.search, label: 'Search', onPressed: search)])
+/// ExpressiveAppBar(title: const Text('Trips'), subtitle: const Text('3 upcoming'), large: true, collapsing: true, actions: [ExpressiveAppBarAction(const Icon(ExpressiveSymbols.search), label: 'Search', onPressed: search)])
 /// ```
 class ExpressiveAppBar extends StatelessWidget {
   /// A small, medium or large top app bar.
@@ -315,13 +325,17 @@ class ExpressiveAppBar extends StatelessWidget {
   );
 
   /// Stateful visual overrides for this screen-edge frame.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `padding`, `minimumSize`, `textStyle`,
+  /// `iconSize` and `borderRadius`.
   final ExpressiveComponentThemeData? style;
 
   /// The title.
-  final String? title;
+  final Widget? title;
 
   /// One secondary line under the title.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// The navigation icon; the route's exit ([autoLeading]) when null.
   final Widget? leading;
@@ -361,17 +375,17 @@ class ExpressiveAppBar extends StatelessWidget {
       MaterialLocalizations,
     );
     void pop() => Navigator.maybePop(context);
-    return switch (RoutePresentation.of(context)) {
-      RoutePresentation.root => null,
-      RoutePresentation.pushed => ExpressiveIconButton(
-        ExpressiveSymbols.arrowBack,
+    return switch (RawRoutePresentation.of(context)) {
+      RawRoutePresentation.root => null,
+      RawRoutePresentation.pushed => ExpressiveIconButton(
+        const ExpressiveGlyph(RawGlyph.back),
         onPressed: pop,
         semanticLabel:
             localizations?.backButtonTooltip ??
             ExpressiveLocalizations.of(context).back,
       ),
-      RoutePresentation.sheet => ExpressiveIconButton(
-        ExpressiveSymbols.close,
+      RawRoutePresentation.sheet => ExpressiveIconButton(
+        const ExpressiveGlyph(RawGlyph.close),
         onPressed: pop,
         semanticLabel:
             localizations?.closeButtonTooltip ??
@@ -394,7 +408,7 @@ class ExpressiveAppBar extends StatelessWidget {
           style: outline == null ? null : BorderStyle.solid,
         );
     final shape =
-        resolved.shape?.resolve(states) ??
+        resolved.outlineIn(context.expressiveTheme, states) ??
         (resolved.side?.resolve(states) != null || outline != null
             ? context.expressiveTheme.shapes.none
             : null);
@@ -473,7 +487,9 @@ class ExpressiveAppBar extends StatelessWidget {
   /// dialog): its container is then the sheet's, and it takes no
   /// status-bar inset.
   static bool inSheet(BuildContext context) {
-    if (RoutePresentation.of(context) != RoutePresentation.sheet) return false;
+    if (RawRoutePresentation.of(context) != RawRoutePresentation.sheet) {
+      return false;
+    }
     final route = ModalRoute.of(context);
     return !(route is PageRoute && route.fullscreenDialog);
   }
@@ -535,8 +551,10 @@ class ExpressiveAppBar extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
+      )
       ..add(
         IterableProperty<ExpressiveMenuEntry>(
           'overflow',
@@ -568,8 +586,8 @@ class ExpressiveAppBar extends StatelessWidget {
 /// each, at their styles and the text scale.
 double _titleBlockHeight(
   BuildContext context,
-  String? title,
-  String? subtitle,
+  Widget? title,
+  Widget? subtitle,
   ExpressiveTypeKey titleFont,
   ExpressiveTypeKey subtitleFont, {
   ExpressiveComponentThemeData? style,
@@ -577,11 +595,13 @@ double _titleBlockHeight(
   final type = context.expressiveTheme.type;
   final scaler = MediaQuery.textScalerOf(context);
   final direction = Directionality.maybeOf(context) ?? TextDirection.ltr;
-  double line(String? text, ExpressiveTypeKey font) {
-    if (text == null) return 0;
+  // A Text title is measured by its words; any other widget by a line of
+  // the title's style.
+  double line(Widget? slot, ExpressiveTypeKey font) {
+    if (slot == null) return 0;
     final painter = TextPainter(
       text: TextSpan(
-        text: text,
+        text: expressiveSlotText(slot) ?? ' ',
         style: type
             .of(font)
             .merge(
@@ -624,7 +644,7 @@ class _ActionsRow extends StatelessWidget {
       if (folds)
         for (final action in actions.skip(2).cast<ExpressiveAppBarAction>())
           ExpressiveMenuItem(
-            action.label,
+            Text(action.label),
             icon: action.icon,
             style: action.style,
             onPressed: action.onPressed,
@@ -646,7 +666,7 @@ class _ActionsRow extends StatelessWidget {
             entries: entries,
             label: label,
             builder: (context, menu) => ExpressiveIconButton(
-              ExpressiveSymbols.moreVert,
+              const ExpressiveGlyph(RawGlyph.more),
               onPressed: menu.toggle,
               semanticLabel: label,
             ),
@@ -757,8 +777,8 @@ Widget _container(BuildContext context, Color color, Widget child) {
 /// when [hideSemantics] (a two-row bar announces one title at a time).
 ({Widget? title, Widget? subtitle}) _titles(
   BuildContext context, {
-  required String? title,
-  required String? subtitle,
+  required Widget? title,
+  required Widget? subtitle,
   required ExpressiveTypeKey titleFont,
   required ExpressiveTypeKey subtitleFont,
   required bool centered,
@@ -767,10 +787,10 @@ Widget _container(BuildContext context, Color color, Widget child) {
 }) {
   final t = context.expressiveTheme;
   final align = centered ? TextAlign.center : TextAlign.start;
-  Widget line(String text, ExpressiveTypeKey font, Color color, bool header) {
+  Widget line(Widget text, ExpressiveTypeKey font, Color color, bool header) {
     Widget result = Opacity(
       opacity: alpha.clamp(0.0, 1.0),
-      child: Text(
+      child: expressiveTextSlot(
         text,
         style: t.type
             .of(font)
@@ -1429,7 +1449,7 @@ typedef ExpressiveSearchResultsBuilder = Widget Function(
 /// room.
 ///
 /// ```dart
-/// ExpressiveSearchBar(hintText: 'Search recipes', avatar: ExpressiveAvatar(name: 'Ana Ruiz'), filters: [ExpressiveChip('Vegetarian', selected: veg, onPressed: toggleVeg)], results: (context, query) => recipeResults(query))
+/// ExpressiveSearchBar(hintText: 'Search recipes', avatar: const ExpressiveAvatar(name: 'Ana Ruiz'), filters: [ExpressiveChip(const Text('Vegetarian'), selected: veg, onPressed: toggleVeg)], results: (context, query) => recipeResults(query))
 /// ```
 class ExpressiveSearchBar extends StatefulWidget {
   /// A search bar that opens into a full-screen search showing [results].
@@ -1453,6 +1473,12 @@ class ExpressiveSearchBar extends StatefulWidget {
   });
 
   /// Stateful visual overrides for the search input and its open view.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `padding`, `minimumSize`, `textStyle`,
+  /// `iconColor`, `borderRadius`, `maximumSize`, `fixedSize`, `alignment`,
+  /// `mouseCursor`, `elevation`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The input's height, including its outline inset and requested padding.
@@ -1461,7 +1487,7 @@ class ExpressiveSearchBar extends StatefulWidget {
     final resolved = theme.searchTheme.layeredUnder(style);
     const states = <WidgetState>{};
     final shape =
-        resolved.shape?.resolve(states) ??
+        resolved.outlineIn(theme, states) ??
         (resolved.side?.resolve(states) != null ||
                 resolved.outline?.resolve(states) != null
             ? theme.shapes.of(SearchBarTokens.containerShape)
@@ -1747,8 +1773,8 @@ class _CollapsedSearchBar extends StatelessWidget {
               hideDecorativeLeadingWhenNarrow: bar.leading == null,
               leading:
                   bar.leading ??
-                  ExpressiveIcon(
-                    ExpressiveSymbols.search,
+                  ExpressiveGlyph(
+                    RawGlyph.search,
                     color:
                         styled.foregroundColor?.resolve(states) ??
                         t.colors.role(SearchBarTokens.leadingIconColor),
@@ -1901,6 +1927,7 @@ class _SearchFieldRow extends StatelessWidget {
                       child: IconTheme.merge(
                         data: IconThemeData(
                           color:
+                              style.iconColor?.resolve(states) ??
                               style.foregroundColor?.resolve(states) ??
                               t.colors.role(SearchBarTokens.leadingIconColor),
                           size:
@@ -1935,6 +1962,7 @@ class _SearchFieldRow extends StatelessWidget {
                   child: IconTheme.merge(
                     data: IconThemeData(
                       color:
+                          style.iconColor?.resolve(states) ??
                           style.foregroundColor?.resolve(states) ??
                           t.colors.role(SearchBarTokens.trailingIconColor),
                       size:
@@ -1999,6 +2027,12 @@ class ExpressiveSearchField extends StatefulWidget {
        autofocus = true;
 
   /// Stateful visual overrides for the input.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The query's text; one is made when null.
@@ -2135,13 +2169,13 @@ class _ExpressiveSearchFieldState extends State<ExpressiveSearchField> {
         .copyWith(color: resolved.foregroundColor?.resolve(states));
     final Widget leading = widget.onCancel != null
         ? ExpressiveIconButton(
-            ExpressiveSymbols.arrowBack,
+            const ExpressiveGlyph(RawGlyph.back),
             onPressed: _cancel,
             semanticLabel: ExpressiveLocalizations.of(context).cancelSearch,
           )
         : widget.leading ??
-              ExpressiveIcon(
-                ExpressiveSymbols.search,
+              ExpressiveGlyph(
+                RawGlyph.search,
                 color:
                     resolved.foregroundColor?.resolve(states) ??
                     t.colors.role(SearchBarTokens.leadingIconColor),
@@ -2214,7 +2248,7 @@ class _ExpressiveSearchFieldState extends State<ExpressiveSearchField> {
           trailing: <Widget>[
             if (widget.clearable && hasQuery)
               ExpressiveIconButton(
-                ExpressiveSymbols.close,
+                const ExpressiveGlyph(RawGlyph.clear),
                 onPressed: _clear,
                 semanticLabel: ExpressiveLocalizations.of(context).clearSearch,
               ),

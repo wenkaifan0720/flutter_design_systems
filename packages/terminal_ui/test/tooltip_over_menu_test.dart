@@ -6,7 +6,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
@@ -18,7 +17,7 @@ void main() {
   Widget anchor(RawOverlayAnchor a) => TermTooltip(
     message: 'Task actions',
     child: TermIconButton(
-      glyph: '⋯',
+      glyph: const Text('⋯'),
       semanticLabel: 'Task actions',
       onPressed: a.toggle,
     ),
@@ -31,15 +30,15 @@ void main() {
         semanticLabel: 'Task actions',
         anchorBuilder: (context, a) => anchor(a),
         items: [
-          TermMenuItem(label: 'Mark done', onPressed: () {}),
-          TermMenuItem(label: 'Delete', onPressed: () {}),
+          TermMenuItem(label: const Text('Mark done'), onPressed: () {}),
+          TermMenuItem(label: const Text('Delete'), onPressed: () {}),
         ],
       ),
     ),
     (
       'popover',
       TermPopover(
-        title: 'Mark done',
+        title: const Text('Mark done'),
         anchorBuilder: (context, a) => anchor(a),
         builder: (context) => const Text('Due Friday'),
       ),

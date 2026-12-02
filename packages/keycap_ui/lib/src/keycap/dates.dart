@@ -8,15 +8,15 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'cap.dart';
 import 'choices.dart';
-import 'internal/small_key.dart';
+import 'parts/small_key.dart';
 import 'overlays.dart' show KeycapSheet, showKeycapSheet;
 import 'select.dart';
 import 'sliders.dart';
@@ -46,6 +46,11 @@ String _dateLabel(RawWidgetsLocalizations words, DateTime date) {
   return full;
 }
 
+// Whether the reader's language is English, where Keycap keeps its own
+// words; another language takes ui_core's or Material's.
+bool _english(BuildContext context) =>
+    (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en';
+
 /// Keycap's formats: a day as its date key shows it.
 abstract final class KeycapFormat {
   /// [date] with its year, as a [KeycapDatePicker]'s key shows it: the
@@ -63,11 +68,6 @@ abstract final class KeycapFormat {
 /// Material's day grid keeps its cells on a desk), so a month keeps one shape.
 double _dayExtent(BuildContext context) =>
     RawTapTargets.of(context).touch.height;
-
-/// How far a neighbouring month's day stands from the ground a calendar sits
-/// on: about Apple's other-month grey (3.3:1), clear of a faint figure, and
-/// well under the month's own days.
-const double _outsideDayContrast = 3;
 
 /// A day's cell height: the touch floor (so a bordered grid closes up), or
 /// taller as the text grows.
@@ -92,13 +92,12 @@ double _dayHeightOf(BuildContext context) {
 /// after.
 Widget _header(BuildContext context, RawCalendarHeaderDetails header) {
   final theme = KeycapTheme.of(context);
-  final rtl = Directionality.of(context) == TextDirection.rtl;
   return Padding(
     padding: const EdgeInsets.only(bottom: KeycapSpacing.small),
     child: Row(
       children: [
         KeycapSmallKey(
-          icon: rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
+          icon: keycapGlyph(context, RawGlyph.chevronStart),
           semanticLabel: RawWidgetsLocalizations.of(context)
               .previousMonthTooltip,
           onPressed: header.previous,
@@ -112,7 +111,7 @@ Widget _header(BuildContext context, RawCalendarHeaderDetails header) {
           ),
         ),
         KeycapSmallKey(
-          icon: rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
+          icon: keycapGlyph(context, RawGlyph.chevronEnd),
           semanticLabel: RawWidgetsLocalizations.of(context).nextMonthTooltip,
           onPressed: header.next,
           side: 36,
@@ -155,20 +154,24 @@ Widget _day(
   final previewEnd = day.inPreview && day.isPreviewEnd;
   final end = day.selected || day.isRangeStart || day.isRangeEnd || previewEnd;
   final band = day.inMonth && (day.inRange || day.inPreview);
-  final height = _dayHeightOf(context);
-  final side = height - 2;
-  const radius = KeycapMetrics.smallKeyRadius;
+  final own = _dayHeightOf(context);
+  // A day's mark at the style's size; the row grows to hold a larger one.
+  final cap = keycapFaceSize(layered, Size.square(own - 2));
+  final height = math.max(own, cap.height + 2);
+  final side = cap.height;
+  // The style's outline (its edge, depth and shadows on a chosen day's
+  // key), the range band's ends rounded to match it.
+  final outline = keycapStyledOutline(theme, layered, RawCorner.extraSmall);
+  final direction = Directionality.of(context);
+  final radius = outline == null
+      ? theme.radius(RawCorner.extraSmall)
+      : keycapRadii(outline, direction).topLeft.x;
   final ink = !day.enabled
       ? c.inkDisabled
       // A neighbouring month's day takes a tap: its figure stands in a quiet
-      // tone of its own, lifted from the disabled ink until it reads at
-      // [_outsideDayContrast] on the case, a page and a panel.
+      // tone of its own ([KeycapColors.inkOutside]).
       : !day.inMonth
-      ? RawPalette.readableTone(
-          c.inkDisabled,
-          on: [c.ground, c.page, c.panel],
-          ratio: _outsideDayContrast,
-        )
+      ? c.inkOutside
       : pressed
       ? c.inkMuted
       : layered.foreground ?? c.ink;
@@ -176,54 +179,74 @@ Widget _day(
   // where a month is narrow a day's touch target overhangs its seventh, and
   // the figures still keep apart, so a row's days never run together.
   Widget figure(Color color) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 6),
+    padding:
+        layered.padding(Directionality.of(context)) ??
+        const EdgeInsets.symmetric(horizontal: 6),
     child: FittedBox(
       fit: BoxFit.scaleDown,
       child: RawCapCenter(
-        capHeightFactor: theme.capHeightFactor,
         child: Text(
           // The reader's digits: Arabic-Indic in Arabic, as the month is named.
           day.label,
           maxLines: 1,
           softWrap: false,
-          style: theme.textTheme.body.copyWith(
-            color: color,
-            fontWeight: day.isToday || end ? FontWeight.w600 : FontWeight.w400,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
+          style: theme.textTheme.body
+              .merge(layered.textStyle)
+              .copyWith(
+                color: color,
+                fontWeight: day.isToday || end
+                    ? FontWeight.w600
+                    : layered.textStyle?.fontWeight ?? FontWeight.w400,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
         ),
       ),
     ),
   );
   final Widget mark;
   if (end && day.enabled) {
-    final face = keycapKeyFace(
+    var face = keycapKeyFace(
       theme,
       previewEnd && !day.selected ? KeycapKind.alpha : KeycapKind.accent,
       states,
       radius: radius,
     );
+    final keyOutline = keycapWellStyle(layered);
+    if (keyOutline != null) {
+      face = RawStyleOf([
+        keyOutline,
+      ], states).on(face, theme.shapeScheme.corners, RawCorner.extraSmall);
+    }
+    if (layered.depth case final deep?) face = face.copyWith(depth: deep);
+    if (layered.shadows case final cast?) face = face.copyWith(shadows: cast);
     mark = SizedBox(
-      width: side,
+      width: cap.width,
       height: side,
       child: AnimatedKeycapCap(
+        motion: layered.motion,
         face: face,
-        walls: KeycapMetrics.walls(side),
+        walls: theme.profile.walls(side),
         child: Center(child: figure(face.legend)),
       ),
     );
   } else {
+    final ring = BorderSide(
+      color: focused ? c.focus : c.focus.withValues(alpha: 0),
+      width: KeycapMetrics.focusWidth,
+    );
     mark = SizedBox(
-      width: side,
+      width: cap.width,
       height: side,
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(radius),
-          border: Border.all(
-            color: focused ? c.focus : c.focus.withValues(alpha: 0),
-            width: KeycapMetrics.focusWidth,
-          ),
-        ),
+        decoration: outline == null
+            ? BoxDecoration(
+                borderRadius: BorderRadius.circular(radius),
+                border: Border.all(
+                  color: ring.color,
+                  width: KeycapMetrics.focusWidth,
+                ),
+              )
+            : ShapeDecoration(shape: outline.copyWith(side: ring)),
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -258,10 +281,10 @@ Widget _day(
                   color: day.inRange ? c.well : c.well.withValues(alpha: 0.6),
                   borderRadius: BorderRadiusDirectional.horizontal(
                     start: day.isRangeStart
-                        ? const Radius.circular(radius)
+                        ? Radius.circular(radius)
                         : Radius.zero,
                     end: day.isRangeEnd || previewEnd
-                        ? const Radius.circular(radius)
+                        ? Radius.circular(radius)
                         : Radius.zero,
                   ).resolve(Directionality.of(context)),
                 ),
@@ -292,7 +315,12 @@ class KeycapCalendar extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.style,
+    this.maxTextScale = 2,
   });
+
+  /// The most the reader's text size grows the days: past it the grid would
+  /// outgrow a phone. Null lets them grow in full.
+  final double? maxTextScale;
 
   /// What is chosen, and which month shows.
   final RawCalendarController controller;
@@ -310,11 +338,15 @@ class KeycapCalendar extends StatelessWidget {
   final bool autofocus;
 
   /// Overrides, over [KeycapThemeData.calendarStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `motion`.
   final KeycapStyle? style;
 
   @override
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
-    maxScaleFactor: 2,
+    maxScaleFactor: maxTextScale ?? double.infinity,
     child: Builder(
       builder: (context) => RawCalendarDatePicker(
         controller: controller,
@@ -367,7 +399,7 @@ class _PickerKey extends StatefulWidget {
   final bool empty;
   final bool enabled;
   final bool error;
-  final IconData icon;
+  final RawGlyph icon;
   // The key's own name, only when it has no field label: the KeycapField
   // round it names it with its label, read once.
   final String? semanticLabel;
@@ -399,7 +431,7 @@ class _PickerKeyState extends State<_PickerKey> {
       builder: (context) {
         void close() => Navigator.of(context).pop();
         return KeycapSheet(
-          title: widget.title,
+          title: widget.title == null ? null : Text(widget.title!),
           onClose: close,
           child: Center(
             child: ConstrainedBox(
@@ -427,6 +459,7 @@ class _PickerKeyState extends State<_PickerKey> {
     final h = theme.controlHeight;
     Widget key({VoidCallback? onPressed, bool open = false}) {
       return RawButton(
+        mouseCursor: keycapCursor([style, theme.selectStyle]),
         onPressed: onPressed,
         expanded: onPressed == null ? null : open,
         semanticLabel: semanticLabel,
@@ -450,19 +483,21 @@ class _PickerKeyState extends State<_PickerKey> {
                   : null,
             );
           }
-          face = layered.on(face);
+          face = layered.on(face, theme.shapeScheme.corners);
           final words = !enabled
               ? c.inkDisabled
               : empty
-              // The hint in the tone that reads 4.5:1 on the key's top.
-              ? RawPalette.readableTone(c.inkMuted, on: [face.top])
+              // The hint in its own quiet tone ([KeycapColors.hintOnKey]).
+              ? c.hintOnKey
               : face.legend;
-          return TapTargetPadding(
+          return RawTapTargetPadding(
+            minSize: layered.tapTargetSize,
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: h),
+              constraints: keycapConstraints(layered, minHeight: h),
               child: AnimatedKeycapCap(
+                motion: layered.motion,
                 face: face,
-                walls: KeycapMetrics.walls(h),
+                walls: theme.profile.walls(h),
                 child: Padding(
                   padding:
                       layered.padding(Directionality.of(context)) ??
@@ -478,7 +513,6 @@ class _PickerKeyState extends State<_PickerKey> {
                     children: [
                       Expanded(
                         child: RawCapCenter(
-                          capHeightFactor: theme.capHeightFactor,
                           child: Text(
                             text,
                             style: theme.textTheme.body
@@ -488,7 +522,8 @@ class _PickerKeyState extends State<_PickerKey> {
                         ),
                       ),
                       const SizedBox(width: KeycapSpacing.small),
-                      Icon(
+                      keycapGlyph(
+                        context,
                         icon,
                         size: 18,
                         color: enabled ? c.inkMuted : c.inkDisabled,
@@ -519,8 +554,11 @@ class _PickerKeyState extends State<_PickerKey> {
               matchAnchorWidth: false,
               maxWidth: 340,
             ),
-            dampingRatio: KeycapMotion.panel.dampingRatio,
-            stiffness: KeycapMotion.panel.stiffness,
+            dampingRatio: KeycapTheme.of(context)
+                .motion
+                .panelSpring
+                .dampingRatio,
+            stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
             anchorBuilder: (context, anchor) =>
                 key(onPressed: anchor.toggle, open: anchor.isOpen),
             overlayBuilder: (context, info) => KeycapMenuReveal(
@@ -590,7 +628,10 @@ class KeycapDatePicker extends StatelessWidget {
     required this.firstDate,
     required this.lastDate,
     this.labelText,
-    this.hintText = 'Choose a day',
+    this.label,
+    this.helper,
+    this.error,
+    this.hintText,
     this.helperText,
     this.errorText,
     this.semanticLabel,
@@ -614,8 +655,18 @@ class KeycapDatePicker extends StatelessWidget {
   /// The words over the key.
   final String? labelText;
 
-  /// What the key says before a day is chosen.
-  final String hintText;
+  /// The label as a widget, in place of [labelText]'s words.
+  final Widget? label;
+
+  /// Help as a widget, in place of [helperText]'s.
+  final Widget? helper;
+
+  /// What is wrong as a widget, in place of [errorText]'s.
+  final Widget? error;
+
+  /// What the key says before a day is chosen; null says "Choose a day" in
+  /// English and ui_core's `datePickerHelpText` in another language.
+  final String? hintText;
 
   /// Help under it.
   final String? helperText;
@@ -633,6 +684,11 @@ class KeycapDatePicker extends StatelessWidget {
   final DateTime? currentDate;
 
   /// Overrides for the key, over [KeycapThemeData.selectStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `mouseCursor`, `depth`, `shadows`,
+  /// `tapTargetSize` and `motion`.
   final KeycapStyle? style;
 
   @override
@@ -644,15 +700,23 @@ class KeycapDatePicker extends StatelessWidget {
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,
+      label: label,
+      helper: helper,
+      error: error,
       enabled: enabled,
       child: _PickerKey(
-        text: chosen == null ? hintText : _dateLabel(words, chosen),
+        text: chosen == null
+            ? hintText ??
+                  (_english(context)
+                      ? 'Choose a day'
+                      : words.datePickerHelpText)
+            : _dateLabel(words, chosen),
         empty: chosen == null,
         enabled: enabled,
         error: errorText != null,
-        icon: LucideIcons.calendar,
+        icon: RawGlyph.calendar,
         semanticLabel: semanticLabel,
-        title: semanticLabel ?? labelText,
+        title: semanticLabel ?? labelText ?? keycapWordsOf(label),
         semanticValue: chosen == null ? null : words.formatFullDate(chosen),
         style: style,
         panel: (context, close) => _CalendarPanel(
@@ -699,7 +763,10 @@ class KeycapDateRangePicker extends StatelessWidget {
     required this.firstDate,
     required this.lastDate,
     this.labelText,
-    this.hintText = 'Choose the days',
+    this.label,
+    this.helper,
+    this.error,
+    this.hintText,
     this.helperText,
     this.errorText,
     this.semanticLabel,
@@ -722,8 +789,18 @@ class KeycapDateRangePicker extends StatelessWidget {
   /// The words over the key.
   final String? labelText;
 
-  /// What the key says before days are chosen.
-  final String hintText;
+  /// The label as a widget, in place of [labelText]'s words.
+  final Widget? label;
+
+  /// Help as a widget, in place of [helperText]'s.
+  final Widget? helper;
+
+  /// What is wrong as a widget, in place of [errorText]'s.
+  final Widget? error;
+
+  /// What the key says before days are chosen; null says "Choose the days"
+  /// in English and Material's `dateRangePickerHelpText` in another language.
+  final String? hintText;
 
   /// Help under it.
   final String? helperText;
@@ -738,6 +815,11 @@ class KeycapDateRangePicker extends StatelessWidget {
   final DateTime? currentDate;
 
   /// Overrides for the key, over [KeycapThemeData.selectStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `mouseCursor`, `depth`, `shadows`,
+  /// `tapTargetSize` and `motion`.
   final KeycapStyle? style;
 
   @override
@@ -758,15 +840,24 @@ class KeycapDateRangePicker extends StatelessWidget {
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,
+      label: label,
+      helper: helper,
+      error: error,
       enabled: enabled,
       child: _PickerKey(
-        text: range == null ? hintText : rangeText(range),
+        text: range == null
+            ? hintText ??
+                  (_english(context)
+                      ? 'Choose the days'
+                      : MaterialLocalizations.of(context)
+                            .dateRangePickerHelpText)
+            : rangeText(range),
         empty: range == null,
         enabled: enabled,
         error: errorText != null,
-        icon: LucideIcons.calendarRange,
+        icon: KeycapGlyph.dateRange,
         semanticLabel: semanticLabel,
-        title: semanticLabel ?? labelText,
+        title: semanticLabel ?? labelText ?? keycapWordsOf(label),
         semanticValue: range == null
             ? null
             : end == null
@@ -816,7 +907,10 @@ class KeycapTimePicker extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.labelText,
-    this.hintText = 'Choose a time',
+    this.label,
+    this.helper,
+    this.error,
+    this.hintText,
     this.helperText,
     this.errorText,
     this.semanticLabel,
@@ -833,8 +927,18 @@ class KeycapTimePicker extends StatelessWidget {
   /// The words over the key.
   final String? labelText;
 
-  /// What the key says before a time is chosen.
-  final String hintText;
+  /// The label as a widget, in place of [labelText]'s words.
+  final Widget? label;
+
+  /// Help as a widget, in place of [helperText]'s.
+  final Widget? helper;
+
+  /// What is wrong as a widget, in place of [errorText]'s.
+  final Widget? error;
+
+  /// What the key says before a time is chosen; null says "Choose a time" in
+  /// English and ui_core's `timePickerDialHelpText` in another language.
+  final String? hintText;
 
   /// Help under it.
   final String? helperText;
@@ -849,6 +953,11 @@ class KeycapTimePicker extends StatelessWidget {
   final int minuteStep;
 
   /// Overrides for the key, over [KeycapThemeData.selectStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `mouseCursor`, `depth`, `shadows`,
+  /// `tapTargetSize` and `motion`.
   final KeycapStyle? style;
 
   @override
@@ -862,15 +971,23 @@ class KeycapTimePicker extends StatelessWidget {
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,
+      label: label,
+      helper: helper,
+      error: error,
       enabled: enabled,
       child: _PickerKey(
-        text: t == null ? hintText : words(t),
+        text: t == null
+            ? hintText ??
+                  (_english(context)
+                      ? 'Choose a time'
+                      : local.timePickerDialHelpText)
+            : words(t),
         empty: t == null,
         enabled: enabled,
         error: errorText != null,
-        icon: LucideIcons.clock,
+        icon: RawGlyph.clock,
         semanticLabel: semanticLabel,
-        title: semanticLabel ?? labelText,
+        title: semanticLabel ?? labelText ?? keycapWordsOf(label),
         semanticValue: t == null ? null : words(t),
         style: style,
         panel: (context, close) => _TimePanel(
@@ -989,7 +1106,7 @@ class _TimePanelState extends State<_TimePanel> {
             child: KeycapWheelPicker(
               columns: (_) => columns,
               selection: selection,
-              separator: ':',
+              separator: const Text(':'),
               onChanged: (s) => setState(() {
                 _minute = s[1];
                 _hour = h24 ? s[0] : s[0] + (_hour < 12 ? 0 : 12);
@@ -1006,11 +1123,11 @@ class _TimePanelState extends State<_TimePanel> {
               segments: [
                 KeycapSegment(
                   value: false,
-                  label: words.anteMeridiemAbbreviation,
+                  label: Text(words.anteMeridiemAbbreviation),
                 ),
                 KeycapSegment(
                   value: true,
-                  label: words.postMeridiemAbbreviation,
+                  label: Text(words.postMeridiemAbbreviation),
                 ),
               ],
               selected: {_hour >= 12},

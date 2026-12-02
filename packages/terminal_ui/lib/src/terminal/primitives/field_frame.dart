@@ -5,16 +5,19 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../grid.dart';
-import '../internal/frame_edge.dart';
-import '../internal/list_open.dart';
+import 'frame_edge.dart';
+import 'list_open.dart';
 import '../theme.dart';
 import 'box.dart';
 import 'control.dart';
 import 'spring.dart';
+import 'style_slots.dart';
+import 'words.dart';
 
 /// Frames a field's [child] (its one line) with [parts]' label and note.
 ///
@@ -26,7 +29,7 @@ import 'spring.dart';
 /// field stands on the list's raised ground, its whole cells, so the two
 /// read as one block. A note too long for the bottom line drops under the
 /// frame, wrapped.
-class TermFieldFrame extends StatelessWidget {
+class TermFieldFrame extends StatefulWidget {
   /// A frame for [parts] round [child].
   const TermFieldFrame({
     super.key,
@@ -34,8 +37,31 @@ class TermFieldFrame extends StatelessWidget {
     required this.active,
     this.edge,
     this.lines = 1,
+    this.label,
+    this.helper,
+    this.error,
+    this.style,
     required this.child,
   });
+
+  /// The field's resolved style: its `shape`, `borderRadius` or `corners`
+  /// drawn in place of the frame's corners, its `side` the line (thicker
+  /// while focused, as Terminal's is), its size slots the frame's box and
+  /// its `padding` the input's inset. Null: Terminal's frame.
+  final RawStyleOf? style;
+
+  /// The label shown in place of [parts]' words: a [Text]'s words are cut to
+  /// the top line as the label's are; any other widget stands in the top
+  /// line as laid out, the line cut round it.
+  final Widget? label;
+
+  /// The help shown in place of [parts]' words: a [Text] goes into the bottom
+  /// line while it fits; any other widget stands under the frame.
+  final Widget? helper;
+
+  /// The error shown in place of [parts]' words, after the `✗`, as [helper]
+  /// is.
+  final Widget? error;
 
   /// The field's label, help and error, from a `RawInputDecorator`.
   final RawInputDecoratorDetails parts;
@@ -54,14 +80,60 @@ class TermFieldFrame extends StatelessWidget {
   final Widget child;
 
   @override
+  State<TermFieldFrame> createState() => _TermFieldFrameState();
+}
+
+class _TermFieldFrameState extends State<TermFieldFrame> {
+  // A widget label's laid-out width, for the top line's cut round it.
+  final _labelWidth = ValueNotifier<double>(0);
+
+  @override
+  void initState() {
+    super.initState();
+    _labelWidth.addListener(_relayout);
+  }
+
+  void _relayout() => SchedulerBinding.instance.addPostFrameCallback((_) {
+    if (mounted) setState(() {});
+  });
+
+  @override
+  void dispose() {
+    _labelWidth.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final parts = widget.parts;
+    final active = widget.active;
+    final edge = widget.edge;
+    final lines = widget.lines;
+    final child = widget.child;
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
     final stroke = termStrokeWidth(theme, grid);
     final direction = Directionality.of(context);
     final enabled = parts.enabled;
-    final hasError = parts.hasError;
+    final hasError = parts.hasError || widget.error != null && parts.isError;
     final raised = TermListOpen.of(context);
+    final ownLabel = widget.label;
+    final ownStyle = widget.style;
+    final outline = ownStyle == null ? null : termOutlineOf(ownStyle);
+    // The app's line read with the field's error and while it is off: a
+    // plain one keeps the state's ink at its width ([termKeepsStateInk]).
+    final line = ownStyle == null ? null : _lineStyle(ownStyle, parts);
+    final side = line == null ? null : termSideGiven(line);
+    final kept = line != null && termKeepsStateInk(line);
+    final labelWords = ownLabel == null
+        ? parts.labelText
+        : termWordsOf(ownLabel);
+    final errorWords = widget.error == null
+        ? parts.errorText
+        : termWordsOf(widget.error);
+    final helperWords = widget.helper == null
+        ? parts.helperText
+        : termWordsOf(widget.helper);
     return LayoutBuilder(
       builder: (context, constraints) {
         final cw = grid.cellWidth;
@@ -75,16 +147,27 @@ class TermFieldFrame extends StatelessWidget {
         // Words in the frame's lines start two cells in and end two cells
         // before the far side.
         final room = math.max(0.0, width - cw * 4);
-        final note = hasError ? '✗ ${parts.errorText}' : parts.helperText;
+        final note = hasError
+            ? errorWords == null
+                  ? null
+                  : '${context.termGlyphs.cross} $errorWords'
+            : helperWords;
         final noteFits = note != null && grid.widthOf(note) <= room;
-        TermGap gap(String text) => (
+        TermGap gapOf(double words) => (
           start: cw * 1.5,
-          end: math.min(cw * 2 + grid.widthOf(text) + cw / 2, width - cw * 1.5),
+          end: math.min(cw * 2 + words + cw / 2, width - cw * 1.5),
         );
+        TermGap gap(String text) => gapOf(grid.widthOf(text));
         // A label longer than the frame is cut to it with an ellipsis.
-        final label = parts.labelText == null
-            ? null
-            : grid.fit(parts.labelText!, room);
+        final label = labelWords == null ? null : grid.fit(labelWords, room);
+        // A widget label: laid out as given, the line cut round its width.
+        final widgetLabel = ownLabel != null && labelWords == null;
+        // The frame's box: as wide as it is given and the lines' height, or
+        // the app's size; the input two cells in each side, or its padding.
+        final box = ownStyle == null
+            ? Size(width, lh * (lines + 2))
+            : termFaceSize(ownStyle, Size(width, lh * (lines + 2)));
+        final inset = widget.style?.padding(direction);
 
         Widget line(Widget child, TextStyle style) => SizedBox(
           height: lh,
@@ -97,25 +180,40 @@ class TermFieldFrame extends StatelessWidget {
           ),
         );
 
-        final noteWidget = hasError
+        // The error ui_core announces, in the app's text style where it gave
+        // a Text; any other widget, announced as it appears.
+        final noteStyle = hasError
+            ? theme.textStyle.copyWith(color: theme.danger)
+            : theme.dimStyle;
+        final Widget? error = switch (widget.error) {
+          null => parts.error,
+          final Text own when parts.error != null => DefaultTextStyle.merge(
+            style: own.style,
+            child: parts.error!,
+          ),
+          final own => Semantics(
+            liveRegion: true,
+            child: termLabel(context, own, style: noteStyle),
+          ),
+        };
+        final noteWidget = hasError && error != null
             ? Row(
                 mainAxisSize: MainAxisSize.min,
                 // The mark on the note's first line, where a wrapped note
                 // starts, as a terminal prints it.
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const ExcludeSemantics(child: Text('✗ ')),
-                  Flexible(child: parts.error!),
+                  ExcludeSemantics(child: Text('${context.termGlyphs.cross} ')),
+                  Flexible(child: error),
                 ],
               )
-            : parts.helper;
-        final noteStyle = hasError
-            ? theme.textStyle.copyWith(color: theme.danger)
-            : theme.dimStyle;
+            : widget.helper == null
+            ? parts.helper
+            : termLabel(context, widget.helper!, style: noteStyle);
 
         final frame = TermSpring(
           target: active ? 1 : 0,
-          token: TermMotion.move,
+          token: context.termTheme.motion.move,
           focus: true,
           builder: (context, t, child) => Stack(
             children: [
@@ -128,14 +226,35 @@ class TermFieldFrame extends StatelessWidget {
                   right: termRaisedEdge(grid, stroke),
                   top: lh / 2,
                   bottom: lh / 2,
-                  child: ColoredBox(color: theme.surface),
+                  child: termFrameGround(
+                    theme.surface,
+                    rounded: theme.box.isRounded,
+                    grid: grid,
+                    inset: termRaisedEdge(grid, stroke),
+                    outline: outline,
+                  ),
                 ),
               CustomPaint(
                 painter: TermFramePainter(
+                  box: theme.box,
+                  glyphStyle: theme.textStyle,
                   grid: grid,
-                  color: _edgeColor(theme, parts, edge, t),
-                  stroke: stroke * (1 + t.clamp(0.0, 1.0)),
-                  topGaps: [if (label != null) gap(label)],
+                  color: kept
+                      ? _edgeColor(theme, parts, null, t)
+                      : side?.color ?? _edgeColor(theme, parts, edge, t),
+                  stroke:
+                      (side == null
+                          ? stroke
+                          : side.style == BorderStyle.none
+                          ? 0
+                          : side.width) *
+                      (1 + t.clamp(0.0, 1.0)),
+                  outline: outline,
+                  topGaps: [
+                    if (label != null) gap(label),
+                    if (widgetLabel && _labelWidth.value > 0)
+                      gapOf(_labelWidth.value),
+                  ],
                   bottomGaps: [if (noteFits) gap(note)],
                   textDirection: direction,
                 ),
@@ -144,8 +263,8 @@ class TermFieldFrame extends StatelessWidget {
             ],
           ),
           child: SizedBox(
-            width: width,
-            height: lh * (lines + 2),
+            width: box.width,
+            height: box.height,
             child: Stack(
               children: [
                 // The label is words only: the control carries its name.
@@ -155,15 +274,42 @@ class TermFieldFrame extends StatelessWidget {
                     start: cw * 2,
                     end: cw * 2,
                     child: line(
-                      ExcludeSemantics(child: Text(label)),
+                      ExcludeSemantics(
+                        child: Text(
+                          label,
+                          style: ownLabel is Text ? ownLabel.style : null,
+                        ),
+                      ),
                       theme.textStyle.copyWith(
                         color: enabled ? theme.foreground : theme.rule,
                       ),
                     ),
                   ),
+                if (widgetLabel)
+                  PositionedDirectional(
+                    top: 0,
+                    start: cw * 2,
+                    end: cw * 2,
+                    height: lh,
+                    child: ClipRect(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TermReportWidth(
+                          width: _labelWidth,
+                          child: termLabel(
+                            context,
+                            ownLabel,
+                            style: theme.textStyle.copyWith(
+                              color: enabled ? theme.foreground : theme.rule,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 if (noteFits && noteWidget != null)
                   PositionedDirectional(
-                    top: lh * (lines + 1),
+                    top: box.height - lh,
                     start: cw * 2,
                     end: cw * 2,
                     child: line(noteWidget, noteStyle),
@@ -172,30 +318,50 @@ class TermFieldFrame extends StatelessWidget {
                 // line: a tap anywhere in the frame reaches it (three lines,
                 // over a finger's floor), and a screen reader outlines the
                 // frame.
-                PositionedDirectional(
-                  top: 0,
-                  bottom: 0,
-                  start: cw * 2,
-                  end: cw * 2,
-                  child: child,
-                ),
+                if (inset == null)
+                  PositionedDirectional(
+                    top: 0,
+                    bottom: 0,
+                    start: cw * 2,
+                    end: cw * 2,
+                    child: child,
+                  )
+                else
+                  Positioned(
+                    top: inset.top,
+                    bottom: inset.bottom,
+                    left: inset.left,
+                    right: inset.right,
+                    child: child,
+                  ),
               ],
             ),
           ),
         );
+        // An app's size or target: what a tap reaches keeps the floor.
+        final reach =
+            ownStyle != null &&
+                (termSizes(ownStyle) || ownStyle.tapTargetSize != null)
+            ? TermTapTarget(
+                alignment: AlignmentDirectional.topStart,
+                size: ownStyle.tapTargetSize,
+                child: frame,
+              )
+            : frame;
         // From the start, under a parent that sets the width too.
         if (noteFits || noteWidget == null) {
           return Align(
             alignment: AlignmentDirectional.topStart,
             heightFactor: 1,
-            child: frame,
+            widthFactor: ownStyle != null && termSizes(ownStyle) ? 1 : null,
+            child: reach,
           );
         }
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            frame,
+            reach,
             Padding(
               padding: EdgeInsetsDirectional.only(start: cw * 2, end: cw * 2),
               child: DefaultTextStyle(style: noteStyle, child: noteWidget),
@@ -206,6 +372,15 @@ class TermFieldFrame extends StatelessWidget {
     );
   }
 }
+
+/// [own] read with [parts]' error and while the field is off, as its line
+/// shows them.
+RawStyleOf _lineStyle(RawStyleOf own, RawInputDecoratorDetails parts) =>
+    own.at({
+      ...own.states,
+      if (!parts.enabled) WidgetState.disabled,
+      if (parts.isError) WidgetState.error,
+    });
 
 /// A field's line colour: [edge] if given, else faded while disabled, the
 /// danger ink with an error, else from the rule to the accent as [t] (the
@@ -219,7 +394,7 @@ Color _edgeColor(
     edge ??
     (!parts.enabled
         ? theme.rule.withValues(alpha: 0.6)
-        : parts.invalid
+        : parts.isError
         ? theme.danger
         : Color.lerp(theme.rule, theme.accent, t.clamp(0, 1))!);
 
@@ -245,8 +420,23 @@ class TermFieldLine extends StatelessWidget {
     this.edge,
     this.labelCols,
     this.control,
+    this.label,
+    this.helper,
+    this.error,
     required this.child,
+    this.style,
   });
+
+  /// The label shown in place of [parts]' words. A widget that is not a
+  /// [Text] takes [labelCols] cells before the brackets, or else a line of
+  /// its own above them.
+  final Widget? label;
+
+  /// The help shown in place of [parts]' words.
+  final Widget? helper;
+
+  /// The error shown in place of [parts]' words, after the `✗`.
+  final Widget? error;
 
   /// Puts the control round the brackets: given `brackets`, which draws
   /// them for the control's `active` and `edge`, the control's widget. Null:
@@ -261,6 +451,11 @@ class TermFieldLine extends StatelessWidget {
   /// Whether the field is the one being worked: focused, or its menu open.
   final bool active;
 
+  /// The field's resolved style at rest: its `shape`, `borderRadius` or
+  /// `corners` drawn round the box in place of the brackets, its `side`
+  /// the line, its size slots the box and its `padding` the input's inset.
+  final RawStyleOf? style;
+
   /// The brackets' colour in place of the look's.
   final Color? edge;
 
@@ -273,14 +468,21 @@ class TermFieldLine extends StatelessWidget {
   /// How far from the start the brackets stand on a line [width] wide,
   /// for a label [labelText] [labelCols] wide: zero when the label stands
   /// above. A select's menu starts there.
+  ///
+  /// [hasLabel]: a label that is a widget with no words to measure, whose
+  /// brackets stand [labelCols] cells in, or under it with no [labelCols].
   static double indentOf(
     TermGrid grid,
     double width,
     String? labelText,
-    int? labelCols,
-  ) {
-    if (labelText == null) return 0;
+    int? labelCols, {
+    bool hasLabel = false,
+  }) {
     final cols = width.isFinite ? grid.colsIn(width) : 60;
+    if (labelText == null) {
+      if (!hasLabel || labelCols == null) return 0;
+      return cols - labelCols - 1 < 12 ? 0 : grid.cols(labelCols + 1);
+    }
     final key = labelCols ?? (grid.widthOf(labelText) / grid.cellWidth).ceil();
     return cols - key - 1 < 12 ? 0 : grid.cols(key + 1);
   }
@@ -292,9 +494,10 @@ class TermFieldLine extends StatelessWidget {
     final stroke = termStrokeWidth(theme, grid);
     final cw = grid.cellWidth;
     final lh = grid.lineHeight;
-    final floor = RawTapTargets.of(context).floorOn();
-    final height = math.max(lh, grid.ceil(floor).height);
-    final labelText = parts.labelText;
+    final height = math.max(lh, termTapFloor(context).height);
+    final own = label;
+    final labelText = own == null ? parts.labelText : termWordsOf(own);
+    final widgetLabel = own != null && labelText == null;
     final raised = TermListOpen.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -306,9 +509,13 @@ class TermFieldLine extends StatelessWidget {
           constraints.maxWidth,
           labelText,
           labelCols,
+          hasLabel: widgetLabel,
         );
-        final stacked = labelText != null && indent == 0;
+        final stacked = (labelText != null || widgetLabel) && indent == 0;
         final boxWidth = grid.cols(cols) - indent;
+        final labelStyle = theme.textStyle.copyWith(
+          color: parts.enabled ? theme.foreground : theme.rule,
+        );
 
         // The label is words only: the control carries its name.
         Widget? label;
@@ -319,10 +526,12 @@ class TermFieldLine extends StatelessWidget {
               maxLines: 1,
               softWrap: false,
               overflow: TextOverflow.ellipsis,
-              style: theme.textStyle.copyWith(
-                color: parts.enabled ? theme.foreground : theme.rule,
-              ),
+              style: own is Text ? labelStyle.merge(own.style) : labelStyle,
             ),
+          );
+        } else if (widgetLabel) {
+          label = ExcludeSemantics(
+            child: termLabel(context, own, style: labelStyle),
           );
         }
 
@@ -330,21 +539,45 @@ class TermFieldLine extends StatelessWidget {
         // the list's frame (a raised pane's double line) has its outer edge,
         // so the two read as one block, and its brackets stay drawn on it.
         final groundInset = termRaisedEdge(grid, stroke);
+        final ownStyle = style;
+        final outline = ownStyle == null ? null : termOutlineOf(ownStyle);
+        // A plain line from the app keeps the state's ink at its width.
+        final line = ownStyle == null ? null : _lineStyle(ownStyle, parts);
+        final side = line == null ? null : termSideGiven(line);
+        final kept = line != null && termKeepsStateInk(line);
+        final lineBox = ownStyle == null
+            ? Size(boxWidth, height)
+            : termFaceSize(ownStyle, Size(boxWidth, height));
+        final direction = Directionality.of(context);
         Widget brackets(bool active, Color? edge) => TermSpring(
           target: active ? 1 : 0,
-          token: TermMotion.move,
+          token: context.termTheme.motion.move,
           focus: true,
           builder: (context, t, child) => CustomPaint(
             foregroundPainter: TermBracketPainter(
+              brackets: theme.brackets.cell,
+              glyphStyle: theme.textStyle,
+              cursorShape: theme.cursor.shape,
               grid: grid,
-              color: _edgeColor(theme, parts, edge, t),
-              stroke: stroke * (1 + t.clamp(0.0, 1.0)),
+              color: kept
+                  ? _edgeColor(theme, parts, null, t)
+                  : side?.color ?? _edgeColor(theme, parts, edge, t),
+              stroke:
+                  (side == null
+                      ? stroke
+                      : side.style == BorderStyle.none
+                      ? 0
+                      : side.width) *
+                  (1 + t.clamp(0.0, 1.0)),
+              spansHeight: outline != null || lineBox.height != height,
+              outline: outline,
+              textDirection: direction,
             ),
             child: child,
           ),
           child: SizedBox(
-            width: boxWidth,
-            height: height,
+            width: lineBox.width,
+            height: lineBox.height,
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -352,30 +585,66 @@ class TermFieldLine extends StatelessWidget {
                   Positioned.fill(
                     left: groundInset,
                     right: groundInset,
-                    child: ColoredBox(color: theme.surface),
+                    child: outline == null
+                        ? ColoredBox(color: theme.surface)
+                        : DecoratedBox(
+                            decoration: ShapeDecoration(
+                              color: theme.surface,
+                              shape: outline,
+                            ),
+                          ),
                   ),
                 Padding(
-                  padding: EdgeInsetsDirectional.symmetric(horizontal: cw * 2),
+                  padding:
+                      style?.padding(direction) ??
+                      EdgeInsetsDirectional.symmetric(horizontal: cw * 2),
                   child: child,
                 ),
               ],
             ),
           ),
         );
-        final box = control?.call(brackets) ?? brackets(active, edge);
+        final faced = control?.call(brackets) ?? brackets(active, edge);
+        // An app's size or target: what a tap reaches keeps the floor.
+        final box =
+            ownStyle != null &&
+                (termSizes(ownStyle) || ownStyle.tapTargetSize != null)
+            ? TermTapTarget(
+                alignment: AlignmentDirectional.centerStart,
+                size: ownStyle.tapTargetSize,
+                child: faced,
+              )
+            : faced;
 
-        final note = parts.hasError
+        final hasError = parts.hasError || this.error != null && parts.isError;
+        final noteStyle = hasError
+            ? theme.textStyle.copyWith(color: theme.danger)
+            : theme.dimStyle;
+        final Widget? error = switch (this.error) {
+          null => parts.error,
+          final Text own when parts.error != null => DefaultTextStyle.merge(
+            style: own.style,
+            child: parts.error!,
+          ),
+          final own => Semantics(
+            liveRegion: true,
+            child: termLabel(context, own, style: noteStyle),
+          ),
+        };
+        final note = hasError && error != null
             ? Row(
                 mainAxisSize: MainAxisSize.min,
                 // The mark on the note's first line, where a wrapped note
                 // starts, as a terminal prints it.
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const ExcludeSemantics(child: Text('✗ ')),
-                  Flexible(child: parts.error!),
+                  ExcludeSemantics(child: Text('${context.termGlyphs.cross} ')),
+                  Flexible(child: error),
                 ],
               )
-            : parts.helper;
+            : helper == null
+            ? parts.helper
+            : termLabel(context, helper!, style: noteStyle);
 
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -401,12 +670,7 @@ class TermFieldLine extends StatelessWidget {
             if (note != null)
               Padding(
                 padding: EdgeInsetsDirectional.only(start: indent + cw * 2),
-                child: DefaultTextStyle(
-                  style: parts.hasError
-                      ? theme.textStyle.copyWith(color: theme.danger)
-                      : theme.dimStyle,
-                  child: note,
-                ),
+                child: DefaultTextStyle(style: noteStyle, child: note),
               ),
           ],
         );

@@ -1,6 +1,5 @@
 // Civic against the shared component list: each row's live specimen, or
 // why a public service leaves it out and what it uses instead.
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 import '../kit.dart';
@@ -17,7 +16,7 @@ class _Inventory extends StatelessWidget {
     final text = context.civicText;
     final margin = CivicLayout.marginFor(MediaQuery.sizeOf(context).width);
     return CivicScaffold(
-      topBar: const CivicTopBar(title: 'Civic', emblem: KitEmblem()),
+      topBar: const CivicTopBar(title: Text('Civic'), emblem: KitEmblem()),
       body: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(

@@ -2,7 +2,6 @@
 // line of the page title beside it; at a rail's width the whole name stands
 // at the rail's head, set smaller to fit, not cut to its first letter.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 
@@ -22,15 +21,21 @@ void main() {
             child: StudioHost(brightness: Brightness.light, child: app!),
           ),
           home: StudioAppShell(
-            brand: 'Stint',
-            tabs: const [
-              StudioTab(LucideIcons.house, 'Home'),
-              StudioTab(LucideIcons.listTodo, 'Tasks'),
+            brand: const Text('Stint'),
+            destinations: const [
+              StudioDestination(
+                icon: Icon(LucideIcons.house),
+                label: Text('Home'),
+              ),
+              StudioDestination(
+                icon: Icon(LucideIcons.listTodo),
+                label: Text('Tasks'),
+              ),
             ],
             selectedIndex: 0,
             onSelected: (_) {},
             child: const StudioScreen(
-              topBar: StudioAppBar(title: 'Today'),
+              topBar: StudioAppBar(title: Text('Today')),
               body: Text('Up next'),
             ),
           ),
@@ -53,10 +58,16 @@ void main() {
         builder: (context, app) =>
             StudioHost(brightness: Brightness.light, child: app!),
         home: StudioAppShell(
-          brand: 'Roomtone',
-          tabs: const [
-            StudioTab(LucideIcons.house, 'Home'),
-            StudioTab(LucideIcons.listTodo, 'Tasks'),
+          brand: const Text('Roomtone'),
+          destinations: const [
+            StudioDestination(
+              icon: Icon(LucideIcons.house),
+              label: Text('Home'),
+            ),
+            StudioDestination(
+              icon: Icon(LucideIcons.listTodo),
+              label: Text('Tasks'),
+            ),
           ],
           selectedIndex: 0,
           onSelected: (_) {},

@@ -8,23 +8,24 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/field_frame.dart';
+import 'lettering.dart';
+import 'parts/field_frame.dart';
 import 'surface.dart';
 import 'theme.dart';
-import 'internal/message_reveal.dart';
+import 'parts/message_reveal.dart';
 
 /// A field's label, printed on the metal above it: sentence case, in the
 /// legend's ink.
 ///
 /// ```dart
-/// const StudioFieldLabel('Episode title')
+/// const StudioFieldLabel(Text('Episode title'))
 /// ```
 class StudioFieldLabel extends StatelessWidget {
   /// The label [text].
   const StudioFieldLabel(this.text, {super.key, this.enabled = true});
 
-  /// The words.
-  final String text;
+  /// The words: a [Text] or any widget.
+  final Widget text;
 
   /// Whether the field it names is on; off, its print dims.
   final bool enabled;
@@ -34,7 +35,7 @@ class StudioFieldLabel extends StatelessWidget {
     final theme = StudioTheme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: StudioSpacing.small),
-      child: Text(
+      child: StudioWords(
         text,
         style: theme.textTheme.label.copyWith(
           fontSize: 14,
@@ -50,23 +51,25 @@ class StudioFieldLabel extends StatelessWidget {
 /// danger lamp. Nothing when it has neither.
 ///
 /// ```dart
-/// const StudioFieldMessage(error: 'Give the episode a title.')
+/// const StudioFieldMessage(error: Text('Give the episode a title.'))
 /// ```
 class StudioFieldMessage extends StatelessWidget {
   /// The message under a field.
   const StudioFieldMessage({super.key, this.helper, this.error});
 
-  /// A note on what to enter.
-  final String? helper;
+  /// A note on what to enter: a [Text] or any widget.
+  final Widget? helper;
 
-  /// What is wrong; it takes the helper's place.
-  final String? error;
+  /// What is wrong; it takes the helper's place. An empty [Text] lights the lamp alone.
+  final Widget? error;
 
   // The line grows open and fades in (and out) as the field's words come
   // and go, so the fields under it move with it and never jump.
   @override
-  Widget build(BuildContext context) =>
-      StudioMessageReveal(id: error, child: _line(context));
+  Widget build(BuildContext context) => StudioMessageReveal(
+    id: error == null ? null : (studioPlainText(error) ?? error),
+    child: _line(context),
+  );
 
   Widget _line(BuildContext context) {
     final theme = StudioTheme.of(context);
@@ -94,7 +97,7 @@ class StudioFieldMessage extends StatelessWidget {
               ),
               const SizedBox(width: StudioSpacing.small),
             ],
-            Expanded(child: Text(words, style: style)),
+            Expanded(child: StudioWords(words, style: style)),
           ],
         ),
       ),
@@ -113,7 +116,7 @@ class StudioFieldMessage extends StatelessWidget {
 /// [errorText] under it. [enabled] false dims it.
 ///
 /// Reads [style]'s `fill`, `foreground`, `edge` (the lit rim), `minimumSize`
-/// and `textStyle`, then [StudioThemeData.textFieldStyle].
+/// and `textStyle`, then [StudioComponentThemes.textField].
 ///
 /// ```dart
 /// StudioTextField(labelText: 'Episode title', hintText: 'Season 2, episode 4', onChanged: (v) => title = v)
@@ -128,6 +131,10 @@ class StudioTextField extends StatefulWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
     this.prefixIcon,
     this.suffix,
     this.onChanged,
@@ -165,6 +172,19 @@ class StudioTextField extends StatefulWidget {
 
   /// What is wrong, under it in place of the helper.
   final String? errorText;
+
+  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
+  /// widget as given.
+  final Widget? label;
+
+  /// The hint as a widget, in [hintText]'s place (the widget wins).
+  final Widget? hint;
+
+  /// The note under it as a widget, in [helperText]'s place (the widget wins).
+  final Widget? helper;
+
+  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
+  final Widget? error;
 
   /// A glyph at its start (a search field's lens).
   final Widget? prefixIcon;
@@ -217,7 +237,11 @@ class StudioTextField extends StatefulWidget {
   /// What a screen reader calls it, when not its [labelText].
   final String? semanticLabel;
 
-  /// Its style, over [StudioThemeData.textFieldStyle].
+  /// Its style, over [StudioComponentThemes.textField].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final StudioStyle? style;
 
   @override
@@ -284,9 +308,12 @@ class _StudioTextFieldState extends State<StudioTextField> {
     final states = <WidgetState>{
       if (!widget.enabled) WidgetState.disabled,
       if (focused) WidgetState.focused,
-      if (widget.errorText != null) WidgetState.error,
+      if (widget.errorText != null || widget.error != null) WidgetState.error,
     };
-    final layered = RawStyleOf([widget.style, theme.textFieldStyle], states);
+    final layered = RawStyleOf([
+      widget.style,
+      theme.components.textField,
+    ], states);
     final words = layered
         .text(theme.textTheme.body)
         .copyWith(
@@ -296,7 +323,7 @@ class _StudioTextFieldState extends State<StudioTextField> {
               (widget.enabled ? c.onDisplay : c.disabled),
         );
     final oneLine = widget.maxLines == 1;
-    final rim = widget.errorText != null
+    final rim = widget.errorText != null || widget.error != null
         ? c.danger
         : focused
         ? c.indicator.withValues(alpha: 0.9)
@@ -314,19 +341,20 @@ class _StudioTextFieldState extends State<StudioTextField> {
       ),
     );
     final Widget entryBox = RawTextEntryBox(
-      minHeight: layered.minimumSize?.height ?? theme.controlHeight,
+      minHeight: layered.heightOf(theme.controlHeight),
       controller: _controller,
       maxLines: widget.maxLines,
-      hint: widget.hintText == null
-          ? null
-          : Text(
-              widget.hintText!,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: words.copyWith(
-                color: widget.enabled ? c.onDisplayMuted : c.disabled,
-              ),
-            ),
+      hint: switch (studioWordsOr(widget.hint, widget.hintText)) {
+        final hint? => StudioWords(
+          hint,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: words.copyWith(
+            color: widget.enabled ? c.onDisplayMuted : c.disabled,
+          ),
+        ),
+        _ => null,
+      },
       child: Material(
         type: MaterialType.transparency,
         child: TextField(
@@ -360,75 +388,90 @@ class _StudioTextFieldState extends State<StudioTextField> {
     final error = widget.errorText;
     final framed =
         widget.labelText != null ||
+        widget.label != null ||
         widget.helperText != null ||
+        widget.helper != null ||
+        widget.error != null ||
         (error != null && error.isNotEmpty);
     final entry = Semantics(
       container: !framed,
       child: Semantics(
-        label: widget.semanticLabel ?? widget.labelText,
-        hint: widget.hintText,
+        label:
+            widget.semanticLabel ??
+            widget.labelText ??
+            studioPlainText(widget.label),
+        hint: widget.hintText ?? studioPlainText(widget.hint),
         child: entryBox,
       ),
     );
-    final box = MouseRegion(
-      cursor: widget.enabled
-          ? SystemMouseCursors.text
-          : SystemMouseCursors.basic,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: widget.enabled ? _focus.requestFocus : null,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: AnimatedStudioSurface(
-                face: face,
-                stiffness: StudioMotion.lampStiffness,
-                child: const SizedBox.expand(),
+    // A style's sizes hold the window.
+    final box = ConstrainedBox(
+      constraints: layered.box(Size.zero),
+      child: MouseRegion(
+        cursor: widget.enabled
+            ? SystemMouseCursors.text
+            : SystemMouseCursors.basic,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: widget.enabled ? _focus.requestFocus : null,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: AnimatedStudioSurface(
+                  face: face,
+                  motion: StudioTheme.of(context).motion.lamp,
+                  child: const SizedBox.expand(),
+                ),
               ),
-            ),
-            IconTheme.merge(
-              data: IconThemeData(color: c.onDisplayMuted, size: 20),
-              child: Row(
-                crossAxisAlignment: oneLine
-                    ? CrossAxisAlignment.center
-                    : CrossAxisAlignment.start,
-                children: [
-                  if (widget.prefixIcon != null)
-                    Padding(
-                      padding: EdgeInsetsDirectional.only(
-                        start: StudioSpacing.medium,
-                        top: oneLine ? 0 : StudioSpacing.medium,
+              IconTheme.merge(
+                data: IconThemeData(
+                  color: c.onDisplayMuted,
+                  size: layered.iconSize ?? 20,
+                ),
+                child: Row(
+                  crossAxisAlignment: oneLine
+                      ? CrossAxisAlignment.center
+                      : CrossAxisAlignment.start,
+                  children: [
+                    if (widget.prefixIcon != null)
+                      Padding(
+                        padding: EdgeInsetsDirectional.only(
+                          start: StudioSpacing.medium,
+                          top: oneLine ? 0 : StudioSpacing.medium,
+                        ),
+                        child: widget.prefixIcon,
                       ),
-                      child: widget.prefixIcon,
-                    ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: StudioSpacing.medium + 2,
-                      ),
-                      child: oneLine
-                          ? RawCapCenter(
-                              capHeightFactor: theme.capHeightFactor,
-                              child: entry,
-                            )
-                          : entry,
-                    ),
-                  ),
-                  if (widget.suffix != null)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        end: StudioSpacing.medium,
-                      ),
-                      child: DefaultTextStyle(
-                        style: theme.textTheme.secondary,
-                        child: widget.suffix!,
+                    Expanded(
+                      child: Padding(
+                        padding:
+                            layered.padding(Directionality.of(context)) ??
+                            const EdgeInsets.symmetric(
+                              horizontal: StudioSpacing.medium + 2,
+                            ),
+                        child: oneLine
+                            ? RawCapCenter(
+                                capHeightFactor: theme.capHeightFactor,
+                                child: entry,
+                              )
+                            : entry,
                       ),
                     ),
-                ],
+                    if (widget.suffix != null)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          end: StudioSpacing.medium,
+                        ),
+                        child: DefaultTextStyle(
+                          style: theme.textTheme.secondary,
+                          child: widget.suffix!,
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -437,6 +480,9 @@ class _StudioTextFieldState extends State<StudioTextField> {
         labelText: widget.labelText,
         helperText: widget.helperText,
         errorText: error,
+        label: widget.label,
+        helper: widget.helper,
+        error: widget.error,
         enabled: widget.enabled,
         focusNode: _focus,
         child: box,
@@ -447,7 +493,7 @@ class _StudioTextFieldState extends State<StudioTextField> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         box,
-        StudioFieldMessage(error: error),
+        StudioFieldMessage(error: studioWordsOr(widget.error, error)),
       ],
     );
   }

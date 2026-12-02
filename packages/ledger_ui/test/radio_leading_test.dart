@@ -23,10 +23,10 @@ Future<void> _pump(WidgetTester tester, TextDirection direction) async {
                 children: [
                   LedgerRadio<String>(
                     value: 'quire',
-                    label: 'Quire',
+                    label: Text('Quire'),
                     leading: SizedBox.square(key: _swatch, dimension: 20),
                   ),
-                  LedgerRadio<String>(value: 'slate', label: 'Slate'),
+                  LedgerRadio<String>(value: 'slate', label: Text('Slate')),
                 ],
               ),
             ),

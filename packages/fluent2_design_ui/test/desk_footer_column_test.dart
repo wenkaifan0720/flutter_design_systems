@@ -18,16 +18,16 @@ Widget _app(Widget body, {TextDirection direction = TextDirection.ltr}) =>
         child: Fluent2Host(child: child!),
       ),
       home: Fluent2Scaffold(
-        topBar: const Fluent2AppBar(title: 'New book'),
+        topBar: const Fluent2AppBar(title: Text('New book')),
         body: body,
         footer: Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             Fluent2Button(
-              'Save',
               key: _save,
               appearance: Fluent2ButtonAppearance.primary,
               onPressed: () {},
+              child: const Text('Save'),
             ),
           ],
         ),

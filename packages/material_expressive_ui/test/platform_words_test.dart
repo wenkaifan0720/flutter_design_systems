@@ -8,7 +8,7 @@ import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  final theme = ExpressiveThemeData.preset('baseline', Brightness.light);
+  final theme = ExpressiveThemeData.baseline(Brightness.light);
   for (final (locale, copy) in const [
     (Locale('de'), 'Kopieren'),
     (Locale('ar'), 'نسخ'),

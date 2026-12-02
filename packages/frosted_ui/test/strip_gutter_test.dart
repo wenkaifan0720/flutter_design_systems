@@ -8,15 +8,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/src/frosted/internal/face.dart';
+import 'package:frosted_ui/src/frosted/parts/face.dart';
 
 const _options = [
-  FrostedFilterOption('all', 'All'),
-  FrostedFilterOption('in', 'Money in'),
-  FrostedFilterOption('out', 'Money out'),
-  FrostedFilterOption('pending', 'Pending'),
-  FrostedFilterOption('every', 'Everyday'),
-  FrostedFilterOption('travel', 'Travel'),
+  FrostedFilterOption('all', Text('All')),
+  FrostedFilterOption('in', Text('Money in')),
+  FrostedFilterOption('out', Text('Money out')),
+  FrostedFilterOption('pending', Text('Pending')),
+  FrostedFilterOption('every', Text('Everyday')),
+  FrostedFilterOption('travel', Text('Travel')),
 ];
 
 void main() {
@@ -57,13 +57,15 @@ void main() {
             .first,
       );
       expect(rtl ? 390 - face.right : face.left, gutter);
-      expect(first.height, FrostedBreakpoints.targets.touch.height);
+      expect(first.height, FrostedThemeData.defaultTapTargets.touch.height);
       // A point in the far gutter, on the chips' row: the chip drawn there
       // takes the tap.
       final at = Offset(rtl ? gutter / 2 : 390 - gutter / 2, first.center.dy);
       String? under;
       for (final o in _options) {
-        final r = t.getRect(find.widgetWithText(FrostedPressable, o.label));
+        final r = t.getRect(
+          find.widgetWithText(FrostedPressable, (o.label as Text).data!),
+        );
         if (r.contains(at)) under = o.value;
       }
       expect(under, isNotNull, reason: 'a chip runs on under the gutter');

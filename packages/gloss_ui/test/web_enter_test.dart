@@ -1,7 +1,6 @@
 // On the web Flutter maps Enter to ButtonActivateIntent, not ActivateIntent. Every part of Gloss a key presses is
 // built on ui_core's RawButton, which takes both; this holds each of them to it under the web's own Enter.
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
@@ -62,9 +61,12 @@ Future<void> _enter(WidgetTester tester, Widget part) async {
 
 void main() {
   final parts = <String, Widget Function(VoidCallback hit)>{
-    'a pearl key': (hit) => GlossButton('Save', onPressed: hit),
-    'a gel key': (hit) => GlossButton.filled('Save', onPressed: hit),
-    'a text key': (hit) => GlossButton.text('Swap', onPressed: hit),
+    'a pearl key': (hit) =>
+        GlossButton(onPressed: hit, child: const Text('Save')),
+    'a gel key': (hit) =>
+        GlossButton.filled(onPressed: hit, child: const Text('Save')),
+    'a text key': (hit) =>
+        GlossButton.text(onPressed: hit, child: const Text('Swap')),
     'a bead': (hit) => GlossIconButton(
       onPressed: hit,
       tooltip: 'Add',
@@ -78,14 +80,17 @@ void main() {
     'a checkbox': (hit) => GlossCheckbox(value: false, onChanged: (_) => hit()),
     'a radio': (hit) =>
         GlossRadio<int>(value: 1, groupValue: 0, onChanged: (_) => hit()),
-    'a chip': (hit) =>
-        GlossChip(label: 'Vegan', selected: false, onSelected: (_) => hit()),
-    'a row': (hit) => GlossListTile(title: 'Household', onTap: hit),
+    'a chip': (hit) => GlossChip(
+      label: const Text('Vegan'),
+      selected: false,
+      onSelected: (_) => hit(),
+    ),
+    'a row': (hit) => GlossListTile(title: const Text('Household'), onTap: hit),
     'a card': (hit) => GlossCard(onTap: hit, child: const Text('Tonight')),
     'a place in the bar below': (hit) => GlossNavigationBar(
       destinations: const [
-        GlossDestination(icon: _glyph, label: 'Today'),
-        GlossDestination(icon: _glyph, label: 'List'),
+        GlossDestination(icon: Icon(_glyph), label: Text('Today')),
+        GlossDestination(icon: Icon(_glyph), label: Text('List')),
       ],
       selectedIndex: 1,
       onDestinationSelected: (_) => hit(),
@@ -106,7 +111,7 @@ void main() {
     await _enter(
       tester,
       GlossTabBar(
-        tabs: const ['Ingredients', 'Method'],
+        tabs: const [Text('Ingredients'), Text('Method')],
         selectedIndex: 0,
         onTap: chosen.add,
       ),
@@ -127,8 +132,8 @@ void main() {
       tester,
       GlossSegmentedButton<int>(
         segments: const [
-          GlossSegment(value: 0, label: 'Daily'),
-          GlossSegment(value: 1, label: 'Weekly'),
+          GlossSegment(value: 0, label: Text('Daily')),
+          GlossSegment(value: 1, label: Text('Weekly')),
         ],
         selected: 1,
         onChanged: chosen.add,
@@ -151,8 +156,8 @@ void main() {
         child: GlossSelect<String>(
           value: 'metric',
           items: const [
-            GlossSelectItem(value: 'metric', label: 'Metric'),
-            GlossSelectItem(value: 'imperial', label: 'Imperial'),
+            GlossSelectItem(value: 'metric', label: Text('Metric')),
+            GlossSelectItem(value: 'imperial', label: Text('Imperial')),
           ],
           onChanged: (v) => chosen = v,
         ),

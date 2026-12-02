@@ -1,5 +1,4 @@
 // An expanded button group stops at a control's measure on a laptop.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
@@ -11,9 +10,9 @@ void main() {
     Widget group() => MinimalButtonGroup(
       expand: true,
       items: [
-        MinimalButtonGroupItem(label: 'Day', onPressed: () {}),
-        MinimalButtonGroupItem(label: 'Week', onPressed: () {}),
-        MinimalButtonGroupItem(label: 'Month', onPressed: () {}),
+        MinimalButtonGroupItem(label: const Text('Day'), onPressed: () {}),
+        MinimalButtonGroupItem(label: const Text('Week'), onPressed: () {}),
+        MinimalButtonGroupItem(label: const Text('Month'), onPressed: () {}),
       ],
     );
     // The bar: the frame the cells stand in.

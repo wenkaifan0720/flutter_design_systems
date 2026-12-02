@@ -9,16 +9,15 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-import '../icons.dart';
 import '../component_themes.dart';
 import '../elevation.dart';
-import '../internal/badge_anchor.dart';
-import '../internal/cap_label.dart';
-import '../internal/corners.dart';
-import '../internal/shell_destinations.dart';
+import '../parts/badge_anchor.dart';
+import '../parts/cap_label.dart';
+import '../parts/corners.dart';
+import '../parts/shell_destinations.dart';
 import 'app_shell.dart' show ExpressiveAppShell;
-import '../internal/styled_content.dart';
-import '../internal/whole_words.dart';
+import '../parts/styled_content.dart';
+import '../parts/whole_words.dart';
 import 'select.dart' show ExpressiveSelect;
 import '../spacing.dart';
 import '../internal/tokens/behavior.g.dart';
@@ -42,8 +41,9 @@ import '../shape.dart';
 import '../states.dart';
 import '../theme.dart';
 import 'badge.dart';
-import '../internal/style_layers.dart';
+import '../parts/style_layers.dart';
 import 'overlays.dart' show ExpressivePopupRoute;
+import '../parts/slots.dart';
 
 // ---------------------------------------------------------------------------
 // Items
@@ -64,19 +64,22 @@ class ExpressiveNavItem {
   });
 
   /// Stateful visual overrides for this destination.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `minimumSize` and `textStyle`.
   final ExpressiveComponentThemeData? style;
 
   /// The glyph: one of `ExpressiveSymbols`, which fills when selected.
-  final IconData icon;
+  final Widget icon;
 
   /// The label under (or beside) the glyph.
-  final String label;
+  final Widget label;
 
   /// The key for the destination's interactive area.
   final Key? key;
 
   /// The glyph while selected; null fills [icon] instead.
-  final IconData? selectedIcon;
+  final Widget? selectedIcon;
 
   /// A badge on the glyph's top end corner: an [ExpressiveBadge].
   final Widget? badge;
@@ -134,6 +137,12 @@ class ExpressiveNavigationBar extends StatelessWidget {
        );
 
   /// Stateful visual overrides for this navigation frame.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `tapTargetSize`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The destinations, in order.
@@ -180,7 +189,7 @@ class ExpressiveNavigationBar extends StatelessWidget {
       final own = _navigationContentStyle(visual)
           .layeredUnder(t.navigationItemTheme)
           .layeredUnder(item.style);
-      final border = own.shape?.resolve(states);
+      final border = own.outlineIn(t, states);
       final inset =
           border
               ?.copyWith(
@@ -582,6 +591,12 @@ class ExpressiveNavigationRail extends StatelessWidget {
   final bool _drawer;
 
   /// Stateful visual overrides for this navigation frame.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `tapTargetSize`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The destinations, top to bottom.
@@ -795,7 +810,10 @@ extension _ExpandedRailWidth on ExpressiveNavigationRail {
     var label = 0.0;
     for (final item in destinations) {
       final painter = TextPainter(
-        text: TextSpan(text: item.label, style: style),
+        text: TextSpan(
+          text: expressiveSlotText(item.label) ?? ' ',
+          style: style,
+        ),
         textDirection: Directionality.of(context),
         textScaler: scaler,
         maxLines: 1,
@@ -827,6 +845,12 @@ extension _ExpandedRailWidth on ExpressiveNavigationRail {
 /// modal container colour, its end corners large, its indicators spanning
 /// it as [ExpressiveNavigationDrawer]'s do; a tap on the scrim or the system
 /// back closes it. Resolves to the index chosen, or null.
+///
+/// [style] reads only `backgroundColor`, `foregroundColor`, `outline`,
+/// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+/// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+/// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+/// `backgroundBuilder` and `foregroundBuilder`.
 ///
 /// ```dart
 /// final index = await showExpressiveNavigationDrawer(context, destinations: destinations, selectedIndex: page);
@@ -948,6 +972,12 @@ class ExpressiveNavigationDrawer extends StatelessWidget {
   final Widget? header;
 
   /// Stateful visual overrides for this navigation frame.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `tapTargetSize`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -1134,7 +1164,7 @@ class _NavItemGeometry {
       labelFont: labelFont,
       iconSize: style.iconSize?.resolve(states) ?? iconSize,
       reserveLabelPadding:
-          override != null || style.shape?.resolve(states) != null,
+          override != null || style.outlineIn(theme, states) != null,
     );
   }
 }
@@ -1176,8 +1206,8 @@ class _NavItemColors {
 
   /// `WideNavigationRailItemDefaults.colors()`. A start-icon item's label
   /// stands inside the indicator and takes the icon's colour, as the bar's
-  /// start-icon item's does: `secondary` on `secondaryContainer` falls
-  /// short of 4.5:1 in some schemes (slate dark 4.18:1).
+  /// start-icon item's does: `secondary` on `secondaryContainer` reads
+  /// faint in some schemes.
   factory _NavItemColors.rail(ExpressiveThemeData t, {bool start = false}) =>
       _NavItemColors(
         selectedIcon: t.colors.role(NavigationRailColorTokens.itemActiveIcon),
@@ -1299,8 +1329,12 @@ class _NavItem extends StatelessWidget {
     final iconColor =
         foreground ?? colors.icon(selected: selected, enabled: enabled);
     final Widget glyph = selected && selectedIcon != null
-        ? Icon(selectedIcon, size: g.iconSize, color: iconColor)
-        : ExpressiveIcon(
+        ? expressivePlainIconSlot(
+            selectedIcon,
+            size: g.iconSize,
+            color: iconColor,
+          )
+        : expressiveIconSlot(
             item.icon,
             selected: selected,
             size: g.iconSize,
@@ -1316,7 +1350,7 @@ class _NavItem extends StatelessWidget {
     final textColor =
         foreground ?? colors.text(selected: selected, enabled: enabled);
     Widget labelIn(Color color) {
-      final text = Text(
+      final text = expressiveTextSlot(
         item.label,
         textAlign: spans ? TextAlign.start : TextAlign.center,
         maxLines: geometry.position == ExpressiveNavItemPosition.start
@@ -1852,13 +1886,19 @@ class ExpressiveTab {
     : assert(label != null || icon != null, 'a tab has a label or an icon');
 
   /// Stateful visual overrides for this tab.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The tab's text.
-  final String? label;
+  final Widget? label;
 
   /// The tab's glyph: one of `ExpressiveSymbols`.
-  final IconData? icon;
+  final Widget? icon;
 
   /// A badge on the icon (or on the label, when there is no icon).
   final Widget? badge;
@@ -1891,6 +1931,8 @@ class ExpressiveTabBar extends StatefulWidget {
   }) : assert(selectedIndex >= 0, 'selectedIndex names one of the tabs');
 
   /// Stateful visual overrides for the tab-row frame.
+  ///
+  /// Reads every slot.
   final ExpressiveComponentThemeData? style;
 
   /// The tabs, in order.
@@ -2146,10 +2188,10 @@ class _ExpressiveTabBarState extends State<ExpressiveTabBar>
 }
 
 /// A corners token as a border (the primary indicator's 3dp corners).
-ExpressiveCornerBorder _cornerBorder(CornersToken corners) {
-  ExpressiveCornerSize size(CornerToken corner) => switch (corner) {
-    CornerDp(:final dp) => ExpressiveCornerSize.dp(dp),
-    CornerPercent(:final percent) => ExpressiveCornerSize.fraction(
+ExpressiveCornerBorder _cornerBorder(ExpressiveCornersToken corners) {
+  ExpressiveCornerSize size(ExpressiveCornerToken corner) => switch (corner) {
+    ExpressiveCornerDp(:final dp) => ExpressiveCornerSize.dp(dp),
+    ExpressiveCornerPercent(:final percent) => ExpressiveCornerSize.fraction(
       percent / _hundred,
     ),
   };
@@ -2228,7 +2270,7 @@ class _Tab extends StatelessWidget {
                 // whole, rather than breaking mid-word ("Upco/ming").
                 text = expressiveFaceLabel(
                   ExpressiveWholeWords(
-                    child: Text(
+                    child: expressiveTextSlot(
                       label,
                       maxLines: _maxLines,
                       overflow: TextOverflow.ellipsis,
@@ -2266,7 +2308,7 @@ class _Tab extends StatelessWidget {
               if (icon != null) {
                 glyph = ExpressiveBadgeAnchor(
                   badge: tab.badge,
-                  child: Icon(
+                  child: expressivePlainIconSlot(
                     icon,
                     size:
                         visual.iconSize?.resolve(states) ??

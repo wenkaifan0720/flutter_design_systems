@@ -11,17 +11,29 @@ import 'package:flutter/widgets.dart';
 import '../motion.dart';
 import 'quiet_focus.dart';
 
-/// Whether Reduce Motion is on at [context], read without depending on it:
-/// a route reads it as it is pushed or popped, outside a build.
-bool reduceMotionNow(BuildContext context) {
+/// The motion in force at [context], read without depending on it (a
+/// route reads it as it is pushed or popped, outside a build): the stricter
+/// of the nearest [RawMotionScope]'s mode and the reader's Reduce Motion, as
+/// [RawMotionScope.of] gives it.
+RawMotionMode motionModeNow(BuildContext context) {
   final media = context.getInheritedWidgetOfExactType<MediaQuery>()?.data;
-  return (media?.disableAnimations ?? false) ||
+  final reader =
+      (media?.disableAnimations ?? false) ||
       WidgetsBinding
           .instance
           .platformDispatcher
           .accessibilityFeatures
           .reduceMotion;
+  final app =
+      context.getInheritedWidgetOfExactType<RawMotionScope>()?.mode ??
+      RawMotionMode.full;
+  return reader && app == RawMotionMode.full ? RawMotionMode.reduced : app;
 }
+
+/// Whether motion is reduced or off at [context] ([motionModeNow]), read
+/// without depending on it.
+bool reduceMotionNow(BuildContext context) =>
+    motionModeNow(context) != RawMotionMode.full;
 
 /// A route's motion: one spring token (ζ, k) drives the route's controller,
 /// which Flutter keeps inside 0 to 1 (its barrier and its lifecycle read it),
@@ -73,8 +85,9 @@ class RouteSpring {
   /// token's. Under Reduce Motion either is a short fade on the effects
   /// spring.
   SpringDescription springAt(BuildContext context, {bool closing = false}) {
-    reduced = reduceMotionNow(context);
-    final policy = RawMotionPolicy(reduceMotion: reduced);
+    final mode = motionModeNow(context);
+    reduced = mode != RawMotionMode.full;
+    final policy = RawMotionPolicy(mode: mode);
     final zeta = closing ? closeDampingRatio : dampingRatio;
     final k = closing ? closeStiffness : stiffness;
     return reduced

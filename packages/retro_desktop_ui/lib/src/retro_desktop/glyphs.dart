@@ -1,8 +1,55 @@
-import 'package:flutter/widgets.dart' show IconData;
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'theme.dart';
 
 /// The glyph vocabulary drawn by Retro Desktop components.
 abstract final class RetroDesktopGlyphs {
+  /// The look's glyph for each role the parts share ([RawGlyph.values]), from Lucide.
+  static const Map<RawGlyph, IconData> byRole = {
+    RawGlyph.back: LucideIcons.arrowLeft,
+    RawGlyph.forward: LucideIcons.arrowRight,
+    RawGlyph.close: LucideIcons.x,
+    RawGlyph.menu: LucideIcons.menu,
+    RawGlyph.more: LucideIcons.ellipsis,
+    RawGlyph.expand: LucideIcons.chevronDown,
+    RawGlyph.collapse: LucideIcons.chevronUp,
+    RawGlyph.dropdown: LucideIcons.chevronDown,
+    RawGlyph.chevronStart: LucideIcons.chevronLeft,
+    RawGlyph.chevronEnd: LucideIcons.chevronRight,
+    RawGlyph.check: LucideIcons.check,
+    RawGlyph.indeterminate: LucideIcons.minus,
+    RawGlyph.search: LucideIcons.search,
+    RawGlyph.clear: LucideIcons.circleX,
+    RawGlyph.calendar: LucideIcons.calendar,
+    RawGlyph.clock: LucideIcons.clock,
+    RawGlyph.reveal: LucideIcons.eye,
+    RawGlyph.conceal: LucideIcons.eyeOff,
+    RawGlyph.sortAscending: LucideIcons.arrowUp,
+    RawGlyph.sortDescending: LucideIcons.arrowDown,
+    RawGlyph.sortable: LucideIcons.arrowUpDown,
+    // A list's reorder grip: three bars, as the period's lists drew it.
+    RawGlyph.dragHandle: LucideIcons.menu,
+    RawGlyph.add: LucideIcons.plus,
+    RawGlyph.remove: LucideIcons.minus,
+    RawGlyph.upload: LucideIcons.upload,
+    RawGlyph.busy: LucideIcons.hourglass,
+    RawGlyph.info: LucideIcons.info,
+    RawGlyph.success: LucideIcons.circleCheck,
+    RawGlyph.warning: LucideIcons.triangleAlert,
+    RawGlyph.error: LucideIcons.circleAlert,
+  };
+
+  /// [byRole] as the set a theme holds ([RetroDesktopThemeData.glyphs]): the glyphs the parts draw unless an app gives
+  /// its own roles.
+  ///
+  /// ```dart
+  /// RetroDesktopThemeData.classic().copyWith(glyphs: RawGlyphs.icons({RawGlyph.close: LucideIcons.circleX}))
+  /// ```
+  static const RawGlyphs roles = RawGlyphs.icons(byRole);
+
   /// folder glyph.
   static const IconData folder = LucideIcons.folder;
 
@@ -230,4 +277,53 @@ abstract final class RetroDesktopGlyphs {
 
   /// x glyph.
   static const IconData x = LucideIcons.x;
+}
+
+/// A glyph by its role ([RawGlyph]), drawn from the theme's set ([RetroDesktopThemeData.glyphs]) in the icon size and
+/// colour in force, or in [size] and [color] when given. A role that points along the line ([RawGlyph.chevronEnd])
+/// mirrors right to left.
+///
+/// ```dart
+/// RetroDesktopGlyph(RawGlyph.close)
+/// ```
+class RetroDesktopGlyph extends StatelessWidget {
+  /// The theme's glyph for [role].
+  const RetroDesktopGlyph(this.role, {super.key, this.size, this.color});
+
+  /// What the glyph says.
+  final RawGlyph role;
+
+  /// Its size; null: the icon size in force.
+  final double? size;
+
+  /// Its colour; null: the icon colour in force.
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final glyphs = RetroDesktopTheme.of(context).glyphs;
+    // Built below the size and colour, so a role an app draws with a builder reads them too; centred at its own size
+    // where a part gives it a fixed cell, as an Icon stands, so a drawn glyph is not stretched to the cell.
+    final Widget glyph = Builder(
+      builder: (context) => Align(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: glyphs.build(context, role),
+      ),
+    );
+    if (size == null && color == null) return glyph;
+    return IconTheme.merge(
+      data: IconThemeData(size: size, color: color),
+      child: glyph,
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<RawGlyph>('role', role))
+      ..add(DoubleProperty('size', size, defaultValue: null))
+      ..add(ColorProperty('color', color, defaultValue: null));
+  }
 }

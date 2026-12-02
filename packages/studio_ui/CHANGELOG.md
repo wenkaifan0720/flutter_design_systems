@@ -1,3 +1,233 @@
+## 2.1.0
+
+- **2.1: every style slot, and presets with range.** Additive: untouched, every part draws exactly as in 2.0 (the
+  published goldens move by nothing).
+- **Every part reads every slot that applies.** Each part draws the `StudioStyle` slots it has a place for, from its
+  `style:`, then its slot on the theme, then the look's own: fixed, least and most size, shape, radius and corners,
+  side, depth and shadows, padding, text style, icon size, cursor and the tap target. A checkbox's, a radio's, a
+  switch's, a knob's, a lamp's, a meter's, a chip's, a rating's and a fader's body take a fixed size; fields, list
+  tiles, tabs, menu bars and tables their least and most sizes; dialogs, sheets, toasts, popovers and tooltips their
+  widths. A slot that can't apply to a part is named in its `style` doc ("`x` doesn't apply: ..."), and each doc
+  still ends with what it reads.
+- **Inner lines follow the outline.** A style's shape or radius on a switch, a fader or a range fader draws its slot
+  in that outline; the window, the cap and the lit run inside stay concentric with it.
+- **The tap target is a floor.** `tapTargetSize` raises a part's reach and never takes it under 40: a 20-point
+  checkbox keeps a 40 target. (2.0 let a square key's reach shrink to its face.)
+- **States keep their signal under a plain side.** A plain `side` gives a rim its width and shape in every state; a
+  checkbox, field, input group, select or date field in error keeps its danger rim on it. A colour the style gives
+  the error state itself is drawn.
+- **A dark rubber pad keeps an even face.** A rubber pad's crown catches the light as far as its face is light: the
+  graphite main key by day (and any dark pad) no longer carries a white sheen across its upper half, only its crisp
+  top edge. Light pads draw as before. (In 2.0.0 too, with `key: StudioKeyForm.rubberPad`.)
+- **For parts of your own.** `StudioStyleFace` gains `rimLight`, `frameOn`, `reliefOn`, `heightOf` and `within`,
+  the reads Studio's parts use; `studioShadowed` takes a `side`; `studioTapFloor` and `studioCornerRadii` are new.
+- **Presets with range.** The example's presets differ in size as well as hardware: 20-point choice keys, small knobs
+  and a slim switch on the Broadcast desk and the Field recorder; 28-point keys, 56-point knobs and a 60 x 32 switch
+  on the Valve amp; 30-point keys and a 64 x 34 switch on the Lab bench; big 52-high rubber pads and small knurled
+  knobs on the Synth; a big 68-point volume knob, 56 x 22 toggles and 18-point keys on the Hi-fi.
+- **Make it yours** in the README shows sizes and shapes set for the whole app on the theme and for one part by its
+  `style:`.
+
+## 2.0.0
+
+Studio goes to 2.0: what makes the look an app's own. From 2.0.0 a change that breaks an app comes only in a major
+release.
+
+- **Everything the look draws is a setting.** Nothing is held to a range any more: corners, an outline a style gives
+  (a bevel, a notch, a star), strokes, depths and `textureStrength` are drawn as given (1.0 held a style's corners to
+  a band by step, a key from 4 to 10 and never a pill). `StudioThemeData.shapeLimits` stays as a suggestion for an
+  app that wants to stay near the look; the parts no longer hold to it.
+- **Colours as given.** `StudioThemeData.from(indicator:, finish:)` and `StudioThemeData(colors:)` use the colours
+  you give: no word, rim or lamp edge is walked lighter or darker to reach a contrast ratio. The roles 1.0 walked
+  (`lampEdge`, `onLitKey`, `onReadoutMuted`, `readoutLit`, `readoutDim`, a destructive key's legend, a lit tag,
+  the chosen day) are stored colours; Studio's own palettes store what 1.0 drew, so the defaults look the same.
+- **Words are widgets.** A label, title, message or note takes a `Widget`: a `Text` is drawn in Studio's lettering
+  (its own style merged over the part's), any other widget as given; the part's semantics read a `Text`'s words.
+  Fields take `label`, `hint`, `helper` and `error` widgets beside their strings; `StudioTabBar.tabs` and
+  `StudioStepProgress.steps` take widgets; `StudioTooltip` takes `content`; `StudioSelect`, `StudioCombobox`
+  and `StudioTagInput` take an `optionBuilder`, and `StudioTree` and `StudioToggleBank` a `labelBuilder`, that return widgets.
+- **A theme and a style for every part.** `StudioThemeData.components` (`StudioComponentThemes`) holds a theme for
+  each of 83 parts, the 43 of 1.0 and 40 more (`progressBar`, `lamp`, `readout`, `legend`, `menu`, `table`,
+  `tree`, `carousel` and the rest), with `copyWith`, `merge` and `lerp`; every part takes a `style:` of its own,
+  the widget's winning over the theme's.
+- **Signature options.** On the theme, each a value with `copyWith` and `lerp`: `panel` (`StudioPanelMaterial`:
+  brushed, anodised, bead blasted, matte plastic, powder coat, wood cheeks), `display` (`StudioDisplayTech`: glass,
+  LCD, VFD, LED segments, OLED, seven-segment figures), `knob` (`StudioKnobForm`: standard, smooth, knurled, fluted,
+  chicken head, skirted, encoder), `key` (`StudioKeyForm`: cap, a rubber pad's soft dome, a membrane's printed frame,
+  a mechanical cap's dished top on sloping sides), `legend`
+  (`StudioLegendPrint`: printed, engraved, backlit) and `lamp` (`StudioLampForm`: round, square, bar, ring, jewel).
+  Left unset, each draws as 1.0.
+- **Presets as code.** `example/lib/presets/presets.dart` and the README's Make it yours give six presets (Broadcast
+  desk, Valve amp, Synth, Lab bench, Hi-fi, Field recorder) for an app to copy, each a name, a description, a style
+  that names no colour of its own and its own light and finish; `presetTheme` builds one in its own colours or wears
+  its style in any other. Between them every option appears.
+- **Every style slot of ui_core 2.0.** A part's `style:` and its theme reach `iconColor`, `borderRadius` (a `shape`
+  wins over it, it over `corners`), `maximumSize` and `fixedSize` beside `minimumSize`, `alignment`,
+  `mouseCursor`, `depth` (the relief as a multiple of the look's, 0 flat), `shadows` (drawn as given in place of the
+  cast shadow), `tapTargetSize`, `motion` and the `backgroundBuilder` and `foregroundBuilder`; `StudioStyle.from`
+  builds a style from plain values.
+- **Glyphs, face, motion, tap areas and tokens on the theme.** `glyphs` (a `RawGlyphs` set: `StudioGlyphs.roles`
+  with an app's roles over them; `StudioGlyph(RawGlyph.close)` draws one, and the parts draw theirs through it),
+  `typeface` (any `RawTypeface`; Barlow is `StudioTypeface.barlow`, itself one, and the theme puts it in a
+  `RawTypefaceScope`), `motion` (`StudioMotion`: the press, toggle, detent, move, lamp and overlay springs),
+  `tapTargets` and `extensions` (an app's own `RawThemeExtension`s, read with `theme.extension<T>()`), each in
+  `copyWith`, `lerp` and `==`. `StudioTextTheme.copyWith` swaps one style of the scale.
+- **Every style says what it reads.** Each part's `style` ends its doc with the slots the part reads ("Reads only
+  ..."), so an app knows which settings reach a part before it sets them.
+- **An app's drawn glyph keeps its size.** A glyph an app draws with a builder (`RawGlyphs`) stands at the icon size
+  in force, centred, where a part gives it a fixed cell (a chip's cross, a field's end): it was stretched to the cell,
+  as an `Icon` never is.
+
+### Moving from 1.x
+
+1. Raise the constraint to `studio_ui: ^2.0.0`, and `ui_core: ^2.0.0` where the app names ui_core itself, and run
+   `dart fix --apply`: it renames `StudioSwipeAction(destructive:)` to `isDestructiveAction:` (and the field), as
+   ui_core's and Flutter's actions name it.
+2. **Wrap words in `Text`.** dart fix cannot wrap an argument, so the analyzer lists each one ("The argument type
+   'String' can't be assigned to the parameter type 'Widget'"): `label: 'Save'` becomes `label: const Text('Save')`,
+   `StudioButton('Save', ...)` becomes `StudioButton(const Text('Save'), ...)`, and a list of words
+   `tabs: ['Notes', 'Chapters']` becomes `tabs: const [Text('Notes'), Text('Chapters')]`. The parameters:
+   `StudioMenuEntry` (`label`), `StudioMenuRow` (`label`), `StudioReadout` (`unit`), `StudioLegend` (`text`),
+   `StudioFieldLabel` (`text`), `StudioFieldMessage` (`helper`, `error`), `StudioFloatingKey` (`label`),
+   `StudioKeyRowItem` (`label`), `StudioSplitKey` (`label`), `StudioMenuItem` (`label`), `StudioLink` (`label`),
+   `StudioAppShell` (`brand`), `StudioDestination` (`label`), `StudioLoadingState` (`label`), `StudioErrorState`
+   (`title`, `message`, `retryLabel`), `StudioButton` (`label`), `StudioCheckRow` (`label`, `note`), `StudioSegment`
+   (`label`), `StudioSwipeAction` (`label`), `StudioDisclosure` (`title`), `StudioTableColumn` (`label`),
+   `StudioDescription` (`term`, `detail`), `StudioTimelineEntry` (`title`, `time`, `detail`), `StudioTag` (`label`),
+   `StudioStatusView` (`title`, `message`, `actionLabel`), `StudioBanner` (`message`, `title`, `actionLabel`),
+   `StudioSectionHeader` (`text`), `StudioListGroup` (`header`, `footer`), `StudioListTile` (`title`, `subtitle`,
+   `trailingText`), `StudioMenuBarMenu` (`label`), `StudioAppBar` (`title`), `StudioTabBar` (`tabs`), `StudioDialog`
+   (`title`), `StudioSheet` (`title`), `StudioChip` (`label`), `StudioSheetAction` (`label`), `StudioCrumb` (`label`),
+   `StudioStepProgress` (`steps`).
+3. **Tab glyphs go in the tab.** `StudioTabBar(icons:)` is gone: put each glyph beside its words,
+   `Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon), SizedBox(width: 6), Text('Notes')])`.
+4. **Part styles live in `components`.** `StudioThemeData`'s 43 `xxxStyle` fields and constructor parameters are
+   gone: read `theme.components.button` for `theme.buttonStyle` (each name loses its `Style`; `switchStyle`
+   becomes `components.switchTheme`), and give them as `StudioThemeData(components: StudioComponentThemes(button:
+   ...))`. `copyWith(buttonStyle: ...)` keeps working.
+5. **A readout's and a legend's style is a `StudioStyle`.** `StudioReadout(style:)` and `StudioLegend(style:)` took
+   a `TextStyle`: give `StudioStyle(textStyle: WidgetStatePropertyAll(yourStyle))`, or `foreground` for the colour
+   alone.
+6. **The face is a `RawTypeface`.** `StudioTypeface(capHeightFactor:)` is `capHeight:` (dart fix renames it and the
+   field); the theme's `typeface` takes any `RawTypeface`, and `StudioThemeData.capHeightFactor` is null where a
+   face gives no cap height (`RawCapCenter` then finds it).
+7. **Motion is on the theme.** `StudioMotion`'s static springs (`pressStiffness`, `throwStiffness`, `moveStiffness`,
+   `lampStiffness`, `overlayStiffness`, `dampingRatio`, `detentStiffness`, `detentDampingRatio`) are gone: read
+   the roles on the theme, `StudioTheme.of(context).motion.press` (a `RawSpringMotion` with `stiffness` and
+   `dampingRatio`); the throw is `toggle`. `AnimatedStudioSurface(stiffness:)` is `motion:`, any `RawMotion`.
+8. **Tap areas are on the theme.** The static `StudioTheme.tapTargets` is gone: `StudioThemeData(tapTargets:)` sets
+   them; null keeps an enclosing `RawTapTargetScope`'s, else ui_core's (40 by 40 for a finger).
+9. **Field words keep their names.** 0.3.0's dart fix data renamed the fields' `label`, `hint`, `helper` and
+   `error` to the `...Text` strings; 2.0 takes those names back as widgets, so that data is gone. A caller still on
+   0.2's names moves by hand: `label: 'Name'` becomes `labelText: 'Name'`, or `label: const Text('Name')`.
+10. **Colours are yours to keep readable.** A finish that 1.0 walked into contrast now draws as given; run ui_core_test's
+   `DesignContrastCheck` over a screen in it if you want to check the words on it.
+
+## 1.0.0
+
+- **Needs ui_core 1.0.1**, the first stable ui_core at the patch whose scroll area turns off the app's own bar (one
+  scroll bar to a view, below), and ui_core_test 1.0.1 for an app's checks. From here studio_ui
+  follows semantic versioning: a breaking change waits for 2.0.0. This release's own breaking changes are listed
+  under Moving from 0.9.0.
+- **`StudioApp`: an app on Studio alone**, built on Flutter's `WidgetsApp` as `CupertinoApp` is, with
+  `StudioApp.router` for a router's config. It installs Studio's theme by day and by night (`theme`, `darkTheme`,
+  `brightness`, `density`), the toasts and the metal under every page, Studio's page change for routes and named
+  routes, `StudioScrollBehavior` (a thin scroll bar in the slot's colour on a desktop, the stretch on Android), the
+  words every part says (ui_core's 30 languages, Studio's own and the text selection menu's) and right-to-left reading
+  in the languages written so. An app needs no material_ui: the README, the example, the gallery and Roomtone import
+  studio_ui alone. `MaterialApp`, `CupertinoApp` or `WidgetsApp` with `StudioHost` in their `builder:` keeps
+  working.
+- **`StudioPageRoute`** pushes a page in Studio's way from any navigator: the next panel slides in on its rails, with
+  iOS's swipe back round it.
+- **One finish, and the app's own.** The package wears Studio's anodised finish (`StudioThemeData.light()` and
+  `.dark()`), and `StudioThemeData.from(indicator:, finish:)` builds an app's own, held to the look's contrast by day
+  and by night. The five other palettes leave the package for the docs site, where each is a `from()` call to copy.
+- **`StudioPaletteSwatch`** shows a palette in a settings choice: its lamp lit on a raised plate of its metal, edged
+  in the groove so it stands apart on any panel by day and by night, 36 × 20 to sit after a radio's words (a
+  `StudioRadioGroup`'s `secondaryOf`), a menu row or a segment, and silent to a screen reader beside the name.
+- **Words.** Twelve more `StudioLocalizations` words: a stepper's keys, a combobox's and a data table's empty lines,
+  a data table's page choice, a split view's grip, a date field's and a range field's hint, a file drop's key, the
+  command palette's hint and empty line, and a pagination's name. Every word a part takes as a parameter is a
+  `String?`: null says the localized word, so an app in another language passes nothing.
+- **A part's shape held to its band.** A style's `shape` (a stadium, a circle, a radius) is held to the band of the
+  part's own corner step, as its `corners` are: a stadium asked of a key gives its roundest milled corner, never a
+  pill, and a radius under the band's floor rounds up to it.
+- **Parts for a copied part.** `studio_parts.dart` exports the helpers the parts draw with, which stood under `src/`
+  where a part copied out of the package couldn't reach them: the corners (`StudioCornerShape`, `StudioCornerClipper`,
+  `studioRadiiOf`, `studioBandOf`, `studioOuterCorners`, `studioKeyCorners`, `studioCornerRect`, `studioShadowed`),
+  the control light (`StudioControlLamp`, `studioControlLight`, `studioLitFocus`, `studioUnpowered`), the field
+  (`StudioFieldFrame`, `StudioMessageReveal`, `StudioStepperGlyph`), `StudioFocusLight`, `StudioStrip`,
+  `StudioGroupPane`, `StudioPageMeasure`, `StudioTypeAhead` and `studioKeepInView`, `studioLabelStride`,
+  `studioCurved`, `studioBrushShader`, and the names of Studio's faces (`studioFontFamily`, `studioFontPackage`,
+  `studioRegisteredFamily`, `studioCapHeightFactor`). A part copied out of the package now compiles on the public API
+  alone.
+- **Tree rows at every depth**, checked by a test: a child row is as tall as a top row and padded as one, its slot
+  (hover, focus, choice) starts after its step, 7.5 px clear of the engraved line, which now stands under the parent's
+  wedge, and its words start 24 px further in, by day and by night, in either direction, at 200% text. A node's
+  chevron turns before it mirrors: open, it points down in either reading direction (right to left, it pointed up);
+  closed, toward the reading. A test reads every turning chevron (tree, disclosure, split key) from the pixels.
+- **A long dialog scrolls**: `StudioDialog` is never taller than the window; its content scrolls between the title
+  and the keys, which stay in view.
+- **Motion.** A toast stays at least 4 s, one with an action at least 10 s (a shorter `duration` is lengthened;
+  null keeps it until dismissed). The springs under a hover, a chosen row, a toggle's throw and a tab's lit bar
+  settle (within 1%) in about 148 ms, a key's press in 142 ms, none overshooting: `StudioMotion.throwStiffness`,
+  `moveStiffness` and `lampStiffness` are 2000.
+- **An app's own glyphs and cells.** `StudioTabBar(icons:)` puts a glyph before each tab's name, inked as its
+  legend; `StudioDataTable(cellBuilder:)` sets a widget of the app's own (a lamp, a tag) in a cell in place of its
+  words.
+- **One scroll bar to a view**, checked by a test on ui_core 1.0.1 under `StudioApp` and under `MaterialApp` with
+  `StudioHost`: a scroll area wears its own slot and cap, and every other scroll view (an app's list, a menu, a
+  select's and a combobox's options, the sheets, a long dialog, the table, the tree, the command palette) the app's
+  scroll bar, Studio's thin slot under `StudioApp`.
+- **Choice semantics**, checked by a test: a segmented button, a single-choice toggle bank and a radio group mark the
+  chosen option checked in a mutually exclusive group, and a multi-choice toggle bank and the choice chips mark each
+  option selected or not, as ui_core's `RawSegmentedButton` does.
+- **Focus for the keyboard only**, checked by a test: a key a mouse opened a dialog from, and a list row a mouse
+  dragged open, stay unlit until a key is pressed. The time drum's rim reads ui_core's keyboard-only focus alone.
+- **Docs.** The README installs `studio_ui` alone and starts on `StudioApp` (with a note for a project from Flutter
+  3.50's template), "Palettes" is "Colour" (the default, an app's own with `from()`, checking it with ui_core_test,
+  the swatch), and the table lists `StudioApp`, `StudioPageRoute`, `StudioScrollBehavior` and
+  `StudioPaletteSwatch`. The pub topic `skeuomorphism` takes `audio`'s place.
+
+### Moving from 0.9.0
+
+1. Raise the constraints to `studio_ui: ^1.0.0` (and `ui_core_test: ^1.0.1` if the app's tests use it) and run
+   `dart fix --apply`. It imports `package:studio_ui/studio_parts.dart` where a file uses a part the main library no
+   longer exports: `StudioListBezel`, `StudioMenuEntry`, `StudioMenuList`, `StudioMenuRow`, `StudioFacePainter`, `paintStudioFace`, `paintStudioFocusLight`, `StudioFieldLabel`, `StudioFieldMessage` (a list's bezel and rows, the face's painters, a
+   field's label and message line, for a part of an app's own).
+2. **Palettes.** `StudioThemeData.palettes`, `StudioThemeData.preset(id, brightness)` and `StudioHost(palette:)` are
+   gone. Studio's own (`anodised`) is `StudioThemeData.light()` and `.dark()`, and the default. For another, build its
+   two themes with `StudioThemeData.from` and give them to `StudioApp` or `StudioHost` as `theme:` and `darkTheme:`;
+   the docs site has the five as code (cobalt is `StudioThemeData.from(indicator: Color(0xFF4DA3FF), finish:
+   Color(0xFF2C5A8C), brightness: brightness)`; teal `0xFF2CD4C0` on `0xFF7FA8AC`, moss `0xFF7BD34F` on `0xFF5C6B45`,
+   violet `0xFFB38CFF` on `0xFF5B4570`, graphite `0xFFDFE3E8` on `0xFF8E8E8E`). Moss built so is the unlifted olive by
+   day. A settings choice keeps its list as `RawNamedPalette`s of the app's own and draws each with
+   `StudioPaletteSwatch`.
+3. **The shell.** `StudioAppShell` and `StudioAppShell.branches` take `destinations:`, a list of
+   `StudioDestination`s (`StudioDestination(icon: Icon(LucideIcons.house), label: 'Home')`), in place of `tabs:`;
+   `StudioTab`, `StudioPreview`, `StudioPresentation` and `StudioInput` were drip's own glue and are gone.
+   `StudioShellAction.icon` is a `Widget`: wrap an `IconData` in `Icon(...)`.
+4. **Fonts.** `studioFontPackage`, `studioFontFamily`, `studioRegisteredFamily` and `studioCapHeightFactor` come
+   from `studio_parts.dart` (`dart fix` imports it), for a part of an app's own set in Studio's faces;
+   `studioLoadFonts()` stays in the main library, and an app's text reads the theme's `typeface`.
+5. **Words.** A word parameter typed `String` is `String?` now: code that read one back as `String` reads
+   `?? ''`, and code that passed English to match the default may pass nothing.
+6. **On MaterialApp.** Nothing changes for an app that keeps `MaterialApp` with `StudioHost` in its `builder:`; to
+   drop material_ui, swap it for `StudioApp` (`theme`, `darkTheme` and `brightness` move from the host to the app,
+   and `MaterialPageRoute` becomes `StudioPageRoute`).
+
+## 0.9.0
+
+- Needs ui_core 0.9.0, the API ui_core keeps for 1.0. studio_ui's libraries pass ui_core's on, so its renames reach an app through them: see Moving from 0.8.0.
+- **The main library carries Flutter's widgets.** `package:studio_ui/studio_ui.dart` exports `package:flutter/widgets.dart`, as material_ui and cupertino_ui do: one import draws an app, and an import of the widgets beside it is unnecessary.
+- **`studio_host.dart` and `studio_parts.dart` follow semantic versioning** with the main library, as ui_core 0.9.0's `host.dart` and `inventory.dart` do: a patch or a minor no longer moves a name in them.
+
+### Moving from 0.8.0
+
+1. Raise the constraint to `studio_ui: ^0.9.0` and run `dart fix --apply`. In a file that imports `studio_ui.dart`, `studio_host.dart` or `studio_parts.dart` it makes ui_core 0.9.0's renames: `RadioGroupKeyboardFix` is `RawRadioGroupTraversal`, `RawTooltipFocusFix` is `RawTooltipFocusTrigger`, `TapTargetPadding` is `RawTapTargetPadding`, `RoutePresentation` and `RoutePresentationScope` are `RawRoutePresentation` and `RawRoutePresentationScope`, `RawForm(onSubmit:)` is `onSubmitted` and `RawFocusShown.focused` is `onFocusChange`. `StudioForm` keeps its `onSubmit`.
+2. By hand, where `dart analyze` points: the builder edits and the others ui_core's CHANGELOG lists under "Moving from 0.8" (a split button's `buttonBuilder` and a scroll area's `frameBuilder` take details and states, `setExpanded`, `RawChartTable`'s `xHeader`, `DisplayFormat`, `RawCalendarController.hovered` and `RawOtpField(semanticLabel: null)`).
+3. Remove an `import 'package:flutter/widgets.dart';` that stands beside `studio_ui.dart`, and a `material_ui.dart` import in a file that uses nothing of Material's own: the analyzer calls them unnecessary now.
+
 ## 0.8.0
 
 - Requires ui_core 0.8.8: a press on a `StudioRangeFader`'s track takes the keyboard's focus on the cap it moves, so the arrows after it move that cap (they moved the control focused before it); a sheet covers a page's foot and stands on the navigation bar only; a date field's calendar on a desk opens below the field where it fits; a toast without an action leaves after its time under a screen reader.

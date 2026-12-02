@@ -10,14 +10,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:ui_core/host.dart' show ShellInsets;
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'lists.dart';
-import 'internal/focus_ink.dart';
-import 'internal/ruled_cells.dart';
+import 'localizations.dart';
+import 'shared/glyph_slot.dart';
+import 'shared/ruled_cells.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/slot.dart';
 
 /// The words under a bar's or a rail's icons grow with the reader's text size
 /// only to 1.3, as Flutter's own bottom navigation bar's do, and shrink to
@@ -53,6 +54,7 @@ class _Cell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawButton(
+    mouseCursor: brutalCursor(layers),
     onPressed: onPressed,
     selected: chosen,
     semanticSelected: chosen ? true : null,
@@ -91,7 +93,8 @@ class _CellFace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrutalTheme.of(context).colors;
+    final theme = BrutalTheme.of(context);
+    final c = theme.colors;
     final layered = RawStyleOf(layers, {
       ...states,
       if (chosen) WidgetState.selected,
@@ -110,17 +113,19 @@ class _CellFace extends StatelessWidget {
     // cell, so no light seam shows where the two meet.
     final reach = BrutalCellReach.of(context);
     final face = AnimatedBrutalSurface(
-      stiffness: BrutalMotion.colorStiffness,
-      face: BrutalFace(
-        fill: reach == EdgeInsets.zero ? fill : c.ink.withValues(alpha: 0),
-        border: c.ink.withValues(alpha: 0),
-        foreground: words,
-        borderWidth: 0,
+      motion: BrutalTheme.of(context).motion.color,
+      face: layered.form(
+        BrutalFace(
+          fill: reach == EdgeInsets.zero ? fill : c.ink.withValues(alpha: 0),
+          border: c.ink.withValues(alpha: 0),
+          foreground: words,
+          borderWidth: 0,
+        ),
       ),
       child: CustomPaint(
         foregroundPainter: states.contains(WidgetState.focused)
             ? BrutalInsetFocusPainter(
-                brutalFocusInk(c, lit ? (layered.fill ?? c.ink) : c.surface),
+                theme.focusInkOn(lit ? (layered.fill ?? c.ink) : c.surface),
               )
             : null,
         child: builder(context, words, lit, layered),
@@ -161,11 +166,20 @@ class BrutalAppBarAction extends StatelessWidget {
   final VoidCallback? onPressed;
 
   /// Its style, over [BrutalThemeData.iconButtonStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `iconSize`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: BrutalAppBar.height,
+    // Its sizes set its width; its height is the bar's.
+    width: RawStyleOf([
+      style,
+      BrutalTheme.of(context).iconButtonStyle,
+    ], const {}).sizeOf(const Size.square(BrutalAppBar.height)).width,
     child: _Cell(
       onPressed: onPressed,
       semanticLabel: semanticLabel,
@@ -205,7 +219,7 @@ const double _columnWidth = 1200;
 /// [BrutalThemeData.appBarStyle]'s.
 ///
 /// ```dart
-/// BrutalAppBar(title: 'Tickets', onBack: () => Navigator.pop(context), actions: [BrutalAppBarAction(icon: const Icon(LucideIcons.search), semanticLabel: 'Search', onPressed: () {})])
+/// BrutalAppBar(title: Text('Tickets'), onBack: () => Navigator.pop(context), actions: [BrutalAppBarAction(icon: const Icon(LucideIcons.search), semanticLabel: 'Search', onPressed: () {})])
 /// ```
 class BrutalAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// A bar titled [title].
@@ -220,21 +234,21 @@ class BrutalAppBar extends StatelessWidget implements PreferredSizeWidget {
   });
 
   /// The way out the route implies, for [leading]: a back cell on a pushed
-  /// page, a close cell in a sheet ([RoutePresentation.sheet]), nothing at
+  /// page, a close cell in a sheet ([RawRoutePresentation.sheet]), nothing at
   /// a root. Either pops the route. [key] goes on the cell.
   ///
   /// ```dart
-  /// BrutalAppBar(title: 'Event', leading: BrutalAppBar.autoLeading(context))
+  /// BrutalAppBar(title: Text('Event'), leading: BrutalAppBar.autoLeading(context))
   /// ```
   static Widget? autoLeading(BuildContext context, {Key? key}) =>
-      switch (RoutePresentation.of(context)) {
-        RoutePresentation.root => null,
-        RoutePresentation.pushed => _ExitCell(key: key, close: false),
-        RoutePresentation.sheet => _ExitCell(key: key, close: true),
+      switch (RawRoutePresentation.of(context)) {
+        RawRoutePresentation.root => null,
+        RawRoutePresentation.pushed => _ExitCell(key: key, close: false),
+        RawRoutePresentation.sheet => _ExitCell(key: key, close: true),
       };
 
   /// The screen's name.
-  final String title;
+  final Widget title;
 
   /// Called by the back cell; null: no back cell.
   final VoidCallback? onBack;
@@ -257,11 +271,21 @@ class BrutalAppBar extends StatelessWidget implements PreferredSizeWidget {
   static const double height = 56;
 
   /// Its style, over [BrutalThemeData.appBarStyle].
+  ///
+  /// `shape`, `borderRadius`, `corners`, `depth` and `shadows` don't apply: the
+  /// bar runs flat from edge to edge under the status bar. `minimumSize`,
+  /// `maximumSize` and `fixedSize` don't apply: its height is its
+  /// [preferredSize], which the page lays out.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding` and
+  /// `textStyle`.
   final BrutalStyle? style;
 
+  // The room the bar keeps below its row for its rule: a rule up to 4 px.
+  static const double _ruleRoom = 4;
+
   @override
-  Size get preferredSize =>
-      const Size.fromHeight(height + BrutalMetrics.maxBorderWidth);
+  Size get preferredSize => const Size.fromHeight(height + _ruleRoom);
 
   @override
   Widget build(BuildContext context) {
@@ -297,31 +321,39 @@ class BrutalAppBar extends StatelessWidget implements PreferredSizeWidget {
             ],
             Expanded(
               child: Padding(
-                padding: EdgeInsetsDirectional.only(
-                  start: lead,
-                  end: BrutalSpacing.regular,
-                ),
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    EdgeInsetsDirectional.only(
+                      start: lead,
+                      end: BrutalSpacing.regular,
+                    ),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: Semantics(
                     header: true,
-                    child: RawCapCenter(
-                      capHeightFactor: theme.capHeightFactor,
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textScaler: large
-                            ? MediaQuery.textScalerOf(context)
-                                  .clamp(maxScaleFactor: 1.6)
-                            : null,
-                        style: layered.text(
-                          (large
-                                  ? theme.textTheme.headline
-                                  : theme.textTheme.title)
-                              .copyWith(color: words),
+                    child: brutalSlot(
+                      title,
+                      layered.text(
+                        (large
+                                ? theme.textTheme.headline
+                                : theme.textTheme.title)
+                            .copyWith(color: words),
+                      ),
+                      (w, s) => RawCapCenter(
+                        capHeightFactor: theme.capHeightFactor,
+                        child: Text(
+                          w,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textScaler: large
+                              ? MediaQuery.textScalerOf(context)
+                                    .clamp(maxScaleFactor: 1.6)
+                              : null,
+                          style: s,
                         ),
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ),
@@ -361,7 +393,7 @@ class BrutalAppBar extends StatelessWidget implements PreferredSizeWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(ObjectFlagProperty<VoidCallback>.has('onBack', onBack))
       ..add(FlagProperty('large', value: large, ifTrue: 'large'))
       ..add(
@@ -397,7 +429,6 @@ class _ExitCell extends StatelessWidget {
         [theme.appBarStyle];
     final bar = RawStyleOf(layers, const {});
     final words = RawWidgetsLocalizations.of(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return _Cell(
       onPressed: onPressed ?? () => Navigator.maybePop(context),
       semanticLabel: close ? words.closeButtonLabel : words.backButtonTooltip,
@@ -409,12 +440,9 @@ class _ExitCell extends StatelessWidget {
         ),
       ],
       builder: (context, words, _, _) => Center(
-        child: Icon(
-          close
-              ? LucideIcons.x
-              : rtl
-              ? LucideIcons.arrowRight
-              : LucideIcons.arrowLeft,
+        child: brutalGlyph(
+          context,
+          close ? RawGlyph.close : RawGlyph.back,
           size: 24,
           color: words,
         ),
@@ -424,17 +452,30 @@ class _ExitCell extends StatelessWidget {
 }
 
 /// One of an app's places, for [BrutalNavigationBar], [BrutalNavigationRail],
-/// [BrutalSideNavigation] and [BrutalScaffold].
+/// [BrutalSideNavigation], [BrutalScaffold] and [BrutalAppShell].
+///
+/// ```dart
+/// const BrutalDestination(icon: Icon(LucideIcons.ticket), label: Text('Tickets'))
+/// ```
 @immutable
 class BrutalDestination {
-  /// A place called [label], shown by [icon].
-  const BrutalDestination({required this.icon, required this.label, this.key});
+  /// A place called [label], shown by [icon] ([selectedIcon] while chosen).
+  const BrutalDestination({
+    required this.icon,
+    this.selectedIcon,
+    required this.label,
+    this.key,
+  });
 
-  /// Its glyph.
-  final IconData icon;
+  /// Its glyph (usually an `Icon`), drawn at the cell's icon size in its
+  /// ink, as Flutter's `NavigationDestination.icon` is.
+  final Widget icon;
+
+  /// Its glyph while chosen; null, [icon].
+  final Widget? selectedIcon;
 
   /// Its name.
-  final String label;
+  final Widget label;
 
   /// The key on its cell, the target a test or a walkthrough taps.
   final Key? key;
@@ -449,7 +490,7 @@ class BrutalDestination {
 /// `iconSize`, then [BrutalThemeData.navigationBarStyle]'s.
 ///
 /// ```dart
-/// BrutalNavigationBar(destinations: const [BrutalDestination(icon: LucideIcons.house, label: 'Home'), BrutalDestination(icon: LucideIcons.ticket, label: 'Tickets')], selectedIndex: index, onDestinationSelected: (i) => setState(() => index = i))
+/// BrutalNavigationBar(destinations: const [BrutalDestination(icon: Icon(LucideIcons.house), label: Text('Home')), BrutalDestination(icon: Icon(LucideIcons.ticket), label: Text('Tickets'))], selectedIndex: index, onDestinationSelected: (i) => setState(() => index = i))
 /// ```
 class BrutalNavigationBar extends StatelessWidget {
   /// A bar over [destinations].
@@ -462,6 +503,11 @@ class BrutalNavigationBar extends StatelessWidget {
   });
 
   /// Its style, over [BrutalThemeData.navigationBarStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// The places, two to five.
@@ -482,10 +528,15 @@ class BrutalNavigationBar extends StatelessWidget {
           key: d.key,
           onPressed: () => onDestinationSelected(i),
           chosen: i == selectedIndex,
-          semanticLabel: d.label,
+          semanticLabel: brutalWordsOf(d.label),
           layers: layers,
-          builder: (context, words, _, layered) =>
-              _barContent(context, d, words, layered),
+          builder: (context, words, _, layered) => _barContent(
+            context,
+            d,
+            words,
+            layered,
+            chosen: i == selectedIndex,
+          ),
         ),
     ]);
   }
@@ -495,24 +546,34 @@ class BrutalNavigationBar extends StatelessWidget {
     BuildContext context,
     BrutalDestination d,
     Color words,
-    RawStyleOf layered,
-  ) => Column(
+    RawStyleOf layered, {
+    bool chosen = false,
+  }) => Column(
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
-      Icon(d.icon, size: layered.iconSize ?? 24, color: words),
+      BrutalGlyphSlot(
+        chosen ? d.selectedIcon ?? d.icon : d.icon,
+        size: layered.iconSize ?? 24,
+        color: words,
+      ),
       const SizedBox(height: BrutalSpacing.tight),
       // A long name shrinks to its cell, a tight step clear of its sides.
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: BrutalSpacing.tight),
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(
-            d.label.toUpperCase(),
-            textScaler: _labelScaler(context),
-            maxLines: 1,
-            style: layered.text(
+          child: brutalSlot(
+            d.label,
+            layered.text(
               BrutalTheme.of(context).textTheme.caption.copyWith(color: words),
             ),
+            (w, s) => Text(
+              BrutalTheme.of(context).letters(w),
+              textScaler: _labelScaler(context),
+              maxLines: 1,
+              style: s,
+            ),
+            maxLines: 1,
           ),
         ),
       ),
@@ -542,19 +603,25 @@ class BrutalNavigationBar extends StatelessWidget {
             children: [
               Padding(
                 padding: EdgeInsets.only(top: theme.borderWidth),
+                // Its sizes set the bar's height.
                 child: SizedBox(
-                  height: 64,
-                  child: brutalRuledCells(
-                    cells: cells,
-                    gap: theme.borderWidth,
-                    rule: () => BrutalRule(vertical: true, color: rule),
-                    reach: (i) => EdgeInsetsDirectional.fromSTEB(
-                      i > 0 ? half : 0,
-                      half,
-                      i < cells.length - 1 ? half : 0,
-                      0,
+                  height: bar.sizeOf(const Size(0, 64)).height,
+                  child: Padding(
+                    padding:
+                        bar.padding(Directionality.of(context)) ??
+                        EdgeInsets.zero,
+                    child: brutalRuledCells(
+                      cells: cells,
+                      gap: theme.borderWidth,
+                      rule: () => BrutalRule(vertical: true, color: rule),
+                      reach: (i) => EdgeInsetsDirectional.fromSTEB(
+                        i > 0 ? half : 0,
+                        half,
+                        i < cells.length - 1 ? half : 0,
+                        0,
+                      ),
+                      ruleRise: half,
                     ),
-                    ruleRise: half,
                   ),
                 ),
               ),
@@ -613,6 +680,11 @@ class BrutalNavigationRail extends StatelessWidget {
   });
 
   /// Its style, over [BrutalThemeData.navigationRailStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// The places.
@@ -639,10 +711,15 @@ class BrutalNavigationRail extends StatelessWidget {
           key: d.key,
           onPressed: () => onDestinationSelected(i),
           chosen: i == selectedIndex,
-          semanticLabel: d.label,
+          semanticLabel: brutalWordsOf(d.label),
           layers: layers,
-          builder: (context, words, _, layered) =>
-              _railContent(context, d, words, layered),
+          builder: (context, words, _, layered) => _railContent(
+            context,
+            d,
+            words,
+            layered,
+            chosen: i == selectedIndex,
+          ),
         ),
     ]);
   }
@@ -652,23 +729,33 @@ class BrutalNavigationRail extends StatelessWidget {
     BuildContext context,
     BrutalDestination d,
     Color words,
-    RawStyleOf layered,
-  ) => Column(
+    RawStyleOf layered, {
+    bool chosen = false,
+  }) => Column(
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
-      Icon(d.icon, size: layered.iconSize ?? 24, color: words),
+      BrutalGlyphSlot(
+        chosen ? d.selectedIcon ?? d.icon : d.icon,
+        size: layered.iconSize ?? 24,
+        color: words,
+      ),
       const SizedBox(height: BrutalSpacing.tight),
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(horizontal: BrutalSpacing.tight),
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(
-            d.label.toUpperCase(),
-            textScaler: _labelScaler(context),
-            maxLines: 1,
-            style: layered.text(
+          child: brutalSlot(
+            d.label,
+            layered.text(
               BrutalTheme.of(context).textTheme.caption.copyWith(color: words),
             ),
+            (w, s) => Text(
+              BrutalTheme.of(context).letters(w),
+              textScaler: _labelScaler(context),
+              maxLines: 1,
+              style: s,
+            ),
+            maxLines: 1,
           ),
         ),
       ),
@@ -693,11 +780,15 @@ class BrutalNavigationRail extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            width: width,
+            // Its sizes set the rail's width.
+            width: frame.sizeOf(const Size(width, 0)).width,
             // Places that outgrow a short window scroll, never spill.
             child: SingleChildScrollView(
               primary: false,
-              padding: EdgeInsets.only(top: pad.top, bottom: pad.bottom),
+              padding:
+                  (frame.padding(Directionality.of(context)) ??
+                      EdgeInsets.zero) +
+                  EdgeInsets.only(top: pad.top, bottom: pad.bottom),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -763,6 +854,11 @@ class BrutalSideNavigation extends StatelessWidget {
   });
 
   /// Its style, over [BrutalThemeData.sideNavigationStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// The places.
@@ -792,10 +888,15 @@ class BrutalSideNavigation extends StatelessWidget {
           key: d.key,
           onPressed: () => onDestinationSelected(i),
           chosen: i == selectedIndex,
-          semanticLabel: d.label,
+          semanticLabel: brutalWordsOf(d.label),
           layers: layers,
-          builder: (context, words, _, layered) =>
-              _sideContent(context, d, words, layered),
+          builder: (context, words, _, layered) => _sideContent(
+            context,
+            d,
+            words,
+            layered,
+            chosen: i == selectedIndex,
+          ),
         ),
     ]);
   }
@@ -805,26 +906,35 @@ class BrutalSideNavigation extends StatelessWidget {
     BuildContext context,
     BrutalDestination d,
     Color words,
-    RawStyleOf layered,
-  ) {
+    RawStyleOf layered, {
+    bool chosen = false,
+  }) {
     final theme = BrutalTheme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: BrutalSpacing.regular),
       child: Row(
         children: [
-          Icon(d.icon, size: layered.iconSize ?? 20, color: words),
+          BrutalGlyphSlot(
+            chosen ? d.selectedIcon ?? d.icon : d.icon,
+            size: layered.iconSize ?? 20,
+            color: words,
+          ),
           const SizedBox(width: BrutalSpacing.medium),
           Expanded(
-            child: RawCapCenter(
-              capHeightFactor: theme.capHeightFactor,
-              child: Text(
-                d.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: layered.text(
-                  theme.textTheme.label.copyWith(color: words),
+            child: brutalSlot(
+              d.label,
+              layered.text(theme.textTheme.label.copyWith(color: words)),
+              (w, s) => RawCapCenter(
+                capHeightFactor: theme.capHeightFactor,
+                child: Text(
+                  w,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: s,
                 ),
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
@@ -845,20 +955,27 @@ class BrutalSideNavigation extends StatelessWidget {
     final pad = MediaQuery.paddingOf(context);
     final frame = RawStyleOf(layers, const {});
     final rule = frame.side?.color ?? frame.edge;
+    final inset = frame.padding(Directionality.of(context)) ?? EdgeInsets.zero;
     return ColoredBox(
       color: theme.colors.paper,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            width: width,
+            // Its sizes set the column's width.
+            width: frame.sizeOf(const Size(width, 0)).width,
             // Places that outgrow a short window scroll, never spill; the
             // footer keeps the foot while there is room.
             child: CustomScrollView(
               primary: false,
               slivers: [
                 SliverPadding(
-                  padding: EdgeInsets.only(top: pad.top),
+                  padding: EdgeInsets.fromLTRB(
+                    inset.left,
+                    pad.top + inset.top,
+                    inset.right,
+                    0,
+                  ),
                   sliver: SliverList.list(
                     addSemanticIndexes: false,
                     children: [
@@ -888,7 +1005,12 @@ class BrutalSideNavigation extends StatelessWidget {
                 SliverFillRemaining(
                   hasScrollBody: false,
                   child: Padding(
-                    padding: EdgeInsets.only(bottom: pad.bottom),
+                    padding: EdgeInsets.fromLTRB(
+                      inset.left,
+                      0,
+                      inset.right,
+                      pad.bottom + inset.bottom,
+                    ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -942,7 +1064,7 @@ class BrutalSideNavigation extends StatelessWidget {
 /// away and the body takes its room.
 ///
 /// ```dart
-/// BrutalScaffold(appBar: const BrutalAppBar(title: 'Home'), destinations: places, selectedIndex: 0, onDestinationSelected: (i) {}, body: const SizedBox.expand())
+/// BrutalScaffold(appBar: const BrutalAppBar(title: Text('Home')), destinations: places, selectedIndex: 0, onDestinationSelected: (i) {}, body: const SizedBox.expand())
 /// ```
 class BrutalScaffold extends StatelessWidget {
   /// A screen of [body].
@@ -1037,11 +1159,17 @@ class BrutalScaffold extends StatelessWidget {
     final content = RawAdaptiveShell(
       mode: BrutalAppShell.modeFor(width),
       showNavigation: showNavigation,
-      dampingRatio: BrutalMotion.dampingRatio,
-      stiffness: BrutalMotion.overlayStiffness,
+      dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
+      stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
       destinations: [
         for (final d in destinations)
-          RawNavigationDestination(label: d.label, icon: d.icon, data: d),
+          RawNavigationDestination(
+            label: brutalWordsOf(d.label) ?? '',
+            icon: d.icon,
+            selectedIcon: d.selectedIcon,
+            labelWidget: d.label,
+            data: d,
+          ),
       ],
       selectedIndex: selectedIndex,
       onDestinationSelected: onDestinationSelected!,
@@ -1079,19 +1207,27 @@ class BrutalScaffold extends StatelessWidget {
         chosen: details.states.contains(WidgetState.selected),
         layers: _layers(BrutalTheme.of(context), details.mode),
         builder: (context, words, _, layered) => switch (details.mode) {
-          RawNavigationMode.bar || RawNavigationMode.top =>
-            BrutalNavigationBar._barContent(context, d, words, layered),
+          RawNavigationMode.bar ||
+          RawNavigationMode.top => BrutalNavigationBar._barContent(
+            context,
+            d,
+            words,
+            layered,
+            chosen: details.states.contains(WidgetState.selected),
+          ),
           RawNavigationMode.rail => BrutalNavigationRail._railContent(
             context,
             d,
             words,
             layered,
+            chosen: details.states.contains(WidgetState.selected),
           ),
           RawNavigationMode.sidebar => BrutalSideNavigation._sideContent(
             context,
             d,
             words,
             layered,
+            chosen: details.states.contains(WidgetState.selected),
           ),
         },
       ),
@@ -1233,7 +1369,7 @@ class BrutalScaffold extends StatelessWidget {
 /// bar), `padding` and `textStyle`, then [BrutalThemeData.tabBarStyle]'s.
 ///
 /// ```dart
-/// BrutalTabBar(tabs: const ['Upcoming', 'Past'], selectedIndex: index, onTap: (i) => setState(() => index = i))
+/// BrutalTabBar(tabs: const [Text('Upcoming'), Text('Past')], selectedIndex: index, onTap: (i) => setState(() => index = i))
 /// ```
 class BrutalTabBar extends StatefulWidget {
   /// Tabs reading [tabs].
@@ -1247,10 +1383,15 @@ class BrutalTabBar extends StatefulWidget {
   });
 
   /// Its style, over [BrutalThemeData.tabBarStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// The tabs' names.
-  final List<String> tabs;
+  final List<Widget> tabs;
 
   /// The chosen tab.
   final int selectedIndex;
@@ -1274,7 +1415,7 @@ class BrutalTabBar extends StatefulWidget {
       ..add(
         DiagnosticsProperty<BrutalStyle>('style', style, defaultValue: null),
       )
-      ..add(IterableProperty<String>('tabs', tabs))
+      ..add(IterableProperty<Widget>('tabs', tabs))
       ..add(IntProperty('selectedIndex', selectedIndex))
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onTap', onTap))
       ..add(DiagnosticsProperty<bool>('expand', expand, defaultValue: null));
@@ -1291,8 +1432,8 @@ class _BrutalTabBarState extends State<BrutalTabBar>
         ? 0
         : widget.selectedIndex.clamp(0, widget.tabs.length - 1),
     vsync: this,
-    dampingRatio: BrutalMotion.dampingRatio,
-    stiffness: BrutalMotion.moveStiffness,
+    dampingRatio: BrutalTheme.of(context).motion.moveSpring.dampingRatio,
+    stiffness: BrutalTheme.of(context).motion.moveSpring.stiffness,
   )..addListener(_chosen);
 
   // A tab the person chose: the caller's to take.
@@ -1345,7 +1486,7 @@ class _BrutalTabBarState extends State<BrutalTabBar>
     double boldRoom(int i) {
       final painter = TextPainter(
         text: TextSpan(
-          text: tabs[i],
+          text: brutalWordsOf(tabs[i]) ?? '',
           style: base.merge(
             boldLayer.text(
               theme.textTheme.label.copyWith(fontWeight: FontWeight.w700),
@@ -1385,17 +1526,21 @@ class _BrutalTabBarState extends State<BrutalTabBar>
           layered.padding(Directionality.of(context)) ??
           const EdgeInsets.symmetric(horizontal: BrutalSpacing.regular);
       final face = AnimatedBrutalSurface(
-        stiffness: BrutalMotion.colorStiffness,
-        face: BrutalFace(
-          fill: pressed ? (layered.fill ?? c.ink) : c.ink.withValues(alpha: 0),
-          border: c.ink.withValues(alpha: 0),
-          foreground: words,
-          borderWidth: 0,
+        motion: BrutalTheme.of(context).motion.color,
+        face: layered.form(
+          BrutalFace(
+            fill: pressed
+                ? (layered.fill ?? c.ink)
+                : c.ink.withValues(alpha: 0),
+            border: c.ink.withValues(alpha: 0),
+            foreground: words,
+            borderWidth: 0,
+          ),
         ),
         child: CustomPaint(
           foregroundPainter: states.contains(WidgetState.focused)
               ? BrutalInsetFocusPainter(
-                  brutalFocusInk(c, details.selection > 0 ? c.ink : c.surface),
+                  theme.focusInkOn(details.selection > 0 ? c.ink : c.surface),
                 )
               : null,
           child: Column(
@@ -1415,21 +1560,26 @@ class _BrutalTabBarState extends State<BrutalTabBar>
                         widthFactor: 1,
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: RawCapCenter(
-                            capHeightFactor: theme.capHeightFactor,
-                            child: Text(
-                              tabs[i],
-                              maxLines: 1,
-                              softWrap: false,
-                              style: layered.text(
-                                theme.textTheme.label.copyWith(
-                                  color: words,
-                                  fontWeight: chosen
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                ),
+                          child: brutalSlot(
+                            tabs[i],
+                            layered.text(
+                              theme.textTheme.label.copyWith(
+                                color: words,
+                                fontWeight: chosen
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
                               ),
                             ),
+                            (w, s) => RawCapCenter(
+                              capHeightFactor: theme.capHeightFactor,
+                              child: Text(
+                                w,
+                                maxLines: 1,
+                                softWrap: false,
+                                style: s,
+                              ),
+                            ),
+                            maxLines: 1,
                           ),
                         ),
                       ),
@@ -1480,8 +1630,9 @@ class _BrutalTabBarState extends State<BrutalTabBar>
       );
     }
 
+    // Its sizes set the tabs' height.
     return SizedBox(
-      height: 48 + theme.borderWidth,
+      height: frame.sizeOf(const Size(0, 48)).height + theme.borderWidth,
       child: Stack(
         children: [
           Positioned(
@@ -1496,7 +1647,10 @@ class _BrutalTabBarState extends State<BrutalTabBar>
             child: RawTabBar(
               controller: _controller,
               isScrollable: !wide,
-              tabs: [for (final tab in tabs) RawTab(label: tab)],
+              tabs: [
+                for (final tab in tabs)
+                  RawTab(label: brutalWordsOf(tab) ?? '', labelWidget: tab),
+              ],
               tabBuilder: (context, tab, details) => cell(details),
             ),
           ),
@@ -1526,13 +1680,13 @@ class _BrutalTabBarState extends State<BrutalTabBar>
 /// a router's shell), and [showPlaces] hides the phone's bar.
 ///
 /// ```dart
-/// BrutalAppShell.branches(tabs: const [BrutalTab(LucideIcons.house, 'Home'), BrutalTab(LucideIcons.ticket, 'Tickets')], selectedIndex: place, onDestinationSelected: (i) => setState(() => place = i), branches: [(context) => const Text('Home'), (context) => const Text('Tickets')])
+/// BrutalAppShell.branches(destinations: const [BrutalDestination(icon: Icon(LucideIcons.house), label: Text('Home')), BrutalDestination(icon: Icon(LucideIcons.ticket), label: Text('Tickets'))], selectedIndex: place, onDestinationSelected: (i) => setState(() => place = i), branches: [(context) => const Text('Home'), (context) => const Text('Tickets')])
 /// ```
 class BrutalAppShell extends StatelessWidget {
   /// The app's places round its own [child].
   const BrutalAppShell({
     super.key,
-    required this.tabs,
+    required this.destinations,
     required this.selectedIndex,
     required this.onDestinationSelected,
     required Widget this.child,
@@ -1549,7 +1703,7 @@ class BrutalAppShell extends StatelessWidget {
   /// its [branches] page.
   const BrutalAppShell.branches({
     super.key,
-    required this.tabs,
+    required this.destinations,
     required this.selectedIndex,
     required this.onDestinationSelected,
     required List<WidgetBuilder> this.branches,
@@ -1570,8 +1724,8 @@ class BrutalAppShell extends StatelessWidget {
       ? RawNavigationMode.rail
       : RawNavigationMode.sidebar;
 
-  /// The app's places.
-  final List<BrutalTab> tabs;
+  /// The app's places, as [BrutalScaffold] takes them.
+  final List<BrutalDestination> destinations;
 
   /// The place shown.
   final int selectedIndex;
@@ -1601,8 +1755,9 @@ class BrutalAppShell extends StatelessWidget {
   /// The app's one act, over a root page.
   final BrutalShellAction? action;
 
-  /// The app's name, at the head of the rail or the side list.
-  final String? brand;
+  /// The app's name, at the head of the rail or the side list: usually a
+  /// [BrutalBrand], or the app's mark.
+  final Widget? brand;
 
   /// Whether a phone's bar stands: false while a page of the app's own
   /// covers a root (a rail or a side list stays).
@@ -1613,16 +1768,18 @@ class BrutalAppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = brand;
     final act = action;
-    final head = name == null || name.isEmpty ? null : _Brand(name);
-    final places = [
-      for (final tab in tabs)
-        BrutalDestination(icon: tab.icon, label: tab.label, key: tab.key),
-    ];
-    final destinations = [
+    final head = brand;
+    final places = destinations;
+    final raw = [
       for (final d in places)
-        RawNavigationDestination(label: d.label, icon: d.icon, data: d),
+        RawNavigationDestination(
+          label: brutalWordsOf(d.label) ?? '',
+          icon: d.icon,
+          selectedIcon: d.selectedIcon,
+          labelWidget: d.label,
+          data: d,
+        ),
     ];
     const destination = BrutalScaffold._destination;
     final navigation = BrutalScaffold._navigation(head, null);
@@ -1635,9 +1792,9 @@ class BrutalAppShell extends StatelessWidget {
       shell = RawAdaptiveShell(
         modeForWidth: modeForWidth,
         showNavigation: showPlaces,
-        dampingRatio: BrutalMotion.dampingRatio,
-        stiffness: BrutalMotion.overlayStiffness,
-        destinations: destinations,
+        dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
+        stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
+        destinations: raw,
         selectedIndex: selectedIndex,
         onDestinationSelected: onDestinationSelected,
         destinationBuilder: destination,
@@ -1659,9 +1816,9 @@ class BrutalAppShell extends StatelessWidget {
         hideBarOnPush: hideBarOnPush,
         backBehavior: backBehavior,
         navigatorKeys: navigatorKeys,
-        dampingRatio: BrutalMotion.dampingRatio,
-        stiffness: BrutalMotion.overlayStiffness,
-        destinations: destinations,
+        dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
+        stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
+        destinations: raw,
         selectedIndex: selectedIndex,
         onDestinationSelected: onDestinationSelected,
         destinationBuilder: destination,
@@ -1684,7 +1841,7 @@ class BrutalAppShell extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IterableProperty<BrutalTab>('tabs', tabs))
+      ..add(IterableProperty<BrutalDestination>('destinations', destinations))
       ..add(IntProperty('selectedIndex', selectedIndex))
       ..add(
         ObjectFlagProperty<ValueChanged<int>>.has(
@@ -1721,7 +1878,7 @@ class BrutalAppShell extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('brand', brand, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('brand', brand, defaultValue: null))
       ..add(FlagProperty('showPlaces', value: showPlaces, ifTrue: 'showPlaces'))
       ..add(
         ObjectFlagProperty<RawNavigationModeForWidth>(
@@ -1759,16 +1916,41 @@ class _ActOver extends StatelessWidget {
   }
 }
 
-/// The app's name at the head of its places: in the title type where it
-/// fits, its first letter in a square where it does not.
-class _Brand extends StatelessWidget {
-  const _Brand(this.name);
+/// The app's name at the head of its places ([BrutalScaffold.brand],
+/// [BrutalAppShell.brand]): in the title type where it fits, its first
+/// letter, centred, where it does not (a rail). A screen reader hears it as
+/// a heading.
+///
+/// ```dart
+/// const BrutalBrand('Admit')
+/// ```
+class BrutalBrand extends StatelessWidget {
+  /// The app's [name].
+  const BrutalBrand(this.name, {super.key, this.style});
 
+  /// The app's name.
   final String name;
+
+  /// Its style, over [BrutalThemeData.brandStyle]: `foreground`,
+  /// `padding` and `textStyle`.
+  ///
+  /// Reads only `foreground`, `padding` and `textStyle`.
+  final BrutalStyle? style;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('name', name))
+      ..add(
+        DiagnosticsProperty<BrutalStyle>('style', style, defaultValue: null),
+      );
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
+    final layered = RawStyleOf([style, theme.brandStyle], const {});
     return LayoutBuilder(
       builder: (context, constraints) {
         final narrow = constraints.maxWidth < 120;
@@ -1779,15 +1961,17 @@ class _Brand extends StatelessWidget {
             // Its height's room only: the side list and the top bar set it on
             // their cells' start edge, the rail centres its letter.
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: BrutalSpacing.regular,
-              ),
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(vertical: BrutalSpacing.regular),
               child: Text(
                 narrow ? name.characters.first.toUpperCase() : name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: narrow ? TextAlign.center : TextAlign.start,
-                style: theme.textTheme.title.copyWith(color: theme.colors.ink),
+                style: layered
+                    .text(theme.textTheme.title)
+                    .copyWith(color: layered.foreground ?? theme.colors.ink),
               ),
             ),
           ),
@@ -1813,8 +1997,9 @@ class _ActButton extends StatelessWidget {
     return KeyedSubtree(
       key: action.key,
       child: BrutalFloatingButton(
-        icon: Icon(action.icon),
-        tooltip: action.tooltip ?? 'New',
+        icon: action.icon,
+        tooltip:
+            action.tooltip ?? BrutalLocalizations.of(context).newActionTooltip,
         onPressed: () => action.onPressed(context),
         style: action.accent
             ? null
@@ -1827,33 +2012,12 @@ class _ActButton extends StatelessWidget {
   }
 }
 
-/// One of an app shell's places as an app declares it: its glyph, its
-/// name and the key on its cell.
-///
-/// ```dart
-/// BrutalTab(LucideIcons.house, 'Home', ValueKey('open-home'))
-/// ```
-@immutable
-class BrutalTab {
-  /// A place called [label], shown by [icon].
-  const BrutalTab(this.icon, this.label, [this.key]);
-
-  /// Its glyph.
-  final IconData icon;
-
-  /// Its name.
-  final String label;
-
-  /// The key on its cell.
-  final Key? key;
-}
-
 /// The app's one act beside its places (add, write, capture): the signal
 /// square over a root page's bottom end when [accent], a white one when
 /// not.
 ///
 /// ```dart
-/// BrutalShellAction(icon: LucideIcons.plus, tooltip: 'New event', onPressed: (context) => openNewEvent(context))
+/// BrutalShellAction(icon: const Icon(LucideIcons.plus), tooltip: 'New event', onPressed: (context) => openNewEvent(context))
 /// ```
 @immutable
 class BrutalShellAction {
@@ -1866,14 +2030,15 @@ class BrutalShellAction {
     this.key,
   });
 
-  /// Its glyph.
-  final IconData icon;
+  /// Its glyph, usually an `Icon`.
+  final Widget icon;
 
   /// Called with a context under the app's navigator when it is pressed.
   final void Function(BuildContext context) onPressed;
 
-  /// What it does, shown in its tooltip and said by a screen reader; null:
-  /// "New".
+  /// What it does ("New book"), shown in its tooltip and said by a screen
+  /// reader, its only name; null says [BrutalLocalizations.newActionTooltip]
+  /// ("New").
   final String? tooltip;
 
   /// Whether it is the app's standing invitation, the signal square; else

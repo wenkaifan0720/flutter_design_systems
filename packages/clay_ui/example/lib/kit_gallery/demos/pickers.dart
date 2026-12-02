@@ -2,7 +2,6 @@
 /// field and the colour well.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 import '../kit.dart';
@@ -111,7 +110,7 @@ class _Times extends StatelessWidget {
     final time = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const ClayFieldLabel('Wake time'),
+        const ClayFieldLabel(Text('Wake time')),
         KitLive<ClayTime>(
           const ClayTime(hour: 7, minute: 30),
           (context, time, set) => ClayTimePicker(
@@ -125,7 +124,7 @@ class _Times extends StatelessWidget {
     final duration = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const ClayFieldLabel('Duration'),
+        const ClayFieldLabel(Text('Duration')),
         KitLive<int>(
           15,
           (context, n, set) => ClayWheelPicker<int>(

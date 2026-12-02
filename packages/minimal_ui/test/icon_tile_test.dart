@@ -11,8 +11,8 @@ void main() {
         const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            MinimalIconTile(Icons.settings, key: Key('a')),
-            MinimalIconTile(Icons.settings, size: 40, key: Key('b')),
+            MinimalIconTile(Icon(Icons.settings), key: Key('a')),
+            MinimalIconTile(Icon(Icons.settings), size: 40, key: Key('b')),
           ],
         ),
       ),

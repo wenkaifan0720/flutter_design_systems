@@ -2,7 +2,6 @@
 /// each ticked by its whole row; on a desk, the week beside them.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:clay_ui/clay_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -29,7 +28,7 @@ class SteadyToday extends StatelessWidget {
       for (final time in SteadyTime.values)
         if (active.any((h) => h.time == time))
           ClayGroup(
-            header: time.label,
+            header: Text(time.label),
             children: [
               for (final h in active.where((h) => h.time == time))
                 SteadyHabitRow(
@@ -59,23 +58,24 @@ class SteadyToday extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: ClaySpacing.regular),
         child: ClayBanner(
           tone: ClayBannerTone.danger,
-          icon: LucideIcons.cloudOff,
+          icon: const Icon(LucideIcons.cloudOff),
           live: true,
-          title: 'Sync failed',
-          message:
-              "Today's ticks are safe on this phone. They go up as soon as "
-              'the connection is back.',
+          title: Text('Sync failed'),
+          message: Text(
+            "Today's ticks are safe on this phone. They go up as soon as "
+            'the connection is back.',
+          ),
           actions: [
             frame.sync == SteadySync.syncing
                 ? const ClayButton(
-                    'Trying again',
                     icon: ClaySpinner(size: 18),
                     onPressed: null,
+                    child: Text('Trying again'),
                   )
                 : ClayButton(
-                    'Try again',
                     icon: const Icon(LucideIcons.refreshCw),
                     onPressed: frame.retrySync,
+                    child: Text('Try again'),
                   ),
           ],
         ),
@@ -93,22 +93,24 @@ class SteadyToday extends StatelessWidget {
           ClayCard(
             child: ClayStateView(
               state: ClayState.empty,
-              icon: LucideIcons.sprout,
-              title: 'No habits yet',
-              message: frame.habits.isEmpty
-                  ? 'Start with one small thing: a glass of water, a short '
-                        'walk.'
-                  : 'Every habit is paused. Start one again from Habits.',
+              icon: const Icon(LucideIcons.sprout),
+              title: Text('No habits yet'),
+              message: Text(
+                frame.habits.isEmpty
+                    ? 'Start with one small thing: a glass of water, a short '
+                          'walk.'
+                    : 'Every habit is paused. Start one again from Habits.',
+              ),
               actions: [
                 frame.habits.isEmpty
                     ? ClayButton(
-                        'New habit',
                         icon: const Icon(LucideIcons.plus),
                         onPressed: () => frame.push(const SteadyEditor()),
+                        child: Text('New habit'),
                       )
                     : ClayButton(
-                        'Go to Habits',
                         onPressed: () => frame.go(SteadyPlace.habits),
+                        child: Text('Go to Habits'),
                       ),
               ],
             ),
@@ -213,8 +215,7 @@ class _DayCard extends StatelessWidget {
             Text(
               left == 0
                   ? 'Every habit ticked today.'
-                  : clayPlural(
-                      context,
+                  : kitCount(
                       left,
                       one: '1 habit left today',
                       other: '$left habits left today',

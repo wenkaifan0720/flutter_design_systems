@@ -3,7 +3,6 @@
 // window, the date dialog, which stands in the middle of the screen under the menu bar wherever the button that opened
 // it stands. So here the button stands 300 to 600 down a 390 by 844 phone, opens the date dialog, or a dialog with the
 // range picker in it, and the calendar must lie within the screen and be as tall as when the button stands at the top.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
@@ -25,7 +24,7 @@ final _openers = <String, (_Opener, Type)>{
     (context) => showRetroDesktopDialog<void>(
       context,
       builder: (context) => RetroDesktopDialog(
-        title: 'Stay',
+        title: const Text('Stay'),
         content: [
           RetroDesktopDateRangePicker(
             firstDate: DateTime(2026),
@@ -35,7 +34,7 @@ final _openers = <String, (_Opener, Type)>{
           ),
         ],
         actions: const [
-          RetroDesktopDialogAction<void>('Done', isDefaultAction: true),
+          RetroDesktopDialogAction<void>(Text('Done'), isDefaultAction: true),
         ],
       ),
     ),
@@ -58,7 +57,10 @@ Future<Rect> _opened(WidgetTester tester, String kind, double above) async {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(height: above),
-            RetroDesktopButton('Due', onPressed: () => open(context)),
+            RetroDesktopButton(
+              const Text('Due'),
+              onPressed: () => open(context),
+            ),
           ],
         ),
       ),

@@ -6,7 +6,6 @@
 /// vertical.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import '../kit.dart';
@@ -110,45 +109,45 @@ List<Fluent2ToolbarItem> _commands(
   bool labels = false,
 }) => [
   Fluent2ToolbarItem.button(
-    icon: Fluent2Icons.add,
+    icon: Fluent2Icon(Fluent2Icons.add),
     label: 'New',
     showLabel: labels,
     onPressed: () {},
   ),
   Fluent2ToolbarItem.button(
-    icon: Fluent2Icons.arrowUpload,
+    icon: Fluent2Icon(Fluent2Icons.arrowUpload),
     label: 'Upload',
     showLabel: labels,
     onPressed: () {},
   ),
   const Fluent2ToolbarItem.divider(),
   Fluent2ToolbarItem.toggle(
-    icon: Fluent2Icons.pin,
-    checkedIcon: Fluent2Icons.pinFilled,
+    icon: Fluent2Icon(Fluent2Icons.pin),
+    checkedIcon: Fluent2Icon(Fluent2Icons.pinFilled),
     label: 'Pin',
     checked: marks.pinned,
     onChanged: (v) => set((pinned: v, starred: marks.starred)),
   ),
   Fluent2ToolbarItem.toggle(
-    icon: Fluent2Icons.star,
-    checkedIcon: Fluent2Icons.starFilled,
+    icon: Fluent2Icon(Fluent2Icons.star),
+    checkedIcon: Fluent2Icon(Fluent2Icons.starFilled),
     label: 'Favourite',
     checked: marks.starred,
     onChanged: (v) => set((pinned: marks.pinned, starred: v)),
   ),
   if (more) ...[
     Fluent2ToolbarItem.button(
-      icon: Fluent2Icons.share,
+      icon: Fluent2Icon(Fluent2Icons.share),
       label: 'Share',
       onPressed: () {},
     ),
     Fluent2ToolbarItem.button(
-      icon: Fluent2Icons.arrowDownload,
+      icon: Fluent2Icon(Fluent2Icons.arrowDownload),
       label: 'Download',
       onPressed: () {},
     ),
     Fluent2ToolbarItem.button(
-      icon: Fluent2Icons.delete,
+      icon: Fluent2Icon(Fluent2Icons.delete),
       label: 'Delete',
       onPressed: () {},
     ),
@@ -197,17 +196,17 @@ Widget kitSpecimenToolbarGroup() => Wrap(
       semanticLabel: 'Share',
       items: [
         Fluent2ToolbarItem.button(
-          icon: Fluent2Icons.link,
+          icon: Fluent2Icon(Fluent2Icons.link),
           label: 'Copy link',
           onPressed: () {},
         ),
         Fluent2ToolbarItem.button(
-          icon: Fluent2Icons.mail,
+          icon: Fluent2Icon(Fluent2Icons.mail),
           label: 'Email',
           onPressed: () {},
         ),
         Fluent2ToolbarItem.button(
-          icon: Fluent2Icons.chat,
+          icon: Fluent2Icon(Fluent2Icons.chat),
           label: 'Send in chat',
           onPressed: () {},
         ),
@@ -217,13 +216,13 @@ Widget kitSpecimenToolbarGroup() => Wrap(
       semanticLabel: 'Arrange',
       items: [
         Fluent2ToolbarItem.button(
-          icon: Fluent2Icons.arrowSort,
+          icon: Fluent2Icon(Fluent2Icons.arrowSort),
           label: 'Sort',
           showLabel: true,
           onPressed: () {},
         ),
         Fluent2ToolbarItem.button(
-          icon: Fluent2Icons.filter,
+          icon: Fluent2Icon(Fluent2Icons.filter),
           label: 'Filter',
           showLabel: true,
           onPressed: () {},
@@ -238,9 +237,21 @@ Widget kitSpecimenToolbarRadioGroup() => _Live<Set<String>>(
   (layout, set) => Fluent2ToolbarToggleGroup<String>(
     semanticLabel: 'Layout',
     toggles: const [
-      Fluent2ToolbarToggle('list', icon: Fluent2Icons.list, label: 'List'),
-      Fluent2ToolbarToggle('grid', icon: Fluent2Icons.grid, label: 'Tiles'),
-      Fluent2ToolbarToggle('board', icon: Fluent2Icons.board, label: 'Board'),
+      Fluent2ToolbarToggle(
+        'list',
+        icon: Fluent2Icon(Fluent2Icons.list),
+        label: 'List',
+      ),
+      Fluent2ToolbarToggle(
+        'grid',
+        icon: Fluent2Icon(Fluent2Icons.grid),
+        label: 'Tiles',
+      ),
+      Fluent2ToolbarToggle(
+        'board',
+        icon: Fluent2Icon(Fluent2Icons.board),
+        label: 'Board',
+      ),
     ],
     selected: layout,
     onSelectionChanged: set,
@@ -255,19 +266,19 @@ Widget kitSpecimenToolbarToggleGroup() => _Live<Set<String>>(
     toggles: const [
       Fluent2ToolbarToggle(
         'flagged',
-        icon: Fluent2Icons.flag,
+        icon: Fluent2Icon(Fluent2Icons.flag),
         label: 'Flagged',
         showLabel: true,
       ),
       Fluent2ToolbarToggle(
         'mentions',
-        icon: Fluent2Icons.mail,
+        icon: Fluent2Icon(Fluent2Icons.mail),
         label: 'Mentions',
         showLabel: true,
       ),
       Fluent2ToolbarToggle(
         'files',
-        icon: Fluent2Icons.attach,
+        icon: Fluent2Icon(Fluent2Icons.attach),
         label: 'With files',
         showLabel: true,
       ),
@@ -282,7 +293,7 @@ Widget kitSpecimenDividers() => Column(
   spacing: Fluent2Spacing.l,
   children: [
     for (final appearance in Fluent2DividerAppearance.values)
-      Fluent2Divider(label: kitSay(appearance), appearance: appearance),
+      Fluent2Divider(label: Text(kitSay(appearance)), appearance: appearance),
   ],
 );
 
@@ -290,9 +301,9 @@ Widget kitSpecimenDividerLabels() => const Column(
   crossAxisAlignment: CrossAxisAlignment.stretch,
   spacing: Fluent2Spacing.l,
   children: [
-    Fluent2Divider(label: 'Today', align: Fluent2DividerAlign.start),
-    Fluent2Divider(label: 'Yesterday'),
-    Fluent2Divider(label: 'Last week', align: Fluent2DividerAlign.end),
+    Fluent2Divider(label: Text('Today'), align: Fluent2DividerAlign.start),
+    Fluent2Divider(label: Text('Yesterday')),
+    Fluent2Divider(label: Text('Last week'), align: Fluent2DividerAlign.end),
     Fluent2Divider(inset: true),
   ],
 );

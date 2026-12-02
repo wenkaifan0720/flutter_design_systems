@@ -38,8 +38,15 @@ void main() {
       const DesignNavigationCheck(look: 'Ledger')
           .check(tester.element(find.byType(ShelfShell)), destinations: _places)
           .verify();
-      await tester.tap(find.textContaining(RegExp('^Middlemarch')));
-      await tester.pumpAndSettle();
+      // From 720 wide the first book, Middlemarch, already stands open beside
+      // the list; narrower, its row opens it on its own page.
+      final beside =
+          find.byType(LedgerBack).evaluate().isEmpty &&
+          find.textContaining(RegExp('^Middlemarch')).evaluate().length > 1;
+      if (!beside) {
+        await tester.tap(find.textContaining(RegExp('^Middlemarch')));
+        await tester.pumpAndSettle();
+      }
       _check(tester);
       if (width >= 600) {
         const DesignNavigationCheck(look: 'Ledger')
@@ -49,8 +56,10 @@ void main() {
             )
             .verify();
       }
-      await tester.tap(find.byType(LedgerBack));
-      await tester.pumpAndSettle();
+      if (!beside) {
+        await tester.tap(find.byType(LedgerBack));
+        await tester.pumpAndSettle();
+      }
       for (final mark in [LucideIcons.plus, LucideIcons.settings]) {
         // By its mark: a tablet's rail shows the places' marks alone.
         await tester.tap(find.byIcon(mark).first);

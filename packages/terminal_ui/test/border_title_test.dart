@@ -49,7 +49,7 @@ void main() {
               Center(
                 child: SizedBox(
                   width: 318,
-                  child: TermPane(title: title, child: const Text('ok')),
+                  child: TermPane(title: Text(title), child: const Text('ok')),
                 ),
               ),
               direction: direction,

@@ -413,25 +413,38 @@ void main() {
     expect(await shift(const SizedBox(width: 20, height: 20)), 0);
   });
 
-  testWidgets('a new capHeightFactor moves the label', (tester) async {
-    Future<double> top(double factor) async {
+  testWidgets("a new cap height for the label's face moves the label", (
+    tester,
+  ) async {
+    Future<double> top({double? scoped, double factor = _roboto}) async {
+      Widget label = RawCapCenter(
+        capHeightFactor: factor,
+        child: Text('H', style: _style(16, 24)),
+      );
+      if (scoped != null) {
+        label = RawTypefaceScope(
+          typefaces: [RawTypeface(family: 'Roboto', capHeight: scoped)],
+          child: label,
+        );
+      }
       await tester.pumpWidget(
         Directionality(
           textDirection: TextDirection.ltr,
-          child: Center(
-            child: RawCapCenter(
-              capHeightFactor: factor,
-              child: Text('H', style: _style(16, 24)),
-            ),
-          ),
+          child: Center(child: label),
         ),
       );
       return tester.getTopLeft(find.text('H')).dy;
     }
 
-    final roboto = await top(_roboto);
+    final roboto = await top();
     // Shorter capitals: their middle is lower, so the label goes up.
-    expect(await top(0.5), closeTo(roboto - (_roboto - 0.5) * 16 / 2, 1e-9));
+    expect(
+      await top(scoped: 0.5),
+      closeTo(roboto - (_roboto - 0.5) * 16 / 2, 1e-9),
+    );
+    // Roboto is in RawCapCenter.knownCapHeights: its label centres by its
+    // own capitals, whatever factor the RawCapCenter was given.
+    expect(await top(factor: 0.5), roboto);
   });
 
   testWidgets('a label that lays out again in a box of fixed size, without '

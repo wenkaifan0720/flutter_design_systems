@@ -2,7 +2,6 @@
 // every width and either way the words read; a page held under a finger goes down toward the wall, never flush nor
 // into a well, and comes back when it is let go, so it never reads as a second current page; keyboard focus lifts a
 // key and never sinks it.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';

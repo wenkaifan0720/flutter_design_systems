@@ -40,8 +40,13 @@ void main() {
       const DesignNavigationCheck(look: 'Terminal')
           .check(tester.element(find.byType(ShelfShell)), destinations: _places)
           .verify();
-      await tester.tap(find.text('Middlemarch'));
-      await tester.pumpAndSettle();
+      // From 720 wide the first book, Middlemarch, already stands open beside
+      // the list; narrower, its row opens it on its own page.
+      final beside = find.text('Middlemarch').evaluate().length > 1;
+      if (!beside) {
+        await tester.tap(find.text('Middlemarch'));
+        await tester.pumpAndSettle();
+      }
       _check(tester);
       if (width >= 600) {
         const DesignNavigationCheck(look: 'Terminal')
@@ -51,8 +56,10 @@ void main() {
             )
             .verify();
       }
-      await tester.tap(find.bySemanticsLabel('back'));
-      await tester.pumpAndSettle();
+      if (!beside) {
+        await tester.tap(find.bySemanticsLabel('back'));
+        await tester.pumpAndSettle();
+      }
       for (final place in ['add', 'settings']) {
         await tester.tap(_place(place).first);
         await tester.pumpAndSettle();

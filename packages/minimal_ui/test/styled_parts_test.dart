@@ -9,7 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-final MinimalThemeData _look = MinimalThemeData.preset(
+import 'support/palettes.dart';
+
+final MinimalThemeData _look = minimalPaletteTheme(
   'standard',
   Brightness.light,
 );
@@ -61,17 +63,18 @@ typedef _Case = ({
 final List<_Case> _cases = [
   (
     name: 'primary button',
-    build: (s) => MinimalButton('Save', onPressed: () {}, style: s),
+    build: (s) =>
+        MinimalButton(onPressed: () {}, style: s, child: const Text('Save')),
     themed: (s) => MinimalComponentThemes(primaryButton: s),
     frame: 0,
   ),
   (
     name: 'secondary button',
     build: (s) => MinimalButton(
-      'Keep',
       onPressed: () {},
       variant: MinimalButtonVariant.secondary,
       style: s,
+      child: const Text('Keep'),
     ),
     themed: (s) => MinimalComponentThemes(secondaryButton: s),
     frame: 0,
@@ -79,10 +82,10 @@ final List<_Case> _cases = [
   (
     name: 'danger button',
     build: (s) => MinimalButton(
-      'Delete',
       onPressed: () {},
       variant: MinimalButtonVariant.destructive,
       style: s,
+      child: const Text('Delete'),
     ),
     themed: (s) => MinimalComponentThemes(destructiveButton: s),
     frame: 0,
@@ -90,7 +93,7 @@ final List<_Case> _cases = [
   (
     name: 'icon button',
     build: (s) => MinimalIconButton(
-      LucideIcons.plus,
+      const Icon(LucideIcons.plus),
       semanticLabel: 'Add',
       onPressed: () {},
       variant: MinimalIconButtonVariant.secondary,
@@ -101,7 +104,7 @@ final List<_Case> _cases = [
   ),
   (
     name: 'chip',
-    build: (s) => MinimalChip('Open', onPressed: () {}, style: s),
+    build: (s) => MinimalChip(const Text('Open'), onPressed: () {}, style: s),
     themed: (s) => MinimalComponentThemes(chip: s),
     frame: 0,
   ),
@@ -109,7 +112,7 @@ final List<_Case> _cases = [
     name: 'text field',
     build: (s) => SizedBox(
       width: 240,
-      child: MinimalTextField(hintText: 'Name', fieldStyle: s),
+      child: MinimalTextField(hintText: 'Name', style: s),
     ),
     themed: (s) => MinimalComponentThemes(textField: s),
     frame: 0,
@@ -129,7 +132,7 @@ final List<_Case> _cases = [
     name: 'switch',
     build: (s) => MinimalSwitch(
       value: true,
-      label: 'Reminders',
+      label: const Text('Reminders'),
       onChanged: (_) {},
       style: s,
     ),
@@ -141,9 +144,9 @@ final List<_Case> _cases = [
     build: (s) => SizedBox(
       width: 240,
       child: MinimalSegmentedButton<int>(
-        segments: const [
-          MinimalButtonSegment(0, 'Week'),
-          MinimalButtonSegment(1, 'Month'),
+        segments: [
+          const MinimalButtonSegment(0, Text('Week')),
+          const MinimalButtonSegment(1, Text('Month')),
         ],
         value: 0,
         onChanged: (_) {},
@@ -165,21 +168,21 @@ final List<_Case> _cases = [
     build: (s) => MinimalListSection(
       inset: true,
       style: s,
-      children: const [MinimalListTile(title: 'Row')],
+      children: const [MinimalListTile(title: Text('Row'))],
     ),
     themed: (s) => MinimalComponentThemes(listSection: s),
     frame: 0,
   ),
   (
     name: 'dialog',
-    build: (s) => MinimalDialog(title: 'Delete?', style: s),
+    build: (s) => MinimalDialog(title: const Text('Delete?'), style: s),
     themed: (s) => MinimalComponentThemes(dialog: s),
     frame: 0,
   ),
   (
     name: 'bottom sheet',
     build: (s) => MinimalBottomSheet(
-      title: 'New habit',
+      title: const Text('New habit'),
       floating: true,
       closable: false,
       style: s,
@@ -190,7 +193,7 @@ final List<_Case> _cases = [
   ),
   (
     name: 'snack bar',
-    build: (s) => MinimalSnackBar('Archived', style: s),
+    build: (s) => MinimalSnackBar(const Text('Archived'), style: s),
     themed: (s) => MinimalComponentThemes(snackBar: s),
     frame: 0,
   ),
@@ -241,15 +244,15 @@ void main() {
     final rim = Border.all(color: t.border, width: 1);
     final expected = <String, (Widget, Decoration, int)>{
       'primary button': (
-        MinimalButton('Save', onPressed: () {}),
+        MinimalButton(onPressed: () {}, child: const Text('Save')),
         BoxDecoration(color: t.primary, borderRadius: BorderRadius.circular(8)),
         0,
       ),
       'secondary button': (
         MinimalButton(
-          'Keep',
           onPressed: () {},
           variant: MinimalButtonVariant.secondary,
+          child: const Text('Keep'),
         ),
         BoxDecoration(
           color: t.card,
@@ -260,7 +263,7 @@ void main() {
       ),
       'outline icon button': (
         MinimalIconButton(
-          LucideIcons.plus,
+          const Icon(LucideIcons.plus),
           semanticLabel: 'Add',
           onPressed: () {},
           variant: MinimalIconButtonVariant.outline,
@@ -273,7 +276,7 @@ void main() {
         0,
       ),
       'chip': (
-        MinimalChip('Open', onPressed: () {}),
+        MinimalChip(const Text('Open'), onPressed: () {}),
         // The theme's pill shape: a capsule.
         ShapeDecoration(
           color: t.card,
@@ -314,7 +317,11 @@ void main() {
         0,
       ),
       'switch': (
-        MinimalSwitch(value: false, label: 'Reminders', onChanged: (_) {}),
+        MinimalSwitch(
+          value: false,
+          label: const Text('Reminders'),
+          onChanged: (_) {},
+        ),
         // The theme's pill shape: a capsule track.
         ShapeDecoration(color: t.input, shape: const StadiumBorder()),
         0,
@@ -323,9 +330,9 @@ void main() {
         SizedBox(
           width: 240,
           child: MinimalSegmentedButton<int>(
-            segments: const [
-              MinimalButtonSegment(0, 'Week'),
-              MinimalButtonSegment(1, 'Month'),
+            segments: [
+              const MinimalButtonSegment(0, Text('Week')),
+              const MinimalButtonSegment(1, Text('Month')),
             ],
             value: 0,
             onChanged: (_) {},
@@ -339,9 +346,9 @@ void main() {
         SizedBox(
           width: 240,
           child: MinimalSegmentedButton<int>(
-            segments: const [
-              MinimalButtonSegment(0, 'Week'),
-              MinimalButtonSegment(1, 'Month'),
+            segments: [
+              const MinimalButtonSegment(0, Text('Week')),
+              const MinimalButtonSegment(1, Text('Month')),
             ],
             value: 0,
             onChanged: (_) {},
@@ -361,7 +368,7 @@ void main() {
         0,
       ),
       'dialog': (
-        const MinimalDialog(title: 'Delete?'),
+        const MinimalDialog(title: Text('Delete?')),
         BoxDecoration(
           color: t.card,
           borderRadius: BorderRadius.circular(14),
@@ -370,7 +377,7 @@ void main() {
         0,
       ),
       'snack bar': (
-        const MinimalSnackBar('Archived'),
+        const MinimalSnackBar(Text('Archived')),
         BoxDecoration(
           color: t.card,
           borderRadius: BorderRadius.circular(10),
@@ -477,10 +484,10 @@ void main() {
           KeyedSubtree(
             key: _part,
             child: MinimalButton(
-              'Keep',
               onPressed: () {},
               variant: variant,
               style: style,
+              child: const Text('Keep'),
             ),
           ),
           theme,
@@ -536,7 +543,7 @@ void main() {
         _host(
           KeyedSubtree(
             key: _part,
-            child: MinimalChip('Open', onPressed: () {}),
+            child: MinimalChip(const Text('Open'), onPressed: () {}),
           ),
           square,
         ),
@@ -586,19 +593,23 @@ void main() {
       for (final c in _cases)
         if (c.name != 'switch') c.name: c.build(null),
       'ghost button': MinimalButton(
-        'More',
         onPressed: () {},
         variant: MinimalButtonVariant.ghost,
+        child: const Text('More'),
       ),
       'ghost icon button': MinimalIconButton(
-        LucideIcons.x,
+        const Icon(LucideIcons.x),
         semanticLabel: 'Close',
         onPressed: () {},
       ),
       'tappable card': MinimalCard(onPressed: () {}, child: const Text('Plan')),
       'slider': SizedBox(
         width: 240,
-        child: MinimalSlider(label: 'Volume', value: 0.4, onChanged: (_) {}),
+        child: MinimalSlider(
+          label: const Text('Volume'),
+          value: 0.4,
+          onChanged: (_) {},
+        ),
       ),
     };
     for (final MapEntry(key: name, value: part) in parts.entries) {

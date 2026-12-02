@@ -3,7 +3,6 @@
 /// the example's Habits app.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -70,13 +69,17 @@ class _HabitPageState extends State<KitHabitPage> {
           context,
           isAlert: true,
           builder: (_) => MinimalDialog(
-            title: ar('Archive ${habit.name}?', 'أتؤرشف «${habit.name}»؟'),
-            message: ar(
-              'It leaves Today and stops reminding you. Its record is kept.',
-              'تغادر «اليوم» ولن تذكّرك بعد الآن. يبقى سجلها محفوظًا.',
+            title: Text(
+              ar('Archive ${habit.name}?', 'أتؤرشف «${habit.name}»؟'),
             ),
-            confirmLabel: ar('Archive', 'أرشفة'),
-            cancelLabel: ar('Keep', 'أبقِها'),
+            message: Text(
+              ar(
+                'It leaves Today and stops reminding you. Its record is kept.',
+                'تغادر «اليوم» ولن تذكّرك بعد الآن. يبقى سجلها محفوظًا.',
+              ),
+            ),
+            confirmLabel: Text(ar('Archive', 'أرشفة')),
+            cancelLabel: Text(ar('Keep', 'أبقِها')),
             destructive: true,
           ),
         ) ??
@@ -88,7 +91,7 @@ class _HabitPageState extends State<KitHabitPage> {
     showMinimalSnackBar(
       context,
       ar('${habit.name} archived', 'أُرشفت «${habit.name}»'),
-      icon: LucideIcons.archive,
+      icon: Icon(LucideIcons.archive),
       actionLabel: ar('Undo', 'تراجع'),
       onAction: undo,
     );
@@ -102,7 +105,7 @@ class _HabitPageState extends State<KitHabitPage> {
       paused
           ? ar('${habit.name} paused', 'أُوقفت «${habit.name}»')
           : ar('${habit.name} resumed', 'استُؤنفت «${habit.name}»'),
-      icon: paused ? LucideIcons.pause : LucideIcons.play,
+      icon: Icon(paused ? LucideIcons.pause : LucideIcons.play),
       actionLabel: ar('Undo', 'تراجع'),
       onAction: undo,
     );
@@ -131,25 +134,25 @@ class _HabitPageState extends State<KitHabitPage> {
         subtitle: habit.id,
         actions: [
           MinimalIconButton(
-            LucideIcons.star,
+            Icon(LucideIcons.star),
             semanticLabel: ar('Favourite', 'مفضلة'),
             selected: habit.favourite,
             onPressed: () => _habits.toggleFavourite(habit),
           ),
           MinimalMenu.button(
-            LucideIcons.ellipsis,
+            Icon(LucideIcons.ellipsis),
             semanticLabel: ar('Habit actions', 'إجراءات العادة'),
             items: [
               MinimalMenuItem(
                 habit.paused
                     ? ar('Resume', 'استئناف')
                     : ar('Pause', 'إيقاف مؤقت'),
-                icon: habit.paused ? LucideIcons.play : LucideIcons.pause,
+                icon: Icon(habit.paused ? LucideIcons.play : LucideIcons.pause),
                 onPressed: () => _pause(habit, !habit.paused),
               ),
               MinimalMenuItem(
                 ar('Archive', 'أرشفة'),
-                icon: LucideIcons.archive,
+                icon: Icon(LucideIcons.archive),
                 isDestructiveAction: true,
                 startsGroup: true,
                 onPressed: () => _archive(habit),
@@ -163,14 +166,14 @@ class _HabitPageState extends State<KitHabitPage> {
         children: [
           Semantics(header: true, child: Text(habit.name, style: t.h1)),
           if (habit.note.isNotEmpty) ...[
-            const MinimalGap(MinimalSpacing.s4),
+            const SizedBox.square(dimension: MinimalSpacing.s4),
             Text(habit.note, style: t.body.c(t.mutedForeground)),
           ],
-          const MinimalGap(MinimalSpacing.s16),
+          const SizedBox.square(dimension: MinimalSpacing.s16),
           MinimalDescriptionList(
             properties: [
               MinimalProperty(
-                icon: LucideIcons.circleDot,
+                icon: Icon(LucideIcons.circleDot),
                 label: ar('Status', 'الحالة'),
                 value: habit.paused
                     ? ar('Paused', 'متوقفة')
@@ -190,7 +193,7 @@ class _HabitPageState extends State<KitHabitPage> {
                 ],
               ),
               MinimalProperty(
-                icon: LucideIcons.repeat,
+                icon: Icon(LucideIcons.repeat),
                 label: ar('Repeats', 'التكرار'),
                 value: habit.repeat,
                 items: [
@@ -203,13 +206,13 @@ class _HabitPageState extends State<KitHabitPage> {
                 ],
               ),
               MinimalProperty(
-                icon: LucideIcons.bell,
+                icon: Icon(LucideIcons.bell),
                 label: ar('Reminder', 'التذكير'),
                 value: habit.reminder ?? ar('None', 'لا شيء'),
                 mono: habit.reminder != null,
               ),
               MinimalProperty(
-                icon: LucideIcons.flame,
+                icon: Icon(LucideIcons.flame),
                 label: ar('Streak', 'السلسلة'),
                 value: kitDays(streak),
                 detail: habit.best > streak
@@ -218,7 +221,7 @@ class _HabitPageState extends State<KitHabitPage> {
                 mono: true,
               ),
               MinimalProperty(
-                icon: LucideIcons.calendar,
+                icon: Icon(LucideIcons.calendar),
                 label: ar('Started', 'البداية'),
                 value: MinimalFormat.isoDate(habit.started),
                 mono: true,
@@ -229,7 +232,7 @@ class _HabitPageState extends State<KitHabitPage> {
             ar('Last 12 weeks', 'آخر 12 أسبوعًا'),
             // The days up to and including today: the blank weekend ahead
             // is not a day missed.
-            count: record.isEmpty ? null : '$kept / ${record.length}',
+            count: record.isEmpty ? null : Text('$kept / ${record.length}'),
             padding: const EdgeInsets.fromLTRB(
               0,
               MinimalSpacing.s24,

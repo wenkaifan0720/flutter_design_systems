@@ -2,7 +2,6 @@
 /// faceplates or a list of rows; a product's page; the filter sheet.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 import 'data.dart';
@@ -123,9 +122,9 @@ class _LarderShopState extends State<LarderShop> {
       labelText: 'Shelf',
       value: _shelf,
       items: [
-        const ApplianceSelectItem(value: null, label: 'All goods'),
+        const ApplianceSelectItem(value: null, label: Text('All goods')),
         for (final s in LarderCategory.values)
-          ApplianceSelectItem(value: s, label: s.label),
+          ApplianceSelectItem(value: s, label: Text(s.label)),
       ],
       onChanged: (v) => setState(() => _shelf = v),
     );
@@ -134,7 +133,7 @@ class _LarderShopState extends State<LarderShop> {
       value: _sort,
       items: [
         for (final s in LarderSort.values)
-          ApplianceSelectItem(value: s, label: s.label),
+          ApplianceSelectItem(value: s, label: Text(s.label)),
       ],
       onChanged: (v) => setState(() => _sort = v),
     );
@@ -167,9 +166,9 @@ class _LarderShopState extends State<LarderShop> {
               SizedBox(width: 240, child: sort),
               const Spacer(),
               ApplianceButton(
-                filters == 0 ? 'Filter' : 'Filter ($filters)',
                 icon: const Icon(LucideIcons.slidersHorizontal),
                 onPressed: _openFilter,
+                child: Text(filters == 0 ? 'Filter' : 'Filter ($filters)'),
               ),
             ],
           )
@@ -208,12 +207,12 @@ class _LarderShopState extends State<LarderShop> {
               segments: const [
                 ApplianceSegment(
                   value: 'grid',
-                  label: 'Grid',
+                  label: Text('Grid'),
                   icon: Icon(LucideIcons.layoutGrid),
                 ),
                 ApplianceSegment(
                   value: 'list',
-                  label: 'List',
+                  label: Text('List'),
                   icon: Icon(LucideIcons.list),
                 ),
               ],
@@ -231,9 +230,9 @@ class _LarderShopState extends State<LarderShop> {
               for (final p in shown)
                 ApplianceListTile(
                   leading: Icon(p.icon),
-                  title: p.name,
-                  subtitle: p.inStock ? p.blurb : 'Back next week',
-                  trailingText: LarderPrefs.price(context, p.pence),
+                  title: Text(p.name),
+                  subtitle: Text(p.inStock ? p.blurb : 'Back next week'),
+                  trailing: Text(LarderPrefs.price(context, p.pence)),
                   onTap: () =>
                       LarderFrame.of(context)
                           .push(LarderProductPage(product: p)),
@@ -269,20 +268,20 @@ class _FilterSheetState extends State<_FilterSheet> {
         .where((p) => _filter.admits(p, withTax: withTax))
         .length;
     return ApplianceSheet(
-      title: 'Filter',
+      title: const Text('Filter'),
       onClose: () => Navigator.of(context).pop(),
       footer: [
         ApplianceButton(
-          'Clear',
           onPressed: () => setState(() {
             _inStock = false;
             _newOnly = false;
             _under = null;
           }),
+          child: const Text('Clear'),
         ),
         ApplianceButton.filled(
-          'Show $count',
           onPressed: () => Navigator.of(context).pop(_filter),
+          child: Text('Show $count'),
         ),
       ],
       child: Column(
@@ -291,7 +290,7 @@ class _FilterSheetState extends State<_FilterSheet> {
           ApplianceListGroup(
             children: [
               ApplianceListTile(
-                title: 'In stock only',
+                title: const Text('In stock only'),
                 trailing: ApplianceSwitch(
                   value: _inStock,
                   semanticLabel: 'In stock only',
@@ -299,7 +298,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                 ),
               ),
               ApplianceListTile(
-                title: 'New this season',
+                title: const Text('New this season'),
                 trailing: ApplianceSwitch(
                   value: _newOnly,
                   semanticLabel: 'New this season',
@@ -313,7 +312,7 @@ class _FilterSheetState extends State<_FilterSheet> {
             groupValue: _under,
             onChanged: (v) => setState(() => _under = v),
             child: ApplianceListGroup(
-              header: 'Price',
+              header: const Text('Price'),
               children: [
                 for (final (label, value) in const [
                   ('Any price', null),
@@ -321,7 +320,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                   ('Under £50', 5000),
                 ])
                   ApplianceListTile(
-                    title: label,
+                    title: Text(label),
                     trailing: ApplianceRadio<int?>(
                       value: value,
                       semanticLabel: label,
@@ -507,17 +506,18 @@ class _LarderProductPageState extends State<LarderProductPage> {
         const SizedBox(height: ApplianceSpacing.regular),
         Text(p.blurb, style: t.body.copyWith(color: c.printMuted)),
         const SizedBox(height: ApplianceSpacing.large),
-        const ApplianceFieldLabel('Finish'),
+        const ApplianceFieldLabel(Text('Finish')),
         ApplianceSegmentedButton<String>(
           semanticLabel: 'Finish',
           segments: [
-            for (final f in p.finishes) ApplianceSegment(value: f, label: f),
+            for (final f in p.finishes)
+              ApplianceSegment(value: f, label: Text(f)),
           ],
           value: _finish,
           onChanged: (v) => setState(() => _finish = v),
         ),
         const SizedBox(height: ApplianceSpacing.large),
-        const ApplianceFieldLabel('How many'),
+        const ApplianceFieldLabel(Text('How many')),
         ApplianceStepper(
           value: _count,
           min: 1,
@@ -527,25 +527,28 @@ class _LarderProductPageState extends State<LarderProductPage> {
         ),
         const SizedBox(height: ApplianceSpacing.large),
         ApplianceButton.filled(
-          p.inStock ? 'Add to basket' : 'Out of stock',
           icon: const Icon(LucideIcons.shoppingBasket),
           onPressed: p.inStock ? add : null,
+          child: Text(p.inStock ? 'Add to basket' : 'Out of stock'),
         ),
       ],
     );
     final about = ApplianceListGroup(
-      header: 'Details',
+      header: const Text('Details'),
       children: [
-        ApplianceListTile(title: 'About it', subtitle: p.detail),
         ApplianceListTile(
-          leading: const Icon(LucideIcons.truck),
-          title: 'Delivery',
-          subtitle: 'Free over £40, in 3 to 5 days',
+          title: const Text('About it'),
+          subtitle: Text(p.detail),
         ),
-        ApplianceListTile(
-          leading: const Icon(LucideIcons.package),
-          title: 'Returns',
-          subtitle: 'Within 30 days, unused, in its box',
+        const ApplianceListTile(
+          leading: Icon(LucideIcons.truck),
+          title: Text('Delivery'),
+          subtitle: Text('Free over £40, in 3 to 5 days'),
+        ),
+        const ApplianceListTile(
+          leading: Icon(LucideIcons.package),
+          title: Text('Returns'),
+          subtitle: Text('Within 30 days, unused, in its box'),
         ),
       ],
     );

@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/page_measure.dart';
+import '../helpers/page_measure.dart';
 import '../theme.dart';
 import 'shell_frame.dart';
 import 'states.dart';
@@ -34,6 +34,13 @@ import 'route_chrome.dart';
 ///
 /// In a sheet the screen is as tall as its content (up to the card's cap):
 /// the card, not the screen, is the surface.
+///
+/// From the compact width up (a rail or a sidebar beside the page, a
+/// pointer at hand), a [footer] follows the page's content: it stands under
+/// the body's last line in the page's column, over its own hairline, so
+/// Save stays by the fields it saves rather than a window's height under
+/// them; once the content is taller than the pane, it docks at the pane's
+/// foot and the content scrolls above it. On a phone it docks as above.
 ///
 /// On a wide window [maxWidth] holds the page to a measure in the middle
 /// of its pane: the body, the [topBar]'s title and actions and the
@@ -74,8 +81,10 @@ class MinimalScaffold extends StatelessWidget {
   /// sheet page gets the bare derived one.
   final Widget? topBar;
 
-  /// Docked above the bottom edge (a sticky action, a [MinimalActionBar]).
-  /// Gets the gutter and the footer's own hairline.
+  /// Docked above the bottom edge on a phone (a sticky action, a
+  /// [MinimalActionBar]); from the compact width up it follows the content
+  /// and docks only when the content fills the pane. Gets the gutter and
+  /// the footer's own hairline.
   final Widget? footer;
 
   /// A control floating over the body's bottom-trailing corner, the gutter
@@ -115,6 +124,17 @@ class MinimalScaffold extends StatelessWidget {
     final foot = math.max(mq.padding.bottom, shellAllowance);
 
     final inSheet = register == MinimalRouteChrome.sheet;
+    final scrolled =
+        scroll && !(body is MinimalLoadingState || body is MinimalErrorState);
+    // From the compact width up the footer follows the content (see the
+    // class doc): a column that shrinks to the body and then the footer,
+    // the body's scroll view taking no more than the pane leaves it.
+    final follows =
+        footer != null &&
+        !inSheet &&
+        !fullBleed &&
+        scrolled &&
+        !MinimalLayout.isCompact(context);
     // Kept clear of toasts (ui_core's RawToasterKeepClear), so a toast
     // shown over the page never covers its act.
     final Widget? footerBar;
@@ -135,6 +155,35 @@ class MinimalScaffold extends StatelessWidget {
             padding: const EdgeInsets.only(top: MinimalSpacing.s12),
             decoration: BoxDecoration(border: Border(top: t.rule)),
             child: footer,
+          ),
+        ),
+      );
+    } else if (follows) {
+      // Under the body, its hairline the column's width as the sheet's is
+      // the card's: the page's ground under it, nothing docked.
+      footerBar = RawToasterKeepClear(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            MinimalChromeMetrics.gutter,
+            0,
+            MinimalChromeMetrics.gutter,
+            MinimalSpacing.s12 +
+                math.max(
+                  (mq.viewPadding.bottom - mq.viewInsets.bottom).clamp(
+                    0.0,
+                    double.infinity,
+                  ),
+                  shellAllowance,
+                ),
+          ),
+          child: MinimalPageMeasure.hold(
+            Container(
+              padding: const EdgeInsets.only(top: MinimalSpacing.s12),
+              decoration: BoxDecoration(border: Border(top: t.rule)),
+              child: footer,
+            ),
+            maxWidth: maxWidth,
+            inset: 2 * MinimalChromeMetrics.gutter,
           ),
         ),
       );
@@ -200,8 +249,6 @@ class MinimalScaffold extends StatelessWidget {
     final basePad = (padding ?? MinimalInsets.screen).resolve(
       Directionality.of(context),
     );
-    final scrolled =
-        scroll && !(body is MinimalLoadingState || body is MinimalErrorState);
     final measured = MinimalPageMeasure.hold(
       body,
       maxWidth: maxWidth,
@@ -274,7 +321,13 @@ class MinimalScaffold extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ?bar,
-            Expanded(child: region),
+            // Following, the body takes what it needs up to what the pane
+            // leaves the footer under it.
+            if (follows) ...[
+              Flexible(child: region),
+              ?footerBar,
+            ] else
+              Expanded(child: region),
           ],
         ),
       );
@@ -289,7 +342,7 @@ class MinimalScaffold extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(child: frame),
-                ?footerBar,
+                if (!follows) ?footerBar,
               ],
             ),
           ),
@@ -357,7 +410,10 @@ class _SheetScreen extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (bar != null) ...[const MinimalGap(MinimalSpacing.s4), bar!],
+        if (bar != null) ...[
+          const SizedBox.square(dimension: MinimalSpacing.s4),
+          bar!,
+        ],
         Flexible(
           child: scroll
               ? SingleChildScrollView(

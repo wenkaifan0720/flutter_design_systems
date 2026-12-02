@@ -3,7 +3,6 @@
 // when it fits there on one line, it never flips between shapes, so a row whose tag stands under its words comes to
 // rest.
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
@@ -36,9 +35,9 @@ void main() {
                         leading: NeumorphicMonogram(
                           title.substring(0, 2).toUpperCase(),
                         ),
-                        title: title,
-                        subtitle: author,
-                        trailing: NeumorphicTag(status),
+                        title: Text(title),
+                        subtitle: Text(author),
+                        trailing: NeumorphicTag(label: Text(status)),
                         onPressed: () {},
                       ),
                   ],

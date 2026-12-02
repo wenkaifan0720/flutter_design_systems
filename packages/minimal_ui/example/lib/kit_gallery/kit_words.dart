@@ -7,7 +7,6 @@
 /// the Arabic line, as they do in an Arabic app.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 /// Whether the gallery speaks Arabic; the gallery sets it from its reading

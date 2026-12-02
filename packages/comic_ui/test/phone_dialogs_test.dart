@@ -2,7 +2,6 @@
 // top; and the date picker's month fits the dialog, all seven days across, Sunday whole.
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
@@ -46,12 +45,15 @@ void main() {
             showComicDialog<void>(
               page,
               builder: (context) => ComicDialog(
-                title: 'Unsaved changes',
-                message: 'Keep the edits to this task?',
+                title: const Text('Unsaved changes'),
+                message: const Text('Keep the edits to this task?'),
                 actions: [
-                  ComicButton('Cancel', onPressed: () {}),
-                  ComicButton('Discard', onPressed: () {}),
-                  ComicButton.filled('Save changes', onPressed: () {}),
+                  ComicButton(onPressed: () {}, child: const Text('Cancel')),
+                  ComicButton(onPressed: () {}, child: const Text('Discard')),
+                  ComicButton.filled(
+                    onPressed: () {},
+                    child: const Text('Save changes'),
+                  ),
                 ],
               ),
             ),

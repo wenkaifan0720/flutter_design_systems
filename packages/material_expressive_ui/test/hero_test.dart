@@ -1,10 +1,9 @@
-/// The hero: the scope hero widgets assert, no nesting, and the per-page
-/// count the expression budget's lint reads.
+/// The hero moment: an optional grouping, and the per-page count an app's
+/// own expression lint reads.
 library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 /// Stands in for a hero widget (an XL button, a shaped image).
@@ -13,7 +12,6 @@ class _HeroWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    assert(ExpressiveHeroMoment.debugCheck(context, 'A hero widget'));
     return const SizedBox.square(dimension: 10);
   }
 }
@@ -32,27 +30,18 @@ void main() {
     );
   });
 
-  testWidgets('a hero widget outside one asserts', (tester) async {
+  testWidgets('a hero part draws outside a moment, and moments nest', (
+    tester,
+  ) async {
     await tester.pumpWidget(const _HeroWidget());
-    final error = tester.takeException();
-    expect(error, isA<FlutterError>());
-    expect('$error', contains('outside an ExpressiveHeroMoment'));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(
+      const ExpressiveHeroMoment(
+        child: ExpressiveHeroMoment(child: _HeroWidget()),
+      ),
+    );
+    expect(tester.takeException(), isNull);
   });
-
-  // The nested moment's build throws, so the half-built tree is never
-  // unmounted: what it made is not a leak of the look's.
-  testWidgets(
-    'heroes do not nest',
-    experimentalLeakTesting: LeakTesting.settings.withIgnoredAll(),
-    (tester) async {
-      await tester.pumpWidget(
-        const ExpressiveHeroMoment(
-          child: ExpressiveHeroMoment(child: SizedBox()),
-        ),
-      );
-      expect('${tester.takeException()}', contains('inside another'));
-    },
-  );
 
   testWidgets('counts the hero moments on each page', (tester) async {
     final navigator = GlobalKey<NavigatorState>();

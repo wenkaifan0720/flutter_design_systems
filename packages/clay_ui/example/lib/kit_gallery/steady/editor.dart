@@ -5,7 +5,6 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:clay_ui/clay_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -140,7 +139,7 @@ class _SteadyEditorState extends State<SteadyEditor> {
       context: context,
       isAlert: true,
       builder: (context) => ClayDialog(
-        title: 'Delete “${h.name}”?',
+        title: Text('Delete “${h.name}”?'),
         content: Text(
           h.streak > 0
               ? 'Its ${h.streak}-day run and its history go with it. '
@@ -149,11 +148,11 @@ class _SteadyEditorState extends State<SteadyEditor> {
         ),
         actions: [
           ClayDialogAction(
-            label: 'Keep',
+            label: Text('Keep'),
             onPressed: () => Navigator.of(context).pop(false),
           ),
           ClayDialogAction(
-            label: 'Delete',
+            label: Text('Delete'),
             isDefaultAction: true,
             isDestructiveAction: true,
             onPressed: () => Navigator.of(context).pop(true),
@@ -196,12 +195,12 @@ class _SteadyEditorState extends State<SteadyEditor> {
       maxWidth: 560,
       bottom: SteadyKeys(
         primary: ClayButton.filled(
-          editing ? 'Save habit' : 'Add habit',
           onPressed: _save,
+          child: Text(editing ? 'Save habit' : 'Add habit'),
         ),
         secondary: ClayButton(
-          'Cancel',
           onPressed: () => Navigator.of(context).maybePop(),
+          child: Text('Cancel'),
         ),
       ),
       children: [
@@ -218,7 +217,7 @@ class _SteadyEditorState extends State<SteadyEditor> {
         steadyGroupGap,
         // Every label on one line, where a field's words start; the balls
         // under a label start there too.
-        const ClayFieldLabel('Colour'),
+        const ClayFieldLabel(Text('Colour')),
         Padding(
           padding: const EdgeInsetsDirectional.only(
             start: ClayMetrics.fieldInset,
@@ -238,7 +237,7 @@ class _SteadyEditorState extends State<SteadyEditor> {
           ),
         ),
         steadyGroupGap,
-        const ClayFieldLabel('Glyph'),
+        const ClayFieldLabel(Text('Glyph')),
         Padding(
           padding: const EdgeInsetsDirectional.only(
             start: ClayMetrics.fieldInset,
@@ -277,11 +276,11 @@ class _SteadyEditorState extends State<SteadyEditor> {
           ),
         ),
         steadyGroupGap,
-        const ClayFieldLabel('Time of day'),
+        const ClayFieldLabel(Text('Time of day')),
         ClaySegmentedButton<SteadyTime>(
           segments: [
             for (final t in SteadyTime.values)
-              ClaySegment(value: t, label: t.label),
+              ClaySegment(value: t, label: Text(t.label)),
           ],
           selected: _time,
           onChanged: (t) => setState(() => _time = t),
@@ -293,7 +292,7 @@ class _SteadyEditorState extends State<SteadyEditor> {
           value: _repeat,
           items: [
             for (final e in steadyRepeats.entries)
-              ClaySelectItem(value: e.key, label: e.value),
+              ClaySelectItem(value: e.key, label: Text(e.value)),
           ],
           onChanged: (v) => setState(() => _repeat = v),
         ),
@@ -320,7 +319,7 @@ class _SteadyEditorState extends State<SteadyEditor> {
           children: [
             ClayListTile(
               leading: const Icon(LucideIcons.bell),
-              title: 'Remind me',
+              title: Text('Remind me'),
               trailing: ClaySwitch(
                 value: _reminder != null,
                 onChanged: (on) =>
@@ -330,7 +329,7 @@ class _SteadyEditorState extends State<SteadyEditor> {
             ),
             ClayListTile(
               leading: const Icon(LucideIcons.clock),
-              title: 'Time',
+              title: Text('Time'),
               trailingText: _reminder == null ? 'Off' : steadyClock(_reminder!),
               enabled: _reminder != null,
               onTap: _reminder == null ? null : _chooseReminder,
@@ -342,10 +341,10 @@ class _SteadyEditorState extends State<SteadyEditor> {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: ClayButton.text(
-              'Delete habit',
               icon: const Icon(LucideIcons.trash2),
               isDestructiveAction: true,
               onPressed: _confirmDelete,
+              child: Text('Delete habit'),
             ),
           ),
         ],
@@ -408,15 +407,15 @@ class _ReminderSheetState extends State<_ReminderSheet> {
     );
     if (widget.dialog) {
       return ClayDialog(
-        title: 'Reminder time',
+        title: Text('Reminder time'),
         content: wheels,
         actions: [
           ClayDialogAction(
-            label: 'Cancel',
+            label: Text('Cancel'),
             onPressed: () => Navigator.of(context).pop(),
           ),
           ClayDialogAction(
-            label: 'Set reminder',
+            label: Text('Set reminder'),
             isDefaultAction: true,
             onPressed: () =>
                 Navigator.of(context).pop(_time.hour * 60 + _time.minute),
@@ -430,9 +429,9 @@ class _ReminderSheetState extends State<_ReminderSheet> {
         wheels,
         const SizedBox(height: ClaySpacing.large),
         ClayButton.filled(
-          'Set reminder',
           onPressed: () =>
               Navigator.of(context).pop(_time.hour * 60 + _time.minute),
+          child: Text('Set reminder'),
         ),
       ],
     );

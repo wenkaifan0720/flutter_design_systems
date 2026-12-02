@@ -7,16 +7,21 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/cap_center.dart';
-import '../internal/corners.dart';
-import '../internal/even_acts.dart';
-import '../internal/grabber.dart';
-import '../internal/narrow.dart';
-import '../internal/pixel_center.dart';
-import '../internal/presence.dart';
+import '../parts/cap_center.dart';
+import '../parts/corners.dart';
+import '../parts/even_acts.dart';
+import '../parts/grabber.dart';
+import '../parts/narrow.dart';
+import '../parts/pixel_center.dart';
+import '../parts/presence.dart';
 import '../theme.dart';
 import 'host.dart';
 import 'icon-button/icon_button.dart';
+import '../parts/content.dart';
+
+import '../parts/end_glyph.dart';
+import '../style.dart';
+import '../parts/styled.dart';
 
 /// A sheet's head: its [title] in the serif, the ringed
 /// [close] at its end hung 6 into the gutter, an ink rule under both; 14
@@ -24,7 +29,7 @@ import 'icon-button/icon_button.dart';
 /// [leading] and [actions] stand before the title and before the close.
 ///
 /// ```dart
-/// LedgerSheetHead(title: 'Category', close: LedgerIconButton.outlined(LucideIcons.x, semanticLabel: 'Close', size: LedgerIconButtonSize.small, onPressed: () {}))
+/// LedgerSheetHead(title: Text('Category'), close: LedgerIconButton.outlined(Icon(LucideIcons.x), semanticLabel: 'Close', size: LedgerIconButtonSize.small, onPressed: () {}))
 /// ```
 class LedgerSheetHead extends StatelessWidget {
   /// A sheet's head titled [title].
@@ -33,11 +38,12 @@ class LedgerSheetHead extends StatelessWidget {
     this.close,
     this.leading,
     this.actions = const [],
+    this.style,
     super.key,
   });
 
   /// The sheet's title, in the serif.
-  final String title;
+  final Widget title;
 
   /// A mark before the title.
   final Widget? leading;
@@ -48,28 +54,48 @@ class LedgerSheetHead extends StatelessWidget {
   /// Acts before the close.
   final List<Widget> actions;
 
+  /// Its look, over `components.sheet`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('title', title));
+    properties.add(ledgerSlotProperty('title', title));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final wide = LedgerLayout.isWide(context);
+    final so = LedgerStyleOf([style, t.components.sheet], const {});
     // The ink rule stands 12 under the title, outside that room (a
     // Container insets by the rule, as CSS's border does).
     return Container(
+      constraints: so.sized(const BoxConstraints()),
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: t.headRule)),
+        color: so.fill,
+        borderRadius: ledgerGivesCorners(so)
+            ? ledgerRadius(t, so, RawCorner.none)
+            : null,
+        border: Border(
+          bottom: so.side ?? BorderSide(color: so.edge ?? t.headRule),
+        ),
       ),
-      padding: EdgeInsets.only(
-        top: wide
-            ? LedgerChromeMetrics.sheetHeadTopWide
-            : LedgerChromeMetrics.sheetHeadTop,
-        bottom: LedgerChromeMetrics.sheetHeadFoot,
-      ),
+      padding:
+          so.padding(Directionality.of(context)) ??
+          EdgeInsets.only(
+            top: wide
+                ? LedgerChromeMetrics.sheetHeadTopWide
+                : LedgerChromeMetrics.sheetHeadTop,
+            bottom: LedgerChromeMetrics.sheetHeadFoot,
+          ),
       child: Row(
         spacing: LedgerChromeMetrics.sheetHeadGap,
         children: [
@@ -79,7 +105,7 @@ class LedgerSheetHead extends StatelessWidget {
               header: true,
               child: ledgerCapCenter(
                 t.sheetTitle,
-                Text(title, style: t.sheetTitle),
+                ledgerText(title, style: so.wordsOver(t.sheetTitle)),
               ),
             ),
           ),
@@ -105,7 +131,7 @@ class LedgerSheetHead extends StatelessWidget {
 /// same widget, so the two never drift apart.
 ///
 /// ```dart
-/// LedgerSheetShell(title: 'Add money', foot: [LedgerButton.filled('Confirm', onPressed: add)], children: [amount, from])
+/// LedgerSheetShell(title: Text('Add money'), foot: [LedgerButton.filled(Text('Confirm'), onPressed: add)], children: [amount, from])
 /// ```
 class LedgerSheetShell extends StatelessWidget {
   /// A sheet's card titled [title], holding [children].
@@ -117,11 +143,12 @@ class LedgerSheetShell extends StatelessWidget {
     this.onClose,
     this.closeKey,
     this.useSafeArea = false,
+    this.style,
     super.key,
   });
 
   /// The head's title.
-  final String title;
+  final Widget title;
 
   /// The body's parts, in order.
   final List<Widget> children;
@@ -196,17 +223,27 @@ class LedgerSheetShell extends StatelessWidget {
     ),
   );
 
+  /// Its look, over `components.sheet`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(ledgerSlotProperty('title', title))
       ..add(FlagProperty('showClose', value: showClose, ifTrue: 'showClose'))
       ..add(ObjectFlagProperty<VoidCallback>.has('onClose', onClose))
       ..add(DiagnosticsProperty<Key>('closeKey', closeKey, defaultValue: null))
       ..add(
         FlagProperty('useSafeArea', value: useSafeArea, ifTrue: 'useSafeArea'),
       );
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -215,8 +252,13 @@ class LedgerSheetShell extends StatelessWidget {
     final inset = useSafeArea && !wide
         ? MediaQuery.paddingOf(context).bottom
         : 0.0;
-    final pad = padding(context);
+    final so = LedgerStyleOf([
+      style,
+      context.ledgerTheme.components.sheet,
+    ], const {});
+    final pad = so.padding(Directionality.of(context)) ?? padding(context);
     return LedgerSheetCard(
+      style: style,
       child: SingleChildScrollView(
         padding: pad.copyWith(bottom: pad.bottom + inset),
         child: Column(
@@ -228,7 +270,7 @@ class LedgerSheetShell extends StatelessWidget {
               title: title,
               close: showClose
                   ? LedgerIconButton.outlined(
-                      LucideIcons.x,
+                      const LedgerRoleGlyph(RawGlyph.close, LucideIcons.x),
                       key: closeKey,
                       semanticLabel: RawWidgetsLocalizations.of(context)
                           .closeButtonLabel,
@@ -259,30 +301,63 @@ class LedgerSheetShell extends StatelessWidget {
 /// places one.
 class LedgerSheetCard extends StatelessWidget {
   /// The card a sheet's [child] stands on.
-  const LedgerSheetCard({required this.child, super.key});
+  const LedgerSheetCard({required this.child, this.style, super.key});
 
   /// The sheet's content.
   final Widget child;
+
+  /// Its look, over `components.sheet`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `depth` and `shadows`.
+  final LedgerStyle? style;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final wide = LedgerLayout.isWide(context);
+    final so = LedgerStyleOf([style, t.components.sheet], const {});
     final large = ledgerStep(t, RawCorner.large);
-    final radius = wide ? large : BorderRadius.vertical(top: large.topLeft);
+    final radius = !ledgerGivesCorners(so)
+        ? (wide ? large : BorderRadius.vertical(top: large.topLeft))
+        : ledgerRadiusOf(
+            t,
+            so,
+            wide
+                ? const RawCorners.all(RawCorner.large)
+                : const RawCorners.only(
+                    topStart: RawCorner.large,
+                    topEnd: RawCorner.large,
+                  ),
+            bottom: wide,
+          );
+    final paper = so.paper(
+      BoxDecoration(
+        color: t.surface,
+        borderRadius: radius,
+        boxShadow: wide ? t.dialogShadow : t.sheetShadow,
+      ),
+    );
     return Material(
       // Text defaults for a sheet composed above any Material; paints
       // nothing.
       type: MaterialType.transparency,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: t.surface,
-          borderRadius: radius,
-          boxShadow: wide ? t.dialogShadow : t.sheetShadow,
-        ),
-        child: ClipRRect(
-          borderRadius: radius,
-          child: _OnCard(child: child),
+      child: so.bounded(
+        DecoratedBox(
+          decoration: paper,
+          child: ClipRRect(
+            borderRadius: paper.borderRadius ?? BorderRadius.zero,
+            child: _OnCard(child: child),
+          ),
         ),
       ),
     );
@@ -319,15 +394,16 @@ abstract final class LedgerSheet {
   /// platform asks for reduced motion), for an app's own transition that
   /// should keep time with Ledger's. Ledger's sheets and dialogs move on
   /// ui_core's springs since 0.3.0 (their routes' `stiffness`).
-  static AnimationStyle motionOf(BuildContext context) =>
-      LedgerMotion.isReduced(context)
-      ? AnimationStyle.noAnimation
-      : const AnimationStyle(
-          duration: LedgerMotion.slow,
-          curve: Curves.easeOutCubic,
-          reverseDuration: LedgerMotion.base,
-          reverseCurve: Curves.easeInCubic,
-        );
+  static AnimationStyle motionOf(BuildContext context) {
+    if (LedgerMotion.isReduced(context)) return AnimationStyle.noAnimation;
+    final motion = LedgerTheme.of(context).motion;
+    return AnimationStyle(
+      duration: motion.slowDuration,
+      curve: Curves.easeOutCubic,
+      reverseDuration: motion.baseDuration,
+      reverseCurve: Curves.easeInCubic,
+    );
+  }
 
   /// The tallest a sheet stands on the screen [context] reads: 90% of it on a
   /// phone, 84% at desktop width.
@@ -364,10 +440,10 @@ abstract final class LedgerSheet {
     // As showModalBottomSheet does: the caller's themes ride along.
     final themes = InheritedTheme.capture(from: context, to: navigator.context);
     final most = maxHeight(context);
-    Widget shell(BuildContext sheetContext) => RoutePresentationScope(
-      presentation: RoutePresentation.sheet,
+    Widget shell(BuildContext sheetContext) => RawRoutePresentationScope(
+      presentation: RawRoutePresentation.sheet,
       child: LedgerSheetShell(
-        title: title,
+        title: Text(title),
         showClose: close,
         useSafeArea: true,
         foot: foot?.call(sheetContext) ?? const [],
@@ -425,8 +501,8 @@ abstract final class LedgerSheet {
     // Measured on the presenting screen: the modal layer sits above the app's
     // own insets and would report none.
     final most = maxHeight(context);
-    Widget card(BuildContext sheetContext) => RoutePresentationScope(
-      presentation: RoutePresentation.sheet,
+    Widget card(BuildContext sheetContext) => RawRoutePresentationScope(
+      presentation: RawRoutePresentation.sheet,
       child: _PageSheetCard(child: builder(sheetContext)),
     );
     if (LedgerLayout.isWide(context)) {

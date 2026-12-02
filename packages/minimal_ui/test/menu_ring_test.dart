@@ -27,8 +27,8 @@ Widget _host(Widget child, {Brightness brightness = Brightness.light}) =>
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         builder: (context, navigator) => MinimalHost(
-          light: MinimalThemeData.preset('standard', Brightness.light),
-          dark: MinimalThemeData.preset('standard', Brightness.dark),
+          light: MinimalThemeData.standard(Brightness.light),
+          dark: MinimalThemeData.standard(Brightness.dark),
           brightness: brightness,
           child: navigator!,
         ),
@@ -43,8 +43,8 @@ Widget _host(Widget child, {Brightness brightness = Brightness.light}) =>
 
 /// The menu button the first three groups open.
 Widget _button() => MinimalMenu.button(
-  Icons.more_horiz,
-  text: 'More',
+  const Icon(Icons.more_horiz),
+  text: const Text('More'),
   semanticLabel: 'Habit actions',
   items: _items(),
 );
@@ -136,7 +136,7 @@ Future<({Uint8List rgba, int width, int height})> _shot(
 }
 
 void main() {
-  final t = MinimalThemeData.preset('standard', Brightness.light);
+  final t = MinimalThemeData.standard(Brightness.light);
 
   // The keyboard's highlights on throughout, as on a desktop once a key is
   // pressed: the pointer's row must still not wear the ring.
@@ -284,7 +284,7 @@ void main() {
   // Drawn pixels: the rasterizer's, as a golden's. Tagged goldens, so Linux CI
   // leaves them to the macOS goldens job.
   for (final brightness in Brightness.values) {
-    final theme = MinimalThemeData.preset('standard', brightness);
+    final theme = MinimalThemeData.standard(brightness);
     testWidgets(
       '${brightness.name}: the ring is a whole 2 px outline inside the row, '
       "at 3:1 against the pointer's row, clear of its words and its "

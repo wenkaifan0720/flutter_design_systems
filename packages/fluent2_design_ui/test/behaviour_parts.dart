@@ -1,13 +1,12 @@
 // The parts the behaviour law (behaviour_law.dart) runs over, shared by its two files: behaviour_test.dart takes every
 // other part from the first, behaviour_more_test.dart the rest, so neither sets the run's floor.
-import 'package:material_ui/material_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import 'behaviour_law.dart';
 
 const _nav = [
-  Fluent2NavItem(Fluent2Icons.home, 'Home'),
-  Fluent2NavItem(Fluent2Icons.folder, 'Files'),
+  Fluent2NavItem(Fluent2Icon(Fluent2Icons.home), 'Home'),
+  Fluent2NavItem(Fluent2Icon(Fluent2Icons.folder), 'Files'),
 ];
 
 const _options = [Fluent2Option('a', 'First'), Fluent2Option('b', 'Second')];
@@ -59,7 +58,8 @@ final behaviourParts = <String, LawPart>{
   // With no callback a back goes back a page, as Flutter's BackButton.
   'Fluent2Back': LawPart((hit) => Fluent2Back(onPressed: hit), disables: false),
   'Fluent2MessageBar': LawPart(
-    (hit) => Fluent2MessageBar(body: 'A new version', onDismiss: hit),
+    (hit) =>
+        Fluent2MessageBar(body: const Text('A new version'), onDismiss: hit),
   ),
   'Fluent2BarChart': LawPart(
     (hit) => Fluent2BarChart(
@@ -72,11 +72,14 @@ final behaviourParts = <String, LawPart>{
     disables: false,
   ),
   'Fluent2BottomActionBar': LawPart(
-    (hit) => Fluent2BottomActionBar(primaryLabel: 'Pay', onPrimaryPressed: hit),
+    (hit) => Fluent2BottomActionBar(
+      primaryLabel: const Text('Pay'),
+      onPrimaryPressed: hit,
+    ),
   ),
   'Fluent2BottomSheet': LawPart(
     (hit) => Fluent2BottomSheet(
-      title: 'Share',
+      title: const Text('Share'),
       onClose: hit,
       child: const Text('Anyone'),
     ),
@@ -89,7 +92,9 @@ final behaviourParts = <String, LawPart>{
       ],
     ),
   ),
-  'Fluent2Button': LawPart((hit) => Fluent2Button('Go', onPressed: hit)),
+  'Fluent2Button': LawPart(
+    (hit) => Fluent2Button(onPressed: hit, child: const Text('Go')),
+  ),
   'Fluent2Calendar': LawPart(
     (hit) =>
         Fluent2Calendar(value: DateTime(2026, 6, 14), onChanged: lawOn(hit)),
@@ -114,10 +119,14 @@ final behaviourParts = <String, LawPart>{
     disables: false,
   ),
   'Fluent2Checkbox': LawPart(
-    (hit) => Fluent2Checkbox(value: false, label: 'A', onChanged: lawOn(hit)),
+    (hit) => Fluent2Checkbox(
+      value: false,
+      label: const Text('A'),
+      onChanged: lawOn(hit),
+    ),
   ),
   'Fluent2InteractionTag': LawPart(
-    (hit) => Fluent2InteractionTag('Shared', onPressed: hit),
+    (hit) => Fluent2InteractionTag(const Text('Shared'), onPressed: hit),
   ),
   'Fluent2Combobox': LawPart(
     (hit) => Fluent2Combobox<String>(
@@ -138,7 +147,11 @@ final behaviourParts = <String, LawPart>{
   ),
   'Fluent2Composer': lawText((hit) => Fluent2Composer(onSend: lawOn(hit))),
   'Fluent2CompoundButton': LawPart(
-    (hit) => Fluent2CompoundButton('Go', secondary: 'Now', onPressed: hit),
+    (hit) => Fluent2CompoundButton(
+      secondary: const Text('Now'),
+      onPressed: hit,
+      child: const Text('Go'),
+    ),
   ),
   'Fluent2DataGrid': LawPart(
     (hit) => Fluent2DataGrid<String>(
@@ -170,25 +183,28 @@ final behaviourParts = <String, LawPart>{
     ),
   ),
   'Fluent2EmptyState': LawPart(
-    (hit) =>
-        Fluent2EmptyState(title: 'Nothing', actionLabel: 'Add', onAction: hit),
+    (hit) => Fluent2EmptyState(
+      title: const Text('Nothing'),
+      actionLabel: const Text('Add'),
+      onAction: hit,
+    ),
   ),
   'Fluent2ErrorState': LawPart(
-    (hit) => Fluent2ErrorState(title: 'Failed', onRetry: hit),
+    (hit) => Fluent2ErrorState(title: const Text('Failed'), onRetry: hit),
   ),
   'Fluent2FileUpload': LawPart(
-    (hit) => Fluent2FileUpload(label: 'Files', onPressed: hit),
+    (hit) => Fluent2FileUpload(label: const Text('Files'), onPressed: hit),
   ),
   'Fluent2FloatingActionButton': LawPart(
     (hit) => Fluent2FloatingActionButton(
-      icon: Fluent2Icons.add,
-      label: 'New',
+      icon: const Fluent2Icon(Fluent2Icons.add),
+      label: const Text('New'),
       onPressed: hit,
     ),
   ),
   'Fluent2IconButton': LawPart(
     (hit) => Fluent2IconButton(
-      Fluent2Icons.share,
+      const Fluent2Icon(Fluent2Icons.share),
       semanticLabel: 'Share',
       onPressed: hit,
     ),
@@ -196,12 +212,14 @@ final behaviourParts = <String, LawPart>{
   'Fluent2InputGroup': lawText(
     (hit) => Fluent2InputGroup(semanticLabel: 'Site', onChanged: lawOn(hit)),
   ),
-  'Fluent2Link': LawPart((hit) => Fluent2Link('Read', onPressed: hit)),
+  'Fluent2Link': LawPart(
+    (hit) => Fluent2Link(const Text('Read'), onPressed: hit),
+  ),
   'Fluent2ListItem': LawPart(
-    (hit) => Fluent2ListItem(title: 'Budget', onTap: hit),
+    (hit) => Fluent2ListItem(title: const Text('Budget'), onTap: hit),
   ),
   'Fluent2MenuButton': LawPart(
-    (hit) => Fluent2MenuButton('Sort', onPressed: hit),
+    (hit) => Fluent2MenuButton(onPressed: hit, child: const Text('Sort')),
   ),
   'Fluent2NavigationDrawer': LawPart(
     (hit) => _tall(
@@ -216,7 +234,7 @@ final behaviourParts = <String, LawPart>{
   ),
   'Fluent2NavigationDrawerItem': LawPart(
     (hit) => Fluent2NavigationDrawerItem(
-      icon: Fluent2Icons.home,
+      icon: const Fluent2Icon(Fluent2Icons.home),
       label: 'Home',
       selected: false,
       onPressed: hit,
@@ -224,7 +242,7 @@ final behaviourParts = <String, LawPart>{
   ),
   'Fluent2Form': lawText(
     (hit) => Fluent2Form(
-      onSubmit: hit,
+      onSubmitted: hit,
       child: const Fluent2TextFormField(labelText: 'Title'),
     ),
   ),
@@ -286,7 +304,10 @@ final behaviourParts = <String, LawPart>{
   'Fluent2RadioGroup': LawPart(
     (hit) => Fluent2RadioGroup<String>(
       value: 'a',
-      options: const [Fluent2Radio('a', 'First'), Fluent2Radio('b', 'Second')],
+      options: const [
+        Fluent2Radio('a', Text('First')),
+        Fluent2Radio('b', Text('Second')),
+      ],
       onChanged: lawOn(hit),
     ),
     keys: false,
@@ -344,7 +365,11 @@ final behaviourParts = <String, LawPart>{
   ),
   'Fluent2Sheet': LawPart(
     (hit) => _tall(
-      Fluent2Sheet(title: 'Details', onClose: hit, child: const Text('Body')),
+      Fluent2Sheet(
+        title: const Text('Details'),
+        onClose: hit,
+        child: const Text('Body'),
+      ),
     ),
     // With no onClose the dismiss pops the sheet's route, so it stays live.
     disables: false,
@@ -359,29 +384,42 @@ final behaviourParts = <String, LawPart>{
     pressable: false,
   ),
   'Fluent2Toast': LawPart(
-    (hit) => Fluent2Toast('Saved', actionLabel: 'Undo', onAction: hit),
+    (hit) => Fluent2Toast(
+      const Text('Saved'),
+      actionLabel: const Text('Undo'),
+      onAction: hit,
+    ),
   ),
   'Fluent2SplitButton': LawPart(
     (hit) => Fluent2SplitButton(
-      'Publish',
       onPressed: hit,
       actions: [
         if (hit != null) Fluent2SplitAction('Schedule', onPressed: hit),
       ],
+      child: const Text('Publish'),
     ),
   ),
   'Fluent2Stat': LawPart(
-    (hit) => Fluent2Stat(label: 'Files', value: '12', onPressed: hit),
+    (hit) => Fluent2Stat(
+      label: const Text('Files'),
+      value: const Text('12'),
+      onPressed: hit,
+    ),
   ),
   'Fluent2StatusView': LawPart(
-    (hit) => Fluent2StatusView.error(title: 'Failed', onAction: hit),
+    (hit) =>
+        Fluent2StatusView.error(title: const Text('Failed'), onAction: hit),
   ),
   'Fluent2Switch': LawPart(
-    (hit) => Fluent2Switch(value: false, label: 'Sync', onChanged: lawOn(hit)),
+    (hit) => Fluent2Switch(
+      value: false,
+      label: const Text('Sync'),
+      onChanged: lawOn(hit),
+    ),
   ),
   'Fluent2TabList': LawPart(
     (hit) => Fluent2TabList(
-      tabs: const ['One', 'Two'],
+      tabs: const [Text('One'), Text('Two')],
       selectedIndex: 0,
       onChanged: lawOn(hit),
     ),
@@ -407,7 +445,9 @@ final behaviourParts = <String, LawPart>{
       ],
     ),
   ),
-  'Fluent2Tag': LawPart((hit) => Fluent2Tag('Draft', onDeleted: hit)),
+  'Fluent2Tag': LawPart(
+    (hit) => Fluent2Tag(const Text('Draft'), onDeleted: hit),
+  ),
   'Fluent2TagGroup': LawPart(
     (hit) => Fluent2TagGroup<String>(
       semanticLabel: 'Tags',
@@ -417,8 +457,8 @@ final behaviourParts = <String, LawPart>{
   ),
   'Fluent2TeachingPopover': LawPart(
     (hit) => Fluent2TeachingPopover(
-      title: 'New',
-      body: 'A new place for files',
+      title: const Text('New'),
+      body: const Text('A new place for files'),
       onPrimaryPressed: hit,
     ),
     disables: false,
@@ -434,13 +474,17 @@ final behaviourParts = <String, LawPart>{
     keys: false,
   ),
   'Fluent2ToggleButton': LawPart(
-    (hit) => Fluent2ToggleButton('Bold', value: false, onChanged: lawOn(hit)),
+    (hit) => Fluent2ToggleButton(
+      value: false,
+      onChanged: lawOn(hit),
+      child: const Text('Bold'),
+    ),
   ),
   'Fluent2ToolbarItem': LawPart(
     (hit) => Fluent2Toolbar(
       items: [
         Fluent2ToolbarItem.button(
-          icon: Fluent2Icons.share,
+          icon: const Fluent2Icon(Fluent2Icons.share),
           label: 'Share',
           onPressed: hit,
         ),

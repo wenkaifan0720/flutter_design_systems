@@ -30,14 +30,14 @@ void main() {
                 data: TermThemeData.light(),
                 child: Center(
                   child: TermDialog(
-                    title: 'unsaved changes',
+                    title: const Text('unsaved changes'),
                     content: const Text(
                       'the form has edits that are not saved.',
                     ),
                     actions: [
-                      TermButton(label: 'cancel', onPressed: () {}),
+                      TermButton(label: const Text('cancel'), onPressed: () {}),
                       TermButton.filled(
-                        label: 'save changes',
+                        label: const Text('save changes'),
                         onPressed: () {},
                       ),
                     ],

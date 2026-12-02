@@ -22,10 +22,6 @@ const String cyberdeckMonoFontFamily = 'Share Tech Mono';
 /// Cyberdeck style falls back to it for Arabic letters.
 const String cyberdeckArabicFontFamily = 'Noto Kufi Arabic';
 
-/// Saira's capitals as a fraction of its size (its OS/2 cap height, 688,
-/// over its 1000 units per em): what `RawCapCenter` centres a label by.
-const double cyberdeckCapHeightFactor = 0.688;
-
 const Map<String, String> _files = {
   cyberdeckFontFamily: 'Saira-Variable.ttf',
   cyberdeckMonoFontFamily: 'ShareTechMono-Regular.ttf',

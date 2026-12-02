@@ -1,7 +1,6 @@
 // A control's field label reads as a text field's label: the same size,
 // weight and ink, on and off (a switch's label stood larger and grey).
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

@@ -7,7 +7,6 @@
 // round them; the sweep takes the other half.
 // ignore_for_file: avoid_relative_lib_imports
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
@@ -19,11 +18,10 @@ import 'screens_matrix.dart';
 /// never needs a hidden keyboard shortcut) and keeps its node for a screen
 /// reader, which the check reads as a box past a tap's reach
 /// ([CivicScaffold.skipLinkLabel]).
-void _verify(DesignAlignmentReport report) =>
-    DesignAlignmentReport(report.look, [
-      for (final problem in report.problems)
-        if (!problem.startsWith('a link "Skip to main content"')) problem,
-    ]).verify();
+void _verify(DesignReport report) => DesignReport(report.look, [
+  for (final problem in report.problems)
+    if (!problem.startsWith('a link "Skip to main content"')) problem,
+]).verify();
 
 void main() {
   for (final (i, screen) in everydayScreens.indexed) {

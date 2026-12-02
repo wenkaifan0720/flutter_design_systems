@@ -23,7 +23,6 @@ import 'kit_gallery/demos/fields.dart';
 import 'kit_gallery/demos/collections.dart';
 import 'kit_gallery/demos/overlays.dart';
 import 'kit_gallery/demos/records.dart';
-import 'kit_gallery/demos/inventory.dart';
 
 /// One page of the gallery: its title and the screen it shows, by day or by night.
 typedef GalleryPage = ({
@@ -87,10 +86,5 @@ const List<GalleryPage> galleryPages = [
     id: 'records',
     title: 'Timelines, terms, meters and status',
     build: kitRecordsDemo,
-  ),
-  (
-    id: 'inventory',
-    title: 'Every component, row by row',
-    build: kitInventoryDemo,
   ),
 ];

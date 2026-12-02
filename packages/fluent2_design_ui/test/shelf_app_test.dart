@@ -3,7 +3,6 @@
 // of a screen reader, the form checks its fields before it saves, deleting
 // asks first, and settings change the appearance and the palette, each
 // palette's colours beside its name.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -53,7 +52,13 @@ void main() {
           .check(tester.element(find.byType(BooksPage)))
           .verify();
       await _tap(tester, find.text('Middlemarch'));
-      expect(find.text('George Eliot'), findsOneWidget);
+      // From 720 wide the book opens beside the list, its author in the row
+      // and in the form; on a phone it opens on a page of its own.
+      final beside = find.byType(BookPage).evaluate().isEmpty;
+      expect(
+        find.text('George Eliot'),
+        beside ? findsNWidgets(2) : findsOneWidget,
+      );
       if (width < 640) {
         // On a phone the bar steps away for a pushed page, and back brings
         // it again.
@@ -80,23 +85,40 @@ void main() {
       final form = tester.element(find.byType(BookForm));
       const DesignFieldSemanticsCheck(look: _look).check(form).verify();
       const DesignControlNodesCheck(look: _look).check(form).verify();
-      await tester.enterText(find.byType(EditableText).at(0), 'Piranesi');
-      await tester.enterText(find.byType(EditableText).at(1), 'Susanna Clarke');
+      await tester.enterText(find.byType(EditableText).at(0), 'Wolf Hall');
+      await tester.enterText(find.byType(EditableText).at(1), 'Hilary Mantel');
       await _tap(tester, find.text('Save'));
-      expect(find.byType(BookForm), findsNothing);
-      expect(find.text('Piranesi'), findsOneWidget);
-      expect(find.text('Saved "Piranesi"'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate((w) => w is BookForm && !w.beside),
+        findsNothing,
+        reason: 'the new book\'s page goes back',
+      );
+      expect(find.text('Wolf Hall'), findsOneWidget);
+      expect(find.text('Saved "Wolf Hall"'), findsOneWidget);
       await _toastsDone(tester);
     });
 
     testWidgets('deleting a book asks first $at', (tester) async {
       await _app(tester, width);
-      await _tap(tester, find.text('Stoner'));
-      await _tap(tester, find.text('Delete'));
+      // From 720 wide the first book, Stoner, stands open beside the list and
+      // its bar holds Delete; on a phone a row pushes the book's page, with
+      // Delete in its footer.
+      final beside = find
+          .byWidgetPredicate((w) => w is BookForm && w.beside)
+          .evaluate()
+          .isNotEmpty;
+      if (!beside) {
+        // The first row is in view; scrolling it to the top would slide it
+        // under the translucent bar.
+        await tester.tap(find.text('Stoner'));
+        await tester.pumpAndSettle();
+      }
+      final delete = beside ? _button('Delete') : find.text('Delete');
+      await _tap(tester, delete);
       expect(find.text('Delete "Stoner"?'), findsOneWidget);
       await _tap(tester, find.text('Keep'));
-      expect(find.text('John Williams'), findsOneWidget);
-      await _tap(tester, find.text('Delete'));
+      expect(find.text('John Williams'), findsWidgets);
+      await _tap(tester, delete);
       await _tap(tester, find.text('Delete').last);
       expect(find.byType(BookPage), findsNothing);
       expect(find.text('Stoner'), findsNothing);
@@ -114,8 +136,8 @@ void main() {
           tester.element(find.byType(SettingsPage)).fluent2Theme;
       await _tap(tester, find.text('Dark'));
       expect(theme().isDark, isTrue);
-      await _tap(tester, find.text('Berry'));
-      expect(theme().id, 'berry');
+      await _tap(tester, find.text('Juniper'));
+      expect(theme().id, 'juniper');
       expect(theme().isDark, isTrue);
       await _tap(tester, find.text('Light'));
       expect(theme().isDark, isFalse);
@@ -129,27 +151,18 @@ void main() {
       for (final dark in [false, true]) {
         if (dark) await _tap(tester, find.text('Dark'));
         final brightness = dark ? Brightness.dark : Brightness.light;
-        for (final palette in Fluent2ThemeData.palettes) {
+        for (final palette in shelfPalettes) {
           final swatches = find.byWidgetPredicate(
-            (w) => w is PaletteSwatches && w.palette == palette,
+            (w) => w is Fluent2PaletteSwatch && w.palette == palette,
           );
           expect(swatches, findsOneWidget, reason: palette.label);
-          final dots = find.descendant(
-            of: swatches,
-            matching: find.byType(Container),
-          );
+          // The ground's tile, then the brand colour on it.
+          final colours = palette.swatchesFor(brightness);
           expect(
-            [
-              for (final dot in tester.widgetList<Container>(dots))
-                (dot.decoration! as BoxDecoration).color,
-            ],
-            // The ground's tile, then the colours on it.
-            [
-              palette.swatchesFor(brightness).last,
-              ...palette
-                  .swatchesFor(brightness)
-                  .take(palette.swatchesFor(brightness).length - 1),
-            ],
+            find.descendant(of: swatches, matching: find.byType(CustomPaint)),
+            paints
+              ..rrect(color: colours.last)
+              ..circle(color: colours.first),
             reason: '${palette.label} ${brightness.name}',
           );
           // Beside its name, on its line, after it.

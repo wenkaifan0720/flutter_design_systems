@@ -4,13 +4,16 @@
 // A screen reader hears the words alone.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminal_ui/terminal_parts.dart'
+    show TermBracketFace, TermMenuRow;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'palettes.dart';
 
 Widget _in(String palette, Widget child) => MaterialApp(
   home: TermTheme(
-    data: TermThemeData.preset(palette, Brightness.dark),
+    data: termPreset(palette, Brightness.dark),
     child: Align(alignment: Alignment.topLeft, child: child),
   ),
 );
@@ -20,7 +23,7 @@ Finder _mark(Finder of) => find.descendant(of: of, matching: find.text('✗'));
 void main() {
   setUpAll(loadFaces);
 
-  for (final palette in TermThemeData.palettes) {
+  for (final palette in termPalettes) {
     testWidgets(
       '${palette.id}: a destructive button wears ✗, a safe one none',
       (tester) async {
@@ -36,17 +39,25 @@ void main() {
             palette.id,
             Wrap(
               children: [
-                TermButton(key: keep, label: 'keep', onPressed: () {}),
+                TermButton(
+                  key: keep,
+                  label: const Text('keep'),
+                  onPressed: () {},
+                ),
                 TermButton(
                   key: delete,
-                  label: 'delete',
+                  label: const Text('delete'),
                   isDestructiveAction: true,
                   onPressed: () {},
                 ),
-                TermButton.filled(key: save, label: 'save', onPressed: () {}),
+                TermButton.filled(
+                  key: save,
+                  label: const Text('save'),
+                  onPressed: () {},
+                ),
                 TermButton.filled(
                   key: erase,
-                  label: 'erase',
+                  label: const Text('erase'),
                   isDestructiveAction: true,
                   onPressed: () {},
                 ),
@@ -79,8 +90,8 @@ void main() {
         SizedBox(
           width: 600,
           child: TermConfirmDialog(
-            title: 'delete Middlemarch',
-            message: 'it leaves your shelf',
+            title: const Text('delete Middlemarch'),
+            message: const Text('it leaves your shelf'),
             confirmLabel: 'delete',
             cancelLabel: 'keep',
             isDestructiveAction: true,
@@ -106,8 +117,8 @@ void main() {
           width: 300,
           child: Column(
             children: [
-              TermMenuRow(label: 'rename', states: {}),
-              TermMenuRow(label: 'delete', states: {}, danger: true),
+              TermMenuRow(label: Text('rename'), states: {}),
+              TermMenuRow(label: Text('delete'), states: {}, danger: true),
             ],
           ),
         ),
@@ -123,9 +134,14 @@ void main() {
         const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TermBracketFace(label: 'run', enabled: true, press: 0, focus: 0),
             TermBracketFace(
-              label: 'purge',
+              label: Text('run'),
+              enabled: true,
+              press: 0,
+              focus: 0,
+            ),
+            TermBracketFace(
+              label: Text('purge'),
               enabled: true,
               press: 0,
               focus: 0,
@@ -148,7 +164,7 @@ void main() {
       _in(
         'amber',
         TermButton(
-          label: 'delete',
+          label: const Text('delete'),
           isDestructiveAction: true,
           onPressed: () {},
         ),

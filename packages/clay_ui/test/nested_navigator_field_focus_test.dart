@@ -8,7 +8,6 @@ import 'dart:ui' show Tristate;
 
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart'
@@ -26,8 +25,11 @@ Widget _app() => MaterialApp(
       ClayTheme(data: ClayThemeData.clay(Brightness.light), child: app!),
   home: ClayScaffold(
     destinations: const [
-      ClayDestination(icon: LucideIcons.house, label: 'Home'),
-      ClayDestination(icon: LucideIcons.settings, label: 'Settings'),
+      ClayDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+      ClayDestination(
+        icon: Icon(LucideIcons.settings),
+        label: Text('Settings'),
+      ),
     ],
     selectedIndex: 0,
     onDestinationSelected: (_) {},

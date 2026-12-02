@@ -9,7 +9,7 @@ import 'package:frosted_ui/frosted_ui.dart';
 const _page = Column(
   mainAxisSize: MainAxisSize.min,
   children: <Widget>[
-    FrostedSectionHeader('Accounts'),
+    FrostedSectionHeader(Text('Accounts')),
     Text('Five accounts, two shared'),
   ],
 );

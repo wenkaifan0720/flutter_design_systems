@@ -2,8 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/panel.dart';
+import '../../parts/panel.dart';
 import '../../theme.dart';
+import '../../parts/styled.dart';
 
 /// A panel of the look's glass that a control opens beside itself
 /// (`showPopover`, shadcn's Popover): [builder] paints the control and
@@ -15,7 +16,7 @@ import '../../theme.dart';
 /// the behaviour; this paints it.
 ///
 /// ```dart
-/// FrostedPopover(semanticLabel: 'Filter', builder: (context, controller, _) => FrostedButton.glass('Filter', onPressed: () => controller.isOpen ? controller.close() : controller.open()), content: Column(mainAxisSize: MainAxisSize.min, children: [FrostedSwitchRow(label: 'Only unread', value: unread, onChanged: setUnread)]))
+/// FrostedPopover(semanticLabel: 'Filter', builder: (context, controller, _) => FrostedButton.glass(onPressed: () => controller.isOpen ? controller.close() : controller.open(), child: Text('Filter')), content: Column(mainAxisSize: MainAxisSize.min, children: [FrostedSwitchRow(label: Text('Only unread'), value: unread, onChanged: setUnread)]))
 /// ```
 class FrostedPopover extends StatelessWidget {
   /// A popover opened by [builder]'s control, holding [content].
@@ -29,6 +30,7 @@ class FrostedPopover extends StatelessWidget {
     this.semanticLabel,
     this.controller,
     this.onOpenChanged,
+    this.style,
     super.key,
   });
 
@@ -61,8 +63,21 @@ class FrostedPopover extends StatelessWidget {
   /// Called as the panel opens (true) and closes (false).
   final ValueChanged<bool>? onOpenChanged;
 
+  /// This part's style, over the theme's `components.popover`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.popover],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     return RawPopover(
       controller: controller,
@@ -86,6 +101,9 @@ class FrostedPopover extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DoubleProperty('width', width, defaultValue: 288))
       ..add(
@@ -135,6 +153,7 @@ class FrostedHoverCard extends StatelessWidget {
     // A panel of its own width, whatever the control it opens from.
     this.placement = const RawPopoverPlacement(gap: 8, matchAnchorWidth: false),
     this.semanticLabel,
+    this.style,
     super.key,
   });
 
@@ -153,8 +172,21 @@ class FrostedHoverCard extends StatelessWidget {
   /// What a screen reader calls the card.
   final String? semanticLabel;
 
+  /// This part's style, over the theme's `components.hoverCard`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.hoverCard],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     return RawPopover(
       trigger: RawPopoverTrigger.hover,
@@ -177,6 +209,9 @@ class FrostedHoverCard extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DoubleProperty('width', width, defaultValue: 300))
       ..add(

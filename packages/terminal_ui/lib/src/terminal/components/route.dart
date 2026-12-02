@@ -42,8 +42,9 @@ const Map<TargetPlatform, PageTransitionsBuilder> termPageTransitions = {
 
 /// Terminal's screen change, for a `PageTransitionsTheme`: the screen
 /// clears to the theme's background at once, the new one's content fades up
-/// in place over [TermMotion.screen], and going back is a cut. Under Reduce
-/// Motion both are cuts.
+/// in place over the theme's [TermMotion.screen] (a cut at zero; a builder
+/// runs Terminal's own length at most, a [TermPageRoute] the theme's), and
+/// going back is a cut. Under Reduce Motion both are cuts.
 ///
 /// [termPageTransitions] gives it for every platform, the map an app puts
 /// in its own theme.
@@ -52,7 +53,8 @@ class TermPageTransitionsBuilder extends PageTransitionsBuilder {
   const TermPageTransitionsBuilder();
 
   @override
-  Duration get transitionDuration => TermMotion.screen;
+  // A builder has no theme to read: Terminal's own screen fade.
+  Duration get transitionDuration => TermMotion.standard.screen;
 
   @override
   Duration get reverseTransitionDuration => Duration.zero;
@@ -67,6 +69,7 @@ class TermPageTransitionsBuilder extends PageTransitionsBuilder {
   ) => _TermScreenChange(
     animation: animation,
     secondaryAnimation: secondaryAnimation,
+    run: route.transitionDuration,
     child: child,
   );
 }
@@ -101,8 +104,14 @@ class TermPageRoute<T> extends PageRoute<T> {
   @override
   String? get barrierLabel => null;
 
+  // The theme's screen change, from the theme its navigator stands in.
   @override
   Duration get transitionDuration =>
+      navigator?.context
+          .findAncestorWidgetOfExactType<TermTheme>()
+          ?.data
+          .motion
+          .screen ??
       const TermPageTransitionsBuilder().transitionDuration;
 
   @override
@@ -145,20 +154,31 @@ class _TermScreenChange extends StatelessWidget {
   const _TermScreenChange({
     required this.animation,
     required this.secondaryAnimation,
+    required this.run,
     required this.child,
   });
 
   final Animation<double> animation;
   final Animation<double> secondaryAnimation;
+
+  /// How long the route's animation runs.
+  final Duration run;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final still = rawReduceMotionOf(context);
+    final theme = TermTheme.maybeOf(context);
+    final screen = theme?.motion.screen ?? TermMotion.standard.screen;
+    final still = rawReduceMotionOf(context) || screen == Duration.zero;
+    // The theme's change within the route's run: a shorter one is done
+    // early, and the rest of the run holds it.
+    final ends = run <= screen
+        ? 1.0
+        : screen.inMicroseconds / run.inMicroseconds;
     // The screen clears before the new one is drawn: its ground is solid
     // from the first frame, so the screen it covers never shows through,
     // whatever route that one is.
-    final ground = TermTheme.maybeOf(context)?.background;
+    final ground = theme?.background;
     final change = AnimatedBuilder(
       animation: Listenable.merge([animation, secondaryAnimation]),
       builder: (context, child) {
@@ -172,7 +192,9 @@ class _TermScreenChange extends StatelessWidget {
             ? 0.0
             : still || animation.status == AnimationStatus.completed
             ? 1.0
-            : Curves.easeOut.transform(animation.value.clamp(0.0, 1.0));
+            : Curves.easeOut.transform(
+                (animation.value / ends).clamp(0.0, 1.0),
+              );
         // Always the same wrapper, so the screen's state is never rebuilt.
         return Opacity(opacity: shown, child: child);
       },

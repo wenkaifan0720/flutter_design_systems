@@ -9,14 +9,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ledger_ui/src/ledger/internal/face.dart';
+import 'package:ledger_ui/src/ledger/parts/face.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'palette_fixtures.dart';
 
 Widget _host(Widget child, {Brightness brightness = Brightness.light}) =>
     MaterialApp(
       debugShowCheckedModeBanner: false,
       builder: (context, page) =>
-          LedgerHost(brightness: brightness, child: page!),
+          LedgerHost(currency: 'USD', brightness: brightness, child: page!),
       home: Align(
         alignment: Alignment.topLeft,
         child: Padding(
@@ -48,13 +50,9 @@ double _depth(WidgetTester t, Finder finder) => t
 void main() {
   group('the primary act', () {
     test('casts no drop in any Ledger theme', () {
-      for (final id in [for (final p in LedgerThemeData.palettes) p.id]) {
+      for (final id in [for (final p in testPalettes) p.id]) {
         for (final b in Brightness.values) {
-          expect(
-            LedgerThemeData.preset(id, b).primaryShadow,
-            isEmpty,
-            reason: '$id $b',
-          );
+          expect(testTheme(id, b).primaryShadow, isEmpty, reason: '$id $b');
         }
       }
       expect(LedgerThemeData.light().primaryShadow, isEmpty);
@@ -62,13 +60,9 @@ void main() {
     });
 
     test('the Move disc casts none either', () {
-      for (final id in [for (final p in LedgerThemeData.palettes) p.id]) {
+      for (final id in [for (final p in testPalettes) p.id]) {
         for (final b in Brightness.values) {
-          expect(
-            LedgerThemeData.preset(id, b).discShadow,
-            isEmpty,
-            reason: '$id $b',
-          );
+          expect(testTheme(id, b).discShadow, isEmpty, reason: '$id $b');
         }
       }
       expect(LedgerThemeData.light().discShadow, isEmpty);
@@ -80,8 +74,8 @@ void main() {
         await _pump(
           t,
           LedgerButton.filled(
-            'Continue',
-            icon: LucideIcons.arrowRight,
+            const Text('Continue'),
+            icon: const Icon(LucideIcons.arrowRight),
             iconAfter: true,
             onPressed: () {},
           ),
@@ -125,49 +119,38 @@ void main() {
   group('a held control keeps its place', () {
     final parts = <String, Widget>{
       'Blue Fern Café': LedgerTransactionRow(
-        title: 'Blue Fern Café',
-        category: 'Dining out',
-        when: '8:12 AM',
-        account: 'Everyday Card',
+        title: const Text('Blue Fern Café'),
+        category: const Text('Dining out'),
+        when: const Text('8:12 AM'),
+        account: const Text('Everyday Card'),
         amount: -6.75,
         pending: true,
         onTap: () {},
       ),
-      'Paid': LedgerChip('Paid', onTap: () {}),
+      'Paid': LedgerChip(const Text('Paid'), onTap: () {}),
       'Bills': LedgerToggleRow(
-        icon: LucideIcons.receipt,
-        title: 'Bills',
-        subtitle: 'A reminder before each bill is due',
+        icon: const Icon(LucideIcons.receipt),
+        title: const Text('Bills'),
+        subtitle: const Text('A reminder before each bill is due'),
         value: false,
         onChanged: (_) {},
       ),
       'Order the cotton paper': LedgerCheckbox(
         value: false,
-        label: 'Order the cotton paper',
+        label: const Text('Order the cotton paper'),
         onChanged: (_) {},
       ),
       'As the system is': LedgerRadio<String>(
         value: 'system',
         groupValue: 'light',
-        label: 'As the system is',
+        label: const Text('As the system is'),
         onChanged: (_) {},
       ),
       'Notes': LedgerTabs(
-        tabs: const ['Entries', 'Notes'],
+        tabs: const [Text('Entries'), Text('Notes')],
         counts: const [12, 3],
         selectedIndex: 0,
         onSelected: (_) {},
-      ),
-      'Lisbon in May': LedgerGoalCard(
-        icon: LucideIcons.plane,
-        name: 'Lisbon in May',
-        saved: 2840,
-        target: 4000,
-        by: 'by May 2027',
-        status: 'Behind',
-        behindSchedule: true,
-        note: r'Add $110 to stay on track.',
-        onTap: () {},
       ),
     };
     for (final MapEntry(key: words, value: part) in parts.entries) {
@@ -179,7 +162,7 @@ void main() {
 
         final finger = await t.startGesture(t.getCenter(mark));
         // Halfway through the motion and at its end, nothing has moved.
-        await t.pump(LedgerMotion.fast ~/ 2);
+        await t.pump(LedgerMotion.standard.fastDuration ~/ 2);
         expect(t.getRect(mark), rest);
         await t.pumpAndSettle();
         expect(t.getRect(mark), rest);
@@ -247,7 +230,7 @@ void main() {
     await _pump(
       t,
       LedgerSplitButton(
-        'Export',
+        const Text('Export'),
         onPressed: () {},
         actions: [
           for (final a in ['As CSV', 'As PDF'])

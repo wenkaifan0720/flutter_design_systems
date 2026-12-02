@@ -5,7 +5,7 @@ description: Build a Flutter app's own design on the ui_core package, where ui_c
 
 # An app's own design on ui_core
 
-Written for ui_core 0.8.x and ui_core_test 0.6.x, on Flutter 3.47 or later.
+Written for ui_core 2.x and ui_core_test 2.x, on Flutter 3.47 or later.
 
 This skill builds one app's design and the screens made of it: the design's
 laws, its theme, the face its parts share, then each part the screens need,
@@ -28,18 +28,22 @@ ui_core splits the work in two:
 Do not rebuild what ui_core carries: a hand-rolled `FocusableActionDetector`
 or `GestureDetector` button misses the semantics, the focus-visible rule, the
 press-inside-a-scroll rule and the tap-target floor that `RawButton` and
-`TapTargetPadding` already hold, and the checks will find it.
+`RawTapTargetPadding` already hold, and the checks will find it.
 
 To install the skill, copy this folder into the project's `.claude/skills/`
 (or `~/.claude/skills/` for every project). The app takes:
 
 ```text
-flutter pub add ui_core:^0.8.0 material_ui
-flutter pub add 'dev:ui_core_test:^0.6.0' dev:leak_tracker_flutter_testing
+flutter pub add ui_core:^2.0.0
+flutter pub add flutter_localizations --sdk=flutter
+flutter pub add 'dev:ui_core_test:^2.0.0' dev:leak_tracker_flutter_testing
 ```
 
-material_ui gives the app `MaterialApp`, `TextField` and Flutter's
-localizations; the design paints over them.
+The app stands on Flutter's `WidgetsApp`, with no Material or Cupertino
+under it: an app depends on one design system, its own. flutter_localizations
+gives each language its reading direction beside ui_core's words. Delete
+`uses-material-design: true` from the pubspec: the design draws its own
+glyphs.
 
 ## Flutter habits that differ
 
@@ -79,6 +83,10 @@ right form.
   Arabic), not `'${day.date.day}'`.
 - Built-in words come from `RawWidgetsLocalizations.of(context)`, not
   `MaterialLocalizations`.
+- The app is a `WidgetsApp`, not a `MaterialApp` or a `CupertinoApp`, and
+  takes no material_ui: typing is `EditableText` (`TextField` asks for a
+  `Material` above it), and a glyph is the design's own (`TendGlyph`), not
+  one of `Icons`.
 - A field's words are strings named as `InputDecoration` names them:
   `labelText`, `hintText`, `helperText`, `errorText`. In Flutter `label`,
   `hint`, `helper` and `error` are `Widget` slots. The label, help and error
@@ -90,6 +98,7 @@ right form.
 | Page | Read it when |
 |---|---|
 | [references/contract.md](references/contract.md) | Wiring any part: each `Raw*` widget, the builder pattern, semantics, `RawStyleOf`, tap targets, motion, fields, dialogs, toasts, tabs, lists and menus, routes, words; and the ui_core API each kind of part is painted on. |
+| [ui_core's recipes](https://pub.dev/documentation/ui_core/latest/topics/Recipes-topic.html) | Starting one of the eight controls most designs need (text field, date field, switch row, slider, segmented choice, list row, dialog, app shell): its parts, and which of them paints, takes taps, sets the cursor and carries semantics. contract.md's "Recipes" sums them up. |
 | [references/taste.md](references/taste.md) | Designing any state, size or motion; making parts read as one family; deciding what to leave out. |
 | [references/examples.md](references/examples.md) | Seeing the pattern in two published designs on ui_core: brutal_ui and neumorphism_ui. |
 | [samples/](samples/) | Tend, a small app with a design of its own: `lib/design/` is the design, `lib/screens/` three screens made of it, `test/` the checks. Every Dart block in these pages is taken from it. |
@@ -130,12 +139,22 @@ One immutable `ThemeData`-like class for the design (`copyWith`, `lerp`,
   on every ground they are painted on, `RawPalette.accentFill` for a filled
   control's colour and its label's ink, and `RawNeutralTones` for a tinted
   ground's tones by day and by night;
-- a type ramp that works with the family the app loads, and that family's
-  cap-height factor for `RawCapCenter`;
+- a type ramp that works with the family the app loads, and that family as
+  a `RawTypeface` with its cap height (`RawTypeface.fromAsset` reads it from
+  the font), installed under a `RawTypefaceScope` so every `RawCapCenter`
+  centres by it;
+- its glyphs by role, a `RawGlyphs` (drawn, from an icon font, or from
+  characters), which an app swaps role by role with `merge`;
 - **one control height** every part that can share a row stands at, and a
   `RawDensity` that moves faces, never tap targets;
-- motion tokens as springs (damping ratio and stiffness);
-- a style slot per part the screens restyle (`RawStyle`).
+- motion tokens as `RawMotion`s: springs (damping ratio and stiffness), or
+  a duration on a curve where the design times its motion;
+- a style slot per part the screens restyle (`RawStyle`), the design's own
+  slots (a relief, a grain) keyed by `RawStyleSlot`s;
+- tokens of its own beyond these, as `RawThemeExtension`s, found by type.
+
+Every value an app gives is drawn as given: the design's laws live in its
+defaults, its presets (code an app copies) and its docs, never in a clamp.
 
 The theme widget also installs the tap-target floors and the spacing grid:
 
@@ -150,24 +169,23 @@ child: RawTapTargetScope(
 (`RawSpacing(grid: 8)`), and its gaps, insets and control heights are
 multiples of it.
 
-The app installs the design in its `MaterialApp`'s `builder`, so every
-route, dialog and toast stands under it, with the design's page transitions
-in `ThemeData`:
+The app installs the design in its `WidgetsApp`'s `builder`, so every
+route, dialog and toast stands under it, and every page on the design's
+route:
 
 ```dart
-theme: ThemeData(
-  pageTransitionsTheme: const PageTransitionsTheme(
-    builders: tendPageTransitions,
-  ),
-),
+localizationsDelegates: const [
+  RawWidgetsLocalizations.delegate,
+  GlobalWidgetsLocalizations.delegate,
+],
+supportedLocales: RawWidgetsLocalizations.supportedLocales,
 builder: (context, child) =>
     tendHost(context, child!, _brightness(context)),
-// The first screen stands on the design's route too: Material's
-// route under a RawPageRoute is never told to play its exit.
-onGenerateRoute: (settings) => TendPageRoute<void>(
-  settings: settings,
-  builder: (context) => const PlantsScreen(),
-),
+// Every page, the first too, stands on the design's route: its push,
+// the swipe back on iOS and a fade under Reduce Motion.
+pageRouteBuilder: <T>(settings, builder) =>
+    TendPageRoute<T>(settings: settings, builder: builder),
+home: const PlantsScreen(),
 ```
 
 ```dart
@@ -183,7 +201,9 @@ Widget tendHost(BuildContext context, Widget child, Brightness brightness) {
 }
 ```
 
-The same builder works under `CupertinoApp` and `WidgetsApp`.
+The design needs nothing above it but a `WidgetsApp`; an app that already
+stands on Material or Cupertino moves its screens over, rather than keeping
+two design systems.
 
 The builder only installs the design. A sign-in gate goes in the router (a
 `GoRouter` redirect, or the first route), never as
@@ -216,7 +236,7 @@ Build the button first. It fixes the control height, the label's centring,
 focus, press, disabled and the motion every later part reuses:
 
 ```dart
-return TapTargetPadding(
+return RawTapTargetPadding(
   child: RawButton(
     onPressed: onPressed,
     focusNode: focusNode,
@@ -235,13 +255,14 @@ return TapTargetPadding(
                     capHeightFactor: theme.capHeightFactor,
 ```
 
-- `TapTargetPadding` outermost: the area a tap reaches is the box a screen
+- `RawTapTargetPadding` outermost: the area a tap reaches is the box a screen
   reader outlines, at least 40 by 40 for touch and 24 by 24 for a pointer.
 - `RawButton` gives the states: `pressed`, `hovered`, `focused` (only while
   focus should show, as a browser's focus-visible), `disabled`, `selected`,
   `error`.
 - `RawStyleOf` reads the part's own `style:`, then the theme's slot, then
-  the design's default, state by state.
+  the design's default, state by state; a design's own slot reads the same
+  way (`styled.slot(relief)`, for a `RawStyleSlot` the design declares).
 - `RawControlBox` and `RawCapCenter` put the label's capitals on the
   face's middle, so a button, a field and a select in one row line up.
 
@@ -255,7 +276,8 @@ not built. For each part:
 1. Find its ui_core API in [contract.md](references/contract.md) ("Parts
    and the API they are painted on"). A part with a behaviour API (tabs,
    menus, combobox, date picker, data table, carousel, toaster, sheet) is
-   painted on that API, never rebuilt.
+   painted on that API, never rebuilt. One of the eight controls ui_core's
+   recipes build (contract.md, "Recipes") starts from its recipe.
 2. Give it the semantics Flutter's own widget has. A checkbox says
    `checked`, a switch `toggled`, a toggle button `semanticSelected` (still a
    button), a radio is a `RawRadio` in a `RadioGroup`.
@@ -297,7 +319,7 @@ return TendScaffold(
   title: 'Plants',
   actions: [
     TendIconButton(
-      icon: Icons.settings_outlined,
+      icon: TendGlyphs.settings,
       semanticLabel: 'Settings',
       onPressed: () => Navigator.of(context).push(
         TendPageRoute<void>(builder: (context) => const SettingsScreen()),
@@ -308,7 +330,7 @@ return TendScaffold(
 
 - **Pages.** Push screens on `RawPageRoute` (here `TendPageRoute`, which
   names the design's transition), the first one included (step 2). A
-  screen's bar shows back or close from `RoutePresentation.of(context)`
+  screen's bar shows back or close from `RawRoutePresentation.of(context)`
   ([contract.md](references/contract.md), "Pages and where a screen stands").
 - **Widths.** Lay each screen out for the widths the app runs at. Content
   keeps a readable width on a wide screen, and controls keep their own
@@ -411,15 +433,20 @@ standing above the bar, a radio group's keys (`DesignRadioGroupCheck`).
 | `DesignLabelCheck` | A label's ink off its face's middle |
 | `DesignFaceInsetCheck` | A label's ink closer than 4 px to its face's edge |
 | `DesignToneCheck` | Two of a design's tones (a signal and a ready) too close to tell apart in one of its palettes, by day or by night |
-| `DesignContrastCheck` | Words, icons or a hint too faint on what is drawn under them; `DesignContrastCheck.sweep` reads a screen in the palettes people name most and the design's own, by day and by night (`contrastFloorGuideline` is the same floor as a guideline) |
+| `DesignContrastCheck` | A measurement, not a gate: each word's, icon's and hint's contrast on what is drawn under it, as advisories; it fails only under the levels an app that must meet them passes (`failUnder: DesignContrastLevels(...)`). `DesignContrastCheck.sweep` reads a screen in the palettes people name most and the design's own, by day and by night |
 | `DesignWordBreakCheck`, `DesignClipCheck` | A word broken across lines; words or a face cut |
 | `DesignShadowClipCheck` | A shadow cut by its parent's clip |
 
 They come from `package:ui_core_test/ui_core_test.dart`; each takes a name
-for its messages and a `BuildContext`, and its report's `verify()` fails
-with one line per problem. The checks that measure ink and words need the
+for its messages and a `BuildContext`, and its report (a `DesignReport`)
+fails `verify()` with one line per problem. `DesignSweep` runs any check
+over named variants of a screen (the design's presets, densities, text
+scale 2, right to left), each line headed with its variant. The checks that measure ink and words need the
 app's real fonts loaded first (in a test, text is drawn in a stand-in font
-whose boxes break words a real font keeps whole):
+whose boxes break words a real font keeps whole). A design that bundles its
+fonts loads every family its FontManifest.json lists with ui_core_test's
+`setUpAll(loadFontManifest)`; Tend draws in the SDK's own Roboto, which no
+manifest lists, so its test loads that from the SDK's cache:
 
 ```dart
 await tester.runAsync(() async {
@@ -458,7 +485,7 @@ report it to the ui_core maintainers with a test that shows it.
       no paint of its own.
 - [ ] Every interactive part has rest, hover, focus, pressed, disabled and,
       where it has them, selected, error and busy, day and night; each
-      differs from rest; each change animates on the design's springs.
+      differs from rest; each change animates on the design's motion tokens.
 - [ ] Keyboard: Tab reaches every part in reading order; Enter and Space
       act; arrows move inside radio groups, tabs, menus and lists; Escape
       closes what was raised and focus returns.
@@ -470,7 +497,8 @@ report it to the ui_core maintainers with a test that shows it.
 - [ ] Right to left mirrors; built-in words come from
       `RawWidgetsLocalizations`; dates and numbers follow the locale.
 - [ ] Under Reduce Motion nothing overshoots or travels far, and colour
-      and opacity changes settle within 150 ms.
+      and opacity changes settle within 150 ms; with motion off
+      (`RawMotionScope`) every part lands at once.
 - [ ] No part is harder to use than Material's at the same width, text size,
       direction and state.
 - [ ] On the final code, after the last edit: `dart format --set-exit-if-changed

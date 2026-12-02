@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'face.dart';
+import 'glyphs.dart';
 import 'theme.dart';
 
 /// A row of a list that opens something, with controls of its own at its
@@ -155,7 +156,7 @@ class TendNotice extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 32, color: error ? c.danger : c.mutedInk),
+          TendGlyph(icon, size: 32, color: error ? c.danger : c.mutedInk),
           const SizedBox(height: 12),
           Semantics(
             header: true,

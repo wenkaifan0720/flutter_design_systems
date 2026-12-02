@@ -5,6 +5,8 @@ import '../../chrome_metrics.dart';
 import '../../theme.dart';
 import '../nav_bar.dart';
 import '../pressable/pressable.dart';
+import '../../parts/styled.dart';
+import '../../parts/words.dart';
 
 /// The destinations as a narrow column down the window's start edge, for a
 /// window too wide for the tab bar and too narrow for the sidebar: 80 wide
@@ -27,6 +29,7 @@ class FrostedNavigationRail extends StatelessWidget {
     this.leading,
     this.trailing,
     this.semanticLabel,
+    this.style,
     super.key,
   }) : assert(
          selectedIndex == null || selectedIndex >= 0,
@@ -51,10 +54,23 @@ class FrostedNavigationRail extends StatelessWidget {
   /// What a screen reader calls the rail.
   final String? semanticLabel;
 
+  /// This part's style, over the theme's `components.navigationRail`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.navigationRail],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
-    return Semantics(
+    final rail = Semantics(
       container: true,
       explicitChildNodes: true,
       label: semanticLabel,
@@ -108,11 +124,17 @@ class FrostedNavigationRail extends StatelessWidget {
         ),
       ),
     );
+    // Its places stand on the rail's glass: the glass's ink where the
+    // page's takes the backdrop's (FrostedPageInk).
+    return FrostedPageInkScope.onFill(context, rail);
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<FrostedNavItem>('items', items))
       ..add(IntProperty('selectedIndex', selectedIndex, defaultValue: null))
@@ -147,7 +169,7 @@ class _RailDestination extends StatelessWidget {
       child: FrostedPressable(
         key: item.key,
         onPressed: onPressed,
-        semanticLabel: item.label,
+        semanticLabel: frostedPlainWords(item.label),
         role: FrostedPressRole.link,
         selected: selected,
         radius: pill.height / 2,
@@ -179,23 +201,28 @@ class _RailDestination extends StatelessWidget {
                   ),
                   color: selected ? t.glass.navCurrent : null,
                 ),
-                child: Icon(
-                  selected ? (item.selectedIcon ?? item.icon) : item.icon,
-                  size: FrostedChromeMetrics.navGlyph,
-                  color: selected
-                      ? t.colorScheme.textPrimary
-                      : t.colorScheme.textTertiary,
+                child: IconTheme.merge(
+                  data: IconThemeData(
+                    size: FrostedChromeMetrics.navGlyph,
+                    color: selected
+                        ? t.colorScheme.textPrimary
+                        : t.colorScheme.textTertiary,
+                  ),
+                  child: selected
+                      ? (item.selectedIcon ?? item.icon)
+                      : item.icon,
                 ),
               ),
-              Text(
+              frostedWords(
+                context,
                 item.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: selected
+                selected
                     ? t.textTheme.labelSmall.semibold.c(
                         t.colorScheme.textPrimary,
                       )
                     : t.textTheme.labelSmall.c(t.colorScheme.textSecondary),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),

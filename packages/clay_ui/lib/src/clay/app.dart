@@ -1,9 +1,7 @@
-/// Clay's app frame: what an app's pages stand in. [ClayHost] once over the
-/// navigator; [ClayScreen] round each page; [ClayPage] the route a push
-/// raises one in (a sheet's is `ClaySheetPage`); [ClayPreview] one page
-/// alone, as the app stands it; [ClayLoadingState] and [ClayErrorState] a
-/// page whose data is on its way or lost; [ClayInput] the plain one-line
-/// field.
+/// Clay's app frame: what an app's pages stand in. [ClayApp] the app;
+/// [ClayHost] once over the navigator of any other app widget; [ClayScreen]
+/// round each page; [ClayPage] the route a push raises one in (a sheet's is
+/// `ClaySheetPage`), or [ClayPageRoute] for `Navigator.push`.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -11,14 +9,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/host.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'app_shell.dart';
-import 'button.dart';
-import 'display.dart';
-import 'internal/page_column.dart';
+import 'shared/platform_words.dart';
+import 'shared/page_column.dart';
 import 'navigation.dart';
 import 'overlays.dart';
 import 'page_transitions.dart';
-import 'text_field.dart';
 import 'theme.dart';
 
 /// The app's host, mounted once over its navigator (`WidgetsApp.builder`):
@@ -51,8 +46,8 @@ class ClayHost extends StatelessWidget {
   final ClayThemeData? darkTheme;
 
   /// The palette by day and by night where [theme] or [darkTheme] is null:
-  /// one of [ClayThemeData.palettes] (the app's stored choice) or the app's
-  /// own; null, Clay's own.
+  /// [ClayThemeData.defaultPalette] or one of the app's own (the app's stored
+  /// choice); null, Clay's own.
   final RawNamedPalette? palette;
 
   /// The brightness to draw in; null follows the preview's or the
@@ -75,7 +70,7 @@ class ClayHost extends StatelessWidget {
     final chosen =
         (wanted == Brightness.dark ? darkTheme : theme) ??
         ClayThemeData.fromPalette(
-          palette ?? ClayThemeData.palettes.first,
+          palette ?? ClayThemeData.defaultPalette,
           wanted,
         );
     final tight = density;
@@ -131,23 +126,424 @@ class ClayHost extends StatelessWidget {
   }
 }
 
+/// A Clay app: Flutter's [WidgetsApp] with what Clay asks of it, as
+/// `CupertinoApp` is Cupertino's. It hosts the app in [ClayHost] (the theme
+/// for the brightness in force, the layer toasts show in, the ground), raises
+/// each route and named route in Clay's page change (the iOS swipe back
+/// included), gives Hero flights their controller, scrolls with Clay's bar
+/// ([ClayScrollBehavior]), and gives the parts their words: ui_core's
+/// [RawWidgetsLocalizations] in the reader's language, and the Material and
+/// Cupertino words a text field's selection menu reads. An app needs no
+/// other app widget and no Material import.
+///
+/// [theme] and [darkTheme] are the themes by day and by night; either left
+/// out is [palette] in that brightness (Clay's own palette when [palette] is
+/// null). [brightness] pins one; null follows the device. [density], when
+/// given, stands over both.
+///
+/// `MaterialApp`, `CupertinoApp` or [WidgetsApp] with
+/// `builder: (context, child) => ClayHost(child: child!)` hosts Clay too.
+///
+/// ```dart
+/// ClayApp(home: const ClayScreen(topBar: ClayTopBar(title: Text('Books')), body: ClayGroup(children: [ClayListTile(title: Text('Stoner'))])))
+/// ```
+class ClayApp extends StatefulWidget {
+  /// An app whose navigator opens on [home] or [initialRoute] and builds
+  /// [routes] and [onGenerateRoute]'s pages in Clay's page change.
+  const ClayApp({
+    super.key,
+    this.navigatorKey,
+    this.home,
+    Map<String, WidgetBuilder> this.routes = const <String, WidgetBuilder>{},
+    this.initialRoute,
+    this.onGenerateRoute,
+    this.onGenerateInitialRoutes,
+    this.onUnknownRoute,
+    this.onNavigationNotification,
+    List<NavigatorObserver> this.navigatorObservers =
+        const <NavigatorObserver>[],
+    this.builder,
+    this.title,
+    this.onGenerateTitle,
+    this.color,
+    this.theme,
+    this.darkTheme,
+    this.palette,
+    this.brightness,
+    this.density,
+    this.locale,
+    this.localizationsDelegates,
+    this.localeListResolutionCallback,
+    this.localeResolutionCallback,
+    this.supportedLocales = const <Locale>[Locale('en', 'US')],
+    this.showPerformanceOverlay = false,
+    this.showSemanticsDebugger = false,
+    this.debugShowCheckedModeBanner = true,
+    this.shortcuts,
+    this.actions,
+    this.restorationScopeId,
+    this.scrollBehavior,
+  }) : routeInformationProvider = null,
+       routeInformationParser = null,
+       routerDelegate = null,
+       backButtonDispatcher = null,
+       routerConfig = null;
+
+  /// An app on a [Router]: [routerConfig] (a go_router's, say), or
+  /// [routerDelegate] with [routeInformationParser] and
+  /// [routeInformationProvider]. Its pages are the router's; a [ClayPage]
+  /// raises one in Clay's page change.
+  const ClayApp.router({
+    super.key,
+    this.routeInformationProvider,
+    this.routeInformationParser,
+    this.routerDelegate,
+    this.backButtonDispatcher,
+    this.routerConfig,
+    this.onNavigationNotification,
+    this.builder,
+    this.title,
+    this.onGenerateTitle,
+    this.color,
+    this.theme,
+    this.darkTheme,
+    this.palette,
+    this.brightness,
+    this.density,
+    this.locale,
+    this.localizationsDelegates,
+    this.localeListResolutionCallback,
+    this.localeResolutionCallback,
+    this.supportedLocales = const <Locale>[Locale('en', 'US')],
+    this.showPerformanceOverlay = false,
+    this.showSemanticsDebugger = false,
+    this.debugShowCheckedModeBanner = true,
+    this.shortcuts,
+    this.actions,
+    this.restorationScopeId,
+    this.scrollBehavior,
+  }) : assert(routerDelegate != null || routerConfig != null),
+       navigatorKey = null,
+       home = null,
+       routes = null,
+       initialRoute = null,
+       onGenerateRoute = null,
+       onGenerateInitialRoutes = null,
+       onUnknownRoute = null,
+       navigatorObservers = null;
+
+  /// {@macro flutter.widgets.widgetsApp.navigatorKey}
+  final GlobalKey<NavigatorState>? navigatorKey;
+
+  /// {@macro flutter.widgets.widgetsApp.home}
+  final Widget? home;
+
+  /// The app's named routes, each raised in Clay's page change.
+  ///
+  /// {@macro flutter.widgets.widgetsApp.routes}
+  final Map<String, WidgetBuilder>? routes;
+
+  /// {@macro flutter.widgets.widgetsApp.initialRoute}
+  final String? initialRoute;
+
+  /// {@macro flutter.widgets.widgetsApp.onGenerateRoute}
+  final RouteFactory? onGenerateRoute;
+
+  /// {@macro flutter.widgets.widgetsApp.onGenerateInitialRoutes}
+  final InitialRouteListFactory? onGenerateInitialRoutes;
+
+  /// {@macro flutter.widgets.widgetsApp.onUnknownRoute}
+  final RouteFactory? onUnknownRoute;
+
+  /// {@macro flutter.widgets.widgetsApp.onNavigationNotification}
+  final NotificationListenerCallback<NavigationNotification>?
+  onNavigationNotification;
+
+  /// {@macro flutter.widgets.widgetsApp.navigatorObservers}
+  final List<NavigatorObserver>? navigatorObservers;
+
+  /// {@macro flutter.widgets.widgetsApp.routeInformationProvider}
+  final RouteInformationProvider? routeInformationProvider;
+
+  /// {@macro flutter.widgets.widgetsApp.routeInformationParser}
+  final RouteInformationParser<Object>? routeInformationParser;
+
+  /// {@macro flutter.widgets.widgetsApp.routerDelegate}
+  final RouterDelegate<Object>? routerDelegate;
+
+  /// {@macro flutter.widgets.widgetsApp.backButtonDispatcher}
+  final BackButtonDispatcher? backButtonDispatcher;
+
+  /// {@macro flutter.widgets.widgetsApp.routerConfig}
+  final RouterConfig<Object>? routerConfig;
+
+  /// Builds over the navigator, inside Clay's host: [ClayTheme.of] and
+  /// `showClayToast` work from it.
+  ///
+  /// {@macro flutter.widgets.widgetsApp.builder}
+  final TransitionBuilder? builder;
+
+  /// {@macro flutter.widgets.widgetsApp.title}
+  final String? title;
+
+  /// {@macro flutter.widgets.widgetsApp.onGenerateTitle}
+  final GenerateAppTitle? onGenerateTitle;
+
+  /// The app's colour in the operating system's task switcher; null, the
+  /// accent by day.
+  final Color? color;
+
+  /// The theme by day; null, [palette] by day.
+  final ClayThemeData? theme;
+
+  /// The theme by night; null, [palette] by night.
+  final ClayThemeData? darkTheme;
+
+  /// The palette by day and by night where [theme] or [darkTheme] is null:
+  /// the app's own (built with `RawNamedPalette`); null, Clay's own.
+  final RawNamedPalette? palette;
+
+  /// The brightness to draw in; null follows the device.
+  final Brightness? brightness;
+
+  /// How tight the controls stand, by day and by night; null keeps the
+  /// theme's own.
+  final ClayDensity? density;
+
+  /// {@macro flutter.widgets.widgetsApp.locale}
+  final Locale? locale;
+
+  /// The app's own delegates, ahead of Clay's: one for a type Clay also
+  /// gives (Material's words, say) is the one used.
+  ///
+  /// {@macro flutter.widgets.widgetsApp.localizationsDelegates}
+  final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
+
+  /// {@macro flutter.widgets.widgetsApp.localeListResolutionCallback}
+  final LocaleListResolutionCallback? localeListResolutionCallback;
+
+  /// Picks the app's locale from the device's first one when
+  /// [localeListResolutionCallback] is null or gives none, as
+  /// [WidgetsApp.localeResolutionCallback] does.
+  final LocaleResolutionCallback? localeResolutionCallback;
+
+  /// The locales the app speaks; `RawWidgetsLocalizations.supportedLocales`
+  /// is ui_core's thirty.
+  ///
+  /// {@macro flutter.widgets.widgetsApp.supportedLocales}
+  final Iterable<Locale> supportedLocales;
+
+  /// Whether a performance overlay stands over the app, as
+  /// [WidgetsApp.showPerformanceOverlay] shows it.
+  final bool showPerformanceOverlay;
+
+  /// Whether the app shows what the semantics tree reports instead of
+  /// itself, as [WidgetsApp.showSemanticsDebugger] does.
+  final bool showSemanticsDebugger;
+
+  /// {@macro flutter.widgets.widgetsApp.debugShowCheckedModeBanner}
+  final bool debugShowCheckedModeBanner;
+
+  /// {@macro flutter.widgets.widgetsApp.shortcuts}
+  final Map<ShortcutActivator, Intent>? shortcuts;
+
+  /// {@macro flutter.widgets.widgetsApp.actions}
+  final Map<Type, Action<Intent>>? actions;
+
+  /// {@macro flutter.widgets.widgetsApp.restorationScopeId}
+  final String? restorationScopeId;
+
+  /// How the app's scroll views scroll; null, [ClayScrollBehavior]: Clay's
+  /// thin bar on a desktop, the stretch on Android.
+  final ScrollBehavior? scrollBehavior;
+
+  @override
+  State<ClayApp> createState() => _ClayAppState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<ClayThemeData>('theme', theme, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<ClayThemeData>(
+          'darkTheme',
+          darkTheme,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawNamedPalette>(
+          'palette',
+          palette,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<ClayDensity>(
+          'density',
+          density,
+          defaultValue: null,
+        ),
+      );
+  }
+}
+
+class _ClayAppState extends State<ClayApp> {
+  final HeroController _heroes = HeroController();
+
+  @override
+  void dispose() {
+    _heroes.dispose();
+    super.dispose();
+  }
+
+  bool get _usesRouter =>
+      widget.routerDelegate != null || widget.routerConfig != null;
+
+  // The app's delegates first (the first of a type is the one loaded), then
+  // ui_core's words and the Material and Cupertino words Clay's text field
+  // and its selection menu read.
+  List<LocalizationsDelegate<dynamic>> get _delegates => [
+    ...?widget.localizationsDelegates,
+    RawWidgetsLocalizations.delegate,
+    clayWidgetsWords,
+    clayMaterialWords,
+    clayCupertinoWords,
+  ];
+
+  Color get _color =>
+      widget.color ??
+      (widget.theme ??
+              (widget.palette == null
+                  ? ClayThemeData.clay(Brightness.light)
+                  : ClayThemeData.fromPalette(
+                      widget.palette!,
+                      Brightness.light,
+                    )))
+          .colors
+          .accent;
+
+  Widget _host(BuildContext context, Widget? child) {
+    final page = child ?? const SizedBox.shrink();
+    final behavior = widget.scrollBehavior;
+    // An app's own behaviour stands under the theme's, which would hide it.
+    final app = behavior == null
+        ? page
+        : ScrollConfiguration(behavior: behavior, child: page);
+    final own = widget.builder;
+    return ClayHost(
+      theme: widget.theme,
+      darkTheme: widget.darkTheme,
+      palette: widget.palette,
+      brightness: widget.brightness,
+      density: widget.density,
+      child: own == null
+          ? app
+          : Builder(builder: (context) => own(context, app)),
+    );
+  }
+
+  // A route the navigator builds (home, a named route): a Clay page.
+  PageRoute<T> _route<T>(RouteSettings settings, WidgetBuilder builder) =>
+      ClayPageRoute<T>(settings: settings, builder: builder);
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget app = _usesRouter
+        ? WidgetsApp.router(
+            key: GlobalObjectKey(this),
+            routeInformationProvider: widget.routeInformationProvider,
+            routeInformationParser: widget.routeInformationParser,
+            routerDelegate: widget.routerDelegate,
+            routerConfig: widget.routerConfig,
+            backButtonDispatcher: widget.backButtonDispatcher,
+            onNavigationNotification: widget.onNavigationNotification,
+            builder: _host,
+            title: widget.title,
+            onGenerateTitle: widget.onGenerateTitle,
+            color: _color,
+            locale: widget.locale,
+            localizationsDelegates: _delegates,
+            localeListResolutionCallback: widget.localeListResolutionCallback,
+            localeResolutionCallback: widget.localeResolutionCallback,
+            supportedLocales: widget.supportedLocales,
+            showPerformanceOverlay: widget.showPerformanceOverlay,
+            showSemanticsDebugger: widget.showSemanticsDebugger,
+            debugShowCheckedModeBanner: widget.debugShowCheckedModeBanner,
+            shortcuts: widget.shortcuts,
+            actions: widget.actions,
+            restorationScopeId: widget.restorationScopeId,
+          )
+        : WidgetsApp(
+            key: GlobalObjectKey(this),
+            navigatorKey: widget.navigatorKey,
+            navigatorObservers: widget.navigatorObservers!,
+            pageRouteBuilder: _route,
+            home: widget.home,
+            routes: widget.routes!,
+            initialRoute: widget.initialRoute,
+            onGenerateRoute: widget.onGenerateRoute,
+            onGenerateInitialRoutes: widget.onGenerateInitialRoutes,
+            onUnknownRoute: widget.onUnknownRoute,
+            onNavigationNotification: widget.onNavigationNotification,
+            builder: _host,
+            title: widget.title,
+            onGenerateTitle: widget.onGenerateTitle,
+            color: _color,
+            locale: widget.locale,
+            localizationsDelegates: _delegates,
+            localeListResolutionCallback: widget.localeListResolutionCallback,
+            localeResolutionCallback: widget.localeResolutionCallback,
+            supportedLocales: widget.supportedLocales,
+            showPerformanceOverlay: widget.showPerformanceOverlay,
+            showSemanticsDebugger: widget.showSemanticsDebugger,
+            debugShowCheckedModeBanner: widget.debugShowCheckedModeBanner,
+            shortcuts: widget.shortcuts,
+            actions: widget.actions,
+            restorationScopeId: widget.restorationScopeId,
+          );
+    return ScrollConfiguration(
+      behavior:
+          widget.scrollBehavior ??
+          ClayScrollBehavior(
+            (widget.theme ?? ClayThemeData.clay(Brightness.light))
+                .colors
+                .inkSecondary,
+          ),
+      child: HeroControllerScope(controller: _heroes, child: app),
+    );
+  }
+}
+
 /// A page: its [topBar] (a pushed page's way back stands in it), its [body]
 /// on the ground in the page's margins, no wider than 1080 px (or
-/// [maxWidth], from the start of that column), and its
-/// [footer] fixed at its foot, the page fading into the ground above it:
-/// the page's one coral key in reach. On a phone the footer takes the page's
-/// width; on a rail or a sidebar (from 600 wide) its keys stand at the start
-/// of the page's column, under the start of what the page holds, a form's
-/// fields say. A toast stands above the footer, as a Scaffold keeps a
-/// snackbar above its persistent footer buttons. In a sheet it is as tall as
-/// its content allows and stands on the sheet's clay.
+/// [maxWidth], from the start of that column), and its [footer], the page's
+/// one coral key.
+///
+/// On a phone (under 600 wide) the footer takes the page's width, fixed at
+/// its foot in the thumb's reach, the page fading into the ground above it.
+/// From 600 wide, beside a rail or a sidebar, its keys keep their own width
+/// at the start of the page's column and follow the body, as a form's submit
+/// follows its fields: right under the body's end while the body is shorter
+/// than the window, at the window's foot (the page fading above them) once
+/// it is taller. With [scroll] false the body takes the height left, so the
+/// footer stands at the foot at every width. A toast stands above a footer
+/// at the foot, as a Scaffold keeps a snackbar above its persistent footer
+/// buttons. In a sheet it is as tall as its content allows and stands on the
+/// sheet's clay.
 ///
 /// Under a [topBar] the body starts a small step below the bar, which holds
 /// the room under its title itself; with no bar it starts below the status
 /// bar, a large step down.
 ///
 /// ```dart
-/// ClayScreen(topBar: ClayTopBar(title: 'Drink water', leading: ClayTopBar.autoLeading(context)), body: const Text('Eight glasses a day.'))
+/// ClayScreen(topBar: ClayTopBar(title: const Text('Drink water'), leading: ClayTopBar.autoLeading(context)), body: const Text('Eight glasses a day.'))
 /// ```
 class ClayScreen extends StatelessWidget {
   /// A page of [body].
@@ -169,8 +565,10 @@ class ClayScreen extends StatelessWidget {
   /// its own head.
   final Widget? topBar;
 
-  /// What stands fixed at the foot: the page's one action, a coral key. From
-  /// 600 wide it is as wide as its keys, at the start of the page's column.
+  /// The page's one action, a coral key. On a phone it takes the page's
+  /// width at the page's foot; from 600 wide it is as wide as its keys, at
+  /// the start of the page's column, right under the body (at the window's
+  /// foot once the body is taller than the window).
   final Widget? footer;
 
   /// Whether the page scrolls; false gives [body] the height left, to
@@ -194,7 +592,7 @@ class ClayScreen extends StatelessWidget {
   /// whole width, and the bar and the footer the page's column.
   ///
   /// ```dart
-  /// ClayScreen(maxWidth: ClayMetrics.readingWidth, topBar: const ClayTopBar(title: 'Add a book'), body: const Text('Title, author, format.'))
+  /// ClayScreen(maxWidth: ClayMetrics.readingWidth, topBar: const ClayTopBar(title: Text('Add a book')), body: const Text('Title, author, format.'))
   /// ```
   final double? maxWidth;
 
@@ -209,7 +607,8 @@ class ClayScreen extends StatelessWidget {
     final media = MediaQuery.of(context);
     final width = media.size.width;
     final margin = ClaySpacing.pageMargin(width);
-    final sheet = RoutePresentation.of(context) == RoutePresentation.sheet;
+    final sheet =
+        RawRoutePresentation.of(context) == RawRoutePresentation.sheet;
     final bar = topBar;
     final foot = footer;
     // What the page keeps clear: the status bar with no bar over it, the
@@ -252,13 +651,17 @@ class ClayScreen extends StatelessWidget {
           )
         : column;
     final framed = width >= ClayMetrics.railBreakpoint && !sheet;
+    // Beside a rail or a sidebar a scrolling page's footer follows its body,
+    // as in a sheet: right under it while the body is shorter than the
+    // window, at the window's foot once it is taller.
+    final follows = framed && scroll && foot != null;
     // Over a footer the page fades into the ground rather than stopping at
     // a line, as it does above the dock.
     final Widget above = foot == null || sheet
         ? content
         : Stack(
             children: [
-              Positioned.fill(child: content),
+              if (follows) content else Positioned.fill(child: content),
               PositionedDirectional(
                 start: 0,
                 end: 0,
@@ -285,12 +688,16 @@ class ClayScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (bar != null) ClayPageColumn(maxWidth: own, child: bar),
-          if (sheet) Flexible(child: above) else Expanded(child: above),
+          if (sheet || follows)
+            Flexible(child: above)
+          else
+            Expanded(child: above),
           if (foot != null)
             // Toasts stand above the foot, as above the dock, which is kept
-            // clear on the page's column (its own, when it has one). Beside a
-            // rail or a sidebar its keys start where the page's column does,
-            // under the fields of a form however wide it is.
+            // clear on the page's column (its own, when it has one). On a
+            // phone page its key takes the page's width; beside a rail or a
+            // sidebar its keys start where the page's column does, under the
+            // fields of a form however wide it is.
             Align(
               alignment: Alignment.topCenter,
               child: ConstrainedBox(
@@ -313,7 +720,9 @@ class ClayScreen extends StatelessWidget {
                               alignment: AlignmentDirectional.centerStart,
                               child: IntrinsicWidth(child: foot),
                             )
-                          : foot,
+                          : sheet
+                          ? foot
+                          : SizedBox(width: double.infinity, child: foot),
                     ),
                   ),
                 ),
@@ -375,13 +784,10 @@ class ClayPage<T> extends Page<T> {
       // The page as it stands now: a router that updates it in place hands
       // the route the new one.
       final page = ModalRoute.of(context)?.settings;
-      return ColoredBox(
-        color: ClayTheme.of(context).colors.ground,
-        child: page is ClayPage ? page.child : child,
-      );
+      return page is ClayPage ? page.child : child;
     }
 
-    return _ClayPageRoute<T>(
+    return ClayPageRoute<T>(
       settings: this,
       fullscreenDialog: fullscreenDialog,
       builder: current,
@@ -389,15 +795,25 @@ class ClayPage<T> extends Page<T> {
   }
 }
 
-/// A [ClayPage]'s route: an opaque page, changed by
-/// [ClayPageTransitionsBuilder] whatever the app's Material theme says.
-class _ClayPageRoute<T> extends PageRoute<T> {
-  _ClayPageRoute({
+/// A Clay page pushed with `Navigator.push`, as `MaterialPageRoute` is a
+/// Material app's: an opaque page on Clay's ground, changed by
+/// [ClayPageTransitionsBuilder] (with iOS's swipe back from the leading edge
+/// on iOS) whatever the app's Material theme says. [ClayApp] raises its home
+/// and its named routes in it, and a [ClayPage] is its page in a router's
+/// list.
+///
+/// ```dart
+/// Navigator.of(context).push(ClayPageRoute<void>(builder: (context) => const ClayScreen(topBar: ClayTopBar(title: Text('Stoner')), body: Text('John Williams'))))
+/// ```
+class ClayPageRoute<T> extends PageRoute<T> {
+  /// A route whose page [builder] builds.
+  ClayPageRoute({
     required this.builder,
     super.settings,
     super.fullscreenDialog,
   });
 
+  /// Builds the page.
   final WidgetBuilder builder;
 
   static const _change = ClayPageTransitionsBuilder();
@@ -432,7 +848,10 @@ class _ClayPageRoute<T> extends PageRoute<T> {
   ) => Semantics(
     scopesRoute: true,
     explicitChildNodes: true,
-    child: builder(context),
+    child: ColoredBox(
+      color: ClayTheme.of(context).colors.ground,
+      child: builder(context),
+    ),
   );
 
   @override
@@ -443,343 +862,4 @@ class _ClayPageRoute<T> extends PageRoute<T> {
     Widget child,
   ) => (defaultTargetPlatform == TargetPlatform.iOS ? _swipe : _change)
       .buildTransitions<T>(this, context, animation, secondaryAnimation, child);
-}
-
-/// How a page stands in a [ClayPreview].
-enum ClayPresentation {
-  /// A root, over the app's places.
-  root,
-
-  /// Pushed over a root.
-  pushed,
-
-  /// Raised as a sheet.
-  sheet,
-}
-
-/// One page alone, as the app stands it: the same host, the same places
-/// and act on a root, the same route on a pushed page or a sheet, with no
-/// router.
-///
-/// ```dart
-/// ClayPreview(presentation: ClayPresentation.pushed, child: ClayScreen(body: const Text('Eight glasses a day.')))
-/// ```
-class ClayPreview extends StatelessWidget {
-  /// A preview of [child].
-  const ClayPreview({
-    super.key,
-    required this.child,
-    this.theme,
-    this.darkTheme,
-    this.brightness = Brightness.light,
-    this.presentation = ClayPresentation.root,
-    this.tabs = const [],
-    this.selectedIndex = 0,
-    this.action,
-    this.brand,
-    this.drawer = false,
-    this.platform = PreviewPlatform.android,
-  });
-
-  /// The page.
-  final Widget child;
-
-  /// The theme by day.
-  final ClayThemeData? theme;
-
-  /// The theme by night.
-  final ClayThemeData? darkTheme;
-
-  /// The brightness to draw in.
-  final Brightness brightness;
-
-  /// How the page stands.
-  final ClayPresentation presentation;
-
-  /// The app's places, on a root.
-  final List<ClayTab> tabs;
-
-  /// The place the page is.
-  final int selectedIndex;
-
-  /// The app's one act, on a root.
-  final ShellAction? action;
-
-  /// The app's name, at the head of its places on a tablet or a desktop.
-  final String? brand;
-
-  /// Whether a sheet stands as tall as its content.
-  final bool drawer;
-
-  /// The platform previewed.
-  final PreviewPlatform platform;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget rooted(Widget page) => tabs.isEmpty && action == null
-        ? page
-        : ClayAppShell(
-            tabs: tabs,
-            selectedIndex: selectedIndex,
-            onDestinationSelected: (_) {},
-            action: action,
-            brand: brand,
-            child: page,
-          );
-    return PreviewFrame(
-      platform: platform,
-      brightness: brightness,
-      // A semantics node of its own: the app's routes block only what is
-      // under them in it, never the page the preview stands on.
-      child: Semantics(
-        container: true,
-        child: MaterialApp(
-          key: ValueKey<Object>((presentation, drawer)),
-          debugShowCheckedModeBanner: false,
-          localizationsDelegates: const [
-            RawWidgetsLocalizations.delegate,
-            DefaultMaterialLocalizations.delegate,
-            DefaultWidgetsLocalizations.delegate,
-          ],
-          builder: (context, app) => ClayHost(
-            theme: theme,
-            darkTheme: darkTheme,
-            brightness: brightness,
-            child: app ?? const SizedBox.shrink(),
-          ),
-          home: switch (presentation) {
-            ClayPresentation.root => rooted(child),
-            ClayPresentation.pushed => PreviewStage(
-              route: (context, page) => ClayPage<void>(
-                key: const ValueKey<String>('clay-preview'),
-                child: page,
-              ).createRoute(context),
-              child: child,
-            ),
-            ClayPresentation.sheet => PreviewStage(
-              route: (context, page) => ClaySheetPage<void>(
-                key: const ValueKey<String>('clay-preview'),
-                drawer: drawer,
-                child: page,
-              ).createRoute(context),
-              child: child,
-            ),
-          },
-        ),
-      ),
-    );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(
-        DiagnosticsProperty<ClayThemeData>('theme', theme, defaultValue: null),
-      )
-      ..add(
-        DiagnosticsProperty<ClayThemeData>(
-          'darkTheme',
-          darkTheme,
-          defaultValue: null,
-        ),
-      )
-      ..add(DiagnosticsProperty<Brightness>('brightness', brightness))
-      ..add(DiagnosticsProperty<ClayPresentation>('presentation', presentation))
-      ..add(IterableProperty<ClayTab>('tabs', tabs))
-      ..add(IntProperty('selectedIndex', selectedIndex))
-      ..add(
-        DiagnosticsProperty<ShellAction>('action', action, defaultValue: null),
-      )
-      ..add(StringProperty('brand', brand, defaultValue: null))
-      ..add(FlagProperty('drawer', value: drawer, ifTrue: 'drawer'))
-      ..add(DiagnosticsProperty<PreviewPlatform>('platform', platform));
-  }
-}
-
-/// While a page's data is on its way: the spinner over its word, centred.
-///
-/// ```dart
-/// const ClayLoadingState()
-/// ```
-class ClayLoadingState extends StatelessWidget {
-  /// The page waiting.
-  const ClayLoadingState({super.key, this.label});
-
-  /// The words under the spinner, which a screen reader hears too; null
-  /// takes the design kit's ("Loading").
-  final String? label;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(ClaySpacing.extraLarge),
-      child: ClayStateView(
-        state: ClayState.loading,
-        title: label ?? RawWidgetsLocalizations.of(context).loadingLabel,
-      ),
-    ),
-  );
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(StringProperty('label', label, defaultValue: null));
-  }
-}
-
-/// When a page's data could not load: what happened, and one way forward
-/// ([onRetry]'s key, or an [action] of the app's).
-///
-/// ```dart
-/// ClayErrorState(title: 'Could not load', message: 'Check your connection.', onRetry: reload)
-/// ```
-class ClayErrorState extends StatelessWidget {
-  /// The page that failed.
-  const ClayErrorState({
-    super.key,
-    required this.title,
-    this.message,
-    this.onRetry,
-    this.retryLabel,
-    this.action,
-  });
-
-  /// What happened, in a few words.
-  final String title;
-
-  /// What to do about it.
-  final String? message;
-
-  /// Tries again; null draws no retry.
-  final VoidCallback? onRetry;
-
-  /// The retry's words; null takes the design kit's ("Try again").
-  final String? retryLabel;
-
-  /// An action of the app's in place of the retry.
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) {
-    final retry = onRetry;
-    final act =
-        action ??
-        (retry == null
-            ? null
-            : ClayButton(
-                retryLabel ??
-                    RawWidgetsLocalizations.of(context).retryButtonLabel,
-                onPressed: retry,
-              ));
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: ClayMetrics.readingWidth),
-        child: Padding(
-          padding: const EdgeInsets.all(ClaySpacing.large),
-          child: ClayStateView(
-            state: ClayState.error,
-            title: title,
-            message: message,
-            actions: [?act],
-          ),
-        ),
-      ),
-    );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('message', message, defaultValue: null))
-      ..add(ObjectFlagProperty<VoidCallback>.has('onRetry', onRetry))
-      ..add(StringProperty('retryLabel', retryLabel, defaultValue: null));
-  }
-}
-
-/// The plain one-line field: a [ClayTextField] with a hint or a label. On a
-/// page you write, use [ClayTextField], which says more.
-///
-/// ```dart
-/// ClayInput(hintText: 'Search habits', onSubmitted: search)
-/// ```
-class ClayInput extends StatelessWidget {
-  /// A field hinting [hintText], or named [labelText].
-  const ClayInput({
-    super.key,
-    this.hintText,
-    this.labelText,
-    this.errorText,
-    this.obscureText = false,
-    this.controller,
-    this.onChanged,
-    this.onSubmitted,
-    this.enabled = true,
-  });
-
-  /// What it is for, until something is typed.
-  final String? hintText;
-
-  /// Its name, over it.
-  final String? labelText;
-
-  /// What is wrong with what was typed; null when nothing is.
-  final String? errorText;
-
-  /// Whether its words are hidden (a password).
-  final bool obscureText;
-
-  /// Its text's controller.
-  final TextEditingController? controller;
-
-  /// Called with its text as it changes.
-  final ValueChanged<String>? onChanged;
-
-  /// Called with its text when it is submitted.
-  final ValueChanged<String>? onSubmitted;
-
-  /// Whether it takes typing.
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context) => ClayTextField(
-    controller: controller,
-    labelText: labelText,
-    hintText: hintText,
-    errorText: errorText,
-    obscureText: obscureText,
-    semanticLabel: labelText ?? hintText,
-    onChanged: onChanged,
-    onSubmitted: onSubmitted,
-    enabled: enabled,
-  );
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(StringProperty('hintText', hintText, defaultValue: null))
-      ..add(StringProperty('labelText', labelText, defaultValue: null))
-      ..add(StringProperty('errorText', errorText, defaultValue: null))
-      ..add(FlagProperty('obscureText', value: obscureText, ifTrue: 'obscure'))
-      ..add(
-        DiagnosticsProperty<TextEditingController>(
-          'controller',
-          controller,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        ObjectFlagProperty<ValueChanged<String>>.has('onChanged', onChanged),
-      )
-      ..add(
-        ObjectFlagProperty<ValueChanged<String>>.has(
-          'onSubmitted',
-          onSubmitted,
-        ),
-      )
-      ..add(FlagProperty('enabled', value: enabled, ifTrue: 'enabled'));
-  }
 }

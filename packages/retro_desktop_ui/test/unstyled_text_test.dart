@@ -5,10 +5,10 @@
 // dialogs, sheets, pickers, snack bars, tooltips), is set in one of the
 // look's faces with a colour, never Flutter's fallback (the yellow double
 // underline).
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
 
 import '../example/lib/kit_gallery/demos/raised.dart';
 import '../example/lib/kit_gallery/kit.dart';
@@ -20,13 +20,8 @@ import 'shape_fit_test.dart' show shapeSpecimens;
 import 'support.dart';
 
 Set<String> faces(RetroDesktopThemeData theme) => {
-  for (final family in [
-    theme.typeface.chromeFamily,
-    theme.typeface.bodyFamily,
-    theme.typeface.monoFamily,
-    'Jersey15',
-  ])
-    retroDesktopFontFamily(family),
+  for (final face in theme.typeface.faces) ?face.fontFamily,
+  retroDesktopFontFamily('Jersey15'),
 };
 
 // The words a render object draws and the style they are set in.

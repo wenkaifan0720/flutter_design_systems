@@ -1,9 +1,9 @@
-// GlossHost takes density: beside palette: and brightness:, and it stands
-// over the palette's themes and over themes of the app's own, by day and by
-// night.
-import 'package:flutter/widgets.dart';
+// GlossHost takes density: beside its themes and brightness:, and it
+// stands over a palette's themes, by day and by night.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
+
+import 'palette_fixtures.dart';
 
 void main() {
   for (final brightness in Brightness.values) {
@@ -16,9 +16,10 @@ void main() {
         Widget host(GlossDensity? density) => WidgetsApp(
           color: const Color(0xFF0E7652),
           builder: (context, _) => GlossHost(
-            palette: GlossThemeData.palettes[1],
-            theme: own ? GlossThemeData.light() : null,
-            darkTheme: own ? GlossThemeData.dark() : null,
+            theme: own ? GlossThemeData.light() : testTheme('sapphire'),
+            darkTheme: own
+                ? GlossThemeData.dark()
+                : testTheme('sapphire', Brightness.dark),
             brightness: brightness,
             density: density,
             child: Builder(

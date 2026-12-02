@@ -5,25 +5,16 @@ import 'package:flutter/widgets.dart';
 
 import '../../chrome_metrics.dart';
 import '../../format.dart';
-import '../../internal/face.dart';
-import '../../internal/leader.dart';
-import '../../internal/whole_pixel.dart';
+import '../../parts/face.dart';
+import '../../parts/leader.dart';
+import '../../parts/whole_pixel.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
-
-/// How an engraved figure is inked: [plain] in the page ink (its `$` in the
-/// second ink), [moneyIn] green throughout (money received), [over]
-/// vermilion (spent past a budget, its `$` still in the second ink).
-enum LedgerFigureTone {
-  /// In the page ink, its `$` in the second ink.
-  plain,
-
-  /// Green throughout: money received.
-  moneyIn,
-
-  /// Vermilion: spent past a budget, its `$` still in the second ink.
-  over,
-}
+import '../../parts/content.dart';
+import '../../book_marks.dart';
+import '../../parts/rules.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// How large an engraved figure stands, on a phone and on the desktop. The
 /// sizes are the
@@ -82,16 +73,17 @@ enum LedgerFigureSize {
 /// ```
 ///
 /// ```dart
-/// LedgerFigure(3412.50, tone: LedgerFigureTone.moneyIn, showSign: true, size: LedgerFigureSize.receipt)
+/// LedgerFigure(3412.50, tone: LedgerTone.moneyIn, showSign: true, size: LedgerFigureSize.receipt)
 /// ```
 class LedgerFigure extends StatelessWidget {
   /// The engraved figure of [amount].
   const LedgerFigure(
     this.amount, {
     this.size = LedgerFigureSize.page,
-    this.tone = LedgerFigureTone.plain,
+    this.tone = LedgerTone.plain,
     this.showSign = false,
     this.showCents = true,
+    this.style,
     super.key,
   });
 
@@ -102,7 +94,7 @@ class LedgerFigure extends StatelessWidget {
   final LedgerFigureSize size;
 
   /// How it is inked.
-  final LedgerFigureTone tone;
+  final LedgerTone tone;
 
   /// Whether a positive amount carries its plus.
   final bool showSign;
@@ -110,32 +102,57 @@ class LedgerFigure extends StatelessWidget {
   /// Whether the cents are shown.
   final bool showCents;
 
+  /// Its look, over `components.figure`.
+  ///
+  /// `shape`, `borderRadius` and `corners` don't apply: a figure is words, and
+  /// the rule under its cents is a line, not a face.
+  ///
+  /// Reads only `foreground`, `side`, `padding` and `textStyle`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<num>('amount', amount))
       ..add(EnumProperty<LedgerFigureSize>('size', size))
-      ..add(EnumProperty<LedgerFigureTone>('tone', tone))
+      ..add(EnumProperty<LedgerTone>('tone', tone))
       ..add(FlagProperty('showSign', value: showSign, ifTrue: 'showSign'))
       ..add(FlagProperty('showCents', value: showCents, ifTrue: 'showCents'));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final room = LedgerStyleOf([
+      style,
+      context.ledgerTheme.components.figure,
+    ], const {}).padding(Directionality.of(context));
+    final figure = _figure(context);
+    return room == null ? figure : Padding(padding: room, child: figure);
+  }
+
+  Widget _figure(BuildContext context) {
     final t = context.ledgerTheme;
     final ink = switch (tone) {
-      LedgerFigureTone.plain => t.textPrimary,
-      LedgerFigureTone.moneyIn => t.moneyIn,
-      LedgerFigureTone.over => t.over,
+      LedgerTone.plain => t.textPrimary,
+      LedgerTone.moneyIn => t.moneyIn,
+      LedgerTone.over => t.over,
+      // A move between the owner's own accounts: the quiet ink.
+      LedgerTone.move => t.textSecondary,
     };
-    final hung = tone == LedgerFigureTone.moneyIn ? t.moneyIn : t.textSecondary;
-    final style = size
-        .styleIn(t, wide: LedgerLayout.isWide(context))
-        .colored(ink);
+    final so = LedgerStyleOf([this.style, t.components.figure], const {});
+    final hung =
+        so.foreground ??
+        (tone == LedgerTone.moneyIn ? t.moneyIn : t.textSecondary);
+    final style = so.wordsOver(
+      size.styleIn(t, wide: LedgerLayout.isWide(context)).colored(ink),
+    );
     final small = style.fontSize! * LedgerChromeMetrics.currencyShare;
     final part = style.copyWith(fontSize: small, height: 1, letterSpacing: 0);
-    final parts = LedgerFormat.moneyParts(amount, showSign: showSign);
+    final parts = LedgerFormat.moneyParts(context, amount, showSign: showSign);
     // A figure reads left to right in any page: in a right-to-left one a
     // lone sign would otherwise stand after its number.
     Text text(String s, TextStyle style) => Text(
@@ -148,8 +165,8 @@ class LedgerFigure extends StatelessWidget {
     );
     return Semantics(
       label: showCents
-          ? LedgerFormat.money(amount, showSign: showSign)
-          : '${parts.sign}\$${parts.whole}',
+          ? LedgerFormat.money(context, amount, showSign: showSign)
+          : '${parts.sign}${parts.symbol}${parts.whole}',
       excludeSemantics: true,
       // Whole at its size wherever it fits; in a room narrower than the
       // figure (the desktop's margin from 1024 to 1180, where Ledger's
@@ -175,7 +192,10 @@ class LedgerFigure extends StatelessWidget {
                     top: small * LedgerChromeMetrics.currencyDrop,
                     right: small * LedgerChromeMetrics.currencyGap,
                   ),
-                  child: text('${parts.sign}\$', part.colored(hung)),
+                  child: text(
+                    '${parts.sign}${parts.symbol}',
+                    part.colored(hung),
+                  ),
                 ),
                 text(parts.whole, style),
                 if (showCents)
@@ -189,10 +209,12 @@ class LedgerFigure extends StatelessWidget {
                     child: Container(
                       decoration: BoxDecoration(
                         border: Border(
-                          bottom: BorderSide(
-                            color: ink,
-                            width: LedgerChromeMetrics.centsRule,
-                          ),
+                          bottom:
+                              so.side ??
+                              BorderSide(
+                                color: style.color ?? ink,
+                                width: LedgerChromeMetrics.centsRule,
+                              ),
                         ),
                       ),
                       padding: EdgeInsets.only(
@@ -258,6 +280,7 @@ class LedgerAmount extends StatelessWidget {
     this.showSign = false,
     this.size = LedgerAmountSize.row,
     this.textAlign,
+    this.style,
     super.key,
   });
 
@@ -269,6 +292,7 @@ class LedgerAmount extends StatelessWidget {
     bool moved = false,
     this.size = LedgerAmountSize.row,
     this.textAlign,
+    this.style,
     super.key,
   }) : showSign = true,
        tone = moved
@@ -292,6 +316,11 @@ class LedgerAmount extends StatelessWidget {
   /// How it aligns in a box wider than itself.
   final TextAlign? textAlign;
 
+  /// Its look, over `components.figure`.
+  ///
+  /// Reads only `foreground` and `textStyle`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -307,22 +336,28 @@ class LedgerAmount extends StatelessWidget {
           defaultValue: null,
         ),
       );
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final inks = t.inks(tone);
+    final so = LedgerStyleOf([this.style, t.components.figure], const {});
     final base = t.amount;
     final line = base.fontSize! * base.height!;
-    final style = base
-        .sized(base.fontSize! * size.size / LedgerAmountSize.row.size)
-        .line(line)
-        .copyWith(
-          fontWeight: tone == LedgerTone.move ? FontWeight.w400 : size.weight,
-          color: inks.ink,
-        );
-    final parts = LedgerFormat.moneyParts(amount, showSign: showSign);
+    final style = so.wordsOver(
+      base
+          .sized(base.fontSize! * size.size / LedgerAmountSize.row.size)
+          .line(line)
+          .copyWith(
+            fontWeight: tone == LedgerTone.move ? FontWeight.w400 : size.weight,
+            color: inks.ink,
+          ),
+    );
+    final parts = LedgerFormat.moneyParts(context, amount, showSign: showSign);
     // A figure reads left to right in any page (in a right-to-left one its
     // sign would otherwise stand after it); start and end stay the page's.
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -332,16 +367,19 @@ class LedgerAmount extends StatelessWidget {
       final other => other,
     };
     return Semantics(
-      label: LedgerFormat.money(amount, showSign: showSign),
+      label: LedgerFormat.money(context, amount, showSign: showSign),
       excludeSemantics: true,
       child: Text.rich(
         TextSpan(
           style: style,
           children: [
-            TextSpan(text: '${parts.sign}\$${parts.whole}'),
+            TextSpan(text: '${parts.sign}${parts.symbol}${parts.whole}'),
             TextSpan(
-              text: '.${parts.cents}',
-              style: TextStyle(color: inks.cents, fontWeight: FontWeight.w400),
+              text: '${parts.decimalSeparator}${parts.cents}',
+              style: TextStyle(
+                color: so.foreground ?? inks.cents,
+                fontWeight: FontWeight.w400,
+              ),
             ),
           ],
         ),
@@ -359,7 +397,7 @@ class LedgerAmount extends StatelessWidget {
 /// [title] in the semibold on a dot leader to its [amount] (15 bold).
 ///
 /// ```dart
-/// LedgerStatementTotal(title: 'Net worth', amount: 78182.56)
+/// LedgerStatementTotal(title: Text('Net worth'), amount: 78182.56)
 /// ```
 class LedgerStatementTotal extends StatelessWidget {
   /// A statement's total: [title] and its [amount].
@@ -367,11 +405,12 @@ class LedgerStatementTotal extends StatelessWidget {
     required this.title,
     required this.amount,
     this.tone = LedgerTone.plain,
+    this.style,
     super.key,
   });
 
   /// The total's words (New balance).
-  final String title;
+  final Widget title;
 
   /// The total.
   final num amount;
@@ -379,45 +418,58 @@ class LedgerStatementTotal extends StatelessWidget {
   /// How the total is inked.
   final LedgerTone tone;
 
+  /// Its look, over `components.figure`.
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(ledgerSlotProperty('title', title))
       ..add(DiagnosticsProperty<num>('amount', amount))
       ..add(EnumProperty<LedgerTone>('tone', tone));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ExcludeSemantics(
-          child: Container(
-            height: LedgerChromeMetrics.doubleRule,
-            decoration: BoxDecoration(
-              border: Border(
-                top: BorderSide(color: t.headRule),
-                bottom: BorderSide(color: t.headRule),
+    final so = LedgerStyleOf([style, t.components.figure], const {});
+    return so.bounded(
+      Padding(
+        padding: so.padding(Directionality.of(context)) ?? EdgeInsets.zero,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ledgerTotalRule(t),
+            const SizedBox(height: LedgerChromeMetrics.totalTop),
+            MergeSemantics(
+              child: LedgerLeaderLine(
+                start: ledgerText(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: so.wordsOver(t.rowTitle.semibold),
+                ),
+                end: ledgerClosedFigure(
+                  t,
+                  LedgerAmount(
+                    amount,
+                    tone: tone,
+                    size: LedgerAmountSize.total,
+                    style: style,
+                  ),
+                ),
               ),
             ),
-          ),
+          ],
         ),
-        const SizedBox(height: LedgerChromeMetrics.totalTop),
-        MergeSemantics(
-          child: LedgerLeaderLine(
-            start: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: t.rowTitle.semibold,
-            ),
-            end: LedgerAmount(amount, tone: tone, size: LedgerAmountSize.total),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -451,9 +503,10 @@ class LedgerLeaderLine extends StatelessWidget {
     this.minLength = LedgerChromeMetrics.leaderMin,
     this.centred = false,
     this.wrapsEnd = false,
+    this.leader,
+    this.style,
     super.key,
-  }) : assert(inset >= 0),
-       assert(minLength >= 0);
+  });
 
   /// The name, at the line's start.
   final Widget start;
@@ -475,6 +528,18 @@ class LedgerLeaderLine extends StatelessWidget {
   /// before the line turns over (at the reader's own text size).
   final bool wrapsEnd;
 
+  /// What runs between them; null takes the theme's
+  /// ([LedgerMarks.leader]: Ledger's dots).
+  final LedgerLeader? leader;
+
+  /// Its look, over `components.leader`.
+  ///
+  /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows` don't
+  /// apply: a leader has no face, only its dots, whose ink is `foreground`.
+  ///
+  /// Reads only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -482,20 +547,37 @@ class LedgerLeaderLine extends StatelessWidget {
       ..add(DoubleProperty('inset', inset))
       ..add(DoubleProperty('minLength', minLength))
       ..add(FlagProperty('centred', value: centred, ifTrue: 'centred'))
-      ..add(FlagProperty('wrapsEnd', value: wrapsEnd, ifTrue: 'wrapsEnd'));
+      ..add(FlagProperty('wrapsEnd', value: wrapsEnd, ifTrue: 'wrapsEnd'))
+      ..add(
+        DiagnosticsProperty<LedgerLeader>('leader', leader, defaultValue: null),
+      );
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
-  Widget build(BuildContext context) => LedgerFace(
+  Widget build(BuildContext context) => LedgerStyleOf([
+    style,
+    context.ledgerTheme.components.leader,
+  ], const {}).bounded(_line(context));
+
+  Widget _line(BuildContext context) => LedgerFace(
     // Hovered or pressed, the row's leader inks in (in Ledger's one motion):
     // the eye runs the line from its name to its figure.
     style: LedgerFaceStyle(
-      ink: LedgerPressStates.isHot(context)
-          ? context.ledgerTheme.textPrimary
-          : context.ledgerTheme.textFaint,
+      ink:
+          LedgerStyleOf([
+            style,
+            context.ledgerTheme.components.leader,
+          ], LedgerPressStates.of(context)).foreground ??
+          (LedgerPressStates.isHot(context)
+              ? context.ledgerTheme.textPrimary
+              : context.ledgerTheme.textFaint),
     ),
     builder: (context, s, _) => _LeaderLine(
       dots: s.ink,
+      leader: leader ?? context.ledgerTheme.marks.leader,
       textDirection: Directionality.of(context),
       inset: inset,
       minLength: minLength,
@@ -514,6 +596,7 @@ class _LeaderLine
     extends SlottedMultiChildRenderObjectWidget<_LineSlot, RenderBox> {
   const _LeaderLine({
     required this.dots,
+    required this.leader,
     required this.textDirection,
     required this.inset,
     required this.minLength,
@@ -525,6 +608,7 @@ class _LeaderLine
   });
 
   final Color dots;
+  final LedgerLeader leader;
   final TextDirection textDirection;
   final double inset;
   final double minLength;
@@ -547,6 +631,7 @@ class _LeaderLine
   _RenderLeaderLine createRenderObject(BuildContext context) =>
       _RenderLeaderLine(
         dots,
+        leader,
         textDirection,
         inset,
         minLength,
@@ -559,6 +644,7 @@ class _LeaderLine
   void updateRenderObject(BuildContext context, _RenderLeaderLine line) {
     line
       ..dots = dots
+      ..leader = leader
       ..textDirection = textDirection
       ..inset = inset
       ..minLength = minLength
@@ -585,6 +671,7 @@ class _RenderLeaderLine extends RenderBox
     with SlottedContainerRenderObjectMixin<_LineSlot, RenderBox> {
   _RenderLeaderLine(
     this._dots,
+    this._leaderMark,
     this._textDirection,
     this._inset,
     this._min,
@@ -611,6 +698,13 @@ class _RenderLeaderLine extends RenderBox
   set dots(Color value) {
     if (value == _dots) return;
     _dots = value;
+    markNeedsPaint();
+  }
+
+  LedgerLeader _leaderMark;
+  set leader(LedgerLeader value) {
+    if (value == _leaderMark) return;
+    _leaderMark = value;
     markNeedsPaint();
   }
 
@@ -885,7 +979,10 @@ class _RenderLeaderLine extends RenderBox
     final canvas = context.canvas;
     canvas.save();
     canvas.translate(offset.dx + _leaderLeft, offset.dy + _leaderTop);
-    LedgerLeaderPainter(_dots).paint(canvas, Size(_leader, _height));
+    LedgerLeaderPainter(
+      _dots,
+      _leaderMark,
+    ).paint(canvas, Size(_leader, _height));
     canvas.restore();
   }
 

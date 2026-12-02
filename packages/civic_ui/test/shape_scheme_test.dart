@@ -1,6 +1,6 @@
-// Civic's shapes an app can change: its corner steps, each held to a band
-// where it still reads as a public service's plain forms; no stroke and no
-// depth open.
+// Civic's shapes an app can change: its corner steps and their style, drawn
+// as given, past Civic's own; the scheme's stroke and depth are kept with it
+// (Civic's edge and a field's side are CivicThemeData.edge and fieldSide).
 import 'package:civic_ui/civic_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,7 +59,7 @@ void main() {
     }
   });
 
-  test('a scheme past the bands is held to them', () {
+  test("a scheme past Civic's own steps is drawn as given", () {
     final base = CivicThemeData.light();
     final low = base
         .copyWith(
@@ -72,7 +72,7 @@ void main() {
           ),
         )
         .shapeScheme;
-    expect(_steps(low), [1, 2, 4, 8, 12]);
+    expect(_steps(low), [0, 0, 0, 0, 0]);
     final high = base
         .copyWith(
           shapeScheme: _scheme(
@@ -84,10 +84,10 @@ void main() {
           ),
         )
         .shapeScheme;
-    expect(_steps(high), [3, 6, 12, 16, 20]);
+    expect(_steps(high), [99, 99, 99, 99, 99]);
   });
 
-  test('corners stay round, and Civic opens no stroke and no depth', () {
+  test('a corner style, a stroke and a depth are kept as given', () {
     final s = CivicThemeData.light()
         .copyWith(
           shapeScheme: _scheme(
@@ -97,24 +97,24 @@ void main() {
           ),
         )
         .shapeScheme;
-    expect(s.corners.style, RawCornerStyle.round);
-    expect(s.stroke, isNull);
-    expect(s.depth, isNull);
+    expect(s.corners.style, RawCornerStyle.bevel);
+    expect(s.stroke, 2);
+    expect(s.depth, 1.5);
   });
 
-  test('a scheme inside the bands is kept as given', () {
+  test('a scheme of steps out of order is kept as given', () {
     final s = CivicThemeData.light()
         .copyWith(shapeScheme: _scheme(small: 6, medium: 4, large: 9))
         .shapeScheme;
     expect(_steps(s), [2, 6, 4, 9, 16]);
   });
 
-  test('the brand factory takes a scheme and holds it', () {
+  test('the brand factory takes a scheme as given', () {
     final s = CivicThemeData.from(
       brightness: Brightness.light,
       shapeScheme: _scheme(medium: 40),
     ).shapeScheme;
-    expect(s.corners.medium, 12);
+    expect(s.corners.medium, 40);
   });
 
   test('the theme lerps its scheme and compares by it', () {
@@ -134,7 +134,7 @@ void main() {
           textDirection: TextDirection.ltr,
           child: CivicTheme(
             data: scheme == null ? t : t.copyWith(shapeScheme: scheme),
-            child: const Center(child: CivicTag(label: 'Due')),
+            child: const Center(child: CivicTag(label: Text('Due'))),
           ),
         ),
       );
@@ -143,7 +143,7 @@ void main() {
 
     expect(await corner(null), 4);
     expect(await corner(_scheme(small: 6)), 6);
-    expect(await corner(_scheme(small: 99)), 6);
+    expect(await corner(_scheme(small: 99)), 99);
   });
 
   testWidgets(
@@ -156,7 +156,7 @@ void main() {
           brightness: Brightness.light,
           child: child!,
         ),
-        home: const Center(child: CivicTag(label: 'Due')),
+        home: const Center(child: CivicTag(label: Text('Due'))),
       );
       await tester.pumpWidget(host(CivicThemeData.defaultShapeScheme));
       expect(_tagCorner(tester), 4);

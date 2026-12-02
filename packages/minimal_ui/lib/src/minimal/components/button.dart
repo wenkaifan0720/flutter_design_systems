@@ -2,13 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
-import '../internal/cap_label.dart';
-import '../internal/button_paint.dart';
-import '../internal/styled.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/button_paint.dart';
+import '../helpers/styled.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
@@ -46,33 +47,33 @@ enum MinimalButtonSize {
 /// pointer). [style] overrides the variant's component theme.
 ///
 /// Set [busy] while work is in progress. The button shows a spinner and
-/// ignores further presses. Supply a [label] that describes the operation.
+/// ignores further presses. Give it a [child] that says the operation.
 ///
 /// ```dart
-/// MinimalButton('Create habit', onPressed: create)
+/// MinimalButton(onPressed: create, child: const Text('Create habit'))
 /// ```
 class MinimalButton extends StatelessWidget {
-  /// A button saying [label].
-  const MinimalButton(
-    this.label, {
+  /// A button showing [child], led by [icon].
+  const MinimalButton({
     super.key,
+    required this.child,
     this.onPressed,
     this.variant = MinimalButtonVariant.primary,
     this.size = MinimalButtonSize.medium,
     this.icon,
-    this.leading,
     this.expand = false,
     this.busy = false,
     this.style,
     this.focusNode,
     this.autofocus = false,
-  }) : assert(
-         icon == null || leading == null,
-         'a button leads with an icon or a leading widget, not both',
-       );
+  });
 
-  /// What it says.
-  final String label;
+  /// What it says: a [Text] is drawn as a Minimal label (capitals on the
+  /// face's middle, two lines at most); any other widget (a row of an avatar
+  /// and a name, a figure) takes the label's style and ink through
+  /// [DefaultTextStyle] and [IconTheme]. Give one that says nothing a
+  /// [Semantics] label.
+  final Widget child;
 
   /// Its press; null disables it.
   final VoidCallback? onPressed;
@@ -83,12 +84,9 @@ class MinimalButton extends StatelessWidget {
   /// Its size: sm, md or lg.
   final MinimalButtonSize size;
 
-  /// A glyph before the label.
-  final IconData? icon;
-
-  /// A widget before the label, for the one thing an icon cannot say (a key
-  /// cap, a count).
-  final Widget? leading;
+  /// What leads the label: an [Icon] is drawn at the theme's stroke in the
+  /// label's ink; any other widget (a key cap, a count) as given.
+  final Widget? icon;
 
   /// Fill the available width (a sheet's sole action, a sticky footer).
   final bool expand;
@@ -98,6 +96,9 @@ class MinimalButton extends StatelessWidget {
   final bool busy;
 
   /// This button's style, over its variant's component theme.
+  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final MinimalStyle? style;
 
   /// {@template minimal.focusNode}
@@ -130,16 +131,14 @@ class MinimalButton extends StatelessWidget {
       style: style,
     );
     final rest = onPressed == null && !busy
-        ? MinimalStyleOf(paint.layers, const {WidgetState.disabled})
+        ? RawStyleOf(paint.layers, const {WidgetState.disabled})
         : paint.rest;
     final (bg, fg) = paint.colors(rest);
-    final lead = leading;
-
     Widget face(BuildContext context, Set<WidgetState> states) => paint.face(
       context,
       states,
       expand: expand,
-      content: (so, ink) => _face(so, ink, lead, paint.iconSize, paint.type),
+      content: (so, ink) => _face(so, ink, paint.iconSize, paint.type),
     );
 
     // Busy, the face keeps its resting strength (no dimming: busy is not
@@ -174,40 +173,44 @@ class MinimalButton extends StatelessWidget {
         : MinimalLayout.holdWidth(context, button);
   }
 
-  Widget _face(
-    MinimalStyleOf so,
-    Color fg,
-    Widget? lead,
-    double iconSize,
-    TextStyle type,
-  ) => Row(
+  Widget _face(RawStyleOf so, Color fg, double iconSize, TextStyle type) => Row(
     mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
       // Busy, the spinner takes the glyph's seat, in the label's ink.
       if (busy) ...[
         _BusyMark(size: so.iconSize ?? iconSize, ink: fg),
-        const MinimalGap(MinimalChromeMetrics.iconGap),
-      ] else if (icon != null) ...[
-        MinimalIcon(icon!, size: so.iconSize ?? iconSize, color: fg),
-        const MinimalGap(MinimalChromeMetrics.iconGap),
-      ] else if (lead != null) ...[
-        lead,
-        const MinimalGap(MinimalChromeMetrics.iconGap),
+        const SizedBox.square(dimension: MinimalChromeMetrics.iconGap),
+      ] else if (icon case final icon?) ...[
+        if (icon is Icon)
+          minimalGlyph(icon, size: so.iconSize ?? iconSize, color: fg)
+        else
+          icon,
+        const SizedBox.square(dimension: MinimalChromeMetrics.iconGap),
       ],
       // An action's meaning is primary content: two lines are cheaper
       // than an ambiguous ellipsis, and the min-height lets the control
       // grow without shrinking its hit target.
       Flexible(
-        child: minimalCapLabel(
-          Text(
-            label,
-            style: so.text(type, fg),
-            maxLines: 2,
-            softWrap: true,
-            textAlign: TextAlign.center,
+        child: switch (child) {
+          final Text words => minimalCapLabel(
+            minimalWords(
+              words,
+              style: so.text(type, fg),
+              maxLines: 2,
+              softWrap: true,
+              textAlign: TextAlign.center,
+            ),
           ),
-        ),
+          final other => DefaultTextStyle.merge(
+            style: so.text(type, fg),
+            textAlign: TextAlign.center,
+            child: IconTheme.merge(
+              data: IconThemeData(color: fg, size: so.iconSize ?? iconSize),
+              child: other,
+            ),
+          ),
+        },
       ),
     ],
   );
@@ -216,7 +219,7 @@ class MinimalButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('child', child))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
         EnumProperty<MinimalButtonVariant>(
@@ -232,7 +235,7 @@ class MinimalButton extends StatelessWidget {
           defaultValue: MinimalButtonSize.medium,
         ),
       )
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(FlagProperty('expand', value: expand, ifTrue: 'expand'))
       ..add(FlagProperty('busy', value: busy, ifTrue: 'busy'))
       ..add(

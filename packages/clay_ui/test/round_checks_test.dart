@@ -4,19 +4,19 @@
 import 'dart:io';
 
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core_test/ui_core_test.dart';
+import 'package:ui_core_review/ui_core_review.dart';
+
+import 'palettes.dart';
 
 void main() {
   test(
     'the status tones stand apart in every palette, by day and by night',
     () {
       const DesignToneCheck(look: 'Clay').check([
-        for (final palette in ClayThemeData.palettes)
+        for (final palette in clayPalettes)
           for (final brightness in Brightness.values)
-            if (ClayThemeData.fromPalette(palette, brightness).colors
-                case final c)
+            if (palette.theme(brightness).colors case final c)
               DesignToneSet(
                 palette: palette.label,
                 brightness: brightness,

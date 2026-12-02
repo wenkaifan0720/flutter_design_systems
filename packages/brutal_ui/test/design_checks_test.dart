@@ -8,7 +8,6 @@ import 'dart:async';
 
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
@@ -34,7 +33,7 @@ Widget _app(Widget home, {double scale = 1}) => MaterialApp(
   ),
 );
 
-String _said(DesignAlignmentReport report) =>
+String _said(DesignReport report) =>
     report.problems.map((p) => '\n  - $p').join();
 
 final _day = DateTime(2026, 11, 20);
@@ -79,7 +78,7 @@ void main() {
           value: 3,
           items: [
             for (var i = 1; i <= 12; i++)
-              BrutalSelectItem(value: i, label: 'Row $i'),
+              BrutalSelectItem(value: i, label: Text('Row $i')),
           ],
           onChanged: (_) {},
         ),
@@ -103,10 +102,10 @@ void main() {
         BrutalMenu(
           items: [
             for (final words in ['Edit', 'Share', 'Move', 'Delete'])
-              BrutalMenuItem(label: words, onPressed: () {}),
+              BrutalMenuItem(label: Text(words), onPressed: () {}),
           ],
           builder: (context, toggle, open) =>
-              BrutalButton('More', onPressed: toggle),
+              BrutalButton(onPressed: toggle, child: const Text('More')),
         ),
         (tester) => tester.tap(find.text('More')),
       ),
@@ -148,12 +147,12 @@ void main() {
         (context) => showBrutalDialog<void>(
           context: context,
           builder: (context) => BrutalDialog(
-            title: 'Unsaved changes',
+            title: const Text('Unsaved changes'),
             content: const Text('Keep the edits to this task?'),
             actions: [
-              BrutalDialogAction(label: 'Cancel', onPressed: () {}),
+              BrutalDialogAction(label: const Text('Cancel'), onPressed: () {}),
               BrutalDialogAction(
-                label: 'Save changes',
+                label: const Text('Save changes'),
                 isDefaultAction: true,
                 onPressed: () {},
               ),
@@ -163,11 +162,14 @@ void main() {
       ),
       (
         'bottom sheet',
-        (context) => showBrutalBottomSheet<void>(
+        (context) => showBrutalSheet<void>(
           context: context,
-          builder: (context) => const Padding(
-            padding: EdgeInsets.all(24),
-            child: Text('Tickets for Friday'),
+          builder: (context) => BrutalSheet(
+            onClose: () => Navigator.of(context).maybePop(),
+            child: const Padding(
+              padding: EdgeInsets.all(24),
+              child: Text('Tickets for Friday'),
+            ),
           ),
         ),
       ),
@@ -231,17 +233,20 @@ void main() {
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: BrutalDialog(
-                    title: 'Unsaved changes',
+                    title: const Text('Unsaved changes'),
                     content: const Text('Keep the edits to this task?'),
                     actions: [
-                      BrutalDialogAction(label: 'Cancel', onPressed: () {}),
                       BrutalDialogAction(
-                        label: 'Discard changes',
+                        label: const Text('Cancel'),
+                        onPressed: () {},
+                      ),
+                      BrutalDialogAction(
+                        label: const Text('Discard changes'),
                         isDestructiveAction: true,
                         onPressed: () {},
                       ),
                       BrutalDialogAction(
-                        label: 'Save the changes',
+                        label: const Text('Save the changes'),
                         isDefaultAction: true,
                         onPressed: () {},
                       ),

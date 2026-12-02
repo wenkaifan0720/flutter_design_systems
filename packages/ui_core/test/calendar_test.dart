@@ -177,8 +177,6 @@ void main() {
     );
     c.select(DateTime(2026, 1, 28));
     expect(c.selectedRange, RawDateRange(DateTime(2026, 1, 28)));
-    c.hovered = DateTime(2026, 2, 2);
-    expect(c.preview!.contains(DateTime(2026, 1, 31)), isTrue);
     c.select(DateTime(2026, 1, 20));
     expect(c.selectedRange, RawDateRange(DateTime(2026, 1, 20)));
     c.select(DateTime(2026, 2, 3));
@@ -483,15 +481,27 @@ void main() {
     expect(c.focusedDay, DateTime(2026, 1, 20));
   });
 
-  test('a waiting start and a resting pointer preview a range; a pointer '
-      'before the start previews nothing', () {
+  testWidgets('a waiting start and a resting pointer preview a range; a '
+      'pointer before the start previews nothing', (tester) async {
     final c = _controller(mode: RawCalendarMode.range);
     addTearDown(c.dispose);
     final jan = DateTime(2026);
-    c.hovered = DateTime(2026, 1, 14);
+    await tester.pumpWidget(_calendar(c));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: const Offset(799, 599));
+    Future<void> rest(int day, [Offset by = Offset.zero]) async {
+      await mouse.moveTo(
+        tester.getCenter(find.byKey(ValueKey('day-1-$day'))) + by,
+      );
+      await tester.pump();
+    }
+
+    await rest(14);
     expect(c.preview, isNull, reason: 'no start yet');
     c.select(DateTime(2026, 1, 10));
-    c.hovered = DateTime(2026, 1, 14, 18);
+    await rest(13);
+    await rest(14);
     expect(c.hovered, DateTime(2026, 1, 14));
     expect(
       c.preview,
@@ -501,15 +511,15 @@ void main() {
     expect(c.dayOf(DateTime(2026, 1, 15), inMonth: jan).inPreview, isFalse);
     var told = 0;
     c.addListener(() => told++);
-    c.hovered = DateTime(2026, 1, 14, 9);
+    await rest(14, const Offset(3, 3));
     expect(told, 0, reason: 'the same day again is no change');
-    c.hovered = DateTime(2026, 1, 5);
+    await rest(5);
     expect(c.preview, isNull);
-    c.hovered = null;
-    c.hovered = null;
-    expect(c.hovered, isNull);
+    await mouse.moveTo(const Offset(799, 599));
+    await tester.pump();
+    expect(c.hovered, isNull, reason: 'the pointer left the grid');
     expect(told, 2);
-    c.hovered = DateTime(2026, 1, 14);
+    await rest(14);
     c.select(DateTime(2026, 1, 14));
     expect(c.hovered, isNull, reason: 'a finished range drops the pointer');
     expect(

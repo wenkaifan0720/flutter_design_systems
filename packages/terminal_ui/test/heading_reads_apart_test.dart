@@ -4,7 +4,6 @@
 // would merge the two.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/semantics.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
@@ -18,7 +17,7 @@ final _pages = <String, Widget>{
   'a section header': const Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      TermSectionHeader(title: _heading, trailing: '12'),
+      TermSectionHeader(title: Text(_heading), trailing: Text('12')),
       Text(_body),
     ],
   ),
@@ -117,8 +116,8 @@ void main() {
           _app(
             TermScaffold(
               destinations: const [
-                TermNavigationDestination(label: 'runs'),
-                TermNavigationDestination(label: 'deploys'),
+                TermNavigationDestination(label: Text('runs')),
+                TermNavigationDestination(label: Text('deploys')),
               ],
               onDestinationSelected: (_) {},
               body: page,

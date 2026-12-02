@@ -4,9 +4,10 @@
 /// Raw painting and pigment-gradient helpers remain on the package's parts library.
 library;
 
-export 'neumorphism/chrome.dart';
+export 'neumorphism/chrome.dart' hide neumorphicPilasterWidth;
 export 'neumorphism/chrome_items.dart';
 export 'neumorphism/app_host.dart';
+export 'neumorphism/app.dart';
 export 'neumorphism/controls.dart' hide NeumorphicTapFace;
 export 'neumorphism/frames.dart'
     hide
@@ -17,14 +18,14 @@ export 'neumorphism/frames.dart'
         NeumorphicThrow,
         neumorphicHolder,
         NeumorphicDraw,
-        NeumorphicSeat;
+        NeumorphicSeat,
+        neumorphicTones,
+        neumorphicIsColourFace,
+        neumorphicPaintFocusLift;
 export 'neumorphism/heads.dart';
-export 'neumorphism/layout.dart'
-    hide
-        neumorphicWidestWord,
-        RenderNeumorphicBeside,
-        neumorphicOwnSize,
-        NeumorphicFill;
+export 'neumorphism/layout.dart';
+// The look's layout helpers its pages and kit parts write; the package carries them on its parts library.
+export 'neumorphism/palette_swatch.dart';
 export 'neumorphism/ornaments.dart'
     hide
         neumorphicPaint,
@@ -91,6 +92,7 @@ export 'package:ui_core/inventory.dart'
 export 'package:ui_core/ui_core.dart'
     show RawWidgetsLocalizations, DefaultRawWidgetsLocalizations;
 export 'package:ui_core/ui_core.dart' show RawMenuEntry;
+export 'package:ui_core/ui_core.dart' show RawNamedPalette;
 export 'package:ui_core/ui_core.dart' show RawRangeValues;
 export 'package:ui_core/ui_core.dart' show RawSheetEdge;
 export 'package:ui_core/ui_core.dart' show RawSwipeAction;
@@ -102,6 +104,6 @@ export 'neumorphism/chrome_metrics.dart';
 export 'neumorphism/component_themes.dart';
 export 'neumorphism/knobs.dart';
 export 'neumorphism/shapes.dart';
-export 'neumorphism/styled.dart';
+export 'neumorphism/styled.dart' hide NeumorphicStatesScope, neumorphicRim;
 
 export 'neumorphism/fonts.dart';

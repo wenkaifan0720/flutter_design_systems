@@ -3,7 +3,6 @@
 /// canvas under a section head on a phone.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -32,39 +31,28 @@ Widget kitListSectionDemo(Brightness brightness) => kitScreen(
 List<Widget> _recent(BuildContext context) {
   final t = context.frostedTheme;
   return [
-    const FrostedDayHead('Today', net: -9.65, first: true),
-    FrostedTransactionRow(
-      mark: FrostedTransactionMark.purchase(
-        'Blue Fern Café',
-        hue: t.hues.coral,
-      ),
-      title: 'Blue Fern Café',
-      subtitle: 'Dining out · 8:12 AM',
-      amount: -6.75,
-      pending: true,
-      account: 'Harbor Card',
-      accountIcon: LucideIcons.creditCard,
-      onPressed: () {},
-    ),
-    FrostedTransactionRow(
-      mark: FrostedTransactionMark.purchase('Harbor Transit', hue: t.hues.mint),
-      title: 'Harbor Transit',
-      subtitle: 'Transport · 7:48 AM',
-      amount: -2.90,
-      pending: true,
-      account: 'Everyday',
-      accountIcon: LucideIcons.wallet,
-      onPressed: () {},
-    ),
     // The day's net is its rows' sum.
-    const FrostedDayHead('Fri, Oct 23', net: 3412.50),
-    FrostedTransactionRow(
-      mark: FrostedTransactionMark.income('Northwind Studio'),
-      title: 'Northwind Studio',
-      subtitle: 'Paycheck · 6:31 AM',
-      amount: 3412.50,
-      account: 'Everyday',
-      accountIcon: LucideIcons.wallet,
+    // The package's gallery shows the day as list tiles: the transaction row is
+    // a banking app's part, built on the parts library.
+    FrostedListTile(
+      leading: FrostedIconMark(Icon(LucideIcons.coffee), hue: t.hues.coral),
+      title: Text('Blue Fern Café'),
+      meta: Text('Dining out · 8:12 AM'),
+      trailing: const FrostedAmount(-6.75),
+      onPressed: () {},
+    ),
+    FrostedListTile(
+      leading: FrostedIconMark(Icon(LucideIcons.busFront), hue: t.hues.mint),
+      title: Text('Harbor Transit'),
+      meta: Text('Transport · 7:48 AM'),
+      trailing: const FrostedAmount(-2.90),
+      onPressed: () {},
+    ),
+    FrostedListTile(
+      leading: FrostedIconMark(Icon(LucideIcons.banknote), hue: t.hues.seafoam),
+      title: Text('Northwind Studio'),
+      meta: Text('Paycheck · 6:31 AM'),
+      trailing: const FrostedAmount(3412.50),
       onPressed: () {},
     ),
   ];
@@ -75,8 +63,8 @@ List<Widget> _recent(BuildContext context) {
 /// Everyday's transactions in their tile, 32 in October at the head's end.
 Widget kitSpecimenListSection() => Builder(
   builder: (context) => FrostedListSection(
-    title: 'Transactions',
-    aside: '32 in October',
+    title: Text('Transactions'),
+    aside: Text('32 in October'),
     rows: _recent(context),
   ),
 );
@@ -84,11 +72,11 @@ Widget kitSpecimenListSection() => Builder(
 /// Home's recent activity with See all at the head's end.
 Widget kitSpecimenListSectionAction() => Builder(
   builder: (context) => FrostedListSection(
-    title: 'Recent',
+    title: Text('Recent'),
     trailing: FrostedButton.glass(
-      'See all',
       size: FrostedButtonSize.small,
       onPressed: () {},
+      child: Text('See all'),
     ),
     rows: _recent(context).take(3).toList(),
   ),
@@ -100,28 +88,31 @@ Widget kitSpecimenListSectionCanvas() => Builder(
   builder: (context) {
     final t = context.frostedTheme;
     return FrostedListSection(
-      title: 'Accounts',
-      aside: '3 accounts',
+      title: Text('Accounts'),
+      aside: Text('3 accounts'),
       tile: false,
       rows: [
         FrostedListTile(
-          leading: FrostedIconMark(LucideIcons.wallet, hue: t.hues.cyan),
-          title: 'Everyday',
-          meta: 'Checking ·· 4821',
+          leading: FrostedIconMark(Icon(LucideIcons.wallet), hue: t.hues.cyan),
+          title: Text('Everyday'),
+          meta: Text('Checking ·· 4821'),
           trailing: const FrostedAmount(6248.30, signed: false),
           onPressed: () {},
         ),
         FrostedListTile(
-          leading: FrostedIconMark(LucideIcons.piggyBank, hue: t.hues.seafoam),
-          title: 'Savings',
-          meta: '4.10% APY ·· 9015',
+          leading: FrostedIconMark(
+            Icon(LucideIcons.piggyBank),
+            hue: t.hues.seafoam,
+          ),
+          title: Text('Savings'),
+          meta: Text('4.10% APY ·· 9015'),
           trailing: const FrostedAmount(21500, signed: false),
           onPressed: () {},
         ),
         FrostedListTile(
-          leading: FrostedIconMark(LucideIcons.plane, hue: t.hues.sunset),
-          title: 'Lisbon fund',
-          meta: 'Goal pot',
+          leading: FrostedIconMark(Icon(LucideIcons.plane), hue: t.hues.sunset),
+          title: Text('Lisbon fund'),
+          meta: Text('Goal pot'),
           trailing: const FrostedAmount(2840, signed: false),
           onPressed: () {},
         ),

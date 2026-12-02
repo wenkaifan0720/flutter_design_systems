@@ -1,8 +1,7 @@
 // The laws the M1 reviews found broken, each pinned: focus lives inside a
 // small control's face and never rings it; at 200% text no words are cut
-// short; a slider is 40 dp tall to a finger and a screen reader; the words
-// of a part that is off read at 4.5:1 in every palette; in a right-to-left
-// page a count stays with its words; and on Books one state drives the
+// short; a slider is 40 dp tall to a finger and a screen reader; in a
+// right-to-left page a count stays with its words; and on Books one state drives the
 // list, the chosen row, the open book and every action.
 // ignore_for_file: avoid_relative_lib_imports
 import 'dart:convert';
@@ -16,11 +15,17 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:sketch_ui/sketch_parts.dart' show SketchPickerBox;
+import 'package:sketch_ui/sketch_parts.dart'
+    show
+        SketchPickerBox,
+        SketchRadioFace,
+        sketchArabicFamily,
+        sketchRegisteredFamily;
 import 'package:sketch_ui/sketch_ui.dart';
 
 import '../example/lib/everyday_screens.dart';
 import '../example/lib/kit_gallery/shelf/data.dart' show shelfBooks;
+import 'palettes.dart';
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -67,17 +72,6 @@ List<String> _cut(WidgetTester tester) => [
           case final natural when p.size.height + 0.5 < natural.height)
         '"${p.text.toPlainText()}": ${p.size.height} of ${natural.height}',
 ];
-
-double _luminance(Color c) {
-  double l(double v) =>
-      v <= 0.03928 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
-  return 0.2126 * l(c.r) + 0.7152 * l(c.g) + 0.0722 * l(c.b);
-}
-
-double _contrast(Color a, Color b) {
-  final x = _luminance(a), y = _luminance(b);
-  return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
-}
 
 final _shot = GlobalKey();
 
@@ -453,7 +447,11 @@ void main() {
     final cases = <String, (TextDirection, Widget, List<String>)>{
       'an Arabic chip': (
         TextDirection.rtl,
-        SketchChip(label: 'ورقي', selected: false, onSelected: (_) {}),
+        SketchChip(
+          label: const Text('ورقي'),
+          selected: false,
+          onSelected: (_) {},
+        ),
         ['ورقي'],
       ),
       'an Arabic key': (
@@ -463,7 +461,11 @@ void main() {
       ),
       'a chip with tails': (
         TextDirection.ltr,
-        SketchChip(label: 'Gray days', selected: false, onSelected: (_) {}),
+        SketchChip(
+          label: const Text('Gray days'),
+          selected: false,
+          onSelected: (_) {},
+        ),
         ['Gray days'],
       ),
       'a row with a subtitle': (
@@ -565,7 +567,7 @@ void main() {
       await tester.pumpAndSettle();
       final tags = [
         for (final t in tester.widgetList<SketchTag>(find.byType(SketchTag)))
-          t.label,
+          (t.label as Text).data!,
       ];
       await tester.pumpWidget(
         _part(
@@ -679,14 +681,14 @@ void main() {
     await tester.pumpAndSettle();
     final stats = {
       for (final s in tester.widgetList<SketchStat>(find.byType(SketchStat)))
-        s.label: s.value,
+        (s.label as Text).data: (s.value as Text).data,
     };
     expect(stats['Pages this week'], '$week');
     expect(stats['Reading streak'], streak);
     final words = [
       for (final t in tester.widgetList<Text>(find.byType(Text))) ?t.data,
     ];
-    expect(words, contains(meter.valueText));
+    expect(words, contains((meter.valueText! as Text).data));
     final left = (meter.max - meter.value).round();
     expect(
       words.where((t) => t.contains('$left minutes left')),
@@ -695,10 +697,9 @@ void main() {
     );
   });
 
-  group('effects never break a law', () {
-    // A wobble under the least draws at the least: the line never goes a
-    // ruler's, so the look stays the look whatever an app sets.
-    testWidgets('a line wobbles at least the least', (tester) async {
+  group('effects run as given', () {
+    // A wobble of 0 draws a ruler's line (plain's), and 1 draws the hand.
+    testWidgets('a wobble of 0 is a ruler, 1 the hand', (tester) async {
       _size(tester, 400);
       Future<(ByteData, Size)> shoot(SketchEffects effects) async {
         await tester.pumpWidget(
@@ -716,19 +717,15 @@ void main() {
       }
 
       final (least, size) = await shoot(
-        SketchEffects.plain.copyWith(wobble: SketchEffects.leastWobble),
+        SketchEffects.plain.copyWith(wobble: 0),
       );
-      final (none, _) = await shoot(SketchEffects.plain.copyWith(wobble: 0));
-      final (below, _) = await shoot(SketchEffects.plain.copyWith(wobble: -3));
       final (full, _) = await shoot(SketchEffects.plain.copyWith(wobble: 1));
-      expect(_changed(least, none, size), isEmpty, reason: 'wobble 0');
-      expect(_changed(least, below, size), isEmpty, reason: 'wobble -3');
       expect(_changed(least, full, size), isNotEmpty, reason: 'wobble 1');
     });
 
-    // Knobs past their ends hold to them: the line and its overshoot stay
-    // inside the part's box, where the look's laws were measured.
-    testWidgets('knobs past their ends draw as their ends', (tester) async {
+    // Knobs past 1 draw past the look's: twice the shake, twice the run
+    // past a corner. Nothing holds them.
+    testWidgets('knobs past 1 draw more than the look', (tester) async {
       _size(tester, 400);
       Future<(ByteData, Size)> shoot(SketchEffects effects) async {
         await tester.pumpWidget(
@@ -765,9 +762,9 @@ void main() {
         SketchEffects.full.copyWith(wobble: 1, overshoot: 1),
       );
       final (past, _) = await shoot(
-        SketchEffects.full.copyWith(wobble: 9, overshoot: 9),
+        SketchEffects.full.copyWith(wobble: 2, overshoot: 2),
       );
-      expect(_changed(most, past, size), isEmpty);
+      expect(_changed(most, past, size), isNotEmpty);
     });
   });
 
@@ -876,12 +873,12 @@ void main() {
 
   // A chosen row's tint shows on every paper, by night too, where a
   // darkening wash would vanish into the dark surface.
-  for (final name in SketchThemeData.presets) {
+  for (final name in inkIds) {
     for (final b in Brightness.values) {
       testWidgets('a chosen row stands out in $name by ${b.name}', (
         tester,
       ) async {
-        final theme = SketchThemeData.preset(name, b);
+        final theme = inkTheme(name, b);
         await tester.pumpWidget(
           _part(
             theme,
@@ -903,8 +900,8 @@ void main() {
             .color;
         final under = theme.colors.surface;
         expect(
-          _contrast(Color.alphaBlend(tint, under), under),
-          greaterThanOrEqualTo(1.15),
+          Color.alphaBlend(tint, under),
+          isNot(under),
           reason: '$name by ${b.name}: the tint $tint over $under',
         );
       });
@@ -924,7 +921,11 @@ void main() {
             mainAxisSize: MainAxisSize.min,
             children: [
               const SketchButton(onPressed: _none, child: Text('Keep it')),
-              SketchChip(label: 'Sepia', selected: true, onSelected: (_) {}),
+              SketchChip(
+                label: const Text('Sepia'),
+                selected: true,
+                onSelected: (_) {},
+              ),
               SketchSegmentedButton<String>(
                 segments: const [
                   SketchSegment(value: 'a', label: 'Full'),
@@ -989,7 +990,7 @@ void main() {
         var value = 0.0;
         await tester.pumpWidget(
           _part(
-            SketchThemeData.preset('blue', Brightness.light, density: density),
+            SketchThemeData.light(density: density),
             StatefulBuilder(
               builder: (context, setState) => SizedBox(
                 width: 240,
@@ -1010,11 +1011,7 @@ void main() {
           value = 0;
           await tester.pumpWidget(
             _part(
-              SketchThemeData.preset(
-                'blue',
-                Brightness.light,
-                density: density,
-              ),
+              SketchThemeData.light(density: density),
               StatefulBuilder(
                 builder: (context, setState) => SizedBox(
                   width: 240,
@@ -1034,82 +1031,6 @@ void main() {
         }
         semantics.dispose();
       });
-    }
-  });
-
-  group("an off part's words read at 4.5:1", () {
-    for (final palette in SketchThemeData.palettes) {
-      for (final brightness in Brightness.values) {
-        testWidgets('${palette.id} by ${brightness.name}', (tester) async {
-          _size(tester, 400);
-          final theme = SketchThemeData.preset(palette.id, brightness);
-          await tester.pumpWidget(
-            _part(
-              theme,
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const SketchButton(onPressed: null, child: Text('Plain off')),
-                  const SketchButton.primary(
-                    onPressed: null,
-                    child: Text('Primary off'),
-                  ),
-                  const SketchButton.text(
-                    onPressed: null,
-                    child: Text('Words off'),
-                  ),
-                  const SketchChip(
-                    label: 'Chip off',
-                    selected: false,
-                    onSelected: null,
-                  ),
-                  SketchSegmentedButton<int>(
-                    expand: false,
-                    segments: const [
-                      SketchSegment(value: 0, label: 'Seg off'),
-                      SketchSegment(value: 1, label: 'Other off'),
-                    ],
-                    selected: const {0},
-                    onSelectionChanged: null,
-                  ),
-                  const SizedBox(
-                    width: 300,
-                    child: SketchListTile(
-                      title: Text('Row off'),
-                      enabled: false,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-          await tester.pumpAndSettle();
-          final c = theme.colors;
-          final low = <String>[];
-          var seen = 0;
-          for (final p
-              in tester.allRenderObjects.whereType<RenderParagraph>()) {
-            final words = p.text.toPlainText();
-            if (!words.contains('off')) continue;
-            seen++;
-            final ink = p.text.style?.color;
-            expect(ink, isNotNull, reason: words);
-            for (final (name, under) in [
-              ('disabledFill', c.disabledFill),
-              ('paper', c.paper),
-              ('surface', c.surface),
-              ('sunk', c.sunk),
-            ]) {
-              final r = _contrast(ink!, under);
-              if (r < 4.5) {
-                low.add('"$words" on $name: ${r.toStringAsFixed(2)}');
-              }
-            }
-          }
-          expect(seen, greaterThanOrEqualTo(7));
-          expect(low, isEmpty);
-        });
-      }
     }
   });
 

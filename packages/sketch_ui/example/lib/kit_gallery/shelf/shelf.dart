@@ -5,11 +5,7 @@
 /// column from 1024).
 library;
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoLocalizations, DefaultCupertinoLocalizations;
-import 'package:material_ui/material_ui.dart';
 import 'package:sketch_ui/sketch_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../kit.dart';
 import 'add.dart';
@@ -241,79 +237,53 @@ class _ShelfAppState extends State<ShelfApp> {
         parts: widget.parts,
         initialPart: widget.initialPart,
       );
-      return Semantics(
-        container: true,
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          title: ShelfLocalizations(_prefs.locale).appTitle,
-          // Shelf's routes are Material's, which read their page change from
-          // Material's theme: Sketch's, given here.
-          theme: ThemeData(
-            pageTransitionsTheme: const PageTransitionsTheme(
-              builders: sketchPageTransitions,
+      final shown = kitShownTheme;
+      SketchThemeData themeBy(Brightness brightness) =>
+          shown?.call(brightness) ??
+          kitPresetTheme(_prefs.palette, brightness, density: _prefs.density);
+      Widget app = SketchApp(
+        debugShowCheckedModeBanner: false,
+        title: ShelfLocalizations(_prefs.locale).appTitle,
+        theme: themeBy(Brightness.light),
+        darkTheme: themeBy(Brightness.dark),
+        brightness: switch (_prefs.appearance) {
+          ShelfAppearance.light => Brightness.light,
+          ShelfAppearance.dark => Brightness.dark,
+          ShelfAppearance.system => null,
+        },
+        effects: _prefs.effects,
+        locale: _prefs.locale,
+        // Shelf's words, then ui_core's (dates and digits too), in English
+        // or Arabic; SketchApp adds ui_core's and the selection menu's.
+        localizationsDelegates: const [ShelfLocalizations.delegate],
+        supportedLocales: ShelfLocalizations.supportedLocales,
+        onGenerateInitialRoutes: (_) => [
+          SketchPageRoute<void>(builder: (_) => frame),
+        ],
+        onGenerateRoute: (_) => SketchPageRoute<void>(builder: (_) => frame),
+        builder: (context, child) => _ShelfScope(
+          prefs: _prefs,
+          child: ShelfLibraryScope(
+            library: _library,
+            child: _ShelfFrameScope(
+              frame: _frame,
+              child: Directionality(
+                textDirection: _prefs.direction,
+                child: KitGalleryScope(child: child ?? const SizedBox.shrink()),
+              ),
             ),
           ),
-          locale: _prefs.locale,
-          // Shelf's words and ui_core's (dates and digits too) in English
-          // or Arabic; Material's and Cupertino's own few in English for both.
-          localizationsDelegates: const [
-            ShelfLocalizations.delegate,
-            RawWidgetsLocalizations.delegate,
-            _MaterialWords(),
-            _CupertinoWords(),
-            DefaultWidgetsLocalizations.delegate,
-          ],
-          supportedLocales: ShelfLocalizations.supportedLocales,
-          onGenerateInitialRoutes: (_) => [
-            MaterialPageRoute<void>(builder: (_) => frame),
-          ],
-          onGenerateRoute: (_) =>
-              MaterialPageRoute<void>(builder: (_) => frame),
-          builder: (context, child) {
-            final platform = MediaQuery.platformBrightnessOf(context);
-            final brightness = switch (_prefs.appearance) {
-              ShelfAppearance.light => Brightness.light,
-              ShelfAppearance.dark => Brightness.dark,
-              ShelfAppearance.system => platform,
-            };
-            final shown = kitShownTheme?.call(brightness);
-            Widget app = AnimatedSketchTheme(
-              data:
-                  (shown ??
-                          SketchThemeData.preset(
-                            _prefs.palette,
-                            brightness,
-                            density: _prefs.density,
-                          ))
-                      .copyWith(effects: _prefs.effects),
-              child: KitGalleryScope(
-                child: SketchToaster(child: child ?? const SizedBox.shrink()),
-              ),
-            );
-            final scale = widget.textScale;
-            if (scale != null) {
-              app = MediaQuery(
-                data: MediaQuery.of(context)
-                    .copyWith(textScaler: TextScaler.linear(scale)),
-                child: app,
-              );
-            }
-            return _ShelfScope(
-              prefs: _prefs,
-              child: ShelfLibraryScope(
-                library: _library,
-                child: _ShelfFrameScope(
-                  frame: _frame,
-                  child: Directionality(
-                    textDirection: _prefs.direction,
-                    child: app,
-                  ),
-                ),
-              ),
-            );
-          },
         ),
       );
+      final scale = widget.textScale;
+      if (scale != null) {
+        app = MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(scale)),
+          child: app,
+        );
+      }
+      return Semantics(container: true, child: app);
     },
   );
 }
@@ -415,7 +385,7 @@ class ShelfFrameState extends State<ShelfFrame> {
   /// Pushes [page] over the place (inside the desk beside the places from
   /// 600).
   void push(Widget page) {
-    final route = MaterialPageRoute<void>(builder: (_) => page);
+    final route = SketchPageRoute<void>(builder: (_) => page);
     final desk = _desk.currentState;
     if (desk != null) {
       desk.push(route);
@@ -469,7 +439,7 @@ class ShelfFrameState extends State<ShelfFrame> {
       context: context,
       isAlert: true,
       builder: (context) => SketchDialog(
-        title: words.removeTitle(doomed.title),
+        title: Text(words.removeTitle(doomed.title)),
         content: Text(words.removeNote),
         actions: [
           SketchButton(
@@ -506,7 +476,7 @@ class ShelfFrameState extends State<ShelfFrame> {
     // becomes has that one key and no second Close beside it.
     final sort = await showSketchBottomSheet<String>(
       context: context,
-      title: words.sortBooksBy,
+      title: Text(words.sortBooksBy),
       footer: [
         Builder(
           builder: (context) => SketchButton.primary(
@@ -526,9 +496,18 @@ class ShelfFrameState extends State<ShelfFrame> {
   Widget build(BuildContext context) {
     final words = ShelfLocalizations.of(context);
     final places = [
-      SketchDestination(icon: LucideIcons.house, label: words.overview),
-      SketchDestination(icon: LucideIcons.libraryBig, label: words.books),
-      SketchDestination(icon: LucideIcons.settings, label: words.settings),
+      SketchDestination(
+        icon: SketchIcon(SketchIcons.house),
+        label: words.overview,
+      ),
+      SketchDestination(
+        icon: SketchIcon(SketchIcons.libraryBig),
+        label: words.books,
+      ),
+      SketchDestination(
+        icon: SketchIcon(SketchIcons.settings),
+        label: words.settings,
+      ),
     ];
     final page = switch (_place) {
       ShelfPlace.overview => ShelfOverview(parts: widget.parts),
@@ -543,13 +522,13 @@ class ShelfFrameState extends State<ShelfFrame> {
       onDestinationSelected: (i) => go(ShelfPlace.values[i]),
       header: const ShelfBrand(),
       action: SketchIconButton(
-        icon: const Icon(LucideIcons.plus),
+        icon: const SketchIcon(SketchIcons.plus),
         semanticLabel: words.addBook,
         onPressed: add,
       ),
       // The main action, filled with the ink, apart from the places under it.
       wideAction: SketchButton.primary(
-        icon: const Icon(LucideIcons.plus),
+        icon: const SketchIcon(SketchIcons.plus),
         onPressed: add,
         child: Text(words.addBook),
       ),
@@ -613,7 +592,11 @@ class ShelfBrand extends StatelessWidget {
       excludeSemantics: true,
       child: Row(
         children: [
-          Icon(LucideIcons.bookMarked, size: 26, color: theme.colors.accent),
+          SketchIcon(
+            SketchIcons.bookMarked,
+            size: 26,
+            color: theme.colors.accent,
+          ),
           const SizedBox(width: SketchSpacing.small),
           Text(name, style: theme.textTheme.headline),
         ],
@@ -657,7 +640,7 @@ class ShelfPage extends StatelessWidget {
     return SketchScreen(
       maxWidth: maxWidth,
       topBar: SketchAppBar(
-        title: title,
+        title: Text(title),
         onBack: canPop ? () => Navigator.of(context).maybePop() : null,
         actions: actions,
       ),
@@ -672,37 +655,6 @@ class ShelfPage extends StatelessWidget {
 
 /// The space between groups on a page.
 const shelfGroupGap = SizedBox(height: SketchSpacing.section - 8);
-
-// Material's few words (a route's semantics) in English for every locale
-// Shelf speaks: its own words, and ui_core's, are Arabic in Arabic.
-class _MaterialWords extends LocalizationsDelegate<MaterialLocalizations> {
-  const _MaterialWords();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<MaterialLocalizations> load(Locale locale) =>
-      DefaultMaterialLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_MaterialWords old) => false;
-}
-
-// Cupertino's few words in English for any locale, as Material's.
-class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
-  const _CupertinoWords();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<CupertinoLocalizations> load(Locale locale) =>
-      DefaultCupertinoLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_CupertinoWords old) => false;
-}
 
 class _PlacePage extends Page<void> {
   const _PlacePage({super.key, required this.child});

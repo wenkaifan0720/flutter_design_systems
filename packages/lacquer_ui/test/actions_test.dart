@@ -1,6 +1,5 @@
 // What each grouped action does: the button group, the toggles, the split
 // button, the link and the key cap.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -16,7 +15,7 @@ void main() {
         items: [
           for (final label in const ['Cover', 'Spine', 'Notes'])
             LacquerButtonGroupItem(
-              label: label,
+              label: Text(label),
               onPressed: () => pressed.add(label),
             ),
         ],
@@ -37,8 +36,8 @@ void main() {
         iconsOnly: true,
         items: [
           LacquerButtonGroupItem(
-            label: 'Bookmark',
-            icon: LucideIcons.bookmark,
+            label: const Text('Bookmark'),
+            icon: const Icon(LucideIcons.bookmark),
             onPressed: () => marked++,
           ),
         ],
@@ -59,8 +58,8 @@ void main() {
           selected: on,
           onSelectionChanged: (next) => set(() => on = next),
           toggles: const [
-            LacquerToggle(value: 'bold', label: 'Bold'),
-            LacquerToggle(value: 'italic', label: 'Italic'),
+            LacquerToggle(value: 'bold', label: Text('Bold')),
+            LacquerToggle(value: 'italic', label: Text('Italic')),
           ],
         ),
       ),
@@ -85,8 +84,8 @@ void main() {
           selected: on,
           onSelectionChanged: (next) => set(() => on = next),
           toggles: const [
-            LacquerToggle(value: 'start', label: 'Start'),
-            LacquerToggle(value: 'end', label: 'End'),
+            LacquerToggle(value: 'start', label: Text('Start')),
+            LacquerToggle(value: 'end', label: Text('End')),
           ],
         ),
       ),
@@ -106,7 +105,7 @@ void main() {
     await pumpLacquer(
       tester,
       LacquerSplitButton(
-        label: 'Save',
+        label: const Text('Save'),
         menuLabel: 'More ways to save',
         onPressed: () => ran.add('save'),
         actions: [
@@ -135,8 +134,8 @@ void main() {
       tester,
       Column(
         children: [
-          LacquerLink('Reading terms', onPressed: () => followed++),
-          const LacquerLink('Privacy', onPressed: null),
+          LacquerLink(const Text('Reading terms'), onPressed: () => followed++),
+          const LacquerLink(Text('Privacy'), onPressed: null),
         ],
       ),
     );
@@ -152,8 +151,8 @@ void main() {
       const Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          LacquerKbd('⌘'),
-          LacquerKbd('⇧', semanticLabel: 'Shift'),
+          LacquerKbd(Text('⌘')),
+          LacquerKbd(Text('⇧'), semanticLabel: 'Shift'),
         ],
       ),
     );

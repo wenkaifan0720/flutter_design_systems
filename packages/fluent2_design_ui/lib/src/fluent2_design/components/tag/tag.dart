@@ -4,15 +4,20 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/signal.dart';
+import '../../parts/sizes.dart';
 import '../../icons.dart';
-import '../../internal/cap_label.dart';
-import '../../internal/corners.dart';
-import '../../internal/well.dart';
 import '../../localizations.dart';
+import '../../parts/cap_label.dart';
+import '../../parts/corners.dart';
+import '../../parts/one_choice.dart';
+import '../../parts/well.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../avatar/avatar.dart';
 import '../pressable/pressable.dart';
+import '../icon/icon.dart';
+import '../../parts/words.dart';
 
 /// A tag's fill, Fluent's Tag `appearance`: [filled] the quiet grey (the
 /// default), [outline] a stroke on the page, [brand] the brand's tint.
@@ -140,8 +145,8 @@ final class Fluent2TagFace with Diagnosticable {
   /// Fluent's `useTagStyles` / `useInteractionTagPrimaryStyles` face of
   /// [appearance] in [press], [selected] or not. The brand tag's hover and
   /// pressed words keep `brandForeground2Hover` / `Pressed`: Fluent's
-  /// `compoundBrandForeground1` steps read 3.8:1 on the pressed brand tint
-  /// in the generated presets.
+  /// `compoundBrandForeground1` steps read faintly on the pressed brand
+  /// tint in the generated presets.
   static Fluent2TagFace of(
     Fluent2ThemeData t,
     Fluent2TagAppearance appearance,
@@ -261,6 +266,12 @@ final class Fluent2TagFace with Diagnosticable {
 
 /// The words and the leading part of a tag, laid as Fluent's Tag grid
 /// lays them. Plumbing of the tags.
+/// What a tag says: its [label], then its [secondary] words.
+String _tagSaid(Widget label, Widget? secondary) => [
+  fluent2PlainText(label) ?? '',
+  if (secondary != null) fluent2PlainText(secondary) ?? '',
+].join(', ');
+
 class _TagContent extends StatelessWidget {
   const _TagContent({
     required this.label,
@@ -271,11 +282,13 @@ class _TagContent extends StatelessWidget {
     required this.shape,
     required this.face,
     required this.endRoom,
+    this.ownRoom = true,
+    this.glyph,
   });
 
-  final String label;
-  final String? secondary;
-  final IconData? icon;
+  final Widget label;
+  final Widget? secondary;
+  final Widget? icon;
   final String? avatar;
   final Fluent2TagSize size;
   final Fluent2TagShape shape;
@@ -283,6 +296,13 @@ class _TagContent extends StatelessWidget {
 
   /// The room after the words (none where a dismiss mark follows).
   final double endRoom;
+
+  /// Whether the tag keeps its own room at its start (false where a style's
+  /// padding stands round it instead).
+  final bool ownRoom;
+
+  /// The glyph's size; null is the size's own.
+  final double? glyph;
 
   @override
   Widget build(BuildContext context) {
@@ -296,19 +316,19 @@ class _TagContent extends StatelessWidget {
     // (`margin-top: -2px`): 1 apart, the pair 1 over the middle.
     final words = two
         ? Transform.translate(
-            offset: const Offset(0, -Fluent2Spacing.xxs / 2),
+            offset: Offset(0, -t.spacing.xxs / 2),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                fluent2Words(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: t.caption1.c(face.ink),
                 ),
-                const SizedBox(height: Fluent2Stroke.thin),
-                Text(
+                SizedBox(height: t.strokes.thin),
+                fluent2Words(
                   secondary!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -318,7 +338,7 @@ class _TagContent extends StatelessWidget {
             ),
           )
         : fluent2CapCentred(
-            Text(
+            fluent2Words(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -329,7 +349,7 @@ class _TagContent extends StatelessWidget {
     final Widget? lead = who != null
         ? Padding(
             padding: EdgeInsetsDirectional.only(
-              start: Fluent2Stroke.thin,
+              start: t.strokes.thin,
               end: size.mediaGap,
             ),
             child: Fluent2Avatar(
@@ -344,21 +364,25 @@ class _TagContent extends StatelessWidget {
         : icon != null
         ? Padding(
             padding: EdgeInsetsDirectional.only(
-              start: size.side,
+              start: ownRoom ? size.side : 0,
               end: size.glyphGap,
             ),
-            child: Icon(icon, size: size.glyph, color: face.glyph),
+            child: fluent2IconSlot(
+              icon!,
+              size: glyph ?? size.glyph,
+              color: face.glyph,
+            ),
           )
         : null;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        lead ?? SizedBox(width: size.side),
+        lead ?? SizedBox(width: ownRoom ? size.side : 0),
         Flexible(
           child: Padding(
             padding: EdgeInsetsDirectional.only(
-              start: Fluent2Spacing.xxs,
-              end: Fluent2Spacing.xxs + endRoom,
+              start: t.spacing.xxs,
+              end: t.spacing.xxs + endRoom,
             ),
             child: words,
           ),
@@ -378,7 +402,7 @@ class _TagContent extends StatelessWidget {
 /// label (and "remove" with [onDeleted]).
 ///
 /// ```dart
-/// Fluent2Tag('Launch', icon: Fluent2Icons.folder, appearance: Fluent2TagAppearance.brand)
+/// Fluent2Tag(Text('Launch'), icon: Fluent2Icon(Fluent2Icons.folder), appearance: Fluent2TagAppearance.brand)
 /// ```
 class Fluent2Tag extends StatelessWidget {
   /// A tag showing [label].
@@ -402,16 +426,20 @@ class Fluent2Tag extends StatelessWidget {
   /// This tag's own look over the chip theme: `fill`, `edge`, `side`,
   /// `foreground` and `shape` (its corner radius, at most half its height)
   /// in its states.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   /// The tag's words.
-  final String label;
+  final Widget label;
 
   /// A second line under the label (the medium size only).
-  final String? secondary;
+  final Widget? secondary;
 
   /// A glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// A person's name: their colourful avatar before the words (square in a
   /// rounded tag); wins over [icon].
@@ -446,62 +474,73 @@ class Fluent2Tag extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
     final layers = [style, t.tagTheme];
+    final base = Fluent2StyleOf(layers, const {});
     final radius = _tagCorner(
       t,
       shape,
       size,
-      Fluent2Style.first(layers, (s) => s.shape, const {}),
+      base.shape ?? fluent2RadiusOutline(t, base.borderRadius),
     );
     final held = _tagHeld(t, shape, layers);
     final corners = held == null
         ? BorderRadius.circular(radius)
-        : fluent2HeldRadii(t, held, size.height);
+        : fluent2CornerRadii(t, held, size.height);
+    final room = base.padding(Directionality.of(context));
+    final glyph = base.iconSize ?? size.glyph;
     Widget face(Fluent2Press press) {
-      final look = Fluent2StyleOf(layers, _statesOf(press));
+      final states = _statesOf(press);
+      final look = Fluent2StyleOf(layers, states);
       return Fluent2Eased<Fluent2TagFace>(
-        value: _restyled(Fluent2TagFace.of(t, appearance, press), look),
+        value: _restyled(
+          Fluent2TagFace.of(t, appearance, press),
+          look,
+          keep: fluent2KeepsSignal(layers, states, _rimInk),
+        ),
         lerp: Fluent2TagFace.lerp,
         builder: (context, f) {
           final dismissing = onDeleted != null;
+          final row = Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: _TagContent(
+                  label: label,
+                  secondary: size == Fluent2TagSize.medium ? secondary : null,
+                  icon: icon,
+                  avatar: avatar,
+                  size: size,
+                  shape: shape,
+                  face: f,
+                  endRoom: dismissing || room != null ? 0 : size.side,
+                  ownRoom: room == null,
+                  glyph: glyph,
+                ),
+              ),
+              if (dismissing)
+                Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: size.glyphGap,
+                    end: room == null ? size.side : 0,
+                  ),
+                  child: Icon(
+                    _dismissGlyph(size),
+                    size: glyph,
+                    color: Fluent2TagFace.dismissOf(t, f, press),
+                  ),
+                ),
+            ],
+          );
           return Container(
-            constraints: BoxConstraints(minHeight: size.height),
+            constraints: fluent2Constraints(look, minHeight: size.height),
             decoration: BoxDecoration(
               color: f.fill,
               borderRadius: corners,
               border: Border.all(
                 color: f.stroke,
-                width: look.side?.width ?? Fluent2Stroke.thin,
+                width: look.side?.width ?? t.strokes.thin,
               ),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: _TagContent(
-                    label: label,
-                    secondary: size == Fluent2TagSize.medium ? secondary : null,
-                    icon: icon,
-                    avatar: avatar,
-                    size: size,
-                    shape: shape,
-                    face: f,
-                    endRoom: dismissing ? 0 : size.side,
-                  ),
-                ),
-                if (dismissing)
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: size.glyphGap,
-                      end: size.side,
-                    ),
-                    child: Icon(
-                      _dismissGlyph(size),
-                      size: size.glyph,
-                      color: Fluent2TagFace.dismissOf(t, f, press),
-                    ),
-                  ),
-              ],
-            ),
+            child: room == null ? row : Padding(padding: room, child: row),
           );
         },
       );
@@ -510,21 +549,22 @@ class Fluent2Tag extends StatelessWidget {
     final dismiss = onDeleted;
     if (dismiss == null) {
       return Semantics(
-        label: label + (secondary == null ? '' : ', $secondary'),
+        label: _tagSaid(label, secondary),
         enabled: enabled ? null : false,
         excludeSemantics: true,
         child: face(enabled ? Fluent2Press.rest : Fluent2Press.disabled),
       );
     }
-    return TapTargetPadding(
-      minSize: Fluent2Layout.tapFloorOf(context),
+    return RawTapTargetPadding(
+      minSize: fluent2TapArea(Fluent2Layout.tapFloorOf(context), base),
       // The tag's target is this one; the pressable adds none of its own.
       child: Fluent2Pressable(
         padded: false,
         focusNode: focusNode,
         autofocus: autofocus,
         onPressed: enabled ? dismiss : null,
-        semanticLabel: deleteLabel ?? '$label, remove',
+        semanticLabel:
+            deleteLabel ?? '${fluent2PlainText(label) ?? ''}, remove',
         radius: radius,
         shape: held == null
             ? null
@@ -543,9 +583,9 @@ class Fluent2Tag extends StatelessWidget {
       ..add(
         DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
       )
-      ..add(StringProperty('label', label))
-      ..add(StringProperty('secondary', secondary, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(fluent2WidgetProperty('label', label))
+      ..add(fluent2WidgetProperty('secondary', secondary, defaultValue: null))
+      ..add(fluent2WidgetProperty('icon', icon, defaultValue: null))
       ..add(StringProperty('avatar', avatar, defaultValue: null))
       ..add(
         EnumProperty<Fluent2TagAppearance>(
@@ -589,13 +629,11 @@ double _tagCorner(
   Fluent2TagShape shape,
   Fluent2TagSize size,
   OutlinedBorder? styled,
-) => shape == Fluent2TagShape.circular
-    ? size.height / 2
-    : fluent2CornerOf(
-        styled,
-        size.height,
-        t.radiusMedium,
-      ).clamp(0, size.height / 2).toDouble();
+) => fluent2CornerOf(
+  styled,
+  size.height,
+  shape == Fluent2TagShape.circular ? size.height / 2 : t.radiusMedium,
+).clamp(0, size.height / 2).toDouble();
 
 // A style's corners held over a tag's own (a circular tag's capsule, a
 // rounded one's control corner); null when a styled outline wins or none
@@ -604,7 +642,7 @@ RawCorners? _tagHeld(
   Fluent2ThemeData t,
   Fluent2TagShape shape,
   List<Fluent2Style?> layers,
-) => Fluent2StyleOf(layers, const {}).heldCorners(
+) => Fluent2StyleOf(layers, const {}).partCorners(
   t,
   shape == Fluent2TagShape.circular ? RawCorner.full : RawCorner.small,
 );
@@ -617,11 +655,20 @@ Set<WidgetState> _statesOf(Fluent2Press press, {bool selected = false}) => {
 };
 
 // [f] with the style's colours over Fluent's.
-Fluent2TagFace _restyled(Fluent2TagFace f, Fluent2StyleOf look) {
+// A rim's colour as a style gives it, for [fluent2KeepsSignal].
+(Color?, Color?) _rimInk(Fluent2StyleOf look) => (look.side?.color, look.edge);
+
+// [f] under [look]; [keep] holds the state's own rim colour (a disabled
+// tag's) under an app's plain side.
+Fluent2TagFace _restyled(
+  Fluent2TagFace f,
+  Fluent2StyleOf look, {
+  bool keep = false,
+}) {
   final ink = look.foreground;
   return Fluent2TagFace(
     fill: look.fill ?? f.fill,
-    stroke: look.side?.color ?? look.edge ?? f.stroke,
+    stroke: keep ? f.stroke : look.side?.color ?? look.edge ?? f.stroke,
     ink: ink ?? f.ink,
     glyph: ink ?? f.glyph,
     divider: f.divider,
@@ -643,7 +690,7 @@ IconData _dismissGlyph(Fluent2TagSize size) => switch (size) {
 /// Read as a button named [label], selected or not, and "Remove [label]".
 ///
 /// ```dart
-/// Fluent2InteractionTag('Design', selected: true, onPressed: () => toggle('design'))
+/// Fluent2InteractionTag(Text('Design'), selected: true, onPressed: () => toggle('design'))
 /// ```
 class Fluent2InteractionTag extends StatelessWidget {
   /// An interaction tag showing [label], pressed as one control.
@@ -668,10 +715,14 @@ class Fluent2InteractionTag extends StatelessWidget {
   /// This chip's own look over the chip theme: `fill`, `edge`, `side`,
   /// `foreground` and `shape` (its corner radius, at most half its height)
   /// in its states (selected while chosen).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   /// The tag's words.
-  final String label;
+  final Widget label;
 
   /// What a press on the primary part does; null makes it inert.
   final VoidCallback? onPressed;
@@ -684,10 +735,10 @@ class Fluent2InteractionTag extends StatelessWidget {
   final VoidCallback? onDeleted;
 
   /// A second line under the label (the medium size only).
-  final String? secondary;
+  final Widget? secondary;
 
   /// The glyph before [label]; null shows none.
-  final IconData? icon;
+  final Widget? icon;
 
   /// A person's name: their avatar before the words.
   final String? avatar;
@@ -716,19 +767,20 @@ class Fluent2InteractionTag extends StatelessWidget {
     final t = context.fluent2Theme;
     final on = selected ?? false;
     final layers = [style, t.tagTheme];
+    final base = Fluent2StyleOf(layers, const {});
     final radius = _tagCorner(
       t,
       shape,
       size,
-      Fluent2Style.first(layers, (s) => s.shape, const {}),
+      base.shape ?? fluent2RadiusOutline(t, base.borderRadius),
     );
     final r = Radius.circular(radius);
+    final room = base.padding(Directionality.of(context));
+    final glyph = base.iconSize ?? size.glyph;
     // A style's corners: the tag's start corners on its words, its end ones
     // on the dismiss part; where the parts meet stays square.
     final held = _tagHeld(t, shape, layers);
-    final rimWidth =
-        Fluent2Style.first(layers, (s) => s.side, const {})?.width ??
-        Fluent2Stroke.thin;
+    final rimWidth = base.side?.width ?? t.strokes.thin;
     final dismiss = onDeleted;
     final live = onPressed != null || dismiss != null;
     // With a dismiss the two parts share one face height (the words' line
@@ -738,13 +790,21 @@ class Fluent2InteractionTag extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     double line(TextStyle s) =>
         scaler.scale(s.fontSize ?? 14) * (s.height ?? 1);
-    final faceHeight = math.max(
-      size.height,
-      2 * rimWidth +
-          (size == Fluent2TagSize.medium && secondary != null
-              ? line(t.caption1) + Fluent2Stroke.thin + line(t.caption2)
-              : line(size == Fluent2TagSize.medium ? t.body1 : t.caption1)),
+    final words =
+        2 * rimWidth +
+        (size == Fluent2TagSize.medium && secondary != null
+            ? line(t.caption1) + t.strokes.thin + line(t.caption2)
+            : line(size == Fluent2TagSize.medium ? t.body1 : t.caption1));
+    // A style's sizes, as a Material button's: a fixed height stands as
+    // given, a least one never under the words.
+    final box = fluent2Constraints(
+      base,
+      minHeight: math.max(size.height, words),
     );
+    final fixedHeight = base.fixedSize?.height.isFinite ?? false;
+    final faceHeight = fixedHeight
+        ? box.minHeight
+        : math.max(box.minHeight, words);
     // The tag's own targets (below) stand round each part, so its pressables
     // add none: a chip group reaches the face through one target alone.
     final primary = Fluent2Pressable(
@@ -752,14 +812,14 @@ class Fluent2InteractionTag extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       onPressed: onPressed,
-      semanticLabel: label + (secondary == null ? '' : ', $secondary'),
+      semanticLabel: _tagSaid(label, secondary),
       selected: selected,
       radius: radius,
       shape: held == null
           ? null
           : WidgetStatePropertyAll(
               RoundedRectangleBorder(
-                borderRadius: fluent2HeldRadii(
+                borderRadius: fluent2CornerRadii(
                   t,
                   held,
                   faceHeight,
@@ -777,24 +837,48 @@ class Fluent2InteractionTag extends StatelessWidget {
             ? Fluent2Press.rest
             : press;
         final shown = live ? p : Fluent2Press.disabled;
+        final faceStates = _statesOf(shown, selected: on);
+        final look = Fluent2StyleOf(layers, faceStates);
         return Fluent2Eased<Fluent2TagFace>(
           value: _restyled(
             Fluent2TagFace.of(t, appearance, shown, selected: on),
-            Fluent2StyleOf(layers, _statesOf(shown, selected: on)),
+            look,
+            keep: fluent2KeepsSignal(layers, faceStates, _rimInk),
           ),
           lerp: Fluent2TagFace.lerp,
           builder: (context, f) {
             final edge = BorderSide(color: f.stroke, width: rimWidth);
+            final content = _TagContent(
+              label: label,
+              secondary: size == Fluent2TagSize.medium ? secondary : null,
+              icon: icon,
+              avatar: avatar,
+              size: size,
+              shape: shape,
+              face: f,
+              endRoom: room != null
+                  ? 0
+                  : dismiss == null
+                  ? size.side
+                  : size == Fluent2TagSize.medium
+                  ? t.spacing.s
+                  : t.spacing.sNudge,
+              ownRoom: room == null,
+              glyph: glyph,
+            );
             return Container(
-              constraints: BoxConstraints(
-                minHeight: dismiss == null ? size.height : faceHeight,
-              ),
+              constraints: dismiss == null
+                  ? fluent2Constraints(look, minHeight: size.height)
+                  : BoxConstraints(
+                      minHeight: faceHeight,
+                      maxHeight: fixedHeight ? faceHeight : double.infinity,
+                    ),
               decoration: BoxDecoration(
                 color: f.fill,
                 // Square, a stroke on three sides takes no radius at all
                 // (Flutter refuses a zero one).
                 borderRadius: held != null
-                    ? fluent2HeldRadii(
+                    ? fluent2CornerRadii(
                         t,
                         held,
                         faceHeight,
@@ -811,20 +895,9 @@ class Fluent2InteractionTag extends StatelessWidget {
                     ? Border.all(color: f.stroke, width: rimWidth)
                     : BorderDirectional(start: edge, top: edge, bottom: edge),
               ),
-              child: _TagContent(
-                label: label,
-                secondary: size == Fluent2TagSize.medium ? secondary : null,
-                icon: icon,
-                avatar: avatar,
-                size: size,
-                shape: shape,
-                face: f,
-                endRoom: dismiss == null
-                    ? size.side
-                    : size == Fluent2TagSize.medium
-                    ? Fluent2Spacing.s
-                    : Fluent2Spacing.sNudge,
-              ),
+              child: room == null
+                  ? content
+                  : Padding(padding: room, child: content),
             );
           },
         );
@@ -840,8 +913,8 @@ class Fluent2InteractionTag extends StatelessWidget {
     );
     if (dismiss == null) {
       return own(
-        TapTargetPadding(
-          minSize: Fluent2Layout.tapFloorOf(context),
+        RawTapTargetPadding(
+          minSize: fluent2TapArea(Fluent2Layout.tapFloorOf(context), base),
           child: primary,
         ),
       );
@@ -850,13 +923,15 @@ class Fluent2InteractionTag extends StatelessWidget {
       padded: false,
       onPressed: dismiss,
       semanticLabel:
-          deleteLabel ?? Fluent2Localizations.of(context).remove(label),
+          deleteLabel ??
+          Fluent2Localizations.of(context)
+              .remove(fluent2PlainText(label) ?? ''),
       radius: radius,
       shape: held == null
           ? null
           : WidgetStatePropertyAll(
               RoundedRectangleBorder(
-                borderRadius: fluent2HeldRadii(
+                borderRadius: fluent2CornerRadii(
                   t,
                   held,
                   faceHeight,
@@ -868,10 +943,12 @@ class Fluent2InteractionTag extends StatelessWidget {
       faceAlignment: AlignmentDirectional.centerStart,
       builder: (context, states) {
         final press = states.press;
+        final shownStates = _statesOf(press, selected: on);
         return Fluent2Eased<Fluent2TagFace>(
           value: _restyled(
             Fluent2TagFace.of(t, appearance, press, selected: on),
-            Fluent2StyleOf(layers, _statesOf(press, selected: on)),
+            Fluent2StyleOf(layers, shownStates),
+            keep: fluent2KeepsSignal(layers, shownStates, _rimInk),
           ),
           lerp: Fluent2TagFace.lerp,
           builder: (context, f) {
@@ -898,7 +975,7 @@ class Fluent2InteractionTag extends StatelessWidget {
               decoration: BoxDecoration(
                 color: f.fill,
                 borderRadius: held != null
-                    ? fluent2HeldRadii(
+                    ? fluent2CornerRadii(
                         t,
                         held,
                         faceHeight,
@@ -926,11 +1003,7 @@ class Fluent2InteractionTag extends StatelessWidget {
                     ),
                     child: Center(
                       widthFactor: 1,
-                      child: Icon(
-                        _dismissGlyph(size),
-                        size: size.glyph,
-                        color: ink,
-                      ),
+                      child: Icon(_dismissGlyph(size), size: glyph, color: ink),
                     ),
                   ),
                 ],
@@ -947,14 +1020,14 @@ class Fluent2InteractionTag extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Flexible(
-            child: TapTargetPadding(
-              minSize: Fluent2Layout.tapFloorOf(context),
+            child: RawTapTargetPadding(
+              minSize: fluent2TapArea(Fluent2Layout.tapFloorOf(context), base),
               alignment: AlignmentDirectional.centerEnd,
               child: primary,
             ),
           ),
-          TapTargetPadding(
-            minSize: Fluent2Layout.tapFloorOf(context),
+          RawTapTargetPadding(
+            minSize: fluent2TapArea(Fluent2Layout.tapFloorOf(context), base),
             alignment: AlignmentDirectional.centerStart,
             child: secondaryPart,
           ),
@@ -970,12 +1043,12 @@ class Fluent2InteractionTag extends StatelessWidget {
       ..add(
         DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
       )
-      ..add(StringProperty('label', label))
+      ..add(fluent2WidgetProperty('label', label))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onPressed', onPressed))
       ..add(DiagnosticsProperty<bool>('selected', selected, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onDeleted', onDeleted))
-      ..add(StringProperty('secondary', secondary, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(fluent2WidgetProperty('secondary', secondary, defaultValue: null))
+      ..add(fluent2WidgetProperty('icon', icon, defaultValue: null))
       ..add(StringProperty('avatar', avatar, defaultValue: null))
       ..add(
         EnumProperty<Fluent2TagAppearance>(
@@ -1015,7 +1088,7 @@ class Fluent2InteractionTag extends StatelessWidget {
 /// group that removes the others.
 ///
 /// ```dart
-/// Fluent2TagItem('docs', 'Documents', icon: Fluent2Icons.document)
+/// Fluent2TagItem('docs', 'Documents', icon: Fluent2Icon(Fluent2Icons.document))
 /// ```
 @immutable
 class Fluent2TagItem<T> {
@@ -1023,6 +1096,7 @@ class Fluent2TagItem<T> {
   const Fluent2TagItem(
     this.value,
     this.label, {
+    this.labelWidget,
     this.secondary,
     this.icon,
     this.avatar,
@@ -1036,11 +1110,15 @@ class Fluent2TagItem<T> {
   /// The tag's words.
   final String label;
 
+  /// [label] as a widget of the app's own, drawn in its place; [label]
+  /// still names it (for a screen reader, search and type-ahead).
+  final Widget? labelWidget;
+
   /// A quieter word after [label]; null shows none.
   final String? secondary;
 
   /// The glyph before [label]; null shows none.
-  final IconData? icon;
+  final Widget? icon;
 
   /// A person's name, whose avatar leads the tag; null shows none.
   final String? avatar;
@@ -1058,7 +1136,10 @@ class Fluent2TagItem<T> {
 /// a time unless [multiple]): the filters over a list, the topics of a
 /// post. With [onDeleted] each is removable (the recipients picked, the
 /// labels set). Neither: static [Fluent2Tag]s. Null [onSelectionChanged]
-/// draws a choosable group inert. Read as a group named [semanticLabel].
+/// draws a choosable group inert. Read as a group named [semanticLabel]; a
+/// one-choice group's tags as radios, the chosen one checked (as ui_core's
+/// `RawSegmentedButton` reads a one-choice set), a [multiple] group's as
+/// buttons, selected or not.
 ///
 /// ```dart
 /// Fluent2TagGroup<String>(items: const [Fluent2TagItem('all', 'All'), Fluent2TagItem('docs', 'Documents')], selected: {'all'}, onSelectionChanged: (v) => setState(() => picked = v))
@@ -1075,6 +1156,7 @@ class Fluent2TagGroup<T> extends StatelessWidget {
     this.size = Fluent2TagSize.medium,
     this.shape = Fluent2TagShape.rounded,
     this.semanticLabel,
+    this.style,
     super.key,
   });
 
@@ -1106,8 +1188,26 @@ class Fluent2TagGroup<T> extends StatelessWidget {
   /// What a screen reader calls the group.
   final String? semanticLabel;
 
+  // A one-choice group's tags are one choice of a set, as a segmented
+  // button's segments are: radios, checked or not.
+  Widget _oneChoice(Widget group) =>
+      selected != null && !multiple ? Fluent2OneChoice(child: group) : group;
+
+  /// How it looks, round the whole part: a plate, rim, outline, padding and
+  /// least size, and the ink of the words and icons it leaves unstyled
+  /// ([Fluent2Styled]). The parts inside read
+  /// [Fluent2ComponentThemes.tag].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      Fluent2Styled(layers: [style], child: _buildPart(context));
+
+  Widget _buildPart(BuildContext context) {
     final picked = selected;
     final change = onSelectionChanged;
     final dismiss = onDeleted;
@@ -1115,9 +1215,9 @@ class Fluent2TagGroup<T> extends StatelessWidget {
       for (final item in items)
         if (picked != null)
           Fluent2InteractionTag(
-            item.label,
+            item.labelWidget ?? Text(item.label),
             key: ValueKey<T>(item.value),
-            secondary: item.secondary,
+            secondary: item.secondary == null ? null : Text(item.secondary!),
             icon: item.icon,
             avatar: item.avatar,
             appearance: appearance,
@@ -1142,9 +1242,9 @@ class Fluent2TagGroup<T> extends StatelessWidget {
           )
         else
           Fluent2Tag(
-            item.label,
+            item.labelWidget ?? Text(item.label),
             key: ValueKey<T>(item.value),
-            secondary: item.secondary,
+            secondary: item.secondary == null ? null : Text(item.secondary!),
             icon: item.icon,
             avatar: item.avatar,
             appearance: appearance,
@@ -1163,11 +1263,13 @@ class Fluent2TagGroup<T> extends StatelessWidget {
       // Faces stand the group's gap apart, along a run and run under run,
       // their targets reaching into the room between (ui_core's
       // RawChipGroup): in a Wrap each target's slack stood between too.
-      child: RawChipGroup(
-        spacing: size.groupGap,
-        runSpacing: size.groupGap,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: tags,
+      child: _oneChoice(
+        RawChipGroup(
+          spacing: size.groupGap,
+          runSpacing: size.groupGap,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: tags,
+        ),
       ),
     );
   }
@@ -1175,6 +1277,9 @@ class Fluent2TagGroup<T> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<Fluent2TagItem<T>>('items', items))
       ..add(IterableProperty<T>('selected', selected, defaultValue: null))

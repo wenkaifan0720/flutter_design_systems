@@ -1,21 +1,23 @@
-// The gallery: run it with `flutter run -t lib/gallery.dart`. Shelf, a reading notebook set in Sketch: the Overview, Books and
+// The gallery, an entry point of its own: `flutter run -t lib/gallery.dart`
+// (lib/main.dart is the small app to copy). Shelf, a reading notebook set in
+// Sketch: the Overview, Books and
 // Settings, moved between by the look's own navigation (the row of places
 // at a phone's foot, the rail from 600, the side column from 1024). The
 // Overview ends in the index of every part's page. A link opens it as the
 // looks' galleries share: `/#/<page>?theme=dark&dir=rtl&text=200`, where
 // the page is a part's page by its id (`buttons`, `fields`...) or a screen
 // by its name (`overview`, `books`, `settings`), or a scene of one
-// (`/#/scene/book`, `delete`, `add`, `addError`, `sort`); `theme=dark` at
+// (`/#/scene/book`, `delete`, `add`, `addError`, `sort`, `lend`,
+// `progress`); `theme=dark` at
 // night, `dir=rtl` or `lang=ar` Arabic right to left (`lang=en&dir=rtl`
 // English right to left), `text=200` the words at twice the size,
-// `density=comfortable|compact` that density, `palette=sepia` that ink,
-// `effects=quiet|plain` those effects.
+// `density=comfortable|compact` that density, `effects=quiet|plain` those
+// effects.
 // `?slow=8` runs every animation eight times slower; `?a11y=1` turns the
 // semantics on from the start. The index ends in the Inventory: every
 // component the looks share, live in Sketch or absent with its reason
 // (`/#/inventory`).
 import 'package:flutter/scheduler.dart' show timeDilation;
-import 'package:flutter/widgets.dart';
 import 'package:sketch_ui/sketch_parts.dart'
     show RawInventory, RawInventoryGallery, SketchInventory;
 import 'package:sketch_ui/sketch_ui.dart';
@@ -54,7 +56,6 @@ Future<void> main() async {
   final text = double.tryParse(query['text'] ?? '');
   timeDilation = double.tryParse(query['slow'] ?? '') ?? 1;
   if (query['a11y'] == '1') WidgetsBinding.instance.ensureSemantics();
-  final palette = query['palette'];
   final lang = query['lang'] ?? query['locale'];
   final rtl = query['dir'] == 'rtl' || lang == 'ar';
   runApp(
@@ -73,9 +74,6 @@ Future<void> main() async {
         'standard' => SketchDensity.standard,
         _ => null,
       },
-      initialPalette: SketchThemeData.presets.contains(palette)
-          ? palette
-          : null,
       initialEffects:
           SketchEffects.presets[query['effects']] ?? SketchEffects.full,
       // `text=200` is a percentage, `text=2` a factor.
@@ -107,7 +105,7 @@ class _InventoryPage extends StatelessWidget {
     return SketchScreen(
       scroll: false,
       topBar: SketchAppBar(
-        title: 'Inventory',
+        title: Text('Inventory'),
         onBack: route?.canPop ?? false
             ? () => Navigator.of(context).maybePop()
             : null,
@@ -118,7 +116,7 @@ class _InventoryPage extends StatelessWidget {
         groupBuilder: (context, group, present, total) => Padding(
           padding: const EdgeInsets.only(top: SketchSpacing.large),
           child: SketchSectionHeader(
-            group,
+            Text(group),
             trailing: Text(
               '$present of $total',
               style: theme.textTheme.bodySmall.copyWith(color: c.inkMuted),

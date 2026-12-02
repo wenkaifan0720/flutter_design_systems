@@ -9,11 +9,13 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'lists.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/slot.dart';
+
+import 'shared/glyph_slot.dart';
 
 bool _still(BuildContext context) => rawReduceMotionOf(context);
 
@@ -31,7 +33,7 @@ bool _still(BuildContext context) => rawReduceMotionOf(context);
 /// [BrutalThemeData.disclosureStyle]'s.
 ///
 /// ```dart
-/// BrutalDisclosure(title: 'Refunds', child: Text('Up to a day before.'))
+/// BrutalDisclosure(title: Text('Refunds'), child: Text('Up to a day before.'))
 /// ```
 class BrutalDisclosure extends StatefulWidget {
   /// A disclosure headed [title] over [child].
@@ -47,10 +49,10 @@ class BrutalDisclosure extends StatefulWidget {
   });
 
   /// The heading.
-  final String title;
+  final Widget title;
 
   /// A line under the heading, in the muted ink.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// What it shows when open.
   final Widget child;
@@ -65,6 +67,11 @@ class BrutalDisclosure extends StatefulWidget {
   final ValueChanged<bool>? onExpansionChanged;
 
   /// Its style, over [BrutalThemeData.disclosureStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -74,7 +81,7 @@ class BrutalDisclosure extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(FlagProperty('expanded', value: expanded, ifTrue: 'expanded'));
   }
 }
@@ -103,6 +110,7 @@ class _BrutalDisclosureState extends State<BrutalDisclosure> {
         Semantics(
           expanded: open,
           child: RawButton(
+            mouseCursor: brutalCursor([widget.style, theme.disclosureStyle]),
             onPressed: _toggle,
             builder: (context, states, _) {
               final lit = states.contains(WidgetState.pressed);
@@ -114,24 +122,42 @@ class _BrutalDisclosureState extends State<BrutalDisclosure> {
                   layered.foreground ??
                   (lit ? c.onColor(layered.fill ?? c.ink) : c.ink);
               return AnimatedBrutalSurface(
-                stiffness: BrutalMotion.colorStiffness,
-                face: BrutalFace(
-                  fill: lit
-                      ? (layered.fill ?? c.ink)
-                      : c.ink.withValues(alpha: 0),
-                  border: c.ink.withValues(alpha: 0),
-                  foreground: ink,
-                  borderWidth: 0,
-                ),
+                motion: BrutalTheme.of(context).motion.color,
+                // In a group, a cell of its frame (family rule 8).
+                face: _InGroup.of(context)
+                    ? layered.formCell(
+                        context,
+                        BrutalFace(
+                          fill: lit
+                              ? (layered.fill ?? c.ink)
+                              : c.ink.withValues(alpha: 0),
+                          border: c.ink.withValues(alpha: 0),
+                          foreground: ink,
+                          borderWidth: 0,
+                        ),
+                        own: RawStyleOf([widget.style], states),
+                      )
+                    : layered.form(
+                        BrutalFace(
+                          fill: lit
+                              ? (layered.fill ?? c.ink)
+                              : c.ink.withValues(alpha: 0),
+                          border: c.ink.withValues(alpha: 0),
+                          foreground: ink,
+                          borderWidth: 0,
+                        ),
+                      ),
                 child: CustomPaint(
                   foregroundPainter: states.contains(WidgetState.focused)
                       ? BrutalInsetFocusPainter(ink)
                       : null,
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight:
-                          layered.minimumSize?.height ??
-                          theme.controlHeight + 8,
+                    constraints: layered.boxOf(
+                      BoxConstraints(
+                        minHeight:
+                            layered.minimumSize?.height ??
+                            theme.controlHeight + 8,
+                      ),
                     ),
                     child: Padding(
                       padding:
@@ -147,18 +173,18 @@ class _BrutalDisclosureState extends State<BrutalDisclosure> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
+                                brutalSlot(
                                   widget.title,
-                                  style: layered
-                                      .text(t.label)
-                                      .copyWith(color: ink),
+                                  layered.text(t.label).copyWith(color: ink),
+                                  (w, s) => Text(w, style: s),
                                 ),
                                 if (widget.subtitle != null)
-                                  Text(
+                                  brutalSlot(
                                     widget.subtitle!,
-                                    style: t.secondary.copyWith(
+                                    t.secondary.copyWith(
                                       color: lit ? c.paper : c.inkMuted,
                                     ),
+                                    (w, s) => Text(w, style: s),
                                   ),
                               ],
                             ),
@@ -219,9 +245,7 @@ class _PlusCell extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox.square(
     dimension: 28,
     child: DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border.all(color: ink, width: width),
-      ),
+      decoration: brutalFrame(BrutalTheme.of(context), ink, width),
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -240,7 +264,7 @@ class _PlusCell extends StatelessWidget {
 /// [BrutalThemeData.disclosureStyle]'s.
 ///
 /// ```dart
-/// BrutalDisclosureGroup(children: [BrutalDisclosure(title: 'A', child: a)])
+/// BrutalDisclosureGroup(children: [BrutalDisclosure(title: Text('A'), child: a)])
 /// ```
 class BrutalDisclosureGroup extends StatelessWidget {
   /// A box of [children].
@@ -250,6 +274,10 @@ class BrutalDisclosureGroup extends StatelessWidget {
   final List<BrutalDisclosure> children;
 
   /// Its style, over [BrutalThemeData.disclosureStyle].
+  ///
+  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -257,22 +285,27 @@ class BrutalDisclosureGroup extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.disclosureStyle], const {});
-    final rule = layered.side?.color ?? layered.edge ?? c.ink;
+    final rule = layered.side?.color ?? layered.edge ?? theme.ruleInk;
     return BrutalSurface(
-      face: BrutalFace(
-        fill: layered.fill ?? c.surface,
-        border: rule,
-        foreground: c.ink,
+      clipBehavior: Clip.antiAlias,
+      face: layered.form(
+        BrutalFace(
+          fill: layered.fill ?? c.surface,
+          border: rule,
+          foreground: c.ink,
+        ),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, d) in children.indexed) ...[
-            if (i > 0) BrutalRule(color: rule),
-            d,
+      child: _InGroup(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, d) in children.indexed) ...[
+              if (i > 0) BrutalRule(color: rule),
+              d,
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -342,6 +375,11 @@ class BrutalTable extends StatelessWidget {
   final double minColumnWidth;
 
   /// Its style, over [BrutalThemeData.dataTableStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   // It measures its words as it builds: it builds again when the
@@ -364,7 +402,7 @@ class BrutalTable extends StatelessWidget {
           horizontal: BrutalSpacing.medium,
           vertical: BrutalSpacing.medium,
         );
-    final rule = layered.side?.color ?? layered.edge ?? c.ink;
+    final rule = layered.side?.color ?? layered.edge ?? theme.ruleInk;
     final words = layered.foreground ?? c.ink;
     // A numeric column's words are in even figures.
     TextStyle styled(BrutalTableColumn column, TextStyle style) =>
@@ -401,7 +439,7 @@ class BrutalTable extends StatelessWidget {
       for (final (i, col) in columns.indexed)
         pad.horizontal +
             [
-              for (final word in col.label.toUpperCase().split(breaks))
+              for (final word in theme.letters(col.label).split(breaks))
                 measure(word, styled(col, header)),
               for (final row in rows)
                 if (i < row.length)
@@ -414,57 +452,63 @@ class BrutalTable extends StatelessWidget {
     final needed =
         least.fold(0.0, (a, b) => a + b) +
         (columns.length - 1) * theme.borderWidth;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final inner = constraints.maxWidth - 2 * theme.borderWidth;
-        final floor = math.max(columns.length * minColumnWidth, needed);
-        final width = inner.isFinite
-            ? floor.clamp(inner, double.infinity)
-            : floor;
-        final table = Table(
-          columnWidths: {
-            for (final (i, col) in columns.indexed)
-              i: MaxColumnWidth(
-                FixedColumnWidth(least[i]),
-                FlexColumnWidth(col.flex),
-              ),
-          },
-          defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-          border: TableBorder(horizontalInside: side, verticalInside: side),
-          children: [
-            TableRow(
-              decoration: BoxDecoration(color: c.ink),
-              children: [
-                for (final col in columns)
-                  Semantics(
-                    header: true,
-                    child: cell(col.label.toUpperCase(), col, header),
-                  ),
-              ],
-            ),
-            for (final row in rows)
+    // Its sizes hold it.
+    return layered.constrain(
+      LayoutBuilder(
+        builder: (context, constraints) {
+          final inner = constraints.maxWidth - 2 * theme.borderWidth;
+          final floor = math.max(columns.length * minColumnWidth, needed);
+          final width = inner.isFinite
+              ? floor.clamp(inner, double.infinity)
+              : floor;
+          final table = Table(
+            columnWidths: {
+              for (final (i, col) in columns.indexed)
+                i: MaxColumnWidth(
+                  FixedColumnWidth(least[i]),
+                  FlexColumnWidth(col.flex),
+                ),
+            },
+            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+            border: TableBorder(horizontalInside: side, verticalInside: side),
+            children: [
               TableRow(
+                decoration: BoxDecoration(color: c.ink),
                 children: [
-                  for (final (i, col) in columns.indexed)
-                    cell(i < row.length ? row[i] : '', col, body),
+                  for (final col in columns)
+                    Semantics(
+                      header: true,
+                      child: cell(theme.letters(col.label), col, header),
+                    ),
                 ],
               ),
-          ],
-        );
-        return BrutalSurface(
-          face: BrutalFace(
-            fill: layered.fill ?? c.surface,
-            border: rule,
-            foreground: words,
-          ),
-          child: width > inner
-              ? SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: SizedBox(width: width, child: table),
-                )
-              : table,
-        );
-      },
+              for (final row in rows)
+                TableRow(
+                  children: [
+                    for (final (i, col) in columns.indexed)
+                      cell(i < row.length ? row[i] : '', col, body),
+                  ],
+                ),
+            ],
+          );
+          return BrutalSurface(
+            clipBehavior: Clip.antiAlias,
+            face: layered.form(
+              BrutalFace(
+                fill: layered.fill ?? c.surface,
+                border: rule,
+                foreground: words,
+              ),
+            ),
+            child: width > inner
+                ? SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: SizedBox(width: width, child: table),
+                  )
+                : table,
+          );
+        },
+      ),
     );
   }
 
@@ -484,10 +528,10 @@ class BrutalDescription {
   const BrutalDescription(this.term, this.detail);
 
   /// The term, in the muted label.
-  final String term;
+  final Widget term;
 
   /// What it says.
-  final String detail;
+  final Widget detail;
 }
 
 /// Terms and their details on rules: side by side from 400 wide, the term
@@ -498,7 +542,7 @@ class BrutalDescription {
 /// [BrutalThemeData.descriptionListStyle]'s.
 ///
 /// ```dart
-/// BrutalDescriptionList(entries: [BrutalDescription('Doors', '19:30')])
+/// BrutalDescriptionList(entries: [BrutalDescription(Text('Doors'), Text('19:30'))])
 /// ```
 class BrutalDescriptionList extends StatelessWidget {
   /// A list of [entries].
@@ -508,6 +552,9 @@ class BrutalDescriptionList extends StatelessWidget {
   final List<BrutalDescription> entries;
 
   /// Its style, over [BrutalThemeData.descriptionListStyle].
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -516,56 +563,59 @@ class BrutalDescriptionList extends StatelessWidget {
     final c = theme.colors;
     final t = theme.textTheme;
     final layered = RawStyleOf([style, theme.descriptionListStyle], const {});
-    final rule = layered.side?.color ?? layered.edge ?? c.ink;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final wide = constraints.maxWidth >= 400;
-        Widget entry(BrutalDescription e) {
-          final term = Text(
-            e.term.toUpperCase(),
-            style: t.caption.copyWith(color: c.inkMuted),
-          );
-          final detail = Text(
-            e.detail,
-            style: layered
-                .text(t.body)
-                .copyWith(color: layered.foreground ?? c.ink),
-          );
-          return MergeSemantics(
-            child: Padding(
-              padding:
-                  layered.padding(Directionality.of(context)) ??
-                  const EdgeInsets.symmetric(vertical: BrutalSpacing.medium),
-              child: wide
-                  ? Row(
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        SizedBox(width: 160, child: term),
-                        const SizedBox(width: BrutalSpacing.regular),
-                        Expanded(child: detail),
-                      ],
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        term,
-                        const SizedBox(height: BrutalSpacing.tight),
-                        detail,
-                      ],
-                    ),
-            ),
-          );
-        }
+    final rule = layered.side?.color ?? layered.edge ?? theme.ruleInk;
+    // Its sizes hold it.
+    return layered.constrain(
+      LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = constraints.maxWidth >= 400;
+          Widget entry(BrutalDescription e) {
+            final term = brutalSlot(
+              e.term,
+              t.caption.copyWith(color: c.inkMuted),
+              (w, s) => Text(theme.letters(w), style: s),
+            );
+            final detail = brutalSlot(
+              e.detail,
+              layered.text(t.body).copyWith(color: layered.foreground ?? c.ink),
+              (w, s) => Text(w, style: s),
+            );
+            return MergeSemantics(
+              child: Padding(
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    const EdgeInsets.symmetric(vertical: BrutalSpacing.medium),
+                child: wide
+                    ? Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          SizedBox(width: 160, child: term),
+                          const SizedBox(width: BrutalSpacing.regular),
+                          Expanded(child: detail),
+                        ],
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          term,
+                          const SizedBox(height: BrutalSpacing.tight),
+                          detail,
+                        ],
+                      ),
+              ),
+            );
+          }
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            BrutalRule(color: rule),
-            for (final e in entries) ...[entry(e), BrutalRule(color: rule)],
-          ],
-        );
-      },
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              BrutalRule(color: rule),
+              for (final e in entries) ...[entry(e), BrutalRule(color: rule)],
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -592,13 +642,13 @@ class BrutalTimelineEntry {
   });
 
   /// What happened, or will.
-  final String title;
+  final Widget title;
 
   /// When, in the caption over the title.
-  final String? time;
+  final Widget? time;
 
   /// More words under the title.
-  final String? body;
+  final Widget? body;
 
   /// Whether it has happened: its square filled with ink.
   final bool done;
@@ -612,7 +662,7 @@ class BrutalTimelineEntry {
 /// [BrutalThemeData.timelineStyle]'s.
 ///
 /// ```dart
-/// BrutalTimeline(entries: [BrutalTimelineEntry(title: 'Doors', time: '19:30', done: true)])
+/// BrutalTimeline(entries: [BrutalTimelineEntry(title: Text('Doors'), time: Text('19:30'), done: true)])
 /// ```
 class BrutalTimeline extends StatelessWidget {
   /// A timeline of [entries], first to last.
@@ -622,6 +672,10 @@ class BrutalTimeline extends StatelessWidget {
   final List<BrutalTimelineEntry> entries;
 
   /// Its style, over [BrutalThemeData.timelineStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -630,91 +684,99 @@ class BrutalTimeline extends StatelessWidget {
     final c = theme.colors;
     final t = theme.textTheme;
     final layered = RawStyleOf([style, theme.timelineStyle], const {});
-    final rule = layered.side?.color ?? layered.edge ?? c.ink;
+    final rule = layered.side?.color ?? layered.edge ?? theme.ruleInk;
     final next = entries.indexWhere((e) => !e.done);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (i, e) in entries.indexed)
-          MergeSemantics(
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(
-                    width: 24,
-                    child: Column(
-                      children: [
-                        const SizedBox(height: BrutalSpacing.tight),
-                        SizedBox.square(
-                          dimension: 16,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: e.done
-                                  ? (layered.fill ?? c.ink)
-                                  : i == next
-                                  ? c.signal
-                                  : c.surface,
-                              border: Border.all(
-                                color: rule,
-                                width: theme.borderWidth,
-                              ),
-                            ),
-                          ),
-                        ),
-                        if (i < entries.length - 1)
-                          Expanded(
-                            child: SizedBox(
-                              width: theme.borderWidth,
-                              child: ColoredBox(color: rule),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: BrutalSpacing.medium),
-                  Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.only(
-                        bottom: i < entries.length - 1
-                            ? BrutalSpacing.large
-                            : 0,
-                      ),
+    // Its sizes hold it.
+    return layered.constrain(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, e) in entries.indexed)
+            MergeSemantics(
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      width: math.max(24, layered.squareOf(16)),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (e.time != null)
-                            Text(
-                              e.time!.toUpperCase(),
-                              style: t.caption.copyWith(color: c.inkMuted),
+                          const SizedBox(height: BrutalSpacing.tight),
+                          SizedBox.square(
+                            dimension: layered.squareOf(16),
+                            child: DecoratedBox(
+                              decoration: brutalFrame(
+                                theme,
+                                rule,
+                                theme.borderWidth,
+                                shape: layered.outlineIn(theme),
+                                fill: e.done
+                                    ? (layered.fill ?? c.ink)
+                                    : i == next
+                                    ? c.signal
+                                    : c.surface,
+                              ),
                             ),
-                          Text(
-                            e.title,
-                            style: layered
-                                .text(t.label)
-                                .copyWith(color: layered.foreground ?? c.ink),
                           ),
-                          if (e.body != null)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                top: BrutalSpacing.tight,
-                              ),
-                              child: Text(
-                                e.body!,
-                                style: t.secondary.copyWith(color: c.inkMuted),
+                          if (i < entries.length - 1)
+                            Expanded(
+                              child: SizedBox(
+                                width: theme.borderWidth,
+                                child: ColoredBox(color: rule),
                               ),
                             ),
-                          if (e.done)
-                            Semantics(label: 'done', child: const SizedBox()),
                         ],
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: BrutalSpacing.medium),
+                    Expanded(
+                      child: Padding(
+                        padding:
+                            layered.padding(Directionality.of(context)) ??
+                            EdgeInsets.only(
+                              bottom: i < entries.length - 1
+                                  ? BrutalSpacing.large
+                                  : 0,
+                            ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (e.time != null)
+                              brutalSlot(
+                                e.time!,
+                                t.caption.copyWith(color: c.inkMuted),
+                                (w, s) => Text(theme.letters(w), style: s),
+                              ),
+                            brutalSlot(
+                              e.title,
+                              layered
+                                  .text(t.label)
+                                  .copyWith(color: layered.foreground ?? c.ink),
+                              (w, s) => Text(w, style: s),
+                            ),
+                            if (e.body != null)
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  top: BrutalSpacing.tight,
+                                ),
+                                child: brutalSlot(
+                                  e.body!,
+                                  t.secondary.copyWith(color: c.inkMuted),
+                                  (w, s) => Text(w, style: s),
+                                ),
+                              ),
+                            if (e.done)
+                              Semantics(label: 'done', child: const SizedBox()),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -761,6 +823,11 @@ class BrutalAvatar extends StatelessWidget {
   final double size;
 
   /// Its style, over [BrutalThemeData.avatarStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// The initials of [name]: the first letters of its first and last words.
@@ -777,15 +844,15 @@ class BrutalAvatar extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.avatarStyle], const {});
-    final blocks = [c.lead, c.blue, c.pink, c.violet];
+    final blocks = c.blocks;
     final fill =
         layered.fill ?? blocks[name.codeUnits.fold(0, (a, b) => a + b) % 4];
     final words = layered.foreground ?? c.onColor(fill);
     // It grows with text up to twice its side, its letters with it, so they
     // stay inside its square.
-    final side = MediaQuery.textScalerOf(context)
-        .clamp(maxScaleFactor: 2)
-        .scale(size);
+    final side = layered.squareOf(
+      MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 2).scale(size),
+    );
     final initials = Center(
       child: RawCapCenter(
         capHeightFactor: BrutalTheme.of(context).capHeightFactor,
@@ -810,10 +877,12 @@ class BrutalAvatar extends StatelessWidget {
       child: SizedBox.square(
         dimension: side,
         child: BrutalSurface(
-          face: BrutalFace(
-            fill: fill,
-            border: layered.side?.color ?? layered.edge ?? c.ink,
-            foreground: words,
+          face: layered.form(
+            BrutalFace(
+              fill: fill,
+              border: layered.side?.color ?? layered.edge ?? theme.ruleInk,
+              foreground: words,
+            ),
           ),
           child: image == null
               ? initials
@@ -869,6 +938,11 @@ class BrutalAvatarGroup extends StatelessWidget {
   final double size;
 
   /// The count square's style, over [BrutalThemeData.avatarStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -880,6 +954,8 @@ class BrutalAvatarGroup extends StatelessWidget {
     final countWords = layered.foreground ?? c.onColor(countFill);
     final shown = avatars.take(max).toList();
     final more = avatars.length - shown.length;
+    // Its sizes set each avatar's side.
+    final size = layered.squareOf(this.size);
     final step = size * 0.75;
     final count = shown.length + (more > 0 ? 1 : 0);
     final names = [for (final a in shown) a.name];
@@ -912,18 +988,23 @@ class BrutalAvatarGroup extends StatelessWidget {
                 child: SizedBox.square(
                   dimension: size,
                   child: BrutalSurface(
-                    face: BrutalFace(
-                      fill: countFill,
-                      border: layered.side?.color ?? layered.edge ?? c.ink,
-                      foreground: countWords,
+                    face: layered.form(
+                      BrutalFace(
+                        fill: countFill,
+                        border:
+                            layered.side?.color ??
+                            layered.edge ??
+                            theme.ruleInk,
+                        foreground: countWords,
+                      ),
                     ),
                     child: Center(
                       child: Text(
                         '+$more',
                         maxLines: 1,
-                        style: theme.textTheme.caption.copyWith(
-                          color: countWords,
-                        ),
+                        style: layered
+                            .text(theme.textTheme.caption)
+                            .copyWith(color: countWords),
                       ),
                     ),
                   ),
@@ -984,6 +1065,11 @@ class BrutalBadge extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.badgeStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -1001,15 +1087,16 @@ class BrutalBadge extends StatelessWidget {
       label: semanticLabel ?? text,
       excludeSemantics: true,
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minWidth: least.width,
-          minHeight: least.height,
+        constraints: layered.boxOf(
+          BoxConstraints(minWidth: least.width, minHeight: least.height),
         ),
         child: BrutalSurface(
-          face: BrutalFace(
-            fill: fill,
-            border: layered.side?.color ?? layered.edge ?? c.ink,
-            foreground: words,
+          face: layered.form(
+            BrutalFace(
+              fill: fill,
+              border: layered.side?.color ?? layered.edge ?? theme.ruleInk,
+              foreground: words,
+            ),
           ),
           child: Padding(
             padding:
@@ -1090,6 +1177,10 @@ class BrutalMedia extends StatelessWidget {
   final BoxFit fit;
 
   /// Its style, over [BrutalThemeData.mediaStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `iconSize`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -1105,9 +1196,12 @@ class BrutalMedia extends StatelessWidget {
         child: ColoredBox(
           color: ground,
           child: Padding(
-            padding: const EdgeInsets.all(BrutalSpacing.small),
-            child: Icon(
-              LucideIcons.image,
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                const EdgeInsets.all(BrutalSpacing.small),
+            child: brutalGlyph(
+              context,
+              BrutalGlyph.image,
               size: layered.iconSize ?? 24,
               color: mark,
             ),
@@ -1122,10 +1216,12 @@ class BrutalMedia extends StatelessWidget {
       child: AspectRatio(
         aspectRatio: aspectRatio,
         child: BrutalSurface(
-          face: BrutalFace(
-            fill: ground,
-            border: layered.side?.color ?? layered.edge ?? c.ink,
-            foreground: c.ink,
+          face: layered.form(
+            BrutalFace(
+              fill: ground,
+              border: layered.side?.color ?? layered.edge ?? theme.ruleInk,
+              foreground: c.ink,
+            ),
           ),
           child: image == null
               ? standIn
@@ -1200,6 +1296,8 @@ class BrutalSkeleton extends StatefulWidget {
   final double height;
 
   /// Its style, over [BrutalThemeData.skeletonStyle].
+  ///
+  /// Reads only `fill`, `minimumSize`, `maximumSize` and `fixedSize`.
   final BrutalStyle? style;
 
   /// Lines of text yet to come: [lines] blocks, the last one shorter.
@@ -1261,16 +1359,18 @@ class _BrutalSkeletonState extends State<BrutalSkeleton>
   Widget build(BuildContext context) {
     _sync();
     final theme = BrutalTheme.of(context);
-    final fill =
-        RawStyleOf([widget.style, theme.skeletonStyle], const {}).fill ??
-        theme.colors.disabled;
+    final look = RawStyleOf([widget.style, theme.skeletonStyle], const {});
+    final fill = look.fill ?? theme.colors.disabled;
     return ExcludeSemantics(
       child: FadeTransition(
         opacity: Tween<double>(begin: 0.55, end: 1).animate(_breath),
-        child: SizedBox(
-          width: widget.width,
-          height: widget.height,
-          child: ColoredBox(color: fill),
+        // Its sizes hold it.
+        child: look.constrain(
+          SizedBox(
+            width: widget.width,
+            height: widget.height,
+            child: ColoredBox(color: fill),
+          ),
         ),
       ),
     );
@@ -1287,7 +1387,7 @@ class _BrutalSkeletonState extends State<BrutalSkeleton>
 /// [BrutalThemeData.meterStyle]'s.
 ///
 /// ```dart
-/// BrutalMeter(value: 0.82, label: 'Capacity', valueText: '410 of 500', high: 0.9)
+/// BrutalMeter(value: 0.82, label: Text('Capacity'), valueText: '410 of 500', high: 0.9)
 /// ```
 class BrutalMeter extends StatelessWidget {
   /// A meter at [value] of 0 to [max].
@@ -1307,7 +1407,7 @@ class BrutalMeter extends StatelessWidget {
   final double value;
 
   /// What it measures.
-  final String label;
+  final Widget label;
 
   /// The top of the scale.
   final double max;
@@ -1322,6 +1422,11 @@ class BrutalMeter extends StatelessWidget {
   final int cells;
 
   /// Its style, over [BrutalThemeData.meterStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -1330,15 +1435,15 @@ class BrutalMeter extends StatelessWidget {
     final c = theme.colors;
     final t = theme.textTheme;
     final layered = RawStyleOf([style, theme.meterStyle], const {});
-    final rule = layered.side?.color ?? layered.edge ?? c.ink;
+    final rule = layered.side?.color ?? layered.edge ?? theme.ruleInk;
     final f = (value / max).clamp(0.0, 1.0);
     final over = high != null && value >= high!;
     final full = (f * cells).round();
     final words = valueText ?? '${(f * 100).round()}%';
     return Semantics(
-      label: label,
+      label: brutalWordsOf(label),
       value: words,
-      excludeSemantics: true,
+      excludeSemantics: brutalWordsOf(label) != null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -1346,9 +1451,10 @@ class BrutalMeter extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: brutalSlot(
                   label,
-                  style: layered.text(t.label).copyWith(color: c.ink),
+                  layered.text(t.label).copyWith(color: c.ink),
+                  (w, s) => Text(w, style: s),
                 ),
               ),
               Text(
@@ -1362,12 +1468,17 @@ class BrutalMeter extends StatelessWidget {
           ),
           const SizedBox(height: BrutalSpacing.small),
           SizedBox(
-            height: layered.minimumSize?.height ?? 20,
+            height: layered
+                .sizeOf(Size(0, layered.minimumSize?.height ?? 20))
+                .height,
             child: BrutalSurface(
-              face: BrutalFace(
-                fill: layered.fill ?? c.surface,
-                border: rule,
-                foreground: c.ink,
+              clipBehavior: Clip.antiAlias,
+              face: layered.form(
+                BrutalFace(
+                  fill: layered.fill ?? c.surface,
+                  border: rule,
+                  foreground: c.ink,
+                ),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1398,4 +1509,15 @@ class BrutalMeter extends StatelessWidget {
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('max', max));
   }
+}
+
+// A disclosure inside a group: its header is a cell of the group's frame.
+class _InGroup extends InheritedWidget {
+  const _InGroup({required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_InGroup>() != null;
+
+  @override
+  bool updateShouldNotify(_InGroup oldWidget) => false;
 }

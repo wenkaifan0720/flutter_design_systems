@@ -16,15 +16,17 @@
 /// there.
 library;
 
+export 'material_expressive/app.dart';
 export 'material_expressive/color.dart';
-export 'material_expressive/component_themes.dart';
+export 'material_expressive/component_themes.dart'
+    hide expressiveComponentStates;
 export 'material_expressive/components/app_bar.dart';
 export 'material_expressive/components/app_shell.dart';
 export 'material_expressive/components/badge.dart';
 export 'material_expressive/components/buttons.dart';
 export 'material_expressive/components/cards.dart';
 export 'material_expressive/components/carousel.dart';
-export 'material_expressive/components/chart.dart';
+export 'material_expressive/components/chart.dart' hide expressiveSparseTicks;
 export 'material_expressive/components/chips.dart';
 export 'material_expressive/components/choice.dart';
 export 'material_expressive/components/color_picker.dart';
@@ -43,7 +45,7 @@ export 'material_expressive/components/loading.dart';
 export 'material_expressive/components/media.dart';
 export 'material_expressive/components/menus.dart';
 export 'material_expressive/components/nav.dart';
-export 'material_expressive/components/overlays.dart';
+export 'material_expressive/components/overlays.dart' hide expressiveSettleTime;
 export 'material_expressive/components/page_transitions.dart';
 export 'material_expressive/components/panes.dart';
 export 'material_expressive/components/pickers.dart';
@@ -64,10 +66,11 @@ export 'material_expressive/components/wayfinding.dart';
 export 'material_expressive/contrast.dart';
 export 'material_expressive/elevation.dart';
 export 'material_expressive/fonts.dart';
-export 'material_expressive/format.dart';
+export 'material_expressive/glyphs.dart';
 export 'material_expressive/icons.dart';
 export 'material_expressive/motion.dart';
-export 'material_expressive/shape.dart';
+export 'material_expressive/palette_swatch.dart';
+export 'material_expressive/shape.dart' hide expressiveLibraryShapeCubics;
 export 'material_expressive/spacing.dart';
 export 'material_expressive/states.dart';
 export 'material_expressive/styling.dart';

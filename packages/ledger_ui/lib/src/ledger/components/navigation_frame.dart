@@ -3,11 +3,12 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/shell_faces.dart';
-import '../internal/side_inset.dart';
+import '../parts/shell_faces.dart';
+import '../parts/side_inset.dart';
 import '../theme.dart';
 import 'nav_bar.dart';
 import 'side_bar.dart';
+import '../parts/content.dart';
 
 /// An app's frame: its places in a tab bar along a phone's foot
 /// ([LedgerNavBar]), in a rail from [railFrom] (600) and in the side bar
@@ -38,12 +39,12 @@ import 'side_bar.dart';
 /// ```dart
 /// LedgerAppShell.branches(
 ///   destinations: const [
-///     LedgerNavItem(LucideIcons.house, 'Home'),
-///     LedgerNavItem(LucideIcons.list, 'Activity'),
+///     LedgerNavItem(Icon(LucideIcons.house), 'Home'),
+///     LedgerNavItem(Icon(LucideIcons.list), 'Activity'),
 ///   ],
 ///   selectedIndex: index,
 ///   onDestinationSelected: (i) => setState(() => index = i),
-///   brand: 'Quill',
+///   brand: Text('Quill'),
 ///   branches: [
 ///     (context) => const HomePage(),
 ///     (context) => const ActivityPage(),
@@ -109,7 +110,7 @@ class LedgerAppShell extends StatelessWidget {
   final bool hideBarOnPush;
 
   /// The app's name, for the side bar's wordmark.
-  final String? brand;
+  final Widget? brand;
 
   /// The app's act beside its places.
   final LedgerShellAction? action;
@@ -153,7 +154,7 @@ class LedgerAppShell extends StatelessWidget {
           ifTrue: 'bar hidden on push',
         ),
       )
-      ..add(StringProperty('brand', brand, defaultValue: null))
+      ..add(ledgerSlotProperty('brand', brand, defaultValue: null))
       ..add(
         DiagnosticsProperty<LedgerShellAction>(
           'action',
@@ -177,10 +178,12 @@ class LedgerAppShell extends StatelessWidget {
     final act = action;
     final raw = [
       for (final item in destinations)
+        // Ledger's bars draw the item's own glyph widget (the item rides in
+        // data); ui_core's shell is given a blank glyph it never draws.
         RawNavigationDestination(
           label: item.label,
-          icon: item.icon,
-          selectedIcon: item.selectedIcon,
+          icon: const SizedBox.shrink(),
+          data: item,
         ),
     ];
     Widget face(
@@ -287,10 +290,3 @@ class LedgerAppShell extends StatelessWidget {
     );
   }
 }
-
-/// The old name of [LedgerAppShell].
-@Deprecated(
-  'Use LedgerAppShell. '
-  'This name was deprecated in 0.8.0 and is removed in 1.0.0.',
-)
-typedef LedgerNavigationFrame = LedgerAppShell;

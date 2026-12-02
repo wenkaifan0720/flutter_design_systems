@@ -3,11 +3,15 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/cap_label.dart';
-import '../internal/controls.dart';
+import '../helpers/styled.dart';
+import '../component_themes.dart';
+import '../glyphs.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
@@ -24,7 +28,7 @@ import 'pressable.dart';
 /// Pass [padding] to set it inside an already padded body.
 ///
 /// ```dart
-/// MinimalSectionHeader('Morning', count: '2/3')
+/// MinimalSectionHeader('Morning', count: Text('2/3'))
 /// ```
 class MinimalSectionHeader extends StatelessWidget {
   /// A header labelling the group under it.
@@ -36,7 +40,8 @@ class MinimalSectionHeader extends StatelessWidget {
     this.leading,
     this.expanded = true,
     this.onExpansionChanged,
-    this.padding = MinimalSectionHeader.inset,
+    this.padding,
+    this.style,
   }) : assert(
          count == null || trailing == null,
          'a group header ends in a count or a trailing widget, not both',
@@ -46,7 +51,7 @@ class MinimalSectionHeader extends StatelessWidget {
   final String label;
 
   /// A mono figure at the end (`2/3`, `12`, `71 / 84`).
-  final String? count;
+  final Widget? count;
 
   /// Any other end widget (a small icon button, a menu); with
   /// [onExpansionChanged] it sits beside the disclosure control, not inside
@@ -64,8 +69,17 @@ class MinimalSectionHeader extends StatelessWidget {
   /// next state, the opposite of [expanded].
   final ValueChanged<bool>? onExpansionChanged;
 
-  /// Space round the header.
-  final EdgeInsetsGeometry padding;
+  /// Space round the header; null takes the style's `padding`, else
+  /// [inset].
+  final EdgeInsetsGeometry? padding;
+
+  /// The header's style, over `components.sectionHeader` (`selected` while
+  /// its group shows, with [onExpansionChanged]): `padding` the band's room,
+  /// `minimumSize`, `maximumSize` and `fixedSize` its height (the tap floor
+  /// at least when it folds), `foreground` and `textStyle` the label's ink
+  /// and type, `iconColor` and `iconSize` the chevron, and `tapTargetSize`
+  /// the press target.
+  final MinimalStyle? style;
 
   /// The header's band inset: the gutter at the sides, 14 above, 6 below.
   static const EdgeInsets inset = EdgeInsets.fromLTRB(
@@ -78,15 +92,22 @@ class MinimalSectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final so = RawStyleOf(
+      [style, t.components.sectionHeader],
+      {if (this.onExpansionChanged != null && expanded) WidgetState.selected},
+    );
     final onExpansionChanged = this.onExpansionChanged;
     final toggle = onExpansionChanged == null
         ? null
         : () => onExpansionChanged(!expanded);
     final end = count;
     final action = trailing;
-    final turn = context.minimalStill ? Duration.zero : MinimalMotion.fast;
+    final turn = MinimalMotion.of(context).fast;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final resolved = padding.resolve(Directionality.of(context));
+    final resolved =
+        padding?.resolve(Directionality.of(context)) ??
+        so.paddingIn(context) ??
+        MinimalSectionHeader.inset;
     final endInset = rtl ? resolved.left : resolved.right;
     // With a toggle the trailing widget stands outside the pressable, so
     // the pressable's band stops short of the end inset and the trailing
@@ -98,38 +119,44 @@ class MinimalSectionHeader extends StatelessWidget {
           AnimatedRotation(
             turns: expanded ? 0 : -0.25,
             duration: turn,
-            curve: MinimalMotion.out,
-            child: const MinimalIcon(
-              LucideIcons.chevronDown,
-              size: MinimalIconSize.i14,
+            curve: MinimalMotion.of(context).curve,
+            child: MinimalGlyph(
+              RawGlyph.expand,
+              size: so.iconSize ?? MinimalIconSize.i14,
+              color: so.iconColor,
             ),
           ),
-          const MinimalGap(MinimalSpacing.s4),
+          const SizedBox.square(dimension: MinimalSpacing.s4),
         ],
-        if (leading != null) ...[leading!, const MinimalGap(MinimalSpacing.s8)],
+        if (leading != null) ...[
+          leading!,
+          const SizedBox.square(dimension: MinimalSpacing.s8),
+        ],
         Expanded(
           child: minimalCapLabel(
             Text(
               label.toUpperCase(),
-              style: t.label,
+              style: so.textStyle == null && so.foreground == null
+                  ? t.label
+                  : so.text(t.label, so.foreground ?? t.label.color!),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           ),
         ),
         if (end != null) ...[
-          const MinimalGap(MinimalSpacing.s8),
+          const SizedBox.square(dimension: MinimalSpacing.s8),
           // Figures, written left to right whatever the line's direction:
           // `71 / 82` keeps its order in Arabic.
           minimalCapLabel(
-            Text(
+            minimalWords(
               end,
               style: t.mono.medium.c(t.mutedForeground),
               textDirection: TextDirection.ltr,
             ),
           ),
         ] else if (action != null && !split) ...[
-          const MinimalGap(MinimalSpacing.s8),
+          const SizedBox.square(dimension: MinimalSpacing.s8),
           action,
         ],
       ],
@@ -137,7 +164,7 @@ class MinimalSectionHeader extends StatelessWidget {
     if (toggle == null) {
       return Semantics(
         header: true,
-        child: Padding(padding: resolved, child: heading),
+        child: so.sized(Padding(padding: resolved, child: heading)),
       );
     }
     // The pressable is the outermost layer of the disclosure (its hit area
@@ -146,13 +173,16 @@ class MinimalSectionHeader extends StatelessWidget {
     final disclosure = MinimalPressable(
       onPressed: toggle,
       radius: 0,
+      style: so.press,
       child: Semantics(
         header: true,
         expanded: expanded,
         // A header that folds its group stands at least the tap floor (40
         // at a finger), its words centred in it.
         child: Container(
-          constraints: BoxConstraints(minHeight: minimalTapFloor(context)),
+          constraints: so.faceBox(
+            BoxConstraints(minHeight: minimalTapFloor(context)),
+          ),
           alignment: AlignmentDirectional.centerStart,
           padding: !split
               ? resolved
@@ -185,7 +215,7 @@ class MinimalSectionHeader extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('label', label))
-      ..add(StringProperty('count', count, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('count', count, defaultValue: null))
       ..add(
         FlagProperty('expanded', value: expanded, ifFalse: 'expanded: false'),
       )
@@ -199,8 +229,11 @@ class MinimalSectionHeader extends StatelessWidget {
         DiagnosticsProperty<EdgeInsetsGeometry>(
           'padding',
           padding,
-          defaultValue: MinimalSectionHeader.inset,
+          defaultValue: null,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
 }

@@ -1,6 +1,5 @@
 import 'dart:ui' show Tristate;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
@@ -178,7 +177,7 @@ void main() {
             .value,
         '20 pages',
       );
-      final t = MinimalThemeData.preset('standard', Brightness.light);
+      final t = MinimalThemeData.standard(Brightness.light);
       final shown = tester
           .widgetList<Text>(find.text('20 pages'))
           .where((w) => w.textSpan != null)

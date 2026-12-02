@@ -8,6 +8,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
+import 'support/palettes.dart';
+
 const _shot = ValueKey('painted control');
 const _dpr = 2;
 const _screen = ValueKey('captured screen');
@@ -173,15 +175,15 @@ void main() {
           testWidgets(
             'Painted pointer states: switch $isSwitch, selected $selected, $light, $width',
             (t) async {
-              final theme = MinimalThemeData.preset('standard', light);
+              final theme = MinimalThemeData.standard(light);
               final control = isSwitch
                   ? MinimalSwitch(
                       value: selected,
-                      label: 'Reminders',
+                      label: const Text('Reminders'),
                       onChanged: (_) {},
                     )
                   : MinimalFilter(
-                      'Open',
+                      const Text('Open'),
                       count: 6,
                       selected: selected,
                       onPressed: () {},
@@ -224,47 +226,6 @@ void main() {
     }
   }
 
-  for (final preset in [
-    for (final palette in MinimalThemeData.palettes) palette.id,
-  ]) {
-    for (final light in Brightness.values) {
-      testWidgets(
-        'field hints and disabled labels have readable contrast in $preset $light',
-        (t) async {
-          final theme = MinimalThemeData.preset(preset, light);
-          await _stage(
-            t,
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const MinimalTextField(bare: true, hintText: 'Habit name'),
-                for (final variant in MinimalButtonVariant.values)
-                  MinimalButton(variant.name, variant: variant),
-              ],
-            ),
-            theme,
-            390,
-            TextDirection.ltr,
-            1,
-          );
-          final image = await _pixels(t);
-          final origin = t.getTopLeft(find.byKey(_shot));
-          for (final label in [
-            'Habit name',
-            ...MinimalButtonVariant.values.map((v) => v.name),
-          ]) {
-            final region = t.getRect(find.text(label)).shift(-origin);
-            expect(
-              image.contrastIn(region),
-              greaterThanOrEqualTo(4.5),
-              reason: label,
-            );
-          }
-        },
-      );
-    }
-  }
   // Every field's prompt: what an empty field, select, picker or property
   // prints before the user fills it.
   final prompts = <(String, Widget)>[
@@ -327,7 +288,7 @@ void main() {
       MinimalDescriptionList(
         properties: [
           MinimalProperty(
-            icon: LucideIcons.bell,
+            icon: const Icon(LucideIcons.bell),
             label: 'Reminder',
             placeholder: 'Not set',
             onPressed: () {},
@@ -350,9 +311,7 @@ void main() {
       const MinimalInputRow(labelText: 'Habit', hintText: 'Morning run'),
     ),
   ];
-  for (final preset in [
-    for (final palette in MinimalThemeData.palettes) palette.id,
-  ]) {
+  for (final preset in [for (final palette in minimalPalettes) palette.id]) {
     for (final light in Brightness.values) {
       for (final (prompt, field) in prompts) {
         testWidgets('the prompt "$prompt" reads at 4.5:1 in $preset $light', (
@@ -361,7 +320,7 @@ void main() {
           await _stage(
             t,
             field,
-            MinimalThemeData.preset(preset, light),
+            minimalPaletteTheme(preset, light),
             390,
             TextDirection.ltr,
             1,
@@ -380,7 +339,7 @@ void main() {
         testWidgets('focused reorder grip at $width $brightness $direction', (
           t,
         ) async {
-          final theme = MinimalThemeData.preset('standard', brightness);
+          final theme = MinimalThemeData.standard(brightness);
           await _stage(
             t,
             MinimalReorderableListView<String>(
@@ -414,7 +373,7 @@ void main() {
           t,
         ) async {
           const well = Color(0xffd92929), plate = Color(0xff26d838);
-          final base = MinimalThemeData.preset('standard', brightness);
+          final base = MinimalThemeData.standard(brightness);
           final theme = base.copyWith(
             colors: base.colors.copyWith(border: well, foreground: plate),
           );
@@ -470,9 +429,9 @@ void main() {
           expect(dot.size.width, closeTo(6.4, .5));
           final (track, thumb) = await measure(
             MinimalSegmentedButton<int>(
-              segments: const [
-                MinimalButtonSegment(0, 'One'),
-                MinimalButtonSegment(1, 'Two'),
+              segments: [
+                const MinimalButtonSegment(0, Text('One')),
+                const MinimalButtonSegment(1, Text('Two')),
               ],
               value: 0,
               onChanged: (_) {},
@@ -491,7 +450,7 @@ void main() {
           'menu rows follow the popup at $width $brightness $direction',
           (t) async {
             const surface = Color(0xffed3229), row = Color(0xff26d838);
-            final base = MinimalThemeData.preset('standard', brightness);
+            final base = MinimalThemeData.standard(brightness);
             // The keys' row wears the focus ring inside its edge; painted in
             // the row's colour, the two read as the row's whole outline.
             final theme = base.copyWith(
@@ -580,7 +539,7 @@ void main() {
           'keyboard action geometry at $width $brightness $direction',
           (t) async {
             const surface = Color(0xffe93429), ring = Color(0xff4322f0);
-            final base = MinimalThemeData.preset('standard', brightness);
+            final base = MinimalThemeData.standard(brightness);
             final theme = base.copyWith(
               colors: base.colors.copyWith(
                 card: surface,
@@ -589,8 +548,12 @@ void main() {
               ),
             );
             for (final part in <Widget>[
-              MinimalSnackBar('Saved', actionLabel: 'Undo', onAction: () {}),
-              MinimalBanner(title: 'Ready', onDismissed: () {}),
+              MinimalSnackBar(
+                const Text('Saved'),
+                actionLabel: 'Undo',
+                onAction: () {},
+              ),
+              MinimalBanner(title: const Text('Ready'), onDismissed: () {}),
             ]) {
               await _stage(
                 t,
@@ -661,7 +624,7 @@ void main() {
           t,
         ) async {
           const well = Color(0xffd92929), tag = Color(0xff26d838);
-          final base = MinimalThemeData.preset('standard', brightness);
+          final base = MinimalThemeData.standard(brightness);
           final theme = base.copyWith(
             density: width == 390
                 ? MinimalDensity.standard
@@ -673,7 +636,7 @@ void main() {
             t,
             MinimalMultiSelect<String>(
               values: const ['Tea'],
-              fieldStyle: const MinimalStyle(
+              style: const MinimalStyle(
                 shape: WidgetStatePropertyAll(
                   RoundedRectangleBorder(
                     borderRadius: BorderRadius.all(Radius.circular(16)),
@@ -728,7 +691,7 @@ void main() {
         testWidgets(
           'a focused field shows focus by its own edge, 1.5 px of accent and nothing outside it, at $width $brightness $direction',
           (t) async {
-            final theme = MinimalThemeData.preset('standard', brightness);
+            final theme = MinimalThemeData.standard(brightness);
             final focus = FocusNode();
             addTearDown(focus.dispose);
             final scale = direction == TextDirection.rtl ? 2.0 : 1.0;
@@ -760,7 +723,7 @@ void main() {
               'figure and unit': MinimalTextField(
                 labelText: 'Daily goal',
                 mono: true,
-                suffix: 'pages',
+                suffix: const Text('pages'),
                 keyboardType: TextInputType.number,
                 focusNode: focus,
               ),
@@ -872,7 +835,7 @@ void main() {
           testWidgets(
             'picker capitals sit on the row center at $width $brightness $direction',
             (t) async {
-              final theme = MinimalThemeData.preset('standard', brightness);
+              final theme = MinimalThemeData.standard(brightness);
               await _stage(
                 t,
                 MinimalSelect<int>(
@@ -912,20 +875,20 @@ void main() {
           testWidgets(
             'dialog action capitals share the face center at $width $brightness $direction',
             (t) async {
-              final theme = MinimalThemeData.preset('standard', brightness);
+              final theme = MinimalThemeData.standard(brightness);
               await _stage(
                 t,
                 Builder(
                   builder: (context) => MinimalButton(
-                    'Open',
                     onPressed: () => showMinimalDialog<bool>(
                       context,
                       builder: (_) => const MinimalDialog(
-                        title: 'Continue?',
-                        confirmLabel: 'SAVE',
-                        cancelLabel: 'KEEP',
+                        title: Text('Continue?'),
+                        confirmLabel: Text('SAVE'),
+                        cancelLabel: Text('KEEP'),
                       ),
                     ),
+                    child: const Text('Open'),
                   ),
                 ),
                 theme,

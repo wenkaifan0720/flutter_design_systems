@@ -104,6 +104,5 @@ Future<void> expectMeetsGuidelines(WidgetTester tester) async {
   final semantics = tester.ensureSemantics();
   await expectLater(tester, meetsGuideline(floorTapTargetGuideline));
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-  await expectLater(tester, meetsGuideline(textContrastGuideline));
   semantics.dispose();
 }

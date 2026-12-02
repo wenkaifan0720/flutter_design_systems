@@ -7,7 +7,6 @@ library;
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';
@@ -43,34 +42,34 @@ class _Standard extends StatelessWidget {
           groups: <ExpressiveMenuGroup>[
             ExpressiveMenuGroup(<ExpressiveMenuEntry>[
               ExpressiveMenuItem(
-                'Copy',
-                icon: ExpressiveSymbols.contentCopy,
-                trailingText: _shortcut(context, LogicalKeyboardKey.keyC),
+                Text('Copy'),
+                icon: Icon(ExpressiveSymbols.contentCopy),
+                trailingText: Text(_shortcut(context, LogicalKeyboardKey.keyC)),
                 onPressed: () {},
               ),
               ExpressiveMenuItem(
-                'Paste',
-                icon: ExpressiveSymbols.draft,
-                trailingText: _shortcut(context, LogicalKeyboardKey.keyV),
+                Text('Paste'),
+                icon: Icon(ExpressiveSymbols.draft),
+                trailingText: Text(_shortcut(context, LogicalKeyboardKey.keyV)),
               ),
               ExpressiveMenuItem(
-                'Select all',
-                icon: ExpressiveSymbols.checklist,
-                trailingText: _shortcut(context, LogicalKeyboardKey.keyA),
+                Text('Select all'),
+                icon: Icon(ExpressiveSymbols.checklist),
+                trailingText: Text(_shortcut(context, LogicalKeyboardKey.keyA)),
                 onPressed: () {},
               ),
-            ], label: 'Edit'),
+            ], label: Text('Edit')),
             ExpressiveMenuGroup(<ExpressiveMenuEntry>[
               ExpressiveMenuItem(
-                'Share',
-                icon: ExpressiveSymbols.share,
-                supportingText: 'Send a link to anyone',
+                Text('Share'),
+                icon: Icon(ExpressiveSymbols.share),
+                supportingText: Text('Send a link to anyone'),
                 onPressed: () {},
               ),
               const ExpressiveMenuDivider(),
               ExpressiveMenuItem(
-                'Open in new window',
-                icon: ExpressiveSymbols.openInNew,
+                Text('Open in new window'),
+                icon: Icon(ExpressiveSymbols.openInNew),
                 onPressed: () {},
               ),
             ]),
@@ -107,26 +106,26 @@ class _SelectableState extends State<_Selectable> {
                 ('Size', ExpressiveSymbols.barChart),
               ])
                 ExpressiveMenuRadioItem(
-                  name,
-                  icon: icon,
+                  Text(name),
+                  icon: Icon(icon),
                   selected: _sort == name,
                   onSelected: () => setState(() => _sort = name),
                 ),
-            ], label: 'Sort by'),
+            ], label: Text('Sort by')),
             ExpressiveMenuGroup(<ExpressiveMenuEntry>[
               ExpressiveMenuCheckItem(
-                'Show hidden files',
-                icon: ExpressiveSymbols.visibility,
+                Text('Show hidden files'),
+                icon: Icon(ExpressiveSymbols.visibility),
                 value: _hidden,
                 onChanged: (v) => setState(() => _hidden = v),
               ),
               ExpressiveMenuCheckItem(
-                'Grid view',
-                icon: ExpressiveSymbols.gridView,
+                Text('Grid view'),
+                icon: Icon(ExpressiveSymbols.gridView),
                 value: _grid,
                 onChanged: (v) => setState(() => _grid = v),
               ),
-            ], label: 'View'),
+            ], label: Text('View')),
           ],
         ),
       ),
@@ -149,20 +148,20 @@ class _Vibrant extends StatelessWidget {
             groups: <ExpressiveMenuGroup>[
               ExpressiveMenuGroup(<ExpressiveMenuEntry>[
                 ExpressiveMenuItem(
-                  'Favourite',
-                  icon: ExpressiveSymbols.favorite,
+                  Text('Favourite'),
+                  icon: Icon(ExpressiveSymbols.favorite),
                   onPressed: () {},
                 ),
                 ExpressiveMenuItem(
-                  'Add to album',
-                  icon: ExpressiveSymbols.photoLibrary,
+                  Text('Add to album'),
+                  icon: Icon(ExpressiveSymbols.photoLibrary),
                   onPressed: () {},
                 ),
               ]),
               ExpressiveMenuGroup(<ExpressiveMenuEntry>[
                 ExpressiveMenuItem(
-                  'Delete',
-                  icon: ExpressiveSymbols.delete,
+                  Text('Delete'),
+                  icon: Icon(ExpressiveSymbols.delete),
                   onPressed: () {},
                 ),
               ]),
@@ -248,23 +247,23 @@ class _LiveState extends State<_Live> {
               groups: <ExpressiveMenuGroup>[
                 ExpressiveMenuGroup(<ExpressiveMenuEntry>[
                   ExpressiveMenuItem(
-                    'Rename',
-                    icon: ExpressiveSymbols.edit,
+                    Text('Rename'),
+                    icon: Icon(ExpressiveSymbols.edit),
                     onPressed: () => _chose('Rename'),
                   ),
                   ExpressiveMenuItem(
-                    'Duplicate',
-                    icon: ExpressiveSymbols.contentCopy,
+                    Text('Duplicate'),
+                    icon: Icon(ExpressiveSymbols.contentCopy),
                     onPressed: () => _chose('Duplicate'),
                   ),
                   ExpressiveMenuSubmenu(
-                    'Move to',
-                    icon: ExpressiveSymbols.folder,
+                    Text('Move to'),
+                    icon: Icon(ExpressiveSymbols.folder),
                     groups: <ExpressiveMenuGroup>[
                       ExpressiveMenuGroup(<ExpressiveMenuEntry>[
                         for (final place in <String>['Inbox', 'Work', 'Home'])
                           ExpressiveMenuItem(
-                            place,
+                            Text(place),
                             onPressed: () => _chose('Move to $place'),
                           ),
                       ]),
@@ -273,8 +272,8 @@ class _LiveState extends State<_Live> {
                 ]),
                 ExpressiveMenuGroup(<ExpressiveMenuEntry>[
                   ExpressiveMenuItem(
-                    'Archive',
-                    icon: ExpressiveSymbols.archive,
+                    Text('Archive'),
+                    icon: Icon(ExpressiveSymbols.archive),
                     onPressed: () => _chose('Archive'),
                   ),
                 ]),
@@ -290,13 +289,13 @@ class _LiveState extends State<_Live> {
               label: 'Message',
               entries: <ExpressiveMenuEntry>[
                 ExpressiveMenuItem(
-                  'Reply',
-                  icon: ExpressiveSymbols.reply,
+                  Text('Reply'),
+                  icon: Icon(ExpressiveSymbols.reply),
                   onPressed: () => _chose('Reply'),
                 ),
                 ExpressiveMenuItem(
-                  'Pin',
-                  icon: ExpressiveSymbols.pushPin,
+                  Text('Pin'),
+                  icon: Icon(ExpressiveSymbols.pushPin),
                   onPressed: () => _chose('Pin'),
                 ),
               ],
@@ -310,8 +309,8 @@ class _LiveState extends State<_Live> {
               position: ExpressiveMenuPosition.end,
               entries: <ExpressiveMenuEntry>[
                 ExpressiveMenuItem(
-                  'Refresh',
-                  icon: ExpressiveSymbols.refresh,
+                  Text('Refresh'),
+                  icon: Icon(ExpressiveSymbols.refresh),
                   onPressed: () => _chose('Refresh'),
                 ),
               ],
@@ -396,20 +395,20 @@ Widget kitSpecimenMenuEdit() => Builder(
       groups: <ExpressiveMenuGroup>[
         ExpressiveMenuGroup(<ExpressiveMenuEntry>[
           ExpressiveMenuItem(
-            'Copy',
-            icon: ExpressiveSymbols.contentCopy,
-            trailingText: _shortcut(context, LogicalKeyboardKey.keyC),
+            Text('Copy'),
+            icon: Icon(ExpressiveSymbols.contentCopy),
+            trailingText: Text(_shortcut(context, LogicalKeyboardKey.keyC)),
             onPressed: () {},
           ),
           ExpressiveMenuItem(
-            'Paste',
-            icon: ExpressiveSymbols.draft,
-            trailingText: _shortcut(context, LogicalKeyboardKey.keyV),
+            Text('Paste'),
+            icon: Icon(ExpressiveSymbols.draft),
+            trailingText: Text(_shortcut(context, LogicalKeyboardKey.keyV)),
           ),
           ExpressiveMenuItem(
-            'Select all',
-            icon: ExpressiveSymbols.checklist,
-            trailingText: _shortcut(context, LogicalKeyboardKey.keyA),
+            Text('Select all'),
+            icon: Icon(ExpressiveSymbols.checklist),
+            trailingText: Text(_shortcut(context, LogicalKeyboardKey.keyA)),
             onPressed: () {},
           ),
         ]),

@@ -2,17 +2,20 @@
 /// porcelain list of choices under it.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
-import 'internal/chevron.dart';
-import 'internal/field_frame.dart';
-import 'internal/menu_parts.dart';
+import 'parts/chevron.dart';
+import 'parts/field_frame.dart';
+import 'parts/menu_parts.dart';
 import 'surface.dart';
+import 'parts/content.dart';
 import 'theme.dart';
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 
 /// One choice of a [GlossSelect].
 @immutable
@@ -21,6 +24,8 @@ class GlossSelectItem<T> {
   const GlossSelectItem({
     required this.value,
     required this.label,
+    this.semanticLabel,
+    this.leading,
     this.enabled = true,
   });
 
@@ -28,7 +33,16 @@ class GlossSelectItem<T> {
   final T value;
 
   /// Its words.
-  final String label;
+  final Widget label;
+
+  /// Optional glyph beside this option.
+  final Widget? leading;
+
+  /// Spoken name for content that has no plain text.
+  final String? semanticLabel;
+
+  /// The name used for announcements and keyboard matching.
+  String get spokenLabel => semanticLabel ?? glossLabelText(label);
 
   /// Whether it can be chosen.
   final bool enabled;
@@ -44,18 +58,25 @@ class GlossSelectItem<T> {
 /// chooses, Escape closes and gives focus back to the field.
 ///
 /// ```dart
-/// GlossSelect<String>(labelText: 'Units', value: 'metric', items: const [GlossSelectItem(value: 'metric', label: 'Metric'), GlossSelectItem(value: 'us', label: 'US cups')], onChanged: (value) {})
+/// GlossSelect<String>(labelText: 'Units', value: 'metric', items: const [GlossSelectItem(value: 'metric', label: Text('Metric')), GlossSelectItem(value: 'us', label: Text('US cups'))], onChanged: (value) {})
 /// ```
 class GlossSelect<T> extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A select over [items], [value] chosen.
   const GlossSelect({
     super.key,
     required this.items,
     required this.value,
     required this.onChanged,
+    this.label,
     this.labelText,
+    this.hint,
     this.hintText,
+    this.helper,
     this.helperText,
+    this.error,
     this.errorText,
     this.focusNode,
     this.style,
@@ -73,19 +94,35 @@ class GlossSelect<T> extends StatelessWidget {
   /// The label above the field.
   final String? labelText;
 
+  /// Custom label content.
+  final Widget? label;
+
   /// What the field says while nothing is chosen.
   final String? hintText;
+
+  /// Custom hint content.
+  final Widget? hint;
 
   /// Help under the field.
   final String? helperText;
 
+  /// Custom helper content.
+  final Widget? helper;
+
   /// What is wrong, under the field in ruby.
   final String? errorText;
+
+  /// Custom error content.
+  final Widget? error;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
   /// This select's own style, over [GlossThemeData.selectStyle].
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
+  /// and `shadows`.
   final GlossStyle? style;
 
   @override
@@ -102,11 +139,14 @@ class GlossSelect<T> extends StatelessWidget {
       // A field that cannot open says nothing of opening.
       expanded: enabled ? open : null,
       // Named by its field (ui_core's RawInputDecorator), with its help.
-      semanticValue: chosen?.label,
+      semanticValue: chosen?.spokenLabel,
       builder: (context, states, _) {
         final layered = RawStyleOf(
           [style, theme.selectStyle],
-          {...states, if (errorText != null) WidgetState.error},
+          {
+            ...states,
+            if (error != null || errorText != null) WidgetState.error,
+          },
         );
         final pressed = states.contains(WidgetState.pressed);
         var well =
@@ -115,6 +155,10 @@ class GlossSelect<T> extends StatelessWidget {
               radius: glossCorner(theme, RawCorner.small),
             ).copyWith(
               // An app's corners for the field's well, else its own small step.
+              shape: glossMould(layered, theme),
+              side: glossStateSide(layered, theme.colors.danger),
+              depth: layered.depth,
+              shadows: layered.shadows,
               corners: glossCornersOf(
                 theme,
                 layered,
@@ -127,10 +171,10 @@ class GlossSelect<T> extends StatelessWidget {
         // text field's does: that one mark, no reflection along its floor
         // as well.
         final keyed = states.contains(WidgetState.focused);
-        final lit = keyed && errorText == null;
+        final lit = keyed && error == null && errorText == null;
         well = well.copyWith(
           lift: enabled ? -1 : -0.45,
-          edge: errorText != null
+          edge: error != null || errorText != null
               ? c.danger
               : layered.edge ?? (keyed ? c.focus : null),
           glow: lit ? glossFocusGlow(c) : null,
@@ -139,32 +183,38 @@ class GlossSelect<T> extends StatelessWidget {
               : glossGlazeOf(c, {...states, if (open) WidgetState.focused}),
           travel: states.contains(WidgetState.pressed) ? 1 : 0,
         );
-        final bead = height - 14;
+        final body = glossBodySize(layered, Size(0, height));
+        final bead = math.max(0.0, body.height - 14);
         return SizedBox(
-          height: height,
+          width: body.width > 0 ? body.width : null,
+          height: body.height,
           child: AnimatedGlossSurface(
             face: well,
             child: Row(
               children: [
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: GlossSpacing.regular,
-                      end: GlossSpacing.small,
-                    ),
+                    padding:
+                        layered.padding(Directionality.of(context)) ??
+                        const EdgeInsetsDirectional.only(
+                          start: GlossSpacing.regular,
+                          end: GlossSpacing.small,
+                        ),
                     child: RawCapCenter(
                       capHeightFactor: glossCapHeightFactor,
-                      child: Text(
-                        chosen?.label ?? hintText ?? '',
+                      child: glossContent(
+                        chosen?.label ?? hint ?? Text(hintText ?? ''),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.body.copyWith(
-                          color: !enabled
-                              ? c.inkDisabled
-                              : chosen == null
-                              ? c.inkSecondary
-                              : c.ink,
-                        ),
+                        style: theme.textTheme.body
+                            .merge(layered.textStyle)
+                            .copyWith(
+                              color: !enabled
+                                  ? c.inkDisabled
+                                  : chosen == null
+                                  ? c.inkSecondary
+                                  : c.ink,
+                            ),
                       ),
                     ),
                   ),
@@ -193,8 +243,11 @@ class GlossSelect<T> extends StatelessWidget {
             arrowKeyNavigation: true,
             semanticLabel: labelText,
             placement: const RawPopoverPlacement(margin: GlossSpacing.small),
-            dampingRatio: GlossMotion.panelDamping,
-            stiffness: GlossMotion.panelStiffness,
+            dampingRatio: GlossTheme.of(context)
+                .motion
+                .panelSpring
+                .dampingRatio,
+            stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
             anchorBuilder: (context, anchor) =>
                 anchorField(anchor.toggle, anchor.isOpen),
             overlayBuilder: (context, info) {
@@ -230,6 +283,9 @@ class GlossSelect<T> extends StatelessWidget {
     // It takes its column at every width, as every field does (Material's
     // dropdown field too); a row that wants it narrower gives it less.
     return GlossFieldFrame(
+      label: label,
+      helper: helper,
+      error: error,
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,
@@ -351,7 +407,7 @@ class _SelectListState<T> extends State<_SelectList<T>> {
         autofocus: isChosen,
         selected: isChosen,
         semanticSelected: isChosen,
-        semanticLabel: item.label,
+        semanticLabel: item.spokenLabel,
         builder: (context, states, _) {
           final lit =
               states.contains(WidgetState.focused) ||
@@ -380,10 +436,17 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                 ),
                 child: Row(
                   children: [
+                    if (item.leading != null)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          end: GlossSpacing.small,
+                        ),
+                        child: item.leading!,
+                      ),
                     Expanded(
                       child: RawCapCenter(
                         capHeightFactor: glossCapHeightFactor,
-                        child: Text(
+                        child: glossContent(
                           item.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

@@ -4,13 +4,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/cap_center.dart';
-import '../../internal/corners.dart';
-import '../../internal/face.dart';
-import '../../internal/styled.dart';
+import '../../parts/cap_center.dart';
+import '../../parts/corners.dart';
+import '../../parts/face.dart';
+import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../../parts/end_glyph.dart';
+import '../../parts/content.dart';
 
 /// A choice token: a pill ringed in the rule on the raised paper, 32 tall
 /// (4 off each density step, as the controls beside it step),
@@ -21,7 +23,7 @@ import '../pressable/pressable.dart';
 /// chosen. Set several in a [LedgerChipRow].
 ///
 /// ```dart
-/// LedgerChip('Groceries', count: 12, selected: filter == 'Groceries', onTap: () => pick('Groceries'))
+/// LedgerChip(Text('Groceries'), count: 12, selected: filter == 'Groceries', onTap: () => pick('Groceries'))
 /// ```
 class LedgerChip extends StatelessWidget {
   /// A chip worded [label].
@@ -36,7 +38,7 @@ class LedgerChip extends StatelessWidget {
   }) : assert(count == null || count >= 0);
 
   /// The chip's words.
-  final String label;
+  final Widget label;
 
   /// Whether it is the chosen one.
   final bool selected;
@@ -45,24 +47,27 @@ class LedgerChip extends StatelessWidget {
   final VoidCallback? onTap;
 
   /// A glyph before the words, drawn at 14.
-  final IconData? icon;
+  final Widget? icon;
 
   /// How many things it matches, after the words.
   final int? count;
 
-  /// This chip's look, over `components.chip`. It reads `fill`, `foreground`,
-  /// `edge`, `side`, `overlay`, `corners` (or `shape`), `padding`,
-  /// `minimumSize`, `textStyle` and `iconSize`; `selected` is among its states.
+  /// This chip's look, over `components.chip`. `selected` is among its states.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
   final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(ledgerSlotProperty('label', label))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(ObjectFlagProperty<VoidCallback>.has('onTap', onTap))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(ledgerSlotProperty('icon', icon, defaultValue: null))
       ..add(IntProperty('count', count, defaultValue: null))
       ..add(
         DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
@@ -109,9 +114,15 @@ class LedgerChip extends StatelessWidget {
               t.meta.medium.sized(11).line(_labelLine).tracked(.02),
               s.ink,
             );
+            final tall = math.max(heightOf(t), least?.height ?? 0);
             return Container(
-              height: math.max(heightOf(t), least?.height ?? 0),
-              constraints: BoxConstraints(minWidth: least?.width ?? 0),
+              constraints: so.sized(
+                BoxConstraints(
+                  minWidth: least?.width ?? 0,
+                  minHeight: tall,
+                  maxHeight: tall,
+                ),
+              ),
               padding:
                   so.padding(Directionality.of(context)) ??
                   EdgeInsetsDirectional.only(
@@ -128,14 +139,15 @@ class LedgerChip extends StatelessWidget {
                   spacing: _gap,
                   children: [
                     if (icon != null)
-                      Icon(
-                        icon,
+                      ledgerIcon(
+                        context,
+                        icon!,
                         size: so.iconSize ?? LedgerIconSize.i14,
                         color: s.ink,
                       ),
                     ledgerCapCenter(
                       words,
-                      Text(label, softWrap: false, style: words),
+                      ledgerText(label, softWrap: false, style: words),
                     ),
                     if (count != null)
                       ledgerCapCenter(
@@ -157,17 +169,15 @@ class LedgerChip extends StatelessWidget {
         );
       },
     );
-    return TapTargetPadding(
+    final rest = LedgerStyleOf([style, t.components.chip], const {});
+    return RawTapTargetPadding(
+      minSize: rest.tapTargetSize,
       child: LedgerPressable(
         onTap: onTap,
-        semanticLabel: label,
+        semanticLabel: ledgerWordsOf(label),
         value: count == null ? null : '$count',
         selected: selected,
-        borderRadius: ledgerRadius(
-          t,
-          LedgerStyleOf([style, t.components.chip], const {}),
-          RawCorner.full,
-        ),
+        borderRadius: ledgerRadius(t, rest, RawCorner.full),
         child: face,
       ),
     );
@@ -177,7 +187,7 @@ class LedgerChip extends StatelessWidget {
   /// How tall a chip's face stands at [t]'s density: 32 at standard, 4 off
   /// each step, never under 24.
   static double heightOf(LedgerThemeData t) =>
-      t.density.height(_height, floor: _floor);
+      t.density.height(_height, least: _floor);
 
   static const double _height = 32;
   static const double _floor = 24;
@@ -196,7 +206,7 @@ class LedgerChip extends StatelessWidget {
 /// them together.
 ///
 /// ```dart
-/// LedgerChipRow(semanticLabel: 'Categories', children: [for (final c in categories) LedgerChip(c.name, count: c.count, selected: picked.contains(c), onTap: () => toggle(c))])
+/// LedgerChipRow(semanticLabel: 'Categories', children: [for (final c in categories) LedgerChip(Text(c.name), count: c.count, selected: picked.contains(c), onTap: () => toggle(c))])
 /// ```
 class LedgerChipRow extends StatelessWidget {
   /// A wrapping row of [children], named [semanticLabel].

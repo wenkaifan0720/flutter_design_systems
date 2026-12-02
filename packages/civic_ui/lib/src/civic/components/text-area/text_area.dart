@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../internal/bidi.dart';
+import '../../localizations.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
 
@@ -18,7 +18,8 @@ import '../text-field/text_field.dart';
 ///
 /// A screen reader hears the count when typing pauses, not at every key.
 /// The words are the page's to give ([countMessage]); the default is
-/// English.
+/// [CivicLocalizations.characterCount], English unless the app gives its
+/// own.
 ///
 /// Reads [CivicStyle] as [CivicTextField] does, through
 /// [CivicThemeData.textFieldStyle].
@@ -40,6 +41,10 @@ class CivicTextArea extends StatefulWidget {
     this.labelText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.helper,
+    this.error,
+    this.hint,
     this.hintText,
     this.maxLength,
     this.countMessage,
@@ -71,14 +76,29 @@ class CivicTextArea extends StatefulWidget {
   /// What to fix; null while the answer is fine.
   final String? errorText;
 
+  /// The label as a widget, in place of [labelText]: a [Text] is set as the
+  /// label's words are, and a screen reader hears its words.
+  final Widget? label;
+
+  /// The help as a widget, in place of [helperText].
+  final Widget? helper;
+
+  /// The error as a widget, in place of [errorText]: it puts the field in
+  /// error. A screen reader hears a [Text]'s words; for any other widget give
+  /// [errorText] too.
+  final Widget? error;
+
   /// Shown while the area is empty.
   final String? hintText;
+
+  /// What stands in the empty box as a widget, in place of [hintText].
+  final Widget? hint;
 
   /// The most characters the answer may have; null for no limit and no
   /// count.
   final int? maxLength;
 
-  /// The count's words for the characters [left] of [maxLength] (below 0
+  /// The count's words for the characters `left` of [maxLength] (below 0
   /// past it, and [maxLength] itself while the area is empty); null: Civic's
   /// English.
   final String Function(int left, int maxLength)? countMessage;
@@ -111,18 +131,13 @@ class CivicTextArea extends StatefulWidget {
   final List<TextInputFormatter>? inputFormatters;
 
   /// Overrides for the well's look.
+  ///
+  /// `iconSize` doesn't apply: it holds words only, no glyph.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
-
-  /// Civic's English count: "You can enter up to 500 characters", "You have
-  /// 1 character remaining", "You have 3 characters too many".
-  static String englishCount(int left, int maxLength) {
-    String chars(int n) => n == 1
-        ? '${civicIsolate('1')} character'
-        : '${civicIsolate('$n')} characters';
-    if (left == maxLength) return 'You can enter up to ${chars(maxLength)}';
-    if (left >= 0) return 'You have ${chars(left)} remaining';
-    return 'You have ${chars(-left)} too many';
-  }
 
   @override
   State<CivicTextArea> createState() => _CivicTextAreaState();
@@ -133,6 +148,10 @@ class CivicTextArea extends StatefulWidget {
     properties
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(IntProperty('maxLength', maxLength, defaultValue: null))
       ..add(IntProperty('minLines', minLines, defaultValue: 5))
       ..add(IntProperty('maxLines', maxLines, defaultValue: 12))
@@ -189,7 +208,8 @@ class _CivicTextAreaState extends State<CivicTextArea> {
   String _message() {
     final max = widget.maxLength!;
     final left = _controller.text.isEmpty ? max : max - _length;
-    return (widget.countMessage ?? CivicTextArea.englishCount)(left, max);
+    return (widget.countMessage ??
+        CivicLocalizations.of(context).characterCount)(left, max);
   }
 
   @override
@@ -204,6 +224,10 @@ class _CivicTextAreaState extends State<CivicTextArea> {
       helperText: widget.helperText,
       errorText: widget.errorText,
       hintText: widget.hintText,
+      label: widget.label,
+      helper: widget.helper,
+      error: widget.error,
+      hint: widget.hint,
       isPageHeading: widget.isPageHeading,
       isError: over,
       enabled: widget.enabled,

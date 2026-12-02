@@ -7,8 +7,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/face.dart';
+import '../../parts/face.dart';
 import '../../theme.dart';
+import '../../parts/content.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// A span's two values, low and high: ui_core's [RawRangeValues].
 typedef LedgerRangeValues = RawRangeValues;
@@ -26,7 +29,7 @@ typedef LedgerRangeValues = RawRangeValues;
 /// label and value. A null [onChanged] dims it.
 ///
 /// ```dart
-/// LedgerRangeSlider(label: 'Amount', values: const LedgerRangeValues(20, 180), max: 500, format: (v) => '\$${v.round()}', onChanged: (v) {})
+/// LedgerRangeSlider(label: Text('Amount'), values: const LedgerRangeValues(20, 180), max: 500, format: (v) => '\$${v.round()}', onChanged: (v) {})
 /// ```
 class LedgerRangeSlider extends StatelessWidget {
   /// A span at [values] between [min] and [max].
@@ -43,13 +46,14 @@ class LedgerRangeSlider extends StatelessWidget {
     this.unit,
     this.startLabel,
     this.endLabel,
+    this.style,
     super.key,
   }) : assert(min < max),
        assert(divisions == null || divisions > 0),
        assert(minGap >= 0);
 
   /// What it sets: printed over the track and spoken.
-  final String label;
+  final Widget label;
 
   /// The span chosen.
   final LedgerRangeValues values;
@@ -90,12 +94,19 @@ class LedgerRangeSlider extends StatelessWidget {
           ? '${v.round()}'
           : v.toStringAsFixed(1));
 
+  /// Its look, over `components.slider`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(ObjectFlagProperty<Object?>.has('format', format));
     properties
-      ..add(StringProperty('label', label))
+      ..add(ledgerSlotProperty('label', label))
       ..add(DiagnosticsProperty<LedgerRangeValues>('values', values))
       ..add(
         ObjectFlagProperty<ValueChanged<LedgerRangeValues>>.has(
@@ -116,13 +127,20 @@ class LedgerRangeSlider extends StatelessWidget {
       ..add(StringProperty('unit', unit, defaultValue: null))
       ..add(StringProperty('startLabel', startLabel, defaultValue: null))
       ..add(StringProperty('endLabel', endLabel, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final live = onChanged != null;
-    final floor = RawTapTargets.of(context).floorOn();
+    final so = LedgerStyleOf(
+      [style, t.components.slider],
+      {if (!live) WidgetState.disabled},
+    );
+    final floor = so.tapTargetSize ?? RawTapTargets.of(context).floorOn();
     final side = floor.height;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return Opacity(
@@ -136,11 +154,12 @@ class LedgerRangeSlider extends StatelessWidget {
             children: [
               Expanded(
                 child: ExcludeSemantics(
-                  child: Text(
-                    label.toUpperCase(),
+                  child: ledgerText(
+                    label,
+                    upper: true,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: t.label.colored(t.textSecondary),
+                    style: so.wordsOver(t.label.colored(t.textSecondary)),
                   ),
                 ),
               ),
@@ -151,12 +170,14 @@ class LedgerRangeSlider extends StatelessWidget {
                     text:
                         '${_figure(values.start)} – '
                         '${_figure(values.end)}',
-                    style: t.amount.colored(t.textPrimary),
+                    style: so.words(t.amount, so.foreground ?? t.textPrimary),
                     children: [
                       if (unit != null)
                         TextSpan(
                           text: ' $unit',
-                          style: t.bodySmall.colored(t.textSecondary),
+                          style: so.wordsOver(
+                            t.bodySmall.colored(t.textSecondary),
+                          ),
                         ),
                     ],
                   ),
@@ -166,7 +187,7 @@ class LedgerRangeSlider extends StatelessWidget {
             ],
           ),
           Semantics(
-            label: label,
+            label: ledgerWordsOf(label),
             container: true,
             child: RawRangeSlider(
               values: values,
@@ -181,21 +202,22 @@ class LedgerRangeSlider extends StatelessWidget {
               semanticFormatterCallback: (v) =>
                   unit == null ? _figure(v) : '${_figure(v)} $unit',
               thumbSize: Size(side, side),
-              trackBuilder: (context, track) => SizedBox(
-                height: side,
+              trackBuilder: (context, track) => ConstrainedBox(
+                constraints: so.sized(BoxConstraints.tightFor(height: side)),
                 child: CustomPaint(
                   painter: _Span(
                     start: track.start,
                     end: track.end,
                     rtl: rtl,
                     divisions: divisions,
-                    rule: t.textPrimary,
-                    dots: t.textTertiary,
-                    tick: t.borderStrong,
+                    rule: so.foreground ?? t.textPrimary,
+                    dots: so.edge ?? t.textTertiary,
+                    tick: so.side?.color ?? t.borderStrong,
                   ),
                 ),
               ),
-              thumbBuilder: (context, index, states) => _Knob(states: states),
+              thumbBuilder: (context, index, states) =>
+                  _Knob(states: states, style: style),
             ),
           ),
         ],
@@ -210,9 +232,13 @@ class LedgerRangeSlider extends StatelessWidget {
 /// pointer, its ink a shade deeper while held ([LedgerImpression]), the
 /// double rule under it with focus.
 class _Knob extends StatelessWidget {
-  const _Knob({required this.states});
+  const _Knob({required this.states, this.style});
 
   final Set<WidgetState> states;
+
+  // The slider's style, over `components.slider`: the knob's paper, rule
+  // and outline.
+  final LedgerStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -228,12 +254,14 @@ class _Knob extends StatelessWidget {
         builder: (context, depth, child) =>
             LedgerImpression(ink: t.textPrimary, depth: depth, child: child),
         child: LedgerFace(
-          style: LedgerFaceStyle(
-            ink: t.textPrimary,
-            ground: BoxDecoration(
-              color: hovered || pressed ? t.selectedFill : t.surface,
-              shape: BoxShape.circle,
-              border: Border.all(color: t.textPrimary, width: 1.5),
+          style: LedgerStyleOf([style, t.components.slider], states).dress(
+            LedgerFaceStyle(
+              ink: t.textPrimary,
+              ground: BoxDecoration(
+                color: hovered || pressed ? t.selectedFill : t.surface,
+                shape: BoxShape.circle,
+                border: Border.all(color: t.textPrimary, width: 1.5),
+              ),
             ),
           ),
           builder: (context, s, _) => SizedBox(

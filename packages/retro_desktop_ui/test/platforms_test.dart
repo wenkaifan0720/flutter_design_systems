@@ -10,6 +10,8 @@ import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import '../example/lib/kit_gallery/demos/papers.dart';
 
+import 'palettes.dart';
+
 // A first page whose 'Open' pushes the second by [push]; the look's page change in the app's theme.
 Widget _app(
   Route<void> Function(WidgetBuilder page) push,
@@ -120,8 +122,8 @@ void main() {
                     onTap: () => showRetroDesktopDialog<void>(
                       context,
                       builder: (_) => const RetroDesktopDialog(
-                        title: 'An alert',
-                        message: 'Alert words',
+                        title: Text('An alert'),
+                        message: Text('Alert words'),
                       ),
                     ),
                     child: const Text('Alert'),
@@ -232,7 +234,7 @@ void main() {
           ..physicalSize = const Size(1440, 900)
           ..devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        final base = RetroDesktopThemeData.preset('classic', Brightness.light);
+        final base = paletteTheme('classic', Brightness.light);
         await tester.pumpWidget(
           MaterialApp(
             builder: (context, child) => RetroDesktopTheme(

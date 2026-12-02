@@ -2,7 +2,6 @@
 /// drunk so far against the day's goal and the week's, and a note.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:clay_ui/clay_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -113,7 +112,7 @@ class _SteadyLogState extends State<SteadyLog> {
           ClaySegmentedButton<SteadyMood>(
             segments: [
               for (final m in SteadyMood.values)
-                ClaySegment(value: m, label: m.label),
+                ClaySegment(value: m, label: Text(m.label)),
             ],
             selected: _mood,
             onChanged: (m) => setState(() => _mood = m),
@@ -121,7 +120,7 @@ class _SteadyLogState extends State<SteadyLog> {
             semanticLabel: 'Mood',
           ),
           const SizedBox(height: ClaySpacing.large),
-          const ClayFieldLabel('Energy'),
+          const ClayFieldLabel(Text('Energy')),
           ClaySlider(
             value: _energy,
             onChanged: (v) => setState(() => _energy = v),
@@ -198,7 +197,7 @@ class _SteadyLogState extends State<SteadyLog> {
             ClayMeter(
               value: water.progress.toDouble(),
               max: water.goal.toDouble(),
-              label: 'Today',
+              label: Text('Today'),
               valueText: '${water.progress} of ${water.goal}',
             ),
           ],
@@ -236,9 +235,9 @@ class _SteadyLogState extends State<SteadyLog> {
       maxWidth: wide ? 1080 : ClayMetrics.readingWidth,
       bottom: SteadyKeys(
         primary: ClayButton.filled(
-          'Save check-in',
           icon: const Icon(LucideIcons.check),
           onPressed: _save,
+          child: Text('Save check-in'),
         ),
       ),
       children: [
@@ -287,10 +286,12 @@ class SteadyCheckInRow extends StatelessWidget {
             tint: ClayTint.sky,
             child: Icon(LucideIcons.smilePlus),
           ),
-          title: 'Check in',
-          subtitle: water == null
-              ? 'Mood and water'
-              : 'Mood and water, ${water.progress} of ${water.goal} glasses',
+          title: Text('Check in'),
+          subtitle: Text(
+            water == null
+                ? 'Mood and water'
+                : 'Mood and water, ${water.progress} of ${water.goal} glasses',
+          ),
           onTap: () => frame.push(const SteadyLog()),
         ),
       ],

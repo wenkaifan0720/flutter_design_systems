@@ -9,13 +9,14 @@ import 'package:flutter/widgets.dart';
 
 import '../icons.dart';
 import '../component_themes.dart';
-import '../internal/cap_label.dart';
-import '../internal/styled_content.dart';
+import '../parts/cap_label.dart';
+import '../parts/styled_content.dart';
 import '../internal/tokens/list_tokens.g.dart';
 import '../motion.dart';
 import '../spacing.dart';
 import '../states.dart';
 import '../theme.dart';
+import '../parts/slots.dart';
 
 TextStyle _lerpStyle(TextStyle a, TextStyle b, double t) =>
     TextStyle.lerp(a, b, t)!;
@@ -25,7 +26,7 @@ TextStyle _lerpStyle(TextStyle a, TextStyle b, double t) =>
 /// ([ExpressiveChoiceGroup]) the group decides what a tap does.
 ///
 /// ```dart
-/// ExpressiveChoiceTile(icon: ExpressiveSymbols.sync, title: 'Bluetooth arm cuff', supportingText: 'Readings arrive on their own', selected: source == 'cuff', onPressed: () => setState(() => source = 'cuff'))
+/// ExpressiveChoiceTile(icon: const Icon(ExpressiveSymbols.sync), title: const Text('Bluetooth arm cuff'), supportingText: const Text('Readings arrive on their own'), selected: source == 'cuff', onPressed: () => setState(() => source = 'cuff'))
 /// ```
 class ExpressiveChoiceTile extends StatelessWidget {
   /// A choice tile titled [title], [selected] or not: one of a set,
@@ -68,16 +69,22 @@ class ExpressiveChoiceTile extends StatelessWidget {
        autofocus = false;
 
   /// Stateful visual overrides before the option theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The choice, in `titleMedium` (emphasized when selected).
-  final String title;
+  final Widget title;
 
   /// A leading glyph: one of [ExpressiveSymbols], filled when selected.
-  final IconData? icon;
+  final Widget? icon;
 
   /// A second line under the title.
-  final String? supportingText;
+  final Widget? supportingText;
 
   /// Whether the choice is made.
   final bool selected;
@@ -127,8 +134,8 @@ class ExpressiveChoiceTile extends StatelessWidget {
           final states = scope.states;
           final foreground = resolved.foregroundColor?.resolve(states);
           final labelStyle = resolved.textStyle?.resolve(states);
-          Widget glyph(IconData value, double token, {bool filled = false}) =>
-              ExpressiveIcon(
+          Widget glyph(Widget value, double token, {bool filled = false}) =>
+              expressiveIconSlot(
                 value,
                 selected: filled,
                 size: resolved.iconSize?.resolve(states) ?? token,
@@ -147,7 +154,7 @@ class ExpressiveChoiceTile extends StatelessWidget {
                     child: Transform.scale(scale: shown, child: child),
                   ),
             child: glyph(
-              ExpressiveSymbols.checkCircle,
+              const Icon(ExpressiveSymbols.checkCircle),
               ListTokens.itemTrailingIconSize,
               filled: true,
             ),
@@ -167,7 +174,7 @@ class ExpressiveChoiceTile extends StatelessWidget {
                 // Alone, the title sits on the option's middle: centred by its
                 // capitals; over a supporting line it is placed.
                 builder: (context, textStyle, _) {
-                  final text = Text(
+                  final text = expressiveTextSlot(
                     title,
                     style: textStyle.copyWith(color: foreground ?? content),
                   );
@@ -177,7 +184,7 @@ class ExpressiveChoiceTile extends StatelessWidget {
                 },
               ),
               if (supportingText != null)
-                Text(
+                expressiveTextSlot(
                   supportingText!,
                   style: t.type.bodyMedium
                       .merge(labelStyle)
@@ -221,10 +228,14 @@ class ExpressiveChoiceTile extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('title', title))
-      ..add(DiagnosticsProperty<IconData?>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
-        StringProperty('supportingText', supportingText, defaultValue: null),
+        DiagnosticsProperty<Widget>(
+          'supportingText',
+          supportingText,
+          defaultValue: null,
+        ),
       )
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onPressed', onPressed))
@@ -472,13 +483,13 @@ class ExpressiveChoiceOption<T> {
   final T value;
 
   /// The tile's title.
-  final String title;
+  final Widget title;
 
   /// The tile's leading glyph.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The tile's second line.
-  final String? supportingText;
+  final Widget? supportingText;
 
   /// Whether the option can be chosen.
   final bool enabled;
@@ -491,7 +502,7 @@ class ExpressiveChoiceOption<T> {
 /// names the group (the question it answers).
 ///
 /// ```dart
-/// ExpressiveChoiceGroup<String>.single(value: source, onChanged: (v) => setState(() => source = v), semanticLabel: 'How readings arrive', options: const [ExpressiveChoiceOption(value: 'cuff', title: 'Bluetooth arm cuff', icon: ExpressiveSymbols.sync), ExpressiveChoiceOption(value: 'hand', title: 'Enter by hand', icon: ExpressiveSymbols.edit)])
+/// ExpressiveChoiceGroup<String>.single(value: source, onChanged: (v) => setState(() => source = v), semanticLabel: 'How readings arrive', options: const [ExpressiveChoiceOption(value: 'cuff', title: Text('Bluetooth arm cuff'), icon: Icon(ExpressiveSymbols.sync)), ExpressiveChoiceOption(value: 'hand', title: Text('Enter by hand'), icon: Icon(ExpressiveSymbols.edit))])
 /// ```
 class ExpressiveChoiceGroup<T> extends StatelessWidget {
   /// One of [options]: [_onChanged] reports the tapped option's value.
@@ -520,6 +531,12 @@ class ExpressiveChoiceGroup<T> extends StatelessWidget {
        _onChangedAll = onChanged;
 
   /// Stateful visual overrides for each option tile.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The options, in order.

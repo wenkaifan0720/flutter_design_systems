@@ -7,10 +7,14 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/option_paper.dart';
+import '../../parts/option_paper.dart';
 import '../../theme.dart';
-import '../../internal/entry_open.dart';
+import '../../parts/entry_open.dart';
 import '../text-field/text_field.dart';
+
+import '../../parts/end_glyph.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// A payee, a category or a shop typed in and taken from what it suggests:
 /// a Ledger field on its rule, the chevron at its end, and under it, as
@@ -49,6 +53,7 @@ class LedgerCombobox<T extends Object> extends StatelessWidget {
     this.controller,
     this.focusNode,
     this.enabled = true,
+    this.style,
     super.key,
   });
 
@@ -101,6 +106,13 @@ class LedgerCombobox<T extends Object> extends StatelessWidget {
   String _words(T option) =>
       displayStringForOption?.call(option) ?? option.toString();
 
+  /// Its look, over `components.select`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -149,6 +161,9 @@ class LedgerCombobox<T extends Object> extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('enabled', value: enabled, ifTrue: 'enabled'));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -175,6 +190,7 @@ class LedgerCombobox<T extends Object> extends StatelessWidget {
       fieldBuilder: (context, field) => LedgerEntryOpen(
         open: field.isOpen,
         child: LedgerTextField(
+          style: ledgerLayered(style, t.components.select),
           controller: field.controller,
           focusNode: field.focusNode,
           labelText: labelText,
@@ -187,17 +203,26 @@ class LedgerCombobox<T extends Object> extends StatelessWidget {
           // keeps the focus (a browser's then takes no typing).
           onEditingComplete: field.submit,
           trailing: ExcludeSemantics(
-            child: Icon(
+            child: LedgerRoleGlyph(
+              RawGlyph.dropdown,
               LucideIcons.chevronsUpDown,
-              size: _glyph,
+              size:
+                  LedgerStyleOf([
+                    style,
+                    t.components.select,
+                  ], const {}).iconSize ??
+                  _glyph,
               color: enabled ? t.textSecondary : t.textTertiary,
             ),
           ),
         ),
       ),
       optionBuilder: (context, option, states) => LedgerOptionRow(
-        label: _words(option),
-        note: noteOf?.call(option),
+        label: Text(_words(option)),
+        note: switch (noteOf?.call(option)) {
+          final words? => Text(words),
+          null => null,
+        },
         states: states,
       ),
       surfaceBuilder: ledgerOptionPaper,
@@ -206,13 +231,15 @@ class LedgerCombobox<T extends Object> extends StatelessWidget {
       emptyBuilder: (context) => SizedBox(
         width: double.infinity,
         child: LedgerNoOption(
-          RawWidgetsLocalizations.of(context).noResultsLabel,
+          Text(RawWidgetsLocalizations.of(context).noResultsLabel),
         ),
       ),
       // Looking, and a failed look, on the same paper at the same width.
       loadingBuilder: (context) => SizedBox(
         width: double.infinity,
-        child: LedgerNoOption(RawWidgetsLocalizations.of(context).loadingLabel),
+        child: LedgerNoOption(
+          Text(RawWidgetsLocalizations.of(context).loadingLabel),
+        ),
       ),
       errorBuilder: (context, failed) {
         final words = RawWidgetsLocalizations.of(context);
@@ -223,7 +250,7 @@ class LedgerCombobox<T extends Object> extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ExcludeSemantics(
-                child: LedgerNoOption(words.searchFailedMessage),
+                child: LedgerNoOption(Text(words.searchFailedMessage)),
               ),
               // "Try again" stands as an option: lit as the keys' line
               // while they are on it, underlined under the pointer.
@@ -231,7 +258,7 @@ class LedgerCombobox<T extends Object> extends StatelessWidget {
                 onPressed: failed.retry,
                 semanticLabel: words.retryButtonLabel,
                 builder: (context, states, _) => LedgerOptionRow(
-                  label: words.retryButtonLabel,
+                  label: Text(words.retryButtonLabel),
                   states: {
                     ...states.where((s) => s != WidgetState.focused),
                     if (failed.focused) WidgetState.focused,

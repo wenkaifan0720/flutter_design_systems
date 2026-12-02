@@ -2,7 +2,7 @@
 // week with room for two keeps Mon and Sun, never Mon and Sat (a stride of
 // five), and a scale with room for two keeps 0 and its top.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gloss_ui/src/gloss/internal/label_stride.dart';
+import 'package:gloss_ui/gloss_parts.dart' show glossLabelStride;
 
 void main() {
   // The stride for a week of seven labels with room for every [room]th.

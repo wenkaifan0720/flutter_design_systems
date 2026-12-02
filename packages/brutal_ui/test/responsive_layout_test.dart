@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -100,7 +99,7 @@ void main() {
     t,
   ) async {
     _phone(t);
-    const bar = BrutalAppBar(title: 'Tickets', large: true);
+    const bar = BrutalAppBar(title: Text('Tickets'), large: true);
     await t.pumpWidget(
       _host(
         Align(
@@ -167,7 +166,7 @@ void main() {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   BrutalTabBar(
-                    tabs: const ['Upcoming', 'Past'],
+                    tabs: const [Text('Upcoming'), Text('Past')],
                     selectedIndex: 0,
                     expand: true,
                     onTap: (_) {},
@@ -175,10 +174,10 @@ void main() {
                   BrutalSegmentedButton<String>(
                     value: 'music',
                     segments: const [
-                      BrutalSegment(value: 'all', label: 'All'),
-                      BrutalSegment(value: 'music', label: 'Music'),
-                      BrutalSegment(value: 'talks', label: 'Talks'),
-                      BrutalSegment(value: 'film', label: 'Film'),
+                      BrutalSegment(value: 'all', label: Text('All')),
+                      BrutalSegment(value: 'music', label: Text('Music')),
+                      BrutalSegment(value: 'talks', label: Text('Talks')),
+                      BrutalSegment(value: 'film', label: Text('Film')),
                     ],
                     onChanged: (_) {},
                   ),
@@ -226,7 +225,7 @@ void main() {
           _host(Center(child: SizedBox(width: 330, child: picker))),
         );
         await t.pumpAndSettle();
-        await t.tap(find.text(range ? 'Choose dates' : 'Choose a date'));
+        await t.tap(find.text('Select date'));
         await t.pumpAndSettle();
         if (range) {
           await t.ensureVisible(find.text('3').first);

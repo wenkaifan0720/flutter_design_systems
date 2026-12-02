@@ -1,7 +1,6 @@
 // Choices: radios with hints, checkboxes under a question, a select for a
 // long list, several answers from a long list, and switches for settings
 // that act at once.
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 import '../kit.dart';
@@ -96,7 +95,7 @@ class _RadiosState extends State<_Radios> {
             labelText: 'Electric vehicle',
             helperText: 'Electric vehicles pay a lower fee.',
           ),
-          CivicRadioDivider(label: 'or'),
+          CivicRadioDivider(label: Text('or')),
           CivicRadio(value: 'none', labelText: 'I do not have a vehicle yet'),
         ],
       ),

@@ -5,11 +5,11 @@
 // it, never a ring or a halo) and shows at 3:1 or more against its rest.
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 import 'law_support.dart';
+import 'palettes.dart';
 
 void main() {
   setUpAll(loadLacquerFonts);
@@ -23,16 +23,16 @@ void main() {
       'a focused, chosen tab keeps its words 4.5:1 in $p by ${b.name}',
       (tester) async {
         window(tester, 600, 160);
-        final theme = LacquerThemeData.preset(p, b);
+        final theme = lacquerPreset(p, b);
         await tester.pumpWidget(
           host(
             theme,
             Center(
               child: LacquerTabBar<String>(
                 tabs: const [
-                  LacquerSegment(value: 'all', label: 'All'),
-                  LacquerSegment(value: 'reading', label: 'Reading'),
-                  LacquerSegment(value: 'wishlist', label: 'Wishlist'),
+                  LacquerSegment(value: 'all', label: Text('All')),
+                  LacquerSegment(value: 'reading', label: Text('Reading')),
+                  LacquerSegment(value: 'wishlist', label: Text('Wishlist')),
                 ],
                 value: 'reading',
                 onChanged: (_) {},
@@ -157,7 +157,7 @@ void main() {
           window(tester, 400, 160);
           final node = FocusNode();
           addTearDown(node.dispose);
-          final theme = LacquerThemeData.preset(p, b);
+          final theme = lacquerPreset(p, b);
           await tester.pumpWidget(host(theme, Center(child: build(node))));
           await settle(tester);
           final rest = await shoot(tester);

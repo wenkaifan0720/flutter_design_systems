@@ -1,28 +1,11 @@
 /// Where Minimal's faces come from: the `minimal_ui` package bundles Geist
-/// and Geist Mono, and [minimalFontPackage] names the package they load
-/// from.
+/// and Geist Mono, and [minimalLoadFonts] loads them before the first frame.
 library;
 
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// The package that bundles Minimal's faces and its sign-in marks, or null
-/// when the app does. Every Minimal text style passes it as
-/// `TextStyle.package`, and a sign-in mark looks under its assets.
-// ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
-const String? minimalFontPackage = 'minimal_ui';
-
-/// [family] under the name Flutter registers it by: `Geist` when the app
-/// bundles it, `packages/minimal_ui/Geist` from the package. A test that
-/// loads the faces itself loads them under this name.
-///
-/// ```dart
-/// final loader = FontLoader(minimalFontFamily('Geist'))..addFont(bytes);
-/// await loader.load();
-/// ```
-String minimalFontFamily(String family) => minimalFontPackage == null
-    ? family
-    : 'packages/$minimalFontPackage/$family';
+import 'helpers/fonts.dart';
 
 /// The faces Minimal bundles, by family, each file's name under
 /// `assets/fonts/`.

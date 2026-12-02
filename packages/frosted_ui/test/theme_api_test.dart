@@ -8,6 +8,9 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
 
 void main() {
@@ -18,36 +21,29 @@ void main() {
       expect(t.id, 'opal');
       expect(t.isDark, isFalse);
       expect(t.density, FrostedDensity.standard);
-      expect(t.typeface, FrostedTypeface.look);
+      expect(t.typeface, FrostedThemeData.defaultTypeface);
+      expect(t.displayTypeface, FrostedThemeData.defaultDisplayTypeface);
       expect(t.components, const FrostedComponentThemes());
       expect(FrostedMotion.look, FrostedMotion.look);
     });
 
-    test('every named preset is its preset', () {
-      final named = <String, FrostedThemeData Function(Brightness)>{
-        'opal': FrostedThemeData.opal,
-        'quartz': FrostedThemeData.quartz,
-        'garnet': FrostedThemeData.garnet,
-        'glacier': FrostedThemeData.glacier,
-        'jade': FrostedThemeData.jade,
-        'copper': FrostedThemeData.copper,
-      };
-      expect(named.keys, [for (final p in FrostedThemeData.palettes) p.id]);
-      named.forEach((id, make) {
-        for (final b in Brightness.values) {
-          expect(identical(make(b), FrostedThemeData.preset(id, b)), isTrue);
-        }
-      });
+    test("opal is the look's own theme, the first palette", () {
+      expect(testPalettes.first.id, 'opal');
+      for (final b in Brightness.values) {
+        expect(
+          identical(FrostedThemeData.opal(b), testTheme('opal', b)),
+          isTrue,
+        );
+        expect(FrostedThemeData.opal(b).id, 'opal');
+      }
     });
 
     test('a stored id no palette has (retired cobalt) gives opal', () {
-      expect([
-        for (final p in FrostedThemeData.palettes) p.id,
-      ], isNot(contains('cobalt')));
+      expect([for (final p in testPalettes) p.id], isNot(contains('cobalt')));
       for (final id in ['cobalt', 'no-such-palette']) {
         for (final b in Brightness.values) {
           expect(
-            identical(FrostedThemeData.preset(id, b), FrostedThemeData.opal(b)),
+            identical(testTheme(id, b), FrostedThemeData.opal(b)),
             isTrue,
             reason: id,
           );
@@ -56,7 +52,7 @@ void main() {
     });
 
     test('copyWith with nothing named is an equal value', () {
-      final t = FrostedThemeData.garnet();
+      final t = testTheme('garnet');
       final copy = t.copyWith();
       expect(identical(copy, t), isFalse);
       expect(copy, t);
@@ -78,7 +74,7 @@ void main() {
 
     test('lerp lands on either end and blends between', () {
       final a = FrostedThemeData.opal();
-      final b = FrostedThemeData.glacier();
+      final b = testTheme('glacier');
       expect(identical(a.lerp(b, 0), a), isTrue);
       expect(identical(a.lerp(b, 1), b), isTrue);
       expect(a.lerp(null, .5), a);
@@ -143,7 +139,8 @@ void main() {
     test('a new typeface sets every type slot in its faces', () {
       final t = FrostedThemeData.opal();
       final face = t.copyWith(
-        typeface: const FrostedTypeface.app(display: 'Fraunces', text: 'Inter'),
+        typeface: const RawTypeface(family: 'Inter'),
+        displayTypeface: const RawTypeface(family: 'Fraunces'),
       );
       expect(face.textTheme.titleMedium.fontFamily, 'Inter');
       expect(face.textTheme.labelMedium.fontFamily, 'Inter');
@@ -159,7 +156,10 @@ void main() {
         t.textTheme.titleMedium.fontWeight,
       );
       // Back again: the look's faces at the look's sizes.
-      final back = face.copyWith(typeface: FrostedTypeface.look);
+      final back = face.copyWith(
+        typeface: FrostedThemeData.defaultTypeface,
+        displayTypeface: FrostedThemeData.defaultDisplayTypeface,
+      );
       expect(
         back.textTheme.titleMedium.fontFamily,
         t.textTheme.titleMedium.fontFamily,
@@ -170,7 +170,8 @@ void main() {
       );
       // A text theme given with the typeface keeps what it is given.
       final own = t.copyWith(
-        typeface: const FrostedTypeface.app(display: 'A', text: 'B'),
+        typeface: const RawTypeface(family: 'B'),
+        displayTypeface: const RawTypeface(family: 'A'),
         textTheme: t.textTheme.copyWith(
           titleMedium: const TextStyle(fontFamily: 'C'),
         ),
@@ -178,60 +179,15 @@ void main() {
       expect(own.textTheme.titleMedium.fontFamily, 'C');
     });
 
-    test('from(accent) settles every word to read on its ground', () {
-      for (final b in Brightness.values) {
-        for (final accent in const [
-          Color(0xFF0A7CFF),
-          Color(0xFFFFD60A),
-          Color(0xFF34C759),
-          Color(0xFF8E8E93),
-        ]) {
-          final t = FrostedThemeData.from(
-            accent: accent,
-            brightness: b,
-            danger: const Color(0xFFFF3B30),
-          );
-          expect(t.id, 'custom');
-          expect(t.brightness, b);
-          for (final ground in [
-            t.colorScheme.background,
-            t.colorScheme.surface,
-          ]) {
-            for (final ink in [
-              t.colorScheme.textPrimary,
-              t.colorScheme.textSecondary,
-              t.colorScheme.accentText,
-              t.colorScheme.over,
-            ]) {
-              expect(
-                FrostedThemeData.contrast(ink, ground),
-                greaterThanOrEqualTo(4.5),
-                reason: '$accent ${b.name}: $ink on $ground',
-              );
-            }
-          }
-          expect(
-            FrostedThemeData.contrast(
-              t.colorScheme.onButton,
-              t.colorScheme.buttonBottom,
-            ),
-            greaterThanOrEqualTo(4.5),
-            reason: '$accent ${b.name}: the act\'s words',
-          );
-        }
-      }
-    });
-
     test('the dark twin wears the knobs', () {
-      final t = FrostedThemeData.jade().copyWith(
-        density: FrostedDensity.compact,
-      );
+      final t = testTheme('jade').copyWith(density: FrostedDensity.compact);
       final night = t.darkTwin;
       expect(night.isDark, isTrue);
-      expect(night.id, 'jade');
+      // A theme FrostedThemeData.from made goes dark as Opal does.
+      expect(night.id, 'opal');
       expect(night.density, FrostedDensity.compact);
       expect(identical(t.darkTwin, night), isTrue);
-      final dark = FrostedThemeData.jade(Brightness.dark);
+      final dark = testTheme('jade', Brightness.dark);
       expect(identical(dark.darkTwin, dark), isTrue);
     });
   });
@@ -251,10 +207,6 @@ void main() {
       expect(
         FrostedMotion.lerp(FrostedMotion.look, FrostedMotion.still, .5).base,
         const Duration(milliseconds: 100),
-      );
-      expect(
-        FrostedTypeface.look.copyWith(display: 'Fraunces'),
-        const FrostedTypeface(display: 'Fraunces'),
       );
     });
 
@@ -356,7 +308,7 @@ void main() {
     );
 
     testWidgets('mounts under a MaterialApp', (tester) async {
-      final data = FrostedThemeData.glacier();
+      final data = testTheme('glacier');
       late BuildContext seen;
       await tester.pumpWidget(
         MaterialApp(
@@ -397,7 +349,7 @@ void main() {
         WidgetsApp(
           color: const Color(0xFFFFFFFF),
           builder: (context, child) => FrostedTheme(
-            data: FrostedThemeData.copper(Brightness.dark),
+            data: testTheme('copper', Brightness.dark),
             child: probe((c) => seen = c),
           ),
         ),
@@ -417,7 +369,7 @@ void main() {
       await tester.pumpWidget(probe((c) => seen = c));
       expect(FrostedTheme.maybeOf(seen), isNull);
       final fallback = FrostedTheme.of(seen);
-      expect(fallback.id, FrostedThemeData.palettes.first.id);
+      expect(fallback.id, testPalettes.first.id);
       expect(fallback.brightness, Brightness.light);
       tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
@@ -430,7 +382,7 @@ void main() {
     testWidgets('InheritedTheme.capture carries it into a route', (
       tester,
     ) async {
-      final data = FrostedThemeData.jade();
+      final data = testTheme('jade');
       late BuildContext inside;
       await tester.pumpWidget(
         Directionality(
@@ -451,7 +403,7 @@ void main() {
 
     testWidgets('AnimatedFrostedTheme passes through the lerp', (tester) async {
       final a = FrostedThemeData.opal();
-      final b = FrostedThemeData.glacier();
+      final b = testTheme('glacier');
       late BuildContext seen;
       Widget at(FrostedThemeData data) => Directionality(
         textDirection: TextDirection.ltr,

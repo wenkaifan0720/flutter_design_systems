@@ -8,26 +8,28 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-import 'glyphs.dart';
-
 import 'frames.dart';
-import 'internal/row_frame.dart';
-import 'internal/lettering.dart' show comicDisplayFor;
+import 'parts/row_frame.dart';
+import 'parts/lettering.dart' show comicDisplayFor;
 import 'layout.dart';
 import 'styled.dart';
 import 'component_themes.dart';
 import 'press.dart';
 import 'rows.dart';
 import 'theme.dart';
-import 'internal/style_guard.dart';
+import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
-import 'internal/corners.dart';
+import 'parts/content.dart';
+import 'parts/corners.dart';
+import 'parts/glyph.dart';
+
+import 'package:ui_core/ui_core.dart' show RawGlyph;
 
 /// An inked card with a title and a stack of content. Given a height (cards sharing a row), a child wrapped in
 /// [ComicGrow] takes the slack, so what follows it (an action) stands on the card's foot, on one line across the row.
 ///
 /// ```dart
-/// ComicCard(title: 'This issue', children: [ComicGrow(child: Text('Twelve pages')), ComicButton.text('Read')])
+/// ComicCard(title: Text('This issue'), children: [ComicGrow(child: Text('Twelve pages')), ComicButton.text(child: Text('Read'))])
 /// ```
 class ComicCard extends StatelessWidget {
   /// Creates a titled card.
@@ -39,10 +41,14 @@ class ComicCard extends StatelessWidget {
   });
 
   /// Frame style above the card component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The card's heading.
-  final String title;
+  final Widget title;
 
   /// Content in reading order.
   final List<Widget> children;
@@ -54,9 +60,12 @@ class ComicCard extends StatelessWidget {
       children: [
         Semantics(
           header: true,
-          child: Text(
+          child: comicText(
             title,
-            style: comicDisplayFor(title, ComicTheme.of(context).type.panel),
+            comicDisplayFor(
+              (comicWordsOf(title) ?? ''),
+              ComicTheme.of(context).type.panel,
+            ),
           ),
         ),
         ...children,
@@ -69,22 +78,29 @@ class ComicCard extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
-      ..add(StringProperty('title', title));
+      ..add(DiagnosticsProperty<Widget>('title', title));
   }
 }
 
 /// A ruled group whose rows retain their own semantics and controls.
 ///
 /// ```dart
-/// ComicListSection(children: [ComicListTile(title: 'First'), ComicListTile(title: 'Second')])
+/// ComicListSection(children: [ComicListTile(title: Text('First')), ComicListTile(title: Text('Second'))])
 /// ```
 class ComicListSection extends StatelessWidget {
   /// Creates a group of rows.
   const ComicListSection({
     super.key,
+    this.style,
     required this.children,
     this.semanticLabel,
   });
+
+  /// This list section's style, over [ComicComponentThemes.listSectionStyle]: fill, side, shape and padding (the group around the rows), over the card style.
+  ///
+  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `padding`.
+  final ComicStyle? style;
 
   /// Rows in reading order.
   final List<Widget> children;
@@ -94,7 +110,11 @@ class ComicListSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
-    final look = comicStyleOf([t.cardTheme], const {});
+    final look = comicStyleOf([
+      style,
+      t.components.listSectionStyle,
+      t.components.cardStyle,
+    ], const {});
     final inset =
         (look.padding(Directionality.of(context)) ?? comicPanelInset(t))
             .resolve(Directionality.of(context));
@@ -112,10 +132,11 @@ class ComicListSection extends StatelessWidget {
     return Semantics(
       label: semanticLabel,
       child: ComicPanel(
+        style: look.freeze(),
         bleed: true,
         child: Padding(
           padding: EdgeInsets.fromLTRB(inset.left, gap, inset.right, gap),
-          child: RowGroup(
+          child: ComicRowGroup(
             shape: rows,
             reach: EdgeInsets.only(
               left: inset.left - gap,
@@ -132,9 +153,9 @@ class ComicListSection extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      StringProperty('semanticLabel', semanticLabel, defaultValue: null),
-    );
+    properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
 
@@ -144,12 +165,13 @@ const double _rowGap = 4;
 /// A section that opens in place. Use [expanded] for external control.
 ///
 /// ```dart
-/// ComicDisclosure(title: 'More about this issue', child: Text('The full story'))
+/// ComicDisclosure(title: Text('More about this issue'), child: Text('The full story'))
 /// ```
 class ComicDisclosure extends StatefulWidget {
   /// Creates a disclosure, initially closed unless requested otherwise.
   const ComicDisclosure({
     super.key,
+    this.style,
     required this.title,
     required this.child,
     this.initiallyExpanded = false,
@@ -159,8 +181,16 @@ class ComicDisclosure extends StatefulWidget {
     this.autofocus = false,
   });
 
+  /// This disclosure's style, over [ComicComponentThemes.disclosureStyle]: padding (the head), foreground and textStyle (the title).
+  ///
+  /// `side`, `shape`, `borderRadius` and `corners` don't apply: it stands between rules, with no outline.
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  final ComicStyle? style;
+
   /// The header and accessible name.
-  final String title;
+  final Widget title;
 
   /// Content shown while expanded.
   final Widget child;
@@ -187,7 +217,8 @@ class ComicDisclosure extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(
         FlagProperty(
           'initiallyExpanded',
@@ -227,52 +258,63 @@ class _ComicDisclosureState extends State<ComicDisclosure> {
   @override
   Widget build(BuildContext context) {
     final duration = ComicMotion.of(context).state;
+    final t = ComicTheme.of(context);
+    final look = comicStyleOf([
+      widget.style,
+      t.components.disclosureStyle,
+    ], const {});
     final content = _open
         ? Padding(
             padding: const EdgeInsets.only(bottom: ComicSpace.near),
             child: widget.child,
           )
         : const SizedBox.shrink();
-    return ComicRuled(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ComicPressable(
-            focusNode: widget.focusNode,
-            autofocus: widget.autofocus,
-            semanticLabel: widget.title,
-            expanded: _open,
-            onPressed: () {
-              final next = !_open;
-              if (widget.expanded == null) setState(() => _expanded = next);
-              widget.onExpansionChanged?.call(next);
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: ComicSpace.near),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      widget.title,
-                      style: ComicTheme.of(context).type.title,
+    return comicSized(
+      look,
+      ComicRuled(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ComicPressable(
+              look: look,
+              focusNode: widget.focusNode,
+              autofocus: widget.autofocus,
+              semanticLabel: comicWordsOf(widget.title),
+              expanded: _open,
+              onPressed: () {
+                final next = !_open;
+                if (widget.expanded == null) setState(() => _expanded = next);
+                widget.onExpansionChanged?.call(next);
+              },
+              child: Padding(
+                padding:
+                    look.padding(Directionality.of(context)) ??
+                    const EdgeInsets.symmetric(vertical: ComicSpace.near),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: comicText(
+                        widget.title,
+                        comicWordsStyle(t.type.title, look),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: ComicSpace.close),
-                  Icon(_open ? ComicGlyphs.chevronUp : ComicGlyphs.chevronDown),
-                ],
+                    const SizedBox(width: ComicSpace.close),
+                    ComicGlyph(_open ? RawGlyph.collapse : RawGlyph.expand),
+                  ],
+                ),
               ),
             ),
-          ),
-          if (duration == Duration.zero)
-            content
-          else
-            AnimatedSize(
-              duration: duration,
-              alignment: AlignmentDirectional.topStart,
-              child: content,
-            ),
-        ],
+            if (duration == Duration.zero)
+              content
+            else
+              AnimatedSize(
+                duration: duration,
+                alignment: AlignmentDirectional.topStart,
+                child: content,
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -281,22 +323,36 @@ class _ComicDisclosureState extends State<ComicDisclosure> {
 /// A table that becomes labelled ledger rows below 600 logical pixels.
 ///
 /// ```dart
-/// ComicTable(columns: ['Issue', 'Pages'], rows: [['Twelve', '24'], ['Thirteen', '32']])
+/// ComicTable(columns: [Text('Issue'), Text('Pages')], rows: [[Text('Twelve'), Text('24')], [Text('Thirteen'), Text('32')]])
 /// ```
 class ComicTable extends StatelessWidget {
   /// Creates a table; each row must have one value per column.
-  const ComicTable({super.key, required this.columns, required this.rows});
+  const ComicTable({
+    super.key,
+    this.style,
+    required this.columns,
+    required this.rows,
+  });
+
+  /// This table's style, over [ComicComponentThemes.tableStyle]: foreground and textStyle (the cells), edge or side (the rules), padding (each cell).
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `padding` and `textStyle`.
+  final ComicStyle? style;
 
   /// Column labels in reading order.
-  final List<String> columns;
+  final List<Widget> columns;
 
   /// Cell values in row order.
-  final List<List<String>> rows;
+  final List<List<Widget>> rows;
   @override
   Widget build(BuildContext context) {
     assert(columns.isNotEmpty);
     assert(rows.every((row) => row.length == columns.length));
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.tableStyle], const {});
+    final cellPad =
+        look.padding(Directionality.of(context)) ??
+        const EdgeInsets.all(ComicSpace.near);
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth < 600) {
@@ -323,20 +379,25 @@ class ComicTable extends StatelessWidget {
         return Table(
           defaultVerticalAlignment: TableCellVerticalAlignment.middle,
           border: TableBorder(
-            horizontalInside: BorderSide(
-              color: t.colors.divider,
-              width: t.rule(2),
-            ),
+            horizontalInside:
+                look.side ??
+                BorderSide(
+                  color: look.edge ?? t.colors.divider,
+                  width: t.rule(2),
+                ),
           ),
           children: [
             TableRow(
               children: [
                 for (final column in columns)
                   Padding(
-                    padding: const EdgeInsets.all(ComicSpace.near),
+                    padding: cellPad,
                     child: Semantics(
                       header: true,
-                      child: Text(column, style: t.type.title),
+                      child: comicText(
+                        column,
+                        comicWordsStyle(t.type.title, look),
+                      ),
                     ),
                   ),
               ],
@@ -346,8 +407,11 @@ class ComicTable extends StatelessWidget {
                 children: [
                   for (final cell in row)
                     Padding(
-                      padding: const EdgeInsets.all(ComicSpace.near),
-                      child: Text(cell, style: t.type.body),
+                      padding: cellPad,
+                      child: comicText(
+                        cell,
+                        comicWordsStyle(t.type.body, look),
+                      ),
                     ),
                 ],
               ),
@@ -361,7 +425,8 @@ class ComicTable extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IterableProperty<String>('columns', columns))
-      ..add(IterableProperty<List<String>>('rows', rows));
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
+      ..add(IterableProperty<Widget>('columns', columns))
+      ..add(IterableProperty<List<Widget>>('rows', rows));
   }
 }

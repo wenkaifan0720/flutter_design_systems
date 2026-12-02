@@ -13,23 +13,30 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/corners.dart';
-import 'internal/glyphs.dart';
+import 'dates.dart' show ApplianceDatePicker;
+import 'localizations.dart';
 import 'material.dart';
+import 'select.dart' show ApplianceSelect;
+import 'shared/corners.dart';
+import 'shared/field_frame.dart';
+import 'shared/slot.dart';
+import 'shared/window.dart';
 import 'text_field.dart';
 import 'theme.dart';
-import 'internal/field_frame.dart';
 
 /// A small key standing inside a well's end: a search's clear key, a
 /// password's eye. Its target reaches the floor round it.
 class _WellKey extends StatelessWidget {
   const _WellKey({
+    this.style,
     required this.icon,
     required this.semanticLabel,
     required this.onPressed,
     this.latched = false,
   });
 
+  // The field's style: its `tapTargetSize` raises the key's target.
+  final ApplianceStyle? style;
   final Widget icon;
   final String semanticLabel;
   final VoidCallback? onPressed;
@@ -64,7 +71,12 @@ class _WellKey extends StatelessWidget {
                       ? c.focus
                       : c.focus.withValues(alpha: 0),
                 );
-        return TapTargetPadding(
+        return applianceTapTarget(
+          context,
+          RawStyleOf([
+            style,
+            ApplianceTheme.of(context).textFieldStyle,
+          ], states),
           child: SizedBox.square(
             dimension: 28,
             child: AnimatedApplianceSurface(
@@ -100,8 +112,8 @@ class ApplianceSearchField extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.hintText,
-    this.semanticLabel = 'Search',
-    this.clearLabel = 'Clear',
+    this.semanticLabel,
+    this.clearLabel,
     this.onChanged,
     this.onSubmitted,
     this.enabled = true,
@@ -118,11 +130,13 @@ class ApplianceSearchField extends StatefulWidget {
   /// What the well says while it is empty.
   final String? hintText;
 
-  /// The field's name for a screen reader.
-  final String semanticLabel;
+  /// The field's name for a screen reader; null reads the reader's word
+  /// ("Search").
+  final String? semanticLabel;
 
-  /// The clear key's name for a screen reader.
-  final String clearLabel;
+  /// The clear key's name for a screen reader; null reads the reader's word
+  /// ("Clear").
+  final String? clearLabel;
 
   /// Called as the words change.
   final ValueChanged<String>? onChanged;
@@ -137,6 +151,10 @@ class ApplianceSearchField extends StatefulWidget {
   final bool autofocus;
 
   /// The well's style, over [ApplianceThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -198,13 +216,19 @@ class _ApplianceSearchFieldState extends State<ApplianceSearchField> {
     controller: _controller,
     focusNode: _focus,
     hintText: widget.hintText,
-    semanticLabel: widget.semanticLabel,
-    leading: const ApplianceGlyph(ApplianceLensPainter.new),
+    semanticLabel:
+        widget.semanticLabel ??
+        RawWidgetsLocalizations.of(context).searchFieldLabel,
+    leading: ApplianceTheme.of(context).glyphs.build(context, RawGlyph.search),
     trailing: _controller.text.isEmpty || !widget.enabled
         ? null
         : _WellKey(
-            icon: const ApplianceGlyph(ApplianceCrossPainter.new),
-            semanticLabel: widget.clearLabel,
+            style: widget.style,
+            icon: ApplianceTheme.of(context).glyphs
+                .build(context, RawGlyph.clear),
+            semanticLabel:
+                widget.clearLabel ??
+                RawWidgetsLocalizations.of(context).clearButtonTooltip,
             onPressed: _clear,
           ),
     onChanged: widget.onChanged,
@@ -214,44 +238,6 @@ class _ApplianceSearchFieldState extends State<ApplianceSearchField> {
     autofocus: widget.autofocus,
     style: widget.style,
   );
-}
-
-/// An eye, open or struck through.
-class _EyePainter extends CustomPainter {
-  _EyePainter(this.color, {required this.struck});
-
-  final Color color;
-  final bool struck;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final s = size.shortestSide;
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.8
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    final eye = Path()
-      ..moveTo(s * 0.08, s * 0.5)
-      ..quadraticBezierTo(s * 0.5, s * 0.08, s * 0.92, s * 0.5)
-      ..quadraticBezierTo(s * 0.5, s * 0.92, s * 0.08, s * 0.5)
-      ..close();
-    canvas
-      ..drawPath(eye, paint)
-      ..drawCircle(Offset(s * 0.5, s * 0.5), s * 0.14, paint);
-    if (struck) {
-      canvas.drawLine(
-        Offset(s * 0.18, s * 0.82),
-        Offset(s * 0.82, s * 0.18),
-        paint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_EyePainter old) =>
-      old.color != color || old.struck != struck;
 }
 
 /// A password field: the words hidden, and a small key at the well's end
@@ -268,9 +254,12 @@ class AppliancePasswordField extends StatelessWidget {
     super.key,
     this.controller,
     this.focusNode,
-    this.labelText = 'Password',
+    this.labelText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.helper,
+    this.error,
     this.onChanged,
     this.onSubmitted,
     this.textInputAction,
@@ -286,7 +275,8 @@ class AppliancePasswordField extends StatelessWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The words over the well.
+  /// The words over the well, which a screen reader names the field by;
+  /// null says [ApplianceLocalizations.passwordLabel] ("Password").
   final String? labelText;
 
   /// Help under the well.
@@ -294,6 +284,20 @@ class AppliancePasswordField extends StatelessWidget {
 
   /// What is wrong, under the well.
   final String? errorText;
+
+  /// The label as a widget, drawn over [labelText]: a [Text] keeps the
+  /// label's lettering, any other widget is drawn as given. A [Text]'s words
+  /// name the field when [labelText] is null.
+  final Widget? label;
+
+  /// The help as a widget, drawn over [helperText]: a [Text] in the help's
+  /// print, any other widget as given.
+  final Widget? helper;
+
+  /// The error as a widget, drawn over [errorText] beside the fault lamp;
+  /// given, the field is in error. A screen reader hears [errorText], else a
+  /// [Text]'s words.
+  final Widget? error;
 
   /// Called as the words change.
   final ValueChanged<String>? onChanged;
@@ -314,6 +318,10 @@ class AppliancePasswordField extends StatelessWidget {
   final bool enabled;
 
   /// The well's style, over [ApplianceThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -323,9 +331,16 @@ class AppliancePasswordField extends StatelessWidget {
     builder: (context, password) => ApplianceTextField(
       controller: controller,
       focusNode: focusNode,
-      labelText: labelText,
+      labelText:
+          labelText ??
+          (label == null
+              ? ApplianceLocalizations.of(context).passwordLabel
+              : null),
+      label: label,
       helperText: helperText,
+      helper: helper,
       errorText: errorText,
+      error: error,
       obscureText: password.obscured,
       autofillHints: autofillHints,
       keyboardType: TextInputType.visiblePassword,
@@ -335,7 +350,11 @@ class AppliancePasswordField extends StatelessWidget {
       enabled: enabled,
       style: style,
       trailing: _WellKey(
-        icon: ApplianceGlyph((c) => _EyePainter(c, struck: !password.obscured)),
+        style: style,
+        icon: ApplianceTheme.of(context).glyphs.build(
+          context,
+          password.obscured ? RawGlyph.reveal : RawGlyph.conceal,
+        ),
         semanticLabel: password.toggleLabel,
         latched: !password.obscured,
         onPressed: enabled ? password.toggle : null,
@@ -372,6 +391,10 @@ class ApplianceInputGroup extends StatefulWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
     this.semanticLabel,
     this.prefix,
     this.suffix,
@@ -401,6 +424,24 @@ class ApplianceInputGroup extends StatefulWidget {
   /// What is wrong, under the well.
   final String? errorText;
 
+  /// The label as a widget, drawn over [labelText]: a [Text] keeps the
+  /// label's lettering, any other widget is drawn as given. A [Text]'s words
+  /// name the field when [labelText] is null.
+  final Widget? label;
+
+  /// The hint as a widget, drawn over [hintText] while the field is empty: a
+  /// [Text] in the hint's print, any other widget as given.
+  final Widget? hint;
+
+  /// The help as a widget, drawn over [helperText]: a [Text] in the help's
+  /// print, any other widget as given.
+  final Widget? helper;
+
+  /// The error as a widget, drawn over [errorText] beside the fault lamp;
+  /// given, the field is in error. A screen reader hears [errorText], else a
+  /// [Text]'s words.
+  final Widget? error;
+
   /// The field's name for a screen reader, when [labelText] is not shown.
   final String? semanticLabel;
 
@@ -426,6 +467,10 @@ class ApplianceInputGroup extends StatefulWidget {
   final bool enabled;
 
   /// The well's style, over [ApplianceThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -463,7 +508,13 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
-    final error = widget.errorText != null;
+    final error = (widget.errorText != null || widget.error != null);
+    // The style at rest for what the well holds: its height, the room round
+    // the words and their style.
+    final look = RawStyleOf(
+      [widget.style, theme.textFieldStyle],
+      {if (!widget.enabled) WidgetState.disabled},
+    );
     Widget addOn(String words, {required bool start}) {
       final side = BorderSide(color: c.seamShade, width: 1);
       return DecoratedBox(
@@ -499,6 +550,9 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
       semanticLabel: widget.semanticLabel,
       helperText: widget.helperText,
       errorText: widget.errorText,
+      label: widget.label,
+      helper: widget.helper,
+      error: widget.error,
       enabled: widget.enabled,
       control: RawInputGroup(
         focusNode: _focus,
@@ -517,6 +571,7 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
                   ? (error ? c.danger : c.focus)
                   : c.focus.withValues(alpha: 0),
             ),
+            colors: c,
           );
           // What the well holds stays inside the corners it is drawn
           // with, an app's own included.
@@ -534,43 +589,47 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
           );
         },
         child: SizedBox(
-          height: theme.controlHeight,
+          height: look.sizeOf(Size(0, theme.controlHeight)).height,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (widget.prefix != null) addOn(widget.prefix!, start: true),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ApplianceSpacing.medium,
-                  ),
+                  padding:
+                      look.padding(Directionality.of(context)) ??
+                      const EdgeInsets.symmetric(
+                        horizontal: ApplianceSpacing.medium,
+                      ),
                   child: RawCapCenter(
                     capHeightFactor: theme.capHeightFactor,
                     child: Semantics(
                       container: true,
-                      label: widget.semanticLabel ?? widget.labelText,
+                      label:
+                          widget.semanticLabel ??
+                          widget.labelText ??
+                          applianceWordsOf(widget.label),
                       child: RawTextEntryBox(
                         minHeight: theme.controlHeight,
                         controller: _controller,
                         maxLines: 1,
-                        hint: widget.hintText == null
-                            ? null
-                            : Text(
-                                widget.hintText!,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.body.copyWith(
-                                  color: c.printMuted,
-                                ),
-                              ),
+                        hint: applianceHint(
+                          widget.hint,
+                          widget.hintText,
+                          theme.textTheme.body.copyWith(color: c.printMuted),
+                        ),
                         child: Material(
                           type: MaterialType.transparency,
                           child: TextField(
                             controller: _controller,
                             focusNode: _focus,
                             decoration: null,
-                            style: theme.textTheme.body.copyWith(
-                              color: widget.enabled ? c.print : c.printDisabled,
+                            style: look.text(
+                              theme.textTheme.body.copyWith(
+                                color: widget.enabled
+                                    ? c.print
+                                    : c.printDisabled,
+                              ),
                             ),
                             cursorColor: c.signal,
                             cursorWidth: 2,
@@ -616,7 +675,7 @@ class ApplianceOtpField extends StatelessWidget {
     this.focusNode,
     this.onChanged,
     this.onCompleted,
-    this.semanticLabel = 'One-time code',
+    this.semanticLabel,
     this.isError = false,
     this.enabled = true,
     this.autofocus = false,
@@ -639,7 +698,8 @@ class ApplianceOtpField extends StatelessWidget {
   /// Called with the code once every cell is full.
   final ValueChanged<String>? onCompleted;
 
-  /// The field's name for a screen reader.
+  /// The field's name for a screen reader; null reads the reader's words
+  /// ("One-time code").
   final String? semanticLabel;
 
   /// Whether the code is wrong: the cells' rims turn red.
@@ -655,6 +715,10 @@ class ApplianceOtpField extends StatelessWidget {
   final bool obscureText;
 
   /// The cells' style, over [ApplianceThemeData.displayStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
+  /// and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -695,43 +759,52 @@ class ApplianceOtpField extends StatelessWidget {
         };
         final layered = RawStyleOf([style, theme.displayStyle], states);
         final face = layered.on(
-          ApplianceFace.well(
-            c,
-            radius: theme.radiusSmallKey,
-            fill: c.display,
-          ).copyWith(
-            lift: slot.enabled ? -1 : -0.5,
-            foreground: slot.enabled ? c.onDisplay : c.printDisabled,
-            edge: slot.isError ? c.danger : null,
-            focus: slot.focused && slot.active
-                ? (slot.isError ? c.danger : c.focus)
-                : c.focus.withValues(alpha: 0),
+          applianceWindowFace(
+            theme,
+            ApplianceFace.well(
+              c,
+              radius: theme.radiusSmallKey,
+              fill: c.display,
+            ).copyWith(
+              lift: slot.enabled ? -1 : -0.5,
+              foreground: slot.enabled ? c.onDisplay : c.printDisabled,
+              edge: slot.isError ? c.danger : null,
+              focus: slot.focused && slot.active
+                  ? (slot.isError ? c.danger : c.focus)
+                  : c.focus.withValues(alpha: 0),
+            ),
           ),
+          colors: theme.colors,
         );
+        // A style's sizes hold each cell.
+        final box = layered.sizeOf(Size(cell * 0.75, cell));
         return SizedBox(
-          width: cell * 0.75,
-          height: cell,
-          child: AnimatedApplianceSurface(
-            face: face,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Text(
-                  slot.obscured && slot.filled ? '•' : slot.character,
-                  style: layered.text(
-                    theme.textTheme.figure.copyWith(color: face.foreground),
-                  ),
-                ),
-                if (slot.focused && slot.active && !slot.filled)
-                  Positioned(
-                    bottom: ApplianceSpacing.small,
-                    child: Container(
-                      width: cell * 0.36,
-                      height: 2,
-                      color: c.signal,
+          width: box.width,
+          height: box.height,
+          child: applianceWindowFigures(
+            theme,
+            AnimatedApplianceSurface(
+              face: face,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Text(
+                    slot.obscured && slot.filled ? '•' : slot.character,
+                    style: layered.text(
+                      theme.textTheme.figure.copyWith(color: face.foreground),
                     ),
                   ),
-              ],
+                  if (slot.focused && slot.active && !slot.filled)
+                    Positioned(
+                      bottom: ApplianceSpacing.small,
+                      child: Container(
+                        width: cell * 0.36,
+                        height: 2,
+                        color: c.signal,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         );
@@ -755,7 +828,8 @@ class ApplianceOtpField extends StatelessWidget {
 /// error and help as its hint; a group of controls (a row or column of
 /// them, a selector, a stepper, chips, a time picker's figures and keys)
 /// keeps each control's own node and tap, and the label names the group
-/// ([mergeSemantics]).
+/// ([mergeSemantics]). A select or a date picker whose `semanticLabel` is
+/// the label's words is heard saying them once.
 ///
 /// ```dart
 /// ApplianceField(labelText: 'Delivery day', helperText: 'We deliver Monday to Saturday.', child: ApplianceSwitch(value: true, onChanged: (on) {}))
@@ -768,10 +842,14 @@ class ApplianceField extends StatelessWidget {
     this.labelText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.helper,
+    this.error,
     this.required = false,
     this.enabled = true,
     this.focusNode,
     this.mergeSemantics,
+    this.style,
   });
 
   /// The control.
@@ -785,6 +863,20 @@ class ApplianceField extends StatelessWidget {
 
   /// What is wrong, under it beside a red lamp.
   final String? errorText;
+
+  /// The label as a widget, drawn over [labelText]: a [Text] keeps the
+  /// label's lettering, any other widget is drawn as given. A [Text]'s words
+  /// name the field when [labelText] is null.
+  final Widget? label;
+
+  /// The help as a widget, drawn over [helperText]: a [Text] in the help's
+  /// print, any other widget as given.
+  final Widget? helper;
+
+  /// The error as a widget, drawn over [errorText] beside the fault lamp;
+  /// given, the field is in error. A screen reader hears [errorText], else a
+  /// [Text]'s words.
+  final Widget? error;
 
   /// Whether an answer is required: said to a screen reader, and marked.
   final bool required;
@@ -803,17 +895,50 @@ class ApplianceField extends StatelessWidget {
   /// and a group that already names itself is not named again.
   final bool? mergeSemantics;
 
+  /// The label's and the message's style: `foreground`, `textStyle`, and
+  /// the label's `padding` (over [ApplianceThemeData.fieldLabelStyle]).
+  ///
+  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: a field takes
+  /// the size of the control it frames.
+  ///
+  /// Reads only `foreground`, `padding` and `textStyle`.
+  final ApplianceStyle? style;
+
+  // The name a select or a date picker gives its own node, seen through the
+  // wrappers a form puts round a control.
+  static String? _ownName(Widget w) => switch (w) {
+    ApplianceSelect(:final semanticLabel) ||
+    ApplianceDatePicker(:final semanticLabel) => semanticLabel,
+    Align(:final child?) ||
+    Padding(:final child?) ||
+    SizedBox(:final child?) ||
+    ConstrainedBox(:final child?) => _ownName(child),
+    _ => null,
+  };
+
   @override
-  Widget build(BuildContext context) => applianceFieldFrame(
-    labelText: labelText,
-    helperText: helperText,
-    errorText: errorText,
-    required: required,
-    enabled: enabled,
-    focusNode: focusNode,
-    mergeSemantics: mergeSemantics,
-    control: child,
-  );
+  Widget build(BuildContext context) {
+    // A control whose button already says the label's words: the field draws
+    // the label but does not say it, so it is read once, not "Format, Format".
+    final own = _ownName(child)?.trim().toLowerCase();
+    final heard =
+        own != null && own.isNotEmpty && own == labelText?.trim().toLowerCase();
+    return applianceFieldFrame(
+      labelText: labelText,
+      labelSaid: heard,
+      helperText: helperText,
+      errorText: errorText,
+      label: label,
+      helper: helper,
+      error: error,
+      required: required,
+      enabled: enabled,
+      focusNode: focusNode,
+      mergeSemantics: mergeSemantics,
+      control: child,
+      style: style,
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

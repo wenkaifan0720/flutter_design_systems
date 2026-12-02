@@ -1,10 +1,10 @@
 // Every field in a form column takes the column's width, at a phone's width
 // and at a desktop's: the text field, the select, the date field (a row and
-// a box), the slider's track and a segmented control a form field labels
-// stand edge to edge (Material parity; a segmented control capped beside
-// full-width fields left the desktop form's edge ragged).
-// Standing alone (a view switch), a segmented control keeps
-// MinimalLayout.controlMax from a tablet up.
+// a box) and the slider's track stand edge to edge (Material parity). A
+// segmented control a form field labels takes the column on a phone and
+// stops at MinimalLayout.controlMax from the compact width up, as it does
+// standing alone (a view switch): across an 800 px column its three words
+// stood far apart (found in 1.0.0's adopter tests).
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,15 +46,19 @@ Widget _form() => MaterialApp(
             currentDate: DateTime(2026, 11, 26),
             onChanged: (_) {},
           ),
-          MinimalSlider(label: 'Rating', value: .5, onChanged: (_) {}),
+          MinimalSlider(
+            label: const Text('Rating'),
+            value: .5,
+            onChanged: (_) {},
+          ),
           MinimalFormField(
             labelText: 'Shelf',
             child: MinimalSegmentedButton<String>(
               value: 'a',
-              segments: const [
-                MinimalButtonSegment('a', 'To read'),
-                MinimalButtonSegment('b', 'Reading'),
-                MinimalButtonSegment('c', 'Done'),
+              segments: [
+                const MinimalButtonSegment('a', Text('To read')),
+                const MinimalButtonSegment('b', Text('Reading')),
+                const MinimalButtonSegment('c', Text('Done')),
               ],
               onChanged: (_) {},
             ),
@@ -128,7 +132,15 @@ void main() {
             widest = box.size.width;
           }
         }
-        expect(widest, column.width, reason: '$name at ${width.toInt()}');
+        final capped =
+            name == 'segmented in a form field' &&
+            column.width > MinimalLayout.controlMax &&
+            width >= 600;
+        expect(
+          widest,
+          capped ? MinimalLayout.controlMax : column.width,
+          reason: '$name at ${width.toInt()}',
+        );
       }
     });
   }
@@ -152,9 +164,9 @@ void main() {
               children: [
                 MinimalSegmentedButton<String>(
                   value: 'w',
-                  segments: const [
-                    MinimalButtonSegment('w', 'Week'),
-                    MinimalButtonSegment('m', 'Month'),
+                  segments: [
+                    const MinimalButtonSegment('w', Text('Week')),
+                    const MinimalButtonSegment('m', Text('Month')),
                   ],
                   onChanged: (_) {},
                 ),

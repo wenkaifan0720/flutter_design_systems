@@ -7,19 +7,22 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
 import '../../glyphs.dart';
-import '../../internal/face.dart';
-import '../../internal/hit_slop.dart';
-import '../../internal/well.dart';
-import '../../internal/styled.dart';
 import '../../localizations.dart';
+import '../../parts/cap.dart';
+import '../../parts/chosen_plate.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/hit_slop.dart';
+import '../../parts/one_choice.dart';
+import '../../parts/styled.dart';
+import '../../parts/well.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../forms/forms.dart' show FrostedSelectOption;
 import '../marks/marks.dart' show FrostedCheckbox;
 import '../pressable/pressable.dart';
 import '../progress/progress.dart';
-import '../../internal/dim.dart';
-import '../../internal/cap.dart';
+import '../../parts/words.dart';
 
 /// One choice of a [FrostedRadioGroup]: its [value], its [label], a quiet
 /// [note] under it, what follows its words ([suffix]: a palette's
@@ -27,7 +30,7 @@ import '../../internal/cap.dart';
 /// it stands in.
 ///
 /// ```dart
-/// FrostedRadioGroup<String>(labelText: 'Plan', value: plan, onChanged: setPlan, options: const [FrostedRadio('free', 'Free'), FrostedRadio('pro', 'Pro', note: 'Billed yearly')])
+/// FrostedRadioGroup<String>(labelText: 'Plan', value: plan, onChanged: setPlan, options: const [FrostedRadio('free', Text('Free')), FrostedRadio('pro', Text('Pro'), note: Text('Billed yearly'))])
 /// ```
 class FrostedRadio<T> extends StatelessWidget {
   /// A choice of [value], named [label].
@@ -45,10 +48,10 @@ class FrostedRadio<T> extends StatelessWidget {
   final T value;
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// A line under the words.
-  final String? note;
+  final Widget? note;
 
   /// What follows the words, right beside them at any width, as an input's
   /// suffix follows its text: a palette's swatches, so they read as that
@@ -61,17 +64,24 @@ class FrostedRadio<T> extends StatelessWidget {
   /// This choice's own style, over `FrostedThemeData.components.radio`:
   /// the mark's fill (selected when chosen), the dot's colour
   /// (foreground), the ring's colour or whole side, the mark's shape and
-  /// the words' style, each per state.
+  /// the words' style and the room round the words (padding; 8 above and
+  /// below by default), each per state, and the mark's size (fixedSize; 22
+  /// square by default, the dot growing with it). The row stays at least
+  /// 40 tall however small the mark.
   ///
   /// ```dart
   /// FrostedRadio(
   ///   'card',
-  ///   'Card',
+  ///   Text('Card'),
   ///   style: const FrostedStyle(
   ///     edge: WidgetStatePropertyAll(Color(0xFF5B5BD6)),
   ///   ),
   /// )
   /// ```
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -79,16 +89,18 @@ class FrostedRadio<T> extends StatelessWidget {
     final slot = _RadioSlot.of<T>(context);
     final t = context.frostedTheme;
     final motion = FrostedMotion.of(context);
-    const d = 22.0;
     final layers = FrostedStyleLayers(
       style,
       t.components.radio,
       const <WidgetState>{},
       t,
     );
+    const look = Size.square(_radioMark);
+    final box = layers.sizeConstraints?.constrain(look) ?? look;
+    final d = box.shortestSide;
     Widget draw(Set<WidgetState> states, bool on) {
       final s = layers.at(states);
-      final shape = s.shape;
+      final shape = s.cut(FrostedCorners.full);
       final fill = s.fill;
       final side = s.side;
       // The opening is a small bead of glass in a field's language: a well a
@@ -97,8 +109,8 @@ class FrostedRadio<T> extends StatelessWidget {
       // night, never a dark line. Chosen, the bead takes a little more frost
       // and a dot is printed at its centre in the words' ink. The keyboard's
       // focus lights its rim, and by day it rises.
-      final mark = SizedBox.square(
-        dimension: d,
+      final mark = SizedBox.fromSize(
+        size: box,
         child: FrostedFace(
           material: fill == null
               ? frostedOpeningMaterial(
@@ -120,13 +132,14 @@ class FrostedRadio<T> extends StatelessWidget {
           ring: side != null
               ? null
               : s.edge ?? frostedLitEdge(t, t.controlEdge),
+          shadows: s.lift(const <BoxShadow>[]),
           child: Center(
             child: AnimatedScale(
               scale: on ? 1 : 0,
               duration: motion.fast,
               curve: motion.curve,
               child: SizedBox.square(
-                dimension: 10,
+                dimension: _radioDot * d / _radioMark,
                 child: DecoratedBox(
                   decoration: ShapeDecoration(
                     shape: const CircleBorder(),
@@ -150,21 +163,21 @@ class FrostedRadio<T> extends StatelessWidget {
             // beside them.
             Flexible(
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: FrostedSpacing.s8,
-                ),
+                padding:
+                    s.paddingIn(Directionality.of(context)) ??
+                    const EdgeInsets.symmetric(vertical: FrostedSpacing.s8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    frostedCapCentred(
-                      Text(
-                        label,
-                        style: t.textTheme.titleMedium.merge(s.textStyle),
-                      ),
+                    frostedWords(
+                      context,
+                      label,
+                      t.textTheme.titleMedium.merge(s.textStyle),
+                      cap: true,
                     ),
                     if (note case final note?)
-                      Text(note, style: t.textTheme.bodySmall),
+                      frostedWords(context, note, t.textTheme.bodySmall),
                   ],
                 ),
               ),
@@ -201,8 +214,8 @@ class FrostedRadio<T> extends StatelessWidget {
               if (radio.downPosition != null) WidgetState.pressed,
             };
             return Semantics(
-              label: label,
-              value: note,
+              label: frostedPlainWords(label),
+              value: frostedPlainWords(note),
               child: ExcludeSemantics(
                 // The whole row takes the press, its gaps too.
                 child: MetaData(
@@ -227,8 +240,8 @@ class FrostedRadio<T> extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<T>('value', value))
-      ..add(StringProperty('label', label))
-      ..add(StringProperty('note', note, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label))
+      ..add(DiagnosticsProperty<Widget>('note', note, defaultValue: null))
       ..add(FlagProperty('suffix', value: suffix != null, ifTrue: 'suffix'))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))
       ..add(
@@ -236,6 +249,10 @@ class FrostedRadio<T> extends StatelessWidget {
       );
   }
 }
+
+// A radio's mark and its dot, at the look's size.
+const double _radioMark = 22;
+const double _radioDot = 10;
 
 // The pointer over a radio: a click while it can be chosen, else the one
 // round it.
@@ -302,23 +319,29 @@ class _RadioScope<T> extends InheritedWidget {
 /// [value]; a null [onChanged] leaves them inert. A screen reader hears
 /// [labelText] over a group of radio buttons, each checked or not. Flutter's
 /// [RadioGroup] is the behaviour, each option a [RawRadio], with ui_core's
-/// [RadioGroupKeyboardFix] inside: one Tab stop, on the chosen option (else
+/// [RawRadioGroupTraversal] inside: one Tab stop, on the chosen option (else
 /// the first that can be chosen), and the four arrows choose as they move,
 /// in reading order, wrapping and passing over a disabled option.
 ///
 /// ```dart
-/// FrostedRadioGroup<String>(labelText: 'Delivery', value: speed, onChanged: (v) => setState(() => speed = v), options: const [FrostedRadio('standard', 'Standard', note: '3 to 5 days'), FrostedRadio('express', 'Express', note: 'Tomorrow')])
+/// FrostedRadioGroup<String>(labelText: 'Delivery', value: speed, onChanged: (v) => setState(() => speed = v), options: const [FrostedRadio('standard', Text('Standard'), note: Text('3 to 5 days')), FrostedRadio('express', Text('Express'), note: Text('Tomorrow'))])
 /// ```
 class FrostedRadioGroup<T> extends StatelessWidget {
   /// The [options], [value] chosen.
   const FrostedRadioGroup({
     required this.options,
-    required this.labelText,
+    this.labelText,
+    this.label,
     this.value,
     this.onChanged,
     this.errorText,
+    this.error,
+    this.style,
     super.key,
-  });
+  }) : assert(
+         labelText != null || label != null,
+         'A field is named by labelText, label or both.',
+       );
 
   /// The choices, in order.
   final List<FrostedRadio<T>> options;
@@ -330,18 +353,41 @@ class FrostedRadioGroup<T> extends StatelessWidget {
   final ValueChanged<T>? onChanged;
 
   /// The group's name, printed over it and spoken.
-  final String labelText;
+  final String? labelText;
+
+  /// [labelText] as a widget of the app's own, drawn in its place in the
+  /// label's type and ink; [labelText] (or a [Text]'s words) is the name a
+  /// screen reader hears.
+  final Widget? label;
 
   /// What is wrong with the choice, under it in the over ink.
   final String? errorText;
 
+  /// [errorText] as a widget of the app's own, drawn in its place in the
+  /// over ink; the field is wrong while either is given, and [errorText] (or
+  /// a [Text]'s words) is what a screen reader hears.
+  final Widget? error;
+
+  /// This part's style, over the theme's `components.choiceGroup`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.choiceGroup],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final onChanged = this.onChanged;
     return Semantics(
       container: true,
-      label: labelText,
+      label: labelText ?? frostedPlainWords(label),
       explicitChildNodes: true,
       child: RadioGroup<T>(
         groupValue: value,
@@ -349,16 +395,25 @@ class FrostedRadioGroup<T> extends StatelessWidget {
         onChanged: (choice) {
           if (choice != null) onChanged?.call(choice);
         },
-        child: RadioGroupKeyboardFix<T>(
+        child: RawRadioGroupTraversal<T>(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
               ExcludeSemantics(
-                child: Text(
-                  labelText,
-                  style: t.textTheme.labelMedium.c(t.colorScheme.textSecondary),
-                ),
+                child: label != null
+                    ? DefaultTextStyle.merge(
+                        style: t.textTheme.labelMedium.c(
+                          t.colorScheme.textSecondary,
+                        ),
+                        child: label!,
+                      )
+                    : Text(
+                        labelText!,
+                        style: t.textTheme.labelMedium.c(
+                          t.colorScheme.textSecondary,
+                        ),
+                      ),
               ),
               const SizedBox(height: FrostedSpacing.s4),
               for (final option in options)
@@ -369,10 +424,11 @@ class FrostedRadioGroup<T> extends StatelessWidget {
                 ),
               // What is wrong eases in under the choices.
               FrostedHintSlot(
-                child: switch (errorText) {
-                  final error? => Semantics(
+                child: switch (error ??
+                    (errorText == null ? null : Text(errorText!))) {
+                  final wrong? => Semantics(
                     liveRegion: true,
-                    child: FrostedErrorWords(child: Text(error)),
+                    child: FrostedErrorWords(child: wrong),
                   ),
                   null => null,
                 },
@@ -387,11 +443,16 @@ class FrostedRadioGroup<T> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<FrostedRadio<T>>('options', options))
       ..add(DiagnosticsProperty<T>('value', value, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onChanged', onChanged))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('labelText', labelText))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
 }
@@ -405,11 +466,11 @@ class FrostedRadioGroup<T> extends StatelessWidget {
 /// the floor, 40.
 ///
 /// ```dart
-/// FrostedChip('Vegetarian', selected: veg, onPressed: () => setState(() => veg = !veg))
+/// FrostedChip(Text('Vegetarian'), selected: veg, onPressed: () => setState(() => veg = !veg))
 /// ```
 ///
 /// ```dart
-/// FrostedChip('ines@park.studio', icon: FrostedGlyphs.email, onDeleted: () => remove(email))
+/// FrostedChip(Text('ines@park.studio'), icon: Icon(FrostedGlyphs.email), onDeleted: () => remove(email))
 /// ```
 class FrostedChip extends StatelessWidget {
   /// A chip saying [label].
@@ -428,7 +489,7 @@ class FrostedChip extends StatelessWidget {
   });
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// What a press does; null for a chip that only states.
   final VoidCallback? onPressed;
@@ -449,7 +510,7 @@ class FrostedChip extends StatelessWidget {
   final String? deleteLabel;
 
   /// A glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether it takes presses.
   final bool isEnabled;
@@ -461,7 +522,7 @@ class FrostedChip extends StatelessWidget {
   ///
   /// ```dart
   /// FrostedChip(
-  ///   'Vegetarian',
+  ///   Text('Vegetarian'),
   ///   selected: veg,
   ///   onPressed: toggle,
   ///   style: const FrostedStyle(
@@ -473,6 +534,10 @@ class FrostedChip extends StatelessWidget {
   ///   ),
   /// )
   /// ```
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -492,16 +557,19 @@ class FrostedChip extends StatelessWidget {
     // 200% the words would fill a 32 pill to its rim.
     final h = frostedGrownHeight(
       context,
-      t.density.height(FrostedChromeMetrics.filterChip),
+      layers.heightOr(t.density.height(FrostedChromeMetrics.filterChip)),
       t.textTheme.labelSmall,
     );
     Widget draw(Set<WidgetState> states) {
       final s = layers.at(states);
       final cut = s.cut(FrostedCorners.full);
-      final ink = s.foreground ?? t.colorScheme.textPrimary;
-      // Chosen, the glass stays glass: a check printed where its glyph
-      // stands and a little more frost, never a fill of ink.
-      final lead = on ? FrostedGlyphs.check : icon;
+      final ink =
+          s.foreground ??
+          (on ? FrostedChosenPlate.inkOf(t) : t.colorScheme.textPrimary);
+      // Chosen, the chip stands on the look's chosen plate (thicker, brighter
+      // glass raised off the row, as the chosen tab and segment do) with a
+      // check printed where its glyph stands: never a fill of ink.
+      final lead = on ? const FrostedGlyph(RawGlyph.check) : icon;
       final fill = s.fill;
       final side = s.side;
       final (edge, edges) = side == null
@@ -524,28 +592,37 @@ class FrostedChip extends StatelessWidget {
               FrostedStyleLayers.radiusOf(cut, h, h / 2),
             ),
             shape: cut,
-            color: fill,
-            wash: s.overlay ?? (on ? t.glass.wash : null),
+            color: fill ?? (on ? FrostedChosenPlate.fillOf(t) : null),
+            wash: s.overlay,
             edge: edge,
             edges: edges,
+            sheen: on ? FrostedChosenPlate.lightOf(t) : null,
             ring: edge != null ? null : frostedLitEdge(t, t.colorScheme.border),
+            shadows: s.lift(
+              (on && side == null
+                  ? FrostedChosenPlate.shadowsOf(t)
+                  : const <BoxShadow>[]),
+            ),
             padding: s.padding?.resolve(Directionality.of(context)) ?? inset,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               spacing: FrostedSpacing.s4,
               children: [
                 if (lead case final lead?)
-                  Icon(lead, size: s.iconSize ?? 14, color: ink),
-                frostedCapCentred(
-                  Text(
-                    label,
-                    maxLines: 1,
-                    style: s.words(
-                      on
-                          ? t.textTheme.labelSmall.semibold.c(ink)
-                          : t.textTheme.labelSmall.c(ink),
-                    ),
+                  IconTheme.merge(
+                    data: IconThemeData(size: s.iconSize ?? 14, color: ink),
+                    child: lead,
                   ),
+                frostedWords(
+                  context,
+                  label,
+                  s.words(
+                    on
+                        ? t.textTheme.labelSmall.semibold.c(ink)
+                        : t.textTheme.labelSmall.c(ink),
+                  ),
+                  maxLines: 1,
+                  cap: true,
                 ),
                 // Its node spans the lane the chip stands in, as its tap
                 // does.
@@ -553,12 +630,14 @@ class FrostedChip extends StatelessWidget {
                   FrostedLaneKey(
                     child: FrostedPressable(
                       onPressed: isEnabled ? close : null,
-                      semanticLabel: deleteLabel ?? '${words.remove} $label',
+                      semanticLabel:
+                          deleteLabel ??
+                          '${words.remove} ${frostedPlainWords(label) ?? ''}',
                       radius: 12,
                       child: SizedBox.square(
                         dimension: 24,
-                        child: Icon(
-                          FrostedGlyphs.close,
+                        child: FrostedGlyph(
+                          RawGlyph.close,
                           size: s.iconSize ?? 14,
                           color: ink,
                         ),
@@ -581,14 +660,14 @@ class FrostedChip extends StatelessWidget {
           child: face,
         );
       }
-      face = s.least(face);
+      face = s.sized(face);
       face = FrostedDim(off: !isEnabled, child: face);
       return face;
     }
 
     if (onPressed == null) {
       final chip = Semantics(
-        label: label,
+        label: frostedPlainWords(label),
         selected: selected,
         explicitChildNodes: close != null,
         excludeSemantics: close == null,
@@ -610,7 +689,7 @@ class FrostedChip extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       onPressed: isEnabled ? onPressed : null,
-      semanticLabel: label,
+      semanticLabel: frostedPlainWords(label),
       selected: selected,
       excludeChild: close == null,
       radius: FrostedStyleLayers.radiusOf(cut, h, h / 2),
@@ -623,7 +702,7 @@ class FrostedChip extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -636,7 +715,7 @@ class FrostedChip extends StatelessWidget {
       ..add(DiagnosticsProperty<bool>('selected', selected, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onDeleted', onDeleted))
       ..add(StringProperty('deleteLabel', deleteLabel, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         FlagProperty(
           'isEnabled',
@@ -676,6 +755,7 @@ class FrostedRating extends StatelessWidget {
     this.size = 28,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   }) : assert(value >= 0 && value <= max);
 
@@ -703,8 +783,21 @@ class FrostedRating extends StatelessWidget {
   /// A star's size.
   final double size;
 
+  /// This part's style, over the theme's `components.rating`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.rating],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final words = FrostedLocalizations.of(context);
     final live = onChanged != null;
@@ -763,6 +856,9 @@ class FrostedRating extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DoubleProperty('value', value))
       ..add(StringProperty('semanticLabel', semanticLabel))
@@ -806,7 +902,7 @@ class _KeyRingState extends State<_KeyRing> {
 
   FocusNode get _node => widget.focusNode ?? (_own ??= FocusNode());
 
-  void _changed() => _focus.focused(_node.hasFocus);
+  void _changed() => _focus.onFocusChange(_node.hasFocus);
 
   @override
   void initState() {
@@ -920,7 +1016,7 @@ class FrostedUploadFile {
   const FrostedUploadFile(this.name, {this.bytes, this.progress, this.error});
 
   /// Its name.
-  final String name;
+  final Widget name;
 
   /// Its size.
   final int? bytes;
@@ -929,7 +1025,7 @@ class FrostedUploadFile {
   final double? progress;
 
   /// What went wrong with it.
-  final String? error;
+  final Widget? error;
 
   /// Its size as a person reads it: 820 KB, 2.4 MB.
   String? get size {
@@ -967,18 +1063,30 @@ class FrostedUploadFile {
 class FrostedFileUpload extends StatelessWidget {
   /// A place for files, called [labelText].
   const FrostedFileUpload({
-    required this.labelText,
+    this.labelText,
+    this.label,
     this.onPressed,
     this.files = const [],
     this.onRemoved,
     this.hintText,
+    this.hint,
     this.dragging = false,
     this.errorText,
+    this.error,
+    this.style,
     super.key,
-  });
+  }) : assert(
+         labelText != null || label != null,
+         'A field is named by labelText, label or both.',
+       );
 
   /// What the files are for, printed over the well and spoken.
-  final String labelText;
+  final String? labelText;
+
+  /// [labelText] as a widget of the app's own, drawn in its place in the
+  /// label's type and ink; [labelText] (or a [Text]'s words) is the name a
+  /// screen reader hears.
+  final Widget? label;
 
   /// Opens the app's file picker; null makes it inert.
   final VoidCallback? onPressed;
@@ -992,20 +1100,44 @@ class FrostedFileUpload extends StatelessWidget {
   /// What it takes ("PDF or images, up to 10 MB").
   final String? hintText;
 
+  /// [hintText] as a widget of the app's own, drawn in the empty field in
+  /// its place.
+  final Widget? hint;
+
   /// Whether a dragged file is over it.
   final bool dragging;
 
   /// What is wrong, under it in the over ink.
   final String? errorText;
 
+  /// [errorText] as a widget of the app's own, drawn in its place in the
+  /// over ink; the field is wrong while either is given, and [errorText] (or
+  /// a [Text]'s words) is what a screen reader hears.
+  final Widget? error;
+
+  /// This part's style, over the theme's `components.fileUpload`: its own face's
+  /// fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
+  /// `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [style, FrostedTheme.of(context).components.fileUpload],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final words = FrostedLocalizations.of(context);
     final well = FrostedWell(
       radius: t.corner(RawCorner.large, FrostedCorners.r18),
       focused: dragging,
-      error: errorText != null,
+      error: error != null || errorText != null,
       child: Padding(
         padding: const EdgeInsets.all(FrostedSpacing.s20),
         child: Center(
@@ -1013,8 +1145,8 @@ class FrostedFileUpload extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: FrostedSpacing.s10,
             children: [
-              Icon(
-                FrostedGlyphs.upload,
+              FrostedGlyph(
+                RawGlyph.upload,
                 size: 24,
                 color: t.colorScheme.textSecondary,
               ),
@@ -1025,16 +1157,22 @@ class FrostedFileUpload extends StatelessWidget {
                 runSpacing: FrostedSpacing.s6,
                 children: [
                   FrostedButton.glass(
-                    words.chooseFile,
                     size: FrostedButtonSize.small,
                     onPressed: onPressed,
+                    child: Text(words.chooseFile),
                   ),
                   Text(words.dropFile, style: t.textTheme.bodySmall),
                 ],
               ),
-              if (hintText case final hint?)
+              if (hint case final shown?)
+                DefaultTextStyle.merge(
+                  textAlign: TextAlign.center,
+                  style: t.textTheme.bodySmall,
+                  child: shown,
+                )
+              else if (hintText case final words?)
                 Text(
-                  hint,
+                  words,
                   textAlign: TextAlign.center,
                   style: t.textTheme.bodySmall,
                 ),
@@ -1045,7 +1183,7 @@ class FrostedFileUpload extends StatelessWidget {
     );
     return Semantics(
       container: true,
-      label: labelText,
+      label: labelText ?? frostedPlainWords(label),
       explicitChildNodes: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1053,10 +1191,19 @@ class FrostedFileUpload extends StatelessWidget {
         spacing: FrostedSpacing.s8,
         children: [
           ExcludeSemantics(
-            child: Text(
-              labelText,
-              style: t.textTheme.labelMedium.c(t.colorScheme.textSecondary),
-            ),
+            child: label != null
+                ? DefaultTextStyle.merge(
+                    style: FrostedTheme.pageOf(context).textTheme.labelMedium.c(
+                      FrostedTheme.pageOf(context).colorScheme.textSecondary,
+                    ),
+                    child: label!,
+                  )
+                : Text(
+                    labelText!,
+                    style: FrostedTheme.pageOf(context).textTheme.labelMedium.c(
+                      FrostedTheme.pageOf(context).colorScheme.textSecondary,
+                    ),
+                  ),
           ),
           well,
           for (final file in files)
@@ -1064,11 +1211,9 @@ class FrostedFileUpload extends StatelessWidget {
               file: file,
               onRemoved: onRemoved == null ? null : () => onRemoved!(file),
             ),
-          if (errorText case final error?)
-            Semantics(
-              liveRegion: true,
-              child: FrostedErrorWords(child: Text(error)),
-            ),
+          if (error ?? (errorText == null ? null : Text(errorText!))
+              case final wrong?)
+            Semantics(liveRegion: true, child: FrostedErrorWords(child: wrong)),
         ],
       ),
     );
@@ -1077,7 +1222,11 @@ class FrostedFileUpload extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('labelText', labelText))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
@@ -1093,8 +1242,10 @@ class FrostedFileUpload extends StatelessWidget {
           onRemoved,
         ),
       )
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(FlagProperty('dragging', value: dragging, ifTrue: 'dragging'))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
 }
@@ -1131,18 +1282,21 @@ class _FileRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: FrostedSpacing.s4,
               children: [
-                Text(
+                frostedWords(
+                  context,
                   file.name,
+                  t.textTheme.titleMedium,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: t.textTheme.titleMedium,
                 ),
                 if (file.error case final error?)
-                  FrostedErrorWords(child: Text(error))
+                  FrostedErrorWords(
+                    child: frostedWords(context, error, const TextStyle()),
+                  )
                 else if (progress != null)
                   FrostedLinearProgressIndicator(
                     value: progress,
-                    label: file.name,
+                    label: frostedPlainWords(file.name) ?? '',
                     minHeight: 4,
                   )
                 else if (file.size case final size?)
@@ -1153,12 +1307,13 @@ class _FileRow extends StatelessWidget {
           if (onRemoved case final remove?)
             FrostedPressable(
               onPressed: remove,
-              semanticLabel: '${words.remove} ${file.name}',
+              semanticLabel:
+                  '${words.remove} ${frostedPlainWords(file.name) ?? ''}',
               radius: 14,
               child: SizedBox.square(
                 dimension: 28,
-                child: Icon(
-                  FrostedGlyphs.close,
+                child: FrostedGlyph(
+                  RawGlyph.close,
                   size: 16,
                   color: t.colorScheme.textSecondary,
                 ),
@@ -1181,7 +1336,7 @@ class _FileRow extends StatelessWidget {
 /// (a null [value]); a null [onChanged] leaves it faded and inert.
 ///
 /// ```dart
-/// FrostedCheckRow(label: 'Email me a receipt', note: 'Sent to the address on file', value: receipt, onChanged: (v) => setState(() => receipt = v ?? false))
+/// FrostedCheckRow(label: Text('Email me a receipt'), note: Text('Sent to the address on file'), value: receipt, onChanged: (v) => setState(() => receipt = v ?? false))
 /// ```
 class FrostedCheckRow extends StatelessWidget {
   /// A row named [label], checked by [value].
@@ -1194,14 +1349,15 @@ class FrostedCheckRow extends StatelessWidget {
     this.tristate = false,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   }) : assert(tristate || value != null, 'Only a tristate check is mixed.');
 
   /// The row's words.
-  final String label;
+  final Widget label;
 
   /// A quiet line under them.
-  final String? note;
+  final Widget? note;
 
   /// Whether it is checked; null is mixed.
   final bool? value;
@@ -1227,8 +1383,21 @@ class FrostedCheckRow extends StatelessWidget {
     null => tristate ? false : true,
   };
 
+  /// This part's style, over the theme's `components.row`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.row],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final change = enabled ? onChanged : null;
     final words = note;
@@ -1245,8 +1414,9 @@ class FrostedCheckRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: FrostedSpacing.s2,
                 children: [
-                  Text(label, style: t.textTheme.titleMedium),
-                  if (words != null) Text(words, style: t.textTheme.bodyMedium),
+                  frostedWords(context, label, t.textTheme.titleMedium),
+                  if (words != null)
+                    frostedWords(context, words, t.textTheme.bodyMedium),
                 ],
               ),
             ),
@@ -1256,7 +1426,7 @@ class FrostedCheckRow extends StatelessWidget {
                 child: ExcludeSemantics(
                   child: FrostedCheckbox(
                     value: value,
-                    semanticLabel: label,
+                    semanticLabel: frostedPlainWords(label) ?? '',
                     tristate: tristate,
                     onChanged: change == null ? null : (_) {},
                   ),
@@ -1272,7 +1442,9 @@ class FrostedCheckRow extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       onPressed: change == null ? null : () => change(_next),
-      semanticLabel: words == null ? label : '$label, $words',
+      semanticLabel: words == null
+          ? frostedPlainWords(label)
+          : '${frostedPlainWords(label) ?? ''}, $words',
       role: FrostedPressRole.control,
       checked: value ?? false,
       excludeChild: true,
@@ -1284,9 +1456,12 @@ class FrostedCheckRow extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('label', label))
-      ..add(StringProperty('note', note, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label))
+      ..add(DiagnosticsProperty<Widget>('note', note, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('value', value))
       ..add(ObjectFlagProperty<ValueChanged<bool?>>.has('onChanged', onChanged))
       ..add(
@@ -1305,11 +1480,11 @@ class FrostedCheckRow extends StatelessWidget {
 /// One value of a few, as a run of chips (tiles of Material's
 /// `ChoiceChip`): each option a [FrostedChip], the chosen one lit, wrapping
 /// onto a new line when the row runs out, 8 apart. A screen reader hears a
-/// group named [semanticLabel] of buttons, the chosen one selected. A null
+/// group named [semanticLabel] of radios, the chosen one checked. A null
 /// [onChanged] leaves them inert; a disabled option stands faded.
 ///
 /// ```dart
-/// FrostedChoices<String>(semanticLabel: 'Size', options: const [FrostedSelectOption('s', 'Small'), FrostedSelectOption('m', 'Medium'), FrostedSelectOption('l', 'Large')], value: size, onChanged: (v) => setState(() => size = v))
+/// FrostedChoices<String>(semanticLabel: 'Size', options: const [FrostedSelectOption('s', Text('Small')), FrostedSelectOption('m', Text('Medium')), FrostedSelectOption('l', Text('Large'))], value: size, onChanged: (v) => setState(() => size = v))
 /// ```
 class FrostedChoices<T> extends StatelessWidget {
   /// Chips over [options], [value] lit.
@@ -1318,6 +1493,7 @@ class FrostedChoices<T> extends StatelessWidget {
     this.value,
     this.onChanged,
     this.semanticLabel,
+    this.style,
     super.key,
   });
 
@@ -1333,8 +1509,21 @@ class FrostedChoices<T> extends StatelessWidget {
   /// What a screen reader calls the group.
   final String? semanticLabel;
 
+  /// This part's style, over the theme's `components.choiceGroup`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.choiceGroup],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final change = onChanged;
     return Semantics(
       container: true,
@@ -1343,18 +1532,20 @@ class FrostedChoices<T> extends StatelessWidget {
       child: FocusTraversalGroup(
         // The chips stand 8 apart, their targets taking the room between
         // them (ui_core's chip group), so a run reads as one group.
-        child: RawChipGroup(
-          spacing: FrostedSpacing.s8,
-          runSpacing: FrostedSpacing.s8,
-          children: [
-            for (final o in options)
-              FrostedChip(
-                o.label,
-                selected: o.value == value,
-                isEnabled: o.enabled && change != null,
-                onPressed: change == null ? null : () => change(o.value),
-              ),
-          ],
+        child: FrostedOneChoice(
+          child: RawChipGroup(
+            spacing: FrostedSpacing.s8,
+            runSpacing: FrostedSpacing.s8,
+            children: [
+              for (final o in options)
+                FrostedChip(
+                  o.label,
+                  selected: o.value == value,
+                  isEnabled: o.enabled && change != null,
+                  onPressed: change == null ? null : () => change(o.value),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -1363,6 +1554,9 @@ class FrostedChoices<T> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<FrostedSelectOption<T>>('options', options))
       ..add(DiagnosticsProperty<T>('value', value, defaultValue: null))

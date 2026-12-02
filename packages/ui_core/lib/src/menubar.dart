@@ -37,6 +37,8 @@ class RawMenuEntry {
     this.checked,
     this.data,
     this.isDestructiveAction = false,
+    this.labelWidget,
+    this.leading,
   }) : divider = false;
 
   /// A line between groups of items.
@@ -48,10 +50,19 @@ class RawMenuEntry {
       checked = null,
       data = null,
       isDestructiveAction = false,
+      labelWidget = null,
+      leading = null,
       divider = true;
 
   /// Its name.
   final String label;
+
+  /// What the look paints in place of [label]; null: [label]. [label] stays
+  /// its name and what type-ahead matches.
+  final Widget? labelWidget;
+
+  /// What the look paints before the label (an icon); null: none.
+  final Widget? leading;
 
   /// Runs it, after its menus closed.
   final VoidCallback? onPressed;
@@ -133,7 +144,13 @@ class RawMenuBar extends StatefulWidget {
     this.barBuilder,
     this.semanticLabel,
     this.highlightFollowsPointer = true,
+    this.mouseCursor,
   });
+
+  /// The cursor over a top item and a menu's items; a
+  /// [WidgetStateMouseCursor] resolves per state. Null: a click cursor over
+  /// what presses, the one under it over what does not.
+  final MouseCursor? mouseCursor;
 
   /// The top menus.
   final List<RawMenuEntry> menus;
@@ -196,6 +213,13 @@ class RawMenuBar extends StatefulWidget {
           'highlightFollowsPointer',
           value: highlightFollowsPointer,
           ifFalse: 'highlight stays with the keys',
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MouseCursor>(
+          'mouseCursor',
+          mouseCursor,
+          defaultValue: null,
         ),
       );
   }
@@ -345,6 +369,7 @@ class _RawMenuBarState extends State<RawMenuBar> {
                     anchor.toggle();
                   }
                 : null,
+            mouseCursor: widget.mouseCursor,
             selected: anchor.isOpen && _showOpenTitle,
             expanded: anchor.isOpen,
             semanticLabel: entry.label,
@@ -365,6 +390,7 @@ class _RawMenuBarState extends State<RawMenuBar> {
               child: widget.surfaceBuilder(context, info, items),
             ),
             onKeyNavigation: () => _highlightTitle(i, true),
+            mouseCursor: widget.mouseCursor,
             dividerBuilder: widget.dividerBuilder,
             highlightFollowsPointer: widget.highlightFollowsPointer,
           ),

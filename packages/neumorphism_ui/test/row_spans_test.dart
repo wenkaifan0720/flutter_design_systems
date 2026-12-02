@@ -2,7 +2,6 @@
 // up to 12 read as a 12-column grid; a row whose spans don't still fills, each child taking its share.
 // Side by side, Tab walks each section to its end before the next, as the tree (and a browser) reads them. Below the
 // desk a row stacks, unless it is given `from`: then it stands side by side wherever the row itself is that wide.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -139,7 +138,7 @@ void main() {
     addTearDown(tester.view.reset);
     Widget key(String name, double above) => Padding(
       padding: EdgeInsets.only(top: above),
-      child: NeumorphicButton(name, onPressed: () {}),
+      child: NeumorphicButton(onPressed: () {}, child: Text(name)),
     );
     // The aside's keys stand level with the list's, staggered, so a reading order across the row would interleave
     // them: a, x, b, y, c.
@@ -163,9 +162,11 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
       walked.add(
-        FocusManager.instance.primaryFocus!.context!
-            .findAncestorWidgetOfExactType<NeumorphicButton>()!
-            .label,
+        (FocusManager.instance.primaryFocus!.context!
+                    .findAncestorWidgetOfExactType<NeumorphicButton>()!
+                    .child
+                as Text)
+            .data!,
       );
     }
     expect(walked, ['a', 'b', 'c', 'x', 'y']);

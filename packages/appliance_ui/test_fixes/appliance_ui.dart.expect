@@ -1,6 +1,8 @@
-// Each name appliance_ui 0.3.0 renamed, used once; dart fix renames it (appliance_ui.dart.expect).
+// Each name appliance_ui renamed or moved since 0.3.0, used once; dart fix makes the change
+// (appliance_ui.dart.expect). 0.3.0's label, hint, helper and error on the fields are not here: from 2.0.0 those
+// names are the fields' widget slots.
+import 'package:appliance_ui/appliance_host.dart';
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 
 dynamic any;
 
@@ -8,70 +10,19 @@ void constructors() {
   ApplianceListTile(title: any, isDestructiveAction: any);
   ApplianceMenuRow(label: any, states: any, isDestructiveAction: any, selected: any);
   ApplianceSheetAction(any, onPressed: any, isDestructiveAction: any);
-  ApplianceTextField(labelText: any, hintText: any, helperText: any, errorText: any);
-  AppliancePasswordField(labelText: any, helperText: any, errorText: any);
   ApplianceSearchField(hintText: any);
-  ApplianceInputGroup(labelText: any, hintText: any, helperText: any, errorText: any);
-  ApplianceSelect<String>(
-    items: any,
-    value: any,
-    onChanged: any,
-    labelText: any,
-    hintText: any,
-    helperText: any,
-    errorText: any,
-  );
-  ApplianceCombobox<String>(labelText: any, hintText: any, helperText: any, errorText: any);
-  ApplianceTagInput<String>(
-    values: any,
-    onChanged: any,
-    labelText: any,
-    hintText: any,
-    helperText: any,
-    errorText: any,
-  );
-  ApplianceDatePicker(
-    value: any,
-    onChanged: any,
-    firstDate: any,
-    lastDate: any,
-    labelText: any,
-    hintText: any,
-    helperText: any,
-    errorText: any,
-  );
-  ApplianceDateRangePicker(
-    value: any,
-    onChanged: any,
-    firstDate: any,
-    lastDate: any,
-    labelText: any,
-    hintText: any,
-    helperText: any,
-    errorText: any,
-  );
-  ApplianceInput(labelText: any, hintText: any, errorText: any, obscureText: any);
-  ApplianceFieldMessage(helperText: any, errorText: any);
   ApplianceCommandPalette(commands: any, hintText: any);
   ApplianceSlider(value: any, onChanged: any, semanticFormatterCallback: any);
   AppliancePreview(child: any, selectedIndex: any);
+  // 1.0.0: ApplianceForm is RawForm, whose onSubmit is onSubmitted.
+  ApplianceForm(onSubmitted: any, child: any);
 }
 
 void fields(
   ApplianceListTile listTile,
   ApplianceMenuRow menuRow,
   ApplianceSheetAction sheetAction,
-  ApplianceTextField textField,
-  AppliancePasswordField passwordField,
   ApplianceSearchField searchField,
-  ApplianceInputGroup inputGroup,
-  ApplianceSelect<String> select,
-  ApplianceCombobox<String> combobox,
-  ApplianceTagInput<String> tagInput,
-  ApplianceDatePicker datePicker,
-  ApplianceDateRangePicker dateRangePicker,
-  ApplianceInput input,
-  ApplianceFieldMessage fieldMessage,
   ApplianceCommandPalette commandPalette,
   ApplianceSlider slider,
   AppliancePreview preview,
@@ -80,44 +31,7 @@ void fields(
   menuRow.isDestructiveAction;
   menuRow.selected;
   sheetAction.isDestructiveAction;
-  textField.labelText;
-  textField.hintText;
-  textField.helperText;
-  textField.errorText;
-  passwordField.labelText;
-  passwordField.helperText;
-  passwordField.errorText;
   searchField.hintText;
-  inputGroup.labelText;
-  inputGroup.hintText;
-  inputGroup.helperText;
-  inputGroup.errorText;
-  select.labelText;
-  select.hintText;
-  select.helperText;
-  select.errorText;
-  combobox.labelText;
-  combobox.hintText;
-  combobox.helperText;
-  combobox.errorText;
-  tagInput.labelText;
-  tagInput.hintText;
-  tagInput.helperText;
-  tagInput.errorText;
-  datePicker.labelText;
-  datePicker.hintText;
-  datePicker.helperText;
-  datePicker.errorText;
-  dateRangePicker.labelText;
-  dateRangePicker.hintText;
-  dateRangePicker.helperText;
-  dateRangePicker.errorText;
-  input.labelText;
-  input.hintText;
-  input.errorText;
-  input.obscureText;
-  fieldMessage.helperText;
-  fieldMessage.errorText;
   commandPalette.hintText;
   slider.semanticFormatterCallback;
   preview.selectedIndex;
@@ -128,4 +42,6 @@ void moves(ApplianceColors colors) {
   time.replacing(hour: 10);
   ApplianceThemeData.from(brightness: Brightness.dark, density: any);
   ApplianceTextTheme.from(colors);
+  // 2.0.0: the tap floors are the theme's.
+  RawTapTargets.fallback;
 }

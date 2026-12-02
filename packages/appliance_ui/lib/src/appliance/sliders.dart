@@ -11,8 +11,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/spring_value.dart';
+import 'finish.dart';
 import 'material.dart';
+import 'shared/slot.dart';
+import 'shared/spring_value.dart';
 import 'theme.dart';
 
 // The ui_core types this part's API takes, through the look's barrel.
@@ -141,11 +143,11 @@ class _Cap extends StatelessWidget {
               )
             : c.printDisabled,
       ),
-      // A thumb is a mechanism and keeps its own form.
-      corners: false,
+      colors: c,
     );
+    // The cap's moulded size and form, unless an app gives its own.
     return SizedBox.fromSize(
-      size: _capSize,
+      size: layered.sizeOf(_capSize),
       child: AnimatedApplianceSurface(
         face: face,
         child: Center(
@@ -227,8 +229,12 @@ class ApplianceSlider extends StatefulWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// The cap's style, over [ApplianceThemeData.sliderStyle]. The cap keeps
-  /// its moulded form: a style's corners leave it.
+  /// The cap's style, over [ApplianceThemeData.sliderStyle]. Its sizes and
+  /// corners are the cap's.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
+  /// `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -315,8 +321,8 @@ class _ApplianceSliderState extends State<ApplianceSlider> {
               child: ApplianceSpringValue(
                 value: fraction,
                 spring: _dragging
-                    ? ApplianceMotion.press
-                    : ApplianceMotion.snap,
+                    ? applianceSpringOf(ApplianceTheme.of(context).motion.press)
+                    : applianceSpringOf(ApplianceTheme.of(context).motion.snap),
                 builder: (context, f, _) {
                   final x = reach / 2 + (rtl ? 1 - f : f) * (width - reach);
                   return Stack(
@@ -448,8 +454,12 @@ class ApplianceRangeSlider extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<RawRangeValues>? onChangeEnd;
 
-  /// The caps' style, over [ApplianceThemeData.sliderStyle]. A cap keeps
-  /// its moulded form: a style's corners leave it.
+  /// The caps' style, over [ApplianceThemeData.sliderStyle]. Its sizes and
+  /// corners are each cap's.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
+  /// `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -520,8 +530,9 @@ class ApplianceKnobOption<T> {
   /// What it means.
   final T value;
 
-  /// Its name, printed round the knob.
-  final String label;
+  /// Its name, printed round the knob: a [Text] in the dial's print (said
+  /// to a screen reader as the knob's value), or any widget as given.
+  final Widget label;
 }
 
 /// The arc a knob's detents spread over, in radians.
@@ -535,27 +546,32 @@ class _KnobPainter extends CustomPainter {
     required this.angle,
     required this.enabled,
     required this.focused,
+    required this.knob,
+    required this.focusWidth,
   });
 
   final ApplianceColors colors;
   final double angle;
   final bool enabled;
   final bool focused;
+  final ApplianceKnobStyle knob;
+  final double focusWidth;
 
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
     final r = size.shortestSide / 2;
     final ring = Rect.fromCircle(center: c, radius: r);
-    canvas
-      ..drawCircle(
-        c.translate(0, 2),
-        r,
-        Paint()
-          ..color = colors.shade.withValues(alpha: 0.18)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
-      )
-      ..drawCircle(
+    canvas.drawCircle(
+      c.translate(0, 2),
+      r,
+      Paint()
+        ..color = colors.shade.withValues(alpha: 0.18)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+    );
+    final smooth = knob.form == ApplianceKnobForm.smooth;
+    if (!smooth) {
+      canvas.drawCircle(
         c,
         r,
         Paint()
@@ -565,15 +581,21 @@ class _KnobPainter extends CustomPainter {
             colors: [colors.metalLight, colors.metalDark],
           ).createShader(ring),
       );
-    final knurl = Paint()
-      ..color = colors.shade.withValues(alpha: 0.22)
-      ..strokeWidth = 1;
-    for (var i = 0; i < 48; i++) {
-      final a = i * math.pi * 2 / 48;
-      final d = Offset(math.cos(a), math.sin(a));
-      canvas.drawLine(c + d * (r - 5), c + d * (r - 1), knurl);
+      // Knurled: 48 fine ridges; fluted: 16 broad grooves.
+      final fluted = knob.form == ApplianceKnobForm.fluted;
+      final ridges = fluted ? 16 : 48;
+      final knurl = Paint()
+        ..color = colors.shade.withValues(alpha: fluted ? 0.18 : 0.22)
+        ..strokeWidth = fluted ? 3 : 1
+        ..strokeCap = fluted ? StrokeCap.round : StrokeCap.butt;
+      for (var i = 0; i < ridges; i++) {
+        final a = i * math.pi * 2 / ridges;
+        final d = Offset(math.cos(a), math.sin(a));
+        canvas.drawLine(c + d * (r - 5), c + d * (r - 1), knurl);
+      }
     }
-    final cap = r - 7;
+    // A smooth knob is all cap.
+    final cap = smooth ? r : r - 7;
     canvas.drawCircle(
       c,
       cap,
@@ -593,27 +615,29 @@ class _KnobPainter extends CustomPainter {
         ..strokeWidth = 1,
     );
     final d = Offset(math.sin(angle), -math.cos(angle));
-    canvas.drawLine(
-      c + d * (cap * 0.35),
-      c + d * (cap - 4),
-      Paint()
-        ..color = enabled ? colors.signal : colors.printDisabled
-        ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round,
-    );
+    final mark = Paint()
+      ..color = enabled ? colors.signal : colors.printDisabled
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    switch (knob.mark) {
+      case ApplianceKnobMark.line:
+        canvas.drawLine(c + d * (cap * 0.35), c + d * (cap - 4), mark);
+      case ApplianceKnobMark.dot:
+        canvas.drawCircle(c + d * (cap - 7), 3, mark);
+    }
     if (focused) {
       // The knurled ring backlit from inside its edge, as a key's rim is.
       canvas.drawCircle(
         c,
-        r - ApplianceMetrics.focusWidth / 2,
+        r - focusWidth / 2,
         Paint()
           ..color = applianceFocusLight(
             colors.focus,
-            colors.metalLight,
-            bottom: colors.metalDark,
+            smooth ? colors.keyTop : colors.metalLight,
+            bottom: smooth ? colors.keyBottom : colors.metalDark,
           )
           ..style = PaintingStyle.stroke
-          ..strokeWidth = ApplianceMetrics.focusWidth,
+          ..strokeWidth = focusWidth,
       );
     }
   }
@@ -623,10 +647,13 @@ class _KnobPainter extends CustomPainter {
       old.colors != colors ||
       old.angle != angle ||
       old.enabled != enabled ||
-      old.focused != focused;
+      old.focused != focused ||
+      old.knob != knob ||
+      old.focusWidth != focusWidth;
 }
 
-/// A knob: a knurled metal ring under a moulded cap, turned through detents
+/// A knob: a knurled metal ring under a moulded cap (the theme's
+/// [ApplianceThemeData.knob] sets its grip and pointer), turned through detents
 /// whose names are printed round it (an oven's Bake, Grill, Fan). The
 /// pointer snaps to the nearest detent.
 ///
@@ -635,7 +662,7 @@ class _KnobPainter extends CustomPainter {
 /// [onChanged] disables it.
 ///
 /// ```dart
-/// ApplianceKnob<String>(options: const [ApplianceKnobOption(value: 'bake', label: 'Bake'), ApplianceKnobOption(value: 'grill', label: 'Grill')], value: 'bake', onChanged: (mode) {}, semanticLabel: 'Mode')
+/// ApplianceKnob<String>(options: const [ApplianceKnobOption(value: 'bake', label: Text('Bake')), ApplianceKnobOption(value: 'grill', label: Text('Grill'))], value: 'bake', onChanged: (mode) {}, semanticLabel: 'Mode')
 /// ```
 class ApplianceKnob<T> extends StatefulWidget {
   /// A knob over [options], at [value].
@@ -669,6 +696,9 @@ class ApplianceKnob<T> extends StatefulWidget {
   final FocusNode? focusNode;
 
   /// Its style, over [ApplianceThemeData.sliderStyle]: foreground (the chosen mark), textStyle.
+  ///
+  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final ApplianceStyle? style;
 
   @override
@@ -719,7 +749,7 @@ class _ApplianceKnobState<T> extends State<ApplianceKnob<T>> {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final enabled = widget.onChanged != null;
-    final d = widget.diameter;
+    final d = look.squareOf(widget.diameter);
     const labelWidth = 72.0;
     // Each word is a key a finger's reach high, reaching away from the dial
     // (its words on the dial's side), on an orbit that keeps it off the
@@ -754,11 +784,9 @@ class _ApplianceKnobState<T> extends State<ApplianceKnob<T>> {
                     child: SizedBox(
                       height: words,
                       child: Center(
-                        child: Text(
+                        child: applianceSlot(
                           o.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: look
+                          look
                               .text(theme.textTheme.secondary)
                               .copyWith(
                                 color: !enabled
@@ -770,6 +798,14 @@ class _ApplianceKnobState<T> extends State<ApplianceKnob<T>> {
                                     ? FontWeight.w600
                                     : null,
                               ),
+                          (words, style) => Text(
+                            words,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: style,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ),
@@ -798,12 +834,15 @@ class _ApplianceKnobState<T> extends State<ApplianceKnob<T>> {
                 axis: Axis.vertical,
                 semanticLabel: widget.semanticLabel,
                 semanticFormatterCallback: (v) =>
-                    widget.options[v.round()].label,
+                    applianceWordsOf(widget.options[v.round()].label) ??
+                    '${widget.options[v.round()].value}',
                 focusNode: widget.focusNode,
                 minimumSize: Size.square(d),
                 builder: (context, states) => ApplianceSpringValue(
                   value: _angleOf(_index),
-                  spring: ApplianceMotion.snap,
+                  spring: applianceSpringOf(
+                    ApplianceTheme.of(context).motion.snap,
+                  ),
                   builder: (context, angle, _) => CustomPaint(
                     size: Size.square(d),
                     painter: _KnobPainter(
@@ -811,6 +850,8 @@ class _ApplianceKnobState<T> extends State<ApplianceKnob<T>> {
                       angle: angle,
                       enabled: enabled,
                       focused: states.contains(WidgetState.focused),
+                      knob: theme.knob,
+                      focusWidth: theme.moulding.focusWidth,
                     ),
                   ),
                 ),
@@ -893,7 +934,7 @@ class ApplianceRating extends StatefulWidget {
     required this.value,
     this.onChanged,
     this.count = 5,
-    this.semanticLabel = 'Rating',
+    this.semanticLabel,
     this.size = 24,
     this.style,
   });
@@ -901,19 +942,26 @@ class ApplianceRating extends StatefulWidget {
   /// How many stars are lit (in part, for a shown average).
   final double value;
 
-  /// Called with the stars chosen; null shows the rating only.
-  final ValueChanged<int>? onChanged;
+  /// Called with the stars chosen, a whole number of them, as the [value]
+  /// it shows is a number of stars; null shows the rating only.
+  final ValueChanged<double>? onChanged;
 
   /// How many stars.
   final int count;
 
-  /// Its name for a screen reader.
-  final String semanticLabel;
+  /// Its name for a screen reader; null reads the reader's word ("Rating").
+  final String? semanticLabel;
 
   /// A star's size.
   final double size;
 
   /// Its style, over [ApplianceThemeData.sliderStyle]: foreground (the stars).
+  ///
+  /// `side`, `shape`, `borderRadius` and `corners` don't apply: the stars are
+  /// printed, ringed only while focused.
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final ApplianceStyle? style;
 
   @override
@@ -930,9 +978,24 @@ class ApplianceRating extends StatefulWidget {
 
 class _ApplianceRatingState extends State<ApplianceRating> {
   final FocusNode _focus = FocusNode(debugLabel: 'ApplianceRating');
+  // The focus shows for the keyboard only: a tap or a click that focuses it
+  // lights nothing.
+  bool _ring = false;
+  late final RawFocusShown _shown = RawFocusShown((on) {
+    if (mounted && on != _ring) setState(() => _ring = on);
+  });
+
+  void _focusChanged() => _shown.onFocusChange(_focus.hasFocus);
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_focusChanged);
+  }
 
   @override
   void dispose() {
+    _shown.dispose();
     _focus.dispose();
     super.dispose();
   }
@@ -948,18 +1011,20 @@ class _ApplianceRatingState extends State<ApplianceRating> {
     final enabled = widget.onChanged != null;
     final rating = RawRating(
       value: widget.value.clamp(0, widget.count).toDouble(),
-      onChanged: enabled ? (v) => widget.onChanged!(v.round()) : null,
+      onChanged: enabled ? (v) => widget.onChanged!(v.roundToDouble()) : null,
       readOnly: !enabled,
       itemCount: widget.count,
       semanticLabel: widget.semanticLabel,
       focusNode: _focus,
       itemBuilder: (context, item) => Padding(
         // The padding is the star's reach.
-        padding: EdgeInsets.all(
-          enabled ? ApplianceSpacing.medium : ApplianceSpacing.hair,
-        ),
+        padding:
+            look.padding(Directionality.of(context)) ??
+            EdgeInsets.all(
+              enabled ? ApplianceSpacing.medium : ApplianceSpacing.hair,
+            ),
         child: CustomPaint(
-          size: Size.square(widget.size),
+          size: Size.square(look.squareOf(widget.size)),
           painter: _StarPainter(
             rtl: Directionality.of(context) == TextDirection.rtl,
             lit: item.fill,
@@ -971,17 +1036,13 @@ class _ApplianceRatingState extends State<ApplianceRating> {
       ),
     );
     if (!enabled) return rating;
-    return ListenableBuilder(
-      listenable: _focus,
-      builder: (context, child) => DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(ApplianceSpacing.small),
-          border: Border.all(
-            color: _focus.hasFocus ? c.focus : c.focus.withValues(alpha: 0),
-            width: ApplianceMetrics.focusWidth,
-          ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(ApplianceSpacing.small),
+        border: Border.all(
+          color: _ring ? c.focus : c.focus.withValues(alpha: 0),
+          width: ApplianceTheme.of(context).moulding.focusWidth,
         ),
-        child: child,
       ),
       child: rating,
     );

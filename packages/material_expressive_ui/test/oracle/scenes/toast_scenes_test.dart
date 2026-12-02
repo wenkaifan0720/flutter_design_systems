@@ -8,7 +8,6 @@
 /// difference.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/snackbar_tokens.g.dart';
@@ -37,9 +36,9 @@ Widget _snackbar(
     'container',
     shape: context.expressiveTheme.shapes.of(SnackbarTokens.containerShape),
     child: ExpressiveSnackBar(
-      message,
+      Text(message),
       content: OracleTag('message', child: Text(message)),
-      actionLabel: actionLabel,
+      actionLabel: actionLabel == null ? null : Text(actionLabel),
       onAction: actionLabel == null ? null : _none,
       withDismissAction: withDismissAction,
       onDismiss: _none,

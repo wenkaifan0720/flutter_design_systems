@@ -34,7 +34,7 @@ class _FormState extends State<_Form> {
 
   @override
   Widget build(BuildContext context) => MinimalForm(
-    onSubmit: () => submitted++,
+    onSubmitted: () => submitted++,
     child: ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -113,8 +113,8 @@ class _FormState extends State<_Form> {
                   value: field.value,
                   focusNode: planNode,
                   options: const [
-                    MinimalRadioOption(value: 'free', label: 'Free'),
-                    MinimalRadioOption(value: 'pro', label: 'Pro'),
+                    MinimalRadioOption(value: 'free', label: Text('Free')),
+                    MinimalRadioOption(value: 'pro', label: Text('Pro')),
                   ],
                   onChanged: field.didChange,
                 ),
@@ -122,8 +122,8 @@ class _FormState extends State<_Form> {
             ),
             Builder(
               builder: (context) => MinimalButton(
-                'Save',
                 onPressed: () => MinimalForm.submit(context),
+                child: const Text('Save'),
               ),
             ),
           ],

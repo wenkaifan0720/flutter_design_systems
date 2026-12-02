@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
@@ -18,12 +17,17 @@ void main() {
         centredHost(
           Builder(
             builder: (context) => MinimalButton(
-              'Open',
               onPressed: () => showMinimalActionSheet(
                 context,
-                title: 'IMG_2041.jpg',
-                actions: [MinimalActionSheetAction('Share', onPressed: () {})],
+                title: const Text('IMG_2041.jpg'),
+                actions: [
+                  MinimalActionSheetAction(
+                    const Text('Share'),
+                    onPressed: () {},
+                  ),
+                ],
               ),
+              child: const Text('Open'),
             ),
           ),
         ),

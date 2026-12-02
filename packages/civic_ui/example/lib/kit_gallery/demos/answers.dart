@@ -1,6 +1,5 @@
 // The answers summary: what the reader said, set out to check, each with
 // the way back to change it.
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 import '../kit.dart';
@@ -38,7 +37,7 @@ Widget kitAnswersDemo(Brightness brightness) => kitScreen(
       title: 'A card for each vehicle',
       children: [
         CivicSummaryCard(
-          title: 'Vehicle 1',
+          title: const Text('Vehicle 1'),
           actions: [
             CivicLink(
               onPressed: () {},

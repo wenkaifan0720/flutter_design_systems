@@ -247,7 +247,7 @@ List<_Case> _cases() {
     ),
     c(
       'a tag that can go',
-      () => TermTag(label: 'production', onDeleted: () {}),
+      () => TermTag(label: const Text('production'), onDeleted: () {}),
       said: ['remove'],
     ),
     c('a table', () => const _Table(), said: ['select page']),
@@ -259,8 +259,8 @@ List<_Case> _cases() {
     c(
       'a confirmation',
       () => TermConfirmDialog(
-        title: 'deploy',
-        message: 'atlas-api goes to production.',
+        title: const Text('deploy'),
+        message: const Text('atlas-api goes to production.'),
         confirmLabel: 'deploy',
         onConfirm: () {},
         onCancel: () {},
@@ -271,8 +271,8 @@ List<_Case> _cases() {
     c(
       'a typed confirmation',
       () => TermConfirmDialog(
-        title: 'delete project',
-        message: 'atlas-api and its runs go for good.',
+        title: const Text('delete project'),
+        message: const Text('atlas-api and its runs go for good.'),
         confirmLabel: 'delete',
         typedConfirmation: 'atlas-api',
         isDestructiveAction: true,
@@ -284,8 +284,8 @@ List<_Case> _cases() {
     c(
       'an action sheet',
       () => const TermActionSheet<int>(
-        title: 'run #1482',
-        actions: [TermSheetAction(label: 'rerun', value: 1)],
+        title: Text('run #1482'),
+        actions: [TermSheetAction(label: Text('rerun'), value: 1)],
       ),
       shows: ['cancel', 'cancel row'],
     ),
@@ -527,8 +527,8 @@ void main() {
     await tester.pumpWidget(
       _host(
         TermConfirmDialog(
-          title: 'deploy',
-          message: 'atlas-api',
+          title: const Text('deploy'),
+          message: const Text('atlas-api'),
           confirmLabel: 'deploy',
           onConfirm: () {},
           onCancel: () {},

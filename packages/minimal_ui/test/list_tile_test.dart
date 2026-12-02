@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
@@ -16,14 +15,14 @@ void main() {
             children: [
               MinimalListTile(
                 key: const Key('row'),
-                title: 'Drink water',
-                meta: '10d',
+                title: const Text('Drink water'),
+                meta: const Text('10d'),
                 chevron: true,
                 onTap: () => taps += 1,
               ),
               const MinimalListTile(
                 key: Key('dense'),
-                title: 'Hanna Berg',
+                title: Text('Hanna Berg'),
                 dense: true,
               ),
             ],
@@ -45,7 +44,7 @@ void main() {
       await tester.pumpWidget(
         columnHost(
           MinimalListTile(
-            title: 'Water the plants',
+            title: const Text('Water the plants'),
             enabled: false,
             onTap: () => taps += 1,
           ),
@@ -71,11 +70,11 @@ void main() {
           Column(
             children: [
               MinimalListTile(
-                title: 'Morning run',
+                title: const Text('Morning run'),
                 selected: true,
                 onTap: () {},
               ),
-              const MinimalListTile(title: 'Journal', selected: true),
+              const MinimalListTile(title: Text('Journal'), selected: true),
             ],
           ),
         ),
@@ -108,7 +107,12 @@ void main() {
     testWidgets('a row activates from the keyboard', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
-        columnHost(MinimalListTile(title: 'Meditate', onTap: () => taps += 1)),
+        columnHost(
+          MinimalListTile(
+            title: const Text('Meditate'),
+            onTap: () => taps += 1,
+          ),
+        ),
       );
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
@@ -119,7 +123,9 @@ void main() {
 
     testWidgets('keyboard focus draws the ring inside the row', (tester) async {
       await tester.pumpWidget(
-        columnHost(MinimalListTile(title: 'Meditate', onTap: () {})),
+        columnHost(
+          MinimalListTile(title: const Text('Meditate'), onTap: () {}),
+        ),
       );
       Iterable<Container> ringed() => tester
           .widgetList<Container>(
@@ -148,10 +154,14 @@ void main() {
       await tester.pumpWidget(
         columnHost(
           MinimalListTile(
-            title: 'A habit with a name far longer than any row could hold',
-            subtitle: 'And a caption that is also far too long to fit here',
-            trailing: const MinimalTag('Late', tone: MinimalTone.warning),
-            meta: '09:30',
+            title: const Text(
+              'A habit with a name far longer than any row could hold',
+            ),
+            subtitle: const Text(
+              'And a caption that is also far too long to fit here',
+            ),
+            trailing: const MinimalTag(Text('Late'), tone: MinimalTone.warning),
+            meta: const Text('09:30'),
             chevron: true,
             onTap: () {},
           ),

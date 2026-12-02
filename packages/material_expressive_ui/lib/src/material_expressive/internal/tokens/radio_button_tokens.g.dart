@@ -26,7 +26,7 @@ abstract final class RadioButtonTokens {
   static const double disabledUnselectedIconOpacity = 0.38;
 
   /// md.comp.radio-button.icon.size
-  static const Dp iconSize = Dp(20.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(20.0);
 
   /// md.comp.radio-button.selected.focus.icon.color
   static const ExpressiveColorRole selectedFocusIconColor =
@@ -45,7 +45,7 @@ abstract final class RadioButtonTokens {
       ExpressiveColorRole.primary;
 
   /// md.comp.radio-button.state-layer.size
-  static const Dp stateLayerSize = Dp(40.0);
+  static const ExpressiveDp stateLayerSize = ExpressiveDp(40.0);
 
   /// md.comp.radio-button.unselected.focus.icon.color
   static const ExpressiveColorRole unselectedFocusIconColor =

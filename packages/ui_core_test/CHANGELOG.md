@@ -1,3 +1,73 @@
+## 2.0.0
+
+ui_core_test 2.0 takes ui_core 2.0.0. Its checks test what is wrong in any design, and a look runs them on its own
+defaults and presets; none is a limit on an app, and nothing in ui_core reads them. Contrast is measured, failing only
+under the levels a test passes, and any check runs over named variants of a screen.
+
+### Moving from 1.x
+
+Each break, and what to write instead. `dart fix --apply` makes the ones marked "dart fix" (`lib/fix_data.yaml`;
+`test_fixes/` holds each, before and after).
+
+- **`DesignAlignmentReport` is `DesignReport`, `DesignAlignmentError` is `DesignCheckError` and
+  `DesignAlignmentTheme` is `DesignThemeWrap`**: most checks report more than alignment. `DesignCheckError`'s
+  message heads its lines with the look's name alone ("Mine: 2 problem(s)"). dart fix.
+- **`DesignContrastCheck` holds no levels of its own.** `wordsFloor`, `iconsFloor`, `hintFloor`, `wordsBar`,
+  `largeWordsBar` and `iconsBar` are removed (dart fix drops them). It measures: `advisories` lists every word and
+  icon it reads, with its colours and ratio, and `verify` fails only under the levels a test passes as
+  `failUnder: DesignContrastLevels(...)` (none by default), and on words drawn in the test's own font, whose ratio
+  can't be read. A test that held a screen to 1.x's faults passes them:
+  `failUnder: DesignContrastLevels(words: 2.6, largeWords: 2.6, icons: 1.9, hints: 1.7)`. Its lines no longer compare
+  with Material's or Cupertino's colours.
+- **`contrastFloorGuideline` is removed.** Flutter's `textContrastGuideline` holds text to WCAG's level as a
+  guideline, or a test runs `DesignContrastCheck` with its own levels. dart fix can't remove a use of it.
+
+### Added
+
+- **`DesignSweep`**: any check over named variants of a screen (a look's style presets, palettes, densities, text
+  scale 2, right to left). `show` puts the screen in each variant; `run(check)` returns one report, each line headed
+  with its variant's name.
+- **`DesignContrastLevels`** (words, large words, icons, hints): the levels a test passes to
+  `DesignContrastCheck.failUnder`. Large words left unset are held to the words' level, a hint to the level of words
+  its size, and icons to none.
+
+## 1.0.1
+
+- README: names every check that is not a guideline (ten of them), and leaves the release history to this file.
+
+## 1.0.0
+
+- **Needs ui_core 1.0.0.** The first stable release: from here a check that fails a design it passed before
+  waits for 2.0.0 (the README's "Versions and what counts as breaking").
+- **Added `loadFontManifest`**, which loads every font family in the package's FontManifest.json, for the checks that
+  read pixels: `setUpAll(loadFontManifest)`.
+- `DesignCursorCheck` names the region it read, not the field round it: a field's label, whose tap focuses the field,
+  is "the label of the field "Due" (a tap on it focuses the field)", and another tap region in a field is "a tap region
+  "…" in the field "…"". Only the words change.
+- `DesignFieldWordsCheck` reads the words drawn anywhere under a `RawInputDecorator` as that field's. A date field's help
+  and error, read with the field, were named as standing apart from the nearest text field, since a date field's
+  control is no text field; words that do stand apart are named with the field they are drawn in.
+- `DesignContrastCheck` skips words an overlay drawn after them covers (an open popover or menu over the page): they were
+  read against the overlay's colours, and failed.
+- `DesignRadioGroupCheck` says when `before` is a focus node no `Focus` holds: it failed with "a second Tab stays in
+  the group", which sent the reader to the group. Its documentation shows how to find the previous control's node.
+- README: what each check is made with and run with, the font loader, and samples that show their imports.
+
+## 0.7.0
+
+- **Breaking:** needs ui_core 0.9.0.
+- **Breaking:** `DesignDocsCheck`, `DesignReadmeCheck` and `DesignExampleDepsCheck` are no longer in ui_core_test. They
+  held a package to the release rules of the repository ui_core_test comes from (its docs' words, its README's install
+  line and code, an example that resolves from pub.dev alone), not what is wrong in any design, so they moved to that
+  repository's own tooling. `DesignToneCheck` and `DesignToneSet` stay. A test that ran one of the three can copy it
+  from 0.6.3 (`lib/src/checks/package_check.dart`, under this package's BSD licence) into its own test support.
+- The README now states what counts as breaking for a checks package. A check that fails a design it passed before
+  is a breaking change: from 0.7.0 on, a new or stricter rule lands behind an opt-in that is off by default (or as an
+  advisory, which `verify` does not fail) and becomes the default only in a major (before 1.0.0, a minor). A check that
+  stops failing a design it failed wrongly is a patch.
+- The docs' examples name no particular design (`look: 'Mine'`), and every reference in the docs resolves
+  (`comment_references` is on).
+
 ## 0.6.3
 
 - `DesignFaceInsetCheck` reads a painted face to its rim where the rim's outermost pixel blends into what is round it. A round face's curve covers the outermost row of its box's pixels only in part, so on a ball lit at its top only a little off its page (Clay's avatar by day on its slab) that row came out alike to the page, and the rim was taken to stop short of the box's edge. The face was read from where its darker body starts, 8 px below its top, and initials well inside the ball were named as close to its top. The rim now reaches the box's edge when every pixel up to that outermost one stands off the page.

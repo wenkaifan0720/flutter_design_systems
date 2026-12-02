@@ -3,7 +3,6 @@
 /// confirms with, plain and with its one undo.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -19,14 +18,14 @@ Widget kitStatesDemo(Brightness brightness) => kitScreen(
         // At the width they float at: at most 560, on the column's start.
         const _AsFloated(
           MinimalSnackBar(
-            'Morning run marked done',
-            icon: LucideIcons.circleCheck,
+            Text('Morning run marked done'),
+            icon: Icon(LucideIcons.circleCheck),
           ),
         ),
         _AsFloated(
           MinimalSnackBar(
-            'Habit archived',
-            icon: LucideIcons.archive,
+            Text('Habit archived'),
+            icon: Icon(LucideIcons.archive),
             actionLabel: 'Undo',
             onAction: () {},
           ),
@@ -38,24 +37,24 @@ Widget kitStatesDemo(Brightness brightness) => kitScreen(
         Builder(
           builder: (context) => kitRow([
             MinimalButton(
-              'Show toast',
               variant: MinimalButtonVariant.secondary,
               onPressed: () => showMinimalSnackBar(
                 context,
                 'Morning run marked done',
-                icon: LucideIcons.circleCheck,
+                icon: Icon(LucideIcons.circleCheck),
               ),
+              child: Text('Show toast'),
             ),
             MinimalButton(
-              'With undo',
               variant: MinimalButtonVariant.secondary,
               onPressed: () => showMinimalSnackBar(
                 context,
                 'Habit archived',
-                icon: LucideIcons.archive,
+                icon: Icon(LucideIcons.archive),
                 actionLabel: 'Undo',
                 onAction: () {},
               ),
+              child: Text('With undo'),
             ),
           ]),
         ),
@@ -64,7 +63,7 @@ Widget kitStatesDemo(Brightness brightness) => kitScreen(
     kitSection(
       'Loading',
       children: const [
-        _Frame(child: MinimalLoadingState(message: 'Loading habits')),
+        _Frame(child: MinimalLoadingState(message: Text('Loading habits'))),
       ],
     ),
     kitSection(
@@ -72,10 +71,11 @@ Widget kitStatesDemo(Brightness brightness) => kitScreen(
       children: [
         _Frame(
           child: MinimalErrorState(
-            title: 'Could not sync',
-            message:
-                'The last change is saved on this device. Check your '
-                'connection and try again.',
+            title: Text('Could not sync'),
+            message: Text(
+              'The last change is saved on this device. Check your '
+              'connection and try again.',
+            ),
             onRetry: () {},
           ),
         ),
@@ -86,10 +86,12 @@ Widget kitStatesDemo(Brightness brightness) => kitScreen(
       children: [
         _Frame(
           child: MinimalEmptyState(
-            icon: LucideIcons.inbox,
-            title: 'No habits yet',
-            body: 'Habits you add show up here, grouped by the time of day.',
-            actionLabel: 'New habit',
+            icon: Icon(LucideIcons.inbox),
+            title: Text('No habits yet'),
+            body: Text(
+              'Habits you add show up here, grouped by the time of day.',
+            ),
+            actionLabel: Text('New habit'),
             onAction: () {},
           ),
         ),
@@ -138,23 +140,24 @@ class _Frame extends StatelessWidget {
 
 /// The still loading state of a page that waits.
 Widget kitSpecimenLoadingState() =>
-    const MinimalLoadingState(message: 'Loading habits');
+    const MinimalLoadingState(message: Text('Loading habits'));
 
 /// A failure with its retry.
 Widget kitSpecimenErrorStateRetry() => MinimalErrorState(
-  title: 'Could not sync',
-  message:
-      'The last change is saved on this device. Check your connection and '
-      'try again.',
+  title: Text('Could not sync'),
+  message: Text(
+    'The last change is saved on this device. Check your connection and '
+    'try again.',
+  ),
   onRetry: () {},
 );
 
 /// Nothing listed yet, with the next action.
 Widget kitSpecimenEmptyStateAction() => MinimalEmptyState(
-  icon: LucideIcons.inbox,
-  title: 'No habits yet',
-  body: 'Habits you add show up here, grouped by the time of day.',
-  actionLabel: 'New habit',
+  icon: Icon(LucideIcons.inbox),
+  title: Text('No habits yet'),
+  body: Text('Habits you add show up here, grouped by the time of day.'),
+  actionLabel: Text('New habit'),
   onAction: () {},
 );
 
@@ -177,22 +180,22 @@ class _AsFloated extends StatelessWidget {
 
 /// A confirmation with its undo, in the accent's ink.
 Widget kitSpecimenToastUndo() => MinimalSnackBar(
-  'Habit archived',
-  icon: LucideIcons.archive,
+  Text('Habit archived'),
+  icon: Icon(LucideIcons.archive),
   actionLabel: 'Undo',
   onAction: () {},
 );
 
 /// A plain confirmation.
 Widget kitSpecimenToastPlain() => const MinimalSnackBar(
-  'Morning run marked done',
-  icon: LucideIcons.circleCheck,
+  Text('Morning run marked done'),
+  icon: Icon(LucideIcons.circleCheck),
 );
 
 /// A finished invite.
 Widget kitSpecimenStatusViewSuccess() => MinimalStatusView.success(
-  title: 'Invite sent',
-  message: 'Ana will get an email in a minute.',
-  actionLabel: 'Done',
+  title: Text('Invite sent'),
+  message: Text('Ana will get an email in a minute.'),
+  actionLabel: Text('Done'),
   onAction: () {},
 );

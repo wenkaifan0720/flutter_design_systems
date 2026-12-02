@@ -30,9 +30,12 @@ void _none() {}
 void _ignore(Object? _) {}
 
 const _places = [
-  GlossDestination(icon: LucideIcons.chefHat, label: 'Recipes'),
-  GlossDestination(icon: LucideIcons.calendarDays, label: 'Plan'),
-  GlossDestination(icon: LucideIcons.shoppingBasket, label: 'Shopping'),
+  GlossDestination(icon: Icon(LucideIcons.chefHat), label: Text('Recipes')),
+  GlossDestination(icon: Icon(LucideIcons.calendarDays), label: Text('Plan')),
+  GlossDestination(
+    icon: Icon(LucideIcons.shoppingBasket),
+    label: Text('Shopping'),
+  ),
 ];
 
 final _first = DateTime(2026, 11);
@@ -53,7 +56,8 @@ RawInventory _registry() => RawInventory(
     // Actions.
     _row(
       'Button',
-      (_) => const GlossButton.filled('Cook this', onPressed: _none),
+      (_) =>
+          const GlossButton.filled(onPressed: _none, child: Text('Cook this')),
     ),
     _row(
       'IconButton',
@@ -71,8 +75,8 @@ RawInventory _registry() => RawInventory(
       'ButtonGroup',
       (_) => const GlossButtonGroup(
         items: [
-          GlossButtonGroupItem(label: 'Halve', onPressed: _none),
-          GlossButtonGroupItem(label: 'Double', onPressed: _none),
+          GlossButtonGroupItem(label: Text('Halve'), onPressed: _none),
+          GlossButtonGroupItem(label: Text('Double'), onPressed: _none),
         ],
       ),
     ),
@@ -81,8 +85,8 @@ RawInventory _registry() => RawInventory(
       (_) => const GlossToggleGroup<String>(
         semanticLabel: 'Diet',
         toggles: [
-          GlossToggle(value: 'veg', label: 'Vegetarian'),
-          GlossToggle(value: 'gf', label: 'Gluten-free'),
+          GlossToggle(value: 'veg', label: Text('Vegetarian')),
+          GlossToggle(value: 'gf', label: Text('Gluten-free')),
         ],
         selected: {'veg'},
         onSelectionChanged: _ignore,
@@ -91,12 +95,12 @@ RawInventory _registry() => RawInventory(
     _row(
       'SplitButton',
       (_) => const GlossSplitButton.filled(
-        label: 'Plan',
+        label: Text('Plan'),
         onPressed: _none,
         actions: [GlossSplitAction(label: 'Plan for Friday', onPressed: _none)],
       ),
     ),
-    _row('Link', (_) => const GlossLink('Method', onPressed: _none)),
+    _row('Link', (_) => const GlossLink(Text('Method'), onPressed: _none)),
     _row('Kbd', (_) => const GlossKbd('Ctrl K')),
     // Inputs.
     _row('TextField', (_) => const GlossTextField(labelText: 'Name')),
@@ -133,8 +137,8 @@ RawInventory _registry() => RawInventory(
         value: 'main',
         onChanged: _ignore,
         items: [
-          GlossSelectItem(value: 'main', label: 'Main'),
-          GlossSelectItem(value: 'side', label: 'Side'),
+          GlossSelectItem(value: 'main', label: Text('Main')),
+          GlossSelectItem(value: 'side', label: Text('Side')),
         ],
       ),
     ),
@@ -215,15 +219,18 @@ RawInventory _registry() => RawInventory(
         selected: 0,
         onChanged: _ignore,
         segments: [
-          GlossSegment(value: 0, label: 'Week'),
-          GlossSegment(value: 1, label: 'Month'),
+          GlossSegment(value: 0, label: Text('Week')),
+          GlossSegment(value: 1, label: Text('Month')),
         ],
       ),
     ),
     _row(
       'Chip',
-      (_) =>
-          const GlossChip(label: 'Quick', selected: true, onSelected: _ignore),
+      (_) => const GlossChip(
+        label: Text('Quick'),
+        selected: true,
+        onSelected: _ignore,
+      ),
     ),
     _row(
       'Rating',
@@ -238,6 +245,7 @@ RawInventory _registry() => RawInventory(
       (_) => const GlossFileDrop(
         onChoose: _none,
         hintText: 'A photo of the dish',
+        chooseLabel: 'Choose files',
         files: [GlossFile(name: 'risotto.jpg', bytes: 240000)],
       ),
     ),
@@ -303,7 +311,7 @@ RawInventory _registry() => RawInventory(
       ),
     ),
     // Navigation.
-    _row('AppBar', (_) => const GlossTopBar(title: 'Recipes')),
+    _row('AppBar', (_) => const GlossTopBar(title: Text('Recipes'))),
     _row(
       'NavigationBar',
       (_) => const GlossNavigationBar(
@@ -338,7 +346,7 @@ RawInventory _registry() => RawInventory(
     _row(
       'TabBar',
       (_) => const GlossTabBar(
-        tabs: ['Method', 'Ingredients'],
+        tabs: [Text('Method'), Text('Ingredients')],
         selectedIndex: 0,
         onTap: _ignore,
       ),
@@ -347,8 +355,8 @@ RawInventory _registry() => RawInventory(
       'Breadcrumb',
       (_) => const GlossBreadcrumb(
         crumbs: [
-          GlossCrumb('Recipes', onPressed: _none),
-          GlossCrumb('Lemon risotto'),
+          GlossCrumb(Text('Recipes'), onPressed: _none),
+          GlossCrumb(Text('Lemon risotto')),
         ],
       ),
     ),
@@ -372,11 +380,11 @@ RawInventory _registry() => RawInventory(
       'MenuBar',
       (_) => const GlossMenuBar(
         menus: [
-          GlossMenuBarMenu('Plan', [
-            GlossMenuItem(label: 'New week', onPressed: _none),
+          GlossMenuBarMenu(Text('Plan'), [
+            GlossMenuItem(label: Text('New week'), onPressed: _none),
           ]),
-          GlossMenuBarMenu('Edit', [
-            GlossMenuItem(label: 'Undo', onPressed: _none),
+          GlossMenuBarMenu(Text('Edit'), [
+            GlossMenuItem(label: Text('Undo'), onPressed: _none),
           ]),
         ],
       ),
@@ -387,8 +395,8 @@ RawInventory _registry() => RawInventory(
         height: 300,
         child: GlossCommandPalette(
           commands: [
-            GlossCommand(label: 'Find a recipe', onPressed: _none),
-            GlossCommand(label: 'Settings', onPressed: _none),
+            GlossCommand(label: Text('Find a recipe'), onPressed: _none),
+            GlossCommand(label: Text('Settings'), onPressed: _none),
           ],
         ),
       ),
@@ -398,10 +406,7 @@ RawInventory _registry() => RawInventory(
       (_) => SizedBox(
         height: 360,
         child: GlossAppShell(
-          destinations: [
-            for (final d in _places)
-              RawNavigationDestination(label: d.label, icon: d.icon),
-          ],
+          destinations: _places,
           branches: [
             for (final d in _places)
               (context) => GlossScreen(
@@ -414,22 +419,25 @@ RawInventory _registry() => RawInventory(
     ),
     // Containers.
     _row('Card', (_) => const GlossCard(child: Text('Lemon risotto, 35 min'))),
-    _row('ListTile', (_) => const GlossListTile(title: 'Reminders')),
+    _row('ListTile', (_) => const GlossListTile(title: Text('Reminders'))),
     _row(
       'ListSection',
       (_) => const GlossWell(
         header: 'Account',
         children: [
-          GlossListTile(title: 'Name', trailingText: 'Noa Ferreira'),
-          GlossListTile(title: 'Email', trailingText: 'noa@example.com'),
+          GlossListTile(title: Text('Name'), value: Text('Noa Ferreira')),
+          GlossListTile(title: Text('Email'), value: Text('noa@example.com')),
         ],
       ),
     ),
-    _row('SectionHeader', (_) => const GlossSectionHeader('This week')),
+    _row(
+      'SectionHeader',
+      (_) => const GlossSectionHeader(child: Text('This week')),
+    ),
     _row(
       'Disclosure',
       (_) => const GlossDisclosure(
-        title: 'Storage',
+        title: Text('Storage'),
         child: Text('Keeps three days in the fridge.'),
       ),
     ),
@@ -437,8 +445,8 @@ RawInventory _registry() => RawInventory(
       'Table',
       (_) => const GlossTable(
         columns: [
-          GlossTableColumn('Ingredient'),
-          GlossTableColumn('Grams', numeric: true),
+          GlossTableColumn(Text('Ingredient')),
+          GlossTableColumn(Text('Grams'), numeric: true),
         ],
         rows: [
           ['Rice', '320'],
@@ -473,13 +481,13 @@ RawInventory _registry() => RawInventory(
       (_) => const GlossSwipeRow(
         endActions: [
           GlossSwipeAction(
-            label: 'Delete',
-            icon: LucideIcons.trash2,
+            label: Text('Delete'),
+            icon: Icon(LucideIcons.trash2),
             isDestructiveAction: true,
             onPressed: _none,
           ),
         ],
-        child: GlossListTile(title: 'Lemon risotto'),
+        child: GlossListTile(title: Text('Lemon risotto')),
       ),
     ),
     _row(
@@ -489,7 +497,7 @@ RawInventory _registry() => RawInventory(
         child: GlossPullToRefresh(
           onRefresh: () async {},
           child: ListView(
-            children: const [GlossListTile(title: 'Pull to sync')],
+            children: const [GlossListTile(title: Text('Pull to sync'))],
           ),
         ),
       ),
@@ -499,8 +507,8 @@ RawInventory _registry() => RawInventory(
       'Timeline',
       (_) => const GlossTimeline(
         entries: [
-          GlossTimelineEntry(title: 'Soak the beans', done: true),
-          GlossTimelineEntry(title: 'Simmer'),
+          GlossTimelineEntry(title: Text('Soak the beans'), done: true),
+          GlossTimelineEntry(title: Text('Simmer')),
         ],
       ),
     ),
@@ -519,7 +527,10 @@ RawInventory _registry() => RawInventory(
       'Badge',
       (_) => const GlossBadge(count: 3, child: Icon(LucideIcons.bell)),
     ),
-    _row('Tag', (_) => const GlossTag('Quick', tone: GlossTagTone.accent)),
+    _row(
+      'Tag',
+      (_) => const GlossTag(Text('Quick'), tone: GlossTagTone.accent),
+    ),
     _row(
       'Media',
       (_) => const SizedBox(
@@ -531,13 +542,13 @@ RawInventory _registry() => RawInventory(
       'EmptyState',
       (_) => const GlossStateView(
         state: GlossState.empty,
-        title: 'Nothing planned yet',
+        title: Text('Nothing planned yet'),
       ),
     ),
     _row(
       'DescriptionList',
       (_) => const GlossDescriptionList(
-        entries: [GlossDescription('Serves', '4')],
+        entries: [GlossDescription(Text('Serves'), Text('4'))],
       ),
     ),
     // Overlays.
@@ -546,11 +557,11 @@ RawInventory _registry() => RawInventory(
       // At rest, a picture: its safe key takes no focus from the page.
       (_) => const ExcludeFocus(
         child: GlossDialog(
-          title: 'Delete this plan?',
+          title: Text('Delete this plan?'),
           actions: [
-            GlossDialogAction(label: 'Keep', onPressed: _none),
+            GlossDialogAction(label: Text('Keep'), onPressed: _none),
             GlossDialogAction(
-              label: 'Delete',
+              label: Text('Delete'),
               onPressed: _none,
               isDestructiveAction: true,
             ),
@@ -561,10 +572,10 @@ RawInventory _registry() => RawInventory(
     _row(
       'BottomSheet',
       (context) => GlossButton(
-        'Open a sheet',
+        child: const Text('Open a sheet'),
         onPressed: () => showGlossSheet<void>(
           context: context,
-          title: 'Filter',
+          title: const Text('Filter'),
           builder: (context) => const Text('Courses'),
         ),
       ),
@@ -572,10 +583,10 @@ RawInventory _registry() => RawInventory(
     _row(
       'Sheet',
       (context) => GlossButton(
-        'Open a side sheet',
+        child: const Text('Open a side sheet'),
         onPressed: () => showGlossSideSheet<void>(
           context: context,
-          title: 'Filters',
+          title: const Text('Filters'),
           builder: (context) => const Text('Courses'),
         ),
       ),
@@ -583,11 +594,11 @@ RawInventory _registry() => RawInventory(
     _row(
       'ActionSheet',
       (context) => GlossButton(
-        'Recipe actions',
+        child: const Text('Recipe actions'),
         onPressed: () => showGlossActionSheet<String>(
           context: context,
-          title: 'This recipe',
-          actions: const [GlossSheetAction(label: 'Share', value: 's')],
+          title: const Text('This recipe'),
+          actions: const [GlossSheetAction(label: Text('Share'), value: 's')],
         ),
       ),
     ),
@@ -595,7 +606,7 @@ RawInventory _registry() => RawInventory(
       'Popover',
       (_) => GlossPopover(
         builder: (context, toggle, open) =>
-            GlossButton('Share', onPressed: toggle),
+            GlossButton(onPressed: toggle, child: const Text('Share')),
         content: (context, close) => const Text('Share Lemon risotto'),
       ),
     ),
@@ -603,7 +614,7 @@ RawInventory _registry() => RawInventory(
       'HoverCard',
       (_) => GlossHoverCard(
         content: (context) => const Text('35 min, serves 4'),
-        child: const GlossLink('Lemon risotto', onPressed: _none),
+        child: const GlossLink(Text('Lemon risotto'), onPressed: _none),
       ),
     ),
     _row(
@@ -620,19 +631,20 @@ RawInventory _registry() => RawInventory(
     _row(
       'Menu',
       (_) => GlossMenu(
-        items: const [GlossMenuItem(label: 'Share', onPressed: _none)],
+        items: const [GlossMenuItem(label: Text('Share'), onPressed: _none)],
         builder: (context, toggle, open) =>
-            GlossButton('More', onPressed: toggle),
+            GlossButton(onPressed: toggle, child: const Text('More')),
       ),
     ),
     _row(
       'SnackBar',
       (context) => GlossButton(
-        'Show a toast',
-        onPressed: () => showGlossToast(context, 'Added to Thursday'),
+        child: const Text('Show a toast'),
+        onPressed: () =>
+            showGlossToast(context, const Text('Added to Thursday')),
       ),
     ),
-    _row('Banner', (_) => const GlossBanner(title: 'Sync is paused')),
+    _row('Banner', (_) => const GlossBanner(title: Text('Sync is paused'))),
     // Feedback.
     _row(
       'LinearProgressIndicator',
@@ -647,10 +659,10 @@ RawInventory _registry() => RawInventory(
       'StatusView',
       (_) => const GlossStateView(
         state: GlossState.error,
-        title: 'The week did not load',
+        title: Text('The week did not load'),
       ),
     ),
-    _row('Meter', (_) => const GlossMeter(value: 0.6, label: 'Pantry')),
+    _row('Meter', (_) => const GlossMeter(value: 0.6, label: Text('Pantry'))),
     // Charts.
     _row(
       'LineChart',
@@ -764,7 +776,7 @@ class _ScrollSpecimenState extends State<_ScrollSpecimen> {
       child: ListView(
         controller: _scroll,
         children: [
-          for (var i = 1; i <= 12; i++) GlossListTile(title: 'Step $i'),
+          for (var i = 1; i <= 12; i++) GlossListTile(title: Text('Step $i')),
         ],
       ),
     ),

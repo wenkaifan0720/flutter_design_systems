@@ -1,7 +1,6 @@
 /// What the people say and what the page shouts: the shapes that carry words. A balloon sizes to any words with its tail fused on; a burst fits any number.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import '../kit.dart';
@@ -23,23 +22,29 @@ Widget kitSpecimenBalloon() => Builder(
     gap: 10,
     children: [
       ComicBalloon(
-        kitSay(context, 'Short.'),
-        by: kitSay(context, 'Someone · 21:16'),
+        Text(kitSay(context, 'Short.')),
+        by: Text(kitSay(context, 'Someone · 21:16')),
       ),
       ComicBalloon(
-        kitSay(
-          context,
-          'A longer sentence with a tail that stays on however it wraps, at any width at all.',
+        Text(
+          kitSay(
+            context,
+            'A longer sentence with a tail that stays on however it wraps, at any width at all.',
+          ),
         ),
         tail: ComicTail.bottomEnd,
       ),
-      ComicBalloon(kitSay(context, 'From the side.'), tail: ComicTail.side),
+      ComicBalloon(
+        Text(kitSay(context, 'From the side.')),
+        tail: ComicTail.side,
+      ),
     ],
   ),
 );
 
 Widget kitSpecimenThought() => Builder(
-  builder: (context) => ComicThought(kitSay(context, 'Still thinking it over')),
+  builder: (context) =>
+      ComicThought(Text(kitSay(context, 'Still thinking it over'))),
 );
 
 Widget kitSpecimenBurst() => Builder(

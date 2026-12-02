@@ -6,16 +6,19 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../glyphs.dart';
+import '../helpers/icon_slot.dart';
 
 import '../controls.dart';
 import '../localizations.dart';
 import '../frames.dart';
-import '../internal/geometry.dart';
-import '../internal/reach.dart' show NeumorphicFacePlace;
+import '../helpers/geometry.dart';
+import '../helpers/reach.dart' show NeumorphicFacePlace;
 import '../chrome_metrics.dart';
-import '../layout.dart';
+import '../helpers/part_layout.dart';
 import '../theme.dart';
+import '../component_themes.dart';
+import '../styled.dart';
+import '../helpers/moulded.dart';
 
 double _ang(double v, double lo, double hi) =>
     -135 + 270 * ((v - lo) / (hi - lo)).clamp(0.0, 1.0);
@@ -283,7 +286,7 @@ Widget _dialReadout({
   String? figure,
   required TextStyle figureStyle,
   String? label,
-  IconData? icon,
+  Widget? icon,
   required TextStyle labelStyle,
   String? sub,
   required TextStyle subStyle,
@@ -303,7 +306,7 @@ Widget _dialReadout({
                     alignment: PlaceholderAlignment.middle,
                     child: Padding(
                       padding: const EdgeInsetsDirectional.only(end: 4),
-                      child: Icon(
+                      child: neumorphicIconSlot(
                         icon,
                         size: labelStyle.fontSize,
                         color: labelStyle.color,
@@ -335,12 +338,13 @@ Widget _dialReadout({
 /// text moves below the dial. A value wider than the face appears above it.
 ///
 /// ```dart
-/// NeumorphicDial(value: 21.5, min: 10, max: 30, now: 21, label: 'Rising to', labelIcon: NeumorphicGlyphs.flame, figure: '21.5°', sub: 'Now 21.0°', onDecrease: () {}, onIncrease: () {})
+/// NeumorphicDial(value: 21.5, min: 10, max: 30, now: 21, label: 'Rising to', labelIcon: Icon(NeumorphicGlyphs.flame), figure: '21.5°', sub: 'Now 21.0°', onDecrease: () {}, onIncrease: () {})
 /// ```
 class NeumorphicDial extends StatelessWidget {
   /// Creates a [NeumorphicDial].
   const NeumorphicDial({
     super.key,
+    this.style,
     required this.value,
     this.min = 0,
     this.max = 100,
@@ -371,7 +375,7 @@ class NeumorphicDial extends StatelessWidget {
   final String? label;
 
   /// The glyph displayed beside the dial label.
-  final IconData? labelIcon;
+  final Widget? labelIcon;
 
   /// The big figure in the dome.
   final String figure;
@@ -411,6 +415,11 @@ class NeumorphicDial extends StatelessWidget {
     return out;
   }
 
+  /// The part's own style, over the theme's [NeumorphicThemeData.dialStyle].
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final NeumorphicStyle? style;
   @override
   // A picture with things placed on it (its keys at its foot): one item for ui_core's keyline check, at its box.
   // An instrument's face: its scale's numerals grow with the text only so far (at twice the size they ran into their
@@ -425,6 +434,10 @@ class NeumorphicDial extends StatelessWidget {
     final mj = major ?? _roundSpan(hi - lo);
     final st = step ?? mj / 8;
     final v = value.clamp(lo, hi).toDouble();
+    final look = neumorphicStyleOf([
+      style,
+      t.dialStyle,
+    ], NeumorphicStatesScope.of(context));
 
     if (compact && !t.desk) {
       // The band's words at the reader's own size, as every part's are; only the small dial's figure keeps the face's
@@ -433,6 +446,7 @@ class NeumorphicDial extends StatelessWidget {
         context,
         reader,
         NeumorphicHeroBand(
+          style: style,
           object: MediaQuery.withClampedTextScaling(
             maxScaleFactor: _faceTextScale,
             child: NeumorphicMiniDial(
@@ -443,6 +457,7 @@ class NeumorphicDial extends StatelessWidget {
               figure: figure,
               live: true,
               size: 112,
+              style: style,
             ),
           ),
           // The small dial carries the figure; its words name it and don't print it again ('4' in the dial and '4'
@@ -458,7 +473,8 @@ class NeumorphicDial extends StatelessWidget {
               NeumorphicFacePlace(
                 alignment: AlignmentDirectional.centerStart,
                 child: NeumorphicRoundButton(
-                  NeumorphicGlyphs.minus,
+                  neumorphicGlyph(context, RawGlyph.remove),
+                  iconSize: look.iconSize,
                   semanticLabel: NeumorphicLocalizations.of(context).less,
                   onPressed: onDecrease,
                 ),
@@ -467,7 +483,8 @@ class NeumorphicDial extends StatelessWidget {
               NeumorphicFacePlace(
                 alignment: AlignmentDirectional.centerEnd,
                 child: NeumorphicRoundButton(
-                  NeumorphicGlyphs.plus,
+                  neumorphicGlyph(context, RawGlyph.add),
+                  iconSize: look.iconSize,
                   semanticLabel: NeumorphicLocalizations.of(context).more,
                   onPressed: onIncrease,
                 ),
@@ -483,7 +500,13 @@ class NeumorphicDial extends StatelessWidget {
       builder: (context, box) => _whole(
         context,
         t,
-        math.min(large ? 530.0 : 340.0, box.maxWidth),
+        math.min(
+          neumorphicSizeOf(
+            look,
+            Size.square(large ? 530.0 : 340.0),
+          ).shortestSide,
+          box.maxWidth,
+        ),
         box.maxWidth,
         lo,
         hi,
@@ -510,19 +533,39 @@ class NeumorphicDial extends StatelessWidget {
     final c = t.colors;
     final large = t.desk;
     final flat = NeumorphicFlatScope.of(context);
-    final labelStyle = (large ? t.textTheme.body : t.textTheme.micro).copyWith(
-      fontWeight: FontWeight.w700,
-      color: c.pigmentInk,
-    );
+    final look = neumorphicStyleOf([
+      style,
+      t.dialStyle,
+    ], NeumorphicStatesScope.of(context));
+    final labelStyle = (large ? t.textTheme.body : t.textTheme.micro)
+        .copyWith(fontWeight: FontWeight.w700, color: c.pigmentInk)
+        .merge(look.textStyle)
+        .copyWith(color: look.foreground);
     final subStyle = (large ? t.textTheme.body : t.textTheme.micro)
         .copyWith(fontWeight: FontWeight.w600, color: c.inkTertiary)
-        .tabular;
-    final big = large
-        ? t.textTheme.text(112, 104, weight: FontWeight.w200, tracking: -.04)
-        : t.textTheme.text(64, 64, weight: FontWeight.w200, tracking: -.04);
+        .tabular
+        .merge(look.textStyle)
+        .copyWith(color: look.foreground);
+    final big =
+        (large
+                ? t.textTheme.text(
+                    112,
+                    104,
+                    weight: FontWeight.w200,
+                    tracking: -.04,
+                  )
+                : t.textTheme.text(
+                    64,
+                    64,
+                    weight: FontWeight.w200,
+                    tracking: -.04,
+                  ))
+            .copyWith(color: look.foreground);
     final numbers = (large ? t.textTheme.caption : t.textTheme.micro)
         .copyWith(fontWeight: FontWeight.w700, color: c.inkSecondary)
-        .tabular;
+        .tabular
+        .merge(look.textStyle)
+        .copyWith(color: look.foreground);
 
     final iconWidth = labelIcon == null ? 0.0 : (labelStyle.fontSize ?? 14) + 4;
     bool fits(double width, double height, TextStyle digits) => _dialWordsFit(
@@ -690,9 +733,9 @@ class NeumorphicDial extends StatelessWidget {
               child: NeumorphicFacePlace(
                 alignment: _left(context),
                 child: NeumorphicRoundButton(
-                  NeumorphicGlyphs.minus,
+                  neumorphicGlyph(context, RawGlyph.remove),
                   size: keySize,
-                  iconSize: keyIcon,
+                  iconSize: look.iconSize ?? keyIcon,
                   semanticLabel: NeumorphicLocalizations.of(context).less,
                   onPressed: onDecrease,
                 ),
@@ -704,9 +747,9 @@ class NeumorphicDial extends StatelessWidget {
               child: NeumorphicFacePlace(
                 alignment: _right(context),
                 child: NeumorphicRoundButton(
-                  NeumorphicGlyphs.plus,
+                  neumorphicGlyph(context, RawGlyph.add),
                   size: keySize,
-                  iconSize: keyIcon,
+                  iconSize: look.iconSize ?? keyIcon,
                   semanticLabel: NeumorphicLocalizations.of(context).more,
                   onPressed: onIncrease,
                 ),
@@ -716,7 +759,7 @@ class NeumorphicDial extends StatelessWidget {
         ),
       ),
     );
-    return NeumorphicColumn(
+    final whole = NeumorphicColumn(
       gap: large ? 28 : 24,
       children: [
         if (!figureInside) readout(showFigure: true, showWords: true),
@@ -726,11 +769,16 @@ class NeumorphicDial extends StatelessWidget {
         if (caption != null) _Say(say: caption!, note: captionDetail),
       ],
     );
+    final room = look.padding(Directionality.of(context));
+    return room == null ? whole : Padding(padding: room, child: whole);
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('min', min, defaultValue: 0))
@@ -740,11 +788,7 @@ class NeumorphicDial extends StatelessWidget {
       ..add(DoubleProperty('major', major, defaultValue: null))
       ..add(StringProperty('label', label, defaultValue: null))
       ..add(
-        DiagnosticsProperty<IconData>(
-          'labelIcon',
-          labelIcon,
-          defaultValue: null,
-        ),
+        DiagnosticsProperty<Widget>('labelIcon', labelIcon, defaultValue: null),
       )
       ..add(StringProperty('figure', figure))
       ..add(StringProperty('sub', sub, defaultValue: null))
@@ -820,6 +864,7 @@ class NeumorphicSpanDial extends StatelessWidget {
   /// Creates a [NeumorphicSpanDial].
   const NeumorphicSpanDial({
     super.key,
+    this.style,
     required this.start,
     required this.end,
     required this.elapsed,
@@ -859,6 +904,12 @@ class NeumorphicSpanDial extends StatelessWidget {
 
   /// Whether to use the compact arrangement.
   final bool compact;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.dialStyle].
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) => _instrument(context, _build);
 
@@ -866,6 +917,10 @@ class NeumorphicSpanDial extends StatelessWidget {
     final t = NeumorphicTheme.of(context);
     final whole = total > 0 ? total : 1.0;
     final gone = elapsed.clamp(0, whole).toDouble();
+    final look = neumorphicStyleOf([
+      style,
+      t.dialStyle,
+    ], NeumorphicStatesScope.of(context));
     if (compact && !t.desk) {
       // The band's words at the reader's own size, as every part's are; only the small dial's figure keeps the face's
       // limit (otherwise inside the instrument the words would stay at 1.3 while the page round them doubles).
@@ -873,6 +928,7 @@ class NeumorphicSpanDial extends StatelessWidget {
         context,
         reader,
         NeumorphicHeroBand(
+          style: style,
           object: MediaQuery.withClampedTextScaling(
             maxScaleFactor: _faceTextScale,
             child: NeumorphicMiniDial(
@@ -882,6 +938,7 @@ class NeumorphicSpanDial extends StatelessWidget {
               figure: figure,
               live: true,
               size: 112,
+              style: style,
             ),
           ),
           overline: tag,
@@ -895,7 +952,13 @@ class NeumorphicSpanDial extends StatelessWidget {
       builder: (context, box) => _whole(
         context,
         t,
-        math.min(large ? 300.0 : 240.0, box.maxWidth),
+        math.min(
+          neumorphicSizeOf(
+            look,
+            Size.square(large ? 300.0 : 240.0),
+          ).shortestSide,
+          box.maxWidth,
+        ),
         whole,
         gone,
         reader,
@@ -914,6 +977,10 @@ class NeumorphicSpanDial extends StatelessWidget {
     final c = t.colors;
     final large = t.desk;
     final flat = NeumorphicFlatScope.of(context);
+    final look = neumorphicStyleOf([
+      style,
+      t.dialStyle,
+    ], NeumorphicStatesScope.of(context));
     final n = whole <= 120 ? whole.round() : 60;
     final each = whole / n;
     final ticks = <_Tick>[
@@ -926,17 +993,33 @@ class NeumorphicSpanDial extends StatelessWidget {
     ];
     final tagStyle = (large ? t.textTheme.caption : t.textTheme.micro)
         .copyWith(fontWeight: FontWeight.w700, color: c.pigmentInk)
-        .tabular;
-    final subStyle = (large ? t.textTheme.caption : t.textTheme.micro).copyWith(
-      fontWeight: FontWeight.w600,
-      color: c.inkTertiary,
-    );
-    final big = large
-        ? t.textTheme.text(64, 62, weight: FontWeight.w200, tracking: -.04)
-        : t.textTheme.text(48, 48, weight: FontWeight.w200, tracking: -.04);
+        .tabular
+        .merge(look.textStyle)
+        .copyWith(color: look.foreground);
+    final subStyle = (large ? t.textTheme.caption : t.textTheme.micro)
+        .copyWith(fontWeight: FontWeight.w600, color: c.inkTertiary)
+        .merge(look.textStyle)
+        .copyWith(color: look.foreground);
+    final big =
+        (large
+                ? t.textTheme.text(
+                    64,
+                    62,
+                    weight: FontWeight.w200,
+                    tracking: -.04,
+                  )
+                : t.textTheme.text(
+                    48,
+                    48,
+                    weight: FontWeight.w200,
+                    tracking: -.04,
+                  ))
+            .copyWith(color: look.foreground);
     final ends = t.textTheme.micro
         .copyWith(fontWeight: FontWeight.w700, color: c.inkSecondary)
-        .tabular;
+        .tabular
+        .merge(look.textStyle)
+        .copyWith(color: look.foreground);
     final inline = _dialWordsFit(context, size * .46, size * .46, [
       (tag, tagStyle),
       (figure, big),
@@ -1015,7 +1098,7 @@ class NeumorphicSpanDial extends StatelessWidget {
         ),
       ),
     );
-    return NeumorphicColumn(
+    final column = NeumorphicColumn(
       gap: large ? 20 : 18,
       children: [
         stage,
@@ -1023,11 +1106,16 @@ class NeumorphicSpanDial extends StatelessWidget {
         if (title != null) _Say(say: title!, note: note, noteMark: noteMark),
       ],
     );
+    final room = look.padding(Directionality.of(context));
+    return room == null ? column : Padding(padding: room, child: column);
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('start', start))
       ..add(StringProperty('end', end))
@@ -1113,6 +1201,7 @@ class NeumorphicMiniDial extends StatelessWidget {
   /// Creates a [NeumorphicMiniDial].
   const NeumorphicMiniDial({
     super.key,
+    this.style,
     required this.value,
     this.min = 0,
     this.max = 100,
@@ -1143,23 +1232,34 @@ class NeumorphicMiniDial extends StatelessWidget {
 
   /// The diameter of the dial face in logical pixels.
   final double size;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.dialStyle].
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) => _instrument(context, _build);
 
   Widget _build(BuildContext context, TextScaler reader) {
     final t = NeumorphicTheme.of(context);
     final hi = max > min ? max : min + 1;
-    final style = t.textTheme.text(
-      20,
-      24,
-      weight: FontWeight.w600,
-      tracking: -.01,
-    );
+    final look = neumorphicStyleOf([
+      style,
+      t.dialStyle,
+    ], NeumorphicStatesScope.of(context));
+    final digits = t.textTheme
+        .text(20, 24, weight: FontWeight.w600, tracking: -.01)
+        .merge(look.textStyle)
+        .copyWith(color: look.foreground);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final diameter = math.min(size, constraints.maxWidth);
+        final diameter = math.min(
+          neumorphicSizeOf(look, Size.square(size)).shortestSide,
+          constraints.maxWidth,
+        );
         final inline = _dialWordsFit(context, diameter * .58, diameter * .58, [
-          (figure, style),
+          (figure, digits),
         ], scaler: reader);
         return neumorphicOwnSize(
           width: diameter,
@@ -1185,12 +1285,14 @@ class NeumorphicMiniDial extends StatelessWidget {
                     ),
                     if (inline)
                       Padding(
-                        padding: EdgeInsets.all(diameter * .21),
+                        padding:
+                            look.padding(Directionality.of(context)) ??
+                            EdgeInsets.all(diameter * .21),
                         child: Center(
                           child: _atReader(
                             context,
                             reader,
-                            _hung(figure, style, 2),
+                            _hung(figure, digits, 2),
                           ),
                         ),
                       ),
@@ -1199,7 +1301,7 @@ class NeumorphicMiniDial extends StatelessWidget {
               ),
               if (!inline) ...[
                 const SizedBox(height: 6),
-                _atReader(context, reader, _hung(figure, style, 0)),
+                _atReader(context, reader, _hung(figure, digits, 0)),
               ],
             ],
           ),
@@ -1211,6 +1313,9 @@ class NeumorphicMiniDial extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('min', min, defaultValue: 0))
@@ -1225,12 +1330,13 @@ class NeumorphicMiniDial extends StatelessWidget {
 /// One reading of a few, on the wall: the small dial, a name and a state under it. Set three in a `NeumorphicGridOf` straight into the wall, no slab.
 ///
 /// ```dart
-/// NeumorphicGauge(value: 21.5, min: 10, max: 30, now: 21, figure: '21.0°', name: 'A zone', note: 'Rising to 21.5°', noteIcon: NeumorphicGlyphs.flame, live: true)
+/// NeumorphicGauge(value: 21.5, min: 10, max: 30, now: 21, figure: '21.0°', name: 'A zone', note: 'Rising to 21.5°', noteIcon: Icon(NeumorphicGlyphs.flame), live: true)
 /// ```
 class NeumorphicGauge extends StatelessWidget {
   /// Creates a [NeumorphicGauge].
   const NeumorphicGauge({
     super.key,
+    this.style,
     this.focusNode,
     this.autofocus = false,
     required this.value,
@@ -1267,7 +1373,7 @@ class NeumorphicGauge extends StatelessWidget {
   final String? note;
 
   /// The glyph displayed beside the supporting note.
-  final IconData? noteIcon;
+  final Widget? noteIcon;
 
   /// Whether to emphasize the active state with the pigment colour.
   final bool live;
@@ -1281,6 +1387,11 @@ class NeumorphicGauge extends StatelessWidget {
   /// Whether the control takes focus when it first appears.
   final bool autofocus;
 
+  /// The part's own style, over the theme's [NeumorphicThemeData.dialStyle].
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final NeumorphicStyle? style;
   @override
   // Its name and note stand under its small dial and grow with the text in full; the dial holds its own face.
   Widget build(BuildContext context) => _build(context);
@@ -1288,9 +1399,14 @@ class NeumorphicGauge extends StatelessWidget {
   Widget _build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
-    final noteStyle = t.textTheme.micro.copyWith(
-      color: live ? c.pigmentInk : c.inkTertiary,
-    );
+    final look = neumorphicStyleOf([
+      style,
+      t.dialStyle,
+    ], NeumorphicStatesScope.of(context));
+    final noteStyle = t.textTheme.micro
+        .copyWith(color: live ? c.pigmentInk : c.inkTertiary)
+        .merge(look.textStyle)
+        .copyWith(color: look.foreground);
     // Its own width where it is given room (a row, a wrap), so its face and ring hug the dial; a grid cell's tight
     // width still centres it.
     final tile = Column(
@@ -1307,13 +1423,17 @@ class NeumorphicGauge extends StatelessWidget {
             figure: figure,
             live: live,
             size: t.desk ? 120 : 104,
+            style: style,
           ),
         ),
         const SizedBox(height: 8),
         Text(
           name,
           textAlign: TextAlign.center,
-          style: t.textTheme.text(14, 18, weight: FontWeight.w700),
+          style: t.textTheme
+              .text(14, 18, weight: FontWeight.w700)
+              .merge(look.textStyle)
+              .copyWith(color: look.foreground),
         ),
         if (note != null) ...[
           const SizedBox(height: 2),
@@ -1325,7 +1445,11 @@ class NeumorphicGauge extends StatelessWidget {
                     alignment: PlaceholderAlignment.middle,
                     child: Padding(
                       padding: const EdgeInsetsDirectional.only(end: 4),
-                      child: Icon(noteIcon, size: 14, color: noteStyle.color),
+                      child: neumorphicIconSlot(
+                        noteIcon,
+                        size: look.iconSize ?? 14,
+                        color: noteStyle.color,
+                      ),
                     ),
                   ),
                 TextSpan(text: note),
@@ -1337,20 +1461,27 @@ class NeumorphicGauge extends StatelessWidget {
         ],
       ],
     );
-    return onPressed == null
+    final room = look.padding(Directionality.of(context));
+    final Widget held = room == null
         ? tile
+        : Padding(padding: room, child: tile);
+    return onPressed == null
+        ? held
         : NeumorphicTap(
             focusNode: focusNode,
             autofocus: autofocus,
             onPressed: onPressed,
             semanticLabel: name,
-            child: tile,
+            child: held,
           );
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('min', min, defaultValue: 0))
@@ -1360,7 +1491,7 @@ class NeumorphicGauge extends StatelessWidget {
       ..add(StringProperty('name', name))
       ..add(StringProperty('note', note, defaultValue: null))
       ..add(
-        DiagnosticsProperty<IconData>('noteIcon', noteIcon, defaultValue: null),
+        DiagnosticsProperty<Widget>('noteIcon', noteIcon, defaultValue: null),
       )
       ..add(DiagnosticsProperty<bool>('live', live, defaultValue: false))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
@@ -1430,17 +1561,28 @@ class _KnobPainter extends CustomPainter {
 /// ```
 class NeumorphicKnob extends StatelessWidget {
   /// Creates a [NeumorphicKnob].
-  const NeumorphicKnob({super.key, required this.value})
+  const NeumorphicKnob({super.key, this.style, required this.value})
     : assert(value >= 0 && value <= 1);
 
   /// 0 to 1.
   final double value;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.dialStyle].
+  ///
+  /// Reads only `minimumSize`, `maximumSize` and `fixedSize`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
-    final c = NeumorphicTheme.of(context).colors;
+    final t = NeumorphicTheme.of(context);
+    final c = t.colors;
+    final look = neumorphicStyleOf([
+      style,
+      t.dialStyle,
+    ], NeumorphicStatesScope.of(context));
+    final knob = neumorphicSizeOf(look, const Size.square(76));
     return neumorphicOwnSize(
-      width: 76,
-      height: 76,
+      width: knob.width,
+      height: knob.height,
       child: Directionality(
         textDirection: TextDirection.ltr,
         child: CustomPaint(
@@ -1457,6 +1599,9 @@ class NeumorphicKnob extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties.add(DoubleProperty('value', value));
   }
 }
@@ -1470,6 +1615,7 @@ class NeumorphicKnobRow extends StatelessWidget {
   /// Creates a [NeumorphicKnobRow].
   const NeumorphicKnobRow({
     super.key,
+    this.style,
     required this.value,
     required this.label,
     required this.figure,
@@ -1483,21 +1629,41 @@ class NeumorphicKnobRow extends StatelessWidget {
 
   /// The formatted value to display.
   final String figure;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.dialStyle].
+  ///
+  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
+    final look = neumorphicStyleOf([
+      style,
+      t.dialStyle,
+    ], NeumorphicStatesScope.of(context));
     return NeumorphicFitRow(
       fill: 1,
       gap: NeumorphicTheme.of(context).desk ? 12 : 10,
       shrink: true,
       children: [
-        NeumorphicKnob(value: value),
+        NeumorphicKnob(value: value, style: style),
         Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: t.textTheme.micro),
-            Text(figure, style: t.textTheme.value.tabular),
+            Text(
+              label,
+              style: t.textTheme.micro
+                  .merge(look.textStyle)
+                  .copyWith(color: look.foreground),
+            ),
+            Text(
+              figure,
+              style: t.textTheme.value.tabular
+                  .merge(look.textStyle)
+                  .copyWith(color: look.foreground),
+            ),
           ],
         ),
       ],
@@ -1507,6 +1673,9 @@ class NeumorphicKnobRow extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DoubleProperty('value', value))
       ..add(StringProperty('label', label))
@@ -1523,6 +1692,7 @@ class NeumorphicHeroBand extends StatelessWidget {
   /// Creates a [NeumorphicHeroBand].
   const NeumorphicHeroBand({
     super.key,
+    this.style,
     required this.object,
     required this.title,
     this.overline,
@@ -1544,11 +1714,24 @@ class NeumorphicHeroBand extends StatelessWidget {
 
   /// Optional content after the text block.
   final Widget? trailing;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.heroStyle].
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 120),
+    final look = neumorphicStyleOf([
+      style,
+      t.heroStyle,
+    ], NeumorphicStatesScope.of(context));
+    final band = ConstrainedBox(
+      constraints: neumorphicSizeConstraints(
+        look,
+        const BoxConstraints(minHeight: 120),
+      ),
       child: NeumorphicBeside(
         object: object,
         gap: 18,
@@ -1561,23 +1744,42 @@ class NeumorphicHeroBand extends StatelessWidget {
             if (overline != null)
               Text(
                 overline!,
-                style: t.textTheme.micro.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: t.colors.pigmentInk,
-                ),
+                style: t.textTheme.micro
+                    .copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: t.colors.pigmentInk,
+                    )
+                    .merge(look.textStyle)
+                    .copyWith(color: look.foreground),
               ),
-            Text(title, style: t.textTheme.value),
-            if (body != null) Text(body!, style: t.textTheme.caption.tabular),
+            Text(
+              title,
+              style: t.textTheme.value
+                  .merge(look.textStyle)
+                  .copyWith(color: look.foreground),
+            ),
+            if (body != null)
+              Text(
+                body!,
+                style: t.textTheme.caption.tabular
+                    .merge(look.textStyle)
+                    .copyWith(color: look.foreground),
+              ),
             if (trailing != null) ...[const SizedBox(height: 10), trailing!],
           ],
         ),
       ),
     );
+    final room = look.padding(Directionality.of(context));
+    return room == null ? band : Padding(padding: room, child: band);
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('title', title))
       ..add(StringProperty('overline', overline, defaultValue: null))

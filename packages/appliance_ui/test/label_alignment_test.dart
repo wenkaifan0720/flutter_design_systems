@@ -43,8 +43,8 @@ void main() {
       tester,
       ApplianceNavigationBar(
         destinations: const [
-          ApplianceDestination(label: 'Home', icon: Icons.home),
-          ApplianceDestination(label: 'Shop', icon: Icons.store),
+          ApplianceDestination(label: Text('Home'), icon: Icon(Icons.home)),
+          ApplianceDestination(label: Text('Shop'), icon: Icon(Icons.store)),
         ],
         selectedIndex: 0,
         onSelected: (_) {},
@@ -74,7 +74,12 @@ void main() {
     await _show(
       tester,
       const ApplianceTimeline(
-        entries: [ApplianceTimelineEntry(title: 'Packed', time: 'Sat 16:05')],
+        entries: [
+          ApplianceTimelineEntry(
+            title: Text('Packed'),
+            time: Text('Sat 16:05'),
+          ),
+        ],
       ),
       scale: 1,
     );

@@ -1,7 +1,7 @@
 name: lacquer_ui
 description: >-
-  Flutter controls in black lacquer inlaid with brass: Art Deco cards, inlaid focus lines and six lacquers, by day and by night.
-version: 0.1.0
+  Flutter controls in black lacquer inlaid with brass: Art Deco cards, inlaid focus lines and lacquers of your own, by day and by night.
+version: 2.0.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/lacquer_ui
 issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
@@ -11,6 +11,15 @@ topics:
   - ui
   - theme
   - art-deco
+screenshots:
+  - description: "Lacquer on a 1024 × 768 desktop by day: Folio's library on sycamore, a side column of places, the book being read framed in brass lines, red tabs."
+    path: screenshots/desktop_light.webp
+  - description: "Lacquer on a 375 × 812 phone by day: the book being read framed in brass lines, red tabs and the reading list, above a bar of places."
+    path: screenshots/phone_light.webp
+  - description: "Lacquer on a 1024 × 768 desktop by night: the same library in black lacquer, brass lines round its cards, a brass button."
+    path: screenshots/desktop_dark.webp
+  - description: "Lacquer on a 375 × 812 phone by night: the framed book, the tabs and the list in black lacquer and brass, above a bar of places."
+    path: screenshots/phone_dark.webp
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -21,7 +30,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^0.8.8
+  ui_core: ^2.0.0
   material_ui: ^1.9.0
   cupertino_ui: ^1.0.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"

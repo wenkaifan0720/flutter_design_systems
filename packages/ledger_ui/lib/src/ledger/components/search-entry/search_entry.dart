@@ -4,11 +4,14 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/cap_center.dart';
-import '../../internal/corners.dart';
+import '../../parts/cap_center.dart';
+import '../../parts/corners.dart';
 import '../../theme.dart';
 import '../inputs/inputs.dart';
 import '../pressable/pressable.dart';
+import '../../localizations.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// The way into a search: the search field drawn as a link, its glyph and
 /// [hintText] in a round of the raised paper that opens the search page when
@@ -28,10 +31,11 @@ class LedgerSearchEntry extends StatelessWidget {
     this.hintText,
     this.semanticLabel,
     this.onFilterPressed,
-    this.filterLabel = 'Filters',
+    this.filterLabel,
     this.filterCount = 0,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   }) : assert(filterCount >= 0);
 
@@ -49,7 +53,8 @@ class LedgerSearchEntry extends StatelessWidget {
   final VoidCallback? onFilterPressed;
 
   /// What a screen reader says the filter is.
-  final String filterLabel;
+  /// Null says `LedgerLocalizations.filters` ("Filters" in English).
+  final String? filterLabel;
 
   /// How many filters are in force; a green mark shows when above zero.
   final int filterCount;
@@ -60,6 +65,16 @@ class LedgerSearchEntry extends StatelessWidget {
 
   /// Whether the entry takes focus when it first appears.
   final bool autofocus;
+
+  /// Its look, over `components.textField`: the field's, handed to its
+  /// [LedgerSearchField], and the filter square's paper, rule, corners, height
+  /// and glyph.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -74,7 +89,7 @@ class LedgerSearchEntry extends StatelessWidget {
           onFilterPressed,
         ),
       )
-      ..add(StringProperty('filterLabel', filterLabel))
+      ..add(StringProperty('filterLabel', filterLabel, defaultValue: null))
       ..add(IntProperty('filterCount', filterCount))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -84,11 +99,24 @@ class LedgerSearchEntry extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.textField], const {});
+    // The filter square stands the field's height each way.
+    final square = so
+        .sized(
+          BoxConstraints.tight(
+            const Size.square(LedgerChromeMetrics.searchHeight),
+          ),
+        )
+        .maxHeight;
+    final round = ledgerRadius(t, so, RawCorner.full);
     return Row(
       spacing: _gap,
       children: [
@@ -99,29 +127,33 @@ class LedgerSearchEntry extends StatelessWidget {
             onTap: onTap,
             focusNode: focusNode,
             autofocus: autofocus,
+            style: style,
           ),
         ),
         if (onFilterPressed != null)
           LedgerPressable(
             onTap: onFilterPressed,
-            semanticLabel: filterLabel,
+            semanticLabel:
+                (filterLabel ?? LedgerLocalizations.of(context).filters),
             value: filterCount > 0 ? '$filterCount in force' : null,
-            borderRadius: ledgerStep(t, RawCorner.full),
+            borderRadius: round.resolve(Directionality.of(context)),
             child: SizedBox.square(
-              dimension: LedgerChromeMetrics.searchHeight,
+              dimension: square,
               child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: t.surface,
-                  borderRadius: ledgerStep(t, RawCorner.full),
-                  border: Border.all(color: t.border),
+                decoration: so.paper(
+                  BoxDecoration(
+                    color: t.surface,
+                    borderRadius: ledgerStep(t, RawCorner.full),
+                    border: Border.all(color: t.border),
+                  ),
                 ),
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
                     Icon(
                       LucideIcons.slidersHorizontal,
-                      size: LedgerChromeMetrics.searchGlyph,
-                      color: t.textPrimary,
+                      size: so.iconSize ?? LedgerChromeMetrics.searchGlyph,
+                      color: so.foreground ?? t.textPrimary,
                     ),
                     if (filterCount > 0)
                       PositionedDirectional(

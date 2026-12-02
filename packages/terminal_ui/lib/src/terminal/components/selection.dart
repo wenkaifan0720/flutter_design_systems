@@ -2,17 +2,22 @@
 /// its label on the same line.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../brackets.dart';
 import '../grid.dart';
-import '../internal/key_focus.dart';
-import '../internal/pointer.dart';
+import '../primitives/key_focus.dart';
+import '../primitives/words.dart';
+import '../primitives/pointer.dart';
 import '../primitives/box.dart';
 import '../primitives/control.dart';
 import '../primitives/spring.dart';
+import '../primitives/style_slots.dart';
 import '../style.dart';
 import '../theme.dart';
 
@@ -35,10 +40,16 @@ class _ChoiceFace extends StatelessWidget {
     this.trailing,
   });
 
-  final TermBracketShape shape;
+  final TermBrackets shape;
   final Set<WidgetState> states;
-  final Widget Function(TermThemeData theme, TermGrid grid, Color ink) mark;
-  final String? label;
+  final Widget Function(
+    TermThemeData theme,
+    TermGrid grid,
+    Color ink,
+    double? iconSize,
+  )
+  mark;
+  final Widget? label;
   final TermStyle? style;
   final TermStyle? themed;
 
@@ -52,7 +63,7 @@ class _ChoiceFace extends StatelessWidget {
     final stroke = termStrokeWidth(theme, grid);
     final disabled = states.contains(WidgetState.disabled);
     final error = states.contains(WidgetState.error);
-    final own = TermStyleOf([style, themed], states);
+    final own = RawStyleOf([style, themed], states);
     return TermStateSprings(
       pressed: states.contains(WidgetState.pressed),
       focused: states.contains(WidgetState.focused),
@@ -70,22 +81,31 @@ class _ChoiceFace extends StatelessWidget {
                 Color.lerp(theme.accent, theme.background, press)!,
                 cursor,
               );
+        // The box: three cells on a line, or the app's size; its brackets,
+        // or the app's shape and side.
+        final size = termFaceSize(own, Size(grid.cols(3), grid.lineHeight));
+        final line = termSideOf(own, termEdgeOf(own) ?? brackets, stroke);
         final box = CustomPaint(
           painter: TermBracketPainter(
             grid: grid,
-            color: own.edge ?? brackets,
-            stroke: stroke,
+            color: line.color,
+            stroke: line.width,
             fill: own.fill ?? (disabled ? null : theme.foreground),
             fillAmount: press,
-            shape: shape,
+            brackets: shape,
+            glyphStyle: theme.textStyle,
+            cursorShape: theme.cursor.shape,
             cursor: cursor,
-            cursorColor: theme.accent,
+            cursorColor: theme.cursorColor,
             knockout: theme.onAccent,
+            spansHeight: termSizes(own),
+            outline: termOutlineOf(own),
+            textDirection: Directionality.of(context),
           ),
           child: SizedBox(
-            width: grid.cols(3),
-            height: grid.lineHeight,
-            child: Center(child: mark(theme, grid, ink)),
+            width: size.width,
+            height: size.height,
+            child: Center(child: mark(theme, grid, ink, own.iconSize)),
           ),
         );
         // Ordinary cells after the rest, outside the cursor: the danger ink
@@ -97,7 +117,7 @@ class _ChoiceFace extends StatelessWidget {
             SizedBox(width: grid.cellWidth),
             ExcludeSemantics(
               child: Text(
-                '✗',
+                context.termGlyphs.cross,
                 style: theme.textStyle.copyWith(color: theme.danger),
               ),
             ),
@@ -122,7 +142,8 @@ class _ChoiceFace extends StatelessWidget {
                   children: [
                     SizedBox(width: grid.cellWidth),
                     Flexible(
-                      child: Text(
+                      child: termLabel(
+                        context,
                         label!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -163,7 +184,7 @@ class _ChoiceFace extends StatelessWidget {
 /// ```dart
 /// TermCheckbox(
 ///   value: autoMerge,
-///   label: 'merge when checks pass',
+///   label: Text('merge when checks pass'),
 ///   onChanged: (value) => setState(() => autoMerge = value!),
 /// )
 /// ```
@@ -192,7 +213,7 @@ class TermCheckbox extends StatelessWidget {
   final ValueChanged<bool?>? onChanged;
 
   /// The words after the box, or null for the box alone.
-  final String? label;
+  final Widget? label;
 
   /// What a screen reader calls it in place of [label]: for a control
   /// whose words stand elsewhere on the line, such as a config file's key.
@@ -211,9 +232,13 @@ class TermCheckbox extends StatelessWidget {
   /// {@macro term.autofocus}
   final bool autofocus;
 
-  /// Overrides, over the theme's [TermThemeData.checkboxStyle]: `fill`
+  /// Overrides, over the theme's [TermComponentThemes.checkbox]: `fill`
   /// (the mark), `edge` (the brackets), `foreground` and `textStyle` (the
   /// label's colour and weight).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `mouseCursor` and `tapTargetSize`.
   final TermStyle? style;
 
   void _toggle() {
@@ -227,13 +252,18 @@ class TermCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final glyphs = context.termGlyphs;
     final mark = switch (value) {
-      true => 'x',
+      true => glyphs.checkbox,
       false => '',
-      null => '-',
+      null => glyphs.checkboxMixed,
     };
     return TermTapTarget(
       alignment: AlignmentDirectional.centerStart,
+      size: RawStyleOf([
+        style,
+        TermTheme.of(context).components.checkbox,
+      ], const {}).tapTargetSize,
       child: RawButton(
         onPressed: onChanged == null ? null : _toggle,
         focusNode: focusNode,
@@ -241,28 +271,32 @@ class TermCheckbox extends StatelessWidget {
         isError: isError,
         checked: value ?? false,
         mixed: value == null,
-        semanticLabel: semanticLabel ?? label,
+        semanticLabel: semanticLabel ?? termWordsOf(label),
         button: false,
         excludeSemantics: true,
-        mouseCursor: onChanged == null
-            ? SystemMouseCursors.basic
-            : SystemMouseCursors.click,
+        mouseCursor: termMouseCursor([
+          style,
+          TermTheme.of(context).components.checkbox,
+        ], enabled: onChanged != null),
         builder: (context, states, _) => _ChoiceFace(
-          shape: TermBracketShape.square,
+          shape: TermTheme.of(context).brackets.checkbox,
           states: states,
           label: label,
           style: style,
-          themed: TermTheme.of(context).checkboxStyle,
-          mark: (theme, grid, ink) => TermSpring(
+          themed: TermTheme.of(context).components.checkbox,
+          mark: (theme, grid, ink, iconSize) => TermSpring(
             target: value == false ? 0 : 1,
-            token: TermMotion.press,
+            token: context.termTheme.motion.press,
             builder: (context, t, _) => Opacity(
               opacity: t.clamp(0, 1),
               child: Transform.scale(
                 scale: 0.6 + 0.4 * t.clamp(0, 1),
                 child: Text(
-                  mark.isEmpty ? 'x' : mark,
-                  style: theme.boldStyle.copyWith(color: ink),
+                  mark.isEmpty ? glyphs.checkbox : mark,
+                  style: theme.boldStyle.copyWith(
+                    color: ink,
+                    fontSize: iconSize,
+                  ),
                 ),
               ),
             ),
@@ -277,7 +311,7 @@ class TermCheckbox extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<bool>('value', value))
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
@@ -292,7 +326,7 @@ class TermCheckbox extends StatelessWidget {
 /// focus is the cursor.
 ///
 /// Radios of one choice stand in Flutter's [RadioGroup], which holds the
-/// choice, with ui_core's [RadioGroupKeyboardFix] round them: Tab stops
+/// choice, with ui_core's [RawRadioGroupTraversal] round them: Tab stops
 /// once, on the chosen radio (the first that can be chosen while none is),
 /// and the arrows move and choose, round the ends and past a radio turned
 /// off, Left and Right swapped right to left.
@@ -301,12 +335,12 @@ class TermCheckbox extends StatelessWidget {
 /// RadioGroup<String>(
 ///   groupValue: environment,
 ///   onChanged: (value) => setState(() => environment = value),
-///   child: RadioGroupKeyboardFix<String>(
+///   child: RawRadioGroupTraversal<String>(
 ///     child: Column(
 ///       crossAxisAlignment: CrossAxisAlignment.start,
 ///       children: const [
-///         TermRadio<String>(value: 'staging', label: 'staging'),
-///         TermRadio<String>(value: 'production', label: 'production'),
+///         TermRadio<String>(value: 'staging', label: Text('staging')),
+///         TermRadio<String>(value: 'production', label: Text('production')),
 ///       ],
 ///     ),
 ///   ),
@@ -352,7 +386,7 @@ class TermRadio<T> extends StatelessWidget {
   final bool? enabled;
 
   /// The words after the radio, or null.
-  final String? label;
+  final Widget? label;
 
   /// What a screen reader calls it in place of [label]: for a control
   /// whose words stand elsewhere on the line, such as a config file's key.
@@ -364,9 +398,13 @@ class TermRadio<T> extends StatelessWidget {
   /// {@macro term.autofocus}
   final bool autofocus;
 
-  /// Overrides, over the theme's [TermThemeData.radioStyle]: `fill` (the
+  /// Overrides, over the theme's [TermComponentThemes.radio]: `fill` (the
   /// dot), `edge` (the round brackets), `foreground` and `textStyle` (the
   /// label's colour and weight).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `mouseCursor` and `tapTargetSize`.
   final TermStyle? style;
 
   /// Cells after the [label], one cell between, outside the cursor (a
@@ -386,7 +424,7 @@ class TermRadio<T> extends StatelessWidget {
       ..add(
         DiagnosticsProperty<T>('groupValue', groupValue, defaultValue: null),
       )
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('enabled', enabled, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<T?>>.has('onChanged', onChanged))
@@ -438,6 +476,7 @@ class _TermRadioControlState<T> extends State<_TermRadioControl<T>> {
   @override
   Widget build(BuildContext context) {
     final radio = widget.radio;
+    final style = radio.style;
     final group = RadioGroup.maybeOf<T>(context);
     // The group above holds the choice, unless the radio was given its own.
     final inGroup =
@@ -446,12 +485,19 @@ class _TermRadioControlState<T> extends State<_TermRadioControl<T>> {
     final label = radio.label;
     return TermTapTarget(
       alignment: AlignmentDirectional.centerStart,
+      size: RawStyleOf([
+        style,
+        TermTheme.of(context).components.radio,
+      ], const {}).tapTargetSize,
       // One node: RawRadio's (checked, one of a group, its focus and its
       // tap) with the words.
       child: MergeSemantics(
         child: RawRadio<T>(
           value: radio.value,
-          mouseCursor: WidgetStateMouseCursor.clickable,
+          mouseCursor: termMouseCursorByState([
+            style,
+            TermTheme.of(context).components.radio,
+          ]),
           toggleable: false,
           focusNode: radio.focusNode ?? (_ownNode ??= FocusNode()),
           autofocus: radio.autofocus,
@@ -460,7 +506,7 @@ class _TermRadioControlState<T> extends State<_TermRadioControl<T>> {
           builder: (context, state) {
             final chosen = state.value ?? false;
             return Semantics(
-              label: radio.semanticLabel ?? label,
+              label: radio.semanticLabel ?? termWordsOf(label),
               child: ExcludeSemantics(
                 child: MouseRegion(
                   onEnter: (_) => _hover(true),
@@ -470,7 +516,7 @@ class _TermRadioControlState<T> extends State<_TermRadioControl<T>> {
                   child: MetaData(
                     behavior: HitTestBehavior.opaque,
                     child: _ChoiceFace(
-                      shape: TermBracketShape.round,
+                      shape: TermTheme.of(context).brackets.radio,
                       states: {
                         // The cursor after a key only, as a pressable's.
                         for (final s in state.states)
@@ -480,13 +526,13 @@ class _TermRadioControlState<T> extends State<_TermRadioControl<T>> {
                       },
                       label: label,
                       trailing: radio.trailing,
-                      style: radio.style,
-                      themed: TermTheme.of(context).radioStyle,
-                      mark: (theme, grid, ink) => TermSpring(
+                      style: style,
+                      themed: TermTheme.of(context).components.radio,
+                      mark: (theme, grid, ink, iconSize) => TermSpring(
                         target: chosen ? 1 : 0,
-                        token: TermMotion.press,
+                        token: context.termTheme.motion.press,
                         builder: (context, t, _) => CustomPaint(
-                          size: Size.square(grid.cellWidth),
+                          size: Size.square(iconSize ?? grid.cellWidth),
                           painter: _Dot(color: ink, amount: t.clamp(0, 1)),
                         ),
                       ),
@@ -551,7 +597,7 @@ class _Dot extends CustomPainter {
 /// ```dart
 /// TermSwitch(
 ///   value: notify,
-///   label: 'notify on failure',
+///   label: Text('notify on failure'),
 ///   onChanged: (value) => setState(() => notify = value),
 /// )
 /// ```
@@ -578,7 +624,7 @@ class TermSwitch extends StatelessWidget {
   final ValueChanged<bool>? onChanged;
 
   /// The words after the switch, or null for the switch alone.
-  final String? label;
+  final Widget? label;
 
   /// What a screen reader calls it in place of [label]: for a control
   /// whose words stand elsewhere on the line, such as a config file's key.
@@ -590,39 +636,48 @@ class TermSwitch extends StatelessWidget {
   /// {@macro term.autofocus}
   final bool autofocus;
 
-  /// Overrides, over the theme's [TermThemeData.switchStyle]: `fill` (the
+  /// Overrides, over the theme's [TermComponentThemes.switchTheme]: `fill` (the
   /// on side), `edge` (the brackets), `foreground` and `textStyle` (the
   /// label's colour and weight).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `mouseCursor` and `tapTargetSize`.
   final TermStyle? style;
 
   @override
   Widget build(BuildContext context) {
     return TermTapTarget(
       alignment: AlignmentDirectional.centerStart,
+      size: RawStyleOf([
+        style,
+        TermTheme.of(context).components.switchTheme,
+      ], const {}).tapTargetSize,
       child: RawButton(
         onPressed: onChanged == null ? null : () => onChanged!(!value),
         focusNode: focusNode,
         autofocus: autofocus,
         toggled: value,
-        semanticLabel: semanticLabel ?? label,
+        semanticLabel: semanticLabel ?? termWordsOf(label),
         button: false,
         excludeSemantics: true,
-        mouseCursor: onChanged == null
-            ? SystemMouseCursors.basic
-            : SystemMouseCursors.click,
+        mouseCursor: termMouseCursor([
+          style,
+          TermTheme.of(context).components.switchTheme,
+        ], enabled: onChanged != null),
         builder: (context, states, _) {
           final theme = TermTheme.of(context);
           final grid = context.termGrid;
           final stroke = termStrokeWidth(theme, grid);
           final disabled = states.contains(WidgetState.disabled);
-          final own = TermStyleOf([style, theme.switchStyle], states);
+          final own = RawStyleOf([style, theme.components.switchTheme], states);
           final direction = Directionality.of(context);
           return TermStateSprings(
             pressed: states.contains(WidgetState.pressed),
             focused: states.contains(WidgetState.focused),
             builder: (context, press, focus) => TermSpring(
               target: value ? 1 : 0,
-              token: TermMotion.move,
+              token: context.termTheme.motion.move,
               spatial: true,
               builder: (context, t, _) {
                 final block =
@@ -631,18 +686,35 @@ class TermSwitch extends StatelessWidget {
                         ? theme.rule.withValues(alpha: 0.5)
                         : Color.lerp(theme.rule, theme.accent, t.clamp(0, 1))!);
                 final cursor = disabled ? 0.0 : focus;
+                // Four cells on a line, or the app's size; its brackets, or
+                // the app's shape and side, the block taking the shape too.
+                final size = termFaceSize(
+                  own,
+                  Size(grid.cols(4), grid.lineHeight),
+                );
+                final outline = termOutlineOf(own);
+                final line = termSideOf(
+                  own,
+                  termEdgeOf(own) ??
+                      (disabled
+                          ? theme.rule.withValues(alpha: 0.6)
+                          : termHoverInk(theme, theme.rule, states)),
+                  stroke,
+                );
                 final face = CustomPaint(
                   painter: TermBracketPainter(
+                    brackets: theme.brackets.toggle,
+                    glyphStyle: theme.textStyle,
+                    cursorShape: theme.cursor.shape,
                     grid: grid,
-                    color:
-                        own.edge ??
-                        (disabled
-                            ? theme.rule.withValues(alpha: 0.6)
-                            : termHoverInk(theme, theme.rule, states)),
-                    stroke: stroke,
+                    color: line.color,
+                    stroke: line.width,
                     cursor: cursor,
-                    cursorColor: theme.accent,
+                    cursorColor: theme.cursorColor,
                     knockout: theme.onAccent,
+                    spansHeight: termSizes(own),
+                    outline: outline,
+                    textDirection: direction,
                   ),
                   foregroundPainter: _Thumb(
                     grid: grid,
@@ -659,8 +731,10 @@ class TermSwitch extends StatelessWidget {
                     track: termCursorInk(theme, theme.rule, cursor),
                     press: press,
                     direction: direction,
+                    shape: outline,
+                    block: own.iconSize,
                   ),
-                  child: SizedBox(width: grid.cols(4), height: grid.lineHeight),
+                  child: SizedBox(width: size.width, height: size.height),
                 );
                 if (label == null) return face;
                 // The cursor takes the whole line, the label with the
@@ -677,7 +751,8 @@ class TermSwitch extends StatelessWidget {
                           children: [
                             SizedBox(width: grid.cellWidth),
                             Flexible(
-                              child: Text(
+                              child: termLabel(
+                                context,
                                 label!,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -715,7 +790,7 @@ class TermSwitch extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(FlagProperty('value', value: value, ifTrue: 'on', ifFalse: 'off'))
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
@@ -731,6 +806,8 @@ class _Thumb extends CustomPainter {
     required this.track,
     required this.press,
     required this.direction,
+    this.shape,
+    this.block,
   });
 
   final TermGrid grid;
@@ -740,24 +817,41 @@ class _Thumb extends CustomPainter {
   final double press;
   final TextDirection direction;
 
+  /// The app's outline: the block takes it too.
+  final ShapeBorder? shape;
+
+  /// The block's height (the app's `iconSize`), or 1.25 em.
+  final double? block;
+
   @override
   void paint(Canvas canvas, Size size) {
-    final cw = grid.cellWidth;
-    // The block caret's size: a full cell wide, 1.25 em tall.
-    final h = grid.fontSize * (1.25 - 0.15 * press);
+    // At Terminal's own size, a block a cell wide and 1.25 em tall in the
+    // two inner cells; a larger switch grows it with its height.
+    final k = math.max(1.0, size.height / grid.lineHeight);
+    final cw = grid.cellWidth * k;
+    final h = (block ?? grid.fontSize * 1.25 * k) * (1 - 0.12 * press);
     final cy = size.height / 2;
     // The two inner cells; the block slides from the first to the second.
-    final from = cw;
-    final to = cw * 2;
+    final from = (size.width - cw * 2) / 2;
+    final to = from + cw;
     var x = from + (to - from) * at;
     if (direction == TextDirection.rtl) x = size.width - x - cw;
     // A dot in the cell the block is not in, so the empty side still reads.
     final dotX = direction == TextDirection.rtl
-        ? (at < 0.5 ? cw * 1.5 : cw * 2.5)
-        : (at < 0.5 ? cw * 2.5 : cw * 1.5);
-    canvas
-      ..drawCircle(Offset(dotX, cy), 1.5, Paint()..color = track)
-      ..drawRect(Rect.fromLTWH(x, cy - h / 2, cw, h), Paint()..color = color);
+        ? (at < 0.5 ? from + cw * 0.5 : to + cw * 0.5)
+        : (at < 0.5 ? to + cw * 0.5 : from + cw * 0.5);
+    final thumb = Rect.fromLTWH(x, cy - h / 2, cw, h);
+    final paint = Paint()..color = color;
+    canvas.drawCircle(Offset(dotX, cy), 1.5, Paint()..color = track);
+    final outline = shape;
+    if (outline == null) {
+      canvas.drawRect(thumb, paint);
+    } else {
+      canvas.drawPath(
+        outline.getOuterPath(thumb, textDirection: direction),
+        paint,
+      );
+    }
   }
 
   @override
@@ -767,5 +861,82 @@ class _Thumb extends CustomPainter {
       old.track != track ||
       old.press != press ||
       old.grid != grid ||
-      old.direction != direction;
+      old.direction != direction ||
+      old.shape != shape ||
+      old.block != block;
+}
+
+/// A palette as a settings choice shows it: a little screen three cells
+/// wide and a line tall in the palette's own ground, its accent standing in
+/// the middle cell as the cursor's block, the whole edged by a frame in the
+/// ink the row's words take, so it stands apart from any ground by day and
+/// by night, the palette's own included.
+///
+/// One line tall, it sits after a [TermRadio]'s words (its `trailing`) or
+/// at the end of a [TermListTile]. The row's words name the palette, so the
+/// swatch says nothing to a screen reader.
+///
+/// ```dart
+/// TermRadio<String>(
+///   value: palette.id,
+///   groupValue: paletteId,
+///   label: Text(palette.label),
+///   trailing: TermPaletteSwatch(palette: palette),
+///   onChanged: (id) => setState(() => paletteId = id!),
+/// )
+/// ```
+class TermPaletteSwatch extends StatelessWidget {
+  /// The swatch of [palette]: [TermThemeData.defaultPalette] or an app's
+  /// own.
+  const TermPaletteSwatch({super.key, required this.palette, this.brightness});
+
+  /// The palette it shows: its first swatch is the accent, its second (if
+  /// any) the ground.
+  final RawNamedPalette palette;
+
+  /// Which of the palette's faces it shows; null: the one for the theme's
+  /// [TermThemeData.brightness], the face the app would take.
+  final Brightness? brightness;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = TermTheme.of(context);
+    final grid = context.termGrid;
+    final swatches = palette.swatchesFor(brightness ?? theme.brightness);
+    final accent = swatches.first;
+    final ground = swatches.length > 1 ? swatches[1] : theme.background;
+    // The row's own ink reads on the row's ground, chosen or not; outside a
+    // row, the theme's words on its screen.
+    final edge = DefaultTextStyle.of(context).style.color ?? theme.foreground;
+    final stroke = theme.box.weight;
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: grid.cols(3),
+        height: grid.lineHeight,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: ground,
+            border: Border.all(color: edge, width: stroke),
+          ),
+          child: Center(
+            child: SizedBox(
+              width: grid.cellWidth - stroke,
+              height: grid.lineHeight - stroke * 4,
+              child: ColoredBox(color: accent),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('palette', palette.id))
+      ..add(
+        EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      );
+  }
 }

@@ -1,5 +1,4 @@
 // ignore_for_file: avoid_relative_lib_imports — the example app's pages are what this test checks; example/ is not a dependency of the package.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
@@ -31,7 +30,7 @@ void main() {
                 retroDesktopApp(
                   RetroDesktopScaffold(
                     appBar: const RetroDesktopAppBar(
-                      title: 'Everyday application',
+                      title: Text('Everyday application'),
                     ),
                     body: RetroDesktopSections(
                       children: [kitOrdinaryContent(screen)],

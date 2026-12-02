@@ -6,9 +6,10 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+
+import 'palette_fixtures.dart';
 
 double _apart(Color a, Color b) => math.sqrt(
   math.pow((a.r - b.r) * 255, 2) +
@@ -17,7 +18,7 @@ double _apart(Color a, Color b) => math.sqrt(
 );
 
 void main() {
-  for (final palette in ExpressiveThemeData.palettes) {
+  for (final palette in testPalettes) {
     for (final b in Brightness.values) {
       testWidgets('${palette.id}, ${b.name}: the tag tones stay apart', (
         tester,
@@ -25,13 +26,21 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             debugShowCheckedModeBanner: false,
-            builder: (context, child) =>
-                ExpressiveHost(brightness: b, palette: palette, child: child!),
+            builder: (context, child) => ExpressiveHost(
+              brightness: b,
+              theme: testPaletteTheme(palette, Brightness.light),
+              darkTheme: testPaletteTheme(palette, Brightness.dark),
+              child: child!,
+            ),
             home: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 for (final tone in ExpressiveTone.values)
-                  ExpressiveTag(tone.name, tone: tone, key: ValueKey(tone)),
+                  ExpressiveTag(
+                    Text(tone.name),
+                    tone: tone,
+                    key: ValueKey(tone),
+                  ),
               ],
             ),
           ),
@@ -60,7 +69,7 @@ void main() {
             );
           }
         }
-        final colors = ExpressiveThemeData.fromPalette(palette, b).colors;
+        final colors = testPaletteTheme(palette, b).colors;
         expect(surface(ExpressiveTone.primary).color, colors.primaryContainer);
       });
     }

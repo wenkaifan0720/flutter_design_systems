@@ -12,9 +12,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/brush.dart';
-import 'internal/corners.dart';
+import 'parts/segments.dart';
+import 'signature.dart';
+import 'component_themes.dart';
+import 'parts/brush.dart';
+import 'parts/corners.dart';
 import 'theme.dart';
+import 'lettering.dart';
 
 /// Where a surface stands under the light: set into the metal, flush with
 /// it, or standing proud of it.
@@ -50,8 +54,11 @@ class StudioFace with Diagnosticable {
     this.focus = const Color(0x00000000),
     this.brushed = false,
     this.presence = 1,
-  }) : assert(travel >= 0 && travel <= 1),
-       assert(presence >= 0 && presence <= 1);
+    this.shape,
+    this.iconColor,
+    this.relief,
+    this.shadows,
+  });
 
   /// The face's colour at its top, where the light falls.
   final Color fill;
@@ -71,18 +78,23 @@ class StudioFace with Diagnosticable {
   final double radius;
 
   /// The step each corner takes when a part's style names its own
-  /// (`RawStyle.corners`), held to [StudioThemeData.shapeLimits] and drawn
+  /// (`RawStyle.corners`), drawn
   /// at the theme's [StudioThemeData.shapeScheme] where the face is drawn
   /// ([resolveCorners]); a corner left null keeps [radius]. Null: every
   /// corner [radius].
   final RawCorners? corners;
 
-  /// Each corner's own radius, outside Studio's bands: what a part's style's
+  /// Each corner's own radius: what a part's style's
   /// `shape` gives (as Material's `ButtonStyle.shape` takes any border),
   /// or what [corners] resolve to. It wins over [corners] and [radius]; a
   /// radius past half the face's shorter side stands at that half, so a
   /// corner of `double.infinity` is a full round end.
   final BorderRadiusGeometry? borderRadius;
+
+  /// An outline radii alone don't say: a part's style's `shape` when it is not a rounded rectangle (a bevel, a notch,
+  /// a star, a [RawCornerBorder] of another style). The face, its relief, its edge light and its focus light follow
+  /// its path. It wins over [borderRadius], [corners] and [radius]. Null: the corners those give.
+  final ShapeBorder? shape;
 
   /// How far a raised face has sunk under a press: 0 at rest, 1 home.
   final double travel;
@@ -105,6 +117,17 @@ class StudioFace with Diagnosticable {
   /// it.
   final double presence;
 
+  /// The glyphs' colour on it; null: [foreground]'s.
+  final Color? iconColor;
+
+  /// The relief as a multiple of the look's (a style's `depth`): how far a raised face stands and travels and how deep
+  /// a recess reaches; 0 is flat. Null: the theme's ([StudioLight.depth]).
+  final double? relief;
+
+  /// Shadows as given (a style's `shadows`), drawn under the face along its outline in place of the cast shadow a
+  /// raised or level face throws; a recess keeps its walls. Null: the face's own.
+  final List<BoxShadow>? shadows;
+
   /// A copy with the given fields replaced.
   StudioFace copyWith({
     Color? fill,
@@ -120,6 +143,10 @@ class StudioFace with Diagnosticable {
     Color? focus,
     bool? brushed,
     double? presence,
+    ShapeBorder? shape,
+    Color? iconColor,
+    double? relief,
+    List<BoxShadow>? shadows,
   }) => StudioFace(
     fill: fill ?? this.fill,
     fillLow: fillLow ?? this.fillLow,
@@ -134,26 +161,24 @@ class StudioFace with Diagnosticable {
     focus: focus ?? this.focus,
     brushed: brushed ?? this.brushed,
     presence: presence ?? this.presence,
+    shape: shape ?? this.shape,
+    iconColor: iconColor ?? this.iconColor,
+    relief: relief ?? this.relief,
+    shadows: shadows ?? this.shadows,
   );
 
   // Its corners as radii, for a lerp that moves them one by one.
   BorderRadiusGeometry get _radii =>
       borderRadius ?? BorderRadius.all(Radius.circular(radius));
 
-  /// This face with its [corners] drawn at [theme]'s: each step held to
-  /// [StudioThemeData.shapeLimits] (in debug a step moved is said once) and
-  /// set at [StudioThemeData.shapeScheme]'s radius, as [borderRadius]. A face
+  /// This face with its [corners] drawn at [theme]'s: each step set at [StudioThemeData.shapeScheme]'s radius, as [borderRadius]. A face
   /// with no [corners], or one whose [borderRadius] is given, is itself.
   /// [StudioSurface] calls it, so a part only names the steps.
   StudioFace resolveCorners(StudioThemeData theme) {
     final asked = corners;
     if (asked == null) return this;
     if (borderRadius != null) return _withCorners(null, borderRadius);
-    final held = StudioThemeData.shapeLimits.clampCorners(
-      asked,
-      base: const RawCorners(),
-      look: 'Studio',
-    );
+    final held = asked;
     final scale = theme.shapeScheme.corners;
     Radius at(RawCorner? step) => Radius.circular(switch (step) {
       null => radius,
@@ -191,11 +216,16 @@ class StudioFace with Diagnosticable {
         focus: focus,
         brushed: brushed,
         presence: presence,
+        shape: shape,
+        iconColor: iconColor,
+        relief: relief,
+        shadows: shadows,
       );
 
   /// Between [a] and [b] at [t].
   static StudioFace lerp(StudioFace a, StudioFace b, double t) {
-    if (identical(a, b)) return a;
+    if (identical(a, b) || t == 0) return a;
+    if (t == 1) return b;
     Color c(Color x, Color y) => Color.lerp(x, y, t)!;
     return StudioFace(
       fill: c(a.fill, b.fill),
@@ -209,12 +239,24 @@ class StudioFace with Diagnosticable {
       borderRadius: a.borderRadius == null && b.borderRadius == null
           ? null
           : BorderRadiusGeometry.lerp(a._radii, b._radii, t),
-      travel: (a.travel + (b.travel - a.travel) * t).clamp(0.0, 1.0),
+      travel: a.travel + (b.travel - a.travel) * t,
       glow: c(a.glow, b.glow),
       rim: c(a.rim, b.rim),
       focus: c(a.focus, b.focus),
       brushed: t < 0.5 ? a.brushed : b.brushed,
-      presence: (a.presence + (b.presence - a.presence) * t).clamp(0.0, 1.0),
+      presence: a.presence + (b.presence - a.presence) * t,
+      shape: a.shape != null && b.shape != null
+          ? ShapeBorder.lerp(a.shape, b.shape, t)
+          : (t < 0.5 ? a.shape : b.shape),
+      iconColor: a.iconColor == null || b.iconColor == null
+          ? (t < 0.5 ? a.iconColor : b.iconColor)
+          : c(a.iconColor!, b.iconColor!),
+      relief: a.relief == null && b.relief == null
+          ? null
+          : ui.lerpDouble(a.relief ?? 1, b.relief ?? 1, t),
+      shadows: a.shadows == null && b.shadows == null
+          ? null
+          : BoxShadow.lerpList(a.shadows, b.shadows, t),
     );
   }
 
@@ -233,7 +275,11 @@ class StudioFace with Diagnosticable {
       other.rim == rim &&
       other.focus == focus &&
       other.brushed == brushed &&
-      other.presence == presence;
+      other.presence == presence &&
+      other.shape == shape &&
+      other.iconColor == iconColor &&
+      other.relief == relief &&
+      listEquals(other.shadows, shadows);
 
   @override
   int get hashCode => Object.hash(
@@ -250,6 +296,10 @@ class StudioFace with Diagnosticable {
     focus,
     brushed,
     presence,
+    shape,
+    iconColor,
+    relief,
+    shadows == null ? null : Object.hashAll(shadows!),
   );
 
   @override
@@ -272,7 +322,15 @@ class StudioFace with Diagnosticable {
       )
       ..add(DoubleProperty('travel', travel))
       ..add(ColorProperty('glow', glow))
-      ..add(ColorProperty('focus', focus));
+      ..add(ColorProperty('focus', focus))
+      ..add(
+        DiagnosticsProperty<ShapeBorder>('shape', shape, defaultValue: null),
+      )
+      ..add(ColorProperty('iconColor', iconColor, defaultValue: null))
+      ..add(DoubleProperty('relief', relief, defaultValue: null))
+      ..add(
+        IterableProperty<BoxShadow>('shadows', shadows, defaultValue: null),
+      );
   }
 }
 
@@ -280,11 +338,17 @@ class StudioFace with Diagnosticable {
 /// shadow falls and how bright an edge catches the light in this room.
 @immutable
 class StudioLight {
-  /// The light of [colors]'s room, the brush at [brush] (0 to 1).
+  /// The light of [colors]'s room, the brush at [brush] (1 the look's), every corner cut in [cornerStyle], the lines
+  /// [stroke] wide and the relief at [depth] (1 the look's).
   const StudioLight({
     required this.colors,
     required this.brush,
     required this.highContrast,
+    this.cornerStyle = RawCornerStyle.round,
+    this.stroke = 1,
+    this.depth = 1,
+    this.material = StudioPanelMaterial.brushed,
+    this.keyForm = StudioKeyForm.cap,
   });
 
   /// The room's light at [context]: the theme's, with the brush gone and the
@@ -295,10 +359,16 @@ class StudioLight {
     // By night the grain catches less light: on dark metal the same brush
     // would read as coarse static over a wide panel.
     final room = theme.colors.brightness == Brightness.dark ? 0.6 : 0.8;
+    final shape = theme.shapeScheme;
     return StudioLight(
       colors: theme.colors,
       brush: high ? 0 : theme.textureStrength * room,
       highContrast: high,
+      cornerStyle: shape.corners.style,
+      stroke: shape.stroke ?? 1,
+      depth: shape.depth ?? 1,
+      material: theme.panel,
+      keyForm: theme.key,
     );
   }
 
@@ -310,6 +380,40 @@ class StudioLight {
 
   /// Whether every face also takes an outline, for high contrast.
   final bool highContrast;
+
+  /// How every face's corners are cut, from the theme's [RawShapeScheme]: a milled arc ([RawCornerStyle.round]) by
+  /// default; a bevel, a notch, a step or a scoop are drawn as given, the relief and the light following the outline.
+  final RawCornerStyle cornerStyle;
+
+  /// The width of the lines a face is drawn with (its lit edge, a recess's wall, a lit rim, the high-contrast
+  /// outline): 1 by default, the theme's [RawShapeScheme.stroke] when it gives one.
+  final double stroke;
+
+  /// The relief as a multiple of the look's: how far a key stands and travels, how far its shadow falls and how deep
+  /// a recess's inner shadow reaches. 1 by default; 0 is flat; the theme's [RawShapeScheme.depth] when it gives one.
+  final double depth;
+
+  /// What the panels are made of: their grain and how their edges catch the light.
+  final StudioPanelMaterial material;
+
+  /// The keys' form: how far they travel and stand, their finish and skirt.
+  final StudioKeyForm keyForm;
+
+  // This light with the relief at [depth].
+  StudioLight _withDepth(double depth) => StudioLight(
+    colors: colors,
+    brush: brush,
+    highContrast: highContrast,
+    cornerStyle: cornerStyle,
+    stroke: stroke,
+    depth: depth,
+    material: material,
+    keyForm: keyForm,
+  );
+
+  // This light at [face]'s own relief, where its style gives one.
+  StudioLight _for(StudioFace face) =>
+      face.relief == null ? this : _withDepth(depth * face.relief!);
 
   bool get _night => colors.brightness == Brightness.dark;
 
@@ -329,10 +433,24 @@ class StudioLight {
       other is StudioLight &&
       other.colors == colors &&
       other.brush == brush &&
-      other.highContrast == highContrast;
+      other.highContrast == highContrast &&
+      other.cornerStyle == cornerStyle &&
+      other.stroke == stroke &&
+      other.depth == depth &&
+      other.material == material &&
+      other.keyForm == keyForm;
 
   @override
-  int get hashCode => Object.hash(colors, brush, highContrast);
+  int get hashCode => Object.hash(
+    colors,
+    brush,
+    highContrast,
+    cornerStyle,
+    stroke,
+    depth,
+    material,
+    keyForm,
+  );
 }
 
 /// Paints [face] round [child]: the cast shadow or the recess, the face lit
@@ -367,15 +485,19 @@ class StudioSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final face = this.face.resolveCorners(StudioTheme.of(context));
-    final light = StudioLight.of(context);
+    final light = StudioLight.of(context)._for(face);
     final ratio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
     final sink = face.depth == StudioDepth.raised
-        ? face.travel * StudioMetrics.pressTravel
+        ? face.travel *
+              StudioMetrics.pressTravel *
+              light.depth *
+              light.keyForm.travel
         : 0.0;
     Widget? content = child;
-    if (content != null && face.foreground != null) {
+    if (content != null &&
+        (face.foreground != null || face.iconColor != null)) {
       content = IconTheme.merge(
-        data: IconThemeData(color: face.foreground),
+        data: IconThemeData(color: face.iconColor ?? face.foreground),
         child: DefaultTextStyle.merge(
           style: TextStyle(color: face.foreground),
           child: content,
@@ -469,24 +591,123 @@ void paintStudioFace(
   TextDirection? textDirection,
 }) => _paintFace(canvas, rect, face, light, ratio, false, textDirection);
 
-// The face's outline over [rect]: its own corners ([StudioFace.borderRadius])
-// when given, each at most half the shorter side, else [StudioFace.radius]
-// all round.
-RRect _outline(Rect rect, StudioFace face, TextDirection? direction) {
-  final radii = face.borderRadius;
-  if (radii == null) {
-    return RRect.fromRectAndRadius(rect, Radius.circular(face.radius));
+// A face's outline: an [RRect] for round corners (Flutter's fast path, the look's own), else any [ShapeBorder]'s path
+// over a box. Moved, grown or shrunk as the painter needs; a shape's grown outline is its path over the grown box.
+@immutable
+class _Outline {
+  const _Outline.rrect(RRect this.rrect)
+    : shape = null,
+      box = null,
+      direction = null;
+
+  const _Outline.shape(ShapeBorder this.shape, Rect this.box, this.direction)
+    : rrect = null;
+
+  final RRect? rrect;
+  final ShapeBorder? shape;
+  final Rect? box;
+  final TextDirection? direction;
+
+  Rect get outerRect => rrect?.outerRect ?? box!;
+
+  double get height => outerRect.height;
+
+  _Outline shift(Offset by) => rrect != null
+      ? _Outline.rrect(rrect!.shift(by))
+      : _Outline.shape(shape!, box!.shift(by), direction);
+
+  _Outline inflate(double by) => rrect != null
+      ? _Outline.rrect(rrect!.inflate(by))
+      : _Outline.shape(shape!, box!.inflate(by), direction);
+
+  _Outline deflate(double by) => inflate(-by);
+
+  Path get path => rrect != null
+      ? (Path()..addRRect(rrect!))
+      : shape!.getOuterPath(box!, textDirection: direction);
+
+  void draw(Canvas canvas, Paint paint) => rrect != null
+      ? canvas.drawRRect(rrect!, paint)
+      : canvas.drawPath(path, paint);
+
+  void clip(Canvas canvas) =>
+      rrect != null ? canvas.clipRRect(rrect!) : canvas.clipPath(path);
+
+  // Whether every corner is a full round end (a circle or a stadium): what is
+  // set into the face (a mechanical cap's dish) follows the round.
+  bool get fullRound {
+    final half = outerRect.shortestSide / 2 - 0.01;
+    bool full(Radius c) => c.x >= half && c.y >= half;
+    final rr = rrect;
+    if (rr != null) {
+      return full(rr.tlRadius) &&
+          full(rr.trRadius) &&
+          full(rr.blRadius) &&
+          full(rr.brRadius);
+    }
+    final s = shape;
+    if (s is CircleBorder || s is StadiumBorder) return true;
+    if (s is RawCornerBorder) {
+      final r = s.borderRadius.resolve(direction ?? TextDirection.ltr);
+      return full(r.topLeft) &&
+          full(r.topRight) &&
+          full(r.bottomLeft) &&
+          full(r.bottomRight);
+    }
+    return false;
   }
-  final r = radii.resolve(direction ?? TextDirection.ltr);
-  final most = rect.shortestSide / 2;
-  Radius held(Radius c) =>
-      Radius.elliptical(math.min(c.x, most), math.min(c.y, most));
-  return RRect.fromRectAndCorners(
+
+  // The box the round stands in: a circle's square, else the outline's box.
+  Rect get roundBox => shape is CircleBorder
+      ? Rect.fromCenter(
+          center: outerRect.center,
+          width: outerRect.shortestSide,
+          height: outerRect.shortestSide,
+        )
+      : outerRect;
+}
+
+// The face's outline over [rect]: its [StudioFace.shape] when given; else its own corners ([StudioFace.borderRadius])
+// or [StudioFace.radius] all round, each at most half the shorter side, cut in [style].
+_Outline _outline(
+  Rect rect,
+  StudioFace face,
+  TextDirection? direction,
+  RawCornerStyle style,
+) {
+  final shape = face.shape;
+  if (shape != null) return _Outline.shape(shape, rect, direction);
+  final radii = face.borderRadius;
+  final RRect rounded;
+  if (radii == null) {
+    rounded = RRect.fromRectAndRadius(rect, Radius.circular(face.radius));
+  } else {
+    final r = radii.resolve(direction ?? TextDirection.ltr);
+    final most = rect.shortestSide / 2;
+    // A full round end (an infinite radius) eased toward a finite one stands at the half until it arrives.
+    double hold(double r) => r.isNaN ? most : math.min(r, most);
+    Radius held(Radius c) => Radius.elliptical(hold(c.x), hold(c.y));
+    rounded = RRect.fromRectAndCorners(
+      rect,
+      topLeft: held(r.topLeft),
+      topRight: held(r.topRight),
+      bottomLeft: held(r.bottomLeft),
+      bottomRight: held(r.bottomRight),
+    );
+  }
+  if (style == RawCornerStyle.round) return _Outline.rrect(rounded);
+  return _Outline.shape(
+    RawCornerBorder(
+      style: style,
+      borderRadius: BorderRadius.only(
+        topLeft: rounded.tlRadius,
+        topRight: rounded.trRadius,
+        bottomLeft: rounded.blRadius,
+        bottomRight: rounded.brRadius,
+      ),
+    ),
     rect,
-    topLeft: held(r.topLeft),
-    topRight: held(r.topRight),
-    bottomLeft: held(r.bottomLeft),
-    bottomRight: held(r.bottomRight),
+    TextDirection.ltr,
   );
 }
 
@@ -499,10 +720,14 @@ void _paintFace(
   bool inBank, [
   TextDirection? direction,
 ]) {
+  light = light._for(face);
   final sink = face.depth == StudioDepth.raised
-      ? face.travel * StudioMetrics.pressTravel
+      ? face.travel *
+            StudioMetrics.pressTravel *
+            light.depth *
+            light.keyForm.travel
       : 0.0;
-  final rest = _outline(rect, face, direction);
+  final rest = _outline(rect, face, direction, light.cornerStyle);
   // A key mounted in a bank travels into its socket. Its outline stays on
   // the socket's keylines while its legend, edge light and shadow move.
   final body = inBank ? rest : rest.shift(Offset(0, sink));
@@ -518,10 +743,10 @@ void _paintFace(
     if (layered) canvas.restore();
   } else {
     // A capless key's lit rim, with no cap round it.
-    _paintRim(canvas, body, face.rim);
+    _paintRim(canvas, body, face.rim, light.stroke);
   }
   if (face.focus.a > 0) {
-    paintStudioFocusLight(canvas, body, face.focus, light, inside: inBank);
+    _focusLight(canvas, body, face.focus, light, inside: inBank);
   }
 }
 
@@ -550,6 +775,35 @@ void paintStudioFocusLight(
   );
 }
 
+void _focusLight(
+  Canvas canvas,
+  _Outline outline,
+  Color focus,
+  StudioLight light, {
+  required bool inside,
+}) {
+  final rrect = outline.rrect;
+  if (rrect != null) {
+    paintStudioFocusLight(canvas, rrect, focus, light, inside: inside);
+    return;
+  }
+  if (focus.a == 0) return;
+  const width = StudioMetrics.focusWidth;
+  outline
+      .deflate(inside ? width : width / 2)
+      .draw(
+        canvas,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = width
+          ..color = Color.lerp(
+            light.colors.indicator,
+            focus,
+            0.2,
+          )!.withValues(alpha: focus.a * 0.7),
+      );
+}
+
 // The height from which a recess is a window (a field's glass, a bank of
 // keys, a pane), not a slot: by night its lips show.
 const double _windowFrom = 28;
@@ -560,8 +814,8 @@ const double _reflectionReach = 24;
 void _paintBody(
   Canvas canvas,
   Rect rect,
-  RRect body,
-  RRect rest,
+  _Outline body,
+  _Outline rest,
   StudioFace face,
   StudioLight light,
   double ratio,
@@ -569,36 +823,73 @@ void _paintBody(
 ) {
   final shadow = light.colors.shadow;
   final edge = light.colors.edgeLight;
+  // The relief's reach and the lines' width, the look's at 1.
+  final d = light.depth;
+  final s = light.stroke;
 
   if (face.glow.a > 0) {
-    canvas.drawRRect(
-      body.inflate(1),
-      Paint()
-        ..color = face.glow
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
-    );
+    body
+        .inflate(1)
+        .draw(
+          canvas,
+          Paint()
+            ..color = face.glow
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+        );
+  }
+
+  // A style's own shadows, as given, in place of the cast shadow.
+  final given = face.shadows;
+  if (given != null) {
+    for (final s in given) {
+      rest.inflate(s.spreadRadius).shift(s.offset).draw(canvas, s.toPaint());
+    }
   }
 
   switch (face.depth) {
     case StudioDepth.raised:
       final lift = 1 - face.travel;
+      final key = light.keyForm;
+      // How far the key stands: the relief at the key form's height.
+      final h = d * key.height;
       // The contact line, always: the key stands on the metal.
-      canvas.drawRRect(
-        rest.shift(const Offset(0, 1)),
-        Paint()..color = shadow.withValues(alpha: light.castStrength * 1.1),
-      );
-      if (lift > 0) {
-        canvas.drawRRect(
-          rest.shift(Offset(0, 1 + 1.5 * lift)),
-          Paint()
-            ..color = shadow.withValues(alpha: light.castStrength * 0.8 * lift)
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, 0.5 + 2.5 * lift),
-        );
+      if (given == null && h > 0) {
+        rest
+            .shift(Offset(0, h))
+            .draw(
+              canvas,
+              Paint()
+                ..color = shadow.withValues(alpha: light.castStrength * 1.1),
+            );
       }
-      final top = Color.lerp(face.fill, face.fillLow, 0.55 * face.travel)!;
-      final low = Color.lerp(face.fillLow, shadow, 0.06 * face.travel)!;
+      if (given == null && lift > 0 && h > 0) {
+        rest
+            .shift(Offset(0, (1 + 1.5 * lift) * h))
+            .draw(
+              canvas,
+              Paint()
+                ..color = shadow.withValues(
+                  alpha: light.castStrength * 0.8 * lift,
+                )
+                ..maskFilter = MaskFilter.blur(
+                  BlurStyle.normal,
+                  (0.5 + 2.5 * lift) * h,
+                ),
+            );
+      }
+      var top = Color.lerp(face.fill, face.fillLow, 0.55 * face.travel)!;
+      var low = Color.lerp(face.fillLow, shadow, 0.06 * face.travel)!;
+      if (key.matte) {
+        // A matte face: one even tone, no gloss running down it.
+        top = low = Color.lerp(top, low, 0.5)!;
+      }
       _fill(canvas, body, top, low);
       if (face.brushed) _brush(canvas, body, light, ratio);
+      if (key.skirt > 0) {
+        _skirt(canvas, body, key.skirt, shadow, edge, light, top, low);
+      }
+      if (key.dome > 0) _dome(canvas, body, key.dome, edge, shadow, light, top);
+      if (key.printed) _printedFrame(canvas, body, shadow, light, s);
       // The top edge catches the light; pressed home it is in shadow. A
       // brushed graphite cap (the lit key) catches more of it, so by night
       // its edge still parts it from the dark bar it stands on.
@@ -606,47 +897,69 @@ void _paintBody(
       _edgeLine(
         canvas,
         body,
-        edge.withValues(alpha: (edge.a * lift * catchLight).clamp(0.0, 1.0)),
+        edge.withValues(
+          alpha: (edge.a * lift * catchLight * key.sheen).clamp(0.0, 1.0),
+        ),
         top: true,
+        width: s,
       );
       _edgeLine(
         canvas,
         body,
         shadow.withValues(alpha: light.castStrength * 0.5),
         top: false,
+        width: s,
       );
-      if (face.travel > 0) {
+      if (face.travel > 0 && d > 0) {
         _innerShadow(
           canvas,
           body,
           shadow.withValues(alpha: light.innerStrength * 0.45 * face.travel),
-          drop: 1.5,
-          blur: 2,
+          drop: 1.5 * d,
+          blur: 2 * d,
         );
       }
     case StudioDepth.level:
       // A clear face casts nothing: its shadow would show through it.
-      if (face.fill.a > 0) {
-        canvas.drawRRect(
-          rest.shift(const Offset(0, 1)),
-          Paint()..color = shadow.withValues(alpha: light.castStrength * 0.9),
-        );
-        canvas.drawRRect(
-          rest.shift(const Offset(0, 2)),
-          Paint()
-            ..color = shadow.withValues(alpha: light.castStrength * 0.45)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-        );
+      if (given == null && face.fill.a > 0 && d > 0) {
+        rest
+            .shift(Offset(0, d))
+            .draw(
+              canvas,
+              Paint()
+                ..color = shadow.withValues(alpha: light.castStrength * 0.9),
+            );
+        rest
+            .shift(Offset(0, 2 * d))
+            .draw(
+              canvas,
+              Paint()
+                ..color = shadow.withValues(alpha: light.castStrength * 0.45)
+                ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3 * d),
+            );
       }
       _fill(canvas, body, face.fill, face.fillLow);
       if (face.brushed) _brush(canvas, body, light, ratio);
-      _edgeLine(canvas, body, edge, top: true);
+      final sheen = face.brushed ? light.material.sheen : 1.0;
+      _edgeLine(
+        canvas,
+        body,
+        sheen == 1
+            ? edge
+            : edge.withValues(alpha: (edge.a * sheen).clamp(0.0, 1.0)),
+        top: true,
+        width: s,
+      );
     case StudioDepth.sunk:
       // The lower lip catches the light below the recess.
-      canvas.drawRRect(
-        rest.shift(const Offset(0, 1)),
-        Paint()..color = edge.withValues(alpha: edge.a * 0.9),
-      );
+      if (d > 0) {
+        rest
+            .shift(Offset(0, d))
+            .draw(
+              canvas,
+              Paint()..color = edge.withValues(alpha: edge.a * 0.9),
+            );
+      }
       // A recess is shaded under its top lip and catches the light low
       // down: its fill runs from its low tone at the top to its own below,
       // the other way to a raised face.
@@ -663,8 +976,8 @@ void _paintBody(
       // inside its lower lip faces the light.
       if (window && light._sheen > 0) {
         final reach = math.min(body.height * 0.6, _reflectionReach);
-        canvas.drawRRect(
-          body,
+        body.draw(
+          canvas,
           Paint()
             ..shader = ui.Gradient.linear(
               body.outerRect.topCenter,
@@ -676,65 +989,74 @@ void _paintBody(
             ),
         );
       }
-      _innerShadow(
-        canvas,
-        body,
-        shadow.withValues(alpha: light.innerStrength * (pane ? 0.85 : 0.7)),
-        drop: pane ? 3 : 2,
-        blur: pane ? 6 : 3,
-      );
+      if (d > 0) {
+        _innerShadow(
+          canvas,
+          body,
+          shadow.withValues(alpha: light.innerStrength * (pane ? 0.85 : 0.7)),
+          drop: (pane ? 3 : 2) * d,
+          blur: (pane ? 6 : 3) * d,
+        );
+      }
       // The recess's wall: dark under the top lip, gone by the bottom one
       // (which catches the light), never an outline all round.
-      canvas.drawRRect(
-        body.deflate(0.5),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..shader = ui.Gradient.linear(
-            body.outerRect.topCenter,
-            body.outerRect.bottomCenter,
-            [
-              shadow.withValues(alpha: light.innerStrength * 0.7),
-              shadow.withValues(alpha: light.innerStrength * 0.12),
-            ],
-          ),
-      );
+      body
+          .deflate(s / 2)
+          .draw(
+            canvas,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = s
+              ..shader = ui.Gradient.linear(
+                body.outerRect.topCenter,
+                body.outerRect.bottomCenter,
+                [
+                  shadow.withValues(alpha: light.innerStrength * 0.7),
+                  shadow.withValues(alpha: light.innerStrength * 0.12),
+                ],
+              ),
+          );
       if (window && light._lowerWall > 0) {
         _edgeLine(
           canvas,
           body,
           edge.withValues(alpha: math.min(1, edge.a * light._lowerWall)),
           top: false,
+          width: s,
         );
       }
   }
 
   if (light.highContrast) {
-    canvas.drawRRect(
-      body.deflate(0.5),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = light.colors.legend,
-    );
+    body
+        .deflate(s / 2)
+        .draw(
+          canvas,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = s
+            ..color = light.colors.legend,
+        );
   }
-  _paintRim(canvas, body, face.rim);
+  _paintRim(canvas, body, face.rim, s);
 }
 
-void _paintRim(Canvas canvas, RRect body, Color rim) {
+void _paintRim(Canvas canvas, _Outline body, Color rim, double stroke) {
   if (rim.a <= 0) return;
-  canvas.drawRRect(
-    body.deflate(1.5),
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..color = rim,
-  );
+  body
+      .deflate(1.5 * stroke)
+      .draw(
+        canvas,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5 * stroke
+          ..color = rim,
+      );
 }
 
-void _fill(Canvas canvas, RRect body, Color top, Color low) {
-  canvas.drawRRect(
-    body,
+void _fill(Canvas canvas, _Outline body, Color top, Color low) {
+  body.draw(
+    canvas,
     Paint()
       ..shader = ui.Gradient.linear(
         body.outerRect.topCenter,
@@ -744,30 +1066,177 @@ void _fill(Canvas canvas, RRect body, Color top, Color low) {
   );
 }
 
-void _brush(Canvas canvas, RRect body, StudioLight light, double ratio) {
-  if (light.brush <= 0) return;
-  final shader = studioBrushShader(ratio);
+void _brush(Canvas canvas, _Outline body, StudioLight light, double ratio) {
+  final material = light.material;
+  var strength = light.brush * material.grainStrength;
+  if (strength <= 0) return;
+  final shader = switch (material.grain) {
+    StudioGrain.none => null,
+    StudioGrain.brushed => studioBrushShader(ratio),
+    StudioGrain.stipple => studioStippleShader(ratio),
+  };
   if (shader == null) return;
-  canvas.drawRRect(
-    body,
+  // A grain past full strength is drawn again over itself: nothing is held.
+  while (strength > 0) {
+    body.draw(
+      canvas,
+      Paint()
+        ..shader = shader
+        ..color = Color.fromRGBO(0, 0, 0, math.min(strength, 1)),
+    );
+    strength -= 1;
+  }
+}
+
+// A mechanical key's skirt: the darker band round its foot, its top lit.
+void _skirt(
+  Canvas canvas,
+  _Outline body,
+  double height,
+  Color shadow,
+  Color edge,
+  StudioLight light,
+  Color top,
+  Color low,
+) {
+  final box = body.outerRect;
+  canvas.save();
+  body.clip(canvas);
+  // The sides: the cap darkened, deepest at its foot.
+  canvas.drawRect(
+    box,
     Paint()
-      ..shader = shader
-      ..color = Color.fromRGBO(0, 0, 0, light.brush),
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          shadow.withValues(alpha: light.castStrength * 0.2),
+          shadow.withValues(alpha: light.castStrength * 0.75),
+        ],
+      ).createShader(box),
+  );
+  // The top: a smaller face set in from the sides, dished, so it is darker under its top edge and lighter at its foot.
+  // On a round key (a circle or a stadium) the dish is round too, set in all round and a little toward the top.
+  final round = body.fullRound;
+  final face = round
+      ? body.roundBox.deflate(height).shift(Offset(0, -0.2 * height))
+      : Rect.fromLTRB(
+          box.left + height,
+          box.top + height * 0.5,
+          box.right - height,
+          box.bottom - height * 0.9,
+        );
+  if (!face.isEmpty) {
+    final dish = RRect.fromRectAndRadius(
+      face,
+      Radius.circular(
+        round
+            ? face.shortestSide / 2
+            : math.min(face.shortestSide / 3, height * 1.2),
+      ),
+    );
+    canvas.drawRRect(
+      dish,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [low, top],
+        ).createShader(face),
+    );
+    canvas.drawRRect(
+      dish,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = light.stroke
+        ..color = edge.withValues(alpha: edge.a * 0.7),
+    );
+  }
+  canvas.restore();
+}
+
+// A rubber pad's dome: a soft sheen gathered at its crown, its rim rolling away into shade. The sheen is as strong as
+// the face is light: a light pad's crown catches the light, a dark one (the graphite main key by day, any dark pad)
+// barely does, and keeps only its crisp top edge.
+void _dome(
+  Canvas canvas,
+  _Outline body,
+  double amount,
+  Color edge,
+  Color shadow,
+  StudioLight light,
+  Color face,
+) {
+  final box = body.outerRect;
+  canvas.save();
+  body.clip(canvas);
+  // The rim rolls away: a soft shade inside the whole edge.
+  canvas.drawPath(
+    body.path,
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = box.shortestSide * 0.22
+      ..color = shadow.withValues(alpha: light.castStrength * 0.75 * amount)
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, box.shortestSide * 0.1),
+  );
+  // The crown catches the light: a soft sheen across its upper half.
+  final crown = Rect.fromLTRB(
+    box.left + box.width * 0.18,
+    box.top + box.height * 0.14,
+    box.right - box.width * 0.18,
+    box.top + box.height * 0.5,
+  );
+  final sheen = ((face.computeLuminance() - 0.05) / 0.25).clamp(0.0, 1.0);
+  if (sheen == 0) {
+    canvas.restore();
+    return;
+  }
+  canvas.drawRRect(
+    RRect.fromRectAndRadius(crown, Radius.circular(crown.height / 2)),
+    Paint()
+      ..color = edge.withValues(alpha: edge.a * 0.85 * amount * sheen)
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, crown.height * 0.3),
+  );
+  canvas.restore();
+}
+
+// A membrane key's printed frame: a fine line set in from its edge, following its outline.
+void _printedFrame(
+  Canvas canvas,
+  _Outline body,
+  Color shadow,
+  StudioLight light,
+  double width,
+) {
+  final inner = body.deflate(3 * width);
+  if (inner.outerRect.isEmpty) return;
+  canvas.drawPath(
+    inner.path,
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..color = shadow.withValues(alpha: light.castStrength * 0.9),
   );
 }
 
-// A one pixel line inside the top (or the bottom) edge, following the
-// corners: the face and the face moved a pixel, filled even-odd and clipped
+// A line [width] wide (a pixel by default) inside the top (or the bottom) edge, following the
+// corners: the face and the face moved by [width], filled even-odd and clipped
 // to the face, which leaves the crescent between them. No path boolean is
 // computed per paint.
-void _edgeLine(Canvas canvas, RRect body, Color color, {required bool top}) {
+void _edgeLine(
+  Canvas canvas,
+  _Outline body,
+  Color color, {
+  required bool top,
+  double width = 1,
+}) {
   if (color.a == 0) return;
   canvas.save();
-  canvas.clipRRect(body);
+  body.clip(canvas);
   final path = Path()
     ..fillType = PathFillType.evenOdd
-    ..addRRect(body)
-    ..addRRect(body.shift(Offset(0, top ? 1 : -1)));
+    ..addPath(body.path, Offset.zero)
+    ..addPath(body.shift(Offset(0, top ? width : -width)).path, Offset.zero);
   canvas.drawPath(path, Paint()..color = color);
   canvas.restore();
 }
@@ -775,17 +1244,17 @@ void _edgeLine(Canvas canvas, RRect body, Color color, {required bool top}) {
 // A shadow falling inside [body] from its top edge.
 void _innerShadow(
   Canvas canvas,
-  RRect body,
+  _Outline body,
   Color color, {
   required double drop,
   required double blur,
 }) {
   canvas.save();
-  canvas.clipRRect(body);
+  body.clip(canvas);
   final path = Path()
     ..fillType = PathFillType.evenOdd
     ..addRect(body.outerRect.inflate(blur * 4 + drop))
-    ..addRRect(body.shift(Offset(0, drop)));
+    ..addPath(body.shift(Offset(0, drop)).path, Offset.zero);
   canvas.drawPath(
     path,
     Paint()
@@ -796,7 +1265,7 @@ void _innerShadow(
 }
 
 /// [StudioSurface] that moves to each new [face] on a critically damped
-/// spring ([StudioMotion.pressStiffness]), from wherever it is: a press, a
+/// spring ([StudioMotion.press], or [motion]), from wherever it is: a press, a
 /// release, a focus, a lamp lighting. A new face mid-way turns from where the
 /// surface stands, with no jump back. Under Reduce Motion the change is a
 /// short fade, as `RawMotionPolicy` says.
@@ -809,7 +1278,9 @@ class AnimatedStudioSurface extends StatefulWidget {
   const AnimatedStudioSurface({
     super.key,
     required this.face,
-    this.stiffness = StudioMotion.pressStiffness,
+    this.motion,
+    this.style,
+    this.states = const {},
     this.child,
   }) : _inBank = false;
 
@@ -818,7 +1289,9 @@ class AnimatedStudioSurface extends StatefulWidget {
   const AnimatedStudioSurface.inBank({
     super.key,
     required this.face,
-    this.stiffness = StudioMotion.pressStiffness,
+    this.motion,
+    this.style,
+    this.states = const {},
     this.child,
   }) : _inBank = true;
 
@@ -827,8 +1300,15 @@ class AnimatedStudioSurface extends StatefulWidget {
   /// The face to arrive at.
   final StudioFace face;
 
-  /// The spring's stiffness; the damping ratio is always 1.
-  final double stiffness;
+  /// How it moves where [style] gives no `motion`; null: the theme's [StudioMotion.press].
+  final RawMotion? motion;
+
+  /// The part's style layers, whose `motion` it moves on and which dress its [child] at [states]
+  /// ([StudioStyleFace.dress]): builders, alignment and cursor. Null: none.
+  final RawStyleOf? style;
+
+  /// The part's states, for [style].
+  final Set<WidgetState> states;
 
   /// What stands on the face.
   final Widget? child;
@@ -859,13 +1339,10 @@ class _AnimatedStudioSurfaceState extends State<AnimatedStudioSurface>
     _from = _now;
     _to = next;
     _controller.value = 0;
-    _controller.springTo(
-      1,
-      RawMotionPolicy.of(context).effects(
-        dampingRatio: StudioMotion.dampingRatio,
-        stiffness: widget.stiffness,
-      ),
-    );
+    (widget.style?.motion ??
+            widget.motion ??
+            StudioTheme.of(context).motion.press)
+        .drive(_controller, 1, mode: RawMotionScope.of(context), effects: true);
   }
 
   @override
@@ -879,7 +1356,14 @@ class _AnimatedStudioSurfaceState extends State<AnimatedStudioSurface>
     animation: _controller,
     builder: (context, child) =>
         StudioSurface._(widget._inBank, face: _now, child: child),
-    child: widget.child,
+    child: switch ((widget.child, widget.style)) {
+      (final child?, final style?) => style.dress(
+        context,
+        widget.states,
+        child,
+      ),
+      (final child, _) => child,
+    },
   );
 }
 
@@ -889,7 +1373,7 @@ extension StudioBacklight on StudioFace {
   /// (barely warmed), the light leaking round its edge (a lit rim) and
   /// beyond it, with its legend and lamp lit, so a latched key reads lit
   /// rather than filled or switched off beside its bright neighbours. Its
-  /// legend keeps 4.5:1. By night the cap stays dark and its legend glows.
+  /// legend still reads. By night the cap stays dark and its legend glows.
   ///
   /// The lit rim is where a key's focus light falls, so a [focused] latched
   /// key's edge light glows at full strength in [StudioColors.focusRing]
@@ -984,27 +1468,42 @@ extension StudioFaces on StudioColors {
 
 /// A part's two style layers ([RawStyleOf]) put on a [StudioFace]: the
 /// style's `fill` (both tones), its `foreground`, its `edge` for a lit rim,
-/// and its `corners` (a step per corner, held to Studio's limits) or its
-/// `shape`'s radii (outside them; a shape wins). The light and the depths are
-/// the look's.
+/// and its `corners` (a step per corner) or its `shape` (a shape wins), each
+/// drawn as given. The light and the depths are the look's.
 extension StudioStyleFace on RawStyleOf {
   /// [face] in these layers' colours and corners.
   StudioFace on(StudioFace face) {
     final fill = this.fill;
     final foreground = this.foreground;
-    final edge = side?.color ?? this.edge;
+    final edge = rimLight;
     final corners = this.corners;
-    final radii = studioRadiiOf(shape);
+    final shape = this.shape;
+    // A shape wins over a radius, a radius over corners.
+    final radii =
+        studioRadiiOf(shape, face.radius) ??
+        (shape == null ? borderRadius : null);
+    final outline = radii == null ? shape : null;
+    final iconColor = this.iconColor;
+    final relief = depth;
+    final shadows = this.shadows;
     if (fill == null &&
         foreground == null &&
         edge == null &&
         corners == null &&
-        radii == null) {
+        radii == null &&
+        outline == null &&
+        iconColor == null &&
+        relief == null &&
+        shadows == null) {
       return face;
     }
     return face.copyWith(
+      iconColor: iconColor,
+      relief: relief,
+      shadows: shadows,
       corners: corners,
       borderRadius: radii,
+      shape: outline,
       fill: fill,
       fillLow: fill == null
           ? null
@@ -1016,6 +1515,156 @@ extension StudioStyleFace on RawStyleOf {
 
   /// [base] with these layers' `textStyle` over it.
   TextStyle text(TextStyle base) => base.merge(textStyle);
+
+  /// The rim a style's `side` (else its `edge`) lights, or null for the face's own. A side or edge the app gives
+  /// for every state lights it in every state but an error: there the face keeps its own rim (the danger colour), and
+  /// only a colour the style gives the error state itself is drawn.
+  Color? get rimLight {
+    final edge = side?.color ?? this.edge;
+    if (edge == null || !states.contains(WidgetState.error)) return edge;
+    final calm = RawStyleOf(layers, {...states}..remove(WidgetState.error));
+    return (calm.side?.color ?? calm.edge) == edge ? null : edge;
+  }
+
+  /// [face]'s outline and relief from these layers, its colours as they are: the `side` (else the `edge`) lights
+  /// its rim as [on] has it, a `shape`, `borderRadius` or `corners` give its corners, `depth` its relief and
+  /// `shadows` its shadows. For a part whose `fill` lights something else (a switch's window). Untouched it is
+  /// [face].
+  StudioFace frameOn(StudioFace face) {
+    final edge = rimLight;
+    final shape = this.shape;
+    final radii =
+        studioRadiiOf(shape, face.radius) ??
+        (shape == null ? borderRadius : null);
+    final outline = radii == null ? shape : null;
+    final corners = this.corners;
+    final relief = depth;
+    final shadows = this.shadows;
+    if (edge == null &&
+        radii == null &&
+        outline == null &&
+        corners == null &&
+        relief == null &&
+        shadows == null) {
+      return face;
+    }
+    return face.copyWith(
+      rim: edge,
+      borderRadius: radii,
+      shape: outline,
+      corners: corners,
+      relief: relief,
+      shadows: shadows,
+    );
+  }
+
+  /// [face] with these layers' `depth` as its relief and their `corners` as its steps: for a part whose colours and
+  /// outline are laid round it whole ([studioPartStyled]) while its own face (a key, a recess, a display) keeps
+  /// Studio's colours. Untouched (both null) it is [face].
+  StudioFace reliefOn(StudioFace face) {
+    final relief = depth;
+    final corners = this.corners;
+    if (relief == null && corners == null) return face;
+    return face.copyWith(relief: relief, corners: corners);
+  }
+
+  /// The height of a part whose own is [own]: `minimumSize`'s height in its place (as Studio has read it), held
+  /// under `maximumSize`'s, and `fixedSize`'s when it gives one.
+  double heightOf(double own) {
+    var height = minimumSize?.height ?? own;
+    final most = maximumSize?.height;
+    if (most != null) height = math.min(height, most);
+    final fixed = fixedSize?.height;
+    if (fixed != null && fixed.isFinite) height = fixed;
+    return height;
+  }
+
+  /// The face's box for a part whose own least size is [least]: at least `minimumSize` (else [least]) and at most
+  /// `maximumSize`; a side of `fixedSize` holds that side within them (an infinite side leaves it free), as
+  /// Material's `ButtonStyle` holds them.
+  BoxConstraints box(Size least) {
+    final min = minimumSize ?? least;
+    final most = maximumSize ?? Size.infinite;
+    var sizes = BoxConstraints(
+      minWidth: min.width,
+      minHeight: min.height,
+      maxWidth: math.max(min.width, most.width),
+      maxHeight: math.max(min.height, most.height),
+    );
+    final fixed = fixedSize;
+    if (fixed != null) {
+      final held = sizes.constrain(fixed);
+      if (fixed.width.isFinite) {
+        sizes = sizes.copyWith(minWidth: held.width, maxWidth: held.width);
+      }
+      if (fixed.height.isFinite) {
+        sizes = sizes.copyWith(minHeight: held.height, maxHeight: held.height);
+      }
+    }
+    return sizes;
+  }
+
+  /// [own] (a part's own constraints) under these layers' sizes: `minimumSize` raises its least, `maximumSize` takes
+  /// the place of its most, and a side of `fixedSize` holds it to that side (within the rest). Untouched it is [own].
+  BoxConstraints within(BoxConstraints own) {
+    final least = minimumSize;
+    final most = maximumSize;
+    final fixed = fixedSize;
+    if (least == null && most == null && fixed == null) return own;
+    var minWidth = least?.width ?? own.minWidth;
+    var minHeight = least?.height ?? own.minHeight;
+    var maxWidth = math.max(minWidth, most?.width ?? own.maxWidth);
+    var maxHeight = math.max(minHeight, most?.height ?? own.maxHeight);
+    if (fixed != null && fixed.width.isFinite) {
+      minWidth = maxWidth = fixed.width.clamp(minWidth, maxWidth);
+    }
+    if (fixed != null && fixed.height.isFinite) {
+      minHeight = maxHeight = fixed.height.clamp(minHeight, maxHeight);
+    }
+    return BoxConstraints(
+      minWidth: minWidth,
+      maxWidth: maxWidth,
+      minHeight: minHeight,
+      maxHeight: maxHeight,
+    );
+  }
+
+  /// The size of a part that has one of its own ([own]): held under `maximumSize`, a side of `fixedSize` in place of
+  /// its own.
+  Size size(Size own) {
+    final most = maximumSize;
+    final fixed = fixedSize;
+    var out = most == null
+        ? own
+        : Size(
+            math.min(own.width, most.width),
+            math.min(own.height, most.height),
+          );
+    if (fixed != null) {
+      out = Size(
+        fixed.width.isFinite ? fixed.width : out.width,
+        fixed.height.isFinite ? fixed.height : out.height,
+      );
+    }
+    return out;
+  }
+
+  /// [content] as these layers dress it at [states]: the `foregroundBuilder` round it, placed at `alignment` where
+  /// one is given, the `backgroundBuilder` under it, and the style's `mouseCursor` over it.
+  Widget dress(BuildContext context, Set<WidgetState> states, Widget content) {
+    var out = content;
+    final foreground = foregroundBuilder;
+    if (foreground != null) out = foreground(context, states, out);
+    final at = alignment;
+    if (at != null) {
+      out = Align(alignment: at, widthFactor: 1, heightFactor: 1, child: out);
+    }
+    final background = backgroundBuilder;
+    if (background != null) out = background(context, states, out);
+    final cursor = mouseCursor;
+    if (cursor != null) out = MouseRegion(cursor: cursor, child: out);
+    return out;
+  }
 }
 
 /// A status dot.
@@ -1033,13 +1682,19 @@ class StudioLamp extends StatefulWidget {
     required this.on,
     this.color,
     this.size = StudioMetrics.lampSize,
+    this.style,
   });
 
   /// Whether it is lit.
   final bool on;
 
-  /// Its light; the theme's indicator when null.
+  /// Its light; the style's `fill`, else the theme's indicator, when null.
   final Color? color;
+
+  /// Its style, over [StudioComponentThemes.lamp]: `fill` is its light, `edge` its bezel.
+  ///
+  /// Reads only `fill`, `edge`, `minimumSize`, `maximumSize` and `fixedSize`.
+  final StudioStyle? style;
 
   /// Its diameter.
   final double size;
@@ -1062,8 +1717,8 @@ class _StudioLampState extends State<StudioLamp>
       _lit.springTo(
         widget.on ? 1 : 0,
         RawMotionPolicy.of(context).effects(
-          dampingRatio: StudioMotion.dampingRatio,
-          stiffness: StudioMotion.lampStiffness,
+          dampingRatio: StudioTheme.of(context).motion.lamp.dampingRatio,
+          stiffness: StudioTheme.of(context).motion.lamp.stiffness,
         ),
       );
     }
@@ -1077,10 +1732,16 @@ class _StudioLampState extends State<StudioLamp>
 
   @override
   Widget build(BuildContext context) {
-    final colors = StudioTheme.of(context).colors;
-    final light = widget.color ?? colors.indicator;
-    return SizedBox.square(
-      dimension: widget.size,
+    final theme = StudioTheme.of(context);
+    final colors = theme.colors;
+    final layered = RawStyleOf(
+      [widget.style, theme.components.lamp],
+      {if (widget.on) WidgetState.selected},
+    );
+    final light = widget.color ?? layered.fill ?? colors.indicator;
+    // A style's sizes hold its diameter; it stays round in any box.
+    return SizedBox.fromSize(
+      size: layered.box(Size.zero).constrain(Size.square(widget.size)),
       child: RepaintBoundary(
         child: CustomPaint(
           painter: _LampPainter(
@@ -1088,8 +1749,9 @@ class _StudioLampState extends State<StudioLamp>
             light: light,
             off: colors.lampOff,
             edge: colors.edgeLight,
-            bezel: colors.lampEdge,
+            bezel: layered.edge ?? colors.lampEdge,
             night: colors.brightness == Brightness.dark,
+            form: theme.lamp,
           ),
         ),
       ),
@@ -1105,6 +1767,7 @@ class _LampPainter extends CustomPainter {
     required this.edge,
     required this.bezel,
     required this.night,
+    required this.form,
   }) : super(repaint: lit);
 
   final Animation<double> lit;
@@ -1113,12 +1776,17 @@ class _LampPainter extends CustomPainter {
   final Color edge;
   final Color bezel;
   final bool night;
+  final StudioLampForm form;
 
   @override
   void paint(Canvas canvas, Size size) {
     final t = lit.value.clamp(0.0, 1.0);
     final c = size.center(Offset.zero);
     final r = size.shortestSide / 2;
+    if (form.shape != StudioLampShape.round) {
+      _paintShaped(canvas, t, c, r);
+      return;
+    }
     // The bezel: the dimple's lower lip catches the light.
     canvas.drawCircle(c.translate(0, 0.75), r, Paint()..color = edge);
     // Off: unlit glass in its dimple, shaded from above. By night a dark
@@ -1143,7 +1811,7 @@ class _LampPainter extends CustomPainter {
         ),
     );
     // By night the dimple's bezel catches the light round the dark glass,
-    // at 3:1 on the metal, so an unlit lamp still reads as a lamp. It fades
+    // standing out from the metal, so an unlit lamp still reads as a lamp. It fades
     // as the glass lights, which covers it.
     if (night && t < 1) {
       final w = r * 0.25 < 1 ? 1.0 : r * 0.25;
@@ -1156,15 +1824,26 @@ class _LampPainter extends CustomPainter {
           ..color = bezel.withValues(alpha: bezel.a * (1 - t)),
       );
     }
-    if (t == 0) return;
+    if (t == 0) {
+      if (form.faceted) _facets(canvas, c, r, t);
+      return;
+    }
     // Lit: the glow round it, then the light itself, hot at its heart.
-    canvas.drawCircle(
-      c,
-      r * 1.6,
-      Paint()
-        ..color = light.withValues(alpha: (night ? 0.45 : 0.32) * t)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.9),
-    );
+    if (form.glow > 0) {
+      final g = form.glow;
+      canvas.drawCircle(
+        c,
+        g == 1 ? r * 1.6 : r * (1 + 0.6 * g),
+        Paint()
+          ..color = light.withValues(
+            alpha: ((night ? 0.45 : 0.32) * t * g).clamp(0.0, 1.0),
+          )
+          ..maskFilter = MaskFilter.blur(
+            BlurStyle.normal,
+            g == 1 ? r * 0.9 : r * 0.9 * g,
+          ),
+      );
+    }
     final hot = Color.lerp(light, const Color(0xFFFFFFFF), 0.75)!;
     final deep = Color.lerp(light, const Color(0xFF000000), 0.25)!;
     canvas.drawCircle(
@@ -1182,10 +1861,139 @@ class _LampPainter extends CustomPainter {
           [0, 0.45, 1],
         ),
     );
+    if (form.faceted) _facets(canvas, c, r, t);
+  }
+
+  // A jewel lens: facets in turn catching and losing the light, a glint high on the start side.
+  void _facets(Canvas canvas, Offset c, double r, double t) {
+    const facets = 8;
+    for (var i = 0; i < facets; i++) {
+      final a = -math.pi / 2 + 2 * math.pi * i / facets;
+      final wedge = Path()
+        ..moveTo(c.dx, c.dy)
+        ..arcTo(
+          Rect.fromCircle(center: c, radius: r * 0.92),
+          a,
+          2 * math.pi / facets,
+          false,
+        )
+        ..close();
+      canvas.drawPath(
+        wedge,
+        Paint()
+          ..color =
+              (i.isEven ? const Color(0xFFFFFFFF) : const Color(0xFF000000))
+                  .withValues(alpha: i.isEven ? 0.1 + 0.08 * t : 0.12),
+      );
+    }
+    canvas.drawCircle(
+      c,
+      r * 0.92,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.75
+        ..color = const Color(0xFFFFFFFF).withValues(alpha: 0.25),
+    );
+    canvas.drawCircle(
+      c.translate(-r * 0.32, -r * 0.36),
+      r * 0.16,
+      Paint()
+        ..color = const Color(0xFFFFFFFF).withValues(alpha: 0.55 + 0.3 * t),
+    );
+  }
+
+  // A square, a bar or a ring: the same dimple, glass and light on the form's outline.
+  void _paintShaped(Canvas canvas, double t, Offset c, double r) {
+    final Path outline;
+    switch (form.shape) {
+      case StudioLampShape.square:
+        outline = Path()
+          ..addRRect(
+            RRect.fromRectAndRadius(
+              Rect.fromCircle(center: c, radius: r),
+              Radius.circular(r * 0.22),
+            ),
+          );
+      case StudioLampShape.bar:
+        outline = Path()
+          ..addRRect(
+            RRect.fromRectAndRadius(
+              Rect.fromCenter(center: c, width: 2 * r, height: 0.9 * r),
+              Radius.circular(r * 0.2),
+            ),
+          );
+      case StudioLampShape.ring:
+        outline = Path()
+          ..fillType = PathFillType.evenOdd
+          ..addOval(Rect.fromCircle(center: c, radius: r))
+          ..addOval(Rect.fromCircle(center: c, radius: r * 0.48));
+      case StudioLampShape.round:
+        outline = Path()..addOval(Rect.fromCircle(center: c, radius: r));
+    }
+    final box = outline.getBounds();
+    canvas.drawPath(
+      outline.shift(const Offset(0, 0.75)),
+      Paint()..color = edge,
+    );
+    canvas.drawPath(
+      outline,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          box.topCenter,
+          box.bottomCenter,
+          night
+              ? [
+                  Color.lerp(off, const Color(0xFFFFFFFF), 0.08)!,
+                  Color.lerp(off, const Color(0xFF000000), 0.55)!,
+                ]
+              : [
+                  Color.lerp(off, const Color(0xFFFFFFFF), 0.6)!,
+                  Color.lerp(off, const Color(0xFFFFFFFF), 0.12)!,
+                ],
+        ),
+    );
+    if (night && t < 1) {
+      canvas.drawPath(
+        outline,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = math.max(1, r * 0.2)
+          ..color = bezel.withValues(alpha: bezel.a * (1 - t)),
+      );
+    }
+    if (form.faceted) _facets(canvas, c, r, t);
+    if (t == 0) return;
+    if (form.glow > 0) {
+      canvas.drawPath(
+        outline,
+        Paint()
+          ..color = light.withValues(
+            alpha: ((night ? 0.45 : 0.32) * t * form.glow).clamp(0.0, 1.0),
+          )
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.9 * form.glow),
+      );
+    }
+    final hot = Color.lerp(light, const Color(0xFFFFFFFF), 0.75)!;
+    final deep = Color.lerp(light, const Color(0xFF000000), 0.25)!;
+    canvas.drawPath(
+      outline,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          c.translate(-r * 0.12, -r * 0.2),
+          math.max(box.width, box.height) / 2,
+          [
+            hot.withValues(alpha: t),
+            light.withValues(alpha: t),
+            deep.withValues(alpha: t),
+          ],
+          [0, 0.45, 1],
+        ),
+    );
   }
 
   @override
   bool shouldRepaint(_LampPainter old) =>
+      old.form != form ||
       old.light != light ||
       old.off != off ||
       old.edge != edge ||
@@ -1218,13 +2026,18 @@ class StudioReadout extends StatelessWidget {
   final String text;
 
   /// A small unit after them (`%`, `dB`).
-  final String? unit;
+  final Widget? unit;
 
-  /// Their light; the theme's [StudioColors.readoutLit] when null.
+  /// Their light; the style's `foreground`, else the theme's [StudioColors.readoutLit], when null.
   final Color? color;
 
-  /// Over the theme's readout style.
-  final TextStyle? style;
+  /// Its style, over [StudioComponentThemes.readout]: `textStyle` over the theme's readout figures, `foreground` their
+  /// light, `fill` and `edge` the glass, `padding` round the figures.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  final StudioStyle? style;
 
   /// The least width of the window, so a changing figure keeps its frame.
   final double minWidth;
@@ -1235,46 +2048,97 @@ class StudioReadout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
-    final light = color ?? theme.colors.readoutLit;
+    final layered = RawStyleOf([style, theme.components.readout], const {});
+    final light = color ?? layered.foreground ?? theme.colors.readoutLit;
     final base = theme.textTheme.readout
-        .merge(style)
-        .copyWith(color: light, shadows: theme.colors.readoutGlow(light));
+        .merge(layered.textStyle)
+        .copyWith(color: light, shadows: theme.readoutGlow(light));
     return Semantics(
       label: semanticsLabel,
       excludeSemantics: semanticsLabel != null,
       child: ConstrainedBox(
-        constraints: BoxConstraints(minWidth: minWidth),
+        constraints: layered.within(BoxConstraints(minWidth: minWidth)),
         child: StudioSurface(
-          face: theme.colors.readoutFace.copyWith(
-            radius: StudioTheme.of(context).radiusSmall,
+          face: layered.on(
+            theme.colors.readoutFace.copyWith(
+              radius: StudioTheme.of(context).radiusSmall,
+            ),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: StudioSpacing.small + 2,
-              vertical: StudioSpacing.tight,
-            ),
-            child: Text.rich(
-              TextSpan(
-                text: text,
-                children: [
-                  if (unit != null)
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                const EdgeInsets.symmetric(
+                  horizontal: StudioSpacing.small + 2,
+                  vertical: StudioSpacing.tight,
+                ),
+            child:
+                theme.display.figures == StudioFigures.segments &&
+                    studioHasSegments(text)
+                ? _segments(context, theme, base, light)
+                : Text.rich(
                     TextSpan(
-                      // A thin space parts the figure from its unit.
-                      text: '\u2009$unit',
-                      style: base.copyWith(
-                        fontSize: (base.fontSize ?? 20) * 0.6,
-                      ),
+                      text: text,
+                      children: [
+                        if (unit != null)
+                          studioSpanOf(
+                            unit!,
+                            // A thin space parts the figure from its unit.
+                            prefix: '\u2009',
+                            style: base.copyWith(
+                              fontSize: (base.fontSize ?? 20) * 0.6,
+                            ),
+                          ),
+                      ],
                     ),
-                ],
-              ),
-              style: base,
-              // Figures in a window run left to right in every language,
-              // as a display's do: a sign before its number, a unit after.
-              textDirection: TextDirection.ltr,
-              textAlign: TextAlign.end,
-              maxLines: 1,
-            ),
+                    style: base,
+                    // Figures in a window run left to right in every language,
+                    // as a display's do: a sign before its number, a unit after.
+                    textDirection: TextDirection.ltr,
+                    textAlign: TextAlign.end,
+                    maxLines: 1,
+                  ),
           ),
+        ),
+      ),
+    );
+  }
+
+  // The figures as seven-segment digits, the unit after them in the readout face; set at the line's height so the
+  // window stands as tall as with figures in the face.
+  Widget _segments(
+    BuildContext context,
+    StudioThemeData theme,
+    TextStyle base,
+    Color light,
+  ) {
+    final line =
+        MediaQuery.textScalerOf(context).scale(base.fontSize ?? 20) *
+        (base.height ?? 1.2);
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Align(
+        alignment: Alignment.centerRight,
+        widthFactor: 1,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            StudioSegmentFigures(
+              text: text,
+              height: line,
+              ink: light,
+              unlit: theme.display.unlitOn(theme.colors),
+              glow: theme.display.glow,
+            ),
+            if (unit != null)
+              Text.rich(
+                studioSpanOf(
+                  unit!,
+                  prefix: '\u2009',
+                  style: base.copyWith(fontSize: (base.fontSize ?? 20) * 0.6),
+                ),
+                maxLines: 1,
+              ),
+          ],
         ),
       ),
     );
@@ -1289,7 +2153,20 @@ class StudioReadout extends StatelessWidget {
 /// ```
 class StudioGroove extends StatelessWidget {
   /// A groove across its width, [indent] in from its start.
-  const StudioGroove({super.key, this.indent = 0, this.endIndent = 0});
+  const StudioGroove({
+    super.key,
+    this.indent = 0,
+    this.endIndent = 0,
+    this.style,
+  });
+
+  /// Its style, over [StudioComponentThemes.groove].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// How far in from the start it begins.
   final double indent;
@@ -1298,7 +2175,14 @@ class StudioGroove extends StatelessWidget {
   final double endIndent;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.groove,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final colors = StudioTheme.of(context).colors;
     return Padding(
       padding: EdgeInsetsDirectional.only(start: indent, end: endIndent),
@@ -1321,7 +2205,7 @@ class StudioGroove extends StatelessWidget {
 /// where it has none (Arabic, Hebrew, CJK, Thai), never forced spacing.
 ///
 /// ```dart
-/// const StudioLegend('Audio quality')
+/// const StudioLegend(Text('Audio quality'))
 /// ```
 class StudioLegend extends StatelessWidget {
   /// [text] as a legend.
@@ -1333,13 +2217,16 @@ class StudioLegend extends StatelessWidget {
     this.maxLines = 1,
   });
 
-  /// The words, written in sentence case; the legend sets their capitals.
-  final String text;
+  /// The words, written in sentence case: a [Text] is set in the legend's capitals; any other widget is laid out as
+  /// given in the legend's style.
+  final Widget text;
 
-  /// Over the theme's legend style.
-  final TextStyle? style;
+  /// Its style, over [StudioComponentThemes.legend]: `textStyle` over the theme's legend, `foreground` its ink.
+  ///
+  /// Reads only `foreground` and `textStyle`.
+  final StudioStyle? style;
 
-  /// Their ink; the theme's muted legend when null.
+  /// Their ink; the style's `foreground`, else the theme's muted legend, when null.
   final Color? color;
 
   /// The most lines it takes, cut with an ellipsis past them; null wraps it
@@ -1353,21 +2240,39 @@ class StudioLegend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
-    final capitals = hasCapitals(text);
-    final base = theme.textTheme.legend.merge(style);
+    final plain = studioPlainText(text);
+    final capitals = hasCapitals(plain ?? '');
+    final layered = RawStyleOf([style, theme.components.legend], const {});
+    final base = theme.textTheme.legend.merge(layered.textStyle);
+    final ink = color ?? layered.foreground ?? base.color;
+    final print = theme.legend.shadows(
+      theme.colors,
+      ink ?? theme.colors.legendMuted,
+    );
     final shown = capitals
-        ? base.copyWith(color: color ?? base.color)
+        ? base.copyWith(color: ink, shadows: print)
         : base.copyWith(
-            color: color ?? base.color,
+            color: ink,
+            shadows: print,
             letterSpacing: 0,
             fontSize: (base.fontSize ?? 12) + 1,
           );
-    return Text(
-      capitals ? text.toUpperCase() : text,
+    // A plain Text is set in capitals; rich text and other widgets keep their own case.
+    final Widget words = switch (text) {
+      Text(:final data?, :final style, :final semanticsLabel) when capitals =>
+        Text(
+          data.toUpperCase(),
+          style: style,
+          semanticsLabel: semanticsLabel ?? data,
+        ),
+      _ => text,
+    };
+    return StudioWords(
+      words,
       style: shown,
       maxLines: maxLines,
       overflow: maxLines == null ? null : TextOverflow.ellipsis,
-      semanticsLabel: text,
+      semanticsLabel: plain,
     );
   }
 }

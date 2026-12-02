@@ -11,7 +11,7 @@ import 'token_types.g.dart';
 /// Compose's `FilterChipTokens`.
 abstract final class FilterChipTokens {
   /// md.comp.filter-chip.container.height
-  static const Dp containerHeight = Dp(32.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(32.0);
 
   /// md.comp.filter-chip.container.shape
   static const ExpressiveShapeKey containerShape =
@@ -94,7 +94,7 @@ abstract final class FilterChipTokens {
       ExpressiveElevationLevel.level1;
 
   /// md.comp.filter-chip.flat.selected.outline.width
-  static const Dp flatSelectedOutlineWidth = Dp(0.0);
+  static const ExpressiveDp flatSelectedOutlineWidth = ExpressiveDp(0.0);
 
   /// md.comp.filter-chip.flat.selected.pressed.container.elevation
   static const ExpressiveElevationLevel flatSelectedPressedContainerElevation =
@@ -117,7 +117,7 @@ abstract final class FilterChipTokens {
       ExpressiveColorRole.outlineVariant;
 
   /// md.comp.filter-chip.flat.unselected.outline.width
-  static const Dp flatUnselectedOutlineWidth = Dp(1.0);
+  static const ExpressiveDp flatUnselectedOutlineWidth = ExpressiveDp(1.0);
 
   /// md.comp.filter-chip.flat.unselected.pressed.container.elevation
   static const ExpressiveElevationLevel
@@ -171,7 +171,7 @@ abstract final class FilterChipTokens {
       ExpressiveColorRole.onSurfaceVariant;
 
   /// md.comp.filter-chip.with-icon.icon.size
-  static const Dp iconSize = Dp(18.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(18.0);
 
   /// md.comp.filter-chip.with-leading-icon.disabled.leading-icon.color
   static const ExpressiveColorRole disabledLeadingIconColor =

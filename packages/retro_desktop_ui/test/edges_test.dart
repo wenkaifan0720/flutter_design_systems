@@ -12,9 +12,8 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:retro_desktop_ui/retro_desktop_parts.dart';
 
 import '../example/lib/kit_gallery/kit.dart';
 import '../example/lib/gallery.dart';

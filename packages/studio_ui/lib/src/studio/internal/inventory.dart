@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/inventory.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart' show RawGlyph;
 
 import '../actions.dart';
 import '../button.dart';
@@ -29,15 +30,16 @@ import '../surface.dart';
 import '../text_field.dart';
 import '../theme.dart';
 import '../wayfinding.dart';
+import '../glyphs.dart';
 
 void _none() {}
 
 void _ignore(Object? _) {}
 
 const _places = [
-  StudioDestination(icon: Icon(LucideIcons.house), label: 'Home'),
-  StudioDestination(icon: Icon(LucideIcons.library), label: 'Library'),
-  StudioDestination(icon: Icon(LucideIcons.mic), label: 'Record'),
+  StudioDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+  StudioDestination(icon: Icon(LucideIcons.library), label: Text('Library')),
+  StudioDestination(icon: Icon(LucideIcons.mic), label: Text('Record')),
 ];
 
 final _first = DateTime(2026, 11);
@@ -57,7 +59,10 @@ RawInventory _registry() => RawInventory(
   look: 'Studio',
   entries: [
     // Actions.
-    _row('Button', (_) => const StudioButton('Play trailer', onPressed: _none)),
+    _row(
+      'Button',
+      (_) => const StudioButton(Text('Play trailer'), onPressed: _none),
+    ),
     _row(
       'IconButton',
       (_) => const StudioIconButton(
@@ -79,9 +84,9 @@ RawInventory _registry() => RawInventory(
       (_) => const StudioKeyRow(
         semanticLabel: 'Clip',
         items: [
-          StudioKeyRowItem(label: 'Cut', onPressed: _none),
-          StudioKeyRowItem(label: 'Split', onPressed: _none),
-          StudioKeyRowItem(label: 'Fade', onPressed: _none),
+          StudioKeyRowItem(label: Text('Cut'), onPressed: _none),
+          StudioKeyRowItem(label: Text('Split'), onPressed: _none),
+          StudioKeyRowItem(label: Text('Fade'), onPressed: _none),
         ],
       ),
     ),
@@ -97,12 +102,14 @@ RawInventory _registry() => RawInventory(
     _row(
       'SplitButton',
       (_) => const StudioSplitKey(
-        label: 'Export',
+        label: Text('Export'),
         onPressed: _none,
-        actions: [StudioMenuItem(label: 'Export as WAV', onPressed: _none)],
+        actions: [
+          StudioMenuItem(label: Text('Export as WAV'), onPressed: _none),
+        ],
       ),
     ),
-    _row('Link', (_) => const StudioLink('Show notes', onPressed: _none)),
+    _row('Link', (_) => const StudioLink(Text('Show notes'), onPressed: _none)),
     _row(
       'Kbd',
       (_) => const StudioKbd.shortcut(
@@ -234,9 +241,9 @@ RawInventory _registry() => RawInventory(
       'SegmentedButton',
       (_) => const StudioSegmentedButton<double>(
         segments: [
-          StudioSegment(value: 1, label: '1×'),
-          StudioSegment(value: 1.5, label: '1.5×'),
-          StudioSegment(value: 2, label: '2×'),
+          StudioSegment(value: 1, label: Text('1×')),
+          StudioSegment(value: 1.5, label: Text('1.5×')),
+          StudioSegment(value: 2, label: Text('2×')),
         ],
         value: 1,
         onChanged: _ignore,
@@ -245,7 +252,7 @@ RawInventory _registry() => RawInventory(
     _row(
       'Chip',
       (_) => const StudioChip(
-        label: 'Interviews',
+        label: Text('Interviews'),
         selected: true,
         onSelected: _ignore,
       ),
@@ -336,8 +343,8 @@ RawInventory _registry() => RawInventory(
         child: StudioSegmentedButton<int>(
           semanticLabel: 'Episode type',
           segments: [
-            StudioSegment(value: 0, label: 'Full'),
-            StudioSegment(value: 1, label: 'Trailer'),
+            StudioSegment(value: 0, label: Text('Full')),
+            StudioSegment(value: 1, label: Text('Trailer')),
           ],
           value: 0,
           onChanged: _ignore,
@@ -345,7 +352,7 @@ RawInventory _registry() => RawInventory(
       ),
     ),
     // Navigation.
-    _row('AppBar', (_) => const StudioAppBar(title: 'Library')),
+    _row('AppBar', (_) => const StudioAppBar(title: Text('Library'))),
     _row(
       'NavigationBar',
       (_) => const StudioNavigationBar(
@@ -380,7 +387,7 @@ RawInventory _registry() => RawInventory(
     _row(
       'TabBar',
       (_) => const StudioTabBar(
-        tabs: ['Episodes', 'About', 'Clips'],
+        tabs: [Text('Episodes'), Text('About'), Text('Clips')],
         selectedIndex: 0,
         onChanged: _ignore,
       ),
@@ -389,9 +396,9 @@ RawInventory _registry() => RawInventory(
       'Breadcrumb',
       (_) => const StudioBreadcrumb(
         crumbs: [
-          StudioCrumb('Library', onPressed: _none),
-          StudioCrumb('Night Desk', onPressed: _none),
-          StudioCrumb('Episode 12'),
+          StudioCrumb(Text('Library'), onPressed: _none),
+          StudioCrumb(Text('Night Desk'), onPressed: _none),
+          StudioCrumb(Text('Episode 12')),
         ],
       ),
     ),
@@ -402,7 +409,7 @@ RawInventory _registry() => RawInventory(
     _row(
       'StepProgress',
       (_) => const StudioStepProgress(
-        steps: ['Record', 'Edit', 'Publish'],
+        steps: [Text('Record'), Text('Edit'), Text('Publish')],
         currentStep: 1,
       ),
     ),
@@ -414,11 +421,19 @@ RawInventory _registry() => RawInventory(
       'MenuBar',
       (_) => const StudioMenuBar(
         menus: [
-          StudioMenuBarMenu('Episode', [
-            StudioMenuItem(label: 'New', shortcut: 'Ctrl N', onPressed: _none),
+          StudioMenuBarMenu(Text('Episode'), [
+            StudioMenuItem(
+              label: Text('New'),
+              shortcut: 'Ctrl N',
+              onPressed: _none,
+            ),
           ]),
-          StudioMenuBarMenu('Edit', [
-            StudioMenuItem(label: 'Undo', shortcut: 'Ctrl Z', onPressed: _none),
+          StudioMenuBarMenu(Text('Edit'), [
+            StudioMenuItem(
+              label: Text('Undo'),
+              shortcut: 'Ctrl Z',
+              onPressed: _none,
+            ),
           ]),
         ],
       ),
@@ -445,7 +460,7 @@ RawInventory _registry() => RawInventory(
       (_) => const SizedBox(
         height: 360,
         child: StudioScaffold(
-          appBar: StudioAppBar(title: 'Home'),
+          appBar: StudioAppBar(title: Text('Home')),
           destinations: _places,
           body: Center(child: Text('Your shows')),
         ),
@@ -456,22 +471,22 @@ RawInventory _registry() => RawInventory(
       'Card',
       (_) => const StudioPanel(child: Text('Night Desk, episode 12')),
     ),
-    _row('ListTile', (_) => const StudioListTile(title: 'Downloads')),
+    _row('ListTile', (_) => const StudioListTile(title: Text('Downloads'))),
     _row(
       'ListSection',
       (_) => const StudioListGroup(
-        header: 'Playback',
+        header: Text('Playback'),
         children: [
-          StudioListTile(title: 'Skip silences'),
-          StudioListTile(title: 'Speed', trailingText: '1.5×'),
+          StudioListTile(title: Text('Skip silences')),
+          StudioListTile(title: Text('Speed'), trailingText: Text('1.5×')),
         ],
       ),
     ),
-    _row('SectionHeader', (_) => const StudioSectionHeader('Up next')),
+    _row('SectionHeader', (_) => const StudioSectionHeader(Text('Up next'))),
     _row(
       'Disclosure',
       (_) => const StudioDisclosure(
-        title: 'Show notes',
+        title: Text('Show notes'),
         initiallyExpanded: true,
         child: Text('Recorded in one take, at night.'),
       ),
@@ -480,8 +495,8 @@ RawInventory _registry() => RawInventory(
       'Table',
       (_) => const StudioTable(
         columns: [
-          StudioTableColumn('Episode'),
-          StudioTableColumn('Plays', numeric: true),
+          StudioTableColumn(Text('Episode')),
+          StudioTableColumn(Text('Plays'), numeric: true),
         ],
         rows: [
           ['Pilot', '1,204'],
@@ -518,13 +533,13 @@ RawInventory _registry() => RawInventory(
       (_) => const StudioSwipeRow(
         endActions: [
           StudioSwipeAction(
-            label: 'Delete',
+            label: Text('Delete'),
             icon: Icon(LucideIcons.trash2),
-            destructive: true,
+            isDestructiveAction: true,
             onPressed: _none,
           ),
         ],
-        child: StudioListTile(title: 'Episode 11'),
+        child: StudioListTile(title: Text('Episode 11')),
       ),
     ),
     _row(
@@ -535,8 +550,8 @@ RawInventory _registry() => RawInventory(
           onRefresh: () async {},
           child: ListView(
             children: const [
-              StudioListTile(title: 'Episode 12'),
-              StudioListTile(title: 'Episode 11'),
+              StudioListTile(title: Text('Episode 12')),
+              StudioListTile(title: Text('Episode 11')),
             ],
           ),
         ),
@@ -547,9 +562,20 @@ RawInventory _registry() => RawInventory(
       'Timeline',
       (_) => const StudioTimeline(
         entries: [
-          StudioTimelineEntry(title: 'Recorded', time: 'Mon 14:00', done: true),
-          StudioTimelineEntry(title: 'Edited', time: 'Tue 10:00', done: true),
-          StudioTimelineEntry(title: 'Published', time: 'Thu 09:00'),
+          StudioTimelineEntry(
+            title: Text('Recorded'),
+            time: Text('Mon 14:00'),
+            done: true,
+          ),
+          StudioTimelineEntry(
+            title: Text('Edited'),
+            time: Text('Tue 10:00'),
+            done: true,
+          ),
+          StudioTimelineEntry(
+            title: Text('Published'),
+            time: Text('Thu 09:00'),
+          ),
         ],
       ),
     ),
@@ -570,7 +596,10 @@ RawInventory _registry() => RawInventory(
       'Badge',
       (_) => const StudioBadge(count: 3, child: Icon(LucideIcons.bell)),
     ),
-    _row('Tag', (_) => const StudioTag('On air', tone: StudioTagTone.lit)),
+    _row(
+      'Tag',
+      (_) => const StudioTag(Text('On air'), tone: StudioTagTone.lit),
+    ),
     _row(
       'Media',
       (_) => const SizedBox(
@@ -581,9 +610,9 @@ RawInventory _registry() => RawInventory(
     _row(
       'EmptyState',
       (_) => const StudioStatusView(
-        title: 'No episodes yet',
-        message: 'Record one, or import a file.',
-        actionLabel: 'Record',
+        title: Text('No episodes yet'),
+        message: Text('Record one, or import a file.'),
+        actionLabel: Text('Record'),
         onAction: _none,
       ),
     ),
@@ -591,8 +620,8 @@ RawInventory _registry() => RawInventory(
       'DescriptionList',
       (_) => const StudioDescriptionList(
         entries: [
-          StudioDescription('Length', '42 min'),
-          StudioDescription('Format', 'Stereo, 48 kHz'),
+          StudioDescription(Text('Length'), Text('42 min')),
+          StudioDescription(Text('Format'), Text('Stereo, 48 kHz')),
         ],
       ),
     ),
@@ -600,22 +629,26 @@ RawInventory _registry() => RawInventory(
     _row(
       'Dialog',
       (_) => const StudioDialog(
-        title: 'Discard this take?',
+        title: Text('Discard this take?'),
         content: Text('It has not been saved.'),
         actions: [
-          StudioButton.text('Keep', onPressed: _none),
-          StudioButton('Discard', isDestructiveAction: true, onPressed: _none),
+          StudioButton.text(Text('Keep'), onPressed: _none),
+          StudioButton(
+            Text('Discard'),
+            isDestructiveAction: true,
+            onPressed: _none,
+          ),
         ],
       ),
     ),
     _row(
       'BottomSheet',
-      (_) => const StudioSheet(title: 'Speed', child: Text('1.5×')),
+      (_) => const StudioSheet(title: Text('Speed'), child: Text('1.5×')),
     ),
     _row(
       'Sheet',
       (context) => StudioButton(
-        'Filters',
+        const Text('Filters'),
         onPressed: () => showStudioSideSheet<void>(
           context: context,
           title: 'Filters',
@@ -626,14 +659,14 @@ RawInventory _registry() => RawInventory(
     _row(
       'ActionSheet',
       (context) => StudioButton(
-        'This take',
+        const Text('This take'),
         onPressed: () => showStudioActionSheet<String>(
           context: context,
           title: 'This take',
           actions: const [
-            StudioSheetAction(label: 'Keep', value: 'keep'),
+            StudioSheetAction(label: Text('Keep'), value: 'keep'),
             StudioSheetAction(
-              label: 'Discard',
+              label: Text('Discard'),
               value: 'discard',
               isDestructiveAction: true,
             ),
@@ -646,7 +679,7 @@ RawInventory _registry() => RawInventory(
       (_) => StudioPopover(
         semanticLabel: 'Speed',
         builder: (context, toggle, open) =>
-            StudioButton('Speed', onPressed: toggle),
+            StudioButton(const Text('Speed'), onPressed: toggle),
         content: (context, close) => const Text('1.5×'),
       ),
     ),
@@ -654,7 +687,7 @@ RawInventory _registry() => RawInventory(
       'HoverCard',
       (_) => StudioHoverCard(
         content: (context) => const Text('Host of Night Desk since 2024.'),
-        child: const StudioLink('Noor Haddad', onPressed: _none),
+        child: const StudioLink(Text('Noor Haddad'), onPressed: _none),
       ),
     ),
     _row(
@@ -673,15 +706,15 @@ RawInventory _registry() => RawInventory(
       (_) => StudioMenu(
         semanticLabel: 'Episode',
         items: const [
-          StudioMenuItem(label: 'Rename', onPressed: _none),
+          StudioMenuItem(label: Text('Rename'), onPressed: _none),
           StudioMenuItem(
-            label: 'Delete',
+            label: Text('Delete'),
             isDestructiveAction: true,
             onPressed: _none,
           ),
         ],
         builder: (context, toggle, open) => StudioIconButton(
-          icon: const Icon(LucideIcons.ellipsis),
+          icon: const StudioGlyph(RawGlyph.more),
           tooltip: 'More',
           selected: open,
           onPressed: toggle,
@@ -691,7 +724,7 @@ RawInventory _registry() => RawInventory(
     _row(
       'SnackBar',
       (context) => StudioButton(
-        'Add a marker',
+        const Text('Add a marker'),
         onPressed: () => showStudioToast(
           context,
           'Marker added at 12:04',
@@ -703,8 +736,8 @@ RawInventory _registry() => RawInventory(
     _row(
       'Banner',
       (_) => const StudioBanner(
-        message: 'A new mix of episode 12 is ready.',
-        actionLabel: 'Listen',
+        message: Text('A new mix of episode 12 is ready.'),
+        actionLabel: Text('Listen'),
         onAction: _none,
         onClose: _none,
       ),
@@ -732,9 +765,9 @@ RawInventory _registry() => RawInventory(
     _row(
       'StatusView',
       (_) => const StudioStatusView.error(
-        title: 'Upload failed',
-        message: 'The connection dropped at 64%.',
-        actionLabel: 'Try again',
+        title: Text('Upload failed'),
+        message: Text('The connection dropped at 64%.'),
+        actionLabel: Text('Try again'),
         onAction: _none,
       ),
     ),
@@ -859,7 +892,8 @@ class _ScrollSpecimenState extends State<_ScrollSpecimen> {
       child: ListView(
         controller: _scroll,
         children: [
-          for (var i = 1; i <= 12; i++) StudioListTile(title: 'Episode $i'),
+          for (var i = 1; i <= 12; i++)
+            StudioListTile(title: Text('Episode $i')),
         ],
       ),
     ),

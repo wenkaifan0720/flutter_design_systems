@@ -2,7 +2,6 @@
 /// showcase screens, what the package holds, then every part's page.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -63,69 +62,73 @@ class JotterOverview extends StatelessWidget {
     );
     const specimen = _Specimen();
     final showcase = KeycapListGroup(
-      header: 'Jotter, a notebook in Keycap',
+      header: Text('Jotter, a notebook in Keycap'),
       children: [
         KeycapListTile(
           leading: const Icon(LucideIcons.house),
-          title: 'Home',
-          subtitle: 'The pinned draft, the folders as keys',
+          title: Text('Home'),
+          subtitle: Text('The pinned draft, the folders as keys'),
           maxSubtitleLines: 2,
           onTap: () => frame.go(JotterPlace.home),
         ),
         KeycapListTile(
           leading: const Icon(LucideIcons.notebookText),
-          title: 'Notes',
-          subtitle: 'By folder and filter; beside the editor on a desktop',
+          title: Text('Notes'),
+          subtitle: Text(
+            'By folder and filter; beside the editor on a desktop',
+          ),
           maxSubtitleLines: 2,
           onTap: () => frame.go(JotterPlace.notes),
         ),
         KeycapListTile(
           leading: const Icon(LucideIcons.penLine),
-          title: 'Editor',
-          subtitle: 'A row of formatting keys over the page',
+          title: Text('Editor'),
+          subtitle: Text('A row of formatting keys over the page'),
           maxSubtitleLines: 2,
           onTap: () => frame.open('talk'),
         ),
         KeycapListTile(
           leading: const Icon(LucideIcons.settings),
-          title: 'Settings',
-          subtitle: 'Switches, latches and shortcuts printed as keys',
+          title: Text('Settings'),
+          subtitle: Text('Switches, latches and shortcuts printed as keys'),
           maxSubtitleLines: 2,
           onTap: () => frame.go(JotterPlace.settings),
         ),
       ],
     );
     final holds = KeycapListGroup(
-      header: 'In the package',
+      header: Text('In the package'),
       children: const [
         KeycapListTile(
-          title: 'Keys, fields, choices, lists, navigation, overlays',
-          subtitle: 'Each with a theme of its own and a style: to override',
+          title: Text('Keys, fields, choices, lists, navigation, overlays'),
+          subtitle: Text(
+            'Each with a theme of its own and a style: to override',
+          ),
           maxSubtitleLines: 2,
         ),
         KeycapListTile(
-          title: 'Phone, tablet and desktop',
-          subtitle: 'A row of places, a rail, a side column',
+          title: Text('Phone, tablet and desktop'),
+          subtitle: Text('A row of places, a rail, a side column'),
           maxSubtitleLines: 2,
         ),
         KeycapListTile(
-          title: 'Day and night colourways',
-          subtitle: 'The accent faintly backlit by night',
+          title: Text('Day and night colourways'),
+          subtitle: Text('The accent faintly backlit by night'),
           maxSubtitleLines: 2,
         ),
         KeycapListTile(
-          title: 'Keyboard, screen reader, right to left, large text',
+          title: Text('Keyboard, screen reader, right to left, large text'),
         ),
       ],
     );
     final index = parts.isEmpty
         ? const SizedBox()
         : KeycapListGroup(
-            header: 'Every part',
+            header: Text('Every part'),
             children: [
               for (final p in parts)
                 KeycapListTile(
-                  title: p.title,
+                  title: Text(p.title),
                   onTap: () => frame.push(p.build(theme.brightness)),
                 ),
             ],
@@ -219,9 +222,9 @@ class _SpecimenState extends State<_Specimen> {
           KeycapSegmentedButton<String>(
             semanticLabel: 'View',
             segments: const [
-              KeycapSegment(value: 'list', label: 'List'),
-              KeycapSegment(value: 'grid', label: 'Grid'),
-              KeycapSegment(value: 'board', label: 'Board'),
+              KeycapSegment(value: 'list', label: Text('List')),
+              KeycapSegment(value: 'grid', label: Text('Grid')),
+              KeycapSegment(value: 'board', label: Text('Board')),
             ],
             selected: {_view},
             onSelectionChanged: (s) => setState(() => _view = s.first),

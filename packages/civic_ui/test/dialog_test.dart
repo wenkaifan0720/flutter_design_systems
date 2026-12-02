@@ -35,7 +35,7 @@ Future<Future<bool?> Function()> _app(
     context: page,
     barrierDismissible: barrierDismissible,
     builder: (context) => CivicDialog(
-      title: 'Withdraw this application?',
+      title: const Text('Withdraw this application?'),
       content: const Text('You will need to apply again.'),
       actions: [
         CivicButton(
@@ -148,7 +148,7 @@ void main() {
               onPressed: () => showCivicDialog<void>(
                 context: context,
                 builder: (context) => CivicDialog(
-                  title: 'Withdraw this application?',
+                  title: const Text('Withdraw this application?'),
                   actions: [
                     CivicButton.secondary(
                       onPressed: () => Navigator.of(context).pop(),

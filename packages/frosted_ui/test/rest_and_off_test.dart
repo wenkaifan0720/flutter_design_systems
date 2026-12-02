@@ -17,9 +17,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/frosted_host.dart';
-import 'package:frosted_ui/src/frosted/internal/well.dart';
+import 'package:frosted_ui/src/frosted/parts/well.dart';
 
 void _drop(Object? _) {}
 
@@ -50,7 +53,10 @@ final _parts = <String, Widget>{
     labelText: 'Plan',
     value: null,
     onChanged: _drop,
-    options: [FrostedRadio('free', 'Free'), FrostedRadio('pro', 'Pro')],
+    options: [
+      FrostedRadio('free', Text('Free')),
+      FrostedRadio('pro', Text('Pro')),
+    ],
   ),
   'star': const FrostedRating(
     value: 0,
@@ -64,12 +70,16 @@ final _parts = <String, Widget>{
   ),
   'menu option': const SizedBox(
     width: 240,
-    child: FrostedOption(label: 'Weekly', selected: false, onPressed: _none),
+    child: FrostedOption(
+      label: Text('Weekly'),
+      selected: false,
+      onPressed: _none,
+    ),
   ),
   'segmented strip': const FrostedSegmentedButton<String>(
     segments: [
-      FrostedButtonSegment('d', 'Day'),
-      FrostedButtonSegment('w', 'Week'),
+      FrostedButtonSegment('d', Text('Day')),
+      FrostedButtonSegment('w', Text('Week')),
     ],
     value: 'd',
     onChanged: _drop,
@@ -185,9 +195,9 @@ void main() {
       'ground than a field\'s, and it shows, every preset, by day and by '
       'night', (tester) async {
     final faults = <String>[];
-    for (final preset in [for (final p in FrostedThemeData.palettes) p.id]) {
+    for (final preset in [for (final p in testPalettes) p.id]) {
       for (final brightness in Brightness.values) {
-        final t = FrostedThemeData.preset(preset, brightness);
+        final t = testTheme(preset, brightness);
         final page = t.colorScheme.background.withValues(alpha: 1);
         final grounds = {
           'page': page,
@@ -240,14 +250,14 @@ void main() {
         home: const FrostedSettingsGroup(
           children: [
             FrostedSwitchRow(
-              label: 'Weekly summary',
-              note: 'Every Sunday evening',
+              label: Text('Weekly summary'),
+              note: Text('Every Sunday evening'),
               value: false,
               onChanged: null,
             ),
             FrostedValueRow(
-              title: 'Monthly spending limit',
-              value: r'$2,000',
+              title: Text('Monthly spending limit'),
+              value: Text(r'$2,000'),
               onPressed: null,
               enabled: false,
             ),

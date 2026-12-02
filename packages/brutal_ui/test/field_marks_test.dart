@@ -7,7 +7,6 @@ import 'package:brutal_ui/brutal_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Finder _mark(Finder field) => find.descendant(
@@ -121,8 +120,8 @@ void main() {
                 key: const Key('select'),
                 labelText: 'Stage',
                 items: const [
-                  BrutalSelectItem(value: 'a', label: 'Main hall'),
-                  BrutalSelectItem(value: 'b', label: 'Courtyard'),
+                  BrutalSelectItem(value: 'a', label: Text('Main hall')),
+                  BrutalSelectItem(value: 'b', label: Text('Courtyard')),
                 ],
                 value: 'a',
                 onChanged: (_) {},
@@ -188,9 +187,9 @@ void main() {
       BrutalSelect<String>(
         labelText: 'Stage',
         items: const [
-          BrutalSelectItem(value: 'a', label: 'Main hall'),
-          BrutalSelectItem(value: 'b', label: 'Courtyard'),
-          BrutalSelectItem(value: 'c', label: 'Rooftop'),
+          BrutalSelectItem(value: 'a', label: Text('Main hall')),
+          BrutalSelectItem(value: 'b', label: Text('Courtyard')),
+          BrutalSelectItem(value: 'c', label: Text('Rooftop')),
         ],
         value: 'a',
         onChanged: (_) {},
@@ -214,7 +213,7 @@ void main() {
     await _pump(
       tester,
       BrutalListTile(
-        title: 'Done',
+        title: const Text('Done'),
         selected: true,
         onTap: () {},
         trailing: BrutalIconButton.plain(

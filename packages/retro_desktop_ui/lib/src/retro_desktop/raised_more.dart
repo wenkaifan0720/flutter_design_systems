@@ -7,23 +7,28 @@ import 'package:flutter/foundation.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:ui_core/ui_core.dart';
 
 import 'acts.dart';
 import 'behavior.dart' show RetroDesktopMotion;
 import 'controls.dart';
 import 'frames.dart';
+
 import 'glyphs.dart';
-import 'internal/parts.dart';
-import 'internal/presence.dart';
-import 'internal/modal.dart';
-import 'layout.dart'
+import 'parts/common.dart';
+import 'parts/presence.dart';
+import 'parts/modal.dart';
+import 'parts/layout.dart'
     show RetroDesktopReach, retroDesktopHugMost, retroDesktopHugs;
 import 'press.dart';
 import 'raised.dart';
 import 'theme.dart';
-import 'internal/caps.dart';
+import 'parts/caps.dart';
 import 'tokens.dart';
+import 'parts/words.dart';
+import 'component_themes.dart' show RetroDesktopStyle;
+import 'parts/face.dart' show retroDesktopPartStyled;
 
 /// A menu's panel under its anchor, there at once as it opens and gone at once
 /// as it closes (the motion's raise and leave, zero by default).
@@ -48,12 +53,10 @@ Widget _panel(
   ),
 );
 
-/// The desktop's menu bar: its titles along the top of a window, each opening
-/// its menu; the arrows walk the bar and the menus, Escape closes them. A
-/// title whose menu is open is lit, as is the keyboard's row in a menu.
-/// ui_core's menubar carries the menus, their keys and their semantics.
-/// Across the top of an app's screen it is the app's own bar: [leading] (the
-/// app's mark) stands before the titles and [trailing] at the bar's end.
+/// The desktop's menu bar: its titles along the top of a window, each opening its menu; the arrows walk the bar and the
+/// menus, Escape closes them. A title whose menu is open is lit, as is the keyboard's row in a menu. ui_core's menubar
+/// carries the menus, their keys and their semantics. Across the top of an app's screen it is the app's own bar:
+/// [leading] (the app's mark) stands before the titles and [trailing] at the bar's end.
 ///
 /// ```dart
 /// RetroDesktopMenuBar(menus: [RawMenuEntry(label: 'File', children: [RawMenuEntry(label: 'New', shortcut: 'Ctrl+N', onPressed: () {})])])
@@ -62,6 +65,7 @@ class RetroDesktopMenuBar extends StatelessWidget {
   /// Creates a [RetroDesktopMenuBar].
   const RetroDesktopMenuBar({
     super.key,
+    this.style,
     required this.menus,
     this.semanticLabel,
     this.leading,
@@ -80,8 +84,21 @@ class RetroDesktopMenuBar extends StatelessWidget {
   /// At the bar's end: a fact or one quiet action.
   final Widget? trailing;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: RetroDesktopTheme.of(context).menuBarTheme,
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     // An alert that opens closes the bar's open menu.
@@ -98,7 +115,7 @@ class RetroDesktopMenuBar extends StatelessWidget {
       // One row lit, the keys' or the pointer's, whichever moved last (retroDesktopMenuRowLit,
       // RetroDesktopPointerFocus): ui_core's own highlight also hands the keys to a row that comes to stand under a
       // resting pointer, so a menu opened from the keys would light the row under the mouse, not its first; the
-      // period's menus (and a Mac's today) wait for the pointer to move.
+      // period's menus (and a desktop's today) wait for the pointer to move.
       highlightFollowsPointer: false,
       semanticLabel:
           semanticLabel ?? RawWidgetsLocalizations.of(context).menuBarLabel,
@@ -208,7 +225,6 @@ class RetroDesktopMenuBar extends StatelessWidget {
                   minWidth: math.max(0, RetroDesktopReach.least(context) - 20),
                 ),
                 child: RetroDesktopCaps(
-                  style: t.textTheme.chrome,
                   Text(
                     entry.label,
                     textAlign: TextAlign.center,
@@ -246,13 +262,12 @@ class RetroDesktopMenuBar extends StatelessWidget {
                   SizedBox(
                     width: 20,
                     child: entry.checked == true
-                        ? const Icon(RetroDesktopGlyphs.check, size: 14)
+                        ? const RetroDesktopGlyph(RawGlyph.check, size: 14)
                         : null,
                   ),
                   // A menu's rows in the chrome's face, as every other menu's and the bar's titles are.
                   Expanded(
                     child: RetroDesktopCaps(
-                      style: t.textTheme.chrome,
                       Text(
                         entry.label,
                         style: t.textTheme.chrome.copyWith(
@@ -293,6 +308,13 @@ class RetroDesktopMenuBar extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(IterableProperty<RawMenuEntry>('menus', menus))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
@@ -305,12 +327,13 @@ class RetroDesktopMenuBar extends StatelessWidget {
 /// back closes it.
 ///
 /// ```dart
-/// RetroDesktopSheet(title: 'Filters', child: filters)
+/// RetroDesktopSheet(title: Text('Filters'), child: filters)
 /// ```
 class RetroDesktopSheet extends StatelessWidget {
   /// Creates a [RetroDesktopSheet].
   const RetroDesktopSheet({
     super.key,
+    this.style,
     required this.title,
     required this.child,
     this.onClose,
@@ -318,7 +341,7 @@ class RetroDesktopSheet extends StatelessWidget {
   });
 
   /// The sheet's title bar.
-  final String title;
+  final Widget title;
 
   /// What it holds; it scrolls when taller than the screen.
   final Widget child;
@@ -327,16 +350,32 @@ class RetroDesktopSheet extends StatelessWidget {
   final VoidCallback? onClose;
 
   /// A glyph before the title.
-  final IconData? icon;
+  final Widget? icon;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) => RetroDesktopWindowScope(
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: const RetroDesktopStyle(),
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) => RetroDesktopWindowScope(
     active: true,
     compact: false,
     child: RetroDesktopWindow(
       title: title,
       icon: icon,
       onClose: onClose,
+      // The window's height is what it is given (a phone's screen, a desk's up to the screen): what it holds scrolls
+      // inside it. Laid out at its own height it ran past the screen with nothing to scroll.
+      fills: true,
       child: SingleChildScrollView(child: child),
     ),
   );
@@ -344,10 +383,17 @@ class RetroDesktopSheet extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
-      ..add(StringProperty('title', title))
+      ..add(StringProperty('title', retroDesktopPlainText(title)))
       ..add(ObjectFlagProperty<VoidCallback>.has('onClose', onClose))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null));
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null));
   }
 }
 
@@ -360,7 +406,7 @@ Future<T?> showRetroDesktopSheet<T>(
   required WidgetBuilder builder,
   RawSheetEdge edge = RawSheetEdge.end,
   double width = 360,
-  IconData? icon,
+  Widget? icon,
 }) => Navigator.of(context).push<T>(
   _SideSheetRoute<T>(
     edge: edge,
@@ -376,7 +422,7 @@ Future<T?> showRetroDesktopSheet<T>(
     // 8 below the bar, as an alert does: nothing the look raises covers the bar.
     builder: (context, sheet) {
       final window = RetroDesktopSheet(
-        title: title,
+        title: Text(title),
         icon: icon,
         onClose: sheet.close,
         child: builder(context),
@@ -395,13 +441,57 @@ Future<T?> showRetroDesktopSheet<T>(
         child: RetroDesktopTheme.of(context).desk
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [Flexible(child: window)],
+                children: [Flexible(child: _AsTallAsItHolds(child: window))],
               )
             : window,
       );
     },
   ),
 );
+
+// The window at its own height, up to the height it is given: measured once with room to spare, then laid out at the
+// lesser. (IntrinsicHeight can't ask the title bar, a LayoutBuilder.)
+class _AsTallAsItHolds extends SingleChildRenderObjectWidget {
+  const _AsTallAsItHolds({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderAsTallAsItHolds();
+}
+
+class _RenderAsTallAsItHolds extends RenderProxyBox {
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    child.layout(
+      constraints.copyWith(minHeight: 0, maxHeight: double.infinity),
+      parentUsesSize: true,
+    );
+    final height = constraints.constrainHeight(child.size.height);
+    child.layout(constraints.tighten(height: height), parentUsesSize: true);
+    size = constraints.constrain(child.size);
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final child = this.child;
+    if (child == null) return constraints.smallest;
+    final natural = child.getDryLayout(
+      constraints.copyWith(minHeight: 0, maxHeight: double.infinity),
+    );
+    return constraints.constrain(
+      child.getDryLayout(
+        constraints.tighten(
+          height: constraints.constrainHeight(natural.height),
+        ),
+      ),
+    );
+  }
+}
 
 // A side sheet is one of the look's modal windows: the window under it is no longer the front one. It stands at once,
 // or with a travel set, moves on ui_core's spring within it.
@@ -442,21 +532,20 @@ class RetroDesktopActionSheetAction {
   final bool destructive;
 
   /// A glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 }
 
-/// A short list of what can be done to one thing, from the foot of a phone's
-/// screen (a dialog's place on a desktop): a button each, the destructive one
-/// the danger button, Cancel apart. Open it with
-/// [showRetroDesktopActionSheet].
+/// A short list of what can be done to one thing, from the foot of a phone's screen (a dialog's place on a desktop): a
+/// button each, the destructive one the danger button, Cancel apart. Open it with [showRetroDesktopActionSheet].
 ///
 /// ```dart
-/// RetroDesktopActionSheet(title: 'Project notes', actions: [RetroDesktopActionSheetAction('Duplicate', onPressed: () {}), RetroDesktopActionSheetAction('Delete', destructive: true, onPressed: () {})], cancelLabel: 'Cancel', onCancel: () {})
+/// RetroDesktopActionSheet(title: Text('Project notes'), actions: [RetroDesktopActionSheetAction('Duplicate', onPressed: () {}), RetroDesktopActionSheetAction('Delete', destructive: true, onPressed: () {})], cancelLabel: Text('Cancel'), onCancel: () {})
 /// ```
 class RetroDesktopActionSheet extends StatelessWidget {
   /// Creates a [RetroDesktopActionSheet].
   const RetroDesktopActionSheet({
     super.key,
+    this.style,
     required this.actions,
     this.title,
     this.message,
@@ -468,26 +557,39 @@ class RetroDesktopActionSheet extends StatelessWidget {
   final List<RetroDesktopActionSheetAction> actions;
 
   /// The thing they act on.
-  final String? title;
+  final Widget? title;
 
   /// A line more under [title].
-  final String? message;
+  final Widget? message;
 
   /// The cancel button's words; null shows none.
-  final String? cancelLabel;
+  final Widget? cancelLabel;
 
   /// What cancel does.
   final VoidCallback? onCancel;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: const RetroDesktopStyle(),
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final column = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (title != null)
-          Text(
+          RetroDesktopWords(
             title!,
             textAlign: TextAlign.center,
             style: t.textTheme.chrome.copyWith(color: t.colors.text),
@@ -495,7 +597,7 @@ class RetroDesktopActionSheet extends StatelessWidget {
         if (message != null)
           Padding(
             padding: const EdgeInsets.only(top: RetroDesktopSpacing.s2),
-            child: Text(
+            child: RetroDesktopWords(
               message!,
               textAlign: TextAlign.center,
               style: t.textTheme.meta,
@@ -509,14 +611,14 @@ class RetroDesktopActionSheet extends StatelessWidget {
             // A destructive action is never the sheet's default: a plain button with the stop sign.
             child: a.destructive
                 ? RetroDesktopButton(
-                    a.label,
+                    Text(a.label),
                     isDestructiveAction: true,
                     icon: a.icon,
                     wide: true,
                     onPressed: a.onPressed,
                   )
                 : RetroDesktopButton(
-                    a.label,
+                    Text(a.label),
                     wide: true,
                     icon: a.icon,
                     onPressed: a.onPressed,
@@ -544,32 +646,67 @@ class RetroDesktopActionSheet extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(IterableProperty<RetroDesktopActionSheetAction>('actions', actions))
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('message', message, defaultValue: null))
-      ..add(StringProperty('cancelLabel', cancelLabel, defaultValue: null))
+      ..add(
+        StringProperty(
+          'title',
+          retroDesktopPlainText(title),
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        StringProperty(
+          'message',
+          retroDesktopPlainText(message),
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        StringProperty(
+          'cancelLabel',
+          retroDesktopPlainText(cancelLabel),
+          defaultValue: null,
+        ),
+      )
       ..add(ObjectFlagProperty<VoidCallback>.has('onCancel', onCancel));
   }
 }
 
 /// Opens a [RetroDesktopActionSheet] in a bottom sheet; a choice closes it
-/// and then runs.
+/// and then runs. [cancelLabel] names the button that closes it with no
+/// choice; null says the app language's Cancel (ui_core's
+/// `RawWidgetsLocalizations.cancelButtonLabel`).
 Future<void> showRetroDesktopActionSheet(
   BuildContext context, {
   required List<RetroDesktopActionSheetAction> actions,
   String? title,
   String? message,
-  String cancelLabel = 'Cancel',
+  String? cancelLabel,
 }) => showRetroDesktopBottomSheet<void>(
   context,
   // In the sheet's own window (its plate, rim and hard shadow, at the foot or a wide screen's centre): the choices
   // alone stood bare over the page, at its top, with nothing behind them.
   builder: (sheet) => RetroDesktopBottomSheet(
     child: RetroDesktopActionSheet(
-      title: title,
-      message: message,
-      cancelLabel: cancelLabel,
+      title: switch (title) {
+        final v? => Text(v),
+        _ => null,
+      },
+      message: switch (message) {
+        final v? => Text(v),
+        _ => null,
+      },
+      cancelLabel: Text(
+        cancelLabel ?? RawWidgetsLocalizations.of(sheet).cancelButtonLabel,
+      ),
       onCancel: () => Navigator.of(sheet).pop(),
       actions: [
         for (final a in actions)
@@ -587,18 +724,18 @@ Future<void> showRetroDesktopActionSheet(
   ),
 );
 
-/// A small raised panel under a button, holding a few controls or words: it
-/// opens on the press, closes on Escape or a press outside, and keeps focus
-/// inside while open. ui_core's anchored overlay carries the placement, the
-/// flip at the screen's edge, focus and its return.
+/// A small raised panel under a button, holding a few controls or words: it opens on the press, closes on Escape or a
+/// press outside, and keeps focus inside while open. ui_core's anchored overlay carries the placement, the flip at the
+/// screen's edge, focus and its return.
 ///
 /// ```dart
-/// RetroDesktopPopover(label: 'Share', content: (context) => const Text('Anyone with the link can view'))
+/// RetroDesktopPopover(label: Text('Share'), content: (context) => const Text('Anyone with the link can view'))
 /// ```
 class RetroDesktopPopover extends StatelessWidget {
   /// Creates a [RetroDesktopPopover].
   const RetroDesktopPopover({
     super.key,
+    this.style,
     required this.content,
     this.label,
     this.icon,
@@ -611,10 +748,10 @@ class RetroDesktopPopover extends StatelessWidget {
   final WidgetBuilder content;
 
   /// The button's words, when no [anchorBuilder] draws the anchor.
-  final String? label;
+  final Widget? label;
 
   /// The button's glyph.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Draws your own anchor; call `toggle` on its press.
   final Widget Function(BuildContext context, VoidCallback toggle, bool open)?
@@ -627,12 +764,26 @@ class RetroDesktopPopover extends StatelessWidget {
   final String? semanticLabel;
 
   // An alert that opens closes the popover.
+
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) =>
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: RetroDesktopTheme.of(context).popoverTheme,
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) =>
       RetroDesktopClosesUnderModal(child: _popover(context));
 
   Widget _popover(BuildContext context) => RawPopover(
-    semanticLabel: semanticLabel ?? label,
+    semanticLabel: semanticLabel ?? retroDesktopPlainText(label),
     // The panel keeps its own width under a wide anchor.
     placement: const RawPopoverPlacement(matchAnchorWidth: false),
     anchorBuilder: (context, a) =>
@@ -651,10 +802,23 @@ class RetroDesktopPopover extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(ObjectFlagProperty<WidgetBuilder>.has('content', content))
-      ..add(StringProperty('label', label, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(
+        StringProperty(
+          'label',
+          retroDesktopPlainText(label),
+          defaultValue: null,
+        ),
+      )
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(DoubleProperty('width', width, defaultValue: 280))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }

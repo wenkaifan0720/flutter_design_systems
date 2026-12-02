@@ -1,6 +1,5 @@
 // Fluent 2's colour tables compare by value and blend colour by colour, as
 // Material's ColorScheme does, and a theme compares and blends its tables so.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 

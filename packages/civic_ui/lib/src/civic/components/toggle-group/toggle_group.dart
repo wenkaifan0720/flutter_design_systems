@@ -3,10 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/choice_face.dart';
-import '../../internal/corners.dart';
-import '../../internal/field_frame.dart';
-import '../../internal/fit_row.dart';
+import '../../parts/choice_face.dart';
+import '../../parts/corners.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/fit_row.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// One choice of a [CivicToggleGroup] or a [CivicSegmentedControl]: its
@@ -17,6 +18,7 @@ class CivicSegment<T> {
   const CivicSegment({
     required this.value,
     required this.label,
+    this.labelWidget,
     this.icon,
     this.enabled = true,
     this.semanticLabel,
@@ -28,8 +30,13 @@ class CivicSegment<T> {
   /// Its words. Always shown: a glyph alone says nothing to many readers.
   final String label;
 
+  /// What stands in place of [label]'s words (a label with a count, words in
+  /// two styles); null shows [label], which stays its name to a screen
+  /// reader.
+  final Widget? labelWidget;
+
   /// A glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether it can be chosen.
   final bool enabled;
@@ -111,6 +118,10 @@ class CivicToggleGroup<T> extends StatelessWidget {
   final bool emptySelectionAllowed;
 
   /// Overrides for the faces' look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
   final CivicStyle? style;
 
   @override
@@ -120,7 +131,6 @@ class CivicToggleGroup<T> extends StatelessWidget {
     onSelectionChanged: onSelectionChanged,
     multiSelectionEnabled: true,
     emptySelectionAllowed: emptySelectionAllowed,
-    selectFollowsFocus: false,
     joined: false,
     labelText: labelText,
     helperText: helperText,
@@ -158,7 +168,6 @@ class _CivicChoiceGroup<T> extends StatelessWidget {
     required this.onSelectionChanged,
     required this.multiSelectionEnabled,
     required this.emptySelectionAllowed,
-    required this.selectFollowsFocus,
     required this.joined,
     this.labelText,
     this.helperText,
@@ -172,7 +181,6 @@ class _CivicChoiceGroup<T> extends StatelessWidget {
   final ValueChanged<Set<T>>? onSelectionChanged;
   final bool multiSelectionEnabled;
   final bool emptySelectionAllowed;
-  final bool selectFollowsFocus;
   final bool joined;
   final String? labelText;
   final String? helperText;
@@ -198,17 +206,20 @@ class _CivicChoiceGroup<T> extends StatelessWidget {
         children: items,
       );
       // A segmented control is one band: its outer corners round, its
-      // seams square.
-      return joined
-          ? ClipPath.shape(
-              shape: civicShape(
-                t,
-                RawStyleOf([style, t.toggleStyle], const {}),
-                RawCorner.small,
-              ),
-              child: row,
-            )
-          : row;
+      // seams square; its faces take its corners, concentric, and an app's
+      // side strokes round the band as well as each face.
+      if (!joined) return row;
+      final so = RawStyleOf([style, t.toggleStyle], const {});
+      final band = civicShape(t, so, RawCorner.small);
+      final clipped = ClipPath.shape(shape: band, child: row);
+      return switch (so.side) {
+        final side? => DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: ShapeDecoration(shape: band.copyWith(side: side)),
+          child: clipped,
+        ),
+        null => clipped,
+      };
     }
 
     Widget face(BuildContext context, T value, Set<WidgetState> states) {
@@ -218,13 +229,24 @@ class _CivicChoiceGroup<T> extends StatelessWidget {
         states: states,
         styles: [style, t.toggleStyle],
         corner: joined ? null : RawCorner.small,
+        nested: joined,
         // The faces stand the same whatever is chosen.
         tickRoom: true,
-        leading: icon == null ? null : Icon(icon, applyTextScaling: true),
-        child: Text(segment?.label ?? '$value'),
+        leading: switch (icon) {
+          final glyph? => IconTheme.merge(
+            data: const IconThemeData(applyTextScaling: true),
+            child: glyph,
+          ),
+          null => null,
+        },
+        child: segment?.labelWidget ?? Text(segment?.label ?? '$value'),
       );
       // A band's faces fill their equal shares, seam to seam.
-      return TapTargetPadding(
+      return RawTapTargetPadding(
+        minSize: civicTapTarget(
+          context,
+          RawStyleOf([style, t.toggleStyle], const {}),
+        ),
         child: joined ? SizedBox(width: double.infinity, child: face) : face,
       );
     }
@@ -237,7 +259,6 @@ class _CivicChoiceGroup<T> extends StatelessWidget {
         onSelectionChanged: change,
         multiSelectionEnabled: true,
         emptySelectionAllowed: emptySelectionAllowed,
-        selectFollowsFocus: selectFollowsFocus,
         isEnabled: (v) => byValue[v]?.enabled ?? false,
         labelOf: labelOf,
         semanticLabel: labelText,
@@ -418,7 +439,7 @@ class _CivicSegmentRadiosState<T> extends State<_CivicSegmentRadios<T>> {
     onChanged: (next) {
       if (next != widget.value) widget.onChanged?.call(next as T);
     },
-    child: RadioGroupKeyboardFix<T>(
+    child: RawRadioGroupTraversal<T>(
       child: Builder(
         builder: (context) => widget.layout(context, [
           for (final value in widget.values)
@@ -506,6 +527,10 @@ class CivicSegmentedControl<T> extends StatelessWidget {
   final bool isQuestion;
 
   /// Overrides for the faces' look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
   final CivicStyle? style;
 
   @override
@@ -522,7 +547,6 @@ class CivicSegmentedControl<T> extends StatelessWidget {
             },
       multiSelectionEnabled: false,
       emptySelectionAllowed: false,
-      selectFollowsFocus: true,
       joined: true,
       labelText: labelText,
       helperText: helperText,

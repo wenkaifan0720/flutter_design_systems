@@ -6,17 +6,21 @@ import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
 import '../icons.dart';
-import '../internal/measure.dart';
 import '../localizations.dart';
+import '../parts/measure.dart';
 import '../theme.dart';
+import 'account.dart';
 import 'avatar/avatar.dart';
 import 'button/button.dart';
 import 'menu/menu.dart';
 import 'pressable/pressable.dart';
-import 'account.dart';
 import 'screen.dart';
 import 'sheet.dart';
 import 'sheet_page.dart';
+
+import '../styled.dart';
+import 'icon/icon.dart';
+import '../parts/words.dart';
 
 /// The way back off a pushed page, or the close of a sheet or a cover, as
 /// the route's bar draws it: on a phone the subtle icon button with the
@@ -26,7 +30,7 @@ import 'sheet_page.dart';
 /// unset, the bar's `backLabel` names it.
 ///
 /// ```dart
-/// Fluent2Back(label: 'Files', onPressed: () => Navigator.of(context).maybePop())
+/// Fluent2Back(label: Text('Files'), onPressed: () => Navigator.of(context).maybePop())
 /// ```
 class Fluent2Back extends StatelessWidget {
   /// The way back, calling [onPressed].
@@ -36,6 +40,7 @@ class Fluent2Back extends StatelessWidget {
     this.close = false,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
@@ -43,7 +48,7 @@ class Fluent2Back extends StatelessWidget {
   final VoidCallback? onPressed;
 
   /// Where back goes.
-  final String? label;
+  final Widget? label;
 
   /// Draws the close rather than the way back.
   final bool close;
@@ -54,21 +59,42 @@ class Fluent2Back extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.appBar]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.appBar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
-    final where = label ?? _BackLabel.of(context);
+    final where =
+        label ??
+        switch (_BackLabel.of(context)) {
+          final back? => Text(back),
+          null => null,
+        };
     final words = Fluent2Localizations.of(context);
     final spoken = close
         ? RawWidgetsLocalizations.of(context).closeButtonLabel
-        : where == null
-        ? RawWidgetsLocalizations.of(context).backButtonTooltip
-        : words.backTo(where);
+        : switch (fluent2PlainText(where)) {
+            final back? => words.backTo(back),
+            null => RawWidgetsLocalizations.of(context).backButtonTooltip,
+          };
     if (close ||
         !Fluent2Layout.isWide(context) ||
         Fluent2SheetShell.around(context)) {
       return Fluent2IconButton(
-        close ? Fluent2Icons.dismiss : Fluent2Icons.arrowLeft,
+        Fluent2Icon(close ? Fluent2Icons.dismiss : Fluent2Icons.arrowLeft),
         semanticLabel: spoken,
         onPressed: onPressed,
         focusNode: focusNode,
@@ -89,7 +115,7 @@ class Fluent2Back extends StatelessWidget {
           t.colors.neutralForeground2BrandPressed,
         );
         return Padding(
-          padding: const EdgeInsets.symmetric(vertical: Fluent2Spacing.xxs),
+          padding: EdgeInsets.symmetric(vertical: t.spacing.xxs),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             spacing: Fluent2ChromeMetrics.crumbGap,
@@ -100,9 +126,11 @@ class Fluent2Back extends StatelessWidget {
                 color: ink,
               ),
               Flexible(
-                child: Text(
+                child: fluent2Words(
                   where ??
-                      RawWidgetsLocalizations.of(context).backButtonTooltip,
+                      Text(
+                        RawWidgetsLocalizations.of(context).backButtonTooltip,
+                      ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: t.body1.c(ink),
@@ -118,9 +146,12 @@ class Fluent2Back extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(ObjectFlagProperty<VoidCallback?>.has('onPressed', onPressed))
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(fluent2WidgetProperty('label', label, defaultValue: null))
       ..add(FlagProperty('close', value: close, ifTrue: 'close'))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -147,7 +178,7 @@ class _BackLabel extends InheritedWidget {
 }
 
 /// The head of a page, in the register its route earns
-/// (`RoutePresentation.of`):
+/// (`RawRoutePresentation.of`):
 ///
 /// - a tab's root: on a phone, the account's avatar at the start (it opens
 ///   the profile), the page's [title] in subtitle1 with its [caption] over
@@ -168,15 +199,16 @@ class _BackLabel extends InheritedWidget {
 /// Commands are [Fluent2IconButton]s (subtle), at most three.
 ///
 /// ```dart
-/// Fluent2AppBar(title: 'Files', caption: 'Northwind', actions: [Fluent2IconButton(Fluent2Icons.search, semanticLabel: 'Search', onPressed: search)])
+/// Fluent2AppBar(title: Text('Files'), caption: Text('Northwind'), actions: [Fluent2IconButton(Fluent2Icon(Fluent2Icons.search), semanticLabel: 'Search', onPressed: search)])
 /// ```
 ///
 /// ```dart
-/// Fluent2AppBar(title: 'Q3 plan.docx', backLabel: 'Files')
+/// Fluent2AppBar(title: Text('Q3 plan.docx'), backLabel: 'Files')
 /// ```
 class Fluent2AppBar extends StatelessWidget {
   /// A page's top bar titled [title].
   const Fluent2AppBar({
+    this.style,
     super.key,
     this.title,
     this.caption,
@@ -188,10 +220,10 @@ class Fluent2AppBar extends StatelessWidget {
   });
 
   /// The page's name (a tab's), or what the page is (a pushed page's).
-  final String? title;
+  final Widget? title;
 
   /// The quiet line over a root's title (the workspace, the month).
-  final String? caption;
+  final Widget? caption;
 
   /// Replaces the route's own exit; leave null.
   final Widget? leading;
@@ -219,38 +251,53 @@ class Fluent2AppBar extends StatelessWidget {
   /// close on a sheet or a cover (the way back on a sheet that closes back,
   /// [Fluent2SheetPage.back]); nothing on a root.
   static Widget? autoLeading(BuildContext context, {Key? key, String? label}) {
-    final register = RoutePresentation.of(context);
-    if (register == RoutePresentation.root) return null;
+    final register = RawRoutePresentation.of(context);
+    if (register == RawRoutePresentation.root) return null;
     final close =
-        register == RoutePresentation.sheet &&
+        register == RawRoutePresentation.sheet &&
         !Fluent2SheetPage.closesBack(context);
     return Fluent2Back(
       key: key,
-      label: label,
+      label: label == null ? null : Text(label),
       close: close,
       onPressed: () => Navigator.of(context).maybePop(),
     );
   }
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.appBar]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.appBar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     assert(
       actions.length <= 3,
       'A top bar carries at most three commands; put the rest in a menu.',
     );
     final t = context.fluent2Theme;
     final wide = Fluent2Layout.isWide(context);
-    final register = RoutePresentation.of(context);
+    final register = RawRoutePresentation.of(context);
     final account = Fluent2AccountScope.maybeOf(context);
 
-    if (register == RoutePresentation.sheet &&
+    if (register == RawRoutePresentation.sheet &&
         Fluent2SheetShell.around(context)) {
       final exit = leading ?? autoLeading(context);
       final back = Fluent2SheetPage.closesBack(context);
       return _BackLabel(
         label: backLabel,
         child: Fluent2SheetHead(
-          title: title ?? '',
+          title: title ?? const Text(''),
           leading: back ? exit : null,
           close: back ? null : exit,
           actions: actions,
@@ -285,19 +332,20 @@ class Fluent2AppBar extends StatelessWidget {
           ? null
           : Row(
               mainAxisSize: MainAxisSize.min,
-              spacing: Fluent2Spacing.xs,
+              spacing: t.spacing.xs,
               children: shown,
             );
     }
 
-    Text heading(String words, TextStyle style, {int lines = 1}) => Text(
-      words,
-      maxLines: lines,
-      overflow: TextOverflow.ellipsis,
-      style: style,
-    );
+    Widget heading(Widget words, TextStyle style, {int lines = 1}) =>
+        fluent2Words(
+          words,
+          maxLines: lines,
+          overflow: TextOverflow.ellipsis,
+          style: style,
+        );
 
-    final root = register == RoutePresentation.root;
+    final root = register == RawRoutePresentation.root;
     final lead = root ? null : (leading ?? autoLeading(context));
 
     if (wide) {
@@ -322,7 +370,7 @@ class Fluent2AppBar extends StatelessWidget {
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
-            spacing: Fluent2Spacing.l,
+            spacing: t.spacing.l,
             children: [
               Expanded(child: words),
               ?end([...actions, bell(), avatar()]),
@@ -339,13 +387,16 @@ class Fluent2AppBar extends StatelessWidget {
     // a name too long for one line at its own size runs on to a second, and
     // one too long for two shrinks whole until it fits them. Measured where
     // it is drawn ([at]), in the style it inherits there.
-    Widget whole(BuildContext at, String words, TextStyle style, double room) {
-      final scale = fluent2WrapScale(at, words, style, room);
-      return Text(
+    Widget whole(BuildContext at, Widget words, TextStyle style, double room) {
+      final plain = fluent2PlainText(words);
+      return fluent2Words(
         words,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        textScaler: TextScaler.linear(scale),
+        // A widget of the app's own lays out as given.
+        textScaler: plain == null
+            ? null
+            : TextScaler.linear(fluent2WrapScale(at, plain, style, room)),
         style: style,
       );
     }
@@ -364,13 +415,18 @@ class Fluent2AppBar extends StatelessWidget {
             ),
           Semantics(
             header: true,
-            child: whole(context, title ?? '', t.subtitle1, box.maxWidth),
+            child: whole(
+              context,
+              title ?? const Text(''),
+              t.subtitle1,
+              box.maxWidth,
+            ),
           ),
         ],
       ),
     );
     Widget row = Row(
-      spacing: Fluent2Spacing.m,
+      spacing: t.spacing.m,
       children: [
         ?start,
         // Room above and below the name: within the 56 bar at the reader's
@@ -378,7 +434,7 @@ class Fluent2AppBar extends StatelessWidget {
         // it to a second line.
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: Fluent2Spacing.s),
+            padding: EdgeInsets.symmetric(vertical: t.spacing.s),
             child: words,
           ),
         ),
@@ -413,9 +469,12 @@ class Fluent2AppBar extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('caption', caption, defaultValue: null))
+      ..add(fluent2WidgetProperty('title', title, defaultValue: null))
+      ..add(fluent2WidgetProperty('caption', caption, defaultValue: null))
       ..add(StringProperty('backLabel', backLabel, defaultValue: null))
       ..add(DiagnosticsProperty<Key>('bellKey', bellKey, defaultValue: null))
       ..add(
@@ -433,7 +492,7 @@ List<Widget> _folded(
   BuildContext context,
   Fluent2ThemeData t,
 ) {
-  final words = bar.title;
+  final words = fluent2PlainText(bar.title);
   final glyphs = [
     for (final a in bar.actions)
       if (a is Fluent2IconButton) a,
@@ -447,7 +506,7 @@ List<Widget> _folded(
       MediaQuery.sizeOf(context).width -
       2 * Fluent2ChromeMetrics.gutter -
       parts * target -
-      (parts - 1) * Fluent2Spacing.m;
+      (parts - 1) * t.spacing.m;
   if (fluent2WordsWidth(context, [words], t.subtitle1) <= room) {
     return bar.actions;
   }
@@ -467,7 +526,7 @@ class _MoreCommands extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Fluent2IconButton(
-    Fluent2Icons.moreHorizontal,
+    const Fluent2Icon(Fluent2Icons.moreHorizontal),
     semanticLabel: RawWidgetsLocalizations.of(context).moreButtonTooltip,
     onPressed: () async {
       final picked = await Fluent2Menu.show<int>(

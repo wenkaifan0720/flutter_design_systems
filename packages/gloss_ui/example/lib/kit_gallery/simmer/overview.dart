@@ -3,7 +3,6 @@
 /// only then every part's page.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -52,14 +51,14 @@ class SimmerOverview extends StatelessWidget {
           runSpacing: GlossSpacing.small,
           children: [
             GlossButton.filled(
-              'Open Simmer',
+              child: const Text('Open Simmer'),
               onPressed: () => frame.go(SimmerPlace.home),
             ),
             GlossButton(
-              'See the parts',
               onPressed: parts.isEmpty
                   ? null
                   : () => frame.push(parts.first.build(theme.brightness)),
+              child: const Text('See the parts'),
             ),
           ],
         ),
@@ -71,34 +70,34 @@ class SimmerOverview extends StatelessWidget {
       children: [
         GlossListTile(
           leading: const Icon(LucideIcons.house),
-          title: 'Today',
-          subtitle: 'Tonight’s dinner, then the week',
+          title: const Text('Today'),
+          subtitle: const Text('Tonight’s dinner, then the week'),
           onTap: () => frame.go(SimmerPlace.home),
         ),
         GlossListTile(
           leading: const Icon(LucideIcons.bookOpen),
-          title: 'Recipes',
-          subtitle: 'Search, diet chips and a grid of dishes',
+          title: const Text('Recipes'),
+          subtitle: const Text('Search, diet chips and a grid of dishes'),
           onTap: () => frame.go(SimmerPlace.recipes),
         ),
         GlossListTile(
           leading: const Icon(LucideIcons.cookingPot),
-          title: 'A recipe',
-          subtitle: 'Servings, ingredients, method and timers',
+          title: const Text('A recipe'),
+          subtitle: const Text('Servings, ingredients, method and timers'),
           onTap: () => frame.push(
             SimmerRecipePage(recipe: simmerRecipe('miso-aubergine')),
           ),
         ),
         GlossListTile(
           leading: const Icon(LucideIcons.shoppingBasket),
-          title: 'Shopping list',
-          subtitle: 'By aisle, ticked off as you go',
+          title: const Text('Shopping list'),
+          subtitle: const Text('By aisle, ticked off as you go'),
           onTap: () => frame.go(SimmerPlace.shopping),
         ),
         GlossListTile(
           leading: const Icon(LucideIcons.settings),
-          title: 'Settings',
-          subtitle: 'Diet, units, light and dark, right to left',
+          title: const Text('Settings'),
+          subtitle: const Text('Diet, units, light and dark, right to left'),
           onTap: () => frame.go(SimmerPlace.settings),
         ),
       ],
@@ -108,28 +107,30 @@ class SimmerOverview extends StatelessWidget {
       children: [
         GlossListTile(
           leading: Icon(LucideIcons.layers),
-          title: 'The everyday parts',
-          subtitle:
-              'Keys, beads, fields, selects, checkboxes, radios, switches, '
-              'segments, steppers, sliders, chips, wells, rows, cards, bars, '
-              'tabs, dialogs, sheets and toasts',
+          title: Text('The everyday parts'),
+          subtitle: Text(
+            'Keys, beads, fields, selects, checkboxes, radios, switches, '
+            'segments, steppers, sliders, chips, wells, rows, cards, bars, '
+            'tabs, dialogs, sheets and toasts',
+          ),
         ),
         GlossListTile(
           leading: Icon(LucideIcons.monitorSmartphone),
-          title: 'Phone to desktop',
-          subtitle: 'A bottom bar, a rail from 600, a sidebar from 1024',
+          title: Text('Phone to desktop'),
+          subtitle: Text('A bottom bar, a rail from 600, a sidebar from 1024'),
         ),
         GlossListTile(
           leading: Icon(LucideIcons.sunMoon),
-          title: 'Light and dark',
-          subtitle: 'The same objects by day and in low light',
+          title: Text('Light and dark'),
+          subtitle: Text('The same objects by day and in low light'),
         ),
         GlossListTile(
           leading: Icon(LucideIcons.accessibility),
-          title: 'For everyone',
-          subtitle:
-              'Readable on every glaze, keyboard and screen reader, large '
-              'text, right to left, reduced motion',
+          title: Text('For everyone'),
+          subtitle: Text(
+            'Readable on every glaze, keyboard and screen reader, large '
+            'text, right to left, reduced motion',
+          ),
         ),
       ],
     );
@@ -140,7 +141,7 @@ class SimmerOverview extends StatelessWidget {
             children: [
               for (final p in parts)
                 GlossListTile(
-                  title: p.title,
+                  title: Text(p.title),
                   onTap: () => frame.push(p.build(theme.brightness)),
                 ),
             ],
@@ -218,7 +219,7 @@ class _OwnCorners extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const GlossSectionHeader('Corners of its own'),
+        const GlossSectionHeader(child: Text('Corners of its own')),
         const SizedBox(height: GlossSpacing.small),
         Align(
           alignment: AlignmentDirectional.centerStart,
@@ -239,9 +240,9 @@ class _OwnCorners extends StatelessWidget {
                   ),
                   const SizedBox(height: GlossSpacing.regular),
                   GlossButton.filled(
-                    'Cook this',
                     onPressed: () {},
                     style: _cut,
+                    child: const Text('Cook this'),
                   ),
                 ],
               ),
@@ -294,8 +295,8 @@ class _LivePieceState extends State<_LivePiece> {
                   expanded: true,
                   semanticLabel: 'When',
                   segments: const [
-                    GlossSegment(value: 'tonight', label: 'Tonight'),
-                    GlossSegment(value: 'tomorrow', label: 'Tomorrow'),
+                    GlossSegment(value: 'tonight', label: Text('Tonight')),
+                    GlossSegment(value: 'tomorrow', label: Text('Tomorrow')),
                   ],
                   selected: _when,
                   onChanged: (v) => setState(() => _when = v),
@@ -304,7 +305,7 @@ class _LivePieceState extends State<_LivePiece> {
                 GlossWell(
                   children: [
                     GlossListTile(
-                      title: 'Servings',
+                      title: const Text('Servings'),
                       trailing: GlossStepper(
                         value: _servings,
                         min: 1,
@@ -314,7 +315,7 @@ class _LivePieceState extends State<_LivePiece> {
                       ),
                     ),
                     GlossListTile(
-                      title: 'Remind me at five',
+                      title: const Text('Remind me at five'),
                       trailing: GlossSwitch(
                         value: _remind,
                         semanticLabel: 'Remind me at five',

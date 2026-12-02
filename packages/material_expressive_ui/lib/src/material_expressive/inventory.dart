@@ -46,7 +46,7 @@ import 'components/text_fields.dart';
 import 'components/toast.dart';
 import 'components/wayfinding.dart';
 import 'icons.dart';
-import 'internal/owned.dart';
+import 'parts/owned.dart';
 import 'shape.dart';
 import 'spacing.dart';
 import 'theme.dart';
@@ -183,25 +183,25 @@ void _dropTwo(Object? _, Object? _) {}
 // --- Actions -----------------------------------------------------------------
 
 Widget _button(BuildContext context) =>
-    const ExpressiveFilledButton('Save', onPressed: _none);
+    const ExpressiveFilledButton(onPressed: _none, child: Text('Save'));
 
 Widget _iconButton(BuildContext context) => const ExpressiveIconButton(
-  ExpressiveSymbols.favorite,
+  Icon(ExpressiveSymbols.favorite),
   semanticLabel: 'Favourite',
   onPressed: _none,
 );
 
 Widget _fab(BuildContext context) => const ExpressiveFloatingActionButton(
-  icon: ExpressiveSymbols.add,
+  icon: Icon(ExpressiveSymbols.add),
   semanticLabel: 'New trip',
   onPressed: _none,
 );
 
 Widget _buttonGroup(BuildContext context) => const ExpressiveButtonGroup(
   children: <Widget>[
-    ExpressiveFilledButton.tonal('Day', onPressed: _none),
-    ExpressiveFilledButton.tonal('Week', onPressed: _none),
-    ExpressiveFilledButton.tonal('Month', onPressed: _none),
+    ExpressiveFilledButton.tonal(onPressed: _none, child: Text('Day')),
+    ExpressiveFilledButton.tonal(onPressed: _none, child: Text('Week')),
+    ExpressiveFilledButton.tonal(onPressed: _none, child: Text('Month')),
   ],
 );
 
@@ -211,17 +211,17 @@ Widget _toggleGroup(BuildContext context) =>
       value: 'center',
       onChanged: _drop,
       segments: <ExpressiveButtonSegment<String>>[
-        ExpressiveButtonSegment('start', 'Start'),
-        ExpressiveButtonSegment('center', 'Centre'),
-        ExpressiveButtonSegment('end', 'End'),
+        ExpressiveButtonSegment('start', Text('Start')),
+        ExpressiveButtonSegment('center', Text('Centre')),
+        ExpressiveButtonSegment('end', Text('End')),
       ],
     );
 
 Widget _splitButton(BuildContext context) =>
-    const ExpressiveSplitButton('Send', onPressed: _none);
+    const ExpressiveSplitButton(Text('Send'), onPressed: _none);
 
 Widget _link(BuildContext context) =>
-    const ExpressiveLink('Terms of service', onPressed: _none);
+    const ExpressiveLink(Text('Terms of service'), onPressed: _none);
 
 // --- Inputs ------------------------------------------------------------------
 
@@ -288,8 +288,8 @@ Widget _radioGroup(BuildContext context) => const ExpressiveRadioGroup<String>(
   value: 'monthly',
   onChanged: _drop,
   options: <ExpressiveRadioOption<String>>[
-    ExpressiveRadioOption(value: 'monthly', label: 'Monthly'),
-    ExpressiveRadioOption(value: 'yearly', label: 'Yearly'),
+    ExpressiveRadioOption(value: 'monthly', label: Text('Monthly')),
+    ExpressiveRadioOption(value: 'yearly', label: Text('Yearly')),
   ],
 );
 
@@ -313,16 +313,16 @@ Widget _rangeSlider(BuildContext context) => const ExpressiveRangeSlider(
 Widget _segmentedButton(BuildContext context) =>
     const ExpressiveSegmentedButton<int>(
       segments: <ExpressiveButtonSegment<int>>[
-        ExpressiveButtonSegment(0, 'Day'),
-        ExpressiveButtonSegment(1, 'Week'),
-        ExpressiveButtonSegment(2, 'Month'),
+        ExpressiveButtonSegment(0, Text('Day')),
+        ExpressiveButtonSegment(1, Text('Week')),
+        ExpressiveButtonSegment(2, Text('Month')),
       ],
       value: 1,
       onChanged: _drop,
     );
 
 Widget _chip(BuildContext context) =>
-    const ExpressiveChip('Vegetarian', selected: true, onPressed: _none);
+    const ExpressiveChip(Text('Vegetarian'), selected: true, onPressed: _none);
 
 Widget _rating(BuildContext context) => const ExpressiveRating(value: 4.5);
 
@@ -340,7 +340,7 @@ Widget _datePicker(BuildContext context) =>
 Widget _dateRangePicker(BuildContext context) =>
     ExpressiveDateRangePicker(currentDate: _today, onChanged: _dropTwo);
 
-Widget _timePicker(BuildContext context) => Owned(
+Widget _timePicker(BuildContext context) => ExpressiveOwned(
   create: () => ExpressiveTimePickerController(hour: 8, minute: 15),
   builder: (context, controller) =>
       ExpressiveTimePicker(controller: controller),
@@ -366,13 +366,13 @@ Widget _formField(BuildContext context) => const ExpressiveFormField(
 // --- Navigation --------------------------------------------------------------
 
 const List<ExpressiveNavItem> _destinations = <ExpressiveNavItem>[
-  ExpressiveNavItem(ExpressiveSymbols.home, 'Home'),
-  ExpressiveNavItem(ExpressiveSymbols.search, 'Search'),
-  ExpressiveNavItem(ExpressiveSymbols.person, 'Profile'),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.home), Text('Home')),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.search), Text('Search')),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.person), Text('Profile')),
 ];
 
 Widget _appBar(BuildContext context) =>
-    const ExpressiveAppBar(title: 'Trips', subtitle: '3 upcoming');
+    const ExpressiveAppBar(title: Text('Trips'), subtitle: Text('3 upcoming'));
 
 Widget _navigationBar(BuildContext context) => const ExpressiveNavigationBar(
   destinations: _destinations,
@@ -395,9 +395,9 @@ Widget _navigationDrawer(BuildContext context) =>
 
 Widget _tabBar(BuildContext context) => const ExpressiveTabBar(
   tabs: <ExpressiveTab>[
-    ExpressiveTab(label: 'Flights'),
-    ExpressiveTab(label: 'Hotels'),
-    ExpressiveTab(label: 'Cars'),
+    ExpressiveTab(label: Text('Flights')),
+    ExpressiveTab(label: Text('Hotels')),
+    ExpressiveTab(label: Text('Cars')),
   ],
   selectedIndex: 0,
   onChanged: _drop,
@@ -405,9 +405,9 @@ Widget _tabBar(BuildContext context) => const ExpressiveTabBar(
 
 Widget _breadcrumb(BuildContext context) => const ExpressiveBreadcrumb(
   items: <ExpressiveBreadcrumbItem>[
-    ExpressiveBreadcrumbItem('Home', onPressed: _none),
-    ExpressiveBreadcrumbItem('Orders', onPressed: _none),
-    ExpressiveBreadcrumbItem('#1042'),
+    ExpressiveBreadcrumbItem(Text('Home'), onPressed: _none),
+    ExpressiveBreadcrumbItem(Text('Orders'), onPressed: _none),
+    ExpressiveBreadcrumbItem(Text('#1042')),
   ],
 );
 
@@ -465,8 +465,10 @@ String _shortcut(BuildContext context, LogicalKeyboardKey key) {
   );
 }
 
-Widget _scaffold(BuildContext context) =>
-    const ExpressiveScaffold(title: 'Trips', body: Text('Three upcoming'));
+Widget _scaffold(BuildContext context) => const ExpressiveScaffold(
+  title: Text('Trips'),
+  body: Text('Three upcoming'),
+);
 
 // --- Containers --------------------------------------------------------------
 
@@ -485,7 +487,7 @@ Widget _listTile(BuildContext context) => const ExpressiveListTile(
 );
 
 Widget _listSection(BuildContext context) => const ExpressiveListSection(
-  header: 'Network',
+  header: Text('Network'),
   children: <Widget>[
     ExpressiveListTile(title: Text('Wi-Fi'), onTap: _none),
     ExpressiveListTile(title: Text('Bluetooth'), onTap: _none),
@@ -493,7 +495,7 @@ Widget _listSection(BuildContext context) => const ExpressiveListSection(
 );
 
 Widget _sectionHeader(BuildContext context) =>
-    const ExpressiveSectionHeader('Recent');
+    const ExpressiveSectionHeader(Text('Recent'));
 
 Widget _disclosure(BuildContext context) => const ExpressiveDisclosure(
   title: Text('Shipping'),
@@ -502,8 +504,8 @@ Widget _disclosure(BuildContext context) => const ExpressiveDisclosure(
 
 Widget _table(BuildContext context) => const ExpressiveTable(
   columns: <ExpressiveTableColumn>[
-    ExpressiveTableColumn('Plant', flex: 2),
-    ExpressiveTableColumn('Water', numeric: true),
+    ExpressiveTableColumn(Text('Plant'), flex: 2),
+    ExpressiveTableColumn(Text('Water'), numeric: true),
   ],
   rows: <ExpressiveTableRow>[
     ExpressiveTableRow(<Object>['Fern', '200 ml']),
@@ -511,7 +513,7 @@ Widget _table(BuildContext context) => const ExpressiveTable(
   ],
 );
 
-Widget _dataTable(BuildContext context) => Owned(
+Widget _dataTable(BuildContext context) => ExpressiveOwned(
   create: () => RawDataTableController<List<String>>(
     rows: const <List<String>>[
       <String>['#4821', 'Ada Okafor', '128.40'],
@@ -541,8 +543,10 @@ Widget _dataTable(BuildContext context) => Owned(
 
 Widget _divider(BuildContext context) => const ExpressiveDivider();
 
-Widget _scrollArea(BuildContext context) =>
-    const Owned(create: ScrollController.new, builder: _scrollAreaWith);
+Widget _scrollArea(BuildContext context) => const ExpressiveOwned(
+  create: ScrollController.new,
+  builder: _scrollAreaWith,
+);
 
 Widget _scrollAreaWith(BuildContext context, ScrollController scroll) {
   return ExpressiveScrollArea(
@@ -589,8 +593,8 @@ Widget _reorderableListView(BuildContext context) =>
 Widget _swipeActions(BuildContext context) => const ExpressiveSwipeActions(
   trailing: <ExpressiveSwipeAction>[
     ExpressiveSwipeAction(
-      label: 'Archive',
-      icon: ExpressiveSymbols.archive,
+      label: Text('Archive'),
+      icon: Icon(ExpressiveSymbols.archive),
       onPressed: _none,
     ),
   ],
@@ -612,8 +616,8 @@ Widget _refreshIndicator(BuildContext context) => ExpressiveRefreshIndicator(
 Widget _timeline(BuildContext context) => const ExpressiveTimeline(
   currentStep: 1,
   entries: <ExpressiveTimelineEntry>[
-    ExpressiveTimelineEntry(title: 'Order placed', time: '09:12'),
-    ExpressiveTimelineEntry(title: 'Shipped', time: '14:40'),
+    ExpressiveTimelineEntry(title: Text('Order placed'), time: Text('09:12')),
+    ExpressiveTimelineEntry(title: Text('Shipped'), time: Text('14:40')),
   ],
 );
 
@@ -632,7 +636,7 @@ Widget _avatarGroup(BuildContext context) => const ExpressiveAvatarGroup(
 Widget _badge(BuildContext context) => const ExpressiveBadge.count(3);
 
 Widget _tag(BuildContext context) =>
-    const ExpressiveTag('New', tone: ExpressiveTone.primary);
+    const ExpressiveTag(Text('New'), tone: ExpressiveTone.primary);
 
 Widget _media(BuildContext context) => const ExpressiveMedia(
   slotId: 'hero',
@@ -641,23 +645,23 @@ Widget _media(BuildContext context) => const ExpressiveMedia(
 );
 
 Widget _emptyState(BuildContext context) => const ExpressiveEmptyState(
-  icon: ExpressiveSymbols.inbox,
-  title: 'Nothing here yet',
+  icon: Icon(ExpressiveSymbols.inbox),
+  title: Text('Nothing here yet'),
 );
 
 Widget _descriptionList(BuildContext context) =>
     const ExpressiveDescriptionList(
       items: <ExpressiveDescriptionItem>[
-        ExpressiveDescriptionItem('Order', '#4821'),
-        ExpressiveDescriptionItem('Placed', '14 March'),
+        ExpressiveDescriptionItem(Text('Order'), Text('#4821')),
+        ExpressiveDescriptionItem(Text('Placed'), Text('14 March')),
       ],
     );
 
 // --- Overlays ----------------------------------------------------------------
 
 Widget _dialog(BuildContext context) => const ExpressiveDialog(
-  title: 'Discard draft?',
-  text: 'The message you started will be lost.',
+  title: Text('Discard draft?'),
+  text: Text('The message you started will be lost.'),
 );
 
 Widget _bottomSheet(BuildContext context) => const ExpressiveBottomSheet(
@@ -668,7 +672,7 @@ Widget _bottomSheet(BuildContext context) => const ExpressiveBottomSheet(
 );
 
 Widget _sheet(BuildContext context) => const ExpressiveSheet(
-  title: 'Filters',
+  title: Text('Filters'),
   onClose: _none,
   child: Text('Open orders only'),
 );
@@ -680,27 +684,27 @@ Widget _popover(BuildContext context) =>
     const ExpressivePopover(content: _popoverContent, child: Text('Library'));
 
 Widget _tooltip(BuildContext context) => const ExpressiveTooltip.plain(
-  message: 'Share',
+  message: Text('Share'),
   child: Icon(ExpressiveSymbols.share),
 );
 
 Widget _menu(BuildContext context) => const ExpressiveMenu(
   entries: <ExpressiveMenuEntry>[
-    ExpressiveMenuItem('Rename', onPressed: _none),
-    ExpressiveMenuItem('Archive', onPressed: _none),
+    ExpressiveMenuItem(Text('Rename'), onPressed: _none),
+    ExpressiveMenuItem(Text('Archive'), onPressed: _none),
   ],
   child: Text('Trip'),
 );
 
 Widget _snackBar(BuildContext context) =>
-    const ExpressiveSnackBar('Message archived');
+    const ExpressiveSnackBar(Text('Message archived'));
 
 Widget _banner(BuildContext context) => const ExpressiveBanner(
-  icon: ExpressiveSymbols.wifi,
-  title: 'You are offline',
-  message: 'Changes will sync when you reconnect.',
+  icon: Icon(ExpressiveSymbols.wifi),
+  title: Text('You are offline'),
+  message: Text('Changes will sync when you reconnect.'),
   actions: <ExpressiveBannerAction>[
-    ExpressiveBannerAction('Retry', onPressed: _none),
+    ExpressiveBannerAction(Text('Retry'), onPressed: _none),
   ],
 );
 
@@ -719,16 +723,16 @@ Widget _skeleton(BuildContext context) =>
     const ExpressiveSkeleton.text(lines: 2);
 
 Widget _statusView(BuildContext context) => const ExpressiveStatusView.error(
-  title: 'Could not load',
-  message: 'Check your connection',
+  title: Text('Could not load'),
+  message: Text('Check your connection'),
   onRetry: _none,
 );
 
 Widget _meter(BuildContext context) => const ExpressiveMeter(
-  label: 'Storage',
+  label: Text('Storage'),
   value: 148,
   limit: 200,
-  note: '52 GB left',
+  note: Text('52 GB left'),
 );
 
 // --- Charts ------------------------------------------------------------------

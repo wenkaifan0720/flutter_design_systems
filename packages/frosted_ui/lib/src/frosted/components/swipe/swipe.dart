@@ -3,9 +3,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/face.dart';
-import '../../internal/panel.dart';
+import '../../parts/face.dart';
+import '../../parts/panel.dart';
 import '../../theme.dart';
+import '../../parts/styled.dart';
+import '../../parts/words.dart';
 
 /// What a [FrostedSwipeAction] is lit as: [quiet] the wash in a hairline,
 /// [accent] the ink act of something worth doing (Pin, Pay), [destructive] the
@@ -34,10 +36,10 @@ class FrostedSwipeAction {
   });
 
   /// The word, and what a screen reader calls the action.
-  final String label;
+  final Widget label;
 
   /// The glyph, from the Lucide set.
-  final IconData icon;
+  final Widget icon;
 
   /// What the action does.
   final VoidCallback onPressed;
@@ -62,7 +64,7 @@ class FrostedSwipeAction {
 /// tall ([FrostedBreakpoints.hitTargetOf]).
 ///
 /// ```dart
-/// FrostedSwipeActions(trailing: [FrostedSwipeAction(label: 'Delete', icon: FrostedGlyphs.delete, tone: FrostedSwipeTone.destructive, onPressed: delete)], fullSwipe: true, child: row)
+/// FrostedSwipeActions(trailing: [FrostedSwipeAction(label: Text('Delete'), icon: Icon(FrostedGlyphs.delete), tone: FrostedSwipeTone.destructive, onPressed: delete)], fullSwipe: true, child: row)
 /// ```
 class FrostedSwipeActions extends StatelessWidget {
   /// [child] with [leading] and [trailing] actions behind its edges.
@@ -72,6 +74,7 @@ class FrostedSwipeActions extends StatelessWidget {
     this.trailing = const [],
     this.fullSwipe = false,
     this.initiallyOpen = false,
+    this.style,
     super.key,
   });
 
@@ -92,19 +95,32 @@ class FrostedSwipeActions extends StatelessWidget {
   final bool initiallyOpen;
 
   static RawSwipeAction _behind(FrostedSwipeAction a) => RawSwipeAction(
-    label: a.label,
+    label: frostedPlainWords(a.label) ?? '',
     onPressed: a.onPressed,
-    destructive: a.tone == FrostedSwipeTone.destructive,
+    isDestructiveAction: a.tone == FrostedSwipeTone.destructive,
     data: a,
   );
 
+  /// This part's style, over the theme's `components.swipeActions`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.swipeActions],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     var extent = FrostedChromeMetrics.swipeBlock;
     for (final action in [...leading, ...trailing]) {
       final text = TextPainter(
         text: TextSpan(
-          text: action.label.toUpperCase(),
+          text: frostedPlainWords(action.label)?.toUpperCase() ?? '',
           style: context.frostedTheme.textTheme.overline,
         ),
         textDirection: Directionality.of(context),
@@ -159,6 +175,9 @@ class FrostedSwipeActions extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         IterableProperty<FrostedSwipeAction>(
@@ -269,12 +288,16 @@ class _Tile extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         spacing: FrostedSpacing.s4,
         children: [
-          Icon(action.icon, size: FrostedIconSize.i20, color: ink),
-          Text(
-            action.label.toUpperCase(),
+          IconTheme.merge(
+            data: IconThemeData(size: FrostedIconSize.i20, color: ink),
+            child: action.icon,
+          ),
+          frostedWords(
+            context,
+            frostedUpper(action.label),
+            t.textTheme.overline.c(ink),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: t.textTheme.overline.c(ink),
           ),
         ],
       ),

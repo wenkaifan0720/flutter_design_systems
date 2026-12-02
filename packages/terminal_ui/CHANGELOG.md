@@ -1,3 +1,246 @@
+## 2.0.0
+
+- **2.0: make it yours.** Every part takes a `style:` over its slot in the theme, and Terminal's signature elements
+  are options on the theme with Terminal's own as the defaults. Untouched, every part draws as in 1.0 but for the
+  three fixes below (a fill inside its brackets, a chosen chip's mark, a right-to-left pagination's chevrons). Needs
+  ui_core 2.0.0 (ui_core_test 2.0.0 for the checks).
+- **Every part reads every slot that applies.** Each part draws the `TermStyle` slots it has a place for, from its
+  `style:`, then its slot in the theme, then Terminal's own: fixed, minimum and maximum size, alignment, shape, border
+  radius and corners, side, padding, text style, icon size, shadows, the tap target and the pointer's cursor. A
+  style's outline draws round the part in place of its brackets or box lines, the press's fill inside it; shadows fall
+  outside the part's shape, never through one with no fill. A slot that can't apply is named in the part's `style` doc
+  (a pane's `depth`, a table's outline, a chart's side, a spinner's text style).
+- **Checks, radios and switches, any size.** `checkboxStyle`, `radioStyle` and `switchStyle` (or a part's `style:`)
+  set the box with `fixedSize` and its outline with `shape`, and a control's height is its style's `minimumSize`. The
+  tap target stays at the theme's `tapTargets` floor, so a small box keeps a full target.
+- **The part themes in one place.** `TermThemeData.components` (`TermComponentThemes`) holds each part's style;
+  `copyWith(buttonStyle: ...)` and the rest still take them by their flat names.
+- **Nested corners stay concentric.** Under an app's outline, what stands in a frame keeps the frame's corners less
+  the inset, never below 0: a pane's list tiles, a menu's rows, the command palette's commands, a pane in a pane, a
+  button group's buttons and a toggle band's chosen end. A shape on the nested part's own `style:` still wins.
+- **Content is widgets.** Titles, labels, messages, footers and glyphs are Widgets: a `Text` takes Terminal's type and
+  is cut by cells as before, and a screen reader hears its words; any other widget is laid out in the part's text
+  style, on whole cells and lines. Fields take `label`, `hint`, `helper` and `error` widgets beside `labelText` and
+  `hintText`; a widget label is cut into the frame's top line at its width. `TermSelectItem.child`,
+  `TermTree.labelBuilder`, `TermToggleGroup.labelBuilder` and `TermTooltip.content` take widgets too. Strings stay
+  where Terminal types or cuts by cell: table columns, chart series, toasts, palette titles, breadcrumb steps and the
+  app's title.
+- **Signature options on the theme.** `box` (`TermBoxSet`: a weight, single, doubled or dashed lines, square or
+  rounded corners, or glyphs of your own cell by cell; `light`, `heavy`, `doubled`, `rounded`, `dashed`, `ascii`),
+  `brackets` (`TermBracketSet`: square, round, angle, none or a pair of your own, per kind of part), `cursor`
+  (`TermCursor`: block, bar, underline or outline, blinking or steady), `spinner` (`TermSpinnerFrames`: braille, dots,
+  line, pulse or your own), `bars` (`TermBarGlyphs`: blocks, shades, ascii, braille, dots), `crt` (`TermCrt`: glow,
+  scanlines, tint and vignette over the app; off by default), `glyphs` (`TermGlyphs`: every mark a part draws, by
+  role), `motion` (`TermMotion`: the press, move, reveal and surface springs, the screen change and the caret's
+  blink), `face` and `grid`, `tapTargets`, and `extensions` for an app's own tokens, lerped with the theme. Each is
+  shown in the README's "Make it yours".
+- **Colours as given.** `TermThemeData.from` and the palettes draw the colours you pass: no tone is darkened or
+  lightened on the way. A face's advance, a grid's line height and an avatar's lines are no longer asserted.
+- **Presets as code.** `example/lib/presets` holds five to copy, each a name, a line on what it is, a style with no
+  colours of its own and its own palette by day and by night, so a style dresses any palette: Soft shell (rounded box,
+  round brackets, a bar cursor, two-line controls), Mainframe (heavy box, a steady block, a quiet tube, screens that
+  cut), Operator (doubled box, an underline cursor, braille, a tight grid), BBS (an ASCII box and marks, angle
+  brackets) and Modern TUI (no brackets, faint filled buttons, thin bars). Terminal's own is as published.
+- **The pointer's cursor is a slot like the rest.** A style's `mouseCursor` shows over every part that takes a press,
+  from its `style:`, then its slot in the theme, then Terminal's own: a click over what presses, the arrow over what
+  doesn't, a text cursor over a field and the resize arrows over a split view's rule. A part that takes no press of
+  its own (a banner, a button group, a dialog's pane) names it in its `style` doc.
+- **A fill stands clear inside its brackets.** A chosen chip's fill and a pressed radio's, switch's or button's kept
+  no ground from round, angle, doubled or heavy brackets (a round bracket's ends reached into the words' cells, so a
+  chosen chip's fill ran into its `(`; Soft shell's filled button touched both). Those brackets stand out until their
+  ink keeps ground from the fill, the same on both sides, left to right and right to left, at every height; light
+  square brackets (Terminal's own buttons and checkboxes) don't move. A test paints the fill and the brackets apart
+  and reads the gap on every row for each preset, both ways.
+- **A chosen chip's mark stands a cell in from its fill.** `( ✓ failed )`: the mark stood on the fill's start edge
+  while the words ended a cell short of its end. Now a cell of fill leads the mark as one follows the words, left to
+  right and right to left, and an unchosen chip holds its words in the middle, `(  failed  )`; a chip is a cell wider,
+  the same chosen or not. A test reads the ground either side of the ink inside the fill for each preset, by day and
+  by night, both ways.
+- **Right to left, a pagination's chevrons point off their edges.** The previous page's points to the start (`›` right
+  to left) and the next page's to the end; they pointed inward. A test reads their direction from the pixels in both
+  directions, beside the tree's, the disclosure's, the select's and the tab bar's.
+- **An error or a part turned off keeps its ink under an app's side.** A plain `side` (or `edge`) from the app gives a
+  field's frame, a choice's or a button's brackets and a chip's outline their width and shape in every state, but an
+  error keeps the danger ink and a part turned off its faded rule, as Material's InputDecorator keeps its error colour
+  under a plain border. A side that answers the state itself (a `WidgetStateProperty`) is the app's ink for it. In
+  the parts library, `termKeepsStateInk` and `termEdgeOf` read it, and `termSideOf` keeps the part's ink. A test
+  draws each part in its state under a plain 2 px side and under one that is the state's ink, byte for byte.
+- **A toggle group's rule is one cell everywhere.** The `│` between two choices took its glyph's measured width, a hair
+  over a cell on Linux (9.00006 px at 15 px), so a strip of whole-size choices stood off its cells there. It takes one
+  cell on every platform; nothing moves on the others. A test measures the rule and the strip.
+
+### Moving from 1.x
+
+`dart fix --apply` makes the moves that are renames: `TermStyleOf` is ui_core's `RawStyleOf`; `TermStroke` is
+`TermBoxSet` and a theme's `stroke:` its `box:`; `TermBracketShape` is `TermBrackets` and a bracket painter's `shape:`
+its `brackets:`; `TermToggleGroup`'s `selectFollowsFocus:` goes (it changed nothing). The rest by hand:
+- A text slot takes a Widget: `TermButton(label: 'deploy')` is `TermButton(label: Text('deploy'))`. Given as a String,
+  wrap it in `Text`: `TermDisclosure` (`title`), `TermDivider` (`label`), `TermTimelineEntry` (`title`),
+  `TermSplitButton` (`label`), `TermLink` (`label`), `TermButton` (`label`), `TermIconButton` (`glyph`), `TermTag`
+  (`label`), `TermChip` (`label`), `TermDialog` (`title`, `footer`), `TermConfirmDialog` (`title`, `message`),
+  `TermSheet` (`title`, `footer`), `TermCombobox` (`prompt`), `TermSectionHeader` (`title`, `trailing`),
+  `TermNavigationDestination` (`label`, `glyph`), `TermTopBar` (`title`, `subtitle`), `TermScreen` (`title`,
+  `subtitle`), `TermSideBar` (`title`), `TermStatusLine` (`mode`), `TermBanner` (`message`, `title`), `TermEmptyState`
+  (`title`, `message`, `glyph`), `TermSideSheet` (`title`, `footer`), `TermSheetAction` (`label`), `TermActionSheet`
+  (`title`, `message`), `TermPopover` (`title`), `TermHoverCard` (`title`), `TermMenuItem` (`label`), `TermPane`
+  (`title`, `trailing`, `footer`), `TermMeter` (`label`, `reading`), `TermCheckbox` (`label`), `TermRadio` (`label`),
+  `TermSwitch` (`label`), `TermStatusView` (`title`, `message`), `TermTextField` (`prompt`), `TermScaffold` (`title`),
+  the `title` and `message` of `showTermConfirmDialog` and `showTermActionSheet`, and in the parts library the `label`
+  of `TermMenuRow`, `TermCellFace` and `TermBracketFace`. `TermTabBar(tabs: ['logs', 'env'])` is `TermTabBar(tabs:
+  [Text('logs'), Text('env')])`.
+- A theme's part styles: `theme.buttonStyle` is `theme.components.button`, and `TermThemeData.raw(buttonStyle: s)` is
+  `TermThemeData.raw(components: TermComponentThemes(button: s))`; `copyWith` takes the flat names as before.
+- Corners are the box set's: `TermThemeData.dark(corners: TermCorners.rounded)` is `TermThemeData.dark(box:
+  TermBoxSet.rounded)`, and heavy with rounded corners `box: TermBoxSet(weight: 2, corners: TermCorners.rounded)`. In
+  the parts library, `TermFramePainter(rounded: true)` is `TermFramePainter(box: TermBoxSet.rounded)`.
+- `TermMotion.press`, `.move`, `.reveal`, `.surface`, `.screen` and `.caretHalfPeriod` are no longer statics: read the
+  theme's, `context.termTheme.motion.press`; `TermMotion.standard` holds Terminal's own. `TermMotion.spinnerFrame` and
+  `termSpinnerFrames` went: the theme's `spinner` (`TermSpinnerFrames`) holds the frames and their interval.
+- `tone.glyph` is `tone.glyphOf(context.termGlyphs)`: the marks are the theme's.
+- `TermInset` went: a pane's padding is an `EdgeInsetsGeometry`. `TermPane(padding: TermInset(start: 2, end: 2))` is
+  `TermPane(padding: context.termGrid.cells(2))` (cells across, lines down), and `TermInset.zero` is
+  `EdgeInsets.zero`, which `TermPane.list` takes by default.
+- `TermThemeData.from` no longer darkens or lightens a colour, `accent` included: pass the tone you want drawn.
+- In the parts library, `termWords` went (a part's words come from its widget; Terminal's own are
+  `TermLocalizations.of(context)`), and `TermFieldFrame` is a `StatefulWidget`.
+- A style's slots that 1.x left unread now draw (an outline, a side, shadows, a size, padding or a text style on parts
+  that skipped them), `mouseCursor` among them: remove any you set that 1.x ignored.
+
+## 1.0.1
+
+- Requires ui_core 1.0.1 (ui_core_test 1.0.1 for the checks): on a desktop, a `TermScrollArea` shows one scroll bar,
+  Terminal's, under `TermApp` and under a `MaterialApp` with `TermHost`; on ui_core 1.0.0 the app's own bar showed over
+  it.
+- `TermDisclosure`: closed, its mark points along the line in both reading directions: `▸` left to right, `◂`
+  right to left (it showed `▸` in both), as `TermTree`'s does; open, `▾`. A test reads every chevron mark's
+  direction from the pixels (tree, disclosure, select) in both directions.
+
+## 1.0.0
+
+1.0: from here a breaking change costs a major version.
+
+- Requires ui_core 1.0.0 (ui_core_test 1.0.0 for the checks), the first stable ui_core, whose API is 0.9.0's. Its
+  fixes come with it: a field's label shows the cursor its control shows (the text cursor over a text entry's label,
+  as Material's does), and `RawDateField` and `RawTimeField` show the text cursor while they take input.
+- `TermApp` and `TermApp.router`: an app on Terminal alone, on Flutter's `WidgetsApp`, as `CupertinoApp` is
+  Cupertino's. It takes `CupertinoApp`'s parameters (routes, router, title, locales, shortcuts, actions, scroll
+  behaviour, restoration) with `theme`, `darkTheme`, `palette` and `brightness`, and installs `TermHost` (theme,
+  screen, toasts), Terminal's page change for every page pushed by name, the grid's words as the default text style, a
+  scroll with Terminal's bar on a desktop and a stretch on Android, ui_core's and Terminal's words, each language's
+  reading direction, and English words for a text field's copy and paste menu in any language. The README's first
+  app, the example and the gallery run on it and import no material_ui, and the install line adds terminal_ui alone.
+  `MaterialApp`, `CupertinoApp` or `WidgetsApp` with `builder: TermHost` keeps working.
+- **Breaking.** One palette ships, Terminal's own: `TermThemeData.dark()` and `.light()`, named for a picker by
+  `TermThemeData.defaultPalette`. `TermThemeData.palettes`, `TermThemeData.preset` and `TermThemeData.monochrome`
+  are gone, with the five other palettes (harbor, dusk, mono, phosphor, amber): the docs site shows them as code to
+  copy, built on the public API. `TermThemeData.fromPalette` and `TermApp(palette:)` take an app's own
+  `RawNamedPalette`, its first swatch the accent; `TermThemeData.from` takes a whole `TermPalette`. README:
+  "Palettes" is "Colour".
+- **Breaking.** `TermCells` is gone: Terminal ships controls and a theme, and layout is Flutter's own. A `SizedBox`
+  sized on the grid in force does what it did.
+- **Breaking.** A part's words are `String?`: null takes the reader's words from `TermLocalizations` (Arabic or
+  German in an app in either), and a string is shown as given. Before, each was a `String` with Terminal's English
+  word as its default, swapped for the reader's only when it equalled that word, so an app that passed `'cancel'` in a
+  German app saw `Abbrechen`. The 17: `TermSkeleton.semanticLabel`, `TermOtpField.semanticLabel`,
+  `TermFileField.hintText`, `TermConfirmDialog.cancelLabel`, `TermActionSheet.cancelLabel`,
+  `TermCombobox.emptyText`, `.loadingText`, `.searchFailedText` and `.retryText`, `TermTagInput.loadingText`,
+  `.searchFailedText` and `.retryText`, `TermCommandPalette.hintText`, `.emptyText` and `.title`,
+  `TermDatePicker.hintText` (null: the reader's date form) and `TermDateRangePicker.hintText`. The same parameters of
+  `showTermConfirmDialog`, `showTermActionSheet` and `showTermCommandPalette` are `String?` too.
+- **Breaking.** The main library is the parts an app places. Moved to `terminal_parts.dart`: the painters and faces
+  the parts are drawn with (`TermFramePainter`, `TermRulePainter`, `TermBracketPainter`, `TermBracketShape`,
+  `TermCursorPainter`, `TermBraillePainter`, `TermBlocksPainter`, `TermGap`, `termDoubleGap`, `termPaintCursor`,
+  `termSpinnerFrames`, `TermTapTarget`, `TermStateSprings`, `TermCursorCells`, `TermCursorSpan`, `termStrokeWidth`,
+  `termCursorInk`, `TermFieldFrame`, `TermFieldLine`, `TermMenuRow`, `TermMenuReveal`, `TermBracketBand`,
+  `TermCellFace`, `TermBracketFace`, `TermSpring`, `TermStepper`, `termRowShade`, `termMatchRanges`, `termKeyLabel`,
+  `termKeysShown`) and the gallery's inventory (`TermInventoryGallery`, `termInventory`). The font names
+  (`termFontPackage`, `termFontFamily`, `termFallbackFontFamily`, `termRegisteredFamily`) are private:
+  `TermFace.jetBrainsMono` says them.
+- `TermThemeData(corners:)`: `TermCorners.square` (Terminal's own) or `TermCorners.rounded`, box drawing's arcs
+  (`╭ ╮ ╰ ╯`) half a cell across on every frame, a raised pane's ground and an open list's field following them;
+  through `.dark`, `.light`, `.from`, `copyWith` and `lerp`.
+- A `TermTheme` of the other brightness from the one around it paints its own background under its subtree, so a
+  night pane on a paper page reads (before, its words stood on the paper at 1.23:1).
+- A press, an open list's reveal and a frame's move settle within 150 ms (to 1%): `TermMotion.press` and `.reveal`
+  take stiffness 2200 (was 1600), `.move` 1600 (was 700).
+- `showTermToast` keeps a toast at least 4 s, and at least 10 s with an action, whatever `duration` asks (null still
+  keeps it until it is dismissed).
+- **Breaking.** `showTermToast(context, ...)` shows a toast, as `showTermDialog` and the other overlays' functions
+  do; the static `TermToaster.show` is gone.
+- **Breaking.** `TermOtpField` takes `errorText`, as the look's other fields do, in place of `isError`: the words
+  say what is wrong on the line under the code, after a `✗`, and every bracket turns the danger ink while it is
+  given.
+- `TermTree`: the keys' cursor starts after a row's guides, so a branch's line runs on unbroken past the row the
+  keys are on, and the guides are drawn the row's whole height, so under a finger (rows two lines tall) they join
+  from row to row. Right to left the branches turn towards the names and a closed node's mark points left; they
+  turned away. A row at any depth is a top row's height; only where it starts moves.
+- `TermPaletteSwatch`: a palette as a settings choice shows it, a three-cell screen in the palette's ground with its
+  accent as the cursor's block, edged in the row's ink so it stands apart on every palette's ground by day and by
+  night. It sits after a `TermRadio`'s words (`trailing`) or at the end of a `TermListTile`, and says nothing to a
+  screen reader (the row names the palette). The example's settings use it.
+- `TermChip` reads as a toggle button, selected or not, as `RawSegmentedButton`'s many and Material's `FilterChip`
+  do. It read as a checkbox (checked), unlike the family's other choices. `TermToggleGroup` reads as
+  `RawSegmentedButton` already: one choice as radios in a group, many as toggle buttons.
+- The main library re-exports the text input types Material's and Cupertino's text fields carry (`TextInputType`,
+  `TextInputAction`, `TextCapitalization`, `SmartDashesType`, `SmartQuotesType`), so a `TermTextField`'s
+  `keyboardType` and `textInputAction` need no import of `package:flutter/services.dart`.
+
+### Moving from 0.8
+
+1. Raise the constraint to `terminal_ui: ^1.0.0`.
+2. Code that passes these words is unchanged; code that reads one of the 17 fields above as a `String` reads a
+  `String?` now (`dart analyze` points at each; no `dart fix` can choose the fallback for you). An app that passed
+  Terminal's English word to get the reader's words (`cancelLabel: 'cancel'`) leaves it out now.
+3. An import of `package:flutter/services.dart` kept only for `TextInputType`, `TextInputAction` or
+  `TextCapitalization` beside `terminal_ui.dart` is now unnecessary (`unnecessary_import`): remove it.
+4. The palettes, where `dart analyze` points: `TermThemeData.palettes` becomes a list of the app's own, starting
+  with `TermThemeData.defaultPalette`; `TermThemeData.preset('standard', brightness)` is
+  `TermThemeData.of(brightness)`; `preset` of harbor, dusk, mono, phosphor or amber is that palette's code from the
+  docs site (its theme by day and by night, for `TermApp(theme:, darkTheme:)` or `TermHost`'s); and
+  `TermThemeData.monochrome(brightness: b)` is the docs site's mono, `TermThemeData.of(b)` with its accent and
+  tones in the words' ink (`copyWith(accent: t.foreground, onAccent: t.background, success: t.foreground, ...)`).
+5. `TermCells(cols: c, lines: l, child: child)` becomes `SizedBox(width: context.termGrid.cols(c), height:
+  context.termGrid.lines(l), child: child)`.
+6. A name `dart analyze` no longer finds in `terminal_ui.dart` (a painter, a face, `TermSpring`, `TermStepper`,
+  `termKeyLabel`, the inventory) is in `package:terminal_ui/terminal_parts.dart`: import it beside the main library,
+  with `show` for what you use.
+7. `termFontFamily` is `TermFace.jetBrainsMono.family`, `termFallbackFontFamily` is
+  `TermFace.jetBrainsMono.fallback.first`, `termFontPackage` is `TermFace.jetBrainsMono.package`, and
+  `termRegisteredFamily(family)` is `'packages/terminal_ui/$family'`.
+8. `TermToaster.show(context, ...)` is `showTermToast(context, ...)`, with the same parameters.
+9. `TermOtpField(isError: wrong)` is `TermOtpField(errorText: wrong ? 'that code is wrong' : null)`, the words your
+  app's own.
+10. Optionally, an app that has no other use for Material moves from `MaterialApp(builder: (context, child) =>
+  TermHost(child: child!), ...)` to `TermApp(...)` with the same routes, and drops material_ui from its pubspec.
+
+## 0.8.0
+
+- Requires ui_core 0.9.0 (ui_core_test 0.7.0 for the checks), the API ui_core 1.0 keeps. **Breaking**, through the
+  main library, which re-exports ui_core: its behaviours are named for what they do (`RawRadioGroupTraversal`, which
+  goes round sibling `TermRadio`s in a `RadioGroup`, was `RadioGroupKeyboardFix`; `RawTooltipFocusTrigger`,
+  `RawTapTargetPadding`, `RawRoutePresentation` and `RawRoutePresentationScope` the same), and the rest of ui_core
+  0.9.0's list (its CHANGELOG, "Moving from 0.8").
+- Every part that says a status by its colour says it in a glyph too, so it reads in a one-ink palette (mono, phosphor,
+  amber): a toned `TermTag` writes its tone's glyph before its words (` ! prod `), a success, warning or error
+  `TermBadge` before its count (` ✗ 3 `), and a `TermMeter` past `high` writes `!` after its reading, past `full` `✗`.
+  A neutral tag and an info badge read as before.
+- README on the family's template: desktop and phone pictures by day and by night, one install line and a first app.
+  The example, Shelf, opens the first book beside the list on a wide window; on a phone a book has its own screen.
+- The main library exports Flutter's widgets (`package:flutter/widgets.dart`), as material_ui and cupertino_ui do: an
+  app's `Widget`, `Text` and `Column` come with `import 'package:terminal_ui/terminal_ui.dart';`.
+- `terminal_parts.dart` (for a component copied out of the package) and `terminal_host.dart` follow semantic
+  versioning with the main library, as ui_core's `host.dart` and `inventory.dart` do from 0.9.0. They export what
+  they exported in 0.7.3: every helper in `terminal_parts.dart` is one a copied component needs.
+
+### Moving from 0.7
+
+1. Raise the constraint to `terminal_ui: ^0.8.0` and run `dart fix --apply`: it renames ui_core's behaviours in
+   every file that imports `terminal_ui.dart`, `terminal_parts.dart` or `terminal_host.dart`.
+2. By hand, where `dart analyze` points: ui_core 0.9.0's CHANGELOG lists the rest (a split button's or a scroll
+   area's builder, `RawTreeController.expand`, `RawChartTable.xHeader`, dates without `DisplayFormat`).
+3. An import of `package:flutter/widgets.dart` beside `terminal_ui.dart` is now unnecessary (`unnecessary_import`):
+   remove it, and `material_ui`'s too where a file uses none of Material's own names.
+
 ## 0.7.3
 
 - `TermListTile`: in a narrow row a long title or subtitle (plain `Text`) wraps at whole words, a line more for

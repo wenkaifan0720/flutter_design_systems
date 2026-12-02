@@ -1,12 +1,13 @@
-// ui_core_test 0.6.0's package checks on brutal_ui: the README works as an adopter follows it (its install line, what
+// ui_core_review's package checks on brutal_ui: the README works as an adopter follows it (its install line, what
 // its blocks import, each block compiling), the example resolves from pub.dev alone, and the public docs speak to the
 // people who use the package; a notice's four tones stay apart in every palette, day and night.
 import 'dart:io';
-import 'dart:ui' show Brightness;
 
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core_test/ui_core_test.dart';
+import 'package:ui_core_review/ui_core_review.dart';
+
+import 'palettes.dart';
 
 void main() {
   test('the README works as an adopter follows it', () async {
@@ -45,10 +46,9 @@ void main() {
 
   test("a notice's tones stay apart in every palette, day and night", () {
     const DesignToneCheck(look: 'Brutal').check([
-      for (final palette in BrutalThemeData.palettes)
+      for (final palette in [for (final p in brutalPalettes) p.named])
         for (final brightness in Brightness.values)
-          if (BrutalThemeData.preset(palette.id, brightness).colors
-              case final c)
+          if (brutalPalette(palette.id).theme(brightness).colors case final c)
             DesignToneSet(
               palette: palette.label,
               brightness: brightness,

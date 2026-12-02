@@ -2,7 +2,6 @@
 /// with their legend, readout, loading and empty states.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import '../kit.dart';
@@ -33,10 +32,10 @@ Widget kitSeriesChartsDemo(Brightness brightness) => kitScreen(
         const MinimalLineChart(series: [], loading: true),
         kitNote('Loading: a skeleton holds the plot\'s place.'),
         // Each caption keeps to its own plot: more air under it than over.
-        const MinimalGap(MinimalSpacing.s16),
+        const SizedBox.square(dimension: MinimalSpacing.s16),
         const MinimalLineChart(series: [], emptyLabel: 'No signups this week'),
         kitNote('Empty: the plot keeps its place and says why.'),
-        const MinimalGap(MinimalSpacing.s16),
+        const SizedBox.square(dimension: MinimalSpacing.s16),
         const _EmptyDonut(),
         kitNote(
           'An empty donut: its ring at the full size, and why in the middle.',

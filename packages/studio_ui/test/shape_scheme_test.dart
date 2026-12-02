@@ -1,11 +1,12 @@
-// Studio's corners are the theme's: its milled radii by default, held to
-// bands that still read as milled hardware, read by every part, eased across
-// with the theme.
+// Studio's corners are the theme's: its milled radii by default, an app's
+// taken as given (radii, cut, line and relief), read by every part, eased
+// across with the theme.
 // ignore_for_file: deprecated_member_use, deprecated_member_use_from_same_package
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+
+import 'palettes.dart';
 
 const _rounder = RawShapeScheme(
   corners: RawCornerScale(
@@ -36,9 +37,9 @@ double _faceRadius(WidgetTester tester, Finder part) => tester
 
 void main() {
   test("the default corners are Studio's own, in every palette", () {
-    for (final p in StudioThemeData.palettes) {
+    for (final p in studioPalettes) {
       for (final b in Brightness.values) {
-        final t = StudioThemeData.preset(p.id, b);
+        final t = paletteTheme(p.id, b);
         expect(t.shapeScheme, StudioThemeData.defaultShapeScheme);
         expect(_radii(t), [3, 5, 6, 10, 12, 10]);
       }
@@ -47,7 +48,7 @@ void main() {
     expect(own.shapeScheme, StudioThemeData.defaultShapeScheme);
   });
 
-  test("an app's corners are held to Studio's bands, round only", () {
+  test("an app's corners, lines and relief are taken as given", () {
     final t = StudioThemeData.light().copyWith(
       shapeScheme: const RawShapeScheme(
         corners: RawCornerScale(
@@ -63,31 +64,55 @@ void main() {
       ),
     );
     final c = t.shapeScheme.corners;
-    expect(c.style, RawCornerStyle.round);
+    expect(c.style, RawCornerStyle.bevel);
     expect(
       [c.extraSmall, c.small, c.medium, c.large, c.extraLarge],
-      [5, 8, 4, 6, 18],
+      [20, 40, 0, 1, 99],
     );
-    expect(t.shapeScheme.stroke, isNull);
-    expect(t.shapeScheme.depth, isNull);
+    expect(t.shapeScheme.stroke, 3);
+    expect(t.shapeScheme.depth, 2);
   });
 
-  test("three times Studio's corners end at the bands' most", () {
+  testWidgets("the room's light carries the scheme's cut, line and relief", (
+    tester,
+  ) async {
+    final t = StudioThemeData.light().copyWith(
+      shapeScheme: const RawShapeScheme(
+        corners: RawCornerScale(style: RawCornerStyle.notch),
+        stroke: 2,
+        depth: 0,
+      ),
+    );
+    late StudioLight light;
+    await tester.pumpWidget(
+      StudioTheme(
+        data: t,
+        child: Builder(
+          builder: (context) {
+            light = StudioLight.of(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    expect(light.cornerStyle, RawCornerStyle.notch);
+    expect(light.stroke, 2);
+    expect(light.depth, 0);
+    final own = StudioLight(colors: t.colors, brush: 1, highContrast: false);
+    expect(own.cornerStyle, RawCornerStyle.round);
+    expect(own.stroke, 1);
+    expect(own.depth, 1);
+  });
+
+  test("three times Studio's corners are three times its own", () {
     final t = StudioThemeData.light().copyWith(
       shapeScheme: StudioThemeData.defaultShapeScheme.copyWith(
         corners: StudioThemeData.defaultShapeScheme.corners.scaled(3),
       ),
     );
-    final limits = StudioThemeData.shapeLimits;
     expect(
       [t.radiusCap, t.radiusSmall, t.radiusKey, t.radiusDisplay, t.radiusPanel],
-      [
-        limits.extraSmall.max,
-        limits.small.max,
-        limits.medium.max,
-        limits.large.max,
-        limits.extraLarge.max,
-      ],
+      [9, 15, 18, 30, 36],
     );
     // A bank stays concentric with the keys it holds.
     expect(t.radiusBank, t.radiusKey + StudioMetrics.recessInset);
@@ -111,7 +136,7 @@ void main() {
         home: Center(child: SizedBox(width: 300, child: part)),
       ),
     );
-    await show(StudioButton('Save', onPressed: () {}));
+    await show(StudioButton(const Text('Save'), onPressed: () {}));
     await tester.pumpAndSettle();
     expect(_faceRadius(tester, find.byType(StudioButton)), 10);
     await show(const StudioPanel(child: SizedBox(height: 40)));
@@ -119,7 +144,7 @@ void main() {
     expect(_faceRadius(tester, find.byType(StudioPanel)), 18);
     await show(
       StudioKeyRow(
-        items: [StudioKeyRowItem(label: 'Cut', onPressed: () {})],
+        items: [StudioKeyRowItem(label: const Text('Cut'), onPressed: () {})],
       ),
     );
     await tester.pumpAndSettle();

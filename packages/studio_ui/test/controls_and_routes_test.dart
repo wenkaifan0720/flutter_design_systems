@@ -1,6 +1,5 @@
 // Keyboard, pointer and overlay behavior of the public controls.
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 
@@ -22,8 +21,9 @@ Widget _app(Widget home, {Brightness brightness = Brightness.light}) =>
 
 /// A key that opens what [open] shows.
 Widget _opener(void Function(BuildContext context) open) => Builder(
-  builder: (context) =>
-      Center(child: StudioButton('Open', onPressed: () => open(context))),
+  builder: (context) => Center(
+    child: StudioButton(const Text('Open'), onPressed: () => open(context)),
+  ),
 );
 
 /// Sizes the test's window to [width] by 900 logical pixels.
@@ -45,15 +45,15 @@ void main() {
             (context) => showStudioDialog<void>(
               context: context,
               builder: (context) => StudioDialog(
-                title: 'Export this take?',
+                title: const Text('Export this take?'),
                 content: const Text('An MP3 at 128 kbps.'),
                 actions: [
                   StudioButton(
-                    'Not now',
+                    const Text('Not now'),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   StudioButton.lit(
-                    'Export',
+                    const Text('Export'),
                     onPressed: () {
                       answer = 'exported';
                       Navigator.of(context).pop();
@@ -89,10 +89,10 @@ void main() {
             context: context,
             isAlert: true,
             builder: (context) => StudioDialog(
-              title: 'Discard this take?',
+              title: const Text('Discard this take?'),
               actions: [
                 StudioButton(
-                  'Keep',
+                  const Text('Keep'),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
@@ -144,7 +144,7 @@ void main() {
         Center(
           child: StatefulBuilder(
             builder: (context, setState) => StudioTabBar(
-              tabs: const ['Notes', 'Chapters', 'Transcript'],
+              tabs: const [Text('Notes'), Text('Chapters'), Text('Transcript')],
               selectedIndex: chosen.isEmpty ? 0 : chosen.last,
               onChanged: (i) => setState(() => chosen.add(i)),
             ),
@@ -231,9 +231,18 @@ void main() {
           StatefulBuilder(
             builder: (context, setState) => StudioScaffold(
               destinations: const [
-                StudioDestination(icon: Icon(IconData(0x41)), label: 'Home'),
-                StudioDestination(icon: Icon(IconData(0x42)), label: 'Library'),
-                StudioDestination(icon: Icon(IconData(0x43)), label: 'Record'),
+                StudioDestination(
+                  icon: Icon(IconData(0x41)),
+                  label: Text('Home'),
+                ),
+                StudioDestination(
+                  icon: Icon(IconData(0x42)),
+                  label: Text('Library'),
+                ),
+                StudioDestination(
+                  icon: Icon(IconData(0x43)),
+                  label: Text('Record'),
+                ),
               ],
               selectedIndex: place,
               onDestinationSelected: (i) => setState(() => place = i),

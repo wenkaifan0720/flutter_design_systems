@@ -10,8 +10,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../internal/kit_paint.dart';
+import '../helpers/kit_paint.dart';
+import '../component_themes.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'tag.dart';
 
@@ -26,7 +29,7 @@ import 'tag.dart';
 /// `warning` for a snooze — and `neutral` is the quiet ink of a "more".
 ///
 /// ```dart
-/// MinimalSwipeAction('Archive', icon: LucideIcons.archive, onPressed: archive)
+/// MinimalSwipeAction('Archive', icon: Icon(LucideIcons.archive), onPressed: archive)
 /// ```
 @immutable
 class MinimalSwipeAction {
@@ -47,7 +50,7 @@ class MinimalSwipeAction {
   final VoidCallback onPressed;
 
   /// A glyph over the label.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The destructive register: the destructive ink, whatever [tone] says.
   final bool destructive;
@@ -79,7 +82,7 @@ class MinimalSwipeAction {
 /// ui_core's ([RawSwipeActions]); Minimal paints it.
 ///
 /// ```dart
-/// MinimalSwipeActions(trailing: [MinimalSwipeAction('Delete', destructive: true, icon: LucideIcons.trash2, onPressed: delete)], child: row)
+/// MinimalSwipeActions(trailing: [MinimalSwipeAction('Delete', destructive: true, icon: Icon(LucideIcons.trash2), onPressed: delete)], child: row)
 /// ```
 class MinimalSwipeActions extends StatelessWidget {
   /// [child] with actions behind it.
@@ -90,6 +93,7 @@ class MinimalSwipeActions extends StatelessWidget {
     this.trailing = const [],
     this.allowsFullSwipe = false,
     this.initiallyOpen = false,
+    this.style,
   });
 
   /// The row — usually a [MinimalThemeData.rowHeight] row with its own
@@ -113,6 +117,18 @@ class MinimalSwipeActions extends StatelessWidget {
   /// swipes.
   final bool initiallyOpen;
 
+  /// The revealed squares' style, over `components.swipeActions`, for each
+  /// square's state (`pressed`, `focused`, `hovered`): `fill` its ground,
+  /// `side` (or `edge`) the rule toward the row, `overlay` its wash,
+  /// `foreground` its word's and glyph's ink (over every action's tone),
+  /// `textStyle` the word's type, `iconColor` and `iconSize` the glyph,
+  /// `padding` its room, and `minimumSize`, `maximumSize` and `fixedSize`
+  /// the least width of a square (the widest word still widens them). The
+  /// squares butt into one strip under the row and take their taps from
+  /// ui_core's: `shape`, `borderRadius`, `corners`, `shadows`, `depth`
+  /// and `tapTargetSize` do not apply.
+  final MinimalStyle? style;
+
   /// The least width each revealed action takes. A word wider than that at
   /// the current text size (a larger text, a longer language) widens every
   /// square on the row to it, so no word runs into its square's edge.
@@ -121,21 +137,21 @@ class MinimalSwipeActions extends StatelessWidget {
   /// The squares' width on this row: [actionWidth], or the widest word with
   /// its square's side air where that is wider.
   double _extent(BuildContext context) {
-    final style = _ActionCell.labelStyleOf(context.minimalTheme);
+    final t = context.minimalTheme;
+    final so = RawStyleOf([style, t.components.swipeActions], const {});
+    final type = so.text(_ActionCell.labelStyleOf(t), t.foreground);
+    final air = so.paddingIn(context)?.horizontal ?? 2 * _ActionCell.padH;
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
-    var extent = actionWidth;
+    var extent = so.faceSize(const Size(actionWidth, 0)).width;
     for (final a in [...leading, ...trailing]) {
       final word = TextPainter(
-        text: TextSpan(text: a.label, style: style),
+        text: TextSpan(text: a.label, style: type),
         textDirection: direction,
         textScaler: scaler,
         maxLines: 1,
       )..layout();
-      extent = math.max(
-        extent,
-        (word.width + 2 * _ActionCell.padH).ceilToDouble(),
-      );
+      extent = math.max(extent, (word.width + air).ceilToDouble());
       word.dispose();
     }
     return extent;
@@ -147,7 +163,7 @@ class MinimalSwipeActions extends StatelessWidget {
       HapticFeedback.selectionClick();
       a.onPressed();
     },
-    destructive: a.destructive,
+    isDestructiveAction: a.destructive,
     data: a,
   );
 
@@ -166,6 +182,7 @@ class MinimalSwipeActions extends StatelessWidget {
         actionBuilder: (context, action, state) => _ActionCell(
           action: action.data! as MinimalSwipeAction,
           state: state,
+          styles: [style, t.components.swipeActions],
         ),
         // The row's own ground, so the actions stay hidden under it until
         // it moves.
@@ -193,6 +210,9 @@ class MinimalSwipeActions extends StatelessWidget {
           value: initiallyOpen,
           ifTrue: 'initiallyOpen',
         ),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
 }
@@ -204,10 +224,18 @@ class MinimalSwipeActions extends StatelessWidget {
 /// carry both at the current text scale, else the label alone; the word is
 /// what says what the square does.
 class _ActionCell extends StatelessWidget {
-  const _ActionCell({required this.action, required this.state});
+  const _ActionCell({
+    required this.action,
+    required this.state,
+    required this.styles,
+  });
 
   final MinimalSwipeAction action;
   final RawSwipeActionDetails state;
+
+  /// The square's styles, the first set slot winning: the row's, then its
+  /// theme's.
+  final List<MinimalStyle?> styles;
 
   /// The cell's air above and below its content, and between the glyph and
   /// the label.
@@ -226,39 +254,47 @@ class _ActionCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final states = state.states;
+    final so = RawStyleOf(styles, states);
     // The accent is the page's one act, so a swipe's word never wears it.
-    final ink = switch (action.resolvedTone) {
-      MinimalTone.primary => t.foreground,
-      MinimalTone.success => t.successInk,
-      MinimalTone.warning => t.warningInk,
-      MinimalTone.destructive => t.destructiveInk,
-      MinimalTone.neutral => t.mutedForeground,
-    };
-    final labelStyle = labelStyleOf(t).c(ink);
+    final ink =
+        so.foreground ??
+        switch (action.resolvedTone) {
+          MinimalTone.primary => t.foreground,
+          MinimalTone.success => t.successInk,
+          MinimalTone.warning => t.warningInk,
+          MinimalTone.destructive => t.destructiveInk,
+          MinimalTone.neutral => t.mutedForeground,
+        };
+    final labelStyle = so.text(labelStyleOf(t), ink);
     final icon = action.icon;
+    final glyph = so.iconSize ?? _glyph;
+    final room =
+        so.paddingIn(context) ??
+        const EdgeInsets.symmetric(horizontal: padH, vertical: _padV);
     // The press wash and the focus ring lie inside the square: its
     // neighbours butt against it.
-    final states = state.states;
     return Container(
       foregroundDecoration: BoxDecoration(
-        color: states.down ? t.foreground.withValues(alpha: 0.08) : null,
+        color:
+            so.wash ??
+            (states.down ? t.foreground.withValues(alpha: 0.08) : null),
         border: states.ring
             ? Border.fromBorderSide(
-                BorderSide(
-                  color: t.ring,
-                  width: t.focusWidth,
-                  strokeAlign: BorderSide.strokeAlignInside,
-                ),
+                minimalLineSide(
+                  t.ring,
+                  t.focusWidth,
+                ).copyWith(strokeAlign: BorderSide.strokeAlignInside),
               )
             : null,
       ),
       child: ExcludeSemantics(
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: t.muted,
+            color: so.fill ?? t.muted,
             // The strip runs from the row's edge inward (ui_core reverses
             // the end side), so the side toward the row is the end.
-            border: BorderDirectional(end: t.rule),
+            border: BorderDirectional(end: so.rule(t.rule)),
           ),
           child: LayoutBuilder(
             builder: (context, c) {
@@ -268,19 +304,20 @@ class _ActionCell extends StatelessWidget {
                   (labelStyle.height ?? 1.2);
               final both =
                   icon != null &&
-                  c.maxHeight >= 2 * _padV + _glyph + _gap + line;
+                  c.maxHeight >= room.vertical + glyph + _gap + line;
               return Center(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: padH,
-                    vertical: _padV,
-                  ),
+                  padding: room,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (both) ...[
-                        MinimalIcon(icon, size: _glyph, color: ink),
-                        const MinimalGap(_gap),
+                        minimalGlyph(
+                          icon,
+                          size: glyph,
+                          color: so.iconColor ?? ink,
+                        ),
+                        const SizedBox.square(dimension: _gap),
                       ],
                       // The row widens its squares to the widest word; a
                       // word that still overruns (a rounding) shrinks to fit
@@ -337,6 +374,7 @@ class MinimalDismissible extends StatelessWidget {
     required this.onDismissed,
     required this.child,
     this.label,
+    this.style,
   });
 
   /// Called once the row has left; the page owns the record and the undo.
@@ -348,6 +386,16 @@ class MinimalDismissible extends StatelessWidget {
   /// The word on the ground behind the row.
   final String? label;
 
+  /// The ground's style, over `components.dismissible`, for its state
+  /// (`pressed`, `focused`, `hovered`): `fill` its colour, `overlay` its
+  /// wash, `foreground` and `textStyle` its word's ink and type, `iconColor`
+  /// and `iconSize` the trash glyph, `padding` its room, and `minimumSize`,
+  /// `maximumSize` and `fixedSize` its width held open. The ground is
+  /// square and full-bleed under the row, and its tap is ui_core's: `shape`,
+  /// `borderRadius`, `corners`, `side`, `edge`, `shadows`, `depth` and
+  /// `tapTargetSize` do not apply.
+  final MinimalStyle? style;
+
   /// How far past the row's width a let-go swipe deletes: Flutter's
   /// `Dismissible`'s threshold, which this row kept before.
   static const double deleteFraction = 0.4;
@@ -355,10 +403,14 @@ class MinimalDismissible extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final styles = [style, t.components.dismissible];
+    final so = RawStyleOf(styles, const {});
     final words = label ?? MinimalLocalizations.of(context).delete;
-    final type = t.control.c(t.destructiveInk);
+    final type = so.text(t.control, so.foreground ?? t.destructiveInk);
+    final glyph = so.iconSize ?? MinimalIconSize.i16;
     final direction = Directionality.of(context);
-    final gutter = MinimalInsets.gutter.resolve(direction);
+    final gutter =
+        so.paddingIn(context) ?? MinimalInsets.gutter.resolve(direction);
     // The ground held open is as wide as its glyph and word in the gutters.
     final word = TextPainter(
       text: TextSpan(text: words, style: type),
@@ -366,12 +418,15 @@ class MinimalDismissible extends StatelessWidget {
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
     )..layout();
-    final extent =
-        (gutter.horizontal +
-                MinimalIconSize.i16 +
-                MinimalSpacing.s8 +
-                word.width)
-            .ceilToDouble();
+    final extent = so
+        .faceSize(
+          Size(
+            (gutter.horizontal + glyph + MinimalSpacing.s8 + word.width)
+                .ceilToDouble(),
+            0,
+          ),
+        )
+        .width;
     word.dispose();
     // The row leaves through its list's edge, not over what stands beyond.
     return ClipRect(
@@ -380,25 +435,27 @@ class MinimalDismissible extends StatelessWidget {
           RawSwipeAction(
             label: words,
             onPressed: onDismissed,
-            destructive: true,
+            isDestructiveAction: true,
           ),
         ],
         actionExtent: extent,
         fullSwipeFraction: deleteFraction,
         actionBuilder: (context, action, details) {
           final states = details.states;
+          final ds = RawStyleOf(styles, states);
           // The press wash and the focus ring lie inside the ground, as a
           // swipe action's do.
           return Container(
             foregroundDecoration: BoxDecoration(
-              color: states.down ? t.foreground.withValues(alpha: 0.08) : null,
+              color:
+                  ds.wash ??
+                  (states.down ? t.foreground.withValues(alpha: 0.08) : null),
               border: states.ring
                   ? Border.fromBorderSide(
-                      BorderSide(
-                        color: t.ring,
-                        width: t.focusWidth,
-                        strokeAlign: BorderSide.strokeAlignInside,
-                      ),
+                      minimalLineSide(
+                        t.ring,
+                        t.focusWidth,
+                      ).copyWith(strokeAlign: BorderSide.strokeAlignInside),
                     )
                   : null,
             ),
@@ -417,7 +474,7 @@ class MinimalDismissible extends StatelessWidget {
                       minWidth: math.max(c.maxWidth, extent),
                       maxWidth: math.max(c.maxWidth, extent),
                       child: ColoredBox(
-                        color: t.muted,
+                        color: ds.fill ?? t.muted,
                         child: Padding(
                           padding: gutter,
                           child: Align(
@@ -427,14 +484,19 @@ class MinimalDismissible extends StatelessWidget {
                               children: [
                                 MinimalIcon(
                                   LucideIcons.trash2,
-                                  size: MinimalIconSize.i16,
-                                  color: t.destructiveInk,
+                                  size: glyph,
+                                  color: ds.iconColor ?? t.destructiveInk,
                                 ),
-                                const MinimalGap(MinimalSpacing.s8),
+                                const SizedBox.square(
+                                  dimension: MinimalSpacing.s8,
+                                ),
                                 Flexible(
                                   child: Text(
                                     words,
-                                    style: type,
+                                    style: ds.text(
+                                      t.control,
+                                      ds.foreground ?? t.destructiveInk,
+                                    ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -463,6 +525,9 @@ class MinimalDismissible extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(ObjectFlagProperty<VoidCallback>.has('onDismissed', onDismissed))
-      ..add(StringProperty('label', label, defaultValue: null));
+      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }

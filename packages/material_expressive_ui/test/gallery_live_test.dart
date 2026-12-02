@@ -1,6 +1,5 @@
 // Exercise the actual example, including the formerly fixed enabled controls.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -260,7 +259,10 @@ void main() {
     await _pump(tester, 'chips');
     await _show(tester, _key('kit-section/Filter'));
     final takeout = find.byWidgetPredicate(
-      (widget) => widget is ExpressiveChip && widget.label == 'Takeout',
+      (widget) =>
+          widget is ExpressiveChip &&
+          widget.label is Text &&
+          (widget.label as Text).data == 'Takeout',
     );
     expect(tester.widget<ExpressiveChip>(takeout).selected, isFalse);
     await _tap(tester, takeout);
@@ -310,7 +312,10 @@ void main() {
   testWidgets('live app bars change size and save notes', (tester) async {
     await _pump(tester, 'app-bar');
     final bars = find.byWidgetPredicate(
-      (widget) => widget is ExpressiveAppBar && widget.title == 'Field notes',
+      (widget) =>
+          widget is ExpressiveAppBar &&
+          widget.title is Text &&
+          (widget.title! as Text).data == 'Field notes',
     );
     expect(
       tester.widget<ExpressiveAppBar>(bars).size,
@@ -506,10 +511,8 @@ void main() {
                 await tester.pumpWidget(
                   MaterialApp(
                     builder: (context, child) => ExpressiveTheme(
-                      data: ExpressiveThemeData.preset(
-                        'baseline',
-                        brightness,
-                      ).copyWith(density: density),
+                      data: ExpressiveThemeData.baseline(brightness)
+                          .copyWith(density: density),
                       child: MediaQuery(
                         data: MediaQueryData(
                           textScaler: TextScaler.linear(scale),
@@ -525,14 +528,14 @@ void main() {
                         width: width,
                         child: dialog
                             ? const ExpressiveDialog(
-                                title: 'Archive project?',
+                                title: Text('Archive project?'),
                                 actions: [
                                   ExpressiveDialogAction(
-                                    'Keep project',
+                                    Text('Keep project'),
                                     value: false,
                                   ),
                                   ExpressiveDialogAction(
-                                    'Archive',
+                                    Text('Archive'),
                                     value: true,
                                     filled: true,
                                   ),
@@ -543,15 +546,15 @@ void main() {
                                 spacing: 8,
                                 children: [
                                   ExpressiveFilledButton(
-                                    'Save',
+                                    child: const Text('Save'),
                                     onPressed: () {},
                                   ),
                                   ExpressiveOutlinedButton(
-                                    'Preview',
+                                    child: const Text('Preview'),
                                     onPressed: () {},
                                   ),
                                   ExpressiveTextButton(
-                                    'Cancel',
+                                    child: const Text('Cancel'),
                                     onPressed: () {},
                                   ),
                                 ],
@@ -1008,10 +1011,16 @@ void main() {
     await _pump(tester, 'choice');
     await _tap(tester, find.text('Morning'));
     final morning = find.byWidgetPredicate(
-      (w) => w is ExpressiveChoiceTile && w.title == 'Morning',
+      (w) =>
+          w is ExpressiveChoiceTile &&
+          w.title is Text &&
+          (w.title as Text).data == 'Morning',
     );
     final evening = find.byWidgetPredicate(
-      (w) => w is ExpressiveChoiceTile && w.title == 'Evening',
+      (w) =>
+          w is ExpressiveChoiceTile &&
+          w.title is Text &&
+          (w.title as Text).data == 'Evening',
     );
     expect(tester.widget<ExpressiveChoiceTile>(morning).selected, isTrue);
     expect(tester.widget<ExpressiveChoiceTile>(evening).selected, isFalse);

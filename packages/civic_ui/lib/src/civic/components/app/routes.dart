@@ -77,8 +77,8 @@ class CivicSheetPage<T> extends Page<T> {
     fullscreenDialog: true,
     builder: (context) {
       final page = ModalRoute.of(context)?.settings;
-      return RoutePresentationScope(
-        presentation: RoutePresentation.sheet,
+      return RawRoutePresentationScope(
+        presentation: RawRoutePresentation.sheet,
         child: page is CivicSheetPage ? page.child : child,
       );
     },

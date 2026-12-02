@@ -3,7 +3,6 @@
 // an avatar in a row's register and its initials, and a row's glyph are
 // larger than at 100%; a portrait keeps its size.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
@@ -24,7 +23,10 @@ void main() {
       await tester.pumpWidget(
         _at(
           scale,
-          const Fluent2LabelBadge(label: 'Bug', icon: Fluent2Icons.bookmark),
+          const Fluent2LabelBadge(
+            label: Text('Bug'),
+            icon: Fluent2Icon(Fluent2Icons.bookmark),
+          ),
         ),
       );
       sizes[scale] = (
@@ -76,7 +78,10 @@ void main() {
       await tester.pumpWidget(
         _at(
           scale,
-          const Fluent2ListItem(title: 'Downloads', icon: Fluent2Icons.folder),
+          const Fluent2ListItem(
+            title: Text('Downloads'),
+            icon: Fluent2Icon(Fluent2Icons.folder),
+          ),
         ),
       );
       heights.add(tester.getSize(find.byType(Icon)).height);

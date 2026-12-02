@@ -5,19 +5,23 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/signal.dart';
 import '../../icons.dart';
-import '../../internal/cap_label.dart';
-import '../../internal/corners.dart';
-import '../../internal/icon_fill.dart';
-import '../../internal/measure.dart';
-import '../../internal/menu_lead.dart';
-import '../../internal/menu_surface.dart';
-import '../../internal/well.dart';
 import '../../localizations.dart';
+import '../../parts/cap_label.dart';
+import '../../parts/corners.dart';
+import '../../parts/measure.dart';
+import '../../parts/menu_lead.dart';
+import '../../parts/menu_surface.dart';
+import '../../parts/sizes.dart';
+import '../../parts/well.dart';
+import '../../parts/windows.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../menu/menu.dart';
 import '../pressable/pressable.dart';
+import '../icon/icon.dart';
+import '../../parts/words.dart';
 
 /// Fluent's medium CompoundButton's room (14 12 16 12): deeper under the
 /// words than over them, so the title and its secondary line sit on the
@@ -143,6 +147,11 @@ final class Fluent2ButtonFace with Diagnosticable {
     bool danger = false,
   }) {
     final c = t.colors;
+    if (fluent2OnWindows(t) &&
+        !(danger && press != Fluent2Press.disabled) &&
+        _windowsKinds.contains(appearance)) {
+      return _windows(t, appearance, press, checked: checked);
+    }
     if (danger && press != Fluent2Press.disabled) {
       if (appearance == Fluent2ButtonAppearance.primary) {
         return Fluent2ButtonFace(
@@ -290,6 +299,88 @@ final class Fluent2ButtonFace with Diagnosticable {
     }
   }
 
+  /// The appearances with a WinUI counterpart: the accent button
+  /// (primary), the standard button (secondary) and the subtle button.
+  /// Outline and transparent have none, and keep the web's faces.
+  static const Set<Fluent2ButtonAppearance> _windowsKinds = {
+    Fluent2ButtonAppearance.primary,
+    Fluent2ButtonAppearance.secondary,
+    Fluent2ButtonAppearance.subtle,
+  };
+
+  /// WinUI's faces (`Button_themeresources.xaml`): the accent button
+  /// (`AccentButtonBackground*`: the accent fill at 1, 0.9 and 0.8, its
+  /// words `TextOnAccentFillColorPrimary`, the secondary pressed), also a
+  /// checked toggle (`ToggleButtonBackgroundChecked*`); the standard
+  /// button (`ButtonBackground*`: `ControlFillColorDefault`, `Secondary`,
+  /// `Tertiary`, `Disabled`, its words `TextFillColorPrimary`, the
+  /// secondary pressed); the subtle button (`SubtleFillColorTransparent`,
+  /// `Secondary`, `Tertiary`).
+  static Fluent2ButtonFace _windows(
+    Fluent2ThemeData t,
+    Fluent2ButtonAppearance appearance,
+    Fluent2Press press, {
+    required bool checked,
+  }) {
+    final w = Fluent2WinColors.of(t);
+    final clear = w.subtleFillColorTransparent;
+    if (appearance == Fluent2ButtonAppearance.primary ||
+        (checked && appearance == Fluent2ButtonAppearance.secondary)) {
+      final a = Fluent2WinAccent.of(t);
+      final ink = press.pick(
+        w.textOnAccentFillColorPrimary,
+        w.textOnAccentFillColorPrimary,
+        w.textOnAccentFillColorSecondary,
+        w.textOnAccentFillColorDisabled,
+      );
+      return Fluent2ButtonFace(
+        fill: press.pick(
+          a.fill,
+          a.fillSecondary,
+          a.fillTertiary,
+          w.accentFillColorDisabled,
+        ),
+        stroke: press == Fluent2Press.rest || press == Fluent2Press.hover
+            ? w.controlStrokeColorOnAccentDefault
+            : clear,
+        ink: ink,
+        glyph: ink,
+      );
+    }
+    final ink = press.pick(
+      w.textFillColorPrimary,
+      w.textFillColorPrimary,
+      w.textFillColorSecondary,
+      w.textFillColorDisabled,
+    );
+    if (appearance == Fluent2ButtonAppearance.subtle) {
+      return Fluent2ButtonFace(
+        fill: checked
+            ? w.subtleFillColorSecondary
+            : press.pick(
+                clear,
+                w.subtleFillColorSecondary,
+                w.subtleFillColorTertiary,
+                clear,
+              ),
+        stroke: clear,
+        ink: ink,
+        glyph: ink,
+      );
+    }
+    return Fluent2ButtonFace(
+      fill: press.pick(
+        w.controlFillColorDefault,
+        w.controlFillColorSecondary,
+        w.controlFillColorTertiary,
+        w.controlFillColorDisabled,
+      ),
+      stroke: w.controlStrokeColorDefault,
+      ink: ink,
+      glyph: ink,
+    );
+  }
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -356,7 +447,11 @@ final class Fluent2ButtonMetrics {
   static TextStyle typeOf(Fluent2ThemeData t, Fluent2ButtonSize size) =>
       switch (size) {
         Fluent2ButtonSize.small => t.caption1,
+        // On Windows a button's words are regular (`Button`'s FontWeight
+        // Normal at `ControlContentThemeFontSize`, 14).
+        Fluent2ButtonSize.medium when fluent2OnWindows(t) => t.body1,
         Fluent2ButtonSize.medium => t.body1Strong,
+        Fluent2ButtonSize.large when fluent2OnWindows(t) => t.body2,
         Fluent2ButtonSize.large => t.subtitle2,
       };
 
@@ -390,8 +485,14 @@ class Fluent2ButtonBox extends StatelessWidget {
     this.border,
     this.side,
     this.shape,
+    this.rim,
     super.key,
   });
+
+  /// WinUI's elevation border, drawn over the box in place of its stroke
+  /// (the Windows flavour's buttons at rest and under the pointer); null
+  /// draws [side].
+  final CustomPainter? rim;
 
   /// The fill, stroke and inks it draws in.
   final Fluent2ButtonFace face;
@@ -428,34 +529,37 @@ class Fluent2ButtonBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final rim = side ?? BorderSide(color: face.stroke);
     final drawn = shape;
-    return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: height, minWidth: minWidth),
-      child: SizedBox(
-        width: width,
-        child: DecoratedBox(
-          decoration: drawn != null && border == null
-              ? ShapeDecoration(
-                  color: face.fill,
-                  shape: drawn.copyWith(side: rim),
-                )
-              : BoxDecoration(
-                  color: face.fill,
-                  // Square, no radius at all: Flutter paints a stroke on some
-                  // sides only with a radius of null, never of zero.
-                  borderRadius: radius == BorderRadius.zero ? null : radius,
-                  border:
-                      border ?? Border.all(color: rim.color, width: rim.width),
-                ),
-          child: Padding(
-            padding: padding,
-            child: Center(
-              widthFactor: width == null ? 1 : null,
-              heightFactor: 1,
-              child: child,
+    final elevation = this.rim;
+    Widget box = DecoratedBox(
+      decoration: drawn != null && border == null
+          ? ShapeDecoration(
+              color: face.fill,
+              shape: drawn.copyWith(side: rim),
+            )
+          : BoxDecoration(
+              color: face.fill,
+              // Square, no radius at all: Flutter paints a stroke on some
+              // sides only with a radius of null, never of zero.
+              borderRadius: radius == BorderRadius.zero ? null : radius,
+              border: elevation != null
+                  ? null
+                  : border ?? Border.all(color: rim.color, width: rim.width),
             ),
-          ),
+      child: Padding(
+        padding: padding,
+        child: Center(
+          widthFactor: width == null ? 1 : null,
+          heightFactor: 1,
+          child: child,
         ),
       ),
+    );
+    if (elevation != null) {
+      box = CustomPaint(foregroundPainter: elevation, child: box);
+    }
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: height, minWidth: minWidth),
+      child: SizedBox(width: width, child: box),
     );
   }
 
@@ -481,7 +585,8 @@ class Fluent2ButtonBox extends StatelessWidget {
       ..add(DiagnosticsProperty<BorderSide>('side', side, defaultValue: null))
       ..add(
         DiagnosticsProperty<OutlinedBorder>('shape', shape, defaultValue: null),
-      );
+      )
+      ..add(DiagnosticsProperty<CustomPainter>('rim', rim, defaultValue: null));
   }
 }
 
@@ -511,6 +616,7 @@ final class Fluent2ButtonLook {
     this.shape,
     this.icon = false,
     this.touch = false,
+    this.touchFloor = 40,
     this.danger = false,
   });
 
@@ -524,6 +630,10 @@ final class Fluent2ButtonLook {
   final Fluent2ButtonSize size;
 
   /// The button's own style.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   /// The button's own corners; null leaves them to the style and the
@@ -534,9 +644,14 @@ final class Fluent2ButtonLook {
   final bool icon;
 
   /// Under a finger ([Fluent2Layout.padded]): the face stands the whole
-  /// target (the touch floor, 40), as a field's and a strip's do, so controls that
+  /// target ([touchFloor]), as a field's and a strip's do, so controls that
   /// share a row show one top and one bottom.
   final bool touch;
+
+  /// The touch floor the face stands under a finger: the enclosing
+  /// `RawTapTargetScope`'s ([Fluent2Layout.hitTargetOf]), 40 unless an app
+  /// sets its own.
+  final double touchFloor;
 
   /// A loss's button: danger's colours ([Fluent2ButtonFace.of]).
   final bool danger;
@@ -561,15 +676,15 @@ final class Fluent2ButtonLook {
     return Fluent2StyleOf(_themes, states).outline(t, step);
   }
 
-  /// The corners a style names in [states], held over the button's own
+  /// The corners a style names in [states] over the button's own
   /// [step]: the style's, else (no [shape] given) the themes'. Null when a
   /// styled shape wins or none names corners.
-  RawCorners? heldCorners(Set<WidgetState> states) {
+  RawCorners? partCorners(Set<WidgetState> states) {
     final mine = Fluent2StyleOf([style], states);
     if (mine.shape != null) return null;
-    final own = mine.heldCorners(t, step);
+    final own = mine.partCorners(t, step);
     if (own != null || shape != null) return own;
-    return Fluent2StyleOf(_themes, states).heldCorners(t, step);
+    return Fluent2StyleOf(_themes, states).partCorners(t, step);
   }
 
   /// The step of the button's own corners: a rounded button's control
@@ -584,16 +699,32 @@ final class Fluent2ButtonLook {
   WidgetStateProperty<OutlinedBorder?> get outlines =>
       WidgetStateProperty.resolveWith(outline);
 
-  /// The face's height at rest: the style's least height, else Fluent's at
-  /// the theme's density, never under 20 (Fluent's smallest control, the
-  /// extra-small tag: a small button two steps in would stand 16, its
-  /// strokes on its words' line); under a finger at least the touch floor
-  /// (ui_core's 40), whatever the size, the density or the style.
+  /// The face's height at rest: the style's fixed height, drawn as given;
+  /// else its least height, else Fluent's at the theme's density, 20 at the
+  /// tightest (Fluent's smallest control, the extra-small tag: a small
+  /// button two steps in would stand 16, its strokes on its words' line),
+  /// under a finger at least [touchFloor]; at most the style's most height.
+  /// The tap target keeps its floor whatever the face ([tapArea]).
   double get height {
+    final look = Fluent2StyleOf(layers, const {});
+    final fixed = look.fixedSize?.height;
+    if (fixed != null && fixed.isFinite) return fixed;
     final own =
-        Fluent2Style.first(layers, (s) => s.minimumSize, const {})?.height ??
-        t.density.height(metrics.height, least: 20);
-    return touch ? math.max(own, RawTapTargets.fallback.touch.height) : own;
+        look.minimumSize?.height ?? t.density.height(metrics.height, least: 20);
+    final drawn = touch ? math.max(own, touchFloor) : own;
+    final most = look.maximumSize?.height;
+    return most != null && most < drawn ? most : drawn;
+  }
+
+  /// The least tap area round the face: [floor] (the platform's), raised
+  /// on either side by the style's `tapTargetSize`, never lowered.
+  Size tapArea(Size floor) {
+    final asked = Fluent2StyleOf(layers, const {}).tapTargetSize;
+    if (asked == null) return floor;
+    return Size(
+      math.max(floor.width, asked.width),
+      math.max(floor.height, asked.height),
+    );
   }
 
   /// Fluent's corner for [shape] at [height].
@@ -603,9 +734,17 @@ final class Fluent2ButtonLook {
     t,
   );
 
-  /// The room at each side at the theme's density.
-  double get sideRoom =>
-      math.max(Fluent2Spacing.xs, metrics.sideRoom + t.density.paddingDelta);
+  /// The room at each side at the theme's density; a medium button on
+  /// Windows takes WinUI's `ButtonPadding` (11) inside its stroke.
+  double get sideRoom => math.max(
+    t.spacing.xs,
+    (_windows && size == Fluent2ButtonSize.medium
+            ? Fluent2WinMetrics.buttonPadding.left + t.strokes.thin
+            : metrics.sideRoom) +
+        t.density.paddingDelta,
+  );
+
+  bool get _windows => fluent2OnWindows(t);
 
   /// The face in [states] ([checked] for a toggled button), the style's
   /// fill, foreground, edge and overlay over Fluent's.
@@ -623,7 +762,9 @@ final class Fluent2ButtonLook {
     final ink = look.foreground;
     return Fluent2ButtonFace(
       fill: wash == null ? fill : Color.alphaBlend(wash, fill),
-      stroke: look.edge ?? own.stroke,
+      // A disabled button keeps its own rim colour under an app's plain
+      // side or edge.
+      stroke: fluent2KeepsRim(look) ? own.stroke : look.edge ?? own.stroke,
       ink: ink ?? own.ink,
       glyph: ink ?? own.glyph,
     );
@@ -631,34 +772,72 @@ final class Fluent2ButtonLook {
 
   /// The rim in [states] on [face]: the style's side, else the face's
   /// stroke at the theme's regular width.
-  BorderSide side(Set<WidgetState> states, Fluent2ButtonFace face) =>
-      Fluent2Style.first(layers, (s) => s.side, states) ??
-      BorderSide(color: face.stroke, width: Fluent2Stroke.thin);
+  BorderSide side(Set<WidgetState> states, Fluent2ButtonFace face) {
+    final look = Fluent2StyleOf(layers, states);
+    final side = look.side;
+    if (side != null && fluent2KeepsRim(look)) {
+      return side.copyWith(color: face.stroke);
+    }
+    return side ?? BorderSide(color: face.stroke, width: t.strokes.thin);
+  }
 
-  /// The least width in [states]: the style's, else Fluent's [fallback].
+  /// The least width in [states]: the style's, else Fluent's [fallback];
+  /// on Windows none (a WinUI button is as wide as its content).
   double minWidth(Set<WidgetState> states, double fallback) =>
-      Fluent2Style.first(layers, (s) => s.minimumSize, states)?.width ??
-      fallback;
+      Fluent2StyleOf(layers, states).minimumSize?.width ??
+      (_windows && _windowsFace ? 0 : fallback);
 
-  /// The room inside in [states]: the style's, else [fallback].
+  /// Whether the button wears a WinUI face ([Fluent2ButtonFace]'s Windows
+  /// appearances), which takes WinUI's measures too.
+  bool get _windowsFace =>
+      !danger && Fluent2ButtonFace._windowsKinds.contains(appearance);
+
+  /// WinUI's elevation border for [states] on Windows: the accent button's
+  /// (a checked toggle's too) or the standard button's, at rest and under
+  /// the pointer, when no style sets a side or an outline; null otherwise.
+  CustomPainter? _rim(Set<WidgetState> states, OutlinedBorder? drawn) {
+    if (!_windows || drawn != null) return null;
+    if (Fluent2StyleOf(layers, states).side != null) return null;
+    if (Fluent2StyleOf(layers, states).edge != null) return null;
+    final press = states.press;
+    if (press != Fluent2Press.rest && press != Fluent2Press.hover) return null;
+    final accent =
+        appearance == Fluent2ButtonAppearance.primary ||
+        (appearance == Fluent2ButtonAppearance.secondary &&
+            states.contains(WidgetState.selected));
+    if (danger && accent) return null;
+    if (!accent && appearance != Fluent2ButtonAppearance.secondary) {
+      return null;
+    }
+    return Fluent2WinRimPainter.of(
+      t,
+      accent ? Fluent2WinRim.accent : Fluent2WinRim.control,
+      BorderRadius.circular(radius),
+    );
+  }
+
+  /// The room inside in [states], read for [direction]: the style's, else
+  /// [fallback].
   EdgeInsetsGeometry padding(
     Set<WidgetState> states,
     EdgeInsetsGeometry fallback,
-  ) => Fluent2Style.first(layers, (s) => s.padding, states) ?? fallback;
+    TextDirection direction,
+  ) => Fluent2StyleOf(layers, states).padding(direction) ?? fallback;
 
   /// The words' type in [ink], the style's merged over Fluent's.
   TextStyle type(Set<WidgetState> states, Color ink) =>
       Fluent2ButtonMetrics.typeOf(
         t,
         size,
-      ).merge(Fluent2Style.first(layers, (s) => s.textStyle, states)).c(ink);
+      ).merge(Fluent2StyleOf(layers, states).textStyle).c(ink);
 
   /// A glyph's size in [states].
   double glyph(Set<WidgetState> states) =>
-      Fluent2Style.first(layers, (s) => s.iconSize, states) ?? metrics.glyph;
+      Fluent2StyleOf(layers, states).iconSize ?? metrics.glyph;
 
   /// The box for [states], [child] inside: the styled outline eases to each
-  /// new one.
+  /// new one; the style's fixed and most sizes hold it as a Material
+  /// button's do.
   Widget box(
     Set<WidgetState> states, {
     required Fluent2ButtonFace face,
@@ -668,16 +847,20 @@ final class Fluent2ButtonLook {
     EdgeInsetsGeometry padding = EdgeInsets.zero,
   }) => AnimatedFluent2Shape(
     shape: outline(states),
-    builder: (context, drawn) => Fluent2ButtonBox(
-      face: face,
-      radius: BorderRadius.circular(radius),
-      shape: drawn,
-      side: side(states, face),
-      height: height,
-      minWidth: this.minWidth(states, minWidth ?? 0),
-      width: width,
-      padding: this.padding(states, padding),
-      child: child,
+    builder: (context, drawn) => fluent2Sized(
+      Fluent2StyleOf(layers, states),
+      Fluent2ButtonBox(
+        face: face,
+        radius: BorderRadius.circular(radius),
+        shape: drawn,
+        rim: _rim(states, drawn),
+        side: side(states, face),
+        height: height,
+        minWidth: this.minWidth(states, minWidth ?? 0),
+        width: width,
+        padding: this.padding(states, padding, Directionality.of(context)),
+        child: child,
+      ),
     ),
   );
 }
@@ -740,11 +923,11 @@ class _RenderOwnWidth extends RenderPositionedBox {
   }
 }
 
-/// Fluent 2's Button: [label] in the size's type, an optional [icon] before it
+/// Fluent 2's Button: [child] in the size's type, an optional [icon] before it
 /// (after it with [iconPosition] [Fluent2IconPosition.after]), on the
 /// [appearance]'s face at the [shape]'s corner, stepping through its rest,
 /// hover and pressed colours. [expand] stretches it across its parent (a
-/// sheet's one act). Read as a button named [label]; null [onPressed] draws it
+/// sheet's one act). Read as a button named [child]; null [onPressed] draws it
 /// disabled. Use one [Fluent2ButtonAppearance.primary] per view. [danger]
 /// marks a loss (Delete, Discard): a primary on danger's solid, any other
 /// appearance in danger's ink.
@@ -755,12 +938,12 @@ class _RenderOwnWidth extends RenderPositionedBox {
 /// siblings), then Fluent's own, moved by the theme's `density`.
 ///
 /// ```dart
-/// Fluent2Button('Save', appearance: Fluent2ButtonAppearance.primary, icon: Fluent2Icons.save, onPressed: save)
+/// Fluent2Button(appearance: Fluent2ButtonAppearance.primary, icon: Fluent2Icon(Fluent2Icons.save), onPressed: save, child: Text('Save'))
 /// ```
 class Fluent2Button extends StatelessWidget {
-  /// A button labelled [label] that calls [onPressed].
-  const Fluent2Button(
-    this.label, {
+  /// A button labelled [child] that calls [onPressed].
+  const Fluent2Button({
+    required this.child,
     required this.onPressed,
     this.appearance = Fluent2ButtonAppearance.secondary,
     this.size = Fluent2ButtonSize.medium,
@@ -777,7 +960,7 @@ class Fluent2Button extends StatelessWidget {
   });
 
   /// The words on its face.
-  final String label;
+  final Widget child;
 
   /// {@template fluent2.onPressed}
   /// Called when it is pressed; null puts it out of use.
@@ -795,7 +978,7 @@ class Fluent2Button extends StatelessWidget {
   final Fluent2ButtonShape? shape;
 
   /// A glyph beside the words, on the side [iconPosition] says.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Which side of the words [icon] stands on.
   final Fluent2IconPosition iconPosition;
@@ -808,14 +991,18 @@ class Fluent2Button extends StatelessWidget {
   /// disabled greys as any button does.
   ///
   /// ```dart
-  /// Fluent2Button('Discard', danger: true, onPressed: discard)
+  /// Fluent2Button(danger: true, onPressed: discard, child: Text('Discard'))
   /// ```
   final bool danger;
 
-  /// What a screen reader says; null says [label].
+  /// What a screen reader says; null says [child].
   final String? semanticLabel;
 
   /// This button's own look, slot by slot, over its theme's.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   /// {@macro fluent2.focusNode}
@@ -829,6 +1016,7 @@ class Fluent2Button extends StatelessWidget {
     final look = Fluent2ButtonLook(
       context.fluent2Theme,
       touch: Fluent2Layout.padded(context),
+      touchFloor: Fluent2Layout.hitTargetOf(context),
       appearance: appearance,
       size: size,
       style: style,
@@ -838,13 +1026,13 @@ class Fluent2Button extends StatelessWidget {
     final m = look.metrics;
     return fluent2OwnWidth(
       context,
-      TapTargetPadding(
-        minSize: Fluent2Layout.tapFloorOf(context),
+      RawTapTargetPadding(
+        minSize: look.tapArea(Fluent2Layout.tapFloorOf(context)),
         child: Fluent2Pressable(
           focusNode: focusNode,
           autofocus: autofocus,
           onPressed: onPressed,
-          semanticLabel: semanticLabel ?? label,
+          semanticLabel: semanticLabel ?? fluent2PlainText(child),
           radius: look.radius,
           shape: look.outlines,
           builder: (context, states) {
@@ -853,8 +1041,8 @@ class Fluent2Button extends StatelessWidget {
               lerp: Fluent2ButtonFace.lerp,
               builder: (context, face) {
                 final words = fluent2CapCentred(
-                  Text(
-                    label,
+                  fluent2Words(
+                    child,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
@@ -863,10 +1051,11 @@ class Fluent2Button extends StatelessWidget {
                 );
                 final glyph = icon == null
                     ? null
-                    : Icon(
-                        fluent2FillOn(icon!, states),
+                    : fluent2IconSlot(
+                        icon!,
                         size: look.glyph(states),
                         color: face.glyph,
+                        active: fluent2IconActiveOn(states),
                       );
                 return look.box(
                   states,
@@ -902,7 +1091,7 @@ class Fluent2Button extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(fluent2WidgetProperty('child', child))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onPressed', onPressed))
       ..add(
         EnumProperty<Fluent2ButtonAppearance>(
@@ -921,7 +1110,7 @@ class Fluent2Button extends StatelessWidget {
       ..add(
         EnumProperty<Fluent2ButtonShape>('shape', shape, defaultValue: null),
       )
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(fluent2WidgetProperty('icon', icon, defaultValue: null))
       ..add(
         EnumProperty<Fluent2IconPosition>(
           'iconPosition',
@@ -956,7 +1145,7 @@ class Fluent2Button extends StatelessWidget {
 /// appearance's button theme and the theme's knobs.
 ///
 /// ```dart
-/// Fluent2IconButton(Fluent2Icons.moreHorizontal, semanticLabel: 'More options', onPressed: openMenu)
+/// Fluent2IconButton(Fluent2Icon(Fluent2Icons.moreHorizontal), semanticLabel: 'More options', onPressed: openMenu)
 /// ```
 class Fluent2IconButton extends StatelessWidget {
   /// An icon-only button showing [icon], read as [semanticLabel].
@@ -978,7 +1167,7 @@ class Fluent2IconButton extends StatelessWidget {
   });
 
   /// The glyph on its face.
-  final IconData icon;
+  final Widget icon;
 
   /// What a screen reader says.
   final String semanticLabel;
@@ -997,13 +1186,17 @@ class Fluent2IconButton extends StatelessWidget {
   final Fluent2ButtonShape? shape;
 
   /// This button's own look, slot by slot, over its theme's.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   /// Set for a toggled command: on or off.
   final bool? selected;
 
   /// The glyph worn while [selected]; null wears [icon]'s filled twin.
-  final IconData? filled;
+  final Widget? filled;
 
   /// The glyph's colour, overriding the face's (a bar on a photograph).
   final Color? color;
@@ -1022,6 +1215,7 @@ class Fluent2IconButton extends StatelessWidget {
     final look = Fluent2ButtonLook(
       context.fluent2Theme,
       touch: Fluent2Layout.padded(context),
+      touchFloor: Fluent2Layout.hitTargetOf(context),
       appearance: appearance,
       size: size,
       style: style,
@@ -1031,8 +1225,8 @@ class Fluent2IconButton extends StatelessWidget {
     final on = selected ?? false;
     return fluent2OwnWidth(
       context,
-      TapTargetPadding(
-        minSize: Fluent2Layout.tapFloorOf(context),
+      RawTapTargetPadding(
+        minSize: look.tapArea(Fluent2Layout.tapFloorOf(context)),
         child: Fluent2Pressable(
           focusNode: focusNode,
           autofocus: autofocus,
@@ -1049,13 +1243,17 @@ class Fluent2IconButton extends StatelessWidget {
                 final box = look.box(
                   states,
                   face: face,
-                  width: look.minWidth(states, look.height),
-                  child: Icon(
-                    on
-                        ? (filled ?? fluent2Filled(icon))
-                        : fluent2FillOn(icon, states),
+                  // Square at its height, on Windows too: a glyph is its
+                  // whole content, which WinUI's content width would take
+                  // to nothing.
+                  width:
+                      Fluent2StyleOf(look.layers, states).minimumSize?.width ??
+                      look.height,
+                  child: fluent2IconSlot(
+                    on ? (filled ?? icon) : icon,
                     size: look.glyph(states),
                     color: color ?? face.glyph,
+                    active: on || fluent2IconActiveOn(states),
                   ),
                 );
                 final b = badge;
@@ -1091,7 +1289,7 @@ class Fluent2IconButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(fluent2WidgetProperty('icon', icon))
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onPressed', onPressed))
       ..add(
@@ -1115,7 +1313,7 @@ class Fluent2IconButton extends StatelessWidget {
         DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
       )
       ..add(DiagnosticsProperty<bool>('selected', selected, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('filled', filled, defaultValue: null))
+      ..add(fluent2WidgetProperty('filled', filled, defaultValue: null))
       ..add(ColorProperty('color', color, defaultValue: null))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -1131,16 +1329,16 @@ class Fluent2IconButton extends StatelessWidget {
 /// Fluent 2's ToggleButton: a [Fluent2Button] that stays pressed while
 /// [value], on the appearance's selected face, its glyph turning to
 /// [checkedIcon]; a press asks [onChanged] for the other state. Read as
-/// Flutter's `IconButton(isSelected:)` is: a button named [label], selected
+/// Flutter's `IconButton(isSelected:)` is: a button named [child], selected
 /// while [value].
 ///
 /// ```dart
-/// Fluent2ToggleButton('Bold', value: bold, icon: Fluent2Icons.edit, onChanged: (v) => setState(() => bold = v))
+/// Fluent2ToggleButton(value: bold, icon: Fluent2Icon(Fluent2Icons.edit), onChanged: (v) => setState(() => bold = v), child: Text('Bold'))
 /// ```
 class Fluent2ToggleButton extends StatelessWidget {
-  /// A button labelled [label] that holds [value] on or off.
-  const Fluent2ToggleButton(
-    this.label, {
+  /// A button labelled [child] that holds [value] on or off.
+  const Fluent2ToggleButton({
+    required this.child,
     required this.value,
     required this.onChanged,
     this.appearance = Fluent2ButtonAppearance.secondary,
@@ -1155,7 +1353,7 @@ class Fluent2ToggleButton extends StatelessWidget {
   });
 
   /// The words on its face.
-  final String label;
+  final Widget child;
 
   /// Whether it is on (drawn in the brand fill).
   final bool value;
@@ -1176,14 +1374,18 @@ class Fluent2ToggleButton extends StatelessWidget {
   /// shape scale, then [Fluent2ButtonShape.rounded].
   final Fluent2ButtonShape? shape;
 
-  /// The glyph before [label]; null shows none.
-  final IconData? icon;
+  /// The glyph before [child]; null shows none.
+  final Widget? icon;
 
   /// The glyph worn while [checked]; null wears [icon]'s filled twin.
-  final IconData? checkedIcon;
+  final Widget? checkedIcon;
 
   /// This button's own look, slot by slot, over its appearance's theme;
   /// [WidgetState.selected] while [value].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   /// {@macro fluent2.focusNode}
@@ -1197,6 +1399,7 @@ class Fluent2ToggleButton extends StatelessWidget {
     final look = Fluent2ButtonLook(
       context.fluent2Theme,
       touch: Fluent2Layout.padded(context),
+      touchFloor: Fluent2Layout.hitTargetOf(context),
       appearance: appearance,
       size: size,
       style: style,
@@ -1206,13 +1409,13 @@ class Fluent2ToggleButton extends StatelessWidget {
     final change = onChanged;
     return fluent2OwnWidth(
       context,
-      TapTargetPadding(
-        minSize: Fluent2Layout.tapFloorOf(context),
+      RawTapTargetPadding(
+        minSize: look.tapArea(Fluent2Layout.tapFloorOf(context)),
         child: Fluent2Pressable(
           focusNode: focusNode,
           autofocus: autofocus,
           onPressed: change == null ? null : () => change(!value),
-          semanticLabel: label,
+          semanticLabel: fluent2PlainText(child),
           selected: value,
           radius: look.radius,
           shape: look.outlines,
@@ -1223,12 +1426,11 @@ class Fluent2ToggleButton extends StatelessWidget {
               builder: (context, face) {
                 final glyph = icon == null
                     ? null
-                    : Icon(
-                        value
-                            ? (checkedIcon ?? fluent2Filled(icon!))
-                            : fluent2FillOn(icon!, states),
+                    : fluent2IconSlot(
+                        value ? (checkedIcon ?? icon!) : icon!,
                         size: look.glyph(states),
                         color: face.glyph,
+                        active: value || fluent2IconActiveOn(states),
                       );
                 return look.box(
                   states,
@@ -1242,8 +1444,8 @@ class Fluent2ToggleButton extends StatelessWidget {
                       ?glyph,
                       Flexible(
                         child: fluent2CapCentred(
-                          Text(
-                            label,
+                          fluent2Words(
+                            child,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: look.type(states, face.ink),
@@ -1265,7 +1467,7 @@ class Fluent2ToggleButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(fluent2WidgetProperty('child', child))
       ..add(DiagnosticsProperty<bool>('value', value))
       ..add(ObjectFlagProperty<ValueChanged<bool>?>.has('onChanged', onChanged))
       ..add(
@@ -1285,13 +1487,9 @@ class Fluent2ToggleButton extends StatelessWidget {
       ..add(
         EnumProperty<Fluent2ButtonShape>('shape', shape, defaultValue: null),
       )
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(fluent2WidgetProperty('icon', icon, defaultValue: null))
       ..add(
-        DiagnosticsProperty<IconData>(
-          'checkedIcon',
-          checkedIcon,
-          defaultValue: null,
-        ),
+        fluent2WidgetProperty('checkedIcon', checkedIcon, defaultValue: null),
       )
       ..add(
         DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
@@ -1307,19 +1505,19 @@ class Fluent2ToggleButton extends StatelessWidget {
   }
 }
 
-/// Fluent 2's CompoundButton: a 40 glyph before two lines, the [label] in
+/// Fluent 2's CompoundButton: a 40 glyph before two lines, the [child] in
 /// body1Strong over its [secondary] line in caption1, 14 over and under
 /// and 12 at the sides; for a choice that needs its consequence said
 /// ("Join now / With camera and mic on"). [style] restyles it over its
 /// appearance's button theme and the theme's knobs.
 ///
 /// ```dart
-/// Fluent2CompoundButton('Join now', secondary: 'With camera and mic on', icon: Fluent2Icons.video, appearance: Fluent2ButtonAppearance.primary, onPressed: join)
+/// Fluent2CompoundButton(secondary: Text('With camera and mic on'), icon: Fluent2Icon(Fluent2Icons.video), appearance: Fluent2ButtonAppearance.primary, onPressed: join, child: Text('Join now'))
 /// ```
 class Fluent2CompoundButton extends StatelessWidget {
-  /// A button with [label] over the quieter [secondary] line.
-  const Fluent2CompoundButton(
-    this.label, {
+  /// A button with [child] over the quieter [secondary] line.
+  const Fluent2CompoundButton({
+    required this.child,
     required this.secondary,
     required this.onPressed,
     this.icon,
@@ -1332,16 +1530,16 @@ class Fluent2CompoundButton extends StatelessWidget {
   });
 
   /// The main words.
-  final String label;
+  final Widget child;
 
-  /// The quieter line under [label].
-  final String secondary;
+  /// The quieter line under [child].
+  final Widget secondary;
 
   /// {@macro fluent2.onPressed}
   final VoidCallback? onPressed;
 
   /// The glyph before the words; null shows none.
-  final IconData? icon;
+  final Widget? icon;
 
   /// {@macro fluent2.appearance}
   final Fluent2ButtonAppearance appearance;
@@ -1350,6 +1548,10 @@ class Fluent2CompoundButton extends StatelessWidget {
   final bool expand;
 
   /// This button's own look, slot by slot, over its theme's.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   /// {@macro fluent2.focusNode}
@@ -1364,6 +1566,7 @@ class Fluent2CompoundButton extends StatelessWidget {
     final look = Fluent2ButtonLook(
       t,
       touch: Fluent2Layout.padded(context),
+      touchFloor: Fluent2Layout.hitTargetOf(context),
       appearance: appearance,
       size: Fluent2ButtonSize.medium,
       style: style,
@@ -1371,15 +1574,17 @@ class Fluent2CompoundButton extends StatelessWidget {
     // Fluent's medium CompoundButton: 14 12 16 12 inside its 1 stroke, a 40
     // glyph 12 before the words.
     final room =
-        t.density.padding(_compoundInsets) +
-        const EdgeInsets.all(Fluent2Stroke.thin);
+        t.density.padding(_compoundInsets) + EdgeInsets.all(t.strokes.thin);
     return fluent2OwnWidth(
       context,
       Fluent2Pressable(
         focusNode: focusNode,
         autofocus: autofocus,
         onPressed: onPressed,
-        semanticLabel: '$label, $secondary',
+        semanticLabel: [
+          ?fluent2PlainText(child),
+          ?fluent2PlainText(secondary),
+        ].join(', '),
         radius: look.radius,
         shape: look.outlines,
         builder: (context, states) {
@@ -1399,8 +1604,8 @@ class Fluent2CompoundButton extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: look.type(states, face.ink)),
-                  Text(
+                  fluent2Words(child, style: look.type(states, face.ink)),
+                  fluent2Words(
                     secondary,
                     style: t.caption1.copyWith(height: 1).c(quiet),
                   ),
@@ -1417,13 +1622,14 @@ class Fluent2CompoundButton extends StatelessWidget {
                 padding: room,
                 child: Row(
                   mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-                  spacing: Fluent2Spacing.m,
+                  spacing: t.spacing.m,
                   children: [
                     if (icon != null)
-                      Icon(
-                        fluent2FillOn(icon!, states),
+                      fluent2IconSlot(
+                        icon!,
                         size: 40,
                         color: face.glyph,
+                        active: fluent2IconActiveOn(states),
                       ),
                     if (expand)
                       Expanded(child: words)
@@ -1443,10 +1649,10 @@ class Fluent2CompoundButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
-      ..add(StringProperty('secondary', secondary))
+      ..add(fluent2WidgetProperty('child', child))
+      ..add(fluent2WidgetProperty('secondary', secondary))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onPressed', onPressed))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(fluent2WidgetProperty('icon', icon, defaultValue: null))
       ..add(
         EnumProperty<Fluent2ButtonAppearance>(
           'appearance',
@@ -1473,12 +1679,12 @@ class Fluent2CompoundButton extends StatelessWidget {
 /// chevron, saying it opens a menu; [onPressed] opens it (a [Fluent2Menu]).
 ///
 /// ```dart
-/// Fluent2MenuButton('Sort', icon: Fluent2Icons.arrowSort, onPressed: () => Fluent2Menu.show(context, items: sorts))
+/// Fluent2MenuButton(icon: Fluent2Icon(Fluent2Icons.arrowSort), onPressed: () => Fluent2Menu.show(context, items: sorts), child: Text('Sort'))
 /// ```
 class Fluent2MenuButton extends StatelessWidget {
-  /// A button labelled [label] with a chevron that opens a menu.
-  const Fluent2MenuButton(
-    this.label, {
+  /// A button labelled [child] with a chevron that opens a menu.
+  const Fluent2MenuButton({
+    required this.child,
     required this.onPressed,
     this.appearance = Fluent2ButtonAppearance.secondary,
     this.size = Fluent2ButtonSize.medium,
@@ -1490,7 +1696,7 @@ class Fluent2MenuButton extends StatelessWidget {
   });
 
   /// The words on its face.
-  final String label;
+  final Widget child;
 
   /// {@macro fluent2.onPressed}
   final VoidCallback? onPressed;
@@ -1501,10 +1707,14 @@ class Fluent2MenuButton extends StatelessWidget {
   /// Fluent's `size`: how large it is drawn.
   final Fluent2ButtonSize size;
 
-  /// The glyph before [label]; null shows none.
-  final IconData? icon;
+  /// The glyph before [child]; null shows none.
+  final Widget? icon;
 
   /// This button's own look, slot by slot, over its appearance's theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   /// {@macro fluent2.focusNode}
@@ -1518,6 +1728,7 @@ class Fluent2MenuButton extends StatelessWidget {
     final look = Fluent2ButtonLook(
       context.fluent2Theme,
       touch: Fluent2Layout.padded(context),
+      touchFloor: Fluent2Layout.hitTargetOf(context),
       appearance: appearance,
       size: size,
       style: style,
@@ -1525,13 +1736,13 @@ class Fluent2MenuButton extends StatelessWidget {
     final m = look.metrics;
     return fluent2OwnWidth(
       context,
-      TapTargetPadding(
-        minSize: Fluent2Layout.tapFloorOf(context),
+      RawTapTargetPadding(
+        minSize: look.tapArea(Fluent2Layout.tapFloorOf(context)),
         child: Fluent2Pressable(
           focusNode: focusNode,
           autofocus: autofocus,
           onPressed: onPressed,
-          semanticLabel: label,
+          semanticLabel: fluent2PlainText(child),
           hint: Fluent2Localizations.of(context).opensMenu,
           radius: look.radius,
           shape: look.outlines,
@@ -1548,17 +1759,18 @@ class Fluent2MenuButton extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (icon != null) ...[
-                        Icon(
-                          fluent2FillOn(icon!, states),
+                        fluent2IconSlot(
+                          icon!,
                           size: look.glyph(states),
                           color: face.glyph,
+                          active: fluent2IconActiveOn(states),
                         ),
                         SizedBox(width: m.gap),
                       ],
                       Flexible(
                         child: fluent2CapCentred(
-                          Text(
-                            label,
+                          fluent2Words(
+                            child,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: look.type(states, face.ink),
@@ -1588,7 +1800,7 @@ class Fluent2MenuButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(fluent2WidgetProperty('child', child))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onPressed', onPressed))
       ..add(
         EnumProperty<Fluent2ButtonAppearance>(
@@ -1604,7 +1816,7 @@ class Fluent2MenuButton extends StatelessWidget {
           defaultValue: Fluent2ButtonSize.medium,
         ),
       )
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(fluent2WidgetProperty('icon', icon, defaultValue: null))
       ..add(
         DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
       )
@@ -1624,27 +1836,36 @@ class Fluent2MenuButton extends StatelessWidget {
 /// draws the row in the disabled ink and passes it over.
 ///
 /// ```dart
-/// Fluent2SplitAction('Reply', onPressed: reply, icon: Fluent2Icons.arrowReply)
+/// Fluent2SplitAction('Reply', onPressed: reply, icon: Fluent2Icon(Fluent2Icons.arrowReply))
 /// ```
 @immutable
 class Fluent2SplitAction {
   /// A choice labelled [label] that calls [onPressed].
-  const Fluent2SplitAction(this.label, {required this.onPressed, this.icon});
+  const Fluent2SplitAction(
+    this.label, {
+    this.labelWidget,
+    required this.onPressed,
+    this.icon,
+  });
 
   /// The menu row's words.
   final String label;
+
+  /// [label] as a widget of the app's own, drawn in its place; [label]
+  /// still names it (for a screen reader, search and type-ahead).
+  final Widget? labelWidget;
 
   /// Called when the choice is picked; null disables it.
   final VoidCallback? onPressed;
 
   /// The menu row's glyph; null shows none.
-  final IconData? icon;
+  final Widget? icon;
 }
 
-/// Fluent 2's SplitButton: the act ([label], [onPressed]) and, joined to it
+/// Fluent 2's SplitButton: the act ([child], [onPressed]) and, joined to it
 /// past a hairline, the chevron that opens a menu of its other choices
 /// ([actions]) under its end. Two tap targets, two buttons to a screen
-/// reader ("[label]", "More options for [label]", which says whether its
+/// reader ("[child]", "More options for [child]", which says whether its
 /// menu is open); Down on either half opens the menu, the arrows walk it,
 /// Escape closes it and gives focus back. One row of the open menu is
 /// current: opened by a key, its first in the focus ring; by a pointer,
@@ -1652,12 +1873,12 @@ class Fluent2SplitAction {
 /// RawSplitButton; Fluent 2 paints both halves and the menu.
 ///
 /// ```dart
-/// Fluent2SplitButton('Reply', icon: Fluent2Icons.arrowReply, appearance: Fluent2ButtonAppearance.primary, onPressed: reply, actions: [Fluent2SplitAction('Reply all', onPressed: replyAll), Fluent2SplitAction('Forward', onPressed: forward)])
+/// Fluent2SplitButton(icon: Fluent2Icon(Fluent2Icons.arrowReply), appearance: Fluent2ButtonAppearance.primary, onPressed: reply, actions: [Fluent2SplitAction('Reply all', onPressed: replyAll), Fluent2SplitAction('Forward', onPressed: forward)], child: Text('Reply'))
 /// ```
 class Fluent2SplitButton extends StatelessWidget {
-  /// A button labelled [label] beside a chevron that opens its other choices.
-  const Fluent2SplitButton(
-    this.label, {
+  /// A button labelled [child] beside a chevron that opens its other choices.
+  const Fluent2SplitButton({
+    required this.child,
     required this.onPressed,
     required this.actions,
     this.menuLabel,
@@ -1669,7 +1890,7 @@ class Fluent2SplitButton extends StatelessWidget {
   });
 
   /// The main act's words.
-  final String label;
+  final Widget child;
 
   /// The main act; null draws that half disabled.
   final VoidCallback? onPressed;
@@ -1678,7 +1899,7 @@ class Fluent2SplitButton extends StatelessWidget {
   final List<Fluent2SplitAction> actions;
 
   /// What a screen reader calls the chevron half; null:
-  /// [Fluent2Localizations.moreOptionsFor] the label.
+  /// [Fluent2Localizations.moreOptionsFor] the child.
   final String? menuLabel;
 
   /// {@macro fluent2.appearance}
@@ -1687,12 +1908,16 @@ class Fluent2SplitButton extends StatelessWidget {
   /// Fluent's `size`: how large it is drawn.
   final Fluent2ButtonSize size;
 
-  /// The glyph before [label]; null shows none.
-  final IconData? icon;
+  /// The glyph before [child]; null shows none.
+  final Widget? icon;
 
   /// Both halves' own look, slot by slot, over the appearance's theme. A
   /// styled shape lends the halves its corner radius: the act takes the
   /// start corners, the chevron the end ones.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -1704,6 +1929,7 @@ class Fluent2SplitButton extends StatelessWidget {
     final look = Fluent2ButtonLook(
       t,
       touch: Fluent2Layout.padded(context),
+      touchFloor: Fluent2Layout.hitTargetOf(context),
       appearance: appearance,
       size: size,
       style: style,
@@ -1721,12 +1947,12 @@ class Fluent2SplitButton extends StatelessWidget {
     // A style's corners: the act takes the start ones, the chevron the end
     // ones; where the halves meet stays square.
     BorderRadius half(Set<WidgetState> states, {required bool start}) {
-      final held = look.heldCorners(states);
+      final held = look.partCorners(states);
       final BorderRadiusDirectional radii = held == null
           ? start
                 ? BorderRadiusDirectional.horizontal(start: corner(states))
                 : BorderRadiusDirectional.horizontal(end: corner(states))
-          : fluent2HeldRadii(
+          : fluent2CornerRadii(
               t,
               held,
               h,
@@ -1753,7 +1979,7 @@ class Fluent2SplitButton extends StatelessWidget {
               face,
               Positioned.fill(
                 child: IgnorePointer(
-                  child: look.heldCorners(states) == null
+                  child: look.partCorners(states) == null
                       ? Fluent2FocusRing(radius: corner(states).x)
                       : Fluent2FocusRing(
                           shape: RoundedRectangleBorder(
@@ -1779,7 +2005,7 @@ class Fluent2SplitButton extends StatelessWidget {
               height: h,
               minWidth: math.max(
                 least,
-                look.minWidth(states, m.minWidth - Fluent2Stroke.thin),
+                look.minWidth(states, m.minWidth - t.strokes.thin),
               ),
               border: BorderDirectional(
                 top: stroke,
@@ -1790,22 +2016,24 @@ class Fluent2SplitButton extends StatelessWidget {
                 states,
                 EdgeInsetsDirectional.only(
                   start: look.sideRoom,
-                  end: look.sideRoom - Fluent2Stroke.thin,
+                  end: look.sideRoom - t.strokes.thin,
                 ),
+                Directionality.of(context),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 spacing: m.gap,
                 children: [
                   if (icon != null)
-                    Icon(
-                      fluent2FillOn(icon!, states),
+                    fluent2IconSlot(
+                      icon!,
                       size: look.glyph(states),
                       color: face.glyph,
+                      active: fluent2IconActiveOn(states),
                     ),
                   fluent2CapCentred(
-                    Text(
-                      label,
+                    fluent2Words(
+                      child,
                       maxLines: 1,
                       style: look.type(states, face.ink),
                     ),
@@ -1839,9 +2067,9 @@ class Fluent2SplitButton extends StatelessWidget {
               height: h,
               width: math.max(
                 math.max(24, least),
-                2 * ((h - m.glyph) / 2 - Fluent2Stroke.thin) +
+                2 * ((h - m.glyph) / 2 - t.strokes.thin) +
                     m.chevron +
-                    Fluent2Stroke.thin,
+                    t.strokes.thin,
               ),
               border: BorderDirectional(
                 top: stroke,
@@ -1866,22 +2094,24 @@ class Fluent2SplitButton extends StatelessWidget {
     return fluent2OwnWidth(
       context,
       RawSplitButton(
-        label: label,
+        label: fluent2PlainText(child) ?? '',
         onPressed: onPressed,
-        menuLabel: menuLabel ?? words.moreOptionsFor(label),
+        menuLabel:
+            menuLabel ?? words.moreOptionsFor(fluent2PlainText(child) ?? ''),
         minimumSize: Size(0, least),
         actions: [
           for (final a in actions)
             RawSplitAction(label: a.label, onPressed: a.onPressed, data: a),
         ],
-        buttonBuilder: (context, part, states, open) =>
-            part == RawSplitPart.main ? main(states) : toggle(states, open),
+        buttonBuilder: (context, details) => details.part == RawSplitPart.main
+            ? main(details.states)
+            : toggle(details.states, details.isOpen),
         layoutBuilder: (context, main, toggle) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             main,
             SizedBox(
-              width: Fluent2Stroke.thin,
+              width: t.strokes.thin,
               height: h,
               child: ColoredBox(color: divider),
             ),
@@ -1889,6 +2119,7 @@ class Fluent2SplitButton extends StatelessWidget {
           ],
         ),
         itemBuilder: (context, action, states) => Fluent2MenuRowFace(
+          content: (action.data as Fluent2SplitAction?)?.labelWidget,
           label: action.label,
           icon: (action.data as Fluent2SplitAction?)?.icon,
           states: {
@@ -1907,7 +2138,7 @@ class Fluent2SplitButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(fluent2WidgetProperty('child', child))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onPressed', onPressed))
       ..add(IterableProperty<Fluent2SplitAction>('actions', actions))
       ..add(StringProperty('menuLabel', menuLabel, defaultValue: null))
@@ -1925,7 +2156,7 @@ class Fluent2SplitButton extends StatelessWidget {
           defaultValue: Fluent2ButtonSize.medium,
         ),
       )
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(fluent2WidgetProperty('icon', icon, defaultValue: null))
       ..add(
         DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
       );

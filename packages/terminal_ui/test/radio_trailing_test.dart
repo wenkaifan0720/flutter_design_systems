@@ -23,10 +23,10 @@ Future<void> _pump(WidgetTester tester, TextDirection direction) async {
                 children: [
                   TermRadio<String>(
                     value: 'amber',
-                    label: 'Amber',
+                    label: Text('Amber'),
                     trailing: Text('██', key: _cells),
                   ),
-                  TermRadio<String>(value: 'mono', label: 'Mono'),
+                  TermRadio<String>(value: 'mono', label: Text('Mono')),
                 ],
               ),
             ),

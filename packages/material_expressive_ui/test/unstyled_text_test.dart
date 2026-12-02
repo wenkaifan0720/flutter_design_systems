@@ -6,7 +6,6 @@
 // builder and once inside the first route. Every page of the example is
 // scanned, and the example app's own chrome and menus.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
@@ -90,7 +89,7 @@ enum _Mount { builder, home }
 
 enum _Ground { bare, materialError }
 
-final _theme = ExpressiveThemeData.preset('baseline', Brightness.light);
+final _theme = ExpressiveThemeData.baseline(Brightness.light);
 
 /// A WidgetsApp with no Material and only the theme; on [_Ground.bare] no
 /// text style at all, on [_Ground.materialError] MaterialApp's error style.
@@ -256,7 +255,7 @@ void main() {
                 child: _bare(
                   _Mount.builder,
                   (_) => galleryBuildPage(page, brightness),
-                  theme: ExpressiveThemeData.preset('baseline', brightness),
+                  theme: ExpressiveThemeData.baseline(brightness),
                 ),
               ),
             );
@@ -292,13 +291,6 @@ void main() {
     );
     await settle(tester);
     expectNoFallbackText(tester, 'example with Customize open');
-    final select = find.ancestor(
-      of: find.text('Preset'),
-      matching: find.byType(ExpressiveSelect<String>),
-    );
-    await tester.tap(select.first);
-    await settle(tester);
-    expectNoFallbackText(tester, 'example with the Preset menu open');
     await tester.tapAt(const Offset(1400, 980));
     await settle(tester);
     // On a phone: the drawer.

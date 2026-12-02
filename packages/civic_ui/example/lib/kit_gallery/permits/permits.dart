@@ -566,19 +566,19 @@ class _PermitsFrameState extends State<_PermitsFrame> {
     final shell = _shellPages.contains(place);
     final destinations = [
       CivicNavigationDestination(
-        icon: LucideIcons.layoutGrid,
+        icon: Icon(LucideIcons.layoutGrid),
         label: context.say('Overview'),
       ),
       CivicNavigationDestination(
-        icon: LucideIcons.squarePen,
+        icon: Icon(LucideIcons.squarePen),
         label: context.say('Apply'),
       ),
       CivicNavigationDestination(
-        icon: LucideIcons.fileText,
+        icon: Icon(LucideIcons.fileText),
         label: context.say('Applications'),
       ),
       CivicNavigationDestination(
-        icon: LucideIcons.settings,
+        icon: Icon(LucideIcons.settings),
         label: context.say('Settings'),
       ),
     ];
@@ -595,13 +595,13 @@ class _PermitsFrameState extends State<_PermitsFrame> {
       // the site's masthead (and an app's places) say whose service it is.
       topBar: app && (!shell || back != null)
           ? CivicTopBar(
-              title: context.say(_placeOf(page)),
+              title: Text(context.say(_placeOf(page))),
               leading: back == null
                   ? null
                   : CivicTopBar.backButton(context, onPressed: state.back),
             )
           : CivicTopBar(
-              title: context.say('Brindlemere parking permits'),
+              title: Text(context.say('Brindlemere parking permits')),
               emblem: const KitEmblem(),
               onTitlePressed: () => state.go(PermitsPage.start),
             ),

@@ -3,7 +3,6 @@
 // bar, the bar keeps nothing clear and the toast stands at the foot.
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -22,10 +21,13 @@ Future<GlobalKey> _pump(WidgetTester tester) async {
       ),
       home: GlossAppShell(
         destinations: const [
-          RawNavigationDestination(icon: LucideIcons.chefHat, label: 'Recipes'),
-          RawNavigationDestination(
-            icon: LucideIcons.calendarDays,
-            label: 'Plan',
+          GlossDestination(
+            icon: Icon(LucideIcons.chefHat),
+            label: Text('Recipes'),
+          ),
+          GlossDestination(
+            icon: Icon(LucideIcons.calendarDays),
+            label: Text('Plan'),
           ),
         ],
         selectedIndex: 0,
@@ -49,7 +51,11 @@ final _footBar = find.byWidgetPredicate(
 void main() {
   testWidgets('a toast stands above the tab bar on a phone', (tester) async {
     final page = await _pump(tester);
-    showGlossToast(page.currentContext!, 'Added to Thursday', duration: null);
+    showGlossToast(
+      page.currentContext!,
+      const Text('Added to Thursday'),
+      duration: null,
+    );
     await tester.pumpAndSettle();
     final bar = tester.getRect(_footBar);
     final toast = tester.getRect(find.text('Added to Thursday'));
@@ -70,7 +76,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    showGlossToast(cover.currentContext!, 'Added to Thursday', duration: null);
+    showGlossToast(
+      cover.currentContext!,
+      const Text('Added to Thursday'),
+      duration: null,
+    );
     await tester.pumpAndSettle();
     final toast = tester.getRect(find.text('Added to Thursday'));
     // The covered bar keeps nothing clear: the toast is lower than its top.

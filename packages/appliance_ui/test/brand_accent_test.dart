@@ -1,13 +1,18 @@
-// ApplianceColors.from works out a brand's colours with ui_core's
-// RawPalette: the signal key keeps the named colour with whichever legend
-// reads 4.5:1 (RawAccentRule.named), its words read 4.5:1 on the housing, a
-// faceplate, a well and a key, its focus 3:1, and a cream finish
-// leaves the night plastic a warm graphite at its own tones. A toast's action
-// reads on the toast.
-import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
+// ApplianceColors.from draws a brand's signal as given: the key is the
+// colour itself, its legend the print or white, whichever reads better on
+// it; its words, its focus and its trace on a display are its hue at
+// Appliance's own tones; a lamp in its hue turns apart. A cream finish
+// leaves the night plastic a warm graphite at its own tones. A toast's
+// action is the signal's words by day and its light by night.
+import 'package:appliance_ui/appliance_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
+
+double _tone(Color c) => RawHct.fromColor(c).tone;
+
+double _hue(Color c) => HSLColor.fromColor(c).hue;
+
+double _apart(double a, double b) => ((a - b + 540) % 360 - 180).abs();
 
 void main() {
   setUpAll(applianceLoadFonts);
@@ -22,74 +27,45 @@ void main() {
   ];
 
   for (final b in Brightness.values) {
+    final own = b == Brightness.dark
+        ? ApplianceColors.dark
+        : ApplianceColors.light;
     for (final brand in brands) {
       final c = ApplianceColors.from(brightness: b, signal: brand);
       final name = '${b.name}, #${brand.toARGB32().toRadixString(16)}';
 
       test(
-        '$name: the key reads and keeps its colour where a legend reads',
+        '$name: the key is the colour as given, its legend the better of two',
         () {
+          expect(c.signal, brand);
           expect(
-            applianceContrast(c.onSignal, c.signal),
-            greaterThanOrEqualTo(4.5),
+            c.onSignal,
+            RawPalette.mostReadable(
+              [ApplianceColors.light.onSignal, const Color(0xFFFFFFFF)],
+              on: [brand],
+            ),
           );
-          if (applianceContrast(const Color(0xFFFFFFFF), brand) >= 4.5 ||
-              applianceContrast(ApplianceColors.light.onSignal, brand) >= 4.5) {
-            expect(c.signal, brand);
-          }
         },
       );
 
-      test('$name: its words read 4.5:1 on the housing, a faceplate, a well '
-          'and a key', () {
-        for (final ground in [
-          c.housingTop,
-          c.housingBottom,
-          c.face,
-          c.well,
-          c.keyTop,
-          c.keyBottom,
+      test("$name: its words, focus and trace at Appliance's own tones", () {
+        for (final (role, mine, theirs) in [
+          ('words', c.signalInk, own.signalInk),
+          ('focus', c.focus, own.focus),
+          ('trace', c.displaySignal, own.displaySignal),
         ]) {
-          expect(
-            applianceContrast(c.signalInk, ground),
-            greaterThanOrEqualTo(4.5),
-          );
+          expect(_tone(mine), closeTo(_tone(theirs), 1), reason: role);
         }
       });
 
-      test('$name, a cream finish: muted words read 4.5:1 on every '
-          'plastic', () {
-        final cream = ApplianceColors.from(
-          brightness: b,
-          finish: const Color(0xFFFFF4EC),
-          signal: brand,
-        );
-        for (final ground in [
-          cream.housingTop,
-          cream.housingBottom,
-          cream.face,
-          cream.well,
-          cream.keyTop,
-          cream.keyBottom,
-        ]) {
-          expect(
-            applianceContrast(cream.printMuted, ground),
-            greaterThanOrEqualTo(4.5),
-          );
-        }
-      });
-
-      test('$name: its focus stands 3:1 on the housing and a faceplate', () {
-        for (final ground in [c.housingTop, c.housingBottom, c.face]) {
-          expect(applianceContrast(c.focus, ground), greaterThanOrEqualTo(3));
+      test('$name: the lamps stand apart from the signal', () {
+        for (final lamp in [c.danger, c.ready]) {
+          expect(_apart(_hue(lamp), _hue(brand)), greaterThanOrEqualTo(25));
         }
       });
     }
 
     test("${b.name}: a cream finish keeps the plastic's tones", () {
-      final own = b == Brightness.dark
-          ? ApplianceColors.dark
-          : ApplianceColors.light;
       final c = ApplianceColors.from(
         brightness: b,
         finish: const Color(0xFFF5E6C8),
@@ -99,12 +75,7 @@ void main() {
         ('faceplate', c.face, own.face),
         ('key', c.keyTop, own.keyTop),
       ]) {
-        final want = applianceContrast(own.print, theirs);
-        expect(
-          applianceContrast(c.print, mine),
-          closeTo(want, want * 0.02),
-          reason: part,
-        );
+        expect(_tone(mine), closeTo(_tone(theirs), 1), reason: part);
         // A dark tone holds little chroma: a warm graphite, not brown.
         final hct = RawHct.fromColor(mine);
         if (hct.tone <= 40) expect(hct.chroma, lessThanOrEqualTo(6.5));
@@ -112,41 +83,45 @@ void main() {
     });
   }
 
-  testWidgets("a toast's action reads 4.5:1 on the toast", (tester) async {
-    for (final b in Brightness.values) {
-      await tester.pumpWidget(
-        MaterialApp(
-          key: ValueKey(b),
-          builder: (context, app) => ApplianceHost(brightness: b, child: app!),
-          home: Builder(
-            builder: (context) => Center(
-              child: ApplianceButton(
-                'Move',
-                onPressed: () => showApplianceToast(
-                  context,
-                  'Kettle moved',
-                  actionLabel: 'Undo',
-                  onAction: () {},
+  testWidgets(
+    "a toast's action is the signal's words by day, its light by night",
+    (tester) async {
+      for (final b in Brightness.values) {
+        await tester.pumpWidget(
+          MaterialApp(
+            key: ValueKey(b),
+            builder: (context, app) =>
+                ApplianceHost(brightness: b, child: app!),
+            home: Builder(
+              builder: (context) => Center(
+                child: ApplianceButton(
+                  onPressed: () => showApplianceToast(
+                    context,
+                    'Kettle moved',
+                    actionLabel: 'Undo',
+                    onAction: () {},
+                  ),
+                  child: const Text('Move'),
                 ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.tap(find.text('Move'));
-      await tester.pump(const Duration(milliseconds: 600));
-      final c = b == Brightness.dark
-          ? ApplianceColors.dark
-          : ApplianceColors.light;
-      final words =
-          tester.widget<Text>(find.text('UNDO')).style?.color ??
-          DefaultTextStyle.of(tester.element(find.text('UNDO'))).style.color!;
-      expect(
-        applianceContrast(words, c.display),
-        greaterThanOrEqualTo(4.5),
-        reason: b.name,
-      );
-      await tester.pumpAndSettle(const Duration(seconds: 10));
-    }
-  });
+        );
+        await tester.tap(find.text('Move'));
+        await tester.pump(const Duration(milliseconds: 600));
+        final c = b == Brightness.dark
+            ? ApplianceColors.dark
+            : ApplianceColors.light;
+        final words =
+            tester.widget<Text>(find.text('UNDO')).style?.color ??
+            DefaultTextStyle.of(tester.element(find.text('UNDO'))).style.color!;
+        expect(
+          words,
+          b == Brightness.dark ? c.signalTop : c.signalInk,
+          reason: b.name,
+        );
+        await tester.pumpAndSettle(const Duration(seconds: 10));
+      }
+    },
+  );
 }

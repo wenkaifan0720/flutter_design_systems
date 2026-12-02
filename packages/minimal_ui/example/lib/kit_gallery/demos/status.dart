@@ -3,7 +3,6 @@
 /// collapsible, the n-of-m segment bar and a row's inline week of squares.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
 
@@ -36,7 +35,7 @@ Widget kitStatusDemo(Brightness brightness) => kitScreen(
               mainAxisSize: MainAxisSize.min,
               children: [
                 MinimalPriorityIcon(p),
-                const MinimalGap(MinimalSpacing.s4),
+                const SizedBox.square(dimension: MinimalSpacing.s4),
                 kitNote(p.label),
               ],
             ),
@@ -61,13 +60,13 @@ Widget kitStatusDemo(Brightness brightness) => kitScreen(
       'Badges',
       children: [
         kitRow(const [
-          MinimalStatusBadge('Late', tone: MinimalTone.warning),
-          MinimalStatusBadge('Baking', tone: MinimalTone.primary),
-          MinimalStatusBadge('Ready', tone: MinimalTone.success),
-          MinimalStatusBadge('Queued'),
-          MinimalStatusBadge('Failed', tone: MinimalTone.destructive),
+          MinimalStatusBadge(Text('Late'), tone: MinimalTone.warning),
+          MinimalStatusBadge(Text('Baking'), tone: MinimalTone.primary),
+          MinimalStatusBadge(Text('Ready'), tone: MinimalTone.success),
+          MinimalStatusBadge(Text('Queued')),
+          MinimalStatusBadge(Text('Failed'), tone: MinimalTone.destructive),
           // As the orders table wears it: the neutral dot.
-          MinimalStatusBadge('Picked up'),
+          MinimalStatusBadge(Text('Picked up')),
         ]),
         kitNote(
           'Success, warn and danger ink the label; accent and neutral let '
@@ -92,12 +91,16 @@ Widget kitStatusDemo(Brightness brightness) => kitScreen(
         const Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            MinimalSectionHeader('Morning', count: '1/2', padding: _inBody),
+            MinimalSectionHeader(
+              'Morning',
+              count: Text('1/2'),
+              padding: _inBody,
+            ),
             _GroupRow(MinimalTaskStatus.done, 'Meditate', '4d'),
             _GroupRow(MinimalTaskStatus.todo, 'Drink water', '10d'),
             MinimalSectionHeader(
               'In progress',
-              count: '1',
+              count: Text('1'),
               leading: MinimalStatusIcon(MinimalTaskStatus.active, size: 14),
               padding: _inBody,
             ),
@@ -105,7 +108,7 @@ Widget kitStatusDemo(Brightness brightness) => kitScreen(
             MinimalSectionHeader(
               'Last 12 weeks',
               trailing: MinimalStatusBadge(
-                'On track',
+                Text('On track'),
                 tone: MinimalTone.success,
               ),
               padding: _inBody,
@@ -142,7 +145,7 @@ class _StatusLine extends StatelessWidget {
     return Row(
       children: [
         MinimalStatusIcon(status),
-        const MinimalGap(10),
+        const SizedBox.square(dimension: 10),
         Expanded(
           child: Text(
             status.label,
@@ -190,7 +193,7 @@ class _ChecklistState extends State<_Checklist> {
                     semanticLabel: name,
                     onPressed: () => setState(() => _done[name] = !done),
                   ),
-                  const MinimalGap(10),
+                  const SizedBox.square(dimension: 10),
                   Expanded(
                     child: Text(
                       name,
@@ -211,7 +214,7 @@ class _ChecklistState extends State<_Checklist> {
             child: Row(
               children: [
                 const MinimalStatusIcon(MinimalTaskStatus.paused),
-                const MinimalGap(10),
+                const SizedBox.square(dimension: 10),
                 Expanded(
                   child: Text(
                     'Water the plants',
@@ -253,7 +256,7 @@ class _CollapsibleState extends State<_Collapsible> {
       children: [
         MinimalSectionHeader(
           'Evening',
-          count: '2/3',
+          count: Text('2/3'),
           expanded: _open,
           onExpansionChanged: (_) => setState(() => _open = !_open),
           padding: _inBody,
@@ -284,7 +287,7 @@ class _GroupRow extends StatelessWidget {
       child: Row(
         children: [
           MinimalStatusIcon(status),
-          const MinimalGap(10),
+          const SizedBox.square(dimension: 10),
           Expanded(
             child: Text(
               name,
@@ -328,7 +331,7 @@ class _SegmentDemoState extends State<_SegmentDemo> {
           labelWidth: _tally,
           showPercent: true,
         ),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         const MinimalSegmentBar(
           value: 5,
           total: 8,
@@ -337,7 +340,7 @@ class _SegmentDemoState extends State<_SegmentDemo> {
           labelWidth: _tally,
           showPercent: true,
         ),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         const MinimalSegmentBar(
           value: 2,
           total: 12,
@@ -346,7 +349,7 @@ class _SegmentDemoState extends State<_SegmentDemo> {
           labelWidth: _tally,
           showPercent: true,
         ),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         const MinimalSegmentBar(
           value: 0,
           total: 0,
@@ -354,19 +357,19 @@ class _SegmentDemoState extends State<_SegmentDemo> {
           labelWidth: _tally,
           showPercent: true,
         ),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         kitRow([
           MinimalButton(
-            'Undo one',
             size: MinimalButtonSize.small,
             variant: MinimalButtonVariant.secondary,
             onPressed: _kept > 0 ? () => setState(() => _kept -= 1) : null,
+            child: Text('Undo one'),
           ),
           MinimalButton(
-            'Keep one',
             size: MinimalButtonSize.small,
             variant: MinimalButtonVariant.secondary,
             onPressed: _kept < 5 ? () => setState(() => _kept += 1) : null,
+            child: Text('Keep one'),
           ),
         ]),
       ],
@@ -414,11 +417,11 @@ class _WeekRows extends StatelessWidget {
         children: [
           for (final (status, name, week, streak) in habits)
             MinimalListTile(
-              title: name,
+              title: Text(name),
               muted: status != MinimalTaskStatus.todo,
               leading: MinimalStatusIcon(status),
               trailing: MinimalWeekDots(completedDays: week, currentDay: 4),
-              meta: streak,
+              meta: Text(streak),
               // The streak's fixed column keeps the dots aligned.
               metaWidth: 30,
             ),
@@ -440,19 +443,19 @@ Widget kitSpecimenGroupHeaderCount() => const _Body(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      MinimalSectionHeader('Morning', count: '2/3'),
+      MinimalSectionHeader('Morning', count: Text('2/3')),
       MinimalListSection(
         children: [
           MinimalListTile(
             leading: MinimalStatusIcon(MinimalTaskStatus.done),
-            title: 'Meditate',
+            title: Text('Meditate'),
             muted: true,
-            meta: '4d',
+            meta: Text('4d'),
           ),
           MinimalListTile(
             leading: MinimalStatusIcon(MinimalTaskStatus.todo),
-            title: 'Drink water',
-            meta: '10d',
+            title: Text('Drink water'),
+            meta: Text('10d'),
           ),
         ],
       ),
@@ -469,7 +472,7 @@ Widget kitSpecimenGroupHeaderCollapsible() => _Body(
     children: [
       MinimalSectionHeader(
         'In progress',
-        count: '2',
+        count: Text('2'),
         leading: const MinimalStatusIcon(MinimalTaskStatus.active, size: 14),
         onExpansionChanged: (_) {},
       ),
@@ -477,13 +480,13 @@ Widget kitSpecimenGroupHeaderCollapsible() => _Body(
         children: [
           MinimalListTile(
             leading: MinimalStatusIcon(MinimalTaskStatus.active),
-            title: 'Ship the reminder fix',
-            meta: 'ISS-12',
+            title: Text('Ship the reminder fix'),
+            meta: Text('ISS-12'),
           ),
           MinimalListTile(
             leading: MinimalStatusIcon(MinimalTaskStatus.active),
-            title: 'Streak calendar polish',
-            meta: 'ISS-9',
+            title: Text('Streak calendar polish'),
+            meta: Text('ISS-9'),
           ),
         ],
       ),
@@ -504,7 +507,7 @@ Widget kitSpecimenStatusIconStates() => Builder(
             mainAxisSize: MainAxisSize.min,
             children: [
               MinimalStatusIcon(status),
-              const MinimalGap(MinimalSpacing.s8),
+              const SizedBox.square(dimension: MinimalSpacing.s8),
               Text(status.label, style: t.bodySmall),
             ],
           ),
@@ -524,9 +527,9 @@ Widget kitSpecimenStatusIconControl() => _Body(
           semanticLabel: 'Meditate',
           onPressed: () {},
         ),
-        title: 'Meditate',
+        title: Text('Meditate'),
         muted: true,
-        meta: '4d',
+        meta: Text('4d'),
       ),
       MinimalListTile(
         leading: MinimalStatusIcon(
@@ -534,8 +537,8 @@ Widget kitSpecimenStatusIconControl() => _Body(
           semanticLabel: 'Drink water',
           onPressed: () {},
         ),
-        title: 'Drink water',
-        meta: '10d',
+        title: Text('Drink water'),
+        meta: Text('10d'),
       ),
     ],
   ),
@@ -554,7 +557,7 @@ Widget kitSpecimenPriorityIcons() => Builder(
             mainAxisSize: MainAxisSize.min,
             children: [
               MinimalPriorityIcon(priority),
-              const MinimalGap(MinimalSpacing.s8),
+              const SizedBox.square(dimension: MinimalSpacing.s8),
               Text(priority.label, style: t.bodySmall),
             ],
           ),
@@ -566,19 +569,19 @@ Widget kitSpecimenPriorityIcons() => Builder(
 /// A state that needs attention: the label inked, the border tinted.
 Widget kitSpecimenBadgeWarning() => const Row(
   mainAxisAlignment: MainAxisAlignment.center,
-  children: [MinimalStatusBadge('Late', tone: MinimalTone.warning)],
+  children: [MinimalStatusBadge(Text('Late'), tone: MinimalTone.warning)],
 );
 
 /// A finished state in the success tone.
 Widget kitSpecimenBadgeSuccess() => const Row(
   mainAxisAlignment: MainAxisAlignment.center,
-  children: [MinimalStatusBadge('Ready', tone: MinimalTone.success)],
+  children: [MinimalStatusBadge(Text('Ready'), tone: MinimalTone.success)],
 );
 
 /// A waiting state: the ink kept, the dot alone carries the colour.
 Widget kitSpecimenBadgeNeutral() => const Row(
   mainAxisAlignment: MainAxisAlignment.center,
-  children: [MinimalStatusBadge('Queued')],
+  children: [MinimalStatusBadge(Text('Queued'))],
 );
 
 /// Today's summary line: the figure, the segments and the percentage.
@@ -600,34 +603,34 @@ Widget kitSpecimenWeekDotsRows() => const _Body(
     children: [
       MinimalListTile(
         leading: MinimalStatusIcon(MinimalTaskStatus.done),
-        title: 'Meditate',
+        title: Text('Meditate'),
         muted: true,
         trailing: MinimalWeekDots(
           completedDays: [false, true, true, true, true, false, false],
           currentDay: 4,
         ),
-        meta: '4d',
+        meta: Text('4d'),
         metaWidth: 30,
       ),
       MinimalListTile(
         leading: MinimalStatusIcon(MinimalTaskStatus.done),
-        title: 'Morning run',
+        title: Text('Morning run'),
         muted: true,
         trailing: MinimalWeekDots(
           completedDays: [true, true, true, true, true, false, false],
           currentDay: 4,
         ),
-        meta: '12d',
+        meta: Text('12d'),
         metaWidth: 30,
       ),
       MinimalListTile(
         leading: MinimalStatusIcon(MinimalTaskStatus.todo),
-        title: 'Drink water',
+        title: Text('Drink water'),
         trailing: MinimalWeekDots(
           completedDays: [true, true, true, true, false, false, false],
           currentDay: 4,
         ),
-        meta: '10d',
+        meta: Text('10d'),
         metaWidth: 30,
       ),
     ],

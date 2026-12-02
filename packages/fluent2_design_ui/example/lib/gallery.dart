@@ -1,12 +1,10 @@
-// The Fluent 2 gallery: every page, in every palette, light and dark, and the
-// theme's settings. Run it with `flutter run -t lib/gallery.dart`; lib/main.dart
-// is the example app. The band at the top picks the page, the preset and the
-// appearance; Customize opens the settings (your own brand colour and the
+// The Fluent 2 gallery: every page, light and dark, and the theme's settings. Run it with `flutter run -t lib/gallery.dart`; lib/main.dart
+// is the example app. The band at the top picks the page, the appearance and
+// the direction; Customize opens the settings (your own brand colour and the
 // density), which every page takes as you set them. The page under the band is the gallery's own screen.
 //
 // A link opens a page in a given theme, direction and text size, the scheme every look's gallery reads:
-// /#/<page>?theme=dark&dir=rtl&text=200 (and preset=<id>).
-import 'package:material_ui/material_ui.dart';
+// /#/<page>?theme=dark&dir=rtl&text=200.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import 'gallery_pages.dart';
@@ -17,23 +15,13 @@ Future<void> main() async {
   // The faces before the first frame: on the web the words never flash in a
   // fallback face and the glyphs never draw as empty boxes.
   await fluent2LoadFonts();
-  // Flutter's own words in the app's language, as an ordinary app gives them;
-  // Fluent 2 brings its own Material and Cupertino words.
-  kitFlutterLocalizations = GlobalMaterialLocalizations.delegates;
   runApp(GalleryApp(link: GalleryLink.of(Uri.base)));
 }
 
-/// What a link asks the gallery to open: `/#/<page>?theme=dark&dir=rtl&text=200`, and `preset=<id>`. Each part is
-/// optional; one the gallery does not know is ignored.
+/// What a link asks the gallery to open: `/#/<page>?theme=dark&dir=rtl&text=200`. Each part is optional; one the gallery does not know is ignored.
 class GalleryLink {
   /// A link that asks for nothing.
-  const GalleryLink({
-    this.page,
-    this.theme,
-    this.direction,
-    this.textScale,
-    this.preset,
-  });
+  const GalleryLink({this.page, this.theme, this.direction, this.textScale});
 
   /// Reads [uri]'s fragment.
   factory GalleryLink.of(Uri uri) {
@@ -57,9 +45,6 @@ class GalleryLink {
         _ => null,
       },
       textScale: text == null || text <= 0 ? null : text / 100,
-      preset: Fluent2ThemeData.palettes.map((p) => p.id).contains(q['preset'])
-          ? q['preset']
-          : null,
     );
   }
 
@@ -74,15 +59,12 @@ class GalleryLink {
 
   /// The text scale (`text=200` is 2.0).
   final double? textScale;
-
-  /// The preset's id.
-  final String? preset;
 }
 
 /// A brand colour the panel offers, for [Fluent2ThemeData.from].
 typedef GalleryBrand = ({String name, Color colour});
 
-/// The brand colours the panel offers beside the preset's.
+/// The brand colours the panel offers beside Fluent 2's own.
 const List<GalleryBrand> galleryBrands = [
   (name: 'Violet', colour: Color(0xFF8A3FFC)),
   (name: 'Teal', colour: Color(0xFF00B294)),
@@ -91,7 +73,7 @@ const List<GalleryBrand> galleryBrands = [
 ];
 
 /// What the Customize panel holds. Its defaults are the look's own, so an
-/// untouched panel draws the preset as designed.
+/// untouched panel draws Fluent 2's own theme as designed.
 @immutable
 class GalleryCustom {
   /// The panel's settings.
@@ -100,14 +82,15 @@ class GalleryCustom {
   /// How compact the controls stand.
   final Fluent2Density density;
 
-  /// Your own brand colour in place of the preset's; null keeps the preset.
+  /// Your own brand colour in place of Fluent 2's; null keeps Fluent 2's.
   final GalleryBrand? brand;
 
-  /// [preset] in [brightness], or your own brand colour, at [density].
-  Fluent2ThemeData theme(String preset, Brightness brightness) {
+  /// Fluent 2's own theme in [brightness], or your own brand colour's, at
+  /// [density].
+  Fluent2ThemeData theme(Brightness brightness) {
     final own = brand;
     final base = own == null
-        ? Fluent2ThemeData.preset(preset, brightness)
+        ? Fluent2ThemeData.lapis(brightness)
         : Fluent2ThemeData.from(brand: own.colour, brightness: brightness);
     return base.copyWith(density: density);
   }
@@ -124,8 +107,8 @@ class GalleryCustom {
 
 /// The gallery with its picker.
 class GalleryApp extends StatefulWidget {
-  /// The gallery, opening on what [link] asks for, else its first page in the
-  /// default preset, light, left to right.
+  /// The gallery, opening on what [link] asks for, else its first page,
+  /// light, left to right.
   const GalleryApp({this.link = const GalleryLink(), super.key});
 
   /// The page, theme, direction and text size to open on.
@@ -137,7 +120,6 @@ class GalleryApp extends StatefulWidget {
 
 class _GalleryAppState extends State<GalleryApp> {
   late var _page = widget.link.page ?? galleryPages.first.id;
-  late var _preset = widget.link.preset ?? kitShownPreset;
   late var _brightness = widget.link.theme ?? Brightness.light;
   late var _direction = widget.link.direction ?? TextDirection.ltr;
   late final _textScale = widget.link.textScale;
@@ -146,40 +128,31 @@ class _GalleryAppState extends State<GalleryApp> {
 
   @override
   Widget build(BuildContext context) {
-    kitShownPreset = _preset;
     kitShownDirection = _direction;
     kitShownTextScale = _textScale;
     final custom = _custom;
-    kitShownTheme = (brightness) => custom.theme(_preset, brightness);
+    kitShownTheme = custom.theme;
     final page = galleryPages.firstWhere((p) => p.id == _page);
     final textScale = _textScale;
-    return MaterialApp(
+    return Fluent2App(
       debugShowCheckedModeBanner: false,
       title: 'Fluent 2',
-      // A route the app pushes itself moves as the look's own do.
-      theme: kitAppTheme,
-      // ui_core's 30 languages beside Flutter's own words, as the README's
-      // app gives them: right to left the gallery reads Arabic, the parts'
-      // shared words with it.
+      light: custom.theme(Brightness.light),
+      dark: custom.theme(Brightness.dark),
+      brightness: _brightness,
+      // ui_core's 30 languages: right to left the gallery reads Arabic, the
+      // parts' shared words with it.
       locale: kitLocale,
-      localizationsDelegates: kitLocalizations,
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
       // The link was read before the first frame; the app opens at its root.
       initialRoute: Navigator.defaultRouteName,
-      // The snack bars queue in the toaster round the app, inside the theme.
       // The whole gallery reads in the chosen direction, the band included.
       builder: (context, child) => MediaQuery(
         data: textScale == null
             ? MediaQuery.of(context)
             : MediaQuery.of(context)
                   .copyWith(textScaler: TextScaler.linear(textScale)),
-        child: Directionality(
-          textDirection: _direction,
-          child: AnimatedFluent2Theme(
-            data: custom.theme(_preset, _brightness),
-            child: Fluent2Toaster(child: child!),
-          ),
-        ),
+        child: Directionality(textDirection: _direction, child: child!),
       ),
       home: Builder(
         builder: (context) => ColoredBox(
@@ -208,20 +181,6 @@ class _GalleryAppState extends State<GalleryApp> {
                           onChanged: (v) => setState(() => _page = v),
                         ),
                       ),
-                      SizedBox(
-                        width: 160,
-                        child: Fluent2Select<String>(
-                          semanticLabel: 'Preset',
-                          value: _preset,
-                          options: [
-                            for (final id in Fluent2ThemeData.palettes.map(
-                              (p) => p.id,
-                            ))
-                              Fluent2Option(id, id),
-                          ],
-                          onChanged: (v) => setState(() => _preset = v),
-                        ),
-                      ),
                       Fluent2SegmentedButton<Brightness>(
                         semanticLabel: 'Appearance',
                         value: _brightness,
@@ -247,10 +206,10 @@ class _GalleryAppState extends State<GalleryApp> {
                         onChanged: (v) => setState(() => _direction = v),
                       ),
                       Fluent2ToggleButton(
-                        'Customize',
-                        icon: Fluent2Icons.settings,
+                        icon: Fluent2Icon(Fluent2Icons.settings),
                         value: _customizing,
                         onChanged: (v) => setState(() => _customizing = v),
+                        child: Text('Customize'),
                       ),
                     ],
                   ),
@@ -266,7 +225,7 @@ class _GalleryAppState extends State<GalleryApp> {
                 Expanded(
                   child: KeyedSubtree(
                     key: ValueKey(
-                      '$_page/$_preset/${_brightness.name}/${_direction.name}/'
+                      '$_page/${_brightness.name}/${_direction.name}/'
                       '${custom.density.vertical}/${custom.brand?.name}',
                     ),
                     child: KitGalleryNavigator(
@@ -338,7 +297,7 @@ class CustomizePanel extends StatelessWidget {
                 semanticLabel: 'Your own brand colour',
                 value: c.brand?.name ?? '',
                 options: [
-                  const Fluent2Option('', "The preset's"),
+                  const Fluent2Option('', "Fluent 2's"),
                   for (final b in galleryBrands) Fluent2Option(b.name, b.name),
                 ],
                 onChanged: (v) => onChanged(

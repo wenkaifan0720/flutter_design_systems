@@ -9,7 +9,7 @@ const _declared = 52.0;
 Widget _app(Widget child) => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
-      LedgerHost(brightness: Brightness.light, child: page!),
+      LedgerHost(currency: 'USD', brightness: Brightness.light, child: page!),
   home: Material(
     type: MaterialType.transparency,
     child: RawTapTargetScope(
@@ -36,13 +36,21 @@ void main() {
     _phone(t);
     await t.pumpWidget(
       _app(
-        LedgerSlider(label: 'Budget', value: 40, max: 100, onChanged: (_) {}),
+        LedgerSlider(
+          label: const Text('Budget'),
+          value: 40,
+          max: 100,
+          onChanged: (_) {},
+        ),
       ),
     );
     final strip = find.descendant(
       of: find.byType(LedgerSlider),
       matching: find.byWidgetPredicate(
-        (w) => w is SizedBox && w.width == double.infinity && w.height != null,
+        (w) =>
+            w is ConstrainedBox &&
+            w.constraints.maxWidth == double.infinity &&
+            w.constraints.hasTightHeight,
       ),
     );
     expect(t.getSize(strip.first).height, _declared);

@@ -14,6 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'combobox.dart';
+import 'form_field.dart' show RawInputDecorator;
 import 'internal/field_words.dart';
 import 'internal/focus_visible.dart';
 import 'internal/list_side.dart';
@@ -408,7 +409,7 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
     }
   }
 
-  /// A value of [text]: a suggestion it names exactly, else [onCreate]'s;
+  /// A value of [text]: a suggestion it names exactly, else [RawTagInput.onCreate]'s;
   /// null for a disabled suggestion, named or made, so neither a separator,
   /// a paste nor Enter adds one.
   T? _valueOf(String text) {

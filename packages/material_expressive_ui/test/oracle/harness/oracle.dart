@@ -10,11 +10,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/src/material_expressive/internal/color/baked_colors.dart';
+import 'package:material_expressive_ui/src/material_expressive/parts/color/baked_colors.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/themes/registry.g.dart';
+
+import '../../palette_fixtures.dart';
 
 /// The device pixel ratio every capture runs at: the oracle AVD's 420 dpi.
 const double oracleDensity = 2.625;
@@ -242,7 +243,7 @@ ExpressiveThemeData oracleTheme(String label, Brightness brightness) {
     throw ArgumentError.value(label, 'label', 'not <id> or <id>.c<level>');
   }
   final id = match.group(1)!;
-  final preset = ExpressiveThemeData.preset(id, brightness);
+  final preset = testTheme(id, brightness);
   final level = match.group(2);
   if (level == null) return preset;
   final baked = expressiveBakedThemes[id]!;

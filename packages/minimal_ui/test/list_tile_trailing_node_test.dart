@@ -16,8 +16,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         builder: (context, navigator) => MinimalHost(
-          light: MinimalThemeData.preset('standard', Brightness.light),
-          dark: MinimalThemeData.preset('standard', Brightness.dark),
+          light: MinimalThemeData.standard(Brightness.light),
+          dark: MinimalThemeData.standard(Brightness.dark),
           brightness: Brightness.light,
           child: navigator!,
         ),
@@ -26,12 +26,12 @@ void main() {
           body: Column(
             children: [
               MinimalListTile(
-                title: 'Proof the studio map',
-                subtitle: 'Open studio · Nov 20',
+                title: const Text('Proof the studio map'),
+                subtitle: const Text('Open studio · Nov 20'),
                 selected: true,
                 onTap: () => opened++,
                 trailing: MinimalMenu.button(
-                  LucideIcons.ellipsis,
+                  const Icon(LucideIcons.ellipsis),
                   semanticLabel: 'Task actions',
                   items: [MinimalMenuItem('Delete', onPressed: () {})],
                 ),

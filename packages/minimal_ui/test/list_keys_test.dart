@@ -23,8 +23,8 @@ const _colours = ['Red', 'Green', 'Blue', 'Black'];
 Widget _host(Widget child) => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.preset('standard', Brightness.light),
-    dark: MinimalThemeData.preset('standard', Brightness.dark),
+    light: MinimalThemeData.standard(Brightness.light),
+    dark: MinimalThemeData.standard(Brightness.dark),
     brightness: Brightness.light,
     child: navigator!,
   ),
@@ -78,7 +78,7 @@ Future<void> _key(WidgetTester tester, LogicalKeyboardKey key) async {
 }
 
 void main() {
-  final t = MinimalThemeData.preset('standard', Brightness.light);
+  final t = MinimalThemeData.standard(Brightness.light);
 
   group('combobox', () {
     testWidgets('a press lists every option on the chosen one; the keys go '

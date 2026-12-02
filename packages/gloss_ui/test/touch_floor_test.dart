@@ -5,7 +5,6 @@
 // floor there. Under a finger a split view's bead shows at rest (under the
 // floor of 40 it had hidden, read as a pointer's). A tag input's tags and a
 // breadcrumb's places lay out in RawChipGroup.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -239,9 +238,9 @@ void main() {
       width: 1024,
       GlossBreadcrumb(
         crumbs: [
-          GlossCrumb('Recipes', onPressed: () {}),
-          GlossCrumb('Risotto', onPressed: () {}),
-          const GlossCrumb('Lemon risotto'),
+          GlossCrumb(const Text('Recipes'), onPressed: () {}),
+          GlossCrumb(const Text('Risotto'), onPressed: () {}),
+          const GlossCrumb(Text('Lemon risotto')),
         ],
       ),
     );

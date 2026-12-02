@@ -6,10 +6,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../internal/styled.dart';
+import '../helpers/styled.dart';
+import '../component_themes.dart';
+import '../localizations.dart';
 import '../shapes.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'charts.dart';
 import 'pressable.dart';
@@ -56,6 +60,7 @@ class MinimalStat extends StatelessWidget {
     this.onPressed,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// What the figure counts; printed upper-cased in the label style.
@@ -80,7 +85,7 @@ class MinimalStat extends StatelessWidget {
   final String? detail;
 
   /// A glyph at the label's end, on a tile.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Inks the value in a tone; null keeps the foreground.
   final MinimalTone? tone;
@@ -151,11 +156,17 @@ class MinimalStat extends StatelessWidget {
   /// rim) on either side.
   double _need(BuildContext context, {required bool joined}) {
     final t = context.minimalTheme;
-    final style = joined
-        ? valueStyleOf(t, joined: true)
-        : large
-        ? t.giant
-        : valueStyleOf(t);
+    final so = RawStyleOf([this.style, t.components.stat], const {});
+    final room = so.paddingIn(context);
+    final style = _valued(
+      t,
+      joined
+          ? valueStyleOf(t, joined: true)
+          : large
+          ? t.giant
+          : valueStyleOf(t),
+      so,
+    );
     final painter = TextPainter(
       text: TextSpan(text: value, style: style),
       textDirection: Directionality.of(context),
@@ -166,8 +177,8 @@ class MinimalStat extends StatelessWidget {
     painter.dispose();
     return width +
         (joined
-            ? _cellPadding.horizontal
-            : _tilePadding.horizontal + 2 * t.hairline);
+            ? (room ?? _cellPadding).horizontal
+            : (room ?? _tilePadding).horizontal + 2 * t.hairline);
   }
 
   /// {@macro minimal.focusNode}
@@ -175,6 +186,25 @@ class MinimalStat extends StatelessWidget {
 
   /// {@macro minimal.autofocus}
   final bool autofocus;
+
+  /// The figure's style, over `components.stat` (`selected` for a joined
+  /// row's current filter): on a tile, `fill` its face (the surface unless
+  /// given), `side` (or `edge`) its rim, `shape`, `borderRadius` and
+  /// `corners` its outline (and the press wash's), `shadows` and `depth` a
+  /// lift, `minimumSize`, `maximumSize` and `fixedSize` its size, and
+  /// `iconColor` and `iconSize` the label's glyph; on a tile or a joined
+  /// cell, `padding` its room, `foreground` and `textStyle` the value's
+  /// ink and type (measured as drawn, so a row breaks for it), and
+  /// `tapTargetSize` the press target.
+  final MinimalStyle? style;
+
+  /// The value's type in [so]: a layer's text style over [own], inked.
+  TextStyle _valued(MinimalThemeData t, TextStyle own, RawStyleOf so) {
+    final layered = so.textStyle;
+    final inked = _inked(t, layered == null ? own : own.merge(layered));
+    final ink = so.foreground;
+    return ink == null ? inked : inked.c(ink);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -184,6 +214,11 @@ class MinimalStat extends StatelessWidget {
 
   Widget _tile(BuildContext context) {
     final t = context.minimalTheme;
+    final so = RawStyleOf(
+      [style, t.components.stat],
+      {if (selected) WidgetState.selected},
+    );
+    final face = so.outlineOr(t, RawCorner.medium, t.shapes.medium);
     final signed = delta;
     final change = signed == null ? null : magnitude(signed);
     final good = deltaGood ?? deltaUp;
@@ -197,11 +232,13 @@ class MinimalStat extends StatelessWidget {
     final glyph = icon;
 
     final tile = Container(
-      padding: _tilePadding,
+      padding: so.paddingIn(context) ?? _tilePadding,
+      constraints: so.faceBox(),
       decoration: minimalFrame(
-        t.shapes.medium,
-        fill: t.card,
-        side: BorderSide(color: t.border, width: t.hairline),
+        face,
+        fill: so.fill ?? t.card,
+        side: so.side ?? minimalLineSide(so.edge ?? t.border, t.hairline),
+        shadows: so.lift(t, null),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -218,28 +255,29 @@ class MinimalStat extends StatelessWidget {
                 ),
               ),
               if (glyph != null) ...[
-                const MinimalGap(MinimalSpacing.s4),
-                MinimalIcon(
+                const SizedBox.square(dimension: MinimalSpacing.s4),
+                minimalGlyph(
                   glyph,
-                  size: MinimalIconSize.i14,
-                  color: t.textTertiary,
+                  size: so.iconSize ?? MinimalIconSize.i14,
+                  color: so.iconColor ?? t.textTertiary,
                 ),
               ],
             ],
           ),
-          const MinimalGap(MinimalSpacing.s4),
+          const SizedBox.square(dimension: MinimalSpacing.s4),
           // Whole, at its size: a row too narrow for it stacks its figures
           // rather than shrink one.
-          Text(value, style: _inked(t, valueStyle)),
+          Text(value, style: _valued(t, valueStyle, so)),
           if (change != null || note != null) ...[
-            const MinimalGap(MinimalSpacing.s4),
+            const SizedBox.square(dimension: MinimalSpacing.s4),
             Wrap(
               spacing: MinimalSpacing.s8,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 if (change != null)
                   Semantics(
-                    label: '${deltaUp ? 'up' : 'down'} $change',
+                    label: MinimalLocalizations.of(context)
+                        .trend(change, up: deltaUp),
                     excludeSemantics: true,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -253,7 +291,7 @@ class MinimalStat extends StatelessWidget {
                           size: MinimalIconSize.i14,
                           color: deltaColor,
                         ),
-                        const MinimalGap(MinimalSpacing.s2),
+                        const SizedBox.square(dimension: MinimalSpacing.s2),
                         Text(change, style: t.mono.medium.c(deltaColor)),
                       ],
                     ),
@@ -263,7 +301,7 @@ class MinimalStat extends StatelessWidget {
             ),
           ],
           if (series != null) ...[
-            const MinimalGap(MinimalSpacing.s8),
+            const SizedBox.square(dimension: MinimalSpacing.s8),
             MinimalSparkline(
               series,
               height: 28,
@@ -284,7 +322,8 @@ class MinimalStat extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       onPressed: tap,
-      shape: t.shapes.medium,
+      shape: face,
+      style: so.press,
       selected: selected,
       child: tile,
     );
@@ -303,8 +342,12 @@ class MinimalStat extends StatelessWidget {
     // and keeps the fill.
     final deltaColor = good ? t.successInk : t.destructiveInk;
     final deltaMark = good ? t.success : t.destructive;
+    final so = RawStyleOf(
+      [style, t.components.stat],
+      {if (selected) WidgetState.selected},
+    );
     final cell = Padding(
-      padding: _cellPadding,
+      padding: so.paddingIn(context) ?? _cellPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -314,10 +357,14 @@ class MinimalStat extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          const MinimalGap(MinimalSpacing.s2),
+          const SizedBox.square(dimension: MinimalSpacing.s2),
           Text(
             value,
-            style: _inked(t, valueStyleOf(t, joined: true).c(t.foreground)),
+            style: _valued(
+              t,
+              valueStyleOf(t, joined: true).c(t.foreground),
+              so,
+            ),
           ),
           if (change != null || note != null)
             Text.rich(
@@ -342,7 +389,7 @@ class MinimalStat extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           if (series != null) ...[
-            const MinimalGap(MinimalSpacing.s4),
+            const SizedBox.square(dimension: MinimalSpacing.s4),
             MinimalSparkline(
               series,
               height: 26,
@@ -379,6 +426,7 @@ class MinimalStat extends StatelessWidget {
       autofocus: autofocus,
       onPressed: tap,
       radius: 0,
+      style: so.press,
       selected: selected,
       child: body,
     );
@@ -403,7 +451,7 @@ class MinimalStat extends StatelessWidget {
         DiagnosticsProperty<bool>('deltaGood', deltaGood, defaultValue: null),
       )
       ..add(StringProperty('detail', detail, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(EnumProperty<MinimalTone>('tone', tone, defaultValue: null))
       ..add(IterableProperty<double>('spark', spark, defaultValue: null))
       ..add(FlagProperty('large', value: large, ifTrue: 'large'))
@@ -417,7 +465,10 @@ class MinimalStat extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -540,7 +591,7 @@ class MinimalStatRow extends StatelessWidget {
   );
 
   Widget _tiles(List<List<Widget>> rows) {
-    const gap = MinimalGap(_tileGap);
+    const gap = SizedBox.square(dimension: _tileGap);
     if (rows.length == 1) return _row(rows.single, gap);
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -562,7 +613,7 @@ class MinimalStatRow extends StatelessWidget {
     return Container(
       decoration: minimalFrame(
         t.shapes.medium,
-        side: BorderSide(color: t.border, width: t.hairline),
+        side: minimalLineSide(t.border, t.hairline),
       ),
       child: ClipPath(
         // Inside the border, so a pressed corner cell's wash keeps the

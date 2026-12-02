@@ -2,7 +2,6 @@
 // bottom bar's last cell, under the name on the rail, a worded key on the
 // sidebar), a pushed page's way out is a back glyph and a sheet's a close,
 // and the states and the plain field do what they say.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_host.dart';
 import 'package:gloss_ui/gloss_ui.dart';
@@ -14,8 +13,8 @@ const _out = ValueKey<String>('out');
 Widget _root(String brand) => GlossPreview(
   brand: brand,
   tabs: const [
-    GlossTab(LucideIcons.house, 'Today'),
-    GlossTab(LucideIcons.bookOpen, 'Recipes'),
+    GlossTab(Icon(LucideIcons.house), Text('Today')),
+    GlossTab(Icon(LucideIcons.bookOpen), Text('Recipes')),
   ],
   action: GlossShellAction(
     icon: LucideIcons.plus,
@@ -31,7 +30,7 @@ Widget _page(GlossPresentation presentation) => GlossPreview(
   child: Builder(
     builder: (context) => GlossScreen(
       topBar: GlossTopBar(
-        title: 'Recipe',
+        title: const Text('Recipe'),
         leading: GlossTopBar.autoLeading(context, key: _out),
       ),
       body: const Text('Serves two.'),
@@ -120,31 +119,20 @@ void main() {
     },
   );
 
-  testWidgets('the error state retries; the plain field hides a password', (
-    tester,
-  ) async {
-    var tries = 0;
+  testWidgets('the text field hides a password', (tester) async {
     await _at(
       tester,
       390,
       GlossPreview(
         child: GlossScreen(
-          body: Column(
-            children: [
-              GlossErrorState(
-                title: 'Could not load',
-                message: 'Check your connection.',
-                onRetry: () => tries++,
-              ),
-              const GlossInput(labelText: 'Password', obscureText: true),
-            ],
+          body: GlossTextField(
+            labelText: 'Password',
+            obscureText: true,
+            onChanged: (_) {},
           ),
         ),
       ),
     );
-    await tester.tap(find.text('Try again'));
-    await tester.pump();
-    expect(tries, 1);
     final editable = tester.widget<EditableText>(find.byType(EditableText));
     expect(editable.obscureText, isTrue);
   });

@@ -5,10 +5,10 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_parts.dart';
+import 'package:gloss_ui/src/gloss/internal/inventory.dart';
 
 import '../example/lib/kit_gallery/kit.dart';
 

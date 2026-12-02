@@ -6,11 +6,10 @@ library;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
-import 'internal/cut.dart';
-import 'internal/label.dart';
+import 'cut.dart';
+import 'label.dart';
 import 'text_field.dart';
 import 'theme.dart';
 
@@ -59,7 +58,16 @@ class CyberdeckCalendar extends StatefulWidget {
   /// Called when the selected range updates.
   final ValueChanged<RawDateRange?>? onRangeChanged;
 
-  /// Overrides, over [CyberdeckThemeData.cardStyle].
+  /// Overrides, over [CyberdeckThemeData.calendarStyle] and
+  /// [CyberdeckThemeData.cardStyle]: the frame's `fill`, `edge` or `side`,
+  /// `shape`, `corners` and `padding`; a day's `overlay` by state,
+  /// `minimumSize` height (36 by default) and `textStyle`. Chosen days are
+  /// marked as [CyberdeckThemeData.selection] says.
+  ///
+  /// Reads only `fill`, `edge`, `overlay`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth`, `shadows`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -112,24 +120,33 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final dir = Directionality.of(context);
-    final layered = RawStyleOf([widget.style, theme.cardStyle], const {});
-    final frameBorder = deckBorder(
+    final layered = RawStyleOf([
+      widget.style,
+      theme.calendarStyle,
+      theme.cardStyle,
+    ], const {});
+    final frameBorder = cyberdeckBorder(
       theme,
       RawCorner.large,
       corners: layered.corners,
       shape: layered.shape,
+      borderRadius: layered.borderRadius,
     );
-    final dayBorder = deckBorder(theme, RawCorner.extraSmall);
+    final dayBorder = cyberdeckBorder(theme, RawCorner.extraSmall);
     final words = RawWidgetsLocalizations.of(context);
     return DecoratedBox(
       decoration: ShapeDecoration(
         color: layered.fill ?? c.surface,
         shape: frameBorder.copyWith(
-          side: BorderSide(color: layered.edge ?? c.edge, width: theme.stroke),
+          side:
+              layered.side ??
+              BorderSide(color: layered.edge ?? c.edge, width: theme.stroke),
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(CyberdeckSpacing.regular),
+        padding:
+            layered.padding(dir) ??
+            const EdgeInsets.all(CyberdeckSpacing.regular),
         child: RawCalendarDatePicker(
           controller: _controller,
           onChanged: widget.onChanged,
@@ -138,28 +155,23 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
             child: Row(
               children: [
                 CyberdeckIconButton(
-                  icon: Icon(
-                    dir == TextDirection.rtl
-                        ? LucideIcons.chevronRight
-                        : LucideIcons.chevronLeft,
-                  ),
+                  icon: cyberdeckGlyph(context, RawGlyph.chevronStart),
                   semanticLabel: words.previousMonthTooltip,
                   onPressed: header.previous,
                 ),
                 Expanded(
                   child: Center(
                     child: DefaultTextStyle(
-                      style: deckLabelStyle(context, theme.textTheme.label),
-                      child: deckCaps(context, Text(header.label)),
+                      style: cyberdeckLabelStyle(
+                        context,
+                        theme.textTheme.label,
+                      ),
+                      child: cyberdeckCaps(context, Text(header.label)),
                     ),
                   ),
                 ),
                 CyberdeckIconButton(
-                  icon: Icon(
-                    dir == TextDirection.rtl
-                        ? LucideIcons.chevronLeft
-                        : LucideIcons.chevronRight,
-                  ),
+                  icon: cyberdeckGlyph(context, RawGlyph.chevronEnd),
                   semanticLabel: words.nextMonthTooltip,
                   onPressed: header.next,
                 ),
@@ -179,13 +191,21 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
             ),
           ),
           dayBuilder: (context, day, states) {
-            final chosen = day.selected || day.isRangeStart || day.isRangeEnd;
-            final inSpan = day.inRange && !chosen;
+            final own = RawStyleOf([widget.style, theme.calendarStyle], states);
+            final picked = day.selected || day.isRangeStart || day.isRangeEnd;
+            final mark = cyberdeckMarkOf(theme, picked);
+            final chosen = picked && mark == null;
+            final inSpan = day.inRange && !picked;
+            final rest = cyberdeckMarkedFill(
+              theme,
+              mark != null,
+              layered.fill ?? c.surface,
+            );
             final fill = chosen
                 ? c.fill
                 : inSpan
                 ? c.fill.withValues(alpha: 0.22)
-                : c.surface;
+                : cyberdeckStateFill(own, states, rest: rest, stated: rest);
             final ink = !day.enabled
                 ? c.inkFaint
                 : chosen
@@ -193,33 +213,43 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
                 : day.inMonth
                 ? c.ink
                 : c.inkFaint;
-            return TapTargetPadding(
-              child: DeckPips(
+            return RawTapTargetPadding(
+              child: CyberdeckPips(
                 shown: day.focused,
                 color: c.focus,
                 border: dayBorder,
-                spec: const DeckPipSpec.cut(4),
-                child: DeckFace(
+                spec: const CyberdeckPipSpec.cut(4),
+                child: CyberdeckFace(
+                  style: layered,
                   fill: fill,
                   edge: chosen
                       ? c.fillEdge
                       : day.isToday
                       ? c.line
-                      : c.surface,
+                      : rest,
                   width: theme.stroke * (chosen || day.isToday ? 1.5 : 1),
                   foreground: ink,
                   border: dayBorder,
-                  builder: (context, fg) => SizedBox(
-                    height: 36,
-                    child: Center(
-                      child: Text(
-                        '${day.date.day}',
-                        style: theme.textTheme.mono.copyWith(
-                          fontSize: 13,
-                          fontWeight: chosen || day.isToday
-                              ? FontWeight.w700
-                              : FontWeight.w400,
-                          color: fg,
+                  builder: (context, fg) => CustomPaint(
+                    foregroundPainter: mark,
+                    child: SizedBox(
+                      height: cyberdeckFaceSize(
+                        own,
+                        Size(0, own.minimumSize?.height ?? 36),
+                      ).height,
+                      child: Center(
+                        child: Text(
+                          '${day.date.day}',
+                          style: cyberdeckTextOf(
+                            theme.textTheme.mono.copyWith(
+                              fontSize: 13,
+                              fontWeight: picked || day.isToday
+                                  ? FontWeight.w700
+                                  : FontWeight.w400,
+                              color: fg,
+                            ),
+                            own.textStyle,
+                          ),
                         ),
                       ),
                     ),
@@ -250,9 +280,13 @@ class CyberdeckDatePicker extends StatelessWidget {
     required this.firstDate,
     required this.lastDate,
     this.labelText,
-    this.hintText = 'Select date',
+    this.hintText,
     this.errorText,
+    this.label,
+    this.hint,
+    this.error,
     this.style,
+    this.calendarStyle,
   });
 
   /// Currently chosen date, or null.
@@ -270,14 +304,35 @@ class CyberdeckDatePicker extends StatelessWidget {
   /// Optional label above the field.
   final String? labelText;
 
-  /// Placeholder text when [value] is null.
-  final String hintText;
+  /// The words shown while [value] is null.
+  ///
+  /// Null: the reader's word for it ([RawPickerWords.datePickerHelpText]),
+  /// in any of ui_core's languages; a string is shown as given.
+  final String? hintText;
 
   /// Optional validation error message.
   final String? errorText;
 
-  /// Overrides, over [CyberdeckThemeData.selectStyle].
+  /// The label above the field, any widget, in place of [labelText].
+  final Widget? label;
+
+  /// What shows while [value] is null, any widget, in place of [hintText].
+  final Widget? hint;
+
+  /// What is wrong, any widget, in place of [errorText].
+  final Widget? error;
+
+  /// Overrides for the field, over [CyberdeckThemeData.selectStyle], as
+  /// [CyberdeckSelect.style].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
+
+  /// Overrides for the month it opens, as [CyberdeckCalendar.style].
+  final CyberdeckStyle? calendarStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -285,75 +340,121 @@ class CyberdeckDatePicker extends StatelessWidget {
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
     final enabled = onChanged != null;
-    final isError = errorText != null;
+    final isError = errorText != null || error != null;
+    final hintWords =
+        hintText ?? cyberdeckWordsOf(hint) ?? words.datePickerHelpText;
+    final named = labelText ?? cyberdeckWordsOf(label) ?? hintWords;
+    final shownLabel = label ?? (labelText == null ? null : Text(labelText!));
     final formatted = value == null ? null : words.formatMediumDate(value!);
     final picker = RawPopover(
-      semanticLabel: labelText ?? hintText,
+      semanticLabel: named,
+      // A month never shrinks to the room under the field: it takes the
+      // side that holds it whole, above the field near the screen's foot.
       placement: const RawPopoverPlacement(
         matchAnchorWidth: false,
         maxWidth: 340,
+        fit: RawPopoverFit.whole,
       ),
-      anchorBuilder: (context, anchor) => RawButton(
-        onPressed: enabled ? anchor.toggle : null,
-        semanticLabel: labelText ?? hintText,
-        semanticValue: formatted ?? hintText,
-        builder: (context, states, _) {
-          final focused = states.contains(WidgetState.focused);
-          final layered = RawStyleOf([style, theme.selectStyle], states);
-          final (:border, :defaultCut) = deckCut(
-            theme,
-            RawCorner.medium,
-            corners: layered.corners,
-            shape: layered.shape,
-          );
-          final edge = !enabled
-              ? c.rule
-              : isError
-              ? c.danger
-              : (anchor.isOpen || focused)
-              ? c.line
-              : c.edge;
-          return TapTargetPadding(
-            child: DeckPips(
-              shown: focused,
-              color: isError ? c.danger : c.focus,
-              border: border,
-              spec: DeckPipSpec.cut(defaultCut),
-              child: DeckFace(
-                fill: layered.fill ?? (enabled ? c.well : c.disabled),
-                edge: layered.edge ?? edge,
-                width: theme.stroke * (anchor.isOpen || focused ? 1.5 : 1),
-                foreground: !enabled || formatted == null ? c.inkFaint : c.ink,
-                border: border,
-                builder: (context, fg) => RawControlBox(
-                  minHeight: theme.controlHeight,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: CyberdeckSpacing.medium,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            formatted ?? hintText,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.body.copyWith(color: fg),
+      // The label stands in the anchor, so a month that opens above the
+      // field opens above its label too, never over it.
+      anchorBuilder: (context, anchor) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (shownLabel != null)
+            // The picker's button says the label; the drawn one is silent.
+            ExcludeSemantics(
+              child: CyberdeckFieldLabel(
+                shownLabel,
+                enabled: enabled,
+                isError: isError,
+              ),
+            ),
+          RawButton(
+            mouseCursor: cyberdeckCursor([style, theme.selectStyle]),
+            onPressed: enabled ? anchor.toggle : null,
+            semanticLabel: named,
+            semanticValue: formatted ?? hintWords,
+            // The field's words are its value: heard once, from the value.
+            excludeSemantics: true,
+            builder: (context, states, _) {
+              final focused = states.contains(WidgetState.focused);
+              final layered = RawStyleOf([style, theme.selectStyle], states);
+              final (:border, :defaultCut) = cyberdeckCut(
+                theme,
+                RawCorner.medium,
+                corners: layered.corners,
+                shape: layered.shape,
+                borderRadius: layered.borderRadius,
+              );
+              final edge = !enabled
+                  ? c.rule
+                  : isError
+                  ? c.danger
+                  : (anchor.isOpen || focused)
+                  ? c.line
+                  : c.edge;
+              return RawTapTargetPadding(
+                child: CyberdeckPips(
+                  shown: focused,
+                  color: isError ? c.danger : c.focus,
+                  border: border,
+                  spec: CyberdeckPipSpec.cut(defaultCut),
+                  child: CyberdeckFace(
+                    style: layered,
+                    fill: layered.fill ?? (enabled ? c.well : c.disabled),
+                    edge: layered.side?.color ?? layered.edge ?? edge,
+                    width:
+                        layered.side?.width ??
+                        theme.stroke * (anchor.isOpen || focused ? 1.5 : 1),
+                    foreground: !enabled || formatted == null
+                        ? c.inkFaint
+                        : layered.foreground ?? c.ink,
+                    border: border,
+                    builder: (context, fg) => cyberdeckSized(
+                      layered,
+                      RawControlBox(
+                        minHeight:
+                            layered.minimumSize?.height ?? theme.controlHeight,
+                        child: Padding(
+                          padding:
+                              layered.padding(Directionality.of(context)) ??
+                              const EdgeInsets.symmetric(
+                                horizontal: CyberdeckSpacing.medium,
+                              ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: cyberdeckWords(
+                                  context,
+                                  formatted == null
+                                      ? hint ?? Text(hintWords)
+                                      : Text(formatted),
+                                  overflow: TextOverflow.ellipsis,
+                                  style: cyberdeckTextOf(
+                                    theme.textTheme.body.copyWith(color: fg),
+                                    layered.textStyle,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: CyberdeckSpacing.small),
+                              cyberdeckGlyph(
+                                context,
+                                RawGlyph.calendar,
+                                size: layered.iconSize ?? 16,
+                                color: enabled ? c.inkMuted : c.inkFaint,
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(width: CyberdeckSpacing.small),
-                        Icon(
-                          LucideIcons.calendar,
-                          size: 16,
-                          color: enabled ? c.inkMuted : c.inkFaint,
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-          );
-        },
+              );
+            },
+          ),
+        ],
       ),
       overlayBuilder: (context, info) => CyberdeckTheme(
         data: theme,
@@ -363,6 +464,7 @@ class CyberdeckDatePicker extends StatelessWidget {
             firstDate: firstDate,
             lastDate: lastDate,
             selectedDate: value,
+            style: calendarStyle,
             onChanged: (d) {
               info.close();
               onChanged?.call(d);
@@ -375,10 +477,8 @@ class CyberdeckDatePicker extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (labelText != null)
-          CyberdeckFieldLabel(labelText!, enabled: enabled, isError: isError),
         picker,
-        if (errorText != null) CyberdeckFieldMessage(errorText: errorText),
+        if (isError) CyberdeckFieldMessage(errorText: errorText, error: error),
       ],
     );
   }
@@ -400,8 +500,11 @@ class CyberdeckDateRangePicker extends StatelessWidget {
     required this.firstDate,
     required this.lastDate,
     this.labelText,
-    this.hintText = 'Select date range',
+    this.hintText,
+    this.label,
+    this.hint,
     this.style,
+    this.calendarStyle,
   });
 
   /// Selected range, or null.
@@ -419,11 +522,26 @@ class CyberdeckDateRangePicker extends StatelessWidget {
   /// Optional label above the field.
   final String? labelText;
 
-  /// Placeholder text when [value] is null.
-  final String hintText;
+  /// The words shown while [value] is null; null for none.
+  final String? hintText;
 
-  /// Overrides, over [CyberdeckThemeData.selectStyle].
+  /// The label above the field, any widget, in place of [labelText].
+  final Widget? label;
+
+  /// What shows while [value] is null, any widget, in place of [hintText].
+  final Widget? hint;
+
+  /// Overrides for the field, over [CyberdeckThemeData.selectStyle], as
+  /// [CyberdeckSelect.style].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
+
+  /// Overrides for the month it opens, as [CyberdeckCalendar.style].
+  final CyberdeckStyle? calendarStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -431,6 +549,10 @@ class CyberdeckDateRangePicker extends StatelessWidget {
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
     final enabled = onChanged != null;
+    final hintWords = hintText ?? cyberdeckWordsOf(hint);
+    final named = labelText ?? cyberdeckWordsOf(label) ?? hintWords;
+    final shownLabel = label ?? (labelText == null ? null : Text(labelText!));
+    final shownHint = hint ?? (hintText == null ? null : Text(hintText!));
     final formatted = value == null
         ? null
         : value!.end == null
@@ -438,67 +560,106 @@ class CyberdeckDateRangePicker extends StatelessWidget {
         : '${words.formatMediumDate(value!.start)} – '
               '${words.formatMediumDate(value!.end!)}';
     final picker = RawPopover(
-      semanticLabel: labelText ?? hintText,
+      semanticLabel: named,
+      // A month never shrinks to the room under the field: it takes the
+      // side that holds it whole, above the field near the screen's foot.
       placement: const RawPopoverPlacement(
         matchAnchorWidth: false,
         maxWidth: 340,
+        fit: RawPopoverFit.whole,
       ),
-      anchorBuilder: (context, anchor) => RawButton(
-        onPressed: enabled ? anchor.toggle : null,
-        semanticLabel: labelText ?? hintText,
-        semanticValue: formatted ?? hintText,
-        builder: (context, states, _) {
-          final focused = states.contains(WidgetState.focused);
-          final layered = RawStyleOf([style, theme.selectStyle], states);
-          final (:border, :defaultCut) = deckCut(
-            theme,
-            RawCorner.medium,
-            corners: layered.corners,
-            shape: layered.shape,
-          );
-          return TapTargetPadding(
-            child: DeckPips(
-              shown: focused,
-              color: c.focus,
-              border: border,
-              spec: DeckPipSpec.cut(defaultCut),
-              child: DeckFace(
-                fill: layered.fill ?? (enabled ? c.well : c.disabled),
-                edge:
-                    layered.edge ??
-                    (anchor.isOpen || focused ? c.line : c.edge),
-                width: theme.stroke * (anchor.isOpen || focused ? 1.5 : 1),
-                foreground: !enabled || formatted == null ? c.inkFaint : c.ink,
-                border: border,
-                builder: (context, fg) => RawControlBox(
-                  minHeight: theme.controlHeight,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: CyberdeckSpacing.medium,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            formatted ?? hintText,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.body.copyWith(color: fg),
+      // The label stands in the anchor, so a month that opens above the
+      // field opens above its label too, never over it.
+      anchorBuilder: (context, anchor) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (shownLabel != null)
+            // The picker's button says the label; the drawn one is silent.
+            ExcludeSemantics(
+              child: CyberdeckFieldLabel(shownLabel, enabled: enabled),
+            ),
+          RawButton(
+            mouseCursor: cyberdeckCursor([style, theme.selectStyle]),
+            onPressed: enabled ? anchor.toggle : null,
+            semanticLabel: named,
+            semanticValue: formatted ?? hintWords,
+            // The field's words are its value: heard once, from the value.
+            excludeSemantics: true,
+            builder: (context, states, _) {
+              final focused = states.contains(WidgetState.focused);
+              final layered = RawStyleOf([style, theme.selectStyle], states);
+              final (:border, :defaultCut) = cyberdeckCut(
+                theme,
+                RawCorner.medium,
+                corners: layered.corners,
+                shape: layered.shape,
+                borderRadius: layered.borderRadius,
+              );
+              return RawTapTargetPadding(
+                child: CyberdeckPips(
+                  shown: focused,
+                  color: c.focus,
+                  border: border,
+                  spec: CyberdeckPipSpec.cut(defaultCut),
+                  child: CyberdeckFace(
+                    style: layered,
+                    fill: layered.fill ?? (enabled ? c.well : c.disabled),
+                    edge:
+                        layered.side?.color ??
+                        layered.edge ??
+                        (anchor.isOpen || focused ? c.line : c.edge),
+                    width:
+                        layered.side?.width ??
+                        theme.stroke * (anchor.isOpen || focused ? 1.5 : 1),
+                    foreground: !enabled || formatted == null
+                        ? c.inkFaint
+                        : layered.foreground ?? c.ink,
+                    border: border,
+                    builder: (context, fg) => cyberdeckSized(
+                      layered,
+                      RawControlBox(
+                        minHeight:
+                            layered.minimumSize?.height ?? theme.controlHeight,
+                        child: Padding(
+                          padding:
+                              layered.padding(Directionality.of(context)) ??
+                              const EdgeInsets.symmetric(
+                                horizontal: CyberdeckSpacing.medium,
+                              ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: cyberdeckWords(
+                                  context,
+                                  formatted == null
+                                      ? shownHint ?? const Text('')
+                                      : Text(formatted),
+                                  overflow: TextOverflow.ellipsis,
+                                  style: cyberdeckTextOf(
+                                    theme.textTheme.body.copyWith(color: fg),
+                                    layered.textStyle,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: CyberdeckSpacing.small),
+                              cyberdeckGlyph(
+                                context,
+                                CyberdeckGlyph.dateRange,
+                                size: layered.iconSize ?? 16,
+                                color: enabled ? c.inkMuted : c.inkFaint,
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(width: CyberdeckSpacing.small),
-                        Icon(
-                          LucideIcons.calendarRange,
-                          size: 16,
-                          color: enabled ? c.inkMuted : c.inkFaint,
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-          );
-        },
+              );
+            },
+          ),
+        ],
       ),
       overlayBuilder: (context, info) => CyberdeckTheme(
         data: theme,
@@ -509,6 +670,7 @@ class CyberdeckDateRangePicker extends StatelessWidget {
             lastDate: lastDate,
             mode: RawCalendarMode.range,
             selectedRange: value,
+            style: calendarStyle,
             onRangeChanged: (r) {
               onChanged?.call(r);
               if (r != null && r.isComplete) info.close();
@@ -517,15 +679,7 @@ class CyberdeckDateRangePicker extends StatelessWidget {
         ),
       ),
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (labelText != null)
-          CyberdeckFieldLabel(labelText!, enabled: enabled),
-        picker,
-      ],
-    );
+    return picker;
   }
 }
 
@@ -541,6 +695,7 @@ class CyberdeckTimePicker extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.labelText,
+    this.label,
     this.alwaysUse24HourFormat,
     this.style,
   });
@@ -557,7 +712,18 @@ class CyberdeckTimePicker extends StatelessWidget {
   /// Overrides 12/24-hour clock display.
   final bool? alwaysUse24HourFormat;
 
-  /// Overrides, over [CyberdeckThemeData.textFieldStyle].
+  /// The label above the field, any widget, in place of [labelText].
+  final Widget? label;
+
+  /// Overrides, over [CyberdeckThemeData.timePickerStyle] and
+  /// [CyberdeckThemeData.textFieldStyle]: the frame's `fill`, `edge` or
+  /// `side`, `shape`, `corners`, `padding` and `iconSize`; the
+  /// segments' `foreground` and `textStyle`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -565,42 +731,61 @@ class CyberdeckTimePicker extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final enabled = onChanged != null;
-    final border = deckBorder(theme, RawCorner.medium);
-    final segBorder = deckBorder(theme, RawCorner.extraSmall);
+    final layered = RawStyleOf([
+      style,
+      theme.timePickerStyle,
+      theme.textFieldStyle,
+    ], const {});
+    final border = cyberdeckBorder(
+      theme,
+      RawCorner.medium,
+      corners: layered.corners,
+      shape: layered.shape,
+      borderRadius: layered.borderRadius,
+    );
+    final segBorder = cyberdeckBorder(theme, RawCorner.extraSmall);
+    final digits = cyberdeckTextOf(theme.textTheme.mono, layered.textStyle);
     final field = RawTimeField(
       value: value,
       onChanged: onChanged,
       alwaysUse24HourFormat: alwaysUse24HourFormat,
-      semanticLabel: labelText ?? 'Time',
+      semanticLabel:
+          labelText ??
+          cyberdeckWordsOf(label) ??
+          RawWidgetsLocalizations.of(context).timePickerDialHelpText,
       frameBuilder: (context, states, segments) {
         final focused = states.contains(WidgetState.focused);
-        return DeckPips(
+        return CyberdeckPips(
           shown: focused,
           color: c.focus,
           border: border,
-          spec: const DeckPipSpec.cut(10),
-          child: DeckFace(
-            fill: enabled ? c.well : c.disabled,
+          spec: const CyberdeckPipSpec.cut(10),
+          child: CyberdeckFace(
+            style: layered,
+            fill: enabled ? layered.fill ?? c.well : c.disabled,
             edge: !enabled
                 ? c.rule
                 : focused
                 ? c.line
-                : c.edge,
-            width: theme.stroke * (focused ? 1.5 : 1),
+                : layered.side?.color ?? layered.edge ?? c.edge,
+            width: layered.side?.width ?? theme.stroke * (focused ? 1.5 : 1),
             foreground: enabled ? c.ink : c.inkFaint,
             border: border,
             builder: (context, _) => Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: CyberdeckSpacing.small,
-              ),
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(
+                    horizontal: CyberdeckSpacing.small,
+                  ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   segments,
                   const SizedBox(width: CyberdeckSpacing.small),
-                  Icon(
-                    LucideIcons.clock,
-                    size: 16,
+                  cyberdeckGlyph(
+                    context,
+                    RawGlyph.clock,
+                    size: layered.iconSize ?? 16,
                     color: enabled ? c.inkMuted : c.inkFaint,
                   ),
                 ],
@@ -609,13 +794,11 @@ class CyberdeckTimePicker extends StatelessWidget {
           ),
         );
       },
-      literalBuilder: (context, literal) => Text(
-        literal,
-        style: theme.textTheme.mono.copyWith(color: c.inkMuted),
-      ),
+      literalBuilder: (context, literal) =>
+          Text(literal, style: digits.copyWith(color: c.inkMuted)),
       segmentBuilder: (context, seg) {
         final focused = seg.states.contains(WidgetState.focused);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: DecoratedBox(
             decoration: ShapeDecoration(
               color: focused ? c.fill : c.well.withValues(alpha: 0),
@@ -628,13 +811,13 @@ class CyberdeckTimePicker extends StatelessWidget {
               ),
               child: Text(
                 seg.text,
-                style: theme.textTheme.mono.copyWith(
+                style: digits.copyWith(
                   fontWeight: FontWeight.w700,
                   color: focused
                       ? c.onFill
                       : seg.isPlaceholder
                       ? c.inkFaint
-                      : c.ink,
+                      : layered.foreground ?? c.ink,
                 ),
               ),
             ),
@@ -642,14 +825,19 @@ class CyberdeckTimePicker extends StatelessWidget {
         );
       },
     );
-    if (labelText == null) return field;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CyberdeckFieldLabel(labelText!, enabled: enabled),
-        field,
-      ],
+    final shown = label ?? (labelText == null ? null : Text(labelText!));
+    if (shown == null) return field;
+    return cyberdeckSized(
+      layered,
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // The field's group says the label; the drawn one is silent.
+          ExcludeSemantics(child: CyberdeckFieldLabel(shown, enabled: enabled)),
+          field,
+        ],
+      ),
     );
   }
 }
@@ -657,7 +845,7 @@ class CyberdeckTimePicker extends StatelessWidget {
 /// A flat chamfered drum wheel selector built on ui_core's [RawPicker].
 ///
 /// ```dart
-/// CyberdeckWheelPicker(items: const ['12 books', '24 books', '36 books'], selectedIndex: 1, onChanged: (_) {})
+/// CyberdeckWheelPicker(items: const [Text('12 books'), Text('24 books'), Text('36 books')], selectedIndex: 1, onChanged: (_) {})
 /// ```
 class CyberdeckWheelPicker extends StatelessWidget {
   /// A single-column wheel picker over [items].
@@ -670,8 +858,9 @@ class CyberdeckWheelPicker extends StatelessWidget {
     this.style,
   });
 
-  /// Display labels for each wheel row.
-  final List<String> items;
+  /// Each wheel row: any widget, set in the read-out face; a screen reader
+  /// hears a [Text]'s words.
+  final List<Widget> items;
 
   /// Currently selected index.
   final int selectedIndex;
@@ -682,23 +871,45 @@ class CyberdeckWheelPicker extends StatelessWidget {
   /// Screen-reader name.
   final String? semanticLabel;
 
-  /// Overrides, over [CyberdeckThemeData.cardStyle].
+  /// Overrides, over [CyberdeckThemeData.wheelPickerStyle] and
+  /// [CyberdeckThemeData.cardStyle]: `fill`, `edge` or `side`, `shape`,
+  /// `corners`, `minimumSize` height (168 by default), `foreground` for the
+  /// chosen row and `textStyle` for the rows.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
-    final border = deckBorder(theme, RawCorner.medium);
+    final layered = RawStyleOf([
+      style,
+      theme.wheelPickerStyle,
+      theme.cardStyle,
+    ], const {});
+    final border = cyberdeckBorder(
+      theme,
+      RawCorner.medium,
+      corners: layered.corners,
+      shape: layered.shape,
+      borderRadius: layered.borderRadius,
+    );
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: c.surface,
+        color: layered.fill ?? c.surface,
         shape: border.copyWith(
-          side: BorderSide(color: c.edge, width: theme.stroke),
+          side:
+              layered.side ??
+              BorderSide(color: layered.edge ?? c.edge, width: theme.stroke),
         ),
       ),
       child: SizedBox(
-        height: 168,
+        height: cyberdeckFaceSize(
+          layered,
+          Size(0, layered.minimumSize?.height ?? 168),
+        ).height,
         child: RawPicker(
           itemExtent: 36,
           visibleItemCount: 5,
@@ -707,7 +918,7 @@ class CyberdeckWheelPicker extends StatelessWidget {
           columns: (_) => [
             RawPickerColumn(
               itemCount: items.length,
-              itemLabel: (i) => items[i],
+              itemLabel: (i) => cyberdeckWordsOf(items[i]) ?? '${i + 1}',
             ),
           ],
           onChanged: onChanged == null ? null : (sel) => onChanged!(sel.first),
@@ -735,11 +946,17 @@ class CyberdeckWheelPicker extends StatelessWidget {
             ],
           ),
           itemBuilder: (context, item) => Center(
-            child: Text(
-              item.label,
-              style: theme.textTheme.mono.copyWith(
-                fontWeight: item.selected ? FontWeight.w700 : FontWeight.w400,
-                color: item.selected ? c.ink : c.inkMuted,
+            child: cyberdeckWords(
+              context,
+              items[item.index],
+              style: cyberdeckTextOf(
+                theme.textTheme.mono.copyWith(
+                  fontWeight: item.selected ? FontWeight.w700 : FontWeight.w400,
+                  color: item.selected
+                      ? layered.foreground ?? c.ink
+                      : c.inkMuted,
+                ),
+                layered.textStyle,
               ),
             ),
           ),
@@ -753,28 +970,34 @@ class CyberdeckWheelPicker extends StatelessWidget {
 /// saturation-value area, hue bar, and live mono hex readout.
 ///
 /// ```dart
-/// CyberdeckColorPicker(color: const Color(0xFFF3EE00), onChanged: (_) {})
+/// CyberdeckColorPicker(value: const Color(0xFFF3EE00), onChanged: (_) {})
 /// ```
 class CyberdeckColorPicker extends StatefulWidget {
-  /// A color picker editing [color].
+  /// A color picker editing [value].
   const CyberdeckColorPicker({
     super.key,
-    required this.color,
+    required this.value,
     required this.onChanged,
     this.showAlpha = false,
     this.style,
   });
 
-  /// Initial / controlled color.
-  final Color color;
+  /// The colour shown; the picker follows a new one.
+  final Color value;
 
-  /// Called as the color changes.
-  final ValueChanged<Color> onChanged;
+  /// Called as the colour changes; null turns the picker off.
+  final ValueChanged<Color>? onChanged;
 
   /// Whether to include an alpha channel slider.
   final bool showAlpha;
 
-  /// Overrides, over [CyberdeckThemeData.cardStyle].
+  /// Overrides, over [CyberdeckThemeData.colorPickerStyle] and
+  /// [CyberdeckThemeData.cardStyle]: `fill`, `edge` or `side`, `shape`,
+  /// `corners`, `padding`, `textStyle` for the hex read-out.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `depth`, `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -782,7 +1005,7 @@ class CyberdeckColorPicker extends StatefulWidget {
 }
 
 class _CyberdeckColorPickerState extends State<CyberdeckColorPicker> {
-  late final RawColorController _controller = RawColorController(widget.color);
+  late final RawColorController _controller = RawColorController(widget.value);
 
   @override
   void initState() {
@@ -793,12 +1016,12 @@ class _CyberdeckColorPickerState extends State<CyberdeckColorPicker> {
   @override
   void didUpdateWidget(CyberdeckColorPicker old) {
     super.didUpdateWidget(old);
-    if (old.color != widget.color && _controller.color != widget.color) {
-      _controller.color = widget.color;
+    if (old.value != widget.value && _controller.color != widget.value) {
+      _controller.color = widget.value;
     }
   }
 
-  void _notify() => widget.onChanged(_controller.color);
+  void _notify() => widget.onChanged?.call(_controller.color);
 
   @override
   void dispose() {
@@ -811,141 +1034,172 @@ class _CyberdeckColorPickerState extends State<CyberdeckColorPicker> {
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
-    final border = deckBorder(theme, RawCorner.medium);
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: c.surface,
-        shape: border.copyWith(
-          side: BorderSide(color: c.edge, width: theme.stroke),
+    final layered = RawStyleOf([
+      widget.style,
+      theme.colorPickerStyle,
+      theme.cardStyle,
+    ], const {});
+    final border = cyberdeckBorder(
+      theme,
+      RawCorner.medium,
+      corners: layered.corners,
+      shape: layered.shape,
+      borderRadius: layered.borderRadius,
+    );
+    return cyberdeckSized(
+      layered,
+      DecoratedBox(
+        decoration: ShapeDecoration(
+          color: layered.fill ?? c.surface,
+          shape: border.copyWith(
+            side:
+                layered.side ??
+                BorderSide(color: layered.edge ?? c.edge, width: theme.stroke),
+          ),
         ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(CyberdeckSpacing.regular),
-        child: ValueListenableBuilder<HSVColor>(
-          valueListenable: _controller,
-          builder: (context, hsv, _) {
-            final col = hsv.toColor();
-            final hex =
-                '#${col.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}';
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                RawColorPicker(
-                  controller: _controller,
-                  showAlpha: widget.showAlpha,
-                  areaHeight: 140,
-                  layoutBuilder: (context, parts) => Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final (i, p) in parts.indexed) ...[
-                        if (i > 0)
-                          const SizedBox(height: CyberdeckSpacing.small),
-                        p,
-                      ],
-                    ],
-                  ),
-                  areaBuilder: (context, area) {
-                    final pure = HSVColor.fromAHSV(
-                      1,
-                      area.color.hue,
-                      1,
-                      1,
-                    ).toColor();
-                    return DecoratedBox(
-                      decoration: BoxDecoration(
-                        border: Border.all(color: c.edge),
-                        gradient: LinearGradient(
-                          colors: [const Color(0xFFFFFFFF), pure],
+        child: Padding(
+          padding:
+              layered.padding(Directionality.of(context)) ??
+              const EdgeInsets.all(CyberdeckSpacing.regular),
+          child: ValueListenableBuilder<HSVColor>(
+            valueListenable: _controller,
+            builder: (context, hsv, _) {
+              final col = hsv.toColor();
+              final hex =
+                  '#${col.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}';
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  IgnorePointer(
+                    ignoring: widget.onChanged == null,
+                    child: ExcludeFocus(
+                      excluding: widget.onChanged == null,
+                      child: RawColorPicker(
+                        controller: _controller,
+                        showAlpha: widget.showAlpha,
+                        areaHeight: 140,
+                        layoutBuilder: (context, parts) => Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final (i, p) in parts.indexed) ...[
+                              if (i > 0)
+                                const SizedBox(height: CyberdeckSpacing.small),
+                              p,
+                            ],
+                          ],
                         ),
-                      ),
-                      child: const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Color(0x00000000), Color(0xFF000000)],
+                        areaBuilder: (context, area) {
+                          final pure = HSVColor.fromAHSV(
+                            1,
+                            area.color.hue,
+                            1,
+                            1,
+                          ).toColor();
+                          return DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: Border.all(color: c.edge),
+                              gradient: LinearGradient(
+                                colors: [const Color(0xFFFFFFFF), pure],
+                              ),
+                            ),
+                            child: const DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Color(0x00000000),
+                                    Color(0xFF000000),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                        areaThumbBuilder: (context, area) => SizedBox.square(
+                          dimension: 18,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: area.color.toColor(),
+                              border: Border.all(
+                                color: area.states.contains(WidgetState.focused)
+                                    ? c.focus
+                                    : const Color(0xFFFFFFFF),
+                                width: 2,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    );
-                  },
-                  areaThumbBuilder: (context, area) => SizedBox.square(
-                    dimension: 18,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: area.color.toColor(),
-                        border: Border.all(
-                          color: area.states.contains(WidgetState.focused)
+                        trackBuilder: (context, channel, color) => SizedBox(
+                          height: 16,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: Border.all(color: c.edge),
+                              gradient: channel == RawColorChannel.hue
+                                  ? const LinearGradient(
+                                      colors: [
+                                        Color(0xFFFF0000),
+                                        Color(0xFFFFFF00),
+                                        Color(0xFF00FF00),
+                                        Color(0xFF00FFFF),
+                                        Color(0xFF0000FF),
+                                        Color(0xFFFF00FF),
+                                        Color(0xFFFF0000),
+                                      ],
+                                    )
+                                  : LinearGradient(
+                                      colors: [
+                                        color.toColor().withValues(alpha: 0),
+                                        color.toColor().withValues(alpha: 1),
+                                      ],
+                                    ),
+                            ),
+                          ),
+                        ),
+                        thumbBuilder: (context, states) => CyberdeckFace(
+                          style: layered,
+                          fill: c.raised,
+                          edge: states.contains(WidgetState.focused)
                               ? c.focus
-                              : const Color(0xFFFFFFFF),
+                              : c.fillEdge,
                           width: 2,
+                          foreground: c.ink,
+                          border: cyberdeckBorder(theme, RawCorner.extraSmall),
+                          builder: (context, _) =>
+                              const SizedBox(width: 14, height: 22),
                         ),
                       ),
                     ),
                   ),
-                  trackBuilder: (context, channel, color) => SizedBox(
-                    height: 16,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        border: Border.all(color: c.edge),
-                        gradient: channel == RawColorChannel.hue
-                            ? const LinearGradient(
-                                colors: [
-                                  Color(0xFFFF0000),
-                                  Color(0xFFFFFF00),
-                                  Color(0xFF00FF00),
-                                  Color(0xFF00FFFF),
-                                  Color(0xFF0000FF),
-                                  Color(0xFFFF00FF),
-                                  Color(0xFFFF0000),
-                                ],
-                              )
-                            : LinearGradient(
-                                colors: [
-                                  color.toColor().withValues(alpha: 0),
-                                  color.toColor().withValues(alpha: 1),
-                                ],
-                              ),
+                  const SizedBox(height: CyberdeckSpacing.medium),
+                  Row(
+                    children: [
+                      Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: col,
+                          border: Border.all(color: c.edge),
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: CyberdeckSpacing.small),
+                      Text(
+                        hex,
+                        style: cyberdeckTextOf(
+                          theme.textTheme.mono.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                          layered.textStyle,
+                        ),
+                      ),
+                    ],
                   ),
-                  thumbBuilder: (context, states) => DeckFace(
-                    fill: c.raised,
-                    edge: states.contains(WidgetState.focused)
-                        ? c.focus
-                        : c.fillEdge,
-                    width: 2,
-                    foreground: c.ink,
-                    border: deckBorder(theme, RawCorner.extraSmall),
-                    builder: (context, _) =>
-                        const SizedBox(width: 14, height: 22),
-                  ),
-                ),
-                const SizedBox(height: CyberdeckSpacing.medium),
-                Row(
-                  children: [
-                    Container(
-                      width: 24,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: col,
-                        border: Border.all(color: c.edge),
-                      ),
-                    ),
-                    const SizedBox(width: CyberdeckSpacing.small),
-                    Text(
-                      hex,
-                      style: theme.textTheme.mono.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

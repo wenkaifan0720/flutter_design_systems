@@ -1,19 +1,58 @@
 // Shelf, a reading list built on Material Expressive: one app you can copy.
-// ExpressiveHost over MaterialApp (by day, by night or as the device is, in
-// any of the six palettes), ExpressiveAppShell with three places (the
+// ExpressiveApp (by day, by night or as the device is, in Expressive's
+// Baseline or the app's own teal), ExpressiveAppShell with three places (the
 // navigation bar along a phone's foot, the rail from 600 wide and the
 // expanded rail from 1200), each keeping its own pages; the list of books
 // with a pushed page for each, a form that checks its answers, a dialog
 // popped with its answer, and the settings. The gallery, every component on
 // a page of its own, is lib/gallery.dart: `flutter run -t lib/gallery.dart`.
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_expressive_ui/material_expressive_host.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await expressiveLoadFonts();
   runApp(ShelfApp(shelf: Shelf.sample()));
 }
+
+// The palettes
+
+/// Shelf's seeds by palette id: none for Expressive's own (Baseline), a teal
+/// for Shelf's own.
+const Map<String, Color> _seeds = {'teal': Color(0xFF00695C)};
+
+/// [palette]'s theme in [brightness]: Expressive's own, or one grown from
+/// Shelf's seed (Material's tonal scheme round it).
+ExpressiveThemeData shelfTheme(RawNamedPalette palette, Brightness brightness) {
+  final seed = _seeds[palette.id];
+  return seed == null
+      ? ExpressiveThemeData.baseline(brightness)
+      : ExpressiveThemeData.from(seed: seed, brightness: brightness);
+}
+
+RawNamedPalette _named(String id, String label) {
+  final bare = RawNamedPalette(
+    id: id,
+    label: label,
+    swatches: const [],
+    darkSwatches: const [],
+  );
+  final day = shelfTheme(bare, Brightness.light).colors;
+  final night = shelfTheme(bare, Brightness.dark).colors;
+  return RawNamedPalette(
+    id: id,
+    label: label,
+    // The primary, then the surface it stands on: what the swatch draws.
+    swatches: [day.primary, day.surface],
+    darkSwatches: [night.primary, night.surface],
+  );
+}
+
+/// The palettes the settings offer, Expressive's own first.
+final List<RawNamedPalette> shelfPalettes = [
+  _named('baseline', 'Baseline'),
+  _named('teal', 'Teal'),
+];
 
 /// The app: Expressive over the whole of it, in the reader's appearance and
 /// palette.
@@ -27,20 +66,17 @@ class ShelfApp extends StatelessWidget {
     shelf: shelf,
     child: ListenableBuilder(
       listenable: shelf,
-      builder: (context, _) => MaterialApp(
+      // The one mount: the theme by day and by night (springing between
+      // them and between palettes), the ground, the snackbars, Expressive's
+      // page route, and every part's words (ui_core's shared labels in 30
+      // languages, and Material's pickers and fields in each of them).
+      builder: (context, _) => ExpressiveApp(
         title: 'Shelf',
         debugShowCheckedModeBanner: false,
-        localizationsDelegates: const [
-          RawWidgetsLocalizations.delegate,
-          ExpressiveLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
         supportedLocales: RawWidgetsLocalizations.supportedLocales,
-        builder: (context, child) => ExpressiveHost(
-          brightness: shelf.appearance.brightness,
-          palette: shelf.palette,
-          child: child!,
-        ),
+        theme: shelfTheme(shelf.palette, Brightness.light),
+        darkTheme: shelfTheme(shelf.palette, Brightness.dark),
+        brightness: shelf.appearance.brightness,
         home: const ShelfShell(),
       ),
     ),
@@ -62,9 +98,9 @@ class _ShelfShellState extends State<ShelfShell> {
   @override
   Widget build(BuildContext context) => ExpressiveAppShell.branches(
     destinations: const [
-      ExpressiveNavItem(ExpressiveSymbols.book, 'Books'),
-      ExpressiveNavItem(ExpressiveSymbols.add, 'Add'),
-      ExpressiveNavItem(ExpressiveSymbols.settings, 'Settings'),
+      ExpressiveNavItem(Icon(ExpressiveSymbols.book), Text('Books')),
+      ExpressiveNavItem(Icon(ExpressiveSymbols.add), Text('Add')),
+      ExpressiveNavItem(Icon(ExpressiveSymbols.settings), Text('Settings')),
     ],
     selectedIndex: _place,
     onDestinationSelected: (place) => setState(() => _place = place),
@@ -139,8 +175,74 @@ class BooksPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final shelf = ShelfScope.of(context);
     final books = shelf.books;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Where there is room for both, the list keeps its column and the
+        // open book's form stands beside it; on a phone a row pushes the
+        // book's page.
+        final split = books.isNotEmpty && constraints.maxWidth >= splitWidth;
+        final open = !split
+            ? null
+            : shelf.byId(shelf.selected ?? '') ?? books.first;
+        final list = _list(context, shelf, books, open);
+        if (open == null) return list;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(width: listWidth, child: list),
+            Expanded(
+              child: ExpressiveScaffold(
+                // Beside the list the open book's Delete stands in its bar;
+                // on a phone the book's own page has it.
+                topBar: ExpressiveAppBar(
+                  title: Text(open.title),
+                  actions: [
+                    ExpressiveIconButton(
+                      Icon(ExpressiveSymbols.delete),
+                      tooltip: 'Delete book',
+                      onPressed: () => deleteBook(context, open),
+                    ),
+                  ],
+                ),
+                body: ShelfColumn(
+                  children: [
+                    BookForm(
+                      key: ValueKey(open.id),
+                      saveLabel: 'Save changes',
+                      initial: open,
+                      cancellable: true,
+                      onSaved: (changed) {
+                        shelf.put(changed);
+                        showExpressiveSnackBar(
+                          context,
+                          'Saved “${changed.title}”',
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// The width from which the list and the open book stand side by side.
+  static const double splitWidth = 720;
+
+  /// The list's column beside the open book.
+  static const double listWidth = 440;
+
+  Widget _list(
+    BuildContext context,
+    Shelf shelf,
+    List<Book> books,
+    Book? open,
+  ) {
     return ExpressiveScaffold(
-      topBar: const ExpressiveAppBar(title: 'Books'),
+      topBar: const ExpressiveAppBar(title: Text('Books')),
       body: ShelfColumn(
         children: [
           ShelfHeading(
@@ -154,28 +256,42 @@ class BooksPage extends StatelessWidget {
           ),
           if (books.isEmpty)
             const ExpressiveEmptyState(
-              icon: ExpressiveSymbols.book,
-              title: 'No books yet',
-              body: 'Books you add show here.',
+              icon: Icon(ExpressiveSymbols.book),
+              title: Text('No books yet'),
+              body: Text('Books you add show here.'),
             )
           else
             ExpressiveListSection(
-              header: books.length == 1 ? '1 book' : '${books.length} books',
+              header: Text(
+                books.length == 1 ? '1 book' : '${books.length} books',
+              ),
               children: [
                 for (final book in books)
-                  ExpressiveListTile(
-                    key: ValueKey(book.id),
-                    title: Text(book.title),
-                    subtitle: Text(book.byline),
-                    trailing: book.status.tag,
-                    // A page pushed on the Books place: the rail stays
-                    // beside it.
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (context) => BookPage(id: book.id),
-                      ),
+                  if (open != null)
+                    ExpressiveListTile.selectable(
+                      key: ValueKey(book.id),
+                      title: Text(book.title),
+                      subtitle: Text(book.byline),
+                      trailing: book.status.tag,
+                      selected: book.id == open.id,
+                      onTap: () => shelf.select(book.id),
+                    )
+                  else
+                    ExpressiveListTile(
+                      key: ValueKey(book.id),
+                      title: Text(book.title),
+                      subtitle: Text(book.byline),
+                      trailing: book.status.tag,
+                      // A page pushed on the Books place: the rail stays
+                      // beside it.
+                      onTap: open != null
+                          ? () => shelf.select(book.id)
+                          : () => Navigator.of(context).push(
+                              ExpressivePageRoute<void>(
+                                builder: (context) => BookPage(id: book.id),
+                              ),
+                            ),
                     ),
-                  ),
               ],
             ),
         ],
@@ -197,9 +313,9 @@ class BookPage extends StatelessWidget {
     if (book == null) return const SizedBox.shrink();
     final colors = context.expressiveTheme.colors;
     void edit() => Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      ExpressivePageRoute<void>(
         builder: (context) => ExpressiveScaffold(
-          topBar: const ExpressiveAppBar(title: 'Change book'),
+          topBar: const ExpressiveAppBar(title: Text('Change book')),
           body: ShelfColumn(
             children: [
               BookForm(
@@ -216,26 +332,35 @@ class BookPage extends StatelessWidget {
       ),
     );
     return ExpressiveScaffold(
-      topBar: ExpressiveAppBar(title: book.title),
+      topBar: ExpressiveAppBar(title: Text(book.title)),
       body: ShelfColumn(
         children: [
           ExpressiveDescriptionList(
             items: [
               ExpressiveDescriptionItem(
-                'Author',
-                book.author.isEmpty ? 'Not given' : book.author,
-              ),
-              ExpressiveDescriptionItem('Format', book.format.label),
-              ExpressiveDescriptionItem('Status', book.status.label),
-              ExpressiveDescriptionItem(
-                'Favourite',
-                book.favourite ? 'Yes' : 'No',
+                Text('Author'),
+                Text(book.author.isEmpty ? 'Not given' : book.author),
               ),
               ExpressiveDescriptionItem(
-                'Date started',
-                book.started == null
-                    ? 'Not given'
-                    : ExpressiveFormat.date(book.started!),
+                Text('Format'),
+                Text(book.format.label),
+              ),
+              ExpressiveDescriptionItem(
+                Text('Status'),
+                Text(book.status.label),
+              ),
+              ExpressiveDescriptionItem(
+                Text('Favourite'),
+                Text(book.favourite ? 'Yes' : 'No'),
+              ),
+              ExpressiveDescriptionItem(
+                Text('Date started'),
+                Text(
+                  book.started == null
+                      ? 'Not given'
+                      : RawWidgetsLocalizations.of(context)
+                            .formatMediumDate(book.started!),
+                ),
               ),
             ],
           ),
@@ -244,15 +369,14 @@ class BookPage extends StatelessWidget {
             runSpacing: ExpressiveSpacing.s12,
             children: [
               ExpressiveFilledButton(
-                'Change book',
-                icon: ExpressiveSymbols.edit,
+                icon: Icon(ExpressiveSymbols.edit),
                 onPressed: edit,
+                child: Text('Change book'),
               ),
               // A destructive act in the error container (Material's
               // guidance), apart from the primary act beside it.
               ExpressiveFilledButton.tonal(
-                'Delete book',
-                icon: ExpressiveSymbols.delete,
+                icon: Icon(ExpressiveSymbols.delete),
                 style: ExpressiveFilledButton.styleFrom(
                   backgroundColor: colors.errorContainer,
                   foregroundColor: colors.onErrorContainer,
@@ -262,6 +386,7 @@ class BookPage extends StatelessWidget {
                     Navigator.of(context).pop();
                   }
                 },
+                child: Text('Delete book'),
               ),
             ],
           ),
@@ -278,12 +403,12 @@ Future<bool> deleteBook(BuildContext context, Book book) async {
   final delete = await showExpressiveDialog<bool>(
     context: context,
     builder: (context) => ExpressiveDialog(
-      title: 'Delete “${book.title}”?',
-      text: 'It comes off your list. You cannot undo this.',
+      title: Text('Delete “${book.title}”?'),
+      text: Text('It comes off your list. You cannot undo this.'),
       actions: const [
-        ExpressiveDialogAction('Keep it', value: false),
+        ExpressiveDialogAction(Text('Keep it'), value: false),
         ExpressiveDialogAction(
-          'Delete book',
+          Text('Delete book'),
           value: true,
           isDestructiveAction: true,
         ),
@@ -307,7 +432,7 @@ class AddBookPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExpressiveScaffold(
-    topBar: const ExpressiveAppBar(title: 'Add a book'),
+    topBar: const ExpressiveAppBar(title: Text('Add a book')),
     body: ShelfColumn(
       children: [
         BookForm(
@@ -331,6 +456,7 @@ class BookForm extends StatefulWidget {
     required this.saveLabel,
     required this.onSaved,
     this.initial,
+    this.cancellable = false,
   });
 
   final String saveLabel;
@@ -338,6 +464,10 @@ class BookForm extends StatefulWidget {
 
   /// The book being changed; null adds one.
   final Book? initial;
+
+  /// Whether a Cancel stands beside Save, putting every answer back to the
+  /// book as saved.
+  final bool cancellable;
 
   @override
   State<BookForm> createState() => _BookFormState();
@@ -384,6 +514,19 @@ class _BookFormState extends State<BookForm> {
     );
   }
 
+  void _revert() {
+    final book = widget.initial;
+    _title.text = book?.title ?? '';
+    _author.text = book?.author ?? '';
+    setState(() {
+      _format = book?.format ?? BookFormat.paperback;
+      _status = book?.status ?? BookStatus.toRead;
+      _favourite = book?.favourite ?? false;
+      _started = book?.started;
+      _titleError = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -421,14 +564,14 @@ class _BookFormState extends State<BookForm> {
           value: _status,
           options: [
             for (final status in BookStatus.values)
-              ExpressiveRadioOption(value: status, label: status.label),
+              ExpressiveRadioOption(value: status, label: Text(status.label)),
           ],
           onChanged: (status) => setState(() => _status = status),
         ),
       ),
       ExpressiveSwitchRow(
-        label: 'Favourite',
-        supportingText: 'Favourites are marked in your list.',
+        label: Text('Favourite'),
+        supportingText: Text('Favourites are marked in your list.'),
         contentPadding: EdgeInsets.zero,
         value: _favourite,
         onChanged: (on) => setState(() => _favourite = on),
@@ -440,7 +583,32 @@ class _BookFormState extends State<BookForm> {
         lastDate: DateTime(2100),
         onChanged: (day) => setState(() => _started = day),
       ),
-      ExpressiveFilledButton(widget.saveLabel, expand: true, onPressed: _save),
+      if (widget.cancellable)
+        Row(
+          spacing: ExpressiveSpacing.s16,
+          children: [
+            Expanded(
+              child: ExpressiveOutlinedButton(
+                expand: true,
+                onPressed: _revert,
+                child: Text('Cancel'),
+              ),
+            ),
+            Expanded(
+              child: ExpressiveFilledButton(
+                expand: true,
+                onPressed: _save,
+                child: Text(widget.saveLabel),
+              ),
+            ),
+          ],
+        )
+      else
+        ExpressiveFilledButton(
+          expand: true,
+          onPressed: _save,
+          child: Text(widget.saveLabel),
+        ),
     ],
   );
 }
@@ -453,7 +621,7 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final shelf = ShelfScope.of(context);
     return ExpressiveScaffold(
-      topBar: const ExpressiveAppBar(title: 'Settings'),
+      topBar: const ExpressiveAppBar(title: Text('Settings')),
       body: ShelfColumn(
         children: [
           // Each heading stands with its control, the parts 24 apart.
@@ -465,14 +633,14 @@ class SettingsPage extends StatelessWidget {
             child: ExpressiveSegmentedButton<Appearance>(
               segments: [
                 for (final appearance in Appearance.values)
-                  ExpressiveButtonSegment(appearance, appearance.label),
+                  ExpressiveButtonSegment(appearance, Text(appearance.label)),
               ],
               value: shelf.appearance,
               onChanged: (appearance) => shelf.appearance = appearance,
             ),
           ),
-          // The six palettes, each by its colour as it shows now and its
-          // name; an app stores the id.
+          // The app's palettes, Expressive's own first, each by its swatch as
+          // it shows now and its name; an app stores the id.
           ShelfPart(
             heading: const ShelfHeading('Colour'),
             child: ExpressiveRadioGroup<String>(
@@ -480,15 +648,16 @@ class SettingsPage extends StatelessWidget {
               contentPadding: EdgeInsets.zero,
               value: shelf.palette.id,
               options: [
-                for (final palette in ExpressiveThemeData.palettes)
+                for (final palette in shelfPalettes)
                   ExpressiveRadioOption(
                     value: palette.id,
-                    label: palette.label,
-                    leading: PaletteSwatch(palette: palette),
+                    label: Text(palette.label),
+                    leading: ExpressivePaletteSwatch(palette),
                   ),
               ],
-              onChanged: (id) => shelf.palette = ExpressiveThemeData.palettes
-                  .firstWhere((palette) => palette.id == id),
+              onChanged: (id) => shelf.palette = shelfPalettes.firstWhere(
+                (palette) => palette.id == id,
+              ),
             ),
           ),
           ShelfPart(
@@ -505,30 +674,6 @@ class SettingsPage extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// A palette's primary as it shows now (by day or by night), beside its
-/// name: what the name stands for, seen. A filled disc, apart from the
-/// radio's ring.
-class PaletteSwatch extends StatelessWidget {
-  const PaletteSwatch({super.key, required this.palette});
-
-  final RawNamedPalette palette;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.expressiveTheme;
-    final [primary, ...] = palette.swatchesFor(theme.brightness);
-    return Container(
-      width: 20,
-      height: 20,
-      decoration: BoxDecoration(
-        color: primary,
-        shape: BoxShape.circle,
-        border: Border.all(color: theme.colors.outlineVariant),
       ),
     );
   }
@@ -563,8 +708,8 @@ enum BookStatus {
   /// Its tag in the list: the palette's own while it is read; outlined while
   /// it waits and once it is done, statuses at rest.
   Widget get tag => switch (this) {
-    reading => ExpressiveTag(label, tone: ExpressiveTone.primary),
-    toRead || done => ExpressiveTag(label),
+    reading => ExpressiveTag(Text(label), tone: ExpressiveTone.primary),
+    toRead || done => ExpressiveTag(Text(label)),
   };
 }
 
@@ -653,6 +798,62 @@ class Shelf extends ChangeNotifier {
           author: 'Chinua Achebe',
           format: BookFormat.audiobook,
         ),
+        Book(
+          id: '6',
+          title: 'Stoner',
+          author: 'John Williams',
+          status: BookStatus.done,
+          favourite: true,
+          started: DateTime(2026, 9, 2),
+        ),
+        Book(
+          id: '7',
+          title: 'The Remains of the Day',
+          author: 'Kazuo Ishiguro',
+          format: BookFormat.hardback,
+          status: BookStatus.reading,
+          started: DateTime(2026, 11, 18),
+        ),
+        Book(
+          id: '8',
+          title: 'Pachinko',
+          author: 'Min Jin Lee',
+          format: BookFormat.ebook,
+          status: BookStatus.reading,
+          started: DateTime(2026, 11, 3),
+        ),
+        Book(
+          id: '9',
+          title: 'Piranesi',
+          author: 'Susanna Clarke',
+          format: BookFormat.hardback,
+          status: BookStatus.done,
+          favourite: true,
+          started: DateTime(2026, 7, 14),
+        ),
+        const Book(
+          id: '10',
+          title: 'The Overstory',
+          author: 'Richard Powers',
+          format: BookFormat.audiobook,
+        ),
+        const Book(
+          id: '11',
+          title: 'A Gentleman in Moscow',
+          author: 'Amor Towles',
+        ),
+        const Book(
+          id: '12',
+          title: 'Never Let Me Go',
+          author: 'Kazuo Ishiguro',
+          format: BookFormat.ebook,
+        ),
+        const Book(
+          id: '13',
+          title: 'Gilead',
+          author: 'Marilynne Robinson',
+          format: BookFormat.hardback,
+        ),
       ]);
 
   final List<Book> _books;
@@ -674,8 +875,19 @@ class Shelf extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The id of the book open beside the list, where the window has room for
+  /// both; null opens the first.
+  String? get selected => _selected;
+  String? _selected;
+
+  void select(String id) {
+    _selected = id;
+    notifyListeners();
+  }
+
   void remove(String id) {
     _books.removeWhere((b) => b.id == id);
+    if (_selected == id) _selected = null;
     notifyListeners();
   }
 
@@ -694,7 +906,7 @@ class Shelf extends ChangeNotifier {
   }
 
   RawNamedPalette get palette => _palette;
-  RawNamedPalette _palette = ExpressiveThemeData.palettes.first;
+  RawNamedPalette _palette = shelfPalettes.first;
   set palette(RawNamedPalette value) {
     _palette = value;
     notifyListeners();

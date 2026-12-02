@@ -1,49 +1,496 @@
-/// Studio's app frame: what an app's pages stand in. [StudioHost] once over
-/// the navigator; [StudioScreen] round each page, a panel of brushed metal;
+/// Studio's app frame: what an app's pages stand in. [StudioApp], the app
+/// itself, on Flutter's widgets layer; [StudioHost] once over the navigator
+/// of any other app; [StudioScreen] round each page, a panel of brushed metal;
 /// [StudioPage] the route a push slides one in on (a sheet's is
-/// `StudioSheetPage`); [StudioPreview] one page alone, as the app stands
-/// it; [StudioLoadingState] and [StudioErrorState] a page whose data is on
-/// its way or lost; [StudioInput] the plain one-line field; [StudioTab] and
-/// [StudioShellAction] an app shell's places and its one act.
+/// `StudioSheetPage`); [StudioLoadingState] and [StudioErrorState] a page
+/// whose data is on its way or lost; [StudioAppShell] and
+/// [StudioShellAction] an app's places and its one act.
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show DefaultMaterialLocalizations, MaterialApp;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/host.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'component_themes.dart';
 import 'actions.dart';
 import 'feedback.dart';
-import 'internal/page_measure.dart';
+import 'parts/page_measure.dart';
 import 'navigation.dart';
 import 'overlays.dart';
 import 'surface.dart';
-import 'text_field.dart';
 import 'theme.dart';
 import 'transitions.dart';
+import 'words.dart';
+import 'lettering.dart';
 
-/// The app's host, mounted once over its navigator (`WidgetsApp.builder`):
-/// Studio's theme for the brightness asked for, its toasts and the chassis
-/// under every page.
+/// An app in Studio on Flutter's widgets layer, as `CupertinoApp` is an app
+/// in Cupertino: it installs everything an app needs from the look, so
+/// nothing else is set up.
 ///
-/// It builds [palette]'s theme by day and by night (or takes [theme] and
-/// [darkTheme] as given). It sets both at [density] when one is given. It
-/// follows the platform's brightness unless [brightness] pins one, and moves
-/// to a new brightness or palette smoothly,
-/// every colour at once ([AnimatedStudioTheme]; at once under Reduce
-/// Motion).
+/// - **The look.** A [StudioHost] under the navigator: [theme] by day and
+///   [darkTheme] by night (Studio's own when null), picked by [brightness]
+///   or the device, moving between them smoothly, both at [density] when
+///   one is given, the chassis under every page, the words' style and
+///   colour, and the toasts.
+/// - **Pages.** [home], [routes] and named routes change in Studio's way
+///   (the next panel slides in over the last, iOS's edge swipe included).
+/// - **Scrolling.** [StudioScrollBehavior], unless [scrollBehavior] is given.
+/// - **Words.** ui_core's words ([RawWidgetsLocalizations]) and Studio's own
+///   ([StudioLocalizations]) in the app's [locale], its reading direction
+///   (right to left in Arabic, Hebrew, Persian, Urdu and the other languages
+///   written so), and the words a text field's selection menu says. A
+///   delegate in [localizationsDelegates] wins over these.
+///
+/// [StudioApp.router] takes a [RouterConfig] (go_router's, say), or a
+/// [Router]'s delegates, in place of the navigator's routes; a router's
+/// pages change in Studio's way with [StudioPage].
 ///
 /// ```dart
-/// MaterialApp(builder: (context, child) => StudioHost(palette: StudioThemeData.palettes[1], child: child!))
+/// const StudioApp(home: StudioScreen(topBar: StudioAppBar(title: Text('Episodes')), body: StudioListTile(title: Text('Room tone'))))
+/// ```
+class StudioApp extends StatefulWidget {
+  /// An app whose navigator opens on [home], or on [initialRoute] among
+  /// [routes].
+  const StudioApp({
+    super.key,
+    this.navigatorKey,
+    this.home,
+    this.theme,
+    this.darkTheme,
+    this.brightness,
+    this.density,
+    Map<String, WidgetBuilder> this.routes = const <String, WidgetBuilder>{},
+    this.initialRoute,
+    this.onGenerateRoute,
+    this.onGenerateInitialRoutes,
+    this.onUnknownRoute,
+    this.onNavigationNotification,
+    List<NavigatorObserver> this.navigatorObservers =
+        const <NavigatorObserver>[],
+    this.builder,
+    this.title,
+    this.onGenerateTitle,
+    this.color,
+    this.locale,
+    this.localizationsDelegates,
+    this.localeListResolutionCallback,
+    this.localeResolutionCallback,
+    this.supportedLocales = const <Locale>[Locale('en', 'US')],
+    this.showPerformanceOverlay = false,
+    this.showSemanticsDebugger = false,
+    this.debugShowCheckedModeBanner = true,
+    this.shortcuts,
+    this.actions,
+    this.restorationScopeId,
+    this.scrollBehavior,
+  }) : routeInformationProvider = null,
+       routeInformationParser = null,
+       routerDelegate = null,
+       backButtonDispatcher = null,
+       routerConfig = null;
+
+  /// An app whose pages a [Router] gives: [routerConfig], or
+  /// [routerDelegate] with the parts that go with it.
+  const StudioApp.router({
+    super.key,
+    this.routeInformationProvider,
+    this.routeInformationParser,
+    this.routerDelegate,
+    this.backButtonDispatcher,
+    this.routerConfig,
+    this.theme,
+    this.darkTheme,
+    this.brightness,
+    this.density,
+    this.onNavigationNotification,
+    this.builder,
+    this.title,
+    this.onGenerateTitle,
+    this.color,
+    this.locale,
+    this.localizationsDelegates,
+    this.localeListResolutionCallback,
+    this.localeResolutionCallback,
+    this.supportedLocales = const <Locale>[Locale('en', 'US')],
+    this.showPerformanceOverlay = false,
+    this.showSemanticsDebugger = false,
+    this.debugShowCheckedModeBanner = true,
+    this.shortcuts,
+    this.actions,
+    this.restorationScopeId,
+    this.scrollBehavior,
+  }) : assert(routerDelegate != null || routerConfig != null),
+       navigatorObservers = null,
+       navigatorKey = null,
+       onGenerateRoute = null,
+       home = null,
+       onGenerateInitialRoutes = null,
+       onUnknownRoute = null,
+       routes = null,
+       initialRoute = null;
+
+  /// {@macro flutter.widgets.widgetsApp.navigatorKey}
+  final GlobalKey<NavigatorState>? navigatorKey;
+
+  /// {@macro flutter.widgets.widgetsApp.home}
+  final Widget? home;
+
+  /// The theme by day; Studio's own ([StudioThemeData.light]) when null.
+  final StudioThemeData? theme;
+
+  /// The theme by night; Studio's own ([StudioThemeData.dark]) when null.
+  final StudioThemeData? darkTheme;
+
+  /// Day or night, whatever the device says; the device's when null.
+  final Brightness? brightness;
+
+  /// How tight the controls stand, by day and by night alike; each theme's
+  /// own when null.
+  final StudioDensity? density;
+
+  /// {@macro flutter.widgets.widgetsApp.routes}
+  final Map<String, WidgetBuilder>? routes;
+
+  /// {@macro flutter.widgets.widgetsApp.initialRoute}
+  final String? initialRoute;
+
+  /// {@macro flutter.widgets.widgetsApp.onGenerateRoute}
+  final RouteFactory? onGenerateRoute;
+
+  /// {@macro flutter.widgets.widgetsApp.onGenerateInitialRoutes}
+  final InitialRouteListFactory? onGenerateInitialRoutes;
+
+  /// {@macro flutter.widgets.widgetsApp.onUnknownRoute}
+  final RouteFactory? onUnknownRoute;
+
+  /// {@macro flutter.widgets.widgetsApp.onNavigationNotification}
+  final NotificationListenerCallback<NavigationNotification>?
+  onNavigationNotification;
+
+  /// {@macro flutter.widgets.widgetsApp.navigatorObservers}
+  final List<NavigatorObserver>? navigatorObservers;
+
+  /// {@macro flutter.widgets.widgetsApp.routeInformationProvider}
+  final RouteInformationProvider? routeInformationProvider;
+
+  /// {@macro flutter.widgets.widgetsApp.routeInformationParser}
+  final RouteInformationParser<Object>? routeInformationParser;
+
+  /// {@macro flutter.widgets.widgetsApp.routerDelegate}
+  final RouterDelegate<Object>? routerDelegate;
+
+  /// {@macro flutter.widgets.widgetsApp.backButtonDispatcher}
+  final BackButtonDispatcher? backButtonDispatcher;
+
+  /// {@macro flutter.widgets.widgetsApp.routerConfig}
+  final RouterConfig<Object>? routerConfig;
+
+  /// Wraps the navigator (or the router's pages) under Studio's host: its
+  /// context reads [StudioTheme].
+  ///
+  /// {@macro flutter.widgets.widgetsApp.builder}
+  final TransitionBuilder? builder;
+
+  /// {@macro flutter.widgets.widgetsApp.title}
+  final String? title;
+
+  /// {@macro flutter.widgets.widgetsApp.onGenerateTitle}
+  final GenerateAppTitle? onGenerateTitle;
+
+  /// The app's colour in the platform's task switcher; the day theme's
+  /// indicator when null.
+  final Color? color;
+
+  /// {@macro flutter.widgets.widgetsApp.locale}
+  final Locale? locale;
+
+  /// {@macro flutter.widgets.widgetsApp.localizationsDelegates}
+  final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
+
+  /// {@macro flutter.widgets.widgetsApp.localeListResolutionCallback}
+  final LocaleListResolutionCallback? localeListResolutionCallback;
+
+  /// {@macro flutter.widgets.LocaleResolutionCallback}
+  final LocaleResolutionCallback? localeResolutionCallback;
+
+  /// {@macro flutter.widgets.widgetsApp.supportedLocales}
+  final Iterable<Locale> supportedLocales;
+
+  /// Turns on a performance overlay.
+  final bool showPerformanceOverlay;
+
+  /// Turns on an overlay that shows the accessibility information the
+  /// framework reports.
+  final bool showSemanticsDebugger;
+
+  /// {@macro flutter.widgets.widgetsApp.debugShowCheckedModeBanner}
+  final bool debugShowCheckedModeBanner;
+
+  /// {@macro flutter.widgets.widgetsApp.shortcuts}
+  final Map<ShortcutActivator, Intent>? shortcuts;
+
+  /// {@macro flutter.widgets.widgetsApp.actions}
+  final Map<Type, Action<Intent>>? actions;
+
+  /// {@macro flutter.widgets.widgetsApp.restorationScopeId}
+  final String? restorationScopeId;
+
+  /// How the app's scroll views scroll; [StudioScrollBehavior] when null.
+  final ScrollBehavior? scrollBehavior;
+
+  @override
+  State<StudioApp> createState() => _StudioAppState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<StudioThemeData>(
+          'theme',
+          theme,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<StudioThemeData>(
+          'darkTheme',
+          darkTheme,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<StudioDensity>(
+          'density',
+          density,
+          defaultValue: null,
+        ),
+      );
+  }
+}
+
+class _StudioAppState extends State<StudioApp> {
+  final HeroController _heroes = HeroController();
+
+  bool get _usesRouter =>
+      widget.routerDelegate != null || widget.routerConfig != null;
+
+  @override
+  void dispose() {
+    _heroes.dispose();
+    super.dispose();
+  }
+
+  // The app's delegates first: the first of a type is the one loaded.
+  List<LocalizationsDelegate<dynamic>> get _delegates => [
+    ...?widget.localizationsDelegates,
+    RawWidgetsLocalizations.delegate,
+    StudioLocalizations.delegate,
+    const _ReadingDirection(),
+  ];
+
+  Color get _color =>
+      widget.color ??
+      widget.theme?.colors.indicator ??
+      const StudioColors.light().indicator;
+
+  Widget _host(BuildContext context, Widget? child) {
+    final builder = widget.builder;
+    final app = child ?? const SizedBox.shrink();
+    return StudioHost(
+      theme: widget.theme,
+      darkTheme: widget.darkTheme,
+      brightness: widget.brightness,
+      density: widget.density,
+      child: builder == null
+          ? app
+          : Builder(builder: (context) => builder(context, child)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget app = _usesRouter
+        ? WidgetsApp.router(
+            key: GlobalObjectKey(this),
+            routeInformationProvider: widget.routeInformationProvider,
+            routeInformationParser: widget.routeInformationParser,
+            routerDelegate: widget.routerDelegate,
+            routerConfig: widget.routerConfig,
+            backButtonDispatcher: widget.backButtonDispatcher,
+            onNavigationNotification: widget.onNavigationNotification,
+            builder: _host,
+            title: widget.title,
+            onGenerateTitle: widget.onGenerateTitle,
+            color: _color,
+            locale: widget.locale,
+            localizationsDelegates: _delegates,
+            localeListResolutionCallback: widget.localeListResolutionCallback,
+            localeResolutionCallback: widget.localeResolutionCallback,
+            supportedLocales: widget.supportedLocales,
+            showPerformanceOverlay: widget.showPerformanceOverlay,
+            showSemanticsDebugger: widget.showSemanticsDebugger,
+            debugShowCheckedModeBanner: widget.debugShowCheckedModeBanner,
+            shortcuts: widget.shortcuts,
+            actions: widget.actions,
+            restorationScopeId: widget.restorationScopeId,
+          )
+        : WidgetsApp(
+            key: GlobalObjectKey(this),
+            navigatorKey: widget.navigatorKey,
+            navigatorObservers: widget.navigatorObservers!,
+            pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder page) =>
+                StudioPageRoute<T>(settings: settings, builder: page),
+            home: widget.home,
+            routes: widget.routes!,
+            initialRoute: widget.initialRoute,
+            onGenerateRoute: widget.onGenerateRoute,
+            onGenerateInitialRoutes: widget.onGenerateInitialRoutes,
+            onUnknownRoute: widget.onUnknownRoute,
+            onNavigationNotification: widget.onNavigationNotification,
+            builder: _host,
+            title: widget.title,
+            onGenerateTitle: widget.onGenerateTitle,
+            color: _color,
+            locale: widget.locale,
+            localizationsDelegates: _delegates,
+            localeListResolutionCallback: widget.localeListResolutionCallback,
+            localeResolutionCallback: widget.localeResolutionCallback,
+            supportedLocales: widget.supportedLocales,
+            showPerformanceOverlay: widget.showPerformanceOverlay,
+            showSemanticsDebugger: widget.showSemanticsDebugger,
+            debugShowCheckedModeBanner: widget.debugShowCheckedModeBanner,
+            shortcuts: widget.shortcuts,
+            actions: widget.actions,
+            restorationScopeId: widget.restorationScopeId,
+          );
+    return ScrollConfiguration(
+      behavior: widget.scrollBehavior ?? const StudioScrollBehavior(),
+      child: HeroControllerScope(controller: _heroes, child: app),
+    );
+  }
+}
+
+// The reading direction in the app's language: right to left in the
+// languages written so, which Flutter's widgets layer alone reads as left
+// to right. An app's own WidgetsLocalizations delegate comes first and wins.
+class _ReadingDirection extends LocalizationsDelegate<WidgetsLocalizations> {
+  const _ReadingDirection();
+
+  static const _rightToLeft = {
+    'ar',
+    'ckb',
+    'dv',
+    'fa',
+    'he',
+    'iw',
+    'ks',
+    'ps',
+    'sd',
+    'ug',
+    'ur',
+    'yi',
+  };
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<WidgetsLocalizations> load(Locale locale) =>
+      SynchronousFuture<WidgetsLocalizations>(
+        _rightToLeft.contains(locale.languageCode)
+            ? const _RightToLeftWords()
+            : const DefaultWidgetsLocalizations(),
+      );
+
+  @override
+  bool shouldReload(_ReadingDirection old) => false;
+}
+
+class _RightToLeftWords extends DefaultWidgetsLocalizations {
+  const _RightToLeftWords();
+
+  @override
+  TextDirection get textDirection => TextDirection.rtl;
+}
+
+/// Studio's scroll behaviour, the one [StudioApp] installs: on a desktop a
+/// fine thumb in the slot's tone along a scroll view's edge, standing while
+/// it scrolls or a pointer is over it; on Android the page stretching at
+/// its end; elsewhere the platform's own. A [StudioScrollArea] draws its own
+/// slot and cap in place of it.
+///
+/// ```dart
+/// const StudioApp(scrollBehavior: StudioScrollBehavior(), home: StudioScreen(body: SizedBox()))
+/// ```
+class StudioScrollBehavior extends ScrollBehavior {
+  /// Studio's scroll behaviour.
+  const StudioScrollBehavior();
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    switch (getPlatform(context)) {
+      case TargetPlatform.linux:
+      case TargetPlatform.macOS:
+      case TargetPlatform.windows:
+        return RawScrollbar(
+          controller: details.controller,
+          thickness: 6,
+          radius: const Radius.circular(3),
+          mainAxisMargin: 2,
+          crossAxisMargin: 2,
+          thumbColor: StudioTheme.of(context).colors.slot,
+          child: child,
+        );
+      case TargetPlatform.android:
+      case TargetPlatform.fuchsia:
+      case TargetPlatform.iOS:
+        return child;
+    }
+  }
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => switch (getPlatform(context)) {
+    TargetPlatform.android => StretchingOverscrollIndicator(
+      axisDirection: details.direction,
+      clipBehavior: details.decorationClipBehavior ?? Clip.hardEdge,
+      child: child,
+    ),
+    _ => child,
+  };
+}
+
+/// Studio for [child] by the light it is read in: [theme] by day,
+/// [darkTheme] by night (the platform's, a preview frame's, or [brightness]
+/// when given), each Studio's own ([StudioThemeData.light],
+/// [StudioThemeData.dark]) when left out, with its toasts and the chassis
+/// under every page. It sets both at [density] when one is given, and moves
+/// to a new brightness or theme smoothly, every colour at once
+/// ([AnimatedStudioTheme]; at once under Reduce Motion).
+///
+/// [StudioApp] puts it under its navigator; an app on `WidgetsApp`,
+/// `MaterialApp` or `CupertinoApp` puts it in their `builder:`.
+///
+/// ```dart
+/// WidgetsApp(color: const Color(0xFFFFAE3A), pageRouteBuilder: <T>(settings, page) => StudioPageRoute<T>(settings: settings, builder: page), builder: (context, child) => StudioHost(child: child!), home: const StudioScreen(body: SizedBox()))
 /// ```
 class StudioHost extends StatelessWidget {
-  /// Hosts [child] in [theme] or [darkTheme], as [brightness] (or the platform)
-  /// asks; either left out is [palette]'s in that brightness.
+  /// Hosts [child] in [theme] or [darkTheme], as [brightness] (or the
+  /// platform) asks.
   const StudioHost({
     super.key,
-    this.palette,
     this.theme,
     this.darkTheme,
     this.brightness,
@@ -51,14 +498,10 @@ class StudioHost extends StatelessWidget {
     required this.child,
   });
 
-  /// The palette both brightnesses are built from, one of
-  /// [StudioThemeData.palettes]; null takes the first, `anodised`.
-  final RawNamedPalette? palette;
-
-  /// The theme by day; null builds [palette]'s.
+  /// The theme by day; Studio's own ([StudioThemeData.light]) when null.
   final StudioThemeData? theme;
 
-  /// The theme by night; null builds [palette]'s.
+  /// The theme by night; Studio's own ([StudioThemeData.dark]) when null.
   final StudioThemeData? darkTheme;
 
   /// The brightness to draw in; null follows the preview's or the
@@ -66,11 +509,10 @@ class StudioHost extends StatelessWidget {
   final Brightness? brightness;
 
   /// How tight the controls stand, by day and by night alike, whatever the
-  /// window's width; null keeps each theme's own (a palette's is
-  /// [RawDensity.standard]).
+  /// window's width; null keeps each theme's own.
   ///
   /// ```dart
-  /// StudioHost(palette: StudioThemeData.palettes[1], density: StudioDensity.compact, child: child!)
+  /// StudioHost(density: StudioDensity.compact, child: child!)
   /// ```
   final StudioDensity? density;
 
@@ -85,10 +527,7 @@ class StudioHost extends StatelessWidget {
         MediaQuery.platformBrightnessOf(context);
     final built =
         (wanted == Brightness.dark ? darkTheme : theme) ??
-        StudioThemeData.preset(
-          (palette ?? StudioThemeData.palettes.first).id,
-          wanted,
-        );
+        StudioThemeData.anodised(wanted);
     final density = this.density;
     final data = density == null ? built : built.copyWith(density: density);
     return AnimatedStudioTheme(
@@ -108,13 +547,6 @@ class StudioHost extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(
-        DiagnosticsProperty<RawNamedPalette>(
-          'palette',
-          palette,
-          defaultValue: null,
-        ),
-      )
       ..add(
         DiagnosticsProperty<StudioThemeData>(
           'light',
@@ -154,7 +586,7 @@ class StudioHost extends StatelessWidget {
 /// as its content allows and stands on the sheet's own panel.
 ///
 /// ```dart
-/// StudioScreen(topBar: const StudioAppBar(title: 'Episode'), body: const Text('Recorded in one take.'))
+/// StudioScreen(topBar: const StudioAppBar(title: Text('Episode')), body: const Text('Recorded in one take.'))
 /// ```
 class StudioScreen extends StatelessWidget {
   /// A page of [body].
@@ -167,7 +599,16 @@ class StudioScreen extends StatelessWidget {
     this.fullBleed = false,
     this.scrollController,
     this.maxWidth = 1200,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.screen].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The page's content.
   final Widget body;
@@ -195,13 +636,21 @@ class StudioScreen extends StatelessWidget {
   final double maxWidth;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.screen,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final media = MediaQuery.of(context);
     final width = media.size.width;
     final margin = StudioSpacing.pageMargin(width);
-    final sheet = RoutePresentation.of(context) == RoutePresentation.sheet;
+    final sheet =
+        RawRoutePresentation.of(context) == RawRoutePresentation.sheet;
     final bar = topBar;
     final foot = footer;
     // What the page keeps clear: the status bar with no bar over it, the
@@ -243,7 +692,7 @@ class StudioScreen extends StatelessWidget {
       mainAxisSize: hug ? MainAxisSize.min : MainAxisSize.max,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (bar != null) PageMeasure(maxWidth: maxWidth, child: bar),
+        if (bar != null) StudioPageMeasure(maxWidth: maxWidth, child: bar),
         if (hug) Flexible(child: content) else Expanded(child: content),
         if (foot != null)
           // The foot: a strip of the bar's metal, its action at the end
@@ -252,13 +701,19 @@ class StudioScreen extends StatelessWidget {
           // footer buttons.
           RawToasterKeepClear(
             child: StudioSurface(
-              face: StudioFace(
-                fill: c.bar,
-                fillLow: c.barLow,
-                depth: StudioDepth.level,
-                radius: 0,
-                brushed: !sheet,
-              ),
+              face:
+                  RawStyleOf([
+                    style,
+                    StudioTheme.of(context).components.screen,
+                  ], const {}).reliefOn(
+                    StudioFace(
+                      fill: c.bar,
+                      fillLow: c.barLow,
+                      depth: StudioDepth.level,
+                      radius: 0,
+                      brushed: !sheet,
+                    ),
+                  ),
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                   margin,
@@ -366,7 +821,7 @@ class StudioPage<T> extends Page<T> {
       );
     }
 
-    return _StudioPageRoute<T>(
+    return StudioPageRoute<T>(
       settings: this,
       fullscreenDialog: fullscreenDialog,
       builder: current,
@@ -374,15 +829,24 @@ class StudioPage<T> extends Page<T> {
   }
 }
 
-/// A [StudioPage]'s route: an opaque page, changed by
-/// [StudioPageTransitionsBuilder] whatever the app's Material theme says.
-class _StudioPageRoute<T> extends PageRoute<T> {
-  _StudioPageRoute({
+/// A page pushed in Studio's way: the next panel slides in over the last
+/// ([StudioPageTransitionsBuilder]), iOS's swipe back from the leading edge
+/// round it, whatever theme an app's other libraries keep. [StudioApp]
+/// opens its routes and named routes on it, [StudioPage] is its page for a
+/// router, and an app pushes one with `Navigator.push`.
+///
+/// ```dart
+/// Navigator.of(context).push(StudioPageRoute<void>(builder: (context) => const StudioScreen(topBar: StudioAppBar(title: Text('Episode')), body: Text('Recorded in one take.'))))
+/// ```
+class StudioPageRoute<T> extends PageRoute<T> {
+  /// A route to the page [builder] builds.
+  StudioPageRoute({
     required this.builder,
     super.settings,
     super.fullscreenDialog,
   });
 
+  /// Builds the page.
   final WidgetBuilder builder;
 
   static const _change = StudioPageTransitionsBuilder();
@@ -430,172 +894,10 @@ class _StudioPageRoute<T> extends PageRoute<T> {
       .buildTransitions<T>(this, context, animation, secondaryAnimation, child);
 }
 
-/// How a page stands in a [StudioPreview].
-enum StudioPresentation {
-  /// A root, over the app's places.
-  root,
-
-  /// Pushed over a root.
-  pushed,
-
-  /// Raised as a sheet.
-  sheet,
-}
-
-/// One page alone, as the app stands it: the same host, the same places
-/// and act on a root, the same route on a pushed page or a sheet, with no
-/// router.
-///
-/// ```dart
-/// StudioPreview(presentation: StudioPresentation.pushed, child: StudioScreen(body: const Text('Recorded in one take.')))
-/// ```
-class StudioPreview extends StatelessWidget {
-  /// A preview of [child].
-  const StudioPreview({
-    super.key,
-    required this.child,
-    this.theme,
-    this.darkTheme,
-    this.brightness = Brightness.light,
-    this.presentation = StudioPresentation.root,
-    this.tabs = const [],
-    this.selectedIndex = 0,
-    this.action,
-    this.brand,
-    this.drawer = false,
-    this.platform = PreviewPlatform.android,
-  });
-
-  /// The page.
-  final Widget child;
-
-  /// The theme by day.
-  final StudioThemeData? theme;
-
-  /// The theme by night.
-  final StudioThemeData? darkTheme;
-
-  /// The brightness to draw in.
-  final Brightness brightness;
-
-  /// How the page stands.
-  final StudioPresentation presentation;
-
-  /// The app's places, on a root.
-  final List<StudioTab> tabs;
-
-  /// The place the page is.
-  final int selectedIndex;
-
-  /// The app's one act, on a root.
-  final StudioShellAction? action;
-
-  /// The app's name, at the head of its places on a tablet or a desk.
-  final String? brand;
-
-  /// Whether a sheet stands as tall as its content.
-  final bool drawer;
-
-  /// The platform previewed.
-  final PreviewPlatform platform;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget rooted(Widget page) => tabs.isEmpty && action == null
-        ? page
-        : StudioAppShell(
-            tabs: tabs,
-            selectedIndex: selectedIndex,
-            onSelected: (_) {},
-            action: action,
-            brand: brand,
-            child: page,
-          );
-    return PreviewFrame(
-      platform: platform,
-      brightness: brightness,
-      // An app of its own: its own semantics container, so its routes'
-      // barriers hide nothing painted before the preview in the page
-      // that holds it.
-      child: Semantics(
-        container: true,
-        child: MaterialApp(
-          key: ValueKey<Object>((presentation, drawer)),
-          debugShowCheckedModeBanner: false,
-          localizationsDelegates: const [
-            RawWidgetsLocalizations.delegate,
-            DefaultMaterialLocalizations.delegate,
-            DefaultWidgetsLocalizations.delegate,
-          ],
-          builder: (context, app) => StudioHost(
-            theme: theme,
-            darkTheme: darkTheme,
-            brightness: brightness,
-            child: app ?? const SizedBox.shrink(),
-          ),
-          home: switch (presentation) {
-            StudioPresentation.root => rooted(child),
-            StudioPresentation.pushed => PreviewStage(
-              route: (context, page) => StudioPage<void>(
-                key: const ValueKey<String>('studio-preview'),
-                child: page,
-              ).createRoute(context),
-              child: child,
-            ),
-            StudioPresentation.sheet => PreviewStage(
-              route: (context, page) => StudioSheetPage<void>(
-                key: const ValueKey<String>('studio-preview'),
-                drawer: drawer,
-                child: page,
-              ).createRoute(context),
-              child: child,
-            ),
-          },
-        ),
-      ),
-    );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(
-        DiagnosticsProperty<StudioThemeData>(
-          'light',
-          theme,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<StudioThemeData>(
-          'dark',
-          darkTheme,
-          defaultValue: null,
-        ),
-      )
-      ..add(DiagnosticsProperty<Brightness>('brightness', brightness))
-      ..add(
-        DiagnosticsProperty<StudioPresentation>('presentation', presentation),
-      )
-      ..add(IterableProperty<StudioTab>('tabs', tabs))
-      ..add(IntProperty('activeIndex', selectedIndex))
-      ..add(
-        DiagnosticsProperty<StudioShellAction>(
-          'action',
-          action,
-          defaultValue: null,
-        ),
-      )
-      ..add(StringProperty('brand', brand, defaultValue: null))
-      ..add(FlagProperty('drawer', value: drawer, ifTrue: 'drawer'))
-      ..add(DiagnosticsProperty<PreviewPlatform>('platform', platform));
-  }
-}
-
-/// The app's navigation shell: a bottom bar, a rail or a sidebar.
-/// The app's places and its one act round its pages: [StudioScaffold]'s
-/// key bank on a phone, its rail on a tablet, its side panel on a desk, and
+/// The app's navigation shell (a bottom bar, a rail or a sidebar, and a
+/// floating main action): its places and its one act round its pages:
+/// [StudioScaffold]'s key bank on a phone, its rail on a tablet, its side
+/// panel on a desk, and
 /// the act a [StudioFloatingKey] over a root page's bottom end, which the
 /// page's [StudioScreen] keeps clear.
 ///
@@ -606,32 +908,41 @@ class StudioPreview extends StatelessWidget {
 /// places.
 ///
 /// ```dart
-/// StudioAppShell(tabs: const [StudioTab(LucideIcons.house, 'Home'), StudioTab(LucideIcons.mic, 'Record')], selectedIndex: 0, onSelected: (i) {}, child: const HomePage())
+/// StudioAppShell(destinations: const [StudioDestination(icon: Icon(LucideIcons.house), label: Text('Home')), StudioDestination(icon: Icon(LucideIcons.mic), label: Text('Record'))], selectedIndex: 0, onSelected: (i) {}, child: const HomePage())
 /// ```
 class StudioAppShell extends StatelessWidget {
-  /// [child] with the app's [tabs].
+  /// [child] with the app's [destinations].
   const StudioAppShell({
     super.key,
-    required this.tabs,
+    required this.destinations,
     required this.selectedIndex,
     required this.onSelected,
     required Widget this.child,
     this.action,
     this.brand,
     this.showPlaces = true,
+    this.style,
   }) : branches = null,
        navigatorKeys = null,
        backBehavior = RawBranchBackBehavior.firstDestination;
+
+  /// Its style, over [StudioComponentThemes.screen].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// A shell whose places each keep a navigator of their own, starting on
   /// its [branches] page; the act stands over each place's first page.
   ///
   /// ```dart
-  /// StudioAppShell.branches(tabs: const [StudioTab(LucideIcons.house, 'Home'), StudioTab(LucideIcons.mic, 'Record')], selectedIndex: 0, onSelected: (i) {}, branches: [(context) => const HomePage(), (context) => const RecordPage()])
+  /// StudioAppShell.branches(destinations: const [StudioDestination(icon: Icon(LucideIcons.house), label: Text('Home')), StudioDestination(icon: Icon(LucideIcons.mic), label: Text('Record'))], selectedIndex: 0, onSelected: (i) {}, branches: [(context) => const HomePage(), (context) => const RecordPage()])
   /// ```
   const StudioAppShell.branches({
     super.key,
-    required this.tabs,
+    required this.destinations,
     required this.selectedIndex,
     required this.onSelected,
     required List<WidgetBuilder> this.branches,
@@ -639,11 +950,13 @@ class StudioAppShell extends StatelessWidget {
     this.backBehavior = RawBranchBackBehavior.firstDestination,
     this.action,
     this.brand,
+    this.style,
   }) : child = null,
        showPlaces = true;
 
-  /// The app's places.
-  final List<StudioTab> tabs;
+  /// The app's places, each a [StudioDestination]: its glyph (a Widget, an
+  /// [Icon] of [LucideIcons] as Studio's own), its name and its key.
+  final List<StudioDestination> destinations;
 
   /// The place shown.
   final int selectedIndex;
@@ -668,7 +981,7 @@ class StudioAppShell extends StatelessWidget {
   final StudioShellAction? action;
 
   /// The app's name, at the head of the rail or the side panel.
-  final String? brand;
+  final Widget? brand;
 
   /// Whether a phone's key bank stands: false while a page pushed over the
   /// root covers it (a rail or a side panel stays). The branches form steps
@@ -676,16 +989,19 @@ class StudioAppShell extends StatelessWidget {
   final bool showPlaces;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.screen,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final phone = width < StudioMetrics.tablet;
     final places = showPlaces || !phone;
     final name = brand;
-    final head = name == null || name.isEmpty ? null : _Brand(name);
-    final destinations = [
-      for (final tab in tabs)
-        StudioDestination(icon: Icon(tab.icon), label: tab.label, key: tab.key),
-    ];
+    final head = name == null ? null : _Brand(name);
     final branches = this.branches;
     if (branches != null) {
       return StudioScaffold.branches(
@@ -714,7 +1030,7 @@ class StudioAppShell extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IterableProperty<StudioTab>('tabs', tabs))
+      ..add(IterableProperty<StudioDestination>('destinations', destinations))
       ..add(IntProperty('selectedIndex', selectedIndex))
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onSelected', onSelected))
       ..add(
@@ -724,7 +1040,7 @@ class StudioAppShell extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('brand', brand, defaultValue: null))
+      ..add(StringProperty('brand', studioPlainText(brand), defaultValue: null))
       ..add(FlagProperty('showPlaces', value: showPlaces, ifTrue: 'showPlaces'))
       ..add(
         FlagProperty('branches', value: branches != null, ifTrue: 'branches'),
@@ -737,7 +1053,7 @@ class StudioAppShell extends StatelessWidget {
 class _Brand extends StatelessWidget {
   const _Brand(this.name);
 
-  final String name;
+  final Widget name;
 
   @override
   Widget build(BuildContext context) {
@@ -747,8 +1063,9 @@ class _Brand extends StatelessWidget {
         final narrow = constraints.maxWidth < 120;
         return Semantics(
           header: true,
-          label: name,
+          label: studioPlainText(name),
           child: ExcludeSemantics(
+            excluding: studioPlainText(name) != null,
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 vertical: StudioSpacing.small,
@@ -758,7 +1075,7 @@ class _Brand extends StatelessWidget {
               child: narrow
                   ? FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(
+                      child: StudioWords(
                         name,
                         maxLines: 1,
                         textAlign: TextAlign.center,
@@ -768,7 +1085,7 @@ class _Brand extends StatelessWidget {
                         ),
                       ),
                     )
-                  : Text(
+                  : StudioWords(
                       name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -832,7 +1149,7 @@ class _ActKey extends StatelessWidget {
     return KeyedSubtree(
       key: action.key,
       child: StudioFloatingKey(
-        icon: Icon(action.icon),
+        icon: action.icon,
         tooltip: action.label ?? 'New',
         onPressed: () => action.onPressed(context),
         style: action.accent
@@ -846,35 +1163,13 @@ class _ActKey extends StatelessWidget {
   }
 }
 
-/// A navigation destination (a tab).
-/// One of an app shell's places as an app declares it: its glyph, its name
-/// and the key on its bank key.
-///
-/// ```dart
-/// StudioTab(LucideIcons.house, 'Home', ValueKey('open-home'))
-/// ```
-@immutable
-class StudioTab {
-  /// A place called [label], shown by [icon].
-  const StudioTab(this.icon, this.label, [this.key]);
-
-  /// Its glyph.
-  final IconData icon;
-
-  /// Its name.
-  final String label;
-
-  /// The key on its bank key, rail key or side row.
-  final Key? key;
-}
-
 /// The app's primary action (a floating action button).
 /// The app's one act beside its places (record, write, add): the graphite
 /// floating key over a root page's bottom end, lit when [accent], an
 /// aluminium one when not.
 ///
 /// ```dart
-/// StudioShellAction(icon: LucideIcons.mic, accent: true, onPressed: (context) => startRecording(context))
+/// StudioShellAction(icon: const Icon(LucideIcons.mic), accent: true, onPressed: (context) => startRecording(context))
 /// ```
 @immutable
 class StudioShellAction with Diagnosticable {
@@ -887,8 +1182,9 @@ class StudioShellAction with Diagnosticable {
     this.key,
   });
 
-  /// The glyph it wears.
-  final IconData icon;
+  /// The glyph it wears: a Widget, usually an [Icon] (Studio's own glyphs
+  /// are [LucideIcons]), sized and coloured by the key's [IconTheme].
+  final Widget icon;
 
   /// What it does, run with a context under the app's navigator.
   final void Function(BuildContext context) onPressed;
@@ -906,7 +1202,7 @@ class StudioShellAction with Diagnosticable {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(StringProperty('label', label, defaultValue: null))
       ..add(FlagProperty('accent', value: accent, ifFalse: 'not accent'));
   }
@@ -920,21 +1216,39 @@ class StudioShellAction with Diagnosticable {
 /// ```
 class StudioLoadingState extends StatelessWidget {
   /// The page waiting.
-  const StudioLoadingState({super.key, this.label});
+  const StudioLoadingState({super.key, this.label, this.style});
+
+  /// Its style, over [StudioComponentThemes.loadingState].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The word under the lamps, which a screen reader says too; null takes the
   /// design kit's ("Loading").
-  final String? label;
+  final Widget? label;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.loadingState,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
-    final words = label ?? RawWidgetsLocalizations.of(context).loadingLabel;
+    final words =
+        label ?? Text(RawWidgetsLocalizations.of(context).loadingLabel);
+    final said = studioPlainText(words);
     return Center(
       child: Semantics(
         liveRegion: true,
-        label: words,
+        label: said,
         child: ExcludeSemantics(
+          excluding: said != null,
           child: Padding(
             padding: const EdgeInsets.all(StudioSpacing.huge),
             child: Column(
@@ -942,7 +1256,7 @@ class StudioLoadingState extends StatelessWidget {
               children: [
                 const StudioSpinner(size: 32),
                 const SizedBox(height: StudioSpacing.regular),
-                Text(
+                StudioWords(
                   words,
                   style: theme.textTheme.caption.copyWith(
                     color: theme.colors.legendMuted,
@@ -959,7 +1273,9 @@ class StudioLoadingState extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('label', label, defaultValue: null));
+    properties.add(
+      StringProperty('label', studioPlainText(label), defaultValue: null),
+    );
   }
 }
 
@@ -968,7 +1284,7 @@ class StudioLoadingState extends StatelessWidget {
 /// dish with its red lamp.
 ///
 /// ```dart
-/// StudioErrorState(title: 'Could not load', message: 'Check your connection.', onRetry: reload)
+/// StudioErrorState(title: Text('Could not load'), message: Text('Check your connection.'), onRetry: reload)
 /// ```
 class StudioErrorState extends StatelessWidget {
   /// The page that failed.
@@ -979,25 +1295,41 @@ class StudioErrorState extends StatelessWidget {
     this.onRetry,
     this.retryLabel,
     this.action,
+    this.style,
   });
 
+  /// Its style, over [StudioComponentThemes.errorState].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
+
   /// What happened, in a few words.
-  final String title;
+  final Widget title;
 
   /// What to do about it.
-  final String? message;
+  final Widget? message;
 
   /// Tries again; null draws no retry.
   final VoidCallback? onRetry;
 
   /// The retry's words; null takes the design kit's ("Try again").
-  final String? retryLabel;
+  final Widget? retryLabel;
 
   /// An action of the app's in place of the retry.
   final Widget? action;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.errorState,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final retry = onRetry;
     final own = action;
     return Center(
@@ -1014,7 +1346,10 @@ class StudioErrorState extends StatelessWidget {
                 message: message,
                 actionLabel: own == null && retry != null
                     ? retryLabel ??
-                          RawWidgetsLocalizations.of(context).retryButtonLabel
+                          Text(
+                            RawWidgetsLocalizations.of(context)
+                                .retryButtonLabel,
+                          )
                     : null,
                 onAction: own == null ? retry : null,
               ),
@@ -1033,95 +1368,15 @@ class StudioErrorState extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('message', message, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onRetry', onRetry))
-      ..add(StringProperty('retryLabel', retryLabel, defaultValue: null));
-  }
-}
-
-/// The plain one-line field: a [StudioTextField] with a hint, or a label,
-/// its error and its text hidden for a password. On a page you write, use
-/// [StudioTextField], which takes the rest.
-///
-/// ```dart
-/// StudioInput(hintText: 'Search episodes', onSubmitted: search)
-/// ```
-class StudioInput extends StatelessWidget {
-  /// A field hinting [hintText].
-  const StudioInput({
-    super.key,
-    this.hintText,
-    this.labelText,
-    this.errorText,
-    this.obscureText = false,
-    this.controller,
-    this.onChanged,
-    this.onSubmitted,
-    this.enabled = true,
-  });
-
-  /// What it is for, until something is typed.
-  final String? hintText;
-
-  /// Its name, over the well.
-  final String? labelText;
-
-  /// What is wrong with what was typed; null when nothing is.
-  final String? errorText;
-
-  /// Whether what is typed is hidden (a password).
-  final bool obscureText;
-
-  /// Its text's controller.
-  final TextEditingController? controller;
-
-  /// Called with its text as it changes.
-  final ValueChanged<String>? onChanged;
-
-  /// Called with its text when it is submitted.
-  final ValueChanged<String>? onSubmitted;
-
-  /// Whether it takes typing.
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context) => StudioTextField(
-    controller: controller,
-    labelText: labelText,
-    hintText: hintText,
-    errorText: errorText,
-    obscureText: obscureText,
-    semanticLabel: labelText == null ? hintText : null,
-    onChanged: onChanged,
-    onSubmitted: onSubmitted,
-    enabled: enabled,
-  );
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(StringProperty('hint', hintText, defaultValue: null))
-      ..add(StringProperty('label', labelText, defaultValue: null))
-      ..add(StringProperty('error', errorText, defaultValue: null))
-      ..add(FlagProperty('obscure', value: obscureText, ifTrue: 'obscure'))
       ..add(
-        DiagnosticsProperty<TextEditingController>(
-          'controller',
-          controller,
+        StringProperty(
+          'retryLabel',
+          studioPlainText(retryLabel),
           defaultValue: null,
         ),
-      )
-      ..add(
-        ObjectFlagProperty<ValueChanged<String>>.has('onChanged', onChanged),
-      )
-      ..add(
-        ObjectFlagProperty<ValueChanged<String>>.has(
-          'onSubmitted',
-          onSubmitted,
-        ),
-      )
-      ..add(FlagProperty('enabled', value: enabled, ifTrue: 'enabled'));
+      );
   }
 }

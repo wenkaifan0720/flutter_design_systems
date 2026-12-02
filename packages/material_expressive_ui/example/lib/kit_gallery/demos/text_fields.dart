@@ -4,7 +4,6 @@
 /// empty and filled, so the label rests inside and minimizes.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';
@@ -128,8 +127,8 @@ class _Decorations extends StatelessWidget {
         (controller) => ExpressiveTextField(
           controller: controller,
           labelText: 'Nightly budget',
-          prefix: r'$',
-          suffix: 'USD',
+          prefix: const Text(r'$'),
+          suffix: const Text('USD'),
           keyboardType: TextInputType.number,
         ),
       ),
@@ -138,7 +137,7 @@ class _Decorations extends StatelessWidget {
         labelText: 'Luggage allowance',
         alwaysMinimizeLabel: true,
         hintText: '23',
-        suffix: 'kg',
+        suffix: Text('kg'),
         keyboardType: TextInputType.number,
       ),
       _WithText(
@@ -209,7 +208,9 @@ class _Errors extends StatelessWidget {
         labelText: 'Room',
         errorText: '',
       ),
-      const ExpressiveFieldError('Pick at least one room type to continue'),
+      const ExpressiveFieldError(
+        Text('Pick at least one room type to continue'),
+      ),
     ],
   );
 }
@@ -360,8 +361,8 @@ Widget kitSpecimenCodeInputSix() =>
     const ExpressiveInputOtp(semanticLabel: 'Verification code');
 
 const List<ExpressiveChosenFile> _chosen = <ExpressiveChosenFile>[
-  ExpressiveChosenFile('receipt-march.pdf', detail: '240 KB'),
-  ExpressiveChosenFile('taxi-airport.jpg', detail: '1.8 MB'),
+  ExpressiveChosenFile('receipt-march.pdf', detail: Text('240 KB')),
+  ExpressiveChosenFile('taxi-airport.jpg', detail: Text('1.8 MB')),
 ];
 
 /// File inputs: at rest with two files chosen, with a drag over it, and
@@ -489,7 +490,7 @@ Widget kitSpecimenInputGroupUrl() => ExpressiveInputGroup(
   leading: <Widget>[ExpressiveInputGroup.text('https://')],
   trailing: <Widget>[
     ExpressiveIconButton(
-      ExpressiveSymbols.contentCopy,
+      Icon(ExpressiveSymbols.contentCopy),
       semanticLabel: 'Copy',
       onPressed: () {},
     ),

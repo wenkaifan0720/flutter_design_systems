@@ -8,10 +8,8 @@
 // record a comparison with capital centring disabled in build/label_sweep_before/.
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:fluent2_design_ui/src/fluent2_design/internal/cap_label.dart';
+import 'package:fluent2_design_ui/fluent2_design_parts.dart';
 import 'package:ui_core_review/ui_core_review.dart';
 
 import 'gallery_support.dart';
@@ -95,7 +93,7 @@ Future<List<String>> _sweep(
   for (final name in _densities.keys) {
     await _pump(t, page, width, density: name);
     const check = DesignLabelCheck(look: 'Fluent 2', drawnTolerance: 0.5);
-    DesignAlignmentReport report;
+    DesignReport report;
     try {
       report = await check.check(_shown(t), runAsync: t.runAsync);
     } on StateError {

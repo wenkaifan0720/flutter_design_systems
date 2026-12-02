@@ -8,20 +8,21 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
-import '../internal/cap_label.dart';
-import '../internal/controls.dart';
-import '../internal/face.dart';
-import '../internal/field.dart';
-import '../internal/styled.dart';
-import '../internal/tap_band.dart';
-import '../internal/text_entry.dart';
+import '../glyphs.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
+import '../helpers/face.dart';
+import '../helpers/field.dart';
+import '../helpers/styled.dart';
+import '../helpers/tap_band.dart';
+import '../helpers/text_entry.dart';
 import '../localizations.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
-import '../internal/message_reveal.dart';
+import '../helpers/message_reveal.dart';
 import 'pressable.dart';
 
 /// Minimal's text field: a 32 px box (the control height a md button
@@ -32,7 +33,7 @@ import 'pressable.dart';
 /// [required] puts a quiet asterisk after the label and says "required". `mono: true` sets the value in Geist Mono
 /// with tabular figures, for a number, an id, a time; a [suffix] prints its
 /// unit at the end. Read-only and disabled fields sink onto the quiet
-/// [MinimalThemeData.sunken] fill; a disabled one dims to the kit's 0.45.
+/// [MinimalThemeData.sunken] fill; a disabled one dims to the theme's [MinimalThemeData.disabledOpacity].
 ///
 /// The clear glyph keeps the tap floor's target where the label and the message
 /// leave air around the box; a box with neither keeps its own 32.
@@ -43,7 +44,7 @@ import 'pressable.dart';
 /// control (a show/hide toggle) stands at the box's end as a node and a
 /// focus stop of its own, after the value.
 ///
-/// [fieldStyle] dresses one box, `components.textField` every one, resolved
+/// [style] dresses one box, `components.textField` every one, resolved
 /// with [WidgetState.focused], [WidgetState.error] and
 /// [WidgetState.disabled]: fill, edge or side, shape (else `shapes.small`),
 /// padding and minimumSize. `density` moves its height and side inset;
@@ -58,7 +59,7 @@ import 'pressable.dart';
 ///
 /// Above `maxLines: 1` it is a notes box that grows to that height; with
 /// `bare: true` it is the boxless page-as-field a create form's title or an
-/// editor wants, in [style] (bodyLarge unless stated).
+/// editor wants, in [textStyle] (bodyLarge unless stated).
 ///
 /// ```dart
 /// MinimalTextField(labelText: 'Name', hintText: 'Stretch before bed', controller: name)
@@ -68,8 +69,11 @@ class MinimalTextField extends StatefulWidget {
   const MinimalTextField({
     super.key,
     this.labelText,
+    this.label,
     this.hintText,
+    this.hint,
     this.errorText,
+    this.error,
     this.icon,
     this.controller,
     this.obscureText = false,
@@ -77,7 +81,7 @@ class MinimalTextField extends StatefulWidget {
     this.minLines,
     this.onChanged,
     this.bare = false,
-    this.style,
+    this.textStyle,
     this.focusNode,
     this.enabled = true,
     this.readOnly = false,
@@ -90,6 +94,7 @@ class MinimalTextField extends StatefulWidget {
     this.autocorrect = true,
     this.enableSuggestions,
     this.helperText,
+    this.helper,
     this.clearable = false,
     this.onFocusChange,
     this.mono = false,
@@ -100,7 +105,7 @@ class MinimalTextField extends StatefulWidget {
     this.invalid = false,
     this.required = false,
     this.fieldBuilder,
-    this.fieldStyle,
+    this.style,
   }) : assert(maxLines >= 1, 'maxLines starts at 1'),
        assert(minLines == null || minLines >= 1, 'minLines starts at 1'),
        assert(
@@ -114,20 +119,26 @@ class MinimalTextField extends StatefulWidget {
        assert(
          !bare ||
              (labelText == null &&
+                 label == null &&
                  errorText == null &&
+                 error == null &&
                  icon == null &&
                  trailing == null &&
                  !invalid),
          'a bare field is the page: no label, no error, no icon, no control',
        ),
        assert(
-         style == null || bare,
+         textStyle == null || bare,
          'only the bare register takes a style step; a boxed field wears the '
          'control register',
        );
 
   /// What it holds, over the box.
   final String? labelText;
+
+  /// The label as a widget, drawn in [labelText]'s place in the label's
+  /// type; a screen reader hears [labelText], else the widget's words.
+  final Widget? label;
 
   /// Whether it must be filled: a quiet asterisk after [labelText], and
   /// "required" said with its name, as [MinimalFormField.required].
@@ -136,11 +147,20 @@ class MinimalTextField extends StatefulWidget {
   /// What an empty field says.
   final String? hintText;
 
+  /// The hint as a widget, shown while the field is empty in the hint's
+  /// type; a screen reader hears [hintText], else the widget's words.
+  final Widget? hint;
+
   /// The message under the field; also turns its rule to the destructive ink.
   final String? errorText;
 
+  /// The error as a widget, drawn in [errorText]'s place and announced as
+  /// it appears ([errorText], else the widget's words); it turns the rule to
+  /// the destructive ink as [errorText] does.
+  final Widget? error;
+
   /// A glyph at the field's start, in the tertiary ink.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The text; null keeps its own.
   final TextEditingController? controller;
@@ -163,7 +183,7 @@ class MinimalTextField extends StatefulWidget {
   final bool bare;
 
   /// The bare register's type step; [MinimalThemeData.bodyLarge] unstated.
-  final TextStyle? style;
+  final TextStyle? textStyle;
 
   /// Its focus; null keeps its own.
   final FocusNode? focusNode;
@@ -204,6 +224,10 @@ class MinimalTextField extends StatefulWidget {
   /// A quiet line under the field; the [errorText] replaces it.
   final String? helperText;
 
+  /// The help as a widget, drawn in [helperText]'s place; a screen reader
+  /// hears [helperText], else the widget's words.
+  final Widget? helper;
+
   /// Show a clear glyph at the end while the field holds text.
   final bool clearable;
 
@@ -213,9 +237,9 @@ class MinimalTextField extends StatefulWidget {
   /// Set the value (and hint) in Geist Mono with tabular figures.
   final bool mono;
 
-  /// A unit printed at the field's end (`pages`, `min`, `€`): a word, so in
+  /// A unit at the field's end (`Text('pages')`, `Text('min')`): words, so in
   /// the body face, quiet, beside a mono value.
-  final String? suffix;
+  final Widget? suffix;
 
   /// What the field lets through as it is typed: digits only for a code,
   /// a length cap.
@@ -249,7 +273,10 @@ class MinimalTextField extends StatefulWidget {
 
   /// The box's style, over `components.textField`. The bare register has
   /// no box and reads none.
-  final MinimalStyle? fieldStyle;
+  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
+  final MinimalStyle? style;
 
   @override
   State<MinimalTextField> createState() => _MinimalTextFieldState();
@@ -261,7 +288,7 @@ class MinimalTextField extends StatefulWidget {
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         DiagnosticsProperty<TextEditingController>(
           'controller',
@@ -278,7 +305,13 @@ class MinimalTextField extends StatefulWidget {
         ObjectFlagProperty<ValueChanged<String>>.has('onChanged', onChanged),
       )
       ..add(FlagProperty('bare', value: bare, ifTrue: 'bare'))
-      ..add(DiagnosticsProperty<TextStyle>('style', style, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<TextStyle>(
+          'textStyle',
+          textStyle,
+          defaultValue: null,
+        ),
+      )
       ..add(
         DiagnosticsProperty<FocusNode>(
           'focusNode',
@@ -346,7 +379,11 @@ class MinimalTextField extends StatefulWidget {
         ),
       )
       ..add(FlagProperty('mono', value: mono, ifTrue: 'mono'))
-      ..add(StringProperty('suffix', suffix, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('suffix', suffix, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(
         IterableProperty<TextInputFormatter>(
           'inputFormatters',
@@ -369,11 +406,7 @@ class MinimalTextField extends StatefulWidget {
         ),
       )
       ..add(
-        DiagnosticsProperty<MinimalStyle>(
-          'fieldStyle',
-          fieldStyle,
-          defaultValue: null,
-        ),
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
 }
@@ -404,12 +437,17 @@ class _MinimalTextFieldState extends State<MinimalTextField>
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final label = widget.labelText;
+    // The words a screen reader hears: the strings, else a widget's words.
+    final label = widget.labelText ?? minimalSlotText(widget.label);
+    final hintWords = widget.hintText ?? minimalSlotText(widget.hint);
     // Words that name the field: its label or its hint.
     final named =
-        (label?.isNotEmpty ?? false) || (widget.hintText?.isNotEmpty ?? false);
-    final error = widget.errorText;
-    final helper = widget.helperText;
+        (label?.isNotEmpty ?? false) || (hintWords?.isNotEmpty ?? false);
+    final error =
+        widget.errorText ??
+        minimalSlotText(widget.error) ??
+        (widget.error == null ? null : '');
+    final helper = widget.helperText ?? minimalSlotText(widget.helper);
     final icon = widget.icon;
     final suffix = widget.suffix;
     final bare = widget.bare;
@@ -417,11 +455,16 @@ class _MinimalTextFieldState extends State<MinimalTextField>
     final focused = focusNode.hasFocus;
     final muted = !widget.enabled || widget.readOnly;
 
+    // A boxed field's value takes its style's `textStyle` over the body (or
+    // the mono figures); the bare register reads no style.
     final valueStyle = bare
-        ? (widget.style ?? t.bodyLarge)
-        : widget.mono
-        ? t.monoValue
-        : t.body;
+        ? (widget.textStyle ?? t.bodyLarge)
+        : (widget.mono ? t.monoValue : t.body).merge(
+            RawStyleOf([
+              widget.style,
+              t.components.textField,
+            ], const {}).textStyle,
+          );
     final ink = widget.enabled ? t.foreground : t.mutedForeground;
 
     Widget field = MinimalBareTextField(
@@ -444,9 +487,38 @@ class _MinimalTextFieldState extends State<MinimalTextField>
       maxLines: widget.maxLines,
       minLines: widget.minLines ?? widget.maxLines,
       style: valueStyle.c(ink),
-      hint: widget.hintText,
-      hintStyle: valueStyle.c(t.mutedForeground),
+      hint: hintWords,
+      // A hint widget draws over the field; its words stay the field's hint
+      // for a screen reader, drawn clear.
+      hintStyle: valueStyle.c(
+        widget.hint == null ? t.mutedForeground : const Color(0x00000000),
+      ),
     );
+    if (widget.hint case final hint?) {
+      field = Stack(
+        alignment: multiline
+            ? AlignmentDirectional.topStart
+            : AlignmentDirectional.centerStart,
+        children: [
+          field,
+          ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) => controller.text.isNotEmpty
+                ? const SizedBox.shrink()
+                : IgnorePointer(
+                    child: ExcludeSemantics(
+                      child: DefaultTextStyle.merge(
+                        style: valueStyle.c(t.mutedForeground),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        child: hint,
+                      ),
+                    ),
+                  ),
+          ),
+        ],
+      );
+    }
     // A one-line field's line by its capitals, as every label beside it:
     // caret, hint and taps move with it. A text area keeps its lines.
     if (widget.maxLines == 1) field = minimalCapLabel(field);
@@ -476,18 +548,25 @@ class _MinimalTextFieldState extends State<MinimalTextField>
         ? t.ring
         : t.border;
 
-    final so = MinimalStyleOf(
-      [widget.fieldStyle, t.components.textField],
+    final so = RawStyleOf(
+      [widget.style, t.components.textField],
       minimalStates(enabled: widget.enabled, focused: focused, error: inError),
     );
     final shape = so.outline(t, RawCorner.small);
     final least = so.minimumSize;
-    final height =
-        least?.height ??
-        minimalGrownHeight(
-          context,
-          t.density.height(MinimalChromeMetrics.control),
-        );
+    // A style's `fixedSize`, `minimumSize` and `maximumSize` hold the box.
+    final height = so
+        .faceSize(
+          Size(
+            0,
+            least?.height ??
+                minimalGrownHeight(
+                  context,
+                  t.density.height(MinimalChromeMetrics.control),
+                ),
+          ),
+        )
+        .height;
     // Several lines start where one line stands, centred in [height].
     final air = multiline
         ? minimalLineAir(
@@ -506,10 +585,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
     );
     // The rim and the focus ring lerp to each state: focus, error, rest.
     final box = MinimalFace(
-      constraints: BoxConstraints(
-        minWidth: least?.width ?? 0,
-        minHeight: height,
-      ),
+      constraints: so.faceBox(BoxConstraints(minHeight: height)),
       padding:
           so.paddingIn(context) ??
           EdgeInsetsDirectional.only(
@@ -522,6 +598,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
         shape,
         fill: so.fill ?? (muted ? t.sunken : t.card),
         side: so.rim(ruleColor, t.rim),
+        shadows: so.lift(t, null),
       ),
       foregroundDecoration: minimalFocusEdge(
         t,
@@ -537,31 +614,31 @@ class _MinimalTextFieldState extends State<MinimalTextField>
           if (icon != null) ...[
             Padding(
               padding: EdgeInsets.only(top: multiline ? MinimalSpacing.s2 : 0),
-              child: MinimalIcon(
+              child: minimalGlyph(
                 icon,
-                size: MinimalIconSize.i16,
+                size: so.iconSize ?? MinimalIconSize.i16,
                 // Beside a label or a hint the glyph only decorates; alone,
                 // it is what names the field, so it reads at 3:1.
                 color: named ? t.textTertiary : t.mutedForeground,
               ),
             ),
-            const MinimalGap(MinimalSpacing.s8),
+            const SizedBox.square(dimension: MinimalSpacing.s8),
           ],
           // The decorator gives the input its node, beside a clear glyph or
           // an eye too, so the field's words are read with the input.
           Expanded(child: MinimalFieldTarget(node: false, child: field)),
           if (suffix != null) ...[
-            const MinimalGap(MinimalSpacing.s8),
-            Text(
-              suffix,
+            const SizedBox.square(dimension: MinimalSpacing.s8),
+            DefaultTextStyle.merge(
               style: t.body.copyWith(
                 fontSize: t.monoValue.fontSize,
                 color: t.mutedForeground,
               ),
+              child: suffix,
             ),
           ],
           if (showClear) ...[
-            const MinimalGap(MinimalSpacing.s4),
+            const SizedBox.square(dimension: MinimalSpacing.s4),
             // The glyph keeps a finger's width laid out, inside the box,
             // and the box's height inside its rim (a grown box's too); the
             // band round the box gives it the rest.
@@ -572,7 +649,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
                 onPressed: _clear,
                 tapAlignment: AlignmentDirectional.centerEnd,
                 semanticLabel: MinimalLocalizations.of(context)
-                    .clear(label ?? widget.hintText),
+                    .clear(label ?? hintWords),
                 shape: t.shapes.mark,
                 // As tall as the box inside its rim at most: a compact
                 // field (28) keeps its height with the glyph in it.
@@ -581,8 +658,8 @@ class _MinimalTextFieldState extends State<MinimalTextField>
                     MinimalChromeMetrics.controlSm,
                     height - 2 * t.rim,
                   ),
-                  child: MinimalIcon(
-                    LucideIcons.circleX,
+                  child: MinimalGlyph(
+                    RawGlyph.clear,
                     size: MinimalIconSize.i16,
                     // The clear button's only mark: 3:1 at least.
                     color: t.mutedForeground,
@@ -592,7 +669,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
             ),
           ],
           if (trailing != null) ...[
-            const MinimalGap(MinimalSpacing.s4),
+            const SizedBox.square(dimension: MinimalSpacing.s4),
             minimalInlineTargets(
               context,
               height: height - 2 * t.rim,
@@ -613,7 +690,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
       labelText: label,
       helperText: helper,
       errorText: error,
-      invalid: widget.invalid,
+      isError: widget.invalid,
       required: widget.required,
       requiredHint: MinimalLocalizations.of(context).required,
       enabled: widget.enabled,
@@ -634,8 +711,30 @@ class _MinimalTextFieldState extends State<MinimalTextField>
         ),
       ),
       builder: (context, parts) {
-        final name = parts.label;
-        final message = parts.error ?? parts.helper;
+        // A widget the app gave stands in the words' place: the label's a tap
+        // that focuses the field, the error's announced as it appears.
+        final name = switch (widget.label) {
+          final label? => GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: widget.enabled ? focusNode.requestFocus : null,
+            child: ExcludeSemantics(child: label),
+          ),
+          null => parts.label,
+        };
+        final message = parts.error == null
+            ? (widget.helper == null
+                  ? parts.helper
+                  : ExcludeSemantics(child: widget.helper))
+            : switch (widget.error) {
+                final error? => Semantics(
+                  container: true,
+                  liveRegion: true,
+                  label: parts.errorText,
+                  child: ExcludeSemantics(child: error),
+                ),
+                null => parts.error,
+              };
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -657,7 +756,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
                       )
                     : name,
               ),
-              const MinimalGap(MinimalChromeMetrics.iconGap),
+              const SizedBox.square(dimension: MinimalChromeMetrics.iconGap),
             ],
             parts.control,
             // The line grows open and fades in (and out), never jumps.
@@ -683,6 +782,12 @@ class _MinimalTextFieldState extends State<MinimalTextField>
         );
       },
     );
-    return widget.enabled ? column : Opacity(opacity: 0.45, child: column);
+    // Disabled, the field says so round its glyphs and words alike.
+    return widget.enabled
+        ? column
+        : Semantics(
+            enabled: false,
+            child: Opacity(opacity: t.disabledOpacity, child: column),
+          );
   }
 }

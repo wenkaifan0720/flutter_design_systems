@@ -9,7 +9,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/material_expressive_host.dart';
@@ -22,6 +21,7 @@ import 'kit_gallery/demos/toolbar.dart';
 import 'kit_gallery/everyday.dart';
 import 'kit_gallery/kit.dart';
 import 'kit_gallery/trip.dart';
+import 'presets/expressive_presets.dart';
 
 /// Every page of the example: the ordinary screens, then the component
 /// references.
@@ -233,6 +233,7 @@ class GalleryCustom {
     this.seed = 'preset',
     this.direction = 'ltr',
     this.textSize = '100',
+    this.style = 'expressive',
   });
 
   /// The platform's density (`auto`: compact with a pointer, standard on
@@ -242,7 +243,9 @@ class GalleryCustom {
   /// The preset's own motion scheme, or Expressive or Standard springs.
   final String motion;
 
-  /// Preset, teal, plum or grey seed colours.
+  /// The colours under the style: the preset's own (`preset`), Baseline,
+  /// or a teal, plum or grey seed's. The style keeps its corners, lettering,
+  /// density, motion and part themes over each.
   final String seed;
 
   /// The reading direction: `ltr` or `rtl`. Every page mirrors, its
@@ -252,6 +255,11 @@ class GalleryCustom {
 
   /// The text size in percent of the platform's: `100`, `150` or `200`.
   final String textSize;
+
+  /// The style preset under the other choices: `expressive` (the look as
+  /// it ships) or an id of [expressivePresets] (`ledger`, `playground`,
+  /// `reader`, `monochrome`, `vivid`).
+  final String style;
 
   /// [direction] as a [TextDirection].
   TextDirection get textDirection =>
@@ -264,21 +272,29 @@ class GalleryCustom {
     _ => base,
   };
 
-  /// Applies the choices to an existing preset and brightness.
-  ExpressiveThemeData apply(ExpressiveThemeData base) {
+  /// Applies the choices to an existing preset and brightness: the chosen
+  /// style over the chosen colours.
+  ExpressiveThemeData apply(ExpressiveThemeData preset) {
+    final brightness = preset.brightness;
+    final chosen = expressivePresets.where((p) => p.id == style).firstOrNull;
     final color = switch (seed) {
       'teal' => const Color(0xff00695c),
       'plum' => const Color(0xff7a1f5c),
       'grey' => const Color(0xff888888),
       _ => null,
     };
-    final theme = color == null
-        ? base
-        : ExpressiveThemeData.from(seed: color, brightness: base.brightness);
+    final colors = color != null
+        ? ExpressiveThemeData.from(seed: color, brightness: brightness)
+        : seed == 'baseline'
+        ? ExpressiveThemeData.baseline(brightness)
+        : chosen == null || style == 'expressive'
+        ? preset
+        : chosen.colors(brightness);
+    final theme = chosen?.style(colors) ?? colors;
     final scheme = switch (motion) {
       'expressive' => ExpressiveMotionScheme.expressive,
       'standard' => ExpressiveMotionScheme.standard,
-      _ => base.motion.scheme,
+      _ => theme.motion.scheme,
     };
     return theme.copyWith(
       motion: theme.motion.copyWith(scheme: scheme),
@@ -300,6 +316,7 @@ class GalleryApp extends StatefulWidget {
     this.initialPage = galleryOverview,
     this.initialBrightness = Brightness.light,
     this.initialCustom = const GalleryCustom(),
+    this.theme,
     super.key,
   });
 
@@ -312,6 +329,10 @@ class GalleryApp extends StatefulWidget {
 
   /// The Customize choices the example starts with.
   final GalleryCustom initialCustom;
+
+  /// An app's own theme by day or by night, under the Customize choices;
+  /// null shows the look as it ships (Baseline).
+  final ExpressiveThemeData Function(Brightness brightness)? theme;
 
   @override
   State<GalleryApp> createState() => _GalleryAppState();
@@ -329,7 +350,6 @@ class _GalleryAppState extends State<GalleryApp> {
     'everyday-cards',
     'feedback',
   };
-  var _preset = kitShownPreset;
   late var _brightness = _query['theme'] == 'dark'
       ? Brightness.dark
       : widget.initialBrightness;
@@ -337,13 +357,15 @@ class _GalleryAppState extends State<GalleryApp> {
   late var _custom = GalleryCustom(
     density: widget.initialCustom.density,
     motion: widget.initialCustom.motion,
-    seed: widget.initialCustom.seed,
+    seed: _query['colours'] ?? widget.initialCustom.seed,
     direction: _query['dir'] ?? widget.initialCustom.direction,
     textSize: _query['text'] ?? widget.initialCustom.textSize,
+    style: _query['style'] ?? widget.initialCustom.style,
   );
 
   /// The opening link's query: `theme=dark`, `dir=rtl`, `text=150` or
-  /// `200` open the page that way (`/#/chips?theme=dark&dir=rtl`).
+  /// `200`, `style=ledger` (a preset), `colours=baseline` (the colours
+  /// under it) open the page that way (`/#/chips?theme=dark&dir=rtl`).
   Map<String, String> get _query =>
       Uri.tryParse(_link)?.queryParameters ?? const <String, String>{};
 
@@ -358,7 +380,7 @@ class _GalleryAppState extends State<GalleryApp> {
   }
 
   ExpressiveThemeData _shownTheme(ExpressiveThemeData base) =>
-      _custom.apply(base);
+      _custom.apply(widget.theme?.call(base.brightness) ?? base);
 
   int get _destination => math.max(
     0,
@@ -388,73 +410,51 @@ class _GalleryAppState extends State<GalleryApp> {
 
   @override
   Widget build(BuildContext context) {
-    kitShownPreset = _preset;
     kitShownTheme = _shownTheme;
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Material Expressive',
-      // Flutter's MaterialPageRoute reads this theme, not the look's: the
-      // look's push, named here (expressivePageTransitions).
-      theme: ThemeData(
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: expressivePageTransitions,
-        ),
+    final shown = _shownTheme(ExpressiveThemeData.baseline(_brightness));
+    // The reader's text size wraps the whole app, so every page, preview and
+    // overlay (the host's snackbars too) reads it.
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        textScaler: _custom.textScaler(MediaQuery.textScalerOf(context)),
       ),
-      // Right to left, the overview, the trip planner, the everyday pages
-      // and the feedback states read in Arabic, their components' words too (a
-      // dialog's Cancel, a calendar's months, an error's Try again), so
-      // their mirrored screens are seen with real right-to-left text.
-      localizationsDelegates: [
-        if (_custom.direction == 'rtl' && _arabicPages.contains(_page))
-          ...tripArabicDelegates,
-        RawWidgetsLocalizations.delegate,
-        ExpressiveLocalizations.delegate,
-        // Flutter's own Material, Cupertino and Widgets words, in the
-        // reader's language (the look loads its primitives' own itself).
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-      // The components speak the reader's language where ui_core does.
-      supportedLocales: RawWidgetsLocalizations.supportedLocales,
-      // ExpressiveHost, which every Expressive app mounts in its builder,
-      // above the navigator (from material_expressive_host.dart): it holds
-      // the theme, so day to night, a preset or a Customize choice springs
-      // from one theme to the next, and the layer snackbars show in, above
-      // every page. showExpressiveSnackBar throws without it.
-      // Direction and text size wrap the navigator, so every page, preview
-      // and overlay reads them.
-      // Tab and Shift+Tab bring the control they reach into view.
-      builder: (context, child) {
-        final shown = _shownTheme(
-          ExpressiveThemeData.preset(_preset, _brightness),
-        );
-        return KitFocusActions(
+      // ExpressiveApp mounts the host above the navigator: it holds the
+      // theme, so day to night or a Customize choice springs from one theme
+      // to the next, and the layer snackbars show in, above every page.
+      child: ExpressiveApp(
+        debugShowCheckedModeBanner: false,
+        title: 'Material Expressive',
+        theme: shown,
+        darkTheme: shown,
+        brightness: _brightness,
+        // Right to left, the overview, the trip planner, the everyday pages
+        // and the feedback states read in Arabic, their components' words
+        // too (a dialog's Cancel, a calendar's months, an error's Try again),
+        // so their mirrored screens are seen with real right-to-left text.
+        localizationsDelegates: [
+          if (_custom.direction == 'rtl' && _arabicPages.contains(_page))
+            ...tripArabicDelegates,
+        ],
+        // The components speak the reader's language where ui_core does.
+        supportedLocales: RawWidgetsLocalizations.supportedLocales,
+        // Direction wraps the navigator, so every page and preview reads it.
+        // Tab and Shift+Tab bring the control they reach into view.
+        builder: (context, child) => KitFocusActions(
           child: Directionality(
             textDirection: _custom.textDirection,
-            child: MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                textScaler: _custom.textScaler(
-                  MediaQuery.textScalerOf(context),
-                ),
-              ),
-              child: ExpressiveHost(
-                theme: shown,
-                darkTheme: shown,
-                brightness: _brightness,
-                child: child!,
-              ),
-            ),
+            child: child!,
           ),
-        );
-      },
-      // A link's route names a page, not a pushed route: the shell stands
-      // alone and opens that page itself.
-      onGenerateRoute: (_) => _shellRoute(),
-      onGenerateInitialRoutes: (_) => [_shellRoute()],
+        ),
+        // A link's route names a page, not a pushed route: the shell stands
+        // alone and opens that page itself.
+        onGenerateRoute: (_) => _shellRoute(),
+        onGenerateInitialRoutes: (_) => [_shellRoute()],
+      ),
     );
   }
 
   Route<void> _shellRoute() =>
-      MaterialPageRoute<void>(builder: (context) => Builder(builder: _shell));
+      ExpressivePageRoute<void>(builder: (context) => Builder(builder: _shell));
 
   /// The trip planner over the whole window, Customize above it when open.
   Widget _trip(BuildContext context) {
@@ -468,9 +468,7 @@ class _GalleryAppState extends State<GalleryApp> {
             SafeArea(
               bottom: false,
               child: _CustomizePanel(
-                preset: _preset,
                 custom: _custom,
-                onPreset: (v) => setState(() => _preset = v),
                 onCustom: (v) => setState(() => _custom = v),
                 onClose: () => setState(() => _customize = false),
               ),
@@ -501,7 +499,8 @@ class _GalleryAppState extends State<GalleryApp> {
   }
 
   List<ExpressiveNavItem> get _items => [
-    for (final d in galleryDestinations) ExpressiveNavItem(d.icon, d.title),
+    for (final d in galleryDestinations)
+      ExpressiveNavItem(Icon(d.icon), Text(d.title)),
   ];
 
   Widget _shell(BuildContext context) {
@@ -511,11 +510,11 @@ class _GalleryAppState extends State<GalleryApp> {
     final destination = galleryDestinations[_destination];
     final dark = _brightness == Brightness.dark;
     final bar = ExpressiveAppBar(
-      title: destination.title,
+      title: Text(destination.title),
       leading: wide
           ? null
           : ExpressiveIconButton(
-              ExpressiveSymbols.menu,
+              Icon(ExpressiveSymbols.menu),
               semanticLabel: 'Open navigation',
               onPressed: () async {
                 final chosen = await showExpressiveNavigationDrawer(
@@ -528,14 +527,14 @@ class _GalleryAppState extends State<GalleryApp> {
             ),
       actions: [
         ExpressiveAppBarAction(
-          dark ? ExpressiveSymbols.lightMode : ExpressiveSymbols.darkMode,
+          Icon(dark ? ExpressiveSymbols.lightMode : ExpressiveSymbols.darkMode),
           label: dark ? 'Light theme' : 'Dark theme',
           onPressed: () => setState(
             () => _brightness = dark ? Brightness.light : Brightness.dark,
           ),
         ),
         ExpressiveAppBarAction(
-          ExpressiveSymbols.tune,
+          Icon(ExpressiveSymbols.tune),
           label: 'Customize',
           onPressed: () => setState(() => _customize = !_customize),
         ),
@@ -547,9 +546,7 @@ class _GalleryAppState extends State<GalleryApp> {
         bar,
         if (_customize)
           _CustomizePanel(
-            preset: _preset,
             custom: _custom,
-            onPreset: (v) => setState(() => _preset = v),
             onCustom: (v) => setState(() => _custom = v),
           ),
         if (destination.pages.length > 1)
@@ -564,7 +561,7 @@ class _GalleryAppState extends State<GalleryApp> {
             onChanged: (i) => _show(destination.pages[i]),
             tabs: [
               for (final id in destination.pages)
-                ExpressiveTab(label: galleryTabLabel(id)),
+                ExpressiveTab(label: Text(galleryTabLabel(id))),
             ],
           ),
         // Keyed, so the page keeps its element as the bars above it come
@@ -607,21 +604,17 @@ class _GalleryAppState extends State<GalleryApp> {
   }
 }
 
-/// Customize: the preset and the look's knobs, each control at its own
+/// Customize: the look's knobs, each control at its own
 /// width, flowing from the start edge. Every page follows them, the
 /// example's own chrome included.
 class _CustomizePanel extends StatelessWidget {
   const _CustomizePanel({
-    required this.preset,
     required this.custom,
-    required this.onPreset,
     required this.onCustom,
     this.onClose,
   });
 
-  final String preset;
   final GalleryCustom custom;
-  final ValueChanged<String> onPreset;
   final ValueChanged<GalleryCustom> onCustom;
 
   /// Closes the panel, where no bar of the gallery's stands over it (the
@@ -649,7 +642,7 @@ class _CustomizePanel extends StatelessWidget {
           expand: false,
           segments: [
             for (final (id, title) in options)
-              ExpressiveButtonSegment(id, title),
+              ExpressiveButtonSegment(id, Text(title)),
           ],
           value: value,
           onChanged: (v) => onCustom(change(v)),
@@ -664,12 +657,14 @@ class _CustomizePanel extends StatelessWidget {
     String? seed,
     String? direction,
     String? textSize,
+    String? style,
   }) => GalleryCustom(
     density: density ?? custom.density,
     motion: motion ?? custom.motion,
     seed: seed ?? custom.seed,
     direction: direction ?? custom.direction,
     textSize: textSize ?? custom.textSize,
+    style: style ?? custom.style,
   );
 
   @override
@@ -695,20 +690,13 @@ class _CustomizePanel extends StatelessWidget {
               runSpacing: ExpressiveSpacing.s16,
               crossAxisAlignment: WrapCrossAlignment.end,
               children: [
-                SizedBox(
-                  width: 200,
-                  child: ExpressiveSelect<String>(
-                    labelText: 'Preset',
-                    value: preset,
-                    options: [
-                      for (final id in ExpressiveThemeData.presets)
-                        ExpressiveSelectOption(id, id),
-                    ],
-                    onChanged: onPreset,
-                  ),
-                ),
+                _knob(context, 'Style', custom.style, [
+                  for (final preset in expressivePresets)
+                    (preset.id, preset.name),
+                ], (v) => _with(style: v)),
                 _knob(context, 'Colours', custom.seed, const [
-                  ('preset', 'Preset'),
+                  ('preset', 'Its own'),
+                  ('baseline', 'Baseline'),
                   ('teal', 'Teal'),
                   ('plum', 'Plum'),
                   ('grey', 'Grey'),
@@ -720,7 +708,7 @@ class _CustomizePanel extends StatelessWidget {
                   ('compact', 'Compact'),
                 ], (v) => _with(density: v)),
                 _knob(context, 'Motion', custom.motion, const [
-                  ('preset', 'Preset'),
+                  ('preset', 'Default'),
                   ('expressive', 'Expressive'),
                   ('standard', 'Standard'),
                 ], (v) => _with(motion: v)),
@@ -735,7 +723,7 @@ class _CustomizePanel extends StatelessWidget {
                 ], (v) => _with(textSize: v)),
                 if (onClose != null)
                   ExpressiveIconButton(
-                    ExpressiveSymbols.close,
+                    Icon(ExpressiveSymbols.close),
                     semanticLabel: 'Close Customize',
                     onPressed: onClose,
                   ),
@@ -806,12 +794,12 @@ class _Overview extends StatelessWidget {
             ),
             const SizedBox(height: ExpressiveSpacing.s24),
             ExpressiveFilledButton(
-              w.openTripPlanner,
               key: const ValueKey('overview/trip'),
-              icon: ExpressiveSymbols.hiking,
+              icon: Icon(ExpressiveSymbols.hiking),
               size: ExpressiveButtonSize.medium,
               expand: width < 600,
               onPressed: onTrip,
+              child: Text(w.openTripPlanner),
             ),
           ],
         );

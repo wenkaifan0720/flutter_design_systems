@@ -1,11 +1,13 @@
 // The example's Customize panel, at every setting it offers: the guidelines on every gallery page, by day and by night
-// (the 40 px finger floor, labelled targets, text contrast read with each word's own ink). For
+// (the 40 px finger floor, labelled targets). For
 // a compact density, a golden of every section. `flutter test --update-goldens`
 // records them.
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
 
 // The panel is the example app's; a test reads its settings from there.
@@ -46,10 +48,7 @@ void main() {
 
   test('the panel untouched is the preset as designed', () {
     for (final b in Brightness.values) {
-      expect(
-        const GalleryCustom().theme('opal', b),
-        FrostedThemeData.preset('opal', b),
-      );
+      expect(const GalleryCustom().theme('opal', b), testTheme('opal', b));
     }
   });
 
@@ -70,16 +69,9 @@ void main() {
               final result = await guideline.evaluate(tester);
               if (!result.passed) failed.add('$what: ${result.reason}');
             }
-            final inked = await inkedContrastFailures(tester);
-            if (inked.isNotEmpty) {
-              failed.add('text contrast: ${inked.join('; ')}');
-            }
             semantics.dispose();
             expect(failed, isEmpty, reason: failed.join('\n'));
           },
-          // The words' contrast is read from drawn pixels, which depend on
-          // the rasterizer as a golden does.
-          tags: const ['goldens'],
         );
       }
     }

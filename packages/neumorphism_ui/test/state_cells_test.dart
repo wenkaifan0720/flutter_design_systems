@@ -9,7 +9,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+// ignore: unnecessary_import
+import 'package:neumorphism_ui/src/neumorphism/helpers/part_layout.dart';
 
+import 'palettes.dart';
 import 'support.dart';
 
 void _tap() {}
@@ -43,8 +46,8 @@ _Stated _stated(
 Widget _host(Widget child) => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, navigator) => NeumorphicHost(
-    theme: NeumorphicThemeData.preset('porcelain', Brightness.light),
-    darkTheme: NeumorphicThemeData.preset('porcelain', Brightness.dark),
+    theme: neumorphicPaletteTheme('porcelain', Brightness.light),
+    darkTheme: neumorphicPaletteTheme('porcelain', Brightness.dark),
     brightness: Brightness.light,
     child: navigator!,
   ),
@@ -91,52 +94,65 @@ Widget _wide(Widget child) => SizedBox(width: 280, child: child);
 
 final Map<String, _Stated> _parts = {
   'NeumorphicButton': _stated(
-    ({enabled = true, error}) =>
-        NeumorphicButton('Save', onPressed: enabled ? _tap : null),
+    ({enabled = true, error}) => NeumorphicButton(
+      onPressed: enabled ? _tap : null,
+      child: const Text('Save'),
+    ),
   ),
   'NeumorphicButton.filled': _stated(
-    ({enabled = true, error}) =>
-        NeumorphicButton.filled('Save', onPressed: enabled ? _tap : null),
+    ({enabled = true, error}) => NeumorphicButton.filled(
+      onPressed: enabled ? _tap : null,
+      child: const Text('Save'),
+    ),
   ),
   'NeumorphicButton.text': _stated(
-    ({enabled = true, error}) =>
-        NeumorphicButton.text('Save', onPressed: enabled ? _tap : null),
+    ({enabled = true, error}) => NeumorphicButton.text(
+      onPressed: enabled ? _tap : null,
+      child: const Text('Save'),
+    ),
   ),
   'NeumorphicButton (destructive)': _stated(
     ({enabled = true, error}) => NeumorphicButton(
-      'Delete',
       isDestructiveAction: true,
       onPressed: enabled ? _tap : null,
+      child: const Text('Delete'),
     ),
   ),
   'NeumorphicIconButton': _stated(
     ({enabled = true, error}) => NeumorphicIconButton(
-      NeumorphicGlyphs.close,
+      const Icon(NeumorphicGlyphs.close),
       semanticLabel: 'Close',
       onPressed: enabled ? _tap : null,
     ),
   ),
   'NeumorphicRoundButton': _stated(
     ({enabled = true, error}) => NeumorphicRoundButton(
-      NeumorphicGlyphs.plus,
+      const Icon(NeumorphicGlyphs.plus),
       semanticLabel: 'Add',
       onPressed: enabled ? _tap : null,
     ),
   ),
   'NeumorphicSplitButton': _stated(
     ({enabled = true, error}) => NeumorphicSplitButton(
-      'Start',
+      label: const Text('Start'),
       onPressed: enabled ? _tap : null,
-      actions: [const NeumorphicSplitAction('Later', onPressed: _tap)],
+      actions: [
+        const NeumorphicSplitAction(label: Text('Later'), onPressed: _tap),
+      ],
     ),
   ),
   'NeumorphicChip': _stated(
-    ({enabled = true, error}) =>
-        NeumorphicChip('Warm', isEnabled: enabled, onPressed: _tap),
+    ({enabled = true, error}) => NeumorphicChip(
+      label: const Text('Warm'),
+      isEnabled: enabled,
+      onPressed: _tap,
+    ),
   ),
   'NeumorphicLink': _stated(
-    ({enabled = true, error}) =>
-        NeumorphicLink('Details', onPressed: enabled ? _tap : null),
+    ({enabled = true, error}) => NeumorphicLink(
+      onPressed: enabled ? _tap : null,
+      child: const Text('Details'),
+    ),
   ),
   'NeumorphicCheckbox': _stated(
     ({enabled = true, error}) => NeumorphicCheckbox(
@@ -158,7 +174,10 @@ final Map<String, _Stated> _parts = {
     ({enabled = true, error}) => NeumorphicRadioGroup<String>(
       semanticLabel: 'Room',
       value: 'a',
-      options: const [NeumorphicRadio('a', 'A'), NeumorphicRadio('b', 'B')],
+      options: const [
+        NeumorphicRadio('a', label: Text('A')),
+        NeumorphicRadio('b', label: Text('B')),
+      ],
       onChanged: enabled ? _drop : null,
     ),
   ),
@@ -168,8 +187,8 @@ final Map<String, _Stated> _parts = {
         semanticLabel: 'View',
         value: 'a',
         segments: const [
-          NeumorphicButtonSegment('a', 'Day'),
-          NeumorphicButtonSegment('b', 'Week'),
+          NeumorphicButtonSegment('a', label: Text('Day')),
+          NeumorphicButtonSegment('b', label: Text('Week')),
         ],
         onChanged: enabled ? _drop : null,
       ),
@@ -181,8 +200,8 @@ final Map<String, _Stated> _parts = {
         semanticLabel: 'Rooms',
         selected: const {'a'},
         items: const [
-          NeumorphicButtonSegment('a', 'Bed'),
-          NeumorphicButtonSegment('b', 'Hall'),
+          NeumorphicButtonSegment('a', label: Text('Bed')),
+          NeumorphicButtonSegment('b', label: Text('Hall')),
         ],
         onChanged: enabled ? _drop : null,
       ),
@@ -200,7 +219,7 @@ final Map<String, _Stated> _parts = {
     ({enabled = true, error}) => _wide(
       NeumorphicNumberField(
         value: 2,
-        unit: 'Lamps',
+        unit: const Text('Lamps'),
         onChanged: enabled ? (_) => _tap() : null,
       ),
     ),
@@ -258,7 +277,7 @@ final Map<String, _Stated> _parts = {
         labelText: 'Room',
         value: 'a',
         errorText: error,
-        options: const [NeumorphicMenuItem('a', 'Bed')],
+        options: const [NeumorphicMenuItem('a', label: Text('Bed'))],
         onChanged: enabled ? _drop : null,
       ),
     ),
@@ -278,7 +297,7 @@ final Map<String, _Stated> _parts = {
   'NeumorphicRangeSlider': _stated(
     ({enabled = true, error}) => _wide(
       NeumorphicRangeSlider(
-        label: 'Comfort',
+        labelText: 'Comfort',
         values: const RawRangeValues(.2, .8),
         onChanged: enabled ? _drop : null,
       ),
@@ -367,15 +386,15 @@ void main() {
           final tiles = [
             const NeumorphicListTile(
               key: Key('first'),
-              title: 'Floor lamp',
-              subtitle: 'Living room',
+              title: Text('Floor lamp'),
+              subtitle: Text('Living room'),
               isFirst: true,
               onPressed: _tap,
             ),
             NeumorphicListTile(
               key: const Key('chosen'),
-              title: 'Pendants',
-              subtitle: 'Kitchen',
+              title: const Text('Pendants'),
+              subtitle: const Text('Kitchen'),
               selected: chosen,
               onPressed: _tap,
             ),

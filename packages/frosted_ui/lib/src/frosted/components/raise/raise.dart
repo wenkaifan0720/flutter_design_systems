@@ -10,9 +10,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/face.dart';
-import '../../internal/soft_routes.dart';
-import '../../internal/styled.dart';
+import '../../parts/face.dart';
+import '../../parts/soft_routes.dart';
+import '../../parts/styled.dart';
 import '../../theme.dart';
 import '../glass.dart';
 import '../host.dart';
@@ -20,6 +20,7 @@ import '../menu/menu.dart';
 import '../pressable/pressable.dart';
 import '../sheet.dart';
 import '../toast.dart';
+import '../../parts/words.dart';
 
 /// Raises [builder]'s dialog (a [FrostedDialog], or any card of the
 /// page's) over the whole app, as `showDialog` does: centred over the scrim,
@@ -31,7 +32,7 @@ import '../toast.dart';
 /// [FrostedDialog.show]'s does.
 ///
 /// ```dart
-/// final ok = await showFrostedDialog<bool>(context, builder: (context) => FrostedDialog(title: 'Delete this note?', confirmLabel: 'Delete', cancelLabel: 'Cancel', isDestructiveAction: true, onConfirm: () => Navigator.pop(context, true), onCancel: () => Navigator.pop(context, false)));
+/// final ok = await showFrostedDialog<bool>(context, builder: (context) => FrostedDialog(title: Text('Delete this note?'), confirmLabel: Text('Delete'), cancelLabel: Text('Cancel'), isDestructiveAction: true, onConfirm: () => Navigator.pop(context, true), onCancel: () => Navigator.pop(context, false)));
 /// ```
 Future<T?> showFrostedDialog<T>(
   BuildContext context, {
@@ -48,8 +49,8 @@ Future<T?> showFrostedDialog<T>(
       barrierLabel: MaterialLocalizations.of(context).scrimLabel,
       barrierColor: t.materials.scrim,
       builder: (dialogContext) => themes.wrap(
-        RoutePresentationScope(
-          presentation: RoutePresentation.sheet,
+        RawRoutePresentationScope(
+          presentation: RawRoutePresentation.sheet,
           child: SafeArea(
             child: Center(
               child: Padding(
@@ -70,7 +71,7 @@ Future<T?> showFrostedDialog<T>(
 /// the system back, Escape). The same as [FrostedMenu.show].
 ///
 /// ```dart
-/// Builder(builder: (anchor) => FrostedIconButton(FrostedGlyphs.more, semanticLabel: 'More', onPressed: () async { final v = await showFrostedMenu<String>(anchor, items: const [FrostedMenuItem('rename', 'Rename'), FrostedMenuItem('delete', 'Delete')]); }))
+/// Builder(builder: (anchor) => FrostedIconButton(Icon(FrostedGlyphs.more), semanticLabel: 'More', onPressed: () async { final v = await showFrostedMenu<String>(anchor, items: const [FrostedMenuItem('rename', Text('Rename')), FrostedMenuItem('delete', Text('Delete'))]); }))
 /// ```
 Future<T?> showFrostedMenu<T>(
   BuildContext context, {
@@ -91,15 +92,15 @@ Future<T?> showFrostedMenu<T>(
 /// The same as [FrostedToast.show].
 ///
 /// ```dart
-/// showFrostedSnackBar(context, 'Saved to Drafts', actionLabel: 'Undo', onAction: undo);
+/// showFrostedSnackBar(context, Text('Saved to Drafts'), actionLabel: Text('Undo'), onAction: undo);
 /// ```
 void showFrostedSnackBar(
   BuildContext context,
-  String message, {
-  String? title,
+  Widget message, {
+  Widget? title,
   FrostedTone tone = FrostedTone.success,
-  IconData? icon,
-  String? actionLabel,
+  Widget? icon,
+  Widget? actionLabel,
   VoidCallback? onAction,
 }) => FrostedToast.show(
   context,
@@ -125,7 +126,7 @@ class FrostedActionSheetAction<T> {
   });
 
   /// The act's words.
-  final String label;
+  final Widget label;
 
   /// What the sheet's route pops with when it is chosen.
   final T? value;
@@ -148,7 +149,7 @@ class FrostedActionSheetAction<T> {
 /// runs the act. [showFrostedActionSheet] raises it.
 ///
 /// ```dart
-/// showFrostedActionSheet<void>(context, builder: (context) => FrostedActionSheet(title: 'This photo', actions: [FrostedActionSheetAction('Share', onPressed: share), FrostedActionSheetAction('Delete', isDestructiveAction: true, onPressed: delete)]))
+/// showFrostedActionSheet<void>(context, builder: (context) => FrostedActionSheet(title: Text('This photo'), actions: [FrostedActionSheetAction(Text('Share'), onPressed: share), FrostedActionSheetAction(Text('Delete'), isDestructiveAction: true, onPressed: delete)]))
 /// ```
 class FrostedActionSheet<T> extends StatelessWidget {
   /// A sheet of [actions].
@@ -157,23 +158,39 @@ class FrostedActionSheet<T> extends StatelessWidget {
     this.title,
     this.message,
     this.cancelLabel,
+    this.style,
     super.key,
   });
 
   /// What the acts are for.
-  final String? title;
+  final Widget? title;
 
   /// One sentence under the title.
-  final String? message;
+  final Widget? message;
 
   /// The acts, in order.
   final List<FrostedActionSheetAction<T>> actions;
 
   /// The cancel's word; null says the localized Cancel.
-  final String? cancelLabel;
+  final Widget? cancelLabel;
+
+  /// This part's style, over the theme's `components.actionSheet`: its own
+  /// face's fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
+  /// `shadows`.
+  final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [style, FrostedTheme.of(context).components.actionSheet],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final radius = BorderRadius.circular(
       t.corner(RawCorner.extraLarge, FrostedCorners.r22),
@@ -192,14 +209,14 @@ class FrostedActionSheet<T> extends StatelessWidget {
       child: child,
     );
     Widget row(
-      String label,
+      Widget label,
       TextStyle style,
       VoidCallback onPressed, {
       Key? key,
     }) => FrostedPressable(
       key: key,
       onPressed: onPressed,
-      semanticLabel: label,
+      semanticLabel: frostedPlainWords(label),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
         child: Center(
@@ -208,7 +225,12 @@ class FrostedActionSheet<T> extends StatelessWidget {
               horizontal: FrostedSpacing.s16,
               vertical: FrostedSpacing.s12,
             ),
-            child: Text(label, textAlign: TextAlign.center, style: style),
+            child: frostedWords(
+              context,
+              label,
+              style,
+              textAlign: TextAlign.center,
+            ),
           ),
         ),
       ),
@@ -222,26 +244,26 @@ class FrostedActionSheet<T> extends StatelessWidget {
       if (title case final title?)
         Semantics(
           header: true,
-          child: Text(
+          child: frostedWords(
+            context,
             title,
+            t.textTheme.labelMedium.semibold.c(t.colorScheme.textSecondary),
             textAlign: TextAlign.center,
-            style: t.textTheme.labelMedium.semibold.c(
-              t.colorScheme.textSecondary,
-            ),
           ),
         ),
       if (message case final message?)
-        Text(
+        frostedWords(
+          context,
           message,
+          t.textTheme.bodySmall,
           textAlign: TextAlign.center,
-          style: t.textTheme.bodySmall,
         ),
     ];
     return Semantics(
       scopesRoute: true,
       namesRoute: true,
       explicitChildNodes: true,
-      label: title,
+      label: frostedPlainWords(title),
       child: SafeArea(
         top: false,
         child: Padding(
@@ -297,7 +319,9 @@ class FrostedActionSheet<T> extends StatelessWidget {
                 card(
                   row(
                     cancelLabel ??
-                        RawWidgetsLocalizations.of(context).cancelButtonLabel,
+                        Text(
+                          RawWidgetsLocalizations.of(context).cancelButtonLabel,
+                        ),
                     t.textTheme.bodyLarge.semibold.c(t.colorScheme.textPrimary),
                     () => Navigator.of(context).pop(),
                   ),
@@ -313,11 +337,20 @@ class FrostedActionSheet<T> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('message', message, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
       ..add(IterableProperty<FrostedActionSheetAction<T>>('actions', actions))
-      ..add(StringProperty('cancelLabel', cancelLabel, defaultValue: null));
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'cancelLabel',
+          cancelLabel,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -328,7 +361,7 @@ class FrostedActionSheet<T> extends StatelessWidget {
 /// Completes with the chosen act's value: null when dismissed or cancelled.
 ///
 /// ```dart
-/// final pick = await showFrostedActionSheet<String>(context, builder: (context) => FrostedActionSheet<String>(actions: const [FrostedActionSheetAction('Camera', value: 'camera'), FrostedActionSheetAction('Library', value: 'library')]));
+/// final pick = await showFrostedActionSheet<String>(context, builder: (context) => FrostedActionSheet<String>(actions: const [FrostedActionSheetAction(Text('Camera'), value: 'camera'), FrostedActionSheetAction(Text('Library'), value: 'library')]));
 /// ```
 Future<T?> showFrostedActionSheet<T>(
   BuildContext context, {
@@ -355,8 +388,8 @@ Future<T?> showFrostedActionSheet<T>(
         );
       },
       pageBuilder: (sheetContext, _, _) => themes.wrap(
-        RoutePresentationScope(
-          presentation: RoutePresentation.sheet,
+        RawRoutePresentationScope(
+          presentation: RawRoutePresentation.sheet,
           child: Align(
             alignment: wide ? Alignment.center : Alignment.bottomCenter,
             child: Builder(builder: builder),
@@ -370,7 +403,7 @@ Future<T?> showFrostedActionSheet<T>(
 /// A few words about [child], raised over it: the toast's ink slab, 8
 /// round, the [message] in the inverse caption, standing 8 over the child
 /// (under it when there is no room above). Flutter's [RawTooltip] runs it,
-/// with ui_core's [RawTooltipFocusFix] and [RawTooltipPlacement]: it shows
+/// with ui_core's [RawTooltipFocusTrigger] and [RawTooltipPlacement]: it shows
 /// while a pointer rests on the child (and on the tip itself), after a long
 /// press (for a moment past the lift), and while the keyboard's focus is on
 /// it; Escape hides it; one shows at a time. A screen reader hears [message]
@@ -380,7 +413,7 @@ Future<T?> showFrostedActionSheet<T>(
 /// once.
 ///
 /// ```dart
-/// FrostedTooltip(message: 'Copy link', child: FrostedIconButton(FrostedGlyphs.share, semanticLabel: 'Copy link', onPressed: copy))
+/// FrostedTooltip(message: 'Copy link', child: FrostedIconButton(Icon(FrostedGlyphs.share), semanticLabel: 'Copy link', onPressed: copy))
 /// ```
 class FrostedTooltip extends StatelessWidget {
   /// [message] over [child].
@@ -418,6 +451,10 @@ class FrostedTooltip extends StatelessWidget {
   ///   child: copyButton,
   /// )
   /// ```
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   /// Above the child, centred on it, 8 from it; below it when there are 48
@@ -461,13 +498,15 @@ class FrostedTooltip extends StatelessWidget {
             style: bubble.words(
               t.textTheme.labelMedium.c(t.colorScheme.textInverse),
             ),
-            shadows: t.shadows.menu,
+            shadows: bubble.lift(t.shadows.menu),
             shape: cut,
             radius: corner,
             padding: bubble.padding,
+            constraints: bubble.sizeConstraints,
+            side: bubble.side,
           ),
           // It shows on the keyboard's focus as well.
-          child: RawTooltipFocusFix(child: child),
+          child: RawTooltipFocusTrigger(child: child),
         ),
       ),
     );
@@ -555,6 +594,8 @@ class _TooltipBubble extends StatelessWidget {
     required this.shape,
     required this.radius,
     required this.padding,
+    required this.constraints,
+    required this.side,
   });
 
   final Animation<double> presence;
@@ -566,23 +607,30 @@ class _TooltipBubble extends StatelessWidget {
   final double radius;
   final EdgeInsetsGeometry? padding;
 
+  /// A style's size; 240 wide at most by default.
+  final BoxConstraints? constraints;
+
+  /// A style's side, drawn on the bubble's outline.
+  final BorderSide? side;
+
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: presence,
     builder: (context, child) =>
         Opacity(opacity: presence.value.clamp(0.0, 1.0), child: child),
     child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 240),
+      constraints: constraints ?? const BoxConstraints(maxWidth: 240),
       child: DecoratedBox(
         decoration: switch (shape) {
           final shape? => ShapeDecoration(
-            shape: shape,
+            shape: side == null ? shape : shape.copyWith(side: side),
             color: slab,
             shadows: shadows,
           ),
           null => BoxDecoration(
             color: slab,
             borderRadius: BorderRadius.circular(radius),
+            border: side == null ? null : Border.fromBorderSide(side!),
             boxShadow: shadows,
           ),
         },

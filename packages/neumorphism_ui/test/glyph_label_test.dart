@@ -8,10 +8,11 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+import 'package:neumorphism_ui/src/neumorphism/helpers/part_layout.dart'
+    show NeumorphicFitRow;
 
 // ignore_for_file: avoid_relative_lib_imports — the gallery under test is the example app, not a package dependency.
 import '../example/lib/gallery.dart';
@@ -63,15 +64,24 @@ RenderBox? _row(RenderObject o) {
   var p = o.parent;
   for (var n = 0; p != null && n < 8; n++, p = p.parent) {
     if (p is RenderFlex && p.direction == Axis.horizontal) return p;
-    if (p is RenderNeumorphicFitRow) return p;
+    if (_isFitRow(p)) return p as RenderBox;
   }
   return null;
 }
 
-List<RenderBox> _children(RenderBox row) => [
-  if (row is RenderFlex) ...row.getChildrenAsList(),
-  if (row is RenderNeumorphicFitRow) ...row.getChildrenAsList(),
-];
+/// Whether [o] is the look's fitted row, which lays a glyph and its words out as a flex does.
+bool _isFitRow(RenderObject o) {
+  final creator = o.debugCreator;
+  return creator is DebugCreator && creator.element.widget is NeumorphicFitRow;
+}
+
+List<RenderBox> _children(RenderBox row) {
+  final children = <RenderBox>[];
+  if (row is RenderFlex || _isFitRow(row)) {
+    row.visitChildren((child) => children.add(child as RenderBox));
+  }
+  return children;
+}
 
 /// The part a render object belongs to, by the nearest look widget that built it.
 String _owner(RenderObject o) {

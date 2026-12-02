@@ -1,12 +1,11 @@
 // The example app, Shelf, as a reader uses it: a book opened from the list
-// and back again on a phone and beside the side bar on a desktop; a book
+// and back again on a phone, and open beside the list on a desktop; a book
 // added (its missing title said first), one deleted after the dialog's
 // answer, and the appearance and palette changed.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:ledger_ui_example/main.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
 
 Future<void> _open(WidgetTester tester, {double width = 390}) async {
   tester.view.physicalSize = Size(width, 900);
@@ -38,42 +37,53 @@ Finder _row(String title) =>
 final _list = _row('Things Fall Apart');
 
 void main() {
-  for (final width in [390.0, 1440.0]) {
-    testWidgets('a book opens on a page of its own and back returns to the '
-        'list (${width.toInt()})', (tester) async {
-      await _open(tester, width: width);
-      expect(_list, findsOneWidget);
-      if (width > 600) {
-        // Every row as tall as the next, whatever its status's mark (a
-        // done book's wash beside a ringed tag).
-        final heights = {
-          for (final row in find.byType(LedgerRow).evaluate())
-            (row.renderObject! as RenderBox).size.height,
-        };
-        expect(heights, hasLength(1));
-      }
-      await tester.tap(_row('Middlemarch'));
-      await tester.pumpAndSettle();
-      expect(find.text('George Eliot'), findsOneWidget);
-      if (width > 600) {
-        // The page's two acts side by side on the desktop's form column.
-        expect(
-          tester.getTopLeft(find.text('Delete book')).dy,
-          tester.getTopLeft(find.text('Change book')).dy,
-        );
-      }
-      // A phone's bar steps aside for the pushed page; a desktop's side
-      // bar stays beside it.
-      expect(
-        find.text('Settings').hitTestable(),
-        width < 600 ? findsNothing : findsOneWidget,
-      );
-      await tester.tap(find.byType(LedgerBack));
-      await tester.pumpAndSettle();
-      expect(_list, findsOneWidget);
-      expect(find.text('Settings').hitTestable(), findsOneWidget);
-    });
-  }
+  // The real faces, so a row lays out as the pictures show it: under the test
+  // font a longer title pushes its tag to a second line.
+  setUpAll(ledgerLoadFonts);
+
+  testWidgets('a book opens on a page of its own and back returns to the '
+      'list on a phone', (tester) async {
+    await _open(tester);
+    expect(_list, findsOneWidget);
+    await tester.tap(_row('Middlemarch'));
+    await tester.pumpAndSettle();
+    expect(find.text('George Eliot'), findsOneWidget);
+    // A phone's bar steps aside for the pushed page; a desktop's side
+    // bar stays beside it.
+    expect(find.text('Settings').hitTestable(), findsNothing);
+    await tester.tap(find.byType(LedgerBack));
+    await tester.pumpAndSettle();
+    expect(_list, findsOneWidget);
+    expect(find.text('Settings').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('on a desk the open book stands beside the list; Cancel puts '
+      'its answers back, Save changes keeps the change', (tester) async {
+    await _open(tester, width: 1440);
+    Finder field(String text) => find.byWidgetPredicate(
+      (w) => w is EditableText && w.controller.text == text,
+    );
+    // The first book stands open beside the list.
+    expect(field('George Eliot'), findsOneWidget);
+    // Every row as tall as the next, whatever its status's mark (a done
+    // book's wash beside a ringed tag).
+    final heights = {
+      for (final row in find.byType(LedgerRow).evaluate())
+        (row.renderObject! as RenderBox).size.height,
+    };
+    expect(heights, hasLength(1));
+    await tester.tap(_row('Beloved'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Toni Morrison'), 'Chloe Wofford');
+    await tester.pump();
+    await _press(tester, find.text('Cancel'));
+    expect(field('Toni Morrison'), findsOneWidget);
+    await tester.enterText(field('Toni Morrison'), 'Chloe Wofford');
+    await _press(tester, find.text('Save changes'));
+    // The row says it as the field does.
+    expect(find.textContaining('Chloe Wofford'), findsNWidgets(2));
+    await _wait(tester);
+  });
 
   testWidgets('a book without a title is not saved: the problem is said at '
       'the field', (tester) async {
@@ -136,18 +146,17 @@ void main() {
     await _open(tester);
     await tester.tap(find.byIcon(LucideIcons.settings));
     await tester.pumpAndSettle();
-    LedgerThemeData theme() =>
-        tester.element(find.text('Terracotta')).ledgerTheme;
+    LedgerThemeData theme() => tester.element(find.text('Harbour')).ledgerTheme;
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
     expect(theme().isDark, isTrue);
-    await _press(tester, find.text('Terracotta'));
+    await _press(tester, find.text('Harbour'));
     expect(
       theme().accent,
-      LedgerThemeData.palettes
-          .firstWhere((p) => p.id == 'terracotta')
-          .swatchesFor(Brightness.dark)
-          .first,
+      LedgerThemeData.fromPalette(
+        shelfPalettes.firstWhere((p) => p.id == 'harbour'),
+        Brightness.dark,
+      ).accent,
     );
     await _press(tester, find.text('Light'));
     expect(theme().isDark, isFalse);
@@ -159,19 +168,25 @@ void main() {
       await _open(tester, width: width);
       await tester.tap(find.byIcon(LucideIcons.settings).first);
       await tester.pumpAndSettle();
-      // A round of [colour] between the radio's ring and [name], on its line.
+      // The palette's slip (its seal on its paper) between the radio's ring and
+      // [name], on its line, showing [colour] for its seal.
       void swatchBefore(String name, Color colour) {
         final swatch = find.descendant(
           of: find.byType(LedgerRadio<String>),
           matching: find.byWidgetPredicate(
             (widget) =>
-                widget is DecoratedBox &&
-                widget.decoration is BoxDecoration &&
-                (widget.decoration as BoxDecoration).shape == BoxShape.circle &&
-                (widget.decoration as BoxDecoration).color == colour,
+                widget is LedgerPaletteSwatch && widget.palette.label == name,
           ),
         );
-        expect(swatch, findsOneWidget, reason: '$name shows $colour');
+        expect(swatch, findsOneWidget, reason: '$name has its slip');
+        final slip = tester.widget<LedgerPaletteSwatch>(swatch);
+        expect(
+          slip.palette
+              .swatchesFor(tester.element(swatch).ledgerTheme.brightness)
+              .first,
+          colour,
+          reason: '$name shows $colour',
+        );
         final words = tester.getRect(find.text(name));
         final round = tester.getRect(swatch);
         expect(round.center.dy, moreOrLessEquals(words.center.dy, epsilon: 1));
@@ -179,16 +194,16 @@ void main() {
         expect(gap, inInclusiveRange(8, 24), reason: '$name beside its colour');
       }
 
-      for (final palette in LedgerThemeData.palettes) {
+      for (final palette in shelfPalettes) {
         swatchBefore(palette.label, palette.swatches.first);
       }
       await tester.tap(find.text('Dark'));
       await tester.pumpAndSettle();
-      for (final palette in LedgerThemeData.palettes) {
+      for (final palette in shelfPalettes) {
         swatchBefore(palette.label, palette.darkSwatches.first);
       }
       final handle = tester.ensureSemantics();
-      expect(find.bySemanticsLabel('Terracotta'), findsOneWidget);
+      expect(find.bySemanticsLabel('Harbour'), findsOneWidget);
       handle.dispose();
     });
   }

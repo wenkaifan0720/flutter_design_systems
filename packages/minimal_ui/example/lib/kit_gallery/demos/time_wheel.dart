@@ -1,7 +1,6 @@
 /// A clock time in a row or on the page.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -32,7 +31,7 @@ class _LiveTimeState extends State<_LiveTime> {
   Widget build(BuildContext context) {
     final picker = MinimalTimePicker(
       labelText: 'Remind me at',
-      icon: LucideIcons.bell,
+      icon: Icon(LucideIcons.bell),
       value: _at,
       wheel: widget.wheel,
       onChanged: (v) => setState(() => _at = v),
@@ -48,7 +47,7 @@ class _LiveTimeState extends State<_LiveTime> {
 /// The compact row: a reminder at 21:30.
 Widget kitSpecimenTimePickerRow() => MinimalTimePicker(
   labelText: 'Remind me at',
-  icon: LucideIcons.bell,
+  icon: Icon(LucideIcons.bell),
   value: DateTime(2026, 1, 1, 21, 30),
   onChanged: (_) {},
 );

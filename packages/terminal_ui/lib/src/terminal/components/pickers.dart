@@ -11,14 +11,16 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../grid.dart';
-import '../internal/digits.dart';
-import '../internal/field_cursor.dart';
-import '../internal/list_open.dart';
-import '../internal/menu_marks.dart';
+import '../primitives/digits.dart';
+import '../primitives/field_cursor.dart';
+import '../primitives/list_open.dart';
+import '../primitives/menu_marks.dart';
 import '../primitives/box.dart';
 import '../primitives/control.dart';
 import '../primitives/field_frame.dart';
 import '../primitives/menu.dart';
+import '../primitives/words.dart';
+import '../primitives/style_slots.dart';
 import '../style.dart';
 import '../theme.dart';
 import '../localizations.dart';
@@ -42,9 +44,6 @@ String termDate(DateTime date, {RawWidgetsLocalizations? localizations}) {
 String _dateForm(RawWidgetsLocalizations l) =>
     '${l.dateFieldYearPlaceholder}-${l.dateFieldMonthPlaceholder}-'
     '${l.dateFieldDayPlaceholder}';
-
-const String _dateHint = 'yyyy-mm-dd';
-const String _rangeHint = 'from → to';
 
 /// A month as `cal` prints it: the month's name between `‹` and `›`, the
 /// weekdays in two letters, each day in its own cells, the chosen one in
@@ -83,150 +82,179 @@ class TermCalendar extends StatelessWidget {
   /// {@macro term.autofocus}
   final bool autofocus;
 
-  /// Overrides, over the theme's [TermThemeData.calendarStyle]: `fill` (a
+  /// Overrides, over the theme's [TermComponentThemes.calendar]: `fill` (a
   /// chosen day), `foreground` (the days) and `edge` (the keyboard's day's
   /// brackets).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle` and `mouseCursor`.
   final TermStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
-    final grid = context.termGrid;
-    final floor = grid.ceil(RawTapTargets.of(context).floorOn());
+    final rest = RawStyleOf([style, theme.components.calendar], const {});
+    final floor = termTapFloor(context);
     final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final l = RawWidgetsLocalizations.of(context);
-    return RawCalendarDatePicker(
-      controller: controller,
-      onChanged: onChanged,
-      months: months,
-      focusNode: focusNode,
-      autofocus: autofocus,
-      // Each day owns one seventh of the month. Its block and hit area
-      // must stop at that column even when the user's text grows.
-      headerBuilder: (context, header) => SizedBox(
-        height: floor.height,
-        child: Row(
-          children: [
-            TermIconButton(
-              glyph: rtl ? '›' : '‹',
-              semanticLabel: l.previousMonthTooltip.toLowerCase(),
-              onPressed: header.previous,
-            ),
-            Expanded(
-              child: Center(child: Text(header.label, style: theme.boldStyle)),
-            ),
-            TermIconButton(
-              glyph: rtl ? '‹' : '›',
-              semanticLabel: l.nextMonthTooltip.toLowerCase(),
-              onPressed: header.next,
-            ),
-          ],
+    return termSized(
+      rest,
+      RawCalendarDatePicker(
+        mouseCursor: termStateCursor([
+          style,
+          TermTheme.of(context).components.calendar,
+        ]),
+        controller: controller,
+        onChanged: onChanged,
+        months: months,
+        focusNode: focusNode,
+        autofocus: autofocus,
+        // Each day owns one seventh of the month. Its block and hit area
+        // must stop at that column even when the user's text grows.
+        headerBuilder: (context, header) => SizedBox(
+          height: floor.height,
+          child: Row(
+            children: [
+              TermIconButton(
+                glyph: Text(
+                  rtl
+                      ? context.termGlyphs.chevronEnd
+                      : context.termGlyphs.chevronStart,
+                ),
+                semanticLabel: l.previousMonthTooltip.toLowerCase(),
+                onPressed: header.previous,
+              ),
+              Expanded(
+                child: Center(
+                  child: Text(
+                    header.label,
+                    style: theme.boldStyle.merge(rest.textStyle),
+                  ),
+                ),
+              ),
+              TermIconButton(
+                glyph: Text(
+                  rtl
+                      ? context.termGlyphs.chevronStart
+                      : context.termGlyphs.chevronEnd,
+                ),
+                semanticLabel: l.nextMonthTooltip.toLowerCase(),
+                onPressed: header.next,
+              ),
+            ],
+          ),
         ),
-      ),
-      // The weekdays and the days grow with the reader's text to twice its
-      // size, as Material's calendar's do: past that a day's two figures
-      // no longer fit its seventh of the month.
-      weekdayBuilder: (context, weekday, label) => _daySized(
-        (context) => SizedBox(
-          height: context.termGrid.lineHeight,
-          child: Center(
-            child: ExcludeSemantics(
-              child: Text(
-                label.characters.take(2).toString(),
-                style: theme.dimStyle,
+        // The weekdays and the days grow with the reader's text to twice its
+        // size, as Material's calendar's do: past that a day's two figures
+        // no longer fit its seventh of the month.
+        weekdayBuilder: (context, weekday, label) => _daySized(
+          (context) => SizedBox(
+            height: context.termGrid.lineHeight,
+            child: Center(
+              child: ExcludeSemantics(
+                child: Text(
+                  label.characters.take(2).toString(),
+                  style: theme.dimStyle.merge(rest.textStyle),
+                ),
               ),
             ),
           ),
         ),
-      ),
-      dayBuilder: (context, day, states) => _daySized((context) {
-        final grid = context.termGrid;
-        final own = TermStyleOf([style, theme.calendarStyle], states);
-        // The day a waiting range would end on is drawn as a finished
-        // range's end is.
-        final chosen =
-            states.contains(WidgetState.selected) ||
-            (day.isPreviewEnd && !day.isRangeStart);
-        // The keys' day; in a date field's calendar the pointer opened, its
-        // brackets wait for a key ([TermMenuMarks]): the chosen day alone
-        // reads current.
-        final focused =
-            states.contains(WidgetState.focused) &&
-            (TermMenuMarks.shownOf(context) ?? true);
-        // The band runs unbroken from the start's middle to the end's,
-        // across the gaps between the days.
-        final banded = day.inRange || day.inPreview;
-        final before = banded && !day.isRangeStart;
-        final after = banded && !day.isRangeEnd && !day.isPreviewEnd;
-        final band = theme.rule.withValues(alpha: 0.35);
-        // The keys' day is the cursor: its block in the accent, a pair of
-        // brackets cut out of its end cells; on the chosen day, hollow.
-        final ink = !day.enabled
-            ? theme.rule
-            : focused
-            ? (chosen ? theme.accent : theme.onAccent)
-            : chosen
-            ? theme.onAccent
-            : day.inMonth
-            ? own.foreground ?? theme.foreground
-            : theme.dim;
-        final ground = chosen ? own.fill ?? theme.accent : null;
-        return SizedBox(
-          height: touch ? grid.lines(2) : grid.lineHeight,
-          child: CustomPaint(
-            painter: before || after
-                ? _BandPainter(
-                    color: band,
-                    height: grid.lineHeight,
-                    before: before,
-                    after: after,
-                    textDirection: Directionality.of(context),
-                  )
-                : null,
-            // The day's own block: its number and a cell each side, as a
-            // terminal calendar marks it, however wide the column runs.
-            child: Center(
-              child: SizedBox(
-                width: grid.cols(4),
-                height: grid.lineHeight,
-                child: CustomPaint(
-                  painter: focused
-                      ? TermBracketPainter(
-                          grid: grid,
-                          color: theme.onAccent,
-                          stroke: termStrokeWidth(theme, grid),
-                          fill: ground,
-                          cursor: 1,
-                          cursorColor: own.edge ?? theme.accent,
-                          knockout: theme.onAccent,
-                          hollow: chosen,
-                        )
-                      : null,
-                  child: ColoredBox(
-                    color: focused || ground == null
-                        ? const Color(0x00000000)
-                        : ground,
-                    child: Center(
-                      child: Text(
-                        day.label.padLeft(2),
-                        style: (day.isToday ? theme.boldStyle : theme.textStyle)
-                            .copyWith(
-                              color: ink,
-                              decoration: day.isToday
-                                  ? TextDecoration.underline
-                                  : null,
-                              decorationColor: ink,
-                            ),
+        dayBuilder: (context, day, states) => _daySized((context) {
+          final grid = context.termGrid;
+          final own = RawStyleOf([style, theme.components.calendar], states);
+          // The day a waiting range would end on is drawn as a finished
+          // range's end is.
+          final chosen =
+              states.contains(WidgetState.selected) ||
+              (day.isPreviewEnd && !day.isRangeStart);
+          // The keys' day; in a date field's calendar the pointer opened, its
+          // brackets wait for a key ([TermMenuMarks]): the chosen day alone
+          // reads current.
+          final focused =
+              states.contains(WidgetState.focused) &&
+              (TermMenuMarks.shownOf(context) ?? true);
+          // The band runs unbroken from the start's middle to the end's,
+          // across the gaps between the days.
+          final banded = day.inRange || day.inPreview;
+          final before = banded && !day.isRangeStart;
+          final after = banded && !day.isRangeEnd && !day.isPreviewEnd;
+          final band = theme.rule.withValues(alpha: 0.35);
+          // The keys' day is the cursor: its block in the accent, a pair of
+          // brackets cut out of its end cells; on the chosen day, hollow.
+          final ink = !day.enabled
+              ? theme.rule
+              : focused
+              ? (chosen ? theme.accent : theme.onAccent)
+              : chosen
+              ? theme.onAccent
+              : day.inMonth
+              ? own.foreground ?? theme.foreground
+              : theme.dim;
+          final ground = chosen ? own.fill ?? theme.accent : null;
+          return SizedBox(
+            height: touch ? grid.lines(2) : grid.lineHeight,
+            child: CustomPaint(
+              painter: before || after
+                  ? _BandPainter(
+                      color: band,
+                      height: grid.lineHeight,
+                      before: before,
+                      after: after,
+                      textDirection: Directionality.of(context),
+                    )
+                  : null,
+              // The day's own block: its number and a cell each side, as a
+              // terminal calendar marks it, however wide the column runs.
+              child: Center(
+                child: SizedBox(
+                  width: grid.cols(4),
+                  height: grid.lineHeight,
+                  child: CustomPaint(
+                    painter: focused
+                        ? TermBracketPainter(
+                            brackets: theme.brackets.cell,
+                            glyphStyle: theme.textStyle,
+                            cursorShape: theme.cursor.shape,
+                            grid: grid,
+                            color: theme.onAccent,
+                            stroke: termStrokeWidth(theme, grid),
+                            fill: ground,
+                            cursor: 1,
+                            cursorColor: own.edge ?? theme.cursorColor,
+                            knockout: theme.onAccent,
+                            hollow: chosen,
+                          )
+                        : null,
+                    child: ColoredBox(
+                      color: focused || ground == null
+                          ? const Color(0x00000000)
+                          : ground,
+                      child: Center(
+                        child: Text(
+                          day.label.padLeft(2),
+                          style:
+                              (day.isToday
+                                      ? theme.boldStyle.merge(rest.textStyle)
+                                      : theme.textStyle.merge(rest.textStyle))
+                                  .copyWith(
+                                    color: ink,
+                                    decoration: day.isToday
+                                        ? TextDecoration.underline
+                                        : null,
+                                    decorationColor: ink,
+                                  ),
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        );
-      }),
+          );
+        }),
+      ),
     );
   }
 
@@ -259,9 +287,12 @@ class TermDatePicker extends StatefulWidget {
     required this.firstDate,
     required this.lastDate,
     this.labelText,
-    this.hintText = _dateHint,
+    this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.helper,
+    this.error,
     this.currentDate,
     this.style,
   });
@@ -282,7 +313,10 @@ class TermDatePicker extends StatefulWidget {
   final String? labelText;
 
   /// The dim words while none is chosen.
-  final String hintText;
+  ///
+  /// Null: the date's form in the reader's placeholders (`yyyy-mm-dd` in
+  /// English, from [RawWidgetsLocalizations]); a string is shown as given.
+  final String? hintText;
 
   /// Help under the frame.
   final String? helperText;
@@ -290,11 +324,25 @@ class TermDatePicker extends StatefulWidget {
   /// What is wrong, in place of the help.
   final String? errorText;
 
+  /// The label as a widget, in place of [labelText]'s words (see
+  /// [TermTextField.label]).
+  final Widget? label;
+
+  /// The help as a widget, in place of [helperText].
+  final Widget? helper;
+
+  /// The error as a widget, in place of [errorText]: the field is in error
+  /// while it is given.
+  final Widget? error;
+
   /// Today; null: the clock's.
   final DateTime? currentDate;
 
-  /// Overrides for the field, over the theme's [TermThemeData.selectStyle];
-  /// the calendar reads [TermThemeData.calendarStyle].
+  /// Overrides for the field, over the theme's [TermComponentThemes.select];
+  /// the calendar reads [TermComponentThemes.calendar].
+  ///
+  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `mouseCursor`.
   final TermStyle? style;
 
   @override
@@ -331,8 +379,11 @@ class _TermDatePickerState extends State<TermDatePicker> {
       labelText: widget.labelText,
       helperText: widget.helperText,
       errorText: widget.errorText,
+      label: widget.label,
+      helper: widget.helper,
+      error: widget.error,
       words: value == null ? null : termDate(value, localizations: l),
-      hintText: widget.hintText == _dateHint ? _dateForm(l) : widget.hintText,
+      hintText: widget.hintText ?? _dateForm(l),
       enabled: widget.onChanged != null,
       style: widget.style,
       // Each opening starts the keys on the chosen day, wherever they were
@@ -376,9 +427,12 @@ class TermDateRangePicker extends StatefulWidget {
     required this.firstDate,
     required this.lastDate,
     this.labelText,
-    this.hintText = _rangeHint,
+    this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.helper,
+    this.error,
     this.currentDate,
     this.style,
   });
@@ -399,7 +453,10 @@ class TermDateRangePicker extends StatefulWidget {
   final String? labelText;
 
   /// The dim words while none is chosen.
-  final String hintText;
+  ///
+  /// Null: the date's form in the reader's placeholders, twice
+  /// (`yyyy-mm-dd → yyyy-mm-dd` in English); a string is shown as given.
+  final String? hintText;
 
   /// Help under the frame.
   final String? helperText;
@@ -407,11 +464,25 @@ class TermDateRangePicker extends StatefulWidget {
   /// What is wrong, in place of the help.
   final String? errorText;
 
+  /// The label as a widget, in place of [labelText]'s words (see
+  /// [TermTextField.label]).
+  final Widget? label;
+
+  /// The help as a widget, in place of [helperText].
+  final Widget? helper;
+
+  /// The error as a widget, in place of [errorText]: the field is in error
+  /// while it is given.
+  final Widget? error;
+
   /// Today; null: the clock's.
   final DateTime? currentDate;
 
-  /// Overrides for the field, over the theme's [TermThemeData.selectStyle];
-  /// the calendar reads [TermThemeData.calendarStyle].
+  /// Overrides for the field, over the theme's [TermComponentThemes.select];
+  /// the calendar reads [TermComponentThemes.calendar].
+  ///
+  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `mouseCursor`.
   final TermStyle? style;
 
   @override
@@ -448,6 +519,9 @@ class _TermDateRangePickerState extends State<TermDateRangePicker> {
       labelText: widget.labelText,
       helperText: widget.helperText,
       errorText: widget.errorText,
+      label: widget.label,
+      helper: widget.helper,
+      error: widget.error,
       words: value == null || end == null
           ? null
           : '${termDate(value.start, localizations: l)} → '
@@ -458,9 +532,7 @@ class _TermDateRangePickerState extends State<TermDateRangePicker> {
               termDate(value.start, localizations: l),
               termDate(end, localizations: l),
             ),
-      hintText: widget.hintText == _rangeHint
-          ? '${_dateForm(l)} → ${_dateForm(l)}'
-          : widget.hintText,
+      hintText: widget.hintText ?? '${_dateForm(l)} → ${_dateForm(l)}',
       enabled: widget.onChanged != null,
       style: widget.style,
       // Each opening starts the keys on the range's first day.
@@ -490,6 +562,9 @@ class _DateField extends StatefulWidget {
     required this.labelText,
     required this.helperText,
     required this.errorText,
+    this.label,
+    this.helper,
+    this.error,
     required this.words,
     this.range,
     required this.hintText,
@@ -502,6 +577,9 @@ class _DateField extends StatefulWidget {
   final String? labelText;
   final String? helperText;
   final String? errorText;
+  final Widget? label;
+  final Widget? helper;
+  final Widget? error;
   final String? words;
   final (String, String)? range;
   final String hintText;
@@ -548,7 +626,7 @@ class _DateFieldState extends State<_DateField> {
     final view = scrollable?.context.findRenderObject();
     if (box is! RenderBox || !box.attached || view is! RenderBox) return;
     final grid = field.termGrid;
-    final floor = grid.ceil(RawTapTargets.of(field).floorOn());
+    final floor = termTapFloor(field);
     // The month: its head and its six weeks at the target floor, the
     // weekdays' line and the frame's two.
     final month = floor.height * 7 + grid.lines(3);
@@ -559,7 +637,7 @@ class _DateFieldState extends State<_DateField> {
     final still = MediaQuery.maybeDisableAnimationsOf(field) ?? false;
     await scrollable!.position.ensureVisible(
       box,
-      duration: still ? Duration.zero : TermMotion.screen,
+      duration: still ? Duration.zero : context.termTheme.motion.screen,
       curve: Curves.easeOut,
     );
   }
@@ -570,11 +648,12 @@ class _DateFieldState extends State<_DateField> {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
     final enabled = widget.enabled;
+    final rest = RawStyleOf([widget.style, theme.components.select], const {});
     return RawPopover(
       controller: _menu,
-      dampingRatio: TermMotion.reveal.dampingRatio,
-      stiffness: TermMotion.reveal.stiffness,
-      semanticLabel: widget.labelText,
+      dampingRatio: context.termTheme.motion.reveal.dampingRatio,
+      stiffness: context.termTheme.motion.reveal.stiffness,
+      semanticLabel: widget.labelText ?? termWordsOf(widget.label),
       onOpenChanged: (open) {
         if (open) widget.onOpen?.call();
       },
@@ -598,7 +677,10 @@ class _DateFieldState extends State<_DateField> {
                 ? '$start\n→ $end'
                 : '$start\n→\n$end';
             final text = TextPainter(
-              text: TextSpan(text: words, style: theme.textStyle),
+              text: TextSpan(
+                text: words,
+                style: theme.textStyle.merge(rest.textStyle),
+              ),
               textScaler: MediaQuery.textScalerOf(context),
               textDirection: TextDirection.ltr,
             )..layout(maxWidth: room);
@@ -606,9 +688,10 @@ class _DateFieldState extends State<_DateField> {
             text.dispose();
           }
           return RawInputDecorator(
-            labelText: widget.labelText,
-            helperText: widget.helperText,
-            errorText: widget.errorText,
+            labelText: widget.labelText ?? termWordsOf(widget.label),
+            helperText: widget.helperText ?? termWordsOf(widget.helper),
+            errorText: widget.errorText ?? termWordsOf(widget.error),
+            isError: widget.error != null,
             enabled: enabled,
             focusNode: _focus,
             builder: (context, parts) => MergeSemantics(
@@ -616,19 +699,20 @@ class _DateFieldState extends State<_DateField> {
                 onPressed: enabled ? _opener(context, anchor) : null,
                 focusNode: _focus,
                 expanded: anchor.isOpen,
-                isError: parts.invalid,
+                isError: parts.isError,
                 semanticValue: widget.words,
                 shortcuts: const {
                   SingleActivator(LogicalKeyboardKey.arrowDown):
                       ActivateIntent(),
                 },
-                mouseCursor: enabled
-                    ? SystemMouseCursors.click
-                    : SystemMouseCursors.basic,
+                mouseCursor: termMouseCursor([
+                  widget.style,
+                  TermTheme.of(context).components.select,
+                ], enabled: enabled),
                 builder: (context, states, _) {
-                  final own = TermStyleOf([
+                  final own = RawStyleOf([
                     widget.style,
-                    theme.selectStyle,
+                    theme.components.select,
                   ], states);
                   // The frame doubles as every field's does; the keys' focus
                   // puts the value line under the cursor, as a select's.
@@ -640,7 +724,11 @@ class _DateFieldState extends State<_DateField> {
                       active:
                           states.contains(WidgetState.focused) || anchor.isOpen,
                       edge: own.edge,
+                      style: own,
                       lines: lines,
+                      label: widget.label,
+                      helper: widget.helper,
+                      error: widget.error,
                       child: TermFieldCursor(
                         focus: focus,
                         child: parts.control,
@@ -666,27 +754,36 @@ class _DateFieldState extends State<_DateField> {
                           ? TextAlign.right
                           : TextAlign.left,
                       style: widget.words == null
-                          ? theme.dimStyle.copyWith(
-                              color: TermFieldCursor.inkOf(context, theme.dim),
-                            )
-                          : theme.textStyle.copyWith(
-                              color: TermFieldCursor.inkOf(
-                                context,
-                                enabled ? theme.foreground : theme.rule,
-                              ),
-                            ),
+                          ? theme.dimStyle
+                                .merge(rest.textStyle)
+                                .copyWith(
+                                  color: TermFieldCursor.inkOf(
+                                    context,
+                                    theme.dim,
+                                  ),
+                                )
+                          : theme.textStyle
+                                .merge(rest.textStyle)
+                                .copyWith(
+                                  color: TermFieldCursor.inkOf(
+                                    context,
+                                    enabled ? theme.foreground : theme.rule,
+                                  ),
+                                ),
                     ),
                   ),
                   SizedBox(width: grid.cellWidth),
                   ExcludeSemantics(
                     child: Text(
-                      '▾',
-                      style: theme.textStyle.copyWith(
-                        color: TermFieldCursor.inkOf(
-                          context,
-                          enabled ? theme.accent : theme.rule,
-                        ),
-                      ),
+                      context.termGlyphs.dropdown,
+                      style: theme.textStyle
+                          .merge(rest.textStyle)
+                          .copyWith(
+                            color: TermFieldCursor.inkOf(
+                              context,
+                              enabled ? theme.accent : theme.rule,
+                            ),
+                          ),
                     ),
                   ),
                 ],
@@ -710,7 +807,7 @@ class _DateFieldState extends State<_DateField> {
             width: width,
             child: TermPane(
               padding: width - grid.cols(4) < 7 * dayWidth
-                  ? TermInset.zero
+                  ? EdgeInsets.zero
                   : null,
               raised: true,
               focused: true,
@@ -751,6 +848,8 @@ class TermTimeField extends StatefulWidget {
     required this.onChanged,
     this.labelText,
     this.helperText = _timeHelp,
+    this.label,
+    this.helper,
     this.step = 15,
     this.style,
   });
@@ -768,11 +867,22 @@ class TermTimeField extends StatefulWidget {
   /// step it, `00:00–23:59 · ↑↓`, in the reader's digits.
   final String? helperText;
 
+  /// The label as a widget, in place of [labelText]'s words (see
+  /// [TermTextField.label]).
+  final Widget? label;
+
+  /// The help as a widget, in place of [helperText].
+  final Widget? helper;
+
   /// How many minutes an arrow steps it.
   final int step;
 
   /// Overrides for the field, over the theme's
-  /// [TermThemeData.textFieldStyle].
+  /// [TermComponentThemes.textField].
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `mouseCursor`.
   final TermStyle? style;
 
   @override
@@ -877,6 +987,8 @@ class _TermTimeFieldState extends State<TermTimeField> {
             ? '$_range · ↑↓'
             : widget.helperText,
         errorText: _error,
+        label: widget.label,
+        helper: widget.helper,
         hintText: '--:--',
         enabled: widget.onChanged != null,
         autocorrect: false,
@@ -916,15 +1028,18 @@ class TermColorPicker extends StatelessWidget {
   /// The area's height in lines.
   final int lines;
 
-  /// Overrides, over the theme's [TermThemeData.colorPickerStyle]: `edge`
+  /// Overrides, over the theme's [TermComponentThemes.colorPicker]: `edge`
   /// (the ring on the thumbs and the swatches) and `foreground` (the hex).
+  ///
+  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle` and `mouseCursor`.
   final TermStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    final own = TermStyleOf([style, theme.colorPickerStyle], const {});
+    final own = RawStyleOf([style, theme.components.colorPicker], const {});
     final ring = own.edge ?? theme.foreground;
     final p = theme.palette;
     final swatches = [
@@ -945,113 +1060,127 @@ class TermColorPicker extends StatelessWidget {
       p.brightCyan,
       p.brightWhite,
     ];
-    return RawColorPicker(
-      controller: controller,
-      areaHeight: grid.lines(lines),
-      // The keyboard's focus on the area: the cursor round it, hollow, its
-      // first and last columns and its top and bottom rows of half-block
-      // pixels, a pair of brackets its height cut out of the columns, as a
-      // chosen row's end cells take it; the thumb's brackets go to the
-      // cursor too.
-      areaBuilder: (context, area) => CustomPaint(
-        painter: _HalfBlockArea(grid: grid, hue: area.color.hue),
-        foregroundPainter: area.states.contains(WidgetState.focused)
-            ? _AreaCursor(
-                lineHeight: grid.lineHeight,
-                cellWidth: grid.cellWidth,
-                color: theme.accent,
-                knockout: theme.onAccent,
-                stroke: termStrokeWidth(theme, grid),
-              )
-            : null,
-        child: const SizedBox.expand(),
-      ),
-      areaThumbBuilder: (context, area) => _Ring(
-        grid: grid,
-        color: ring,
-        focus: area.states.contains(WidgetState.focused) ? 1 : 0,
-        accent: theme.accent,
-      ),
-      trackBuilder: (context, channel, color) => SizedBox(
-        height: grid.lineHeight,
-        child: CustomPaint(
-          painter: _HueCells(grid: grid, color: color, channel: channel),
-        ),
-      ),
-      thumbBuilder: (context, states) => _Ring(
-        grid: grid,
-        color: ring,
-        focus: states.contains(WidgetState.focused) ? 1 : 0,
-        accent: theme.accent,
-      ),
-      layoutBuilder: (context, parts) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          parts[0],
-          SizedBox(height: grid.lineHeight * 0.5),
-          for (final part in parts.skip(1)) part,
-          SizedBox(height: grid.lineHeight * 0.5),
-          ListenableBuilder(
-            listenable: controller,
-            builder: (context, _) => Row(
-              children: [
-                SizedBox(
-                  width: grid.cols(4),
-                  height: grid.lineHeight,
-                  child: ColoredBox(color: controller.color),
-                ),
-                SizedBox(width: grid.cellWidth),
-                Text(
-                  controller.hex,
-                  textDirection: TextDirection.ltr,
-                  style: theme.textStyle.copyWith(
-                    color: own.foreground ?? theme.foreground,
-                  ),
-                ),
-              ],
+    return termSized(
+      own,
+      termPadded(
+        own,
+        Directionality.of(context),
+        RawColorPicker(
+          controller: controller,
+          areaHeight: grid.lines(lines),
+          // The keyboard's focus on the area: the cursor round it, hollow, its
+          // first and last columns and its top and bottom rows of half-block
+          // pixels, a pair of brackets its height cut out of the columns, as a
+          // chosen row's end cells take it; the thumb's brackets go to the
+          // cursor too.
+          areaBuilder: (context, area) => CustomPaint(
+            painter: _HalfBlockArea(grid: grid, hue: area.color.hue),
+            foregroundPainter: area.states.contains(WidgetState.focused)
+                ? _AreaCursor(
+                    lineHeight: grid.lineHeight,
+                    cellWidth: grid.cellWidth,
+                    color: theme.accent,
+                    knockout: theme.onAccent,
+                    stroke: termStrokeWidth(theme, grid),
+                  )
+                : null,
+            child: const SizedBox.expand(),
+          ),
+          areaThumbBuilder: (context, area) => _Ring(
+            grid: grid,
+            color: ring,
+            focus: area.states.contains(WidgetState.focused) ? 1 : 0,
+            accent: theme.accent,
+          ),
+          trackBuilder: (context, channel, color) => SizedBox(
+            height: grid.lineHeight,
+            child: CustomPaint(
+              painter: _HueCells(grid: grid, color: color, channel: channel),
             ),
           ),
-          SizedBox(height: grid.lineHeight * 0.5),
-          Wrap(
+          thumbBuilder: (context, states) => _Ring(
+            grid: grid,
+            color: ring,
+            focus: states.contains(WidgetState.focused) ? 1 : 0,
+            accent: theme.accent,
+          ),
+          layoutBuilder: (context, parts) => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final (i, c) in swatches.indexed)
-                TermTapTarget(
-                  child: RawButton(
-                    onPressed: () => controller.color = c,
-                    semanticLabel: TermLocalizations.of(context)
-                        .paletteColorName(i),
-                    mouseCursor: SystemMouseCursors.click,
-                    builder: (context, states, _) => SizedBox(
-                      width: grid.cols(3),
+              parts[0],
+              SizedBox(height: grid.lineHeight * 0.5),
+              for (final part in parts.skip(1)) part,
+              SizedBox(height: grid.lineHeight * 0.5),
+              ListenableBuilder(
+                listenable: controller,
+                builder: (context, _) => Row(
+                  children: [
+                    SizedBox(
+                      width: grid.cols(4),
                       height: grid.lineHeight,
-                      // The keyboard's focus: the cursor on the swatch's end
-                      // cells, brackets cut out of it, its colour between.
-                      child: CustomPaint(
-                        foregroundPainter: states.contains(WidgetState.focused)
-                            ? TermBracketPainter(
-                                grid: grid,
-                                color: theme.onAccent,
-                                stroke: termStrokeWidth(theme, grid),
-                                cursor: 1,
-                                cursorColor: theme.accent,
-                                knockout: theme.onAccent,
-                                hollow: true,
-                              )
-                            : null,
-                        child: Padding(
-                          padding: EdgeInsetsDirectional.symmetric(
-                            horizontal: grid.cellWidth * 0.5,
+                      child: ColoredBox(color: controller.color),
+                    ),
+                    SizedBox(width: grid.cellWidth),
+                    Text(
+                      controller.hex,
+                      textDirection: TextDirection.ltr,
+                      style: theme.textStyle
+                          .merge(own.textStyle)
+                          .copyWith(color: own.foreground ?? theme.foreground),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: grid.lineHeight * 0.5),
+              Wrap(
+                children: [
+                  for (final (i, c) in swatches.indexed)
+                    TermTapTarget(
+                      child: RawButton(
+                        onPressed: () => controller.color = c,
+                        semanticLabel: TermLocalizations.of(context)
+                            .paletteColorName(i),
+                        mouseCursor: termMouseCursor([
+                          style,
+                          TermTheme.of(context).components.colorPicker,
+                        ]),
+                        builder: (context, states, _) => SizedBox(
+                          width: grid.cols(3),
+                          height: grid.lineHeight,
+                          // The keyboard's focus: the cursor on the swatch's end
+                          // cells, brackets cut out of it, its colour between.
+                          child: CustomPaint(
+                            foregroundPainter:
+                                states.contains(WidgetState.focused)
+                                ? TermBracketPainter(
+                                    brackets: theme.brackets.cell,
+                                    glyphStyle: theme.textStyle,
+                                    cursorShape: theme.cursor.shape,
+                                    grid: grid,
+                                    color: theme.onAccent,
+                                    stroke: termStrokeWidth(theme, grid),
+                                    cursor: 1,
+                                    cursorColor: theme.cursorColor,
+                                    knockout: theme.onAccent,
+                                    hollow: true,
+                                  )
+                                : null,
+                            child: Padding(
+                              padding: EdgeInsetsDirectional.symmetric(
+                                horizontal: grid.cellWidth * 0.5,
+                              ),
+                              child: ColoredBox(color: c),
+                            ),
                           ),
-                          child: ColoredBox(color: c),
                         ),
                       ),
                     ),
-                  ),
-                ),
+                ],
+              ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -1205,6 +1334,9 @@ class _Ring extends StatelessWidget {
           // The keyboard's focus: the cursor on the brackets' cells, the
           // brackets cut out of it, the colour between them left showing.
           painter: TermBracketPainter(
+            brackets: theme.brackets.cell,
+            glyphStyle: theme.textStyle,
+            cursorShape: theme.cursor.shape,
             grid: grid,
             color: color,
             stroke: termStrokeWidth(theme, grid) * 2,

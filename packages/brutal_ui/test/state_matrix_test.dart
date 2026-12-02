@@ -7,7 +7,6 @@ import 'dart:ui' show CheckedState;
 
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -58,23 +57,29 @@ void _none() {}
 final _parts = <_Part>[
   _Part(
     'Button',
-    (s, d, e) => BrutalButton('Share', onPressed: d ? null : _none),
+    (s, d, e) =>
+        BrutalButton(onPressed: d ? null : _none, child: const Text('Share')),
   ),
   _Part(
     'Button, filled',
-    (s, d, e) =>
-        BrutalButton.filled('Buy tickets', onPressed: d ? null : _none),
+    (s, d, e) => BrutalButton.filled(
+      onPressed: d ? null : _none,
+      child: const Text('Buy tickets'),
+    ),
   ),
   _Part(
     'Button, text',
-    (s, d, e) => BrutalButton.text('Later', onPressed: d ? null : _none),
+    (s, d, e) => BrutalButton.text(
+      onPressed: d ? null : _none,
+      child: const Text('Later'),
+    ),
   ),
   _Part(
     'Button, destructive',
     (s, d, e) => BrutalButton(
-      'Cancel tickets',
       isDestructiveAction: true,
       onPressed: d ? null : _none,
+      child: const Text('Cancel tickets'),
     ),
   ),
   _Part(
@@ -89,7 +94,7 @@ final _parts = <_Part>[
   ),
   _Part(
     'Link',
-    (s, d, e) => BrutalLink('See all', onPressed: d ? null : _none),
+    (s, d, e) => BrutalLink(const Text('See all'), onPressed: d ? null : _none),
   ),
   _Part(
     'Checkbox',
@@ -122,17 +127,20 @@ final _parts = <_Part>[
   ),
   _Part(
     'Chip',
-    (s, d, e) =>
-        BrutalChip(label: 'Music', selected: s, onSelected: d ? null : (_) {}),
+    (s, d, e) => BrutalChip(
+      label: const Text('Music'),
+      selected: s,
+      onSelected: d ? null : (_) {},
+    ),
     states: _all.difference({'error'}),
   ),
   _Part(
     'Segmented button',
     (s, d, e) => BrutalSegmentedButton<String>(
       segments: const [
-        BrutalSegment(value: 'all', label: 'All'),
-        BrutalSegment(value: 'talks', label: 'Talks'),
-        BrutalSegment(value: 'film', label: 'Film'),
+        BrutalSegment(value: 'all', label: Text('All')),
+        BrutalSegment(value: 'talks', label: Text('Talks')),
+        BrutalSegment(value: 'film', label: Text('Film')),
       ],
       expand: false,
       value: s ? 'talks' : 'all',
@@ -144,7 +152,7 @@ final _parts = <_Part>[
   _Part(
     'Tab bar',
     (s, d, e) => BrutalTabBar(
-      tabs: const ['Upcoming', 'Past'],
+      tabs: const [Text('Upcoming'), Text('Past')],
       selectedIndex: s ? 1 : 0,
       onTap: (_) {},
     ),
@@ -157,9 +165,15 @@ final _parts = <_Part>[
     'Navigation bar',
     (s, d, e) => BrutalNavigationBar(
       destinations: const [
-        BrutalDestination(icon: LucideIcons.house, label: 'Home'),
-        BrutalDestination(icon: LucideIcons.ticket, label: 'Tickets'),
-        BrutalDestination(icon: LucideIcons.settings, label: 'Settings'),
+        BrutalDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+        BrutalDestination(
+          icon: Icon(LucideIcons.ticket),
+          label: Text('Tickets'),
+        ),
+        BrutalDestination(
+          icon: Icon(LucideIcons.settings),
+          label: Text('Settings'),
+        ),
       ],
       selectedIndex: s ? 1 : 0,
       onDestinationSelected: (_) {},
@@ -175,8 +189,8 @@ final _parts = <_Part>[
     (s, d, e) => BrutalListGroup(
       children: [
         BrutalListTile(
-          title: 'Standing',
-          subtitle: 'Hall 4',
+          title: const Text('Standing'),
+          subtitle: const Text('Hall 4'),
           trailingText: '6 left',
           showChevron: true,
           selected: s,
@@ -199,7 +213,7 @@ final _parts = <_Part>[
   _Part(
     'Disclosure',
     (s, d, e) => BrutalDisclosure(
-      title: 'Refunds',
+      title: const Text('Refunds'),
       expanded: s,
       onExpansionChanged: d ? null : (_) {},
       child: const Text('Up to a day before the doors open.'),
@@ -236,8 +250,8 @@ final _parts = <_Part>[
       value: 'standing',
       errorText: e ? 'Pick a seat.' : null,
       items: const [
-        BrutalSelectItem(value: 'standing', label: 'Standing'),
-        BrutalSelectItem(value: 'balcony', label: 'Balcony'),
+        BrutalSelectItem(value: 'standing', label: Text('Standing')),
+        BrutalSelectItem(value: 'balcony', label: Text('Balcony')),
       ],
       onChanged: d ? null : (_) {},
     ),
@@ -320,7 +334,7 @@ Widget _siblingRadios({
 }) => RadioGroup<String>(
   groupValue: value,
   onChanged: (next) => change(next!),
-  child: RadioGroupKeyboardFix<String>(
+  child: RawRadioGroupTraversal<String>(
     child: Flex(
       direction: direction,
       mainAxisSize: MainAxisSize.min,
@@ -424,7 +438,7 @@ void _testRadioGroups() {
               builder: (context, setState) => BrutalSegmentedButton<String>(
                 segments: [
                   for (final label in labels)
-                    BrutalSegment(value: label, label: label),
+                    BrutalSegment(value: label, label: Text(label)),
                 ],
                 value: chosen,
                 onChanged: (next) => setState(() => chosen = next),
@@ -461,9 +475,9 @@ void _testRadioGroups() {
       child: StatefulBuilder(
         builder: (context, setState) => BrutalSegmentedButton<String>(
           segments: const [
-            BrutalSegment(value: 'Today', label: 'Today'),
-            BrutalSegment(value: 'This week', label: 'This week'),
-            BrutalSegment(value: 'Month', label: 'Month'),
+            BrutalSegment(value: 'Today', label: Text('Today')),
+            BrutalSegment(value: 'This week', label: Text('This week')),
+            BrutalSegment(value: 'Month', label: Text('Month')),
           ],
           value: chosen,
           onChanged: (next) => setState(() => chosen = next),
@@ -500,8 +514,16 @@ void _testRadioGroups() {
           home: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              BrutalChip(label: 'Talks', selected: true, onSelected: (_) {}),
-              BrutalChip(label: 'Films', selected: false, onSelected: (_) {}),
+              BrutalChip(
+                label: const Text('Talks'),
+                selected: true,
+                onSelected: (_) {},
+              ),
+              BrutalChip(
+                label: const Text('Films'),
+                selected: false,
+                onSelected: (_) {},
+              ),
             ],
           ),
         ),
@@ -543,8 +565,8 @@ void _testRadioGroups() {
         children: [
           BrutalSegmentedButton<String>(
             segments: const [
-              BrutalSegment(value: 'Today', label: 'Today'),
-              BrutalSegment(value: 'Month', label: 'Month'),
+              BrutalSegment(value: 'Today', label: Text('Today')),
+              BrutalSegment(value: 'Month', label: Text('Month')),
             ],
             value: 'Today',
             onChanged: (next) => presses.add('segment $next'),
@@ -552,7 +574,7 @@ void _testRadioGroups() {
           RadioGroup<String>(
             groupValue: 'Card',
             onChanged: (next) => presses.add('radio $next'),
-            child: RadioGroupKeyboardFix<String>(
+            child: RawRadioGroupTraversal<String>(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -605,8 +627,8 @@ void _testRadioGroups() {
       child: StatefulBuilder(
         builder: (context, setState) => BrutalSegmentedButton<String?>(
           segments: const [
-            BrutalSegment(value: null, label: 'All'),
-            BrutalSegment(value: 'talks', label: 'Talks'),
+            BrutalSegment(value: null, label: Text('All')),
+            BrutalSegment(value: 'talks', label: Text('Talks')),
           ],
           value: chosen,
           onChanged: (next) => setState(() => chosen = next),

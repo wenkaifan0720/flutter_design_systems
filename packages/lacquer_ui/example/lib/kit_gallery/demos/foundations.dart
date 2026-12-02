@@ -1,8 +1,7 @@
-/// Lacquer's foundations: the six lacquers, the type, the ornament at
+/// Lacquer's foundations: the lacquers, the type, the ornament at
 /// three scales.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 import '../kit.dart';
@@ -13,7 +12,7 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
   title: 'Lacquer, type and ornament',
   sections: const [
     KitSection(
-      title: 'Six lacquers',
+      title: 'Lacquers',
       note: 'Each set by day and by night; the brass is the one metal.',
       children: [_Palettes()],
     ),
@@ -111,7 +110,7 @@ class _Palettes extends StatelessWidget {
       spacing: LacquerSpacing.regular,
       runSpacing: LacquerSpacing.regular,
       children: [
-        for (final p in LacquerThemeData.palettes)
+        for (final p in kitPalettes)
           SizedBox(
             width: 150,
             child: Column(
@@ -120,7 +119,9 @@ class _Palettes extends StatelessWidget {
                 Row(
                   children: [
                     for (final s
-                        in theme.colors.isNight ? p.darkSwatches : p.swatches)
+                        in theme.colors.brightness == Brightness.dark
+                            ? p.darkSwatches
+                            : p.swatches)
                       Container(
                         width: 32,
                         height: 32,

@@ -11,13 +11,15 @@ import 'colors.dart';
 import 'component_themes.dart';
 import 'components/page_motion.dart' show fluent2PageTransitions;
 import 'fonts.dart';
-import 'internal/platform_words.dart';
-import 'internal/presets.g.dart';
+import 'parts/presets.g.dart';
 import 'knobs.dart';
+import 'parts/platform_words.dart';
+import 'tokens.dart';
 
 export 'colors.dart';
 export 'component_themes.dart';
 export 'knobs.dart';
+export 'tokens.dart';
 
 /// Design tokens and theme assembly: the only styling vocabulary a Fluent 2
 /// page may use.
@@ -30,13 +32,11 @@ export 'knobs.dart';
 /// Fluent theme's radius tokens are (`borderRadiusMedium` is
 /// [Fluent2ThemeData.radiusMedium]); the colours are the alias tokens
 /// of one preset in one appearance, generated as [Fluent2Colors]
-/// (`internal/presets.g.dart`), carried by [Fluent2ThemeData.colors] and read by the
+/// (`parts/presets.g.dart`), carried by [Fluent2ThemeData.colors] and read by the
 /// name the Fluent React component's styles read (`t.colors.neutralBackground1`).
 ///
-/// The theme instances come from [Fluent2ThemeData.preset]: seven brand ramps,
-/// each with its designed light and dark (Fluent's `webLightTheme` and
-/// `webDarkTheme` for `lapis`, Fluent's indigo light and dark for `iris`, the
-/// theme designer's mapping for the five generated brands).
+/// The default theme is [Fluent2ThemeData.lapis], Fluent's own web light and
+/// dark (`webLightTheme` and `webDarkTheme`).
 /// [Fluent2ThemeData.from] makes one from a brand colour;
 /// [Fluent2ThemeData.copyWith] changes any part of one, and [Fluent2Theme]
 /// puts one in scope.
@@ -94,41 +94,6 @@ abstract final class Fluent2Spacing {
 abstract final class Fluent2Radius {
   /// Fluent's `borderRadiusNone`: 0.
   static const double none = 0;
-
-  /// Fluent's `borderRadiusSmall`: 2.
-  @Deprecated(
-    "Read the theme's corner, Fluent2Theme.of(context).radiusSmall, which follows "
-    'its shapeScheme. Removed in 0.10.0.',
-  )
-  static const double small = 2;
-
-  /// Fluent's `borderRadiusMedium`: 4.
-  @Deprecated(
-    "Read the theme's corner, Fluent2Theme.of(context).radiusMedium, which follows "
-    'its shapeScheme. Removed in 0.10.0.',
-  )
-  static const double medium = 4;
-
-  /// Fluent's `borderRadiusLarge`: 6.
-  @Deprecated(
-    "Read the theme's corner, Fluent2Theme.of(context).radiusLarge, which follows "
-    'its shapeScheme. Removed in 0.10.0.',
-  )
-  static const double large = 6;
-
-  /// Fluent's `borderRadiusXLarge`: 8.
-  @Deprecated(
-    "Read the theme's corner, Fluent2Theme.of(context).radiusXLarge, which follows "
-    'its shapeScheme. Removed in 0.10.0.',
-  )
-  static const double xLarge = 8;
-
-  /// Fluent's `borderRadius2XLarge`: 12.
-  @Deprecated(
-    "Read the theme's corner, Fluent2Theme.of(context).radius2XLarge, which follows "
-    'its shapeScheme. Removed in 0.10.0.',
-  )
-  static const double x2Large = 12;
 
   /// Fluent's `borderRadius3XLarge`: 16.
   static const double x3Large = 16;
@@ -265,24 +230,6 @@ abstract final class Fluent2Motion {
   static const double springGentle = 576;
 }
 
-/// A fixed spacer of one [Fluent2Spacing] step.
-class Fluent2Gap extends StatelessWidget {
-  /// A gap [size] wide and tall.
-  const Fluent2Gap(this.size, {super.key});
-
-  /// Its width and height: one [Fluent2Spacing] step.
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(width: size, height: size);
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(DoubleProperty('size', size));
-  }
-}
-
 /// Responsive layout invariants shared by Fluent 2 apps.
 abstract final class Fluent2Layout {
   /// The width from which the app is the desktop one (Fluent's `xl`
@@ -303,7 +250,7 @@ abstract final class Fluent2Layout {
   /// every platform: the height of a row a finger or a pointer picks, and
   /// the least side of a control a finger reaches. Under a pointer a row
   /// keeps the finger's 40, as Material's desktop density keeps its rows. A
-  /// control's own target is ui_core's `TapTargetPadding`, at the floors
+  /// control's own target is ui_core's `RawTapTargetPadding`, at the floors
   /// `Fluent2Host` declares.
   static double hitTargetOf(BuildContext context) =>
       RawTapTargets.of(context).floorFor(RawInput.touch).height;
@@ -392,7 +339,7 @@ final class Fluent2AcrylicRecipe with Diagnosticable {
   final double noiseOpacity;
 
   /// The opaque colour the material stands in as where nothing blurs (a
-  /// media ground, the contrast tests).
+  /// media ground, a test's still frame).
   final Color fallback;
 
   /// The two fills laid over the blur, as one colour: the luminosity layer
@@ -509,6 +456,17 @@ final class Fluent2Shadows with Diagnosticable {
   /// A dialog.
   final List<BoxShadow> shadow64;
 
+  /// No shadow at any elevation: a flat page, where strokes and grounds
+  /// alone set what floats apart.
+  static const Fluent2Shadows flat = Fluent2Shadows(
+    shadow2: <BoxShadow>[],
+    shadow4: <BoxShadow>[],
+    shadow8: <BoxShadow>[],
+    shadow16: <BoxShadow>[],
+    shadow28: <BoxShadow>[],
+    shadow64: <BoxShadow>[],
+  );
+
   /// Fluent's `createShadowTokens(ambient, key)`: `0 0 2px ambient, 0 1px
   /// 2px key` up to `0 0 8px ambient, 0 32px 64px key`, as Flutter draws a
   /// CSS shadow.
@@ -538,7 +496,10 @@ final class Fluent2Shadows with Diagnosticable {
 
   /// Between [a] and [b], elevation by elevation.
   static Fluent2Shadows lerp(Fluent2Shadows a, Fluent2Shadows b, double t) {
-    if (identical(a, b)) return a;
+    // At its ends, an end as given: lists of different lengths would
+    // otherwise carry the shorter's spent shadows.
+    if (identical(a, b) || t == 0) return a;
+    if (t == 1) return b;
     List<BoxShadow> l(List<BoxShadow> x, List<BoxShadow> y) =>
         BoxShadow.lerpList(x, y, t)!;
     return Fluent2Shadows(
@@ -619,8 +580,8 @@ enum Fluent2Tone {
   severe,
 }
 
-/// One tone's colours: a word or glyph ink ([ink], 4.5:1 on its [tint] and
-/// on the page's surfaces), the solid fill ([solid]) with the ink set on it
+/// One tone's colours: a word or glyph ink ([ink], chosen to read on its
+/// [tint] and on the page's surfaces), the solid fill ([solid]) with the ink set on it
 /// ([onSolid]), the subtle tint ([tint]) and its border ([border]).
 @immutable
 final class Fluent2ToneColors with Diagnosticable {
@@ -633,8 +594,8 @@ final class Fluent2ToneColors with Diagnosticable {
     required this.border,
   });
 
-  /// The tone's ink for words and glyphs, 4.5:1 on its [tint] and on the page's
-  /// surfaces.
+  /// The tone's ink for words and glyphs, chosen to read on its [tint] and on
+  /// the page's surfaces.
   final Color ink;
 
   /// The tone's solid fill.
@@ -666,14 +627,16 @@ final class Fluent2ToneColors with Diagnosticable {
 /// roles below are named views of them), the page's ground ([background]),
 /// the acrylic ([acrylic]), the elevations ([shadows],
 /// [brandShadows]), the type ramp ([caption2] to [display], Fluent's own
-/// names), the component themes ([components]), and the [density],
-/// [typeface] and [solidAcrylic] settings. Corners and strokes are Fluent's
-/// tokens ([Fluent2Radius], [Fluent2Stroke]), and the acrylic's recipe and
-/// the elevations are Fluent's too; a component theme sets one part's
-/// shape.
+/// names, from [typeRamp]), the component themes ([components]), Fluent's
+/// token sets ([strokes], [spacing], [motion]), and the [density],
+/// [typeface], [monoTypeface], [iconFill], [tapTargets] and [solidAcrylic]
+/// settings. Each token set defaults to Fluent's own values
+/// ([Fluent2Stroke], [Fluent2Spacing], [Fluent2Motion]) and takes any an app
+/// gives; a component theme sets one kind of part, and a part's `style`
+/// sets one part.
 ///
-/// Built from a preset ([preset], or a named factory such as
-/// [Fluent2ThemeData.lapis]) and changed with [copyWith]; [lerp] blends two,
+/// Built from Fluent's default ([Fluent2ThemeData.lapis]) or from your brand
+/// ([Fluent2ThemeData.from]) and changed with [copyWith]; [lerp] blends two,
 /// as [AnimatedFluent2Theme] does. [Fluent2Theme] puts one in scope.
 ///
 /// ```dart
@@ -683,6 +646,88 @@ final class Fluent2ToneColors with Diagnosticable {
 /// ```
 @immutable
 final class Fluent2ThemeData with Diagnosticable {
+  /// A theme from every field, as `ThemeData` takes one: the colours
+  /// ([colors], [sharedColors], the 16-shade [brandVariants] and the page's
+  /// [background]) are required; the rest default to Fluent's own for
+  /// [brightness]: the acrylic, the neutral and brand elevations (from the
+  /// colours' shadow inks), the web flavour, Selawik, Fluent's corners and
+  /// empty component themes. Every value is drawn as given.
+  /// [Fluent2ThemeData.lapis] and [Fluent2ThemeData.from] build one for you.
+  ///
+  /// ```dart
+  /// final base = Fluent2ThemeData.lapis();
+  /// final theme = Fluent2ThemeData(
+  ///   id: 'ink',
+  ///   brightness: Brightness.light,
+  ///   colors: base.colors,
+  ///   sharedColors: base.sharedColors,
+  ///   brandVariants: base.brandVariants,
+  ///   background: const Color(0xFFFFFFFF),
+  ///   shadows: Fluent2Shadows.flat,
+  /// );
+  /// ```
+  Fluent2ThemeData({
+    required String id,
+    required Brightness brightness,
+    required Fluent2Colors colors,
+    required Fluent2SharedColors sharedColors,
+    required List<Color> brandVariants,
+    required Color background,
+    Fluent2AcrylicRecipe? acrylic,
+    Fluent2Shadows? shadows,
+    Fluent2Shadows? brandShadows,
+    Fluent2ComponentThemes components = const Fluent2ComponentThemes(),
+    Fluent2Density density = Fluent2Density.standard,
+    Fluent2Typeface typeface = Fluent2Typeface.look,
+    bool solidAcrylic = false,
+    List<String> fontFamilyFallback = const [],
+    Fluent2Flavor flavor = Fluent2Flavor.web,
+    RawShapeScheme shapeScheme = defaultShapeScheme,
+    Fluent2TypeRamp? typeRamp,
+    Fluent2Typeface? monoTypeface,
+    Fluent2Strokes strokes = Fluent2Strokes.standard,
+    Fluent2SpacingRamp spacing = Fluent2SpacingRamp.standard,
+    Fluent2MotionTokens motion = Fluent2MotionTokens.standard,
+    Fluent2IconFill iconFill = Fluent2IconFill.interactive,
+    RawTapTargets? tapTargets,
+  }) : this._(
+         id: id,
+         brightness: brightness,
+         colors: colors,
+         sharedColors: sharedColors,
+         brandVariants: brandVariants,
+         background: background,
+         acrylic:
+             acrylic ??
+             (brightness == Brightness.dark ? _acrylicDark : _acrylicLight),
+         shadows:
+             shadows ??
+             Fluent2Shadows.of(
+               colors.neutralShadowAmbient,
+               colors.neutralShadowKey,
+             ),
+         brandShadows:
+             brandShadows ??
+             Fluent2Shadows.of(
+               colors.brandShadowAmbient,
+               colors.brandShadowKey,
+             ),
+         components: components,
+         density: density,
+         typeface: typeface,
+         solidAcrylic: solidAcrylic,
+         fontFamilyFallback: fontFamilyFallback,
+         flavor: flavor,
+         shapeScheme: shapeScheme,
+         typeRamp: typeRamp,
+         monoTypeface: monoTypeface,
+         strokes: strokes,
+         spacing: spacing,
+         motion: motion,
+         iconFill: iconFill,
+         tapTargets: tapTargets,
+       );
+
   Fluent2ThemeData._({
     required this.id,
     required this.brightness,
@@ -698,44 +743,31 @@ final class Fluent2ThemeData with Diagnosticable {
     this.typeface = Fluent2Typeface.look,
     this.solidAcrylic = false,
     this.fontFamilyFallback = const [],
-    RawShapeScheme shapeScheme = defaultShapeScheme,
-    // A lerp between two held schemes is not held again (a spring may pass
-    // a band's end for a moment); every other way in is held.
-    bool hold = true,
-  }) : shapeScheme = hold
-           ? shapeLimits.clamp(shapeScheme, look: 'Fluent 2')
-           : shapeScheme;
+    this.flavor = Fluent2Flavor.web,
+    Color? webGround,
+    this.shapeScheme = defaultShapeScheme,
+    Fluent2TypeRamp? typeRamp,
+    this.monoTypeface,
+    this.strokes = Fluent2Strokes.standard,
+    this.spacing = Fluent2SpacingRamp.standard,
+    this.motion = Fluent2MotionTokens.standard,
+    this.iconFill = Fluent2IconFill.interactive,
+    this.tapTargets,
+  }) : assert(brandVariants.length == 16, 'a brand ramp of sixteen shades'),
+       _webGround = webGround ?? background,
+       // A private field takes the public name of its parameter.
+       // ignore: prefer_initializing_formals
+       _typeRamp = typeRamp;
 
   /// The `lapis` preset: Fluent's own web light and dark, the familiar web blue (#0F6CBD).
-  factory Fluent2ThemeData.lapis([Brightness brightness = Brightness.light]) =>
-      preset('lapis', brightness);
-
-  /// The `iris` preset: Fluent's indigo light and dark (#5B5FC7).
-  factory Fluent2ThemeData.iris([Brightness brightness = Brightness.light]) =>
-      preset('iris', brightness);
-
-  /// The `juniper` preset: a teal brand ramp (#038387) from Fluent's theme designer.
-  factory Fluent2ThemeData.juniper([
+  /// [flavor] picks which Fluent 2 it draws (the web's unless given).
+  factory Fluent2ThemeData.lapis([
     Brightness brightness = Brightness.light,
-  ]) => preset('juniper', brightness);
+    Fluent2Flavor flavor = Fluent2Flavor.web,
+  ]) => _preset('lapis', brightness, flavor: flavor);
 
-  /// The `pumpkin` preset: a warm orange brand ramp (#CA5010) from Fluent's theme designer.
-  factory Fluent2ThemeData.pumpkin([
-    Brightness brightness = Brightness.light,
-  ]) => preset('pumpkin', brightness);
-
-  /// The `berry` preset: a vivid magenta brand ramp (#C239B3) from Fluent's theme designer.
-  factory Fluent2ThemeData.berry([Brightness brightness = Brightness.light]) =>
-      preset('berry', brightness);
-
-  /// The `flint` preset: graphite (#394146), a neutral ramp with no accent.
-  /// With no hue to mark a choice, its brand inks are its strongest: near
-  /// black by day and near white by night, a chosen tab or page and a link
-  /// reading over the quieter neutral inks.
-  factory Fluent2ThemeData.flint([Brightness brightness = Brightness.light]) =>
-      preset('flint', brightness);
-
-  /// Which of [palettes] this theme is, by its id.
+  /// The theme's name: `lapis` for Fluent 2's own, what [Fluent2ThemeData.from]
+  /// was given for an app's.
   final String id;
 
   /// Which appearance this theme is.
@@ -753,11 +785,31 @@ final class Fluent2ThemeData with Diagnosticable {
   /// The brand ramp, shades 10 to 160 ([brand] reads one by its number).
   final List<Color> brandVariants;
 
-  /// The ground the page stands on: Fluent's quiet base layer, faintly
-  /// tinted by the brand. Light: the brand's palest shade at 30% over
-  /// `neutralBackground3` (#F5F5F5); dark: its deepest shade but one at 30%
-  /// over `neutralBackground2` (#1F1F1F).
+  /// The ground the page stands on. On the web, Fluent's quiet base layer,
+  /// faintly tinted by the brand. Light: the brand's palest shade at 30%
+  /// over `neutralBackground3` (#F5F5F5); dark: its deepest shade but one
+  /// at 30% over `neutralBackground2` (#1F1F1F). On Windows
+  /// ([Fluent2Flavor.windows]), Mica's solid fallback,
+  /// `SolidBackgroundFillColorBase` (#F3F3F3 by day, #202020 by night).
+  ///
+  /// A Windows app that turns on Mica for its window itself (through a
+  /// window plugin) gives the theme a transparent ground, as a Material app
+  /// gives its scaffold one, and the layers stand on the Mica:
+  ///
+  /// ```dart
+  /// theme.copyWith(background: const Color(0x00000000))
+  /// ```
   final Color background;
+
+  /// The web flavour's ground for this palette: what [copyWith] restores
+  /// when a Windows theme turns back to [Fluent2Flavor.web].
+  final Color _webGround;
+
+  /// Which Fluent 2 the parts draw: [Fluent2Flavor.web] (the default) or
+  /// [Fluent2Flavor.windows], Windows 11's controls. Set it where the theme
+  /// is made ([Fluent2ThemeData.lapis], [from]) or with [copyWith]; the flavour's ground,
+  /// typeface and corners come with it unless set.
+  final Fluent2Flavor flavor;
 
   /// The acrylic of what floats over the page.
   final Fluent2AcrylicRecipe acrylic;
@@ -801,18 +853,82 @@ final class Fluent2ThemeData with Diagnosticable {
   /// under the words. False unless set; the recipe itself stays Fluent's.
   final bool solidAcrylic;
 
-  /// The corners an app can change, Fluent's `borderRadius*` ramp, held to
-  /// [shapeLimits]: [RawCorner.extraSmall] is `borderRadiusSmall` (2: a
-  /// check box, a tag, a skeleton line), [RawCorner.small]
-  /// `borderRadiusMedium` (4: buttons, fields, cards, menus, rows),
-  /// [RawCorner.medium] `borderRadiusLarge` (6), [RawCorner.large]
-  /// `borderRadiusXLarge` (8: a dialog, a toast, a flyout) and
-  /// [RawCorner.extraLarge] `borderRadius2XLarge` (12), as a Fluent theme
-  /// sets its radius tokens. The parts read them through [radiusSmall] to
-  /// [radius2XLarge]. Pills and discs stay round (`borderRadiusCircular`),
-  /// and the strokes and the elevations stay Fluent's: the 2 px focus stroke
-  /// carries its contrast and the shadows are the layers' order, so it opens
-  /// no stroke and no depth. A change of corners eases across with the
+  /// The type ramp every part sets its words in, by Fluent's names
+  /// ([caption2] to [display] read it): Fluent's own in [typeface] unless
+  /// given, so a new typeface brings its ramp along. A step that names no
+  /// colour is inked in the theme's `neutralForeground1`; [fontFamilyFallback]
+  /// reaches every step.
+  ///
+  /// ```dart
+  /// Fluent2ThemeData.lapis().copyWith(
+  ///   typeRamp: Fluent2TypeRamp.from(Fluent2Typeface.look, scale: 1.125),
+  /// )
+  /// ```
+  late final Fluent2TypeRamp typeRamp =
+      _typeRamp ?? Fluent2TypeRamp.from(typeface);
+  final Fluent2TypeRamp? _typeRamp;
+
+  /// The face figures are set in where a part sets them apart (a table's
+  /// numbers, a chart's values, a stat, a date): [figures] reads it. None
+  /// unless given: figures stand in the ramp's own face, tabular.
+  final Fluent2Typeface? monoTypeface;
+
+  /// The stroke widths the parts draw their edges with, Fluent's
+  /// `strokeWidth*` ([Fluent2Strokes.standard] unless given).
+  final Fluent2Strokes strokes;
+
+  /// The gaps and paddings the parts lay out with, Fluent's `spacing*`
+  /// ([Fluent2SpacingRamp.standard] unless given). [density] still moves a
+  /// control's own padding on top.
+  final Fluent2SpacingRamp spacing;
+
+  /// The durations and curves the parts move with, Fluent's `duration*`
+  /// and `curve*` ([Fluent2MotionTokens.standard] unless given;
+  /// [Fluent2MotionTokens.none] cuts). Reduce Motion cuts whatever is set.
+  final Fluent2MotionTokens motion;
+
+  /// When a part draws a Fluent icon's filled twin:
+  /// [Fluent2IconFill.interactive] (Fluent's own) unless given.
+  final Fluent2IconFill iconFill;
+
+  /// The tap-target floors [Fluent2Host] declares for what it holds: 40 for
+  /// a finger and 24 for a pointer (`RawTapTargets.fallback`) unless given.
+  /// The input is the host's reading of the platform unless this names one.
+  final RawTapTargets? tapTargets;
+
+  /// [step] set for figures: tabular, and in [monoTypeface] when the theme
+  /// names one.
+  TextStyle figures(TextStyle step) {
+    final tabular = step.tabular;
+    final mono = monoTypeface;
+    if (mono == null) return tabular;
+    final size = step.fontSize ?? 14;
+    final face = mono.style(
+      size,
+      (step.height ?? 1) * size,
+      step.fontWeight?.value ?? 400,
+      step.color,
+    );
+    return tabular.copyWith(
+      fontFamily: face.fontFamily,
+      fontFamilyFallback: [
+        ...?face.fontFamilyFallback,
+        ...?step.fontFamilyFallback,
+      ],
+    );
+  }
+
+  /// The corners, Fluent's `borderRadius*` ramp: [RawCorner.extraSmall] is
+  /// `borderRadiusSmall` (2: a check box, a tag, a skeleton line),
+  /// [RawCorner.small] `borderRadiusMedium` (4: buttons, fields, cards,
+  /// menus, rows), [RawCorner.medium] `borderRadiusLarge` (6),
+  /// [RawCorner.large] `borderRadiusXLarge` (8: a dialog, a toast, a
+  /// flyout) and [RawCorner.extraLarge] `borderRadius2XLarge` (12), as a
+  /// Fluent theme sets its radius tokens. The parts read them through
+  /// [radiusSmall] to [radius2XLarge]. Any scheme is drawn as given, its
+  /// corner style and every radius included: Fluent's own is round, 2 to 12
+  /// ([defaultShapeScheme]); Windows 11 rounds a control 4 and what floats 8
+  /// ([windowsShapeScheme]). A change of corners eases across with the
   /// theme ([lerp]).
   ///
   /// ```dart
@@ -824,6 +940,21 @@ final class Fluent2ThemeData with Diagnosticable {
   /// ```
   final RawShapeScheme shapeScheme;
 
+  /// Windows 11's corners ([Fluent2Flavor.windows]): WinUI's
+  /// `ControlCornerRadius` (4) on what stands in the page, its
+  /// `OverlayCornerRadius` (8) on what floats over it (a dialog, a menu, a
+  /// flyout, a teaching tip), and 2 for the small marks (a slider's track, a
+  /// selection indicator): 2, 4, 4, 8 and 8.
+  static const RawShapeScheme windowsShapeScheme = RawShapeScheme(
+    corners: RawCornerScale(
+      extraSmall: 2,
+      small: 4,
+      medium: 4,
+      large: 8,
+      extraLarge: 8,
+    ),
+  );
+
   /// Fluent's own corners: round, 2, 4, 6, 8 and 12.
   static const RawShapeScheme defaultShapeScheme = RawShapeScheme(
     corners: RawCornerScale(
@@ -833,26 +964,6 @@ final class Fluent2ThemeData with Diagnosticable {
       large: 8,
       extraLarge: 12,
     ),
-  );
-
-  /// The bands Fluent 2 holds a [shapeScheme] to, so every end still reads as
-  /// Fluent: round corners alone (Fluent's corners are arcs on every
-  /// platform), a control from 2 to 8 (the web's 4 and Windows 11's 8 both
-  /// read as Fluent; square controls read as Metro, pill controls as another
-  /// system), each other step in proportion, and no stroke and no depth.
-  ///
-  /// A part's own corners go a step per corner
-  /// ([RawCornerFreedom.perCorner], through a style's `corners`): Fluent
-  /// sets its radius tokens corner by corner (a split button's halves, a
-  /// sheet's top edge, a tab's attached side), so one corner cut or squared
-  /// still reads as Fluent. Each step lies in its band.
-  static const RawShapeLimits shapeLimits = RawShapeLimits(
-    extraSmall: RawBand(0, 4),
-    small: RawBand(2, 8),
-    medium: RawBand(4, 10),
-    large: RawBand(4, 12),
-    extraLarge: RawBand(8, 16),
-    cornerFreedom: RawCornerFreedom.perCorner,
   );
 
   /// Fluent's `borderRadiusSmall` in this theme, 2 by default: a check box,
@@ -876,59 +987,61 @@ final class Fluent2ThemeData with Diagnosticable {
   double get radius2XLarge => shapeScheme.corners.extraLarge;
 
   /// Fluent's `caption2`, 10/14 regular.
-  late final TextStyle caption2 = _ramp(10, 14, 400);
+  late final TextStyle caption2 = _ramp(typeRamp.caption2);
 
   /// `caption2Strong`, 10/14 semibold.
-  late final TextStyle caption2Strong = _ramp(10, 14, 600);
+  late final TextStyle caption2Strong = _ramp(typeRamp.caption2Strong);
 
   /// `caption1`, 12/16 regular: a timestamp, a hint, a tab bar's label.
-  late final TextStyle caption1 = _ramp(12, 16, 400);
+  late final TextStyle caption1 = _ramp(typeRamp.caption1);
 
   /// `caption1Strong`, 12/16 semibold: a badge, a small button.
-  late final TextStyle caption1Strong = _ramp(12, 16, 600);
+  late final TextStyle caption1Strong = _ramp(typeRamp.caption1Strong);
 
   /// `caption1Stronger`, 12/16 bold.
-  late final TextStyle caption1Stronger = _ramp(12, 16, 700);
+  late final TextStyle caption1Stronger = _ramp(typeRamp.caption1Stronger);
 
   /// `body1`, 14/20 regular: the running text of every control and row.
-  late final TextStyle body1 = _ramp(14, 20, 400);
+  late final TextStyle body1 = _ramp(typeRamp.body1);
 
   /// `body1Strong`, 14/20 semibold: a button, a row's title, a label.
-  late final TextStyle body1Strong = _ramp(14, 20, 600);
+  late final TextStyle body1Strong = _ramp(typeRamp.body1Strong);
 
   /// `body1Stronger`, 14/20 bold.
-  late final TextStyle body1Stronger = _ramp(14, 20, 700);
+  late final TextStyle body1Stronger = _ramp(typeRamp.body1Stronger);
 
   /// `body2`, 16/22 regular: a large control, a reading paragraph.
-  late final TextStyle body2 = _ramp(16, 22, 400);
+  late final TextStyle body2 = _ramp(typeRamp.body2);
 
   /// `subtitle2`, 16/22 semibold: a card's title, a dialog's section.
-  late final TextStyle subtitle2 = _ramp(16, 22, 600);
+  late final TextStyle subtitle2 = _ramp(typeRamp.subtitle2);
 
   /// `subtitle2Stronger`, 16/22 bold.
-  late final TextStyle subtitle2Stronger = _ramp(16, 22, 700);
+  late final TextStyle subtitle2Stronger = _ramp(typeRamp.subtitle2Stronger);
 
   /// `subtitle1`, 20/28 semibold: a dialog's title, a drawer's title, a
   /// phone page's title.
-  late final TextStyle subtitle1 = _ramp(20, 28, 600);
+  late final TextStyle subtitle1 = _ramp(typeRamp.subtitle1);
 
   /// `title3`, 24/32 semibold: a section's title on the desktop.
-  late final TextStyle title3 = _ramp(24, 32, 600);
+  late final TextStyle title3 = _ramp(typeRamp.title3);
 
   /// `title2`, 28/36 semibold: a page's title on the desktop.
-  late final TextStyle title2 = _ramp(28, 36, 600);
+  late final TextStyle title2 = _ramp(typeRamp.title2);
 
   /// `title1`, 32/40 semibold: a hero's title.
-  late final TextStyle title1 = _ramp(32, 40, 600);
+  late final TextStyle title1 = _ramp(typeRamp.title1);
 
   /// `largeTitle`, 40/52 semibold: a lead figure.
-  late final TextStyle largeTitle = _ramp(40, 52, 600);
+  late final TextStyle largeTitle = _ramp(typeRamp.largeTitle);
 
   /// `display`, 68/92 semibold: the one display figure of a page.
-  late final TextStyle display = _ramp(68, 92, 600);
+  late final TextStyle display = _ramp(typeRamp.display);
 
-  TextStyle _ramp(double size, double line, int weight) {
-    final step = typeface.style(size, line, weight, colors.neutralForeground1);
+  TextStyle _ramp(TextStyle given) {
+    final step = given.color == null
+        ? given.copyWith(color: colors.neutralForeground1)
+        : given;
     return fontFamilyFallback.isEmpty
         ? step
         : _fallingBackOn(step, fontFamilyFallback);
@@ -1065,7 +1178,7 @@ final class Fluent2ThemeData with Diagnosticable {
   /// A control's outline: `neutralStroke1`.
   Color get borderStrong => colors.neutralStroke1;
 
-  /// The 3:1 edge of an input and a toggle: `neutralStrokeAccessible`.
+  /// The edge an input and a toggle are read by: `neutralStrokeAccessible`.
   Color get edge => colors.neutralStrokeAccessible;
 
   /// The first ink: `neutralForeground1`.
@@ -1135,7 +1248,7 @@ final class Fluent2ThemeData with Diagnosticable {
   /// One tone's colours, from Fluent's status tokens (danger, success), its
   /// marigold for warning (Windows' caution amber), its orange warning
   /// tokens for severe, its brand and its neutral informative. The ink is
-  /// the status `Foreground1` (warning's the marigold that holds 4.5:1, its
+  /// the status `Foreground1` (warning's the marigold that reads on the page, its
   /// `Foreground2` by day and `Foreground3` by night; severe's the orange
   /// `Foreground1` by day and `Foreground3` by night), the solid its
   /// `Background3`, the tint its `Background1` and the border its
@@ -1198,62 +1311,20 @@ final class Fluent2ThemeData with Diagnosticable {
 
   // --- presets ----------------------------------------------------------------
 
-  /// The palettes [preset] builds, the default first, each by day and by
-  /// night: what an app's palette picker lists (each [RawNamedPalette] its
-  /// label, and its brand and ground as swatches) and the
-  /// [RawNamedPalette.id] an app stores and hands back to [preset] or
-  /// [Fluent2Host.palette]. `lapis` is Fluent's own blue (#0F6CBD) and
-  /// `iris` its indigo (#5B5FC7); `juniper` a teal, `pumpkin` an orange,
-  /// `berry` a magenta and `flint` a grey come from Fluent's theme designer.
-  static const List<RawNamedPalette> palettes = <RawNamedPalette>[
-    RawNamedPalette(
-      id: 'lapis',
-      label: 'Lapis',
-      swatches: [Color(0xFF0F6CBD), Color(0xFFF2F4F7)],
-      darkSwatches: [Color(0xFF479EF5), Color(0xFF182027)],
-    ),
-    RawNamedPalette(
-      id: 'iris',
-      label: 'Iris',
-      swatches: [Color(0xFF5B5FC7), Color(0xFFF1F2F6)],
-      darkSwatches: [Color(0xFF7F85F5), Color(0xFF27272F)],
-    ),
-    RawNamedPalette(
-      id: 'juniper',
-      label: 'Juniper',
-      swatches: [Color(0xFF0D7579), Color(0xFFE9EFEF)],
-      darkSwatches: [Color(0xFF3A9194), Color(0xFF1A1E1E)],
-    ),
-    RawNamedPalette(
-      id: 'pumpkin',
-      label: 'Pumpkin',
-      swatches: [Color(0xFFA74411), Color(0xFFF6E9E3)],
-      darkSwatches: [Color(0xFFCF5A20), Color(0xFF201B18)],
-    ),
-    RawNamedPalette(
-      id: 'berry',
-      label: 'Berry',
-      swatches: [Color(0xFFA53398), Color(0xFFF4E9F2)],
-      darkSwatches: [Color(0xFFC94EBA), Color(0xFF201B1F)],
-    ),
-    RawNamedPalette(
-      id: 'flint',
-      label: 'Flint',
-      swatches: [Color(0xFF5F656A), Color(0xFFECECED)],
-      darkSwatches: [Color(0xFF7B8184), Color(0xFF1C1D1D)],
-    ),
-  ];
-
-  /// The theme for one of [palettes], by its id, in [brightness]. Throws
-  /// [ArgumentError] for an id that is not one of theirs (an app restoring a
-  /// stored id it no longer trusts reads [palettes] first). The same id and
-  /// brightness always return the same instance.
-  ///
-  /// ```dart
-  /// Fluent2ThemeData.preset(Fluent2ThemeData.palettes[1].id, Brightness.dark)
-  /// ```
-  static Fluent2ThemeData preset(String id, Brightness brightness) {
+  static Fluent2ThemeData _preset(
+    String id,
+    Brightness brightness, {
+    Fluent2Flavor flavor = Fluent2Flavor.web,
+  }) {
     final dark = brightness == Brightness.dark;
+    if (flavor == Fluent2Flavor.windows) {
+      final made = (dark ? _windowsDark : _windowsLight)[id];
+      if (made != null) return made;
+      return (dark ? _windowsDark : _windowsLight)[id] = _preset(
+        id,
+        brightness,
+      ).copyWith(flavor: flavor);
+    }
     final cached = (dark ? _dark : _light)[id];
     if (cached != null) return cached;
     final built = switch (id) {
@@ -1263,35 +1334,10 @@ final class Fluent2ThemeData with Diagnosticable {
         dark ? fluent2Dark : fluent2Light,
         fluent2Ramp,
       ),
-      'iris' => _build(id, brightness, dark ? irisDark : irisLight, irisRamp),
-      'juniper' => _build(
-        id,
-        brightness,
-        dark ? juniperDark : juniperLight,
-        juniperRamp,
-      ),
-      'pumpkin' => _build(
-        id,
-        brightness,
-        dark ? pumpkinDark : pumpkinLight,
-        pumpkinRamp,
-      ),
-      'berry' => _build(
-        id,
-        brightness,
-        dark ? berryDark : berryLight,
-        berryRamp,
-      ),
-      'flint' => _build(
-        id,
-        brightness,
-        dark ? flintDark : flintLight,
-        flintRamp,
-      ),
       _ => throw ArgumentError.value(
         id,
         'id',
-        'not a Fluent 2 palette (${palettes.map((p) => p.id).join(', ')})',
+        "not one of Fluent 2's palettes",
       ),
     };
     return (dark ? _dark : _light)[id] = built;
@@ -1299,6 +1345,27 @@ final class Fluent2ThemeData with Diagnosticable {
 
   static final Map<String, Fluent2ThemeData> _light = {};
   static final Map<String, Fluent2ThemeData> _dark = {};
+  static final Map<String, Fluent2ThemeData> _windowsLight = {};
+  static final Map<String, Fluent2ThemeData> _windowsDark = {};
+
+  /// Mica's solid fallback in [brightness]: WinUI's
+  /// `SolidBackgroundFillColorBase`, #F3F3F3 by day and #202020 by night.
+  static Color _micaFallback(Brightness brightness) =>
+      brightness == Brightness.dark
+      ? const Color(0xFF202020)
+      : const Color(0xFFF3F3F3);
+
+  /// [flavor]'s own ground for this palette.
+  Color _groundOf(Fluent2Flavor flavor) =>
+      flavor == Fluent2Flavor.windows ? _micaFallback(brightness) : _webGround;
+
+  static Fluent2Typeface _typefaceOf(Fluent2Flavor flavor) =>
+      flavor == Fluent2Flavor.windows
+      ? Fluent2Typeface.windows
+      : Fluent2Typeface.look;
+
+  static RawShapeScheme _shapeSchemeOf(Fluent2Flavor flavor) =>
+      flavor == Fluent2Flavor.windows ? windowsShapeScheme : defaultShapeScheme;
 
   /// The bundled face: Selawik, the open stand-in for Fluent's system face
   /// (metric compatible), in its regular, semibold and bold files.
@@ -1338,7 +1405,7 @@ final class Fluent2ThemeData with Diagnosticable {
       id: id,
       brightness: brightness,
       colors: c,
-      sharedColors: dark ? sharedDark : sharedLight,
+      sharedColors: dark ? fluent2SharedDark : fluent2SharedLight,
       brandVariants: ramp,
       background: _ground(brightness, c, ramp, tint),
       acrylic: dark ? _acrylicDark : _acrylicLight,
@@ -1375,22 +1442,17 @@ final class Fluent2ThemeData with Diagnosticable {
   // --- a theme from a brand colour -------------------------------------------
 
   /// A Fluent 2 theme from one [brand] colour, as Fluent's theme designer
-  /// makes one and as `ColorScheme.fromSeed` does for Material: a 16-shade
-  /// ramp with [brand] at shade 80 (eased to black below it and to white
-  /// above), every brand alias set from the shade Fluent's own `lapis`
-  /// theme sets it from in [brightness], the neutrals and statuses
-  /// Fluent's own. Then the contrast bars hold, whatever [brand] is: each
-  /// brand family steps along the ramp, hover and pressed with it, until
+  /// makes one (`createLightTheme` / `createDarkTheme`) and as
+  /// `ColorScheme.fromSeed` does for Material: a 16-shade ramp with [brand]
+  /// at shade 80 (eased to black below it and to white above), every brand
+  /// alias set from the shade Fluent's own `lapis` theme sets it from in
+  /// [brightness] (`brandForeground1` from shade 80 by day and 100 by
+  /// night, `brandBackground` from 80 and 70, ...), the neutrals and
+  /// statuses Fluent's own. The shades are used as the ramp gives them:
+  /// pass `colors:` through [copyWith] to set any alias yourself.
   ///
-  /// - the words on a brand fill (`neutralForegroundOnBrand` on
-  ///   `brandBackground`) reach 4.5:1, and the inverted mark on
-  ///   `compoundBrandBackground` (a check box's tick) 3:1;
-  /// - the brand words and links on the surface (`brandForeground1`,
-  ///   `compoundBrandForeground1`, `brandForegroundLink`) reach 4.5:1;
-  /// - the brand strokes (`compoundBrandStroke`, `brandStroke1`) reach 3:1.
-  ///
-  /// The density, the typeface, the font fallback, the corners and the
-  /// component themes ride along as `copyWith` takes them.
+  /// The density, the typeface, the font fallback, the corners, the
+  /// component themes and the [flavor] ride along as `copyWith` takes them.
   ///
   /// ```dart
   /// final theme = Fluent2ThemeData.from(
@@ -1407,6 +1469,8 @@ final class Fluent2ThemeData with Diagnosticable {
     Fluent2ComponentThemes? components,
     List<String>? fontFamilyFallback,
     RawShapeScheme? shapeScheme,
+    Fluent2Flavor? flavor,
+    Fluent2TypeRamp? typeRamp,
   }) {
     final dark = brightness == Brightness.dark;
     const white = Color(0xFFFFFFFF);
@@ -1432,157 +1496,35 @@ final class Fluent2ThemeData with Diagnosticable {
       ...own,
       for (final MapEntry(:key, :value) in shade.entries) key: ramp[value],
     };
-    // Steps every alias of [family] together along the ramp, darker when
-    // [darker], until each of them passes [holds].
-    void hold(
-      List<String> family,
-      bool Function(Color colour) holds, {
-      required bool darker,
-    }) {
-      final at = family.where(shade.containsKey).toList();
-      for (var by = 0; by < 16 && at.isNotEmpty; by++) {
-        final moved = {
-          for (final key in at)
-            key: ramp[(shade[key]! + (darker ? -by : by)).clamp(0, 15)],
-        };
-        if (!moved.values.every(holds) && by < 15) continue;
-        m.addAll(moved);
-        return;
-      }
-    }
-
-    final onBrand = base.neutralForegroundOnBrand;
-    final inverted = base.neutralForegroundInverted;
-    final ink = base.neutralForeground1;
-    // The tint under brand words (an accent-subtle chip) holds the page's
-    // words first.
-    hold(
-      ['brandBackground2'],
-      (tint) => RawPalette.contrastRatio(ink, tint) >= 4.5,
-      darker: dark,
-    );
-    // The brand-tinted page ground: Fluent's 30% of the ramp's end shade,
-    // less where a deep seed would sink the neutral and status words on
-    // it below 4.5 (a navy's palest shade is still blue-grey).
-    final words = [
-      base.neutralForeground1,
-      base.neutralForeground2,
-      base.neutralForeground3,
-      base.statusDangerForeground1,
-      base.statusSuccessForeground1,
-      base.statusWarningForeground3,
-    ];
-    var tint = 0.3;
-    while (tint > 0 &&
-        words.any(
-          (w) =>
-              RawPalette.contrastRatio(
-                w,
-                _ground(brightness, base, ramp, tint),
-              ) <
-              4.5,
-        )) {
-      tint = math.max(0, tint - 0.05);
-    }
-    final page = _ground(brightness, base, ramp, tint);
-    // Every ground brand words and strokes stand on: the three neutral
-    // layers, the page, the acrylic's fallback and the brand tint.
-    final grounds = [
-      base.neutralBackground1,
-      base.neutralBackground2,
-      base.neutralBackground3,
-      page,
-      (dark ? _acrylicDark : _acrylicLight).fallback,
-      m['brandBackground2']!,
-    ];
-    bool on(Color colour, double bar) =>
-        grounds.every((g) => RawPalette.contrastRatio(colour, g) >= bar);
-    hold(
-      [
-        'brandBackground',
-        'brandBackgroundHover',
-        'brandBackgroundPressed',
-        'brandBackgroundSelected',
-      ],
-      (fill) => RawPalette.contrastRatio(onBrand, fill) >= 4.5,
-      darker: onBrand.computeLuminance() > .5,
-    );
-    // The brand avatar's fill carries its initials in the static inverted
-    // ink (white in both modes).
-    final staticInk = base.neutralForegroundStaticInverted;
-    hold(
-      ['brandBackgroundStatic'],
-      (fill) => RawPalette.contrastRatio(staticInk, fill) >= 4.5,
-      darker: staticInk.computeLuminance() > .5,
-    );
-    hold(
-      [
-        'compoundBrandBackground',
-        'compoundBrandBackgroundHover',
-        'compoundBrandBackgroundPressed',
-      ],
-      (fill) => RawPalette.contrastRatio(inverted, fill) >= 3,
-      darker: inverted.computeLuminance() > .5,
-    );
-    for (final family in [
-      ['brandForeground1', 'brandForeground2'],
-      [
-        'compoundBrandForeground1',
-        'compoundBrandForeground1Hover',
-        'compoundBrandForeground1Pressed',
-      ],
-      [
-        'brandForegroundLink',
-        'brandForegroundLinkHover',
-        'brandForegroundLinkPressed',
-        'brandForegroundLinkSelected',
-      ],
-    ]) {
-      hold(family, (colour) => on(colour, 4.5), darker: !dark);
-    }
-    for (final family in [
-      [
-        'compoundBrandStroke',
-        'compoundBrandStrokeHover',
-        'compoundBrandStrokePressed',
-      ],
-      ['brandStroke1'],
-      [
-        'neutralForeground2BrandSelected',
-        'neutralForeground2BrandHover',
-        'neutralForeground2BrandPressed',
-      ],
-    ]) {
-      hold(family, (colour) => on(colour, 3), darker: !dark);
-    }
-    return _build(
-      id,
-      brightness,
-      Fluent2Colors.fromMap(m),
-      ramp,
-      tint: tint,
-    ).copyWith(
+    return _build(id, brightness, Fluent2Colors.fromMap(m), ramp).copyWith(
       density: density,
       typeface: typeface,
       components: components,
       fontFamilyFallback: fontFamilyFallback,
       shapeScheme: shapeScheme,
+      flavor: flavor,
+      typeRamp: typeRamp,
     );
   }
 
   // --- ThemeData's shape -------------------------------------------------------
 
   /// This with the named parts changed: the colours ([colors],
-  /// [sharedColors], [brandVariants], [background]), the settings
-  /// ([density], [typeface], [fontFamilyFallback], [solidAcrylic]), and the
-  /// component themes whole ([components]) or one by one. The type ramp
-  /// follows the first ink of [colors], [typeface] and [fontFamilyFallback].
+  /// [sharedColors], [brandVariants], [background]), the materials
+  /// ([acrylic], [solidAcrylic]), the elevations ([shadows],
+  /// [brandShadows]), the settings ([density], [typeface],
+  /// [fontFamilyFallback]), and the component themes whole ([components]) or
+  /// one by one. The type ramp follows the first ink of [colors], [typeface]
+  /// and [fontFamilyFallback].
   ///
-  /// The acrylic's recipe and the elevations stay Fluent's, so it takes
-  /// none of them: a brand-tinted acrylic spends the brand on what floats,
-  /// and a flat or hard shadow loses the layers' depth. [solidAcrylic] gives
-  /// the acrylic's opaque fallback.
+  /// A new [flavor] brings its own ground, typeface and corners where this
+  /// theme still has the old flavour's, unless they are given too; a ground,
+  /// a typeface or corners set before stay.
   Fluent2ThemeData copyWith({
+    Fluent2Flavor? flavor,
+    Fluent2AcrylicRecipe? acrylic,
+    Fluent2Shadows? shadows,
+    Fluent2Shadows? brandShadows,
     Fluent2Colors? colors,
     Fluent2SharedColors? sharedColors,
     List<Color>? brandVariants,
@@ -1592,6 +1534,13 @@ final class Fluent2ThemeData with Diagnosticable {
     List<String>? fontFamilyFallback,
     bool? solidAcrylic,
     RawShapeScheme? shapeScheme,
+    Fluent2TypeRamp? typeRamp,
+    Fluent2Typeface? monoTypeface,
+    Fluent2Strokes? strokes,
+    Fluent2SpacingRamp? spacing,
+    Fluent2MotionTokens? motion,
+    Fluent2IconFill? iconFill,
+    RawTapTargets? tapTargets,
     Fluent2ComponentThemes? components,
     Fluent2Style? primaryButtonTheme,
     Fluent2Style? secondaryButtonTheme,
@@ -1621,16 +1570,23 @@ final class Fluent2ThemeData with Diagnosticable {
       brandVariants == null || brandVariants.length == 16,
       'a brand ramp of sixteen shades',
     );
+    final was = this.flavor;
+    final now = flavor ?? was;
+    // What still stands at the old flavour's default moves to the new one's.
+    T moved<T>(T? given, T current, T Function(Fluent2Flavor) own) =>
+        given ?? (now != was && current == own(was) ? own(now) : current);
     return Fluent2ThemeData._(
       id: id,
       brightness: brightness,
       colors: colors ?? this.colors,
       sharedColors: sharedColors ?? this.sharedColors,
       brandVariants: brandVariants ?? this.brandVariants,
-      background: background ?? this.background,
-      acrylic: acrylic,
-      shadows: shadows,
-      brandShadows: brandShadows,
+      background: moved(background, this.background, _groundOf),
+      webGround: _webGround,
+      flavor: now,
+      acrylic: acrylic ?? this.acrylic,
+      shadows: shadows ?? this.shadows,
+      brandShadows: brandShadows ?? this.brandShadows,
       solidAcrylic: solidAcrylic ?? this.solidAcrylic,
       components: (components ?? this.components).copyWith(
         primaryButton: primaryButtonTheme,
@@ -1658,18 +1614,27 @@ final class Fluent2ThemeData with Diagnosticable {
         avatar: avatarTheme,
       ),
       density: density ?? this.density,
-      typeface: typeface ?? this.typeface,
+      typeface: moved(typeface, this.typeface, _typefaceOf),
       fontFamilyFallback: fontFamilyFallback ?? this.fontFamilyFallback,
-      shapeScheme: shapeScheme ?? this.shapeScheme,
+      shapeScheme: moved(shapeScheme, this.shapeScheme, _shapeSchemeOf),
+      typeRamp: typeRamp ?? _typeRamp,
+      monoTypeface: monoTypeface ?? this.monoTypeface,
+      strokes: strokes ?? this.strokes,
+      spacing: spacing ?? this.spacing,
+      motion: motion ?? this.motion,
+      iconFill: iconFill ?? this.iconFill,
+      tapTargets: tapTargets ?? this.tapTargets,
     );
   }
 
   /// Between this and [other], as `ThemeData.lerp`: the colours, the shared
   /// palette, the ramp, the material, the elevations, the component themes
   /// and the density blend; the preset id, the appearance, the typeface,
-  /// [fontFamilyFallback] and [solidAcrylic] change at the middle. [AnimatedFluent2Theme] animates with it.
+  /// [fontFamilyFallback], [solidAcrylic] and the [flavor] change at the
+  /// middle. [AnimatedFluent2Theme] animates with it.
   Fluent2ThemeData lerp(Fluent2ThemeData? other, double t) {
-    if (other == null || identical(this, other)) return this;
+    if (other == null || identical(this, other) || t == 0) return this;
+    if (t == 1) return other;
     final near = t < .5 ? this : other;
     return Fluent2ThemeData._(
       id: near.id,
@@ -1685,6 +1650,8 @@ final class Fluent2ThemeData with Diagnosticable {
           Color.lerp(brandVariants[i], other.brandVariants[i], t)!,
       ],
       background: Color.lerp(background, other.background, t)!,
+      webGround: Color.lerp(_webGround, other._webGround, t),
+      flavor: near.flavor,
       acrylic: Fluent2AcrylicRecipe.lerp(acrylic, other.acrylic, t),
       shadows: Fluent2Shadows.lerp(shadows, other.shadows, t),
       brandShadows: Fluent2Shadows.lerp(brandShadows, other.brandShadows, t),
@@ -1694,7 +1661,15 @@ final class Fluent2ThemeData with Diagnosticable {
       solidAcrylic: near.solidAcrylic,
       fontFamilyFallback: near.fontFamilyFallback,
       shapeScheme: RawShapeScheme.lerp(shapeScheme, other.shapeScheme, t),
-      hold: false,
+      typeRamp: _typeRamp == null && other._typeRamp == null
+          ? null
+          : Fluent2TypeRamp.lerp(typeRamp, other.typeRamp, t),
+      monoTypeface: near.monoTypeface,
+      strokes: Fluent2Strokes.lerp(strokes, other.strokes, t),
+      spacing: Fluent2SpacingRamp.lerp(spacing, other.spacing, t),
+      motion: Fluent2MotionTokens.lerp(motion, other.motion, t),
+      iconFill: near.iconFill,
+      tapTargets: near.tapTargets,
     );
   }
 
@@ -1716,10 +1691,19 @@ final class Fluent2ThemeData with Diagnosticable {
           other.typeface == typeface &&
           other.solidAcrylic == solidAcrylic &&
           listEquals(other.fontFamilyFallback, fontFamilyFallback) &&
-          other.shapeScheme == shapeScheme;
+          other.shapeScheme == shapeScheme &&
+          other.flavor == flavor &&
+          other._webGround == _webGround &&
+          other._typeRamp == _typeRamp &&
+          other.monoTypeface == monoTypeface &&
+          other.strokes == strokes &&
+          other.spacing == spacing &&
+          other.motion == motion &&
+          other.iconFill == iconFill &&
+          other.tapTargets == tapTargets;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     brightness,
     colors,
@@ -1735,13 +1719,29 @@ final class Fluent2ThemeData with Diagnosticable {
     solidAcrylic,
     Object.hashAll(fontFamilyFallback),
     shapeScheme,
-  );
+    flavor,
+    _webGround,
+    _typeRamp,
+    monoTypeface,
+    strokes,
+    spacing,
+    motion,
+    iconFill,
+    tapTargets,
+  ]);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(StringProperty('id', id));
     properties.add(EnumProperty<Brightness>('brightness', brightness));
+    properties.add(
+      EnumProperty<Fluent2Flavor>(
+        'flavor',
+        flavor,
+        defaultValue: Fluent2Flavor.web,
+      ),
+    );
     properties.add(ColorProperty('brand', brand(80)));
     properties.add(ColorProperty('background', background));
     properties.add(
@@ -1772,14 +1772,14 @@ final class Fluent2ThemeData with Diagnosticable {
       DiagnosticsProperty<RawShapeScheme>(
         'shapeScheme',
         shapeScheme,
-        defaultValue: defaultShapeScheme,
+        defaultValue: _shapeSchemeOf(flavor),
       ),
     );
     properties.add(
       DiagnosticsProperty<Fluent2Typeface>(
         'typeface',
         typeface,
-        defaultValue: Fluent2Typeface.look,
+        defaultValue: _typefaceOf(flavor),
       ),
     );
     properties.add(
@@ -1787,6 +1787,55 @@ final class Fluent2ThemeData with Diagnosticable {
         'fontFamilyFallback',
         fontFamilyFallback,
         defaultValue: const <String>[],
+      ),
+    );
+    properties.add(
+      DiagnosticsProperty<Fluent2TypeRamp>(
+        'typeRamp',
+        _typeRamp,
+        defaultValue: null,
+      ),
+    );
+    properties.add(
+      DiagnosticsProperty<Fluent2Typeface>(
+        'monoTypeface',
+        monoTypeface,
+        defaultValue: null,
+      ),
+    );
+    properties.add(
+      DiagnosticsProperty<Fluent2Strokes>(
+        'strokes',
+        strokes,
+        defaultValue: Fluent2Strokes.standard,
+      ),
+    );
+    properties.add(
+      DiagnosticsProperty<Fluent2SpacingRamp>(
+        'spacing',
+        spacing,
+        defaultValue: Fluent2SpacingRamp.standard,
+      ),
+    );
+    properties.add(
+      DiagnosticsProperty<Fluent2MotionTokens>(
+        'motion',
+        motion,
+        defaultValue: Fluent2MotionTokens.standard,
+      ),
+    );
+    properties.add(
+      EnumProperty<Fluent2IconFill>(
+        'iconFill',
+        iconFill,
+        defaultValue: Fluent2IconFill.interactive,
+      ),
+    );
+    properties.add(
+      DiagnosticsProperty<RawTapTargets>(
+        'tapTargets',
+        tapTargets,
+        defaultValue: null,
       ),
     );
     properties.add(DiagnosticsProperty<Fluent2Colors>('colors', colors));
@@ -1823,7 +1872,7 @@ class _Fluent2Scope extends InheritedTheme {
 /// Puts Fluent 2 in scope for everything under it, as Material's `Theme`
 /// does. It is the whole install: put one in any app's `builder:`, under a
 /// `MaterialApp`, a `CupertinoApp` or a `WidgetsApp`, and every look
-/// installs the same way (`<Look>Theme(data: <Look>ThemeData.preset(...))`).
+/// installs the same way (`<Look>Theme(data: <Look>ThemeData...)`).
 /// Under it, Flutter's own text field reads Fluent's caret, selection and
 /// handles, with no ink, splash or highlight; the default text style is
 /// Fluent's `body1` and the default icon its first ink at 20.
@@ -1835,10 +1884,7 @@ class _Fluent2Scope extends InheritedTheme {
 /// ```dart
 /// MaterialApp(
 ///   builder: (context, child) => Fluent2Theme(
-///     data: Fluent2ThemeData.preset(
-///       'lapis',
-///       MediaQuery.platformBrightnessOf(context),
-///     ),
+///     data: Fluent2ThemeData.lapis(MediaQuery.platformBrightnessOf(context)),
 ///     child: child!,
 ///   ),
 ///   home: const InboxPage(),
@@ -1883,29 +1929,16 @@ class Fluent2Theme extends StatelessWidget {
       context.dependOnInheritedWidgetOfExactType<_Fluent2Scope>()?.dark ??
       _fallback.dark;
 
-  /// [Fluent2ThemeData.preset]: an app's theme file names its preset here.
-  static Fluent2ThemeData preset(String id, Brightness brightness) =>
-      Fluent2ThemeData.preset(id, brightness);
-
   /// The default preset's themes, made once: what [of] and [darkOf] give
   /// with no theme above.
   static final ({Fluent2ThemeData light, Fluent2ThemeData dark}) _fallback = (
-    light: Fluent2ThemeData.preset(
-      Fluent2ThemeData.palettes.first.id,
-      Brightness.light,
-    ),
-    dark: Fluent2ThemeData.preset(
-      Fluent2ThemeData.palettes.first.id,
-      Brightness.dark,
-    ),
+    light: Fluent2ThemeData.lapis(),
+    dark: Fluent2ThemeData.lapis(Brightness.dark),
   );
 
   static Fluent2ThemeData _darkFor(Fluent2ThemeData data) {
     if (data.isDark) return data;
-    final id = Fluent2ThemeData.palettes.any((p) => p.id == data.id)
-        ? data.id
-        : Fluent2ThemeData.palettes.first.id;
-    return Fluent2ThemeData.preset(id, Brightness.dark);
+    return Fluent2ThemeData.lapis(Brightness.dark, data.flavor);
   }
 
   @override
@@ -2138,6 +2171,10 @@ extension Fluent2TextStyle on TextStyle {
   /// feature is set so a fallback face lines up too).
   TextStyle get tabular =>
       copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+
+  /// Set for figures in [theme]: tabular, in its
+  /// [Fluent2ThemeData.monoTypeface] when it names one.
+  TextStyle figuresIn(Fluent2ThemeData theme) => theme.figures(this);
 
   /// Set on a line [px] tall: `t.caption1.line(20)`.
   TextStyle line(double px) => copyWith(height: px / fontSize!);

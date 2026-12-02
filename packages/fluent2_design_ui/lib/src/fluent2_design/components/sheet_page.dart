@@ -12,7 +12,7 @@ import 'sheet.dart';
 /// tall as its content on a phone and as the end drawer on the desktop;
 /// [fullScreen] raises a full-screen cover on the ground instead, drawn as
 /// a pushed page whose exit is the dismiss. Either publishes
-/// `RoutePresentation.sheet` around its child, so the screen inside derives
+/// `RawRoutePresentation.sheet` around its child, so the screen inside derives
 /// its dismiss, or with [back] the way back.
 ///
 /// ```dart
@@ -57,8 +57,8 @@ class Fluent2SheetPage<T> extends Page<T> {
       return MaterialPageRoute<T>(
         settings: this,
         fullscreenDialog: true,
-        builder: (sheetContext) => RoutePresentationScope(
-          presentation: RoutePresentation.sheet,
+        builder: (sheetContext) => RawRoutePresentationScope(
+          presentation: RawRoutePresentation.sheet,
           child: ColoredBox(
             color: sheetContext.fluent2Theme.background,
             child: current(sheetContext),

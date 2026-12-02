@@ -4,9 +4,10 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoApp;
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+
+import 'palette_fixtures.dart';
 
 class _Page extends StatefulWidget {
   const _Page();
@@ -31,7 +32,7 @@ class _PageState extends State<_Page> {
           children: [
             const LedgerTextField(labelText: 'Payee'),
             LedgerButton.filled(
-              'Move money',
+              const Text('Move money'),
               onPressed: () => setState(() => moved++),
             ),
             LedgerSwitch(
@@ -41,7 +42,7 @@ class _PageState extends State<_Page> {
             ),
             LedgerCheckbox(
               value: cleared,
-              label: 'Cleared',
+              label: const Text('Cleared'),
               onChanged: (v) => setState(() => cleared = v),
             ),
             Text('moved $moved alerts $alerts cleared $cleared'),
@@ -53,7 +54,7 @@ class _PageState extends State<_Page> {
 }
 
 Widget _ledger(Brightness b, Widget child) =>
-    LedgerTheme(data: LedgerThemeData.preset('quire', b), child: child);
+    LedgerTheme(data: testTheme('quire', b), child: child);
 
 final _hosts = <String, Widget Function(Brightness)>{
   'MaterialApp': (b) => MaterialApp(

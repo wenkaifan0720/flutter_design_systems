@@ -3,7 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/corners.dart';
+import '../../parts/content.dart';
+import '../../parts/corners.dart';
+import '../../localizations.dart';
 import '../../theme.dart';
 
 /// A picture that tells the reader something (a permit zone's map, a
@@ -24,7 +26,7 @@ import '../../theme.dart';
 /// CivicImage(
 ///   image: AssetImage('assets/zone-b.png'),
 ///   description: 'Map of Zone B: from the river to Mill Lane',
-///   caption: 'Zone B runs from the river to Mill Lane.',
+///   caption: Text('Zone B runs from the river to Mill Lane.'),
 /// )
 /// ```
 class CivicImage extends StatelessWidget {
@@ -36,7 +38,7 @@ class CivicImage extends StatelessWidget {
     this.caption,
     this.aspectRatio = 3 / 2,
     this.alignment = Alignment.center,
-    this.missingLabel = 'Picture not available',
+    this.missingLabel,
     this.style,
   }) : assert(aspectRatio > 0);
 
@@ -47,7 +49,7 @@ class CivicImage extends StatelessWidget {
     this.caption,
     this.aspectRatio = 3 / 2,
     this.alignment = Alignment.center,
-    this.missingLabel = 'Picture not available',
+    this.missingLabel,
     this.style,
   }) : description = null,
        assert(aspectRatio > 0);
@@ -60,7 +62,7 @@ class CivicImage extends StatelessWidget {
   final String? description;
 
   /// The words under it.
-  final String? caption;
+  final Widget? caption;
 
   /// Its width over its height.
   final double aspectRatio;
@@ -69,9 +71,14 @@ class CivicImage extends StatelessWidget {
   final Alignment alignment;
 
   /// The words on the ground when there is no picture.
-  final String missingLabel;
+  ///
+  /// Null says [CivicLocalizations.pictureMissingLabel] ("Picture not available").
+  final String? missingLabel;
 
   /// Overrides for this picture's look.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `textStyle` and `iconSize`.
   final CivicStyle? style;
 
   @override
@@ -85,17 +92,26 @@ class CivicImage extends StatelessWidget {
       color: ground,
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.all(CivicSpacing.s16),
+          padding:
+              so.padding(Directionality.of(context)) ??
+              const EdgeInsets.all(CivicSpacing.s16),
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               spacing: CivicSpacing.s8,
               children: [
-                Icon(LucideIcons.imageOff, size: 32, color: quiet),
+                Icon(
+                  LucideIcons.imageOff,
+                  size: so.iconSize ?? 32,
+                  color: quiet,
+                ),
                 Text(
-                  missingLabel,
-                  style: text.bodySmall.copyWith(color: quiet),
+                  missingLabel ??
+                      CivicLocalizations.of(context).pictureMissingLabel,
+                  style: text.bodySmall
+                      .merge(so.textStyle)
+                      .copyWith(color: quiet),
                 ),
               ],
             ),
@@ -105,21 +121,26 @@ class CivicImage extends StatelessWidget {
     );
     final loading = ColoredBox(color: ground);
     final picture = image;
+    final outline = civicShape(t, so, RawCorner.medium);
     final framed = AspectRatio(
       aspectRatio: aspectRatio,
-      child: ClipPath.shape(
-        shape: civicShape(t, so, RawCorner.medium),
-        child: picture == null
-            ? missing
-            : Image(
-                image: picture,
-                fit: BoxFit.cover,
-                alignment: alignment,
-                excludeFromSemantics: true,
-                frameBuilder: (context, child, frame, loaded) =>
-                    loaded || frame != null ? child : loading,
-                errorBuilder: (context, error, stack) => missing,
-              ),
+      child: _stroked(
+        so.side,
+        outline,
+        ClipPath.shape(
+          shape: outline,
+          child: picture == null
+              ? missing
+              : Image(
+                  image: picture,
+                  fit: BoxFit.cover,
+                  alignment: alignment,
+                  excludeFromSemantics: true,
+                  frameBuilder: (context, child, frame, loaded) =>
+                      loaded || frame != null ? child : loading,
+                  errorBuilder: (context, error, stack) => missing,
+                ),
+        ),
       ),
     );
     final said = description;
@@ -139,10 +160,26 @@ class CivicImage extends StatelessWidget {
       spacing: CivicSpacing.s8,
       children: [
         if (said == null) ExcludeSemantics(child: body) else body,
-        Text(words, style: text.bodySmall.copyWith(color: quiet)),
+        civicText(
+          words,
+          text.bodySmall.merge(so.textStyle).copyWith(color: quiet),
+        ),
       ],
     );
   }
+
+  // [picture] with [side] stroked round its [outline]; as it is with none.
+  static Widget _stroked(
+    BorderSide? side,
+    OutlinedBorder outline,
+    Widget picture,
+  ) => side == null
+      ? picture
+      : DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: ShapeDecoration(shape: outline.copyWith(side: side)),
+          child: picture,
+        );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -152,7 +189,7 @@ class CivicImage extends StatelessWidget {
         DiagnosticsProperty<ImageProvider>('image', image, defaultValue: null),
       )
       ..add(StringProperty('description', description, defaultValue: null))
-      ..add(StringProperty('caption', caption, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('caption', caption, defaultValue: null))
       ..add(DoubleProperty('aspectRatio', aspectRatio, defaultValue: 3 / 2))
       ..add(
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),

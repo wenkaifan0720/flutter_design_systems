@@ -7,9 +7,9 @@
 /// Every figure is the sample bank's (wren.dart).
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
+import '../kit_format.dart';
 import '../kit.dart';
 
 Widget kitGaugeDemo(Brightness brightness) => kitScreen(
@@ -29,10 +29,6 @@ Widget kitGaugeDemo(Brightness brightness) => kitScreen(
       children: [kitSpan(KitSpan.margin, kitSpecimenStackBar())],
     ),
     kitSection(
-      "The budget's rule",
-      children: [kitSpan(KitSpan.main, kitSpecimenBudgetRule())],
-    ),
-    kitSection(
       'Chart keys',
       children: [kitSpan(KitSpan.main, kitSpecimenChartKeys())],
     ),
@@ -40,7 +36,7 @@ Widget kitGaugeDemo(Brightness brightness) => kitScreen(
 );
 
 LedgerStackTone _tone(String name) => switch (name) {
-  'green' => LedgerStackTone.green,
+  'green' => LedgerStackTone.accent,
   'pale' => LedgerStackTone.pale,
   _ => LedgerStackTone.ink,
 };
@@ -55,9 +51,9 @@ Widget kitSpecimenGaugeMonth() => LedgerGauge(
   ratio: kitSpent / kitBudget,
   pace: kitDay / kitDaysInMonth,
   tick: false,
-  paceLabel: kitPaceLabel,
-  startLabel: LedgerFormat.money(0, showCents: false),
-  endLabel: kitBudgetWhole,
+  paceLabel: Text(kitPaceLabel),
+  startLabel: Text(KitFormat.money(0, showCents: false)),
+  endLabel: Text(kitBudgetWhole),
 );
 
 /// Lisbon's share saved (green, no tick), Groceries within its budget at
@@ -74,7 +70,7 @@ Widget kitSpecimenGauges() {
       LedgerGauge(
         ratio: lisbon.saved / lisbon.target,
         tick: false,
-        tone: LedgerGaugeTone.green,
+        tone: LedgerGaugeTone.accent,
         semanticLabel: 'Saved',
       ),
       LedgerGauge(
@@ -98,39 +94,6 @@ Widget kitSpecimenStackBar() => LedgerStackBar(
   parts: [
     for (final (_, value, tone, _) in kitAllocation)
       LedgerStackPart(value, _tone(tone)),
-  ],
-);
-
-/// Dining out's budget in the edit sheet: spent past the budget, the
-/// suggestion beyond, and its key.
-Widget kitSpecimenBudgetRule() => Column(
-  mainAxisSize: MainAxisSize.min,
-  crossAxisAlignment: CrossAxisAlignment.stretch,
-  spacing: LedgerSpacing.s12,
-  children: [
-    const LedgerBudgetRule(
-      spent: kitDiningSpent,
-      budget: kitDiningBudget,
-      suggested: kitDiningSuggested,
-    ),
-    LedgerChartKey(
-      entries: [
-        LedgerKeyEntry(
-          LedgerKeySwatch.tick,
-          'Budget ${LedgerFormat.money(kitDiningBudget, showCents: false)}',
-        ),
-        LedgerKeyEntry(
-          LedgerKeySwatch.suggestion,
-          'Suggested ${LedgerFormat.money(kitDiningSuggested, showCents: false)}',
-        ),
-        LedgerKeyEntry(
-          kitDiningSpent > kitDiningBudget
-              ? LedgerKeySwatch.spentOver
-              : LedgerKeySwatch.spent,
-          'Spent ${LedgerFormat.money(kitDiningSpent)}',
-        ),
-      ],
-    ),
   ],
 );
 

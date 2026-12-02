@@ -20,8 +20,8 @@ Widget _host(
   double scale = 1,
 }) => MaterialApp(
   builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.preset('standard', Brightness.light),
-    dark: MinimalThemeData.preset('standard', Brightness.dark),
+    light: MinimalThemeData.standard(Brightness.light),
+    dark: MinimalThemeData.standard(Brightness.dark),
     brightness: Brightness.light,
     child: MediaQuery(
       data: MediaQuery.of(context).copyWith(
@@ -80,14 +80,14 @@ void main() {
           MinimalButtonGroup(
             items: [
               MinimalButtonGroupItem(
-                label: 'Day',
+                label: const Text('Day'),
                 onPressed: () => pressed.add('Day'),
               ),
               MinimalButtonGroupItem(
-                label: 'Week',
+                label: const Text('Week'),
                 onPressed: () => pressed.add('Week'),
               ),
-              const MinimalButtonGroupItem(label: 'Year'),
+              const MinimalButtonGroupItem(label: Text('Year')),
             ],
           ),
         ),
@@ -105,7 +105,7 @@ void main() {
             expand: true,
             items: [
               for (final l in const ['A', 'Longer', 'C'])
-                MinimalButtonGroupItem(label: l, onPressed: () {}),
+                MinimalButtonGroupItem(label: Text(l), onPressed: () {}),
             ],
           ),
         ),
@@ -134,16 +134,16 @@ void main() {
               MinimalButtonGroup(
                 items: [
                   for (final l in const ['Previous', 'Today', 'Next week'])
-                    MinimalButtonGroupItem(label: l, onPressed: () {}),
+                    MinimalButtonGroupItem(label: Text(l), onPressed: () {}),
                 ],
               ),
               MinimalToggleGroup<String>(
                 selected: const {'list'},
                 onSelectionChanged: (_) {},
                 items: const [
-                  MinimalToggleItem('list', label: 'List'),
-                  MinimalToggleItem('board', label: 'Board'),
-                  MinimalToggleItem('calendar', label: 'Calendar'),
+                  MinimalToggleItem('list', label: Text('List')),
+                  MinimalToggleItem('board', label: Text('Board')),
+                  MinimalToggleItem('calendar', label: Text('Calendar')),
                 ],
               ),
             ],
@@ -231,7 +231,13 @@ void main() {
       final handle = tester.ensureSemantics();
       var opened = 0;
       await tester.pumpWidget(
-        _host(MinimalLink('Terms', onPressed: () => opened++, external: true)),
+        _host(
+          MinimalLink(
+            const Text('Terms'),
+            onPressed: () => opened++,
+            external: true,
+          ),
+        ),
       );
       await tester.tap(find.text('Terms'));
       expect(opened, 1);
@@ -245,7 +251,7 @@ void main() {
     testWidgets('with no action it is words, not a dimmed control', (
       tester,
     ) async {
-      await tester.pumpWidget(_host(const MinimalLink('Terms')));
+      await tester.pumpWidget(_host(const MinimalLink(Text('Terms'))));
       expect(find.byType(FocusableActionDetector), findsNothing);
       final text = tester.widget<Text>(find.text('Terms'));
       expect(text.style?.decoration, TextDecoration.none);
@@ -291,7 +297,7 @@ void main() {
   group('MinimalFileUpload', () {
     const files = [
       MinimalUploadFile(name: 'receipt.pdf', bytes: 52000, progress: 0.4),
-      MinimalUploadFile(name: 'photo.jpg', error: 'Over 10 MB'),
+      MinimalUploadFile(name: 'photo.jpg', error: Text('Over 10 MB')),
     ];
 
     testWidgets('the zone browses; each file has its own remove', (
@@ -349,13 +355,17 @@ void main() {
           set(next);
         },
         options: const [
-          MinimalRadioOption(value: 'free', label: 'Free'),
+          MinimalRadioOption(value: 'free', label: Text('Free')),
           MinimalRadioOption(
             value: 'pro',
-            label: 'Pro',
-            subtitle: 'Unlimited projects',
+            label: Text('Pro'),
+            subtitle: Text('Unlimited projects'),
           ),
-          MinimalRadioOption(value: 'team', label: 'Team', enabled: false),
+          MinimalRadioOption(
+            value: 'team',
+            label: Text('Team'),
+            enabled: false,
+          ),
         ],
       ),
     );
@@ -449,7 +459,7 @@ void main() {
           (w) => w.runtimeType.toString() == '_Star',
         ),
       );
-      final t = MinimalThemeData.preset('standard', Brightness.light);
+      final t = MinimalThemeData.standard(Brightness.light);
       List<(double, Color)> drawn() => [
         for (final e in stars.evaluate())
           (
@@ -553,9 +563,9 @@ void main() {
 
   group('MinimalNavigationRail and MinimalNavigationDrawer', () {
     const items = [
-      MinimalNavItem(Icons.home, 'Home'),
-      MinimalNavItem(Icons.inbox, 'Inbox'),
-      MinimalNavItem(Icons.settings, 'Settings'),
+      MinimalNavItem(Icon(Icons.home), 'Home'),
+      MinimalNavItem(Icon(Icons.inbox), 'Inbox'),
+      MinimalNavItem(Icon(Icons.settings), 'Settings'),
     ];
 
     testWidgets('the rail selects by tap and announces the current one', (
@@ -616,12 +626,15 @@ void main() {
               selectedIndex: 3,
               onDestinationSelected: seen.add,
               sections: const [
-                MinimalNavigationSection(title: 'Work', destinations: items),
                 MinimalNavigationSection(
-                  title: 'Account',
+                  title: Text('Work'),
+                  destinations: items,
+                ),
+                MinimalNavigationSection(
+                  title: Text('Account'),
                   destinations: [
-                    MinimalNavItem(Icons.person, 'Profile'),
-                    MinimalNavItem(Icons.logout, 'Sign out'),
+                    MinimalNavItem(Icon(Icons.person), 'Profile'),
+                    MinimalNavItem(Icon(Icons.logout), 'Sign out'),
                   ],
                 ),
               ],
@@ -845,7 +858,7 @@ void main() {
       await tester.pumpWidget(
         _host(
           MinimalDisclosure(
-            title: 'Shipping',
+            title: const Text('Shipping'),
             onExpansionChanged: seen.add,
             child: const Text('Two to four days.'),
           ),
@@ -869,7 +882,7 @@ void main() {
       await tester.pumpWidget(
         _host(
           const MinimalDisclosure(
-            title: 'Shipping',
+            title: Text('Shipping'),
             expanded: true,
             child: Text('Two to four days.'),
           ),
@@ -886,7 +899,7 @@ void main() {
     testWidgets('a labelled divider prints its words between two rules', (
       tester,
     ) async {
-      await tester.pumpWidget(_host(const MinimalDivider(label: 'or')));
+      await tester.pumpWidget(_host(const MinimalDivider(label: Text('or'))));
       expect(find.text('or'), findsOneWidget);
       expect(
         tester.getSize(find.byType(MinimalDivider)).width,
@@ -951,12 +964,12 @@ void main() {
       }
 
       for (final brightness in Brightness.values) {
-        final t = MinimalThemeData.preset('standard', brightness);
+        final t = MinimalThemeData.standard(brightness);
         await tester.pumpWidget(
           MaterialApp(
             home: MinimalHost(
-              light: MinimalThemeData.preset('standard', Brightness.light),
-              dark: MinimalThemeData.preset('standard', Brightness.dark),
+              light: MinimalThemeData.standard(Brightness.light),
+              dark: MinimalThemeData.standard(Brightness.dark),
               brightness: brightness,
               child: const Center(
                 child: Row(
@@ -1020,7 +1033,7 @@ void main() {
               Semantics(
                 container: true,
                 child: const MinimalMeter(
-                  label: 'Storage',
+                  label: Text('Storage'),
                   value: 7.2,
                   max: 10,
                   valueLabel: '7.2 of 10 GB',
@@ -1029,7 +1042,7 @@ void main() {
               ),
               Semantics(
                 container: true,
-                child: const MinimalMeter(label: 'Seats', value: 0.25),
+                child: const MinimalMeter(label: Text('Seats'), value: 0.25),
               ),
             ],
           ),
@@ -1073,12 +1086,12 @@ void main() {
             mainAxisSize: MainAxisSize.min,
             children: [
               MinimalBanner(
-                title: 'Trial ends Friday',
-                message: 'Choose a plan to keep your projects.',
+                title: const Text('Trial ends Friday'),
+                message: const Text('Choose a plan to keep your projects.'),
                 tone: MinimalTone.warning,
                 onDismissed: () => dismissed++,
               ),
-              const MinimalBanner(title: 'Saved'),
+              const MinimalBanner(title: Text('Saved')),
             ],
           ),
         ),
@@ -1097,24 +1110,24 @@ void main() {
         _host(
           Builder(
             builder: (context) => MinimalButton(
-              'More',
               onPressed: () => showMinimalActionSheet(
                 context,
-                title: 'Photo',
+                title: const Text('Photo'),
                 actions: [
                   MinimalActionSheetAction(
-                    'Share',
+                    const Text('Share'),
                     onPressed: () => ran.add(
                       ModalRoute.of(context)!.isCurrent ? 'closed' : 'open',
                     ),
                   ),
                   MinimalActionSheetAction(
-                    'Delete',
+                    const Text('Delete'),
                     destructive: true,
                     onPressed: () => ran.add('delete'),
                   ),
                 ],
               ),
+              child: const Text('More'),
             ),
           ),
           still: true,
@@ -1211,9 +1224,9 @@ void main() {
           SizedBox(
             height: 400,
             child: MinimalStatusView.success(
-              title: 'Invite sent',
-              message: 'Ana will get an email in a minute.',
-              actionLabel: 'Done',
+              title: const Text('Invite sent'),
+              message: const Text('Ana will get an email in a minute.'),
+              actionLabel: const Text('Done'),
               onAction: () => done++,
             ),
           ),
@@ -1226,7 +1239,7 @@ void main() {
         _host(
           const SizedBox(
             height: 400,
-            child: MinimalStatusView.empty(title: 'No invites'),
+            child: MinimalStatusView.empty(title: Text('No invites')),
           ),
         ),
       );
@@ -1236,9 +1249,9 @@ void main() {
           SizedBox(
             height: 400,
             child: MinimalStatusView.error(
-              title: 'Could not send',
+              title: const Text('Could not send'),
               onAction: () {},
-              actionLabel: 'Try again',
+              actionLabel: const Text('Try again'),
             ),
           ),
         ),
@@ -1336,7 +1349,7 @@ void main() {
       // A plot-sized block wears the chart's corners, not a text line's.
       expect(
         tester.widget<MinimalSkeleton>(find.byType(MinimalSkeleton)).shape,
-        MinimalThemeData.preset('standard', Brightness.light).shapes.small,
+        MinimalThemeData.standard(Brightness.light).shapes.small,
       );
       // An empty plot keeps its rules, not one hairline that reads as a
       // stray divider.
@@ -1464,9 +1477,9 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     const nav = [
-      MinimalNavItem(Icons.home, 'Home'),
-      MinimalNavItem(Icons.inbox, 'Inbox'),
-      MinimalNavItem(Icons.settings, 'Settings'),
+      MinimalNavItem(Icon(Icons.home), 'Home'),
+      MinimalNavItem(Icon(Icons.inbox), 'Inbox'),
+      MinimalNavItem(Icon(Icons.settings), 'Settings'),
     ];
     const runs = MinimalChartSeries('Runs', [3, 5, 2, 6]);
     const walks = MinimalChartSeries('Walks', [1, 2, 4, 3]);
@@ -1474,11 +1487,14 @@ void main() {
       'MinimalButtonGroup': () => MinimalButtonGroup(
         items: [
           for (final l in const ['Day', 'Week', 'Month'])
-            MinimalButtonGroupItem(label: l, onPressed: () {}),
+            MinimalButtonGroupItem(label: Text(l), onPressed: () {}),
         ],
       ),
-      'MinimalLink': () =>
-          MinimalLink('Terms of service', onPressed: () {}, external: true),
+      'MinimalLink': () => MinimalLink(
+        const Text('Terms of service'),
+        onPressed: () {},
+        external: true,
+      ),
       'MinimalTextArea': () => const MinimalTextArea(
         labelText: 'Notes',
         hintText: 'Anything to remember',
@@ -1491,18 +1507,18 @@ void main() {
         onRemove: (_) {},
         files: const [
           MinimalUploadFile(name: 'receipt-2026-11.pdf', bytes: 52000),
-          MinimalUploadFile(name: 'photo.jpg', error: 'Over 10 MB'),
+          MinimalUploadFile(name: 'photo.jpg', error: Text('Over 10 MB')),
         ],
       ),
       'MinimalRadioGroup': () => MinimalRadioGroup<String>(
         value: 'pro',
         onChanged: (_) {},
         options: const [
-          MinimalRadioOption(value: 'free', label: 'Free'),
+          MinimalRadioOption(value: 'free', label: Text('Free')),
           MinimalRadioOption(
             value: 'pro',
-            label: 'Pro',
-            subtitle: 'Unlimited projects and guests',
+            label: Text('Pro'),
+            subtitle: Text('Unlimited projects and guests'),
           ),
         ],
       ),
@@ -1527,7 +1543,10 @@ void main() {
           selectedIndex: 0,
           onDestinationSelected: (_) {},
           sections: const [
-            MinimalNavigationSection(title: 'Workspace', destinations: nav),
+            MinimalNavigationSection(
+              title: Text('Workspace'),
+              destinations: nav,
+            ),
           ],
         ),
       ),
@@ -1540,26 +1559,27 @@ void main() {
         current: 1,
       ),
       'MinimalDisclosure': () => const MinimalDisclosure(
-        title: 'Shipping and returns',
-        subtitle: 'Two to four days',
+        title: Text('Shipping and returns'),
+        subtitle: Text('Two to four days'),
         initiallyExpanded: true,
         child: Text('Free returns within 30 days.'),
       ),
-      'MinimalDivider': () => const MinimalDivider(label: 'or continue with'),
+      'MinimalDivider': () =>
+          const MinimalDivider(label: Text('or continue with')),
       'MinimalBanner': () => MinimalBanner(
-        title: 'Your trial ends on Friday',
-        message: 'Choose a plan to keep your projects.',
+        title: const Text('Your trial ends on Friday'),
+        message: const Text('Choose a plan to keep your projects.'),
         tone: MinimalTone.warning,
         onDismissed: () {},
       ),
       'MinimalActionSheet': () => MinimalActionSheet(
-        title: 'Photo',
-        message: 'Shared with your team',
+        title: const Text('Photo'),
+        message: const Text('Shared with your team'),
         onCancel: () {},
         actions: [
-          MinimalActionSheetAction('Share', onPressed: () {}),
+          MinimalActionSheetAction(const Text('Share'), onPressed: () {}),
           MinimalActionSheetAction(
-            'Delete',
+            const Text('Delete'),
             destructive: true,
             onPressed: () {},
           ),
@@ -1569,7 +1589,7 @@ void main() {
           const MinimalCircularProgressIndicator(),
       'MinimalSkeleton': () => const MinimalSkeleton.text(),
       'MinimalMeter': () => const MinimalMeter(
-        label: 'Storage',
+        label: Text('Storage'),
         value: 7.2,
         max: 10,
         valueLabel: '7.2 of 10 GB',
@@ -1579,9 +1599,9 @@ void main() {
       'MinimalStatusView': () => SizedBox(
         height: 600,
         child: MinimalStatusView.success(
-          title: 'Invite sent',
-          message: 'Ana will get an email in a minute.',
-          actionLabel: 'Done',
+          title: const Text('Invite sent'),
+          message: const Text('Ana will get an email in a minute.'),
+          actionLabel: const Text('Done'),
           onAction: () {},
         ),
       ),

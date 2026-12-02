@@ -3,7 +3,6 @@
 // stands about 50 px under the title, where about 70 px of ground had stood
 // between them. With no bar it starts a large step below the status bar.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -19,11 +18,11 @@ Future<void> _pump(WidgetTester tester, {required bool bar}) async {
       builder: (context, app) =>
           ClayTheme(data: ClayThemeData.clay(Brightness.light), child: app!),
       home: ClayScreen(
-        topBar: bar ? const ClayTopBar(title: 'Books') : null,
+        topBar: bar ? const ClayTopBar(title: Text('Books')) : null,
         body: const ClayGroup(
           key: _body,
-          header: '12 books',
-          children: [ClayListTile(title: 'Middlemarch')],
+          header: Text('12 books'),
+          children: [ClayListTile(title: Text('Middlemarch'))],
         ),
       ),
     ),

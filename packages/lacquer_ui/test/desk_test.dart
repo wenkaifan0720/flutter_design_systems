@@ -4,13 +4,13 @@
 // current place stands on the lacquer plaque in the bar, the rail and the
 // side column alike.
 // ignore_for_file: avoid_relative_lib_imports
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../example/lib/kit_gallery/folio/folio.dart';
 import 'law_support.dart';
+import 'palettes.dart';
 
 Widget _folio({
   FolioPlace place = FolioPlace.library,
@@ -64,7 +64,7 @@ void main() {
             reason: 'to the pane\'s far edge ($band)',
           );
           final shot = await shoot(tester);
-          final ground = LacquerThemeData.preset('noire', b).colors.ground;
+          final ground = lacquerPreset('noire', b).colors.ground;
           double strength(double from, double to) {
             var most = 0.0;
             for (var x = from.floor(); x < to.ceil(); x++) {
@@ -136,7 +136,7 @@ void main() {
           await tester.pumpWidget(_folio(b: b));
           await settle(tester);
           final shot = await shoot(tester);
-          final lacquer = LacquerThemeData.preset('noire', b).colors.lacquer;
+          final lacquer = lacquerPreset('noire', b).colors.lacquer;
           final glyph = rectOf(tester, find.byIcon(LucideIcons.libraryBig));
           final around = width >= 1024
               ? Rect.fromLTRB(

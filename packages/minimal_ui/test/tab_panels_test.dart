@@ -35,8 +35,12 @@ class _TabsState extends State<_Tabs> with TickerProviderStateMixin {
     child: Column(
       children: [
         MinimalTabBar(
-          tabs: const ['Overview', 'Activity', 'Notes'],
-          icons: const [LucideIcons.layoutGrid, null, LucideIcons.notebookPen],
+          tabs: const [Text('Overview'), Text('Activity'), Text('Notes')],
+          icons: const [
+            Icon(LucideIcons.layoutGrid),
+            null,
+            Icon(LucideIcons.notebookPen),
+          ],
           controller: controller,
           onChanged: heard.add,
         ),
@@ -133,7 +137,7 @@ void main() {
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) => MinimalTabBar(
-              tabs: const ['One', 'Two'],
+              tabs: const [Text('One'), Text('Two')],
               selectedIndex: tab,
               onChanged: (i) => setState(() => tab = i),
             ),

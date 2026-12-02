@@ -1,12 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
+import '../../parts/relief.dart';
 import '../../icons.dart';
-import '../../internal/well.dart';
+import '../../parts/well.dart';
+import '../../parts/windows.dart';
 import '../../theme.dart';
 import '../badge/badge.dart';
 import '../charts/charts.dart';
 import '../pressable/pressable.dart';
+import '../../styled.dart';
+import '../icon/icon.dart';
+import '../../parts/words.dart';
 
 /// How large a [Fluent2Stat]'s figure is: [medium] title1 (32/40, the
 /// default, a tile in a row), [large] largeTitle (40/52, the one lead
@@ -31,10 +37,14 @@ enum Fluent2StatSize {
 @immutable
 class Fluent2StatDelta {
   /// A change reading [text], going [up] or down.
-  const Fluent2StatDelta(this.text, {this.up = true, this.good});
+  const Fluent2StatDelta(this.text, {this.child, this.up = true, this.good});
 
   /// The change's words, such as "+12% vs last week".
   final String text;
+
+  /// [text] as a widget of the app's own, drawn in its place; [text]
+  /// still names it (for a screen reader, search and type-ahead).
+  final Widget? child;
 
   /// Whether the figure went up.
   final bool up;
@@ -57,7 +67,7 @@ class Fluent2StatDelta {
 /// one: label, value, delta, caption.
 ///
 /// ```dart
-/// Fluent2Stat(label: 'Files shared', value: '1,284', delta: Fluent2StatDelta('+12% vs last week'), caption: 'Across 6 channels')
+/// Fluent2Stat(label: Text('Files shared'), value: Text('1,284'), delta: Fluent2StatDelta('+12% vs last week'), caption: Text('Across 6 channels'))
 /// ```
 class Fluent2Stat extends StatelessWidget {
   /// A stat: [value] under its [label].
@@ -74,26 +84,27 @@ class Fluent2Stat extends StatelessWidget {
     this.onPressed,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
   /// What the figure counts.
-  final String label;
+  final Widget label;
 
   /// The figure, formatted ("1,284", "6.2").
-  final String value;
+  final Widget value;
 
   /// The unit after the figure ("GB", "h").
-  final String? unit;
+  final Widget? unit;
 
   /// The change against a period; null shows none.
   final Fluent2StatDelta? delta;
 
   /// A quiet line under the figure.
-  final String? caption;
+  final Widget? caption;
 
   /// A glyph before the label, in the brand.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The figure's recent values, drawn as a sparkline at the foot.
   final List<double>? trend;
@@ -113,21 +124,36 @@ class Fluent2Stat extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.stat]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.stat],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final d = delta;
     final figure = (size == Fluent2StatSize.large ? t.largeTitle : t.title1)
-        .tabular
+        .figuresIn(t)
         .c(t.textPrimary);
     final head = Row(
-      spacing: Fluent2Spacing.sNudge,
+      spacing: t.spacing.sNudge,
       children: [
-        if (icon != null) Icon(icon, size: 16, color: t.accentText),
+        if (icon != null) fluent2IconSlot(icon!, size: 16, color: t.accentText),
         // The label runs on to a second line before it would be cut (a
         // tile's half of a phone at a large text size).
         Expanded(
-          child: Text(
+          child: fluent2Words(
             label,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -144,9 +170,14 @@ class Fluent2Stat extends StatelessWidget {
       child: Text.rich(
         TextSpan(
           children: [
-            TextSpan(text: value, style: figure),
+            fluent2Span(context, value, style: figure),
             if (unit != null)
-              TextSpan(text: ' ${unit!}', style: t.body1.c(t.textSecondary)),
+              fluent2Span(
+                context,
+                unit!,
+                before: ' ',
+                style: t.body1.c(t.textSecondary),
+              ),
           ],
         ),
         maxLines: 1,
@@ -155,8 +186,10 @@ class Fluent2Stat extends StatelessWidget {
     final badge = d == null
         ? null
         : Fluent2LabelBadge(
-            label: d.text,
-            icon: d.up ? Fluent2Icons.arrowUp : Fluent2Icons.arrowDown,
+            label: d.child ?? Text(d.text),
+            icon: Fluent2Icon(
+              d.up ? Fluent2Icons.arrowUp : Fluent2Icons.arrowDown,
+            ),
             appearance: Fluent2BadgeAppearance.tint,
             color: d.isGood
                 ? Fluent2BadgeColor.success
@@ -168,16 +201,16 @@ class Fluent2Stat extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         head,
-        const SizedBox(height: Fluent2Spacing.xs),
+        SizedBox(height: t.spacing.xs),
         Wrap(
-          spacing: Fluent2Spacing.s,
-          runSpacing: Fluent2Spacing.xs,
+          spacing: t.spacing.s,
+          runSpacing: t.spacing.xs,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [number, ?badge],
         ),
         if (caption != null) ...[
-          const SizedBox(height: Fluent2Spacing.xxs),
-          Text(
+          SizedBox(height: t.spacing.xxs),
+          fluent2Words(
             caption!,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -185,40 +218,64 @@ class Fluent2Stat extends StatelessWidget {
           ),
         ],
         if (line != null && line.length > 1) ...[
-          const SizedBox(height: Fluent2Spacing.s),
+          SizedBox(height: t.spacing.s),
           Fluent2Sparkline(
             values: line,
             area: true,
             height: 28,
-            ground: framed ? t.colors.neutralCardBackground : null,
+            ground: !framed
+                ? null
+                : fluent2OnWindows(t)
+                ? Color.alphaBlend(
+                    fluent2WinCardFill(t, Fluent2Press.rest),
+                    fluent2SolidGround(t),
+                  )
+                : t.colors.neutralCardBackground,
           ),
         ],
       ],
     );
     final spoken = [
-      label,
-      unit == null ? value : '$value $unit',
+      ?fluent2PlainText(label),
+      [?fluent2PlainText(value), ?fluent2PlainText(unit)].join(' '),
       if (d != null) d.text,
-      ?caption,
+      if (caption != null) ?fluent2PlainText(caption),
     ].join(', ');
     if (!framed) {
       return Semantics(label: spoken, excludeSemantics: true, child: body);
     }
+    // On Windows, WinUI's card ([fluent2WinCardFill]): no shadow.
+    final windows = fluent2OnWindows(t);
     Widget card(Fluent2Press press) => Container(
-      padding: const EdgeInsets.all(Fluent2Spacing.m),
+      padding: EdgeInsets.all(t.spacing.m),
       decoration: BoxDecoration(
-        color: press.pick(
-          t.colors.neutralCardBackground,
-          t.colors.neutralCardBackgroundHover,
-          t.colors.neutralCardBackgroundPressed,
-        ),
+        color: windows
+            ? fluent2WinCardFill(t, press)
+            : press.pick(
+                t.colors.neutralCardBackground,
+                t.colors.neutralCardBackgroundHover,
+                t.colors.neutralCardBackgroundPressed,
+              ),
         borderRadius: BorderRadius.circular(t.radiusMedium),
         border: Border.all(
-          color: t.isDark
+          color: windows
+              ? Fluent2WinColors.of(t).cardStrokeColorDefault
+              : t.isDark
               ? fluent2Step(t, t.colors.neutralStroke2)
               : t.colors.transparentStroke,
         ),
-        boxShadow: t.shadows.shadow4,
+        boxShadow: windows
+            ? null
+            : fluent2Shadows(
+                Fluent2StyleOf(
+                  [style, t.components.stat],
+                  {
+                    if (press == Fluent2Press.hover) WidgetState.hovered,
+                    if (press == Fluent2Press.pressed) WidgetState.pressed,
+                  },
+                ),
+                t.shadows.shadow4,
+              ),
       ),
       child: body,
     );
@@ -242,10 +299,13 @@ class Fluent2Stat extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('label', label))
-      ..add(StringProperty('value', value))
-      ..add(StringProperty('unit', unit, defaultValue: null))
+      ..add(fluent2WidgetProperty('label', label))
+      ..add(fluent2WidgetProperty('value', value))
+      ..add(fluent2WidgetProperty('unit', unit, defaultValue: null))
       ..add(
         DiagnosticsProperty<Fluent2StatDelta>(
           'delta',
@@ -253,8 +313,8 @@ class Fluent2Stat extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('caption', caption, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(fluent2WidgetProperty('caption', caption, defaultValue: null))
+      ..add(fluent2WidgetProperty('icon', icon, defaultValue: null))
       ..add(IterableProperty<double>('trend', trend, defaultValue: null))
       ..add(
         EnumProperty<Fluent2StatSize>(
@@ -281,18 +341,27 @@ class Fluent2Stat extends StatelessWidget {
 /// count).
 ///
 /// ```dart
-/// Fluent2MetaItem('Edited 2h ago', icon: Fluent2Icons.clock, keepOnPhone: true)
+/// Fluent2MetaItem('Edited 2h ago', icon: Fluent2Icon(Fluent2Icons.clock), keepOnPhone: true)
 /// ```
 @immutable
 class Fluent2MetaItem {
   /// One item of a meta line, reading [text].
-  const Fluent2MetaItem(this.text, {this.icon, this.keepOnPhone = false});
+  const Fluent2MetaItem(
+    this.text, {
+    this.child,
+    this.icon,
+    this.keepOnPhone = false,
+  });
 
   /// The item's words.
   final String text;
 
+  /// [text] as a widget of the app's own, drawn in its place; [text]
+  /// still names it (for a screen reader, search and type-ahead).
+  final Widget? child;
+
   /// The glyph before [text]; null shows none.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether the item stays whole while the others shorten on a narrow screen.
   final bool keepOnPhone;
@@ -317,13 +386,14 @@ enum Fluent2MetaSeparator {
 /// caption1 and inks. Read as one, the items in order.
 ///
 /// ```dart
-/// Fluent2MetaLine(items: const [Fluent2MetaItem('Kai Tanaka', icon: Fluent2Icons.person), Fluent2MetaItem('Edited 2h ago', keepOnPhone: true)])
+/// Fluent2MetaLine(items: const [Fluent2MetaItem('Kai Tanaka', icon: Fluent2Icon(Fluent2Icons.person)), Fluent2MetaItem('Edited 2h ago', keepOnPhone: true)])
 /// ```
 class Fluent2MetaLine extends StatelessWidget {
   /// A line of [items] with a mark between each.
   const Fluent2MetaLine({
     required this.items,
     this.separator = Fluent2MetaSeparator.dot,
+    this.style,
     super.key,
   });
 
@@ -333,13 +403,28 @@ class Fluent2MetaLine extends StatelessWidget {
   /// The mark between items.
   final Fluent2MetaSeparator separator;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.stat]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.stat],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final mark = separator == Fluent2MetaSeparator.dot ? '·' : '•';
     Widget item(Fluent2MetaItem i) {
-      final words = Text(
-        i.text,
+      final words = fluent2Words(
+        i.child ?? Text(i.text),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: t.caption1.c(t.textSecondary),
@@ -347,9 +432,9 @@ class Fluent2MetaLine extends StatelessWidget {
       if (i.icon == null) return words;
       return Row(
         mainAxisSize: MainAxisSize.min,
-        spacing: Fluent2Spacing.xs,
+        spacing: t.spacing.xs,
         children: [
-          Icon(i.icon, size: 12, color: t.textTertiary),
+          fluent2IconSlot(i.icon!, size: 12, color: t.textTertiary),
           Flexible(child: words),
         ],
       );
@@ -379,7 +464,7 @@ class Fluent2MetaLine extends StatelessWidget {
 
           var fixed = 0.0;
           for (final (n, i) in items.indexed) {
-            if (n > 0) fixed += natural(mark) + Fluent2Spacing.xs * 2;
+            if (n > 0) fixed += natural(mark) + t.spacing.xs * 2;
             if (i.keepOnPhone) {
               fixed += natural(i.text) + (i.icon == null ? 0 : 16);
             }
@@ -400,8 +485,8 @@ class Fluent2MetaLine extends StatelessWidget {
                       Flexible(child: item(i)),
                       if (n < items.length - 1)
                         Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: Fluent2Spacing.xs,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: t.spacing.xs,
                           ),
                           child: Text(
                             mark,
@@ -418,9 +503,7 @@ class Fluent2MetaLine extends StatelessWidget {
               for (final (n, i) in items.indexed) ...[
                 if (n > 0)
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Fluent2Spacing.xs,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: t.spacing.xs),
                     child: Text(mark, style: t.caption1.c(t.textTertiary)),
                   ),
                 if (i.keepOnPhone && keepWhole)
@@ -438,6 +521,9 @@ class Fluent2MetaLine extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<Fluent2MetaItem>('items', items))
       ..add(
@@ -454,8 +540,8 @@ class Fluent2MetaLine extends StatelessWidget {
 /// arriving): its digits run from the value before (from [from] on its
 /// first showing, when given) over 500 ms, easing out, in figures of one
 /// width so the line never jitters; at once under Reduce
-/// Motion. Formatted by [format] (whole numbers with thousands commas by
-/// default). A screen reader hears only where it lands.
+/// Motion. Formatted by [format] (whole numbers, grouped in the app's
+/// language, by default). A screen reader hears only where it lands.
 ///
 /// ```dart
 /// Fluent2Counter(value: 1284, from: 0, style: Fluent2CounterStyle.title1)
@@ -477,8 +563,9 @@ class Fluent2Counter extends StatelessWidget {
   /// Where it starts on its first showing; null starts at [value].
   final double? from;
 
-  /// The words a value is drawn in; null rounds to a whole number with
-  /// thousands commas.
+  /// The words a value is drawn in; null rounds to a whole number, grouped
+  /// in the app's language (`RawWidgetsLocalizations.formatDecimal`: 1,284
+  /// in English).
   final String Function(double value)? format;
 
   /// The figure's type.
@@ -486,18 +573,6 @@ class Fluent2Counter extends StatelessWidget {
 
   /// The ink; null is the first ink.
   final Color? color;
-
-  /// [value] rounded with thousands commas: 1284 is "1,284".
-  static String grouped(double value) {
-    final n = value.round();
-    final digits = n.abs().toString();
-    final out = StringBuffer(n < 0 ? '-' : '');
-    for (var i = 0; i < digits.length; i++) {
-      if (i > 0 && (digits.length - i) % 3 == 0) out.write(',');
-      out.write(digits[i]);
-    }
-    return out.toString();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -507,8 +582,11 @@ class Fluent2Counter extends StatelessWidget {
       Fluent2CounterStyle.subtitle1 => t.subtitle1,
       Fluent2CounterStyle.title1 => t.title1,
       Fluent2CounterStyle.largeTitle => t.largeTitle,
-    }.tabular.c(color ?? t.textPrimary);
-    final say = format ?? grouped;
+    }.figuresIn(t).c(color ?? t.textPrimary);
+    final say =
+        format ??
+        (double v) =>
+            RawWidgetsLocalizations.of(context).formatDecimal(v.round());
     return Semantics(
       label: say(value),
       liveRegion: true,
@@ -516,9 +594,9 @@ class Fluent2Counter extends StatelessWidget {
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: from ?? value, end: value),
         duration: Fluent2Motion.on(context)
-            ? Fluent2Motion.ultraSlow
+            ? t.motion.ultraSlow
             : Duration.zero,
-        curve: Fluent2Motion.decelerateMid,
+        curve: t.motion.decelerateMid,
         // Never cut: drawn smaller, whole, where it does not fit.
         builder: (context, shown, _) => FittedBox(
           fit: BoxFit.scaleDown,

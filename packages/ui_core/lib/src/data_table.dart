@@ -30,6 +30,7 @@ class RawDataColumn<R> {
     required this.label,
     this.sortKey,
     this.numeric = false,
+    this.labelWidget,
   });
 
   /// Its id.
@@ -37,6 +38,10 @@ class RawDataColumn<R> {
 
   /// Its heading.
   final String label;
+
+  /// What the look paints in place of [label]; null: [label]. [label] stays
+  /// its name and what a screen reader reads as the heading.
+  final Widget? labelWidget;
 
   /// What a row sorts by in this column; null: it does not sort.
   final Comparable<Object?> Function(R row)? sortKey;
@@ -373,12 +378,17 @@ class RawDataTable<R> extends StatefulWidget {
     this.selectable = true,
     this.onActivate,
     this.sortedHint,
+    this.mouseCursor,
   });
 
   /// The model: the rows, the columns and the table's view of them.
   /// The caller makes it, keeps it across
   /// rebuilds and disposes it.
   final RawDataTableController<R> controller;
+
+  /// The cursor over a row and a header that sorts; a [WidgetStateMouseCursor] resolves per state.
+  /// Null: a click cursor over what presses, the one under it over what does not.
+  final MouseCursor? mouseCursor;
 
   /// Paints a header cell.
   final RawDataTableHeaderBuilder<R> headerBuilder;
@@ -417,6 +427,13 @@ class RawDataTable<R> extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(
         DiagnosticsProperty<RawDataTableController<R>>(
@@ -578,6 +595,7 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
         header: true,
         child: RawButton(
           onPressed: () => c.sort(column.id),
+          mouseCursor: widget.mouseCursor,
           semanticLabel: column.label,
           semanticValue: sort == null
               ? null
@@ -600,6 +618,7 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
       key: ValueKey<Object?>(row),
       focusNode: _nodes[i],
       onPressed: () => _press(row, i),
+      mouseCursor: widget.mouseCursor,
       selected: selected,
       semanticSelected: widget.selectable ? selected : null,
       checked: widget.selectable ? selected : null,

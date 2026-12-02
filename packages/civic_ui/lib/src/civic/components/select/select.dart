@@ -4,12 +4,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/field_frame.dart';
-import '../../internal/list_option.dart';
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/content.dart';
+import '../../parts/corners.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/glyph_slot.dart';
+import '../../parts/list_option.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// One choice of a [CivicSelect].
@@ -19,6 +22,7 @@ class CivicSelectItem<T> {
   const CivicSelectItem({
     required this.value,
     required this.label,
+    this.labelWidget,
     this.enabled = true,
   });
 
@@ -27,6 +31,11 @@ class CivicSelectItem<T> {
 
   /// Its words.
   final String label;
+
+  /// What stands in place of [label]'s words (a label with a count, words in
+  /// two styles); null shows [label], which stays its name to a screen
+  /// reader.
+  final Widget? labelWidget;
 
   /// Whether it can be chosen.
   final bool enabled;
@@ -53,9 +62,10 @@ class CivicSelectItem<T> {
 /// Prefer [CivicRadioGroup] for seven answers or fewer: radios show every
 /// answer at once.
 ///
-/// Reads [CivicStyle]'s fill, foreground and edge, by state: its `style:`,
-/// then [CivicThemeData.selectStyle]. The list, the edge's width and the
-/// focus ring are the look's.
+/// Reads [CivicStyle]'s fill, foreground, edge, shape and shadows, by state:
+/// its `style:`, then [CivicThemeData.selectStyle]. The edge's width is the
+/// theme's [CivicThemeData.fieldSide]; the list and the focus ring are the
+/// look's.
 ///
 /// ```dart
 /// CivicSelect<String>(
@@ -78,6 +88,10 @@ class CivicSelect<T> extends StatefulWidget {
     this.labelText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.helper,
+    this.error,
+    this.hint,
     this.hintText,
     this.focusNode,
     this.autofocus = false,
@@ -102,8 +116,23 @@ class CivicSelect<T> extends StatefulWidget {
   /// What to fix; null while the answer is fine.
   final String? errorText;
 
+  /// The label as a widget, in place of [labelText]: a [Text] is set as the
+  /// label's words are, and a screen reader hears its words.
+  final Widget? label;
+
+  /// The help as a widget, in place of [helperText].
+  final Widget? helper;
+
+  /// The error as a widget, in place of [errorText]: it puts the field in
+  /// error. A screen reader hears a [Text]'s words; for any other widget give
+  /// [errorText] too.
+  final Widget? error;
+
   /// Shown while nothing is chosen.
   final String? hintText;
+
+  /// What stands in the empty box as a widget, in place of [hintText].
+  final Widget? hint;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
@@ -112,6 +141,10 @@ class CivicSelect<T> extends StatefulWidget {
   final bool autofocus;
 
   /// Overrides for this select's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -127,6 +160,10 @@ class CivicSelect<T> extends StatefulWidget {
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -165,126 +202,178 @@ class _CivicSelectState<T> extends State<CivicSelect<T>> {
     final text = context.civicText;
     final enabled = widget.onChanged != null;
     final chosen = _chosen;
-    return RawInputDecorator(
+    final said = civicFieldWords(
       labelText: widget.labelText,
       helperText: widget.helperText,
       errorText: widget.errorText,
+      label: widget.label,
+      helper: widget.helper,
+      error: widget.error,
+    );
+    final wrong = widget.errorText != null || widget.error != null;
+    final hint =
+        widget.hint ??
+        switch (widget.hintText) {
+          final words? => Text(words),
+          null => null,
+        };
+    return RawInputDecorator(
+      labelText: said.label,
+      helperText: said.helper,
+      errorText: said.error,
       enabled: enabled,
       focusNode: _focus,
-      builder: (context, parts) =>
-          CivicFieldFrame(parts: parts, labelFocuses: true),
-      child: RawPopover(
-        arrowKeyNavigation: true,
-        semanticLabel: widget.labelText,
-        placement: const RawPopoverPlacement(
-          gap: CivicSpacing.s8,
-          preferredExtent: 240,
+      builder: (context, parts) => CivicFieldFrame(
+        parts: civicFieldSlots(
+          context,
+          parts,
+          label: widget.label,
+          helper: widget.helper,
+          error: widget.error,
+          focusNode: _focus,
         ),
-        // Down or Up on the field opens the list, as Enter and Space do.
-        anchorBuilder: (context, anchor) => CallbackShortcuts(
-          bindings: {
-            for (final key in [
-              LogicalKeyboardKey.arrowDown,
-              LogicalKeyboardKey.arrowUp,
-            ])
-              SingleActivator(key): () {
-                if (enabled && !anchor.isOpen) anchor.open();
-              },
-          },
-          child: RawButton(
-            onPressed: enabled ? anchor.toggle : null,
-            focusNode: _focus,
-            autofocus: widget.autofocus,
-            isError: widget.errorText != null,
-            expanded: anchor.isOpen,
-            semanticValue: chosen?.label,
-            mouseCursor: enabled
-                ? SystemMouseCursors.click
-                : SystemMouseCursors.basic,
-            builder: (context, states, _) {
-              final so = RawStyleOf([widget.style, t.selectStyle], states);
-              final disabled = states.contains(WidgetState.disabled);
-              final ink =
-                  so.foreground ?? (disabled ? t.textDisabled : t.textPrimary);
-              final edge =
-                  so.edge ??
-                  (disabled
-                      ? t.rule
-                      : widget.errorText != null
-                      ? t.danger
-                      : t.border);
-              // A keyboard focus rings it, and so does its open list.
-              final ringed =
-                  states.contains(WidgetState.focused) || anchor.isOpen;
-              return CivicSpringValue(
-                value: ringed ? 1 : 0,
-                spring: CivicMotion.focus,
-                effects: true,
-                builder: (context, focus, _) => CustomPaint(
-                  painter: CivicWellPainter(
-                    fill: so.fill ?? (disabled ? t.disabledFill : t.background),
-                    edgeColor: edge,
-                    focus: focus,
-                    focusColor: t.focus,
-                    focusEdgeColor: t.border,
-                  ),
-                  child: SizedBox(
-                    height: CivicMetrics.controlHeight,
-                    child: Padding(
-                      // The words stand where a text field's do, past the
-                      // edge, so a form's answers line up down the page and
-                      // the open list's words stand on them.
-                      padding: const EdgeInsetsDirectional.only(
-                        start: CivicMetrics.edge + CivicSpacing.s12,
-                        end: CivicSpacing.s8,
+        labelFocuses: true,
+      ),
+      child: civicWidthOf(
+        RawStyleOf([widget.style, t.selectStyle], const {}),
+        RawPopover(
+          arrowKeyNavigation: true,
+          semanticLabel: said.label,
+          placement: const RawPopoverPlacement(
+            gap: CivicSpacing.s8,
+            preferredExtent: 240,
+          ),
+          // Down or Up on the field opens the list, as Enter and Space do.
+          anchorBuilder: (context, anchor) => CallbackShortcuts(
+            bindings: {
+              for (final key in [
+                LogicalKeyboardKey.arrowDown,
+                LogicalKeyboardKey.arrowUp,
+              ])
+                SingleActivator(key): () {
+                  if (enabled && !anchor.isOpen) anchor.open();
+                },
+            },
+            child: RawButton(
+              onPressed: enabled ? anchor.toggle : null,
+              focusNode: _focus,
+              autofocus: widget.autofocus,
+              isError: wrong,
+              expanded: anchor.isOpen,
+              semanticValue: chosen?.label,
+              mouseCursor: enabled
+                  ? SystemMouseCursors.click
+                  : SystemMouseCursors.basic,
+              builder: (context, states, _) {
+                final so = RawStyleOf([widget.style, t.selectStyle], states);
+                final disabled = states.contains(WidgetState.disabled);
+                final ink =
+                    so.foreground ??
+                    (disabled ? t.textDisabled : t.textPrimary);
+                final edge =
+                    so.edge ??
+                    (disabled
+                        ? t.rule
+                        : wrong
+                        ? t.danger
+                        : civicFieldEdgeColorOf(t, so));
+                final outline = civicGivesOutline(so)
+                    ? civicShape(t, so, RawCorner.none)
+                    : null;
+                final direction = Directionality.of(context);
+                // A keyboard focus rings it, and so does its open list.
+                final ringed =
+                    states.contains(WidgetState.focused) || anchor.isOpen;
+                return CivicSpringValue(
+                  value: ringed ? 1 : 0,
+                  role: CivicMotionRole.focus,
+                  effects: true,
+                  builder: (context, focus, _) => civicCast(
+                    so.shadows,
+                    outline ?? const RoundedRectangleBorder(),
+                    CustomPaint(
+                      painter: CivicWellPainter(
+                        fill:
+                            so.fill ??
+                            (disabled ? t.disabledFill : t.background),
+                        edgeColor: edge,
+                        edge: civicFieldEdgeOf(t, so),
+                        focus: focus,
+                        focusColor: t.focus,
+                        focusEdgeColor: t.border,
+                        shape: outline,
+                        textDirection: direction,
                       ),
-                      child: Row(
-                        spacing: CivicSpacing.s8,
-                        children: [
-                          Expanded(
-                            child: RawCapCenter(
-                              capHeightFactor: context.civicText.capHeight,
-                              child: Text(
-                                chosen?.label ?? widget.hintText ?? '',
-                                maxLines: 1,
-                                softWrap: false,
-                                overflow: TextOverflow.ellipsis,
-                                style: text.body.copyWith(
-                                  color: chosen == null ? t.textSecondary : ink,
+                      child: SizedBox(
+                        height: civicControlHeightOf(t, so),
+                        child: Padding(
+                          // The words stand where a text field's do, past the
+                          // edge, so a form's answers line up down the page and
+                          // the open list's words stand on them.
+                          padding:
+                              so.padding(direction) ??
+                              const EdgeInsetsDirectional.only(
+                                start: CivicMetrics.edge + CivicSpacing.s12,
+                                end: CivicSpacing.s8,
+                              ),
+                          child: Row(
+                            spacing: CivicSpacing.s8,
+                            children: [
+                              Expanded(
+                                child: RawCapCenter(
+                                  capHeightFactor: context.civicText.capHeight,
+                                  child: civicText(
+                                    switch ((chosen, hint)) {
+                                      (final item?, _) =>
+                                        item.labelWidget ?? Text(item.label),
+                                      (null, final shown?) => shown,
+                                      (null, null) => const Text(''),
+                                    },
+                                    text.body
+                                        .merge(so.textStyle)
+                                        .copyWith(
+                                          color: chosen == null
+                                              ? t.textSecondary
+                                              : ink,
+                                        ),
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                               ),
-                            ),
+                              CivicGlyph(
+                                anchor.isOpen
+                                    ? RawGlyph.collapse
+                                    : RawGlyph.dropdown,
+                                size: so.iconSize ?? 24,
+                                color: ink,
+                              ),
+                            ],
                           ),
-                          Icon(
-                            anchor.isOpen
-                                ? LucideIcons.chevronUp
-                                : LucideIcons.chevronDown,
-                            size: 24,
-                            color: ink,
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
-        ),
-        // The overlay sizes the list from its first frame: the field's
-        // width, wider only for its longest item, up to 320 (a field wider
-        // than that keeps its own), so it starts where the field starts and
-        // never spans the screen. A longer item wraps.
-        overlayBuilder: (context, info) => FadeTransition(
-          opacity: info.animation.drive(_unit),
-          child: _CivicSelectList<T>(
-            items: widget.items,
-            value: widget.value,
-            maxHeight: info.maxSize.height,
-            onChosen: (value) {
-              info.close();
-              widget.onChanged?.call(value);
-            },
+          // The overlay sizes the list from its first frame: the field's
+          // width, wider only for its longest item, up to 320 (a field wider
+          // than that keeps its own), so it starts where the field starts and
+          // never spans the screen. A longer item wraps.
+          overlayBuilder: (context, info) => FadeTransition(
+            opacity: info.animation.drive(_unit),
+            child: _CivicSelectList<T>(
+              items: widget.items,
+              value: widget.value,
+              maxHeight: info.maxSize.height,
+              onChosen: (value) {
+                info.close();
+                widget.onChanged?.call(value);
+              },
+            ),
           ),
         ),
       ),
@@ -427,6 +516,7 @@ class _CivicSelectListState<T> extends State<_CivicSelectList<T>> {
                         : SystemMouseCursors.basic,
                     builder: (context, states, _) => CivicListOption(
                       label: items[i].label,
+                      labelWidget: items[i].labelWidget,
                       chosen: items[i].value == widget.value,
                       hovered: states.contains(WidgetState.hovered),
                       pressed: states.contains(WidgetState.pressed),

@@ -69,7 +69,7 @@ final Map<String, _Kind> _kinds = {
   ),
   "a split button's menu": (
     widget: RetroDesktopSplitButton(
-      label: 'Save',
+      label: const Text('Save'),
       onPressed: () {},
       actions: [
         for (final label in _rows)
@@ -86,7 +86,8 @@ final Map<String, _Kind> _kinds = {
   "a menu anchor's menu": (
     widget: RetroDesktopMenuAnchor<String>(
       items: [for (final label in _rows) RetroDesktopMenuItem(label, label)],
-      builder: (context, open) => RetroDesktopButton('More', onPressed: open),
+      builder: (context, open) =>
+          RetroDesktopButton(const Text('More'), onPressed: open),
       onSelected: (_) {},
     ),
     opener: find.text('More'),

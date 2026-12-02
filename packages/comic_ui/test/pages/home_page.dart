@@ -1,7 +1,6 @@
 // The look's home, and the one page with the whole `ComicCover`: masthead, corner boxes, one burst, the cast at its foot. Beside it a
 // `ComicClaim` on your dots, then a tier of five `ComicEventPanel`s, a `ComicTally`, and a strip of `ComicMarkPanel`s. Copy it for the
 // first page of a thing people share. Every other page opens on a compact panel, not this.
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -64,7 +63,7 @@ class HomePage extends StatelessWidget {
       topBar: ComicAppBar(
         actions: [
           ComicIconButton(
-            LucideIcons.bell,
+            const Icon(LucideIcons.bell),
             semanticLabel: 'Alerts',
             onPressed: () {},
           ),
@@ -102,8 +101,8 @@ class HomePage extends StatelessWidget {
               ComicPanelStack(
                 children: [
                   ComicPanel(
-                    caption: 'Where you stand',
-                    captionIcon: LucideIcons.wallet,
+                    caption: const Text('Where you stand'),
+                    captionIcon: const Icon(LucideIcons.wallet),
                     captionTone: ComicSpeaker.currentUser,
                     ground: ComicPanelFill.currentUserDots,
                     child: ComicColumn(
@@ -123,22 +122,22 @@ class HomePage extends StatelessWidget {
                           ),
                         ),
                         ComicButton.filled(
-                          'Settle it',
-                          icon: LucideIcons.handCoins,
+                          icon: const Icon(LucideIcons.handCoins),
                           onPressed: () {},
+                          child: const Text('Settle it'),
                         ),
                       ],
                     ),
                   ),
                   ComicPanel(
-                    caption: 'Still to answer',
-                    captionIcon: LucideIcons.vote,
+                    caption: const Text('Still to answer'),
+                    captionIcon: const Icon(LucideIcons.vote),
                     child: ComicColumn(
                       gap: 10,
                       children: [
                         const ComicGrow(
                           child: Center(
-                            child: ComicThought('Hmm', trailEnd: true),
+                            child: ComicThought(Text('Hmm'), trailEnd: true),
                           ),
                         ),
                         Text(
@@ -150,10 +149,10 @@ class HomePage extends StatelessWidget {
                           widthFactor: 1,
                           heightFactor: 1,
                           child: ComicButton(
-                            'Remind Kit',
-                            icon: LucideIcons.send,
+                            icon: const Icon(LucideIcons.send),
                             size: ComicButtonSize.small,
                             onPressed: () {},
+                            child: const Text('Remind Kit'),
                           ),
                         ),
                       ],
@@ -163,13 +162,13 @@ class HomePage extends StatelessWidget {
               ),
             ],
           ),
-          const ComicSectionHeader('Coming up', note: '5 things'),
+          const ComicSectionHeader(Text('Coming up'), note: Text('5 things')),
           ComicTier(
             phone: ComicTierLayout.stack,
             children: [
               const ComicEventPanel(
                 when: 'Tomorrow · 19:30',
-                whenIcon: LucideIcons.clock,
+                whenIcon: Icon(LucideIcons.clock),
                 title: 'A night out',
                 where: 'The usual place, around the corner',
                 leading: ComicMark(ComicMarks.pint),
@@ -213,22 +212,25 @@ class HomePage extends StatelessWidget {
                 ground: 4,
                 people: _group,
                 trailing: const ComicTag(
-                  'Open it',
+                  Text('Open it'),
                   tone: ComicSpeaker.narrator,
-                  icon: LucideIcons.chevronRight,
+                  icon: Icon(LucideIcons.chevronRight),
                   iconEnd: true,
                 ),
                 onPressed: () {},
               ),
             ],
           ),
-          const ComicSectionHeader('Open question', note: '5 of 6 answered'),
+          const ComicSectionHeader(
+            Text('Open question'),
+            note: Text('5 of 6 answered'),
+          ),
           ComicTier(
             spans: const [7, 5],
             phone: ComicTierLayout.stack,
             children: [
               ComicPanel(
-                caption: 'Closes Friday, 20:00',
+                caption: const Text('Closes Friday, 20:00'),
                 child: ComicTally(
                   question: 'Which weekend works?',
                   subtitle: 'Pick every one you can do',
@@ -254,11 +256,11 @@ class HomePage extends StatelessWidget {
                   ],
                   waiting: 'Waiting on Kit',
                   yours: 'You picked 2',
-                  yoursIcon: LucideIcons.check,
+                  yoursIcon: const Icon(LucideIcons.check),
                 ),
               ),
               ComicPanel(
-                caption: 'Meanwhile',
+                caption: const Text('Meanwhile'),
                 child: ComicColumn(
                   gap: 12,
                   children: [
@@ -286,7 +288,7 @@ class HomePage extends StatelessWidget {
                         size: 40,
                       ),
                       hintText: 'Say something…',
-                      icon: LucideIcons.send,
+                      icon: const Icon(LucideIcons.send),
                       onSend: () {},
                     ),
                   ],
@@ -294,7 +296,7 @@ class HomePage extends StatelessWidget {
               ),
             ],
           ),
-          const ComicSectionHeader('Lately', note: '3 things'),
+          const ComicSectionHeader(Text('Lately'), note: Text('3 things')),
           const ComicTier(
             spans: [4, 5, 3],
             phone: ComicTierLayout.strip,

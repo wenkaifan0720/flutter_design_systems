@@ -3,7 +3,6 @@
 /// progress bar.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -142,12 +141,12 @@ class _ChipsState extends State<_Chips> {
         children: [
           for (final k in const ['Novel', 'Mystery', 'Satire', 'Poetry'])
             LacquerChip(
-              label: k,
+              label: Text(k),
               selected: _on.contains(k),
               onSelected: (v) => setState(() => v ? _on.add(k) : _on.remove(k)),
             ),
           LacquerChip(
-            label: 'Book club',
+            label: Text('Book club'),
             icon: const Icon(LucideIcons.users),
             selected: _on.contains('club'),
             onSelected: (v) =>
@@ -160,11 +159,11 @@ class _ChipsState extends State<_Chips> {
         spacing: LacquerSpacing.small,
         runSpacing: LacquerSpacing.small,
         children: [
-          LacquerTag('Novel'),
-          LacquerTag('Reading', tone: LacquerTagTone.info),
-          LacquerTag('Finished', tone: LacquerTagTone.success),
-          LacquerTag('Due back', tone: LacquerTagTone.warning),
-          LacquerTag('Overdue', tone: LacquerTagTone.danger),
+          LacquerTag(Text('Novel')),
+          LacquerTag(Text('Reading'), tone: LacquerTone.info),
+          LacquerTag(Text('Finished'), tone: LacquerTone.success),
+          LacquerTag(Text('Due back'), tone: LacquerTone.warning),
+          LacquerTag(Text('Overdue'), tone: LacquerTone.danger),
         ],
       ),
     ],
@@ -191,11 +190,11 @@ class _SegmentsState extends State<_Segments> {
         child: LacquerSegmentedButton<String>(
           semanticLabel: 'View',
           segments: const [
-            LacquerSegment(value: 'shelf', label: 'Shelf'),
-            LacquerSegment(value: 'list', label: 'List'),
-            LacquerSegment(value: 'grid', label: 'Covers'),
+            LacquerSegment(value: 'shelf', label: Text('Shelf')),
+            LacquerSegment(value: 'list', label: Text('List')),
+            LacquerSegment(value: 'grid', label: Text('Covers')),
           ],
-          selected: _view,
+          value: _view,
           onChanged: (v) => setState(() => _view = v),
         ),
       ),
@@ -203,9 +202,9 @@ class _SegmentsState extends State<_Segments> {
       LacquerTabBar<String>(
         semanticLabel: 'Shelves',
         tabs: const [
-          LacquerSegment(value: 'reading', label: 'Reading'),
-          LacquerSegment(value: 'finished', label: 'Finished'),
-          LacquerSegment(value: 'wishlist', label: 'Wishlist'),
+          LacquerSegment(value: 'reading', label: Text('Reading')),
+          LacquerSegment(value: 'finished', label: Text('Finished')),
+          LacquerSegment(value: 'wishlist', label: Text('Wishlist')),
         ],
         value: _tab,
         onChanged: (v) => setState(() => _tab = v),

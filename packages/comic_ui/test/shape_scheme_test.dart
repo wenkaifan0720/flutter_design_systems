@@ -1,9 +1,8 @@
-// The corners, the ink's weight and the print's depth an app sets through ComicThemeData.shapeScheme, held to
-// Comic's bands, drawn by its parts, and animated between two themes without a jump.
-import 'package:material_ui/material_ui.dart';
+// The corners, the ink's weight and the print's depth an app sets through ComicThemeData.shapeScheme, drawn as
+// given by its parts, and animated between two themes without a jump.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
-import 'package:comic_ui/src/comic/internal/pop.dart';
+import 'package:comic_ui/src/comic/parts/pop.dart';
 import 'package:comic_ui/src/comic/press.dart';
 import 'package:comic_ui/src/comic/raised.dart';
 
@@ -47,8 +46,8 @@ void main() {
     expect(own.focus.width, 3);
   });
 
-  test('a scheme past a band stands at its end; a style Comic does not draw is round', () {
-    final held = ComicThemeData(
+  test('a scheme is drawn as given: any corner style, any step, any stroke and depth', () {
+    final given = ComicThemeData(
       shapeScheme: const RawShapeScheme(
         corners: RawCornerScale(
           style: RawCornerStyle.bevel,
@@ -62,26 +61,22 @@ void main() {
         depth: 3,
       ),
     );
-    final c = held.shapeScheme.corners;
-    expect(c.style, RawCornerStyle.round);
+    final c = given.shapeScheme.corners;
+    expect(c.style, RawCornerStyle.bevel);
     expect(
       [c.extraSmall, c.small, c.medium, c.large, c.extraLarge],
-      [8, 8, 12, 16, 0],
+      [40, 40, 40, 40, 40],
     );
-    expect(held.stroke, 2);
-    expect(held.depth, 1.5);
-    expect(
-      ComicThemeData.shapeLimits.debugDescribeClamps(
-        const RawShapeScheme(stroke: 9),
-      ),
-      isNotEmpty,
-    );
-    // The other way past: thinner and shallower than the bands' least.
+    expect(given.shapes.small, isA<RawCornerBorder>());
+    expect((given.shapes.small as RawCornerBorder).style, RawCornerStyle.bevel);
+    expect(given.stroke, 1);
+    expect(given.depth, 3);
+    // Thinner and shallower than Comic's own: as given, a depth of 0 prints no plate.
     final thin = ComicThemeData.offset().copyWith(
-      shapeScheme: comicShapeScheme.copyWith(stroke: .5, depth: .1),
+      shapeScheme: comicShapeScheme.copyWith(stroke: .5, depth: 0),
     );
-    expect(thin.stroke, 2);
-    expect(thin.depth, .5);
+    expect(thin.stroke, .5);
+    expect(thin.depth, 0);
   });
 
   test(
@@ -172,7 +167,7 @@ void main() {
             .map((p) => p.painter)
             .firstWhere((p) => p.runtimeType.toString() == '_PlatePainter');
         final lift = (lifted as Transform).transform.getTranslation().x;
-        return ((plate as dynamic).plate as double, lift);
+        return (((plate as dynamic).plate as Offset).dy, lift);
       }
 
       expect(await at(1), (comicRaisedPlate, -comicFocusLift));

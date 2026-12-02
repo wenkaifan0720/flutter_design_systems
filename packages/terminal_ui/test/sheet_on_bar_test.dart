@@ -15,11 +15,11 @@ Widget _app() => MaterialApp(
   builder: (context, child) =>
       TermHost(brightness: Brightness.dark, child: child!),
   home: TermScaffold(
-    title: 'shelf',
+    title: const Text('shelf'),
     destinations: const [
-      TermNavigationDestination(label: 'books'),
-      TermNavigationDestination(label: 'add'),
-      TermNavigationDestination(label: 'settings'),
+      TermNavigationDestination(label: Text('books')),
+      TermNavigationDestination(label: Text('add')),
+      TermNavigationDestination(label: Text('settings')),
     ],
     selectedIndex: 0,
     onDestinationSelected: (_) {},
@@ -27,22 +27,27 @@ Widget _app() => MaterialApp(
       builder: (context) => Column(
         children: [
           TermButton(
-            label: 'share',
+            label: const Text('share'),
             onPressed: () => showTermSheet<void>(
               context: context,
               builder: (context) => TermSheet(
-                title: 'share middlemarch',
-                actions: [TermButton.filled(label: 'copy', onPressed: () {})],
+                title: const Text('share middlemarch'),
+                actions: [
+                  TermButton.filled(
+                    label: const Text('copy'),
+                    onPressed: () {},
+                  ),
+                ],
                 child: const Text('a link to the book'),
               ),
             ),
           ),
           TermButton(
-            label: 'delete',
+            label: const Text('delete'),
             onPressed: () => showTermConfirmDialog(
               context: context,
-              title: 'delete book',
-              message: 'it leaves your shelf',
+              title: const Text('delete book'),
+              message: const Text('it leaves your shelf'),
               confirmLabel: 'delete',
               sheet: true,
             ),

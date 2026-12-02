@@ -3,12 +3,15 @@
 // is not the row's press, and the row's merged words don't swallow it.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/src/frosted/internal/face.dart';
+import 'package:frosted_ui/src/frosted/parts/face.dart';
 
 void main() {
   for (final brightness in Brightness.values) {
-    final t = FrostedThemeData.preset('opal', brightness);
+    final t = testTheme('opal', brightness);
 
     testWidgets(
       'a chosen row\'s plate runs under its action (${brightness.name})',
@@ -30,13 +33,13 @@ void main() {
                 child: SizedBox(
                   width: 420,
                   child: FrostedListTile(
-                    title: 'Write the brief',
-                    meta: 'Due Friday',
+                    title: const Text('Write the brief'),
+                    meta: const Text('Due Friday'),
                     trailing: const Text('2h'),
                     selected: true,
                     onPressed: () => opened++,
                     action: FrostedIconButton(
-                      FrostedGlyphs.more,
+                      const Icon(FrostedGlyphs.more),
                       semanticLabel: 'Task actions',
                       onPressed: () => menus++,
                     ),

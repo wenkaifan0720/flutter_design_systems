@@ -1,295 +1,123 @@
-/// Page transitions on every platform, without a router: an
-/// [ExpressivePage] on a plain `Navigator` pushes with fade-forwards
-/// everywhere but iOS (the web on a Mac reads macOS: a page never flies in
-/// across the window), and the host's theme names the same push for an
-/// app's own page routes on every platform, so none falls back to Flutter's
-/// default. Each frame is held to AOSP's activity transition (android-37.2
-/// `activity_{open,close}_{enter,exit}.xml`), as page_test.dart holds a
-/// go_router stack.
-library;
-
-import 'dart:async' show unawaited;
-
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoPageTransitionsBuilder;
+// Material Expressive's push on an app's own MaterialApp, Flutter's or
+// material_ui's (an app on ExpressiveApp has the look's push already). Neither
+// reads the theme the look's host builds, so the look exposes its
+// transitions as a map of widgets-level PageTransitionsBuilders,
+// expressivePageTransitions, one map for both Materials, and the app puts it
+// in its own ThemeData. Without it, a Mac plays the Cupertino slide.
+//
+// ui_core's example/test/page_transitions_test.dart, with the look's map in
+// place of its stand-in. The map's push: the look's fade-forwards (96dp of
+// travel and a fade) on macOS, Windows, Linux and Fuchsia; Flutter's
+// predictive back on Android, whose push is Flutter's fade-forwards (a
+// quarter of the window's travel); the Cupertino slide on iOS, which carries
+// the edge swipe-back.
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransition;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_expressive_ui/material_expressive_host.dart';
+import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-/// AOSP: `android:fromXDelta="96dp"`, `android:duration="450"`.
-const double _travel = 96;
-const int _clockMs = 450;
+// Fade-forwards' travel, in logical pixels.
+const double _fadeForwardsTravel = 96;
 
-/// AOSP `activity_open_enter`: alpha 0 → 1 over 83 ms after 50 ms.
-const Interval _openFade = Interval(50 / 450, 133 / 450);
-
-/// AOSP `@interpolator/fast_out_extra_slow_in`.
-const Curve _travelCurve = Curves.easeInOutCubicEmphasized;
-
-/// A desktop window, where a full-width slide would cross 1440dp.
-const Size _screen = Size(1440, 900);
-
-const ValueKey<String> _rootKey = ValueKey<String>('page:root');
-const ValueKey<String> _detailKey = ValueKey<String>('page:detail');
-
-double _opacityOver(WidgetTester tester, Finder page) => tester
-    .widget<Opacity>(
-      find.ancestor(of: page, matching: find.byType(Opacity)).first,
-    )
-    .opacity;
-
-/// A root and, once pushed, a detail: two [ExpressivePage]s on a plain
-/// [Navigator], the detail removed again when it pops.
-class _Stack extends StatefulWidget {
-  const _Stack();
-
-  @override
-  State<_Stack> createState() => _StackState();
-}
-
-class _StackState extends State<_Stack> {
-  bool _pushed = false;
-
-  void push() => setState(() => _pushed = true);
-
-  @override
-  Widget build(BuildContext context) => Navigator(
-    pages: <Page<void>>[
-      const ExpressivePage<void>(
-        key: ValueKey<String>('root'),
-        child: SizedBox.expand(key: _rootKey),
-      ),
-      if (_pushed)
-        const ExpressivePage<void>(
-          key: ValueKey<String>('detail'),
-          child: SizedBox.expand(key: _detailKey),
-        ),
-    ],
-    onDidRemovePage: (page) {
-      if (page.key == const ValueKey<String>('detail')) {
-        setState(() => _pushed = false);
-      }
-    },
-  );
-}
-
-Future<void> _mountStack(WidgetTester tester) async {
-  tester.view.physicalSize = _screen;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-  await tester.pumpWidget(
+// An app on Flutter's MaterialApp, its ThemeData carrying [transitions], with
+// a page that pushes a MaterialPageRoute.
+Widget _app({Map<TargetPlatform, PageTransitionsBuilder>? transitions}) =>
     MaterialApp(
-      builder: (context, app) => ExpressiveHost(child: app!),
-      home: const _Stack(),
-    ),
-  );
+      theme: ThemeData(
+        pageTransitionsTheme: transitions == null
+            ? const PageTransitionsTheme()
+            : PageTransitionsTheme(builders: transitions),
+      ),
+      home: Builder(
+        builder: (context) => Center(
+          child: GestureDetector(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const Text('Second')),
+            ),
+            child: const Text('Open'),
+          ),
+        ),
+      ),
+    );
+
+// How far the pushed page stands from where it comes to rest, 50 ms into the
+// push (the travel still ahead of it), and whether the Cupertino slide, the
+// default on a Mac, carries it then.
+Future<({double ahead, bool slide})> _push(WidgetTester tester) async {
+  await tester.tap(find.text('Open'));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 50));
+  final moving = tester.getTopLeft(find.text('Second')).dx;
+  final slide = find.byType(CupertinoPageTransition).evaluate().isNotEmpty;
   await tester.pumpAndSettle();
+  expect(find.text('Second'), findsOneWidget);
+  return (
+    ahead: moving - tester.getTopLeft(find.text('Second')).dx,
+    slide: slide,
+  );
 }
+
+// The window's width, in logical pixels.
+double _window(WidgetTester tester) =>
+    tester.view.physicalSize.width / tester.view.devicePixelRatio;
 
 void main() {
   testWidgets(
-    'an ExpressivePage on a plain navigator pushes with fade-forwards, held '
-    'to AOSP at 0/25/50/100 %, and pops by the reverse',
+    "the look's map in the app's ThemeData is the push a MaterialPageRoute "
+    'plays',
     (tester) async {
-      await _mountStack(tester);
-      tester.state<_StackState>(find.byType(_Stack)).push();
-      await tester.pump();
-      final route = ModalRoute.of(tester.element(find.byKey(_detailKey)))!;
-      expect(route.transitionDuration, ExpressivePage.fadeForwardsDuration);
-      for (final t in <double>[0, 0.25, 0.5, 1]) {
-        if (t > 0) {
-          final previous = t == 0.25 ? 0 : (t == 0.5 ? 0.25 : 0.5);
-          await tester.pump(
-            Duration(microseconds: ((t - previous) * _clockMs * 1000).round()),
-          );
-        }
-        final eased = _travelCurve.transform(t);
-        final detail = tester.getRect(find.byKey(_detailKey));
-        expect(
-          detail.left,
-          moreOrLessEquals(_travel * (1 - eased)),
-          reason: '$t',
-        );
-        expect(detail.size, _screen);
-        expect(
-          _opacityOver(tester, find.byKey(_detailKey)),
-          moreOrLessEquals(_openFade.transform(t)),
-          reason: '$t',
-        );
-        if (t < 1) {
-          final root = tester.getRect(find.byKey(_rootKey));
-          expect(root.left, moreOrLessEquals(-_travel * eased), reason: '$t');
-        }
+      final window = _window(tester);
+      await tester.pumpWidget(_app(transitions: expressivePageTransitions));
+      final (:ahead, :slide) = await _push(tester);
+      switch (defaultTargetPlatform) {
+        case TargetPlatform.iOS:
+          // The Cupertino slide, across the window.
+          expect(slide, isTrue);
+          expect(ahead, greaterThan(window / 2));
+        case TargetPlatform.android:
+          // Flutter's fade-forwards: a quarter of the window at most.
+          expect(slide, isFalse);
+          expect(ahead, greaterThan(0));
+          expect(ahead, lessThanOrEqualTo(window / 4));
+        case _:
+          // The look's fade-forwards: 96dp at most, never across the window.
+          expect(slide, isFalse);
+          expect(ahead, greaterThan(0));
+          expect(ahead, lessThanOrEqualTo(_fadeForwardsTravel));
       }
-      await tester.pumpAndSettle();
-
-      tester.state<NavigatorState>(find.byType(Navigator).last).pop();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: _clockMs ~/ 2));
-      final back = _travelCurve.flipped.transform(0.5);
-      expect(
-        tester.getRect(find.byKey(_detailKey)).left,
-        moreOrLessEquals(_travel * (1 - back)),
-      );
-      expect(
-        tester.getRect(find.byKey(_rootKey)).left,
-        moreOrLessEquals(-_travel * back),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byKey(_detailKey), findsNothing);
-      expect(tester.getRect(find.byKey(_rootKey)), Offset.zero & _screen);
-      expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant.all(
-      excluding: <TargetPlatform>{TargetPlatform.iOS},
-    ),
+    variant: TargetPlatformVariant.all(),
   );
 
-  testWidgets(
-    'iOS: an ExpressivePage still slides in from the trailing edge, on the '
-    'Cupertino clock',
-    (tester) async {
-      await _mountStack(tester);
-      tester.state<_StackState>(find.byType(_Stack)).push();
-      await tester.pump();
-      final route = ModalRoute.of(tester.element(find.byKey(_detailKey)))!;
-      expect(route.transitionDuration, ExpressivePage.cupertinoDuration);
-      expect(tester.getRect(find.byKey(_detailKey)).left, _screen.width);
-      await tester.pumpAndSettle();
-      expect(tester.getRect(find.byKey(_detailKey)), Offset.zero & _screen);
-      expect(tester.takeException(), isNull);
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
-  );
+  testWidgets("iOS: with the look's map, the edge swipe still pops the page", (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(transitions: expressivePageTransitions));
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    final window = _window(tester);
+    final gesture = await tester.startGesture(const Offset(4, 300));
+    await gesture.moveBy(const Offset(40, 0));
+    await tester.pump();
+    await gesture.moveBy(Offset(window * 0.6, 0));
+    await tester.pump();
+    // The page follows the finger.
+    expect(tester.getTopLeft(find.text('Second')).dx, greaterThan(window / 2));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(find.text('Second'), findsNothing);
+    expect(find.text('Open'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets(
-    "the host's theme names a push for every platform, the look's own "
-    'where Flutter would fall back to its default',
+    "without it, a Mac's MaterialPageRoute plays the Cupertino slide",
     (tester) async {
-      late ThemeData theme;
-      await tester.pumpWidget(
-        MaterialApp(
-          builder: (context, app) => ExpressiveHost(child: app!),
-          home: Builder(
-            builder: (context) {
-              theme = Theme.of(context);
-              return const SizedBox.expand();
-            },
-          ),
-        ),
-      );
-      final builders = theme.pageTransitionsTheme.builders;
-      expect(builders.keys.toSet(), TargetPlatform.values.toSet());
-      expect(
-        builders[TargetPlatform.iOS],
-        isA<CupertinoPageTransitionsBuilder>(),
-      );
-      expect(
-        builders[TargetPlatform.android],
-        isA<PredictiveBackPageTransitionsBuilder>(),
-      );
-      for (final platform in <TargetPlatform>[
-        TargetPlatform.macOS,
-        TargetPlatform.windows,
-        TargetPlatform.linux,
-        TargetPlatform.fuchsia,
-      ]) {
-        expect(
-          builders[platform],
-          isA<ExpressivePageTransitionsBuilder>(),
-          reason: '$platform',
-        );
-      }
-      expect(
-        const ExpressivePageTransitionsBuilder().transitionDuration,
-        ExpressivePage.fadeForwardsDuration,
-      );
-      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(_app());
+      final (:ahead, :slide) = await _push(tester);
+      expect(slide, isTrue);
+      expect(ahead, greaterThan(_window(tester) / 2));
     },
-  );
-
-  testWidgets(
-    "an app's own MaterialPageRoute pushes and pops as an ExpressivePage "
-    'does, held to AOSP at 0/25/50/100 %',
-    (tester) async {
-      tester.view.physicalSize = _screen;
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final navigator = GlobalKey<NavigatorState>();
-      await tester.pumpWidget(
-        MaterialApp(
-          navigatorKey: navigator,
-          builder: (context, app) => ExpressiveHost(child: app!),
-          home: const SizedBox.expand(key: _rootKey),
-        ),
-      );
-      unawaited(
-        navigator.currentState!.push(
-          MaterialPageRoute<void>(
-            builder: (_) => const SizedBox.expand(key: _detailKey),
-          ),
-        ),
-      );
-      // The app's HeroController stands a pushed page off stage for its first
-      // frame: the frame the page appears in is the push's 0 %.
-      while (find.byKey(_detailKey).evaluate().isEmpty) {
-        await tester.pump();
-      }
-      final route = ModalRoute.of(tester.element(find.byKey(_detailKey)))!;
-      expect(route.transitionDuration, ExpressivePage.fadeForwardsDuration);
-      for (final t in <double>[0, 0.25, 0.5, 1]) {
-        if (t > 0) {
-          final previous = t == 0.25 ? 0 : (t == 0.5 ? 0.25 : 0.5);
-          await tester.pump(
-            Duration(microseconds: ((t - previous) * _clockMs * 1000).round()),
-          );
-        }
-        final eased = _travelCurve.transform(t);
-        final detail = tester.getRect(find.byKey(_detailKey));
-        expect(
-          detail.left,
-          moreOrLessEquals(_travel * (1 - eased)),
-          reason: '$t',
-        );
-        expect(detail.size, _screen);
-        expect(
-          _opacityOver(tester, find.byKey(_detailKey)),
-          moreOrLessEquals(_openFade.transform(t)),
-          reason: '$t',
-        );
-        if (t < 1) {
-          // The page beneath travels 96dp the other way, never further.
-          final root = tester.getRect(find.byKey(_rootKey));
-          expect(root.left, moreOrLessEquals(-_travel * eased), reason: '$t');
-        }
-      }
-      await tester.pumpAndSettle();
-      expect(tester.getRect(find.byKey(_detailKey)), Offset.zero & _screen);
-
-      // The pop is the push reversed: half way, the page stands 96dp less
-      // the eased half from home, the page beneath on its way back.
-      navigator.currentState!.pop();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: _clockMs ~/ 2));
-      final back = _travelCurve.flipped.transform(0.5);
-      expect(
-        tester.getRect(find.byKey(_detailKey)).left,
-        moreOrLessEquals(_travel * (1 - back)),
-      );
-      expect(
-        tester.getRect(find.byKey(_rootKey)).left,
-        moreOrLessEquals(-_travel * back),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byKey(_detailKey), findsNothing);
-      expect(tester.getRect(find.byKey(_rootKey)), Offset.zero & _screen);
-      expect(tester.takeException(), isNull);
-    },
-    variant: const TargetPlatformVariant(<TargetPlatform>{
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-      TargetPlatform.fuchsia,
-    }),
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
   );
 }

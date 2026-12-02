@@ -4,7 +4,6 @@
 import 'dart:async';
 
 import 'package:civic_ui/civic_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -23,9 +22,12 @@ Future<GlobalKey> _pump(WidgetTester tester) async {
       home: CivicScaffold(
         navigationBar: CivicNavigationBar(
           destinations: const [
-            CivicNavigationDestination(icon: LucideIcons.house, label: 'Home'),
             CivicNavigationDestination(
-              icon: LucideIcons.settings,
+              icon: Icon(LucideIcons.house),
+              label: 'Home',
+            ),
+            CivicNavigationDestination(
+              icon: Icon(LucideIcons.settings),
               label: 'Settings',
             ),
           ],

@@ -105,23 +105,23 @@ void main() {
     final dialogs = <String, (Widget, List<String>)>{
       'three': (
         const ExpressiveDialog(
-          title: 'Unsaved changes',
-          text: 'Keep the edits to this note?',
+          title: Text('Unsaved changes'),
+          text: Text('Keep the edits to this note?'),
           actions: [
-            ExpressiveDialogAction('Cancel'),
-            ExpressiveDialogAction('Discard', isDestructiveAction: true),
-            ExpressiveDialogAction('Save changes', filled: true),
+            ExpressiveDialogAction(Text('Cancel')),
+            ExpressiveDialogAction(Text('Discard'), isDestructiveAction: true),
+            ExpressiveDialogAction(Text('Save changes'), filled: true),
           ],
         ),
         ['Cancel', 'Discard', 'Save changes'],
       ),
       'a cancel and a confirm': (
         const ExpressiveDialog(
-          title: 'Turn off backups?',
-          text: 'New photos stop backing up until you turn them on.',
+          title: Text('Turn off backups?'),
+          text: Text('New photos stop backing up until you turn them on.'),
           actions: [
-            ExpressiveDialogAction('Keep backing up'),
-            ExpressiveDialogAction('Turn off backups', filled: true),
+            ExpressiveDialogAction(Text('Keep backing up')),
+            ExpressiveDialogAction(Text('Turn off backups'), filled: true),
           ],
         ),
         ['Keep backing up', 'Turn off backups'],
@@ -220,40 +220,43 @@ void main() {
         label: 'Months',
         entries: [
           for (final m in ['November', 'October', 'September', 'August'])
-            ExpressiveMenuItem('$m 2026'),
+            ExpressiveMenuItem(Text('$m 2026')),
         ],
-        child: ExpressiveFilledButton('More', key: k, onPressed: () {}),
+        child: ExpressiveFilledButton(
+          key: k,
+          onPressed: () {},
+          child: const Text('More'),
+        ),
       ),
       'a date picker': (k) => Builder(
         builder: (context) => ExpressiveFilledButton(
-          'Due',
           key: k,
           onPressed: () => showExpressiveDatePicker(
             context: context,
             initialDate: DateTime(2026, 11, 12),
           ),
+          child: const Text('Due'),
         ),
       ),
       'a dialog': (k) => Builder(
         builder: (context) => ExpressiveFilledButton(
-          'Delete',
           key: k,
           onPressed: () => showExpressiveDialog<void>(
             context: context,
             builder: (_) => const ExpressiveDialog(
-              title: 'Delete this note?',
-              text: 'Its history goes with it.',
+              title: Text('Delete this note?'),
+              text: Text('Its history goes with it.'),
               actions: [
-                ExpressiveDialogAction('Cancel'),
-                ExpressiveDialogAction('Delete', filled: true),
+                ExpressiveDialogAction(Text('Cancel')),
+                ExpressiveDialogAction(Text('Delete'), filled: true),
               ],
             ),
           ),
+          child: const Text('Delete'),
         ),
       ),
       'a bottom sheet': (k) => Builder(
         builder: (context) => ExpressiveFilledButton(
-          'Sort',
           key: k,
           onPressed: () => showExpressiveBottomSheet<void>(
             context,
@@ -265,6 +268,7 @@ void main() {
               ],
             ),
           ),
+          child: const Text('Sort'),
         ),
       ),
     };

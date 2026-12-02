@@ -3,7 +3,6 @@
 // row's sides only (an open row is still cut where the list ends).
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
@@ -39,8 +38,8 @@ void main() {
       t,
     ) async {
       final row = LedgerRow(
-        title: 'Route note',
-        subtitle: 'Unread',
+        title: const Text('Route note'),
+        subtitle: const Text('Unread'),
         onTap: () {},
       );
       // WidgetsApp gives Tab its traversal, as an app does.

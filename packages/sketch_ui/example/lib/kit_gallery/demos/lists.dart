@@ -1,6 +1,4 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:sketch_ui/sketch_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../kit.dart';
 import '../shelf/data.dart';
@@ -24,18 +22,23 @@ class _RowsState extends State<_Rows> {
 
   @override
   Widget build(BuildContext context) => SketchListGroup(
-    header: 'Rows',
-    footer: 'Straight hairlines between rows: the hand draws frames, not the rules between data.',
+    header: Text('Rows'),
+    footer: Text(
+      'Light hand hairlines between rows: every line the pencil draws.',
+    ),
     children: [
       SketchListTile(
-        leading: const Icon(LucideIcons.bookOpen),
+        leading: const SketchIcon(SketchIcons.bookOpen),
         title: const Text('The Salt Orchard'),
         subtitle: const Text('Mira Okafor'),
-        trailing: const SketchTag(label: 'Reading', tone: SketchTone.info),
+        trailing: const SketchTag(
+          label: Text('Reading'),
+          tone: SketchTone.info,
+        ),
         onTap: () {},
       ),
       SketchListTile(
-        leading: const Icon(LucideIcons.arrowUpDown),
+        leading: const SketchIcon(SketchIcons.arrowUpDown),
         title: const Text('Sort books by'),
         value: 'Title',
         onTap: () {},
@@ -59,7 +62,7 @@ class _Cards extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SketchSectionHeader('Cards'),
+        const SketchSectionHeader(Text('Cards')),
         SketchCard(
           child: Text('A card: a box drawn round raised paper.', style: t.body),
         ),
@@ -79,16 +82,17 @@ class _Cards extends StatelessWidget {
           children: [
             Expanded(
               child: SketchStat(
-                value:
-                    '${shelfLog.yearFinished(shelfBooks.where((b) => b.status == ShelfStatus.finished).length)}',
-                label: 'Books this year',
+                value: Text(
+                  '${shelfLog.yearFinished(shelfBooks.where((b) => b.status == ShelfStatus.finished).length)}',
+                ),
+                label: Text('Books this year'),
               ),
             ),
             const SizedBox(width: SketchSpacing.medium),
             Expanded(
               child: SketchStat(
-                value: '${shelfLog.weekTotal}',
-                label: 'Pages this week',
+                value: Text('${shelfLog.weekTotal}'),
+                label: Text('Pages this week'),
               ),
             ),
           ],

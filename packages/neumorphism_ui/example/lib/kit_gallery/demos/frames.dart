@@ -1,10 +1,10 @@
 /// The material: a slab raised out of the wall, a well pressed into it, and what happens when one stands inside the other. One painter draws them all, and a state still reads with its shadows gone.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import '../kit.dart';
+import '../kit_grid.dart';
 
 Widget kitFramesDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
@@ -30,14 +30,16 @@ Widget kitFramesDemo(Brightness brightness) => kitScreen(
       'A state with no shadow at all',
       children: [
         NeumorphicFlatScope(
-          child: NeumorphicColumn(
-            gap: 12,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            spacing: 12,
             children: [
               NeumorphicLatchGroup(
                 options: const [
-                  NeumorphicLatch('Day'),
-                  NeumorphicLatch('Week'),
-                  NeumorphicLatch('Month'),
+                  NeumorphicLatch(label: Text('Day')),
+                  NeumorphicLatch(label: Text('Week')),
+                  NeumorphicLatch(label: Text('Month')),
                 ],
                 value: 'Day',
                 onChanged: (_) {},
@@ -73,33 +75,45 @@ Widget kitFramesDemo(Brightness brightness) => kitScreen(
 );
 
 Widget kitSpecimenCard() => const NeumorphicCard(
-  title: 'A card',
-  subtitle: 'Its meta',
+  title: Text('A card'),
+  subtitle: Text('Its meta'),
   children: [
     NeumorphicList(
       children: [
-        NeumorphicKvRow('A label', 'A value', isFirst: true),
-        NeumorphicKvRow('Another', '12'),
+        NeumorphicKvRow(
+          label: Text('A label'),
+          value: Text('A value'),
+          isFirst: true,
+        ),
+        NeumorphicKvRow(label: Text('Another'), value: Text('12')),
       ],
     ),
   ],
 );
 
 Widget kitSpecimenSlab() => const NeumorphicSlab(
-  child: NeumorphicKvRow('A label', 'A value', isFirst: true),
+  child: NeumorphicKvRow(
+    label: Text('A label'),
+    value: Text('A value'),
+    isFirst: true,
+  ),
 );
 
 Widget kitSpecimenWell() => const NeumorphicWell(
-  child: NeumorphicKvRow('A label', 'A value', isFirst: true),
+  child: NeumorphicKvRow(
+    label: Text('A label'),
+    value: Text('A value'),
+    isFirst: true,
+  ),
 );
 
-Widget kitSpecimenWallSet() => const NeumorphicWallSet(
-  title: 'A set',
-  subtitle: 'Its meta',
-  child: NeumorphicGridOf(
+Widget kitSpecimenWallSet() => NeumorphicWallSet(
+  title: Text('A set'),
+  subtitle: Text('Its meta'),
+  child: kitGrid(
     columns: 3,
     gap: 8,
-    children: [
+    children: const [
       NeumorphicGauge(value: 72, figure: '72', name: 'First', live: true),
       NeumorphicGauge(value: 45, figure: '45', name: 'Second'),
       NeumorphicGauge(value: 18, figure: '18', name: 'Third'),
@@ -107,16 +121,20 @@ Widget kitSpecimenWallSet() => const NeumorphicWallSet(
   ),
 );
 
-Widget kitSpecimenSectionHead() =>
-    const NeumorphicSectionHeader(title: 'A section', subtitle: 'Its meta');
+Widget kitSpecimenSectionHead() => const NeumorphicSectionHeader(
+  title: Text('A section'),
+  subtitle: Text('Its meta'),
+);
 
-Widget kitSpecimenSubHead() =>
-    const NeumorphicSubHead('A smaller head', subtitle: 'Its meta');
+Widget kitSpecimenSubHead() => const NeumorphicSubHead(
+  title: Text('A smaller head'),
+  subtitle: Text('Its meta'),
+);
 
 Widget kitSpecimenPageHead() => const NeumorphicPageHead(
-  overline: 'Today, 13:05',
-  title: 'A page',
-  subtitle: '4 items',
+  overline: Text('Today, 13:05'),
+  title: Text('A page'),
+  subtitle: Text('4 items'),
 );
 
 Widget kitSpecimenEyebrow() => const NeumorphicEyebrow('A few words');
@@ -124,7 +142,10 @@ Widget kitSpecimenEyebrow() => const NeumorphicEyebrow('A few words');
 Widget kitSpecimenState() => const Wrap(
   spacing: 16,
   runSpacing: 8,
-  children: [NeumorphicStatus('On, 30%', live: true), NeumorphicStatus('Off')],
+  children: [
+    NeumorphicStatus(label: Text('On, 30%'), live: true),
+    NeumorphicStatus(label: Text('Off')),
+  ],
 );
 
-Widget kitSpecimenTag() => const NeumorphicTag('New');
+Widget kitSpecimenTag() => const NeumorphicTag(label: Text('New'));

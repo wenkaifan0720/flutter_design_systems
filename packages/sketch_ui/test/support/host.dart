@@ -1,6 +1,5 @@
 // A Sketch control on its own, in a MaterialApp, by day unless asked.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 

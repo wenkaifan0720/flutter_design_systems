@@ -131,7 +131,7 @@ final List<_Part> _parts = [
   _part(
     'back link',
     'Back to permits',
-    () => CivicBackLink(onPressed: () {}, label: 'Back to permits'),
+    () => CivicBackLink(onPressed: () {}, label: const Text('Back to permits')),
   ),
   _part(
     'breadcrumb',
@@ -186,7 +186,7 @@ final List<_Part> _parts = [
     'error summary item',
     'Enter your full name',
     () => CivicErrorSummary(
-      title: 'There is a problem',
+      title: const Text('There is a problem'),
       errors: [
         CivicErrorSummaryItem(text: 'Enter your full name', onPressed: () {}),
         CivicErrorSummaryItem(
@@ -203,7 +203,7 @@ final List<_Part> _parts = [
     () => SizedBox(
       width: 720,
       child: CivicCard(
-        title: 'Resident permit',
+        title: const Text('Resident permit'),
         onPressed: () {},
         child: const Text('For a car kept at home.'),
       ),
@@ -215,7 +215,7 @@ final List<_Part> _parts = [
     () => SizedBox(
       width: 720,
       child: CivicCard(
-        title: 'Visitor permit',
+        title: const Text('Visitor permit'),
         onPressed: () {},
         url: _url,
         child: const Text('For a guest who parks.'),
@@ -265,7 +265,7 @@ final List<_Part> _parts = [
     return SizedBox(
       width: 720,
       child: CivicTable<(String, int)>(
-        caption: 'Your permits',
+        caption: const Text('Your permits'),
         controller: permits,
         cellBuilder: (context, row, column) =>
             Text(column.id == 'car' ? row.$1 : '${row.$2}'),
@@ -278,7 +278,10 @@ final List<_Part> _parts = [
     () => SizedBox(
       width: 720,
       child: CivicTabBar(
-        tabs: const ['Details', 'Your documents'],
+        tabs: const [
+          CivicTab(label: Text('Details')),
+          CivicTab(label: Text('Your documents')),
+        ],
         selectedIndex: 0,
         onTap: (_) {},
       ),
@@ -308,7 +311,7 @@ final List<_Part> _parts = [
     () => const SizedBox(
       width: 720,
       child: CivicDetails(
-        title: 'Help with your reference',
+        title: Text('Help with your reference'),
         child: Text('It is on the letter we sent you.'),
       ),
     ),
@@ -318,7 +321,10 @@ final List<_Part> _parts = [
     'Brindlemere council',
     () => SizedBox(
       width: 720,
-      child: CivicTopBar(title: 'Brindlemere council', onTitlePressed: () {}),
+      child: CivicTopBar(
+        title: const Text('Brindlemere council'),
+        onTitlePressed: () {},
+      ),
     ),
     // It underlines under a pointer or a press, as a link answers.
     rest: false,

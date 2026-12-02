@@ -23,7 +23,7 @@ Widget _host(Widget child, {Brightness brightness = Brightness.light}) =>
     MaterialApp(
       debugShowCheckedModeBanner: false,
       builder: (context, page) =>
-          LedgerHost(brightness: brightness, child: page!),
+          LedgerHost(currency: 'USD', brightness: brightness, child: page!),
       home: RepaintBoundary(
         key: _frame,
         child: Align(alignment: Alignment.topLeft, child: child),
@@ -60,7 +60,7 @@ void main() {
       _host(
         Builder(
           builder: (context) => LedgerButton(
-            'Filter',
+            const Text('Filter'),
             onPressed: () => LedgerSheet.show<void>(
               context,
               title: 'Filter tasks',
@@ -85,7 +85,7 @@ void main() {
       _host(
         Builder(
           builder: (context) => LedgerButton(
-            'Delete',
+            const Text('Delete'),
             onPressed: () => LedgerDialog.show(
               context,
               title: 'Delete this entry?',
@@ -103,11 +103,15 @@ void main() {
   });
 
   for (final (face, key) in [
-    ('ink', (VoidCallback press) => LedgerButton.ink('Stop', onPressed: press)),
+    (
+      'ink',
+      (VoidCallback press) =>
+          LedgerButton.ink(const Text('Stop'), onPressed: press),
+    ),
     (
       'filled',
       (VoidCallback press) =>
-          LedgerButton.filled('Add entry', onPressed: press),
+          LedgerButton.filled(const Text('Add entry'), onPressed: press),
     ),
   ]) {
     for (final brightness in Brightness.values) {

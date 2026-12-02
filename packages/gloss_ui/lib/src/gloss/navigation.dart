@@ -4,6 +4,8 @@
 /// [GlossAppShell] picks by width on ui_core's adaptive shell.
 library;
 
+import 'parts/part_style.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -20,8 +22,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'button.dart';
 import 'fonts.dart';
 import 'surface.dart';
+import 'parts/content.dart';
+import 'parts/glyph.dart';
 import 'theme.dart';
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 
 /// A Gloss top bar: the grained chrome along a page's top, its [title]
 /// letterpressed at the start, a pearl back bead before it when [onBack]
@@ -31,11 +35,27 @@ import 'internal/corners.dart';
 /// scrolls.
 ///
 /// ```dart
-/// GlossTopBar(title: 'Shopping', onBack: () {})
+/// GlossTopBar(title: Text('Shopping'), onBack: () {})
 /// ```
 class GlossTopBar extends StatelessWidget {
+  /// Largest text scale in this bar. A null value allows unrestricted scaling.
+  final double? maxTextScale;
+
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.topBarStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A bar titled [title].
   const GlossTopBar({
+    this.style,
+    this.maxTextScale = 1.5,
     super.key,
     required this.title,
     this.onBack,
@@ -46,16 +66,16 @@ class GlossTopBar extends StatelessWidget {
   });
 
   /// The way out a page's place calls for: none on a root, a pearl back
-  /// bead on a pushed page, a close bead on a sheet ([RoutePresentation]).
+  /// bead on a pushed page, a close bead on a sheet ([RawRoutePresentation]).
   /// Either pops the route. [key] goes on the bead.
   ///
   /// ```dart
-  /// GlossTopBar(title: 'Recipe', leading: GlossTopBar.autoLeading(context))
+  /// GlossTopBar(title: Text('Recipe'), leading: GlossTopBar.autoLeading(context))
   /// ```
   static Widget? autoLeading(BuildContext context, {Key? key}) {
-    final presentation = RoutePresentation.of(context);
-    if (presentation == RoutePresentation.root) return null;
-    final close = presentation == RoutePresentation.sheet;
+    final presentation = RawRoutePresentation.of(context);
+    if (presentation == RawRoutePresentation.root) return null;
+    final close = presentation == RawRoutePresentation.sheet;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final words = RawWidgetsLocalizations.of(context);
     return _backBead(
@@ -81,11 +101,11 @@ class GlossTopBar extends StatelessWidget {
     key: key,
     onPressed: onPressed,
     tooltip: tooltip,
-    icon: Icon(glyph, size: 18),
+    icon: GlossRoleIcon(glyph, size: 18),
   );
 
   /// The page's name.
-  final String title;
+  final Widget title;
 
   /// Called by the back bead; none shows when null.
   final VoidCallback? onBack;
@@ -112,7 +132,13 @@ class GlossTopBar extends StatelessWidget {
   static const double height = 56;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).topBarStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final top = MediaQuery.paddingOf(context).top;
@@ -153,10 +179,10 @@ class GlossTopBar extends StatelessWidget {
                 // The bar's one line grows with the reader's text up to
                 // 1.5x; the large title under it grows all the way, and
                 // wraps.
-                child: Text(
+                child: glossContent(
                   title,
                   textScaler: MediaQuery.textScalerOf(context)
-                      .clamp(maxScaleFactor: 1.5),
+                      .clamp(maxScaleFactor: maxTextScale ?? double.infinity),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: titleStyle,
@@ -173,7 +199,7 @@ class GlossTopBar extends StatelessWidget {
           ),
           child: Semantics(
             header: true,
-            child: Text(
+            child: glossContent(
               title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -251,7 +277,7 @@ class GlossTopBar extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Object?>('title', title))
       ..add(FlagProperty('large', value: large, ifTrue: 'large'))
       ..add(FlagProperty('back', value: onBack != null, ifTrue: 'back'))
       ..add(FlagProperty('leading', value: leading != null, ifTrue: 'leading'));
@@ -267,11 +293,22 @@ class GlossTopBar extends StatelessWidget {
 /// this at the list's head.
 ///
 /// ```dart
-/// CustomScrollView(slivers: [GlossSliverTopBar(bar: GlossTopBar(title: 'Books', large: true)), SliverList.list(children: rows)])
+/// CustomScrollView(slivers: [GlossSliverTopBar(bar: GlossTopBar(title: Text('Books'), large: true)), SliverList.list(children: rows)])
 /// ```
 class GlossSliverTopBar extends StatefulWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.sliverTopBarStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// [bar], pinned.
-  const GlossSliverTopBar({super.key, required this.bar});
+  const GlossSliverTopBar({this.style, super.key, required this.bar});
 
   /// The bar; its large title, when it has one, collapses into it.
   final GlossTopBar bar;
@@ -298,7 +335,17 @@ class _GlossSliverTopBarState extends State<GlossSliverTopBar> {
   @override
   Widget build(BuildContext context) => _CollapsingBarSliver(
     collapse: _collapse,
-    child: _BarCollapseScope(collapse: _collapse, child: widget.bar),
+    child: _BarCollapseScope(
+      collapse: _collapse,
+      child: glossPartBody(
+        context,
+        RawStyleOf([
+          widget.style,
+          GlossTheme.of(context).sliverTopBarStyle,
+        ], const {}),
+        (_) => widget.bar,
+      ),
+    ),
   );
 }
 
@@ -553,14 +600,18 @@ class _RenderLargeTitleRegion extends RenderShiftedBox {
   }
 }
 
-/// One of an app's places, for [GlossNavigationBar], [GlossNavigationRail]
-/// and [GlossSidebar].
+// What ui_core's shell is handed for a place's glyph, which it never draws:
+// Gloss's faces draw the destination's own widget.
+
+/// One of an app's places, for [GlossNavigationBar], [GlossNavigationRail],
+/// [GlossSidebar] and [GlossAppShell].
 @immutable
 class GlossDestination {
   /// A place called [label], shown by [icon].
   const GlossDestination({
     required this.icon,
     required this.label,
+    this.semanticLabel,
     this.selectedIcon,
     this.key,
   });
@@ -568,14 +619,21 @@ class GlossDestination {
   /// The key for this destination's navigation cell.
   final Key? key;
 
-  /// Its glyph.
-  final IconData icon;
+  /// Its glyph: an [Icon] (sized and inked by the bar, the rail or the
+  /// sidebar), an SVG, a painted mark.
+  final Widget icon;
 
   /// Its glyph while it is the current place; [icon] when null.
-  final IconData? selectedIcon;
+  final Widget? selectedIcon;
 
   /// Its name.
-  final String label;
+  final Widget label;
+
+  /// Spoken name for content that has no plain text.
+  final String? semanticLabel;
+
+  /// The name used for announcements and keyboard matching.
+  String get spokenLabel => semanticLabel ?? glossLabelText(label);
 }
 
 /// A place's face in a bar or a rail, painted from its pressable [states]:
@@ -620,7 +678,7 @@ class _PocketFace extends StatelessWidget {
         Directionality.of(context),
       ),
     );
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -630,11 +688,11 @@ class _PocketFace extends StatelessWidget {
             child: AnimatedGlossSurface(
               face: pocket,
               child: Center(
-                child: Icon(
-                  chosen
+                child: IconTheme.merge(
+                  data: const IconThemeData(size: 22),
+                  child: chosen
                       ? destination.selectedIcon ?? destination.icon
                       : destination.icon,
-                  size: 22,
                 ),
               ),
             ),
@@ -644,7 +702,7 @@ class _PocketFace extends StatelessWidget {
             padding: const EdgeInsets.symmetric(
               horizontal: GlossSpacing.grid / 2,
             ),
-            child: Text(
+            child: glossContent(
               destination.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -714,7 +772,7 @@ class _SideFace extends StatelessWidget {
       );
     }
     final words = layered.foreground ?? c.ink;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: SizedBox(
         height: math.max(40, theme.controlHeight - 4),
         child: AnimatedGlossSurface(
@@ -734,18 +792,20 @@ class _SideFace extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(
-                  chosen
+                IconTheme.merge(
+                  data: IconThemeData(
+                    size: 20,
+                    color: chosen ? c.jadeInk : c.inkSecondary,
+                  ),
+                  child: chosen
                       ? destination.selectedIcon ?? destination.icon
                       : destination.icon,
-                  size: 20,
-                  color: chosen ? c.jadeInk : c.inkSecondary,
                 ),
                 const SizedBox(width: GlossSpacing.medium),
                 Expanded(
                   child: RawCapCenter(
                     capHeightFactor: glossCapHeightFactor,
-                    child: Text(
+                    child: glossContent(
                       destination.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -792,7 +852,7 @@ class _Place extends StatelessWidget {
       onPressed: onPressed,
       selected: chosen,
       semanticSelected: chosen,
-      semanticLabel: destination.label,
+      semanticLabel: destination.spokenLabel,
       excludeSemantics: true,
       builder: (context, states, _) => face(states),
     ),
@@ -928,9 +988,12 @@ Widget _sideFrame(
 /// per slot; the current place sits in a pocket pressed into the bar.
 ///
 /// ```dart
-/// GlossNavigationBar(destinations: const [GlossDestination(icon: LucideIcons.house, label: 'Today'), GlossDestination(icon: LucideIcons.bookOpen, label: 'Recipes')], selectedIndex: 0, onDestinationSelected: (index) {})
+/// GlossNavigationBar(destinations: const [GlossDestination(icon: Icon(LucideIcons.house), label: Text('Today')), GlossDestination(icon: Icon(LucideIcons.bookOpen), label: Text('Recipes'))], selectedIndex: 0, onDestinationSelected: (index) {})
 /// ```
 class GlossNavigationBar extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A bar over [destinations], [selectedIndex] current.
   const GlossNavigationBar({
     super.key,
@@ -954,21 +1017,42 @@ class GlossNavigationBar extends StatelessWidget {
   /// reach of the thumb.
   final Widget? action;
 
-  /// This bar's own style, over [GlossThemeData.navigationStyle].
+  /// This bar's own style, over [GlossThemeData.navigationBarStyle] and [GlossThemeData.navigationStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   /// The bar's height, past the safe area.
   static const double height = 68;
 
   @override
-  Widget build(BuildContext context) => _barFrame(context, [
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([
+      style,
+      GlossTheme.of(context).navigationBarStyle,
+      GlossTheme.of(context).navigationStyle,
+    ], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) => _barFrame(context, [
     for (final (i, d) in destinations.indexed)
       _Place(
         destination: d,
         chosen: i == selectedIndex,
         onPressed: () => onDestinationSelected(i),
-        face: (states) =>
-            _PocketFace(destination: d, states: states, style: style),
+        face: (states) => _PocketFace(
+          destination: d,
+          states: states,
+          style: GlossStyle.layered([
+            style,
+            GlossTheme.of(context).navigationBarStyle,
+          ]),
+        ),
       ),
   ], action);
 
@@ -979,7 +1063,7 @@ class GlossNavigationBar extends StatelessWidget {
       ..add(
         IterableProperty<String>(
           'destinations',
-          destinations.map((d) => d.label),
+          destinations.map((d) => d.spokenLabel),
         ),
       )
       ..add(IntProperty('selectedIndex', selectedIndex));
@@ -990,9 +1074,12 @@ class GlossNavigationBar extends StatelessWidget {
 /// stacked, the current one in a pocket pressed into it.
 ///
 /// ```dart
-/// GlossNavigationRail(destinations: const [GlossDestination(icon: LucideIcons.house, label: 'Today'), GlossDestination(icon: LucideIcons.bookOpen, label: 'Recipes')], selectedIndex: 0, onDestinationSelected: (index) {})
+/// GlossNavigationRail(destinations: const [GlossDestination(icon: Icon(LucideIcons.house), label: Text('Today')), GlossDestination(icon: Icon(LucideIcons.bookOpen), label: Text('Recipes'))], selectedIndex: 0, onDestinationSelected: (index) {})
 /// ```
 class GlossNavigationRail extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A rail over [destinations], [selectedIndex] current.
   const GlossNavigationRail({
     super.key,
@@ -1026,14 +1113,29 @@ class GlossNavigationRail extends StatelessWidget {
   /// Something above the places: the app's mark.
   final Widget? leading;
 
-  /// This rail's own style, over [GlossThemeData.navigationStyle].
+  /// This rail's own style, over [GlossThemeData.navigationRailStyle] and [GlossThemeData.navigationStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   /// The rail's width.
   static const double width = 88;
 
   @override
-  Widget build(BuildContext context) => _railFrame(
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([
+      style,
+      GlossTheme.of(context).navigationRailStyle,
+      GlossTheme.of(context).navigationStyle,
+    ], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) => _railFrame(
     context,
     _places ??
         [
@@ -1042,8 +1144,14 @@ class GlossNavigationRail extends StatelessWidget {
               destination: d,
               chosen: i == selectedIndex,
               onPressed: () => onDestinationSelected(i),
-              face: (states) =>
-                  _PocketFace(destination: d, states: states, style: style),
+              face: (states) => _PocketFace(
+                destination: d,
+                states: states,
+                style: GlossStyle.layered([
+                  style,
+                  GlossTheme.of(context).navigationRailStyle,
+                ]),
+              ),
             ),
         ],
     leading,
@@ -1056,7 +1164,7 @@ class GlossNavigationRail extends StatelessWidget {
       ..add(
         IterableProperty<String>(
           'destinations',
-          destinations.map((d) => d.label),
+          destinations.map((d) => d.spokenLabel),
         ),
       )
       ..add(IntProperty('selectedIndex', selectedIndex));
@@ -1068,9 +1176,12 @@ class GlossNavigationRail extends StatelessWidget {
 /// its glyph jade. A pointer over a row shades it a breath.
 ///
 /// ```dart
-/// GlossSidebar(destinations: const [GlossDestination(icon: LucideIcons.house, label: 'Today'), GlossDestination(icon: LucideIcons.bookOpen, label: 'Recipes')], selectedIndex: 0, onDestinationSelected: (index) {})
+/// GlossSidebar(destinations: const [GlossDestination(icon: Icon(LucideIcons.house), label: Text('Today')), GlossDestination(icon: Icon(LucideIcons.bookOpen), label: Text('Recipes'))], selectedIndex: 0, onDestinationSelected: (index) {})
 /// ```
 class GlossSidebar extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A sidebar over [destinations], [selectedIndex] current.
   const GlossSidebar({
     super.key,
@@ -1109,14 +1220,29 @@ class GlossSidebar extends StatelessWidget {
   /// Something at the panel's foot: the account.
   final Widget? footer;
 
-  /// This sidebar's own style, over [GlossThemeData.navigationStyle].
+  /// This sidebar's own style, over [GlossThemeData.sidebarStyle] and [GlossThemeData.navigationStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   /// The sidebar's width.
   static const double width = 248;
 
   @override
-  Widget build(BuildContext context) => _sideFrame(
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([
+      style,
+      GlossTheme.of(context).sidebarStyle,
+      GlossTheme.of(context).navigationStyle,
+    ], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) => _sideFrame(
     context,
     _places ??
         [
@@ -1125,8 +1251,14 @@ class GlossSidebar extends StatelessWidget {
               destination: d,
               chosen: i == selectedIndex,
               onPressed: () => onDestinationSelected(i),
-              face: (states) =>
-                  _SideFace(destination: d, states: states, style: style),
+              face: (states) => _SideFace(
+                destination: d,
+                states: states,
+                style: GlossStyle.layered([
+                  style,
+                  GlossTheme.of(context).sidebarStyle,
+                ]),
+              ),
             ),
         ],
     header,
@@ -1140,7 +1272,7 @@ class GlossSidebar extends StatelessWidget {
       ..add(
         IterableProperty<String>(
           'destinations',
-          destinations.map((d) => d.label),
+          destinations.map((d) => d.spokenLabel),
         ),
       )
       ..add(IntProperty('selectedIndex', selectedIndex));
@@ -1173,11 +1305,23 @@ class GlossSidebar extends StatelessWidget {
 /// `StatefulShellRoute`) uses [GlossAppShell.router].
 ///
 /// ```dart
-/// GlossAppShell(header: const GlossBrand('Shelf'), destinations: const [RawNavigationDestination(label: 'Books', icon: LucideIcons.bookOpen), RawNavigationDestination(label: 'Settings', icon: LucideIcons.settings)], branches: [(context) => const Text('Books'), (context) => const Text('Settings')])
+/// GlossAppShell(header: const GlossBrand('Shelf'), destinations: const [GlossDestination(icon: Icon(LucideIcons.bookOpen), label: Text('Books')), GlossDestination(icon: Icon(LucideIcons.settings), label: Text('Settings'))], branches: [(context) => const Text('Books'), (context) => const Text('Settings')])
 /// ```
 class GlossAppShell extends StatefulWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.appShellStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A frame over [destinations], each opening its page from [branches].
   const GlossAppShell({
+    this.style,
     super.key,
     required this.destinations,
     required List<WidgetBuilder> this.branches,
@@ -1203,9 +1347,10 @@ class GlossAppShell extends StatefulWidget {
   /// pushed over a place's root); a rail or a sidebar stays.
   ///
   /// ```dart
-  /// GlossAppShell.router(destinations: const [RawNavigationDestination(label: 'Books', icon: LucideIcons.bookOpen), RawNavigationDestination(label: 'Settings', icon: LucideIcons.settings)], selectedIndex: 0, onDestinationSelected: (index) {}, body: const Text('Books'))
+  /// GlossAppShell.router(destinations: const [GlossDestination(icon: Icon(LucideIcons.bookOpen), label: Text('Books')), GlossDestination(icon: Icon(LucideIcons.settings), label: Text('Settings'))], selectedIndex: 0, onDestinationSelected: (index) {}, body: const Text('Books'))
   /// ```
   const GlossAppShell.router({
+    this.style,
     super.key,
     required this.destinations,
     required Widget this.body,
@@ -1220,9 +1365,10 @@ class GlossAppShell extends StatefulWidget {
        backBehavior = RawBranchBackBehavior.firstDestination,
        hideBarOnPush = false;
 
-  /// The app's places, two to five, in order. A place whose
-  /// [RawNavigationDestination.data] is a [Key] carries it on its cell.
-  final List<RawNavigationDestination> destinations;
+  /// The app's places, two to five, in order, each a [GlossDestination] (its
+  /// glyph a widget); one with a [GlossDestination.key] carries it on its
+  /// cell.
+  final List<GlossDestination> destinations;
 
   /// Each place's root page, in [destinations]' order; null in
   /// [GlossAppShell.router].
@@ -1273,7 +1419,7 @@ class GlossAppShell extends StatefulWidget {
     properties
       ..add(
         IterableProperty<String>('destinations', [
-          for (final d in destinations) d.label,
+          for (final d in destinations) d.spokenLabel,
         ]),
       )
       ..add(IntProperty('branches', branches?.length, defaultValue: null))
@@ -1326,14 +1472,11 @@ class _GlossAppShellState extends State<GlossAppShell> {
     RawNavigationDestination destination,
     RawDestinationDetails details,
   ) {
-    final d = GlossDestination(
-      icon: destination.icon,
-      selectedIcon: destination.selectedIcon,
-      label: destination.label,
-    );
-    final key = destination.data;
+    // ui_core's shell draws nothing of a place's glyph: each destination
+    // rides in its data, and Gloss's faces draw its widget.
+    final d = destination.data! as GlossDestination;
     return KeyedSubtree(
-      key: key is Key ? key : null,
+      key: d.key,
       child: details.mode == RawNavigationMode.sidebar
           ? _SideFace(destination: d, states: details.states, style: null)
           : _PocketFace(destination: d, states: details.states, style: null),
@@ -1395,12 +1538,26 @@ class _GlossAppShellState extends State<GlossAppShell> {
       };
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([widget.style, GlossTheme.of(context).appShellStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final branches = widget.branches;
     final shell = branches == null
         ? RawAdaptiveShell(
-            destinations: widget.destinations,
+            destinations: [
+              for (final d in widget.destinations)
+                RawNavigationDestination(
+                  label: d.spokenLabel,
+                  labelWidget: d.label,
+                  icon: d.icon,
+                  data: d,
+                ),
+            ],
             selectedIndex: _selected,
             onDestinationSelected: _select,
             modeForWidth: _modeFor,
@@ -1410,7 +1567,15 @@ class _GlossAppShellState extends State<GlossAppShell> {
             body: widget.body!,
           )
         : RawAdaptiveShell.branches(
-            destinations: widget.destinations,
+            destinations: [
+              for (final d in widget.destinations)
+                RawNavigationDestination(
+                  label: d.spokenLabel,
+                  labelWidget: d.label,
+                  icon: d.icon,
+                  data: d,
+                ),
+            ],
             branches: branches,
             navigatorKeys: widget.navigatorKeys,
             backBehavior: widget.backBehavior,
@@ -1433,14 +1598,34 @@ class _GlossAppShellState extends State<GlossAppShell> {
 /// const GlossBrand('Shelf')
 /// ```
 class GlossBrand extends StatelessWidget {
+  /// Largest text scale in this bar. A null value allows unrestricted scaling.
+  final double? maxTextScale;
+
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.brandStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// The app's [name].
-  const GlossBrand(this.name, {super.key});
+  const GlossBrand(this.name, {this.style, this.maxTextScale = 1.5, super.key});
 
   /// The app's name.
   final String name;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).brandStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -1474,8 +1659,9 @@ class GlossBrand extends StatelessWidget {
                         capHeightFactor: glossCapHeightFactor,
                         child: Text(
                           name,
-                          textScaler: MediaQuery.textScalerOf(context)
-                              .clamp(maxScaleFactor: 1.5),
+                          textScaler: MediaQuery.textScalerOf(context).clamp(
+                            maxScaleFactor: maxTextScale ?? double.infinity,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: style,
@@ -1503,11 +1689,23 @@ class GlossBrand extends StatelessWidget {
 /// with its glyph and its words.
 ///
 /// ```dart
-/// GlossActKey(icon: LucideIcons.plus, label: 'Add book', onPressed: () {})
+/// GlossActKey(icon: const Icon(LucideIcons.plus), label: 'Add book', onPressed: () {})
 /// ```
 class GlossActKey extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.actKeyStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// An act named [label], wearing [icon].
   const GlossActKey({
+    this.style,
     super.key,
     required this.icon,
     required this.label,
@@ -1515,10 +1713,12 @@ class GlossActKey extends StatelessWidget {
     this.accent = true,
   });
 
-  /// Its glyph.
-  final IconData icon;
+  /// Its glyph: an [Icon] (sized and inked by the key), an SVG, a painted
+  /// mark.
+  final Widget icon;
 
-  /// Its words: on the sidebar's key, else its tooltip and name.
+  /// Its words: on the sidebar's key, else its tooltip and name. Empty,
+  /// the bead wears its glyph alone at every width.
   final String label;
 
   /// Called when it is pressed; null puts it out of use.
@@ -1528,33 +1728,43 @@ class GlossActKey extends StatelessWidget {
   final bool accent;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).actKeyStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final wide =
+        label.isNotEmpty &&
         MediaQuery.sizeOf(context).width >= GlossMetrics.sidebarBreakpoint;
     if (wide) {
-      final glyph = Icon(icon, size: 18);
+      final glyph = IconTheme.merge(
+        data: const IconThemeData(size: 18),
+        child: icon,
+      );
       return accent
-          ? GlossButton.filled(label, onPressed: onPressed, icon: glyph)
-          : GlossButton(label, onPressed: onPressed, icon: glyph);
+          ? GlossButton.filled(
+              onPressed: onPressed,
+              icon: glyph,
+              child: Text(label),
+            )
+          : GlossButton(onPressed: onPressed, icon: glyph, child: Text(label));
     }
     return accent
         ? GlossIconButton.filled(
             onPressed: onPressed,
             tooltip: label,
-            icon: Icon(icon),
+            icon: icon,
           )
-        : GlossIconButton(
-            onPressed: onPressed,
-            tooltip: label,
-            icon: Icon(icon),
-          );
+        : GlossIconButton(onPressed: onPressed, tooltip: label, icon: icon);
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Object?>('label', label))
       ..add(FlagProperty('accent', value: accent, ifFalse: 'pearl'));
   }
 }
@@ -1566,11 +1776,18 @@ class GlossActKey extends StatelessWidget {
 /// "Method, Tab 2 of 2".
 ///
 /// ```dart
-/// GlossTabBar(tabs: const ['Ingredients', 'Method'], selectedIndex: 0, onTap: (index) {})
+/// GlossTabBar(tabs: const [Text('Ingredients'), Text('Method')], selectedIndex: 0, onTap: (index) {})
 /// ```
 class GlossTabBar extends StatefulWidget {
+  /// Largest text scale in this bar. A null value allows unrestricted scaling.
+  final double? maxTextScale;
+
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// Tabs reading [tabs], [selectedIndex] current.
   const GlossTabBar({
+    this.maxTextScale = 1.5,
     super.key,
     required this.tabs,
     required this.selectedIndex,
@@ -1580,7 +1797,7 @@ class GlossTabBar extends StatefulWidget {
   });
 
   /// The tabs' words.
-  final List<String> tabs;
+  final List<Widget> tabs;
 
   /// The current tab.
   final int selectedIndex;
@@ -1592,6 +1809,11 @@ class GlossTabBar extends StatefulWidget {
   final bool? expand;
 
   /// This bar's own style, over [GlossThemeData.tabBarStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
@@ -1601,7 +1823,7 @@ class GlossTabBar extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IterableProperty<String>('tabs', tabs))
+      ..add(IterableProperty<Widget>('tabs', tabs))
       ..add(IntProperty('selectedIndex', selectedIndex));
   }
 }
@@ -1649,8 +1871,16 @@ class _GlossTabBarState extends State<GlossTabBar>
 
   // A tab's words grow with the reader's text up to 1.5x: past that two tabs no longer share a phone's width.
   @override
-  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
-    maxScaleFactor: 1.5,
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([widget.style, GlossTheme.of(context).tabBarStyle], const {}),
+    _buildPart,
+    decorate: false,
+    pad: false,
+  );
+
+  Widget _buildPart(BuildContext context) => MediaQuery.withClampedTextScaling(
+    maxScaleFactor: widget.maxTextScale ?? double.infinity,
     child: Builder(builder: _build),
   );
 
@@ -1660,13 +1890,33 @@ class _GlossTabBarState extends State<GlossTabBar>
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final fill = widget.expand ?? MediaQuery.sizeOf(context).width < 600;
-    final height = theme.controlHeight - 4;
+    final styles = RawStyleOf([widget.style, theme.tabBarStyle], const {});
+    final height = glossBodySize(
+      styles,
+      Size(0, theme.controlHeight - 4),
+    ).height;
+    final outer = glossCornersOf(
+      theme,
+      styles,
+      RawCorner.full,
+      Directionality.of(context),
+    );
+    final mould = glossMould(styles, theme);
+    var trough = GlossFace.well(c).copyWith(
+      corners: outer,
+      shape: mould,
+      side: styles.side,
+      edge: styles.edge,
+      depth: styles.depth,
+      shadows: styles.shadows,
+    );
+    if (styles.fill != null) trough = trough.glazed(styles.fill!);
     final label = theme.textTheme.label.copyWith(fontSize: 15);
     final painter = TextPainter(textDirection: TextDirection.ltr);
     var widest = 0.0;
     for (final t in tabs) {
       painter
-        ..text = TextSpan(text: t, style: label)
+        ..text = TextSpan(text: glossLabelText(t), style: label)
         ..layout();
       widest = math.max(widest, painter.width);
     }
@@ -1677,39 +1927,50 @@ class _GlossTabBarState extends State<GlossTabBar>
     const inset = 3.0;
     return LayoutBuilder(
       builder: (context, box) {
-        final width = fill && box.hasBoundedWidth
+        final natural = !fill && tabs.any((t) => t is! Text);
+        final width = natural
+            ? null
+            : fill && box.hasBoundedWidth
             ? box.maxWidth
             : math.min(
                 slot * tabs.length + 2 * inset,
                 box.hasBoundedWidth ? box.maxWidth : double.infinity,
               );
+        final strip = Padding(
+          padding: const EdgeInsets.all(inset),
+          child: RawTabBar(
+            controller: _tabs,
+            tabs: [
+              for (final t in tabs)
+                RawTab(label: glossLabelText(t), labelWidget: t),
+            ],
+            indicatorBuilder: (context, details) => GlossSurface(
+              face: GlossFace.pearl(c).copyWith(
+                lift: .75,
+                corners: glossCornersInset(outer, inset),
+                shape: glossInsetMould(mould, inset),
+              ),
+            ),
+            tabBuilder: (context, tab, details) =>
+                _tab(context, tab, details, height - 2 * inset),
+          ),
+        );
+        final bar = SizedBox(
+          width: width,
+          height: height,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(child: GlossSurface(face: trough)),
+              if (natural) strip else Positioned.fill(child: strip),
+            ],
+          ),
+        );
         return Align(
           alignment: AlignmentDirectional.centerStart,
           widthFactor: 1,
           heightFactor: 1,
-          child: SizedBox(
-            width: width,
-            height: height,
-            child: Stack(
-              children: [
-                Positioned.fill(child: GlossSurface(face: GlossFace.well(c))),
-                Positioned.fill(
-                  child: Padding(
-                    padding: const EdgeInsets.all(inset),
-                    child: RawTabBar(
-                      controller: _tabs,
-                      tabs: [for (final t in tabs) RawTab(label: t)],
-                      indicatorBuilder: (context, details) => GlossSurface(
-                        face: GlossFace.pearl(c).copyWith(lift: 0.75),
-                      ),
-                      tabBuilder: (context, tab, details) =>
-                          _tab(context, tab, details, height - 2 * inset),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          child: natural ? IntrinsicWidth(child: bar) : bar,
         );
       },
     );
@@ -1730,7 +1991,7 @@ class _GlossTabBarState extends State<GlossTabBar>
       {...details.states, if (chosen) WidgetState.selected},
     );
     final weight = chosen ? FontWeight.w700 : FontWeight.w600;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: SizedBox(
         height: height,
         child: GlossGlazeHighlight(
@@ -1746,17 +2007,17 @@ class _GlossTabBarState extends State<GlossTabBar>
           ),
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: GlossSpacing.small,
-              ),
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(horizontal: GlossSpacing.small),
               // Too long for its tab at a large size: a little smaller, never
               // cut.
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: RawCapCenter(
                   capHeightFactor: glossCapHeightFactor,
-                  child: Text(
-                    tab.label,
+                  child: glossContent(
+                    tab.labelWidget ?? Text(tab.label),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: label

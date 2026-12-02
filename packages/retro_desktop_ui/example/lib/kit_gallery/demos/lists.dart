@@ -1,7 +1,6 @@
 /// A window full of things: a list view with its scroll bar, a table, folders and files, a tree with its shares, a checklist, a document.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -81,11 +80,14 @@ Widget kitSpecimenFolderGrid() => kitValue(
       ].indexed)
         RetroDesktopFolder(
           entry.$1,
-          icon: entry.$2,
+          icon: Icon(entry.$2),
           subtitle: entry.$3,
           selected: value == index,
           onPressed: () => change(index),
-          art: RetroDesktopFolderArt(selected: value == index, icon: entry.$2),
+          art: RetroDesktopFolderArt(
+            selected: value == index,
+            icon: Icon(entry.$2),
+          ),
         ),
     ],
   ),
@@ -124,14 +126,14 @@ Widget kitSpecimenTreeBars() => const RetroDesktopTreeBars(
     // The parts add up to the total.
     RetroDesktopTreeRow('Third part', '110', share: .17, isExpanded: false),
   ],
-  totalName: 'Total',
+  totalName: Text('Total'),
   total: '640',
 );
 
 Widget kitSpecimenChecklist() => kitValue(
   <bool>[true, false, false],
   (values, change) => RetroDesktopChecklist(
-    title: 'Checklist',
+    title: Text('Checklist'),
     items: [
       RetroDesktopCheckItem(
         'The first step, done some time ago',
@@ -158,7 +160,7 @@ Widget kitSpecimenChecklist() => kitValue(
 
 Widget kitSpecimenDocument() => const RetroDesktopDocument(
   path: ['Everything', 'First folder'],
-  title: 'A plan worth keeping',
+  title: Text('A plan worth keeping'),
   meta: [('Made', 'Sun 1 March'), ('Edited', 'today 09:14')],
   tags: ['first', 'second'],
   addTag: 'Tag',

@@ -5,7 +5,6 @@
 // list (a second tap was needed to type).
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
@@ -55,10 +54,13 @@ void main() {
               data: GlossThemeData.light(),
               child: GlossAppShell(
                 destinations: const [
-                  RawNavigationDestination(icon: IconData(0x41), label: 'Team'),
-                  RawNavigationDestination(
-                    icon: IconData(0x42),
-                    label: 'Inbox',
+                  GlossDestination(
+                    icon: Icon(IconData(0x41)),
+                    label: Text('Team'),
+                  ),
+                  GlossDestination(
+                    icon: Icon(IconData(0x42)),
+                    label: Text('Inbox'),
                   ),
                 ],
                 selectedIndex: 0,

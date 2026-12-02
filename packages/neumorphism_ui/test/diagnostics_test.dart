@@ -4,9 +4,10 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+// ignore: unnecessary_import
+import 'package:neumorphism_ui/src/neumorphism/helpers/part_layout.dart';
 
 // The widget classes of the package's public libraries, read from its source.
 final _widgetSupers = RegExp(
@@ -33,7 +34,7 @@ void main() {
     final missing = <String>[];
     var widgets = 0;
     for (final file in lib.listSync(recursive: true).whereType<File>()) {
-      if (!file.path.endsWith('.dart') || file.path.contains('/internal/')) {
+      if (!file.path.endsWith('.dart') || file.path.contains('/helpers/')) {
         continue;
       }
       final source = file.readAsStringSync();
@@ -72,13 +73,13 @@ void main() {
     expect(
       _description(
         NeumorphicRoundButton(
-          NeumorphicGlyphs.close,
+          const Icon(NeumorphicGlyphs.close),
           semanticLabel: 'Close',
           onPressed: () {},
         ),
       ),
       unorderedEquals([
-        'icon: IconData(U+${NeumorphicGlyphs.close.codePoint.toRadixString(16).toUpperCase().padLeft(5, '0')})',
+        'icon: Icon',
         'semanticLabel: "Close"',
         'has onPressed',
       ]),
@@ -89,7 +90,7 @@ void main() {
     final cases = <String, Object? Function()>{
       'a led of no size': () => NeumorphicLed(size: 0),
       'a round key of no size': () =>
-          NeumorphicRoundButton(NeumorphicGlyphs.close, size: -4),
+          NeumorphicRoundButton(const Icon(NeumorphicGlyphs.close), size: -4),
       'progress past its end': () => NeumorphicProgress(value: 1.5),
       'a thirteenth month': () => NeumorphicMonth(year: 2026, month: 13),
       'a gauge whose min passes its max': () =>

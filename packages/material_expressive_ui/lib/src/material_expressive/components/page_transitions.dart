@@ -40,7 +40,7 @@ import 'page.dart' show ExpressivePage, ExpressivePageTransitionsBuilder;
 ///     ),
 ///   ),
 ///   builder: (context, child) => ExpressiveTheme(
-///     data: ExpressiveThemeData.grove(Brightness.light),
+///     data: ExpressiveThemeData.baseline(),
 ///     child: child!,
 ///   ),
 /// )

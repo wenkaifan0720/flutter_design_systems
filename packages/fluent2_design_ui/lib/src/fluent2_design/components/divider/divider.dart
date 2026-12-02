@@ -3,8 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../internal/well.dart';
+import '../../parts/well.dart';
 import '../../theme.dart';
+import '../../styled.dart';
+import '../../parts/words.dart';
 
 /// A divider's weight, Fluent's `appearance`: [standard] (Fluent's
 /// `default`) the second stroke under the second ink, [subtle] the third
@@ -41,11 +43,11 @@ enum Fluent2DividerAlign {
 /// it 12 from the lines either side, at [align]; [inset] keeps 12 off its
 /// ends. A vertical one is 20 tall at least (84 with words). A divider is a
 /// separator, not an edge a control is read by: its strokes are Fluent's
-/// own (`neutralStroke2` by default), its words held at 4.5:1. Read as its
+/// own (`neutralStroke2` by default), its words in a readable ink. Read as its
 /// words, or as nothing.
 ///
 /// ```dart
-/// Fluent2Divider(label: 'Yesterday')
+/// Fluent2Divider(label: Text('Yesterday'))
 /// ```
 class Fluent2Divider extends StatelessWidget {
   /// A divider, with words in its middle when given.
@@ -55,11 +57,12 @@ class Fluent2Divider extends StatelessWidget {
     this.align = Fluent2DividerAlign.center,
     this.appearance = Fluent2DividerAppearance.standard,
     this.inset = false,
+    this.style,
     super.key,
   });
 
   /// The words in the line (an "or", a day).
-  final String? label;
+  final Widget? label;
 
   /// Whether it runs up and down rather than across.
   final bool vertical;
@@ -73,8 +76,23 @@ class Fluent2Divider extends StatelessWidget {
   /// Keeps 12 off the line's two ends.
   final bool inset;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.divider]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.divider],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final c = t.colors;
     final (Color stroke, Color ink) = switch (appearance) {
@@ -97,7 +115,7 @@ class Fluent2Divider extends StatelessWidget {
     final line = ColoredBox(color: fluent2Step(t, stroke));
     final label = this.label;
     const end = 8.0;
-    const gap = Fluent2Spacing.m;
+    final gap = t.spacing.m;
     if (!vertical) {
       final rule = SizedBox(height: 1, child: line);
       final Widget body;
@@ -105,8 +123,8 @@ class Fluent2Divider extends StatelessWidget {
         body = rule;
       } else {
         final words = Padding(
-          padding: const EdgeInsets.symmetric(horizontal: gap),
-          child: Text(
+          padding: EdgeInsets.symmetric(horizontal: gap),
+          child: fluent2Words(
             label,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -150,7 +168,7 @@ class Fluent2Divider extends StatelessWidget {
       }
       return Semantics(
         container: label != null,
-        label: label,
+        label: fluent2PlainText(label),
         excludeSemantics: true,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: inset ? gap : 0),
@@ -167,8 +185,8 @@ class Fluent2Divider extends StatelessWidget {
       );
     } else {
       final words = Padding(
-        padding: const EdgeInsets.symmetric(vertical: gap),
-        child: Text(label, maxLines: 1, style: t.caption1.c(ink)),
+        padding: EdgeInsets.symmetric(vertical: gap),
+        child: fluent2Words(label, maxLines: 1, style: t.caption1.c(ink)),
       );
       body = LayoutBuilder(
         builder: (context, box) {
@@ -203,7 +221,7 @@ class Fluent2Divider extends StatelessWidget {
     }
     return Semantics(
       container: label != null,
-      label: label,
+      label: fluent2PlainText(label),
       excludeSemantics: true,
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: inset ? gap : 0),
@@ -215,8 +233,11 @@ class Fluent2Divider extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(fluent2WidgetProperty('label', label, defaultValue: null))
       ..add(FlagProperty('vertical', value: vertical, ifTrue: 'vertical'))
       ..add(
         EnumProperty<Fluent2DividerAlign>(

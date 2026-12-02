@@ -29,14 +29,14 @@ void main() {
       _app(
         Builder(
           builder: (context) => TermScreen(
-            title: 'books',
+            title: const Text('books'),
             body: TermButton(
-              label: 'open',
+              label: const Text('open'),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (context) => const TermScreen(
-                    title: 'Middlemarch',
-                    subtitle: 'books',
+                    title: Text('Middlemarch'),
+                    subtitle: Text('books'),
                     body: Text('George Eliot'),
                   ),
                 ),
@@ -63,11 +63,11 @@ void main() {
       _app(
         Builder(
           builder: (context) => TermButton(
-            label: 'open',
+            label: const Text('open'),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (context) =>
-                    const TermScreen(title: 'book', body: SizedBox()),
+                    const TermScreen(title: Text('book'), body: SizedBox()),
               ),
             ),
           ),
@@ -89,7 +89,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         const TermScreen(
-          title: 'add a book',
+          title: Text('add a book'),
           maxCols: TermScreen.formCols,
           body: SizedBox(key: body, height: 40, width: double.infinity),
         ),
@@ -102,7 +102,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         const TermScreen(
-          title: 'books',
+          title: Text('books'),
           body: SizedBox(key: body, height: 40, width: double.infinity),
         ),
       ),
@@ -120,7 +120,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         TermScreen(
-          title: 'books',
+          title: const Text('books'),
           body: Column(
             children: [for (var i = 0; i < 60; i++) Text('line $i')],
           ),

@@ -10,7 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import 'internal/focus_visible.dart';
+import 'focus_shown.dart';
 import 'localizations.dart';
 import 'value_handle.dart';
 
@@ -37,16 +37,24 @@ class RawColorController extends ValueNotifier<HSVColor> {
     value = grey ? next.withHue(value.hue) : next;
   }
 
-  /// Sets the hue, 0 to 360.
+  /// The hue, 0 to 360.
+  double get hue => value.hue;
+
   set hue(double hue) => value = value.withHue(hue.clamp(0.0, 360.0));
 
-  /// Sets the saturation, 0 to 1.
+  /// The saturation, 0 to 1.
+  double get saturation => value.saturation;
+
   set saturation(double s) => value = value.withSaturation(s.clamp(0.0, 1.0));
 
-  /// Sets the brightness, 0 to 1.
+  /// The brightness, 0 to 1 (HSV's value).
+  double get brightness => value.value;
+
   set brightness(double v) => value = value.withValue(v.clamp(0.0, 1.0));
 
-  /// Sets the alpha, 0 to 1.
+  /// The alpha, 0 to 1.
+  double get alpha => value.alpha;
+
   set alpha(double a) => value = value.withAlpha(a.clamp(0.0, 1.0));
 
   /// The colour as `#RRGGBB`, or `#RRGGBBAA` when it is not opaque.
@@ -321,7 +329,7 @@ class _RawColorAreaState extends State<RawColorArea> {
                 // highlights: it reads Flutter's highlight mode as it is
                 // built, and a mouse that connects before any input turns
                 // that mode traditional without telling it.
-                onFocusChange: _focus.focused,
+                onFocusChange: _focus.onFocusChange,
                 child: MouseRegion(
                   onEnter: (_) => setState(() => _hovered = true),
                   onExit: (_) => setState(() => _hovered = false),

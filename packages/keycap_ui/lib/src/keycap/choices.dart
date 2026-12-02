@@ -11,9 +11,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
-import 'internal/group_radio.dart';
-import 'internal/row_toggle.dart';
-import 'internal/spring_value.dart';
+import 'parts/group_radio.dart';
+import 'parts/row_toggle.dart';
+import 'parts/spring_value.dart';
 import 'lists.dart';
 import 'theme.dart';
 
@@ -56,7 +56,12 @@ class KeycapCheckbox extends StatelessWidget {
   /// Whether the key takes focus when it first appears.
   final bool autofocus;
 
-  /// Overrides for the key, over [KeycapThemeData.toggleStyle].
+  /// Overrides for the key, over [KeycapThemeData.checkboxStyle] and
+  /// [KeycapThemeData.toggleStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `mouseCursor`, `depth`, `shadows` and `motion`.
   final KeycapStyle? style;
 
   /// The key's side.
@@ -73,6 +78,11 @@ class KeycapCheckbox extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     return _OwnSize(
       child: RawButton(
+        mouseCursor: keycapCursor([
+          style,
+          theme.checkboxStyle,
+          theme.toggleStyle,
+        ]),
         onPressed: onChanged == null ? null : () => onChanged!(_next),
         focusNode: focusNode,
         autofocus: autofocus,
@@ -81,7 +91,7 @@ class KeycapCheckbox extends StatelessWidget {
         mixed: value == null,
         semanticLabel: semanticLabel,
         excludeSemantics: true,
-        builder: (context, states, _) => TapTargetPadding(
+        builder: (context, states, _) => RawTapTargetPadding(
           child: KeycapToggleKey(
             states: states,
             latched: value != false,
@@ -153,13 +163,24 @@ class KeycapToggleKey extends StatelessWidget {
   /// The legend, in [Color] and faded in by the double (0 off, 1 on).
   final Widget Function(Color color, double t) legend;
 
-  /// Overrides for the key, over [KeycapThemeData.toggleStyle].
+  /// Overrides for the key, over the theme's own for its [shape] (a
+  /// square's [KeycapThemeData.checkboxStyle], a round's
+  /// [KeycapThemeData.radioStyle]) and [KeycapThemeData.toggleStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `depth`, `shadows` and `motion`.
   final KeycapStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    final layered = RawStyleOf([style, theme.toggleStyle], states);
-    const side = KeycapCheckbox.size;
+    final layered = RawStyleOf([
+      style,
+      shape == KeycapToggleShape.round ? theme.radioStyle : theme.checkboxStyle,
+      theme.toggleStyle,
+    ], states);
+    final box = keycapFaceSize(layered, const Size.square(KeycapCheckbox.size));
+    final side = box.shortestSide;
     var face = keycapKeyFace(
       theme,
       KeycapKind.alpha,
@@ -167,22 +188,25 @@ class KeycapToggleKey extends StatelessWidget {
       latched: latched,
       radius: shape == KeycapToggleShape.round
           ? side / 2
-          : KeycapMetrics.smallKeyRadius,
+          : theme.radius(RawCorner.extraSmall),
     );
-    face = layered.on(face);
-    return SizedBox.square(
-      dimension: side,
+    face = layered.on(face, theme.shapeScheme.corners);
+    // The legend grows with a key the style draws larger.
+    final grow = side / KeycapCheckbox.size;
+    Widget mark = KeycapSpringValue(
+      value: latched ? 1 : 0,
+      spring: KeycapTheme.of(context).motion.colour,
+      spatial: false,
+      builder: (context, t, _) => legend(face.legend, t.clamp(0.0, 1.0)),
+    );
+    if (grow != 1) mark = Transform.scale(scale: grow, child: mark);
+    return SizedBox.fromSize(
+      size: box,
       child: AnimatedKeycapCap(
+        motion: layered.motion,
         face: face,
-        walls: KeycapMetrics.walls(side),
-        child: Center(
-          child: KeycapSpringValue(
-            value: latched ? 1 : 0,
-            spring: KeycapMotion.colour,
-            spatial: false,
-            builder: (context, t, _) => legend(face.legend, t.clamp(0.0, 1.0)),
-          ),
-        ),
+        walls: theme.profile.walls(side),
+        child: Center(child: mark),
       ),
     );
   }
@@ -258,7 +282,12 @@ class KeycapRadio<T> extends StatelessWidget {
   /// The key's focus node.
   final FocusNode? focusNode;
 
-  /// Overrides for the key, over [KeycapThemeData.toggleStyle].
+  /// Overrides for the key, over [KeycapThemeData.radioStyle] and
+  /// [KeycapThemeData.toggleStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `depth`, `shadows` and `motion`.
   final KeycapStyle? style;
 
   @override
@@ -274,7 +303,7 @@ class KeycapRadio<T> extends StatelessWidget {
         inMutuallyExclusiveGroup: true,
         semanticLabel: semanticLabel,
         excludeSemantics: true,
-        builder: (context, states, _) => TapTargetPadding(
+        builder: (context, states, _) => RawTapTargetPadding(
           child: KeycapToggleKey(
             theme: theme,
             states: states,
@@ -315,12 +344,13 @@ class _Dot extends StatelessWidget {
   );
 }
 
-/// A group of radios, each a round key with its words beside it. Tab
+/// A group of radios, each a round key with its words beside it and, with
+/// [secondaryOf], what shows after the words (a palette's swatches). Tab
 /// reaches the group once, at its choice (or its first open option); the
 /// arrows choose the next or the previous, wrap, pass over options that are
 /// off and run the other way right to left. A screen reader hears each row
 /// as a radio named by its words. Built on Flutter's `RadioGroup`, each row
-/// a `RawRadio`, with ui_core's `RadioGroupKeyboardFix` inside.
+/// a `RawRadio`, with ui_core's `RawRadioGroupTraversal` inside.
 ///
 /// ```dart
 /// KeycapRadioGroup<String>(options: const ['A4', 'Letter'], groupValue: paper, labelOf: (p) => p, onChanged: setPaper)
@@ -333,7 +363,9 @@ class KeycapRadioGroup<T> extends StatelessWidget {
     required this.groupValue,
     required this.labelOf,
     required this.onChanged,
+    this.itemBuilder,
     this.isEnabled,
+    this.secondaryOf,
     this.direction = Axis.vertical,
     this.semanticLabel,
     this.style,
@@ -345,8 +377,13 @@ class KeycapRadioGroup<T> extends StatelessWidget {
   /// The chosen one.
   final T? groupValue;
 
-  /// A choice's words.
+  /// A choice's words: what a screen reader hears, and what each row shows
+  /// unless [itemBuilder] gives it a widget.
   final String Function(T value) labelOf;
+
+  /// A choice's words as a widget, in place of [labelOf]'s [Text]: set in the
+  /// row's text style.
+  final Widget Function(BuildContext context, T value)? itemBuilder;
 
   /// Called with a new choice; null turns the group off.
   final ValueChanged<T>? onChanged;
@@ -354,13 +391,23 @@ class KeycapRadioGroup<T> extends StatelessWidget {
   /// Whether a choice can be chosen.
   final bool Function(T value)? isEnabled;
 
+  /// What shows after a choice's words, as `RadioListTile.secondary` does (a
+  /// palette's swatches); null, or null for a choice, shows nothing. A screen
+  /// reader hears the words alone, and a press on it chooses the choice.
+  final Widget? Function(T value)? secondaryOf;
+
   /// A column of choices, or a row that wraps.
   final Axis direction;
 
   /// The group's name, for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides for the keys, over [KeycapThemeData.toggleStyle].
+  /// Overrides for the keys, over [KeycapThemeData.radioStyle] and
+  /// [KeycapThemeData.toggleStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth`, `shadows` and `motion`.
   final KeycapStyle? style;
 
   @override
@@ -379,6 +426,12 @@ class KeycapRadioGroup<T> extends StatelessWidget {
           label: labelOf(option),
           builder: (context, states) {
             final off = states.contains(WidgetState.disabled);
+            final secondary = secondaryOf?.call(option);
+            final layered = RawStyleOf([
+              style,
+              theme.radioStyle,
+              theme.toggleStyle,
+            ], states);
             return ConstrainedBox(
               constraints: BoxConstraints(minHeight: theme.controlHeight),
               child: Row(
@@ -397,15 +450,20 @@ class KeycapRadioGroup<T> extends StatelessWidget {
                   const SizedBox(width: KeycapSpacing.medium),
                   Flexible(
                     child: RawCapCenter(
-                      capHeightFactor: theme.capHeightFactor,
-                      child: Text(
-                        labelOf(option),
-                        style: theme.textTheme.body.copyWith(
-                          color: off ? c.inkDisabled : c.ink,
-                        ),
+                      child: keycapWords(
+                        itemBuilder?.call(context, option) ??
+                            Text(labelOf(option)),
+                        style: theme.textTheme.body
+                            .merge(layered.textStyle)
+                            .copyWith(color: off ? c.inkDisabled : c.ink),
                       ),
                     ),
                   ),
+                  // Right after the words, not at the row's far end.
+                  if (secondary case final secondary?) ...[
+                    const SizedBox(width: KeycapSpacing.small),
+                    secondary,
+                  ],
                 ],
               ),
             );
@@ -434,6 +492,12 @@ class KeycapRadioGroup<T> extends StatelessWidget {
     properties
       ..add(IterableProperty<T>('options', options))
       ..add(DiagnosticsProperty<T>('groupValue', groupValue))
+      ..add(
+        ObjectFlagProperty<Widget? Function(T value)>.has(
+          'secondaryOf',
+          secondaryOf,
+        ),
+      )
       ..add(
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
       );
@@ -476,8 +540,13 @@ class KeycapSwitch extends StatelessWidget {
   /// Whether it takes focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [KeycapThemeData.toggleStyle]: [RawStyle.fill]
+  /// Overrides, over [KeycapThemeData.switchStyle] and
+  /// [KeycapThemeData.toggleStyle]: [RawStyle.fill]
   /// the key's plastic, [RawStyle.edge] the slot's edge.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize` and `motion`.
   final KeycapStyle? style;
 
   /// The slot's width.
@@ -492,6 +561,11 @@ class KeycapSwitch extends StatelessWidget {
     final c = theme.colors;
     return _OwnSize(
       child: RawButton(
+        mouseCursor: keycapCursor([
+          style,
+          theme.switchStyle,
+          theme.toggleStyle,
+        ]),
         onPressed: onChanged == null ? null : () => onChanged!(!value),
         focusNode: focusNode,
         autofocus: autofocus,
@@ -500,12 +574,16 @@ class KeycapSwitch extends StatelessWidget {
         semanticLabel: semanticLabel,
         excludeSemantics: true,
         builder: (context, states, _) {
-          final layered = RawStyleOf([style, theme.toggleStyle], states);
+          final layered = RawStyleOf([
+            style,
+            theme.switchStyle,
+            theme.toggleStyle,
+          ], states);
           final off = states.contains(WidgetState.disabled);
           final focused = states.contains(WidgetState.focused);
           final light = c.brightness == Brightness.light;
           // On: the slot's floor turns the modifier's plastic, dark enough to
-          // hold 3:1 against the well's floor beside it.
+          // stand out from the well's floor beside it.
           final onFloor = light
               ? Color.lerp(c.modifier.front, c.ink, 0.32)!
               : Color.lerp(c.modifier.top, c.ink, 0.35)!;
@@ -513,20 +591,30 @@ class KeycapSwitch extends StatelessWidget {
             theme,
             KeycapKind.alpha,
             states.difference({WidgetState.focused}),
-            radius: KeycapMetrics.smallKeyRadius,
+            radius: theme.radius(RawCorner.extraSmall),
           );
-          key = layered.on(key);
+          key = layered.on(
+            key,
+            theme.shapeScheme.corners,
+            RawCorner.extraSmall,
+          );
           const inset = 2.0;
-          const keySide = height - inset * 2;
+          // A shape the style gives the key: the slot runs concentric round
+          // it, so the key sits at the slot's radius less the inset.
+          final given = keycapShaped(layered) ? key.shape : null;
+          final slot = given == null ? null : keycapOutset(given, inset);
+          final track = keycapFaceSize(layered, const Size(width, height));
+          final keySide = track.height - inset * 2;
           // A 1.25u key: a quarter wider than it is deep.
-          const keyWidth = keySide * 1.25;
-          return TapTargetPadding(
+          final keyWidth = keySide * 1.25;
+          return RawTapTargetPadding(
+            minSize: layered.tapTargetSize,
             child: SizedBox(
-              width: width,
-              height: height,
+              width: track.width,
+              height: track.height,
               child: KeycapSpringValue(
                 value: value ? 1 : 0,
-                spring: KeycapMotion.latch,
+                spring: KeycapTheme.of(context).motion.latch,
                 builder: (context, t, _) {
                   final p = t.clamp(0.0, 1.0);
                   final floor = Color.lerp(c.well, onFloor, p)!;
@@ -535,22 +623,28 @@ class KeycapSwitch extends StatelessWidget {
                       Positioned.fill(
                         child: KeycapWell(
                           radius: BorderRadius.circular(
-                            KeycapMetrics.smallKeyRadius + inset,
+                            theme.radius(RawCorner.extraSmall) + inset,
                           ),
                           floor: off ? Color.lerp(floor, c.ground, 0.5) : floor,
                           rim: focused ? c.focus : null,
                           clip: false,
+                          style: slot == null
+                              ? null
+                              : KeycapStyle(
+                                  shape: WidgetStatePropertyAll(slot),
+                                ),
                         ),
                       ),
                       PositionedDirectional(
                         top: inset,
-                        start: inset + (width - keyWidth - inset * 2) * t,
+                        start: inset + (track.width - keyWidth - inset * 2) * t,
                         child: SizedBox(
                           width: keyWidth,
                           height: keySide,
                           child: AnimatedKeycapCap(
+                            motion: layered.motion,
                             face: key,
-                            walls: KeycapMetrics.walls(keySide),
+                            walls: theme.profile.walls(keySide),
                           ),
                         ),
                       ),
@@ -596,7 +690,7 @@ class _OwnSize extends StatelessWidget {
 /// One key in a [KeycapSegmentedButton] or a [KeycapTabBar].
 ///
 /// ```dart
-/// const KeycapSegment(value: 'all', label: 'All notes')
+/// const KeycapSegment(value: 'all', label: Text('All notes'))
 /// ```
 @immutable
 class KeycapSegment<T> {
@@ -611,8 +705,8 @@ class KeycapSegment<T> {
   /// What choosing it gives.
   final T value;
 
-  /// Its legend.
-  final String label;
+  /// Its legend: a [Text], or any widget laid out as given.
+  final Widget label;
 
   /// A glyph before the legend.
   final Widget? icon;
@@ -673,6 +767,11 @@ class KeycapSegmentedButton<T> extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides for the keys, over [KeycapThemeData.keyRowStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `tapTargetSize`
+  /// and `motion`.
   final KeycapStyle? style;
 
   @override
@@ -681,7 +780,7 @@ class KeycapSegmentedButton<T> extends StatelessWidget {
     final wide = expand ?? MediaQuery.sizeOf(context).width < 600;
     String labelOf(T v) {
       final s = segments.firstWhere((s) => s.value == v);
-      return s.semanticLabel ?? s.label;
+      return s.semanticLabel ?? keycapWordsOf(s.label) ?? '';
     }
 
     Widget keyFor(T v, Set<WidgetState> states) => KeycapRowKey(
@@ -821,6 +920,11 @@ class KeycapRowKey extends StatelessWidget {
   final KeycapSegment<Object?> segment;
 
   /// Overrides, over [KeycapThemeData.keyRowStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `tapTargetSize`
+  /// and `motion`.
   final KeycapStyle? style;
 
   @override
@@ -829,56 +933,67 @@ class KeycapRowKey extends StatelessWidget {
       [style, theme.keyRowStyle],
       {...states, if (latched) WidgetState.selected},
     );
-    final height = KeycapMetrics.grown(
-      context,
-      layered.minimumSize?.height ?? theme.controlHeight - 4,
-      theme.textTheme.label,
-    );
+    final height = keycapFaceSize(
+      layered,
+      Size(
+        0,
+        KeycapMetrics.grown(
+          context,
+          layered.minimumSize?.height ?? theme.controlHeight - 4,
+          theme.textTheme.label,
+        ),
+      ),
+    ).height;
     var face = keycapKeyFace(theme, KeycapKind.alpha, states, latched: latched);
-    face = layered.on(face);
+    face = layered.on(face, theme.shapeScheme.corners);
     final words = theme.textTheme.label
         .merge(layered.textStyle)
         .copyWith(
           color: face.legend,
           fontWeight: latched ? FontWeight.w600 : FontWeight.w500,
         );
-    return TapTargetPadding(
-      child: SizedBox(
-        height: height,
-        child: AnimatedKeycapCap(
-          face: face,
-          walls: KeycapMetrics.walls(height),
-          child: Padding(
-            padding:
-                layered.padding(Directionality.of(context)) ??
-                const EdgeInsets.symmetric(horizontal: KeycapSpacing.regular),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (segment.icon != null) ...[
-                  IconTheme.merge(
-                    // The glyph grows with the words beside it.
-                    data: IconThemeData(
-                      size: MediaQuery.textScalerOf(context).scale(18),
-                      color: face.legend,
+    return RawTapTargetPadding(
+      minSize: layered.tapTargetSize,
+      child: keycapSized(
+        layered,
+        SizedBox(
+          height: height,
+          child: AnimatedKeycapCap(
+            motion: layered.motion,
+            face: face,
+            walls: theme.profile.walls(height),
+            child: Padding(
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(horizontal: KeycapSpacing.regular),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (segment.icon != null) ...[
+                    IconTheme.merge(
+                      // The glyph grows with the words beside it.
+                      data: IconThemeData(
+                        size: MediaQuery.textScalerOf(context)
+                            .scale(layered.iconSize ?? 18),
+                        color: face.legend,
+                      ),
+                      child: segment.icon!,
                     ),
-                    child: segment.icon!,
+                    const SizedBox(width: KeycapSpacing.small),
+                  ],
+                  Flexible(
+                    child: RawCapCenter(
+                      child: keycapWords(
+                        segment.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: words,
+                      ),
+                    ),
                   ),
-                  const SizedBox(width: KeycapSpacing.small),
                 ],
-                Flexible(
-                  child: RawCapCenter(
-                    capHeightFactor: theme.capHeightFactor,
-                    child: Text(
-                      segment.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: words,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -930,9 +1045,19 @@ double _rowKeyWidth(
   final pad =
       layered.padding(direction) ??
       const EdgeInsets.symmetric(horizontal: KeycapSpacing.regular);
+  // A legend that is not a [Text] is taken at a wide key's width (its words
+  // unknown before it lays out): a row of them scrolls sooner than it must.
+  final legend = keycapWordsOf(segment.label);
+  final glyph = segment.icon != null
+      ? (layered.iconSize ?? 18) + KeycapSpacing.small
+      : 0.0;
+  final fixed = layered.fixedSize?.width;
+  if (fixed != null && fixed.isFinite) return fixed;
+  final most = layered.maximumSize?.width ?? double.infinity;
+  if (legend == null) return math.min(96 + pad.horizontal + glyph, most);
   final words = TextPainter(
     text: TextSpan(
-      text: segment.label,
+      text: legend,
       style: theme.textTheme.label
           .merge(layered.textStyle)
           .copyWith(fontWeight: FontWeight.w600),
@@ -943,10 +1068,13 @@ double _rowKeyWidth(
   )..layout();
   final width = words.width.ceilToDouble();
   words.dispose();
-  return width +
-      pad.horizontal +
-      2 * KeycapMetrics.walls(double.infinity).side +
-      (segment.icon != null ? 18 + KeycapSpacing.small : 0);
+  return math.min(
+    width +
+        pad.horizontal +
+        2 * theme.profile.walls(math.max(theme.controlHeight, 50)).side +
+        glyph,
+    most,
+  );
 }
 
 /// A tab bar: a row of keys, the current tab's latched. Below 600 wide the
@@ -955,7 +1083,7 @@ double _rowKeyWidth(
 /// between tabs and choose as they go. Built on ui_core's `RawTabBar`.
 ///
 /// ```dart
-/// KeycapTabBar<String>(tabs: const [KeycapSegment(value: 'notes', label: 'Notes'), KeycapSegment(value: 'tags', label: 'Tags')], value: tab, onChanged: setTab)
+/// KeycapTabBar<String>(tabs: const [KeycapSegment(value: 'notes', label: Text('Notes')), KeycapSegment(value: 'tags', label: Text('Tags'))], value: tab, onChanged: setTab)
 /// ```
 class KeycapTabBar<T> extends StatelessWidget {
   /// A tab bar.
@@ -981,6 +1109,11 @@ class KeycapTabBar<T> extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides for the keys, over [KeycapThemeData.keyRowStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `tapTargetSize`
+  /// and `motion`.
   final KeycapStyle? style;
 
   @override
@@ -1034,8 +1167,8 @@ class _TabStripState<T> extends State<_TabStrip<T>>
     length: widget.tabs.length,
     initialIndex: widget.index,
     vsync: this,
-    dampingRatio: KeycapMotion.latch.dampingRatio,
-    stiffness: KeycapMotion.latch.stiffness,
+    dampingRatio: KeycapTheme.of(context).motion.latchSpring.dampingRatio,
+    stiffness: KeycapTheme.of(context).motion.latchSpring.stiffness,
   )..addListener(_chosen);
 
   void _chosen() {
@@ -1088,7 +1221,7 @@ class _TabStripState<T> extends State<_TabStrip<T>>
       tabs: [
         for (final s in widget.tabs)
           RawTab(
-            label: s.semanticLabel ?? s.label,
+            label: s.semanticLabel ?? keycapWordsOf(s.label) ?? '',
             enabled: widget.onChanged != null,
           ),
       ],
@@ -1123,7 +1256,7 @@ class _TabStripState<T> extends State<_TabStrip<T>>
 /// the row it outlines is the row a finger reaches.
 ///
 /// ```dart
-/// KeycapSwitchListTile(title: 'Check spelling', value: spellcheck, onChanged: (v) => setState(() => spellcheck = v))
+/// KeycapSwitchListTile(title: const Text('Check spelling'), value: spellcheck, onChanged: (v) => setState(() => spellcheck = v))
 /// ```
 class KeycapSwitchListTile extends StatelessWidget {
   /// A switch row reading [title].
@@ -1135,13 +1268,22 @@ class KeycapSwitchListTile extends StatelessWidget {
     this.subtitle,
     this.leading,
     this.maxSubtitleLines = 1,
+    this.style,
   });
 
+  /// Overrides for the row, over [KeycapThemeData.switchListTileStyle] and
+  /// [KeycapThemeData.listTileStyle]: as [KeycapListTile.style].
+  ///
+  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize` and `mouseCursor`.
+  final KeycapStyle? style;
+
   /// The row's words: the switch's name.
-  final String title;
+  final Widget title;
 
   /// A supporting line.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// A glyph at its start.
   final Widget? leading;
@@ -1168,6 +1310,9 @@ class KeycapSwitchListTile extends StatelessWidget {
             subtitle: subtitle,
             leading: leading,
             maxSubtitleLines: maxSubtitleLines,
+            style:
+                style?.merge(KeycapTheme.of(context).switchListTileStyle) ??
+                KeycapTheme.of(context).switchListTileStyle,
             showChevron: false,
             enabled: change != null,
             onTap: change == null ? null : () => change(!value),
@@ -1184,7 +1329,7 @@ class KeycapSwitchListTile extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(FlagProperty('value', value: value, ifTrue: 'on', ifFalse: 'off'));
   }
 }

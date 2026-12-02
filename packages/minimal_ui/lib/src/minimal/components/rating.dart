@@ -8,8 +8,10 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind, kTouchSlop;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../internal/kit_paint.dart';
-import '../internal/tap_band.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/styled.dart';
+import '../component_themes.dart';
+import '../helpers/tap_band.dart';
 import '../localizations.dart';
 import '../theme.dart';
 
@@ -41,14 +43,15 @@ class MinimalRating extends StatefulWidget {
     required this.value,
     this.onChanged,
     this.max = 5,
-    this.size = 20,
+    this.size,
     this.semanticLabel,
     this.allowClear = true,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   }) : assert(max > 0, 'a rating has at least one star'),
        assert(value >= 0 && value <= max, 'value lies within 0..max'),
-       assert(size > 0, 'a star has a size');
+       assert(size == null || size > 0, 'a star has a size');
 
   /// The score, 0..[max]; a read-only rating may show a half.
   final double value;
@@ -59,8 +62,17 @@ class MinimalRating extends StatefulWidget {
   /// How many stars.
   final int max;
 
-  /// A star's size.
-  final double size;
+  /// A star's size; null takes the style's `iconSize`, else 20.
+  final double? size;
+
+  /// The rating's style, over `components.rating` (`disabled` as a mark):
+  /// `iconColor` (or `foreground`) the filled stars' ink, `edge` the empty
+  /// stars' outline, `side` the outline's colour and width, `iconSize` a
+  /// star's size, and `shape`, `borderRadius` and `corners` the focus
+  /// ring's outline. The stars stand on nothing: `fill`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `shadows`
+  /// and `depth` do not apply.
+  final MinimalStyle? style;
 
   /// What is being rated, for a screen reader.
   ///
@@ -87,7 +99,7 @@ class MinimalRating extends StatefulWidget {
       ..add(DoubleProperty('value', value))
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onChanged', onChanged))
       ..add(IntProperty('max', max, defaultValue: 5))
-      ..add(DoubleProperty('size', size, defaultValue: 20))
+      ..add(DoubleProperty('size', size, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         FlagProperty(
@@ -103,7 +115,10 @@ class MinimalRating extends StatefulWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -186,8 +201,17 @@ class _MinimalRatingState extends State<MinimalRating> {
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
     final live = widget.onChanged != null;
+    final so = RawStyleOf(
+      [widget.style, t.components.rating],
+      {if (!live) WidgetState.disabled},
+    );
+    final size = widget.size ?? so.iconSize ?? 20;
+    final ink = so.iconColor ?? so.foreground ?? t.foreground;
+    final rimSide = so.side;
+    final edge = rimSide?.color ?? so.edge ?? t.input;
+    final stroke = rimSide?.width ?? t.rim;
     final value = widget.value.clamp(0.0, widget.max.toDouble());
-    final cell = widget.size + MinimalSpacing.s4;
+    final cell = size + MinimalSpacing.s4;
     final l = MinimalLocalizations.of(context);
     final node = _node;
     return RawRating(
@@ -204,7 +228,7 @@ class _MinimalRatingState extends State<MinimalRating> {
         final touch = _touch;
         final settled = _clicked && item.isPreview;
         return _Star(
-          size: widget.size,
+          size: size,
           extent: cell,
           fill: touch != null
               ? (item.index < touch ? 1 : 0)
@@ -213,9 +237,9 @@ class _MinimalRatingState extends State<MinimalRating> {
               : item.fill,
           ink: touch != null || (item.isPreview && !settled)
               ? t.textTertiary
-              : t.foreground,
-          edge: t.input,
-          stroke: t.rim,
+              : ink,
+          edge: edge,
+          stroke: stroke,
         );
       },
       layoutBuilder: (context, items) {
@@ -237,7 +261,7 @@ class _MinimalRatingState extends State<MinimalRating> {
             child: DecoratedBox(
               position: DecorationPosition.foreground,
               decoration: minimalRingFrame(
-                t.shapes.small,
+                so.outlineOr(t, RawCorner.small, t.shapes.small),
                 // Keyboard focus only: a tap focuses it without a ring.
                 ring:
                     node.hasFocus &&
@@ -344,11 +368,12 @@ class _StarPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final path = _star(size);
+    // A rim of 0 draws no outline.
     Paint line(Color colour) => Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
       ..strokeJoin = StrokeJoin.round
-      ..color = colour;
+      ..color = stroke > 0 ? colour : const Color(0x00000000);
     if (fill >= 1) {
       canvas
         ..drawPath(path, Paint()..color = ink)

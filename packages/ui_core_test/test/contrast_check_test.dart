@@ -1,6 +1,6 @@
-// DesignContrastCheck: words and icons read on what is drawn under them;
-// faults under the least Material or Cupertino draws, findings under
-// Material's bar.
+// DesignContrastCheck: each word and icon's contrast against what is drawn
+// under it, measured as advisories; problems only under the levels a test
+// passes.
 @Tags(['goldens'])
 library;
 
@@ -10,8 +10,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
-
-import 'package:ui_core_test/guidelines.dart';
 
 String get _flutterRoot =>
     Platform.environment['FLUTTER_ROOT'] ??
@@ -42,6 +40,18 @@ Future<void> _loadFonts() async {
 
 const _white = Color(0xFFFFFFFF);
 const _night = Color(0xFF121212);
+
+// 1.x's faults, as levels a test passes: what neither Material nor Cupertino
+// draws in its own palettes.
+const _floors = DesignContrastLevels(
+  words: 2.6,
+  largeWords: 2.6,
+  icons: 1.9,
+  hints: 1.7,
+);
+
+// Material's bar, WCAG 2's AA; a hint is held as words of its size.
+const _bars = DesignContrastLevels(words: 4.5, largeWords: 3, icons: 3);
 
 TextStyle _words(Color colour, {double size = 14, bool bold = false}) =>
     TextStyle(
@@ -80,22 +90,24 @@ Future<void> _pump(
   await tester.pump();
 }
 
-Future<DesignAlignmentReport> _check(
+Future<DesignReport> _check(
   WidgetTester tester,
   Widget body, {
   Color ground = _white,
-  DesignContrastCheck check = const DesignContrastCheck(look: 'Fixture'),
+  DesignContrastLevels levels = _floors,
 }) async {
   await _pump(tester, body, ground: ground);
-  return check.check(_key.currentContext!, runAsync: tester.runAsync);
+  return DesignContrastCheck(
+    look: 'Fixture',
+    failUnder: levels,
+  ).check(_key.currentContext!, runAsync: tester.runAsync);
 }
 
 void main() {
   setUpAll(_loadFonts);
 
-  testWidgets('words under 2.6:1 are a fault, named with their colours', (
-    tester,
-  ) async {
+  testWidgets('words under a level the test passes are a problem, named '
+      'with their colours', (tester) async {
     final report = await _check(
       tester,
       Text('Stop the timer', style: _words(const Color(0xFF1F3A68))),
@@ -107,34 +119,56 @@ void main() {
         contains('under 2.6:1'),
       ),
     ]);
-    expect(report.verify, throwsA(isA<DesignAlignmentError>()));
+    expect(report.verify, throwsA(isA<DesignCheckError>()));
   });
 
-  testWidgets("words under Material's 4.5:1 are a finding, not a fault", (
-    tester,
-  ) async {
+  testWidgets('with no levels it measures: each reading an advisory, never '
+      'a problem', (tester) async {
     // Cupertino's secondaryLabel on white: 3.43:1.
     final report = await _check(
       tester,
-      Text('Fieldwork Studio', style: _words(const Color(0xFF8A8A8E))),
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('Fieldwork Studio', style: _words(const Color(0xFF8A8A8E))),
+          Text('Save changes', style: _words(_white)),
+        ],
+      ),
+      levels: const DesignContrastLevels(),
     );
     expect(report.problems, isEmpty);
     expect(report.advisories, [
-      allOf(
-        contains('words "Fieldwork Studio"'),
-        contains("under Material's 4.5:1"),
-      ),
+      'words "Fieldwork Studio" (14.0 px): #8a8a8e on #ffffff reads 3.43:1',
+      'words "Save changes" (14.0 px): #ffffff on #ffffff reads 1.00:1',
     ]);
     report.verify();
+    expect(
+      const DesignContrastCheck(look: 'Fixture').failUnder,
+      const DesignContrastLevels(),
+    );
   });
 
-  testWidgets('words that read at 4.5:1 are neither', (tester) async {
+  testWidgets("words under Material's 4.5:1, held to it, are a problem", (
+    tester,
+  ) async {
+    final report = await _check(
+      tester,
+      Text('Fieldwork Studio', style: _words(const Color(0xFF8A8A8E))),
+      levels: _bars,
+    );
+    expect(report.problems, [
+      allOf(contains('words "Fieldwork Studio"'), contains('under 4.5:1')),
+    ]);
+  });
+
+  testWidgets('words that read at 4.5:1 pass it', (tester) async {
     final report = await _check(
       tester,
       Text('Today', style: _words(const Color(0xFF595959))),
+      levels: _bars,
     );
     expect(report.problems, isEmpty);
-    expect(report.advisories, isEmpty);
+    expect(report.advisories, [contains('words "Today"')]);
   });
 
   testWidgets('large words are held to 3:1, small ones to 4.5:1', (
@@ -144,39 +178,54 @@ void main() {
     final large = await _check(
       tester,
       Text('01:42', style: _words(grey, size: 26)),
+      levels: _bars,
     );
-    expect(large.advisories, isEmpty);
+    expect(large.problems, isEmpty);
+    expect(large.advisories, [contains('large words "01:42"')]);
     final bold = await _check(
       tester,
       Text('01:42', style: _words(grey, size: 19, bold: true)),
+      levels: _bars,
     );
-    expect(bold.advisories, isEmpty);
+    expect(bold.problems, isEmpty);
     final small = await _check(
       tester,
       Text('01:42', style: _words(grey, size: 18)),
+      levels: _bars,
     );
-    expect(small.advisories, [contains('words "01:42"')]);
+    expect(small.problems, [contains('words "01:42"')]);
+    // Large words with no level of their own are held to the words'.
+    final asWords = await _check(
+      tester,
+      Text('01:42', style: _words(grey, size: 26)),
+      levels: const DesignContrastLevels(words: 4.5),
+    );
+    expect(asWords.problems, [
+      allOf(contains('large words "01:42"'), contains('under 4.5:1')),
+    ]);
   });
 
-  testWidgets('an icon is a finding under 3:1 and a fault under 1.9:1', (
+  testWidgets('an icon is held to the icons level, and to none unset', (
     tester,
   ) async {
     const chevron = IconData(0xe15f, fontFamily: 'MaterialIcons');
-    final faint = await _check(
-      tester,
-      const Icon(chevron, size: 24, color: Color(0xFFAEAEB2)), // 2.21:1
-    );
+    const faintIcon = Icon(chevron, size: 24, color: Color(0xFFAEAEB2));
+    final faint = await _check(tester, faintIcon); // 2.21:1
     expect(faint.problems, isEmpty);
-    expect(faint.advisories, [
-      allOf(contains('an icon'), contains("under Material's 3:1")),
-    ]);
-    final gone = await _check(
-      tester,
-      const Icon(chevron, size: 24, color: Color(0xFFDDDDDD)), // 1.36:1
-    );
+    expect(faint.advisories, [allOf(contains('an icon'), contains('2.21:1'))]);
+    final bar = await _check(tester, faintIcon, levels: _bars);
+    expect(bar.problems, [allOf(contains('an icon'), contains('under 3:1'))]);
+    const goneIcon = Icon(chevron, size: 24, color: Color(0xFFDDDDDD));
+    final gone = await _check(tester, goneIcon); // 1.36:1
     expect(gone.problems, [
       allOf(contains('an icon'), contains('under 1.9:1')),
     ]);
+    final wordsOnly = await _check(
+      tester,
+      goneIcon,
+      levels: const DesignContrastLevels(words: 4.5),
+    );
+    expect(wordsOnly.problems, isEmpty);
   });
 
   testWidgets(
@@ -188,8 +237,13 @@ void main() {
         Text('·', style: _words(faint, size: 20)),
       );
       expect(dot.problems, isEmpty);
-      expect(dot.advisories, [
-        allOf(contains('a separator "·"'), contains("under Material's 3:1")),
+      final dotBar = await _check(
+        tester,
+        Text('·', style: _words(faint, size: 20)),
+        levels: _bars,
+      );
+      expect(dotBar.problems, [
+        allOf(contains('a separator "·"'), contains('under 3:1')),
       ]);
       final words = await _check(
         tester,
@@ -206,7 +260,7 @@ void main() {
     },
   );
 
-  testWidgets("a hint is held to 1.7:1, under Cupertino's placeholder", (
+  testWidgets('a hint is held to the hints level, or as words unset', (
     tester,
   ) async {
     final controller = TextEditingController();
@@ -244,6 +298,14 @@ void main() {
     expect(gone.problems, [
       allOf(contains('a hint "Search tasks"'), contains('under 1.7:1')),
     ]);
+    final asWords = await _check(
+      tester,
+      field(faint),
+      levels: const DesignContrastLevels(words: 2.6),
+    );
+    expect(asWords.problems, [
+      allOf(contains('a hint "Search tasks"'), contains('under 2.6:1')),
+    ]);
   });
 
   testWidgets('words in a layer of their own read on the ground under it', (
@@ -263,9 +325,10 @@ void main() {
           ],
         ),
       ),
+      levels: _bars,
     );
     expect(report.problems, isEmpty);
-    expect(report.advisories, isEmpty);
+    expect(report.advisories, hasLength(2));
   });
 
   testWidgets('a large hint is held to 3:1, as large words are', (
@@ -298,9 +361,10 @@ void main() {
           ],
         ),
       ),
+      levels: _bars,
     );
     expect(report.problems, isEmpty);
-    expect(report.advisories, isEmpty);
+    expect(report.advisories, [contains('a hint "Amount"')]);
   });
 
   testWidgets('a ratio just under a level is never printed as the level', (
@@ -310,11 +374,13 @@ void main() {
     final report = await _check(
       tester,
       Text('Due soon', style: _words(const Color(0xFF959595))),
+      levels: const DesignContrastLevels(words: 3),
     );
     expect(report.advisories, [contains('reads 2.99:1')]);
+    expect(report.problems, [contains('reads 2.99:1, under 3:1')]);
   });
 
-  testWidgets("words in their ground's own colour are a fault, not hidden", (
+  testWidgets("words in their ground's own colour read 1:1, not hidden", (
     tester,
   ) async {
     final report = await _check(
@@ -465,26 +531,15 @@ void main() {
     ]);
   });
 
-  test('a floor above its bar is a mistake', () {
+  test('levels compare by value and say what they hold', () {
+    const wcag = DesignContrastLevels(words: 4.5, largeWords: 3, icons: 3);
+    expect(wcag, _bars);
+    expect(wcag.hashCode, _bars.hashCode);
+    expect(wcag, isNot(_floors));
     expect(
-      () => DesignContrastCheck(look: 'Fixture', wordsFloor: 5),
-      throwsAssertionError,
-    );
-    expect(
-      () => DesignContrastCheck(look: 'Fixture', iconsFloor: 3.5),
-      throwsAssertionError,
-    );
-    expect(
-      () => DesignContrastCheck(look: 'Fixture', hintFloor: 4.6),
-      throwsAssertionError,
-    );
-    expect(
-      () => DesignContrastCheck(
-        look: 'Fixture',
-        wordsFloor: 1,
-        largeWordsBar: 1.5,
-      ),
-      throwsAssertionError,
+      wcag.toString(),
+      'DesignContrastLevels(words: 4.5, largeWords: 3.0, icons: 3.0, '
+      'hints: null)',
     );
   });
 
@@ -492,10 +547,9 @@ void main() {
     final report = await _check(
       tester,
       Text('Due soon', style: _words(const Color(0xFFA0A0A0))),
-      check: const DesignContrastCheck(look: 'Fixture', wordsFloor: 2.65),
+      levels: const DesignContrastLevels(words: 2.65),
     );
     expect(report.problems, [contains('under 2.65:1')]);
-    expect(report.problems, [contains('words outside a text entry')]);
   });
 
   testWidgets("one word in the test's own font gives that problem, not 1:1", (
@@ -573,6 +627,86 @@ void main() {
     expect(report.advisories, isEmpty);
   });
 
+  // ui_core_test 1.0.0 (core_r7 entry 14): words an open popover covers are
+  // skipped, never read as the test's own font or as 1:1.
+  // A look's test may run it from the root element, above every View
+  // (`tester.binding.rootElement!`): it finds the view from what it reads.
+  for (final (away, fromRoot) in [
+    (false, false),
+    (true, false),
+    (false, true),
+    (true, true),
+  ]) {
+    testWidgets(
+      '${away ? 'words beside an open popover are read as before' : 'words an open popover covers are left out'}'
+      '${fromRoot ? ', from the root element' : ''}',
+      (tester) async {
+        final controller = OverlayPortalController();
+        final page = OverlayEntry(
+          builder: (context) => Center(
+            child: OverlayPortal(
+              controller: controller,
+              overlayChildBuilder: (context) => Positioned(
+                left: away ? 0 : 150,
+                top: away ? 0 : 140,
+                width: away ? 120 : 300,
+                height: away ? 60 : 120,
+                child: ColoredBox(
+                  color: _white,
+                  child: Text(
+                    'Mon Tue Wed Thu Fri\nSat Sun Mon Tue Wed\n'
+                    'Thu Fri Sat Sun Mon\nTue Wed Thu Fri Sat',
+                    style: _words(const Color(0xFF202020), size: 22),
+                  ),
+                ),
+              ),
+              child: ColoredBox(
+                color: away ? const Color(0xFF888888) : const Color(0xFF1F3A68),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Text(
+                    'Save book',
+                    style: _words(away ? const Color(0xFF777777) : _white),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await _pump(
+          tester,
+          SizedBox(
+            width: 600,
+            height: 400,
+            child: Overlay(initialEntries: [page]),
+          ),
+        );
+        controller.show();
+        await tester.pump();
+        final report =
+            await const DesignContrastCheck(
+              look: 'Fixture',
+              failUnder: _floors,
+            ).check(
+              fromRoot ? tester.binding.rootElement! : _key.currentContext!,
+              runAsync: tester.runAsync,
+            );
+        if (away) {
+          expect(report.problems, [contains('words "Save book"')]);
+        } else {
+          expect(report.problems, isEmpty);
+          expect(
+            report.advisories.where((a) => a.contains('Save book')),
+            isEmpty,
+          );
+        }
+        page.remove();
+        await tester.pump();
+        page.dispose();
+      },
+    );
+  }
+
   testWidgets("words in the test's own font give that one problem", (
     tester,
   ) async {
@@ -594,24 +728,28 @@ void main() {
     tester,
   ) async {
     final shown = <String>[];
-    final report = await const DesignContrastCheck(look: 'Fixture').sweep(
-      show: (palette, brightness) async {
-        shown.add('${palette?.name}/${brightness.name}');
-        final dark = brightness == Brightness.dark;
-        await _pump(
-          tester,
-          Text(
-            'Stop',
-            style: _words(
-              palette?.accent ?? (dark ? _white : const Color(0xFF000000)),
-            ),
-          ),
-          ground: dark ? _night : (palette?.neutral ?? _white),
+    final report =
+        await const DesignContrastCheck(
+          look: 'Fixture',
+          failUnder: _floors,
+        ).sweep(
+          show: (palette, brightness) async {
+            shown.add('${palette?.name}/${brightness.name}');
+            final dark = brightness == Brightness.dark;
+            await _pump(
+              tester,
+              Text(
+                'Stop',
+                style: _words(
+                  palette?.accent ?? (dark ? _white : const Color(0xFF000000)),
+                ),
+              ),
+              ground: dark ? _night : (palette?.neutral ?? _white),
+            );
+          },
+          screen: () => _key.currentContext!,
+          runAsync: tester.runAsync,
         );
-      },
-      screen: () => _key.currentContext!,
-      runAsync: tester.runAsync,
-    );
     expect(shown, hasLength(12));
     expect(
       shown,
@@ -638,23 +776,5 @@ void main() {
     ]);
     expect(DesignPalette.purple.neutral, isNull);
     expect(DesignPalette.blackAndGold.neutral, const Color(0xFF111111));
-  });
-
-  testWidgets('as a guideline it fails on faults alone', (tester) async {
-    await _pump(
-      tester,
-      Text('Fieldwork Studio', style: _words(const Color(0xFF8A8A8E))),
-    );
-    await expectLater(tester, meetsGuideline(contrastFloorGuideline));
-    await _pump(
-      tester,
-      Text('Stop', style: _words(const Color(0xFF1F3A68))),
-      ground: _night,
-    );
-    final handle = tester.ensureSemantics();
-    final result = await contrastFloorGuideline.evaluate(tester);
-    handle.dispose();
-    expect(result.passed, isFalse);
-    expect(result.reason, contains('under 2.6:1'));
   });
 }

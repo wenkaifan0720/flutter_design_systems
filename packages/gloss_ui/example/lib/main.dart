@@ -3,10 +3,9 @@
 // toasts), the app shell with three places and its one act, a list with a
 // pushed detail and its actions (a swipe, and the row's "…" menu for a
 // pointer and the keys), a form with validation and a date, a dialog popped
-// with its answer, and settings with the six palettes. Copy it, rename it,
-// and grow it.
+// with its answer, and settings with two palettes, Gloss's own and one of
+// Shelf's. Copy it, rename it, and grow it.
 
-import 'package:material_ui/material_ui.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -36,6 +35,7 @@ class Book {
     this.status = Status.wanted,
     this.started,
     this.favourite = false,
+    this.notes = '',
   });
 
   String title;
@@ -43,6 +43,7 @@ class Book {
   Status status;
   DateTime? started;
   bool favourite;
+  String notes;
 }
 
 /// The books, and the app's appearance: what every page reads and changes.
@@ -54,6 +55,7 @@ class Library extends ChangeNotifier {
       status: Status.finished,
       started: DateTime(2026, 9, 2),
       favourite: true,
+      notes: 'A quiet life, told without a wasted word. Lend it to Sam.',
     ),
     Book(
       title: 'The Remains of the Day',
@@ -68,10 +70,49 @@ class Library extends ChangeNotifier {
       status: Status.reading,
       started: DateTime(2026, 11, 3),
     ),
+    Book(
+      title: 'Piranesi',
+      author: 'Susanna Clarke',
+      status: Status.finished,
+      started: DateTime(2026, 7, 14),
+      favourite: true,
+    ),
+    Book(title: 'The Overstory', author: 'Richard Powers'),
+    Book(
+      title: 'Beloved',
+      author: 'Toni Morrison',
+      status: Status.finished,
+      started: DateTime(2026, 5, 21),
+    ),
+    Book(title: 'A Gentleman in Moscow', author: 'Amor Towles'),
+    Book(
+      title: 'Small Things Like These',
+      author: 'Claire Keegan',
+      status: Status.reading,
+      started: DateTime(2026, 11, 24),
+    ),
+    Book(title: 'Never Let Me Go', author: 'Kazuo Ishiguro'),
+    Book(
+      title: 'The Left Hand of Darkness',
+      author: 'Ursula K. Le Guin',
+      status: Status.finished,
+      started: DateTime(2026, 3, 9),
+    ),
+    Book(title: 'Gilead', author: 'Marilynne Robinson'),
+    Book(title: 'The Dispossessed', author: 'Ursula K. Le Guin'),
   ];
 
-  /// The palette, one of [GlossThemeData.palettes].
-  RawNamedPalette palette = GlossThemeData.palettes.first;
+  /// The book open beside the list, where the window has room for both.
+  Book? selected;
+
+  void select(Book book) {
+    selected = book;
+    notifyListeners();
+  }
+
+  /// The palette, one of [shelfPalettes]; an app would store its id and find
+  /// it again there.
+  RawNamedPalette palette = shelfPalettes.first;
 
   /// Light or dark; null follows the platform.
   Brightness? brightness;
@@ -83,6 +124,7 @@ class Library extends ChangeNotifier {
 
   void delete(Book book) {
     books.remove(book);
+    if (selected == book) selected = null;
     notifyListeners();
   }
 
@@ -97,6 +139,45 @@ class Library extends ChangeNotifier {
   }
 }
 
+// The palettes
+
+/// Shelf's gels by palette id: none for Gloss's own (jade), a plum for
+/// Shelf's own.
+const Map<String, Color> _gels = {'plum': Color(0xFF7A3E8E)};
+
+/// [palette]'s theme in [brightness]: Gloss's own, or one moulded in Shelf's
+/// gel.
+GlossThemeData shelfTheme(RawNamedPalette palette, Brightness brightness) {
+  final gel = _gels[palette.id];
+  return gel == null
+      ? GlossThemeData.jade(brightness)
+      : GlossThemeData.from(gel: gel, brightness: brightness);
+}
+
+RawNamedPalette _named(String id, String label) {
+  final bare = RawNamedPalette(
+    id: id,
+    label: label,
+    swatches: const [],
+    darkSwatches: const [],
+  );
+  final day = shelfTheme(bare, Brightness.light).colors;
+  final night = shelfTheme(bare, Brightness.dark).colors;
+  return RawNamedPalette(
+    id: id,
+    label: label,
+    // The gel, then the page it stands on: what the swatch draws.
+    swatches: [day.jade, day.page],
+    darkSwatches: [night.jade, night.page],
+  );
+}
+
+/// The palettes the settings offer, Gloss's own first.
+final List<RawNamedPalette> shelfPalettes = [
+  _named('jade', 'Jade'),
+  _named('plum', 'Plum'),
+];
+
 // The app
 
 class ShelfApp extends StatelessWidget {
@@ -107,31 +188,18 @@ class ShelfApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
-    builder: (context, _) => MaterialApp(
+    // The one mount: the theme by day and by night (easing between them and
+    // between palettes), the porcelain page, the toasts, Gloss's push for
+    // every page, and every part's words (ui_core's shared labels in 30
+    // languages: on a device in one of them the parts' words and dates follow
+    // it, and Arabic or Hebrew reads right to left).
+    builder: (context, _) => GlossApp(
       title: 'Shelf',
       debugShowCheckedModeBanner: false,
-      // ui_core's 30 languages: on a device in one of them the parts' shared
-      // words (Cancel, Close, Today) and dates follow it, and Arabic or
-      // Hebrew reads right to left. material_ui's delegates give Material's,
-      // Cupertino's and the widgets' own.
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        RawWidgetsLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-      // A push moves as Gloss's pages do.
-      theme: ThemeData(
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: glossPageTransitions,
-        ),
-      ),
-      // The one mount: the palette by day and by night (easing between
-      // them) and the toasts.
-      builder: (context, child) => GlossHost(
-        palette: library.palette,
-        brightness: library.brightness,
-        child: child!,
-      ),
+      theme: shelfTheme(library.palette, Brightness.light),
+      darkTheme: shelfTheme(library.palette, Brightness.dark),
+      brightness: library.brightness,
       home: Shell(library: library),
     ),
   );
@@ -155,7 +223,7 @@ class _ShellState extends State<Shell> {
   void _add() {
     setState(() => _place = 0);
     _navigators.first.currentState?.push(
-      MaterialPageRoute<void>(
+      GlossPageRoute<void>(
         builder: (context) => BookForm(library: widget.library),
       ),
     );
@@ -167,14 +235,23 @@ class _ShellState extends State<Shell> {
     // The app's one act: a gel key in the bar, under the name on the rail,
     // a worded key in the sidebar.
     action: GlossActKey(
-      icon: LucideIcons.plus,
+      icon: const Icon(LucideIcons.plus),
       label: 'Add a book',
       onPressed: _add,
     ),
     destinations: const [
-      RawNavigationDestination(label: 'Books', icon: LucideIcons.libraryBig),
-      RawNavigationDestination(label: 'Reading', icon: LucideIcons.bookOpen),
-      RawNavigationDestination(label: 'Settings', icon: LucideIcons.settings),
+      GlossDestination(
+        label: Text('Books'),
+        icon: Icon(LucideIcons.libraryBig),
+      ),
+      GlossDestination(
+        label: Text('Reading'),
+        icon: Icon(LucideIcons.bookOpen),
+      ),
+      GlossDestination(
+        label: Text('Settings'),
+        icon: Icon(LucideIcons.settings),
+      ),
     ],
     selectedIndex: _place,
     onDestinationSelected: (index) => setState(() => _place = index),
@@ -206,55 +283,107 @@ class BooksPage extends StatelessWidget {
           if (only == null || book.status == only) book,
       ];
       final theme = GlossTheme.of(context);
-      return GlossScreen(
-        topBar: GlossTopBar(title: only?.label ?? 'Books', large: true),
-        body: books.isEmpty
-            ? Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: GlossSpacing.huge,
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          // Where there is room for both, the list keeps its column and the
+          // open book's form stands beside it; on a phone a row pushes the
+          // book's page.
+          final split = books.isNotEmpty && constraints.maxWidth >= splitWidth;
+          final open = !split
+              ? null
+              : books.contains(library.selected)
+              ? library.selected!
+              : books.first;
+          final list = _list(context, theme, books, open);
+          if (open == null) return list;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(width: listWidth, child: list),
+              Expanded(
+                child: BookForm(
+                  key: ObjectKey(open),
+                  library: library,
+                  book: open,
+                  beside: true,
                 ),
-                child: Text(
-                  'Nothing here yet. Books you add show up here.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.secondary,
-                ),
-              )
-            : GlossWell(
-                header: glossPlural(
-                  context,
-                  books.length,
-                  one: '1 book',
-                  other: '${books.length} books',
-                ),
-                children: [
-                  for (final book in books)
-                    BookRow(library: library, book: book),
-                ],
               ),
+            ],
+          );
+        },
       );
     },
+  );
+
+  /// The width from which the list and the open book stand side by side.
+  static const double splitWidth = 720;
+
+  /// The list's column beside the open book.
+  static const double listWidth = 440;
+
+  Widget _list(
+    BuildContext context,
+    GlossThemeData theme,
+    List<Book> books,
+    Book? open,
+  ) => GlossScreen(
+    topBar: GlossTopBar(title: Text(only?.label ?? 'Books'), large: true),
+    body: books.isEmpty
+        ? Padding(
+            padding: const EdgeInsets.symmetric(vertical: GlossSpacing.huge),
+            child: Text(
+              'Nothing here yet. Books you add show up here.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.secondary,
+            ),
+          )
+        : GlossWell(
+            header: books.length == 1 ? '1 book' : '${books.length} books',
+            children: [
+              for (final book in books)
+                BookRow(
+                  library: library,
+                  book: book,
+                  beside: open != null,
+                  selected: book == open,
+                ),
+            ],
+          ),
   );
 }
 
 /// A book's row. Its actions: a swipe is touch's shortcut to Delete, and
 /// from the rail's width up, where a pointer is likely and the row has room
 /// beside its tag, its "…" menu holds the same for a pointer and the keys.
-/// On a phone the book's own page has Delete too.
+/// Beside the open book the row keeps to its tag and the open book's top bar
+/// holds that menu; on a phone the book's own page has Delete too.
 class BookRow extends StatelessWidget {
-  const BookRow({super.key, required this.library, required this.book});
+  const BookRow({
+    super.key,
+    required this.library,
+    required this.book,
+    this.beside = false,
+    this.selected = false,
+  });
 
   final Library library;
   final Book book;
 
+  /// Whether the book opens beside the list rather than on a page of its own.
+  final bool beside;
+
+  /// Whether this is the book open beside the list.
+  final bool selected;
+
   @override
   Widget build(BuildContext context) {
-    final tag = GlossTag(book.status.label, tone: book.status.tone);
+    final tag = GlossTag(Text(book.status.label), tone: book.status.tone);
     final wide =
         MediaQuery.sizeOf(context).width >= GlossMetrics.railBreakpoint;
     return GlossSwipeRow(
       endActions: [
         GlossSwipeAction(
-          label: 'Delete',
+          label: const Text('Delete'),
           isDestructiveAction: true,
           onPressed: () => deleteBook(context, library, book),
         ),
@@ -265,9 +394,9 @@ class BookRow extends StatelessWidget {
         leading: book.favourite
             ? const Icon(LucideIcons.star, semanticLabel: 'Favourite')
             : const Icon(LucideIcons.bookOpen),
-        title: book.title,
-        subtitle: book.author,
-        trailing: !wide
+        title: Text(book.title),
+        subtitle: Text(book.author),
+        trailing: !wide || beside
             ? tag
             : Row(
                 mainAxisSize: MainAxisSize.min,
@@ -278,8 +407,8 @@ class BookRow extends StatelessWidget {
                     alignEnd: true,
                     items: [
                       GlossMenuItem(
-                        label: 'Delete',
-                        icon: LucideIcons.trash2,
+                        label: const Text('Delete'),
+                        icon: const Icon(LucideIcons.trash2),
                         isDestructiveAction: true,
                         onPressed: () => deleteBook(context, library, book),
                       ),
@@ -292,11 +421,14 @@ class BookRow extends StatelessWidget {
                   ),
                 ],
               ),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (context) => BookPage(library: library, book: book),
-          ),
-        ),
+        selected: selected,
+        onTap: beside
+            ? () => library.select(book)
+            : () => Navigator.of(context).push(
+                GlossPageRoute<void>(
+                  builder: (context) => BookPage(library: library, book: book),
+                ),
+              ),
       ),
     );
   }
@@ -314,15 +446,15 @@ Future<void> deleteBook(
   final sure = await showGlossDialog<bool>(
     context: context,
     builder: (context) => GlossDialog(
-      title: 'Delete "${book.title}"?',
+      title: Text('Delete "${book.title}"?'),
       content: const Text('It leaves your shelf. This cannot be undone.'),
       actions: [
         GlossDialogAction(
-          label: 'Keep',
+          label: const Text('Keep'),
           onPressed: () => Navigator.of(context).pop(false),
         ),
         GlossDialogAction(
-          label: 'Delete',
+          label: const Text('Delete'),
           isDestructiveAction: true,
           onPressed: () => Navigator.of(context).pop(true),
         ),
@@ -332,7 +464,7 @@ Future<void> deleteBook(
   if (sure != true || !context.mounted) return;
   library.delete(book);
   if (leave) Navigator.of(context).pop();
-  showGlossToast(context, 'Deleted "${book.title}"');
+  showGlossToast(context, Text('Deleted "${book.title}"'));
 }
 
 class BookPage extends StatelessWidget {
@@ -348,14 +480,14 @@ class BookPage extends StatelessWidget {
       final started = book.started;
       return GlossScreen(
         topBar: GlossTopBar(
-          title: book.title,
+          title: Text(book.title),
           leading: GlossTopBar.autoLeading(context),
           actions: [
             GlossIconButton(
               icon: const Icon(LucideIcons.pencil),
               tooltip: 'Edit',
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
+                GlossPageRoute<void>(
                   builder: (context) => BookForm(library: library, book: book),
                 ),
               ),
@@ -364,27 +496,35 @@ class BookPage extends StatelessWidget {
         ),
         body: GlossWell(
           children: [
-            GlossListTile(title: 'Author', trailingText: book.author),
             GlossListTile(
-              title: 'Status',
-              trailing: GlossTag(book.status.label, tone: book.status.tone),
+              title: const Text('Author'),
+              value: Text(book.author),
             ),
             GlossListTile(
-              title: 'Started',
-              trailingText: started == null
-                  ? 'Not yet'
-                  : GlossFormat.mediumDate(context, started),
+              title: const Text('Status'),
+              trailing: GlossTag(
+                Text(book.status.label),
+                tone: book.status.tone,
+              ),
             ),
             GlossListTile(
-              title: 'Favourite',
-              trailingText: book.favourite ? 'Yes' : 'No',
+              title: const Text('Started'),
+              value: Text(
+                started == null
+                    ? 'Not yet'
+                    : GlossFormat.mediumDate(context, started),
+              ),
+            ),
+            GlossListTile(
+              title: const Text('Favourite'),
+              value: Text(book.favourite ? 'Yes' : 'No'),
             ),
           ],
         ),
         footer: GlossButton(
-          'Delete',
           isDestructiveAction: true,
           onPressed: () => deleteBook(context, library, book, leave: true),
+          child: const Text('Delete'),
         ),
       );
     },
@@ -394,12 +534,21 @@ class BookPage extends StatelessWidget {
 // A form
 
 class BookForm extends StatefulWidget {
-  const BookForm({super.key, required this.library, this.book});
+  const BookForm({
+    super.key,
+    required this.library,
+    this.book,
+    this.beside = false,
+  });
 
   final Library library;
 
   /// The book to edit; null adds one.
   final Book? book;
+
+  /// Whether the form stands beside the list (saving keeps it open) rather
+  /// than on a page of its own (saving goes back).
+  final bool beside;
 
   @override
   State<BookForm> createState() => _BookFormState();
@@ -417,6 +566,13 @@ class _BookFormState extends State<BookForm> {
     started: widget.book?.started,
     favourite: widget.book?.favourite ?? false,
   );
+  late final _notes = TextEditingController(text: widget.book?.notes);
+
+  @override
+  void dispose() {
+    _notes.dispose();
+    super.dispose();
+  }
 
   void _save() {
     // validate() shows each field's error under it; save() runs onSaved.
@@ -432,17 +588,60 @@ class _BookFormState extends State<BookForm> {
       ..author = _draft.author
       ..status = _draft.status
       ..started = _draft.started
-      ..favourite = _draft.favourite;
+      ..favourite = _draft.favourite
+      ..notes = _notes.text.trim();
     widget.library.save(book);
-    Navigator.of(context).pop();
-    showGlossToast(context, 'Saved "${book.title}"');
+    if (!widget.beside) Navigator.of(context).pop();
+    showGlossToast(context, Text('Saved "${book.title}"'));
+  }
+
+  /// Puts every field back to the book as saved.
+  void _revert() {
+    final book = widget.book!;
+    _form.currentState!.reset();
+    _notes.text = book.notes;
+    setState(() {
+      _check = AutovalidateMode.disabled;
+      _draft
+        ..status = book.status
+        ..started = book.started
+        ..favourite = book.favourite;
+    });
   }
 
   @override
   Widget build(BuildContext context) => GlossScreen(
     topBar: GlossTopBar(
-      title: widget.book == null ? 'New book' : 'Edit',
-      leading: GlossTopBar.autoLeading(context),
+      title: Text(
+        widget.beside
+            ? widget.book!.title
+            : widget.book == null
+            ? 'New book'
+            : 'Edit',
+      ),
+      leading: widget.beside ? null : GlossTopBar.autoLeading(context),
+      // Beside the list the open book's "…" menu holds Delete for a pointer
+      // and the keys; its row keeps to its tag.
+      actions: [
+        if (widget.beside)
+          GlossMenu(
+            alignEnd: true,
+            items: [
+              GlossMenuItem(
+                label: const Text('Delete'),
+                icon: const Icon(LucideIcons.trash2),
+                isDestructiveAction: true,
+                onPressed: () =>
+                    deleteBook(context, widget.library, widget.book!),
+              ),
+            ],
+            builder: (context, toggle, open) => GlossIconButton.plain(
+              icon: const Icon(LucideIcons.ellipsis),
+              tooltip: 'More',
+              onPressed: toggle,
+            ),
+          ),
+      ],
     ),
     body: Form(
       key: _form,
@@ -470,7 +669,7 @@ class _BookFormState extends State<BookForm> {
             value: _draft.status,
             items: [
               for (final status in Status.values)
-                GlossSelectItem(value: status, label: status.label),
+                GlossSelectItem(value: status, label: Text(status.label)),
             ],
             onChanged: (value) => setState(() => _draft.status = value),
           ),
@@ -486,7 +685,7 @@ class _BookFormState extends State<BookForm> {
             children: [
               // The row names its switch: one control, as SwitchListTile is.
               GlossListTile(
-                title: 'Favourite',
+                title: const Text('Favourite'),
                 trailing: GlossSwitch(
                   value: _draft.favourite,
                   onChanged: (value) =>
@@ -495,10 +694,20 @@ class _BookFormState extends State<BookForm> {
               ),
             ],
           ),
+          GlossTextArea(labelText: 'Notes', controller: _notes),
         ],
       ),
     ),
-    footer: GlossButton.filled('Save', onPressed: _save),
+    footer: widget.beside
+        ? Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            spacing: GlossSpacing.small,
+            children: [
+              GlossButton(onPressed: _revert, child: const Text('Cancel')),
+              GlossButton.filled(onPressed: _save, child: const Text('Save')),
+            ],
+          )
+        : GlossButton.filled(onPressed: _save, child: const Text('Save')),
   );
 }
 
@@ -513,7 +722,7 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
     builder: (context, _) => GlossScreen(
-      topBar: const GlossTopBar(title: 'Settings', large: true),
+      topBar: const GlossTopBar(title: Text('Settings'), large: true),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: GlossSpacing.large,
@@ -527,9 +736,9 @@ class SettingsPage extends StatelessWidget {
                   MediaQuery.sizeOf(context).width <
                   GlossMetrics.railBreakpoint,
               segments: const [
-                GlossSegment(value: 'system', label: 'System'),
-                GlossSegment(value: 'light', label: 'Light'),
-                GlossSegment(value: 'dark', label: 'Dark'),
+                GlossSegment(value: 'system', label: Text('System')),
+                GlossSegment(value: 'light', label: Text('Light')),
+                GlossSegment(value: 'dark', label: Text('Dark')),
               ],
               selected: library.brightness?.name ?? 'system',
               onChanged: (value) => value == 'system'
@@ -542,41 +751,16 @@ class SettingsPage extends StatelessWidget {
           GlossFormField(
             labelText: 'Palette',
             child: GlossRadioGroup<RawNamedPalette>(
-              options: GlossThemeData.palettes,
+              options: shelfPalettes,
               groupValue: library.palette,
               labelOf: (palette) => palette.label,
-              // Each palette by its name and its gel, as it shows by day or
-              // by night.
-              trailingOf: (palette) => PaletteSwatch(
-                palette
-                    .swatchesFor(GlossTheme.of(context).colors.brightness)
-                    .first,
-              ),
+              // Each palette by its name and its swatch, as it shows by day
+              // or by night.
+              trailingOf: (palette) => GlossPaletteSwatch(palette),
               onChanged: (palette) => library.setAppearance(palette: palette),
             ),
           ),
         ],
-      ),
-    ),
-  );
-}
-
-/// A palette's colour as a picker shows it: a disc in a hairline, so a pale
-/// colour reads on a pale page and a dark one on a dark page.
-class PaletteSwatch extends StatelessWidget {
-  const PaletteSwatch(this.color, {super.key});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: 20,
-    child: DecoratedBox(
-      decoration: ShapeDecoration(
-        color: color,
-        shape: CircleBorder(
-          side: BorderSide(color: GlossTheme.of(context).colors.inkSecondary),
-        ),
       ),
     ),
   );

@@ -2,14 +2,18 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/signal.dart';
 import '../../icons.dart';
-import '../../internal/cap_label.dart';
-import '../../internal/corners.dart';
-import '../../internal/hit_slop.dart';
-import '../../internal/well.dart';
+import '../../parts/cap_label.dart';
+import '../../parts/corners.dart';
+import '../../parts/hit_slop.dart';
+import '../../parts/sizes.dart';
+import '../../parts/well.dart';
+import '../../parts/windows.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../../parts/words.dart';
 
 /// Where a control's label stands, Fluent's `labelPosition`: a checkbox
 /// takes [before] or [after], a switch [before], [after] or [above], a
@@ -50,6 +54,17 @@ enum Fluent2CheckboxSize {
 
 /// Fluent's checkbox indicator in [press]: the box (16 or 20, 1 stroke,
 /// corner 2 or a disc) with its check or mixed mark. Plumbing.
+// The box a style gives a check box of [own] side: its least size's shorter
+// side, drawn as given, else [own]; its fixed size where it gives one, at
+// most its most size.
+Size _boxOf(Fluent2StyleOf? look, double own) => look == null
+    ? Size.square(own)
+    : fluent2FaceSize(
+        look,
+        Size.square(look.minimumSize?.shortestSide ?? own),
+        least: false,
+      );
+
 class _Indicator extends StatelessWidget {
   const _Indicator({
     required this.value,
@@ -70,9 +85,11 @@ class _Indicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
+    if (fluent2OnWindows(t)) return _windows(context, t);
     final c = t.colors;
     final large = size == Fluent2CheckboxSize.large;
-    final side = look?.minimumSize?.shortestSide ?? (large ? 20.0 : 16.0);
+    final box = _boxOf(look, large ? 20.0 : 16.0);
+    final side = box.shortestSide;
     final glyph = look?.iconSize ?? (large ? 16.0 : 12.0);
     final off = press == Fluent2Press.disabled;
     final Color fill;
@@ -120,11 +137,12 @@ class _Indicator extends StatelessWidget {
       );
       final boxFill = look?.fill ?? fill;
       final mine = look?.foreground ?? ink;
-      final rim =
-          look?.side ??
-          BorderSide(color: look?.edge ?? stroke, width: Fluent2Stroke.thin);
-      // Fluent's small corner, kept to a quarter of the box.
-      final corner = t.radiusSmall.clamp(0, side / 4).toDouble();
+      final rim = switch (look) {
+        final look? => fluent2StateRim(look, stroke, t.strokes.thin),
+        null => BorderSide(color: stroke, width: t.strokes.thin),
+      };
+      // Fluent's small corner, at most half the box (a disc).
+      final corner = t.radiusSmall.clamp(0, side / 2).toDouble();
       final Widget? mark = switch (value) {
         true => Icon(
           large
@@ -150,8 +168,8 @@ class _Indicator extends StatelessWidget {
         false => null,
       };
       return Container(
-        width: side,
-        height: side,
+        width: box.width,
+        height: box.height,
         alignment: Alignment.center,
         decoration: styled != null
             ? ShapeDecoration(
@@ -162,6 +180,99 @@ class _Indicator extends StatelessWidget {
                 color: boxFill,
                 border: Border.all(color: rim.color, width: rim.width),
                 borderRadius: circular ? null : BorderRadius.circular(corner),
+                shape: circular ? BoxShape.circle : BoxShape.rectangle,
+              ),
+        child: mark,
+      );
+    });
+  }
+
+  /// WinUI's CheckBox (`CheckBox_themeresources.xaml`): a 20 box
+  /// (`CheckBoxSize`, at either size) at `ControlCornerRadius`, its 12 check
+  /// (`CheckBoxGlyphSize`). Unchecked, `ControlAltFillColor*` inside the
+  /// strong stroke (`CheckBoxCheckBackground*Unchecked*`); checked or mixed,
+  /// the accent fill and stroke, the mark (the check, or mixed the dash) in
+  /// `TextOnAccentFillColor*`.
+  Widget _windows(BuildContext context, Fluent2ThemeData t) {
+    final w = Fluent2WinColors.of(t);
+    final a = Fluent2WinAccent.of(t);
+    final box = _boxOf(look, Fluent2WinMetrics.checkBox);
+    final side = box.shortestSide;
+    final glyph = look?.iconSize ?? Fluent2WinMetrics.checkGlyph;
+    final off = press == Fluent2Press.disabled;
+    final Color fill;
+    final Color stroke;
+    final Color ink;
+    if (value != false) {
+      fill = press.pick(
+        a.fill,
+        a.fillSecondary,
+        a.fillTertiary,
+        w.accentFillColorDisabled,
+      );
+      stroke = off ? w.controlStrongStrokeColorDisabled : fill;
+      ink = press.pick(
+        w.textOnAccentFillColorPrimary,
+        w.textOnAccentFillColorPrimary,
+        w.textOnAccentFillColorSecondary,
+        w.textOnAccentFillColorDisabled,
+      );
+    } else {
+      fill = press.pick(
+        w.controlAltFillColorSecondary,
+        w.controlAltFillColorTertiary,
+        w.controlAltFillColorQuarternary,
+        w.controlAltFillColorDisabled,
+      );
+      stroke = press == Fluent2Press.rest || press == Fluent2Press.hover
+          ? w.controlStrongStrokeColorDefault
+          : w.controlStrongStrokeColorDisabled;
+      ink = w.subtleFillColorTransparent;
+    }
+    return fluent2EasedInks([fill, stroke, ink], (context, inks) {
+      final [fill, stroke, ink] = inks;
+      final circular = shape == Fluent2CheckboxShape.circular;
+      final styled = look?.outline(
+        t,
+        circular ? RawCorner.full : RawCorner.small,
+      );
+      final mine = look?.foreground ?? ink;
+      final rim = switch (look) {
+        final look? => fluent2StateRim(look, stroke, t.strokes.thin),
+        null => BorderSide(color: stroke, width: t.strokes.thin),
+      };
+      final Widget? mark = switch (value) {
+        true => Icon(Fluent2Icons.checkmark12Filled, size: glyph, color: mine),
+        null when circular => Container(
+          width: glyph * 0.8,
+          height: glyph * 0.8,
+          decoration: BoxDecoration(color: mine, shape: BoxShape.circle),
+        ),
+        null => SizedBox.fromSize(
+          size:
+              Fluent2WinMetrics.checkDash *
+              (glyph / Fluent2WinMetrics.checkGlyph),
+          child: ColoredBox(color: mine),
+        ),
+        false => null,
+      };
+      return Container(
+        width: box.width,
+        height: box.height,
+        alignment: Alignment.center,
+        decoration: styled != null
+            ? ShapeDecoration(
+                color: look?.fill ?? fill,
+                shape: styled.copyWith(side: rim),
+              )
+            : BoxDecoration(
+                color: look?.fill ?? fill,
+                border: Border.all(color: rim.color, width: rim.width),
+                borderRadius: circular
+                    ? null
+                    : BorderRadius.circular(
+                        t.radiusMedium.clamp(0, side / 2).toDouble(),
+                      ),
                 shape: circular ? BoxShape.circle : BoxShape.rectangle,
               ),
         child: mark,
@@ -186,7 +297,7 @@ class _Indicator extends StatelessWidget {
 /// box takes Fluent's small corner, at most a quarter of its side.
 ///
 /// ```dart
-/// Fluent2Checkbox(value: notify, label: 'Email me when files change', onChanged: (v) => setState(() => notify = v))
+/// Fluent2Checkbox(value: notify, label: Text('Email me when files change'), onChanged: (v) => setState(() => notify = v))
 /// ```
 class Fluent2Checkbox extends StatelessWidget {
   /// A check box holding [value].
@@ -221,7 +332,7 @@ class Fluent2Checkbox extends StatelessWidget {
   final ValueChanged<bool>? onChanged;
 
   /// The words beside the box.
-  final String? label;
+  final Widget? label;
 
   /// What a screen reader says; null says [label].
   final String? semanticLabel;
@@ -237,6 +348,10 @@ class Fluent2Checkbox extends StatelessWidget {
   final Fluent2LabelPosition labelPosition;
 
   /// This box's own look, slot by slot, over the checkbox theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   /// {@macro fluent2.focusNode}
@@ -257,8 +372,11 @@ class Fluent2Checkbox extends StatelessWidget {
     final before = labelPosition == Fluent2LabelPosition.before;
     // The press's node stands at the control's root, its one node.
     return MergeSemantics(
-      child: TapTargetPadding(
-        minSize: Fluent2Layout.tapFloorOf(context),
+      child: RawTapTargetPadding(
+        minSize: fluent2TapArea(
+          Fluent2Layout.tapFloorOf(context),
+          Fluent2StyleOf(layers, const {}),
+        ),
         // On the start keyline by its drawn face, the target growing
         // toward the end.
         alignment: AlignmentDirectional.centerStart,
@@ -267,12 +385,19 @@ class Fluent2Checkbox extends StatelessWidget {
           autofocus: autofocus,
           onPressed: tap,
           ring: words == null,
-          semanticLabel: semanticLabel ?? words,
+          semanticLabel: semanticLabel ?? fluent2PlainText(words),
           checked: value ?? false,
           mixed: value == null,
           builder: (context, states) {
             final press = states.press;
-            final ink = value != false
+            // On Windows the words are the first ink in every state
+            // (`CheckBoxForeground*`), the disabled ink out of use.
+            final win = fluent2OnWindows(t) ? Fluent2WinColors.of(t) : null;
+            final ink = win != null
+                ? (press == Fluent2Press.disabled
+                      ? win.textFillColorDisabled
+                      : win.textFillColorPrimary)
+                : value != false
                 ? (press == Fluent2Press.disabled
                       ? c.neutralForegroundDisabled
                       : c.neutralForeground1)
@@ -286,7 +411,9 @@ class Fluent2Checkbox extends StatelessWidget {
               final [ink] = inks;
               final look = Fluent2StyleOf(layers, states);
               final box = Padding(
-                padding: const EdgeInsets.all(Fluent2Spacing.s),
+                padding:
+                    look.padding(Directionality.of(context)) ??
+                    EdgeInsets.all(t.spacing.s),
                 child: _Indicator(
                   value: value,
                   press: press,
@@ -298,19 +425,21 @@ class Fluent2Checkbox extends StatelessWidget {
               if (words == null) return box;
               // The label: 8 round, 4 on the box's side, its 20 line drawn
               // into the box's 8 above and under (Fluent's negative margin).
-              final lift = (large ? 20 : 16) - 20;
+              // The box's side less the label's 20 line (a Windows box is
+              // 20 at either size).
+              final lift = (large || win != null ? 20 : 16) - 20;
               // The words lead on the keyline when they come first; the box
               // leads on it when it does, its room hanging outside.
               final type = t.body1.merge(look.textStyle);
               final text = Flexible(
                 child: Padding(
                   padding: EdgeInsetsDirectional.fromSTEB(
-                    before ? 0 : Fluent2Spacing.xs,
-                    Fluent2Spacing.s + lift / 2,
-                    before ? Fluent2Spacing.xs : Fluent2Spacing.s,
-                    Fluent2Spacing.s + lift / 2,
+                    before ? 0 : t.spacing.xs,
+                    t.spacing.s + lift / 2,
+                    before ? t.spacing.xs : t.spacing.s,
+                    t.spacing.s + lift / 2,
                   ),
-                  child: Text(words, style: type.c(ink)),
+                  child: fluent2Words(words, style: type.c(ink)),
                 ),
               );
               final mark = fluent2OnFirstLine(context, type, box);
@@ -337,7 +466,7 @@ class Fluent2Checkbox extends StatelessWidget {
     properties
       ..add(DiagnosticsProperty<bool>('value', value, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<bool>?>.has('onChanged', onChanged))
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(fluent2WidgetProperty('label', label, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         EnumProperty<Fluent2CheckboxShape>(
@@ -395,6 +524,7 @@ class Fluent2CompletionCheck extends StatelessWidget {
     this.readOnly = false,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
@@ -417,8 +547,21 @@ class Fluent2CompletionCheck extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
+  /// How it looks, round the whole part: a plate, rim, outline, padding and
+  /// least size, and the ink of the words and icons it leaves unstyled
+  /// ([Fluent2Styled]). The parts inside read
+  /// [Fluent2ComponentThemes.checkbox].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      Fluent2Styled(layers: [style], child: _buildPart(context));
+
+  Widget _buildPart(BuildContext context) {
     final change = readOnly ? null : onChanged;
     final tap = change == null ? null : () => change(!value);
     Widget face(Fluent2Press press) => Padding(
@@ -453,8 +596,11 @@ class Fluent2CompletionCheck extends StatelessWidget {
       );
     }
     return MergeSemantics(
-      child: TapTargetPadding(
-        minSize: Fluent2Layout.tapFloorOf(context),
+      child: RawTapTargetPadding(
+        minSize: fluent2TapArea(
+          Fluent2Layout.tapFloorOf(context),
+          Fluent2StyleOf([style], const {}),
+        ),
         // On the start keyline by its drawn face, the target growing
         // toward the end.
         alignment: AlignmentDirectional.centerStart,
@@ -474,6 +620,9 @@ class Fluent2CompletionCheck extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(DiagnosticsProperty<bool>('value', value))
       ..add(StringProperty('semanticLabel', semanticLabel))

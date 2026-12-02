@@ -6,7 +6,6 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui_example/gallery_pages.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
@@ -38,7 +37,7 @@ void main() {
             WidgetsApp(
               color: const Color(0xff000000),
               builder: (context, child) => RetroDesktopTheme(
-                data: RetroDesktopThemeData.slate(brightness)
+                data: RetroDesktopThemeData.classic(brightness)
                     .copyWith(appearance: appearance),
                 child: Center(
                   child: RepaintBoundary(
@@ -46,9 +45,10 @@ void main() {
                     child: SizedBox(
                       width: 320,
                       child: RetroDesktopAlert(
-                        title: 'Visible content',
-                        body:
-                            'The foreground rim must leave this content alone.',
+                        title: Text('Visible content'),
+                        body: Text(
+                          'The foreground rim must leave this content alone.',
+                        ),
                         mark: const SizedBox(
                           key: markKey,
                           width: 24,

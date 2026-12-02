@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:studio_ui/studio_ui.dart';
 
@@ -18,9 +17,9 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
       children: [
         KitRow(
           children: [
-            StudioButton.lit('Publish', onPressed: () {}),
-            StudioButton('Save draft', onPressed: () {}),
-            StudioButton.text('Details', onPressed: () {}),
+            StudioButton.lit(Text('Publish'), onPressed: () {}),
+            StudioButton(Text('Save draft'), onPressed: () {}),
+            StudioButton.text(Text('Details'), onPressed: () {}),
           ],
         ),
       ],
@@ -31,12 +30,12 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
         KitRow(
           children: [
             StudioButton.lit(
-              'Play',
+              Text('Play'),
               icon: const Icon(LucideIcons.play),
               onPressed: () {},
             ),
             StudioButton(
-              'Mark',
+              Text('Mark'),
               icon: const Icon(LucideIcons.flag),
               onPressed: () {},
             ),
@@ -50,13 +49,17 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
         KitRow(
           children: [
             StudioButton.lit(
-              'Discard take',
+              Text('Discard take'),
               isDestructiveAction: true,
               onPressed: () {},
             ),
-            StudioButton('Delete', isDestructiveAction: true, onPressed: () {}),
-            const StudioButton.lit('Publish', onPressed: null),
-            const StudioButton('Save draft', onPressed: null),
+            StudioButton(
+              Text('Delete'),
+              isDestructiveAction: true,
+              onPressed: () {},
+            ),
+            const StudioButton.lit(Text('Publish'), onPressed: null),
+            const StudioButton(Text('Save draft'), onPressed: null),
           ],
         ),
       ],
@@ -113,7 +116,7 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
               ),
               StudioFloatingKey.extended(
                 icon: const Icon(LucideIcons.mic),
-                label: 'Record',
+                label: Text('Record'),
                 onPressed: () => kitFeedback(context, 'Recording'),
               ),
             ],
@@ -130,16 +133,16 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
             semanticLabel: 'Clip',
             items: [
               StudioKeyRowItem(
-                label: 'Cut',
+                label: Text('Cut'),
                 icon: const Icon(LucideIcons.scissors),
                 onPressed: () => kitFeedback(context, 'Cut'),
               ),
               StudioKeyRowItem(
-                label: 'Split',
+                label: Text('Split'),
                 onPressed: () => kitFeedback(context, 'Split'),
               ),
               StudioKeyRowItem(
-                label: 'Fade',
+                label: Text('Fade'),
                 onPressed: () => kitFeedback(context, 'Faded'),
               ),
             ],
@@ -165,26 +168,26 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
           builder: (context) => KitRow(
             children: [
               StudioSplitKey(
-                label: 'Export',
+                label: Text('Export'),
                 onPressed: () => kitFeedback(context, 'Exported as MP3'),
                 actions: [
                   StudioMenuItem(
-                    label: 'Export as WAV',
+                    label: Text('Export as WAV'),
                     onPressed: () => kitFeedback(context, 'Exported as WAV'),
                   ),
                   StudioMenuItem(
-                    label: 'Export stems',
+                    label: Text('Export stems'),
                     onPressed: () => kitFeedback(context, 'Exported stems'),
                   ),
                 ],
               ),
               StudioSplitKey(
-                label: 'Publish',
+                label: Text('Publish'),
                 lit: true,
                 onPressed: () => kitFeedback(context, 'Published'),
                 actions: [
                   StudioMenuItem(
-                    label: 'Schedule…',
+                    label: Text('Schedule…'),
                     onPressed: () => kitFeedback(context, 'Scheduled'),
                   ),
                 ],
@@ -202,7 +205,7 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
           builder: (context) => KitRow(
             children: [
               StudioLink(
-                'Show notes',
+                Text('Show notes'),
                 onPressed: () => kitFeedback(context, 'Show notes'),
               ),
               const StudioKbd.shortcut(

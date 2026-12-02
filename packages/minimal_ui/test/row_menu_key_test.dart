@@ -1,7 +1,6 @@
 // A menu key in a list row's trailing slot stands ghost, its glyph alone at
 // rest, as the row's other trailing parts do; on a bar it keeps its
 // hairline square.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -42,10 +41,10 @@ void main() {
         SizedBox(
           width: 360,
           child: MinimalListTile(
-            title: 'Stretch',
+            title: const Text('Stretch'),
             onTap: () {},
             trailing: MinimalMenu.button(
-              LucideIcons.ellipsis,
+              const Icon(LucideIcons.ellipsis),
               semanticLabel: 'Habit actions',
               items: _items(),
             ),
@@ -63,7 +62,7 @@ void main() {
       centredHost(
         Align(
           child: MinimalMenu.button(
-            LucideIcons.ellipsis,
+            const Icon(LucideIcons.ellipsis),
             semanticLabel: 'Habit actions',
             items: _items(),
           ),

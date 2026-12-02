@@ -6,7 +6,6 @@
 /// a close.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/frosted_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -23,13 +22,12 @@ Widget kitTopBarDemo(Brightness brightness) => kitScreen(
         Builder(
           builder: (context) => kitRow([
             FrostedButton.glass(
-              'Push a page',
               onPressed: () => Navigator.of(
                 context,
-              ).push(MaterialPageRoute<void>(builder: (_) => const _Detail())),
+              ).push(FrostedPageRoute<void>(builder: (_) => const _Detail())),
+              child: Text('Push a page'),
             ),
             FrostedButton.glass(
-              'As a sheet page',
               onPressed: () => Navigator.of(context).push(
                 FrostedSheet.pageRoute<void>(
                   context: context,
@@ -37,6 +35,7 @@ Widget kitTopBarDemo(Brightness brightness) => kitScreen(
                   builder: (_) => const _Detail(),
                 ),
               ),
+              child: Text('As a sheet page'),
             ),
           ]),
         ),
@@ -46,24 +45,24 @@ Widget kitTopBarDemo(Brightness brightness) => kitScreen(
       "Home's greeting",
       children: [
         const FrostedAppBar.greeting(
-          title: 'Good evening, Maren',
-          subtitle: 'Wednesday, October 28',
+          title: Text('Good evening, Maren'),
+          subtitle: Text('Wednesday, October 28'),
         ),
       ],
     ),
     kitSection(
       "A tab's title, with its caption and its own control",
       children: [
-        const FrostedAppBar(title: 'Goals'),
+        const FrostedAppBar(title: Text('Goals')),
         FrostedAppBar(
-          title: 'Spending',
-          caption: 'October 2026',
+          title: Text('Spending'),
+          caption: Text('October 2026'),
           actions: [
             FrostedButton.glass(
-              'October',
               size: FrostedButtonSize.small,
-              icon: LucideIcons.chevronDown,
+              icon: Icon(LucideIcons.chevronDown),
               onPressed: () {},
+              child: Text('October'),
             ),
           ],
         ),
@@ -73,14 +72,14 @@ Widget kitTopBarDemo(Brightness brightness) => kitScreen(
       'As a pushed page draws it',
       children: [
         kitInRegister(
-          RoutePresentation.pushed,
-          const FrostedAppBar(title: 'Account', backLabel: 'Home'),
+          RawRoutePresentation.pushed,
+          const FrostedAppBar(title: Text('Account'), backLabel: 'Home'),
         ),
       ],
     ),
     kitSection(
       'As a sheet page draws it',
-      children: [_sheetHead(const FrostedAppBar(title: 'Category'))],
+      children: [_sheetHead(const FrostedAppBar(title: Text('Category')))],
     ),
     kitSection('The light', children: [const _LightStrip()]),
   ],
@@ -140,28 +139,28 @@ class _Detail extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
     return FrostedScaffold(
-      topBar: const FrostedAppBar(title: 'Account', backLabel: 'Home'),
+      topBar: const FrostedAppBar(title: Text('Account'), backLabel: 'Home'),
       footer: Builder(
         builder: (context) => FrostedButton(
-          'Copy account number',
-          icon: LucideIcons.copy,
+          icon: Icon(LucideIcons.copy),
           expand: true,
           onPressed: () => FrostedToast.show(
             context,
-            'Account number copied',
-            icon: LucideIcons.copy,
+            Text('Account number copied'),
+            icon: Icon(LucideIcons.copy),
           ),
+          child: Text('Copy account number'),
         ),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const FrostedGap(FrostedSpacing.s24),
+          const SizedBox.square(dimension: FrostedSpacing.s24),
           Text(
-            FrostedFormat.money(6248.30),
+            kitMoney(context, 6248.30),
             style: t.textTheme.displaySmall.tabular,
           ),
-          const FrostedGap(FrostedSpacing.s8),
+          const SizedBox.square(dimension: FrostedSpacing.s8),
           Text(
             '+\$73.42 interest',
             style: t.textTheme.bodyMedium.c(t.colorScheme.moneyIn),
@@ -185,8 +184,8 @@ Widget kitSpecimenScreenHome() => Stack(
   children: [
     FrostedScaffold(
       topBar: const FrostedAppBar.greeting(
-        title: 'Good evening, Maren',
-        subtitle: 'Wednesday, October 28',
+        title: Text('Good evening, Maren'),
+        subtitle: Text('Wednesday, October 28'),
       ),
       body: Builder(
         builder: (context) {
@@ -194,20 +193,20 @@ Widget kitSpecimenScreenHome() => Stack(
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const FrostedGap(FrostedSpacing.s12),
+              const SizedBox.square(dimension: FrostedSpacing.s12),
               Text('Net worth', style: t.textTheme.labelMedium),
-              const FrostedGap(FrostedSpacing.s4),
+              const SizedBox.square(dimension: FrostedSpacing.s4),
               Text(
-                FrostedFormat.money(78182.56),
+                kitMoney(context, 78182.56),
                 style: t.textTheme.displaySmall.tabular,
               ),
-              const FrostedGap(FrostedSpacing.s8),
+              const SizedBox.square(dimension: FrostedSpacing.s8),
               Wrap(
                 spacing: FrostedSpacing.s8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
-                    '+${FrostedFormat.money(2904.18)}',
+                    kitMoney(context, 2904.18, sign: true),
                     style: t.textTheme.amount.c(t.colorScheme.moneyIn),
                   ),
                   Text(
@@ -216,18 +215,18 @@ Widget kitSpecimenScreenHome() => Stack(
                   ),
                 ],
               ),
-              const FrostedGap(FrostedSpacing.s24),
+              const SizedBox.square(dimension: FrostedSpacing.s24),
               FrostedButtonRow(
                 children: [
                   FrostedButton(
-                    'Move money',
-                    icon: LucideIcons.arrowLeftRight,
+                    icon: Icon(LucideIcons.arrowLeftRight),
                     onPressed: () {},
+                    child: Text('Move money'),
                   ),
                   FrostedButton.glass(
-                    'Pay a bill',
-                    icon: LucideIcons.receipt,
+                    icon: Icon(LucideIcons.receipt),
                     onPressed: () {},
+                    child: Text('Pay a bill'),
                   ),
                 ],
               ),
@@ -253,28 +252,32 @@ Widget kitSpecimenScreenHome() => Stack(
 /// and the act that sends it at the foot (DERIVED: the source sets its acts
 /// in the page).
 Widget kitSpecimenScreenFooter() => kitInRegister(
-  RoutePresentation.pushed,
+  RawRoutePresentation.pushed,
   FrostedScaffold(
-    topBar: const FrostedAppBar(title: 'Review', backLabel: 'Transfer'),
-    footer: FrostedButton('Transfer \$500.00', expand: true, onPressed: () {}),
+    topBar: const FrostedAppBar(title: Text('Review'), backLabel: 'Transfer'),
+    footer: FrostedButton(
+      expand: true,
+      onPressed: () {},
+      child: Text('Transfer \$500.00'),
+    ),
     body: Builder(
       builder: (context) {
         final t = context.frostedTheme;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const FrostedGap(FrostedSpacing.s24),
+            const SizedBox.square(dimension: FrostedSpacing.s24),
             Center(
               child: Text('You are moving', style: t.textTheme.labelMedium),
             ),
-            const FrostedGap(FrostedSpacing.s8),
+            const SizedBox.square(dimension: FrostedSpacing.s8),
             Center(
               child: Text(
-                FrostedFormat.money(500),
+                kitMoney(context, 500),
                 style: t.textTheme.displaySmall.tabular,
               ),
             ),
-            const FrostedGap(FrostedSpacing.s12),
+            const SizedBox.square(dimension: FrostedSpacing.s12),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: FrostedSpacing.s10,
@@ -294,7 +297,7 @@ Widget kitSpecimenScreenFooter() => kitInRegister(
                 ),
               ],
             ),
-            const FrostedGap(FrostedSpacing.s24),
+            const SizedBox.square(dimension: FrostedSpacing.s24),
             for (final (key, value) in const [
               ('From', 'Everyday ··4821'),
               ('To', 'Savings ··9015'),
@@ -352,17 +355,18 @@ Widget _onLight(Widget bar) => Stack(
 
 Widget kitSpecimenTopBarGreeting() => _onLight(
   const FrostedAppBar.greeting(
-    title: 'Good evening, Maren',
-    subtitle: 'Wednesday, October 28',
+    title: Text('Good evening, Maren'),
+    subtitle: Text('Wednesday, October 28'),
   ),
 );
 
-Widget kitSpecimenTopBarRoot() =>
-    _onLight(const FrostedAppBar(title: 'Spending', caption: 'October 2026'));
+Widget kitSpecimenTopBarRoot() => _onLight(
+  const FrostedAppBar(title: Text('Spending'), caption: Text('October 2026')),
+);
 
 Widget kitSpecimenTopBarPushed() => kitInRegister(
-  RoutePresentation.pushed,
-  _onLight(const FrostedAppBar(title: 'Account', backLabel: 'Home')),
+  RawRoutePresentation.pushed,
+  _onLight(const FrostedAppBar(title: Text('Account'), backLabel: 'Home')),
 );
 
 /// A sheet page's [bar] on its card, under the card's grabber (drawn here
@@ -370,7 +374,7 @@ Widget kitSpecimenTopBarPushed() => kitInRegister(
 /// [height] tall when given: the specimen's card is the Category sheet's
 /// 540.
 Widget _sheetHead(FrostedAppBar bar, {double? height}) => kitInRegister(
-  RoutePresentation.sheet,
+  RawRoutePresentation.sheet,
   Builder(
     builder: (context) => SizedBox(
       height: height,
@@ -407,4 +411,4 @@ Widget _sheetHead(FrostedAppBar bar, {double? height}) => kitInRegister(
 );
 
 Widget kitSpecimenTopBarSheet() =>
-    _sheetHead(const FrostedAppBar(title: 'Category'), height: 540);
+    _sheetHead(const FrostedAppBar(title: Text('Category')), height: 540);

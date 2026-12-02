@@ -86,7 +86,7 @@ void main() {
       await _app(
         tester,
         CivicCard(
-          title: 'Visitor permits',
+          title: const Text('Visitor permits'),
           url: Uri.parse('/permits/visitor'),
           onPressed: () => opened++,
           child: const Text('8 of 10 days left'),
@@ -109,7 +109,7 @@ void main() {
       final handle = tester.ensureSemantics();
       await _app(
         tester,
-        const CivicCard(title: 'Your permit', child: Text('Zone B')),
+        const CivicCard(title: Text('Your permit'), child: Text('Zone B')),
       );
       expect(
         tester.getSemantics(find.text('Your permit')),
@@ -644,9 +644,24 @@ void main() {
         tester,
         const Column(
           children: [
-            CivicBadge(count: 2, noun: 'update', child: Text('Applications')),
-            CivicBadge(count: 140, noun: 'message', child: Text('Messages')),
-            CivicBadge(count: 0, noun: 'update', child: Text('Permits')),
+            CivicBadge(
+              count: 2,
+              noun: 'update',
+              nouns: 'updates',
+              child: Text('Applications'),
+            ),
+            CivicBadge(
+              count: 140,
+              noun: 'message',
+              nouns: 'messages',
+              child: Text('Messages'),
+            ),
+            CivicBadge(
+              count: 0,
+              noun: 'update',
+              nouns: 'updates',
+              child: Text('Permits'),
+            ),
           ],
         ),
       );
@@ -667,7 +682,7 @@ void main() {
           child: CivicImage(
             image: null,
             description: 'Map of Zone B',
-            caption: 'Zone B',
+            caption: Text('Zone B'),
           ),
         ),
       );
@@ -707,14 +722,31 @@ void main() {
       );
     });
 
-    test('an amount is shown in figures and read whole', () {
-      expect(CivicAmount.show(6250), '€62.50');
-      expect(CivicAmount.show(6000), '€60');
-      expect(CivicAmount.show(-500), '−€5');
-      expect(CivicCurrency.euro.read(6250), '62 euros 50 cents');
-      expect(CivicCurrency.euro.read(100), '1 euro');
-      expect(CivicCurrency.euro.read(5), '5 cents');
-      expect(CivicCurrency.pound.read(-201), 'minus 2 pounds 1 penny');
+    testWidgets('an amount is shown in figures and read whole', (tester) async {
+      late BuildContext context;
+      await tester.pumpWidget(
+        Localizations(
+          locale: const Locale('en'),
+          delegates: const [
+            RawWidgetsLocalizations.delegate,
+            DefaultWidgetsLocalizations.delegate,
+          ],
+          child: Builder(
+            builder: (c) {
+              context = c;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      final words = RawWidgetsLocalizations.of(context);
+      expect(CivicAmount.show(6250, words: words), '€62.50');
+      expect(CivicAmount.show(6000, words: words), '€60');
+      expect(CivicAmount.show(-500, words: words), '−€5');
+      expect(CivicCurrency.euro.read(context, 6250), '62 euros 50 cents');
+      expect(CivicCurrency.euro.read(context, 100), '1 euro');
+      expect(CivicCurrency.euro.read(context, 5), '5 cents');
+      expect(CivicCurrency.pound.read(context, -201), 'minus 2 pounds 1 penny');
     });
 
     test("an amount's figures are the reader's", () async {
@@ -735,10 +767,10 @@ void main() {
       await _app(
         tester,
         const CivicKeyFigure(
-          label: 'Paid this year',
-          value: '€120',
+          label: Text('Paid this year'),
+          value: Text('€120'),
           semanticValue: '120 euros',
-          detail: 'To 31 October',
+          detail: Text('To 31 October'),
         ),
       );
       expect(
@@ -765,13 +797,13 @@ void main() {
           width: 640,
           child: CivicGrid(
             children: [
-              CivicCard(title: 'Parking', child: Text('Permits')),
+              CivicCard(title: Text('Parking'), child: Text('Permits')),
               CivicCard(
-                title: 'Bins',
+                title: Text('Bins'),
                 child: Text('Collections\nNew bins\nRecycling'),
               ),
-              CivicCard(title: 'Roads', child: Text('Potholes')),
-              CivicCard(title: 'Libraries', child: Text('Join')),
+              CivicCard(title: Text('Roads'), child: Text('Potholes')),
+              CivicCard(title: Text('Libraries'), child: Text('Join')),
             ],
           ),
         ),

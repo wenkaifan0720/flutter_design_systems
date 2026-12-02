@@ -1,7 +1,6 @@
 // Controls sharing a field keep separate pointer and screen-reader actions.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/semantics.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 
@@ -33,9 +32,9 @@ class _FormState extends State<_Form> {
         child: StudioSegmentedButton<String>(
           semanticLabel: 'Priority',
           segments: const [
-            StudioSegment(value: 'low', label: 'Low'),
-            StudioSegment(value: 'normal', label: 'Normal'),
-            StudioSegment(value: 'high', label: 'High'),
+            StudioSegment(value: 'low', label: Text('Low')),
+            StudioSegment(value: 'normal', label: Text('Normal')),
+            StudioSegment(value: 'high', label: Text('High')),
           ],
           value: _priority,
           onChanged: (v) {
@@ -51,7 +50,7 @@ class _FormState extends State<_Form> {
           children: [
             for (final l in ['Planning', 'Review', 'Fieldwork'])
               StudioChip(
-                label: l,
+                label: Text(l),
                 selected: _labels.contains(l),
                 onSelected: (_) {
                   _say('label $l');

@@ -35,7 +35,7 @@ const Map<String, List<String>> _faces = {
 /// Loads the faces Comic bundles and the Lucide icon font its parts draw their glyphs from (`ComicGlyphs`), so the
 /// first frame is set in them. Await it before `runApp`: on the web a bundled font otherwise arrives after the first
 /// frames, which flash in a fallback face, and a glyph shows as an empty box. An app that names its own faces
-/// (`ComicTypeface.app`) loads those itself, the same way, with a `FontLoader`.
+/// (`ComicTypeface(display: RawTypeface(family: ...))`) loads those itself, the same way, with a `FontLoader`.
 ///
 /// ```dart
 /// Future<void> main() async {

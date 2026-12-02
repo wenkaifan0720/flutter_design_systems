@@ -8,9 +8,10 @@ import 'dart:ui' as ui;
 
 import 'package:comic_ui/comic_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' as m;
+
+import 'palettes.dart';
 
 const _root = Key('root');
 const _ratio = 3.0;
@@ -140,7 +141,7 @@ void main() {
         expect(got.apart, greaterThan(3), reason: 'Material\'s own, the bar');
       },
     );
-    for (final preset in ComicThemeData.presets) {
+    for (final preset in printRunIds) {
       for (final part in ['date picker', 'calendar']) {
         testWidgets(
           '$preset $part by ${b == Brightness.light ? 'day' : 'night'}: a day not offered stands apart',
@@ -159,8 +160,8 @@ void main() {
                   ComicLocalizations.delegate,
                 ],
                 home: ComicHost(
-                  light: ComicThemeData.preset(preset, Brightness.light),
-                  dark: ComicThemeData.preset(preset, Brightness.dark),
+                  light: printRunTheme(preset, Brightness.light),
+                  dark: printRunTheme(preset, Brightness.dark),
                   brightness: b,
                   child: Builder(
                     builder: (context) => ColoredBox(

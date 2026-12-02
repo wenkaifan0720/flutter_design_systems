@@ -38,7 +38,7 @@ class _RowState extends State<_Row> {
   @override
   Widget build(BuildContext context) => FocusableActionDetector(
     focusNode: widget.focusNode,
-    onFocusChange: widget.shown ? _focus.focused : null,
+    onFocusChange: widget.shown ? _focus.onFocusChange : null,
     onShowFocusHighlight: widget.shown
         ? null
         : (on) => setState(() => _ring = on),

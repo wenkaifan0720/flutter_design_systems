@@ -1,0 +1,7 @@
+import 'package:frosted_ui/frosted_ui.dart';
+
+void main() {
+  FrostedButton(onPressed: () {}, child: Text('Save'));
+  FrostedButton(onPressed: () {}, icon: FrostedGlyph(RawGlyph.add), child: Text('Add'));
+  FrostedButton(onPressed: () {}, child: Text('Done'));
+}

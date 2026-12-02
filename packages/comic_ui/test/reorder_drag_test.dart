@@ -27,7 +27,7 @@ Widget _list(List<String> moves) => SizedBox(
 /// A page's own theme, below the navigator, in each kind of app.
 Widget _host(String host, Widget page) {
   final themed = ComicTheme(
-    data: ComicTheme.preset('offset', Brightness.light),
+    data: ComicThemeData.offset(),
     child: Align(alignment: Alignment.topLeft, child: page),
   );
   return switch (host) {
@@ -105,14 +105,14 @@ void main() {
           'a page\'s own theme in a CupertinoApp',
           Builder(
             builder: (context) => ComicButton(
-              'Rename',
               onPressed: () => showComicDialog<void>(
                 context,
                 builder: (_) => const ComicDialog(
-                  title: 'Rename issue',
+                  title: Text('Rename issue'),
                   content: [ComicTextField(hintText: 'Title')],
                 ),
               ),
+              child: const Text('Rename'),
             ),
           ),
         ),

@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:civic_ui/civic_ui.dart';
 import 'package:civic_ui/civic_host.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,9 +16,15 @@ import 'screens_matrix.dart';
 
 const _stage = ValueKey('painted stage');
 const _places = [
-  CivicNavItem(LucideIcons.house, 'Home'),
-  CivicNavItem(LucideIcons.fileText, 'Applications'),
-  CivicNavItem(LucideIcons.circleUser, 'Account'),
+  CivicNavigationDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.fileText),
+    label: 'Applications',
+  ),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.circleUser),
+    label: 'Account',
+  ),
 ];
 
 Future<void> _show(
@@ -188,7 +193,12 @@ void main() {
               alignment: Alignment.topCenter,
               child: StatefulBuilder(
                 builder: (context, set) => CivicTabBar(
-                  tabs: const ['Details', 'Documents', 'History', 'Renewals'],
+                  tabs: const [
+                    CivicTab(label: Text('Details')),
+                    CivicTab(label: Text('Documents')),
+                    CivicTab(label: Text('History')),
+                    CivicTab(label: Text('Renewals')),
+                  ],
                   selectedIndex: index,
                   onTap: (i) => set(() => index = i),
                 ),
@@ -239,11 +249,14 @@ void main() {
             home: Column(
               children: [
                 CivicTabBar(
-                  tabs: const ['Active', 'Baseline'],
+                  tabs: const [
+                    CivicTab(label: Text('Active')),
+                    CivicTab(label: Text('Baseline')),
+                  ],
                   selectedIndex: 0,
                   onTap: (_) {},
                 ),
-                CivicBackLink(label: 'Back', onPressed: () {}),
+                CivicBackLink(label: const Text('Back'), onPressed: () {}),
               ],
             ),
           ),
@@ -282,7 +295,7 @@ void main() {
             selectedIndex: 0,
             brand: 'Brindlemere parking permits',
             child: CivicScreen(
-              topBar: CivicTopBar(title: 'Applications'),
+              topBar: CivicTopBar(title: Text('Applications')),
               body: SizedBox(),
             ),
           ),
@@ -313,13 +326,13 @@ void main() {
           home: Align(
             alignment: Alignment.topCenter,
             child: CivicTopBar(
-              title: 'Brindlemere parking permits',
+              title: const Text('Brindlemere parking permits'),
               emblem: const KitEmblem(),
               onTitlePressed: () {},
               actions: [
                 CivicIconButton(
                   semanticLabel: 'Account',
-                  icon: LucideIcons.user,
+                  icon: const Icon(LucideIcons.user),
                   onPressed: () {},
                 ),
               ],

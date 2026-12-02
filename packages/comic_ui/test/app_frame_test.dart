@@ -1,14 +1,17 @@
 // The app frame's parts beside and under a page: a drawer stands its own width in a Row, a tab bar under a page draws
 // one rule, and on a desktop the top bar's words and the footer's act keep to the page's column.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import 'support.dart';
 
 const _places = [
-  ComicNavItem(label: 'Books', short: 'Books', icon: ComicGlyphs.house),
-  ComicNavItem(label: 'Settings', short: 'Settings', icon: ComicGlyphs.person),
+  ComicNavItem(label: 'Books', short: 'Books', icon: Icon(ComicGlyphs.house)),
+  ComicNavItem(
+    label: 'Settings',
+    short: 'Settings',
+    icon: Icon(ComicGlyphs.person),
+  ),
 ];
 
 Future<void> _pump(
@@ -80,7 +83,7 @@ void main() {
         await tester.pumpWidget(
           comicApp(
             ComicScaffold(
-              topBar: const ComicAppBar(title: 'Books'),
+              topBar: const ComicAppBar(title: Text('Books')),
               body: const SizedBox(height: 200),
               footer: ComicNavigationBar(
                 destinations: _places,
@@ -118,13 +121,17 @@ void main() {
             tester,
             width,
             ComicScaffold(
-              topBar: const ComicAppBar(title: 'Add a book'),
+              topBar: const ComicAppBar(title: Text('Add a book')),
               body: const ComicSections(
                 children: [
                   SizedBox(key: body, height: 40, width: double.infinity),
                 ],
               ),
-              footer: ComicButton.filled('Save', key: save, onPressed: () {}),
+              footer: ComicButton.filled(
+                key: save,
+                onPressed: () {},
+                child: const Text('Save'),
+              ),
             ),
             direction: direction,
           );
@@ -146,7 +153,7 @@ void main() {
             tester,
             width,
             const ComicScaffold(
-              topBar: ComicAppBar(title: 'Books'),
+              topBar: ComicAppBar(title: Text('Books')),
               body: ComicSections(
                 children: [
                   SizedBox(key: body, height: 40, width: double.infinity),

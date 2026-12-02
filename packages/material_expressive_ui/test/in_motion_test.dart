@@ -8,7 +8,6 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
@@ -20,7 +19,7 @@ Widget _host(Widget child, {double width = 360, double height = 420}) =>
     MaterialApp(
       debugShowCheckedModeBanner: false,
       home: ExpressiveHost(
-        theme: ExpressiveThemeData.preset('baseline', Brightness.light),
+        theme: ExpressiveThemeData.baseline(Brightness.light),
         brightness: Brightness.light,
         child: Align(
           alignment: Alignment.topLeft,
@@ -267,7 +266,7 @@ void main() {
           anchor: const Rect.fromLTWH(24, 24, 120, 40),
           entries: <ExpressiveMenuEntry>[
             for (final label in const ['Edit', 'Share', 'Delete'])
-              ExpressiveMenuItem(label, onPressed: () {}),
+              ExpressiveMenuItem(Text(label), onPressed: () {}),
           ],
         ),
       );
@@ -315,8 +314,8 @@ void main() {
                 ),
                 ExpressiveSegmentedButton<String>(
                   segments: const [
-                    ExpressiveButtonSegment('day', 'Day'),
-                    ExpressiveButtonSegment('week', 'Week'),
+                    ExpressiveButtonSegment('day', Text('Day')),
+                    ExpressiveButtonSegment('week', Text('Week')),
                   ],
                   value: span,
                   onChanged: (v) => setState(() => span = v),

@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -78,7 +77,7 @@ void main() {
           children: [
             MinimalReveal(
               visible: visible,
-              child: MinimalButton('Save', onPressed: () {}),
+              child: MinimalButton(onPressed: () {}, child: const Text('Save')),
             ),
           ],
         ),
@@ -137,17 +136,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.state<_CounterState>(find.byType(_Counter)), same(state));
       expect(find.text('taps 1'), findsOneWidget);
-    });
-
-    testWidgets('switches at once with MinimalMotion.animate off', (
-      tester,
-    ) async {
-      MinimalMotion.animate = false;
-      addTearDown(() => MinimalMotion.animate = true);
-      await tester.pumpWidget(reveal(true));
-      await tester.pumpWidget(reveal(false));
-      await tester.pump();
-      expect(find.text('Note'), findsNothing);
     });
 
     testWidgets('switches at once when animations are disabled', (

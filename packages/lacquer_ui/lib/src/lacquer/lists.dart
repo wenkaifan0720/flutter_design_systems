@@ -10,19 +10,19 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/corners.dart';
-import 'internal/border.dart';
-import 'internal/paint.dart';
-import 'internal/plate.dart';
-import 'internal/states.dart';
+import 'corners.dart';
+import 'border.dart';
+import 'paint.dart';
+import 'plate.dart';
+import 'states.dart';
 import 'theme.dart';
 
-/// A section's head: its title in tracked brass capitals with three speed
-/// lines running on after it to the end, an optional [trailing] part at
-/// its end.
+/// A section's head: its title in tracked brass capitals with the theme's
+/// rule ([LacquerOrnament.rule], three speed lines as drawn) running on
+/// after it to the end, an optional [trailing] part at its end.
 ///
 /// ```dart
-/// const LacquerSectionHeader('Details')
+/// const LacquerSectionHeader(Text('Details'))
 /// ```
 class LacquerSectionHeader extends StatelessWidget {
   /// A head reading [title].
@@ -33,14 +33,21 @@ class LacquerSectionHeader extends StatelessWidget {
     this.style,
   });
 
-  /// Its words (set in capitals).
-  final String title;
+  /// Its words: a [Text] is set in tracked capitals, any other widget as
+  /// given.
+  final Widget title;
 
   /// A part at its end (a text button).
   final Widget? trailing;
 
   /// Overrides, over [LacquerThemeData.sectionHeaderStyle]: padding,
-  /// foreground (the words), edge (the speed lines).
+  /// foreground (the words), edge (the rule).
+  ///
+  /// Also `textStyle` over its words; and `fixedSize`, `minimumSize` or
+  /// `maximumSize` its size.
+  ///
+  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final LacquerStyle? style;
 
   @override
@@ -48,40 +55,71 @@ class LacquerSectionHeader extends StatelessWidget {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.sectionHeaderStyle], const {});
-    final words = title.toUpperCase();
-    final text = theme.textTheme.label.copyWith(
-      color: layered.foreground ?? c.accent,
-    );
+    final words = lacquerWordsOf(title)?.toUpperCase();
+    final text = theme.textTheme.label
+        .copyWith(color: layered.foreground ?? c.accent)
+        .merge(layered.textStyle);
+    final rule = theme.ornament.rule;
+    final rules = rule != LacquerRule.none;
+    final ruleColors = layered.edge == null
+        ? c
+        : c.copyWith(metal: layered.edge);
+    final head = lacquerWords(title, style: text, caps: true);
     return Semantics(
       header: true,
-      child: Padding(
-        padding:
-            layered.padding(Directionality.of(context)) ??
-            const EdgeInsets.only(
-              top: LacquerSpacing.large,
-              bottom: LacquerSpacing.medium,
-            ),
-        child: Row(
-          children: [
-            Expanded(
-              child: CustomPaint(
-                foregroundPainter: theme.ornament.sectionRules
-                    ? _LinesAfterWords(
-                        words: words,
-                        style: text,
-                        scaler: MediaQuery.textScalerOf(context),
-                        direction: Directionality.of(context),
-                        color: layered.edge ?? c.metal,
-                      )
-                    : null,
-                child: Text(words, semanticsLabel: title, style: text),
+      child: lacquerSized(
+        layered,
+        Padding(
+          padding:
+              layered.padding(Directionality.of(context)) ??
+              const EdgeInsets.only(
+                top: LacquerSpacing.large,
+                bottom: LacquerSpacing.medium,
               ),
-            ),
-            if (trailing != null) ...[
-              const SizedBox(width: LacquerSpacing.small),
-              trailing!,
+          child: Row(
+            children: [
+              // Words the head can measure: the lines run on after their
+              // last line. Any other widget: after its box, on its middle.
+              if (words != null || !rules)
+                Expanded(
+                  child: CustomPaint(
+                    foregroundPainter: rules
+                        ? _LinesAfterWords(
+                            words: words!,
+                            style: text,
+                            scaler: MediaQuery.textScalerOf(context),
+                            direction: Directionality.of(context),
+                            rule: rule,
+                            colors: ruleColors,
+                            frame: theme.frame,
+                          )
+                        : null,
+                    child: head,
+                  ),
+                )
+              else ...[
+                Flexible(child: head),
+                Expanded(
+                  child: CustomPaint(
+                    size: const Size.fromHeight(11),
+                    painter: _LinesAfterWords(
+                      words: '',
+                      style: text,
+                      scaler: MediaQuery.textScalerOf(context),
+                      direction: Directionality.of(context),
+                      rule: rule,
+                      colors: ruleColors,
+                      frame: theme.frame,
+                    ),
+                  ),
+                ),
+              ],
+              if (trailing != null) ...[
+                const SizedBox(width: LacquerSpacing.small),
+                trailing!,
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -90,11 +128,11 @@ class LacquerSectionHeader extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('title', title));
+    properties.add(DiagnosticsProperty<Widget>('title', title));
   }
 }
 
-// The speed lines run from after the title's last line to the end, centred
+// The rule runs from after the title's last line to the end, centred
 // on that line, so they never stand behind a word however the title wraps.
 // The words are laid out across the whole width, as the title is, so their
 // lines' places match it right to left too (where the words stand at the
@@ -105,14 +143,18 @@ class _LinesAfterWords extends CustomPainter {
     required this.style,
     required this.scaler,
     required this.direction,
-    required this.color,
+    required this.rule,
+    required this.colors,
+    required this.frame,
   });
 
   final String words;
   final TextStyle style;
   final TextScaler scaler;
   final TextDirection direction;
-  final Color color;
+  final LacquerRule rule;
+  final LacquerColors colors;
+  final LacquerFrame frame;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -132,12 +174,35 @@ class _LinesAfterWords extends CustomPainter {
     final from = ltr ? last.left + last.width + gap : 0.0;
     final to = ltr ? size.width : last.left - gap;
     if (to - from < 24) return;
-    paintSpeedLines(
-      canvas,
-      Rect.fromLTRB(from, centre - 5.5, to, centre + 5.5),
-      color,
-      direction: direction,
-    );
+    final brass = Paint()..color = colors.metal;
+    switch (rule) {
+      case LacquerRule.speedLines:
+        lacquerPaintSpeedLines(
+          canvas,
+          Rect.fromLTRB(from, centre - 5.5, to, centre + 5.5),
+          colors.metal,
+          direction: direction,
+        );
+      case LacquerRule.single:
+        canvas.drawRect(
+          Rect.fromLTRB(from, centre - 0.5, to, centre + 0.5),
+          brass,
+        );
+      case LacquerRule.doubled:
+        canvas
+          ..drawRect(Rect.fromLTRB(from, centre - 2, to, centre - 1), brass)
+          ..drawRect(Rect.fromLTRB(from, centre + 1, to, centre + 2), brass);
+      case LacquerRule.fret:
+        lacquerPaintFrameBand(
+          canvas,
+          Rect.fromLTRB(from, centre - 4.5, to, centre + 4.5),
+          colors,
+          frame,
+          fill: colors.ground,
+        );
+      case LacquerRule.none:
+        break;
+    }
   }
 
   @override
@@ -146,7 +211,9 @@ class _LinesAfterWords extends CustomPainter {
       old.style != style ||
       old.scaler != scaler ||
       old.direction != direction ||
-      old.color != color;
+      old.rule != rule ||
+      old.colors != colors ||
+      old.frame != frame;
 }
 
 /// Rows with hairlines between them, on the lacquer.
@@ -160,6 +227,7 @@ class LacquerListGroup extends StatelessWidget {
     super.key,
     required this.children,
     this.ruled = true,
+    this.style,
   });
 
   /// The rows.
@@ -168,11 +236,31 @@ class LacquerListGroup extends StatelessWidget {
   /// Whether hairlines stand between them (and under the last).
   final bool ruled;
 
+  /// Overrides: `side` the hairlines (a bare side: none) and `edge` their
+  /// colour.
+  ///
+  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
+  /// concentric.
+  ///
+  /// Reads only `edge`, `side`, `shape`, `borderRadius` and `corners`.
+  final LacquerStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
-    final line = BorderSide(color: theme.colors.line, width: theme.stroke);
-    return Column(
+    final look = RawStyleOf([style], const {});
+    // An outline the app gives its rows through the theme rounds the group
+    // as one: the rows inside draw none of their own (LacquerNest).
+    final kind = RawStyleOf([theme.listTileStyle], const {});
+    final rowsFramed =
+        kind.shape != null ||
+        kind.borderRadius != null ||
+        kind.corners != null ||
+        kind.side != null;
+    final line =
+        look.side ??
+        BorderSide(color: look.edge ?? theme.colors.line, width: theme.stroke);
+    final rows = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -185,6 +273,41 @@ class LacquerListGroup extends StatelessWidget {
               : child,
       ],
     );
+    final own =
+        look.shape != null || look.borderRadius != null || look.corners != null;
+    if (!own && !rowsFramed) return rows;
+    // The style's outline round the rows, its rim the rule's line; else the
+    // rows' outline from the theme, its rim theirs.
+    final from = own ? look : kind;
+    final outline = lacquerShape(
+      theme,
+      RawCorner.medium,
+      styleSide: own ? line : (kind.side ?? line),
+      corners: from.corners,
+      shape: from.shape,
+      borderRadius: from.borderRadius,
+    );
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: ShapeDecoration(shape: outline),
+      child: ClipPath(
+        clipper: ShapeBorderClipper(
+          shape: outline,
+          textDirection: Directionality.of(context),
+        ),
+        child: rowsFramed ? LacquerNest(child: rows) : rows,
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(FlagProperty('ruled', value: ruled, ifFalse: 'unruled'))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -196,7 +319,7 @@ class LacquerListGroup extends StatelessWidget {
 /// and a [LacquerMonogram] at its start turns eggshell.
 ///
 /// ```dart
-/// LacquerListTile(title: 'Shelf', value: 'Fiction')
+/// LacquerListTile(title: const Text('Shelf'), value: const Text('Fiction'))
 /// ```
 class LacquerListTile extends StatelessWidget {
   /// A row.
@@ -215,10 +338,10 @@ class LacquerListTile extends StatelessWidget {
   });
 
   /// Its words.
-  final String title;
+  final Widget title;
 
   /// A line under them.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// A part at its start (a cover, a glyph).
   final Widget? leading;
@@ -227,7 +350,7 @@ class LacquerListTile extends StatelessWidget {
   final Widget? trailing;
 
   /// A value at its end, in its own words ("Fiction").
-  final String? value;
+  final Widget? value;
 
   /// A part under the words (a tag).
   final Widget? below;
@@ -242,16 +365,25 @@ class LacquerListTile extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [LacquerThemeData.listTileStyle].
+  ///
+  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
+  /// concentric; `side` its rim; `textStyle` over its words; `iconSize` its
+  /// glyphs; and `fixedSize` or `maximumSize` its size.
+  ///
+  /// Reads only `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
+    final names = [title, ?subtitle, ?value].map(lacquerWordsOf).toList();
+    final spoken = !names.contains(null);
     Widget face(Set<WidgetState> states, LacquerStateValues? v) {
       final c = theme.colors;
       final layered = RawStyleOf([style, theme.listTileStyle], states);
       final off = states.contains(WidgetState.disabled);
-      final said = v != null;
+      final said = v != null && spoken;
       final row = Padding(
         padding:
             layered.padding(Directionality.of(context)) ??
@@ -276,7 +408,7 @@ class LacquerListTile extends StatelessWidget {
                   // value in its own label: they are not said twice.
                   ExcludeSemantics(
                     excluding: said,
-                    child: Text(
+                    child: lacquerWords(
                       title,
                       style:
                           (value != null
@@ -290,13 +422,17 @@ class LacquerListTile extends StatelessWidget {
                                     : value != null
                                     ? c.inkMuted
                                     : c.ink,
-                              ),
+                              )
+                              .merge(layered.textStyle),
                     ),
                   ),
                   if (subtitle != null)
                     ExcludeSemantics(
                       excluding: said,
-                      child: Text(subtitle!, style: theme.textTheme.secondary),
+                      child: lacquerWords(
+                        subtitle!,
+                        style: theme.textTheme.secondary,
+                      ),
                     ),
                   if (below != null) ...[
                     const SizedBox(height: LacquerSpacing.tight + 2),
@@ -312,7 +448,7 @@ class LacquerListTile extends StatelessWidget {
                   alignment: AlignmentDirectional.centerEnd,
                   child: ExcludeSemantics(
                     excluding: said,
-                    child: Text(
+                    child: lacquerWords(
                       value!,
                       textAlign: TextAlign.end,
                       style: theme.textTheme.body.copyWith(
@@ -327,29 +463,54 @@ class LacquerListTile extends StatelessWidget {
             if (trailing != null) ...[
               const SizedBox(width: LacquerSpacing.small),
               IconTheme.merge(
-                data: IconThemeData(color: c.inkMuted, size: 18),
+                data: IconThemeData(
+                  color: c.inkMuted,
+                  size: layered.iconSize ?? 18,
+                ),
                 child: trailing!,
               ),
             ],
           ],
         ),
       );
-      final minHeight = layered.minimumSize?.height ?? 52.0;
+      final box = lacquerConstraints(layered, minHeight: 52);
+      // The row's plate: square and edge to edge, or the style's outline.
+      // In a group that draws the rows' outline, only the row's own.
+      final drawn = lacquerOutlineStyle(
+        context,
+        layered,
+        RawStyleOf([style], states),
+      );
+      final outline =
+          drawn.shape != null ||
+              drawn.borderRadius != null ||
+              drawn.corners != null ||
+              drawn.side != null
+          ? lacquerShape(
+              theme,
+              RawCorner.none,
+              styleSide: drawn.side,
+              corners: drawn.corners,
+              shape: drawn.shape,
+              borderRadius: drawn.borderRadius,
+            )
+          : null;
       if (v == null) {
+        final tint = selected ? c.chosen : const Color(0x00000000);
         return _RowChoice(
           t: selected ? 1 : 0,
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: minHeight),
+            constraints: box,
             child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: selected ? c.chosen : const Color(0x00000000),
-              ),
+              decoration: outline == null
+                  ? BoxDecoration(color: tint)
+                  : ShapeDecoration(color: tint, shape: outline),
               child: CustomPaint(
                 foregroundPainter: selected
-                    ? TrimPainter(
+                    ? LacquerTrimPainter(
                         theme.trim,
                         c.metal,
-                        shape: TrimShape.rules,
+                        shape: LacquerTrimShape.rules,
                         stroke: theme.stroke,
                       )
                     : null,
@@ -365,50 +526,55 @@ class LacquerListTile extends StatelessWidget {
       }
       return _RowChoice(
         t: v.select.clamp(0.0, 1.0),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: minHeight),
-          child: CustomPaint(
-            painter: PlatePainter(
-              Plate(
-                shape: const RoundedRectangleBorder(),
-                colors: c,
-                fill: c.chosen.withValues(alpha: v.select.clamp(0.0, 1.0)),
-                overlay: plateOverlay(
-                  v,
-                  c.ink,
-                  metal: c.metal,
-                  sheen: theme.ornament.polish,
+        child: lacquerTarget(
+          layered,
+          ConstrainedBox(
+            constraints: box,
+            child: CustomPaint(
+              painter: LacquerPlatePainter(
+                LacquerPlate(
+                  shape: outline ?? const RoundedRectangleBorder(),
+                  colors: c,
+                  side: drawn.side,
+                  fill: c.chosen.withValues(alpha: v.select.clamp(0.0, 1.0)),
+                  overlay: lacquerPlateOverlay(
+                    v,
+                    c.ink,
+                    metal: c.metal,
+                    sheen: theme.ornament.polish,
+                  ),
+                  lines: c.accent,
+                  linesT: v.focus,
+                  linesInset: 5,
+                  stroke: theme.stroke,
+                  // A chosen row carries its pins on its dividers.
+                  trim: theme.trim,
+                  trimColor: c.metal.withValues(
+                    alpha: v.select.clamp(0.0, 1.0),
+                  ),
+                  trimShape: LacquerTrimShape.rules,
                 ),
-                lines: c.accent,
-                linesT: v.focus,
-                linesInset: 5,
-                stroke: theme.stroke,
-                // A chosen row carries its pins on its dividers.
-                trim: theme.trim,
-                trimColor: c.metal.withValues(alpha: v.select.clamp(0.0, 1.0)),
-                trimShape: TrimShape.rules,
+                Directionality.of(context),
               ),
-              Directionality.of(context),
-            ),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              widthFactor: 1,
-              child: row,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                widthFactor: 1,
+                child: row,
+              ),
             ),
           ),
         ),
       );
     }
 
-    final names = [title, ?subtitle, ?value].join('\n');
     if (onTap == null) {
       return MergeSemantics(child: face(const {}, null));
     }
     return RawButton(
       onPressed: onTap,
       selected: selected,
-      semanticLabel: semanticLabel ?? names,
-      excludeSemantics: below == null && trailing == null,
+      semanticLabel: semanticLabel ?? (spoken ? names.join('\n') : null),
+      excludeSemantics: spoken && below == null && trailing == null,
       builder: (context, states, _) => LacquerStateSprings(
         states: states,
         selected: selected,
@@ -420,7 +586,7 @@ class LacquerListTile extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('title', title));
+    properties.add(DiagnosticsProperty<Widget>('title', title));
   }
 }
 
@@ -444,7 +610,7 @@ class _RowChoice extends InheritedWidget {
 /// [selected] is given. Decorative: the row says the name.
 ///
 /// ```dart
-/// LacquerListTile(leading: const LacquerMonogram('G'), title: 'The Great Gatsby', selected: true)
+/// LacquerListTile(leading: const LacquerMonogram(Text('G')), title: const Text('The Great Gatsby'), selected: true)
 /// ```
 class LacquerMonogram extends StatelessWidget {
   /// A tile showing [letter].
@@ -453,16 +619,29 @@ class LacquerMonogram extends StatelessWidget {
     super.key,
     this.size = 40,
     this.selected,
+    this.style,
   });
 
-  /// Its letter (the first character is shown).
-  final String letter;
+  /// Its letter: a [Text]'s first character is shown; any other widget is
+  /// laid out as given, in the letter's style.
+  final Widget letter;
 
   /// Its width and height.
   final double size;
 
   /// Whether it shows chosen; its row's choice when null.
   final bool? selected;
+
+  /// Overrides at its states (selected once chosen): `fill` the tile,
+  /// `foreground` the letter, `edge` the brass rims and `textStyle` over the
+  /// letter's face; `side` the outer rim, `shape`, `borderRadius` or
+  /// `corners` its outline (the inner rim concentric) and `fixedSize`,
+  /// `minimumSize` or `maximumSize` its size. `depth` and `shadows` don't
+  /// apply: a monogram is inlaid flat and casts no shadow.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  final LacquerStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -471,77 +650,156 @@ class LacquerMonogram extends StatelessWidget {
     final t = selected == null
         ? (_RowChoice.of(context) ?? 0.0)
         : (selected! ? 1.0 : 0.0);
-    final glyph = letter.characters.isEmpty ? '' : letter.characters.first;
+    final look = RawStyleOf([style], {if (t >= 0.5) WidgetState.selected});
+    final words = lacquerWordsOf(letter);
+    final box = lacquerSizeOf(look, Size.square(size));
+    final face = theme.textTheme.title
+        .copyWith(
+          fontSize: box.shortestSide * 0.5,
+          height: 1,
+          color:
+              look.foreground ?? Color.lerp(lacquerMonogramInk(c), c.ebony, t),
+        )
+        .merge(look.textStyle);
     return ExcludeSemantics(
       child: CustomPaint(
-        painter: _MonogramPainter(c, t),
-        child: SizedBox.square(
-          dimension: size,
+        painter: _MonogramPainter(
+          c,
+          t,
+          fill: look.fill,
+          edge: look.edge,
+          side: look.side,
+          outline:
+              look.shape != null ||
+                  look.borderRadius != null ||
+                  look.corners != null
+              ? lacquerShape(
+                  theme,
+                  RawCorner.none,
+                  corners: look.corners,
+                  shape: look.shape,
+                  borderRadius: look.borderRadius,
+                )
+              : null,
+          direction: Directionality.of(context),
+        ),
+        child: SizedBox.fromSize(
+          size: box,
           child: Center(
-            child: Text(
-              glyph,
-              textScaler: TextScaler.noScaling,
-              style: theme.textTheme.title.copyWith(
-                fontSize: size * 0.5,
-                height: 1,
-                color: Color.lerp(LacquerMonogram.inkOf(c), c.ebony, t),
-              ),
-            ),
+            child: words != null
+                ? Text(
+                    words.characters.isEmpty ? '' : words.characters.first,
+                    textScaler: TextScaler.noScaling,
+                    style: face,
+                  )
+                : MediaQuery.withNoTextScaling(
+                    child: lacquerWords(letter, style: face),
+                  ),
           ),
         ),
       ),
     );
   }
 
-  /// A tile's face at rest: lacquer by night, ebony by day.
-  static Color faceOf(LacquerColors c) => c.isNight ? c.raised : c.ebony;
-
-  /// A tile's letter at rest: brass that reads 4.5:1 on its face.
-  static Color inkOf(LacquerColors c) =>
-      c.isNight ? c.accent : Color.lerp(c.metal, const Color(0xFFFFFFFF), 0.3)!;
-
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('letter', letter))
-      ..add(DiagnosticsProperty<bool?>('selected', selected));
+      ..add(DiagnosticsProperty<Widget>('letter', letter))
+      ..add(DiagnosticsProperty<bool?>('selected', selected))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
 class _MonogramPainter extends CustomPainter {
-  const _MonogramPainter(this.colors, this.t);
+  const _MonogramPainter(
+    this.colors,
+    this.t, {
+    this.fill,
+    this.edge,
+    this.side,
+    this.outline,
+    this.direction = TextDirection.ltr,
+  });
 
   final LacquerColors colors;
   final double t;
+  final Color? fill;
+  final Color? edge;
+
+  /// The style's rim, over [edge] and the 1 hairline.
+  final BorderSide? side;
+
+  /// The style's outline; null, square.
+  final ShapeBorder? outline;
+  final TextDirection direction;
 
   @override
   void paint(Canvas canvas, Size size) {
     final c = colors;
     final r = Offset.zero & size;
-    canvas.drawRect(
-      r,
-      Paint()..color = Color.lerp(LacquerMonogram.faceOf(c), c.eggshell, t)!,
-    );
+    final face = Paint()
+      ..color = fill ?? Color.lerp(lacquerMonogramFace(c), c.eggshell, t)!;
+    final metal = side?.color ?? edge ?? c.metal;
+    final width = switch (side) {
+      null => 1.0,
+      final s when s.style == BorderStyle.none => 0.0,
+      final s => s.width,
+    };
     final rim = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = c.metal;
-    canvas.drawRect(r.deflate(0.5), rim);
+      ..strokeWidth = width
+      ..color = metal;
+    final shape = outline;
+    if (shape == null) {
+      canvas.drawRect(r, face);
+      if (width > 0) canvas.drawRect(r.deflate(width / 2), rim);
+      if (t > 0.01) {
+        canvas.drawRect(
+          r.deflate(3.5),
+          rim
+            ..strokeWidth = 1
+            ..color = metal.withValues(alpha: t),
+        );
+      }
+      return;
+    }
+    // The style's outline: the inner rim concentric with it.
+    canvas.drawPath(shape.getOuterPath(r, textDirection: direction), face);
+    if (width > 0) {
+      canvas.drawPath(
+        lacquerInside(shape, r, width / 2, textDirection: direction),
+        rim,
+      );
+    }
     if (t > 0.01) {
-      canvas.drawRect(
-        r.deflate(3.5),
-        rim..color = c.metal.withValues(alpha: t),
+      canvas.drawPath(
+        lacquerInside(shape, r, 3.5, textDirection: direction),
+        rim
+          ..strokeWidth = 1
+          ..color = metal.withValues(alpha: t),
       );
     }
   }
 
   @override
   bool shouldRepaint(_MonogramPainter old) =>
-      old.colors != colors || old.t != t;
+      old.colors != colors ||
+      old.t != t ||
+      old.fill != fill ||
+      old.edge != edge ||
+      old.side != side ||
+      old.outline != outline ||
+      old.direction != direction;
 }
 
-/// How much ornament a [LacquerCard] wears.
+/// How much of the theme's frame a [LacquerCard] draws.
+///
+/// Not the theme's [LacquerOrnament], which picks the layers the whole look
+/// wears (the frame's pattern, the trim, the polish): this picks how much of
+/// that frame one card draws, less for a card repeated down a list.
 enum LacquerCardOrnament {
   /// The least of the theme's frame: a card repeated in a list or a grid,
   /// so a long list stays light (two crosscuts at a corner instead of
@@ -596,9 +854,14 @@ class LacquerCard extends StatelessWidget {
   /// Its name to a screen reader, as a button.
   final String? semanticLabel;
 
-  /// Overrides, over [LacquerThemeData.cardStyle]: fill, edge (the
-  /// stringing), padding, and `corners`: one step on all four, square to
-  /// medium (the default), sizes the stepped cut; square leaves none.
+  /// Overrides, over [LacquerThemeData.cardStyle]: `fill`, `edge` (the
+  /// stringing), `side` (a rim round the outline, its own width), `shape`
+  /// (any outline: the frame's two strings follow one that is not a
+  /// [LacquerDecoBorder]), `borderRadius` or `corners` (each corner's cut,
+  /// cut as [LacquerOrnament.step] says; square leaves none) and `padding`.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `padding`.
   final LacquerStyle? style;
 
   /// How far above its edge a card keeps room: none, since the ornament
@@ -612,10 +875,12 @@ class LacquerCard extends StatelessWidget {
     Widget face(Set<WidgetState> states, LacquerStateValues? v) {
       final c = theme.colors;
       final layered = RawStyleOf([style, theme.cardStyle], states);
-      final cut = lacquerCut(
+      final outline = lacquerOutline(
         theme,
-        lacquerCorners(RawCorner.medium, layered.corners).topStart ??
-            RawCorner.medium,
+        RawCorner.medium,
+        corners: layered.corners,
+        shape: layered.shape,
+        borderRadius: layered.borderRadius,
       );
       final room =
           (padding ??
@@ -626,14 +891,15 @@ class LacquerCard extends StatelessWidget {
         isComplex: full,
         painter: _CardPainter(
           colors: c,
-          cut: cut,
+          outline: outline,
+          side: layered.side,
           full: full,
           frame: theme.frame,
           fill: layered.fill ?? c.surface,
           edge: layered.edge ?? c.metal,
           lift: v == null
               ? const Color(0x00000000)
-              : plateOverlay(
+              : lacquerPlateOverlay(
                   v,
                   c.ink,
                   metal: c.metal,
@@ -674,7 +940,8 @@ class LacquerCard extends StatelessWidget {
 class _CardPainter extends CustomPainter {
   const _CardPainter({
     required this.colors,
-    required this.cut,
+    required this.outline,
+    required this.side,
     required this.full,
     required this.frame,
     required this.fill,
@@ -686,7 +953,8 @@ class _CardPainter extends CustomPainter {
   });
 
   final LacquerColors colors;
-  final double cut;
+  final OutlinedBorder outline;
+  final BorderSide? side;
   final bool full;
   final LacquerFrame frame;
   final Color fill;
@@ -700,7 +968,7 @@ class _CardPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final c = colors;
     final frame = Offset.zero & size;
-    final face = decoPath(frame, cut);
+    final face = outline.getOuterPath(frame, textDirection: direction);
     canvas.drawPath(face, Paint()..color = fill);
     // The glint across its top.
     canvas.drawPath(
@@ -714,24 +982,34 @@ class _CardPainter extends CustomPainter {
         ).createShader(frame),
     );
     if (lift.a > 0) canvas.drawPath(face, Paint()..color = lift);
-    paintFrame(
+    lacquerPaintOutlineFrame(
       canvas,
       frame,
-      cut,
+      outline,
       c,
       this.frame,
       fill: fill,
       edge: edge,
       quiet: !full,
       stroke: stroke,
+      side: side,
+      direction: direction,
     );
-    paintEndLines(canvas, frame, c.accent, lines, inset: 10, stroke: 1.5);
+    lacquerPaintEndLines(
+      canvas,
+      frame,
+      c.accent,
+      lines,
+      inset: 10,
+      stroke: 1.5,
+    );
   }
 
   @override
   bool shouldRepaint(_CardPainter old) =>
       old.colors != colors ||
-      old.cut != cut ||
+      old.outline != outline ||
+      old.side != side ||
       old.full != full ||
       old.frame != frame ||
       old.fill != fill ||
@@ -741,3 +1019,12 @@ class _CardPainter extends CustomPainter {
       old.stroke != stroke ||
       old.direction != direction;
 }
+
+/// A [LacquerMonogram] tile's face at rest: lacquer by night, ebony by day.
+Color lacquerMonogramFace(LacquerColors c) =>
+    c.brightness == Brightness.dark ? c.raised : c.ebony;
+
+/// A [LacquerMonogram] tile's letter at rest: brass that reads on its face.
+Color lacquerMonogramInk(LacquerColors c) => c.brightness == Brightness.dark
+    ? c.accent
+    : Color.lerp(c.metal, const Color(0xFFFFFFFF), 0.3)!;

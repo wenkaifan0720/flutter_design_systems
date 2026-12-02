@@ -7,11 +7,10 @@
 // ignore_for_file: avoid_relative_lib_imports
 import 'dart:convert';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ledger_ui/ledger_parts.dart';
 
 import '../example/lib/kit_gallery/quill/entry.dart';
 import '../example/lib/kit_gallery/quill/quill.dart';
@@ -127,7 +126,10 @@ Future<void> _rest(WidgetTester t) async {
 
 String _meta(WidgetTester t) {
   final bar = t.widget<LedgerTopBar>(find.byType(LedgerTopBar).last);
-  return bar.meta ?? '';
+  return switch (bar.meta) {
+    Text(:final data?) => data,
+    _ => '',
+  };
 }
 
 void main() {
@@ -322,7 +324,12 @@ void main() {
   testWidgets('a changed name stays as Quill moves between pages', (t) async {
     await _open(t, QuillPage.settings, _phone);
     await t.tap(
-      find.byWidgetPredicate((w) => w is LedgerSettingRow && w.title == 'Name'),
+      find.byWidgetPredicate(
+        (w) =>
+            w is LedgerSettingRow &&
+            w.title is Text &&
+            (w.title as Text).data == 'Name',
+      ),
     );
     await t.pumpAndSettle();
     await t.enterText(
@@ -360,10 +367,13 @@ void main() {
     );
     final row = t.widget<LedgerSettingRow>(
       find.byWidgetPredicate(
-        (w) => w is LedgerSettingRow && w.title == 'Currency',
+        (w) =>
+            w is LedgerSettingRow &&
+            w.title is Text &&
+            (w.title as Text).data == 'Currency',
       ),
     );
-    expect(row.value, 'US dollar');
+    expect((row.value! as Text).data, 'US dollar');
     expect(row.onTap, isNull);
   });
 

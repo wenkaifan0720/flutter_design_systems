@@ -33,8 +33,9 @@ const Map<String, List<String>> _faces = {
 /// their glyphs from (`FrostedGlyphs`), so the first frame is set in them.
 /// Await it before `runApp`: on the web a bundled font otherwise arrives
 /// after the first frames, which flash in a fallback face, and a glyph shows
-/// as an empty box. An app that names its own faces (`FrostedTypeface.app`)
-/// loads those itself, the same way, with a `FontLoader`.
+/// as an empty box. An app that names its own faces
+/// ([FrostedThemeData.typeface], [FrostedThemeData.displayTypeface]) loads
+/// those itself, the same way, with a `FontLoader`.
 ///
 /// ```dart
 /// Future<void> main() async {

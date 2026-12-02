@@ -3,7 +3,6 @@
 // a pushed page covers it.
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -18,8 +17,11 @@ Widget _shell({required bool tabs}) {
   final body = Builder(
     builder: (context) => Center(
       child: KeycapButton(
-        onPressed: () =>
-            showKeycapToast(context, 'Note moved to Work', actionLabel: 'Undo'),
+        onPressed: () => showKeycapToast(
+          context,
+          const Text('Note moved to Work'),
+          actionLabel: const Text('Undo'),
+        ),
         child: const Text('Move'),
       ),
     ),
@@ -32,9 +34,18 @@ Widget _shell({required bool tabs}) {
     home: tabs
         ? KeycapScaffold(
             destinations: const [
-              KeycapDestination(icon: IconData(0xe000), label: 'Notes'),
-              KeycapDestination(icon: IconData(0xe001), label: 'Folders'),
-              KeycapDestination(icon: IconData(0xe002), label: 'Settings'),
+              KeycapDestination(
+                icon: Icon(IconData(0xe000)),
+                label: Text('Notes'),
+              ),
+              KeycapDestination(
+                icon: Icon(IconData(0xe001)),
+                label: Text('Folders'),
+              ),
+              KeycapDestination(
+                icon: Icon(IconData(0xe002)),
+                label: Text('Settings'),
+              ),
             ],
             selectedIndex: 0,
             onDestinationSelected: (_) {},
@@ -50,8 +61,11 @@ Widget _page() => ColoredBox(
   child: Builder(
     builder: (context) => Center(
       child: KeycapButton(
-        onPressed: () =>
-            showKeycapToast(context, 'Note moved to Work', actionLabel: 'Undo'),
+        onPressed: () => showKeycapToast(
+          context,
+          const Text('Note moved to Work'),
+          actionLabel: const Text('Undo'),
+        ),
         child: const Text('Move'),
       ),
     ),

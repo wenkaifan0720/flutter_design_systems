@@ -2,7 +2,6 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 import 'data.dart';
@@ -27,7 +26,7 @@ class ShelfLocalizations {
     Locale('ar'),
   ];
 
-  /// The delegate to install on `MaterialApp.localizationsDelegates`.
+  /// The delegate to install on `CyberdeckApp.localizationsDelegates`.
   static const LocalizationsDelegate<ShelfLocalizations> delegate =
       _ShelfLocalizationsDelegate();
 
@@ -170,10 +169,9 @@ class ShelfLocalizations {
 
   /// Corner override card body.
   String get cornerOverridesBody => isArabic
-      ? 'تقرأ العناصر style.corners عبر حدود CyberdeckThemeData.shapeLimits. حافظ على التماثل العمودي: زوايا عليا مشطوفة وسفلى قائمة.'
-      : 'Parts resolve style.corners through CyberdeckThemeData.shapeLimits '
-            '(perCorner, none to extra large). Keep overrides vertically symmetric: '
-            'top corners extra large, bottom corners square.';
+      ? 'ترسم العناصر style.corners كما تُعطى، درجة لكل زاوية من لا شيء إلى كبيرة جدًا. هنا: زوايا عليا مشطوفة وسفلى قائمة.'
+      : 'Parts draw style.corners as given, a step per corner from none to '
+            'extra large. Here: top corners extra large, bottom corners square.';
 
   /// Overview button to Settings.
   String get tuneEffects => isArabic ? 'ضبط المؤثرات' : 'Tune effects';

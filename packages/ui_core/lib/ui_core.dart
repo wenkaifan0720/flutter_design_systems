@@ -1,5 +1,9 @@
 /// What every look stands on: the press, focus and semantics every control is built on, motion, and the headless
 /// behaviours each look paints. Every look's package depends on it and re-exports it.
+///
+/// To build a design of your own on it, start with the README's "Start a new app" and the Recipes category. For an AI
+/// coding agent building your own design on it, the
+/// [ui_core_design_system skill](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/skills/ui_core_design_system) carries the same recipes and the review that goes with them.
 library;
 
 export 'src/action_bar.dart';
@@ -21,7 +25,9 @@ export 'src/control_box.dart';
 export 'src/data_table.dart';
 export 'src/date_field.dart';
 export 'src/dialog.dart';
+export 'src/focus_shown.dart';
 export 'src/form_field.dart';
+export 'src/glyphs.dart';
 export 'src/haptics.dart';
 export 'src/input_group.dart';
 export 'src/keyline_region.dart';
@@ -32,19 +38,18 @@ export 'src/motion.dart';
 export 'src/number_field.dart';
 export 'src/otp.dart';
 export 'src/page_transitions.dart';
+export 'src/paint.dart';
 export 'src/palette.dart';
 export 'src/pressable.dart';
 export 'src/pull_to_refresh.dart';
-export 'src/radio_group_keyboard_fix.dart';
+export 'src/radio_group_traversal.dart';
 export 'src/range_slider.dart';
 export 'src/rating.dart';
-export 'src/raw_tooltip_fixes.dart';
 export 'src/reorderable_list.dart';
 export 'src/route_presentation.dart';
 export 'src/roving_focus.dart';
 export 'src/roving_focus_intent.dart';
 export 'src/scroll_area.dart';
-export 'src/semantics_proxy.dart';
 export 'src/shapes.dart';
 export 'src/shortcut_label.dart';
 export 'src/side_sheet.dart';
@@ -56,8 +61,11 @@ export 'src/swipe_actions.dart';
 export 'src/tabs.dart';
 export 'src/tag_input.dart';
 export 'src/tap_target.dart';
+export 'src/theme_extensions.dart';
 export 'src/toast.dart';
 export 'src/toggle_group.dart';
+export 'src/tooltip.dart';
 export 'src/tree.dart';
+export 'src/typeface.dart';
 export 'src/value_handle.dart';
 export 'src/wheel_picker.dart';

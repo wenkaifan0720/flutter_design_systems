@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:flutter/services.dart' show PredictiveBackEvent, SwipeEdge;
 import 'package:flutter/widgets.dart';
 
-import '../internal/gesture_focus.dart';
+import '../parts/gesture_focus.dart';
 import '../motion.dart';
 import '../theme.dart';
 import 'overlays.dart' show ExpressiveBackHandleRoute;
@@ -18,7 +18,7 @@ import 'page_transitions.dart';
 
 /// A [Page] for a route pushed off a root, for `Navigator.pages` or a
 /// router's page builder. The page's chrome is derived, never authored: a screen inside
-/// reads the pushed register (`RoutePresentation.of`) from the route's place.
+/// reads the pushed register (`RawRoutePresentation.of`) from the route's place.
 ///
 /// On Android the push is fade-forwards and the back gesture predictive; on
 /// iOS the push is the Cupertino slide and the back gesture the edge swipe;
@@ -95,25 +95,47 @@ class ExpressivePageTransitionsBuilder extends PageTransitionsBuilder {
   );
 }
 
-/// The route an [ExpressivePage] stands for.
-class _ExpressivePageRoute<T> extends PageRoute<T>
+/// A route for the page [builder] builds, pushed and popped as an
+/// [ExpressivePage] is: fade-forwards and Android's predictive back, or on
+/// iOS the Cupertino slide with the edge swipe. [ExpressiveApp] pushes
+/// every page on one; [ExpressivePage] is the router's.
+///
+/// ```dart
+/// Navigator.of(context).push(ExpressivePageRoute<void>(builder: (context) => const BookPage()))
+/// ```
+class ExpressivePageRoute<T> extends PageRoute<T>
     with ExpressivePredictiveBackRoute<T>, ExpressiveBackHandleRoute<T> {
-  _ExpressivePageRoute({
-    required ExpressivePage<T> page,
-    required this._platform,
-  }) : super(settings: page);
+  /// A route for the page [builder] builds.
+  ExpressivePageRoute({
+    required this.builder,
+    super.settings,
+    super.fullscreenDialog,
+  });
+
+  /// Builds the page.
+  final WidgetBuilder builder;
 
   /// The platform the route last built under: its clock, and whether it
-  /// claims the system's predictive back gesture.
-  TargetPlatform _platform;
+  /// claims the system's predictive back gesture. Read from the navigator's
+  /// theme when the route is pushed.
+  TargetPlatform? _platform;
 
-  ExpressivePage<T> get _page => settings as ExpressivePage<T>;
+  TargetPlatform get _at => _platform ?? defaultTargetPlatform;
+
+  /// The page the route shows now.
+  Widget _child(BuildContext context) => builder(context);
 
   @override
-  TargetPlatform get predictiveBackPlatform => _platform;
+  void install() {
+    _platform ??= Theme.of(navigator!.context).platform;
+    super.install();
+  }
 
   @override
-  Duration get transitionDuration => _slides(_platform)
+  TargetPlatform get predictiveBackPlatform => _at;
+
+  @override
+  Duration get transitionDuration => _slides(_at)
       ? ExpressivePage.cupertinoDuration
       : ExpressivePage.fadeForwardsDuration;
 
@@ -143,9 +165,7 @@ class _ExpressivePageRoute<T> extends PageRoute<T>
     explicitChildNodes: true,
     child: ColoredBox(
       color: context.expressiveTheme.colors.surface,
-      // The page the route stands for now: go_router hands the route a new
-      // page (same key, new child) when its state changes.
-      child: SizedBox.expand(child: _page.child),
+      child: SizedBox.expand(child: _child(context)),
     ),
   );
 
@@ -156,8 +176,8 @@ class _ExpressivePageRoute<T> extends PageRoute<T>
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    _platform = Theme.of(context).platform;
-    if (_slides(_platform)) {
+    final platform = _platform = Theme.of(context).platform;
+    if (_slides(platform)) {
       return CupertinoRouteTransitionMixin.buildPageTransitions<T>(
         this,
         context,
@@ -177,6 +197,23 @@ class _ExpressivePageRoute<T> extends PageRoute<T>
   }
 }
 
+/// The route an [ExpressivePage] stands for: its page's child, read anew
+/// each build (go_router hands the route a new page, same key, new child,
+/// when its state changes).
+class _ExpressivePageRoute<T> extends ExpressivePageRoute<T> {
+  _ExpressivePageRoute({
+    required ExpressivePage<T> page,
+    required TargetPlatform platform,
+  }) : super(settings: page, builder: _unused) {
+    _platform = platform;
+  }
+
+  static Widget _unused(BuildContext context) => const SizedBox.shrink();
+
+  @override
+  Widget _child(BuildContext context) => (settings as ExpressivePage<T>).child;
+}
+
 /// A page route whose system back gesture is Android's predictive back
 ///: [ExpressivePage]'s route and the full-screen dialog
 /// ([ExpressiveSheetPage] with `drawer`) share it. The route builds its
@@ -192,7 +229,7 @@ class _ExpressivePageRoute<T> extends PageRoute<T>
 /// a hidden branch's page would pop with the visible one.
 mixin ExpressivePredictiveBackRoute<T> on PageRoute<T> {
   late final _BackGestureObserver _observer = _BackGestureObserver(this);
-  final GestureFocus _gestureFocus = GestureFocus();
+  final ExpressiveGestureFocus _gestureFocus = ExpressiveGestureFocus();
 
   /// The predictive back gesture in flight: the event it started with and
   /// the latest; null outside one.

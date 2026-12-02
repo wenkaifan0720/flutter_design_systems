@@ -1,10 +1,9 @@
-// The example app, as a reader copies it: the shelf pushes a book's page and its dialog removes the book; the form
+// The example app, as a reader copies it: the shelf opens a book (beside the list on a desk, on its own page
+// narrower) and a dialog removes it; the form
 // checks its fields, focuses the first wrong one, adds the book and clears; settings turn the appearance and the
 // colourway. At a phone's width the places are the bar, at a tablet's the rail, at a desk's the side column.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:material_ui/material_ui.dart' show ThemeMode;
 
 // ignore_for_file: avoid_relative_lib_imports
 import '../example/lib/main.dart';
@@ -45,22 +44,33 @@ void main() {
       (tester) async {
         await openApp(tester, width);
         expect(KeycapScaffold.modeFor(width), mode);
-        expect(words('Stoner'), findsOneWidget);
+        // On a desk the first book stands open beside the list, its Remove in
+        // the book's bar; narrower, a row pushes the book's page.
+        final beside = find.byType(BookForm).evaluate().isNotEmpty;
+        expect(words('Stoner'), beside ? findsWidgets : findsOneWidget);
         await tester.tap(words('Piranesi'));
         await settle(tester);
-        expect(words('Started Oct 2, 2026'), findsOneWidget);
-        await tester.tap(words('Remove from the shelf'));
+        final open = find.byWidgetPredicate(
+          (w) => w is BookForm && w.book.title == 'Piranesi',
+        );
+        final remove = beside
+            ? find.byWidgetPredicate(
+                (w) => w is KeycapIconButton && w.semanticLabel == 'Remove',
+              )
+            : words('Remove from the shelf');
+        expect(beside ? open : words('Started Jul 14, 2026'), findsOneWidget);
+        await tester.tap(remove);
         await settle(tester);
         expect(find.byType(KeycapDialog), findsOneWidget);
         await tester.tap(words('Keep'));
         await settle(tester);
         expect(find.byType(KeycapDialog), findsNothing);
         expect(
-          words('Started Oct 2, 2026'),
+          beside ? open : words('Started Jul 14, 2026'),
           findsOneWidget,
-          reason: 'Keep keeps the page',
+          reason: 'Keep keeps the book open',
         );
-        await tester.tap(words('Remove from the shelf'));
+        await tester.tap(remove);
         await settle(tester);
         await tester.tap(words('Remove'));
         await settle(tester);
@@ -70,7 +80,7 @@ void main() {
           reason: 'Back on the shelf, the book gone',
         );
         expect(words('Removed Piranesi'), findsOneWidget);
-        expect(words('Stoner'), findsOneWidget);
+        expect(words('Stoner'), beside ? findsWidgets : findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
@@ -89,11 +99,11 @@ void main() {
       isTrue,
       reason: 'The first wrong field takes the focus',
     );
-    await tester.enterText(title, 'Middlemarch');
-    await tester.enterText(find.byType(EditableText).at(1), 'George Eliot');
+    await tester.enterText(title, 'Circe');
+    await tester.enterText(find.byType(EditableText).at(1), 'Madeline Miller');
     await tester.tap(words('Save'));
     await settle(tester);
-    expect(words('Added Middlemarch'), findsOneWidget);
+    expect(words('Added Circe'), findsOneWidget);
     expect(words('Enter the title'), findsNothing);
     expect(
       tester
@@ -104,8 +114,18 @@ void main() {
       reason: 'Saved, the form clears for the next book',
     );
     await go(tester, 'Books');
-    expect(words('Middlemarch'), findsOneWidget);
-    expect(words('To read'), findsNWidgets(2));
+    expect(words('Circe'), findsOneWidget);
+    // The new book waits to be read.
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: words('Circe'),
+          matching: find.byType(KeycapListTile),
+        ),
+        matching: words('To read'),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -117,19 +137,13 @@ void main() {
     await tester.tap(words('Dark'));
     await settle(tester);
     expect(shown().colors.brightness, Brightness.dark);
-    final second = KeycapThemeData.palettes[1];
+    final second = shelfPalettes[1];
     await tester.tap(words(second.label));
     await settle(tester);
-    expect(
-      shown().colors,
-      KeycapThemeData.preset(second.id, Brightness.dark).colors,
-    );
+    expect(shown().colors, shelfTheme(second, Brightness.dark).colors);
     await tester.tap(words('Light'));
     await settle(tester);
-    expect(
-      shown().colors,
-      KeycapThemeData.preset(second.id, Brightness.light).colors,
-    );
+    expect(shown().colors, shelfTheme(second, Brightness.light).colors);
     expect(tester.takeException(), isNull);
   });
 
@@ -206,7 +220,7 @@ void main() {
     await openApp(tester, 1440);
     await go(tester, 'Settings');
     expect(
-      tester.getSize(find.byType(KeycapSegmentedButton<ThemeMode>)).width,
+      tester.getSize(find.byType(KeycapSegmentedButton<Appearance>)).width,
       tester.getSize(find.byType(KeycapListGroup)).width,
     );
   });
@@ -220,7 +234,7 @@ void main() {
         for (final width in const [390.0, 1440.0]) {
           await openApp(tester, width);
           await go(tester, 'Settings');
-          for (final palette in KeycapThemeData.palettes) {
+          for (final palette in shelfPalettes) {
             final row = find.ancestor(
               of: words(palette.label),
               matching: find.byType(KeycapListTile),
@@ -239,7 +253,10 @@ void main() {
             );
             // A square a glyph's size beside the name, the name right after it, no chevron.
             final swatch = tester.getRect(
-              find.descendant(of: row, matching: find.byType(Swatches)),
+              find.descendant(
+                of: row,
+                matching: find.byType(KeycapPaletteSwatch),
+              ),
             );
             expect(swatch.width, greaterThanOrEqualTo(20));
             expect(swatch.height, swatch.width);
@@ -256,7 +273,7 @@ void main() {
           }
           final chosen = tester.widget<KeycapListTile>(
             find.ancestor(
-              of: words(KeycapThemeData.palettes.first.label),
+              of: words(shelfPalettes.first.label),
               matching: find.byType(KeycapListTile),
             ),
           );

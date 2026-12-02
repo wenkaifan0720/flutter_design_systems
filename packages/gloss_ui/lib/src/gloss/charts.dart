@@ -1,16 +1,18 @@
 /// Line, area, bar, pie, and sparkline charts in the Gloss theme.
 library;
 
+import 'parts/part_style.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/label_stride.dart';
+import 'parts/label_stride.dart';
 import 'surface.dart';
 import 'theme.dart';
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 
 /// One series of figures in a chart.
 @immutable
@@ -597,6 +599,9 @@ class _Grow extends StatelessWidget {
 /// GlossLineChart(labels: const ['Mon', 'Tue', 'Wed'], series: const [GlossSeries('Minutes', [35, 20, 45])], semanticLabel: 'Cooking time this week')
 /// ```
 class GlossLineChart extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A line chart of [series] over [labels].
   const GlossLineChart({
     super.key,
@@ -626,16 +631,35 @@ class GlossLineChart extends StatelessWidget {
   /// compact past a thousand (1.2k).
   final RawChartValueFormat? valueFormat;
 
-  /// Its own style, over [GlossThemeData.chartStyle].
+  /// Its own style, over [GlossThemeData.lineChartStyle] and [GlossThemeData.chartStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) => _axes(context, area: false);
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([
+      style,
+      GlossTheme.of(context).lineChartStyle,
+      GlossTheme.of(context).chartStyle,
+    ], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) => _axes(context, area: false);
 
   Widget _axes(BuildContext context, {required bool area}) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([style, theme.chartStyle], const {});
+    final layered = RawStyleOf([
+      style,
+      theme.lineChartStyle,
+      theme.chartStyle,
+    ], const {});
     return _Grow(
       builder: (context, t) => _Framed(
         semanticLabel: semanticLabel,
@@ -709,6 +733,9 @@ class GlossAreaChart extends GlossLineChart {
 /// GlossBarChart(labels: const ['Mon', 'Tue', 'Wed'], series: const [GlossSeries('Recipes', [3, 1, 4])], semanticLabel: 'Recipes cooked each day')
 /// ```
 class GlossBarChart extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A bar chart of [series] over [labels].
   const GlossBarChart({
     super.key,
@@ -738,14 +765,33 @@ class GlossBarChart extends StatelessWidget {
   /// compact past a thousand (1.2k).
   final RawChartValueFormat? valueFormat;
 
-  /// Its own style, over [GlossThemeData.chartStyle].
+  /// Its own style, over [GlossThemeData.barChartStyle] and [GlossThemeData.chartStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([
+      style,
+      GlossTheme.of(context).barChartStyle,
+      GlossTheme.of(context).chartStyle,
+    ], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([style, theme.chartStyle], const {});
+    final layered = RawStyleOf([
+      style,
+      theme.barChartStyle,
+      theme.chartStyle,
+    ], const {});
     return _Grow(
       builder: (context, t) => _Framed(
         semanticLabel: semanticLabel,
@@ -799,8 +845,20 @@ class GlossBarChart extends StatelessWidget {
 /// GlossPieChart(slices: const [GlossSlice('Dinners', 7), GlossSlice('Lunches', 4)], semanticLabel: 'Meals this week')
 /// ```
 class GlossPieChart extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.pieChartStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A donut of [slices].
   const GlossPieChart({
+    this.style,
     super.key,
     required this.slices,
     required this.semanticLabel,
@@ -821,7 +879,13 @@ class GlossPieChart extends StatelessWidget {
   final String? centerLabel;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).pieChartStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
@@ -1015,8 +1079,20 @@ class _DonutPainter extends CustomPainter {
 /// const GlossSparkline(values: [3, 5, 4, 6, 8], semanticLabel: 'Recipes saved, rising')
 /// ```
 class GlossSparkline extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.sparklineStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A sparkline of [values].
   const GlossSparkline({
+    this.style,
     super.key,
     required this.values,
     required this.semanticLabel,
@@ -1041,7 +1117,13 @@ class GlossSparkline extends StatelessWidget {
   final Color? color;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).sparklineStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final c = GlossTheme.of(context).colors;
     return Semantics(
       label: semanticLabel,

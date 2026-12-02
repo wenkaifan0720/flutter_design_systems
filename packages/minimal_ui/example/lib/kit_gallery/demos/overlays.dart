@@ -3,7 +3,6 @@
 /// composed in place.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -61,10 +60,10 @@ class _OpenOnlyState extends State<_OpenOnly> {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          const MinimalGap(MinimalSpacing.s12),
+          const SizedBox.square(dimension: MinimalSpacing.s12),
           MinimalSwitch(
             value: _on,
-            label: 'Open only',
+            label: Text('Open only'),
             onChanged: (on) => setState(() => _on = on),
           ),
         ],
@@ -79,14 +78,14 @@ Widget _person(BuildContext context) {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       const MinimalAvatar('Ana Souza', size: 36),
-      const MinimalGap(MinimalSpacing.s12),
+      const SizedBox.square(dimension: MinimalSpacing.s12),
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Ana Souza', style: t.body.medium.c(t.foreground)),
             Text('Design lead · Lisbon', style: t.caption.c(t.mutedForeground)),
-            const MinimalGap(MinimalSpacing.s8),
+            const SizedBox.square(dimension: MinimalSpacing.s8),
             Text(
               'Owns the calendar and the onboarding flow.',
               style: t.bodySmall.c(t.foreground),
@@ -108,33 +107,33 @@ Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
         Builder(
           builder: (context) => kitRow([
             MinimalButton(
-              'Order details',
               variant: MinimalButtonVariant.secondary,
               onPressed: () => showMinimalSheet<void>(
                 context,
-                title: 'ORD-1042',
-                subtitle: 'Orders',
+                title: Text('ORD-1042'),
+                subtitle: Text('Orders'),
                 builder: _details,
-                leading: const MinimalSheetAction.cancel('Close'),
+                leading: const MinimalSheetAction.cancel(Text('Close')),
                 trailing: MinimalSheetAction(
-                  'Refund',
+                  Text('Refund'),
                   isDefaultAction: true,
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ),
+              child: Text('Order details'),
             ),
             // The pair's other trigger, so the same kind: each only opens
             // its sheet.
             MinimalButton(
-              'From the start',
               variant: MinimalButtonVariant.secondary,
               onPressed: () => showMinimalSheet<void>(
                 context,
-                title: 'Filters',
+                title: Text('Filters'),
                 side: MinimalSide.start,
                 width: 300,
                 builder: (context) => const _OpenOnly(),
               ),
+              child: Text('From the start'),
             ),
           ]),
         ),
@@ -150,10 +149,10 @@ Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
           MinimalPopover(
             semanticLabel: 'Share',
             anchor: (context, toggle, open) => MinimalButton(
-              'Share',
-              icon: LucideIcons.share2,
+              icon: Icon(LucideIcons.share2),
               variant: MinimalButtonVariant.secondary,
               onPressed: toggle,
+              child: Text('Share'),
             ),
             content: (context, close) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -162,10 +161,13 @@ Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
                   labelText: 'Link',
                   hintText: 'ritual.app/s/8f2k',
                 ),
-                const MinimalGap(MinimalSpacing.s12),
+                const SizedBox.square(dimension: MinimalSpacing.s12),
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
-                  child: MinimalButton('Copy link', onPressed: close),
+                  child: MinimalButton(
+                    onPressed: close,
+                    child: Text('Copy link'),
+                  ),
                 ),
               ],
             ),
@@ -186,7 +188,7 @@ Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
               card: _person(context),
               child: Directionality(
                 textDirection: TextDirection.ltr,
-                child: MinimalLink('@ana', onPressed: () {}),
+                child: MinimalLink(Text('@ana'), onPressed: () {}),
               ),
             ),
           ),
@@ -276,7 +278,9 @@ class _PanelOverPage extends StatelessWidget {
                         child: Row(
                           children: [
                             MinimalAvatar(who, size: _face),
-                            const MinimalGap(MinimalSpacing.s12),
+                            const SizedBox.square(
+                              dimension: MinimalSpacing.s12,
+                            ),
                             Expanded(
                               child: Row(
                                 children: [
@@ -288,7 +292,9 @@ class _PanelOverPage extends StatelessWidget {
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
-                                  const MinimalGap(MinimalSpacing.s8),
+                                  const SizedBox.square(
+                                    dimension: MinimalSpacing.s8,
+                                  ),
                                   // At large text the id gives way too.
                                   Flexible(
                                     child: Text(
@@ -301,7 +307,9 @@ class _PanelOverPage extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            const MinimalGap(MinimalSpacing.s12),
+                            const SizedBox.square(
+                              dimension: MinimalSpacing.s12,
+                            ),
                             Text(total, style: t.mono.c(t.foreground)),
                           ],
                         ),
@@ -321,10 +329,10 @@ class _PanelOverPage extends StatelessWidget {
                   ? box.maxWidth - faces
                   : 300.0,
               child: MinimalSheet(
-                title: 'ORD-1042',
+                title: Text('ORD-1042'),
                 onClose: () {},
                 trailing: MinimalSheetAction(
-                  'Refund',
+                  Text('Refund'),
                   isDefaultAction: true,
                   onPressed: () {},
                 ),
@@ -352,11 +360,11 @@ Widget kitSpecimenSideSheet() => Builder(
         end: 0,
         width: 300,
         child: MinimalSheet(
-          title: 'ORD-1042',
-          subtitle: 'Orders',
+          title: Text('ORD-1042'),
+          subtitle: Text('Orders'),
           onClose: () {},
           trailing: MinimalSheetAction(
-            'Refund',
+            Text('Refund'),
             isDefaultAction: true,
             onPressed: () {},
           ),

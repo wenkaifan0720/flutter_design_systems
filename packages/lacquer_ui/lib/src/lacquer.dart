@@ -4,15 +4,20 @@ library;
 
 export 'lacquer/actions.dart';
 export 'lacquer/app.dart';
-export 'lacquer/button.dart';
-export 'lacquer/charts.dart';
-export 'lacquer/choices.dart';
+export 'lacquer/button.dart' hide LacquerLabel;
+export 'lacquer/charts.dart' hide lacquerSeriesColor;
+export 'lacquer/choices.dart'
+    hide
+        LacquerCheckFace,
+        LacquerRadioFace,
+        LacquerSwitchFace,
+        lacquerSelectionPlate;
 export 'lacquer/collections.dart';
 export 'lacquer/display.dart';
 export 'lacquer/entry.dart';
 export 'lacquer/feedback.dart';
-export 'lacquer/fonts.dart';
-export 'lacquer/lists.dart';
+export 'lacquer/fonts.dart' hide lacquerFontPackage, lacquerRegisteredFamily;
+export 'lacquer/lists.dart' hide lacquerMonogramFace, lacquerMonogramInk;
 export 'lacquer/navigation.dart';
 export 'lacquer/ornaments.dart';
 export 'lacquer/overlays.dart';
@@ -20,6 +25,12 @@ export 'lacquer/page_transitions.dart';
 export 'lacquer/pickers.dart';
 export 'lacquer/popovers.dart';
 export 'lacquer/sliders.dart';
-export 'lacquer/text_field.dart';
+export 'lacquer/text_field.dart'
+    hide
+        LacquerFieldLabel,
+        LacquerMenuPanel,
+        LacquerMenuReveal,
+        LacquerMenuRow,
+        LacquerWell;
 export 'lacquer/theme.dart';
 export 'lacquer/wayfinding.dart';

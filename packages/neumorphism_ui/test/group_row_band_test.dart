@@ -3,7 +3,6 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -18,8 +17,12 @@ Widget _group() => RepaintBoundary(
     padding: const EdgeInsets.all(20),
     child: NeumorphicListSection(
       children: [
-        NeumorphicSwitchRow(label: 'Reminders', value: true, onChanged: (_) {}),
-        NeumorphicListTile(title: 'Time', onPressed: () {}),
+        NeumorphicSwitchRow(
+          label: const Text('Reminders'),
+          value: true,
+          onChanged: (_) {},
+        ),
+        NeumorphicListTile(title: const Text('Time'), onPressed: () {}),
       ],
     ),
   ),

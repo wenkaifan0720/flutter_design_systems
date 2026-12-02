@@ -5,10 +5,18 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/cap_center.dart';
-import '../../internal/face.dart';
+import '../../parts/cap_center.dart';
+import '../../parts/face.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../../parts/content.dart';
+
+import 'package:ui_core/ui_core.dart';
+
+import '../../parts/end_glyph.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
+import '../../parts/corners.dart';
 
 /// Detail folded under a line (a fee's breakdown, the terms of a transfer):
 /// the [title] in the medium on a line 48 tall with a hairline under it and
@@ -20,7 +28,7 @@ import '../pressable/pressable.dart';
 /// mono at the line's end before the chevron (a sum, a count).
 ///
 /// ```dart
-/// LedgerDisclosure(title: 'Fees', note: r'$2.40', child: Text('Card fee'))
+/// LedgerDisclosure(title: Text('Fees'), note: Text(r'$2.40'), child: Text('Card fee'))
 /// ```
 class LedgerDisclosure extends StatefulWidget {
   /// A line titled [title] folding [child].
@@ -30,17 +38,18 @@ class LedgerDisclosure extends StatefulWidget {
     this.note,
     this.initiallyOpen = false,
     this.onChanged,
+    this.style,
     super.key,
   });
 
   /// The line's words.
-  final String title;
+  final Widget title;
 
   /// What it folds.
   final Widget child;
 
   /// The mono note at the line's end.
-  final String? note;
+  final Widget? note;
 
   /// Whether it stands open at first.
   final bool initiallyOpen;
@@ -48,12 +57,19 @@ class LedgerDisclosure extends StatefulWidget {
   /// Called as it opens (true) or folds.
   final ValueChanged<bool>? onChanged;
 
+  /// Its look, over `components.disclosure`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('note', note, defaultValue: null))
+      ..add(ledgerSlotProperty('title', title))
+      ..add(ledgerSlotProperty('note', note, defaultValue: null))
       ..add(
         FlagProperty(
           'initiallyOpen',
@@ -62,6 +78,9 @@ class LedgerDisclosure extends StatefulWidget {
         ),
       )
       ..add(ObjectFlagProperty<ValueChanged<bool>>.has('onChanged', onChanged));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -80,15 +99,22 @@ class _LedgerDisclosureState extends State<LedgerDisclosure> {
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    final motion = LedgerMotion.of(context, LedgerMotion.base);
+    final steps = LedgerMotion.of(context);
+    final motion = steps.baseDuration;
+    final rest = LedgerStyleOf(
+      [widget.style, t.components.disclosure],
+      {if (_open) WidgetState.selected},
+    );
     final body = KeyedSubtree(
       key: _body,
       child: _open
           ? Padding(
-              padding: const EdgeInsets.only(
-                top: LedgerSpacing.s12,
-                bottom: LedgerSpacing.s16,
-              ),
+              padding:
+                  rest.padding(Directionality.of(context)) ??
+                  const EdgeInsets.only(
+                    top: LedgerSpacing.s12,
+                    bottom: LedgerSpacing.s16,
+                  ),
               child: widget.child,
             )
           : const SizedBox(width: double.infinity),
@@ -99,20 +125,38 @@ class _LedgerDisclosureState extends State<LedgerDisclosure> {
       children: [
         LedgerPressable(
           onTap: _flip,
-          semanticLabel: widget.title,
-          value: widget.note,
+          semanticLabel: ledgerWordsOf(widget.title),
+          value: ledgerWordsOf(widget.note),
           expanded: _open,
           // The ring stops above the row's hairline, never over it.
           ringInsets: const EdgeInsets.only(bottom: LedgerLayout.hairline),
           child: Builder(
             builder: (context) {
               final hot = LedgerPressStates.isHot(context);
+              final so = LedgerStyleOf(
+                [widget.style, t.components.disclosure],
+                {
+                  ...LedgerPressStates.of(context),
+                  if (_open) WidgetState.selected,
+                },
+              );
               // The hairline drawn over the line's foot, not under it, so the
               // words and the chevron stand on the line's middle.
               return Container(
-                constraints: BoxConstraints(minHeight: t.density.height(_line)),
+                constraints: so.sized(
+                  BoxConstraints(minHeight: t.density.height(_line, least: 24)),
+                ),
+                decoration: so.fill == null && so.shadows == null
+                    ? null
+                    : BoxDecoration(
+                        color: so.fill,
+                        borderRadius: ledgerRadius(t, so, RawCorner.none),
+                        boxShadow: so.lift(null),
+                      ),
                 foregroundDecoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(color: t.hairline)),
+                  border: Border(
+                    bottom: so.side ?? BorderSide(color: so.edge ?? t.hairline),
+                  ),
                 ),
                 child: Row(
                   spacing: LedgerSpacing.s12,
@@ -120,27 +164,33 @@ class _LedgerDisclosureState extends State<LedgerDisclosure> {
                     Expanded(
                       child: LedgerFace(
                         style: LedgerFaceStyle(
-                          ink: hot || _open ? t.textPrimary : t.textSecondary,
+                          ink:
+                              so.foreground ??
+                              (hot || _open ? t.textPrimary : t.textSecondary),
                         ),
                         builder: (context, s, _) => ledgerCapCenter(
                           t.rowTitle,
-                          Text(widget.title, style: t.rowTitle.colored(s.ink)),
+                          ledgerText(
+                            widget.title,
+                            style: so.words(t.rowTitle, s.ink),
+                          ),
                         ),
                       ),
                     ),
                     if (widget.note case final n?)
                       ledgerCapCenter(
                         t.amount,
-                        Text(n, style: t.amount.colored(t.textPrimary)),
+                        ledgerText(n, style: t.amount.colored(t.textPrimary)),
                       ),
-                    Icon(
+                    LedgerRoleGlyph(
+                      _open ? RawGlyph.expand : RawGlyph.chevronEnd,
+                      // A right chevron turns to the reading end in a
+                      // right-to-left page.
                       _open
                           ? LucideIcons.chevronDown
-                          : Directionality.of(context) == TextDirection.rtl
-                          ? LucideIcons.chevronLeft
                           : LucideIcons.chevronRight,
-                      size: _glyph,
-                      color: t.textSecondary,
+                      size: so.iconSize ?? _glyph,
+                      color: so.foreground ?? t.textSecondary,
                     ),
                   ],
                 ),
@@ -157,7 +207,7 @@ class _LedgerDisclosureState extends State<LedgerDisclosure> {
               ? body
               : AnimatedSize(
                   duration: motion,
-                  curve: LedgerMotion.out,
+                  curve: steps.baseCurve,
                   alignment: AlignmentDirectional.topStart,
                   child: body,
                 ),

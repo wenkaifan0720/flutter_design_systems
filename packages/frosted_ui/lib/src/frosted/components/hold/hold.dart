@@ -1,17 +1,18 @@
 import 'package:flutter/foundation.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
 
 import '../../chrome_metrics.dart';
 import '../../glyphs.dart';
-import '../../internal/corner.dart';
-import '../../internal/cut.dart';
-import '../../internal/face.dart';
-import '../../internal/styled.dart';
+import '../../parts/cap.dart';
+import '../../parts/corner.dart';
+import '../../parts/cut.dart';
+import '../../parts/face.dart';
+import '../../parts/ink_on.dart';
+import '../../parts/styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
-import '../../internal/cap.dart';
-import '../../internal/ink_on.dart';
+import '../../parts/words.dart';
 
 /// A hairline across the width (or, [FrostedDivider.vertical], down the
 /// height) in the theme's hairline ink, standing in [height] of room with
@@ -37,6 +38,7 @@ class FrostedDivider extends StatelessWidget {
     this.indent = 0,
     this.endIndent = 0,
     this.color,
+    this.style,
     super.key,
   }) : axis = Axis.horizontal;
 
@@ -47,6 +49,7 @@ class FrostedDivider extends StatelessWidget {
     this.indent = 0,
     this.endIndent = 0,
     this.color,
+    this.style,
     super.key,
   }) : axis = Axis.vertical,
        height = width;
@@ -69,8 +72,21 @@ class FrostedDivider extends StatelessWidget {
   /// The line's colour; null is the theme's hairline ink.
   final Color? color;
 
+  /// This part's style, over the theme's `components.divider`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.divider],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final line = thickness ?? FrostedStrokes.hairline;
     final rule = ColoredBox(color: color ?? t.colorScheme.border);
@@ -111,6 +127,9 @@ class FrostedDivider extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(EnumProperty<Axis>('axis', axis))
       ..add(DoubleProperty('height', height))
@@ -120,6 +139,10 @@ class FrostedDivider extends StatelessWidget {
       ..add(ColorProperty('color', color, defaultValue: null));
   }
 }
+
+/// [outline] with a style's [side] on its edge; [outline] as it is without.
+ShapeBorder _withSide(OutlinedBorder outline, BorderSide? side) =>
+    side == null ? outline : outline.copyWith(side: side);
 
 /// A count, or a dot, on the top end corner of [child] (a glyph, an
 /// avatar, a tab): a capsule of the unread coral, the [count] in white (past
@@ -191,6 +214,10 @@ class FrostedBadge extends StatelessWidget {
   ///   child: inboxIcon,
   /// )
   /// ```
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final FrostedStyle? style;
 
   @override
@@ -211,12 +238,16 @@ class FrostedBadge extends StatelessWidget {
     // The mark's own size and outline, for the gap cut round it.
     final Size size;
     final ShapeBorder outline;
+    final room = s.sizeConstraints;
     if (count == null) {
       const d = FrostedChromeMetrics.unreadDot + gap * 2;
-      size = const Size.square(d);
-      outline = const CircleBorder();
-      mark = SizedBox.square(
-        dimension: d,
+      size = room?.constrain(const Size.square(d)) ?? const Size.square(d);
+      outline = _withSide(
+        s.given(FrostedCorners.full) ?? const CircleBorder(),
+        s.side,
+      );
+      mark = SizedBox.fromSize(
+        size: size,
         child: DecoratedBox(
           decoration: ShapeDecoration(shape: outline, color: fill),
         ),
@@ -229,12 +260,14 @@ class FrostedBadge extends StatelessWidget {
                     horizontal: FrostedChromeMetrics.badgeInset,
                   ))
               .resolve(direction);
-      // Words that read 4.5:1 on the fill the badge wears (the danger's own
-      // words were chosen for the danger fill; white on the unread dot's
-      // salmon read 3.1:1).
+      // Words that read best on the fill the badge wears: the danger's own
+      // words, white or the day's ink (the danger's words were chosen for
+      // the danger fill; white on the unread dot's salmon read faintly).
       final wordsStyle = s.words(
         t.textTheme.labelSmall.tabular.c(
-          frostedInkOn(t, fill, preferred: t.colorScheme.onDanger),
+          s.fill == null
+              ? t.onUnreadDot
+              : frostedInkOn(t, fill, preferred: t.colorScheme.onDanger),
         ),
       );
       final painter = TextPainter(
@@ -242,12 +275,16 @@ class FrostedBadge extends StatelessWidget {
         textDirection: TextDirection.ltr,
         maxLines: 1,
       )..layout();
-      size = Size(
+      final own = Size(
         (painter.width + padding.horizontal).clamp(18, double.infinity),
         (painter.height + padding.vertical).clamp(18, double.infinity),
       );
+      size = room?.constrain(own) ?? own;
       painter.dispose();
-      outline = s.given(FrostedCorners.full) ?? FrostedCorners.full;
+      outline = _withSide(
+        s.given(FrostedCorners.full) ?? FrostedCorners.full,
+        s.side,
+      );
       mark = Container(
         width: size.width,
         height: size.height,
@@ -344,11 +381,11 @@ class FrostedBadge extends StatelessWidget {
 /// [onExpansionChanged].
 ///
 /// ```dart
-/// FrostedDisclosure(title: 'What does the plan include?', child: Text(answer))
+/// FrostedDisclosure(title: Text('What does the plan include?'), child: Text(answer))
 /// ```
 ///
 /// ```dart
-/// FrostedDisclosure(title: 'Advanced', meta: '3 settings', expanded: open, onExpansionChanged: (v) => setState(() => open = v), child: settings)
+/// FrostedDisclosure(title: Text('Advanced'), meta: Text('3 settings'), expanded: open, onExpansionChanged: (v) => setState(() => open = v), child: settings)
 /// ```
 class FrostedDisclosure extends StatefulWidget {
   /// A heading over [child], shut until opened.
@@ -362,14 +399,15 @@ class FrostedDisclosure extends StatefulWidget {
     this.onExpansionChanged,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
   /// The heading's words.
-  final String title;
+  final Widget title;
 
   /// A quiet line under the title.
-  final String? meta;
+  final Widget? meta;
 
   /// What stands before the title (a glyph).
   final Widget? leading;
@@ -392,15 +430,26 @@ class FrostedDisclosure extends StatefulWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
+  /// This part's style, over the theme's `components.disclosure`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
   State<FrostedDisclosure> createState() => _FrostedDisclosureState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('meta', meta, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('meta', meta, defaultValue: null))
       ..add(
         FlagProperty(
           'initiallyExpanded',
@@ -438,7 +487,12 @@ class _FrostedDisclosureState extends State<FrostedDisclosure> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [widget.style, FrostedTheme.of(context).components.disclosure],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final motion = FrostedMotion.of(context);
     final open = _isOpen;
@@ -457,9 +511,13 @@ class _FrostedDisclosureState extends State<FrostedDisclosure> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(widget.title, style: t.textTheme.titleMedium.semibold),
+                  frostedWords(
+                    context,
+                    widget.title,
+                    t.textTheme.titleMedium.semibold,
+                  ),
                   if (widget.meta case final meta?)
-                    Text(meta, style: t.textTheme.bodySmall),
+                    frostedWords(context, meta, t.textTheme.bodySmall),
                 ],
               ),
             ),
@@ -468,8 +526,8 @@ class _FrostedDisclosureState extends State<FrostedDisclosure> {
             turns: open ? .5 : 0,
             duration: motion.base,
             curve: motion.curve,
-            child: Icon(
-              FrostedGlyphs.chevronDown,
+            child: FrostedGlyph(
+              RawGlyph.expand,
               size: 18,
               color: t.colorScheme.textTertiary,
             ),
@@ -485,8 +543,8 @@ class _FrostedDisclosureState extends State<FrostedDisclosure> {
           focusNode: widget.focusNode,
           autofocus: widget.autofocus,
           onPressed: _toggle,
-          semanticLabel: widget.title,
-          value: widget.meta,
+          semanticLabel: frostedPlainWords(widget.title),
+          value: frostedPlainWords(widget.meta),
           expanded: open,
           radius: t.corner(RawCorner.medium, FrostedCorners.r12),
           child: head,
@@ -526,13 +584,13 @@ class FrostedTimelineEntry {
   });
 
   /// What happened.
-  final String title;
+  final Widget title;
 
   /// A line under it.
-  final String? meta;
+  final Widget? meta;
 
   /// When, at the row's end.
-  final String? time;
+  final Widget? time;
 
   /// The dot's hue.
   final FrostedHue? hue;
@@ -546,17 +604,30 @@ class FrostedTimelineEntry {
 /// by entry, the current one said to be current.
 ///
 /// ```dart
-/// FrostedTimeline(entries: const [FrostedTimelineEntry(title: 'Order placed', time: '9:02'), FrostedTimelineEntry(title: 'Packed', time: '11:40', current: true), FrostedTimelineEntry(title: 'Out for delivery')])
+/// FrostedTimeline(entries: const [FrostedTimelineEntry(title: Text('Order placed'), time: Text('9:02')), FrostedTimelineEntry(title: Text('Packed'), time: Text('11:40'), current: true), FrostedTimelineEntry(title: Text('Out for delivery'))])
 /// ```
 class FrostedTimeline extends StatelessWidget {
   /// The [entries], first at the top.
-  const FrostedTimeline({required this.entries, super.key});
+  const FrostedTimeline({required this.entries, this.style, super.key});
 
   /// The moments, in order.
   final List<FrostedTimelineEntry> entries;
 
+  /// This part's style, over the theme's `components.timeline`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.timeline],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     const dot = 10.0;
     const rail = 24.0;
@@ -567,7 +638,11 @@ class FrostedTimeline extends StatelessWidget {
         for (final (i, e) in entries.indexed)
           Semantics(
             container: true,
-            label: [e.title, ?e.meta, ?e.time].join(', '),
+            label: [
+              ?frostedPlainWords(e.title),
+              ?frostedPlainWords(e.meta),
+              ?frostedPlainWords(e.time),
+            ].join(', '),
             selected: e.current,
             excludeSemantics: true,
             child: IntrinsicHeight(
@@ -622,21 +697,22 @@ class FrostedTimeline extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          frostedWords(
+                            context,
                             e.title,
-                            style: e.current
+                            e.current
                                 ? t.textTheme.titleMedium.semibold
                                 : t.textTheme.titleMedium,
                           ),
                           if (e.meta case final meta?)
-                            Text(meta, style: t.textTheme.bodySmall),
+                            frostedWords(context, meta, t.textTheme.bodySmall),
                         ],
                       ),
                     ),
                   ),
                   if (e.time case final time?) ...[
                     const SizedBox(width: FrostedSpacing.s12),
-                    Text(time, style: t.textTheme.bodySmall.tabular),
+                    frostedWords(context, time, t.textTheme.bodySmall.tabular),
                   ],
                 ],
               ),
@@ -649,6 +725,9 @@ class FrostedTimeline extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties.add(IterableProperty<FrostedTimelineEntry>('entries', entries));
   }
 }
@@ -702,7 +781,7 @@ class FrostedTableColumn {
   const FrostedTableColumn(this.label, {this.numeric = false, this.flex = 1});
 
   /// The column's head.
-  final String label;
+  final Widget label;
 
   /// Whether its cells are figures, set to the end.
   final bool numeric;
@@ -719,7 +798,7 @@ class FrostedTableColumn {
 /// is any widget; a [String] cell is set in the body type.
 ///
 /// ```dart
-/// FrostedTable(columns: const [FrostedTableColumn('Item'), FrostedTableColumn('Qty', numeric: true), FrostedTableColumn('Price', numeric: true)], rows: const [['Notebook', '2', '\$12.00'], ['Pens', '10', '\$8.50']])
+/// FrostedTable(columns: const [FrostedTableColumn(Text('Item')), FrostedTableColumn(Text('Qty'), numeric: true), FrostedTableColumn(Text('Price'), numeric: true)], rows: const [['Notebook', '2', '\$12.00'], ['Pens', '10', '\$8.50']])
 /// ```
 class FrostedTable extends StatelessWidget {
   /// A table of [rows] under [columns].
@@ -728,6 +807,7 @@ class FrostedTable extends StatelessWidget {
     required this.rows,
     this.minColumnWidth = 96,
     this.semanticsLabel,
+    this.style,
     super.key,
   });
 
@@ -743,8 +823,23 @@ class FrostedTable extends StatelessWidget {
   /// What a screen reader calls the table.
   final String? semanticsLabel;
 
+  /// This part's style, over the theme's `components.table`: its own face's
+  /// fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
+  /// `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [style, FrostedTheme.of(context).components.table],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final radius = frostedRadiusOf(
       FrostedStyleLayers.moved(t, FrostedCorners.medium),
@@ -848,9 +943,10 @@ class FrostedTable extends StatelessWidget {
                               spacing: FrostedSpacing.s12,
                               children: [
                                 Expanded(
-                                  child: Text(
+                                  child: frostedWords(
+                                    context,
                                     c.label,
-                                    style: t.textTheme.labelMedium.c(
+                                    t.textTheme.labelMedium.c(
                                       t.colorScheme.textSecondary,
                                     ),
                                   ),
@@ -879,6 +975,9 @@ class FrostedTable extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<FrostedTableColumn>('columns', columns))
       ..add(IterableProperty<List<Object>>('rows', rows))

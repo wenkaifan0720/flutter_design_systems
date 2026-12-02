@@ -8,7 +8,7 @@ import 'theme.dart';
 
 /// Words that name [child], shown on a pointer's rest, a long press or the
 /// keyboard's focus: Flutter's [RawTooltip], with ui_core's
-/// [RawTooltipFocusFix] round the child and [RawTooltipPlacement] round the
+/// [RawTooltipFocusTrigger] round the child and [RawTooltipPlacement] round the
 /// tooltip.
 ///
 /// ```dart
@@ -52,7 +52,7 @@ class TendTooltip extends StatelessWidget {
               ),
             ),
           ),
-          child: RawTooltipFocusFix(child: child),
+          child: RawTooltipFocusTrigger(child: child),
         ),
       ),
     );
@@ -400,7 +400,7 @@ class _ToastAction extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = TendTheme.of(context);
     final c = theme.colors;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: RawButton(
         onPressed: onPressed,
         builder: (context, states, _) => AnimatedTendSurface(

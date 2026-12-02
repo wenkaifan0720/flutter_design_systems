@@ -8,19 +8,26 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'helpers/icon_slot.dart';
+
 import 'entries.dart';
 import 'frames.dart';
-import 'glyphs.dart';
-import 'internal/cell_bank.dart' show neumorphicFadedScroll;
-import 'internal/cap_label.dart';
-import 'internal/geometry.dart' show cssLinear, NeumorphicOneAxisClipper;
-import 'internal/panel.dart';
+import 'helpers/cell_bank.dart' show neumorphicFadedScroll;
+import 'helpers/cap_label.dart';
+import 'helpers/geometry.dart' show cssLinear, NeumorphicOneAxisClipper;
+import 'helpers/panel.dart';
 import 'localizations.dart';
 import 'moves.dart';
 import 'ornaments.dart';
 import 'chrome_metrics.dart';
 import 'theme.dart';
-import 'internal/relief.dart';
+import 'helpers/relief.dart';
+import 'component_themes.dart';
+import 'styled.dart';
+import 'helpers/moulded.dart';
+import 'helpers/corners.dart';
+
+import 'helpers/slot.dart';
 
 OutlinedBorder _rowShape(NeumorphicThemeData t) =>
     t.shapes.corner(t.shapes.control);
@@ -33,9 +40,14 @@ Widget _row(
   required bool sunk,
   required bool rule,
   required Widget child,
+  RawStyleOf? look,
 }) {
   final t = NeumorphicTheme.of(context);
-  final shape = _rowShape(t);
+  // A style's shape cuts the row's band, its fill washes it and its relief presses it.
+  final shape = look == null
+      ? _rowShape(t)
+      : neumorphicCut(context, look, _rowShape(t));
+  final relief = look == null ? t.reliefDepth : neumorphicElevation(t, look);
   return Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -45,7 +57,7 @@ Widget _row(
         padding: const EdgeInsets.all(4),
         child: CustomPaint(
           painter: sunk
-              ? NeumorphicPanelRowRelief(t.colors, t.relief, null, shape)
+              ? NeumorphicPanelRowRelief(t.colors, relief, look?.fill, shape)
               : null,
           foregroundPainter: states.contains(WidgetState.focused)
               ? neumorphicFocusLift(t, shape)
@@ -68,8 +80,10 @@ class NeumorphicDataTable<R> extends StatelessWidget {
   /// A table of [controller]'s rows, whose words are [cell]'s.
   const NeumorphicDataTable({
     super.key,
+    this.style,
     required this.controller,
     required this.cell,
+    this.cellBuilder,
     this.selectable = true,
     this.onActivate,
     this.semanticLabel,
@@ -78,8 +92,13 @@ class NeumorphicDataTable<R> extends StatelessWidget {
   /// The rows, columns, sort, selection and page.
   final RawDataTableController<R> controller;
 
-  /// A cell's words.
+  /// A cell's words: what it shows unless [cellBuilder] draws it, what sets the columns' least width, and what a check
+  /// names its row by.
   final String Function(R row, RawDataColumn<R> column) cell;
+
+  /// A cell drawn in place of [cell]'s words (a [Text] takes the table's lettering).
+  final Widget Function(BuildContext context, R row, RawDataColumn<R> column)?
+  cellBuilder;
 
   /// Whether the rows have checks.
   final bool selectable;
@@ -90,11 +109,24 @@ class NeumorphicDataTable<R> extends StatelessWidget {
   /// What a screen reader calls the table.
   final String? semanticLabel;
 
+  /// The part's own style, over the theme's [NeumorphicThemeData.dataTableStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
     final words = NeumorphicLocalizations.of(context);
+    final look = neumorphicStyleOf([
+      style,
+      t.dataTableStyle,
+    ], NeumorphicStatesScope.of(context));
+    final cellPadding =
+        look.padding(Directionality.of(context)) ??
+        const EdgeInsets.symmetric(horizontal: 8, vertical: 12);
     Widget box(RawDataColumn<R> column, Widget child) => Expanded(
       flex: column.numeric ? 2 : 3,
       child: Align(
@@ -148,36 +180,50 @@ class NeumorphicDataTable<R> extends StatelessWidget {
                   ],
                 ),
                 headerBuilder: (context, column, sort, states) {
-                  final shape = _rowShape(t);
+                  final head = neumorphicStyleOf([
+                    style,
+                    t.dataTableStyle,
+                  ], states);
+                  final shape = neumorphicCut(context, head, _rowShape(t));
                   return CustomPaint(
                     painter: states.contains(WidgetState.pressed)
-                        ? NeumorphicPanelRowRelief(c, t.relief, null, shape)
+                        ? NeumorphicPanelRowRelief(
+                            c,
+                            neumorphicElevation(t, head),
+                            head.fill,
+                            shape,
+                          )
                         : null,
                     foregroundPainter: states.contains(WidgetState.focused)
                         ? neumorphicFocusLift(t, shape)
                         : null,
                     child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minWidth: NeumorphicChromeMetrics.targetOf(context)
-                            .width,
-                        minHeight: NeumorphicChromeMetrics.targetOf(context)
-                            .height,
+                      constraints: neumorphicSizeConstraints(
+                        head,
+                        BoxConstraints(
+                          minWidth: NeumorphicChromeMetrics.targetOf(context)
+                              .width,
+                          minHeight: NeumorphicChromeMetrics.targetOf(context)
+                              .height,
+                        ),
                       ),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 12,
-                        ),
+                        padding: cellPadding,
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Flexible(
                               child: Text(
                                 column.label,
-                                style: t.textTheme.caption.copyWith(
-                                  color: sort == null ? c.inkTertiary : c.ink,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                                style: t.textTheme.caption
+                                    .copyWith(
+                                      color: sort == null
+                                          ? c.inkTertiary
+                                          : c.ink,
+                                      fontWeight: FontWeight.w700,
+                                    )
+                                    .merge(head.textStyle)
+                                    .copyWith(color: head.foreground),
                               ),
                             ),
                             if (sort != null) ...[
@@ -186,9 +232,10 @@ class NeumorphicDataTable<R> extends StatelessWidget {
                                 angle: sort == RawSortDirection.ascending
                                     ? math.pi
                                     : 0,
-                                child: Icon(
-                                  NeumorphicGlyphs.chevronDown,
-                                  size: 14,
+                                child: neumorphicGlyph(
+                                  context,
+                                  RawGlyph.expand,
+                                  size: head.iconSize ?? 14,
                                   color: c.pigmentInkLit,
                                 ),
                               ),
@@ -200,20 +247,25 @@ class NeumorphicDataTable<R> extends StatelessWidget {
                   );
                 },
                 cellBuilder: (context, row, column) => Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 12,
-                  ),
-                  child: Text(
-                    cell(row, column),
-                    style: column.numeric
-                        ? t.textTheme.body.tabular
-                        : t.textTheme.body,
+                  padding: cellPadding,
+                  child: neumorphicText(
+                    cellBuilder?.call(context, row, column) ??
+                        Text(cell(row, column)),
+                    style:
+                        (column.numeric
+                                ? t.textTheme.body.tabular
+                                : t.textTheme.body)
+                            .merge(look.textStyle)
+                            .copyWith(color: look.foreground),
                     textAlign: column.numeric ? TextAlign.end : TextAlign.start,
                   ),
                 ),
                 rowBuilder: (context, row, cells) => _row(
                   context,
+                  look: neumorphicStyleOf(
+                    [style, t.dataTableStyle],
+                    {...row.states, if (row.selected) WidgetState.selected},
+                  ),
                   states: row.states,
                   sunk:
                       row.selected || row.states.contains(WidgetState.pressed),
@@ -272,7 +324,10 @@ class NeumorphicDataTable<R> extends StatelessWidget {
       return most;
     }
 
-    final head = t.textTheme.caption.copyWith(fontWeight: FontWeight.w700);
+    final own = neumorphicStyleOf([style, t.dataTableStyle], const {});
+    final head = t.textTheme.caption
+        .copyWith(fontWeight: FontWeight.w700)
+        .merge(own.textStyle);
     final flexes = [
       for (final column in controller.columns) column.numeric ? 2 : 3,
     ];
@@ -282,10 +337,10 @@ class NeumorphicDataTable<R> extends StatelessWidget {
       // A header holds its words and the sort mark; a cell its words; both 8 in from each side.
       var need = widest(column.label, head) + 18;
       for (final row in controller.pageRows) {
-        final style = column.numeric
-            ? t.textTheme.body.tabular
-            : t.textTheme.body;
-        need = math.max(need, widest(cell(row, column), style));
+        final words =
+            (column.numeric ? t.textTheme.body.tabular : t.textTheme.body)
+                .merge(own.textStyle);
+        need = math.max(need, widest(cell(row, column), words));
       }
       least = math.max(least, (need + 16) * total / flexes[i]);
     }
@@ -298,6 +353,9 @@ class NeumorphicDataTable<R> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         DiagnosticsProperty<RawDataTableController<R>>(
@@ -310,6 +368,11 @@ class NeumorphicDataTable<R> extends StatelessWidget {
           'cell',
           cell,
         ),
+      )
+      ..add(
+        ObjectFlagProperty<
+          Widget Function(BuildContext, R, RawDataColumn<R>)
+        >.has('cellBuilder', cellBuilder),
       )
       ..add(
         DiagnosticsProperty<bool>('selectable', selectable, defaultValue: true),
@@ -352,6 +415,7 @@ class NeumorphicScrollArea extends StatefulWidget {
   /// A region around [child], which scrolls by [controller].
   const NeumorphicScrollArea({
     super.key,
+    this.style,
     this.controller,
     required this.child,
     this.axis = Axis.vertical,
@@ -383,12 +447,21 @@ class NeumorphicScrollArea extends StatefulWidget {
   /// Whether the bar always shows.
   final bool thumbVisibility;
 
+  /// The scroll bar's own style, over the theme's [NeumorphicThemeData.scrollbarStyle]: its thumb's fill, rim and
+  /// shape, the room round the thumb, and its fixed or most width the bar's thickness.
+  ///
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `shadows`.
+  final NeumorphicStyle? style;
   @override
   State<NeumorphicScrollArea> createState() => _NeumorphicScrollAreaState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -447,7 +520,9 @@ class _NeumorphicScrollAreaState extends State<NeumorphicScrollArea> {
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
-    final region = t.shapes.corner(t.shapes.well);
+    final look = neumorphicStyleOf([widget.style, t.scrollbarStyle], const {});
+    final region = neumorphicCut(context, look, t.shapes.corner(t.shapes.well));
+    final thickness = neumorphicSizeOf(look, const Size(12, 12)).width;
     final controller = _controller;
     final handed = widget.controller != null;
     return RawScrollArea(
@@ -455,29 +530,42 @@ class _NeumorphicScrollAreaState extends State<NeumorphicScrollArea> {
       axis: widget.axis,
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
-      thickness: 12,
+      thickness: thickness,
       semanticLabel: widget.semanticLabel,
       visibility: widget.thumbVisibility
           ? RawScrollbarVisibility.always
           : RawScrollbarVisibility.auto,
       thumbBuilder: (context, thumb) {
         final held = thumb.states.contains(WidgetState.pressed);
+        final own = neumorphicStyleOf([
+          widget.style,
+          t.scrollbarStyle,
+        ], thumb.states);
         return AnimatedOpacity(
           opacity: thumb.visible ? 1 : 0,
           duration: t.motion.state,
           child: Padding(
-            padding: const EdgeInsets.all(3),
+            padding:
+                own.padding(Directionality.of(context)) ??
+                const EdgeInsets.all(3),
             child: DecoratedBox(
               decoration: ShapeDecoration(
-                color: held ? c.inkSecondary : c.quiet,
-                shape: t.shapes.capsule,
+                color: own.fill ?? (held ? c.inkSecondary : c.quiet),
+                shape: neumorphicCut(
+                  context,
+                  own,
+                  t.shapes.capsule,
+                ).copyWith(side: own.side),
+                shadows: own.shadows,
               ),
             ),
           ),
         );
       },
-      frameBuilder: (context, focused, area) => CustomPaint(
-        foregroundPainter: focused ? neumorphicFocusLift(t, region) : null,
+      frameBuilder: (context, states, area) => CustomPaint(
+        foregroundPainter: states.contains(WidgetState.focused)
+            ? neumorphicFocusLift(t, region)
+            : null,
         child: area,
       ),
       child: handed
@@ -502,6 +590,7 @@ class NeumorphicResizable extends StatelessWidget {
   /// Two panels, [first] and [second], sharing the room.
   const NeumorphicResizable({
     super.key,
+    this.style,
     required this.first,
     required this.second,
     this.axis = Axis.horizontal,
@@ -537,6 +626,12 @@ class NeumorphicResizable extends StatelessWidget {
   /// Called with the first panel's share as it moves.
   final ValueChanged<double>? onChanged;
 
+  /// The part's own style, over the theme's [NeumorphicThemeData.resizableStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
@@ -555,7 +650,14 @@ class NeumorphicResizable extends StatelessWidget {
       semanticLabel: NeumorphicLocalizations.of(context).resize,
       dividerBuilder: (context, states, axis) {
         final side = axis == Axis.horizontal;
-        final knob = t.shapes.capsule;
+        final look = neumorphicStyleOf([style, t.resizableStyle], states);
+        // The groove and the knob take the style's face; its size is the knob's.
+        final face = neumorphicFaceStyle([style, t.resizableStyle]);
+        final knob = neumorphicCut(context, look, t.shapes.capsule);
+        final grip = neumorphicSizeOf(
+          look,
+          side ? const Size(14, 44) : const Size(44, 14),
+        );
         return Stack(
           alignment: Alignment.center,
           clipBehavior: Clip.none,
@@ -563,31 +665,37 @@ class NeumorphicResizable extends StatelessWidget {
             // The groove stops short of the holder's edges, both ends round: run out to them, its end would be cut flat
             // by the card's rim.
             Padding(
-              padding: side
-                  ? const EdgeInsets.symmetric(vertical: 12)
-                  : const EdgeInsets.symmetric(horizontal: 12),
+              padding:
+                  look.padding(Directionality.of(context)) ??
+                  (side
+                      ? const EdgeInsets.symmetric(vertical: 12)
+                      : const EdgeInsets.symmetric(horizontal: 12)),
               child: NeumorphicSurface(
                 cast: NeumorphicSurfaceLevel.groove,
-                shape: t.shapes.capsule,
+                shape: knob,
+                style: face,
+                states: states,
                 child: const SizedBox.expand(),
               ),
             ),
             OverflowBox(
-              maxWidth: side ? 14 : 44,
-              maxHeight: side ? 44 : 14,
+              maxWidth: grip.width,
+              maxHeight: grip.height,
               child: CustomPaint(
                 foregroundPainter: states.contains(WidgetState.focused)
                     ? neumorphicFocusLift(t, knob)
                     : null,
                 child: SizedBox(
-                  width: side ? 14 : 44,
-                  height: side ? 44 : 14,
+                  width: grip.width,
+                  height: grip.height,
                   child: NeumorphicSurface(
                     cast: states.contains(WidgetState.pressed)
                         ? NeumorphicSurfaceLevel.groove
                         : NeumorphicSurfaceLevel.part,
                     shape: knob,
                     outlined: true,
+                    style: face,
+                    states: states,
                   ),
                 ),
               ),
@@ -601,6 +709,9 @@ class NeumorphicResizable extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -634,6 +745,7 @@ class NeumorphicReorderableListView<T extends Object> extends StatelessWidget {
   /// A list of [items].
   const NeumorphicReorderableListView({
     super.key,
+    this.style,
     required this.items,
     required this.onReorder,
     required this.labelOf,
@@ -656,9 +768,21 @@ class NeumorphicReorderableListView<T extends Object> extends StatelessWidget {
   /// Whether the list takes only its rows' height.
   final bool shrinkWrap;
 
+  /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
+    final look = neumorphicStyleOf([
+      style,
+      t.listTileStyle,
+    ], NeumorphicStatesScope.of(context));
+    // The lifted row takes the style's face.
+    final lifted = neumorphicFaceStyle([style, t.listTileStyle]);
     return RawReorderableList<T>(
       items: items,
       onReorder: onReorder,
@@ -668,6 +792,7 @@ class NeumorphicReorderableListView<T extends Object> extends StatelessWidget {
         cast: NeumorphicSurfaceLevel.part,
         shape: _rowShape(t),
         outlined: true,
+        style: lifted,
         child: child,
       ),
       itemBuilder: (context, item, r) => Column(
@@ -675,35 +800,45 @@ class NeumorphicReorderableListView<T extends Object> extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (r.index > 0) const NeumorphicEngraved(),
-          Row(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: 8,
-                    top: 12,
-                    bottom: 12,
-                  ),
-                  child: DefaultTextStyle.merge(
-                    style: t.textTheme.body,
-                    child: itemBuilder(context, item),
-                  ),
-                ),
-              ),
-              r.handle(
-                MouseRegion(
-                  cursor: SystemMouseCursors.grab,
-                  child: SizedBox.fromSize(
-                    size: NeumorphicChromeMetrics.targetOf(context),
-                    child: Icon(
-                      NeumorphicGlyphs.gripVertical,
-                      size: 18,
-                      color: t.colors.inkTertiary,
+          neumorphicSized(
+            look,
+            Row(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding:
+                        look.padding(Directionality.of(context)) ??
+                        const EdgeInsetsDirectional.only(
+                          start: 8,
+                          top: 12,
+                          bottom: 12,
+                        ),
+                    child: DefaultTextStyle.merge(
+                      style: t.textTheme.body
+                          .merge(look.textStyle)
+                          .copyWith(color: look.foreground),
+                      child: itemBuilder(context, item),
                     ),
                   ),
                 ),
-              ),
-            ],
+                r.handle(
+                  MouseRegion(
+                    cursor: SystemMouseCursors.grab,
+                    child: SizedBox.fromSize(
+                      size:
+                          look.tapTargetSize ??
+                          NeumorphicChromeMetrics.targetOf(context),
+                      child: neumorphicGlyph(
+                        context,
+                        RawGlyph.dragHandle,
+                        size: look.iconSize ?? 18,
+                        color: look.foreground ?? t.colors.inkTertiary,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -713,6 +848,9 @@ class NeumorphicReorderableListView<T extends Object> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<T>('items', items))
       ..add(
@@ -739,12 +877,13 @@ class NeumorphicReorderableListView<T extends Object> extends StatelessWidget {
 /// square and slides inside its own box: in a card, give the card 8 of padding so the rows clear its round corners.
 ///
 /// ```dart
-/// NeumorphicSwipeActions(endActions: [RawSwipeAction(label: 'Delete', destructive: true, onPressed: remove)], child: row)
+/// NeumorphicSwipeActions(endActions: [RawSwipeAction(label: 'Delete', isDestructiveAction: true, onPressed: remove)], child: row)
 /// ```
 class NeumorphicSwipeActions extends StatelessWidget {
   /// A row, [child], with actions behind it.
   const NeumorphicSwipeActions({
     super.key,
+    this.style,
     required this.child,
     this.startActions = const [],
     this.endActions = const [],
@@ -764,14 +903,26 @@ class NeumorphicSwipeActions extends StatelessWidget {
   /// swipes. It closes as any open row does.
   final bool initiallyOpen;
 
+  /// The part's own style, over the theme's [NeumorphicThemeData.swipeActionsStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
+  /// and `shadows`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
-    final label = t.textTheme.caption.copyWith(fontWeight: FontWeight.w700);
+    final look = neumorphicStyleOf([
+      style,
+      t.swipeActionsStyle,
+    ], NeumorphicStatesScope.of(context));
+    final label = t.textTheme.caption
+        .copyWith(fontWeight: FontWeight.w700)
+        .merge(look.textStyle);
     // An action is as wide as its longest word on one line, at the reader's text size, and never under 88: at twice
     // the text a fixed 88 would break 'Delete' and 'Archive' in two.
-    var extent = 88.0;
+    var extent = look.minimumSize?.width ?? 88.0;
     for (final action in [...startActions, ...endActions]) {
       final painter = TextPainter(
         text: TextSpan(text: action.label, style: label),
@@ -782,6 +933,9 @@ class NeumorphicSwipeActions extends StatelessWidget {
       extent = math.max(extent, painter.width + 2 * (12 + _edgeInset));
       painter.dispose();
     }
+    extent = math.min(extent, look.maximumSize?.width ?? double.infinity);
+    final fixed = look.fixedSize?.width;
+    if (fixed != null && fixed.isFinite) extent = fixed;
     // Held to its own box: slid open, the row's words went on past the card it stands in, over the wall.
     return _SwipeFrame(
       child: RawSwipeActions(
@@ -792,21 +946,34 @@ class NeumorphicSwipeActions extends StatelessWidget {
         actionBuilder: (context, action, state) {
           // A destructive action is a plain key of the wall with ink words, the act beside it the pigment's: an ink
           // face would be ink as a body (law 5), a black slab by day and a silver one by night.
-          final fill = action.destructive ? null : c.pigment;
-          final words = action.destructive ? c.ink : c.onPigment;
+          final own = neumorphicStyleOf([
+            style,
+            t.swipeActionsStyle,
+          ], state.states);
+          final fill =
+              own.fill ?? (action.isDestructiveAction ? null : c.pigment);
+          final words =
+              own.foreground ??
+              (action.isDestructiveAction ? c.ink : c.onPigment);
           // Each action is a face of a control's corners, a little in from its neighbours and the row: the strip the
           // row uncovers is square at its ends while it slides, and a face held inside it never shows that.
-          final face = t.shapes.corner(t.shapes.control);
+          final face = neumorphicCut(
+            context,
+            own,
+            t.shapes.corner(t.shapes.control),
+          );
           // The face at the row's edge keeps the row's own inset there, so it ends where the row's words end (the
           // strip's start is the row's edge). The innermost face stands as far in from the edge the row uncovers: at
           // half a gap its shadow would run 2 pt under the row and be cut there.
           return Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(
-              state.index == 0 ? _edgeInset : _bandInset,
-              _bandInset,
-              state.index == state.count - 1 ? _edgeInset : _bandInset,
-              _bandInset,
-            ),
+            padding:
+                own.padding(Directionality.of(context)) ??
+                EdgeInsetsDirectional.fromSTEB(
+                  state.index == 0 ? _edgeInset : _bandInset,
+                  _bandInset,
+                  state.index == state.count - 1 ? _edgeInset : _bandInset,
+                  _bandInset,
+                ),
             child: CustomPaint(
               foregroundPainter: state.states.contains(WidgetState.focused)
                   ? neumorphicFocusLift(t, face, reach: .5)
@@ -823,7 +990,7 @@ class NeumorphicSwipeActions extends StatelessWidget {
                           fill ?? c.ground,
                         )
                       : fill,
-                  t.relief,
+                  neumorphicElevation(t, own),
                   NeumorphicFlatScope.of(context),
                 ),
                 // The word on the face's middle by its capitals, as a key's: centred by its line box it would stand
@@ -864,6 +1031,9 @@ class NeumorphicSwipeActions extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         IterableProperty<RawSwipeAction>(
@@ -1029,8 +1199,10 @@ class NeumorphicTreeView<T extends Object> extends StatelessWidget {
   /// A tree of [controller]'s nodes.
   const NeumorphicTreeView({
     super.key,
+    this.style,
     required this.controller,
     required this.labelOf,
+    this.labelBuilder,
     this.onActivate,
     this.iconOf,
     this.semanticLabel,
@@ -1042,15 +1214,25 @@ class NeumorphicTreeView<T extends Object> extends StatelessWidget {
   /// A row's words.
   final String Function(T node) labelOf;
 
+  /// A row's words drawn in place of [labelOf]'s (a [Text] takes the row's lettering); [labelOf] still names the row
+  /// for a screen reader and type-to-find.
+  final Widget Function(BuildContext context, T node)? labelBuilder;
+
   /// Called by Enter or a press on a row.
   final ValueChanged<T>? onActivate;
 
   /// A row's glyph.
-  final IconData? Function(T node)? iconOf;
+  final Widget? Function(T node)? iconOf;
 
   /// What a screen reader calls the tree.
   final String? semanticLabel;
 
+  /// The part's own style, over the theme's [NeumorphicThemeData.treeViewStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
@@ -1067,24 +1249,38 @@ class NeumorphicTreeView<T extends Object> extends StatelessWidget {
         final node = item.row.node;
         final icon = iconOf?.call(node);
         final sunk = item.selected || item.states.contains(WidgetState.pressed);
+        final own = neumorphicStyleOf(
+          [style, t.treeViewStyle],
+          {...item.states, if (item.selected) WidgetState.selected},
+        );
+        final cut = neumorphicCut(context, own, shape);
+        final relief = neumorphicElevation(t, own);
         return Padding(
           padding: const EdgeInsets.all(3),
           child: CustomPaint(
+            // The pointer's row sinks a little, as a list's row does under it; a chosen or held row is pressed in.
             painter: sunk
-                ? NeumorphicPanelRowRelief(c, t.relief, null, shape)
+                ? NeumorphicPanelRowRelief(c, relief, own.fill, cut)
+                : item.states.contains(WidgetState.hovered)
+                ? NeumorphicPanelRowRaise(c, relief, cut)
                 : null,
             foregroundPainter: item.states.contains(WidgetState.focused)
-                ? neumorphicFocusLift(t, shape)
+                ? neumorphicFocusLift(t, cut)
                 : null,
             child: Padding(
-              padding: EdgeInsetsDirectional.only(
-                start: 4 + item.row.depth * 20.0,
-                end: 8,
-              ),
+              // The depth's indent stays; a style's padding is the row's own room.
+              padding: EdgeInsetsDirectional.only(start: item.row.depth * 20.0)
+                  .add(
+                    own.padding(Directionality.of(context)) ??
+                        const EdgeInsetsDirectional.only(start: 4, end: 8),
+                  ),
               child: ConstrainedBox(
-                constraints: BoxConstraints(
+                constraints: neumorphicSizeConstraints(
+                  own,
                   // A tree's row is a row of a list: it stands at the medium line, as a list tile does.
-                  minHeight: NeumorphicChromeMetrics.lineOf(context),
+                  BoxConstraints(
+                    minHeight: NeumorphicChromeMetrics.lineOf(context),
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -1105,7 +1301,7 @@ class NeumorphicTreeView<T extends Object> extends StatelessWidget {
                                   painter: states.contains(WidgetState.pressed)
                                       ? NeumorphicPanelRowRelief(
                                           c,
-                                          t.relief,
+                                          t.reliefDepth,
                                           null,
                                           t.shapes.circle(36),
                                         )
@@ -1116,10 +1312,11 @@ class NeumorphicTreeView<T extends Object> extends StatelessWidget {
                                           ? 0
                                           : (rtl ? .25 : -.25),
                                       duration: t.motion.state,
-                                      child: Icon(
-                                        NeumorphicGlyphs.chevronDown,
-                                        size: 16,
-                                        color: c.inkSecondary,
+                                      child: neumorphicGlyph(
+                                        context,
+                                        RawGlyph.expand,
+                                        size: own.iconSize ?? 16,
+                                        color: own.foreground ?? c.inkSecondary,
                                       ),
                                     ),
                                   ),
@@ -1128,23 +1325,29 @@ class NeumorphicTreeView<T extends Object> extends StatelessWidget {
                             ),
                     ),
                     if (icon != null) ...[
-                      Icon(
+                      neumorphicIconSlot(
                         icon,
-                        size: 18,
-                        color: item.selected ? c.pigmentInkLit : c.inkSecondary,
+                        size: own.iconSize ?? 18,
+                        color:
+                            own.foreground ??
+                            (item.selected ? c.pigmentInkLit : c.inkSecondary),
                       ),
                       const SizedBox(width: 8),
                     ],
                     Flexible(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 10),
-                        child: Text(
-                          labelOf(node),
-                          style: t.textTheme.body.copyWith(
-                            fontWeight: item.selected
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                          ),
+                        child: neumorphicText(
+                          labelBuilder?.call(context, node) ??
+                              Text(labelOf(node)),
+                          style: t.textTheme.body
+                              .copyWith(
+                                fontWeight: item.selected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                              )
+                              .merge(own.textStyle)
+                              .copyWith(color: own.foreground),
                         ),
                       ),
                     ),
@@ -1161,13 +1364,20 @@ class NeumorphicTreeView<T extends Object> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DiagnosticsProperty<RawTreeController<T>>('controller', controller))
       ..add(ObjectFlagProperty<String Function(T node)>.has('labelOf', labelOf))
-      ..add(ObjectFlagProperty<ValueChanged<T>>.has('onActivate', onActivate))
       ..add(
-        ObjectFlagProperty<IconData? Function(T node)>.has('iconOf', iconOf),
+        ObjectFlagProperty<Widget Function(BuildContext, T)>.has(
+          'labelBuilder',
+          labelBuilder,
+        ),
       )
+      ..add(ObjectFlagProperty<ValueChanged<T>>.has('onActivate', onActivate))
+      ..add(ObjectFlagProperty<Widget? Function(T node)>.has('iconOf', iconOf))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }

@@ -3,9 +3,10 @@
 // range slider, left to right and right to left. Each bead keeps a finger's
 // square to press.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
+
+import 'palette_fixtures.dart';
 
 const _width = 360.0;
 
@@ -13,7 +14,7 @@ Future<void> _show(WidgetTester t, Widget slider, TextDirection dir) async {
   t.view.devicePixelRatio = 1;
   t.view.physicalSize = const Size(_width + 80, 300);
   addTearDown(t.view.reset);
-  final data = GlossThemeData.preset('jade', Brightness.light);
+  final data = testTheme('jade', Brightness.light);
   await t.pumpWidget(
     Directionality(
       textDirection: dir,

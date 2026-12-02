@@ -2,7 +2,6 @@
 /// a tooltip, each on a raised lacquer panel.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -20,13 +19,13 @@ Widget kitPopoversDemo(Brightness brightness) => kitScreen(
           semanticLabel: 'Sort',
           items: [
             LacquerMenuItem(
-              label: 'By title',
-              icon: LucideIcons.arrowDownAZ,
+              label: Text('By title'),
+              icon: const Icon(LucideIcons.arrowDownAZ),
               onPressed: () {},
             ),
-            LacquerMenuItem(label: 'By author', onPressed: () {}),
+            LacquerMenuItem(label: Text('By author'), onPressed: () {}),
             LacquerMenuItem(
-              label: 'Remove all',
+              label: Text('Remove all'),
               isDestructiveAction: true,
               onPressed: () {},
             ),
@@ -46,10 +45,10 @@ Widget kitPopoversDemo(Brightness brightness) => kitScreen(
         LacquerContextMenu(
           semanticLabel: 'Orlando',
           items: [
-            LacquerMenuItem(label: 'Open', onPressed: () {}),
-            LacquerMenuItem(label: 'Share', onPressed: () {}),
+            LacquerMenuItem(label: Text('Open'), onPressed: () {}),
+            LacquerMenuItem(label: Text('Share'), onPressed: () {}),
             LacquerMenuItem(
-              label: 'Remove',
+              label: Text('Remove'),
               isDestructiveAction: true,
               onPressed: () {},
             ),
@@ -82,7 +81,7 @@ Widget kitPopoversDemo(Brightness brightness) => kitScreen(
             ),
             LacquerHoverCard(
               content: (_) => const Text('English writer, 1882–1941.'),
-              child: LacquerLink('Virginia Woolf', onPressed: () {}),
+              child: LacquerLink(Text('Virginia Woolf'), onPressed: () {}),
             ),
           ],
         ),

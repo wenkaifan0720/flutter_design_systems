@@ -1,7 +1,6 @@
 /// Passwords, groups, combos, colours and the wheel.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import '../kit.dart';
@@ -79,7 +78,7 @@ Widget kitSpecimenFormField() => const NeumorphicFormField(
 Widget kitSpecimenRangeSlider() => kitValue<RawRangeValues>(
   const RawRangeValues(18, 22),
   (context, values, change) => NeumorphicRangeSlider(
-    label: 'Comfort',
+    labelText: 'Comfort',
     values: values,
     min: 12,
     max: 28,
@@ -92,7 +91,7 @@ Widget kitSpecimenRangeSlider() => kitValue<RawRangeValues>(
 Widget kitSpecimenColorPicker() => kitHeld<RawColorController>(
   () => RawColorController(const Color(0xFFB5624C)),
   (context, controller) =>
-      NeumorphicColorPicker(controller: controller, label: 'Lamp colour'),
+      NeumorphicColorPicker(controller: controller, labelText: 'Lamp colour'),
 );
 
 Widget kitSpecimenWheelPicker() => kitValue<int>(

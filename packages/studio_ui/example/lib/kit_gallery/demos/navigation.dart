@@ -1,15 +1,14 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 import '../kit.dart';
 
 const _places = [
-  StudioDestination(icon: Icon(LucideIcons.house), label: 'Home'),
-  StudioDestination(icon: Icon(LucideIcons.libraryBig), label: 'Library'),
-  StudioDestination(icon: Icon(LucideIcons.mic), label: 'Record'),
+  StudioDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+  StudioDestination(icon: Icon(LucideIcons.libraryBig), label: Text('Library')),
+  StudioDestination(icon: Icon(LucideIcons.mic), label: Text('Record')),
   StudioDestination(
     icon: Icon(LucideIcons.slidersHorizontal),
-    label: 'Settings',
+    label: Text('Settings'),
   ),
 ];
 
@@ -25,7 +24,7 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
         kitState<int>(
           0,
           (context, i, set) => StudioTabBar(
-            tabs: const ['Notes', 'Chapters', 'Transcript'],
+            tabs: const [Text('Notes'), Text('Chapters'), Text('Transcript')],
             selectedIndex: i,
             onChanged: set,
           ),
@@ -104,14 +103,14 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
           builder: (context) => StudioBreadcrumb(
             crumbs: [
               StudioCrumb(
-                'Library',
+                Text('Library'),
                 onPressed: () => kitFeedback(context, 'Library'),
               ),
               StudioCrumb(
-                'Night Desk',
+                Text('Night Desk'),
                 onPressed: () => kitFeedback(context, 'Night Desk'),
               ),
-              const StudioCrumb('Episode 12'),
+              const StudioCrumb(Text('Episode 12')),
             ],
           ),
         ),
@@ -128,7 +127,12 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
               StudioPagination(page: v, pageCount: 12, onChanged: set),
         ),
         const StudioStepProgress(
-          steps: ['Record', 'Edit', 'Master', 'Publish'],
+          steps: [
+            Text('Record'),
+            Text('Edit'),
+            Text('Master'),
+            Text('Publish'),
+          ],
           currentStep: 1,
         ),
         kitState<int>(
@@ -145,27 +149,27 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
         Builder(
           builder: (context) => StudioMenuBar(
             menus: [
-              StudioMenuBarMenu('Episode', [
+              StudioMenuBarMenu(Text('Episode'), [
                 StudioMenuItem(
-                  label: 'New',
+                  label: Text('New'),
                   shortcut: 'Ctrl N',
                   onPressed: () => kitFeedback(context, 'New episode'),
                 ),
                 StudioMenuItem(
-                  label: 'Import…',
+                  label: Text('Import…'),
                   onPressed: () => kitFeedback(context, 'Import'),
                 ),
               ]),
-              StudioMenuBarMenu('Edit', [
+              StudioMenuBarMenu(Text('Edit'), [
                 StudioMenuItem(
-                  label: 'Undo',
+                  label: Text('Undo'),
                   shortcut: 'Ctrl Z',
                   onPressed: () => kitFeedback(context, 'Undone'),
                 ),
               ]),
-              StudioMenuBarMenu('View', [
+              StudioMenuBarMenu(Text('View'), [
                 StudioMenuItem(
-                  label: 'Show levels',
+                  label: Text('Show levels'),
                   onPressed: () => kitFeedback(context, 'Levels'),
                 ),
               ]),

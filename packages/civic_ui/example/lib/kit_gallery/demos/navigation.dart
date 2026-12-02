@@ -1,16 +1,21 @@
 // The navigation: the bar along a phone's foot, the side navigation from
 // 600 wide, and the tabs.
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../kit.dart';
 
 const _places = [
-  CivicNavigationDestination(icon: LucideIcons.house, label: 'Home'),
-  CivicNavigationDestination(icon: LucideIcons.fileText, label: 'Applications'),
-  CivicNavigationDestination(icon: LucideIcons.search, label: 'Search'),
-  CivicNavigationDestination(icon: LucideIcons.circleUser, label: 'Account'),
+  CivicNavigationDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.fileText),
+    label: 'Applications',
+  ),
+  CivicNavigationDestination(icon: Icon(LucideIcons.search), label: 'Search'),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.circleUser),
+    label: 'Account',
+  ),
 ];
 
 Widget kitNavigationDemo(Brightness brightness) => kitScreen(
@@ -99,7 +104,11 @@ class _TabsState extends State<_Tabs> {
     caption: 'Views of one thing.',
     children: [
       CivicTabBar(
-        tabs: const ['Details', 'Documents', 'History'],
+        tabs: const [
+          CivicTab(label: Text('Details')),
+          CivicTab(label: Text('Documents')),
+          CivicTab(label: Text('History')),
+        ],
         selectedIndex: _index,
         onTap: (i) => setState(() => _index = i),
       ),

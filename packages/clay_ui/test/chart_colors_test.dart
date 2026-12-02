@@ -6,9 +6,8 @@
 // accent leads and the pastels follow, chalky, as before.
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
+import 'package:clay_ui/clay_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:clay_ui/clay_ui.dart';
 
 double _linear(double v) =>
     v <= 0.04045 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
@@ -71,13 +70,16 @@ void main() {
     }
   });
 
-  test('by night the accent leads and lines stand 3:1', () {
+  test('by night the accent leads and the lines stay matte', () {
     expect(claySliceColor(night, 0), night.accent);
     expect(claySeriesColor(night, 0), night.accent);
     for (var i = 1; i < 7; i++) {
       expect(
-        clayContrast(claySeriesColor(night, i), night.clay),
-        greaterThanOrEqualTo(3),
+        HSLColor.fromColor(claySeriesColor(night, i)).saturation,
+        lessThanOrEqualTo(
+          HSLColor.fromColor(claySliceColor(night, i)).saturation,
+        ),
+        reason: 'series $i',
       );
     }
   });

@@ -13,7 +13,7 @@ void main() {
   const content = Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      RetroDesktopSectionHeader('Startup items'),
+      RetroDesktopSectionHeader(Text('Startup items')),
       Text('Open these when the computer starts'),
     ],
   );

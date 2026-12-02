@@ -3,8 +3,8 @@
 // scroll where one side holds it whole. (Below 600 it opens in a sheet:
 // date_picker_sheet_test.)
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keycap_ui/keycap_parts.dart' show KeycapMenuPanel;
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

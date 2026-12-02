@@ -25,7 +25,7 @@ void main() {
               child: Column(
                 children: [
                   const TermPane(
-                    title: 'new book',
+                    title: Text('new book'),
                     child: SizedBox(height: 480),
                   ),
                   TermDatePicker(

@@ -9,7 +9,6 @@
 /// its non-list bands pad themselves with the gutter.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -45,43 +44,43 @@ class _Page extends StatelessWidget {
           MinimalListSection(
             children: [
               MinimalListTile(
-                icon: LucideIcons.flame,
+                icon: Icon(LucideIcons.flame),
                 leadingWidth: _lead,
-                title: 'Morning run',
-                subtitle: 'Every day',
-                meta: '07:00',
+                title: Text('Morning run'),
+                subtitle: Text('Every day'),
+                meta: Text('07:00'),
                 chevron: true,
                 onTap: () {},
               ),
               MinimalListTile(
                 // A customer is a kind of thing, not a status: its tile
                 // stays in ink.
-                leading: const MinimalIconTile(LucideIcons.croissant),
+                leading: const MinimalIconTile(Icon(LucideIcons.croissant)),
                 leadingWidth: _lead,
-                title: 'Café Morgen',
-                subtitle: '24 loaves',
+                title: Text('Café Morgen'),
+                subtitle: Text('24 loaves'),
                 trailing: const MinimalStatusBadge(
-                  'Baking',
+                  Text('Baking'),
                   tone: MinimalTone.primary,
                 ),
-                meta: '10:00',
+                meta: Text('10:00'),
                 onTap: () {},
               ),
               MinimalListTile(
                 leading: const MinimalAvatar('Hanna Berg', size: 24),
                 leadingWidth: _lead,
-                title: 'Hanna Berg',
+                title: Text('Hanna Berg'),
                 trailing: const MinimalStatusBadge(
-                  'Late',
+                  Text('Late'),
                   tone: MinimalTone.warning,
                 ),
-                meta: '09:30',
+                meta: Text('09:30'),
                 onTap: () {},
               ),
               MinimalListTile(
                 leading: const MinimalPriorityIcon(MinimalPriority.high),
                 leadingWidth: _lead,
-                title: 'Streak resets when the phone changes time zone',
+                title: Text('Streak resets when the phone changes time zone'),
                 // The tag drops under the id when large text leaves no
                 // room beside it.
                 below: Wrap(
@@ -90,17 +89,17 @@ class _Page extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text('HAB-12', style: t.mono.c(t.mutedForeground)),
-                    const MinimalTag('Bug', dot: MinimalTone.destructive),
+                    const MinimalTag(Text('Bug'), dot: MinimalTone.destructive),
                   ],
                 ),
                 trailing: const MinimalAvatar('Mira Holt', size: 24),
                 onTap: () {},
               ),
               const MinimalListTile(
-                icon: LucideIcons.calendarDays,
+                icon: Icon(LucideIcons.calendarDays),
                 leadingWidth: _lead,
-                title: 'Started',
-                meta: '2026-06-02',
+                title: Text('Started'),
+                meta: Text('2026-06-02'),
               ),
             ],
           ),
@@ -116,23 +115,23 @@ class _Page extends StatelessWidget {
             children: [
               MinimalListTile(
                 leading: const MinimalStatusIcon(MinimalTaskStatus.done),
-                title: 'Read 20 pages',
-                subtitle: 'Done today',
+                title: Text('Read 20 pages'),
+                subtitle: Text('Done today'),
                 muted: true,
-                meta: '6d',
+                meta: Text('6d'),
                 onTap: () {},
               ),
               MinimalListTile(
                 leading: const MinimalStatusIcon(MinimalTaskStatus.paused),
-                title: 'Water the plants',
-                subtitle: 'Paused until 1 Sep',
-                meta: '2d',
+                title: Text('Water the plants'),
+                subtitle: Text('Paused until 1 Sep'),
+                meta: Text('2d'),
                 enabled: false,
                 onTap: () {},
               ),
               MinimalListTile(
-                icon: LucideIcons.trash2,
-                title: 'Delete habit',
+                icon: Icon(LucideIcons.trash2),
+                title: Text('Delete habit'),
                 destructive: true,
                 onTap: () {},
               ),
@@ -149,9 +148,9 @@ class _Page extends StatelessWidget {
               for (final (id, name, due) in _orders)
                 MinimalListTile(
                   dense: true,
-                  title: name,
+                  title: Text(name),
                   leading: Text(id, style: t.mono.c(t.mutedForeground)),
-                  meta: due,
+                  meta: Text(due),
                   onTap: () {},
                 ),
             ],
@@ -165,15 +164,15 @@ class _Page extends StatelessWidget {
               inset: true,
               children: [
                 MinimalListTile(
-                  leading: const MinimalIconTile(LucideIcons.bell),
-                  title: 'Notifications',
+                  leading: const MinimalIconTile(Icon(LucideIcons.bell)),
+                  title: Text('Notifications'),
                   trailing: Text('On', style: t.bodySmall.c(t.mutedForeground)),
                   chevron: true,
                   onTap: () {},
                 ),
                 MinimalListTile(
-                  leading: const MinimalIconTile(LucideIcons.users),
-                  title: 'Members',
+                  leading: const MinimalIconTile(Icon(LucideIcons.users)),
+                  title: Text('Members'),
                   trailing: const MinimalAvatarGroup([
                     'Hanna Berg',
                     'Oskar Lind',
@@ -184,10 +183,10 @@ class _Page extends StatelessWidget {
                 ),
                 MinimalListTile(
                   leading: const MinimalIconTile(
-                    LucideIcons.trash2,
+                    Icon(LucideIcons.trash2),
                     tone: MinimalTone.destructive,
                   ),
-                  title: 'Delete workspace',
+                  title: Text('Delete workspace'),
                   destructive: true,
                   onTap: () {},
                 ),
@@ -265,7 +264,7 @@ class _TodayListState extends State<_TodayList> {
     final kept = names.where((n) => _done[n]!).length;
     return MinimalSection(
       title: title,
-      count: '$kept/${names.length}',
+      count: Text('$kept/${names.length}'),
       gutter: true,
       child: MinimalListSection(
         children: [
@@ -274,9 +273,9 @@ class _TodayListState extends State<_TodayList> {
               leading: MinimalStatusIcon(
                 _done[name]! ? MinimalTaskStatus.done : MinimalTaskStatus.todo,
               ),
-              title: name,
+              title: Text(name),
               muted: _done[name]!,
-              meta: '${_streak[name]}d',
+              meta: Text('${_streak[name]}d'),
               onTap: () => setState(() => _done[name] = !_done[name]!),
             ),
         ],
@@ -317,16 +316,16 @@ class _SelectableListState extends State<_SelectableList> {
     children: [
       MinimalSection(
         title: 'Selected',
-        count: _issues[_open].$1,
+        count: Text(_issues[_open].$1),
         gutter: true,
         child: MinimalListSection(
           children: [
             for (final (i, (id, name, state)) in _issues.indexed)
               MinimalListTile(
-                icon: LucideIcons.listChecks,
-                title: name,
-                subtitle: state,
-                meta: id,
+                icon: Icon(LucideIcons.listChecks),
+                title: Text(name),
+                subtitle: Text(state),
+                meta: Text(id),
                 selected: i == _open,
                 onTap: () => setState(() => _open = i),
               ),
@@ -378,7 +377,7 @@ class _MetaRows extends StatelessWidget {
         ),
         line(
           const MinimalMetaRow(
-            leading: MinimalTag('New', tone: MinimalTone.primary),
+            leading: MinimalTag(Text('New'), tone: MinimalTone.primary),
             leadingWidth: _lead,
             middle: Text(
               'Studio North asked to move their standing order to Tuesdays '
@@ -420,17 +419,17 @@ Widget kitSpecimenListRowGlyphValue() => _Body(
   child: MinimalListSection(
     children: [
       MinimalListTile(
-        icon: LucideIcons.flame,
-        title: 'Morning run',
-        subtitle: 'Every day',
-        meta: '07:00',
+        icon: Icon(LucideIcons.flame),
+        title: Text('Morning run'),
+        subtitle: Text('Every day'),
+        meta: Text('07:00'),
         onTap: () {},
       ),
       MinimalListTile(
-        icon: LucideIcons.bookOpen,
-        title: 'Read 20 pages',
-        subtitle: 'Every evening',
-        meta: '21:30',
+        icon: Icon(LucideIcons.bookOpen),
+        title: Text('Read 20 pages'),
+        subtitle: Text('Every evening'),
+        meta: Text('21:30'),
         onTap: () {},
       ),
     ],
@@ -444,16 +443,22 @@ Widget kitSpecimenListRowAvatarTag() => _Body(
     children: [
       MinimalListTile(
         leading: const MinimalAvatar('Hanna Berg', size: 24),
-        title: 'Hanna Berg',
-        subtitle: '3 loaves · rye, spelt',
-        trailing: const MinimalStatusBadge('Late', tone: MinimalTone.warning),
+        title: Text('Hanna Berg'),
+        subtitle: Text('3 loaves · rye, spelt'),
+        trailing: const MinimalStatusBadge(
+          Text('Late'),
+          tone: MinimalTone.warning,
+        ),
         onTap: () {},
       ),
       MinimalListTile(
         leading: const MinimalAvatar('Oskar Lind', size: 24),
-        title: 'Oskar Lind',
-        subtitle: '2 baguettes',
-        trailing: const MinimalStatusBadge('Ready', tone: MinimalTone.success),
+        title: Text('Oskar Lind'),
+        subtitle: Text('2 baguettes'),
+        trailing: const MinimalStatusBadge(
+          Text('Ready'),
+          tone: MinimalTone.success,
+        ),
         onTap: () {},
       ),
     ],
@@ -472,8 +477,8 @@ Widget kitSpecimenListRowImageChevron() => _Body(
           height: 32,
           radius: MinimalCorners.r4,
         ),
-        title: 'Sourdough loaf',
-        subtitle: '€6.50 · 24 in stock',
+        title: Text('Sourdough loaf'),
+        subtitle: Text('€6.50 · 24 in stock'),
         chevron: true,
         onTap: () {},
       ),
@@ -484,8 +489,8 @@ Widget kitSpecimenListRowImageChevron() => _Body(
           height: 32,
           radius: MinimalCorners.r4,
         ),
-        title: 'Cinnamon bun',
-        subtitle: '€3.20 · 40 in stock',
+        title: Text('Cinnamon bun'),
+        subtitle: Text('€3.20 · 40 in stock'),
         chevron: true,
         onTap: () {},
       ),
@@ -500,22 +505,22 @@ Widget kitSpecimenListRowTileControl() => _Body(
     children: [
       MinimalListTile(
         leading: const MinimalIconTile(
-          LucideIcons.bell,
+          Icon(LucideIcons.bell),
           tone: MinimalTone.primary,
         ),
-        title: 'Notifications',
+        title: Text('Notifications'),
         trailing: MinimalSwitch(
           value: true,
-          label: 'Notifications',
+          label: Text('Notifications'),
           onChanged: (_) {},
         ),
       ),
       MinimalListTile(
-        leading: const MinimalIconTile(LucideIcons.moon),
-        title: 'Quiet hours',
+        leading: const MinimalIconTile(Icon(LucideIcons.moon)),
+        title: Text('Quiet hours'),
         trailing: MinimalSwitch(
           value: false,
-          label: 'Quiet hours',
+          label: Text('Quiet hours'),
           onChanged: (_) {},
         ),
       ),
@@ -530,22 +535,22 @@ Widget kitSpecimenRowGroupBleed() => _Body(
     children: [
       MinimalListTile(
         leading: const MinimalStatusIcon(MinimalTaskStatus.done),
-        title: 'Meditate',
+        title: Text('Meditate'),
         muted: true,
-        meta: '4d',
+        meta: Text('4d'),
         onTap: () {},
       ),
       MinimalListTile(
         leading: const MinimalStatusIcon(MinimalTaskStatus.done),
-        title: 'Morning run',
+        title: Text('Morning run'),
         muted: true,
-        meta: '12d',
+        meta: Text('12d'),
         onTap: () {},
       ),
       MinimalListTile(
         leading: const MinimalStatusIcon(MinimalTaskStatus.todo),
-        title: 'Drink water',
-        meta: '10d',
+        title: Text('Drink water'),
+        meta: Text('10d'),
         onTap: () {},
       ),
     ],
@@ -558,29 +563,29 @@ Widget kitSpecimenRowGroupInset() => _Body(
     inset: true,
     children: [
       MinimalListTile(
-        leading: const MinimalIconTile(LucideIcons.receipt),
-        title: 'Orders',
-        meta: '38',
+        leading: const MinimalIconTile(Icon(LucideIcons.receipt)),
+        title: Text('Orders'),
+        meta: Text('38'),
         chevron: true,
         onTap: () {},
       ),
       MinimalListTile(
         leading: const MinimalIconTile(
-          LucideIcons.croissant,
+          Icon(LucideIcons.croissant),
           tone: MinimalTone.warning,
         ),
-        title: 'Products',
-        meta: '24',
+        title: Text('Products'),
+        meta: Text('24'),
         chevron: true,
         onTap: () {},
       ),
       MinimalListTile(
         leading: const MinimalIconTile(
-          LucideIcons.users,
+          Icon(LucideIcons.users),
           tone: MinimalTone.primary,
         ),
-        title: 'Customers',
-        meta: '112',
+        title: Text('Customers'),
+        meta: Text('112'),
         chevron: true,
         onTap: () {},
       ),

@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../icons.dart';
-import '../internal/well.dart';
 import '../localizations.dart';
+import '../parts/well.dart';
 import '../theme.dart';
 import 'button/button.dart';
 import 'nav_bar.dart';
@@ -15,15 +15,20 @@ import 'tooltip/tooltip.dart';
 
 import 'package:ui_core/ui_core.dart';
 
+import '../styled.dart';
+import 'icon/icon.dart';
+import '../parts/words.dart';
+
 /// The folded nav pane as a rail: 48 wide, each destination its glyph alone
 /// in a 40 item, the selection indicator at its start, its name in a tooltip.
 ///
 /// ```dart
-/// Fluent2NavigationRail(items: const [Fluent2NavItem(Fluent2Icons.home, 'Home')], selectedIndex: 0, onDestinationSelected: go)
+/// Fluent2NavigationRail(items: const [Fluent2NavItem(Fluent2Icon(Fluent2Icons.home), 'Home')], selectedIndex: 0, onDestinationSelected: go)
 /// ```
 class Fluent2NavigationRail extends StatelessWidget {
   /// A rail of [items].
   const Fluent2NavigationRail({
+    this.style,
     super.key,
     required this.items,
     required this.selectedIndex,
@@ -51,8 +56,23 @@ class Fluent2NavigationRail extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.navigationRail]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.navigationRail],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final go = onDestinationSelected;
     // Under a finger a destination spans the rail (48, past the floor's
@@ -64,7 +84,7 @@ class Fluent2NavigationRail extends StatelessWidget {
       label: semanticLabel,
       child: Container(
         width: 48,
-        padding: const EdgeInsets.symmetric(vertical: Fluent2Spacing.xs),
+        padding: EdgeInsets.symmetric(vertical: t.spacing.xs),
         decoration: BoxDecoration(color: t.colors.neutralBackground1),
         foregroundDecoration: BoxDecoration(
           border: BorderDirectional(
@@ -78,10 +98,10 @@ class Fluent2NavigationRail extends StatelessWidget {
               child: SingleChildScrollView(
                 child: Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: touch ? 0 : Fluent2Spacing.xs,
+                    horizontal: touch ? 0 : t.spacing.xs,
                   ),
                   child: Column(
-                    spacing: Fluent2Spacing.xxs,
+                    spacing: t.spacing.xxs,
                     children: [
                       for (final (i, item) in items.indexed)
                         Fluent2Tooltip(
@@ -112,6 +132,9 @@ class Fluent2NavigationRail extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<Fluent2NavItem>('items', items))
       ..add(IntProperty('selectedIndex', selectedIndex))
@@ -136,6 +159,7 @@ class Fluent2NavigationRail extends StatelessWidget {
 class Fluent2Pagination extends StatelessWidget {
   /// A pager at [page] of [pages], counted from 1.
   const Fluent2Pagination({
+    this.style,
     super.key,
     required this.page,
     required this.pages,
@@ -170,8 +194,23 @@ class Fluent2Pagination extends StatelessWidget {
     return out;
   }
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.pagination]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.pagination],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final words = Fluent2Localizations.of(context);
     final go = onChanged;
@@ -180,7 +219,9 @@ class Fluent2Pagination extends StatelessWidget {
       final to = back ? page - 1 : page + 1;
       final ok = go != null && to >= 1 && to <= pages;
       return Fluent2IconButton(
-        (back != rtl) ? Fluent2Icons.chevronLeft : Fluent2Icons.chevronRight,
+        Fluent2Icon(
+          (back != rtl) ? Fluent2Icons.chevronLeft : Fluent2Icons.chevronRight,
+        ),
         semanticLabel: back
             ? RawWidgetsLocalizations.of(context).previousPageTooltip
             : RawWidgetsLocalizations.of(context).nextPageTooltip,
@@ -199,7 +240,7 @@ class Fluent2Pagination extends StatelessWidget {
           return Container(
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
             alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: Fluent2Spacing.xs),
+            padding: EdgeInsets.symmetric(horizontal: t.spacing.xs),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(t.radiusMedium),
               color: current
@@ -216,13 +257,15 @@ class Fluent2Pagination extends StatelessWidget {
             ),
             child: Text(
               '$p',
-              style: (current ? t.body1Strong : t.body1).tabular.c(
-                press == Fluent2Press.disabled
-                    ? t.colors.neutralForegroundDisabled
-                    : current
-                    ? t.colors.neutralForeground1
-                    : t.colors.neutralForeground2,
-              ),
+              style: (current ? t.body1Strong : t.body1)
+                  .figuresIn(t)
+                  .c(
+                    press == Fluent2Press.disabled
+                        ? t.colors.neutralForegroundDisabled
+                        : current
+                        ? t.colors.neutralForeground1
+                        : t.colors.neutralForeground2,
+                  ),
             ),
           );
         },
@@ -243,13 +286,13 @@ class Fluent2Pagination extends StatelessWidget {
           final need = Fluent2Layout.padded(context)
               ? (shown.length - gaps + 2) * Fluent2Layout.hitTargetOf(context) +
                     gaps * 32.0 +
-                    (shown.length + 1) * Fluent2Spacing.xxs
+                    (shown.length + 1) * t.spacing.xxs
               : (shown.length + 2) * Fluent2Layout.hitTargetOf(context);
           final fits = !box.hasBoundedWidth || box.maxWidth >= need;
           return Row(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
-            spacing: Fluent2Spacing.xxs,
+            spacing: t.spacing.xxs,
             children: [
               chevron(true),
               if (fits)
@@ -270,14 +313,12 @@ class Fluent2Pagination extends StatelessWidget {
               else
                 Flexible(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Fluent2Spacing.s,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: t.spacing.s),
                     child: Text(
                       words.pageOf(page, pages),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: t.body1.tabular,
+                      style: t.body1.figuresIn(t),
                     ),
                   ),
                 ),
@@ -292,6 +333,9 @@ class Fluent2Pagination extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IntProperty('page', page))
       ..add(IntProperty('pages', pages))
@@ -310,6 +354,7 @@ class Fluent2Pagination extends StatelessWidget {
 class Fluent2StepProgress extends StatelessWidget {
   /// Step [currentStep] (from 0) of [count].
   const Fluent2StepProgress({
+    this.style,
     super.key,
     required this.count,
     required this.currentStep,
@@ -328,34 +373,49 @@ class Fluent2StepProgress extends StatelessWidget {
   final String name;
 
   /// A word for how it stands ('Optional'); null shows none.
-  final String? phase;
+  final Widget? phase;
+
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.progressBar]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.progressBar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final step = Fluent2Localizations.of(context)
         .stepOf(currentStep + 1, count);
     return Semantics(
       container: true,
       label: '$step, $name',
-      value: phase,
+      value: fluent2PlainText(phase),
       excludeSemantics: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(step, style: t.caption1.c(t.textSecondary)),
-          const SizedBox(height: Fluent2Spacing.xxs),
+          SizedBox(height: t.spacing.xxs),
           Row(
             children: [
               Expanded(child: Text(name, style: t.subtitle2)),
               if (phase != null)
-                Text(phase!, style: t.caption1.c(t.textTertiary)),
+                fluent2Words(phase!, style: t.caption1.c(t.textTertiary)),
             ],
           ),
-          const SizedBox(height: Fluent2Spacing.s),
+          SizedBox(height: t.spacing.s),
           Row(
-            spacing: Fluent2Spacing.xs,
+            spacing: t.spacing.xs,
             children: [
               for (var i = 0; i < count; i++)
                 Expanded(
@@ -379,11 +439,14 @@ class Fluent2StepProgress extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IntProperty('count', count))
       ..add(IntProperty('currentStep', currentStep))
       ..add(StringProperty('name', name))
-      ..add(StringProperty('phase', phase, defaultValue: null));
+      ..add(fluent2WidgetProperty('phase', phase, defaultValue: null));
   }
 }
 
@@ -397,6 +460,7 @@ class Fluent2StepProgress extends StatelessWidget {
 class Fluent2PageDots extends StatelessWidget {
   /// A dot for each of [count] pages.
   const Fluent2PageDots({
+    this.style,
     super.key,
     required this.count,
     required this.selectedIndex,
@@ -437,12 +501,27 @@ class Fluent2PageDots extends StatelessWidget {
     return (1 - d).clamp(0.0, 1.0);
   }
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.pagination]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.pagination],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final words = Fluent2Localizations.of(context);
     final go = onChanged;
-    final moves = Fluent2Motion.of(context, Fluent2Motion.normal);
+    final moves = Fluent2Motion.of(context, t.motion.normal);
     Widget dot(int i, Set<WidgetState> states) {
       final f = _current(i);
       final press = states.press;
@@ -469,7 +548,7 @@ class Fluent2PageDots extends StatelessWidget {
           ? Container(width: 8 + 8 * f, height: 8, decoration: decoration)
           : AnimatedContainer(
               duration: moves,
-              curve: Fluent2Motion.decelerateMid,
+              curve: t.motion.decelerateMid,
               width: 8 + 8 * f,
               height: 8,
               decoration: decoration,
@@ -483,7 +562,7 @@ class Fluent2PageDots extends StatelessWidget {
         excludeSemantics: true,
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          spacing: Fluent2Spacing.s,
+          spacing: t.spacing.s,
           children: [for (var i = 0; i < count; i++) dot(i, const {})],
         ),
       );
@@ -520,6 +599,9 @@ class Fluent2PageDots extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IntProperty('count', count))
       ..add(IntProperty('selectedIndex', selectedIndex))

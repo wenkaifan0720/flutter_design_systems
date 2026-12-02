@@ -3,7 +3,6 @@
 // its icon keys itself. On a desk the side panel's brand stands on the top
 // bar's title line, the app's act under it.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -22,7 +21,7 @@ Widget _app(Widget home, {ApplianceThemeData? light}) => MaterialApp(
 
 Widget _bar() => ApplianceScreen(
   topBar: ApplianceAppBar(
-    title: 'Middlemarch',
+    title: const Text('Middlemarch'),
     onBack: () {},
     actions: [
       ApplianceIconButton(
@@ -56,8 +55,8 @@ void main() {
     tester,
   ) async {
     _size(tester, 390);
-    final theme = ApplianceThemeData.preset(
-      ApplianceThemeData.palettes.first.id,
+    final theme = ApplianceThemeData.fromPalette(
+      ApplianceThemeData.defaultPalette,
       Brightness.light,
     );
     await tester.pumpWidget(
@@ -86,10 +85,13 @@ void main() {
           Builder(
             builder: (context) => ApplianceScaffold(
               destinations: const [
-                ApplianceDestination(icon: LucideIcons.library, label: 'Books'),
                 ApplianceDestination(
-                  icon: LucideIcons.bookOpen,
-                  label: 'Reading',
+                  icon: Icon(LucideIcons.library),
+                  label: Text('Books'),
+                ),
+                ApplianceDestination(
+                  icon: Icon(LucideIcons.bookOpen),
+                  label: Text('Reading'),
                 ),
               ],
               selectedIndex: 0,
@@ -100,13 +102,13 @@ void main() {
               ),
               action: act
                   ? ApplianceShellAction(
-                      icon: LucideIcons.plus,
-                      label: 'Add a book',
+                      icon: const Icon(LucideIcons.plus),
+                      label: const Text('Add a book'),
                       onPressed: (_) {},
                     )
                   : null,
               body: const ApplianceScreen(
-                topBar: ApplianceAppBar(title: 'Middlemarch'),
+                topBar: ApplianceAppBar(title: Text('Middlemarch')),
                 body: SizedBox(),
               ),
             ),

@@ -1,0 +1,17 @@
+// Each name ledger_ui 1.0.0 renamed, used once; dart fix renames it (ledger_ui_100.dart.expect).
+import 'package:ledger_ui/ledger_parts.dart';
+
+dynamic d;
+
+void constructors() {
+  LedgerFile(d, bytes: d, errorText: d);
+}
+
+void types(
+  LedgerSealTone a0,
+  LedgerGaugeTone a1,
+  LedgerTone a2,
+  LedgerFile a3,
+) {
+  a3.errorText;
+}

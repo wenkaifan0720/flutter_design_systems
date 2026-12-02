@@ -2,7 +2,6 @@
 /// its notes and locale-formatted details.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -159,7 +158,7 @@ class _BookDetailContentState extends State<BookDetailContent> {
                       ),
                       const SizedBox(height: CyberdeckSpacing.small),
                       CyberdeckTag(
-                        label: l10n.bookStatusTag(book),
+                        label: Text(l10n.bookStatusTag(book)),
                         tone: book.tone,
                       ),
                     ],
@@ -185,7 +184,7 @@ class _BookDetailContentState extends State<BookDetailContent> {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: CyberdeckTag(
-              label: l10n.bookStatusTag(book),
+              label: Text(l10n.bookStatusTag(book)),
               tone: book.tone,
             ),
           ),
@@ -230,7 +229,7 @@ class _BookDetailContentState extends State<BookDetailContent> {
         ),
         const SizedBox(height: CyberdeckSpacing.large),
         CyberdeckTabBar(
-          tabs: l10n.bookDetailTabs,
+          tabs: [for (final t in l10n.bookDetailTabs) Text(t)],
           selectedIndex: tab,
           semanticLabel: l10n.aboutBook,
           onChanged: (i) => setState(() => tab = i),

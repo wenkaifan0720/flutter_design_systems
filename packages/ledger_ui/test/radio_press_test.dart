@@ -54,7 +54,7 @@ void main() {
       addTearDown(pill.dispose);
       await t.pumpWidget(
         MaterialApp(
-          builder: (context, app) => LedgerHost(child: app!),
+          builder: (context, app) => LedgerHost(currency: 'USD', child: app!),
           home: Scaffold(
             body: Directionality(
               textDirection: direction,
@@ -71,7 +71,7 @@ void main() {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           for (final o in often)
-                            LedgerRadio<String>(value: o, label: o),
+                            LedgerRadio<String>(value: o, label: Text(o)),
                         ],
                       ),
                     ),

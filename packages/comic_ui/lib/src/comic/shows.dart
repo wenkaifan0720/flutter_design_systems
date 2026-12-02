@@ -9,7 +9,6 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'controls.dart';
-import 'glyphs.dart';
 import 'localizations.dart';
 import 'moves.dart';
 import 'press.dart';
@@ -18,14 +17,18 @@ import 'component_themes.dart';
 import 'styled.dart';
 import 'layout.dart';
 import 'tell.dart';
-import 'internal/lettering.dart';
-import 'internal/style_guard.dart';
+import 'parts/lettering.dart';
+import 'parts/style_guard.dart';
+import 'parts/content.dart';
 import 'knobs.dart' show ComicSpace;
+import 'parts/glyph.dart';
+
+import 'parts/corners.dart';
 
 Size _avatarSize(double size, ComicStyleOf look) {
   return Size(
-    look.minimumSize?.width ?? size,
-    look.minimumSize?.height ?? size,
+    comicSideOf(look, size, vertical: false),
+    comicSideOf(look, size, vertical: true),
   );
 }
 
@@ -147,6 +150,11 @@ class ComicAvatar extends StatelessWidget {
 
   /// Initials visible until a photo is available.
   /// Appearance above the avatar component theme.
+  ///
+  /// `padding` doesn't apply: the face fills its frame, its letters on its middle.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// Letters shown when no portrait is supplied.
@@ -168,11 +176,14 @@ class ComicAvatar extends StatelessWidget {
     final t = ComicTheme.of(context), c = ComicTheme.of(context).colors;
     final look = comicStyleOf([
           style,
-          t.avatarTheme,
+          t.components.avatarStyle,
         ], comicStates(selected: selected)),
         rim = comicRim(
           t,
-          comicStyleOf([style, t.avatarTheme], comicStates(selected: selected)),
+          comicStyleOf([
+            style,
+            t.components.avatarStyle,
+          ], comicStates(selected: selected)),
           c.nightLine,
         );
     final frame = _avatarSize(size, look);
@@ -269,7 +280,7 @@ class ComicAvatar extends StatelessWidget {
           width: frame.width,
           height: frame.height,
           child: AnimatedComicShape(
-            shape: look.shape ?? t.shapes.full,
+            shape: comicShapeOr(look, t.shapes.full, t, RawCorner.full),
             builder: (context, shape) => DecoratedBox(
               decoration: ShapeDecoration(
                 color:
@@ -366,11 +377,20 @@ class ComicAvatarGroup extends StatelessWidget {
   const ComicAvatarGroup(
     this.faces, {
     super.key,
+    this.style,
     this.max = 4,
     this.size = 36,
     this.semanticLabel,
   }) : assert(max >= 0),
        assert(size > 0);
+
+  /// This avatar group's style, over [ComicComponentThemes.avatarStyle]: handed to its [ComicAvatar], which reads it over its part theme; each face takes its size slots and the faces overlap by a quarter of that size.
+  ///
+  /// `padding`, `depth` and `shadows` don't apply: its faces overlap flat in a row, each a [ComicAvatar] reading this style, with no room or relief of the row's own.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  final ComicStyle? style;
 
   /// People in reading order.
   final List<ComicFace> faces;
@@ -386,7 +406,10 @@ class ComicAvatarGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
-    final frame = _avatarSize(size, comicStyleOf([t.avatarTheme], const {}));
+    final frame = _avatarSize(
+      size,
+      comicStyleOf([style, t.components.avatarStyle], const {}),
+    );
     final shown = faces.take(max).toList(),
         rest = faces.length - faces.take(max).length;
     final n = shown.length + (rest > 0 ? 1 : 0), step = frame.width * .75;
@@ -403,12 +426,13 @@ class ComicAvatarGroup extends StatelessWidget {
               if (rest > 0)
                 PositionedDirectional(
                   start: shown.length * step,
-                  child: ComicAvatar('+$rest', size: size),
+                  child: ComicAvatar(style: style, '+$rest', size: size),
                 ),
               for (var i = shown.length - 1; i >= 0; i--)
                 PositionedDirectional(
                   start: i * step,
                   child: ComicAvatar(
+                    style: style,
                     shown[i].initials,
                     name: shown[i].name,
                     image: shown[i].image,
@@ -426,6 +450,7 @@ class ComicAvatarGroup extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IterableProperty<ComicFace>('faces', faces))
       ..add(IntProperty('max', max, defaultValue: 4))
       ..add(DoubleProperty('size', size, defaultValue: 36))
@@ -437,12 +462,13 @@ class ComicAvatarGroup extends StatelessWidget {
 /// and [unit], so a goal that should be read goes in [label] ('Goal: 24 books').
 ///
 /// ```dart
-/// ComicMeter(label: 'Capacity', value: 35, max: 100, unit: 'pages')
+/// ComicMeter(label: Text('Capacity'), value: 35, max: 100, unit: 'pages')
 /// ```
 class ComicMeter extends StatelessWidget {
   /// Creates a meter.
   const ComicMeter({
     super.key,
+    this.style,
     required this.label,
     required this.value,
     this.min = 0,
@@ -450,8 +476,14 @@ class ComicMeter extends StatelessWidget {
     this.unit,
   }) : assert(max > min);
 
+  /// This meter's style, over [ComicComponentThemes.meterStyle]: foreground and textStyle (the label and the reading); its bar reads the progress style.
+  ///
+  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
+  final ComicStyle? style;
+
   /// Quantity name.
-  final String label;
+  final Widget label;
 
   /// Measured value.
   final double value;
@@ -467,30 +499,34 @@ class ComicMeter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context),
+        look = comicStyleOf([style, t.components.meterStyle], const {}),
         words =
             '${value == value.roundToDouble() ? value.toInt() : value}${unit == null ? '' : ' $unit'}';
-    return Semantics(
-      label: label,
-      value: words,
-      child: ExcludeSemantics(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              spacing: ComicSpace.near,
-              runSpacing: ComicSpace.tight,
-              children: [
-                Text(label, style: t.type.title),
-                Text(words, style: t.type.body),
-              ],
-            ),
-            const SizedBox(height: ComicSpace.close),
-            ComicLinearProgressIndicator(
-              value: ((value - min) / (max - min)).clamp(0, 1),
-            ),
-          ],
+    return comicSized(
+      look,
+      Semantics(
+        label: comicWordsOf(label),
+        value: words,
+        child: ExcludeSemantics(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: ComicSpace.near,
+                runSpacing: ComicSpace.tight,
+                children: [
+                  comicText(label, comicWordsStyle(t.type.title, look)),
+                  Text(words, style: comicWordsStyle(t.type.body, look)),
+                ],
+              ),
+              const SizedBox(height: ComicSpace.close),
+              ComicLinearProgressIndicator(
+                value: ((value - min) / (max - min)).clamp(0, 1),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -500,7 +536,8 @@ class ComicMeter extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('min', min, defaultValue: 0))
       ..add(DoubleProperty('max', max, defaultValue: 1))
@@ -513,12 +550,13 @@ class ComicMeter extends StatelessWidget {
 /// corner, so pictures follow the shape theme.
 ///
 /// ```dart
-/// ComicCarouselView(semanticLabel: 'This week', children: [for (final p in picks) ComicPictureCard(slotId: p.slotId, title: p.title)])
+/// ComicCarouselView(semanticLabel: 'This week', children: [for (final p in picks) ComicPictureCard(slotId: p.slotId, title: Text(p.title))])
 /// ```
 class ComicCarouselView extends StatefulWidget {
   /// Creates a carousel.
   const ComicCarouselView({
     super.key,
+    this.style,
     required this.semanticLabel,
     required this.children,
     this.height = 220,
@@ -528,6 +566,14 @@ class ComicCarouselView extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
   });
+
+  /// This carousel view's style, over [ComicComponentThemes.cardStyle]: shape (each item's cut and the focus round the view).
+  ///
+  /// `side` doesn't apply: its items are clipped to its shape, with no rim.
+  ///
+  /// Reads only `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize` and `fixedSize`.
+  final ComicStyle? style;
 
   /// The carousel's accessible name.
   final String semanticLabel;
@@ -560,6 +606,7 @@ class ComicCarouselView extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(DoubleProperty('height', height, defaultValue: 220))
       ..add(DoubleProperty('itemWidth', itemWidth, defaultValue: null))
@@ -589,113 +636,131 @@ class _ComicCarouselState extends State<ComicCarouselView> {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([widget.style, t.components.cardStyle], const {});
     final words = ComicLocalizations.of(context);
     final motion = ComicMotion.of(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final count = widget.children.length;
     if (count == 0) return const SizedBox.shrink();
-    return LayoutBuilder(
-      builder: (context, box) {
-        final width = box.maxWidth.isFinite ? box.maxWidth : 390.0;
-        final share = widget.itemWidth == null
-            ? (t.desk ? .4 : .86)
-            : (widget.itemWidth! / width).clamp(.2, 1.0);
-        // The item in view starts on the column's edge and the next peeks at its end: the page view is
-        // laid out wider than the column, by the room it keeps before a centred page, with that room standing
-        // outward and cut at the column's edge.
-        final item = share * width;
-        final viewport = 2 * width - item;
-        final fraction = item / viewport;
-        return RawCarousel(
-          focusNode: widget.focusNode,
-          autofocus: widget.autofocus,
-          // The kit's page view keeps the fraction it was built with.
-          key: ValueKey(fraction),
-          itemCount: count,
-          initialPage: _index,
-          viewportFraction: fraction,
-          semanticLabel: widget.semanticLabel,
-          slideLabel: (index, total) => words.page(index + 1, total),
-          duration: motion.state == Duration.zero
-              ? Duration.zero
-              : motion.travel,
-          onPageChanged: (i) {
-            setState(() => _index = i);
-            widget.onChanged?.call(i);
-          },
-          // A neighbour peeking at the edge is a glimpse, not a target: a sliver of it is too narrow to press, and a
-          // screen reader reaches it through the dots and the steps. It takes presses once it settles in view.
-          itemBuilder: (context, i) => IgnorePointer(
-            ignoring: i != _index,
-            child: ExcludeSemantics(
-              excluding: i != _index,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.only(end: ComicSpace.near),
-                child: ClipPath(
-                  clipper: ShapeBorderClipper(
-                    shape: t.shapes.medium,
-                    textDirection: Directionality.of(context),
+    return comicSized(
+      look,
+      LayoutBuilder(
+        builder: (context, box) {
+          final width = box.maxWidth.isFinite ? box.maxWidth : 390.0;
+          final share = widget.itemWidth == null
+              ? (t.desk ? .4 : .86)
+              : (widget.itemWidth! / width).clamp(.2, 1.0);
+          // The item in view starts on the column's edge and the next peeks at its end: the page view is
+          // laid out wider than the column, by the room it keeps before a centred page, with that room standing
+          // outward and cut at the column's edge.
+          final item = share * width;
+          final viewport = 2 * width - item;
+          final fraction = item / viewport;
+          return RawCarousel(
+            focusNode: widget.focusNode,
+            autofocus: widget.autofocus,
+            // The kit's page view keeps the fraction it was built with.
+            key: ValueKey(fraction),
+            itemCount: count,
+            initialPage: _index,
+            viewportFraction: fraction,
+            semanticLabel: widget.semanticLabel,
+            slideLabel: (index, total) => words.page(index + 1, total),
+            motion: motion.state == Duration.zero
+                ? RawMotion.none
+                : RawMotion.timed(
+                    duration: motion.travel,
+                    curve: Curves.easeInOutCubic,
                   ),
-                  child: widget.children[i],
+            onPageChanged: (i) {
+              setState(() => _index = i);
+              widget.onChanged?.call(i);
+            },
+            // A neighbour peeking at the edge is a glimpse, not a target: a sliver of it is too narrow to press, and a
+            // screen reader reaches it through the dots and the steps. It takes presses once it settles in view.
+            itemBuilder: (context, i) => IgnorePointer(
+              ignoring: i != _index,
+              child: ExcludeSemantics(
+                excluding: i != _index,
+                child: Padding(
+                  padding:
+                      look.padding(Directionality.of(context)) ??
+                      const EdgeInsetsDirectional.only(end: ComicSpace.near),
+                  child: ClipPath(
+                    clipper: ShapeBorderClipper(
+                      shape: comicShapeOr(
+                        look,
+                        t.shapes.medium,
+                        t,
+                        RawCorner.medium,
+                      ),
+                      textDirection: Directionality.of(context),
+                    ),
+                    child: widget.children[i],
+                  ),
                 ),
               ),
             ),
-          ),
-          layoutBuilder: (context, pages, controls) => Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                height: widget.height,
-                child: ComicHighlight(
-                  states: controls.focused
-                      ? const <WidgetState>{WidgetState.focused}
-                      : const <WidgetState>{},
-                  shape: t.shapes.medium,
-                  wash: false,
-                  child: ClipRect(
-                    child: OverflowBox(
-                      alignment: AlignmentDirectional.centerEnd,
-                      minWidth: viewport,
-                      maxWidth: viewport,
-                      child: pages,
+            layoutBuilder: (context, pages, controls) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: widget.height,
+                  child: ComicHighlight(
+                    states: controls.focused
+                        ? const <WidgetState>{WidgetState.focused}
+                        : const <WidgetState>{},
+                    shape: comicShapeOr(
+                      look,
+                      t.shapes.medium,
+                      t,
+                      RawCorner.medium,
+                    ),
+                    wash: false,
+                    child: ClipRect(
+                      child: OverflowBox(
+                        alignment: AlignmentDirectional.centerEnd,
+                        minWidth: viewport,
+                        maxWidth: viewport,
+                        child: pages,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: ComicSpace.tight),
-              // The steps and the dots start where the item in view does.
-              Row(
-                spacing: ComicSpace.gap,
-                children: [
-                  if (t.desk)
-                    ComicIconButton(
-                      rtl ? ComicGlyphs.chevronRight : ComicGlyphs.chevronLeft,
-                      semanticLabel: words.previous,
-                      // On the item's start keyline, its target growing toward the dots.
-                      targetAlignment: AlignmentDirectional.centerStart,
-                      onPressed: controls.previous,
+                const SizedBox(height: ComicSpace.tight),
+                // The steps and the dots start where the item in view does.
+                Row(
+                  spacing: ComicSpace.gap,
+                  children: [
+                    if (t.desk)
+                      ComicIconButton(
+                        const ComicGlyph(RawGlyph.chevronStart),
+                        semanticLabel: words.previous,
+                        // On the item's start keyline, its target growing toward the dots.
+                        targetAlignment: AlignmentDirectional.centerStart,
+                        onPressed: controls.previous,
+                      ),
+                    Flexible(
+                      child: ComicPageDots(
+                        pageCount: controls.count,
+                        selectedIndex: controls.page,
+                        semanticLabel: widget.semanticLabel,
+                        onPageChanged: controls.goToPage,
+                      ),
                     ),
-                  Flexible(
-                    child: ComicPageDots(
-                      pageCount: controls.count,
-                      selectedIndex: controls.page,
-                      semanticLabel: widget.semanticLabel,
-                      onPageChanged: controls.goToPage,
-                    ),
-                  ),
-                  if (t.desk)
-                    ComicIconButton(
-                      rtl ? ComicGlyphs.chevronLeft : ComicGlyphs.chevronRight,
-                      semanticLabel: words.next,
-                      onPressed: controls.next,
-                    ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
+                    if (t.desk)
+                      ComicIconButton(
+                        const ComicGlyph(RawGlyph.chevronEnd),
+                        semanticLabel: words.next,
+                        onPressed: controls.next,
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

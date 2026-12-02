@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 import '../kit.dart';
@@ -14,9 +13,9 @@ Widget kitDisplayDemo(Brightness brightness) => kitScreen(
       children: [
         KitRow(
           children: [
-            StudioTag('Draft'),
-            StudioTag('On air', tone: StudioTagTone.lit),
-            StudioTag('Upload failed', tone: StudioTagTone.danger),
+            StudioTag(Text('Draft')),
+            StudioTag(Text('On air'), tone: StudioTagTone.lit),
+            StudioTag(Text('Upload failed'), tone: StudioTagTone.danger),
           ],
         ),
       ],
@@ -75,14 +74,14 @@ Widget kitDisplayDemo(Brightness brightness) => kitScreen(
       note: 'A row that opens to show more; the wedge turns and lights.',
       children: [
         StudioDisclosure(
-          title: 'Show notes',
+          title: Text('Show notes'),
           initiallyExpanded: true,
           child: Text(
             'Recorded in one take, at night, with the window open. The traffic is real.',
           ),
         ),
         StudioDisclosure(
-          title: 'Transcript',
+          title: Text('Transcript'),
           child: Text('00:00 Noor: Welcome back to Night Desk.'),
         ),
       ],
@@ -93,9 +92,12 @@ Widget kitDisplayDemo(Brightness brightness) => kitScreen(
       children: [
         StudioDescriptionList(
           entries: [
-            StudioDescription('Length', '42 min 10 s'),
-            StudioDescription('Format', 'Stereo, 48 kHz, 24 bit'),
-            StudioDescription('Published', 'Thursday 19 November, 09:00'),
+            StudioDescription(Text('Length'), Text('42 min 10 s')),
+            StudioDescription(Text('Format'), Text('Stereo, 48 kHz, 24 bit')),
+            StudioDescription(
+              Text('Published'),
+              Text('Thursday 19 November, 09:00'),
+            ),
           ],
         ),
       ],
@@ -106,9 +108,9 @@ Widget kitDisplayDemo(Brightness brightness) => kitScreen(
       children: [
         StudioTable(
           columns: [
-            StudioTableColumn('Episode', flex: 3),
-            StudioTableColumn('Length', numeric: true),
-            StudioTableColumn('Plays', numeric: true),
+            StudioTableColumn(Text('Episode'), flex: 3),
+            StudioTableColumn(Text('Length'), numeric: true),
+            StudioTableColumn(Text('Plays'), numeric: true),
           ],
           rows: [
             ['Pilot', '38:02', '1,204'],
@@ -125,14 +127,24 @@ Widget kitDisplayDemo(Brightness brightness) => kitScreen(
         StudioTimeline(
           entries: [
             StudioTimelineEntry(
-              title: 'Recorded',
-              time: 'Mon 14:00',
-              detail: 'Three takes, 1 h 52 min.',
+              title: Text('Recorded'),
+              time: Text('Mon 14:00'),
+              detail: Text('Three takes, 1 h 52 min.'),
               done: true,
             ),
-            StudioTimelineEntry(title: 'Edited', time: 'Tue 10:00', done: true),
-            StudioTimelineEntry(title: 'Mastered', time: 'Wed 16:30'),
-            StudioTimelineEntry(title: 'Published', time: 'Thu 09:00'),
+            StudioTimelineEntry(
+              title: Text('Edited'),
+              time: Text('Tue 10:00'),
+              done: true,
+            ),
+            StudioTimelineEntry(
+              title: Text('Mastered'),
+              time: Text('Wed 16:30'),
+            ),
+            StudioTimelineEntry(
+              title: Text('Published'),
+              time: Text('Thu 09:00'),
+            ),
           ],
         ),
       ],

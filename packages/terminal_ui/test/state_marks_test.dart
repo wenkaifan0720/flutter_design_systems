@@ -7,6 +7,13 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminal_ui/terminal_parts.dart'
+    show
+        TermBracketPainter,
+        TermCursorCells,
+        TermFieldFrame,
+        TermFramePainter,
+        TermMenuRow;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
@@ -110,7 +117,7 @@ void main() {
               children: [
                 TermCheckbox(
                   value: false,
-                  label: 'accept the terms',
+                  label: Text('accept the terms'),
                   isError: true,
                   onChanged: null,
                 ),
@@ -137,7 +144,7 @@ void main() {
             theme,
             TermCheckbox(
               value: false,
-              label: 'accept the terms',
+              label: const Text('accept the terms'),
               isError: true,
               onChanged: (_) {},
             ),
@@ -155,40 +162,60 @@ void main() {
 
       final bracketed = <String, (Widget, Color)>{
         'a button': (
-          TermButton(label: 'cancel', onPressed: () {}),
+          TermButton(label: const Text('cancel'), onPressed: () {}),
           theme.accent,
         ),
         'a filled button': (
-          TermButton.filled(label: 'deploy', onPressed: () {}),
+          TermButton.filled(label: const Text('deploy'), onPressed: () {}),
           theme.foreground,
         ),
         'a glyph button': (
-          TermIconButton(glyph: '?', semanticLabel: 'help', onPressed: () {}),
+          TermIconButton(
+            glyph: const Text('?'),
+            semanticLabel: 'help',
+            onPressed: () {},
+          ),
           theme.accent,
         ),
         'a chip': (
-          TermChip(label: 'mine', selected: false, onSelected: (_) {}),
+          TermChip(
+            label: const Text('mine'),
+            selected: false,
+            onSelected: (_) {},
+          ),
           theme.accent,
         ),
         'a chosen chip': (
-          TermChip(label: 'mine', selected: true, onSelected: (_) {}),
+          TermChip(
+            label: const Text('mine'),
+            selected: true,
+            onSelected: (_) {},
+          ),
           theme.accent,
         ),
         'a checkbox': (
-          TermCheckbox(value: false, label: 'on success', onChanged: (_) {}),
+          TermCheckbox(
+            value: false,
+            label: const Text('on success'),
+            onChanged: (_) {},
+          ),
           theme.accent,
         ),
         'a radio': (
           TermRadio<String>(
             value: 'blue-green',
             groupValue: 'rolling',
-            label: 'blue-green',
+            label: const Text('blue-green'),
             onChanged: (_) {},
           ),
           theme.accent,
         ),
         'a switch': (
-          TermSwitch(value: false, label: 'follow the log', onChanged: (_) {}),
+          TermSwitch(
+            value: false,
+            label: const Text('follow the log'),
+            onChanged: (_) {},
+          ),
           theme.accent,
         ),
       };
@@ -226,7 +253,7 @@ void main() {
           _host(
             theme,
             TermTabBar(
-              tabs: const ['steps', 'log', 'env'],
+              tabs: const [Text('steps'), Text('log'), Text('env')],
               selectedIndex: 0,
               onTap: (_) {},
             ),
@@ -252,14 +279,14 @@ void main() {
             TermMenu(
               semanticLabel: 'run actions',
               anchorBuilder: (context, anchor) => TermIconButton(
-                glyph: '⋯',
+                glyph: const Text('⋯'),
                 semanticLabel: 'more',
                 onPressed: anchor.toggle,
               ),
               items: [
-                TermMenuItem(label: 'rerun', onPressed: () {}),
-                TermMenuItem(label: 'copy link', onPressed: () {}),
-                TermMenuItem(label: 'archive', onPressed: () {}),
+                TermMenuItem(label: const Text('rerun'), onPressed: () {}),
+                TermMenuItem(label: const Text('copy link'), onPressed: () {}),
+                TermMenuItem(label: const Text('archive'), onPressed: () {}),
               ],
             ),
           ),

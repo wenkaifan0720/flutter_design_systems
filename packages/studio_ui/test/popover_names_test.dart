@@ -3,7 +3,6 @@
 // or closed ("Started", not "Started Started"). The calendars' surface says
 // Select date in the app's language; a select's leaves its name to the list.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

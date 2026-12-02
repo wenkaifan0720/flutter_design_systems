@@ -59,7 +59,7 @@ Widget _combobox({OptionsViewOpenDirection? direction}) {
   );
 }
 
-Future<DesignAlignmentReport> _open(WidgetTester tester, Widget field) async {
+Future<DesignReport> _open(WidgetTester tester, Widget field) async {
   tester.view
     ..devicePixelRatio = 1
     ..physicalSize = const Size(390, 844);
@@ -154,7 +154,7 @@ void main() {
 
   // A popover from a field whose foot stands [below] px over the screen's
   // foot, its surface [extent] px high.
-  Future<(DesignAlignmentReport, Rect, Rect)> openAt(
+  Future<(DesignReport, Rect, Rect)> openAt(
     WidgetTester tester, {
     required double below,
     required double extent,

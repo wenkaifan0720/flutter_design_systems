@@ -1,7 +1,7 @@
 name: civic_ui
 description: >-
   A Flutter design system for public services: one thing per page, large type, a heavy yellow focus, errors said in words, answers checked before they are sent.
-version: 0.9.1
+version: 2.1.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/civic_ui
 issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
@@ -12,18 +12,14 @@ topics:
   - theme
   - accessibility
 screenshots:
-  - description: "Civic's start page at desktop and phone width, by day."
-    path: screenshots/hero.png
-  - description: "One question per page, its answers and their hints, on a phone by day."
-    path: screenshots/question_390_day.png
-  - description: "The error summary, which takes the focus and links each problem to its field, at desktop width."
-    path: screenshots/errors_1440_day.png
-  - description: "Every answer set out to check before it is sent, each with its Change link, at desktop width at night."
-    path: screenshots/check_1440_night.png
-  - description: "A reader's applications as rows on cards, the places along the foot, on a phone at night."
-    path: screenshots/applications_390_night.png
-  - description: "Civic's overview, its accents and its three moves, at desktop width by day."
-    path: screenshots/overview_1440_day.png
+  - description: "Civic on a 1024 × 768 desktop by day: side navigation, the book list with each status tag at the end of its row, beside the open book's form in large type."
+    path: screenshots/desktop_light.webp
+  - description: "Civic on a 375 × 812 phone by day: the book list in large type, each status tag under its title, above the bar of destinations."
+    path: screenshots/phone_light.webp
+  - description: "Civic on a 1024 × 768 desktop by night: the same list and form on a dark page, the fields' edges in light ink."
+    path: screenshots/desktop_dark.webp
+  - description: "Civic on a 375 × 812 phone by night: the book list and the bar of destinations on a dark page."
+    path: screenshots/phone_dark.webp
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -34,7 +30,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^0.8.7
+  ui_core: ^2.0.0
   material_ui: ^1.9.0
   cupertino_ui: ^1.0.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
@@ -45,7 +41,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^0.6.3
+  ui_core_test: ^2.0.0
+  # The layout review, in the repository alone (publish_to: none).
+  ui_core_review: ^0.3.0
 
 flutter:
   fonts:
@@ -72,4 +70,11 @@ flutter:
         - asset: assets/fonts/NotoSansArabic-400.ttf
           weight: 400
         - asset: assets/fonts/NotoSansArabic-700.ttf
+          weight: 700
+
+    - family: Fraunces
+      fonts:
+        - asset: assets/fonts/Fraunces-600.ttf
+          weight: 600
+        - asset: assets/fonts/Fraunces-700.ttf
           weight: 700

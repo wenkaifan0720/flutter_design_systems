@@ -1,6 +1,4 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:sketch_ui/sketch_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../kit.dart';
 
@@ -13,9 +11,9 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
 );
 
 const _places = [
-  SketchDestination(icon: LucideIcons.house, label: 'Overview'),
-  SketchDestination(icon: LucideIcons.libraryBig, label: 'Books'),
-  SketchDestination(icon: LucideIcons.settings, label: 'Settings'),
+  SketchDestination(icon: SketchIcon(SketchIcons.house), label: 'Overview'),
+  SketchDestination(icon: SketchIcon(SketchIcons.libraryBig), label: 'Books'),
+  SketchDestination(icon: SketchIcon(SketchIcons.settings), label: 'Settings'),
 ];
 
 class _Bars extends StatefulWidget {
@@ -36,11 +34,11 @@ class _BarsState extends State<_Bars> {
     gap: SketchSpacing.large,
     children: [
       SketchAppBar(
-        title: 'Books',
+        title: Text('Books'),
         onBack: () {},
         actions: [
           SketchIconButton(
-            icon: const Icon(LucideIcons.arrowUpDown),
+            icon: const SketchIcon(SketchIcons.arrowUpDown),
             semanticLabel: 'Sort',
             onPressed: () {},
           ),

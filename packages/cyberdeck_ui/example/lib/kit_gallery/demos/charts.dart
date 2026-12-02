@@ -1,6 +1,5 @@
 // Charts and feedback: line, bar, area, donut, sparkline, banners, spinners,
 // skeletons, empty states, and status views.
-import 'package:flutter/widgets.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 import '../kit.dart';
@@ -13,7 +12,7 @@ Widget kitChartsDemo(Brightness brightness) => kitScreen(
     KitSection(
       title: 'Charts',
       children: [
-        CyberdeckFieldLabel('Books read per quarter (2026)'),
+        CyberdeckFieldLabel(Text('Books read per quarter (2026)')),
         CyberdeckLineChart(
           semanticLabel: 'Books read per quarter',
           height: 128,
@@ -30,7 +29,7 @@ Widget kitChartsDemo(Brightness brightness) => kitScreen(
             ),
           ],
         ),
-        CyberdeckFieldLabel('Pages per quarter'),
+        CyberdeckFieldLabel(Text('Pages per quarter')),
         CyberdeckBarChart(
           semanticLabel: 'Pages per quarter',
           height: 128,
@@ -47,7 +46,7 @@ Widget kitChartsDemo(Brightness brightness) => kitScreen(
             ),
           ],
         ),
-        CyberdeckFieldLabel('Reading hours per quarter'),
+        CyberdeckFieldLabel(Text('Reading hours per quarter')),
         CyberdeckAreaChart(
           semanticLabel: 'Reading hours',
           height: 128,
@@ -79,7 +78,7 @@ Widget kitChartsDemo(Brightness brightness) => kitScreen(
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CyberdeckFieldLabel('Weekly pace'),
+                  CyberdeckFieldLabel(Text('Weekly pace')),
                   CyberdeckSparkline(
                     semanticLabel: 'Weekly activity',
                     values: [2, 5, 3, 7, 6, 9],
@@ -95,8 +94,8 @@ Widget kitChartsDemo(Brightness brightness) => kitScreen(
       title: 'Feedback',
       children: [
         CyberdeckBanner(
-          title: 'Sync paused',
-          message: 'Offline mode active. Showing local records.',
+          title: Text('Sync paused'),
+          message: Text('Offline mode active. Showing local records.'),
           tone: CyberdeckTagTone.warning,
         ),
         KitRow(
@@ -105,15 +104,19 @@ Widget kitChartsDemo(Brightness brightness) => kitScreen(
             CyberdeckSkeleton(width: 180, height: 18),
           ],
         ),
-        CyberdeckMeter(label: 'Reading goal', value: 0.71, valueText: '17/24'),
+        CyberdeckMeter(
+          label: Text('Reading goal'),
+          value: 0.71,
+          valueText: '17/24',
+        ),
         CyberdeckStatusView(
           kind: CyberdeckStatusKind.success,
-          title: 'Shelf synced',
-          message: 'All six books are current.',
+          title: Text('Shelf synced'),
+          message: Text('All six books are current.'),
         ),
         CyberdeckEmptyState(
-          title: 'No books match',
-          message: 'Clear your filter to see all books.',
+          title: Text('No books match'),
+          message: Text('Clear your filter to see all books.'),
         ),
       ],
     ),

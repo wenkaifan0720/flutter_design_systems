@@ -11,11 +11,11 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import 'internal/paint.dart';
-import 'internal/spring.dart';
+import 'parts/paint.dart';
+import 'parts/spring.dart';
 import 'theme.dart';
 
-export 'internal/paint.dart' show CivicMetrics;
+export 'parts/paint.dart' show CivicMetrics;
 
 /// A button's face round [child], for a part of your own: [fill] on a
 /// solid edge [edgeHeight] tall in
@@ -78,10 +78,10 @@ class CivicFace extends StatelessWidget {
     final t = context.civicTheme;
     return CivicSpringValue(
       value: pressed ? 1 : 0,
-      spring: CivicMotion.press,
+      role: CivicMotionRole.press,
       builder: (context, press, _) => CivicSpringValue(
         value: focused ? 1 : 0,
-        spring: CivicMotion.focus,
+        role: CivicMotionRole.focus,
         effects: true,
         builder: (context, focus, _) => CustomPaint(
           painter: CivicFacePainter(
@@ -137,6 +137,8 @@ class CivicWell extends StatelessWidget {
     this.edgeColor,
     this.focused = false,
     this.circle = false,
+    this.edge,
+    this.shape,
     this.child,
   });
 
@@ -152,6 +154,12 @@ class CivicWell extends StatelessWidget {
   /// Whether the well is round: a radio's.
   final bool circle;
 
+  /// Its edge's width at rest; null is the field edge's.
+  final double? edge;
+
+  /// Its outline; null is Civic's square (or [circle]).
+  final OutlinedBorder? shape;
+
   /// What stands in the well.
   final Widget? child;
 
@@ -160,17 +168,20 @@ class CivicWell extends StatelessWidget {
     final t = context.civicTheme;
     return CivicSpringValue(
       value: focused ? 1 : 0,
-      spring: CivicMotion.focus,
+      role: CivicMotionRole.focus,
       effects: true,
       child: child,
       builder: (context, focus, child) => CustomPaint(
         painter: CivicWellPainter(
           fill: fill ?? t.background,
-          edgeColor: edgeColor ?? t.border,
+          edgeColor: edgeColor ?? civicFieldEdgeColor(t),
+          edge: edge ?? civicFieldEdge(t),
           focus: focus,
           focusColor: t.focus,
           focusEdgeColor: t.border,
-          circle: circle,
+          circle: circle && shape == null,
+          shape: shape,
+          textDirection: Directionality.of(context),
         ),
         child: child,
       ),
@@ -184,6 +195,10 @@ class CivicWell extends StatelessWidget {
       ..add(ColorProperty('fill', fill, defaultValue: null))
       ..add(ColorProperty('edgeColor', edgeColor, defaultValue: null))
       ..add(FlagProperty('focused', value: focused, ifTrue: 'focused'))
-      ..add(FlagProperty('circle', value: circle, ifTrue: 'round'));
+      ..add(FlagProperty('circle', value: circle, ifTrue: 'round'))
+      ..add(DoubleProperty('edge', edge, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<OutlinedBorder>('shape', shape, defaultValue: null),
+      );
   }
 }

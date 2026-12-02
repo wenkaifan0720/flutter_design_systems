@@ -74,6 +74,12 @@ class CivicPasswordField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
 
   /// Overrides for the box's look.
+  ///
+  /// `iconSize` doesn't apply: it shows no glyph (its reveal is a checkbox).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   @override

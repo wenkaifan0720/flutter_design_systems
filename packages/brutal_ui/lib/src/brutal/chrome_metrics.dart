@@ -15,7 +15,7 @@ abstract final class BrutalChromeMetrics {
   static const double pointerTarget = 24;
 
   /// The least area a finger's tap reaches: ui_core's touch floor, which
-  /// [BrutalTheme.tapTargets] declares.
+  /// [BrutalThemeData.tapTargets] declares.
   static const double touchTarget = 40;
 
   /// The floor in effect at [context]: the finger's or the pointer's, by
@@ -37,8 +37,4 @@ abstract final class BrutalChromeMetrics {
   /// The width from which a page lays out as a desktop's: a side bar of
   /// places, columns side by side.
   static const double desktop = 1024;
-
-  /// The page margin for a window [width] wide: 16 on a phone, 24 on a
-  /// tablet, 32 on a desktop.
-  static double margin(double width) => BrutalSpacing.pageMargin(width);
 }

@@ -2,8 +2,9 @@
 // over the theme by day and by night: an app sets how tight its controls
 // stand in one place, without building both themes itself.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palettes.dart' as fixtures;
 
 void main() {
   for (final brightness in Brightness.values) {
@@ -16,7 +17,7 @@ void main() {
           textDirection: TextDirection.ltr,
           child: ClayHost(
             brightness: brightness,
-            palette: ClayThemeData.palettes[1],
+            palette: fixtures.mint.named,
             density: ClayDensity.compact,
             child: Builder(
               builder: (context) {
@@ -33,7 +34,7 @@ void main() {
       expect(
         seen.colors.accent,
         ClayThemeData.fromPalette(
-          ClayThemeData.palettes[1],
+          fixtures.mint.named,
           brightness,
         ).colors.accent,
       );

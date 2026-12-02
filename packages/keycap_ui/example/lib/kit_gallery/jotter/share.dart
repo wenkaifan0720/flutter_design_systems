@@ -3,8 +3,8 @@
 /// sheet beside it from 600.
 library;
 
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/services.dart'
+    show Clipboard, ClipboardData, TextInputAction, TextInputType;
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -33,7 +33,7 @@ void showJotterShare(BuildContext context, String id) {
   if (frame.wide) {
     showKeycapSideSheet<void>(
       context: context,
-      title: 'Share and export',
+      title: Text('Share and export'),
       width: 400,
       builder: (_) => JotterShare(noteId: id, inSheet: true),
     );
@@ -92,31 +92,31 @@ class _JotterShareState extends State<JotterShare> {
       _inviteError = null;
       _invite.clear();
     });
-    showKeycapToast(context, 'Invited $email to view');
+    showKeycapToast(context, Text('Invited $email to view'));
   }
 
   Future<void> _role(int i) async {
     final p = _people[i];
     await showKeycapActionSheet(
       context: context,
-      title: p.name,
+      title: Text(p.name),
       actions: [
         KeycapSheetAction(
-          'Can edit',
-          icon: LucideIcons.pencil,
+          Text('Can edit'),
+          icon: Icon(LucideIcons.pencil),
           onPressed: () => setState(
             () => _people[i] = (name: p.name, email: p.email, edits: true),
           ),
         ),
         KeycapSheetAction(
-          'Can view',
-          icon: LucideIcons.eye,
+          Text('Can view'),
+          icon: Icon(LucideIcons.eye),
           onPressed: () => setState(
             () => _people[i] = (name: p.name, email: p.email, edits: false),
           ),
         ),
         KeycapSheetAction(
-          'Remove access',
+          Text('Remove access'),
           isDestructiveAction: true,
           onPressed: () => setState(() => _people.removeAt(i)),
         ),
@@ -134,7 +134,7 @@ class _JotterShareState extends State<JotterShare> {
       'md' => 'Markdown',
       _ => 'plain text',
     };
-    showKeycapToast(context, 'Exported “${note.title}” as $kind');
+    showKeycapToast(context, Text('Exported “${note.title}” as $kind'));
   }
 
   @override
@@ -159,37 +159,39 @@ class _JotterShareState extends State<JotterShare> {
       child: const Text('Invite'),
     );
     final people = KeycapListGroup(
-      header: 'People with access',
+      header: Text('People with access'),
       children: [
         KeycapListTile(
           leading: ExcludeSemantics(
             child: KeycapAvatar(name: jotterWriter.name, size: 36),
           ),
-          title: '${jotterWriter.name} (you)',
-          subtitle: jotterWriter.email,
-          trailingText: 'Owner',
+          title: Text('${jotterWriter.name} (you)'),
+          subtitle: Text(jotterWriter.email),
+          trailingText: Text('Owner'),
         ),
         for (final (i, p) in _people.indexed)
           KeycapListTile(
             leading: ExcludeSemantics(
               child: KeycapAvatar(name: p.name, size: 36),
             ),
-            title: p.name,
-            subtitle: p.email,
-            value: p.edits ? 'Can edit' : 'Can view',
+            title: Text(p.name),
+            subtitle: Text(p.email),
+            value: Text(p.edits ? 'Can edit' : 'Can view'),
             onTap: () => _role(i),
           ),
       ],
     );
     final linkGroup = KeycapListGroup(
-      header: 'Link',
-      footer: _link
-          ? 'Anyone with the link can read this note. They can’t edit it.'
-          : 'Only the people above can open this note.',
+      header: Text('Link'),
+      footer: Text(
+        _link
+            ? 'Anyone with the link can read this note. They can’t edit it.'
+            : 'Only the people above can open this note.',
+      ),
       children: [
         KeycapSwitchListTile(
           leading: const Icon(LucideIcons.link),
-          title: 'Share with a link',
+          title: Text('Share with a link'),
           value: _link,
           onChanged: (v) => setState(() => _link = v),
         ),
@@ -198,12 +200,12 @@ class _JotterShareState extends State<JotterShare> {
         if (_link)
           KeycapListTile(
             leading: const Icon(LucideIcons.copy),
-            title: 'Copy link',
-            subtitle: link,
+            title: Text('Copy link'),
+            subtitle: Text(link),
             showChevron: false,
             onTap: () {
               Clipboard.setData(ClipboardData(text: 'https://$link'));
-              showKeycapToast(context, 'Link copied');
+              showKeycapToast(context, Text('Link copied'));
             },
           ),
       ],
@@ -211,7 +213,7 @@ class _JotterShareState extends State<JotterShare> {
     final export = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const KeycapSectionHeader('Export'),
+        const KeycapSectionHeader(Text('Export')),
         KeycapCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -220,9 +222,9 @@ class _JotterShareState extends State<JotterShare> {
                 labelText: 'Format',
                 value: _format,
                 items: const [
-                  KeycapSelectItem(value: 'pdf', label: 'PDF'),
-                  KeycapSelectItem(value: 'md', label: 'Markdown'),
-                  KeycapSelectItem(value: 'txt', label: 'Plain text'),
+                  KeycapSelectItem(value: 'pdf', label: Text('PDF')),
+                  KeycapSelectItem(value: 'md', label: Text('Markdown')),
+                  KeycapSelectItem(value: 'txt', label: Text('Plain text')),
                 ],
                 onChanged: (v) => setState(() => _format = v),
               ),

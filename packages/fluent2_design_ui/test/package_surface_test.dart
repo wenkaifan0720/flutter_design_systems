@@ -23,8 +23,12 @@ Widget _app(
 /// A button that runs [open] with its own context.
 Widget _opener(String label, void Function(BuildContext context) open) =>
     Builder(
-      builder: (context) =>
-          Center(child: Fluent2Button(label, onPressed: () => open(context))),
+      builder: (context) => Center(
+        child: Fluent2Button(
+          onPressed: () => open(context),
+          child: Text(label),
+        ),
+      ),
     );
 
 void _phone(WidgetTester t) {
@@ -402,7 +406,11 @@ void main() {
           Column(
             children: [
               for (final tone in Fluent2ToastIntent.values)
-                Fluent2Toast(tone.name, tone: tone, title: 'Title'),
+                Fluent2Toast(
+                  Text(tone.name),
+                  tone: tone,
+                  title: const Text('Title'),
+                ),
             ],
           ),
         ),
@@ -452,12 +460,12 @@ void main() {
             showFluent2Dialog<void>(
               context,
               builder: (context) => Fluent2Dialog(
-                title: 'Invite sent',
-                message: 'Sam can open the folder now.',
+                title: const Text('Invite sent'),
+                message: const Text('Sam can open the folder now.'),
                 actions: [
                   Fluent2Button(
-                    'Done',
                     onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Done'),
                   ),
                 ],
               ),
@@ -482,7 +490,7 @@ void main() {
               context,
               edge: RawSheetEdge.start,
               builder: (context, close) => Fluent2Sheet(
-                title: 'Filter files',
+                title: const Text('Filter files'),
                 onClose: close,
                 child: const Text('Only shared files'),
               ),
@@ -507,13 +515,13 @@ void main() {
             showFluent2BottomSheet<void>(
               context,
               builder: (context) => Fluent2BottomSheet(
-                title: 'Share Q3 plan.docx',
+                title: const Text('Share Q3 plan.docx'),
                 onClose: () => Navigator.of(context).pop(),
                 actions: [
                   Fluent2Button(
-                    'Send',
                     appearance: Fluent2ButtonAppearance.primary,
                     onPressed: () => sent++,
+                    child: const Text('Send'),
                   ),
                 ],
                 child: const Text('Sam Lee, Ana Ruiz'),
@@ -547,7 +555,7 @@ void main() {
                 Fluent2ActionSheetAction(
                   'move',
                   'Move',
-                  icon: Fluent2Icons.folder,
+                  icon: Fluent2Icon(Fluent2Icons.folder),
                 ),
                 Fluent2ActionSheetAction('locked', 'Lock', enabled: false),
                 Fluent2ActionSheetAction('delete', 'Delete', destructive: true),
@@ -572,7 +580,6 @@ void main() {
           Center(
             child: Builder(
               builder: (context) => Fluent2Button(
-                'Options',
                 onPressed: () async {
                   picked = await showFluent2Menu<String>(
                     context,
@@ -583,6 +590,7 @@ void main() {
                     ],
                   );
                 },
+                child: const Text('Options'),
               ),
             ),
           ),

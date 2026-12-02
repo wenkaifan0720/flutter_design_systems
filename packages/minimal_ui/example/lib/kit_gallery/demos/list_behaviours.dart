@@ -2,7 +2,6 @@
 /// refreshed by a pull, and a project's files as a tree, live.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -98,36 +97,36 @@ class _InboxState extends State<_Inbox> {
           children: [
             for (var i = 0; i < _fresh; i++)
               MinimalListTile(
-                title: 'New message ${_fresh - i}',
-                subtitle: 'Just now',
-                icon: LucideIcons.mail,
+                title: Text('New message ${_fresh - i}'),
+                subtitle: Text('Just now'),
+                icon: Icon(LucideIcons.mail),
               ),
             const MinimalListTile(
-              title: 'Ana Souza',
-              subtitle: 'The draft is in your folder',
-              icon: LucideIcons.mail,
+              title: Text('Ana Souza'),
+              subtitle: Text('The draft is in your folder'),
+              icon: Icon(LucideIcons.mail),
             ),
             const MinimalListTile(
-              title: 'Ben Okafor',
-              subtitle: 'Moved the review to Thursday',
-              icon: LucideIcons.mail,
+              title: Text('Ben Okafor'),
+              subtitle: Text('Moved the review to Thursday'),
+              icon: Icon(LucideIcons.mail),
             ),
             const MinimalListTile(
-              title: 'Chen Wei',
-              subtitle: 'Invoice 1042 paid',
-              icon: LucideIcons.mail,
+              title: Text('Chen Wei'),
+              subtitle: Text('Invoice 1042 paid'),
+              icon: Icon(LucideIcons.mail),
             ),
             // Enough mail to fill the box and run under its foot, as an
             // inbox does: three rows had left a third of it empty.
             const MinimalListTile(
-              title: 'Dana Pike',
-              subtitle: 'Lunch moved to one',
-              icon: LucideIcons.mail,
+              title: Text('Dana Pike'),
+              subtitle: Text('Lunch moved to one'),
+              icon: Icon(LucideIcons.mail),
             ),
             const MinimalListTile(
-              title: 'Eli Brooks',
-              subtitle: 'Shared the autumn plan',
-              icon: LucideIcons.mail,
+              title: Text('Eli Brooks'),
+              subtitle: Text('Shared the autumn plan'),
+              icon: Icon(LucideIcons.mail),
             ),
           ],
         ),
@@ -153,11 +152,13 @@ const List<_Node> _tree = [
   _Node('pubspec.yaml'),
 ];
 
-IconData _iconOf(_Node n, bool open) => n.children.isEmpty
-    ? LucideIcons.file
-    : open
-    ? LucideIcons.folderOpen
-    : LucideIcons.folder;
+Widget _iconOf(BuildContext context, _Node n, bool open) => Icon(
+  n.children.isEmpty
+      ? LucideIcons.file
+      : open
+      ? LucideIcons.folderOpen
+      : LucideIcons.folder,
+);
 
 class _Files extends StatelessWidget {
   const _Files();
@@ -171,7 +172,7 @@ class _Files extends StatelessWidget {
       childrenOf: (n) => n.children,
       labelOf: (n) => n.name,
       initiallyExpanded: [_tree.first],
-      iconOf: _iconOf,
+      iconBuilder: _iconOf,
       onActivate: (n) => showMinimalSnackBar(context, n.name),
     ),
   );
@@ -204,7 +205,7 @@ Widget kitSpecimenTreeView() => Padding(
       childrenOf: (n) => n.children,
       labelOf: (n) => n.name,
       initiallyExpanded: [_tree.first],
-      iconOf: _iconOf,
+      iconBuilder: _iconOf,
     ),
   ),
 );

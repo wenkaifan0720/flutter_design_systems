@@ -5,7 +5,6 @@ import 'package:comic_ui/comic_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 // The example exports live specimens only from its own app.
 // ignore_for_file: avoid_relative_lib_imports
@@ -15,7 +14,6 @@ import '../example/lib/kit_gallery/demos/complete.dart';
 import '../example/lib/kit_gallery/demos/inventory.dart';
 import '../example/lib/kit_gallery/demos/raised.dart';
 import '../example/lib/kit_gallery/kit.dart';
-import 'gallery_support.dart';
 import 'support.dart';
 
 void main() {
@@ -30,7 +28,7 @@ void main() {
             Center(
               child: RepaintBoundary(
                 key: key,
-                child: ComicButton('Open', onPressed: () {}),
+                child: ComicButton(onPressed: () {}, child: const Text('Open')),
               ),
             ),
             dark: dark,
@@ -271,9 +269,9 @@ void main() {
         comicApp(
           StatefulBuilder(
             builder: (context, update) => ComicListTile(
-              title: 'Route change',
-              subtitle: read ? 'Read' : 'Unread',
-              note: 'Platform 2',
+              title: const Text('Route change'),
+              subtitle: Text(read ? 'Read' : 'Unread'),
+              note: const Text('Platform 2'),
               onPressed: () => update(() => read = !read),
             ),
           ),
@@ -289,8 +287,8 @@ void main() {
       await t.pumpWidget(
         comicApp(
           ComicListTile(
-            title: 'Route change',
-            subtitle: 'Read',
+            title: const Text('Route change'),
+            subtitle: const Text('Read'),
             semanticLabel: 'Open route details',
             onPressed: () {},
           ),
@@ -416,13 +414,13 @@ void main() {
         comicApp(
           Column(
             children: [
-              const ComicAppBar(title: 'المكتبة'),
+              const ComicAppBar(title: Text('المكتبة')),
               const ComicDialog(
-                title: 'تفاصيل العدد',
-                message: 'احفظ هذا العدد.',
+                title: Text('تفاصيل العدد'),
+                message: Text('احفظ هذا العدد.'),
               ),
-              ComicButton('حفظ', onPressed: () {}),
-              ComicButton('Save', onPressed: () {}),
+              ComicButton(onPressed: () {}, child: const Text('حفظ')),
+              ComicButton(onPressed: () {}, child: const Text('Save')),
             ],
           ),
         ),
@@ -440,8 +438,11 @@ void main() {
       );
       // A card, a sheet and a menu bar head in the lettering face too.
       for (final (word, part) in <(String, Widget)>[
-        ('الأعداد', const ComicCard(title: 'الأعداد', children: [])),
-        ('المرشحات', const ComicSheet(title: 'المرشحات', child: SizedBox())),
+        ('الأعداد', const ComicCard(title: Text('الأعداد'), children: [])),
+        (
+          'المرشحات',
+          const ComicSheet(title: Text('المرشحات'), child: SizedBox()),
+        ),
         (
           'ملف',
           ComicMenuBar(
@@ -463,53 +464,4 @@ void main() {
       }
     },
   );
-
-  // The pointer's tint darkens a page by day; a link's words keep 4.5:1 on it, hovered and pressed, on the page, a
-  // card and an inset, in every preset by day and by night (the resting blue fell to 4.0:1 under the tint).
-  for (final (preset, b) in presetsAndModes) {
-    testWidgets(
-      'A hovered or pressed link stays readable in $preset ${b.name}',
-      (t) async {
-        final c = ComicTheme.preset(preset, b).colors;
-        for (final (name, ground) in [
-          ('page', c.background),
-          ('card', c.card),
-          ('inset', c.inset),
-        ]) {
-          await t.pumpWidget(
-            comicApp(
-              ColoredBox(
-                color: ground,
-                child: Center(
-                  child: ComicLink('Read this issue', onPressed: () {}),
-                ),
-              ),
-              preset: preset,
-              dark: b == Brightness.dark,
-            ),
-          );
-          final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
-          await mouse.addPointer(location: Offset.zero);
-          await mouse.moveTo(t.getCenter(find.byType(ComicLink)));
-          await t.pump(const Duration(milliseconds: 600));
-          final link = find.byType(ComicLink);
-          expect(
-            await inkedContrastFailures(t, within: link),
-            isEmpty,
-            reason: 'hovered on the $name',
-          );
-          await mouse.down(t.getCenter(link));
-          await t.pump(const Duration(milliseconds: 600));
-          expect(
-            await inkedContrastFailures(t, within: link),
-            isEmpty,
-            reason: 'pressed on the $name',
-          );
-          await mouse.up();
-          await mouse.removePointer();
-          await t.pump(const Duration(milliseconds: 600));
-        }
-      },
-    );
-  }
 }

@@ -3,7 +3,6 @@
 // - a chart is a tab stop (the arrows read its points) and shows the keyboard's focus when it has it;
 // - a form field's error reddens the control's rim, not only the line under it;
 // - a date range's heading drops the years it shares with today, so it stays on one line.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
@@ -76,7 +75,7 @@ void main() {
         isEmpty,
         reason: 'a row is lit by the focus',
       );
-      expect(faces.where((f) => f.checked).map((f) => f.label), [
+      expect(faces.where((f) => f.checked).map((f) => (f.label as Text).data), [
         'Cover',
       ], reason: 'the picked row is not the chosen one');
       tree.dispose();
@@ -118,12 +117,12 @@ void main() {
           child: Column(
             children: [
               ComicFormField(
-                'Your name',
+                const Text('Your name'),
                 errorText: error,
                 child: const ComicTextField(hintText: 'Name'),
               ),
               ComicFormField(
-                'Code',
+                const Text('Code'),
                 errorText: error,
                 child: const ComicInputGroup(hintText: 'Code'),
               ),

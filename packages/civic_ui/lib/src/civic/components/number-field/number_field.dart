@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/choice_face.dart';
-import '../../internal/field_frame.dart';
-import '../../internal/paint.dart';
+import '../../parts/choice_face.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/glyph_slot.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
 
@@ -93,6 +93,10 @@ class CivicNumberField extends StatelessWidget {
   final bool autofocus;
 
   /// Overrides for the well's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `shadows` and `tapTargetSize`.
   final CivicStyle? style;
 
   @override
@@ -129,16 +133,22 @@ class CivicNumberField extends StatelessWidget {
           style: style,
         ),
       ),
-      buttonBuilder: (context, button) => TapTargetPadding(
+      buttonBuilder: (context, button) => RawTapTargetPadding(
+        minSize: civicTapTarget(
+          context,
+          RawStyleOf([style, t.textFieldStyle], const {}),
+        ),
         child: SizedBox(
-          width: CivicMetrics.controlHeight,
+          width: t.controlHeight,
           child: CivicChoiceFace(
             states: button.states,
             styles: [t.secondaryButtonStyle],
             padding: EdgeInsets.zero,
-            child: Icon(
-              button.isIncrement ? LucideIcons.plus : LucideIcons.minus,
-              size: 24,
+            child: CivicGlyph(
+              button.isIncrement ? RawGlyph.add : RawGlyph.remove,
+              size:
+                  RawStyleOf([style, t.textFieldStyle], const {}).iconSize ??
+                  24,
             ),
           ),
         ),

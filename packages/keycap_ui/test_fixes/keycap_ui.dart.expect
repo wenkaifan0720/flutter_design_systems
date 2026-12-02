@@ -1,125 +1,12 @@
 // The names keycap_ui 0.3.0 renames: keycap_ui.dart calls them as before `dart fix --apply`,
 // keycap_ui.dart.expect as after.
 import 'package:flutter/widgets.dart';
+import 'package:keycap_ui/keycap_parts.dart' show KeycapMenuRow;
 import 'package:keycap_ui/keycap_ui.dart';
 
 void calls(BuildContext context) {
-  final v1 = const KeycapTextField(
-    labelText: 'Text',
-    hintText: 'Text',
-    helperText: 'Text',
-    errorText: 'Text',
-  );
-  print(v1.labelText);
-  print(v1.hintText);
-  print(v1.helperText);
-  print(v1.errorText);
-  final v2 = const KeycapPasswordField(
-    labelText: 'Text',
-    hintText: 'Text',
-    helperText: 'Text',
-    errorText: 'Text',
-  );
-  print(v2.labelText);
-  print(v2.hintText);
-  print(v2.helperText);
-  print(v2.errorText);
-  final v3 = const KeycapInputGroup(
-    labelText: 'Text',
-    hintText: 'Text',
-    helperText: 'Text',
-    errorText: 'Text',
-    prefixText: 'Text',
-    suffixText: 'Text',
-  );
-  print(v3.labelText);
-  print(v3.hintText);
-  print(v3.helperText);
-  print(v3.errorText);
-  print(v3.prefixText);
-  print(v3.suffixText);
-  final v4 = const KeycapCombobox<String>(
-    labelText: 'Text',
-    hintText: 'Text',
-    helperText: 'Text',
-    errorText: 'Text',
-  );
-  print(v4.labelText);
-  print(v4.hintText);
-  print(v4.helperText);
-  print(v4.errorText);
-  final v5 = KeycapTagInput<String>(
-    values: const [],
-    onChanged: (_) {},
-    labelText: 'Text',
-    hintText: 'Text',
-    helperText: 'Text',
-    errorText: 'Text',
-  );
-  print(v5.labelText);
-  print(v5.hintText);
-  print(v5.helperText);
-  print(v5.errorText);
-  final v6 = KeycapSelect<int>(
-    items: const [],
-    value: null,
-    onChanged: (_) {},
-    labelText: 'Text',
-    hintText: 'Text',
-    helperText: 'Text',
-    errorText: 'Text',
-  );
-  print(v6.labelText);
-  print(v6.hintText);
-  print(v6.helperText);
-  print(v6.errorText);
-  final v7 = KeycapDatePicker(
-    value: null,
-    onChanged: (_) {},
-    firstDate: DateTime(2026),
-    lastDate: DateTime(2026),
-    labelText: 'Text',
-    hintText: 'Text',
-    helperText: 'Text',
-    errorText: 'Text',
-  );
-  print(v7.labelText);
-  print(v7.hintText);
-  print(v7.helperText);
-  print(v7.errorText);
-  final v8 = KeycapDateRangePicker(
-    value: null,
-    onChanged: (_) {},
-    firstDate: DateTime(2026),
-    lastDate: DateTime(2026),
-    labelText: 'Text',
-    hintText: 'Text',
-    helperText: 'Text',
-    errorText: 'Text',
-  );
-  print(v8.labelText);
-  print(v8.hintText);
-  print(v8.helperText);
-  print(v8.errorText);
-  final v9 = KeycapTimePicker(
-    value: null,
-    onChanged: (_) {},
-    labelText: 'Text',
-    hintText: 'Text',
-    helperText: 'Text',
-    errorText: 'Text',
-  );
-  print(v9.labelText);
-  print(v9.hintText);
-  print(v9.helperText);
-  print(v9.errorText);
-  final v10 = const KeycapSearchField(hintText: 'Text');
-  print(v10.hintText);
   final v11 = const KeycapCommandPalette(commands: [], hintText: 'Text');
   print(v11.hintText);
-  final v12 = const KeycapFieldMessage(helperText: 'Text', errorText: 'Text');
-  print(v12.helperText);
-  print(v12.errorText);
   final v13 = KeycapHost(
     theme: KeycapThemeData.light(),
     darkTheme: KeycapThemeData.light(),

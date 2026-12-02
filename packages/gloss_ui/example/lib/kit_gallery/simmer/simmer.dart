@@ -4,7 +4,6 @@
 /// from 1024).
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -17,6 +16,7 @@ import 'recipes.dart';
 import 'search.dart';
 import 'settings.dart';
 import 'shopping.dart';
+import '../plural.dart';
 
 /// Simmer's places, in the navigation's order.
 enum SimmerPlace {
@@ -218,36 +218,32 @@ class _SimmerAppState extends State<SimmerApp> {
         parts: widget.parts,
         initialPart: widget.initialPart,
       );
-      return MaterialApp(
+      // A GlossApp, as an app on gloss_ui is; the settings' brightness and
+      // density are its themes'.
+      final pinned = switch (_prefs.appearance) {
+        SimmerAppearance.light => Brightness.light,
+        SimmerAppearance.dark => Brightness.dark,
+        SimmerAppearance.system => null,
+      };
+      return GlossApp(
         debugShowCheckedModeBanner: false,
         title: 'Simmer',
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: glossPageTransitions,
-          ),
+        theme: GlossThemeData.jade(Brightness.light, density: _prefs.density),
+        darkTheme: GlossThemeData.jade(
+          Brightness.dark,
+          density: _prefs.density,
         ),
-        localizationsDelegates: const [
-          RawWidgetsLocalizations.delegate,
-          DefaultMaterialLocalizations.delegate,
-          DefaultWidgetsLocalizations.delegate,
-        ],
+        brightness: pinned,
         supportedLocales: RawWidgetsLocalizations.supportedLocales,
         onGenerateInitialRoutes: (_) => [
-          MaterialPageRoute<void>(builder: (_) => frame),
+          GlossPageRoute<void>(builder: (_) => frame),
         ],
-        onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => frame),
+        onGenerateRoute: (_) => GlossPageRoute<void>(builder: (_) => frame),
         builder: (context, child) {
-          final platform = MediaQuery.platformBrightnessOf(context);
-          final brightness = switch (_prefs.appearance) {
-            SimmerAppearance.light => Brightness.light,
-            SimmerAppearance.dark => Brightness.dark,
-            SimmerAppearance.system => platform,
-          };
-          Widget app = AnimatedGlossTheme(
-            data: GlossThemeData.jade(brightness, density: _prefs.density),
-            child: KitGalleryScope(
-              child: GlossToaster(child: child ?? const SizedBox.shrink()),
-            ),
+          // A toaster of Simmer's own, under its direction and text size
+          // (the app's stands over them), so its toasts read as its pages.
+          Widget app = KitGalleryScope(
+            child: GlossToaster(child: child ?? const SizedBox.shrink()),
           );
           final scale = widget.textScale;
           if (scale != null) {
@@ -375,7 +371,7 @@ class SimmerFrameState extends State<SimmerFrame> {
   /// Opens [page] over the current place: in the place's own pane when
   /// wide, over everything on a phone.
   void push(Widget page) {
-    final route = MaterialPageRoute<void>(builder: (_) => page);
+    final route = GlossPageRoute<void>(builder: (_) => page);
     final desk = _desk.currentState;
     if (desk != null) {
       desk.push(route);
@@ -391,11 +387,14 @@ class SimmerFrameState extends State<SimmerFrame> {
   });
 
   static const _places = [
-    GlossDestination(icon: LucideIcons.sparkles, label: 'Gloss'),
-    GlossDestination(icon: LucideIcons.house, label: 'Today'),
-    GlossDestination(icon: LucideIcons.bookOpen, label: 'Recipes'),
-    GlossDestination(icon: LucideIcons.shoppingBasket, label: 'List'),
-    GlossDestination(icon: LucideIcons.settings, label: 'Settings'),
+    GlossDestination(icon: Icon(LucideIcons.sparkles), label: Text('Gloss')),
+    GlossDestination(icon: Icon(LucideIcons.house), label: Text('Today')),
+    GlossDestination(icon: Icon(LucideIcons.bookOpen), label: Text('Recipes')),
+    GlossDestination(
+      icon: Icon(LucideIcons.shoppingBasket),
+      label: Text('List'),
+    ),
+    GlossDestination(icon: Icon(LucideIcons.settings), label: Text('Settings')),
   ];
 
   @override
@@ -419,14 +418,7 @@ class SimmerFrameState extends State<SimmerFrame> {
       SimmerPlace.settings => const SimmerSettings(),
     };
     return GlossAppShell.router(
-      destinations: [
-        for (final d in _places)
-          RawNavigationDestination(
-            label: d.label,
-            icon: d.icon,
-            selectedIcon: d.selectedIcon,
-          ),
-      ],
+      destinations: _places,
       selectedIndex: _place.index,
       onDestinationSelected: (i) => go(SimmerPlace.values[i]),
       header: width >= 1024
@@ -441,12 +433,14 @@ class SimmerFrameState extends State<SimmerFrame> {
         children: [
           GlossListTile(
             leading: const SimmerAvatar(size: 32),
-            title: simmerOwner.name,
-            subtitle: glossPlural(
-              context,
-              week.whereType<String>().length,
-              one: 'This week: 1 dinner',
-              other: 'This week: ${week.whereType<String>().length} dinners',
+            title: Text(simmerOwner.name),
+            subtitle: Text(
+              kitPlural(
+                context,
+                week.whereType<String>().length,
+                one: 'This week: 1 dinner',
+                other: 'This week: ${week.whereType<String>().length} dinners',
+              ),
             ),
             showChevron: false,
             semanticLabel: 'Account, ${simmerOwner.name}',
@@ -457,7 +451,7 @@ class SimmerFrameState extends State<SimmerFrame> {
       body: wide
           ? Navigator(
               key: _desk,
-              pages: [MaterialPage<void>(key: ValueKey(_place), child: page)],
+              pages: [GlossPage<void>(key: ValueKey(_place), child: page)],
               onDidRemovePage: (_) {},
             )
           : GlossPlaceSwitch(place: _place, child: page),
@@ -526,7 +520,7 @@ class SimmerPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           GlossTopBar(
-            title: title,
+            title: Text(title),
             large: large && !canPop,
             onBack: canPop ? () => Navigator.of(context).maybePop() : null,
             actions: [
@@ -716,6 +710,7 @@ class SimmerCheckRow extends StatelessWidget {
     required this.onChanged,
     required this.title,
     this.trailingText,
+    this.titleStyle,
     this.style,
   });
 
@@ -727,6 +722,9 @@ class SimmerCheckRow extends StatelessWidget {
 
   /// The row's words.
   final String title;
+
+  /// Lettering applied only to the item name.
+  final TextStyle? titleStyle;
 
   /// A quantity at the row's end.
   final String? trailingText;
@@ -744,8 +742,8 @@ class SimmerCheckRow extends StatelessWidget {
           onChanged: (v) => onChanged(v ?? false),
         ),
       ),
-      title: title,
-      trailingText: trailingText,
+      title: Text(title, style: titleStyle),
+      value: trailingText == null ? null : Text(trailingText!),
       showChevron: false,
       style: style,
     ),

@@ -5,7 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../internal/state_face.dart';
+import '../parts/state_face.dart';
+import '../parts/part_style.dart';
+import '../component_themes.dart';
 import '../spacing.dart';
 import '../strings.dart';
 import '../theme.dart';
@@ -32,8 +34,15 @@ class ExpressiveColorPicker extends StatefulWidget {
     this.showAlpha = false,
     this.showHex = true,
     this.areaHeight = 180,
+    this.style,
     super.key,
   });
+
+  /// Stateful visual overrides before the color picker theme: the area's
+  /// outline (shape) and the swatch's edge (side).
+  ///
+  /// Reads only `side` and `shape`.
+  final ExpressiveComponentThemeData? style;
 
   /// The colour.
   final Color value;
@@ -63,7 +72,14 @@ class ExpressiveColorPicker extends StatefulWidget {
       )
       ..add(FlagProperty('showAlpha', value: showAlpha, ifTrue: 'showAlpha'))
       ..add(DiagnosticsProperty<bool>('showHex', showHex, defaultValue: true))
-      ..add(DoubleProperty('areaHeight', areaHeight, defaultValue: 180));
+      ..add(DoubleProperty('areaHeight', areaHeight, defaultValue: 180))
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -137,7 +153,7 @@ class _ExpressiveColorPickerState extends State<ExpressiveColorPicker> {
     final t = context.expressiveTheme;
     final layer = states.contains(WidgetState.disabled)
         ? null
-        : t.states.layerOf(
+        : t.stateLayers.layerOf(
             t.colors.onSurface,
             states.difference(<WidgetState>{WidgetState.focused}),
           );
@@ -160,6 +176,7 @@ class _ExpressiveColorPickerState extends State<ExpressiveColorPicker> {
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
     final c = t.colors;
+    final own = ExpressivePartStyle(t.colorPickerTheme, widget.style);
     return IgnorePointer(
       ignoring: widget.onChanged == null,
       child: RawColorPicker(
@@ -167,7 +184,7 @@ class _ExpressiveColorPickerState extends State<ExpressiveColorPicker> {
         showAlpha: widget.showAlpha,
         areaHeight: widget.areaHeight,
         areaBuilder: (context, area) => ClipPath(
-          clipper: ShapeBorderClipper(shape: t.shapes.medium),
+          clipper: ShapeBorderClipper(shape: own.shape ?? t.shapes.medium),
           child: Stack(
             fit: StackFit.expand,
             children: <Widget>[
@@ -272,7 +289,9 @@ class _ExpressiveColorPickerState extends State<ExpressiveColorPicker> {
                         decoration: ShapeDecoration(
                           color: color.toColor(),
                           shape: t.shapes.full.copyWith(
-                            side: BorderSide(color: c.outlineVariant, width: 1),
+                            side:
+                                own.side ??
+                                BorderSide(color: c.outlineVariant, width: 1),
                           ),
                         ),
                       ),

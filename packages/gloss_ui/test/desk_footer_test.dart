@@ -1,7 +1,6 @@
 // On a desk a page's footer keys end where its column of fields does, not in
 // the window's far corner: at 1440, beside the app shell's sidebar, the Save
 // key's end lines up with the fields' end, both ways round.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -24,19 +23,25 @@ void main() {
           home: GlossAppShell(
             header: const GlossBrand('Shelf'),
             destinations: const [
-              RawNavigationDestination(label: 'Books', icon: LucideIcons.book),
-              RawNavigationDestination(
-                label: 'Settings',
-                icon: LucideIcons.settings,
+              GlossDestination(
+                label: Text('Books'),
+                icon: Icon(LucideIcons.book),
+              ),
+              GlossDestination(
+                label: Text('Settings'),
+                icon: Icon(LucideIcons.settings),
               ),
             ],
             selectedIndex: 0,
             onDestinationSelected: (_) {},
             branches: [
               (context) => GlossScreen(
-                topBar: const GlossTopBar(title: 'New book'),
+                topBar: const GlossTopBar(title: Text('New book')),
                 body: GlossTextFormField(key: field, labelText: 'Title'),
-                footer: GlossButton.filled('Save', onPressed: () {}),
+                footer: GlossButton.filled(
+                  child: const Text('Save'),
+                  onPressed: () {},
+                ),
               ),
               (context) => const SizedBox(),
             ],

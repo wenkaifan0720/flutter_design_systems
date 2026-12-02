@@ -16,8 +16,8 @@ Widget _app(
   double scale = 1,
 }) => MaterialApp(
   builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.preset('standard', Brightness.light),
-    dark: MinimalThemeData.preset('standard', Brightness.dark),
+    light: MinimalThemeData.standard(Brightness.light),
+    dark: MinimalThemeData.standard(Brightness.dark),
     brightness: Brightness.light,
     child: MediaQuery(
       data: MediaQuery.of(context)
@@ -84,24 +84,24 @@ void main() {
             const MinimalListSection(
               children: [
                 MinimalListTile(
-                  icon: LucideIcons.flame,
+                  icon: Icon(LucideIcons.flame),
                   leadingWidth: 28,
-                  title: 'Glyph',
+                  title: Text('Glyph'),
                 ),
                 MinimalListTile(
-                  leading: MinimalIconTile(LucideIcons.croissant),
+                  leading: MinimalIconTile(Icon(LucideIcons.croissant)),
                   leadingWidth: 28,
-                  title: 'Tile',
+                  title: Text('Tile'),
                 ),
                 MinimalListTile(
                   leading: MinimalAvatar('Hanna Berg', size: 24),
                   leadingWidth: 28,
-                  title: 'Face',
+                  title: Text('Face'),
                 ),
                 MinimalListTile(
                   leading: MinimalPriorityIcon(MinimalPriority.high),
                   leadingWidth: 28,
-                  title: 'Priority',
+                  title: Text('Priority'),
                 ),
               ],
             ),
@@ -126,14 +126,17 @@ void main() {
         _app(
           const MinimalListSection(
             children: [
-              MinimalListTile(icon: LucideIcons.calendarDays, title: 'Glyph'),
+              MinimalListTile(
+                icon: Icon(LucideIcons.calendarDays),
+                title: Text('Glyph'),
+              ),
               MinimalListTile(
                 leading: MinimalPriorityIcon(MinimalPriority.high),
-                title: 'Priority',
+                title: Text('Priority'),
               ),
               MinimalListTile(
                 leading: MinimalStatusIcon(MinimalTaskStatus.done, size: 16),
-                title: 'Status',
+                title: Text('Status'),
               ),
             ],
           ),
@@ -162,7 +165,7 @@ void main() {
                   middle: Text('Hanna Berg'),
                 ),
                 MinimalMetaRow(
-                  leading: MinimalTag('New', tone: MinimalTone.primary),
+                  leading: MinimalTag(Text('New'), tone: MinimalTone.primary),
                   leadingWidth: 64,
                   middle: Text('Studio North'),
                 ),
@@ -313,7 +316,7 @@ void main() {
               MinimalDataColumn<_Order>(
                 'Status',
                 value: (o) => o.status,
-                cell: (context, o) => MinimalStatusBadge(o.status),
+                cellBuilder: (context, o) => MinimalStatusBadge(Text(o.status)),
               ),
               MinimalDataColumn<_Order>(
                 'Total',

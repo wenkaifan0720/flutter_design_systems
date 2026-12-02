@@ -1,8 +1,10 @@
 // A day and a month: the day as a pressed tray with raised tiles, the month in a well, a bank of latching round push buttons, a small note in a well.
 
 import '../component_themes.dart';
+import '../helpers/icon_slot.dart';
 
 import 'dart:math' as math;
+import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -10,13 +12,14 @@ import 'package:flutter/widgets.dart';
 import '../controls.dart';
 import '../localizations.dart';
 import '../frames.dart';
-import '../internal/geometry.dart';
-import '../layout.dart';
+import '../helpers/geometry.dart';
+import '../helpers/part_layout.dart';
 import '../ornaments.dart';
 import '../chrome_metrics.dart';
 import '../theme.dart';
-import '../internal/cap_label.dart';
-import '../internal/cell_bank.dart' show NeumorphicChosenBand;
+import '../helpers/cap_label.dart';
+import '../helpers/cell_bank.dart' show NeumorphicChosenBand;
+import '../shapes.dart' show NeumorphicShapes;
 
 double? _minutes(String hhmm) {
   final m = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(hhmm.trim());
@@ -366,6 +369,10 @@ class NeumorphicDayTray extends StatelessWidget {
 
   /// The first and last hour.
   /// Frame styling before the shared card component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The first hour displayed on the time rail.
@@ -416,7 +423,7 @@ class NeumorphicDayTray extends StatelessWidget {
 
     return NeumorphicSurface(
       style: style,
-      themeStyle: NeumorphicTheme.of(context).cardTheme,
+      themeStyle: NeumorphicTheme.of(context).cardStyle,
       cast: NeumorphicSurfaceLevel.well,
       padding: desk
           ? const EdgeInsetsDirectional.fromSTEB(
@@ -487,7 +494,10 @@ class NeumorphicDayTray extends StatelessWidget {
                       // The first hour's rule, as far down the strip as the strip stands above the hours.
                       desk ? 10 : 6,
                       hours * 4,
-                      t.shapes.corner(t.shapes.well - 8),
+                      NeumorphicShapes.nested(
+                        t.shapes.corner(t.shapes.well),
+                        8,
+                      ),
                     ),
                   ),
                 ),
@@ -727,6 +737,10 @@ class NeumorphicMonth extends StatelessWidget {
        assert((today ?? 1) >= 1 && (today ?? 1) <= 31);
 
   /// Frame styling before the shared card component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The calendar year.
@@ -986,7 +1000,7 @@ class NeumorphicPush {
   });
 
   /// The glyph displayed with the content.
-  final IconData icon;
+  final Widget icon;
 
   /// The text identifying this item or control.
   final String label;
@@ -1002,15 +1016,20 @@ class NeumorphicPush {
 }
 
 /// A bank of latching round push buttons in a well: modes, a few states you switch between. Pick up to about four a row.
+/// One is in at a time: a screen reader meets the bank as a radio group and each key as a radio of it, checked when in.
 ///
 /// ```dart
-/// NeumorphicPushGroup(items: [NeumorphicPush(icon: NeumorphicGlyphs.sun, label: 'Day', note: 'Ran 06:45'), NeumorphicPush(icon: NeumorphicGlyphs.moon, label: 'Night', note: 'Since 22:30', selected: true)])
+/// NeumorphicPushGroup(items: [NeumorphicPush(icon: Icon(NeumorphicGlyphs.sun), label: 'Day', note: 'Ran 06:45'), NeumorphicPush(icon: Icon(NeumorphicGlyphs.moon), label: 'Night', note: 'Since 22:30', selected: true)])
 /// ```
 class NeumorphicPushGroup extends StatelessWidget {
   /// Creates a [NeumorphicPushGroup].
   const NeumorphicPushGroup({super.key, this.style, required this.items});
 
   /// Frame styling before the shared card component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The push-button options, in display order.
@@ -1028,6 +1047,9 @@ class NeumorphicPushGroup extends StatelessWidget {
         onPressed: p.onPressed,
         semanticLabel: p.label,
         selected: p.selected,
+        checked: p.selected,
+        inMutuallyExclusiveGroup: true,
+        button: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1046,7 +1068,7 @@ class NeumorphicPushGroup extends StatelessWidget {
                     round: true,
                     live: p.selected,
                     child: Center(
-                      child: Icon(
+                      child: neumorphicIconSlot(
                         p.icon,
                         size: iconSize,
                         color: p.selected ? c.pigment : c.ink,
@@ -1121,14 +1143,20 @@ class NeumorphicPushGroup extends StatelessWidget {
               ),
             );
           }
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var i = 0; i < rows.length; i++) ...[
-                if (i > 0) const SizedBox(height: 14),
-                rows[i],
+          // One key in at a time: a radio group to a screen reader.
+          return Semantics(
+            container: true,
+            role: SemanticsRole.radioGroup,
+            explicitChildNodes: true,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < rows.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 14),
+                  rows[i],
+                ],
               ],
-            ],
+            ),
           );
         },
       ),
@@ -1153,7 +1181,7 @@ class NeumorphicPushGroup extends StatelessWidget {
 /// A small note in a well: an aside, or what's next. The words stay short, and a well this small stays on the control radius.
 ///
 /// ```dart
-/// NeumorphicNote(icon: NeumorphicGlyphs.zap, title: 'A short note about the page.')
+/// NeumorphicNote(icon: Icon(NeumorphicGlyphs.zap), title: 'A short note about the page.')
 /// ```
 class NeumorphicNote extends StatelessWidget {
   /// Creates a [NeumorphicNote].
@@ -1168,10 +1196,14 @@ class NeumorphicNote extends StatelessWidget {
   });
 
   /// Frame styling before the shared card component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The glyph displayed with the content.
-  final IconData? icon;
+  final Widget? icon;
 
   /// A small line over the words.
   final String? overline;
@@ -1193,7 +1225,7 @@ class NeumorphicNote extends StatelessWidget {
         ? null
         : well
         ? NeumorphicIconWell(icon!)
-        : Icon(icon, size: 18, color: c.inkTertiary);
+        : neumorphicIconSlot(icon, size: 18, color: c.inkTertiary);
     return NeumorphicWell(
       style: style,
       small: true,
@@ -1240,7 +1272,7 @@ class NeumorphicNote extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(StringProperty('overline', overline, defaultValue: null))
       ..add(StringProperty('title', title))
       ..add(StringProperty('subtitle', subtitle, defaultValue: null))

@@ -1,12 +1,12 @@
-// ignore_for_file: deprecated_member_use_from_same_package, the context-free forms stay until 1.0.0.
 // A typed date's order is the app's locale's, as ui_core's localizations
 // give it (RawWidgetsLocalizations.dateFieldPattern): month first in
 // American English. An app that writes every date one way gives its own
 // localizations, a delegate listed first, and the date picker, its example
-// and its parts follow them. CivicFormat.date writes the month in words,
-// "27 March 2026", the same in every locale.
-import 'package:civic_ui/civic_parts.dart' show CivicDateSegment;
+// and its parts follow them.
+
 import 'package:civic_ui/civic_ui.dart';
+import 'package:civic_ui/src/civic/parts/segment_well.dart'
+    show CivicDateSegment;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -91,9 +91,5 @@ void main() {
     );
     expect(parts, ['day', 'month', 'year']);
     expect(example, '27/3/2026');
-  });
-
-  test('CivicFormat writes the month in words, day first, in any locale', () {
-    expect(CivicFormat.date(DateTime(2026, 3, 27)), '27 March 2026');
   });
 }

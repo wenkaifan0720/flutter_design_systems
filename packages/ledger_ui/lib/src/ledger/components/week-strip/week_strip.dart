@@ -1,8 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../theme.dart';
 import '../check/check.dart';
+import '../../localizations.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// How one day of a [LedgerWeekStrip] stands.
 enum LedgerDayMark {
@@ -36,7 +41,8 @@ class LedgerWeekStrip extends StatelessWidget {
     required this.days,
     this.letters = _letters,
     this.names = _names,
-    this.semanticLabel = 'This week',
+    this.semanticLabel,
+    this.style,
     super.key,
   });
 
@@ -50,7 +56,8 @@ class LedgerWeekStrip extends StatelessWidget {
   final List<String> names;
 
   /// What the week is of, spoken first.
-  final String semanticLabel;
+  /// Null says `LedgerLocalizations.thisWeek` ("This week" in English).
+  final String? semanticLabel;
 
   static const List<String> _letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
   static const List<String> _names = [
@@ -70,6 +77,12 @@ class LedgerWeekStrip extends StatelessWidget {
     LedgerDayMark.upcoming => 'to come',
   };
 
+  /// Its look, over `components.calendar`.
+  ///
+  /// Reads only `foreground`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// and `textStyle`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -77,7 +90,10 @@ class LedgerWeekStrip extends StatelessWidget {
       ..add(IterableProperty<LedgerDayMark>('days', days))
       ..add(IterableProperty<String>('letters', letters))
       ..add(IterableProperty<String>('names', names))
-      ..add(StringProperty('semanticLabel', semanticLabel));
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -85,8 +101,10 @@ class LedgerWeekStrip extends StatelessWidget {
     assert(days.length == 7, 'a week has seven days');
     assert(letters.length == 7 && names.length == 7, 'seven of each');
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.calendar], const {});
+    final mark = so.sized(BoxConstraints.tight(const Size.square(_mark)));
     return Semantics(
-      label: semanticLabel,
+      label: (semanticLabel ?? LedgerLocalizations.of(context).thisWeek),
       value: [for (var i = 0; i < 7; i++) '${names[i]} ${_how(days[i])}']
           .join(', '),
       excludeSemantics: true,
@@ -96,20 +114,20 @@ class LedgerWeekStrip extends StatelessWidget {
         children: [
           for (var i = 0; i < 7; i++)
             SizedBox(
-              width: _column,
+              width: math.max(_column, mark.minWidth),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 spacing: _lift,
                 children: [
-                  SizedBox.square(
-                    dimension: _mark,
+                  ConstrainedBox(
+                    constraints: mark,
                     child: days[i] == LedgerDayMark.kept
-                        ? const LedgerCheck(value: true, size: _mark)
+                        ? LedgerCheck(value: true, size: mark.minWidth)
                         : CustomPaint(
                             painter: _MarkPainter(
                               days[i],
-                              ring: t.borderStrong,
-                              ink: t.textPrimary,
+                              ring: so.edge ?? t.borderStrong,
+                              ink: so.foreground ?? t.textPrimary,
                               faint: t.textTertiary,
                             ),
                           ),
@@ -117,10 +135,12 @@ class LedgerWeekStrip extends StatelessWidget {
                   Text(
                     letters[i],
                     textScaler: TextScaler.noScaling,
-                    style: t.tag.colored(
-                      days[i] == LedgerDayMark.today
-                          ? t.textPrimary
-                          : t.textTertiary,
+                    style: so.wordsOver(
+                      t.tag.colored(
+                        days[i] == LedgerDayMark.today
+                            ? t.textPrimary
+                            : t.textTertiary,
+                      ),
                     ),
                   ),
                 ],

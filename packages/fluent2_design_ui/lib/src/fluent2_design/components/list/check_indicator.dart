@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../icons.dart';
-import '../../internal/well.dart';
+import '../../parts/well.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
@@ -21,6 +21,7 @@ class Fluent2CheckIndicator extends StatelessWidget {
   const Fluent2CheckIndicator({
     required this.checked,
     this.press = Fluent2Press.rest,
+    this.style,
     super.key,
   });
 
@@ -33,8 +34,21 @@ class Fluent2CheckIndicator extends StatelessWidget {
   /// The indicator's side.
   static const double side = 16;
 
+  /// How it looks, round the whole part: a plate, rim, outline, padding and
+  /// least size, and the ink of the words and icons it leaves unstyled
+  /// ([Fluent2Styled]). The parts inside read
+  /// [Fluent2ComponentThemes.checkbox].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      Fluent2Styled(layers: [style], child: _buildPart(context));
+
+  Widget _buildPart(BuildContext context) {
     final c = context.fluent2Theme.colors;
     final disabled = press == Fluent2Press.disabled;
     final on = checked;
@@ -109,6 +123,9 @@ class Fluent2CheckIndicator extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(DiagnosticsProperty<bool>('checked', checked, defaultValue: null))
       ..add(

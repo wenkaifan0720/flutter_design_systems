@@ -1,13 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/face.dart';
-import '../../internal/keys.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/keys.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
-import '../../internal/dim.dart';
+import '../../parts/styled.dart';
+import '../../parts/words.dart';
 
 /// One act of a [FrostedButtonGroup]: its [label] (spoken, and printed
 /// unless it has only an [icon]), what a press does, and whether it is
@@ -24,10 +26,10 @@ class FrostedButtonGroupItem {
   });
 
   /// The act's words.
-  final String label;
+  final Widget label;
 
   /// Its glyph, before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// What a press does; null makes this act inert.
   final VoidCallback? onPressed;
@@ -50,13 +52,14 @@ class FrostedButtonGroupItem {
 /// between them.
 ///
 /// ```dart
-/// FrostedButtonGroup(items: [FrostedButtonGroupItem(label: 'Undo', icon: FrostedGlyphs.back, showLabel: false, onPressed: undo), FrostedButtonGroupItem(label: 'Redo', icon: FrostedGlyphs.forward, showLabel: false, onPressed: redo)])
+/// FrostedButtonGroup(items: [FrostedButtonGroupItem(label: Text('Undo'), icon: Icon(FrostedGlyphs.back), showLabel: false, onPressed: undo), FrostedButtonGroupItem(label: Text('Redo'), icon: Icon(FrostedGlyphs.forward), showLabel: false, onPressed: redo)])
 /// ```
 class FrostedButtonGroup extends StatelessWidget {
   /// A group of [items].
   const FrostedButtonGroup({
     required this.items,
     this.semanticLabel,
+    this.style,
     super.key,
   });
 
@@ -66,10 +69,40 @@ class FrostedButtonGroup extends StatelessWidget {
   /// What a screen reader calls the group.
   final String? semanticLabel;
 
+  /// This part's style, over the theme's `components.buttonGroup`: its own
+  /// face's fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
+  /// `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [style, FrostedTheme.of(context).components.buttonGroup],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     const h = FrostedChromeMetrics.buttonHeight;
+    // An app's outline for the group: a chosen item's plate runs concentric
+    // inside it, the group's side less (it pushes the items in); nothing
+    // given, the look's pill.
+    final group = FrostedStyleLayers(
+      style,
+      t.components.buttonGroup,
+      const <WidgetState>{},
+      t,
+    );
+    final plate = group.within(
+      FrostedCorners.full,
+      own: h / 2,
+      by: frostedSideWidth(group.side),
+      height: h,
+    );
     final rule = ColoredBox(color: t.colorScheme.border);
     final children = <Widget>[];
     for (final (i, item) in items.indexed) {
@@ -87,7 +120,10 @@ class FrostedButtonGroup extends StatelessWidget {
           horizontal: item.showLabel ? FrostedSpacing.s14 : FrostedSpacing.s10,
         ),
         decoration: item.selected == true
-            ? ShapeDecoration(shape: FrostedCorners.full, color: t.glass.wash)
+            ? ShapeDecoration(
+                shape: plate ?? FrostedCorners.full,
+                color: t.glass.wash,
+              )
             : null,
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -95,12 +131,19 @@ class FrostedButtonGroup extends StatelessWidget {
           spacing: FrostedSpacing.s6,
           children: [
             if (item.icon case final icon?)
-              Icon(icon, size: FrostedChromeMetrics.buttonGlyph, color: ink),
+              IconTheme.merge(
+                data: IconThemeData(
+                  size: FrostedChromeMetrics.buttonGlyph,
+                  color: ink,
+                ),
+                child: icon,
+              ),
             if (item.showLabel || item.icon == null)
-              Text(
+              frostedWords(
+                context,
                 item.label,
+                t.textTheme.labelLarge.c(ink),
                 maxLines: 1,
-                style: t.textTheme.labelLarge.c(ink),
               ),
           ],
         ),
@@ -110,9 +153,10 @@ class FrostedButtonGroup extends StatelessWidget {
         FrostedPressable(
           key: item.key,
           onPressed: item.onPressed,
-          semanticLabel: item.label,
+          semanticLabel: frostedPlainWords(item.label),
           selected: item.selected,
-          radius: h / 2,
+          radius: FrostedStyleLayers.radiusOf(plate, h, h / 2),
+          shape: plate,
           child: face,
         ),
       );
@@ -141,6 +185,9 @@ class FrostedButtonGroup extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<FrostedButtonGroupItem>('items', items))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
@@ -162,13 +209,17 @@ class FrostedButtonGroup extends StatelessWidget {
 /// ```
 class FrostedKbd extends StatelessWidget {
   /// One key.
-  const FrostedKbd(String label, {this.semanticsLabel, super.key})
+  const FrostedKbd(String label, {this.semanticsLabel, this.style, super.key})
     : keys = const [],
       _label = label;
 
   /// Keys pressed together.
-  const FrostedKbd.combo(this.keys, {this.semanticsLabel, super.key})
-    : _label = null;
+  const FrostedKbd.combo(
+    this.keys, {
+    this.semanticsLabel,
+    this.style,
+    super.key,
+  }) : _label = null;
 
   final String? _label;
 
@@ -178,8 +229,21 @@ class FrostedKbd extends StatelessWidget {
   /// What a screen reader says; null says the keys.
   final String? semanticsLabel;
 
+  /// This part's style, over the theme's `components.kbd`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) => Directionality(
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.kbd],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) => Directionality(
     // Figures, codes and marks read left to right in any language.
     textDirection: TextDirection.ltr,
     child: Builder(builder: _ltrBuild),
@@ -201,13 +265,18 @@ class FrostedKbd extends StatelessWidget {
           ),
         ),
         // As wide as its key: a lone keycap in a wrap or a column is
-        // offered the whole width, and an aligned box would take it.
-        child: Center(
-          widthFactor: 1,
-          heightFactor: 1,
-          child: FrostedKeys(
-            key,
-            style: t.textTheme.monoSmall.c(t.colorScheme.textPrimary),
+        // offered the whole width, and an aligned box would take it. Its
+        // word stands on the cap's glass: the glass's ink where the page's
+        // takes the backdrop's (FrostedPageInk).
+        child: FrostedPageInkScope.onFill(
+          context,
+          Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: FrostedKeys(
+              key,
+              style: t.textTheme.monoSmall.c(t.colorScheme.textPrimary),
+            ),
           ),
         ),
       );
@@ -215,7 +284,8 @@ class FrostedKbd extends StatelessWidget {
 
     final label = _label;
     final words = [
-      for (final key in label == null ? keys : [label]) frostedKeysSpoken(key),
+      for (final key in label == null ? keys : [label])
+        frostedKeysSpoken(key, RawWidgetsLocalizations.of(context)),
     ].join(' ');
     return Semantics(
       label: semanticsLabel ?? words,
@@ -230,8 +300,8 @@ class FrostedKbd extends StatelessWidget {
                   if (i > 0)
                     Text(
                       '+',
-                      style: t.textTheme.monoSmall.c(
-                        t.colorScheme.textTertiary,
+                      style: FrostedTheme.pageOf(context).textTheme.monoSmall.c(
+                        FrostedTheme.pageOf(context).colorScheme.textTertiary,
                       ),
                     ),
                   cap(k),
@@ -244,6 +314,9 @@ class FrostedKbd extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<String>('keys', keys))
       ..add(

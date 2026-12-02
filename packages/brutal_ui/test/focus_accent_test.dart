@@ -10,7 +10,6 @@ import 'dart:ui' as ui;
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _k = ValueKey('control');
@@ -49,8 +48,8 @@ void main() {
       labelText: 'Venue',
       value: 'Hall 1',
       items: const [
-        BrutalSelectItem(value: 'Hall 1', label: 'Hall 1'),
-        BrutalSelectItem(value: 'Hall 2', label: 'Hall 2'),
+        BrutalSelectItem(value: 'Hall 1', label: Text('Hall 1')),
+        BrutalSelectItem(value: 'Hall 2', label: Text('Hall 2')),
       ],
       onChanged: (_) {},
     ),
@@ -64,8 +63,12 @@ void main() {
       displayStringForOption: (v) => v,
       onChanged: (_) {},
     ),
-    'a link': () => BrutalLink('Read more', onPressed: () {}),
-    'a file drop': () => BrutalFileDrop(labelText: 'Poster', onChoose: () {}),
+    'a link': () => BrutalLink(const Text('Read more'), onPressed: () {}),
+    'a file drop': () => BrutalFileDrop(
+      labelText: 'Poster',
+      buttonLabel: 'Choose a file',
+      onChoose: () {},
+    ),
   };
   for (final brightness in Brightness.values) {
     for (final MapEntry(key: name, value: control) in controls.entries) {

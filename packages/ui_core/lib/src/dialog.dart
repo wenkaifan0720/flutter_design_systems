@@ -313,6 +313,8 @@ class RawModalRoute<T> extends PopupRoute<T> {
 ///   ),
 /// )
 /// ```
+///
+/// {@category Recipes}
 class RawModalDialogRoute<T> extends RawModalRoute<T> {
   /// A dialog whose page [builder] paints. A barrier tap closes a dialog,
   /// and an alert only when [barrierDismissible] is true.
@@ -400,6 +402,7 @@ class RawDialogAction {
   const RawDialogAction({
     required this.label,
     required this.onPressed,
+    this.labelWidget,
     this.isDefaultAction = false,
     this.isDestructiveAction = false,
     this.data,
@@ -407,6 +410,10 @@ class RawDialogAction {
 
   /// Its words, and what a screen reader calls it.
   final String label;
+
+  /// What the action paints in place of [label] (an icon beside the words);
+  /// null: [label]. [label] stays its name.
+  final Widget? labelWidget;
 
   /// Runs it (usually `Navigator.pop` with an answer); null disables it.
   final VoidCallback? onPressed;
@@ -486,7 +493,7 @@ Widget _actionLabel(
   BuildContext context,
   RawDialogAction action,
   RawDialogActionDetails details,
-) => Text(action.label);
+) => action.labelWidget ?? Text(action.label);
 
 /// Wraps a part of a [RawAlertDialog] (its frame or its action bar) in the
 /// look's paint.
@@ -531,6 +538,8 @@ typedef RawAlertDialogPartBuilder = Widget Function(
 ///   ),
 /// )
 /// ```
+///
+/// {@category Recipes}
 class RawAlertDialog extends StatefulWidget {
   /// A dialog's layout of [title], [content] and [actions].
   const RawAlertDialog({
@@ -538,7 +547,6 @@ class RawAlertDialog extends StatefulWidget {
     this.title,
     this.content,
     this.actions = const [],
-    this.actionWidgets = const [],
     this.actionBuilder = _actionLabel,
     this.titleBuilder,
     this.actionsBuilder,
@@ -551,22 +559,23 @@ class RawAlertDialog extends StatefulWidget {
     this.actionSpacing = 8,
     this.stackedActionSpacing = 8,
     this.scrollController,
+    this.titleWidget,
   }) : assert(actionSpacing >= 0 && stackedActionSpacing >= 0);
 
   /// The heading, a screen reader's header; it names the route when the
   /// [RawModalDialogRoute] has no `semanticLabel`. Null: none.
   final String? title;
 
+  /// What the dialog paints as its heading in place of [title] (words with
+  /// an icon); null: [title]. [title] stays what names the route and what a
+  /// screen reader reads; with no [title], the widget speaks for itself.
+  final Widget? titleWidget;
+
   /// The body, under the title; it scrolls with it when long. Null: none.
   final Widget? content;
 
   /// The actions at the foot, in reading order (the dismissive one first).
   final List<RawDialogAction> actions;
-
-  /// Complete action controls in reading order, as an alternative to
-  /// [actions]. Each keeps its own semantics, focus and activation. Set
-  /// autofocus on the safe action when the dialog opens.
-  final List<Widget> actionWidgets;
 
   /// Paints an action from [actions]. Defaults to its label.
   final RawDialogActionBuilder actionBuilder;
@@ -627,6 +636,13 @@ class RawAlertDialog extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Widget>(
+        'titleWidget',
+        titleWidget,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(StringProperty('title', title, defaultValue: null))
       ..add(
@@ -743,7 +759,16 @@ class _RawDialogState extends State<RawAlertDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (title != null)
+              if (widget.titleWidget case final heading?)
+                Semantics(
+                  header: true,
+                  namesRoute: title != null && names ? true : null,
+                  label: title,
+                  child: title == null
+                      ? heading
+                      : ExcludeSemantics(child: heading),
+                )
+              else if (title != null)
                 Semantics(
                   header: true,
                   namesRoute: names ? true : null,
@@ -757,20 +782,15 @@ class _RawDialogState extends State<RawAlertDialog> {
       ),
     );
     final actions = widget.actions;
-    assert(
-      actions.isEmpty || widget.actionWidgets.isEmpty,
-      'Give either actions or actionWidgets.',
-    );
     final safe = RawAlertDialog.safeActionIndex(actions);
     Widget? bar;
-    if (actions.isNotEmpty || widget.actionWidgets.isNotEmpty) {
+    if (actions.isNotEmpty) {
       bar = RawActionBar(
         spacing: widget.actionSpacing,
         overflowSpacing: widget.stackedActionSpacing,
         expanded: RawWindowSizeClass.of(context) == RawWindowSizeClass.compact,
         onStackedChanged: _onStacked,
         children: [
-          ...widget.actionWidgets,
           for (final (i, a) in actions.indexed)
             RawButton(
               onPressed: a.onPressed,

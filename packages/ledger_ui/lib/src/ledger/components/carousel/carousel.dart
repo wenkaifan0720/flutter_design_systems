@@ -7,10 +7,14 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/corners.dart';
+import '../../parts/corners.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
 import '../page-dots/page_dots.dart';
+
+import '../../parts/end_glyph.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// Slides turned one at a time (this month's highlights, a goal's
 /// milestones): each slide in the slip's small corners, [height] tall at
@@ -33,6 +37,7 @@ class LedgerCarousel extends StatelessWidget {
     this.height = 180,
     this.viewportFraction = 1,
     this.onPageChanged,
+    this.style,
     super.key,
   }) : assert(itemCount >= 0),
        assert(height > 0),
@@ -56,6 +61,13 @@ class LedgerCarousel extends StatelessWidget {
   /// Called as the slide shown changes.
   final ValueChanged<int>? onPageChanged;
 
+  /// Its look, over `components.carousel`.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `iconSize`, `depth`
+  /// and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -76,25 +88,44 @@ class LedgerCarousel extends StatelessWidget {
           onPageChanged,
         ),
       );
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final so = LedgerStyleOf([style, t.components.carousel], const {});
+    final corners = ledgerRadius(t, so, RawCorner.small);
+    final arrows = so.iconSize == null
+        ? null
+        : LedgerStyle(iconSize: WidgetStatePropertyAll(so.iconSize));
     return RawCarousel(
       itemCount: itemCount,
       semanticLabel: semanticLabel,
       viewportFraction: viewportFraction,
       onPageChanged: onPageChanged,
-      duration: LedgerMotion.of(context, LedgerMotion.base),
+      motion: RawMotion.timed(
+        duration: LedgerMotion.of(context).baseDuration,
+        curve: Curves.easeInOutCubic,
+      ),
       itemBuilder: (context, i) => Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: viewportFraction < 1 ? LedgerSpacing.s4 : 0,
-        ),
-        child: ClipRRect(
-          borderRadius: ledgerStep(t, RawCorner.small),
-          child: itemBuilder(context, i),
+        padding:
+            so.padding(Directionality.of(context)) ??
+            EdgeInsets.symmetric(
+              horizontal: viewportFraction < 1 ? LedgerSpacing.s4 : 0,
+            ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: so.fill,
+            borderRadius: corners,
+            boxShadow: so.lift(null),
+          ),
+          child: ClipRRect(
+            borderRadius: corners,
+            child: itemBuilder(context, i),
+          ),
         ),
       ),
       layoutBuilder: (context, viewport, controls) => Column(
@@ -105,24 +136,37 @@ class LedgerCarousel extends StatelessWidget {
           DecoratedBox(
             position: DecorationPosition.foreground,
             decoration: BoxDecoration(
-              borderRadius: ledgerStep(t, RawCorner.small),
+              borderRadius: corners,
               border: controls.focused
-                  ? Border.all(color: t.textPrimary, width: 1.5)
-                  : null,
+                  ? Border.all(color: so.edge ?? t.textPrimary, width: 1.5)
+                  : so.side == null
+                  ? null
+                  : Border.fromBorderSide(so.side!),
             ),
-            child: SizedBox(
-              height: MediaQuery.textScalerOf(context).scale(height),
+            child: ConstrainedBox(
+              constraints: so.sized(
+                BoxConstraints.tightFor(
+                  height: MediaQuery.textScalerOf(context).scale(height),
+                ),
+              ),
               child: viewport,
             ),
           ),
           Row(
             children: [
               LedgerIconButton.outlined(
-                rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
-                semanticLabel: 'Previous',
+                // The button turns a left or right chevron in a right-to-left
+                // page: back points to the reading start, on to the end.
+                const LedgerRoleGlyph(
+                  RawGlyph.chevronStart,
+                  LucideIcons.chevronLeft,
+                ),
+                semanticLabel: RawWidgetsLocalizations.of(context)
+                    .previousPageTooltip,
                 size: LedgerIconButtonSize.small,
                 tapAlignment: AlignmentDirectional.centerStart,
                 onPressed: controls.previous,
+                style: arrows,
               ),
               Expanded(
                 child: Center(
@@ -134,11 +178,16 @@ class LedgerCarousel extends StatelessWidget {
                 ),
               ),
               LedgerIconButton.outlined(
-                rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
-                semanticLabel: 'Next',
+                const LedgerRoleGlyph(
+                  RawGlyph.chevronEnd,
+                  LucideIcons.chevronRight,
+                ),
+                semanticLabel: RawWidgetsLocalizations.of(context)
+                    .nextPageTooltip,
                 size: LedgerIconButtonSize.small,
                 tapAlignment: AlignmentDirectional.centerEnd,
                 onPressed: controls.next,
+                style: arrows,
               ),
             ],
           ),

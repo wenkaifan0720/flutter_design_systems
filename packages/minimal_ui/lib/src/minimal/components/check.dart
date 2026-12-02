@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
-import '../internal/styled.dart';
-import '../internal/tap_band.dart';
+import '../helpers/styled.dart';
+import '../helpers/tap_band.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
@@ -61,6 +61,8 @@ class MinimalCheckbox extends StatelessWidget {
   final String? semanticLabel;
 
   /// This check's style, over `components.checkbox`.
+  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `tapTargetSize`.
   final MinimalStyle? style;
 
   /// Its focus node, for a caller that moves focus to it (the first
@@ -75,6 +77,8 @@ class MinimalCheckbox extends StatelessWidget {
     final t = context.minimalTheme;
     final onChanged = this.onChanged;
     final layers = <MinimalStyle?>[style, t.components.checkbox];
+    final rest = RawStyleOf(layers, const {});
+    final box = rest.faceSize(Size.square(size));
     return MinimalPressable(
       onPressed: onChanged == null
           ? null
@@ -83,20 +87,20 @@ class MinimalCheckbox extends StatelessWidget {
               onChanged(!value);
             },
       enabled: onChanged != null,
-      shape: _ownShape(t, size),
+      shape: _outline(t, rest, box),
       // A bare mark stands on its start keyline, its target growing
       // toward the end (a list row's trailing slot says the end).
       tapAlignment:
           MinimalTapAlignment.maybeOf(context) ??
           AlignmentDirectional.centerStart,
-      style: MinimalStyleOf(layers, const {}).press,
+      style: rest.press,
       semanticLabel: semanticLabel,
       checked: value,
       focusNode: focusNode,
       autofocus: autofocus,
       builder: (context, states) => _CheckFace(
         value: value,
-        size: size,
+        box: box,
         layers: layers,
         states: {...states, if (value) WidgetState.selected},
       ),
@@ -155,18 +159,21 @@ class MinimalCheckMark extends StatelessWidget {
   final String? semanticLabel;
 
   /// This mark's style, over `components.checkbox`.
+  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize` and `fixedSize`.
   final MinimalStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final layers = <MinimalStyle?>[style, t.components.checkbox];
     return Semantics(
       checked: value,
       label: semanticLabel,
       child: _CheckFace(
         value: value,
-        size: size,
-        layers: [style, t.components.checkbox],
+        box: RawStyleOf(layers, const {}).faceSize(Size.square(size)),
+        layers: layers,
         states: {if (value) WidgetState.selected},
       ),
     );
@@ -185,41 +192,44 @@ class MinimalCheckMark extends StatelessWidget {
   }
 }
 
-/// The square's own outline: `shapes.mark`, scaled with its side.
-OutlinedBorder _ownShape(MinimalThemeData t, double size) =>
-    minimalScaled(t.shapes.mark, size / 16);
+/// The square's outline in [box]: a layer's `shape` or `borderRadius` as
+/// given; else its `corners` (or the own `shapes.mark`) scaled with the
+/// square's shorter side, as drawn at 16.
+OutlinedBorder _outline(MinimalThemeData t, RawStyleOf so, Size box) =>
+    so.shape ??
+    so.radiusOutline(t) ??
+    minimalScaled(
+      minimalCornersOutline(t, so.corners, RawCorner.extraSmall),
+      box.shortestSide / 16,
+    );
 
 /// The square and its tick for [states]; the fill and the tick cross in
 /// [MinimalMotion.fast].
 class _CheckFace extends StatelessWidget {
   const _CheckFace({
     required this.value,
-    required this.size,
+    required this.box,
     required this.layers,
     required this.states,
   });
 
   final bool value;
-  final double size;
+  final Size box;
   final List<MinimalStyle?> layers;
   final Set<WidgetState> states;
 
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final duration = context.minimalStill ? Duration.zero : MinimalMotion.fast;
-    final so = MinimalStyleOf(layers, states);
+    final duration = MinimalMotion.of(context).fast;
+    final so = RawStyleOf(layers, states);
     return AnimatedContainer(
       duration: duration,
-      curve: MinimalMotion.out,
-      width: size,
-      height: size,
+      curve: MinimalMotion.of(context).curve,
+      width: box.width,
+      height: box.height,
       decoration: minimalFrame(
-        so.shape ??
-            minimalScaled(
-              minimalCornersOutline(t, so.corners, RawCorner.extraSmall),
-              size / 16,
-            ),
+        _outline(t, so, box),
         fill: so.fill ?? (value ? t.primary : t.card),
         // The edge keeps its width in both states so the square never
         // changes size as it fills. Idle, it is the control edge (3:1 on
@@ -229,13 +239,13 @@ class _CheckFace extends StatelessWidget {
       child: AnimatedOpacity(
         opacity: value ? 1 : 0,
         duration: duration,
-        curve: MinimalMotion.out,
+        curve: MinimalMotion.of(context).curve,
         child: CustomPaint(
           painter: _TickPainter(
             so.foreground ?? t.primaryForeground,
             t.iconStroke,
           ),
-          size: Size.square(size),
+          size: box,
         ),
       ),
     );

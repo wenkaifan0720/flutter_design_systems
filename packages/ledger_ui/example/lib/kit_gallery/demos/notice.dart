@@ -5,10 +5,10 @@
 /// and what still goes through). Every word is the sample bank's (wren.dart).
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../kit_format.dart';
 import '../kit.dart';
 
 Widget kitNoticeDemo(Brightness brightness) => kitScreen(
@@ -35,10 +35,10 @@ Widget kitNoticeDemo(Brightness brightness) => kitScreen(
 );
 
 LedgerNoteRow _note(KitNote n) => LedgerNoteRow(
-  icon: n.icon,
-  title: n.title,
-  body: n.body,
-  when: n.when,
+  icon: Icon(n.icon),
+  title: Text(n.title),
+  body: Text(n.body),
+  when: Text(n.when),
   unread: n.unread,
   onTap: () {},
 );
@@ -50,8 +50,8 @@ LedgerNoteRow _note(KitNote n) => LedgerNoteRow(
 /// The one unread notification: the rent due in four days.
 Widget kitSpecimenNoteUnread() => LedgerSection(
   head: LedgerHead(
-    'New',
-    note: '${kitNotes.where((n) => n.unread).length} unread',
+    Text('New'),
+    note: Text('${kitNotes.where((n) => n.unread).length} unread'),
   ),
   child: LedgerRows(
     children: <LedgerNoteRow>[
@@ -76,17 +76,18 @@ Widget kitSpecimenEffects() {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       const LedgerEffect(
-        icon: LucideIcons.ban,
-        title: 'Declined',
-        text: 'New purchases and cash withdrawals.',
+        icon: Icon(LucideIcons.ban),
+        title: Text('Declined'),
+        text: Text('New purchases and cash withdrawals.'),
         blocking: true,
       ),
       LedgerEffect(
-        icon: LucideIcons.check,
-        title: 'Still goes through',
-        text:
-            'Autopay on ${LedgerFormat.date(autopay.due)}, refunds and '
-            'payments.',
+        icon: const Icon(LucideIcons.check),
+        title: Text('Still goes through'),
+        text: Text(
+          'Autopay on ${KitFormat.date(autopay.due)}, refunds and '
+          'payments.',
+        ),
       ),
     ],
   );
@@ -99,17 +100,18 @@ Widget kitSpecimenEffectsRuled() {
   return LedgerEffects(
     children: [
       const LedgerEffect(
-        icon: LucideIcons.ban,
-        title: 'Declined',
-        text: 'New purchases and cash withdrawals.',
+        icon: Icon(LucideIcons.ban),
+        title: Text('Declined'),
+        text: Text('New purchases and cash withdrawals.'),
         blocking: true,
       ),
       LedgerEffect(
-        icon: LucideIcons.check,
-        title: 'Still goes through',
-        text:
-            'Autopay on ${LedgerFormat.date(autopay.due)}, refunds and '
-            'payments.',
+        icon: const Icon(LucideIcons.check),
+        title: Text('Still goes through'),
+        text: Text(
+          'Autopay on ${KitFormat.date(autopay.due)}, refunds and '
+          'payments.',
+        ),
       ),
     ],
   );

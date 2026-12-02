@@ -6,7 +6,6 @@
 // its upright middle, its two top corners alike and its two bottom ones
 // alike, under Sketch's square scale and under a scale an app opens.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_parts.dart';
 

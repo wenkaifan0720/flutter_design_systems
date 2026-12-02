@@ -193,11 +193,37 @@ class AppliancePage<T> extends Page<T> {
   final Widget child;
 
   @override
-  Route<T> createRoute(BuildContext context) => _AppliancePageRoute<T>(this);
+  Route<T> createRoute(BuildContext context) {
+    Widget current(BuildContext context) {
+      // The page as it stands now: a router that updates it in place hands
+      // the route the new one.
+      final page = ModalRoute.of(context)?.settings;
+      return page is AppliancePage ? page.child : child;
+    }
+
+    return AppliancePageRoute<T>(settings: this, builder: current);
+  }
 }
 
-class _AppliancePageRoute<T> extends PageRoute<T> {
-  _AppliancePageRoute(AppliancePage<T> page) : super(settings: page);
+/// An Appliance page pushed with `Navigator.push`, as `MaterialPageRoute` is
+/// a Material app's: an opaque page on the housing, changed by Appliance's
+/// page change (with iOS's swipe back from the leading edge on iOS) whatever
+/// the app's Material theme says. `ApplianceApp` raises its home and its
+/// named routes in it, and an [AppliancePage] is its page in a router's list.
+///
+/// ```dart
+/// Navigator.of(context).push(AppliancePageRoute<void>(builder: (context) => const ApplianceScreen(topBar: ApplianceAppBar(title: Text('Kettle')), body: Text('In stock'))))
+/// ```
+class AppliancePageRoute<T> extends PageRoute<T> {
+  /// A route whose page [builder] builds.
+  AppliancePageRoute({
+    required this.builder,
+    super.settings,
+    super.fullscreenDialog,
+  });
+
+  /// Builds the page.
+  final WidgetBuilder builder;
 
   PageTransitionsBuilder get _builder =>
       appliancePageTransitions[defaultTargetPlatform] ??
@@ -223,7 +249,7 @@ class _AppliancePageRoute<T> extends PageRoute<T> {
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
-  ) => ApplianceHousing(child: (settings as AppliancePage<T>).child);
+  ) => ApplianceHousing(child: builder(context));
 
   @override
   Widget buildTransitions(

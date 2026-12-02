@@ -6,15 +6,13 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/material_expressive_host.dart';
 
 import 'support/pressable.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -38,7 +36,7 @@ void main() {
   testWidgets('a root derives the large bar, collapsing to 64dp and '
       'settling', (tester) async {
     await tester.pumpWidget(
-      _app(ExpressiveScaffold(title: 'Journal', body: _rows())),
+      _app(ExpressiveScaffold(title: const Text('Journal'), body: _rows())),
     );
     expect(_barHeight(tester), 120);
     expect(find.byType(ExpressiveIconButton), findsNothing);
@@ -71,8 +69,10 @@ void main() {
         .state<NavigatorState>(find.byType(Navigator))
         .push(
           PageRouteBuilder<void>(
-            pageBuilder: (context, _, _) =>
-                const ExpressiveScaffold(title: 'Entry', body: Text('Body')),
+            pageBuilder: (context, _, _) => const ExpressiveScaffold(
+              title: Text('Entry'),
+              body: Text('Body'),
+            ),
           ),
         );
     await tester.pumpAndSettle();
@@ -92,7 +92,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         ExpressiveScaffold(
-          topBar: const ExpressiveAppBar(title: 'Cover'),
+          topBar: const ExpressiveAppBar(title: Text('Cover')),
           fullBleed: true,
           padding: EdgeInsets.zero,
           body: Builder(
@@ -132,7 +132,10 @@ void main() {
         .state<NavigatorState>(find.byType(Navigator))
         .push(
           const ExpressiveSheetPage<void>(
-            child: ExpressiveScaffold(title: 'Filter', body: Text('Chips')),
+            child: ExpressiveScaffold(
+              title: Text('Filter'),
+              body: Text('Chips'),
+            ),
           ).createRoute(tester.element(find.byType(SizedBox).first)),
         );
     await tester.pumpAndSettle();
@@ -147,8 +150,8 @@ void main() {
     await tester.pumpWidget(
       _app(
         const ExpressiveScaffold(
-          title: 'Ignored',
-          topBar: ExpressiveAppBar(title: 'Authored'),
+          title: Text('Ignored'),
+          topBar: ExpressiveAppBar(title: Text('Authored')),
           body: SizedBox(),
         ),
       ),
@@ -159,7 +162,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         const ExpressiveScaffold(
-          title: 'Ignored',
+          title: Text('Ignored'),
           topBar: ExpressiveAppBar.none,
           body: Text('Body'),
         ),
@@ -187,7 +190,7 @@ void main() {
             _app(
               ExpressiveScaffold(
                 key: ValueKey<String?>(title),
-                title: title,
+                title: title == null ? null : Text(title),
                 body: Focus(focusNode: field, child: _rows()),
               ),
             ),

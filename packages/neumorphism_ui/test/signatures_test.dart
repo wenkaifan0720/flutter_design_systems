@@ -1,9 +1,11 @@
 // Each signature part with odd data: empty, one, many, long words, RTL. No overflow, no exception, at 320 and 1440, light and dark.
 // The real faces are loaded, so a long word is measured as it would be on a device.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+// ignore: unnecessary_import
+import 'package:neumorphism_ui/src/neumorphism/helpers/part_layout.dart';
 
+import 'palettes.dart';
 import 'support.dart';
 
 NeumorphicBay _bay(int i, {String name = 'A room', double lit = 0}) =>
@@ -28,7 +30,7 @@ void main() {
             child: Directionality(
               textDirection: TextDirection.ltr,
               child: NeumorphicTheme(
-                data: NeumorphicThemeData.preset('porcelain', Brightness.light),
+                data: neumorphicPaletteTheme('porcelain', Brightness.light),
                 child: Align(
                   alignment: Alignment.topCenter,
                   child: SizedBox(
@@ -66,7 +68,7 @@ void main() {
         step: .5,
         major: 5,
         label: 'Rising to',
-        labelIcon: NeumorphicGlyphs.flame,
+        labelIcon: const Icon(NeumorphicGlyphs.flame),
         figure: '21.5°',
         sub: 'Now 21.0°',
         caption: '21.5° by about 20:25',
@@ -195,7 +197,7 @@ void main() {
             name: 'A',
             note: 'B',
             live: true,
-            noteIcon: NeumorphicGlyphs.flame,
+            noteIcon: Icon(NeumorphicGlyphs.flame),
           ),
           NeumorphicGauge(value: 0, figure: '0', name: long, note: longLine),
           NeumorphicGauge(value: 200, now: 90, figure: '1,204,000', name: 'C'),
@@ -223,7 +225,7 @@ void main() {
             const NeumorphicBay(
               name: 'A',
               lit: .8,
-              flag: NeumorphicGlyphs.bell,
+              flag: Icon(NeumorphicGlyphs.bell),
             ),
             _bay(5),
           ]),
@@ -234,7 +236,7 @@ void main() {
           ]),
         ],
         ground: const [
-          NeumorphicGroundNote('A note', icon: NeumorphicGlyphs.trees),
+          NeumorphicGroundNote('A note', icon: Icon(NeumorphicGlyphs.trees)),
           NeumorphicGroundNote('Another'),
           NeumorphicGroundNote('A third'),
         ],
@@ -288,7 +290,7 @@ void main() {
       () => const NeumorphicPushGroup(
         items: [
           NeumorphicPush(
-            icon: NeumorphicGlyphs.sun,
+            icon: Icon(NeumorphicGlyphs.sun),
             label: 'One',
             selected: true,
           ),
@@ -301,7 +303,7 @@ void main() {
         items: [
           for (var i = 0; i < 9; i++)
             NeumorphicPush(
-              icon: NeumorphicGlyphs.sun,
+              icon: const Icon(NeumorphicGlyphs.sun),
               label: i == 3 ? long : 'A label',
               note: i == 5 ? longLine : 'A note',
               selected: i == 2,
@@ -549,49 +551,49 @@ void main() {
   });
 
   group('the small stars', () {
-    check('figure, plain', () => const NeumorphicFigure('0'));
+    check('figure, plain', () => const NeumorphicFigure(value: Text('0')));
     check(
       'figure, long',
       () => const NeumorphicFigure(
-        '1,204,000,000',
-        unit: long,
-        delta: longLine,
-        icon: NeumorphicGlyphs.trendingUp,
+        value: Text('1,204,000,000'),
+        unit: Text(long),
+        delta: Text(longLine),
+        icon: Icon(NeumorphicGlyphs.trendingUp),
       ),
     );
     check(
       'nudge',
       () => NeumorphicNudge(
-        title: longLine,
-        note: longLine,
-        icon: NeumorphicGlyphs.bell,
+        title: const Text(longLine),
+        note: const Text(longLine),
+        icon: const Icon(NeumorphicGlyphs.bell),
         action: NeumorphicButton.filled(
-          long,
-          icon: NeumorphicGlyphs.power,
+          icon: const Icon(NeumorphicGlyphs.power),
           onPressed: () {},
+          child: const Text(long),
         ),
       ),
     );
-    check('nudge, bare', () => const NeumorphicNudge(title: 'A'));
+    check('nudge, bare', () => const NeumorphicNudge(title: Text('A')));
     check(
       'level rows',
       () => NeumorphicList(
         children: [
           NeumorphicLevelRow(
-            icon: NeumorphicGlyphs.fan,
-            title: long,
-            state: longLine,
+            icon: const Icon(NeumorphicGlyphs.fan),
+            title: const Text(long),
+            state: const Text(longLine),
             value: true,
             level: .4,
-            figure: '1,204,000',
+            figure: const Text('1,204,000'),
             onChanged: (_) {},
             onLevelChanged: (_) {},
             isFirst: true,
           ),
           const NeumorphicLevelRow(
-            icon: NeumorphicGlyphs.fan,
-            title: 'B',
-            state: 'Off',
+            icon: Icon(NeumorphicGlyphs.fan),
+            title: Text('B'),
+            state: Text('Off'),
             value: false,
           ),
         ],
@@ -600,7 +602,7 @@ void main() {
     check(
       'note',
       () => const NeumorphicNote(
-        icon: NeumorphicGlyphs.zap,
+        icon: Icon(NeumorphicGlyphs.zap),
         overline: long,
         title: longLine,
         subtitle: longLine,

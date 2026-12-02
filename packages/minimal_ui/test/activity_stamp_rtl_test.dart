@@ -2,7 +2,6 @@
 // direction, so `28 Aug 09:06` keeps its order in an Arabic log (it read
 // `Aug 09:06 28`), and it stands at its column's start either way round.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
@@ -70,7 +69,10 @@ void main() {
             alignment: Alignment.topLeft,
             child: SizedBox(
               width: 354,
-              child: MinimalSectionHeader('آخر 12 أسبوعًا', count: '71 / 82'),
+              child: MinimalSectionHeader(
+                'آخر 12 أسبوعًا',
+                count: Text('71 / 82'),
+              ),
             ),
           ),
         ),

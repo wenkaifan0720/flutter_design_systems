@@ -5,16 +5,16 @@ import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/narrow.dart';
-import '../../internal/on_cheque.dart';
-import '../../internal/styled.dart';
+import '../../parts/corners.dart';
+import '../../parts/narrow.dart';
+import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
 import '../engravings/engravings.dart';
 import '../money/money.dart';
 import '../seal/seal.dart';
 import '../structure/structure.dart';
+import '../../parts/content.dart';
 
 /// A slip of the light paper: 6 round, lifted off the page by
 /// its shadow. What a receipt, a cheque and a memo are printed on.
@@ -32,8 +32,11 @@ class LedgerSlip extends StatelessWidget {
   /// The room round [child]; null takes the style's, then the slip's own.
   final EdgeInsetsGeometry? padding;
 
-  /// The slip's look, over `components.slip`. It reads `fill`, `edge`, `side`,
-  /// `corners` (or `shape`) and `padding`.
+  /// The slip's look, over `components.slip`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override
@@ -68,6 +71,7 @@ class LedgerSlip extends StatelessWidget {
     return RawKeylineRegion(
       label: 'slip',
       child: Container(
+        constraints: so.sized(const BoxConstraints()),
         padding: padding ?? so.padding(Directionality.of(context)),
         decoration: paper,
         child: _SlipCorners(
@@ -112,23 +116,51 @@ double _side(bool wide) => wide ? 36 : 20;
 /// printed. It says nothing.
 ///
 /// ```dart
-/// LedgerSlip(child: Column(children: [const LedgerSlipBand(), Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: Column(children: [const LedgerSlipHead('Wren · New goal', 'Savings'), ...fields]))]))
+/// LedgerSlip(child: Column(children: [const LedgerSlipBand(), Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: Column(children: [const LedgerSlipHead(Text('Wren · New goal'), Text('Savings')), ...fields]))]))
 /// ```
 class LedgerSlipBand extends StatelessWidget {
   /// The band across a slip's head.
-  const LedgerSlipBand({super.key});
+  const LedgerSlipBand({this.style, super.key});
+
+  /// Its look, over `components.receipt`.
+  ///
+  /// `side` doesn't apply: the band is a strip of the guilloche with no edge of
+  /// its own.
+  ///
+  /// Reads only `fill`, `shape`, `borderRadius`, `corners`, `minimumSize`,
+  /// `maximumSize` and `fixedSize`.
+  final LedgerStyle? style;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     // `.receipt-band`: height 14, color var(--green), opacity .5, radius
     // var(--r-sheet) var(--r-sheet) 0 0.
+    final so = LedgerStyleOf([style, t.components.receipt], const {});
     return ExcludeSemantics(
       child: ClipRRect(
-        borderRadius: _SlipCorners.topOf(context, t),
+        borderRadius: ledgerGivesCorners(so)
+            ? ledgerRadiusOf(
+                t,
+                so,
+                const RawCorners.only(
+                  topStart: RawCorner.medium,
+                  topEnd: RawCorner.medium,
+                ),
+                bottom: false,
+              )
+            : _SlipCorners.topOf(context, t),
         child: Opacity(
           opacity: .5,
-          child: LedgerGuillocheBand(color: t.accent),
+          child: so.bounded(LedgerGuillocheBand(color: so.fill ?? t.accent)),
         ),
       ),
     );
@@ -144,15 +176,29 @@ class LedgerSlipBand extends StatelessWidget {
 /// ```
 class LedgerStub extends StatelessWidget {
   /// The tear line across a slip.
-  const LedgerStub({super.key});
+  const LedgerStub({this.style, super.key});
+
+  /// Its look, over `components.stub`.
+  ///
+  /// Reads only `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
+  final LedgerStyle? style;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final wide = LedgerLayout.isWide(context);
+    final so = LedgerStyleOf([style, t.components.stub], const {});
     return ExcludeSemantics(
-      child: SizedBox(
-        height: 18,
+      child: ConstrainedBox(
+        constraints: so.sized(const BoxConstraints.tightFor(height: 18)),
         child: Row(
           children: [
             CustomPaint(
@@ -161,9 +207,11 @@ class LedgerStub extends StatelessWidget {
             ),
             Expanded(
               child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: wide ? 22 : LedgerSpacing.s14,
-                ),
+                padding:
+                    so.padding(Directionality.of(context)) ??
+                    EdgeInsets.symmetric(
+                      horizontal: wide ? 22 : LedgerSpacing.s14,
+                    ),
                 child: const LedgerPerforation(),
               ),
             ),
@@ -221,24 +269,32 @@ class _NotchPainter extends CustomPainter {
 /// what follows (26). Inside the slip's side room.
 ///
 /// ```dart
-/// LedgerSlipHead('Wren · New goal', 'Savings')
+/// LedgerSlipHead(Text('Wren · New goal'), Text('Savings'))
 /// ```
 class LedgerSlipHead extends StatelessWidget {
   /// A slip's head: [start] and [end].
-  const LedgerSlipHead(this.start, this.end, {super.key});
+  const LedgerSlipHead(this.start, this.end, {this.style, super.key});
 
   /// The slip's kind (Wren · Transaction), at its start.
-  final String start;
+  final Widget start;
 
   /// Its number, date or class (No. T280812BLUE, Savings), at its end.
-  final String end;
+  final Widget end;
+
+  /// Its look, over `components.receipt`.
+  ///
+  /// Reads only `foreground`, `padding` and `textStyle`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('start', start))
-      ..add(StringProperty('end', end));
+      ..add(ledgerSlotProperty('start', start))
+      ..add(ledgerSlotProperty('end', end));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -248,13 +304,16 @@ class LedgerSlipHead extends StatelessWidget {
     // `.receipt-head .meta`: set 11 (no words under
     // 11 px), on the meta's 16px line (`.meta`: 11px/16px);
     // `.receipt-head`: padding 12px 0 18px (16px 0 26px from 1024), gap 12px.
-    final style = t.meta.sized(11).line(16);
+    final so = LedgerStyleOf([this.style, t.components.receipt], const {});
+    final style = so.wordsOver(t.meta.sized(11).line(16));
     final larger = MediaQuery.textScalerOf(context).scale(1) > 1;
     return Padding(
-      padding: EdgeInsets.only(
-        top: wide ? LedgerSpacing.s16 : LedgerSpacing.s12,
-        bottom: wide ? 26 : 18,
-      ),
+      padding:
+          so.padding(Directionality.of(context)) ??
+          EdgeInsets.only(
+            top: wide ? LedgerSpacing.s16 : LedgerSpacing.s12,
+            bottom: wide ? 26 : 18,
+          ),
       // At a large text size the end turns under the start when the two do
       // not fit one line, rather than squeeze the kind's words apart.
       child: larger
@@ -263,16 +322,16 @@ class LedgerSlipHead extends StatelessWidget {
               spacing: LedgerSpacing.s12,
               runSpacing: LedgerSpacing.s2,
               children: [
-                Text(start.toUpperCase(), style: style),
-                Text(end.toUpperCase(), style: style),
+                ledgerText(start, upper: true, style: style),
+                ledgerText(end, upper: true, style: style),
               ],
             )
           : Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               spacing: LedgerSpacing.s12,
               children: [
-                Flexible(child: Text(start.toUpperCase(), style: style)),
-                Text(end.toUpperCase(), style: style),
+                Flexible(child: ledgerText(start, upper: true, style: style)),
+                ledgerText(end, upper: true, style: style),
               ],
             ),
     );
@@ -286,7 +345,7 @@ class LedgerSlipHead extends StatelessWidget {
 /// [details] (key and value lines).
 ///
 /// ```dart
-/// LedgerReceipt(kind: 'Wren · Transaction', number: 'No. T280812BLUE', leading: const LedgerMonogram('Blue Fern Café', size: LedgerMonogramSize.record), name: 'Blue Fern Café', subtitle: 'Dining out · Wren Card ··7730', figure: const LedgerFigure(-6.75), seal: const LedgerSeal(kicker: 'Wren Card', value: 'Pending', foot: 'Oct 28', tone: LedgerSealTone.plain), details: const [LedgerKeyValue('Status', 'Pending')])
+/// LedgerReceipt(kind: Text('Wren · Transaction'), number: Text('No. T280812BLUE'), leading: const LedgerMonogram('Blue Fern Café', size: LedgerMonogramSize.record), name: Text('Blue Fern Café'), subtitle: Text('Dining out · Wren Card ··7730'), figure: const LedgerFigure(-6.75), seal: const LedgerSeal(kicker: Text('Wren Card'), value: Text('Pending'), foot: Text('Oct 28'), tone: LedgerSealTone.plain), details: const [LedgerKeyValue(Text('Status'), Text('Pending'))])
 /// ```
 class LedgerReceipt extends StatelessWidget {
   /// A receipt for [name]: [figure], [seal] and [details].
@@ -299,23 +358,24 @@ class LedgerReceipt extends StatelessWidget {
     required this.figure,
     required this.seal,
     required this.details,
+    this.style,
     super.key,
   });
 
   /// What the slip is (Wren · Transaction).
-  final String kind;
+  final Widget kind;
 
   /// The receipt's number (No. T280812BLUE).
-  final String number;
+  final Widget number;
 
   /// The mark beside the name, usually a [LedgerMonogram].
   final Widget leading;
 
   /// The merchant or the payer, in the serif.
-  final String name;
+  final Widget name;
 
   /// A line under the name (the category and the account).
-  final String subtitle;
+  final Widget subtitle;
 
   /// The sum; printed at the receipt's size.
   final LedgerFigure figure;
@@ -333,16 +393,26 @@ class LedgerReceipt extends StatelessWidget {
   /// Between the figure and its seal (Ledger's 12).
   static const double _figureSealGap = LedgerSpacing.s12;
 
+  /// Its look, over `components.receipt`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('kind', kind))
-      ..add(StringProperty('number', number))
-      ..add(StringProperty('name', name))
-      ..add(StringProperty('subtitle', subtitle))
+      ..add(ledgerSlotProperty('kind', kind))
+      ..add(ledgerSlotProperty('number', number))
+      ..add(ledgerSlotProperty('name', name))
+      ..add(ledgerSlotProperty('subtitle', subtitle))
       ..add(DiagnosticsProperty<LedgerFigure>('figure', figure))
       ..add(DiagnosticsProperty<LedgerSeal>('seal', seal));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -371,33 +441,41 @@ class LedgerReceipt extends StatelessWidget {
     // ring ends on the slip's side room here, as the details' values do:
     // Ledger's 4 past it on a phone (4 short from 1024) read as nearly
     // aligned, not as stamped. It still sinks 6 into the stub's room.
+    // An oval or a box stamp stands wider than tall.
+    final across = size * t.marks.stamp.shape.aspect;
     final pressed = wide
-        ? SizedBox.square(dimension: size, child: stamp)
+        ? SizedBox(width: across, height: size, child: stamp)
         : SizedBox(
-            width: size,
+            width: across,
             height: size - 6,
             child: OverflowBox(
               alignment: Alignment.topLeft,
-              minWidth: size,
-              maxWidth: size,
+              minWidth: across,
+              maxWidth: across,
               minHeight: size,
               maxHeight: size,
               child: stamp,
             ),
           );
-    final name0 = wide ? t.title.sized(40).line(42) : t.title.line(32);
+    final so = LedgerStyleOf([style, t.components.receipt], const {});
+    final name0 = so.wordsOver(
+      wide ? t.title.sized(40).line(42) : t.title.line(32),
+    );
     return LedgerSlip(
+      style: ledgerLayered(style, t.components.receipt),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const LedgerSlipBand(),
           Padding(
-            padding: EdgeInsets.fromLTRB(
-              side,
-              0,
-              side,
-              wide ? LedgerSpacing.s8 : LedgerSpacing.s6,
-            ),
+            padding:
+                so.padding(Directionality.of(context)) ??
+                EdgeInsets.fromLTRB(
+                  side,
+                  0,
+                  side,
+                  wide ? LedgerSpacing.s8 : LedgerSpacing.s6,
+                ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -412,10 +490,10 @@ class LedgerReceipt extends StatelessWidget {
                         children: [
                           Semantics(
                             header: true,
-                            child: Text(name, style: name0),
+                            child: ledgerText(name, style: name0),
                           ),
                           const SizedBox(height: LedgerSpacing.s4),
-                          Text(subtitle, style: t.bodySmall),
+                          ledgerText(subtitle, style: t.bodySmall),
                         ],
                       ),
                     ),
@@ -492,161 +570,4 @@ class _Bleed extends StatelessWidget {
       child: child,
     ),
   );
-}
-
-/// A transfer drawn as a cheque, printed on a [LedgerSlip]:
-/// the guilloche band, its [kind] and [date], its [lines] (the pick lines,
-/// the amount, the note), the tear line and the [micr] line at its foot
-/// in the spaced mono. A sent cheque carries its [stamp], pressed across
-/// it at the stamp's size (132 down and 14 in from its end;
-/// 136 and 40 from 1024, clear of the amount's box); at a large text size,
-/// under its lines at their end.
-///
-/// ```dart
-/// LedgerCheque(kind: 'Wren · Transfer', date: 'Wed, Oct 28, 2026', micr: '··0119 ··4821 ··9015', lines: [LedgerPickLine(label: 'From', icon: LucideIcons.wallet, name: 'Checking', mask: '··4821'), LedgerChequeAmount(labelText: 'Amount', words: 'Two hundred and 00/100', unit: 'dollars', amount: 200)])
-/// ```
-///
-/// ```dart
-/// LedgerCheque(kind: 'Wren · Transfer', date: 'Wed, Oct 28, 2026', micr: '··0119 ··4821 ··9015', lines: lines, stamp: const LedgerSeal(kicker: 'Wren · Transfer', value: 'Sent', foot: 'Oct 28'))
-/// ```
-class LedgerCheque extends StatelessWidget {
-  /// A cheque dated [date] carrying its [lines].
-  const LedgerCheque({
-    required this.kind,
-    required this.date,
-    required this.lines,
-    required this.micr,
-    this.stamp,
-    super.key,
-  });
-
-  /// What the slip is (Wren · Transfer).
-  final String kind;
-
-  /// The cheque's date, at its head's end.
-  final String date;
-
-  /// The cheque's lines: the pick lines, the amount, the note.
-  final List<Widget> lines;
-
-  /// The line at its foot, in the spaced mono.
-  final String micr;
-
-  /// The verdict pressed across a sent cheque; at the stamp's size.
-  final LedgerSeal? stamp;
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(StringProperty('kind', kind))
-      ..add(StringProperty('date', date))
-      ..add(StringProperty('micr', micr))
-      ..add(
-        DiagnosticsProperty<LedgerSeal>('stamp', stamp, defaultValue: null),
-      );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final wide = LedgerLayout.isWide(context);
-    final seal = stamp;
-    if (seal == null) return _slip(context, wide);
-    final pressed = LedgerSeal(
-      kicker: seal.kicker,
-      value: seal.value,
-      foot: seal.foot,
-      tone: seal.tone,
-      size: LedgerSealSize.stamp,
-    );
-    // At a large text size the lines' words reach across the slip, where
-    // the stamp would cover them: it is pressed under the lines instead,
-    // in a room of its own at their end.
-    if (MediaQuery.textScalerOf(context).scale(1) > 1) {
-      return _slip(context, wide, pressed: pressed);
-    }
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        _slip(context, wide),
-        PositionedDirectional(
-          // From 1024 Ledger's 150 put the seal's foot 8 into the
-          // amount's box, cutting its frame; 136 stands it clear.
-          top: wide ? 136 : 132,
-          end: wide ? 40 : 14,
-          // Pressed on the slip's own paper, as the empty page's seal is:
-          // the rules under it break round it, ink never over ink.
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: context.ledgerTheme.surface,
-              shape: BoxShape.circle,
-            ),
-            child: pressed,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _slip(BuildContext context, bool wide, {Widget? pressed}) {
-    final t = context.ledgerTheme;
-    final side = _side(wide);
-    return LedgerSlip(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const LedgerSlipBand(),
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              side,
-              0,
-              side,
-              wide ? LedgerSpacing.s6 : LedgerSpacing.s4,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                LedgerSlipHead(kind, date),
-                // On a cheque a field's rule is the faint ink (`.cheque
-                // .field-box`).
-                for (final line in lines) LedgerOnCheque(child: line),
-                if (pressed != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: _pressedTop),
-                    child: Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: pressed,
-                    ),
-                  ),
-                _Bleed(side: side, child: const LedgerStub()),
-                ExcludeSemantics(
-                  child: Padding(
-                    padding: const EdgeInsets.only(
-                      top: LedgerSpacing.s10,
-                      bottom: LedgerSpacing.s8,
-                    ),
-                    // The foot line is printing, left to right in either
-                    // direction, as a card face's is.
-                    child: Text(
-                      micr,
-                      textAlign: TextAlign.center,
-                      textDirection: TextDirection.ltr,
-                      style: t.amount
-                          .sized(12)
-                          .line(16)
-                          .tracked(.32)
-                          .colored(t.textTertiary),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // A stamp pressed under the lines stands 16 clear of the last.
-  static const double _pressedTop = 16;
 }

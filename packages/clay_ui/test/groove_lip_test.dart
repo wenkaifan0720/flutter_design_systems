@@ -1,5 +1,5 @@
 // A groove is a cut whose lower lip catches the light, by day and by night,
-// read from the pixels in each of Clay's six palettes. By night a dark line
+// read from the pixels in Clay's palette and five of an app's own (test/palettes.dart). By night a dark line
 // alone sinks into the dark ground: there the lit lip reads at least as well
 // as the day's groove does.
 import 'dart:math' as math;
@@ -7,8 +7,9 @@ import 'dart:ui' as ui;
 
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palettes.dart';
 
 const _frame = ValueKey('frame');
 
@@ -76,18 +77,12 @@ Future<({double mark, double lip})> _groove(
 }
 
 void main() {
-  for (final palette in ClayThemeData.palettes) {
+  for (final palette in clayPalettes) {
     testWidgets('a groove reads on the ground by night (${palette.id})', (
       tester,
     ) async {
-      final day = await _groove(
-        tester,
-        ClayThemeData.preset(palette.id, Brightness.light),
-      );
-      final night = await _groove(
-        tester,
-        ClayThemeData.preset(palette.id, Brightness.dark),
-      );
+      final day = await _groove(tester, palette.theme(Brightness.light));
+      final night = await _groove(tester, palette.theme(Brightness.dark));
       expect(day.mark, greaterThan(1.05));
       expect(night.mark, greaterThanOrEqualTo(day.mark));
     });
@@ -96,10 +91,7 @@ void main() {
       tester,
     ) async {
       for (final b in Brightness.values) {
-        final groove = await _groove(
-          tester,
-          ClayThemeData.preset(palette.id, b),
-        );
+        final groove = await _groove(tester, palette.theme(b));
         expect(groove.lip, greaterThan(1.1), reason: b.name);
       }
     });

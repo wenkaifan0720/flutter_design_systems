@@ -3,7 +3,6 @@
 /// its [TermNavigationDestination]s, and [TermStatusLine].
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
@@ -17,17 +16,21 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
 
 const _places = [
   TermNavigationDestination(
-    label: 'home',
-    glyph: '~',
+    label: Text('home'),
+    glyph: Text('~'),
     shortcut: SingleActivator(LogicalKeyboardKey.digit1, alt: true),
   ),
   TermNavigationDestination(
-    label: 'runs',
-    glyph: '#',
+    label: Text('runs'),
+    glyph: Text('#'),
     shortcut: SingleActivator(LogicalKeyboardKey.digit2, alt: true),
   ),
-  TermNavigationDestination(label: 'deploy', glyph: '↑', badge: '1'),
-  TermNavigationDestination(label: 'config', glyph: '='),
+  TermNavigationDestination(
+    label: Text('deploy'),
+    glyph: Text('↑'),
+    badge: '1',
+  ),
+  TermNavigationDestination(label: Text('config'), glyph: Text('=')),
 ];
 
 class _Live extends StatefulWidget {
@@ -48,25 +51,25 @@ class _LiveState extends State<_Live> {
       'live',
       children: [
         TermTopBar(
-          title: 'slipway',
-          subtitle: 'atlas-api › ${_places[_place].label}',
+          title: Text('slipway'),
+          subtitle: Text('atlas-api › ${_places[_place].words}'),
           actions: [
             TermIconButton(
-              glyph: '/',
+              glyph: Text('/'),
               semanticLabel: 'search',
               onPressed: () {},
             ),
           ],
         ),
         TermTabBar(
-          tabs: const ['steps', 'log', 'env'],
+          tabs: const [Text('steps'), Text('log'), Text('env')],
           selectedIndex: _tab,
           onTap: (i) => setState(() => _tab = i),
         ),
         SizedBox(
           width: grid.cols(26),
           child: TermSideBar(
-            title: 'harbor',
+            title: Text('harbor'),
             destinations: _places,
             selectedIndex: _place,
             onDestinationSelected: (i) => setState(() => _place = i),
@@ -78,7 +81,7 @@ class _LiveState extends State<_Live> {
           onDestinationSelected: (i) => setState(() => _place = i),
         ),
         TermStatusLine(
-          mode: _places[_place].label.toUpperCase(),
+          mode: Text(_places[_place].words.toUpperCase()),
           segments: const [
             TermStatusSegment('atlas-api'),
             TermStatusSegment('\u{E0A0} main', semanticLabel: 'branch main'),

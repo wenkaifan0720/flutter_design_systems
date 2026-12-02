@@ -6,14 +6,12 @@
 //
 // An example may name `controller` or `focusNode`: the caller's own, which
 // its entry makes first, as the docs say the caller does.
-import 'package:material_ui/material_ui.dart'
-    show DefaultMaterialLocalizations, Material, TextField;
-import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter/services.dart' show LogicalKeyboardKey, rootBundle;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:ui_core/host.dart';
 import 'package:ui_core/inventory.dart';
+import 'package:ui_core/host.dart';
 
 import 'behaviour_harness.dart';
 import 'doc_examples.dart';
@@ -27,26 +25,56 @@ T _own<T extends ChangeNotifier>(T value) {
 }
 
 final Map<String, DocExample> _examples = {
+  'RawSegmentedButton.layoutBuilder': (context) => RawSegmentedButton<String>(
+    options: const ['day', 'week', 'month'],
+    selected: const {'week'},
+    onSelectionChanged: (next) {},
+    layoutBuilder: (context, items) =>
+        Row(children: [for (final item in items) Expanded(child: item)]),
+    itemBuilder: (context, value, states) => SizedBox(
+      width: double.infinity,
+      child: Text(value, textAlign: TextAlign.center),
+    ),
+  ),
   'RawControlBox': (context) =>
       const RawControlBox(minHeight: 40, child: Text('Save')),
   'RawTextEntryBox': (context) {
     final controller = _own(TextEditingController());
-    return Localizations(
-      locale: const Locale('en'),
-      delegates: const [
-        DefaultMaterialLocalizations.delegate,
-        DefaultWidgetsLocalizations.delegate,
-      ],
-      child: Material(
-        child: RawTextEntryBox(
-          minHeight: 40,
-          controller: controller,
-          hint: const Text('Search'),
-          child: TextField(controller: controller, decoration: null),
-        ),
+    final focusNode = _own(FocusNode());
+    return RawTextEntryBox(
+      minHeight: 40,
+      controller: controller,
+      hint: const Text('Search'),
+      child: EditableText(
+        controller: controller,
+        focusNode: focusNode,
+        style: const TextStyle(fontSize: 16),
+        cursorColor: const Color(0xFF1B1F24),
+        backgroundCursorColor: const Color(0xFF8C959F),
       ),
     );
   },
+  'ShellInsets': (context) =>
+      const ShellInsets(bottomInset: 80, child: Text('Today')),
+  'RawSpacingScope': (context) =>
+      const RawSpacingScope(spacing: RawSpacing(grid: 2), child: Text('App')),
+  'RawTapTargetScope, one line': (context) => const RawTapTargetScope(
+    targets: RawTapTargets(touch: Size.square(48)),
+    child: Text('App'),
+  ),
+  'RawInventoryGallery': (context) => const RawInventoryGallery(
+    inventory: RawInventory(
+      look: 'Sample',
+      entries: [
+        RawInventoryEntry.absent(
+          'FloatingActionButton',
+          'A floating action button is Material vocabulary',
+        ),
+      ],
+    ),
+  ),
+  'ChromeGroundScope': (context) =>
+      const ChromeGroundScope(ground: ChromeGround.media, child: Text('Reel')),
   'DefaultRawWidgetsLocalizations': (context) =>
       const DefaultRawWidgetsLocalizations().carouselSlideLabel(0, 3),
   'RawPopover': (context) => RawPopover(
@@ -184,7 +212,7 @@ final Map<String, DocExample> _examples = {
         Column(children: [?parts.label, parts.control]),
     child: const Text('field'),
   ),
-  'RawForm': (context) => RawForm(onSubmit: () {}, child: const SizedBox()),
+  'RawForm': (context) => RawForm(onSubmitted: () {}, child: const SizedBox()),
   'RawFormField': (context) => RawFormField<String>(
     validator: (value) => (value ?? '').isEmpty ? 'Required' : null,
     builder: (field) => Text(field.errorText ?? ''),
@@ -198,7 +226,7 @@ final Map<String, DocExample> _examples = {
     );
   },
   'RawInventory': (context) => const RawInventory(
-    look: 'Comic',
+    look: 'Sample',
     entries: [
       RawInventoryEntry.absent(
         'FloatingActionButton',
@@ -249,24 +277,24 @@ final Map<String, DocExample> _examples = {
     transitionsBuilder: const FadeUpwardsPageTransitionsBuilder(),
     builder: (context) => const Text('Recipe'),
   ),
-  'RoutePresentation': (context) => Builder(
+  'RawRoutePresentation': (context) => Builder(
     builder: (context) {
-      final at = RoutePresentation.of(context);
+      final at = RawRoutePresentation.of(context);
       final label = at.dismissLabel(context);
       if (label == null) return const SizedBox.shrink();
       return Semantics(
         button: true,
         label: label,
         onTap: () => Navigator.maybePop(context),
-        child: Text(at == RoutePresentation.sheet ? '×' : '‹'),
+        child: Text(at == RawRoutePresentation.sheet ? '×' : '‹'),
       );
     },
   ),
-  'RoutePresentation.of': RoutePresentation.of,
-  'RoutePresentation.dismissLabel': (context) =>
-      RoutePresentation.of(context).dismissLabel(context),
-  'RoutePresentationScope': (context) => const RoutePresentationScope(
-    presentation: RoutePresentation.sheet,
+  'RawRoutePresentation.of': RawRoutePresentation.of,
+  'RawRoutePresentation.dismissLabel': (context) =>
+      RawRoutePresentation.of(context).dismissLabel(context),
+  'RawRoutePresentationScope': (context) => const RawRoutePresentationScope(
+    presentation: RawRoutePresentation.sheet,
     child: Text('Share'),
   ),
   'RawButton': (context) => RawButton(
@@ -288,18 +316,18 @@ final Map<String, DocExample> _examples = {
       child: app,
     );
   },
-  'TapTargetPadding, on its start edge': (context) {
+  'RawTapTargetPadding, on its start edge': (context) {
     void onPressed() {}
     Widget face(BuildContext context, Set<WidgetState> states, Widget? child) =>
         const Text('Add');
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       alignment: AlignmentDirectional.centerStart,
       child: RawButton(onPressed: onPressed, builder: face),
     );
   },
   'RawButton, a small icon in its tap target': (context) {
     void play() {}
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: RawButton(
         semanticLabel: 'Play',
         onPressed: play,
@@ -307,11 +335,11 @@ final Map<String, DocExample> _examples = {
       ),
     );
   },
-  'TapTargetPadding': (context) {
+  'RawTapTargetPadding': (context) {
     void onPressed() {}
     Widget face(BuildContext context, Set<WidgetState> states, Widget? child) =>
         const Text('Add');
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: RawButton(onPressed: onPressed, builder: face),
     );
   },
@@ -401,7 +429,7 @@ final Map<String, DocExample> _examples = {
     label: 'Save',
     onPressed: () {},
     actions: [RawSplitAction(label: 'Save as', onPressed: () {})],
-    buttonBuilder: (context, part, states, open) => Text(part.name),
+    buttonBuilder: (context, details) => Text(details.part.name),
     itemBuilder: (context, action, states) => Text(action.label),
     surfaceBuilder: (context, info, items) =>
         Column(mainAxisSize: MainAxisSize.min, children: items),
@@ -424,7 +452,11 @@ final Map<String, DocExample> _examples = {
   ),
   'RawSwipeActions': (context) => RawSwipeActions(
     endActions: [
-      RawSwipeAction(label: 'Delete', onPressed: () {}, destructive: true),
+      RawSwipeAction(
+        label: 'Delete',
+        onPressed: () {},
+        isDestructiveAction: true,
+      ),
     ],
     actionBuilder: (context, action, details) => Text(action.label),
     child: const Text('Message'),
@@ -448,10 +480,10 @@ final Map<String, DocExample> _examples = {
     toastBuilder: (context, details) => Text(details.toast.message),
     child: const SizedBox(),
   ),
-  'RawTooltipFocusFix': (context) => RawTooltip(
+  'RawTooltipFocusTrigger': (context) => RawTooltip(
     semanticsTooltip: 'Save the report',
     tooltipBuilder: (context, animation) => const Text('Save the report'),
-    child: const RawTooltipFocusFix(child: Focus(child: Text('Save'))),
+    child: const RawTooltipFocusTrigger(child: Focus(child: Text('Save'))),
   ),
   'RawTooltipPlacement': (context) => RawTooltipPlacement(
     builder: (context, positionDelegate) => RawTooltip(
@@ -462,7 +494,7 @@ final Map<String, DocExample> _examples = {
       child: const Text('Save'),
     ),
   ),
-  'RadioGroupKeyboardFix': (context) {
+  'RawRadioGroupTraversal': (context) {
     String? chosen = 'Day';
     void choose(String? value) => chosen = value;
     const dayRadio = LookRadio<String>(value: 'Day');
@@ -470,19 +502,19 @@ final Map<String, DocExample> _examples = {
     return RadioGroup<String>(
       groupValue: chosen,
       onChanged: choose,
-      child: const RadioGroupKeyboardFix<String>(
+      child: const RawRadioGroupTraversal<String>(
         child: Column(children: [dayRadio, weekRadio]),
       ),
     );
   },
-  'RadioGroupKeyboardFix, a look\'s radio': (context) {
+  'RawRadioGroupTraversal, a look\'s radio': (context) {
     final focusNode = _own(FocusNode());
     Widget radioFace(Set<WidgetState> states, bool chosen) =>
         Text(chosen ? 'Day, chosen' : 'Day');
     return RadioGroup<String>(
       groupValue: 'Day',
       onChanged: (value) {},
-      child: RadioGroupKeyboardFix<String>(
+      child: RawRadioGroupTraversal<String>(
         // Inside the group, where RadioGroup.maybeOf finds it.
         child: Builder(
           builder: (context) => MergeSemantics(
@@ -514,7 +546,7 @@ final Map<String, DocExample> _examples = {
     runSpacing: 8,
     children: [
       for (final tag in const ['Planning', 'Design'])
-        TapTargetPadding(child: Text(tag)),
+        RawTapTargetPadding(child: Text(tag)),
     ],
   ),
   'RawSegmentedButton': (context) => RawSegmentedButton<String>(
@@ -548,7 +580,6 @@ final Map<String, DocExample> _examples = {
     semanticLabel: 'Volume',
     builder: (context, states) => const SizedBox(width: 20, height: 20),
   ),
-  'DisplayFormat': (context) => Text(DisplayFormat.money(129900)),
   'Localizations': (context) => Localizations(
     locale: const Locale('en'),
     delegates: const [
@@ -595,6 +626,41 @@ final Map<String, DocExample> _examples = {
       const RawKeylineFace(child: SizedBox(width: 120, height: 40)),
   'RawCapCenter': (context) =>
       const RawCapCenter(capHeightFactor: 0.711, child: Text('Save')),
+  'RawLabel': (context) => const RawLabel(child: Text('Save')),
+  'RawMotion.durationOf': (context) => AnimatedOpacity(
+    opacity: .5,
+    duration: RawMotion.durationOf(
+      fade,
+      mode: RawMotionScope.of(context),
+      effects: true,
+    ),
+    curve: RawMotion.curveOf(
+      fade,
+      mode: RawMotionScope.of(context),
+      effects: true,
+    ),
+    child: const Text('Saved'),
+  ),
+  'RawMotion.curveOf': (context) => AnimatedContainer(
+    duration: RawMotion.durationOf(press),
+    curve: RawMotion.curveOf(press),
+    width: 320,
+    child: const Text('Panel'),
+  ),
+  'RawMotionScope': (context) =>
+      const RawMotionScope(mode: RawMotionMode.off, child: Text('App')),
+  'RawTypeface': (context) => const RawTypeface(
+    family: 'Inter',
+    capHeight: 0.728,
+  ).apply(const TextStyle(fontSize: 14)),
+  'RawTypefaceScope': (context) => const RawTypefaceScope(
+    typefaces: [RawTypeface(family: 'Mine', capHeight: 0.7)],
+    child: Text('Save', style: TextStyle(fontFamily: 'Mine')),
+  ),
+  'RawTypefaceScope.merge': (context) => RawTypefaceScope.merge(
+    typefaces: const [RawTypeface(family: 'Mine', capHeight: 0.7)],
+    child: const Text('Save'),
+  ),
   'RawHaptics': (context) {
     RawHaptics.of(context).selectionChanged?.call();
     return null;
@@ -741,6 +807,7 @@ final Map<String, DocExample> _examples = {
     builder: (context, pie) => CustomPaint(size: pie.size),
   ),
   'RawChartTable': (context) => RawChartTable(
+    xHeader: 'Month',
     series: const [
       RawChartSeries(label: 'Revenue', points: [RawChartPoint(0, 820)]),
     ],
@@ -933,8 +1000,8 @@ final Map<String, DocExample> _examples = {
     modeForWidth: (width) =>
         width < 600 ? RawNavigationMode.bar : RawNavigationMode.top,
     destinations: const [
-      RawNavigationDestination(label: 'Home', icon: IconData(0xe318)),
-      RawNavigationDestination(label: 'Mail', icon: IconData(0xe158)),
+      RawNavigationDestination(label: 'Home', icon: Icon(IconData(0xe318))),
+      RawNavigationDestination(label: 'Mail', icon: Icon(IconData(0xe158))),
     ],
     selectedIndex: 0,
     onDestinationSelected: (index) {},
@@ -946,8 +1013,8 @@ final Map<String, DocExample> _examples = {
   ),
   'RawAdaptiveShell': (context) => RawAdaptiveShell(
     destinations: const [
-      RawNavigationDestination(label: 'Home', icon: IconData(0xe318)),
-      RawNavigationDestination(label: 'Mail', icon: IconData(0xe158)),
+      RawNavigationDestination(label: 'Home', icon: Icon(IconData(0xe318))),
+      RawNavigationDestination(label: 'Mail', icon: Icon(IconData(0xe158))),
     ],
     selectedIndex: 0,
     onDestinationSelected: (index) {},
@@ -959,8 +1026,8 @@ final Map<String, DocExample> _examples = {
   ),
   'RawAdaptiveShell.branches': (context) => RawAdaptiveShell.branches(
     destinations: const [
-      RawNavigationDestination(label: 'Home', icon: IconData(0xe318)),
-      RawNavigationDestination(label: 'Mail', icon: IconData(0xe158)),
+      RawNavigationDestination(label: 'Home', icon: Icon(IconData(0xe318))),
+      RawNavigationDestination(label: 'Mail', icon: Icon(IconData(0xe158))),
     ],
     selectedIndex: 0,
     onDestinationSelected: (index) {},
@@ -975,8 +1042,8 @@ final Map<String, DocExample> _examples = {
   ),
   'RawBranchTransitionBuilder': (context) => RawAdaptiveShell.branches(
     destinations: const [
-      RawNavigationDestination(label: 'Home', icon: IconData(0xe318)),
-      RawNavigationDestination(label: 'Mail', icon: IconData(0xe158)),
+      RawNavigationDestination(label: 'Home', icon: Icon(IconData(0xe318))),
+      RawNavigationDestination(label: 'Mail', icon: Icon(IconData(0xe158))),
     ],
     selectedIndex: 0,
     onDestinationSelected: (index) {},
@@ -1016,11 +1083,21 @@ final Map<String, DocExample> _examples = {
     const brand = Color(0xFF1F3A68);
     const page = Color(0xFF121212);
     const panel = Color(0xFF1E1E1E);
-    final words = RawPalette.readableTone(brand, on: [page, panel]);
-    final button = RawPalette.accentFill(brand, brightness: Brightness.dark);
+    const ink1 = Color(0xFFFFFFFF);
+    const ink2 = Color(0xFF111111);
+    final words = RawPalette.readableTone(brand, on: [page, panel], ratio: 3);
+    final button = RawPalette.accentFill(
+      brand,
+      brightness: Brightness.dark,
+      ratio: 3,
+    );
+    final ink = RawPalette.mostReadable([ink1, ink2], on: [brand]);
     return ColoredBox(
       color: button.fill,
-      child: Text('Go', style: TextStyle(color: words)),
+      child: Text(
+        'Go',
+        style: TextStyle(color: words, backgroundColor: ink),
+      ),
     );
   },
   'RawPalette.readableTone': (context) {
@@ -1028,6 +1105,7 @@ final Map<String, DocExample> _examples = {
     final accent = RawPalette.readableTone(
       const Color(0xFF1F3A68),
       on: const [Color(0xFF121212), Color(0xFF1E1E1E)],
+      ratio: 3,
     );
     return ColoredBox(color: accent);
   },
@@ -1036,6 +1114,7 @@ final Map<String, DocExample> _examples = {
       const Color(0xFFC9A227),
       brightness: Brightness.light,
       rule: RawAccentRule.named,
+      ratio: 3,
     );
     // stop.fill is the gold itself and stop.ink the dark ink.
     return ColoredBox(
@@ -1084,10 +1163,47 @@ final Map<String, DocExample> _examples = {
     0.5,
   ),
   'RawBand': (context) => const RawBand(10, 20).clamp(40),
-  'RawShapeLimits': (context) => const RawShapeLimits(
-    medium: RawBand(10, 20),
-    stroke: RawBand(1, 3),
-  ).clamp(const RawShapeScheme(corners: RawCornerScale(medium: 40), stroke: 2)),
+  'RawShapeRanges': (context) =>
+      const RawShapeRanges(
+        medium: RawBand(10, 20),
+        stroke: RawBand(1, 3),
+      ).describe(
+        const RawShapeScheme(corners: RawCornerScale(medium: 40), stroke: 2),
+      ),
+  'RawCornerBorder.maybeFrom': (context) => RawCornerBorder.maybeFrom(
+    const RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(12)),
+    ),
+  )?.inset(const EdgeInsets.all(3)),
+  'RawCorners.vertical': (context) => const RawCorners.vertical(
+    top: RawCorner.extraLarge,
+    bottom: RawCorner.none,
+  ),
+  'RawCorners.horizontal': (context) =>
+      const RawCorners.horizontal(start: RawCorner.full, end: RawCorner.none),
+  'rawShadowExtent': (context) => rawShadowExtent(const [
+    BoxShadow(color: Color(0x33000000), offset: Offset(0, 4), blurRadius: 8),
+  ]),
+  'RawStyle.from': (context) => RawStyle.from(
+    fill: const Color(0xFF2563EB),
+    foreground: const Color(0xFFFFFFFF),
+    borderRadius: const BorderRadius.all(Radius.circular(10)),
+  ),
+  'RawStateTones': (context) => const RawStateTones.tone(
+    hovered: 3,
+    pressed: 6,
+  ).fill(const Color(0xFF2563EB), {WidgetState.pressed}),
+  'RawPalette.mostReadable': (context) => RawPalette.mostReadable(
+    const [Color(0xFFFFFFFF), Color(0xFF111111)],
+    on: const [Color(0xFF2563EB)],
+  ),
+  'RawGlyph': (context) => const RawGlyph('appliance.lamp'),
+  'RawGlyphs': (context) =>
+      RawGlyphs({RawGlyph.close: (context) => const Text('×')})
+          .merge(const RawGlyphs.icons({RawGlyph.check: IconData(0xe156)})),
+  'RawGlyphs.icons': (context) => const RawGlyphs.icons({
+    RawGlyph.close: IconData(0xe16a, fontFamily: 'MaterialIcons'),
+  }),
   'RawCorners': (context) =>
       const RawCorners(topEnd: RawCorner.none, bottomStart: RawCorner.none),
   'RawCorners.only': (context) =>
@@ -1098,13 +1214,48 @@ final Map<String, DocExample> _examples = {
           const RawCorners(topEnd: RawCorner.none, bottomStart: RawCorner.none),
         ),
       ),
-  'RawShapeLimits.clampCorners': (context) =>
-      const RawShapeLimits(
-        cornerFreedom: RawCornerFreedom.perCorner,
-      ).clampCorners(
-        const RawCorners(topEnd: RawCorner.none, bottomStart: RawCorner.none),
-        base: const RawCorners.all(RawCorner.medium),
+  'RawCornerStyles': (context) => const RawCornerStyles(
+    topStart: RawCornerStyle.bevel,
+    bottomEnd: RawCornerStyle.notch,
+  ),
+  'RawDashedBorder': (context) => const DecoratedBox(
+    decoration: ShapeDecoration(
+      shape: RawDashedBorder(
+        border: RoundedRectangleBorder(
+          side: BorderSide(color: Color(0xFF5B6270)),
+          borderRadius: BorderRadius.all(Radius.circular(8)),
+        ),
+        dashes: [6, 3],
       ),
+    ),
+    child: SizedBox(width: 120, height: 48),
+  ),
+  'RawGlyphs.text': (context) => RawGlyphs.text(const {
+    RawGlyph.close: 'x',
+    RawGlyph.chevronEnd: '>',
+  }, style: const TextStyle(fontFamily: 'monospace')),
+  'RawLitEdge': (context) => const RawLitEdge(
+    highlight: Color(0x99FFFFFF),
+    shade: Color(0x33000000),
+    width: 2,
+  ),
+  'RawPattern': (context) => const RawPattern(
+    kind: RawPatternKind.lines,
+    color: Color(0xFF111111),
+    weight: 2,
+  ),
+  'RawPatternDecoration': (context) => const DecoratedBox(
+    decoration: RawPatternDecoration(
+      pattern: RawPattern(
+        kind: RawPatternKind.dots,
+        color: Color(0xFF222222),
+        pitch: 5,
+        weight: 2,
+      ),
+      color: Color(0xFFFFE066),
+    ),
+    child: SizedBox(width: 120, height: 48),
+  ),
 };
 
 /// The host app's own layer (its router, its app chrome and its
@@ -1121,6 +1272,7 @@ const Set<String> _hostAppOnly = {
 /// The checks' files, which ui_core_test and ui_core_review carry.
 const Set<String> _checksFiles = {
   'alignment.dart',
+  'font_manifest.dart',
   'checkable_check.dart',
   'contrast_check.dart',
   'cursor_check.dart',
@@ -1138,9 +1290,11 @@ const Set<String> _checksFiles = {
   'shadow_clip_check.dart',
   'tap_target_check.dart',
   'text_field_name_check.dart',
+  'tone_check.dart',
   'tooltip_node_check.dart',
   'reading.dart',
   'shape.dart',
+  'sweep.dart',
   'drawn_pixels.dart',
   'review.dart',
   'alignment_matrix.dart',
@@ -1177,7 +1331,7 @@ class _LookPressableState extends State<LookPressable> {
 
   @override
   Widget build(BuildContext context) => FocusableActionDetector(
-    onFocusChange: _focus.focused,
+    onFocusChange: _focus.onFocusChange,
     child: DecoratedBox(
       decoration: BoxDecoration(border: _ring ? Border.all(width: 2) : null),
       child: widget.child,
@@ -1185,7 +1339,7 @@ class _LookPressableState extends State<LookPressable> {
   );
 }
 
-/// A look's radio, as RadioGroupKeyboardFix's example names it: a [RawRadio]
+/// A look's radio, as RawRadioGroupTraversal's example names it: a [RawRadio]
 /// on the group's registry, its face drawn in its builder.
 class LookRadio<T> extends StatefulWidget {
   const LookRadio({super.key, required this.value});
@@ -1218,7 +1372,61 @@ class _LookRadioState<T> extends State<LookRadio<T>> {
   );
 }
 
+/// [RawCapCenter.capHeightFactorOf]'s example: a test of a look that bundles
+/// the font (cap_height_factor_test.dart reads a font file the same way).
+Future<void> _capHeightFactorOf() async {
+  final font = await rootBundle.load('assets/fonts/Mine-Regular.ttf');
+  expect(RawCapCenter.capHeightFactorOf(font), closeTo(0.711, 0.0005));
+}
+
+/// [RawMotion]'s example: a look's motion tokens.
+const press = RawMotion.spring(dampingRatio: 0.8, stiffness: 1400);
+const fade = RawMotion.timed(duration: Duration(milliseconds: 150));
+final fromFlutter = RawMotion.fromAnimationStyle(AnimationStyle.noAnimation);
+
+/// [RawStyleSlot]'s example: a look's own slot, set and read back.
+const relief = RawStyleSlot<double>('demo.relief');
+const raised = RawStyle(slots: {relief: WidgetStatePropertyAll(2.0)});
+final depth = const RawStyleOf([raised], {}).slot(relief);
+
+/// [RawThemeExtension]'s example: a look's own token on its theme, held and
+/// read back.
+class BrandGlow extends RawThemeExtension<BrandGlow> {
+  const BrandGlow({required this.glow});
+
+  final Color glow;
+
+  @override
+  BrandGlow copyWith({Color? glow}) => BrandGlow(glow: glow ?? this.glow);
+
+  @override
+  BrandGlow lerp(BrandGlow? other, double t) =>
+      other == null ? this : BrandGlow(glow: Color.lerp(glow, other.glow, t)!);
+}
+
+final extensions = RawThemeExtensions(const [
+  BrandGlow(glow: Color(0xFF00E5FF)),
+]);
+final glow = extensions.get<BrandGlow>()?.glow;
+
+/// [RawTypeface.fromAsset]'s example: an app that bundles its own face.
+Future<RawTypeface> _fromAsset() async {
+  final face = await RawTypeface.fromAsset(
+    'assets/fonts/Mine-Regular.ttf',
+    family: 'Mine',
+  );
+  return face;
+}
+
 void main() {
+  test("the face reader's example compiles", () {
+    expect(_fromAsset, isNotNull);
+  });
+
+  test("the font reader's example compiles", () {
+    expect(_capHeightFactorOf, isNotNull);
+  });
+
   tearDown(() {
     for (final dispose in _disposers) {
       dispose();

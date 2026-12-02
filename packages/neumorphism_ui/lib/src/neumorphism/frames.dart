@@ -12,14 +12,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/geometry.dart';
+import 'helpers/geometry.dart';
 import 'theme.dart';
 import 'component_themes.dart';
 import 'styled.dart';
-import 'internal/moulded.dart';
-import 'internal/risen_focus.dart';
-import 'internal/corners.dart';
-import 'internal/relief.dart';
+import 'helpers/moulded.dart';
+import 'helpers/risen_focus.dart';
+import 'helpers/corners.dart';
+import 'helpers/relief.dart';
 import 'shapes.dart' show NeumorphicShapes;
 
 /// The levels of the material, named for what they are.
@@ -68,7 +68,7 @@ enum NeumorphicDraw {
 /// For checks: a state must still read here.
 ///
 /// ```dart
-/// NeumorphicFlatScope(child: NeumorphicButton('Save', onPressed: () {}))
+/// NeumorphicFlatScope(child: NeumorphicButton(onPressed: () {}, child: Text('Save')))
 /// ```
 class NeumorphicFlatScope extends InheritedWidget {
   /// Creates a [NeumorphicFlatScope].
@@ -77,7 +77,7 @@ class NeumorphicFlatScope extends InheritedWidget {
     this.flat = true,
     this.relief = 1,
     required super.child,
-  }) : assert(relief >= 0 && relief <= 1);
+  });
 
   /// Whether the parts under it are flat. False gives them their relief back, so a part can keep its scope in the tree
   /// while it turns flat and back without being rebuilt from scratch.
@@ -128,6 +128,71 @@ Paint _facePaint(Color ground, Shader? face) {
   return paint;
 }
 
+/// [face] as the relief's form gives it: the part's own when [elevation] has no form; else the form in [base]'s tones,
+/// or in the ground's for a plain face (no [face] of its own). A face that carries colours of its own and names no
+/// [base] (a switch's lit track, a slider's span, a star) keeps them: a form shades a colour only where the part names
+/// it.
+Shader? _formed(
+  Rect box,
+  NeumorphicColors c,
+  NeumorphicReliefDepth elevation,
+  Shader? face,
+  Color? base,
+) {
+  final form = elevation.form;
+  if (form == null || (face != null && base == null)) return face;
+  return neumorphicFormFace(box, c, form, base);
+}
+
+/// A face of [box] in [form], in [base]'s own tones (the ground's when null): null where the face is the ground's one
+/// tone.
+Shader? neumorphicFormFace(
+  Rect box,
+  NeumorphicColors c,
+  NeumorphicForm form, [
+  Color? base,
+]) {
+  final hi = base == null ? c.faceStart : _shade(base, .08);
+  final lo = base == null ? c.faceEnd : _shade(base, -.1);
+  return switch (form) {
+    NeumorphicForm.flat =>
+      base == null ? null : cssLinear(box, 0, [base, base]),
+    NeumorphicForm.convex => cssLinear(box, c.litAngle(145), [hi, lo]),
+    NeumorphicForm.concave => cssLinear(box, c.litAngle(145), [lo, hi]),
+    NeumorphicForm.dome => RadialGradient(
+      center: Alignment(c.litAcross(.32) * 2 - 1, c.litDown(.32) * 2 - 1),
+      radius: .95,
+      colors: base == null
+          ? [c.domeLight, c.domeMid, c.domeDark]
+          : [hi, base, lo],
+    ).createShader(box),
+  };
+}
+
+Color _shade(Color base, double by) {
+  final hsl = HSLColor.fromColor(base);
+  return hsl
+      .withLightness((hsl.lightness + by).clamp(0.0, 1.0))
+      .toColor()
+      .withValues(alpha: base.a);
+}
+
+/// [shape] grown by [spread] on each side of [box] (shrunk when negative), as a box shadow's spread grows its box.
+Path _spread(Path shape, Rect box, double spread) {
+  if (spread == 0 || box.isEmpty) return shape;
+  final sx = (box.width + 2 * spread) / box.width;
+  final sy = (box.height + 2 * spread) / box.height;
+  final c = box.center;
+  return shape.transform(
+    Float64List.fromList([
+      sx, 0, 0, 0, //
+      0, sy, 0, 0, //
+      0, 0, 1, 0, //
+      c.dx - sx * c.dx, c.dy - sy * c.dy, 0, 1,
+    ]),
+  );
+}
+
 /// A cast shadow's reach: an offset, drawn for the light at the top left and painted toward where the light stands
 /// ([NeumorphicLightPlacement.lit]), and a CSS blur.
 typedef NeumorphicThrow = (Offset, double);
@@ -142,15 +207,24 @@ void neumorphicPaintRaised(
   Color? lightColor,
   Color? darkColor,
   Shader? face,
+  Color? base,
   double faceDeg = 145,
   bool flat = false,
   bool rim = false,
   NeumorphicReliefDepth elevation = const NeumorphicReliefDepth(),
 }) {
   final box = shape.getBounds();
-  if (!flat && elevation.depth > 0) {
+  final given = elevation.shadows;
+  if (!flat && given != null) {
+    for (final s in given) {
+      canvas.drawPath(
+        _spread(shape, box, s.spreadRadius).shift(s.offset),
+        s.toPaint(),
+      );
+    }
+  } else if (!flat && elevation.depth > 0) {
     Color strength(Color color) =>
-        color.withValues(alpha: color.a * elevation.strength);
+        color.withValues(alpha: math.min(1.0, color.a * elevation.strength));
     // By night the light side stays close to the face, a rim and not a halo: it never reaches further than the dark
     // side's own offset.
     final lit = c.dark && lightColor == null
@@ -158,14 +232,23 @@ void neumorphicPaintRaised(
         : light;
     canvas.drawPath(
       shape.shift(c.lit(dark.$1) * elevation.depth),
-      _blurred(strength(darkColor ?? c.shadow), dark.$2 * elevation.depth),
+      _blurred(
+        strength(darkColor ?? c.shadow),
+        dark.$2 * elevation.depth * elevation.blur,
+      ),
     );
     canvas.drawPath(
       shape.shift(c.lit(lit.$1) * elevation.depth),
-      _blurred(strength(lightColor ?? c.highlight), lit.$2 * elevation.depth),
+      _blurred(
+        strength(lightColor ?? c.highlight),
+        lit.$2 * elevation.depth * elevation.blur,
+      ),
     );
   }
-  canvas.drawPath(shape, _facePaint(c.ground, face));
+  canvas.drawPath(
+    shape,
+    _facePaint(c.ground, _formed(box, c, elevation, face, base)),
+  );
   if (!flat && rim) _paintEdges(canvas, shape, box, c);
 }
 
@@ -205,15 +288,35 @@ void neumorphicPaintPressed(
   Color? darkColor,
   Color? tone,
   Shader? face,
+  Color? base,
   double faceDeg = 145,
   bool flat = false,
   NeumorphicReliefDepth elevation = const NeumorphicReliefDepth(),
 }) {
   final box = shape.getBounds();
-  canvas.drawPath(shape, _facePaint(c.ground, face));
-  if (flat || elevation.depth == 0) return;
+  canvas.drawPath(
+    shape,
+    _facePaint(c.ground, _formed(box, c, elevation, face, base)),
+  );
+  if (flat) return;
+  final given = elevation.shadows;
+  if (given != null) {
+    // An app's own shadows, inside the pressed face.
+    canvas.save();
+    canvas.clipPath(shape);
+    for (final s in given) {
+      final pad = s.blurRadius + s.offset.distance + s.spreadRadius.abs() + 2;
+      canvas.drawPath(
+        _outside(_spread(shape, box, -s.spreadRadius), box, s.offset, pad),
+        s.toPaint(),
+      );
+    }
+    canvas.restore();
+    return;
+  }
+  if (elevation.depth == 0) return;
   Color strength(Color color) =>
-      color.withValues(alpha: color.a * elevation.strength);
+      color.withValues(alpha: math.min(1.0, color.a * elevation.strength));
   // A coloured face keeps its colour: its light and shade inside are its own lighter and darker tones, never the
   // ground's white wash over it.
   if (tone != null) {
@@ -224,16 +327,25 @@ void neumorphicPaintPressed(
   canvas.save();
   canvas.clipPath(shape);
   final pad =
-      (light.$2 + dark.$2 + light.$1.distance + dark.$1.distance) *
+      (light.$2 * elevation.blur +
+              dark.$2 * elevation.blur +
+              light.$1.distance +
+              dark.$1.distance) *
           elevation.depth +
       2;
   canvas.drawPath(
     _outside(shape, box, c.lit(light.$1) * elevation.depth, pad),
-    _blurred(strength(lightColor ?? c.highlight), light.$2 * elevation.depth),
+    _blurred(
+      strength(lightColor ?? c.highlight),
+      light.$2 * elevation.depth * elevation.blur,
+    ),
   );
   canvas.drawPath(
     _outside(shape, box, c.lit(dark.$1) * elevation.depth, pad),
-    _blurred(strength(darkColor ?? c.shadowInset), dark.$2 * elevation.depth),
+    _blurred(
+      strength(darkColor ?? c.shadowInset),
+      dark.$2 * elevation.depth * elevation.blur,
+    ),
   );
   canvas.restore();
 }
@@ -279,6 +391,7 @@ void neumorphicPaintCast(
   NeumorphicColors c, {
   bool flat = false,
   Shader? face,
+  Color? base,
   Color? tone,
   NeumorphicReliefDepth elevation = const NeumorphicReliefDepth(),
 }) {
@@ -291,6 +404,7 @@ void neumorphicPaintCast(
         light: (const Offset(-4, -4), 10),
         dark: (const Offset(5, 5), 12),
         face: face,
+        base: base,
         flat: flat,
         elevation: elevation,
       );
@@ -306,6 +420,7 @@ void neumorphicPaintCast(
             : (const Offset(-10, -10), 24),
         dark: (const Offset(12, 12), 28),
         face: face,
+        base: base,
         flat: flat,
         elevation: elevation,
       );
@@ -318,6 +433,7 @@ void neumorphicPaintCast(
         dark: (const Offset(20, 20), 44),
         darkColor: c.shadowDeep,
         face: face,
+        base: base,
         flat: flat,
         elevation: elevation,
       );
@@ -329,6 +445,7 @@ void neumorphicPaintCast(
         light: (const Offset(-1, -1), 3),
         dark: (const Offset(1, 1), 3),
         face: face,
+        base: base,
         flat: flat,
         elevation: elevation,
       );
@@ -341,6 +458,7 @@ void neumorphicPaintCast(
         light: (const Offset(-3, -3), 7),
         dark: (const Offset(3, 3), 7),
         face: face,
+        base: base,
         flat: flat,
         elevation: elevation,
       );
@@ -353,6 +471,7 @@ void neumorphicPaintCast(
         light: (const Offset(-6, -6), 14),
         dark: (const Offset(6, 6), 14),
         face: face,
+        base: base,
         flat: flat,
         elevation: elevation,
       );
@@ -365,6 +484,7 @@ void neumorphicPaintCast(
         light: (const Offset(-1, -1), 3),
         dark: (const Offset(1, 1), 3),
         face: face,
+        base: base,
         flat: flat,
         elevation: elevation,
       );
@@ -374,9 +494,10 @@ void neumorphicPaintCast(
 /// Keyboard focus on a moulded part, said in the material: the part rises. Its two shadows go deeper and crisper, a
 /// wide pair (the part stands further off the wall) and a near pair close under its edge: the lit side brighter, the
 /// shaded side darker, in the wall's own light and shade, never the pigment and never a line. The near pair carries
-/// the focus at 3:1, its shade on a light ground and its light at night. Painted round [shape] and never over it, so
+/// the focus clearly, its shade on a light ground and its light at night. Painted round [shape] and never over it, so
 /// the face and its words stay as they are. Never a press: pressed in means on. [amount] eases it in and out; [reach]
 /// scales the wide pair to a small part (a cell in its bank, a slider's thumb), the near pair keeping its width.
+/// [NeumorphicReliefDepth.focusLift] of [elevation] scales the whole lift, its least throw too; 0 draws none.
 void neumorphicPaintFocusLift(
   Canvas canvas,
   Path shape,
@@ -385,9 +506,12 @@ void neumorphicPaintFocusLift(
   double reach = 1,
   NeumorphicReliefDepth elevation = const NeumorphicReliefDepth(),
 }) {
-  if (amount <= 0) return;
-  // Focus shows on a look with its relief turned low too: the lift keeps a floor of its own.
-  final depth = math.max(elevation.depth, .75);
+  final lift = elevation.focusLift;
+  if (amount <= 0 || lift <= 0) return;
+  // Focus shows on a look with its relief turned low too: by default the lift keeps a least throw of its own (.75 of
+  // the depth, a near pair of 5.5), which the relief's focusLift scales as it scales the rest.
+  final depth = math.max(elevation.depth, .75) * lift;
+  final least = 5.5 * lift;
   final d = depth * reach;
   final box = shape.getBounds();
   canvas.save();
@@ -398,19 +522,19 @@ void neumorphicPaintFocusLift(
   final lit = c.dark ? Color.lerp(c.ground, c.ink, .7)! : white;
   // A small part (a checkbox's box) rises a little less, so its lit copy never reads as a second box beside it.
   final near = (math.min(box.width, box.height) * .22)
-      .clamp(5.5, math.max(5.5, 9 * depth * math.sqrt(reach)))
+      .clamp(least, math.max(least, 9 * depth * math.sqrt(reach)))
       .toDouble();
   // At night the light round a long part (a stepper's groove, a wide button) stays close to its edge, with only a
   // breath of the wide light: a wide soft light read as a glow beside its keys, and a light thrown further as a second
   // pill above it. It is blurred as every relief light is, so it falls off over several pixels: never a hard copy of
-  // the outline, with a notch where that copy ends. A round or small part keeps its longer throw, which its 3:1 needs,
+  // the outline, with a notch where that copy ends. A round or small part keeps its longer throw, which a clear focus needs,
   // and so does a slim one (a chip).
   final large =
       c.dark &&
-      near * .9 > 6 &&
+      near * .9 > 6 * lift &&
       box.shortestSide >= 40 &&
       box.longestSide >= 1.5 * box.shortestSide;
-  final rim = large ? 5.0 : near * .9;
+  final rim = large ? 5 * lift : near * .9;
   // The wide pair.
   canvas.drawPath(
     shape.shift(c.lit(const Offset(9, 9)) * d),
@@ -553,6 +677,7 @@ class _CastPainter extends CustomPainter {
           ),
         ),
         face: face,
+        base: fill,
         tone: tone,
         flat: flat,
         elevation: elevation,
@@ -575,6 +700,7 @@ class _CastPainter extends CustomPainter {
           alpha: math.min(1, c.shadowInset.a * (1 + .7 * f)),
         ),
         face: face,
+        base: fill,
         tone: tone,
         flat: flat,
         elevation: elevation,
@@ -587,6 +713,7 @@ class _CastPainter extends CustomPainter {
         c,
         flat: flat,
         face: face,
+        base: fill,
         tone: tone,
         elevation: elevation,
       );
@@ -598,6 +725,7 @@ class _CastPainter extends CustomPainter {
         c,
         flat: flat,
         face: face,
+        base: fill,
         tone: tone,
         elevation: elevation,
       );
@@ -614,6 +742,7 @@ class _CastPainter extends CustomPainter {
         light: (const Offset(-4, -4), 10),
         dark: (const Offset(5, 5), 12),
         face: face,
+        base: fill,
         elevation: elevation.copyWith(
           depth: elevation.depth * up,
           strength: elevation.strength * up,
@@ -628,6 +757,7 @@ class _CastPainter extends CustomPainter {
         light: (const Offset(-3, -3), 7),
         dark: (const Offset(3, 3), 7),
         face: face,
+        base: fill,
         tone: tone,
         elevation: elevation.copyWith(
           depth: elevation.depth * down,
@@ -797,6 +927,10 @@ class NeumorphicSurface extends StatelessWidget {
   final double depression;
 
   /// The widget override, read before [themeStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The owning component's theme.
@@ -866,9 +1000,13 @@ class NeumorphicSurface extends StatelessWidget {
     final theme = NeumorphicTheme.of(context);
     final c = theme.colors;
     final draw = resolve(cast, on(context));
-    final look = neumorphicStyleOf(
-      [style, themeStyle],
-      {...NeumorphicStatesScope.of(context), ...states},
+    // An app's plain outline keeps its width and shape in error, in the look's failure ink.
+    final look = neumorphicStateInk(
+      neumorphicStyleOf(
+        [style, themeStyle],
+        {...NeumorphicStatesScope.of(context), ...states},
+      ),
+      c,
     );
     final ownPadding =
         look.padding(Directionality.of(context)) ??
@@ -904,16 +1042,7 @@ class NeumorphicSurface extends StatelessWidget {
             child: content,
           );
         }
-        final minimum = look.minimumSize;
-        if (minimum != null) {
-          content = ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: minimum.width,
-              minHeight: minimum.height,
-            ),
-            child: content,
-          );
-        }
+        content = neumorphicSized(look, content);
         // A groove or a well with focus (a field being typed in, a code's cell, the wheel) deepens; the caret, or the
         // lens, does the rest. Eased, and always in the tree. Inside a part that rises for focus (a row's icon well, a
         // card's picture window) it keeps its depth: the rise says where focus is.
@@ -926,11 +1055,12 @@ class NeumorphicSurface extends StatelessWidget {
         final motion = NeumorphicMotion.of(context);
         // A flat scope's relief share eases the light and shadow rather than dropping them at once.
         final relief = NeumorphicFlatScope.reliefOf(context);
+        final own = neumorphicElevation(theme, look);
         final elevation = relief >= 1
-            ? theme.relief
-            : theme.relief.copyWith(
-                depth: theme.relief.depth * relief,
-                strength: theme.relief.strength * relief,
+            ? own
+            : own.copyWith(
+                depth: own.depth * relief,
+                strength: own.strength * relief,
               );
         // A part chosen or let go (raised to pressed in, and back) moves through one depth, flush at the middle, and
         // its wash comes and goes with it; nothing switches at once.
@@ -1047,7 +1177,7 @@ class NeumorphicSurface extends StatelessWidget {
 /// and no colour: its shape is the look's. A slab inside a slab comes out a small part, never a second big shadow.
 ///
 /// ```dart
-/// NeumorphicSlab(child: NeumorphicKvRow('A label', 'A value', isFirst: true))
+/// NeumorphicSlab(child: NeumorphicKvRow(label: Text('A label'), value: Text('A value'), isFirst: true))
 /// ```
 class NeumorphicSlab extends StatelessWidget {
   /// Creates a [NeumorphicSlab].
@@ -1063,6 +1193,10 @@ class NeumorphicSlab extends StatelessWidget {
 
   /// Face, outline, padding, minimum size and inherited content styling,
   /// before the card component theme. Explicit child styles keep precedence.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The space inside the card: null is [inset], 20 on a phone and 24 on a desktop.
@@ -1077,7 +1211,7 @@ class NeumorphicSlab extends StatelessWidget {
     child: NeumorphicSurface(
       cast: NeumorphicSurfaceLevel.slab,
       style: style,
-      themeStyle: NeumorphicTheme.of(context).cardTheme,
+      themeStyle: NeumorphicTheme.of(context).cardStyle,
       padding: padding ?? inset(NeumorphicTheme.of(context)),
       child: child,
     ),
@@ -1108,7 +1242,7 @@ class NeumorphicSlab extends StatelessWidget {
 /// takes no radius and no colour. A well inside a well comes out a plain floor, never a second inset.
 ///
 /// ```dart
-/// NeumorphicWell(padding: const EdgeInsets.all(14), child: NeumorphicStepRow(time: '09:00', title: 'A step'))
+/// NeumorphicWell(padding: const EdgeInsets.all(14), child: NeumorphicStepRow(time: Text('09:00'), title: Text('A step')))
 /// ```
 class NeumorphicWell extends StatelessWidget {
   /// Creates a [NeumorphicWell].
@@ -1128,6 +1262,10 @@ class NeumorphicWell extends StatelessWidget {
 
   /// Face, outline, padding, minimum size and inherited content styling.
   /// Explicit child styles keep precedence.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// A small well: a stat, a note, one line.
@@ -1136,7 +1274,7 @@ class NeumorphicWell extends StatelessWidget {
   Widget build(BuildContext context) => NeumorphicSurface(
     cast: NeumorphicSurfaceLevel.well,
     style: style,
-    themeStyle: NeumorphicTheme.of(context).cardTheme,
+    themeStyle: NeumorphicTheme.of(context).cardStyle,
     radius: small
         ? NeumorphicTheme.of(context).shapes.control
         : NeumorphicTheme.of(context).shapes.well,

@@ -3,20 +3,20 @@
 // no two grounds of one light are near-twins; eggshell and ebony follow the
 // palette (a cool pearl in Lapis). By day a chosen row steps below the
 // ground, so its eggshell monogram reads on it.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 import 'law_support.dart';
+import 'palettes.dart';
 
 void main() {
   setUpAll(loadLacquerFonts);
 
-  test('still six palettes', () => expect(LacquerThemeData.presets.length, 6));
+  test('still six palettes', () => expect(lacquerPresets.length, 6));
 
   for (final (p, b) in everyLacquer) {
     test('$p by ${b.name}: brass line, red lacquer', () {
-      final c = LacquerColors.preset(p, b);
+      final c = lacquerColors(p, b);
       expect(
         isBrass(c.metal),
         isTrue,
@@ -32,11 +32,10 @@ void main() {
 
   for (final b in Brightness.values) {
     test('no near-twin grounds by ${b.name}', () {
-      final names = LacquerThemeData.presets;
+      final names = lacquerPresets;
       for (var i = 0; i < names.length; i++) {
         for (var j = i + 1; j < names.length; j++) {
-          final a = LacquerColors.preset(names[i], b),
-              z = LacquerColors.preset(names[j], b);
+          final a = lacquerColors(names[i], b), z = lacquerColors(names[j], b);
           expect(
             deltaE(a.ground, z.ground),
             greaterThanOrEqualTo(10),
@@ -48,16 +47,14 @@ void main() {
 
     test('eggshell and ebony follow the palette by ${b.name}', () {
       final eggs = {
-        for (final p in LacquerThemeData.presets)
-          LacquerColors.preset(p, b).eggshell,
+        for (final p in lacquerPresets) lacquerColors(p, b).eggshell,
       };
       final ebonies = {
-        for (final p in LacquerThemeData.presets)
-          LacquerColors.preset(p, b).ebony,
+        for (final p in lacquerPresets) lacquerColors(p, b).ebony,
       };
       expect(eggs.length, greaterThan(3), reason: 'eggshells differ');
       expect(ebonies.length, greaterThan(3), reason: 'ebonies differ');
-      final pearl = LacquerColors.preset('lapis', b).eggshell;
+      final pearl = lacquerColors('lapis', b).eggshell;
       expect(
         pearl.b,
         greaterThan(pearl.r),
@@ -66,19 +63,19 @@ void main() {
     });
   }
 
-  for (final p in LacquerThemeData.presets) {
+  for (final p in lacquerPresets) {
     testWidgets('by day a chosen row stands below the ground in $p', (
       tester,
     ) async {
       window(tester, 390, 200);
-      final theme = LacquerThemeData.preset(p, Brightness.light);
+      final theme = lacquerPreset(p, Brightness.light);
       await tester.pumpWidget(
         host(
           theme,
           Center(
             child: LacquerListTile(
-              title: 'The Great Gatsby',
-              leading: const LacquerMonogram('Great Gatsby', size: 44),
+              title: const Text('The Great Gatsby'),
+              leading: const LacquerMonogram(Text('Great Gatsby'), size: 44),
               selected: true,
               onTap: () {},
             ),

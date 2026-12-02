@@ -4,7 +4,6 @@
 // list tile does; the everyday glyphs an app reaches for are in the set (a
 // book, a gear, a heart, a star and a pencil).
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:material_ui/material_ui.dart'
@@ -78,7 +77,7 @@ void main() {
         density: density,
         child: const SizedBox(
           width: 360,
-          child: FrostedListTile(title: 'Middlemarch'),
+          child: FrostedListTile(title: Text('Middlemarch')),
         ),
       );
       return tester.getSize(find.byType(FrostedListTile)).height;
@@ -101,7 +100,7 @@ void main() {
       tester,
       child: const SizedBox(
         width: 360,
-        child: FrostedListTile(title: 'Middlemarch'),
+        child: FrostedListTile(title: Text('Middlemarch')),
       ),
     );
     final (density, height) = (

@@ -6,9 +6,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/presence.dart';
-import '../../internal/styled.dart';
+import '../../parts/corners.dart';
+import '../../parts/presence.dart';
+import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
 
@@ -20,11 +20,11 @@ import '../../theme.dart';
 /// it, and it goes as the pointer or the focus leaves. A screen reader hears
 /// [message] as the control's tooltip.
 ///
-/// Built on Flutter's RawTooltip, with ui_core's RawTooltipFocusFix (it
+/// Built on Flutter's RawTooltip, with ui_core's RawTooltipFocusTrigger (it
 /// shows on the keyboard's focus) and RawTooltipPlacement (its place).
 ///
 /// ```dart
-/// LedgerTooltip(message: 'Export as CSV', child: LedgerIconButton(LucideIcons.download, semanticLabel: 'Export', onPressed: () {}))
+/// LedgerTooltip(message: 'Export as CSV', child: LedgerIconButton(Icon(LucideIcons.download), semanticLabel: 'Export', onPressed: () {}))
 /// ```
 class LedgerTooltip extends StatelessWidget {
   /// [child] explained by [message].
@@ -41,8 +41,11 @@ class LedgerTooltip extends StatelessWidget {
   /// The control explained.
   final Widget child;
 
-  /// The slip's look, over `components.tooltip`. It reads `fill`, `foreground`,
-  /// `side`, `corners` (or `shape`), `padding` and `textStyle`.
+  /// The slip's look, over `components.tooltip`.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final LedgerStyle? style;
 
   @override
@@ -75,7 +78,7 @@ class LedgerTooltip extends StatelessWidget {
             // At least 32 tall on a phone and 24 on a desktop, the words centred
             // (as Material's tooltip held Ledger's slip before 0.3.0).
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: _leastHeight),
+              constraints: so.sized(BoxConstraints(minHeight: _leastHeight)),
               child: DecoratedBox(
                 decoration: corners != null
                     ? ShapeDecoration(
@@ -110,7 +113,7 @@ class LedgerTooltip extends StatelessWidget {
               ),
             ),
           ),
-          child: RawTooltipFocusFix(child: child),
+          child: RawTooltipFocusTrigger(child: child),
         ),
       ),
     );

@@ -1,10 +1,9 @@
-// What Clay draws on a chosen part reads on it in Clay's palette and a
-// brand's, by day and by night: a chosen row's second words, value and
-// chevron (secondary ink on the warm plate, 4.5:1; they read 3.6:1 by
-// night), and the chosen place's glyph in a sidebar (the accent's ink on
-// its risen clay, 3:1; a navy brand's sank to 2.5:1 by night).
-import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
+// What Clay draws on a chosen part, in Clay's palette and a brand's, by day
+// and by night: a chosen row's second words and value wear the chosen
+// secondary ink (ClayColors.chosenInkSecondary: by night Clay's palette
+// gives a lighter lilac for the warm plate), and the chosen place's glyph in
+// a sidebar the accent's ink.
+import 'package:clay_ui/clay_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -52,50 +51,65 @@ void main() {
   for (final b in Brightness.values) {
     for (final MapEntry(key: name, value: theme) in _themes(b).entries) {
       testWidgets('${b.name}, $name: a chosen row\'s second words and value '
-          'read on its plate', (tester) async {
+          'wear the chosen secondary ink', (tester) async {
         await _show(
           tester,
           theme,
           ClayListTile(
-            title: 'Proof the studio map',
-            subtitle: 'Open studio · Nov 20',
+            title: const Text('Proof the studio map'),
+            subtitle: const Text('Open studio · Nov 20'),
             trailingText: '3 days',
             selected: true,
             onTap: () {},
           ),
         );
-        final plate = clayChosenFill(theme.colors);
         for (final words in ['Open studio · Nov 20', '3 days']) {
           expect(
-            clayContrast(_textColour(tester, words), plate),
-            greaterThanOrEqualTo(4.5),
+            _textColour(tester, words),
+            theme.colors.chosenInkSecondary,
             reason: words,
           );
         }
       });
 
-      testWidgets("${b.name}, $name: the chosen place's glyph stands 3:1 on "
-          'its risen clay', (tester) async {
+      testWidgets("${b.name}, $name: the chosen place's glyph is in the "
+          "accent's ink", (tester) async {
         await _show(
           tester,
           theme,
           ClaySidebar(
             destinations: const [
-              ClayDestination(icon: LucideIcons.sun, label: 'Today'),
-              ClayDestination(icon: LucideIcons.listChecks, label: 'Habits'),
+              ClayDestination(
+                icon: Icon(LucideIcons.sun),
+                label: Text('Today'),
+              ),
+              ClayDestination(
+                icon: Icon(LucideIcons.listChecks),
+                label: Text('Habits'),
+              ),
             ],
             selectedIndex: 0,
             onDestinationSelected: (_) {},
           ),
         );
-        final glyph = tester.widget<Icon>(find.byIcon(LucideIcons.sun));
-        expect(
-          clayContrast(glyph.color!, theme.colors.risen),
-          greaterThanOrEqualTo(3),
+        final glyph = IconTheme.of(
+          tester.element(find.byIcon(LucideIcons.sun)),
         );
+        expect(glyph.color, theme.colors.accentInk);
       });
     }
   }
+
+  test(
+    "by night Clay's chosen secondary ink is lighter than its secondary",
+    () {
+      const c = ClayColors.dark();
+      expect(
+        c.chosenInkSecondary.computeLuminance(),
+        greaterThan(c.inkSecondary.computeLuminance()),
+      );
+    },
+  );
 
   testWidgets("a row that is not chosen keeps Clay's secondary ink", (
     tester,
@@ -105,8 +119,8 @@ void main() {
       tester,
       theme,
       const ClayListTile(
-        title: 'Proof the studio map',
-        subtitle: 'Open studio',
+        title: Text('Proof the studio map'),
+        subtitle: Text('Open studio'),
       ),
     );
     expect(_textColour(tester, 'Open studio'), theme.colors.inkSecondary);

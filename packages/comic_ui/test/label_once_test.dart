@@ -1,6 +1,5 @@
 // A control inside ComicFormField is heard with the field's label once: a control that names itself the same way
 // says it no more, and a segmented choice is a group whose segments keep nodes of their own.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
@@ -54,7 +53,7 @@ void main() {
 
   final once = <String, Widget>{
     'a switch': ComicFormField(
-      'Alerts',
+      const Text('Alerts'),
       child: ComicSwitch(
         semanticLabel: 'Alerts',
         value: true,
@@ -62,7 +61,7 @@ void main() {
       ),
     ),
     'a checkbox': ComicFormField(
-      'Alerts',
+      const Text('Alerts'),
       child: ComicCheckbox(
         semanticLabel: 'Alerts',
         value: true,
@@ -70,7 +69,7 @@ void main() {
       ),
     ),
     'a quiet slider': ComicFormField(
-      'Alerts',
+      const Text('Alerts'),
       child: ComicSlider(
         label: 'Alerts',
         quiet: true,
@@ -79,7 +78,7 @@ void main() {
       ),
     ),
     'a segmented choice': ComicFormField(
-      'Alerts',
+      const Text('Alerts'),
       child: ComicSegmentedButton<String>(
         semanticLabel: 'Alerts',
         segments: const [
@@ -91,11 +90,11 @@ void main() {
       ),
     ),
     'a date field': ComicFormField(
-      'Alerts',
+      const Text('Alerts'),
       child: ComicDateField(value: DateTime(2026, 11, 9), onChanged: (_) {}),
     ),
     'a select': ComicFormField(
-      'Alerts',
+      const Text('Alerts'),
       child: ComicSelect<String>(
         options: const [
           ComicSelectOption('on', 'On'),
@@ -129,7 +128,7 @@ void main() {
         await _pump(
           tester,
           ComicFormField(
-            'View',
+            const Text('View'),
             child: ComicSegmentedButton<String>(
               segments: const [
                 ComicButtonSegment('all', 'All'),
@@ -170,7 +169,7 @@ void main() {
       await _pump(
         tester,
         ComicFormField(
-          'Alerts',
+          const Text('Alerts'),
           child: ComicSwitch(
             semanticLabel: 'Push',
             value: true,

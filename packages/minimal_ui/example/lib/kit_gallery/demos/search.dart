@@ -4,7 +4,6 @@
 /// entry that opens search elsewhere, with its filter square.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -163,10 +162,10 @@ class _HabitSearchState extends State<_HabitSearch> {
                   MinimalListTile(
                     dense: true,
                     leading: MinimalStatusIcon(status),
-                    title: name,
+                    title: Text(name),
                     muted: status != MinimalTaskStatus.todo,
                     trailing: Text(id, style: t.mono.c(t.mutedForeground)),
-                    meta: '${streak}d',
+                    meta: Text('${streak}d'),
                     // The streak's fixed column keeps the ids aligned.
                     metaWidth: 30,
                   ),
@@ -194,7 +193,7 @@ class _EntriesState extends State<_Entries> {
   void _open(BuildContext context) => showMinimalSnackBar(
     context,
     'Search opens full screen',
-    icon: LucideIcons.search,
+    icon: Icon(LucideIcons.search),
   );
 
   @override
@@ -210,7 +209,7 @@ class _EntriesState extends State<_Entries> {
           shortcut: 'Ctrl K',
           onPressed: () => _open(context),
         ),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         MinimalSearchEntry(
           label: 'Search issues',
           detail: 'In Habits · 6 open',
@@ -218,15 +217,15 @@ class _EntriesState extends State<_Entries> {
           onFilter: () => setState(() => _filters = !_filters),
           filtersActive: _filters,
         ),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         MinimalSearchEntry(
           label: 'Search orders',
           onPressed: () => _open(context),
           onFilter: () {},
         ),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         const MinimalSearchEntry(label: 'Search archive'),
-        const MinimalGap(MinimalSpacing.s8),
+        const SizedBox.square(dimension: MinimalSpacing.s8),
         kitNote(
           'The filter square is its own control: a dot shows while a filter '
           'is on.',

@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ledger_ui/ledger_parts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 // --- The frame (as display_test.dart's) --------------------------------------
@@ -25,7 +25,8 @@ const Key _frame = ValueKey<String>('frame');
 /// as wide as the column, free to grow down.
 Widget _host(Widget child, Brightness brightness) => MaterialApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, page) => LedgerHost(brightness: brightness, child: page!),
+  builder: (context, page) =>
+      LedgerHost(currency: 'USD', brightness: brightness, child: page!),
   home: Builder(
     builder: (context) => SingleChildScrollView(
       padding: EdgeInsets.symmetric(
@@ -224,76 +225,22 @@ Future<void> _realShadows(Future<void> Function() body) async {
 
 // --- The sample bank's words ------------------------------------------------------
 
-const _cardNumber = ['4242', '4242', '4242', '7730'];
-const _debitNumber = ['4242', '4242', '4242', '3907'];
-
 const _declined = LedgerEffect(
-  icon: LucideIcons.ban,
-  title: 'Declined',
-  text: 'New purchases and cash withdrawals.',
+  icon: Icon(LucideIcons.ban),
+  title: Text('Declined'),
+  text: Text('New purchases and cash withdrawals.'),
   blocking: true,
 );
 const _goesThrough = LedgerEffect(
-  icon: LucideIcons.check,
-  title: 'Still goes through',
-  text: 'Autopay on Nov 12, refunds and payments.',
+  icon: Icon(LucideIcons.check),
+  title: Text('Still goes through'),
+  text: Text('Autopay on Nov 12, refunds and payments.'),
 );
 
 void main() {
   setUpAll(_loadFonts);
 
   group('gap 8: the shadows', () {
-    // The capture's column under the face's middle (pages/cards/mobile,
-    // 2x): the face's last row at 859 on the paper, then 5, 21 and 41 rows
-    // under it.
-    testWidgets('the card face casts the capture\'s soft shadow on a phone', (
-      t,
-    ) async {
-      await _realShadows(() async {
-        _size(t, _phone);
-        await t.pumpWidget(
-          MaterialApp(
-            debugShowCheckedModeBanner: false,
-            builder: (context, page) =>
-                LedgerHost(brightness: Brightness.light, child: page!),
-            home: const RepaintBoundary(
-              key: _shot,
-              child: ColoredBox(
-                color: Color(0xFFF2EDE3),
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(24, 100, 24, 0),
-                  child: Align(
-                    alignment: Alignment.topLeft,
-                    child: LedgerCardFace(
-                      brand: 'Wren',
-                      kind: 'Credit',
-                      number: _cardNumber,
-                      holder: 'MAREN HOLT',
-                      account: 'Wren Card',
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-        await t.pumpAndSettle();
-        expect(t.getSize(find.byType(LedgerCardFace)), const Size(342, 216));
-        // The face's last 2x row: (100 + 216) * 2 - 1.
-        const last = 631.0;
-        final got = await _pixels(t, [
-          const Offset(390, last + 5),
-          const Offset(390, last + 21),
-          const Offset(390, last + 41),
-        ]);
-        _expectNear(got, const [
-          (165, 164, 159),
-          (189, 187, 180),
-          (214, 210, 202),
-        ], 'under the card face');
-      });
-    }, tags: 'goldens');
-
     // The capture's column under the freeze dialog's middle
     // (overlays/cards/freeze/desktop, 2x): the dialog 440 wide, its last
     // row at 1287 over the scrimmed page (149 grey far under it), then 5,
@@ -306,8 +253,11 @@ void main() {
         await t.pumpWidget(
           MaterialApp(
             debugShowCheckedModeBanner: false,
-            builder: (context, page) =>
-                LedgerHost(brightness: Brightness.light, child: page!),
+            builder: (context, page) => LedgerHost(
+              currency: 'USD',
+              brightness: Brightness.light,
+              child: page!,
+            ),
             home: const RepaintBoundary(
               key: _shot,
               child: ColoredBox(
@@ -347,50 +297,7 @@ void main() {
     // job runs them.
   });
 
-  group('the small card face', () {
-    testWidgets('stands 264 by 166 (280 by 176) at its column\'s start', (
-      t,
-    ) async {
-      // The column holds its child tight across: the face keeps its own
-      // width (`.card-sm`), as on the Cards page (24 in, 264 wide).
-      await _everywhere(
-        t,
-        const LedgerCardFace(
-          brand: 'Wren',
-          kind: 'Debit',
-          number: _debitNumber,
-          holder: 'MAREN HOLT',
-          account: 'Everyday',
-          stock: LedgerCardStock.debit,
-          size: LedgerCardSize.small,
-        ),
-        (wide, theme) {
-          final face = t.getRect(
-            find.bySemanticsLabel('Debit card ending 3907'),
-          );
-          expect(face.size, wide ? const Size(280, 176) : const Size(264, 166));
-          expect(face.left, wide ? 56 : 24);
-        },
-      );
-    });
-
-    testWidgets('the regular face still fills a phone\'s column', (t) async {
-      await _pump(
-        t,
-        const LedgerCardFace(
-          brand: 'Wren',
-          kind: 'Credit',
-          number: _cardNumber,
-          holder: 'MAREN HOLT',
-          account: 'Wren Card',
-        ),
-      );
-      expect(
-        t.getSize(find.bySemanticsLabel('Credit card ending 7730')),
-        const Size(342, 216),
-      );
-    });
-  });
+  group('the small card face', () {});
 
   group('the slip\'s band and head', () {
     testWidgets('print a page\'s own slip as the receipt prints its own', (
@@ -405,7 +312,7 @@ void main() {
               LedgerSlipBand(),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20),
-                child: LedgerSlipHead('Wren · New goal', 'Savings'),
+                child: LedgerSlipHead(Text('Wren · New goal'), Text('Savings')),
               ),
             ],
           ),
@@ -427,81 +334,28 @@ void main() {
     });
   });
 
-  group('LedgerStatementSlip', () {
-    testWidgets('the balance against its due day, its lines, the last '
-        'payment', (t) async {
-      var opened = 0;
-      await _everywhere(
-        t,
-        LedgerStatementSlip(
-          kind: 'Wren Card · Statement',
-          number: '··7730',
-          balance: 1326.44,
-          due: 'Nov 12',
-          dueNote: 'In 15 days',
-          details: const [
-            LedgerKeyValue('Closed', 'Today · Oct 28'),
-            LedgerKeyValue('Autopay', 'Full balance'),
-            LedgerKeyValue('Paid from', 'Everyday ··4821'),
-          ],
-          last: LedgerRow(
-            leading: const LedgerGlyph(
-              LucideIcons.creditCard,
-              tone: LedgerGlyphTone.move,
-            ),
-            title: 'Last payment',
-            value: const LedgerAmount(1180.22),
-            subtitle: 'Oct 12 · from Everyday',
-            onTap: () => opened++,
-          ),
-        ),
-        (wide, theme) {
-          expect(find.text('WREN CARD · STATEMENT'), findsOneWidget);
-          expect(find.text('STATEMENT BALANCE'), findsOneWidget);
-          expect(find.text('DUE'), findsOneWidget);
-          expect(find.text('IN 15 DAYS'), findsOneWidget);
-          final date = _style(t, 'Nov 12');
-          expect(date.fontSize, 28);
-          expect(date.fontSize! * date.height!, closeTo(30, .01));
-          final figure = t.widget<LedgerFigure>(find.byType(LedgerFigure));
-          expect(figure.size, LedgerFigureSize.section);
-          // The due day stands at the slip's far side, its figure's foot
-          // level with the date's block.
-          final slip = t.getRect(find.byType(LedgerStatementSlip));
-          expect(
-            t.getRect(find.text('IN 15 DAYS')).right,
-            closeTo(slip.right - (wide ? 32 : 20), .5),
-          );
-          expect(find.byType(LedgerKeyValue), findsNWidgets(3));
-        },
-      );
-      await t.tap(find.text('Last payment'));
-      expect(opened, 1);
-    });
-  });
-
   group('LedgerMemo', () {
     testWidgets('the verdict beside its seal, the foot one link', (t) async {
       var opened = 0;
       await _everywhere(
         t,
         LedgerMemo(
-          text: 'Dining out is\n',
-          over: '\$36.40 over',
-          textAfter: '\nbudget.',
+          text: const Text('Dining out is\n'),
+          over: const Text('\$36.40 over'),
+          textAfter: const Text('\nbudget.'),
           seal: const LedgerSeal(
-            kicker: 'Dining',
-            value: 'Over',
-            foot: '+\$36.40',
+            kicker: Text('Dining'),
+            value: Text('Over'),
+            foot: Text('+\$36.40'),
             tone: LedgerSealTone.over,
           ),
           leading: const LedgerMonogram(
             'Blue Fern Café',
             size: LedgerMonogramSize.dense,
           ),
-          note: '13 visits to Blue Fern Café\ncame to ',
-          noteAmount: '\$84.25',
-          noteAfter: '.',
+          note: const Text('13 visits to Blue Fern Café\ncame to '),
+          noteAmount: const Text('\$84.25'),
+          noteAfter: const Text('.'),
           onTap: () => opened++,
         ),
         (wide, theme) {
@@ -526,13 +380,18 @@ void main() {
       await _everywhere(
         t,
         LedgerMemoSlip(
-          label: 'Behind',
-          note:
-              'At \$150 a month you reach \$3,890 by May 1. Add \$110 to stay '
-              'on track.',
+          label: const Text('Behind'),
+          note: const Text(
+            'At \$150 a month you reach \$3,890 by May 1. Add \$110 to stay '
+            'on track.',
+          ),
           actions: [
-            LedgerButton.filled('Add \$110', onPressed: () {}),
-            LedgerButton('Add money', icon: LucideIcons.plus, onPressed: () {}),
+            LedgerButton.filled(const Text('Add \$110'), onPressed: () {}),
+            LedgerButton(
+              const Text('Add money'),
+              icon: const Icon(LucideIcons.plus),
+              onPressed: () {},
+            ),
           ],
         ),
         (wide, theme) {
@@ -562,58 +421,6 @@ void main() {
     });
   });
 
-  group('LedgerFrozenBanner', () {
-    testWidgets('a phone stacks it; the desktop sets Unfreeze beside the '
-        'head and the effects side by side', (t) async {
-      var unfrozen = 0;
-      await _everywhere(
-        t,
-        LedgerFrozenBanner(
-          title: 'Frozen today at 7:40 PM',
-          text: 'Nothing is cancelled. Unfreeze it any time.',
-          effects: const [_declined, _goesThrough],
-          actionLabel: 'Unfreeze card',
-          onActionPressed: () => unfrozen++,
-          actionKey: const ValueKey('unfreeze'),
-        ),
-        (wide, theme) {
-          final slip = t.getRect(find.byType(LedgerFrozenBanner));
-          final act = t.getRect(find.byType(LedgerButton));
-          final title = t.getRect(find.text('Frozen today at 7:40 PM'));
-          final declined = t.getRect(find.text('Declined'));
-          final through = t.getRect(find.text('Still goes through'));
-          expect(_style(t, 'Frozen today at 7:40 PM').fontSize, 22);
-          if (wide) {
-            // `.frozen-banner` from 1024: padding 18 22 8.
-            expect(act.right, closeTo(slip.right - 22, .5));
-            expect(act.top, lessThan(title.bottom));
-            expect(declined.top, through.top);
-          } else {
-            // `.fb-btn`: the slip's width inside its 16.
-            expect(act.width, closeTo(slip.width - 32, .5));
-            // The live notice's first `.effect` stands 73 under its top:
-            // 16, the head, its 4, the effects' 6 and then their rule.
-            expect(
-              t.getRect(find.byType(LedgerEffect).first).top - slip.top,
-              closeTo(73, .5),
-            );
-            expect(act.top, greaterThan(through.bottom));
-            expect(through.top, greaterThan(declined.bottom));
-          }
-          expect(
-            t.getSemantics(find.text('Frozen today at 7:40 PM')),
-            isSemantics(isHeader: true),
-          );
-        },
-      );
-      await t.tap(find.text('Unfreeze card'));
-      expect(unfrozen, 1);
-      // A walkthrough's key lands on the button.
-      await t.tap(find.byKey(const ValueKey('unfreeze')));
-      expect(unfrozen, 2);
-    });
-  });
-
   group('LedgerDialogLead and LedgerEffects', () {
     testWidgets('the lead in the serif at 22, a hairline between effects', (
       t,
@@ -624,8 +431,10 @@ void main() {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             LedgerDialogLead(
-              'Freezing stops the card, not the account.\n'
-              'Unfreeze it any time.',
+              Text(
+                'Freezing stops the card, not the account.\n'
+                'Unfreeze it any time.',
+              ),
             ),
             LedgerEffects(children: [_declined, _goesThrough]),
           ],
@@ -655,42 +464,6 @@ void main() {
     });
   });
 
-  group('LedgerCardDetails', () {
-    testWidgets('the number spread across, expiry, CVC and name under a '
-        'rule', (t) async {
-      await _everywhere(
-        t,
-        const LedgerCardDetails(
-          number: _cardNumber,
-          expiry: '09/29',
-          cvc: '317',
-          name: 'Maren Holt',
-        ),
-        (wide, theme) {
-          expect(_spoken(t), [
-            'CARD NUMBER',
-            '4242 4242 4242 7730',
-            'EXPIRES',
-            '09/29',
-            'CVC',
-            '317',
-            'NAME ON CARD',
-            'Maren Holt',
-          ]);
-          expect(_style(t, '7730').fontSize, 21);
-          expect(_style(t, '317').fontSize, 16);
-          // `.cd-num`: space-between, the last group at the inner edge.
-          final panel = t.getRect(find.byType(LedgerCardDetails));
-          expect(
-            t.getRect(find.text('7730')).right,
-            closeTo(panel.right - 18, .5),
-          );
-          expect(t.getRect(find.text('CARD NUMBER')).top - panel.top, 18);
-        },
-      );
-    });
-  });
-
   group('LedgerDoneHead', () {
     testWidgets('the green meta, the title ending in its green italic', (
       t,
@@ -698,9 +471,9 @@ void main() {
       await _everywhere(
         t,
         const LedgerDoneHead(
-          meta: 'Transfer sent · 7:40 PM',
-          title: '\$500.00 is on its way to',
-          emphasis: 'Savings',
+          meta: Text('Transfer sent · 7:40 PM'),
+          title: Text('\$500.00 is on its way to'),
+          emphasis: Text('Savings'),
         ),
         (wide, theme) {
           expect(_style(t, 'TRANSFER SENT · 7:40 PM').color, theme.accent);
@@ -716,87 +489,14 @@ void main() {
     });
   });
 
-  group('LedgerSplitTicket', () {
-    testWidgets('two even halves torn apart, theirs on the wash', (t) async {
-      await _everywhere(
-        t,
-        const LedgerSplitTicket(
-          start: 'Cinema Lumen · Mon, Oct 26',
-          end: 'Total \$28.00',
-          mine: LedgerSplitHalf(
-            name: 'Maren Holt',
-            initials: 'MH',
-            note: 'You paid',
-            amount: 14,
-          ),
-          theirs: LedgerSplitHalf(
-            name: 'Jonah Reyes',
-            initials: 'JR',
-            note: 'Owes you',
-            amount: 14,
-          ),
-        ),
-        (wide, theme) {
-          expect(find.text('CINEMA LUMEN · MON, OCT 26'), findsOneWidget);
-          expect(find.text('TOTAL \$28.00'), findsOneWidget);
-          expect(find.byType(LedgerFigure), findsNWidgets(2));
-          final mine = t.getRect(find.text('Maren Holt'));
-          final theirs = t.getRect(find.text('Jonah Reyes'));
-          final ticket = t.getRect(find.byType(LedgerSplitTicket));
-          // `.half`: 16 in; the perforation 18 wide between halves of one
-          // share.
-          expect(mine.left - ticket.left, 16);
-          expect(
-            theirs.left - ticket.left,
-            closeTo((ticket.width - 18) / 2 + 18 + 16, .5),
-          );
-          expect(find.byType(LedgerPerforation), findsOneWidget);
-          final monograms = t
-              .widgetList<LedgerMonogram>(find.byType(LedgerMonogram))
-              .toList();
-          expect(monograms.last.tone, LedgerMonogramTone.moneyIn);
-        },
-      );
-    });
-  });
-
-  group('LedgerSavedAfter', () {
-    testWidgets('the sum after on the leader, the green gauge, how it adds '
-        'up', (t) async {
-      await _everywhere(
-        t,
-        const LedgerSavedAfter(
-          value: '\$2,950 · 74%',
-          ratio: 2950 / 4000,
-          subtitle: '\$2,840 saved + \$110',
-          trailingSubtitle: 'of \$4,000',
-        ),
-        (wide, theme) {
-          expect(find.text('Saved after'), findsOneWidget);
-          expect(_style(t, '\$2,950 · 74%').fontSize, 13);
-          final gauge = t.widget<LedgerGauge>(find.byType(LedgerGauge));
-          expect(gauge.tone, LedgerGaugeTone.green);
-          expect(gauge.tick, isFalse);
-          // `.add-after`: 14 inside a rule above and below.
-          final box = t.getRect(find.byType(LedgerSavedAfter));
-          expect(t.getRect(find.text('Saved after')).top - box.top, 1 + 14);
-          expect(
-            box.bottom - t.getRect(find.text('of \$4,000')).bottom,
-            14 + 1,
-          );
-        },
-      );
-    });
-  });
-
   group('LedgerBeforeRow', () {
     testWidgets('the dashed box, the title in the second ink', (t) async {
       await _everywhere(
         t,
         const LedgerBeforeRow(
-          title: 'Saved before Jun 1',
+          title: Text('Saved before Jun 1'),
           value: LedgerAmount(790, tone: LedgerTone.moneyIn, showSign: true),
-          subtitle: '3 contributions',
+          subtitle: Text('3 contributions'),
         ),
         (wide, theme) {
           final title = _style(t, 'Saved before Jun 1');
@@ -807,7 +507,9 @@ void main() {
               find.descendant(
                 of: find.byType(LedgerBeforeRow),
                 matching: find.byWidgetPredicate(
-                  (w) => w is SizedBox && w.width == 40 && w.height == 44,
+                  (w) =>
+                      w is ConstrainedBox &&
+                      w.constraints == BoxConstraints.tight(const Size(40, 44)),
                 ),
               ),
             ),

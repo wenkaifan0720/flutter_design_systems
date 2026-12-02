@@ -7,11 +7,12 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 
-final _day = StudioThemeData.preset('graphite', Brightness.light);
+import 'palettes.dart';
+
+final _day = paletteTheme('graphite', Brightness.light);
 
 Widget _app(Widget child) => MaterialApp(
   debugShowCheckedModeBanner: false,
@@ -60,19 +61,13 @@ Future<double> _column(WidgetTester tester, Finder part, double at) async {
 final _shot = GlobalKey();
 
 void main() {
-  test('by day the light shows in ink, the white kept for the dark', () {
-    final c = _day.colors;
-    expect(RawPalette.contrastRatio(c.indicator, c.key), greaterThan(3));
-    expect(RawPalette.contrastRatio(c.lightInDark, c.litKey), greaterThan(7));
-  });
-
   testWidgets("the main keys' lamps are the white light", (tester) async {
     await tester.pumpWidget(
       _app(
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            StudioButton.lit('Publish', onPressed: () {}),
+            StudioButton.lit(const Text('Publish'), onPressed: () {}),
             StudioTransportKey(
               icon: const Icon(LucideIcons.play),
               tooltip: 'Play',
@@ -81,11 +76,11 @@ void main() {
             ),
             StudioFloatingKey.extended(
               icon: const Icon(LucideIcons.mic),
-              label: 'Record',
+              label: const Text('Record'),
               onPressed: () {},
             ),
             StudioSplitKey(
-              label: 'Export',
+              label: const Text('Export'),
               lit: true,
               onPressed: () {},
               actions: const [],

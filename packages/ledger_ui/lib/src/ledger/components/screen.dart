@@ -7,13 +7,14 @@ import 'package:ui_core/host.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/bar_slot.dart';
-import '../internal/footer_band.dart';
-import '../internal/grabber.dart';
-import '../internal/side_inset.dart';
+import '../parts/bar_slot.dart';
+import '../parts/footer_band.dart';
+import '../parts/grabber.dart';
+import '../parts/side_inset.dart';
 import '../theme.dart';
 import 'sheet.dart';
 import 'top_bar.dart';
+import '../parts/rules.dart';
 
 /// A page: its [body] on the paper, under the head its route earns. On a
 /// phone the [topBar]'s paper strip is pinned over the page (the
@@ -35,11 +36,11 @@ import 'top_bar.dart';
 /// behind the page's column, from under its bar, clipped to it.
 ///
 /// ```dart
-/// LedgerScreen(topBar: const LedgerTopBar(title: 'Goals', meta: 'Wednesday, October 28'), body: goals)
+/// LedgerScreen(topBar: const LedgerTopBar(title: Text('Goals'), meta: Text('Wednesday, October 28')), body: goals)
 /// ```
 ///
 /// ```dart
-/// LedgerScreen.form(topBar: const LedgerTopBar(title: 'New entry'), footer: save, body: form)
+/// LedgerScreen.form(topBar: const LedgerTopBar(title: Text('New entry')), footer: save, body: form)
 /// ```
 class LedgerScreen extends StatelessWidget {
   /// A page.
@@ -129,9 +130,9 @@ class LedgerScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final mq = MediaQuery.of(context);
-    final register = RoutePresentation.of(context);
+    final register = RawRoutePresentation.of(context);
     final bar = _resolveBar(context);
-    if (register == RoutePresentation.sheet &&
+    if (register == RawRoutePresentation.sheet &&
         LedgerSheetShell.around(context)) {
       return _onCard(context, bar);
     }
@@ -144,7 +145,7 @@ class LedgerScreen extends StatelessWidget {
     final wide = LedgerLayout.isWide(context);
     final side = LedgerSideInset.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final pushed = register != RoutePresentation.root;
+    final pushed = register != RawRoutePresentation.root;
     // The strip stands over the page on a phone; the page starts under it.
     // Beside a side bar or a rail (a tablet's) the masthead heads the page
     // instead: the side bar carries the wordmark and the owner.
@@ -245,70 +246,94 @@ class LedgerScreen extends StatelessWidget {
         ),
       );
     }
+    // The paper's grain and the margin rule ([LedgerThemeData.marks]) lie
+    // under the page, still as the page scrolls over them: the margin rule
+    // stands in the start gutter, clear of the column.
+    final paper = t.marks.paper, rules = t.marks.rules;
+    final start = rtl ? room.right : room.left;
     return ColoredBox(
       color: t.background,
-      child: Material(
-        type: MaterialType.transparency,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: Stack(
-                children: [
-                  Positioned.fill(top: under, child: content),
-                  if (strip)
-                    Positioned(
-                      left: 0,
-                      top: 0,
-                      right: 0,
-                      child: LedgerBarSlotScope(
-                        slot: LedgerBarSlot.strip,
-                        child: bar,
+      child: CustomPaint(
+        painter: LedgerPaperPainter.draws(paper, rules)
+            ? LedgerPaperPainter(
+                grain: paper.grain,
+                color: t.hairline,
+                margin: rules.margin
+                    ? side + math.max(_marginLeast, start - _marginClear)
+                    : null,
+                marginColor: t.danger.withValues(alpha: _marginInk),
+                rtl: rtl,
+              )
+            : null,
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: Stack(
+                  children: [
+                    Positioned.fill(top: under, child: content),
+                    if (strip)
+                      Positioned(
+                        left: 0,
+                        top: 0,
+                        right: 0,
+                        child: LedgerBarSlotScope(
+                          slot: LedgerBarSlot.strip,
+                          child: bar,
+                        ),
                       ),
-                    ),
-                ],
-              ),
-            ),
-            if (footer != null)
-              LedgerBottomStand(
-                // The band's acts stand 16 under its hairline (a Container
-                // insets by the hairline, as CSS's border does).
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: t.background,
-                    border: Border(top: BorderSide(color: t.hairline)),
-                  ),
-                  padding: footerInsets.copyWith(
-                    left:
-                        (rtl ? 0 : side) +
-                        (wide ? room.left : footerInsets.left),
-                    right:
-                        (rtl ? side : 0) +
-                        (wide ? room.right : footerInsets.right),
-                    bottom: math.max(
-                      footerInsets.bottom,
-                      // An open keyboard swallows the home-indicator
-                      // region, so the footer hugs it.
-                      (mq.viewPadding.bottom - mq.viewInsets.bottom).clamp(
-                        0.0,
-                        double.infinity,
-                      ),
-                    ),
-                  ),
-                  // A form's acts stand on its column's measure, as its
-                  // fields do.
-                  child: _form
-                      ? LedgerLayout.formColumn(
-                          LedgerFooterBand(child: footer!),
-                        )
-                      : LedgerFooterBand(child: footer!),
+                  ],
                 ),
               ),
-          ],
+              if (footer != null)
+                LedgerBottomStand(
+                  // The band's acts stand 16 under its hairline (a Container
+                  // insets by the hairline, as CSS's border does).
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: t.background,
+                      border: Border(top: BorderSide(color: t.hairline)),
+                    ),
+                    padding: footerInsets.copyWith(
+                      left:
+                          (rtl ? 0 : side) +
+                          (wide ? room.left : footerInsets.left),
+                      right:
+                          (rtl ? side : 0) +
+                          (wide ? room.right : footerInsets.right),
+                      bottom: math.max(
+                        footerInsets.bottom,
+                        // An open keyboard swallows the home-indicator
+                        // region, so the footer hugs it.
+                        (mq.viewPadding.bottom - mq.viewInsets.bottom).clamp(
+                          0.0,
+                          double.infinity,
+                        ),
+                      ),
+                    ),
+                    // A form's acts stand on its column's measure, as its
+                    // fields do.
+                    child: _form
+                        ? LedgerLayout.formColumn(
+                            LedgerFooterBand(child: footer!),
+                          )
+                        : LedgerFooterBand(child: footer!),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
   }
+
+  // The margin rule: 10 clear of the column's start, at least 6 in from
+  // the page's edge, in the vermilion at .45.
+  static const double _marginClear = 10;
+  static const double _marginLeast = 6;
+  static const double _marginInk = .45;
 
   /// The page as a sheet page's card draws it: the grip (on a phone), the
   /// sheet's head, the body 8 under it and the footer 20 under that.

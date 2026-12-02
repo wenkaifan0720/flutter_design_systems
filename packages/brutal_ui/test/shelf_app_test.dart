@@ -1,11 +1,10 @@
-// The example app, as a reader copies it: the shelf pushes a book's page and its dialog removes the book; the form
+// The example app, as a reader copies it: the shelf opens a book (beside the list on a desk, on its own page
+// narrower) and a dialog removes it; the form
 // checks its fields, focuses the first wrong one, adds the book and clears; settings turn the appearance and the
 // palette. At a phone's width the places are the bar, at a tablet's the rail, at a desk's the side list.
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart' show ThemeMode;
 
 // ignore_for_file: avoid_relative_lib_imports
 import '../example/lib/main.dart';
@@ -49,23 +48,34 @@ void main() {
       (tester) async {
         await openApp(tester, width);
         expect(BrutalAppShell.modeFor(width), mode);
-        expect(words('Stoner'), findsOneWidget);
+        // On a desk the first book stands open beside the list, its Remove in
+        // the book's bar; narrower, a row pushes the book's page.
+        final beside = find.byType(BookForm).evaluate().isNotEmpty;
+        expect(words('Stoner'), beside ? findsWidgets : findsOneWidget);
         await tester.tap(words('Piranesi'));
         await settle(tester);
+        final open = find.byWidgetPredicate(
+          (w) => w is BookForm && w.book.title == 'Piranesi',
+        );
+        final remove = beside
+            ? find.byWidgetPredicate(
+                (w) => w is BrutalIconButton && w.tooltip == 'Remove',
+              )
+            : words('Remove from the shelf');
         // The day as the app's language writes it: English, month first.
-        expect(words('Started Oct 2, 2026'), findsOneWidget);
-        await tester.tap(words('Remove from the shelf'));
+        expect(beside ? open : words('Started Jul 14, 2026'), findsOneWidget);
+        await tester.tap(remove);
         await settle(tester);
         expect(find.byType(BrutalDialog), findsOneWidget);
         await tester.tap(words('Keep'));
         await settle(tester);
         expect(find.byType(BrutalDialog), findsNothing);
         expect(
-          words('Started Oct 2, 2026'),
+          beside ? open : words('Started Jul 14, 2026'),
           findsOneWidget,
-          reason: 'Keep keeps the page',
+          reason: 'Keep keeps the book open',
         );
-        await tester.tap(words('Remove from the shelf'));
+        await tester.tap(remove);
         await settle(tester);
         await tester.tap(words('Remove'));
         await settle(tester);
@@ -75,7 +85,7 @@ void main() {
           reason: 'Back on the shelf, the book gone',
         );
         expect(words('Removed Piranesi'), findsOneWidget);
-        expect(words('Stoner'), findsOneWidget);
+        expect(words('Stoner'), beside ? findsWidgets : findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
@@ -94,11 +104,11 @@ void main() {
       isTrue,
       reason: 'The first wrong field takes the focus',
     );
-    await tester.enterText(title, 'Middlemarch');
-    await tester.enterText(find.byType(EditableText).at(1), 'George Eliot');
+    await tester.enterText(title, 'Circe');
+    await tester.enterText(find.byType(EditableText).at(1), 'Madeline Miller');
     await tester.tap(words('Save'));
     await settle(tester);
-    expect(words('Added Middlemarch'), findsOneWidget);
+    expect(words('Added Circe'), findsOneWidget);
     expect(words('Enter the title'), findsNothing);
     expect(
       tester
@@ -109,8 +119,18 @@ void main() {
       reason: 'Saved, the form clears for the next book',
     );
     await go(tester, 'Books');
-    expect(words('Middlemarch'), findsOneWidget);
-    expect(words('To read'), findsNWidgets(2));
+    expect(words('Circe'), findsOneWidget);
+    // The new book waits to be read.
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: words('Circe'),
+          matching: find.byType(BrutalListTile),
+        ),
+        matching: words('To read'),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -122,19 +142,19 @@ void main() {
     await tester.tap(words('Dark'));
     await settle(tester);
     expect(shown().colors.brightness, Brightness.dark);
-    final second = BrutalThemeData.palettes[1];
+    final second = shelfPalettes[1];
     await tester.tap(words(second.label));
     await settle(tester);
     expect(
       shown().colors.signal,
-      BrutalThemeData.preset(second.id, Brightness.dark).colors.signal,
+      BrutalThemeData.fromPalette(second, Brightness.dark).colors.signal,
     );
     await tester.tap(words('Light'));
     await settle(tester);
     expect(shown().colors.brightness, Brightness.light);
     expect(
       shown().colors.signal,
-      BrutalThemeData.preset(second.id, Brightness.light).colors.signal,
+      BrutalThemeData.fromPalette(second, Brightness.light).colors.signal,
     );
     expect(tester.takeException(), isNull);
   });
@@ -226,7 +246,7 @@ void main() {
     final row = tester.getSize(
       find
           .descendant(
-            of: find.byType(BrutalSegmentedButton<ThemeMode>),
+            of: find.byType(BrutalSegmentedButton<Appearance>),
             matching: find.byType(Row),
           )
           .first,
@@ -272,7 +292,7 @@ void main() {
         addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
         await openApp(tester, 390);
         await go(tester, 'Settings');
-        for (final palette in BrutalThemeData.palettes) {
+        for (final palette in shelfPalettes) {
           final row = find.ancestor(
             of: words(palette.label),
             matching: find.byType(BrutalListTile),
@@ -291,7 +311,10 @@ void main() {
           );
           // A square a glyph's size beside the name, the name right after it, no chevron.
           final swatch = tester.getRect(
-            find.descendant(of: row, matching: find.byType(Swatches)),
+            find.descendant(
+              of: row,
+              matching: find.byType(BrutalPaletteSwatch),
+            ),
           );
           expect(swatch.width, greaterThanOrEqualTo(20));
           expect(swatch.height, swatch.width);
@@ -304,7 +327,7 @@ void main() {
         }
         final chosen = tester.widget<BrutalListTile>(
           find.ancestor(
-            of: words(BrutalThemeData.palettes.first.label),
+            of: words(shelfPalettes.first.label),
             matching: find.byType(BrutalListTile),
           ),
         );

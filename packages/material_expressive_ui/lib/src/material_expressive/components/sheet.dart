@@ -15,7 +15,7 @@ import 'package:ui_core/host.dart';
 
 import '../elevation.dart';
 import '../component_themes.dart';
-import '../internal/gesture_focus.dart';
+import '../parts/gesture_focus.dart';
 import '../internal/tokens/tokens.g.dart';
 import '../motion.dart';
 import '../states.dart';
@@ -23,6 +23,7 @@ import '../strings.dart';
 import '../theme.dart';
 import 'overlays.dart' show ExpressiveBackHandleRoute;
 import 'sheet_page.dart';
+import '../parts/part_style.dart';
 import 'page.dart'
     show
         ExpressivePage,
@@ -152,6 +153,12 @@ class ExpressiveBottomSheet extends StatefulWidget {
   });
 
   /// Stateful visual overrides before the bottom-sheet theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The sheet's content.
@@ -962,7 +969,12 @@ class _SheetScrollPosition extends ScrollPositionWithSingleContext {
 /// tappable.
 class ExpressiveSheetDragHandle extends StatelessWidget {
   /// A drag handle for a sheet.
-  const ExpressiveSheetDragHandle({super.key});
+  const ExpressiveSheetDragHandle({this.style, super.key});
+
+  /// Visual overrides: the bar's colour (backgroundColor), outline (shape) and size (minimumSize).
+  ///
+  /// Reads only `backgroundColor`, `shape` and `minimumSize`.
+  final ExpressiveComponentThemeData? style;
 
   /// The handle's box: the bar with the space above and below it.
   static const Key boxKey = ValueKey<String>('expressive-sheet:drag-handle');
@@ -977,6 +989,11 @@ class ExpressiveSheetDragHandle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
+    final own = ExpressivePartStyle(
+      const ExpressiveComponentThemeData(),
+      style,
+    );
+    final size = own.minimumSize;
     return Semantics(
       label: ExpressiveLocalizations.of(context).sheetDragHandle,
       child: Padding(
@@ -985,15 +1002,29 @@ class ExpressiveSheetDragHandle extends StatelessWidget {
           vertical: SheetDefaultsBehavior.dragHandleVerticalPadding,
         ),
         child: SizedBox(
-          width: SheetBottomTokens.dockedDragHandleWidth,
-          height: SheetBottomTokens.dockedDragHandleHeight,
+          width: size?.width ?? SheetBottomTokens.dockedDragHandleWidth,
+          height: size?.height ?? SheetBottomTokens.dockedDragHandleHeight,
           child: DecoratedBox(
             decoration: ShapeDecoration(
-              color: t.colors.role(SheetBottomTokens.dockedDragHandleColor),
-              shape: t.shapes.extraLarge,
+              color:
+                  own.background ??
+                  t.colors.role(SheetBottomTokens.dockedDragHandleColor),
+              shape: own.shape ?? t.shapes.extraLarge,
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<ExpressiveComponentThemeData?>(
+        'style',
+        style,
+        defaultValue: null,
       ),
     );
   }
@@ -1370,8 +1401,8 @@ class _ModalSheetRoute<T> extends PopupRoute<T> {
       predictiveBackProgress: _back,
       onDismissRequest: _dismiss,
       confirmHide: _confirmHide,
-      child: RoutePresentationScope(
-        presentation: RoutePresentation.sheet,
+      child: RawRoutePresentationScope(
+        presentation: RawRoutePresentation.sheet,
         child: Builder(builder: content),
       ),
     );
@@ -1529,8 +1560,8 @@ class _FullScreenDialogRoute<T> extends PageRoute<T>
     child: ColoredBox(
       color: context.expressiveTheme.colors.surface,
       child: SizedBox.expand(
-        child: RoutePresentationScope(
-          presentation: RoutePresentation.sheet,
+        child: RawRoutePresentationScope(
+          presentation: RawRoutePresentation.sheet,
           child: Builder(builder: content),
         ),
       ),
@@ -1565,7 +1596,7 @@ class _FullScreenDialogRoute<T> extends PageRoute<T>
   /// Whether a swipe down is following the finger.
   bool _dragging = false;
 
-  final GestureFocus _gestureFocus = GestureFocus();
+  final ExpressiveGestureFocus _gestureFocus = ExpressiveGestureFocus();
 
   void _dragStart(DragStartDetails details) {
     final navigator = this.navigator;
@@ -1673,6 +1704,12 @@ Route<T> expressiveSheetPageRoute<T>(
 /// ```dart
 /// showExpressiveBottomSheet<void>(context, builder: (context) => const ExpressiveListTile(title: Text('Share')))
 /// ```
+///
+/// [style] reads only `backgroundColor`, `foregroundColor`, `outline`,
+/// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+/// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+/// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+/// `backgroundBuilder` and `foregroundBuilder`.
 Future<T?> showExpressiveBottomSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,

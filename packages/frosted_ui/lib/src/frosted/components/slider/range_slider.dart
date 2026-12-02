@@ -1,12 +1,15 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/face.dart';
-import '../../internal/panel.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/panel.dart';
+import '../../parts/styled.dart';
 import '../../theme.dart';
-import '../../internal/dim.dart';
 
 export 'package:ui_core/ui_core.dart' show RawRangeValues;
 
@@ -35,6 +38,7 @@ class FrostedRangeSlider extends StatelessWidget {
     this.onChangeEnd,
     this.startLabel,
     this.endLabel,
+    this.style,
     super.key,
   }) : assert(max > min, 'A range slider spans some range.'),
        assert(
@@ -79,14 +83,36 @@ class FrostedRangeSlider extends StatelessWidget {
   /// `RawWidgetsLocalizations.rangeSliderEndLabel` ("Maximum" in English).
   final String? endLabel;
 
+  /// This slider's own style, over `FrostedThemeData.components.slider`: the stretch between the knobs (`fill`), the knobs' colour (`foreground`), outline and edge or side, each per state.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
+  /// `shadows`.
+  final FrostedStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
-    const knob = FrostedChromeMetrics.sliderThumb;
     const track = FrostedChromeMetrics.sliderTrack;
     const end = Radius.circular(track / 2);
+    // FrostedSlider's style: the stretch, the knobs' colour, outline and edge.
+    final s = FrostedStyleLayers(style, t.components.slider, {
+      if (onChanged == null) WidgetState.disabled,
+    }, t);
+    // The knobs at a style's size, else the look's 22; the slider stands at
+    // least as tall as a knob.
+    const look = Size.square(FrostedChromeMetrics.sliderThumb);
+    final knob = (s.sizeConstraints?.constrain(look) ?? look).shortestSide;
+    final height = math.max(FrostedChromeMetrics.sliderHeight, knob);
+    final thumb = s.shape;
+    final cut = thumb is CircleBorder ? null : s.cut(FrostedCorners.full);
+    final knobRadius = FrostedStyleLayers.radiusOf(cut, knob, knob / 2);
+    final (thumbEdge, thumbEdges) = s.edgeOf(
+      t.glass.rim,
+      FrostedStrokes.regular,
+    );
     return SizedBox(
-      height: FrostedChromeMetrics.sliderHeight,
+      height: height,
       // The click cursor over the track, as a press there moves the nearer
       // thumb (FrostedSlider's); the thumbs keep ui_core's resize cursor.
       child: MouseRegion(
@@ -105,7 +131,7 @@ class FrostedRangeSlider extends StatelessWidget {
           onChangeEnd: onChangeEnd,
           startLabel: startLabel,
           endLabel: endLabel,
-          thumbSize: const Size.square(FrostedChromeMetrics.sliderHeight),
+          thumbSize: Size.square(height),
           trackBuilder: (context, range) {
             final rtl = Directionality.of(context) == TextDirection.rtl;
             final bar = Center(
@@ -134,7 +160,7 @@ class FrostedRangeSlider extends StatelessWidget {
                           child: FrostedFace(
                             material: FrostedMaterial.paint,
                             radius: const BorderRadius.all(end),
-                            color: t.colorScheme.accentText,
+                            color: s.fill ?? t.colorScheme.accentText,
                           ),
                         ),
                       ],
@@ -150,21 +176,24 @@ class FrostedRangeSlider extends StatelessWidget {
               dimension: knob,
               child: FrostedFace(
                 material: FrostedMaterial.paint,
-                radius: BorderRadius.circular(knob / 2),
+                radius: BorderRadius.circular(knobRadius),
+                shape: cut,
                 // A token theme's dark knob by night (made for a switch's
                 // light ink) takes the ink on the track.
-                color: t.colorScheme.toggleKnob.computeLuminance() > .5
-                    ? t.colorScheme.toggleKnob
-                    : t.colorScheme.textPrimary,
+                color:
+                    s.foreground ??
+                    (t.colorScheme.toggleKnob.computeLuminance() > .5
+                        ? t.colorScheme.toggleKnob
+                        : t.colorScheme.textPrimary),
                 // Bounded by its shadow and a white reflection on its rim,
                 // never a dark traced edge, as FrostedSlider's knob.
-                edge: t.glass.rim,
-                edges: const EdgeInsets.all(FrostedStrokes.regular),
-                shadows: t.shadows.toggleKnob,
+                edge: thumbEdge,
+                edges: thumbEdges,
+                shadows: s.lift(t.shadows.toggleKnob),
               ),
             );
             return Center(
-              child: frostedRingFor(states, face, radius: knob / 2),
+              child: frostedRingFor(states, face, radius: knobRadius),
             );
           },
         ),
@@ -176,6 +205,9 @@ class FrostedRangeSlider extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+      )
       ..add(DiagnosticsProperty<RawRangeValues>('values', values))
       ..add(
         ObjectFlagProperty<ValueChanged<RawRangeValues>>.has(

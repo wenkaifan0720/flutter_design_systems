@@ -18,12 +18,13 @@ import '../internal/tokens/small_icon_button_tokens.g.dart';
 import '../internal/tokens/standard_icon_button_tokens.g.dart';
 import '../internal/tokens/x_large_icon_button_tokens.g.dart';
 import '../internal/tokens/x_small_icon_button_tokens.g.dart';
-import '../internal/width_probe.dart';
+import '../parts/width_probe.dart';
 import '../states.dart';
-import '../internal/styled_content.dart';
+import '../parts/styled_content.dart';
 import '../theme.dart';
 import 'buttons.dart' show ExpressiveButtonGroup;
 import 'hero.dart';
+import '../parts/slots.dart';
 
 /// Material's four icon-button styles.
 enum ExpressiveIconButtonKind {
@@ -57,8 +58,8 @@ enum ExpressiveIconButtonSize {
   /// 136dp, a 40dp glyph: a hero size.
   extraLarge;
 
-  /// Whether the size is a hero moment (L, XL): it asserts an
-  /// [ExpressiveHeroMoment] above it.
+  /// Whether the size is a hero moment (L, XL) by Material's guidance:
+  /// one per page, in an [ExpressiveHeroMoment]. Nothing checks it.
   bool get isHero =>
       this == ExpressiveIconButtonSize.large ||
       this == ExpressiveIconButtonSize.extraLarge;
@@ -523,7 +524,7 @@ class ExpressiveIconButton extends StatelessWidget {
   }) : kind = ExpressiveIconButtonKind.outlined;
 
   /// The glyph: one of [ExpressiveSymbols].
-  final IconData icon;
+  final Widget icon;
 
   /// What a tap does; with [onLongPress] null too, the button is disabled.
   final VoidCallback? onPressed;
@@ -535,6 +536,8 @@ class ExpressiveIconButton extends StatelessWidget {
   final ExpressiveIconButtonKind kind;
 
   /// Stateful visual overrides before the icon-button theme.
+  ///
+  /// Reads every slot.
   final ExpressiveComponentThemeData? style;
 
   /// The size: XS–XL. L and XL are hero sizes.
@@ -600,7 +603,7 @@ class ExpressiveIconButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onPressed', onPressed))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onLongPress', onLongPress))
       ..add(EnumProperty<ExpressiveIconButtonKind>('kind', kind))
@@ -722,7 +725,7 @@ class ExpressiveIconToggleButton extends StatelessWidget {
   }) : kind = ExpressiveIconButtonKind.outlined;
 
   /// The glyph: one of [ExpressiveSymbols]; drawn filled when [value].
-  final IconData icon;
+  final Widget icon;
 
   /// Whether the button is on.
   final bool value;
@@ -734,6 +737,12 @@ class ExpressiveIconToggleButton extends StatelessWidget {
   final ExpressiveIconButtonKind kind;
 
   /// Stateful visual overrides before the icon-button theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The size: XS–XL. L and XL are hero sizes.
@@ -792,7 +801,7 @@ class ExpressiveIconToggleButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(DiagnosticsProperty<bool>('value', value))
       ..add(ObjectFlagProperty<ValueChanged<bool>?>.has('onChanged', onChanged))
       ..add(EnumProperty<ExpressiveIconButtonKind>('kind', kind))
@@ -861,7 +870,7 @@ class _IconButtonBody extends StatelessWidget {
     required this.debugName,
   });
 
-  final IconData icon;
+  final Widget icon;
   final ExpressiveIconButtonKind kind;
 
   /// Stateful visual overrides before the icon-button theme.
@@ -882,14 +891,6 @@ class _IconButtonBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (size.isHero) {
-      assert(
-        ExpressiveHeroMoment.debugCheck(
-          context,
-          '$debugName (${size.name.toUpperCase()})',
-        ),
-      );
-    }
     final theme = context.expressiveTheme;
     final metrics = _IconMetrics.of(size);
     final enabled = onTap != null || onLongPress != null;
@@ -942,7 +943,7 @@ class _IconButtonBody extends StatelessWidget {
         child: ExpressiveStyledContent(
           minimumSize: metrics.container(width),
           iconSize: metrics.iconSize,
-          child: ExpressiveIcon(icon, selected: toggle && checked),
+          child: expressiveIconSlot(icon, selected: toggle && checked),
         ),
       ),
     );

@@ -36,7 +36,8 @@ Widget _bar(List<String> names, {int selected = 0, double? width}) => Builder(
         width: width,
         child: TermNavigationBar(
           destinations: [
-            for (final name in names) TermNavigationDestination(label: name),
+            for (final name in names)
+              TermNavigationDestination(label: Text(name)),
           ],
           selectedIndex: selected,
           onDestinationSelected: (_) {},
@@ -174,11 +175,11 @@ void main() {
     await tester.pumpWidget(
       _app(
         TermScaffold(
-          title: 'shelf',
+          title: const Text('shelf'),
           destinations: const [
-            TermNavigationDestination(label: 'books'),
-            TermNavigationDestination(label: 'add'),
-            TermNavigationDestination(label: 'settings'),
+            TermNavigationDestination(label: Text('books')),
+            TermNavigationDestination(label: Text('add')),
+            TermNavigationDestination(label: Text('settings')),
           ],
           selectedIndex: 0,
           onDestinationSelected: (_) {},

@@ -1,8 +1,9 @@
 // A shelf of things with pictures. Star: NeumorphicPictureCard in a NeumorphicGridOf: a picture in a pressed well, its words on the raised slab under it,
 // latches to narrow it. A piece with no photograph is drawn by its glyph on a raised cap, not left a hole; one keeps its slot to show the missing
 // state, the look's mark in the same well, dark at night. Copy it for a catalogue, a library, a set of places.
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+// ignore: unnecessary_import
+import 'package:neumorphism_ui/src/neumorphism/helpers/part_layout.dart';
 
 // A slot, or the piece's glyph when it has no photograph.
 const _items = <(String?, IconData?, String, String, String)>[
@@ -38,14 +39,14 @@ class ShelfPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     const head = NeumorphicPageHead(
-      title: 'The shelf',
-      subtitle: '24 pieces, 6 new',
+      title: Text('The shelf'),
+      subtitle: Text('24 pieces, 6 new'),
     );
     final narrow = NeumorphicLatchGroup(
       options: const [
-        NeumorphicLatch('All'),
-        NeumorphicLatch('New'),
-        NeumorphicLatch('Saved'),
+        NeumorphicLatch(label: Text('All')),
+        NeumorphicLatch(label: Text('New')),
+        NeumorphicLatch(label: Text('Saved')),
       ],
       value: 'All',
       onChanged: (_) {},
@@ -53,19 +54,23 @@ class ShelfPage extends StatelessWidget {
     return NeumorphicScaffold(
       rail: const [
         NeumorphicRailSet(
-          label: 'Kinds',
+          label: Text('Kinds'),
           gap: 4,
           children: [
-            NeumorphicRailLink(label: 'All', figure: '24', selected: true),
-            NeumorphicRailLink(label: 'A first kind', figure: '12'),
-            NeumorphicRailLink(label: 'A second kind', figure: '8'),
-            NeumorphicRailLink(label: 'A third kind', figure: '4'),
+            NeumorphicRailLink(
+              label: Text('All'),
+              figure: Text('24'),
+              selected: true,
+            ),
+            NeumorphicRailLink(label: Text('A first kind'), figure: Text('12')),
+            NeumorphicRailLink(label: Text('A second kind'), figure: Text('8')),
+            NeumorphicRailLink(label: Text('A third kind'), figure: Text('4')),
           ],
         ),
       ],
       actions: [
         NeumorphicRoundButton(
-          NeumorphicGlyphs.search,
+          const Icon(NeumorphicGlyphs.search),
           semanticLabel: 'Search',
           onPressed: () {},
         ),
@@ -90,29 +95,32 @@ class ShelfPage extends StatelessWidget {
               for (final (slot, glyph, title, meta, figure) in _items)
                 NeumorphicPictureCard(
                   slotId: slot,
-                  glyph: glyph,
-                  title: title,
-                  subtitle: meta,
-                  figure: figure,
+                  glyph: Icon(glyph),
+                  title: Text(title),
+                  subtitle: Text(meta),
+                  figure: Text(figure),
                   onPressed: () {},
                 ),
             ],
           ),
-          const NeumorphicSectionHeader(title: 'Saved', subtitle: '3'),
+          const NeumorphicSectionHeader(
+            title: Text('Saved'),
+            subtitle: Text('3'),
+          ),
           NeumorphicList(
             children: [
               for (var i = 0; i < 3; i++)
                 NeumorphicListTile(
                   isFirst: i == 0,
                   leading: NeumorphicMedia(
-                    glyph: _saved[i],
+                    glyph: Icon(_saved[i]),
                     aspect: 1,
                     width: 56,
                     semanticLabel: 'A saved piece',
                   ),
-                  title: 'A saved piece ${i + 1}',
-                  note: 'Kept this week',
-                  trailing: const NeumorphicStatus('€40'),
+                  title: Text('A saved piece ${i + 1}'),
+                  note: const Text('Kept this week'),
+                  trailing: const NeumorphicStatus(label: Text('€40')),
                   onPressed: () {},
                 ),
             ],

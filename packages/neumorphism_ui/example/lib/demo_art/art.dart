@@ -4,7 +4,7 @@ library;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:neumorphism_ui/neumorphism_parts.dart';
 
@@ -16,21 +16,36 @@ import 'package:neumorphism_ui/neumorphism_parts.dart';
 /// ```
 class NeumorphicGableArt extends StatelessWidget {
   /// Creates the gable illustration.
-  const NeumorphicGableArt({super.key});
+  const NeumorphicGableArt({super.key, this.style});
+
+  /// The picture's own style, over the theme's [NeumorphicThemeData.mediaStyle]: its most or fixed width is the
+  /// picture's.
+  ///
+  /// Reads only `minimumSize`, `maximumSize` and `fixedSize`.
+  final NeumorphicStyle? style;
 
   @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: NeumorphicFill(
-      maxWidth: 1200,
-      aspect: 620 / 176,
-      child: CustomPaint(
-        painter: _GablePainter(
-          NeumorphicTheme.of(context).colors,
-          NeumorphicFlatScope.of(context),
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = NeumorphicTheme.of(context);
+    final look = neumorphicStyleOf([style, t.mediaStyle], const {});
+    return RepaintBoundary(
+      child: NeumorphicFill(
+        maxWidth: neumorphicMostWidth(look, 1200),
+        aspect: 620 / 176,
+        child: CustomPaint(
+          painter: _GablePainter(t.colors, NeumorphicFlatScope.of(context)),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _GablePainter extends CustomPainter {

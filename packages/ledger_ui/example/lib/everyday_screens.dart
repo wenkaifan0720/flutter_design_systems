@@ -1,6 +1,6 @@
 // Quill's ten everyday screens, each the whole app opened on it, by day or by
-// night, left to right or right to left (in Hebrew): what ui_core's sweep
-// reads as everyday/<id>, at every width.
+// night, left to right or right to left (in Hebrew), named everyday/<id>: a
+// screenshot test can open each one at every width.
 import 'package:flutter/widgets.dart';
 
 import 'kit_gallery/quill/quill.dart';

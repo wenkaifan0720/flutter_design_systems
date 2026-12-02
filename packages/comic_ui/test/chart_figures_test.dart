@@ -1,6 +1,5 @@
 // A chart's figures are the reader's: Arabic-Indic digits on an Arabic page in what a screen reader hears (the axis
 // takes the same words); a sparkline says its range in the page's words.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 

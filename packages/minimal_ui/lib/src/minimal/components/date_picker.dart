@@ -7,21 +7,22 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawFocusShown;
-import 'package:ui_core/ui_core.dart' show RawCorner;
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
+import '../component_themes.dart';
 import '../format.dart';
-import '../internal/cap_label.dart';
-import '../internal/controls.dart';
-import '../internal/field.dart';
-import '../internal/kit_paint.dart';
-import '../internal/styled.dart';
-import '../internal/tap_band.dart';
-import '../internal/today_mark.dart';
+import '../glyphs.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
+import '../helpers/field.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/styled.dart';
+import '../helpers/tap_band.dart';
+import '../helpers/today_mark.dart';
 import '../localizations.dart';
 import '../shapes.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'button.dart';
 import 'icon_button.dart';
@@ -78,7 +79,7 @@ enum MinimalDatePickerPresentation {
 /// width (under [MinimalLayout.compact]), where an anchored calendar would
 /// cover the fields under its pill, and with `confirmSelection` at any
 /// width, the picker rises in a sheet instead and commits only on Done, as
-/// Material's pickers open in a dialog on phones. With no [onChanged] the whole row dims to the kit's 0.45, its
+/// Material's pickers open in a dialog on phones. With no [onChanged] the whole row dims to the theme's [MinimalThemeData.disabledOpacity], its
 /// pills' values in the quiet ink at the regular weight.
 ///
 /// Every pill and every day stands in a slot at the tap floor, so each keeps
@@ -121,10 +122,23 @@ class MinimalDatePicker extends StatefulWidget {
     this.icon,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// What it picks.
   final String labelText;
+
+  /// The value's style, over `components.datePicker` (the boxed field's over
+  /// `components.textField` too), for its state (`error` in a form field
+  /// showing one, `disabled` without [onChanged]): `fill` a pill's or box's
+  /// face, `side` (or `edge`) its rim, `shape`, `borderRadius` and
+  /// `corners` its outline, `shadows` and `depth` a lift, `padding` its
+  /// room, `minimumSize`, `maximumSize` and `fixedSize` its size,
+  /// `foreground` and `textStyle` the value's ink and type, `iconColor` and
+  /// `iconSize` the row's glyph (the box's calendar or clock), and
+  /// `tapTargetSize` the press target. The calendar and the time columns it
+  /// opens keep the look's own.
+  final MinimalStyle? style;
 
   /// The moment it shows; null shows [hintText] until one is picked.
   final DateTime? value;
@@ -159,7 +173,7 @@ class MinimalDatePicker extends StatefulWidget {
   final DateTime? currentDate;
 
   /// A glyph before the compact row's label.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether an inline calendar takes the focus as it mounts, on its chosen
   /// day, so the arrow keys walk on from it. The calendar a compact picker
@@ -230,7 +244,7 @@ class MinimalDatePicker extends StatefulWidget {
           defaultValue: null,
         ),
       )
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -238,6 +252,9 @@ class MinimalDatePicker extends StatefulWidget {
           focusNode,
           defaultValue: null,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
 }
@@ -310,13 +327,13 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
       RawWidgetsLocalizations.of(context).formatMediumDate(value);
 
   String _timeText(DateTime value) => widget.use24HourFormat
-      ? MinimalFormat.clock(value, words: MinimalLocalizations.of(context))
-      : MinimalFormat.time12(value, words: MinimalLocalizations.of(context));
+      ? MinimalFormat.clock(context, value)
+      : MinimalFormat.time12(context, value);
 
   /// A picker for [mode] alone, standing in a popover or a sheet.
   MinimalDatePicker _panel(
     MinimalDatePickerMode mode,
-    DateTime value,
+    DateTime? value,
     ValueChanged<DateTime> onChanged,
   ) => MinimalDatePicker(
     labelText: widget.labelText,
@@ -335,7 +352,10 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
 
   Future<void> _open(MinimalDatePickerMode mode, BuildContext anchor) async {
     if (widget.onChanged == null) return;
-    var draft = _clamp(_seed);
+    // An unset picker opens with nothing chosen: today is marked as today,
+    // and Done with no day picked leaves the value unset.
+    final value = widget.value;
+    DateTime? draft = value == null ? null : _clamp(value);
     // On a phone's width the anchored calendar would stand over the fields
     // under its pill: the picker rises in the sheet, as with
     // confirmSelection.
@@ -366,12 +386,12 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
     }
     final result = await showMinimalBottomSheet<DateTime>(
       context,
-      title: widget.labelText,
+      title: Text(widget.labelText),
       leading: MinimalSheetAction.cancel(
-        MinimalLocalizations.of(context).cancel,
+        Text(MinimalLocalizations.of(context).cancel),
       ),
       trailing: MinimalSheetAction(
-        MinimalLocalizations.of(context).done,
+        Text(MinimalLocalizations.of(context).done),
         isDefaultAction: true,
         onPressed: () => Navigator.of(context, rootNavigator: true).pop(draft),
       ),
@@ -400,9 +420,9 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
                   children: [
                     _calendar(context),
                     if (widget.mode == MinimalDatePickerMode.dateAndTime) ...[
-                      const MinimalGap(MinimalSpacing.s8),
+                      const SizedBox.square(dimension: MinimalSpacing.s8),
                       Container(height: t.hairline, color: t.border),
-                      const MinimalGap(MinimalSpacing.s8),
+                      const SizedBox.square(dimension: MinimalSpacing.s8),
                       // The columns take the calendar's measure, so the two
                       // blocks share their edges.
                       _timeColumns(fill: true),
@@ -420,7 +440,10 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
     context,
     widget.onChanged != null
         ? child
-        : Opacity(opacity: 0.45, child: IgnorePointer(child: child)),
+        : Opacity(
+            opacity: context.minimalTheme.disabledOpacity,
+            child: IgnorePointer(child: child),
+          ),
   );
 
   Widget _compact(BuildContext context) {
@@ -428,6 +451,18 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
     final icon = widget.icon;
     final value = widget.value;
     final enabled = widget.onChanged != null;
+    final so = RawStyleOf(
+      [widget.style, t.components.datePicker],
+      minimalStates(
+        enabled: enabled,
+        error: MinimalFieldErrorScope.of(context),
+      ),
+    );
+    final pillShape = so.outlineOr(
+      t,
+      RawCorner.small,
+      MinimalShapes.inset(t.shapes.small, 1),
+    );
     Widget pill(String? text, MinimalDatePickerMode mode) {
       final unset = text == null;
       final first =
@@ -435,22 +470,26 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
           widget.mode == MinimalDatePickerMode.time;
       final label =
           '${widget.labelText}, '
-          '${mode == MinimalDatePickerMode.time ? 'time' : 'date'}';
+          '${mode == MinimalDatePickerMode.time ? MinimalLocalizations.of(context).time : MinimalLocalizations.of(context).date}';
       // In a form field showing an error the pill's edge takes the danger
       // colour, as a text field's does.
       final wrong = MinimalFieldErrorScope.of(context);
       final face = Container(
-        constraints: const BoxConstraints(
-          minHeight: MinimalChromeMetrics.controlSm,
+        constraints: so.faceBox(
+          const BoxConstraints(minHeight: MinimalChromeMetrics.controlSm),
         ),
-        padding: MinimalInsets.horizontal8,
+        padding: so.paddingIn(context) ?? MinimalInsets.horizontal8,
         // A value in a hairline on the ground, as a field's; no grey well.
         decoration: minimalFrame(
-          MinimalShapes.inset(t.shapes.small, 1),
-          side: BorderSide(
-            color: wrong ? t.destructive : t.border,
-            width: t.hairline,
-          ),
+          pillShape,
+          fill: so.fill,
+          side:
+              so.sideIn(wrong ? t.destructive : null) ??
+              minimalLineSide(
+                so.edgeIn ?? (wrong ? t.destructive : t.border),
+                t.hairline,
+              ),
+          shadows: so.lift(t, null),
         ),
         // Shrink-wrapped: the pill is as wide as its value.
         child: Center(
@@ -478,7 +517,12 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
                         )
                         .c(t.mutedForeground)
                   : enabled
-                  ? t.monoValue.medium
+                  ? (so.textStyle == null && so.foreground == null
+                        ? t.monoValue.medium
+                        : so.text(
+                            t.monoValue.medium,
+                            so.foreground ?? t.monoValue.color ?? t.foreground,
+                          ))
                   : t.monoValue.c(t.mutedForeground),
             ),
           ),
@@ -508,7 +552,8 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
                   builder: (pillContext) => MinimalPressable(
                     focusNode: first ? widget.focusNode : null,
                     onPressed: () => _open(mode, pillContext),
-                    shape: MinimalShapes.inset(t.shapes.small, 1),
+                    shape: pillShape,
+                    style: so.press,
                     outset: EdgeInsets.symmetric(vertical: -inset),
                     semanticLabel: label,
                     child: slot,
@@ -533,25 +578,35 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
       // the rule keeps its neighbours' strength.
       foregroundDecoration: BoxDecoration(border: Border(bottom: t.rule)),
       child: Opacity(
-        opacity: enabled ? 1 : 0.45,
+        opacity: enabled ? 1 : t.disabledOpacity,
         child: LayoutBuilder(
           builder: (context, box) => Row(
             children: [
               if (icon != null) ...[
-                MinimalIcon(icon),
-                const MinimalGap(MinimalFieldMetrics.rowIconGap),
+                minimalGlyph(
+                  icon,
+                  size: so.iconSize ?? MinimalIconSize.i18,
+                  color: so.iconColor,
+                ),
+                const SizedBox.square(
+                  dimension: MinimalFieldMetrics.rowIconGap,
+                ),
               ],
+              // Each pill says the label; the words drawn are silent, as the
+              // boxed field's are, so it is heard once.
               Expanded(
-                child: minimalCapLabel(
-                  Text(
-                    widget.labelText,
-                    style: t.body.c(t.mutedForeground),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                child: ExcludeSemantics(
+                  child: minimalCapLabel(
+                    Text(
+                      widget.labelText,
+                      style: t.body.c(t.mutedForeground),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ),
-              const MinimalGap(MinimalSpacing.s12),
+              const SizedBox.square(dimension: MinimalSpacing.s12),
               // The value takes what its pills need (up to 240, and never past
               // two thirds of a narrow row; then they wrap) and the label every
               // pixel left, so a short value never leaves the label wrapping
@@ -608,7 +663,9 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
       context,
       t.density.height(MinimalChromeMetrics.control),
     );
-    final so = MinimalStyleOf([
+    final so = RawStyleOf([
+      widget.style,
+      t.components.datePicker,
       t.components.textField,
     ], minimalStates(enabled: enabled, error: wrong));
     final shape = so.outline(t, RawCorner.small);
@@ -619,16 +676,19 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
           widget.mode == MinimalDatePickerMode.time;
       final label =
           '${widget.labelText}, '
-          '${mode == MinimalDatePickerMode.time ? 'time' : 'date'}';
+          '${mode == MinimalDatePickerMode.time ? MinimalLocalizations.of(context).time : MinimalLocalizations.of(context).date}';
       final face = Container(
-        constraints: BoxConstraints(minHeight: height),
-        padding: t.density.padding(
-          const EdgeInsets.symmetric(horizontal: MinimalFieldMetrics.inset),
-        ),
+        constraints: so.faceBox(BoxConstraints(minHeight: height)),
+        padding:
+            so.paddingIn(context) ??
+            t.density.padding(
+              const EdgeInsets.symmetric(horizontal: MinimalFieldMetrics.inset),
+            ),
         decoration: minimalFrame(
           shape,
           fill: so.fill ?? (enabled ? t.card : t.sunken),
           side: so.rim(wrong ? t.destructive : t.border, t.rim),
+          shadows: so.lift(t, null),
         ),
         child: Row(
           children: [
@@ -638,28 +698,24 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
                   text ??
                       widget.hintText ??
                       MinimalLocalizations.of(context).choose,
-                  // Words, not figures: unset, the sans at the value's size
-                  // in the quiet ink, as a field's hint.
-                  style: unset
-                      ? t.body
-                            .copyWith(
-                              fontSize: t.monoValue.fontSize,
-                              height: t.monoValue.height,
-                            )
-                            .c(t.mutedForeground)
-                      : t.monoValue.c(
-                          enabled ? t.foreground : t.mutedForeground,
-                        ),
+                  // A boxed field's words, as a text field's beside it: the
+                  // sans (the mono set "Nov 18, 2026" with its comma in a
+                  // cell of its own); unset, in the quiet ink, as a hint.
+                  style: so.text(
+                    t.body,
+                    so.foreground ??
+                        (enabled && !unset ? t.foreground : t.mutedForeground),
+                  ),
                 ),
               ),
             ),
-            const MinimalGap(MinimalSpacing.s8),
-            MinimalIcon(
+            const SizedBox.square(dimension: MinimalSpacing.s8),
+            MinimalGlyph(
               mode == MinimalDatePickerMode.time
-                  ? LucideIcons.clock
-                  : LucideIcons.calendar,
-              size: MinimalIconSize.i16,
-              color: t.mutedForeground,
+                  ? RawGlyph.clock
+                  : RawGlyph.calendar,
+              size: so.iconSize ?? MinimalIconSize.i16,
+              color: so.iconColor ?? t.mutedForeground,
             ),
           ],
         ),
@@ -670,6 +726,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
                 focusNode: first ? widget.focusNode : null,
                 onPressed: () => _open(mode, boxContext),
                 shape: shape,
+                style: so.press,
                 semanticLabel: label,
                 child: face,
               ),
@@ -697,7 +754,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
             style: t.caption.medium.c(t.foreground),
           ),
         ),
-        const MinimalGap(MinimalChromeMetrics.iconGap),
+        const SizedBox.square(dimension: MinimalChromeMetrics.iconGap),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -709,7 +766,8 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
                   MinimalDatePickerMode.date,
                 ),
               ),
-            if (date && time) const MinimalGap(MinimalSpacing.s8),
+            if (date && time)
+              const SizedBox.square(dimension: MinimalSpacing.s8),
             if (time)
               Expanded(
                 flex: 2,
@@ -924,18 +982,18 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
                 // On the end keyline: the target grows toward the start.
                 alignment: AlignmentDirectional.centerEnd,
                 child: MinimalIconButton(
-                  LucideIcons.chevronLeftDir,
+                  const MinimalGlyph(RawGlyph.chevronStart),
                   semanticLabel: MinimalLocalizations.of(context).previousMonth,
                   size: MinimalButtonSize.small,
                   onPressed: enabled ? () => _stepMonth(-1) : null,
                 ),
               ),
-              MinimalGap(minimalArrowGap(context)),
+              SizedBox.square(dimension: minimalArrowGap(context)),
               MinimalTapAlignment(
                 // On the end keyline: the target grows toward the start.
                 alignment: AlignmentDirectional.centerEnd,
                 child: MinimalIconButton(
-                  LucideIcons.chevronRightDir,
+                  const MinimalGlyph(RawGlyph.chevronEnd),
                   semanticLabel: MinimalLocalizations.of(context).nextMonth,
                   size: MinimalButtonSize.small,
                   onPressed: enabled ? () => _stepMonth(1) : null,
@@ -960,7 +1018,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
             ],
           ),
         ),
-        const MinimalGap(MinimalSpacing.s4),
+        const SizedBox.square(dimension: MinimalSpacing.s4),
         Focus(
           focusNode: _grid,
           autofocus: widget.autofocus && enabled,
@@ -1030,7 +1088,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
                 : (h) => _change(at(h, value.minute)),
           ),
         ),
-        const MinimalGap(MinimalSpacing.s8),
+        const SizedBox.square(dimension: MinimalSpacing.s8),
         Expanded(
           child: _TimeColumn(
             label: words.minute,
@@ -1139,8 +1197,8 @@ class _TimeColumnState extends State<_TimeColumn> {
     } else {
       _scroll.animateTo(
         target,
-        duration: MinimalMotion.fast,
-        curve: MinimalMotion.out,
+        duration: MinimalMotion.of(context).fast,
+        curve: MinimalMotion.of(context).curve,
       );
     }
   }
@@ -1194,7 +1252,7 @@ class _TimeColumnState extends State<_TimeColumn> {
             decoration: minimalFrame(
               cell,
               side: selected
-                  ? BorderSide(color: t.foreground, width: t.rim)
+                  ? minimalLineSide(t.foreground, t.rim)
                   : BorderSide.none,
             ),
             foregroundDecoration: selected && _focus
@@ -1249,7 +1307,7 @@ class _TimeColumnState extends State<_TimeColumn> {
               mouseCursor: onChanged == null
                   ? SystemMouseCursors.basic
                   : SystemMouseCursors.click,
-              onFocusChange: _shown.focused,
+              onFocusChange: _shown.onFocusChange,
               shortcuts: const <ShortcutActivator, Intent>{
                 SingleActivator(LogicalKeyboardKey.arrowDown): _WheelStep(1),
                 SingleActivator(LogicalKeyboardKey.arrowUp): _WheelStep(-1),

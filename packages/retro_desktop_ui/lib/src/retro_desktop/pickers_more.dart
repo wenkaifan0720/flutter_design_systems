@@ -8,15 +8,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'controls.dart';
+
 import 'glyphs.dart';
-import 'internal/caps.dart';
-import 'internal/face.dart';
-import 'internal/parts.dart';
-import 'layout.dart' show RetroDesktopReach;
+import 'parts/caps.dart';
+import 'parts/face.dart';
+import 'parts/common.dart';
+import 'parts/layout.dart' show RetroDesktopReach;
 import 'localizations.dart';
 import 'press.dart';
 import 'theme.dart';
 import 'tokens.dart';
+import 'parts/words.dart';
+import 'component_themes.dart' show RetroDesktopStyle;
 
 /// A slider's grip, in the appearance's hand: Platinum's grey block with its
 /// ridges, Chisel's bevelled block. Held, it shows its press (Platinum's
@@ -140,24 +143,24 @@ class _Groove extends CustomPainter {
       old.t != t || old.start != start || old.end != end || old.rtl != rtl;
 }
 
-/// A slider with two grips for a stretch of values: a price from and to, a
-/// time window. The grips never cross; the arrows move the focused one.
-/// ui_core's range slider carries both handles, their keys and semantics.
+/// A slider with two grips for a stretch of values: a price from and to, a time window. The grips never cross; the
+/// arrows move the focused one. ui_core's range slider carries both handles, their keys and semantics.
 ///
 /// ```dart
-/// RetroDesktopRangeSlider(label: 'Price', values: const RawRangeValues(20, 80), max: 100, onChanged: (_) {})
+/// RetroDesktopRangeSlider(label: Text('Price'), values: const RawRangeValues(20, 80), max: 100, onChanged: (_) {})
 /// ```
 class RetroDesktopRangeSlider extends StatelessWidget {
   /// Creates a [RetroDesktopRangeSlider].
   const RetroDesktopRangeSlider({
     super.key,
+    this.style,
     required this.values,
     required this.onChanged,
     this.min = 0,
     this.max = 1,
     this.divisions,
     this.label,
-    this.semanticFormatterCallback,
+    this.valueLabel,
     this.startLabel,
     this.endLabel,
   }) : assert(divisions == null || divisions > 0);
@@ -178,10 +181,11 @@ class RetroDesktopRangeSlider extends StatelessWidget {
   final int? divisions;
 
   /// The words above the slider.
-  final String? label;
+  final Widget? label;
 
-  /// A value's words for a screen reader.
-  final String Function(double value)? semanticFormatterCallback;
+  /// Formats a grip's value as a screen reader speaks it, as [RetroDesktopSlider.valueLabel] does; null speaks the
+  /// number.
+  final String Function(double value)? valueLabel;
 
   /// The start grip's name for a screen reader.
   final String? startLabel;
@@ -189,8 +193,21 @@ class RetroDesktopRangeSlider extends StatelessWidget {
   /// The end grip's name for a screen reader.
   final String? endLabel;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: RetroDesktopTheme.of(context).sliderTheme,
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final reach = RetroDesktopReach.least(context);
@@ -203,7 +220,7 @@ class RetroDesktopRangeSlider extends StatelessWidget {
         max: max,
         divisions: divisions,
         thumbSize: Size(reach, reach),
-        semanticFormatterCallback: semanticFormatterCallback,
+        semanticFormatterCallback: valueLabel,
         startLabel:
             startLabel ??
             RawWidgetsLocalizations.of(context).rangeSliderStartLabel,
@@ -244,7 +261,9 @@ class RetroDesktopRangeSlider extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ExcludeSemantics(child: Text(label!, style: t.textTheme.body)),
+        ExcludeSemantics(
+          child: RetroDesktopWords(label!, style: t.textTheme.body),
+        ),
         const SizedBox(height: RetroDesktopSpacing.s4),
         ranged,
       ],
@@ -254,6 +273,13 @@ class RetroDesktopRangeSlider extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(DiagnosticsProperty<RawRangeValues>('values', values))
       ..add(
@@ -265,11 +291,17 @@ class RetroDesktopRangeSlider extends StatelessWidget {
       ..add(DoubleProperty('min', min, defaultValue: 0))
       ..add(DoubleProperty('max', max, defaultValue: 1))
       ..add(IntProperty('divisions', divisions, defaultValue: null))
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(
+        StringProperty(
+          'label',
+          retroDesktopPlainText(label),
+          defaultValue: null,
+        ),
+      )
       ..add(
         ObjectFlagProperty<String Function(double value)>.has(
-          'semanticFormatterCallback',
-          semanticFormatterCallback,
+          'valueLabel',
+          valueLabel,
         ),
       )
       ..add(StringProperty('startLabel', startLabel, defaultValue: null))
@@ -291,6 +323,7 @@ class RetroDesktopColorPicker extends StatelessWidget {
   /// Creates a [RetroDesktopColorPicker].
   const RetroDesktopColorPicker({
     super.key,
+    this.style,
     this.controller,
     this.value,
     this.onChanged,
@@ -322,8 +355,23 @@ class RetroDesktopColorPicker extends StatelessWidget {
   /// The shade field's height.
   final double areaHeight;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// `depth` and `shadows` don't apply: the picker draws flat wells, ruled round, and no relief of its own.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) => _ColorPickerHost(this);
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: RetroDesktopTheme.of(context).colorPickerTheme,
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) => _ColorPickerHost(this);
 
   // The picker over [controller], the handed-in one or its own.
   Widget _draw(BuildContext context, RawColorController controller) {
@@ -481,6 +529,13 @@ class RetroDesktopColorPicker extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(
         DiagnosticsProperty<RawColorController>(
@@ -613,7 +668,6 @@ Widget _day(
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: RetroDesktopCaps(
-              style: t.textTheme.body,
               Text(
                 day.label,
                 style: t.textTheme.body.copyWith(color: ink),
@@ -684,9 +738,7 @@ Widget _monthHead(
             back,
             RetroDesktopIconButton(
               // The arrows point the way the months run: the other way right to left.
-              Directionality.of(context) == TextDirection.rtl
-                  ? RetroDesktopGlyphs.chevronRight
-                  : RetroDesktopGlyphs.chevronLeft,
+              const RetroDesktopGlyph(RawGlyph.chevronStart),
               semanticLabel: RawWidgetsLocalizations.of(context)
                   .previousMonthTooltip,
               onPressed: h.previous,
@@ -707,9 +759,7 @@ Widget _monthHead(
           step(
             on,
             RetroDesktopIconButton(
-              Directionality.of(context) == TextDirection.rtl
-                  ? RetroDesktopGlyphs.chevronLeft
-                  : RetroDesktopGlyphs.chevronRight,
+              const RetroDesktopGlyph(RawGlyph.chevronEnd),
               semanticLabel: RawWidgetsLocalizations.of(context)
                   .nextMonthTooltip,
               onPressed: h.next,
@@ -786,13 +836,11 @@ Widget _weekday(BuildContext context, int weekday, String label) {
   );
 }
 
-/// A month or two on paper, in a well: a day, a set of days or a range,
-/// chosen with the pointer or the arrows. ui_core's calendar carries the
-/// keys, the selection and the announcements.
+/// A month or two on paper, in a well: a day, a set of days or a range, chosen with the pointer or the arrows.
+/// ui_core's calendar carries the keys, the selection and the announcements.
 ///
-/// For one day, give it [firstDate], [lastDate], a [value] and an
-/// [onChanged]. For a range or a set of days, or to turn the month from
-/// outside, hand in a [controller].
+/// For one day, give it [firstDate], [lastDate], a [value] and an [onChanged]. For a range or a set of days, or to turn
+/// the month from outside, hand in a [controller].
 ///
 /// ```dart
 /// RetroDesktopCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), value: DateTime(2026, 11, 6), onChanged: (day) {})
@@ -801,6 +849,7 @@ class RetroDesktopCalendar extends StatelessWidget {
   /// Creates a [RetroDesktopCalendar].
   const RetroDesktopCalendar({
     super.key,
+    this.style,
     this.controller,
     this.firstDate,
     this.lastDate,
@@ -854,6 +903,14 @@ class RetroDesktopCalendar extends StatelessWidget {
   /// The room between two months side by side.
   static const double _monthGap = 16;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => _CalendarHost(this);
 
@@ -871,6 +928,8 @@ class RetroDesktopCalendar extends StatelessWidget {
           : RetroDesktopReach.least(context),
     );
     final box = retroDesktopSunkenBox(
+      style: style,
+      component: RetroDesktopTheme.of(context).calendarTheme,
       context,
       states: const {},
       padding: const EdgeInsets.all(pad),
@@ -927,6 +986,13 @@ class RetroDesktopCalendar extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(
         DiagnosticsProperty<RawCalendarController>(
@@ -1034,8 +1100,8 @@ class _CalendarHostState extends State<_CalendarHost> {
       widget.calendar._draw(context, _controller);
 }
 
-/// A stretch of days: the range read out above two months (one on a phone),
-/// its ends lit and the days between tinted, the hover's range previewed.
+/// A stretch of days: the range read out above two months (one on a phone), its ends lit and the days between tinted,
+/// the hover's range previewed.
 ///
 /// ```dart
 /// RetroDesktopDateRangePicker(labelText: 'Stay', firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (_) {})
@@ -1044,11 +1110,13 @@ class RetroDesktopDateRangePicker extends StatefulWidget {
   /// Creates a [RetroDesktopDateRangePicker].
   const RetroDesktopDateRangePicker({
     super.key,
+    this.style,
     required this.firstDate,
     required this.lastDate,
     this.value,
     this.onChanged,
     this.labelText,
+    this.label,
     this.initialMonth,
   });
 
@@ -1067,15 +1135,34 @@ class RetroDesktopDateRangePicker extends StatefulWidget {
   /// The words above the readout.
   final String? labelText;
 
+  /// The label as a widget, drawn in its place; it wins over [labelText], which stays what a screen reader hears when
+  /// given.
+  final Widget? label;
+
   /// The month shown first.
   final DateTime? initialMonth;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final RetroDesktopStyle? style;
   @override
   State<RetroDesktopDateRangePicker> createState() => _RangePickerState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
       ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
@@ -1089,6 +1176,7 @@ class RetroDesktopDateRangePicker extends StatefulWidget {
         ),
       )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(
         DiagnosticsProperty<DateTime>(
           'initialMonth',
@@ -1115,7 +1203,14 @@ class _RangePickerState extends State<RetroDesktopDateRangePicker> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: RetroDesktopTheme.of(context).calendarTheme,
+    style: widget.style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final words = RetroDesktopLocalizations.of(context);
     return LayoutBuilder(
@@ -1132,9 +1227,11 @@ class _RangePickerState extends State<RetroDesktopDateRangePicker> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (widget.labelText != null)
+              if (retroDesktopWordsOr(widget.label, widget.labelText)
+                  case final label?)
                 ExcludeSemantics(
-                  child: Text(widget.labelText!, style: t.textTheme.body),
+                  excluding: widget.labelText != null,
+                  child: RetroDesktopWords(label, style: t.textTheme.body),
                 ),
               Padding(
                 padding: const EdgeInsets.symmetric(

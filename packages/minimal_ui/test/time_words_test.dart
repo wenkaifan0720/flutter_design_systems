@@ -9,7 +9,6 @@
 // date row's date is in the reader's months and digits (٢٠ نوفمبر ٢٠٢٦, where
 // it read 20 Nov 2026 in every language).
 import 'package:flutter/foundation.dart' show SynchronousFuture;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
@@ -183,15 +182,19 @@ void main() {
     expect(english.months.first, 'January');
     expect(english.months.last, 'December');
     expect(english.months[8], 'September');
+  });
+
+  testWidgets("MinimalFormat writes a day in the reader's months and digits", (
+    tester,
+  ) async {
     final at = DateTime(2026, 11, 20, 7, 5);
-    expect(MinimalFormat.date(at), '20 Nov 2026');
-    expect(MinimalFormat.dayMonth(at), '20 Nov');
-    expect(MinimalFormat.stamp(at), '20 Nov 07:05');
-    final arabic = MinimalLocalizationsEn(
-      RawWidgetsLocalizations.forLocale(const Locale('ar')),
-    );
-    expect(MinimalFormat.date(at, words: arabic), '٢٠ نوفمبر ٢٠٢٦');
-    expect(MinimalFormat.stamp(at, words: arabic), '٢٠ نوفمبر ٠٧:٠٥');
+    var context = await _contextIn(tester);
+    expect(MinimalFormat.date(context, at), '20 Nov 2026');
+    expect(MinimalFormat.dayMonth(context, at), '20 Nov');
+    expect(MinimalFormat.stamp(context, at), '20 Nov 07:05');
+    context = await _contextIn(tester, locale: const Locale('ar'));
+    expect(MinimalFormat.date(context, at), '٢٠ نوفمبر ٢٠٢٦');
+    expect(MinimalFormat.stamp(context, at), '٢٠ نوفمبر ٠٧:٠٥');
   });
 
   testWidgets('MinimalLocalizations.delegate gives every locale the shared '
@@ -229,18 +232,21 @@ void main() {
     expect(MinimalLocalizations.delegate.isSupported(const Locale('sw')), true);
   });
 
-  test('time12 and clock write the hours in the words and digits given', () {
+  testWidgets("time12 and clock write the hours in the reader's words and "
+      'digits', (tester) async {
     final morning = DateTime(2026, 1, 1, 9, 41);
     final evening = DateTime(2026, 1, 1, 19, 5);
-    expect(MinimalFormat.time12(morning), '9:41 AM');
-    expect(MinimalFormat.time12(evening), '7:05 PM');
+    var context = await _contextIn(tester);
+    expect(MinimalFormat.time12(context, morning), '9:41 AM');
+    expect(MinimalFormat.time12(context, evening), '7:05 PM');
+    expect(MinimalFormat.clock(context, evening), '19:05');
+    context = await _contextIn(tester, locale: const Locale('ar'));
+    expect(MinimalFormat.time12(context, morning), '٩:٤١ ص');
+    expect(MinimalFormat.time12(context, evening), '٧:٠٥ م');
+    expect(MinimalFormat.clock(context, evening), '١٩:٠٥');
     final arabic = MinimalLocalizationsEn(
       RawWidgetsLocalizations.forLocale(const Locale('ar')),
     );
-    expect(MinimalFormat.time12(morning, words: arabic), '٩:٤١ ص');
-    expect(MinimalFormat.time12(evening, words: arabic), '٧:٠٥ م');
-    expect(MinimalFormat.clock(evening, words: arabic), '١٩:٠٥');
-    expect(MinimalFormat.clock(evening), '19:05');
     // Figure by figure: a year takes no separator.
     expect(arabic.digits(2026), '٢٠٢٦');
     expect(const MinimalLocalizationsEn().digits(2026), '2026');
@@ -248,4 +254,31 @@ void main() {
     expect(arabic.hour, 'ساعة');
     expect(arabic.minute, 'دقيقة');
   });
+}
+
+/// A context in [locale] with ui_core's words, and [words] as Minimal's own
+/// when given.
+Future<BuildContext> _contextIn(
+  WidgetTester tester, {
+  Locale locale = const Locale('en'),
+  MinimalLocalizations? words,
+}) async {
+  late BuildContext at;
+  await tester.pumpWidget(
+    Localizations(
+      locale: locale,
+      delegates: [
+        RawWidgetsLocalizations.delegate,
+        if (words != null) MinimalLocalizations.delegateOf(words),
+        DefaultWidgetsLocalizations.delegate,
+      ],
+      child: Builder(
+        builder: (context) {
+          at = context;
+          return const SizedBox();
+        },
+      ),
+    ),
+  );
+  return at;
 }

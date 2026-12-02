@@ -4,7 +4,6 @@
 /// required agreement that shows its error.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
 
@@ -23,11 +22,11 @@ Widget kitToggleCheckDemo(Brightness brightness) => kitScreen(
           const _LiveExample(initialValue: false, toggle: true),
           const _Labeled(
             'Disabled on',
-            MinimalSwitch(value: true, label: 'Disabled on'),
+            MinimalSwitch(value: true, label: Text('Disabled on')),
           ),
           const _Labeled(
             'Disabled off',
-            MinimalSwitch(value: false, label: 'Disabled off'),
+            MinimalSwitch(value: false, label: Text('Disabled off')),
           ),
         ]),
         kitNote('Tap, drag the thumb, or focus it and press Space.'),
@@ -101,7 +100,11 @@ class _LiveExampleState extends State<_LiveExample> {
     return _Labeled(
       caption,
       widget.toggle
-          ? MinimalSwitch(value: _value, label: caption, onChanged: change)
+          ? MinimalSwitch(
+              value: _value,
+              label: Text(caption),
+              onChanged: change,
+            )
           : MinimalCheckbox(
               value: _value,
               semanticLabel: caption,
@@ -155,7 +158,7 @@ class _Labeled extends StatelessWidget {
               child: control,
             ),
           ),
-          const MinimalGap(MinimalSpacing.s8),
+          const SizedBox.square(dimension: MinimalSpacing.s8),
           Text(caption, style: t.caption),
         ],
       ),
@@ -203,11 +206,11 @@ class _Row extends StatelessWidget {
         children: [
           if (leading != null) ...[
             leading,
-            const MinimalGap(MinimalSpacing.s12),
+            const SizedBox.square(dimension: MinimalSpacing.s12),
           ],
           Expanded(child: Text(title, style: t.body)),
           if (caption != null) ...[
-            const MinimalGap(MinimalSpacing.s8),
+            const SizedBox.square(dimension: MinimalSpacing.s8),
             Text(
               caption,
               // A time is a figure: mono. A word is not.
@@ -217,7 +220,7 @@ class _Row extends StatelessWidget {
               maxLines: 1,
             ),
           ],
-          const MinimalGap(MinimalSpacing.s12),
+          const SizedBox.square(dimension: MinimalSpacing.s12),
           trailing,
         ],
       ),
@@ -245,7 +248,7 @@ class _SettingsState extends State<_Settings> {
       caption: _reminders ? '21:30' : null,
       trailing: MinimalSwitch(
         value: _reminders,
-        label: 'Reminders',
+        label: Text('Reminders'),
         onChanged: (v) => setState(() => _reminders = v),
       ),
     ),
@@ -253,7 +256,7 @@ class _SettingsState extends State<_Settings> {
       title: 'Weekly digest',
       trailing: MinimalSwitch(
         value: _digest,
-        label: 'Weekly digest',
+        label: Text('Weekly digest'),
         onChanged: (v) => setState(() => _digest = v),
       ),
     ),
@@ -261,14 +264,14 @@ class _SettingsState extends State<_Settings> {
       title: 'Create another',
       trailing: MinimalSwitch(
         value: _another,
-        label: 'Create another',
+        label: Text('Create another'),
         onChanged: (v) => setState(() => _another = v),
       ),
     ),
     const _Row(
       title: 'Sync over cellular',
       caption: 'managed',
-      trailing: MinimalSwitch(value: true, label: 'Sync over cellular'),
+      trailing: MinimalSwitch(value: true, label: Text('Sync over cellular')),
     ),
   ]);
 }
@@ -315,7 +318,7 @@ class _ChecklistState extends State<_Checklist> {
               ),
             ),
         ]),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         Text.rich(
           TextSpan(
             children: [
@@ -354,7 +357,7 @@ class _AgreementState extends State<_Agreement> {
               semanticLabel: 'Agree to the guidelines',
               onChanged: (v) => setState(() => _agreed = v),
             ),
-            const MinimalGap(MinimalSpacing.s12),
+            const SizedBox.square(dimension: MinimalSpacing.s12),
             Expanded(
               child: Text(
                 'I agree to the shared-habit guidelines',
@@ -365,7 +368,7 @@ class _AgreementState extends State<_Agreement> {
             ),
           ],
         ),
-        const MinimalGap(MinimalSpacing.s4),
+        const SizedBox.square(dimension: MinimalSpacing.s4),
         Padding(
           padding: const EdgeInsetsDirectional.only(start: 28),
           child: Text(
@@ -395,7 +398,7 @@ class _AnotherState extends State<_Another> {
     alignment: AlignmentDirectional.centerStart,
     child: MinimalSwitch(
       value: _on,
-      label: 'Create another',
+      label: Text('Create another'),
       showLabel: true,
       onChanged: (on) => setState(() => _on = on),
     ),
@@ -413,7 +416,7 @@ Widget kitSpecimenToggleOn() => Row(
   children: [
     MinimalSwitch(
       value: true,
-      label: 'Reminders',
+      label: Text('Reminders'),
       showLabel: true,
       onChanged: (_) {},
     ),
@@ -426,7 +429,7 @@ Widget kitSpecimenToggleOff() => Row(
   children: [
     MinimalSwitch(
       value: false,
-      label: 'Create another',
+      label: Text('Create another'),
       showLabel: true,
       onChanged: (_) {},
     ),
@@ -444,9 +447,9 @@ Widget kitSpecimenCheckChecklist() => _Body(
           semanticLabel: 'Meditate',
           onChanged: (_) {},
         ),
-        title: 'Meditate',
+        title: Text('Meditate'),
         muted: true,
-        meta: 'Kept',
+        meta: Text('Kept'),
       ),
       MinimalListTile(
         leading: MinimalCheckbox(
@@ -454,9 +457,9 @@ Widget kitSpecimenCheckChecklist() => _Body(
           semanticLabel: 'Morning run',
           onChanged: (_) {},
         ),
-        title: 'Morning run',
+        title: Text('Morning run'),
         muted: true,
-        meta: 'Kept',
+        meta: Text('Kept'),
       ),
     ],
   ),
@@ -474,7 +477,7 @@ Widget kitSpecimenCheckConsent() => Builder(
           semanticLabel: 'Agree to the guidelines',
           onChanged: (_) {},
         ),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         Expanded(
           child: Text(
             'I agree to the community guidelines and the privacy terms.',

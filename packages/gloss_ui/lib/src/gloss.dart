@@ -8,19 +8,26 @@ export 'gloss/button.dart';
 export 'gloss/charts.dart';
 export 'gloss/choices.dart';
 export 'gloss/collections.dart';
-export 'gloss/display.dart';
+export 'gloss/display.dart' hide glossAccentPlate, glossSuccessPlate;
 export 'gloss/entry.dart';
-export 'gloss/feedback.dart';
-export 'gloss/fonts.dart';
-export 'gloss/lists.dart';
+export 'gloss/feedback.dart' hide glossToneInk;
+export 'gloss/fonts.dart' hide glossRegisteredFamily;
+export 'gloss/lists.dart' hide GlossChevronPainter;
 export 'gloss/navigation.dart';
 export 'gloss/overlays.dart';
 export 'gloss/page_transitions.dart';
+export 'gloss/palette_swatch.dart';
 export 'gloss/pickers.dart';
-export 'gloss/popovers.dart';
+export 'gloss/popovers.dart' hide glossPanelArrival;
 export 'gloss/select.dart';
 export 'gloss/selection.dart';
-export 'gloss/surface.dart';
+export 'gloss/surface.dart'
+    hide
+        glossFocusGlow,
+        glossFocusOf,
+        glossGlazeOf,
+        glossOutline,
+        paintGlossHalo;
 export 'gloss/text_field.dart';
 export 'gloss/theme.dart';
 export 'gloss/wayfinding.dart';

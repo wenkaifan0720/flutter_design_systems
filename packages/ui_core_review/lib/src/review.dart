@@ -18,6 +18,11 @@
 /// [DesignFieldPartsCheck]. A test that uses one imports this library in
 /// place of the checks' library, which it re-exports.
 ///
+/// Its package checks hold a look's package to our release rules, not what
+/// is wrong in any design: its docs to [DesignDocsCheck], its README to
+/// [DesignReadmeCheck] and its example's dependencies to
+/// [DesignExampleDepsCheck].
+///
 /// What keeps a line straight, for a look's author:
 /// - one control height per size and density, taken by every control that
 ///   can share a line;
@@ -58,6 +63,7 @@ import 'package:ui_core_test/ui_core_test.dart';
 part 'checks/review/alignment_matrix.dart';
 part 'checks/review/field_parts_check.dart';
 part 'checks/review/keyline_check.dart';
+part 'checks/review/package_check.dart';
 part 'checks/review/row_check.dart';
 part 'checks/review/spacing_check.dart';
 part 'checks/review/width_check.dart';

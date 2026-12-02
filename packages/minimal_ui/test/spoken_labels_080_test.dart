@@ -30,9 +30,9 @@ void main() {
     await tester.pumpWidget(
       paddedHost(
         MinimalSegmentedButton<String>(
-          segments: const [
-            MinimalButtonSegment('week', 'Week'),
-            MinimalButtonSegment('month', 'Month'),
+          segments: [
+            const MinimalButtonSegment('week', Text('Week')),
+            const MinimalButtonSegment('month', Text('Month')),
           ],
           value: 'week',
           onChanged: (_) {},

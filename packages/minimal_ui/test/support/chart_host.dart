@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
+import 'palettes.dart';
+
 /// [child] centred on a page with 18 px round it, under a MinimalHost in
 /// [preset] that stands above the Navigator, at [brightness], read
 /// [direction], at text scale [scale].
@@ -12,8 +14,8 @@ Widget chartHost(
   String preset = 'standard',
 }) => MaterialApp(
   builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.preset(preset, Brightness.light),
-    dark: MinimalThemeData.preset(preset, Brightness.dark),
+    light: minimalPaletteTheme(preset, Brightness.light),
+    dark: minimalPaletteTheme(preset, Brightness.dark),
     brightness: brightness,
     child: MediaQuery(
       data: MediaQuery.of(context)

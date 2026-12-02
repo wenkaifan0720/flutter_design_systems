@@ -5,25 +5,23 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawTimeOfDay;
-import 'package:ui_core/ui_core.dart'
-    show RawTimeFormatting, RawWidgetsLocalizations;
 
 import 'controls.dart';
 import 'component_themes.dart';
 import 'styled.dart';
 import 'entries.dart';
-import 'glyphs.dart';
-import 'internal/cell_bank.dart'
-    show neumorphicControlWidth, neumorphicWideRoom;
+import 'helpers/cell_bank.dart' show neumorphicControlWidth, neumorphicWideRoom;
 import 'localizations.dart';
 import 'raised.dart';
 import 'chrome_metrics.dart';
 import 'theme.dart';
-import 'internal/reach.dart' show neumorphicAtEnd;
-import 'internal/day_face.dart';
-import 'internal/out_of_use.dart';
-import 'internal/moulded.dart';
+import 'helpers/reach.dart' show neumorphicAtEnd;
+import 'helpers/day_face.dart';
+import 'helpers/out_of_use.dart';
+import 'helpers/moulded.dart';
+import 'helpers/icon_slot.dart';
+
+import 'package:ui_core/ui_core.dart';
 
 DateTime _day(DateTime value) => DateTime(value.year, value.month, value.day);
 bool _sameDay(DateTime? a, DateTime? b) =>
@@ -59,6 +57,11 @@ class NeumorphicDatePicker extends StatefulWidget {
   });
 
   /// Day cells before the date-picker component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
   final NeumorphicStyle? style;
 
   /// The selected date, or null for no selection.
@@ -281,7 +284,6 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
     final t = NeumorphicTheme.of(context);
     final words = NeumorphicLocalizations.of(context);
     final firstWeekday = words.firstDayOfWeek;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final lead = (_month.weekday - firstWeekday + 7) % 7;
     final length = DateTime(_month.year, _month.month + 1, 0).day;
     final rows = ((lead + length) / 7).ceil();
@@ -300,9 +302,7 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
         Row(
           children: [
             NeumorphicIconButton(
-              rtl
-                  ? NeumorphicGlyphs.chevronRight
-                  : NeumorphicGlyphs.chevronLeft,
+              neumorphicGlyph(context, RawGlyph.chevronStart),
               semanticLabel: words.previousMonth,
               onPressed: widget.onChanged == null || !canPrevious
                   ? null
@@ -321,9 +321,7 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
             ),
             neumorphicAtEnd(
               NeumorphicIconButton(
-                rtl
-                    ? NeumorphicGlyphs.chevronLeft
-                    : NeumorphicGlyphs.chevronRight,
+                neumorphicGlyph(context, RawGlyph.chevronEnd),
                 semanticLabel: words.nextMonth,
                 onPressed: widget.onChanged == null || !canNext
                     ? null
@@ -338,7 +336,7 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
             final available = box.hasBoundedWidth ? box.maxWidth : 350.0;
             final look = neumorphicStyleOf([
               widget.style,
-              t.datePickerTheme,
+              t.datePickerStyle,
             ], const {});
             final inset = (look.shape ?? t.shapes.corner(t.shapes.cap))
                 .dimensions
@@ -427,7 +425,7 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
                                   height: cellHeight,
                                   child: NeumorphicTap(
                                     style: widget.style,
-                                    themeStyle: t.datePickerTheme,
+                                    themeStyle: t.datePickerStyle,
                                     shape: t.shapes.corner(t.shapes.cap),
                                     focusNode: node,
                                     autofocus:
@@ -457,7 +455,7 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
                                         }
                                         final look = neumorphicStyleOf([
                                           widget.style,
-                                          t.datePickerTheme,
+                                          t.datePickerStyle,
                                         ], states);
                                         return Padding(
                                           padding: const EdgeInsets.all(2),
@@ -467,7 +465,7 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
                                             // well, today only its figure and underline in the pigment.
                                             child: NeumorphicDayFace(
                                               style: widget.style,
-                                              themeStyle: t.datePickerTheme,
+                                              themeStyle: t.datePickerStyle,
                                               shape: t.shapes.corner(
                                                 t.shapes.cap,
                                               ),
@@ -623,6 +621,12 @@ class NeumorphicTimePicker extends StatelessWidget {
   }) : assert(minuteStep > 0 && minuteStep <= 30 && 60 % minuteStep == 0);
 
   /// Hour, minute and period cells before the time-picker theme.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final NeumorphicStyle? style;
 
   /// The selected time, or null for no selection.
@@ -648,7 +652,7 @@ class NeumorphicTimePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
-    final partStyle = NeumorphicStyle.layered([style, t.timePickerTheme]);
+    final partStyle = NeumorphicStyle.layered([style, t.timePickerStyle]);
     final words = NeumorphicLocalizations.of(context);
     // The figures in the app's digits (ui_core's formatHour, formatMinute
     // and formatDecimal), as the calendar's days are: intl's Arabic writes
@@ -702,7 +706,9 @@ class NeumorphicTimePicker extends StatelessWidget {
             for (var hour = 0; hour < (fullDay ? 24 : 12); hour++)
               NeumorphicButtonSegment(
                 hour,
-                digits.formatDecimal(!fullDay && hour == 0 ? 12 : hour),
+                label: Text(
+                  digits.formatDecimal(!fullDay && hour == 0 ? 12 : hour),
+                ),
               ),
           ],
           onChanged: onChanged == null
@@ -722,7 +728,7 @@ class NeumorphicTimePicker extends StatelessWidget {
           value: value?.minute,
           segments: [
             for (final minute in minutes)
-              NeumorphicButtonSegment(minute, minuteOf(minute)),
+              NeumorphicButtonSegment(minute, label: Text(minuteOf(minute))),
           ],
           onChanged: onChanged == null
               ? null
@@ -737,8 +743,8 @@ class NeumorphicTimePicker extends StatelessWidget {
             semanticLabel: periodLabel ?? words.period,
             value: value == null ? null : time.hour ~/ 12,
             segments: [
-              NeumorphicButtonSegment(0, words.am),
-              NeumorphicButtonSegment(1, words.pm),
+              NeumorphicButtonSegment(0, label: Text(words.am)),
+              NeumorphicButtonSegment(1, label: Text(words.pm)),
             ],
             onChanged: onChanged == null
                 ? null
@@ -788,6 +794,11 @@ class NeumorphicTimePicker extends StatelessWidget {
 /// ```dart
 /// final date = await showNeumorphicDatePicker(context, value: selected);
 /// ```
+///
+/// [style] reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
+/// `tapTargetSize`.
 Future<DateTime?> showNeumorphicDatePicker(
   BuildContext context, {
   DateTime? value,
@@ -823,15 +834,15 @@ Future<DateTime?> showNeumorphicDatePicker(
             : room;
         final sheet = StatefulBuilder(
           builder: (context, setState) => NeumorphicBottomSheet(
-            title: title ?? words.chooseDate,
+            title: Text(title ?? words.chooseDate),
             actions: [
               NeumorphicButton(
-                cancelLabel ?? words.cancel,
                 onPressed: () => Navigator.of(context).pop(),
+                child: Text(cancelLabel ?? words.cancel),
               ),
               NeumorphicButton.filled(
-                confirmLabel ?? words.choose,
                 onPressed: () => Navigator.of(context).pop(selected),
+                child: Text(confirmLabel ?? words.choose),
               ),
             ],
             child: NeumorphicDatePicker(
@@ -858,6 +869,11 @@ Future<DateTime?> showNeumorphicDatePicker(
 /// ```dart
 /// final time = await showNeumorphicTimePicker(context, value: selected);
 /// ```
+///
+/// [style] reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
+/// `tapTargetSize`.
 Future<NeumorphicTime?> showNeumorphicTimePicker(
   BuildContext context, {
   NeumorphicTime? value,
@@ -877,15 +893,15 @@ Future<NeumorphicTime?> showNeumorphicTimePicker(
     useRootNavigator: useRootNavigator,
     builder: (context) => StatefulBuilder(
       builder: (context, setState) => NeumorphicBottomSheet(
-        title: title ?? words.chooseTime,
+        title: Text(title ?? words.chooseTime),
         actions: [
           NeumorphicButton(
-            cancelLabel ?? words.cancel,
             onPressed: () => Navigator.of(context).pop(),
+            child: Text(cancelLabel ?? words.cancel),
           ),
           NeumorphicButton.filled(
-            confirmLabel ?? words.choose,
             onPressed: () => Navigator.of(context).pop(selected),
+            child: Text(confirmLabel ?? words.choose),
           ),
         ],
         child: NeumorphicTimePicker(

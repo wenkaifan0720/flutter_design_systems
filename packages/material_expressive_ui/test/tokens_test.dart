@@ -6,9 +6,9 @@ import 'package:material_expressive_ui/src/material_expressive/chrome_metrics.da
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/tokens.g.dart';
 
 /// A corner's length, when it is one.
-double? _dp(CornerToken corner) => switch (corner) {
-  CornerDp(:final dp) => dp,
-  CornerPercent() => null,
+double? _dp(ExpressiveCornerToken corner) => switch (corner) {
+  ExpressiveCornerDp(:final dp) => dp,
+  ExpressiveCornerPercent() => null,
 };
 
 void main() {
@@ -30,7 +30,7 @@ void main() {
 
     test('every shape key and type key resolves', () {
       for (final key in ExpressiveShapeKey.values) {
-        expect(ShapeTokens.of(key), isA<CornersToken>());
+        expect(ShapeTokens.of(key), isA<ExpressiveCornersToken>());
       }
       for (final key in ExpressiveTypeKey.values) {
         expect(TypographyTokens.of(key).fontSize, greaterThan(0));
@@ -46,7 +46,7 @@ void main() {
     test('the FAB\'s corner is its shape key\'s', () {
       expect(FabBaselineTokens.containerShape, ExpressiveShapeKey.cornerLarge);
       final corners = ShapeTokens.of(FabBaselineTokens.containerShape);
-      for (final corner in <CornerToken>[
+      for (final corner in <ExpressiveCornerToken>[
         corners.topStart,
         corners.topEnd,
         corners.bottomEnd,

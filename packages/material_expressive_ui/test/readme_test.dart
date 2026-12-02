@@ -1,7 +1,7 @@
 // The README's first Dart block is the smallest app: at most 12 lines, it
-// imports material_expressive_ui, calls runApp, puts Expressive's theme
-// (ExpressiveHost) round one widget, and it compiles (copied into a file in
-// the package and analyzed).
+// imports material_expressive_ui alone, calls runApp on an ExpressiveApp
+// round one widget, and it compiles (copied into a file in the package and
+// analyzed).
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -20,7 +20,8 @@ void main() {
       ),
     );
     expect(block, contains('runApp('));
-    expect(block, contains('ExpressiveHost('));
+    expect(block, contains('ExpressiveApp('));
+    expect(block, isNot(contains('material_ui')));
     final dir = Directory('test/_readme')..createSync(recursive: true);
     addTearDown(() => dir.deleteSync(recursive: true));
     final source = File('${dir.path}/minimal_app.dart')

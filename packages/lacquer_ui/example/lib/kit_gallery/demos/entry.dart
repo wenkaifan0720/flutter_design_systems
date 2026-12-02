@@ -2,7 +2,6 @@
 /// code, a number, a combobox, tags and a file drop, each in its sunk well.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 import '../kit.dart';
@@ -37,7 +36,7 @@ Widget kitEntryDemo(Brightness brightness) => kitScreen(
         const LacquerOtpField(length: 6, semanticLabel: 'Sign-in code'),
         const LacquerOtpField(
           length: 6,
-          isError: true,
+          error: true,
           semanticLabel: 'Wrong code',
         ),
         KitLive<double?>(
@@ -79,6 +78,7 @@ Widget kitEntryDemo(Brightness brightness) => kitScreen(
         LacquerFileDrop(
           labelText: 'Cover',
           hintText: 'A JPEG, up to 5 MB',
+          chooseLabel: Text('Choose a file'),
           files: const ['orlando-cover.jpg'],
           onChoose: () {},
           onRemove: (_) {},

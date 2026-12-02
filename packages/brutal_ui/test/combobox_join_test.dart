@@ -2,7 +2,6 @@
 // its button do: the list's edge lies over the field's, below it or above
 // it. They stacked two rules (4 px of ink).
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

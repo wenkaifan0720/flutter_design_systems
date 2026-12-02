@@ -10,9 +10,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:neumorphism_ui/src/neumorphism/internal/cell_bank.dart'
+import 'package:neumorphism_ui/src/neumorphism/helpers/cell_bank.dart'
     show NeumorphicCellScope;
 
+import 'palettes.dart';
 import 'support.dart';
 
 /// The outlines a painter fills or clips to, in its own coordinates.
@@ -44,17 +45,20 @@ final _banks = <String, Widget Function(int chosen, ValueChanged<int> choose)>{
     value: chosen,
     segments: [
       for (final (i, label) in _labels.indexed)
-        NeumorphicButtonSegment(i, label),
+        NeumorphicButtonSegment(i, label: Text(label)),
     ],
     onChanged: choose,
   ),
   'latches': (chosen, choose) => NeumorphicLatchGroup(
-    options: [for (final label in _labels) NeumorphicLatch(label)],
+    options: [for (final label in _labels) NeumorphicLatch(label: Text(label))],
     value: _labels[chosen],
     onChanged: (v) => choose(_labels.indexOf(v)),
   ),
-  'tab bar': (chosen, choose) =>
-      NeumorphicTabBar(tabs: _labels, selectedIndex: chosen, onChanged: choose),
+  'tab bar': (chosen, choose) => NeumorphicTabBar(
+    tabs: [for (final label in _labels) Text(label)],
+    selectedIndex: chosen,
+    onChanged: choose,
+  ),
 };
 
 /// Whether [path]'s corner at [corner] is square: the point just inside it, on the diagonal, is already inside.
@@ -223,7 +227,7 @@ void main() {
 
   // A focused field keeps its own fill: focus is the caret and a deeper well at the edges, never a tint behind the
   // words.
-  for (final preset in NeumorphicThemeData.palettes.map((p) => p.id)) {
+  for (final preset in neumorphicPalettes.map((p) => p.id)) {
     for (final brightness in Brightness.values) {
       testWidgets(
         'a focused field keeps its fill in $preset ${brightness.name}',
@@ -231,7 +235,7 @@ void main() {
           tester.view.physicalSize = const Size(420, 200);
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
-          final theme = NeumorphicThemeData.preset(preset, brightness);
+          final theme = neumorphicPaletteTheme(preset, brightness);
           final shot = GlobalKey();
           await tester.pumpWidget(
             MaterialApp(

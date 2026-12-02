@@ -8,9 +8,12 @@
 library;
 
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+import 'package:material_expressive_ui/src/material_expressive/components/chart.dart'
+    show expressiveSparseTicks;
+
+import 'palette_fixtures.dart';
 
 /// [child] in Expressive's host at [scale], [width] wide.
 Widget _kit(
@@ -21,8 +24,8 @@ Widget _kit(
   double width = 390,
 }) => MaterialApp(
   home: ExpressiveHost(
-    theme: ExpressiveThemeData.preset(preset, Brightness.light),
-    darkTheme: ExpressiveThemeData.preset(preset, Brightness.dark),
+    theme: testTheme(preset, Brightness.light),
+    darkTheme: testTheme(preset, Brightness.dark),
     brightness: brightness,
     child: Builder(
       builder: (context) => MediaQuery(

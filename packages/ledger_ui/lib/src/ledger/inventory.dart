@@ -119,10 +119,10 @@ const List<String> _payees = [
 ];
 
 const List<LedgerNavItem> _tabs = [
-  LedgerNavItem(LucideIcons.house, 'Home'),
-  LedgerNavItem(LucideIcons.bookOpen, 'Register'),
-  LedgerNavItem(LucideIcons.chartColumn, 'Budgets'),
-  LedgerNavItem(LucideIcons.settings, 'Settings'),
+  LedgerNavItem(Icon(LucideIcons.house), 'Home'),
+  LedgerNavItem(Icon(LucideIcons.bookOpen), 'Register'),
+  LedgerNavItem(Icon(LucideIcons.chartColumn), 'Budgets'),
+  LedgerNavItem(Icon(LucideIcons.settings), 'Settings'),
 ];
 
 /// Each row Ledger answers live and the Ledger part that is it, where the
@@ -234,12 +234,12 @@ final RawInventory ledgerInventory = RawInventory(
     // Actions
     RawInventoryEntry.present(
       'Button',
-      (_) => const LedgerButton.filled('Save entry', onPressed: _none),
+      (_) => const LedgerButton.filled(Text('Save entry'), onPressed: _none),
     ),
     RawInventoryEntry.present(
       'IconButton',
       (_) => const LedgerIconButton(
-        LucideIcons.search,
+        Icon(LucideIcons.search),
         semanticLabel: 'Search',
         onPressed: _none,
       ),
@@ -253,8 +253,8 @@ final RawInventory ledgerInventory = RawInventory(
       'ButtonGroup',
       (_) => const LedgerButtonRow(
         children: [
-          LedgerButton('Export', onPressed: _none),
-          LedgerButton.filled('Reconcile', onPressed: _none),
+          LedgerButton(Text('Export'), onPressed: _none),
+          LedgerButton.filled(Text('Reconcile'), onPressed: _none),
         ],
       ),
     ),
@@ -274,7 +274,7 @@ final RawInventory ledgerInventory = RawInventory(
     RawInventoryEntry.present(
       'SplitButton',
       (context) => const LedgerSplitButton(
-        'Export',
+        Text('Export'),
         onPressed: _none,
         actions: [
           LedgerSplitAction(label: 'As CSV', onPressed: _none),
@@ -295,7 +295,7 @@ final RawInventory ledgerInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'Link',
-      (_) => const LedgerMoreLink('All of October', onTap: _none),
+      (_) => const LedgerMoreLink(Text('All of October'), onTap: _none),
     ),
     // Inputs
     RawInventoryEntry.present(
@@ -326,8 +326,8 @@ final RawInventory ledgerInventory = RawInventory(
       'InputGroup',
       (_) => const LedgerInputGroup(
         labelText: 'Shop address',
-        before: 'https://',
-        after: '.ledger.app',
+        before: Text('https://'),
+        after: Text('.ledger.app'),
         hintText: 'your-shop',
       ),
     ),
@@ -362,6 +362,7 @@ final RawInventory ledgerInventory = RawInventory(
       'FileUpload',
       (_) => LedgerFileUpload(
         labelText: 'Receipts',
+        note: const Text('Up to 10 MB each'),
         files: const [
           LedgerFile('Blue Fern Café.jpg', bytes: 182000),
           LedgerFile('October statement.pdf', bytes: 1240000, progress: .6),
@@ -402,7 +403,7 @@ final RawInventory ledgerInventory = RawInventory(
     RawInventoryEntry.present(
       'StepProgress',
       (_) => const LedgerStepProgress(
-        steps: ['Payee', 'Amount', 'Review'],
+        steps: [Text('Payee'), Text('Amount'), Text('Review')],
         currentStep: 1,
       ),
     ),
@@ -425,14 +426,14 @@ final RawInventory ledgerInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'Divider',
-      (_) => const LedgerDivider(label: 'Earlier'),
+      (_) => const LedgerDivider(label: Text('Earlier')),
     ),
     RawInventoryEntry.present(
       'Badge',
       (_) => LedgerBadge(
         count: 3,
         child: LedgerIconButton.outlined(
-          LucideIcons.inbox,
+          const Icon(LucideIcons.inbox),
           semanticLabel: 'Inbox',
           onPressed: () {},
         ),
@@ -441,8 +442,8 @@ final RawInventory ledgerInventory = RawInventory(
     RawInventoryEntry.present(
       'Disclosure',
       (_) => const LedgerDisclosure(
-        title: 'Fees',
-        note: r'$2.40',
+        title: Text('Fees'),
+        note: Text(r'$2.40'),
         child: Text('A card fee and a foreign exchange fee.'),
       ),
     ),
@@ -468,19 +469,21 @@ final RawInventory ledgerInventory = RawInventory(
       'Media',
       (_) => const SizedBox(
         width: 200,
-        child: LedgerMedia(caption: 'Corner Market, Oct 27'),
+        child: LedgerMedia(caption: Text('Corner Market, Oct 27')),
       ),
     ),
     RawInventoryEntry.present(
       'LinearProgressIndicator',
-      (_) =>
-          const LedgerProgressBar(value: .6, label: 'Uploading the statement'),
+      (_) => const LedgerProgressBar(
+        value: .6,
+        label: Text('Uploading the statement'),
+      ),
     ),
     RawInventoryEntry.present(
       'CircularProgressIndicator',
       (_) => const LedgerProgressRing(
         value: .4,
-        label: 'Saving the budget',
+        label: Text('Saving the budget'),
         showValue: true,
       ),
     ),
@@ -494,10 +497,10 @@ final RawInventory ledgerInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'PieChart',
-      (_) => const LedgerPieChart(
-        label: 'October by category',
-        format: LedgerFormat.money,
-        shares: [
+      (context) => LedgerPieChart(
+        label: const Text('October by category'),
+        format: (v) => LedgerFormat.money(context, v),
+        shares: const [
           LedgerShare('Rent', 1150),
           LedgerShare('Groceries', 486.20),
           LedgerShare('Other', 210.75),
@@ -518,7 +521,7 @@ final RawInventory ledgerInventory = RawInventory(
       (_) => SizedBox(
         height: 320,
         child: LedgerSideSheet(
-          title: 'Filters',
+          title: const Text('Filters'),
           onClose: () {},
           child: const Text('Everyday, Savings and the Wren Card.'),
         ),
@@ -527,7 +530,7 @@ final RawInventory ledgerInventory = RawInventory(
     RawInventoryEntry.present(
       'ActionSheet',
       (_) => LedgerActionSheet<String>(
-        message: 'Corner Market, Oct 27',
+        message: const Text('Corner Market, Oct 27'),
         acts: const [
           LedgerSheetAct('Download', value: 'download'),
           LedgerSheetAct('Delete', value: 'delete', isDestructiveAction: true),
@@ -539,9 +542,9 @@ final RawInventory ledgerInventory = RawInventory(
       'Popover',
       (_) => LedgerPopover(
         semanticLabel: 'How Safe to spend is worked out',
-        title: 'Safe to spend',
+        title: const Text('Safe to spend'),
         anchor: (context, a) => LedgerButton.text(
-          'How is this worked out?',
+          const Text('How is this worked out?'),
           size: LedgerButtonSize.medium,
           onPressed: a.toggle,
         ),
@@ -553,7 +556,7 @@ final RawInventory ledgerInventory = RawInventory(
       (_) => LedgerTooltip(
         message: 'Export as CSV',
         child: LedgerIconButton.outlined(
-          LucideIcons.download,
+          const Icon(LucideIcons.download),
           semanticLabel: 'Export',
           onPressed: () {},
         ),
@@ -562,8 +565,8 @@ final RawInventory ledgerInventory = RawInventory(
     RawInventoryEntry.present(
       'Banner',
       (_) => LedgerBanner(
-        title: 'Your October statement is ready',
-        actionLabel: 'Open',
+        title: const Text('Your October statement is ready'),
+        actionLabel: const Text('Open'),
         onAction: () {},
       ),
     ),
@@ -600,7 +603,10 @@ final RawInventory ledgerInventory = RawInventory(
             onPressed: () {},
           ),
         ],
-        child: const LedgerRow(title: 'Studio rent', subtitle: 'Due Nov 1'),
+        child: const LedgerRow(
+          title: Text('Studio rent'),
+          subtitle: Text('Due Nov 1'),
+        ),
       ),
     ),
     RawInventoryEntry.present(
@@ -611,7 +617,10 @@ final RawInventory ledgerInventory = RawInventory(
           onRefresh: () async {},
           child: ListView(
             children: const [
-              LedgerRow(title: 'Corner Market', subtitle: 'Groceries'),
+              LedgerRow(
+                title: Text('Corner Market'),
+                subtitle: Text('Groceries'),
+              ),
             ],
           ),
         ),
@@ -654,7 +663,7 @@ final RawInventory ledgerInventory = RawInventory(
         true,
         (context, v, set) => LedgerCheckbox(
           value: v,
-          label: 'Keep the receipt with the entry',
+          label: const Text('Keep the receipt with the entry'),
           onChanged: set,
         ),
       ),
@@ -668,15 +677,21 @@ final RawInventory ledgerInventory = RawInventory(
         (context, v, set) => RadioGroup<String>(
           groupValue: v,
           onChanged: set,
-          child: RadioGroupKeyboardFix<String>(
+          child: RawRadioGroupTraversal<String>(
             child: Semantics(
               label: 'How often',
               child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  LedgerRadio<String>(value: 'weekly', label: 'Every week'),
-                  LedgerRadio<String>(value: 'monthly', label: 'Every month'),
+                  LedgerRadio<String>(
+                    value: 'weekly',
+                    label: Text('Every week'),
+                  ),
+                  LedgerRadio<String>(
+                    value: 'monthly',
+                    label: Text('Every month'),
+                  ),
                 ],
               ),
             ),
@@ -697,7 +712,7 @@ final RawInventory ledgerInventory = RawInventory(
       (_) => _Held<double>(
         320,
         (context, v, set) => LedgerSlider(
-          label: 'Monthly budget',
+          label: const Text('Monthly budget'),
           value: v,
           min: 0,
           max: 600,
@@ -712,11 +727,11 @@ final RawInventory ledgerInventory = RawInventory(
       (_) => _Held<LedgerRangeValues>(
         const LedgerRangeValues(40, 180),
         (context, v, set) => LedgerRangeSlider(
-          label: 'Amount',
+          label: const Text('Amount'),
           values: v,
           max: 500,
           divisions: 10,
-          format: (x) => '\$${x.round()}',
+          format: (x) => LedgerFormat.money(context, x, showCents: false),
           onChanged: set,
         ),
       ),
@@ -736,8 +751,11 @@ final RawInventory ledgerInventory = RawInventory(
       'Chip',
       (_) => _Held<bool>(
         true,
-        (context, v, set) =>
-            LedgerChip('Groceries', selected: v, onTap: () => set(!v)),
+        (context, v, set) => LedgerChip(
+          const Text('Groceries'),
+          selected: v,
+          onTap: () => set(!v),
+        ),
       ),
     ),
     const RawInventoryEntry.absent(
@@ -814,7 +832,8 @@ final RawInventory ledgerInventory = RawInventory(
     // Navigation
     RawInventoryEntry.present(
       'AppBar',
-      (_) => const LedgerTopBar(title: 'Register', meta: '92 entries'),
+      (_) =>
+          const LedgerTopBar(title: Text('Register'), meta: Text('92 entries')),
     ),
     RawInventoryEntry.present(
       'NavigationBar',
@@ -846,7 +865,7 @@ final RawInventory ledgerInventory = RawInventory(
         (context, v, set) => LedgerSideBar(
           items: _tabs,
           selectedIndex: v,
-          brand: 'Quill',
+          brand: const Text('Quill'),
           onDestinationSelected: set,
         ),
       ),
@@ -856,7 +875,7 @@ final RawInventory ledgerInventory = RawInventory(
       (_) => _Held<int>(
         0,
         (context, v, set) => LedgerTabs(
-          tabs: const ['Entries', 'Notes', 'Files'],
+          tabs: const [Text('Entries'), Text('Notes'), Text('Files')],
           counts: const [12, 3, null],
           selectedIndex: v,
           onSelected: set,
@@ -876,7 +895,7 @@ final RawInventory ledgerInventory = RawInventory(
           destinations: _tabs,
           selectedIndex: v,
           onDestinationSelected: set,
-          brand: 'Quill',
+          brand: const Text('Quill'),
           body: Center(child: Text(_tabs[v].label)),
         ),
       ),
@@ -892,8 +911,11 @@ final RawInventory ledgerInventory = RawInventory(
           ),
           child: LedgerRows(
             children: [
-              const LedgerKeyValue('Status', 'Posted'),
-              LedgerKeyValue('Day', LedgerFormat.date(_day)),
+              const LedgerKeyValue(Text('Status'), Text('Posted')),
+              LedgerKeyValue(
+                const Text('Day'),
+                Text(LedgerFormat.date(context, _day)),
+              ),
             ],
           ),
         ),
@@ -902,9 +924,9 @@ final RawInventory ledgerInventory = RawInventory(
     RawInventoryEntry.present(
       'ListTile',
       (_) => const LedgerRow(
-        leading: LedgerGlyph(LucideIcons.landmark),
-        title: 'Everyday',
-        subtitle: '··4821',
+        leading: LedgerGlyph(Icon(LucideIcons.landmark)),
+        title: Text('Everyday'),
+        subtitle: Text('··4821'),
         subtitleMonospace: true,
         value: LedgerAmount(4210.55),
         onTap: _none,
@@ -913,18 +935,18 @@ final RawInventory ledgerInventory = RawInventory(
     RawInventoryEntry.present(
       'ListSection',
       (_) => const LedgerSection(
-        head: LedgerHead('Accounts', note: 'Balance'),
+        head: LedgerHead(Text('Accounts'), note: Text('Balance')),
         child: LedgerRows(
           children: [
             LedgerRow(
-              leading: LedgerGlyph(LucideIcons.landmark),
-              title: 'Everyday',
+              leading: LedgerGlyph(Icon(LucideIcons.landmark)),
+              title: Text('Everyday'),
               value: LedgerAmount(4210.55),
               onTap: _none,
             ),
             LedgerRow(
-              leading: LedgerGlyph(LucideIcons.piggyBank),
-              title: 'Savings',
+              leading: LedgerGlyph(Icon(LucideIcons.piggyBank)),
+              title: Text('Savings'),
               value: LedgerAmount(18400),
               onTap: _none,
             ),
@@ -934,33 +956,37 @@ final RawInventory ledgerInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'SectionHeader',
-      (_) => const LedgerHead('Recent', note: 'Register', onTap: _none),
+      (_) => const LedgerHead(
+        Text('Recent'),
+        note: Text('Register'),
+        onTap: _none,
+      ),
     ),
     RawInventoryEntry.present(
       'Table',
-      (_) => LedgerRegister(
+      (context) => LedgerRegister(
         heads: const ['Time', 'Payee', 'Category', 'Account', 'Amount'],
         children: [
           LedgerDayGroup(
-            'Today',
-            note: LedgerFormat.date(_day),
+            const Text('Today'),
+            note: Text(LedgerFormat.date(context, _day)),
             net: -16.4,
             rows: const [
               LedgerTransactionRow(
-                title: 'Blue Fern Café',
-                category: 'Dining out',
-                when: '08:12',
-                account: 'Wren Card',
+                title: Text('Blue Fern Café'),
+                category: Text('Dining out'),
+                when: Text('08:12'),
+                account: Text('Wren Card'),
                 amount: -9.65,
                 initials: 'BF',
                 pending: true,
                 onTap: _none,
               ),
               LedgerTransactionRow(
-                title: 'Corner Basket',
-                category: 'Groceries',
-                when: '07:40',
-                account: 'Everyday',
+                title: Text('Corner Basket'),
+                category: Text('Groceries'),
+                when: Text('07:40'),
+                account: Text('Everyday'),
                 amount: -6.75,
                 initials: 'CB',
                 onTap: _none,
@@ -992,12 +1018,12 @@ final RawInventory ledgerInventory = RawInventory(
         max: 3,
       ),
     ),
-    RawInventoryEntry.present('Tag', (_) => const LedgerTag('Pending')),
+    RawInventoryEntry.present('Tag', (_) => const LedgerTag(Text('Pending'))),
     RawInventoryEntry.present(
       'EmptyState',
       (_) => const LedgerEmptyState(
-        title: 'Nothing found',
-        body: 'No entry has these words. Try a payee or a category.',
+        title: Text('Nothing found'),
+        body: Text('No entry has these words. Try a payee or a category.'),
       ),
     ),
     RawInventoryEntry.present(
@@ -1013,9 +1039,9 @@ final RawInventory ledgerInventory = RawInventory(
     RawInventoryEntry.present(
       'Dialog',
       (_) => const LedgerDialog(
-        title: 'Archive October?',
-        body: 'Its entries stay in the register, closed to edits.',
-        confirmLabel: 'Archive',
+        title: Text('Archive October?'),
+        body: Text('Its entries stay in the register, closed to edits.'),
+        confirmLabel: Text('Archive'),
         onConfirmPressed: _none,
         onCancelPressed: _none,
       ),
@@ -1023,7 +1049,7 @@ final RawInventory ledgerInventory = RawInventory(
     RawInventoryEntry.present(
       'BottomSheet',
       (context) => LedgerButton(
-        'Open the sheet',
+        const Text('Open the sheet'),
         onPressed: () => LedgerSheet.show<void>(
           context,
           title: 'Everyday',
@@ -1045,28 +1071,26 @@ final RawInventory ledgerInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'Menu',
-      (_) => LedgerMenu(
-        head: 'Spent by month',
+      (_) => LedgerMenu<String>(
+        head: const Text('Spent by month'),
         semanticLabel: 'Months',
-        items: [
-          for (final (i, (month, amount)) in const [
-            ('October', 1840.2),
-            ('September', 2104.65),
-            ('August', 1977.1),
-          ].indexed)
-            LedgerMenuItem(
-              month,
-              amount: amount,
-              selected: i == 0,
-              onTap: _none,
-            ),
+        value: 'October',
+        onChanged: (_) {},
+        items: const [
+          LedgerMenuItem(value: 'October', label: 'October', amount: 1840.2),
+          LedgerMenuItem(
+            value: 'September',
+            label: 'September',
+            amount: 2104.65,
+          ),
+          LedgerMenuItem(value: 'August', label: 'August', amount: 1977.1),
         ],
       ),
     ),
     RawInventoryEntry.present(
       'SnackBar',
       (context) => LedgerButton(
-        'Save',
+        const Text('Save'),
         onPressed: () =>
             LedgerToast.show(context, 'Entry saved to the register'),
       ),
@@ -1075,32 +1099,37 @@ final RawInventory ledgerInventory = RawInventory(
     RawInventoryEntry.present(
       'StatusView',
       (_) => const LedgerErrorState(
-        title: 'The register could not load',
-        message: 'Quill could not reach your accounts. Your entries are safe.',
+        title: Text('The register could not load'),
+        message: Text(
+          'Quill could not reach your accounts. Your entries are safe.',
+        ),
         onRetryPressed: _none,
       ),
     ),
     RawInventoryEntry.present(
       'Meter',
-      (_) => LedgerGauge(
+      (context) => LedgerGauge(
         ratio: 0.62,
         pace: 0.9,
-        paceLabel: 'Day 28',
-        startLabel: LedgerFormat.money(0, showCents: false),
-        endLabel: LedgerFormat.money(3000, showCents: false),
+        paceLabel: const Text('Day 28'),
+        startLabel: Text(LedgerFormat.money(context, 0, showCents: false)),
+        endLabel: Text(LedgerFormat.money(context, 3000, showCents: false)),
       ),
     ),
     // Charts
     RawInventoryEntry.present(
       'LineChart',
-      (_) => const LedgerMonthLine(
-        values: [4200, 4120, 3980, 4460, 4390, 4310, 4210],
+      (_) => LedgerMonthLine(
+        values: const [4200, 4120, 3980, 4460, 4390, 4310, 4210],
         start: 4200,
         days: 31,
         low: 3800,
         high: 4600,
-        grid: [LedgerGridLine(4000, r'$4k'), LedgerGridLine(4500, r'$4.5k')],
-        month: 'October',
+        grid: const [
+          LedgerGridLine(4000, r'$4k'),
+          LedgerGridLine(4500, r'$4.5k'),
+        ],
+        month: DateTime(2026, 10),
       ),
     ),
     RawInventoryEntry.present(
@@ -1112,14 +1141,17 @@ final RawInventory ledgerInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'AreaChart',
-      (_) => const LedgerCumulativeChart(
-        cumulative: [0, 1450, 1520, 1610, 1690, 1760, 1840],
+      (_) => LedgerCumulativeChart(
+        cumulative: const [0, 1450, 1520, 1610, 1690, 1760, 1840],
         budget: 2400,
         days: 31,
         high: 2600,
-        grid: [LedgerGridLine(1000, r'$1k'), LedgerGridLine(2000, r'$2k')],
-        budgetLabel: r'Budget $2,400',
-        month: 'October',
+        grid: const [
+          LedgerGridLine(1000, r'$1k'),
+          LedgerGridLine(2000, r'$2k'),
+        ],
+        budgetLabel: const Text(r'Budget $2,400'),
+        month: DateTime(2026, 10),
       ),
     ),
   ],
@@ -1174,7 +1206,7 @@ class LedgerInventoryGallery extends StatelessWidget {
           top: LedgerSpacing.s32,
           bottom: LedgerSpacing.s8,
         ),
-        child: LedgerHead(group, note: '$present of $total'),
+        child: LedgerHead(Text(group), note: Text('$present of $total')),
       ),
       rowBuilder: (context, row, entry, specimen) => Padding(
         padding: const EdgeInsets.symmetric(vertical: LedgerSpacing.s16),

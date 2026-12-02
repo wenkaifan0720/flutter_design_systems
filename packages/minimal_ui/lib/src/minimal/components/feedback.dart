@@ -6,8 +6,12 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import '../internal/styled.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../component_themes.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'tag.dart';
 
@@ -25,10 +29,11 @@ class MinimalCircularProgressIndicator extends StatefulWidget {
     super.key,
     this.value,
     this.semanticLabel,
-    this.size = 16,
+    this.size,
     this.strokeWidth = 2,
     this.tone = MinimalTone.primary,
-  }) : assert(size > 0, 'a ring has a size'),
+    this.style,
+  }) : assert(size == null || size > 0, 'a ring has a size'),
        assert(strokeWidth > 0, 'a ring has a stroke');
 
   /// The fraction done, 0..1; null while the total is unknown.
@@ -37,8 +42,8 @@ class MinimalCircularProgressIndicator extends StatefulWidget {
   /// What a screen reader hears; null says the localized "Loading".
   final String? semanticLabel;
 
-  /// Its diameter.
-  final double size;
+  /// Its diameter; null takes the style's, else 16.
+  final double? size;
 
   /// Its ring's width.
   final double strokeWidth;
@@ -46,6 +51,13 @@ class MinimalCircularProgressIndicator extends StatefulWidget {
   /// Its ink: one of the tones. `primary`, the default, is the full ink (a
   /// wait never wears the accent); a status tone its own colour.
   final MinimalTone tone;
+
+  /// The ring's style, over `components.spinner`: `fill` is the track (the
+  /// hairline's grey, by night the stronger one, unless given),
+  /// `foreground` the arc (the tone's unless given), and `minimumSize`,
+  /// `maximumSize` and `fixedSize` the diameter (the shorter side of what
+  /// they hold).
+  final MinimalStyle? style;
 
   @override
   State<MinimalCircularProgressIndicator> createState() =>
@@ -57,7 +69,10 @@ class MinimalCircularProgressIndicator extends StatefulWidget {
     properties
       ..add(DoubleProperty('value', value, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
-      ..add(DoubleProperty('size', size, defaultValue: 16))
+      ..add(DoubleProperty('size', size, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      )
       ..add(DoubleProperty('strokeWidth', strokeWidth, defaultValue: 2))
       ..add(
         EnumProperty<MinimalTone>(
@@ -101,24 +116,29 @@ class _MinimalCircularProgressIndicatorState
   Widget build(BuildContext context) {
     _run();
     final t = context.minimalTheme;
+    final so = RawStyleOf([widget.style, t.components.spinner], const {});
+    final box = so.faceSize(Size.square(widget.size ?? 16));
     final value = widget.value;
     return Semantics(
       label: widget.semanticLabel ?? MinimalLocalizations.of(context).loading,
       value: value == null ? null : '${(value.clamp(0.0, 1.0) * 100).round()}%',
       child: SizedBox.square(
-        dimension: widget.size,
+        dimension: math.min(box.width, box.height),
         child: AnimatedBuilder(
           animation: _turn,
           builder: (context, _) => CustomPaint(
             painter: _RingPainter(
               // By night the stronger hairline: a ring this thin in the
               // hairline's grey all but sinks into the dark ground.
-              track: t.isLightAppearance ? t.border : t.borderStrong,
+              track:
+                  so.fill ?? (t.isLightAppearance ? t.border : t.borderStrong),
               // A wait is no act to take: the default ring turns in the
               // ink, as a loading page's spinner does, never the accent.
-              arc: widget.tone == MinimalTone.primary
-                  ? t.foreground
-                  : t.tone(widget.tone).indicator,
+              arc:
+                  so.foreground ??
+                  (widget.tone == MinimalTone.primary
+                      ? t.foreground
+                      : t.tone(widget.tone).indicator),
               width: widget.strokeWidth,
               start: value == null ? _turn.value : 0,
               sweep: value?.clamp(0.0, 1.0) ?? 0.25,
@@ -190,19 +210,24 @@ class _RingPainter extends CustomPainter {
 /// ```
 class MinimalSkeleton extends StatefulWidget {
   /// A block [width] by [height].
-  const MinimalSkeleton({super.key, this.width, this.height = 12, this.shape})
-    : lines = 1,
-      circle = false;
+  const MinimalSkeleton({
+    super.key,
+    this.width,
+    this.height,
+    this.shape,
+    this.style,
+  }) : lines = 1,
+       circle = false;
 
   /// [lines] lines of text, a body's line apart, the last at 60%.
-  const MinimalSkeleton.text({super.key, this.lines = 3})
+  const MinimalSkeleton.text({super.key, this.lines = 3, this.style})
     : width = null,
       height = 10,
       shape = null,
       circle = false;
 
   /// A circle [size] across: an avatar loading.
-  const MinimalSkeleton.circle({super.key, double size = 32})
+  const MinimalSkeleton.circle({super.key, double size = 32, this.style})
     : width = size,
       height = size,
       shape = null,
@@ -212,8 +237,9 @@ class MinimalSkeleton extends StatefulWidget {
   /// Null fills the available width.
   final double? width;
 
-  /// Its height.
-  final double height;
+  /// Its height; null takes the style's, else 12. A run of text's lines
+  /// are 10 tall.
+  final double? height;
 
   /// The block's outline; null takes `shapes.mark`.
   final OutlinedBorder? shape;
@@ -224,6 +250,14 @@ class MinimalSkeleton extends StatefulWidget {
   /// Whether it is a circle.
   final bool circle;
 
+  /// The block's style, over `components.skeleton`: `fill` is the grey
+  /// (the hairline's unless given), `shape`, `borderRadius` and `corners`
+  /// its outline (a [shape] given, or a circle's, wins), `side` (or
+  /// `edge`) a rim round it, `shadows` and `depth` a lift, and
+  /// `minimumSize`, `maximumSize` and `fixedSize` a block's size where
+  /// [width] and [height] leave it.
+  final MinimalStyle? style;
+
   @override
   State<MinimalSkeleton> createState() => _MinimalSkeletonState();
 
@@ -232,7 +266,10 @@ class MinimalSkeleton extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('width', width, defaultValue: null))
-      ..add(DoubleProperty('height', height, defaultValue: 12))
+      ..add(DoubleProperty('height', height, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      )
       ..add(
         DiagnosticsProperty<OutlinedBorder>('shape', shape, defaultValue: null),
       )
@@ -283,17 +320,28 @@ class _MinimalSkeletonState extends State<MinimalSkeleton>
   Widget build(BuildContext context) {
     _run();
     final t = context.minimalTheme;
+    final so = RawStyleOf([widget.style, t.components.skeleton], const {});
     final shape = widget.circle
         ? const CircleBorder()
-        : widget.shape ?? t.shapes.mark;
+        : widget.shape ?? so.outlineOr(t, RawCorner.extraSmall, t.shapes.mark);
     // The hairline's grey, not the quiet fill: pulsed down to half, the
     // quiet fill all but vanishes on a white page. By night the stronger
     // hairline's, for the same reason on the dark ground.
-    final fill = t.isLightAppearance ? t.border : t.borderStrong;
+    final fill = so.fill ?? (t.isLightAppearance ? t.border : t.borderStrong);
+    final rim = so.rim(null, t.hairline);
+    final face = so.faceSize(
+      Size(widget.width ?? double.infinity, widget.height ?? 12),
+    );
+    final height = widget.height ?? face.height;
     Widget block(double? width) => Container(
       width: width,
-      height: widget.height,
-      decoration: minimalFrame(shape, fill: fill),
+      height: height,
+      decoration: minimalFrame(
+        shape,
+        fill: fill,
+        side: rim,
+        shadows: so.lift(t, null),
+      ),
     );
     final Widget body;
     if (widget.lines > 1) {
@@ -303,7 +351,7 @@ class _MinimalSkeletonState extends State<MinimalSkeleton>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (var i = 0; i < widget.lines; i++) ...[
-              if (i > 0) const MinimalGap(MinimalSpacing.s8),
+              if (i > 0) const SizedBox.square(dimension: MinimalSpacing.s8),
               block(
                 i == widget.lines - 1 && box.maxWidth.isFinite
                     ? box.maxWidth * 0.6
@@ -314,7 +362,7 @@ class _MinimalSkeletonState extends State<MinimalSkeleton>
         ),
       );
     } else {
-      body = block(widget.width);
+      body = block(widget.width ?? (face.width.isFinite ? face.width : null));
     }
     return ExcludeSemantics(
       child: FadeTransition(opacity: _opacity, child: body),
@@ -330,7 +378,7 @@ class _MinimalSkeletonState extends State<MinimalSkeleton>
 /// progress bar it is not work in flight: it does not move on its own.
 ///
 /// ```dart
-/// MinimalMeter(label: 'Storage', value: 7.2, max: 10, valueLabel: '7.2 of 10 GB', warningAt: 0.8)
+/// MinimalMeter(label: Text('Storage'), value: 7.2, max: 10, valueLabel: '7.2 of 10 GB', warningAt: 0.8)
 /// ```
 class MinimalMeter extends StatelessWidget {
   /// A meter showing [value] of [max].
@@ -342,6 +390,7 @@ class MinimalMeter extends StatelessWidget {
     this.valueLabel,
     this.warningAt,
     this.destructiveAt,
+    this.style,
   }) : assert(max > 0, 'a meter holds something'),
        assert(
          warningAt == null || (warningAt >= 0 && warningAt <= 1),
@@ -353,7 +402,7 @@ class MinimalMeter extends StatelessWidget {
        );
 
   /// What it measures.
-  final String label;
+  final Widget label;
 
   /// How much.
   final double value;
@@ -370,11 +419,21 @@ class MinimalMeter extends StatelessWidget {
   /// The fraction (0..1) from which the fill is danger.
   final double? destructiveAt;
 
+  /// The meter's style, over `components.meter`: `fill` is the track (the
+  /// hairline's grey unless given), `foreground` the fill while all is well
+  /// (the warning and danger colours still say when to act), `shape`,
+  /// `borderRadius` and `corners` the bar's outline, `side` (or `edge`)
+  /// a rim round it, `minimumSize`, `maximumSize` and `fixedSize` its
+  /// height (and width, where finite), and `textStyle` merges over the
+  /// label's and the reading's type.
+  final MinimalStyle? style;
+
   static const double _height = 6;
 
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final so = RawStyleOf([style, t.components.meter], const {});
     final f = (value / max).clamp(0.0, 1.0);
     final danger = destructiveAt;
     final warn = warningAt;
@@ -382,13 +441,15 @@ class MinimalMeter extends StatelessWidget {
         ? t.destructive
         : warn != null && f >= warn
         ? t.warning
-        : t.foreground;
+        : so.foreground ?? t.foreground;
     final reading = valueLabel ?? '${(f * 100).round()}%';
-    final shape = t.shapes.pill;
-    final duration = context.minimalStill ? Duration.zero : MinimalMotion.base;
+    final shape = so.outlineOr(t, RawCorner.full, t.shapes.pill);
+    final rim = so.rim(null, t.hairline);
+    final bar = so.faceSize(const Size(double.infinity, _height));
+    final duration = MinimalMotion.of(context).base;
     return Semantics(
       container: true,
-      label: label,
+      label: minimalSlotText(label),
       value: reading,
       child: ExcludeSemantics(
         child: Column(
@@ -400,26 +461,31 @@ class MinimalMeter extends StatelessWidget {
               textBaseline: TextBaseline.alphabetic,
               children: [
                 Expanded(
-                  child: Text(
+                  child: minimalWords(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: t.bodySmall.c(t.mutedForeground),
+                    style: so.text(t.bodySmall, t.mutedForeground),
                   ),
                 ),
-                const MinimalGap(MinimalSpacing.s8),
-                Text(reading, style: t.mono.c(t.foreground)),
+                const SizedBox.square(dimension: MinimalSpacing.s8),
+                Text(reading, style: so.text(t.mono, t.foreground)),
               ],
             ),
-            const MinimalGap(MinimalSpacing.s8),
+            const SizedBox.square(dimension: MinimalSpacing.s8),
             Container(
-              height: _height,
-              decoration: minimalFrame(shape, fill: t.border),
+              height: bar.height,
+              width: bar.width.isFinite ? bar.width : null,
+              decoration: minimalFrame(
+                shape,
+                fill: so.fill ?? t.border,
+                side: rim,
+              ),
               child: minimalClip(
                 shape,
                 child: AnimatedFractionallySizedBox(
                   duration: duration,
-                  curve: MinimalMotion.out,
+                  curve: MinimalMotion.of(context).curve,
                   alignment: AlignmentDirectional.centerStart,
                   widthFactor: f,
                   child: ColoredBox(color: fill),
@@ -436,11 +502,14 @@ class MinimalMeter extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('max', max, defaultValue: 1))
       ..add(StringProperty('valueLabel', valueLabel, defaultValue: null))
       ..add(DoubleProperty('warningAt', warningAt, defaultValue: null))
-      ..add(DoubleProperty('destructiveAt', destructiveAt, defaultValue: null));
+      ..add(DoubleProperty('destructiveAt', destructiveAt, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }

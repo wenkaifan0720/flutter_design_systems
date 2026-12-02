@@ -21,20 +21,20 @@ Widget _group(
     value: value,
     onChanged: changed,
     options: const [
-      FrostedRadio('A', 'A'),
-      FrostedRadio('B', 'B', enabled: false),
-      FrostedRadio('C', 'C'),
-      FrostedRadio('D', 'D'),
+      FrostedRadio('A', Text('A')),
+      FrostedRadio('B', Text('B'), enabled: false),
+      FrostedRadio('C', Text('C')),
+      FrostedRadio('D', Text('D')),
     ],
   ),
   _ => FrostedToggleGroup<String>(
     semanticLabel: 'Alignment',
     emptySelectionAllowed: allowEmpty,
     segments: const [
-      FrostedButtonSegment('A', 'A'),
-      FrostedButtonSegment('B', 'B'),
-      FrostedButtonSegment('C', 'C'),
-      FrostedButtonSegment('D', 'D'),
+      FrostedButtonSegment('A', Text('A')),
+      FrostedButtonSegment('B', Text('B')),
+      FrostedButtonSegment('C', Text('C')),
+      FrostedButtonSegment('D', Text('D')),
     ],
     selected: {?value},
     onSelectionChanged:

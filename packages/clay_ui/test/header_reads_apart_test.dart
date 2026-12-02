@@ -3,7 +3,6 @@
 // MaterialApp.builder) or as a page of its own, round the app frame at a
 // phone's width and at a desk's (ui_core's adaptive shell) or round the bare
 // words. Nothing the host mounts (its toaster's keys) merges them into one.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:clay_ui/clay_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -15,13 +14,13 @@ const _body = 'Three habits left today';
 Widget _words() => const Column(
   crossAxisAlignment: CrossAxisAlignment.start,
   mainAxisSize: MainAxisSize.min,
-  children: [ClaySectionHeader(_heading), Text(_body)],
+  children: [ClaySectionHeader(Text(_heading)), Text(_body)],
 );
 
 Widget _frame() => ClayScaffold(
   destinations: const [
-    ClayDestination(icon: LucideIcons.house, label: 'Home'),
-    ClayDestination(icon: LucideIcons.settings, label: 'Settings'),
+    ClayDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+    ClayDestination(icon: Icon(LucideIcons.settings), label: Text('Settings')),
   ],
   selectedIndex: 0,
   onDestinationSelected: (_) {},

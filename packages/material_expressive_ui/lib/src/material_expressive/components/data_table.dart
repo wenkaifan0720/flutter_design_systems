@@ -6,8 +6,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../icons.dart';
-import '../internal/state_face.dart';
+import '../parts/state_face.dart';
+import '../parts/part_style.dart';
+import '../component_themes.dart';
 import '../internal/tokens/list_tokens.g.dart';
 import '../spacing.dart';
 import '../states.dart';
@@ -17,6 +18,8 @@ import '../internal/tokens/assist_chip_tokens.g.dart';
 import 'lists.dart' show ExpressiveDivider;
 import 'selection.dart' show ExpressiveCheckbox;
 import 'wayfinding.dart' show ExpressivePagination;
+
+import '../glyphs.dart';
 
 // The table's state, so a screen builds an ExpressiveDataTable through the
 // barrel alone.
@@ -58,8 +61,17 @@ class ExpressiveDataTable<R> extends StatelessWidget {
     this.selectable = true,
     this.onActivate,
     this.columnFlex = const <String, int>{},
+    this.style,
     super.key,
   });
+
+  /// Stateful visual overrides before the data table theme: the header's
+  /// words (textStyle, foregroundColor; a sorted column resolves in the
+  /// selected state) and the rows' ground, ink and outline (a chosen row
+  /// resolves selected).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `shape` and `textStyle`.
+  final ExpressiveComponentThemeData? style;
 
   /// The rows, columns, sort, filter, selection and page.
   final RawDataTableController<R> controller;
@@ -207,12 +219,20 @@ class ExpressiveDataTable<R> extends StatelessWidget {
   ) {
     final t = context.expressiveTheme;
     final c = t.colors;
-    final ink = sort == null ? c.onSurfaceVariant : c.onSurface;
+    final own = ExpressivePartStyle(t.dataTableTheme, style, <WidgetState>{
+      ...states,
+      if (sort != null) WidgetState.selected,
+    });
+    final words = own.text(
+      t.type.labelLarge,
+      color: sort == null ? c.onSurfaceVariant : c.onSurface,
+    );
+    final ink = words.color ?? c.onSurface;
     final label = Text(
       column.label,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: t.type.labelLarge.copyWith(color: ink),
+      style: words,
     );
     final align = column.numeric
         ? AlignmentDirectional.centerEnd
@@ -250,10 +270,10 @@ class ExpressiveDataTable<R> extends StatelessWidget {
                   dimension: _arrow,
                   child: sort == null
                       ? null
-                      : Icon(
+                      : ExpressiveGlyph(
                           sort == RawSortDirection.ascending
-                              ? ExpressiveSymbols.arrowUpward
-                              : ExpressiveSymbols.arrowDownward,
+                              ? RawGlyph.sortAscending
+                              : RawGlyph.sortDescending,
                           size: _arrow,
                           color: ink,
                         ),
@@ -276,11 +296,19 @@ class ExpressiveDataTable<R> extends StatelessWidget {
     final t = context.expressiveTheme;
     final c = t.colors;
     final strings = ExpressiveLocalizations.of(context);
-    final content = c.role(
-      row.selected
-          ? ListTokens.itemSelectedLabelTextColor
-          : ListTokens.itemLabelTextColor,
+    final own = ExpressivePartStyle(t.dataTableTheme, style, <WidgetState>{
+      ...row.states,
+      if (row.selected) WidgetState.selected,
+    });
+    final words = own.text(
+      t.type.of(ListTokens.itemLabelTextFont),
+      color: c.role(
+        row.selected
+            ? ListTokens.itemSelectedLabelTextColor
+            : ListTokens.itemLabelTextColor,
+      ),
     );
+    final content = words.color!;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -288,16 +316,16 @@ class ExpressiveDataTable<R> extends StatelessWidget {
         if (row.index > 0) const ExpressiveDivider(),
         ExpressiveStateFace(
           states: row.states,
-          shape: t.shapes.of(ListTokens.itemContainerShape),
-          color: row.selected
-              ? c.role(ListTokens.itemSelectedContainerColor)
-              : expressiveTransparent,
+          shape: own.shape ?? t.shapes.of(ListTokens.itemContainerShape),
+          color:
+              own.background ??
+              (row.selected
+                  ? c.role(ListTokens.itemSelectedContainerColor)
+                  : expressiveTransparent),
           contentColor: content,
           focusInward: true,
           child: DefaultTextStyle.merge(
-            style: t.type
-                .of(ListTokens.itemLabelTextFont)
-                .copyWith(color: content),
+            style: words,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             child: _line(
@@ -338,6 +366,13 @@ class ExpressiveDataTable<R> extends StatelessWidget {
           'columnFlex',
           columnFlex,
           defaultValue: const <String, int>{},
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
         ),
       );
   }

@@ -1,9 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/cap_label.dart';
-import '../internal/controls.dart';
+import '../component_themes.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'pressable.dart';
@@ -47,11 +50,20 @@ class MinimalBreadcrumbItem {
 /// ```
 class MinimalBreadcrumb extends StatelessWidget {
   /// The trail of [crumbs].
-  const MinimalBreadcrumb({super.key, required this.crumbs});
+  const MinimalBreadcrumb({super.key, required this.crumbs, this.style});
 
   /// The path, outermost first; the last is the current place. An empty
   /// path prints nothing.
   final List<MinimalBreadcrumbItem> crumbs;
+
+  /// The path's style, over `components.breadcrumb`. For each crumb's state
+  /// (`selected` is the current step), `foreground` inks it (the ink for
+  /// the current step, the quiet ink for the rest, unless given);
+  /// `textStyle` merges over every crumb's and slash's type, measured as
+  /// drawn; `shape`, `borderRadius` and `corners` outline a tappable
+  /// crumb's press wash and `padding` is its room; `minimumSize`,
+  /// `maximumSize` and `fixedSize` hold the band.
+  final MinimalStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -59,14 +71,22 @@ class MinimalBreadcrumb extends StatelessWidget {
     final t = context.minimalTheme;
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
-    final type = t.bodySmall.copyWith(
-      fontSize: MinimalControlMetrics.pillLabel,
+    final styles = [style, t.components.breadcrumb];
+    final so = RawStyleOf(styles, const {});
+    final type = so.text(
+      t.bodySmall.copyWith(fontSize: MinimalControlMetrics.pillLabel),
+      t.textTertiary,
     );
-    TextStyle styleOf(MinimalBreadcrumbItem crumb, bool current) =>
-        (crumb.mono
-                ? t.mono.copyWith(fontSize: MinimalControlMetrics.pillLabel)
-                : type)
-            .c(current ? t.foreground : t.mutedForeground);
+    TextStyle styleOf(MinimalBreadcrumbItem crumb, bool current) {
+      final at = RawStyleOf(styles, {if (current) WidgetState.selected});
+      return at.text(
+        crumb.mono
+            ? t.mono.copyWith(fontSize: MinimalControlMetrics.pillLabel)
+            : t.bodySmall.copyWith(fontSize: MinimalControlMetrics.pillLabel),
+        at.foreground ?? (current ? t.foreground : t.mutedForeground),
+      );
+    }
+
     double widthOf(String text, TextStyle style) {
       final painter = TextPainter(
         text: TextSpan(text: text, style: style),
@@ -83,7 +103,7 @@ class MinimalBreadcrumb extends StatelessWidget {
       padding: const EdgeInsets.symmetric(
         horizontal: MinimalChromeMetrics.barCrumbGap,
       ),
-      child: minimalCapLabel(Text('/', style: type.c(t.textTertiary))),
+      child: minimalCapLabel(Text('/', style: type)),
     );
     final slashWidth =
         widthOf('/', type) + 2 * MinimalChromeMetrics.barCrumbGap;
@@ -143,13 +163,14 @@ class MinimalBreadcrumb extends StatelessWidget {
           if (!current && onPressed != null) {
             label = MinimalPressable(
               onPressed: onPressed,
-              shape: t.shapes.mark,
+              shape: so.outline(t, RawCorner.extraSmall),
+              style: so.press,
               semanticLabel: crumb.label,
               child: ExcludeSemantics(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: MinimalSpacing.s4,
-                  ),
+                  padding:
+                      so.paddingIn(context) ??
+                      const EdgeInsets.symmetric(vertical: MinimalSpacing.s4),
                   child: label,
                 ),
               ),
@@ -173,12 +194,12 @@ class MinimalBreadcrumb extends StatelessWidget {
         Widget line = Row(mainAxisSize: MainAxisSize.min, children: children);
         // A path with a way back stands in a band at the tap floor, so a
         // crumb's tap area reaches the full minimum above and below its text.
-        if (crumbs.any((crumb) => crumb.onPressed != null)) {
-          line = ConstrainedBox(
-            constraints: BoxConstraints(minHeight: minimalTapFloor(context)),
-            child: line,
-          );
-        }
+        line = so.sized(
+          line,
+          crumbs.any((crumb) => crumb.onPressed != null)
+              ? BoxConstraints(minHeight: minimalTapFloor(context))
+              : null,
+        );
         return Semantics(
           container: true,
           label: MinimalLocalizations.of(context).breadcrumb,
@@ -192,6 +213,10 @@ class MinimalBreadcrumb extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(IterableProperty<MinimalBreadcrumbItem>('crumbs', crumbs));
+    properties
+      ..add(IterableProperty<MinimalBreadcrumbItem>('crumbs', crumbs))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }

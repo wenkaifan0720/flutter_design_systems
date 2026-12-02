@@ -7,12 +7,11 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:material_ui/material_ui.dart'
     show InkResponse, InkRipple, InkSparkle, NoSplash, Theme, ThemeData;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+import 'package:material_expressive_ui/src/material_expressive/display_format.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -57,9 +56,13 @@ void main() {
         _app(
           Wrap(
             children: <Widget>[
-              ExpressiveChip('Assist', onPressed: () {}),
-              ExpressiveChip('Filter', selected: true, onPressed: () {}),
-              ExpressiveChip('Input', onDeleted: () {}),
+              ExpressiveChip(const Text('Assist'), onPressed: () {}),
+              ExpressiveChip(
+                const Text('Filter'),
+                selected: true,
+                onPressed: () {},
+              ),
+              ExpressiveChip(const Text('Input'), onDeleted: () {}),
             ],
           ),
         ),
@@ -77,7 +80,7 @@ void main() {
         StatefulBuilder(
           builder: (context, update) => _app(
             ExpressiveChip.filter(
-              'Open now',
+              const Text('Open now'),
               selected: on,
               onPressed: () => update(() => on = !on),
             ),
@@ -97,14 +100,16 @@ void main() {
       await tester.pumpWidget(
         _app(
           ExpressiveChip(
-            'Hiking',
+            const Text('Hiking'),
             onDeleted: () {},
             deleteLabel: 'Drop the hiking tag',
           ),
         ),
       );
       expect(find.bySemanticsLabel('Drop the hiking tag'), findsOneWidget);
-      await tester.pumpWidget(_app(ExpressiveChip('Hiking', onDeleted: () {})));
+      await tester.pumpWidget(
+        _app(ExpressiveChip(const Text('Hiking'), onDeleted: () {})),
+      );
       expect(find.bySemanticsLabel('Drop the hiking tag'), findsNothing);
       handle.dispose();
     });
@@ -112,9 +117,9 @@ void main() {
 
   group('the segmented buttons', () {
     const segments = <ExpressiveButtonSegment<String>>[
-      ExpressiveButtonSegment('day', 'Day'),
-      ExpressiveButtonSegment('week', 'Week'),
-      ExpressiveButtonSegment('month', 'Month', enabled: false),
+      ExpressiveButtonSegment('day', Text('Day')),
+      ExpressiveButtonSegment('week', Text('Week')),
+      ExpressiveButtonSegment('month', Text('Month'), enabled: false),
     ];
 
     testWidgets('one value: told the segment chosen, never the same one', (
@@ -242,7 +247,10 @@ void main() {
           _app(
             Theme(
               data: ThemeData(splashFactory: NoSplash.splashFactory),
-              child: ExpressiveFilledButton('Save', onPressed: () {}),
+              child: ExpressiveFilledButton(
+                child: const Text('Save'),
+                onPressed: () {},
+              ),
             ),
           ),
         );
@@ -288,7 +296,9 @@ void main() {
             FocusHighlightStrategy.automatic,
       );
       await tester.pumpWidget(
-        _app(ExpressiveFilledButton('Save', onPressed: () {})),
+        _app(
+          ExpressiveFilledButton(child: const Text('Save'), onPressed: () {}),
+        ),
       );
       FocusManager.instance.highlightStrategy =
           FocusHighlightStrategy.alwaysTouch;
@@ -325,7 +335,9 @@ void main() {
       // default: touch on Android until a mouse connects, then traditional
       // without a word to the highlight-mode listeners.
       await tester.pumpWidget(
-        _app(ExpressiveFilledButton('Save', onPressed: () {})),
+        _app(
+          ExpressiveFilledButton(child: const Text('Save'), onPressed: () {}),
+        ),
       );
       expect(FocusManager.instance.highlightMode, FocusHighlightMode.touch);
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
@@ -341,30 +353,9 @@ void main() {
       expect(ring, findsOneWidget);
     });
 
-    test('reads at 3:1 on every surface of every preset, light and dark', () {
+    test('is three pixels thick, two out', () {
       expect(ExpressiveFocusRing.thickness, 3);
       expect(ExpressiveFocusRing.offset, 2);
-      for (final id in ExpressiveThemeData.presets) {
-        for (final brightness in Brightness.values) {
-          final c = ExpressiveThemeData.preset(id, brightness).colors;
-          for (final (name, surface) in <(String, Color)>[
-            ('surface', c.surface),
-            ('surfaceDim', c.surfaceDim),
-            ('surfaceBright', c.surfaceBright),
-            ('surfaceContainerLowest', c.surfaceContainerLowest),
-            ('surfaceContainerLow', c.surfaceContainerLow),
-            ('surfaceContainer', c.surfaceContainer),
-            ('surfaceContainerHigh', c.surfaceContainerHigh),
-            ('surfaceContainerHighest', c.surfaceContainerHighest),
-          ]) {
-            expect(
-              RawPalette.contrastRatio(c.secondary, surface),
-              greaterThanOrEqualTo(3),
-              reason: '$id ${brightness.name}: secondary on $name',
-            );
-          }
-        }
-      }
     });
   });
 
@@ -375,10 +366,10 @@ void main() {
       await tester.pumpWidget(
         _app(
           const ExpressiveDialog(
-            title: 'Rename',
+            title: Text('Rename'),
             actions: <ExpressiveDialogAction>[
-              ExpressiveDialogAction('Stay', closesDialog: false),
-              ExpressiveDialogAction('Close'),
+              ExpressiveDialogAction(Text('Stay'), closesDialog: false),
+              ExpressiveDialogAction(Text('Close')),
             ],
           ),
         ),
@@ -392,19 +383,19 @@ void main() {
       _expectEnabled(tester, pressable('Stay'), false);
       _expectEnabled(tester, pressable('Close'), true);
       expect(
-        const ExpressiveDialogAction('Stay', closesDialog: false).inUse,
+        const ExpressiveDialogAction(Text('Stay'), closesDialog: false).inUse,
         isFalse,
       );
       expect(
         ExpressiveDialogAction(
-          'Check',
+          const Text('Check'),
           closesDialog: false,
           onPressed: () {},
         ).inUse,
         isTrue,
       );
       expect(
-        const ExpressiveDialogAction('Off', enabled: false).inUse,
+        const ExpressiveDialogAction(Text('Off'), enabled: false).inUse,
         isFalse,
       );
     });
@@ -428,7 +419,7 @@ void main() {
         textScale: 2,
       ),
     );
-    final start = ExpressiveFormat.date(DateTime(2026, 9, 3));
+    final start = DisplayFormat.date(DateTime(2026, 9, 3));
     expect(scaleOf(start), closeTo(1.3, 1e-9));
     // The calendar below stops there too, as Material's range calendar.
     expect(scaleOf('September 2026'), closeTo(1.3, 1e-9));

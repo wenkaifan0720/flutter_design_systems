@@ -2,13 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/list_option.dart';
-import '../../internal/paint.dart';
-import '../../internal/list_open.dart';
+import '../../parts/list_option.dart';
+import '../../parts/paint.dart';
+import '../../parts/list_open.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
+import '../../parts/glyph_slot.dart';
 
 /// One answer from a long list, found by typing: a [CivicTextField] ending
 /// in the select's chevron, whose words narrow the [options] in a list
@@ -98,6 +98,10 @@ class CivicCombobox<T extends Object> extends StatelessWidget {
   final bool enabled;
 
   /// Overrides for the box's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   String _say(T option) =>
@@ -143,11 +147,14 @@ class CivicCombobox<T extends Object> extends StatelessWidget {
                     end: CivicSpacing.s8,
                   ),
                   // Up while the list is open, as the select's.
-                  child: Icon(
-                    field.isOpen
-                        ? LucideIcons.chevronUp
-                        : LucideIcons.chevronDown,
-                    size: 24,
+                  child: CivicGlyph(
+                    field.isOpen ? RawGlyph.collapse : RawGlyph.dropdown,
+                    size:
+                        RawStyleOf([
+                          style,
+                          t.textFieldStyle,
+                        ], const {}).iconSize ??
+                        24,
                     color: enabled ? t.textPrimary : t.textDisabled,
                   ),
                 ),

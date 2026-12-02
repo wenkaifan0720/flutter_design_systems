@@ -4,7 +4,6 @@
 // A select, a date field and a date-range field said their label twice
 // ("Date started Date started"), and a date field said its day twice.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -17,7 +16,7 @@ final _fields = <String, (String, Widget Function())>{
       labelText: 'Repeat',
       helperText: 'Optional',
       value: 'daily',
-      items: const [ClaySelectItem(value: 'daily', label: 'Every day')],
+      items: const [ClaySelectItem(value: 'daily', label: Text('Every day'))],
       onChanged: (_) {},
     ),
   ),
@@ -67,7 +66,6 @@ final _fields = <String, (String, Widget Function())>{
     'Wake at',
     () => ClayTimeField(labelText: 'Wake at', value: null, onChanged: (_) {}),
   ),
-  'an input': ('Name', () => const ClayInput(labelText: 'Name')),
   'a text field': ('Title', () => const ClayTextField(labelText: 'Title')),
 };
 

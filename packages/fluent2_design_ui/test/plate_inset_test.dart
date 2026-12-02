@@ -87,12 +87,12 @@ void main() {
   Widget bar() => SizedBox(
     width: 900,
     child: Fluent2MessageBar(
-      body: 'You are viewing an older version.',
+      body: const Text('You are viewing an older version.'),
       actions: [
         Fluent2Button(
-          'Restore',
           size: Fluent2ButtonSize.small,
           onPressed: () {},
+          child: const Text('Restore'),
         ),
       ],
     ),

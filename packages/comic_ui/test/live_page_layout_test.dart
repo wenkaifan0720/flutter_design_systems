@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
-import 'package:comic_ui/src/comic/internal/track.dart'
+import 'package:comic_ui/src/comic/parts/track.dart'
     show ComicTrack, ComicTrackFace;
 
 // ignore_for_file: avoid_relative_lib_imports

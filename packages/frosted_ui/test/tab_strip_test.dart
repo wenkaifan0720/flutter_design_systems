@@ -8,6 +8,9 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/frosted_host.dart';
 
@@ -55,7 +58,12 @@ Widget _app(FrostedThemeData t) => MaterialApp(
         child: SizedBox(
           width: 300,
           child: FrostedTabBar(
-            tabs: const ['Spending', 'Income', 'Transfers', 'Refunds'],
+            tabs: const [
+              Text('Spending'),
+              Text('Income'),
+              Text('Transfers'),
+              Text('Refunds'),
+            ],
             onChanged: (_) {},
           ),
         ),
@@ -69,10 +77,7 @@ void main() {
 
   for (final brightness in Brightness.values) {
     final day = brightness == Brightness.light ? 'day' : 'night';
-    final t = FrostedThemeData.preset(
-      FrostedThemeData.palettes.first.id,
-      brightness,
-    );
+    final t = testTheme(testPalettes.first.id, brightness);
 
     testWidgets('by $day the scrolling strip leaves its chosen plate whole', (
       tester,

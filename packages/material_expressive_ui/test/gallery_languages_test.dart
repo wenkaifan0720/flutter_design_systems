@@ -1,9 +1,6 @@
 // Every gallery page right to left and at twice the text size, by day and by night: it lays out with no overflow and
 // no other error. What mirrors is held by the parts' own right-to-left tests (rtl_mirror_test.dart); this holds the
 // pages whole, previews and overlays included. A failure names the widget that overflowed and where it is built.
-import 'package:flutter/foundation.dart' show FlutterError;
-import 'package:flutter/painting.dart';
-import 'package:flutter/services.dart' show Brightness;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
@@ -11,6 +8,7 @@ import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 import 'flutter_test_config.dart' show pageWalkLeakTesting;
 import 'gallery_support.dart';
 import 'support/tiers.dart';
+import 'palette_fixtures.dart';
 
 /// Runs [pump] and expects no error reported while it runs, each error
 /// given whole (an overflow's widget and its source line) on failure.
@@ -30,7 +28,7 @@ void main() {
   LeakTesting.settings = pageWalkLeakTesting;
   setUpAll(loadExpressiveFonts);
 
-  final preset = ExpressiveThemeData.presets.first;
+  final preset = testThemeIds.first;
   // Every page right to left and at 2.0 text, by day and night; the everyday
   // tier reads each of the four once, each on another page (support/tiers).
   for (final (row, page) in galleryPages.indexed) {

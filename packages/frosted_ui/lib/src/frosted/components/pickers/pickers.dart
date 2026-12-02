@@ -6,23 +6,24 @@ import 'package:flutter/widgets.dart';
 
 import '../../chrome_metrics.dart';
 import '../../glyphs.dart';
-import '../../internal/face.dart';
-import '../../internal/styled.dart';
-import '../../internal/today_ring.dart';
-import '../../internal/panel.dart' show frostedRingFor;
 import '../../localizations.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/panel.dart' show frostedRingFor;
+import '../../parts/styled.dart';
+import '../../parts/today_ring.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../forms/forms.dart';
 import '../pressable/pressable.dart';
 import '../raise/raise.dart';
-import '../../internal/dim.dart';
 
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/shared_words.dart';
-import '../../internal/act_row.dart';
-import '../../internal/ink_on.dart';
+import '../../parts/act_row.dart';
+import '../../parts/ink_on.dart';
+import '../../parts/shared_words.dart';
+import '../../parts/words.dart';
 
 // ---------------------------------------------------------------------------
 // Time of day
@@ -99,7 +100,7 @@ const int _wheelRows = 5;
 /// spring, and a row crossing the band ticks.
 ///
 /// ```dart
-/// FrostedWheelPicker<int>(semanticLabel: 'Guests', options: [for (var n = 1; n <= 12; n++) FrostedSelectOption(n, '$n')], value: guests, onChanged: (v) => setState(() => guests = v))
+/// FrostedWheelPicker<int>(semanticLabel: 'Guests', options: [for (var n = 1; n <= 12; n++) FrostedSelectOption(n, Text('$n'))], value: guests, onChanged: (v) => setState(() => guests = v))
 /// ```
 class FrostedWheelPicker<T> extends StatelessWidget {
   /// A wheel over [options], standing on [value].
@@ -110,6 +111,7 @@ class FrostedWheelPicker<T> extends StatelessWidget {
     this.onChanged,
     this.looping = false,
     this.width,
+    this.style,
     super.key,
   });
 
@@ -131,8 +133,21 @@ class FrostedWheelPicker<T> extends StatelessWidget {
   /// The wheel's width; null fills what it is given.
   final double? width;
 
+  /// This part's style, over the theme's `components.wheelPicker`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.wheelPicker],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     return SizedBox(
       width: width,
@@ -147,7 +162,7 @@ class FrostedWheelPicker<T> extends StatelessWidget {
             columns: [
               RawPickerColumn(
                 itemCount: options.length,
-                itemLabel: (i) => options[i].label,
+                itemLabel: (i) => frostedPlainWords(options[i].label) ?? '',
                 semanticLabel: semanticLabel,
                 isItemEnabled: (i) => options[i].enabled,
                 looping: looping,
@@ -174,6 +189,9 @@ class FrostedWheelPicker<T> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<FrostedSelectOption<T>>('options', options))
       ..add(DiagnosticsProperty<T>('value', value))
@@ -186,9 +204,12 @@ class FrostedWheelPicker<T> extends StatelessWidget {
 
 /// The band the chosen row of a wheel stands on.
 class _WheelBand extends StatelessWidget {
-  const _WheelBand({required this.t});
+  const _WheelBand({required this.t, this.style});
 
   final FrostedThemeData t;
+
+  /// The time picker's own style, over its theme's.
+  final FrostedStyle? style;
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
@@ -200,7 +221,7 @@ class _WheelBand extends StatelessWidget {
           // The time picker's theme style dresses the band the chosen row
           // stands in: its fill, edge or side and shape.
           final s = FrostedStyleLayers(
-            null,
+            style,
             t.components.timePicker,
             const <WidgetState>{},
             t,
@@ -224,6 +245,7 @@ class _WheelBand extends StatelessWidget {
             edge: edge,
             edges: edges,
             sheen: t.glass.rim,
+            shadows: s.lift(const <BoxShadow>[]),
           );
         },
       ),
@@ -248,8 +270,13 @@ const double _wheelInset = FrostedSpacing.s12;
 
 // The width a wheel needs for the widest of [labels], set as the chosen row
 // sets them (the heavier weight), at the reader's text size.
-double _wheelWidth(BuildContext context, Iterable<String> labels) {
-  final style = _wheelStyle(context.frostedTheme).semibold;
+double _wheelWidth(
+  BuildContext context,
+  Iterable<String> labels, {
+  TextStyle? textStyle,
+  double room = 2 * _wheelInset,
+}) {
+  final style = _wheelStyle(context.frostedTheme).merge(textStyle).semibold;
   final scaler = MediaQuery.textScalerOf(context);
   var widest = 0.0;
   for (final label in labels) {
@@ -262,7 +289,7 @@ double _wheelWidth(BuildContext context, Iterable<String> labels) {
     widest = math.max(widest, painter.width);
     painter.dispose();
   }
-  return widest.ceilToDouble() + 2 * _wheelInset;
+  return widest.ceilToDouble() + room;
 }
 
 Widget _wheels(
@@ -273,9 +300,14 @@ Widget _wheels(
   required ValueChanged<List<int>> onChanged,
   Alignment Function(int column)? align,
   Widget Function(BuildContext context, List<Widget> columns)? layout,
+  TextStyle? textStyle,
+  EdgeInsetsGeometry? padding,
 }) {
   final t = context.frostedTheme;
-  final style = _wheelStyle(t);
+  // The rows off the band stand straight on the page: the page's ink
+  // (FrostedPageInk); the chosen row keeps the band's.
+  final page = FrostedTheme.pageOf(context);
+  final style = _wheelStyle(t).merge(textStyle);
   return FrostedDim(
     off: !live,
     child: RawPicker(
@@ -293,7 +325,8 @@ Widget _wheels(
       itemBuilder: (context, row) => Align(
         alignment: align?.call(row.column) ?? Alignment.center,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: _wheelInset),
+          padding:
+              padding ?? const EdgeInsets.symmetric(horizontal: _wheelInset),
           child: FrostedDim(
             off: !row.enabled && live,
             child: Text(
@@ -303,7 +336,7 @@ Widget _wheels(
               overflow: TextOverflow.ellipsis,
               style: row.selected
                   ? style.semibold.c(t.colorScheme.textPrimary)
-                  : style.c(t.colorScheme.textSecondary),
+                  : style.c(page.colorScheme.textSecondary),
             ),
           ),
         ),
@@ -351,6 +384,7 @@ class FrostedTimePicker extends StatelessWidget {
     this.value,
     this.onChanged,
     this.minuteInterval = 1,
+    this.style,
     super.key,
   }) : assert(minuteInterval > 0 && 60 % minuteInterval == 0);
 
@@ -363,21 +397,38 @@ class FrostedTimePicker extends StatelessWidget {
   /// The step between the minutes shown.
   final int minuteInterval;
 
+  /// This picker's own style, over `FrostedThemeData.components.timePicker`: the band the chosen row stands in: its fill, edge or side and shape, each per state.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
+  /// and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) => Align(
-    // The block stands at the line's start in the page's own direction
-    // (inside the island it stood at the left of a right-to-left page); its
-    // wheels read left to right, as figures do in any language.
-    alignment: AlignmentDirectional.centerStart,
-    heightFactor: 1,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 360),
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: Builder(builder: _ltrBuild),
+  Widget build(BuildContext context) {
+    final t = context.frostedTheme;
+    final s = FrostedStyleLayers(
+      style,
+      t.components.timePicker,
+      const <WidgetState>{},
+      t,
+    );
+    return Align(
+      // The block stands at the line's start in the page's own direction
+      // (inside the island it stood at the left of a right-to-left page); its
+      // wheels read left to right, as figures do in any language.
+      alignment: AlignmentDirectional.centerStart,
+      heightFactor: 1,
+      child: ConstrainedBox(
+        // A style's size in place of 360 wide at most.
+        constraints: s.sizeConstraints ?? const BoxConstraints(maxWidth: 360),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Builder(builder: _ltrBuild),
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _ltrBuild(BuildContext context) {
     final t = context.frostedTheme;
@@ -387,6 +438,16 @@ class FrostedTimePicker extends StatelessWidget {
     final change = onChanged;
     final minute = now.minute - now.minute % minuteInterval;
     void set(FrostedTime next) => change?.call(next);
+    // The style's words and room for the wheels' figures.
+    final s = FrostedStyleLayers(
+      style,
+      t.components.timePicker,
+      const <WidgetState>{},
+      t,
+    );
+    final textStyle = s.textStyle;
+    final padding = s.paddingIn(TextDirection.ltr);
+    final room = padding?.horizontal ?? 2 * _wheelInset;
 
     // The hour's row i: 1 to 12 on the 12-hour clock (12 first is midnight
     // and noon), 00 to 23 on the 24-hour one.
@@ -419,6 +480,8 @@ class FrostedTimePicker extends StatelessWidget {
     final wheels = _wheels(
       context,
       live: change != null,
+      textStyle: textStyle,
+      padding: padding,
       columns: [
         RawPickerColumn(
           itemCount: h24 ? 24 : 12,
@@ -500,16 +563,27 @@ class FrostedTimePicker extends StatelessWidget {
           children: [
             wheel(
               columns[0],
-              _wheelWidth(context, [for (var i = 0; i < 12; i++) hourLabel(i)]),
+              _wheelWidth(
+                context,
+                [for (var i = 0; i < 12; i++) hourLabel(i)],
+                textStyle: textStyle,
+                room: room,
+              ),
             ),
             colon,
             wheel(
               columns[1],
-              _wheelWidth(context, [
-                for (var i = 0; i < 60 ~/ minuteInterval; i++) minuteLabel(i),
-              ]),
+              _wheelWidth(
+                context,
+                [for (var i = 0; i < 60 ~/ minuteInterval; i++) minuteLabel(i)],
+                textStyle: textStyle,
+                room: room,
+              ),
             ),
-            wheel(columns[2], _wheelWidth(context, halves)),
+            wheel(
+              columns[2],
+              _wheelWidth(context, halves, textStyle: textStyle, room: room),
+            ),
           ],
         );
       },
@@ -521,7 +595,7 @@ class FrostedTimePicker extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          _WheelBand(t: t),
+          _WheelBand(t: t, style: style),
           wheels,
         ],
       ),
@@ -533,6 +607,9 @@ class FrostedTimePicker extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+      )
       ..add(
         DiagnosticsProperty<FrostedTime>('value', value, defaultValue: null),
       )
@@ -585,6 +662,17 @@ Future<FrostedTime?> showFrostedTimePicker(
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 DateTime _monthOf(DateTime d) => DateTime(d.year, d.month);
+
+/// The month a picker opens on for [d]: [d]'s, kept between the months of
+/// [first] and [last], so a range that ended before today (or starts after
+/// it) opens where its days can be picked.
+DateTime _openingMonth(DateTime d, DateTime? first, DateTime? last) {
+  final month = _monthOf(d);
+  if (last != null && month.isAfter(_monthOf(last))) return _monthOf(last);
+  if (first != null && month.isBefore(_monthOf(first))) return _monthOf(first);
+  return month;
+}
+
 bool _sameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
 
@@ -609,6 +697,7 @@ class FrostedDatePicker extends StatefulWidget {
     this.lastDate,
     this.currentDate,
     this.onDisplayedMonthChanged,
+    this.style,
     super.key,
   });
 
@@ -631,6 +720,13 @@ class FrostedDatePicker extends StatefulWidget {
   /// to another (`CalendarDatePicker.onDisplayedMonthChanged`'s role).
   final ValueChanged<DateTime>? onDisplayedMonthChanged;
 
+  /// This picker's own style, over `FrostedThemeData.components.datePicker`: the day cells' fill (selected for the chosen day), words, edge (today's ring) or side, overlay and shape, each per state, a day's size (38 across by default), its shadows and the month arrows' glyph size. `padding` doesn't apply: a day's figure stands centred on its bead.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
   State<FrostedDatePicker> createState() => _FrostedDatePickerState();
 
@@ -638,6 +734,9 @@ class FrostedDatePicker extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+      )
       ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null))
       ..add(
         ObjectFlagProperty<ValueChanged<DateTime>>.has('onChanged', onChanged),
@@ -704,8 +803,10 @@ class _HugWeeks extends InheritedWidget {
 }
 
 class _FrostedDatePickerState extends State<FrostedDatePicker> {
-  late DateTime _month = _monthOf(
+  late DateTime _month = _openingMonth(
     widget.value ?? widget.currentDate ?? DateTime.now(),
+    widget.firstDate,
+    widget.lastDate,
   );
 
   @override
@@ -732,7 +833,9 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    // The month stands straight on the page: its words take the page's ink
+    // (FrostedPageInk); the chosen day's word is the button's own.
+    final t = FrostedTheme.pageOf(context);
     final today = _day(widget.currentDate ?? DateTime.now());
     final first = widget.firstDate;
     final last = widget.lastDate;
@@ -746,7 +849,17 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
     final title = shared.monthYear(_month);
     final digits = RawWidgetsLocalizations.of(context);
 
-    Widget step(IconData glyph, String label, VoidCallback? go) =>
+    // The date picker's theme style dresses the day cells: fill (selected
+    // for the chosen day), words, edge (today's ring) or side, overlay and
+    // shape, each per state.
+    final dayStyle = FrostedStyleLayers(
+      widget.style,
+      t.components.datePicker,
+      const <WidgetState>{},
+      t,
+    );
+
+    Widget step(RawGlyph glyph, String label, VoidCallback? go) =>
         FrostedPressable(
           onPressed: go,
           semanticLabel: label,
@@ -755,9 +868,9 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
             dimension: 36,
             child: FrostedDim(
               off: go == null,
-              child: Icon(
+              child: FrostedGlyph(
                 glyph,
-                size: FrostedChromeMetrics.pickerGlyph + 2,
+                size: dayStyle.iconSize ?? FrostedChromeMetrics.pickerGlyph + 2,
                 color: t.colorScheme.textPrimary,
               ),
             ),
@@ -789,14 +902,14 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
             ),
             slot(
               step(
-                FrostedGlyphs.chevronLeft,
+                RawGlyph.chevronStart,
                 RawWidgetsLocalizations.of(context).previousMonthTooltip,
                 canBack ? () => _go(-1) : null,
               ),
             ),
             slot(
               step(
-                FrostedGlyphs.forward,
+                RawGlyph.chevronEnd,
                 RawWidgetsLocalizations.of(context).nextMonthTooltip,
                 canOn ? () => _go(1) : null,
               ),
@@ -828,19 +941,16 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
       ),
     );
 
-    // The date picker's theme style dresses the day cells: fill (selected
-    // for the chosen day), words, edge (today's ring) or side, overlay and
-    // shape, each per state.
-    final dayStyle = FrostedStyleLayers(
-      null,
-      t.components.datePicker,
-      const <WidgetState>{},
-      t,
+    // A day is a round bead unless a style cuts it to its own outline.
+    final dayCut = dayStyle.cut(FrostedCorners.full);
+    // A day's bead at a style's size, else 38 across.
+    const dayLook = Size.square(38);
+    final dayBox = dayStyle.sizeConstraints?.constrain(dayLook) ?? dayLook;
+    final dayCorner = FrostedStyleLayers.radiusOf(
+      dayCut,
+      dayBox.shortestSide,
+      dayBox.shortestSide / 2,
     );
-    // A day stays a round bead: a calendar's days take no corners of an
-    // app's.
-    final dayCut = dayStyle.cut(FrostedCorners.full, corners: false);
-    final dayCorner = FrostedStyleLayers.radiusOf(dayCut, 38, 19);
     Widget cell(int n) {
       final day = DateTime(_month.year, _month.month, n);
       final allowed = _allowed(day);
@@ -855,8 +965,8 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
         final s = dayStyle.at(states);
         final fill = s.fill;
         final side = s.side;
-        Widget face = SizedBox.square(
-          dimension: 38,
+        Widget face = SizedBox.fromSize(
+          size: dayBox,
           child: FrostedFace(
             material: FrostedMaterial.paint,
             radius: BorderRadius.circular(dayCorner),
@@ -871,7 +981,7 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
             sheen: chosen ? t.colorScheme.buttonSheen : null,
             // In a grid choosing is ink in place, not a raised act (law 6):
             // no drop shadow, which smudged the days beside it.
-            shadows: const [],
+            shadows: s.lift(const []),
             child: Center(
               child: Text(
                 // In the reader's digits (Arabic's ٢٠), as its head's year
@@ -1000,7 +1110,11 @@ Future<DateTime?> showFrostedDatePicker(
   String? title,
 }) {
   var chosen = initialDate == null ? null : _day(initialDate);
-  var shown = _monthOf(chosen ?? currentDate ?? DateTime.now());
+  var shown = _openingMonth(
+    chosen ?? currentDate ?? DateTime.now(),
+    first,
+    last,
+  );
   return showFrostedDialog<DateTime>(
     context,
     builder: (dialogContext) => StatefulBuilder(
@@ -1126,12 +1240,14 @@ class _PickerCard extends StatelessWidget {
             // The dialog's acts, at its gap.
             FrostedActBar([
               FrostedButton.glass(
-                RawWidgetsLocalizations.of(context).cancelButtonLabel,
                 onPressed: () => Navigator.of(context).pop(),
+                child: Text(
+                  RawWidgetsLocalizations.of(context).cancelButtonLabel,
+                ),
               ),
               FrostedButton(
-                RawWidgetsLocalizations.of(context).okButtonLabel,
                 onPressed: onDone,
+                child: Text(RawWidgetsLocalizations.of(context).okButtonLabel),
               ),
             ]),
           ],

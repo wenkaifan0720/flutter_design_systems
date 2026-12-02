@@ -34,10 +34,10 @@ Widget _app(Widget home, {double scale = 2}) => MaterialApp(
 );
 
 const _windows = [
-  TermNavigationDestination(label: 'home'),
-  TermNavigationDestination(label: 'runs'),
-  TermNavigationDestination(label: 'deploy'),
-  TermNavigationDestination(label: 'config'),
+  TermNavigationDestination(label: Text('home')),
+  TermNavigationDestination(label: Text('runs')),
+  TermNavigationDestination(label: Text('deploy')),
+  TermNavigationDestination(label: Text('config')),
 ];
 
 void main() {
@@ -53,8 +53,8 @@ void main() {
         const SizedBox(
           width: 390,
           child: TermPane(
-            title: '#1481 atlas-api',
-            trailing: 'failed',
+            title: Text('#1481 atlas-api'),
+            trailing: Text('failed'),
             child: Text('fix the cache key'),
           ),
         ),
@@ -79,7 +79,7 @@ void main() {
         const SizedBox(
           width: 390,
           child: TermPane(
-            title: '#1481 atlas-api · the token cache',
+            title: Text('#1481 atlas-api · the token cache'),
             child: Text('fix the cache key'),
           ),
         ),
@@ -186,7 +186,12 @@ void main() {
         SizedBox(
           width: 390,
           child: TermTabBar(
-            tabs: const ['all', 'failed', 'running', 'passed'],
+            tabs: const [
+              Text('all'),
+              Text('failed'),
+              Text('running'),
+              Text('passed'),
+            ],
             selectedIndex: 0,
             onTap: (_) {},
           ),
@@ -208,10 +213,12 @@ void main() {
         SizedBox(
           width: 390,
           child: TermBanner(
-            title: 'offline',
-            message: 'connection lost · these runs are from 2 min ago',
+            title: const Text('offline'),
+            message: const Text(
+              'connection lost · these runs are from 2 min ago',
+            ),
             tone: TermTone.error,
-            action: TermButton(label: 'retry', onPressed: () {}),
+            action: TermButton(label: const Text('retry'), onPressed: () {}),
           ),
         ),
       ),
@@ -237,10 +244,10 @@ void main() {
           child: SizedBox(
             width: width,
             child: TermBanner(
-              title: 'offline',
-              message: message,
+              title: const Text('offline'),
+              message: Text(message),
               tone: TermTone.error,
-              action: TermButton(label: 'retry', onPressed: () {}),
+              action: TermButton(label: const Text('retry'), onPressed: () {}),
             ),
           ),
         ),
@@ -289,8 +296,10 @@ void main() {
     unawaited(
       showTermConfirmDialog(
         context: page,
-        title: 'delete project',
-        message: 'atlas-api, its 1482 runs and their logs go for good.',
+        title: const Text('delete project'),
+        message: const Text(
+          'atlas-api, its 1482 runs and their logs go for good.',
+        ),
         confirmLabel: 'delete',
         isDestructiveAction: true,
         typedConfirmation: 'atlas-api',

@@ -21,8 +21,8 @@ void main() {
       scaledPage(
         const Row(
           children: [
-            MinimalIconTile(Icons.check, tone: MinimalTone.success),
-            MinimalIconTile(Icons.check),
+            MinimalIconTile(Icon(Icons.check), tone: MinimalTone.success),
+            MinimalIconTile(Icon(Icons.check)),
           ],
         ),
       ),

@@ -6,14 +6,16 @@ import 'package:flutter/widgets.dart';
 import '../glyphs.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/css_shadow.dart';
-import '../internal/face.dart';
+import '../parts/css_shadow.dart';
+import '../parts/face.dart';
 import '../theme.dart';
 import 'button/button.dart';
 
 import 'package:ui_core/ui_core.dart';
 
-import '../internal/shared_words.dart';
+import '../parts/shared_words.dart';
+import '../parts/styled.dart';
+import '../parts/words.dart';
 
 /// What a page shows while its content loads: a thin ring of the faint line
 /// with an ink arc turning on it, over [message] in the quiet ink, centred
@@ -21,26 +23,40 @@ import '../internal/shared_words.dart';
 /// The arc holds still under Reduce Motion (`FrostedMotion.of`).
 ///
 /// ```dart
-/// FrostedLoadingState(message: 'Loading your accounts')
+/// FrostedLoadingState(message: Text('Loading your accounts'))
 /// ```
 class FrostedLoadingState extends StatelessWidget {
   /// Creates a [FrostedLoadingState].
-  const FrostedLoadingState({this.message, super.key});
+  const FrostedLoadingState({this.message, this.style, super.key});
 
   /// The words under the ring.
-  final String? message;
+  final Widget? message;
+
+  /// This part's style, over the theme's `components.statusView`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.statusView],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final message =
-        this.message ?? RawWidgetsLocalizations.of(context).loadingLabel;
+        this.message ?? Text(RawWidgetsLocalizations.of(context).loadingLabel);
     final t = context.frostedTheme;
     return _Centred(
       mark: const _Ring(),
-      title: Text(
+      title: frostedWords(
+        context,
         message,
+        t.textTheme.titleMedium.c(t.colorScheme.textSecondary),
         textAlign: TextAlign.center,
-        style: t.textTheme.titleMedium.c(t.colorScheme.textSecondary),
       ),
     );
   }
@@ -48,7 +64,12 @@ class FrostedLoadingState extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('message', message, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
+    properties.add(
+      DiagnosticsProperty<Widget>('message', message, defaultValue: null),
+    );
   }
 }
 
@@ -60,7 +81,7 @@ class FrostedLoadingState extends StatelessWidget {
 /// the content will stand, and announced as it appears.
 ///
 /// ```dart
-/// FrostedErrorState(title: "Couldn't load your accounts", message: 'Check your connection, then try again.', onRetry: reload)
+/// FrostedErrorState(title: Text("Couldn't load your accounts"), message: Text('Check your connection, then try again.'), onRetry: reload)
 /// ```
 class FrostedErrorState extends StatelessWidget {
   /// Creates a [FrostedErrorState].
@@ -68,20 +89,35 @@ class FrostedErrorState extends StatelessWidget {
     required this.title,
     this.message,
     this.onRetry,
+    this.style,
     super.key,
   });
 
   /// What went wrong, in a few words.
-  final String title;
+  final Widget title;
 
   /// One sentence of help under it.
-  final String? message;
+  final Widget? message;
 
   /// Retries; null draws no button.
   final VoidCallback? onRetry;
 
+  /// This part's style, over the theme's `components.statusView`: its own
+  /// face's fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [style, FrostedTheme.of(context).components.statusView],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final wide = FrostedBreakpoints.isWide(context);
     final gap = wide
@@ -99,10 +135,11 @@ class FrostedErrorState extends StatelessWidget {
             children: [
               _errorMark(t),
               const SizedBox(height: FrostedSpacing.s16),
-              Text(
+              frostedWords(
+                context,
                 title,
+                t.textTheme.headlineMedium.tracked(-0.025),
                 textAlign: TextAlign.center,
-                style: t.textTheme.headlineMedium.tracked(-0.025),
               ),
               if (words != null) ...[
                 SizedBox(height: gap),
@@ -112,19 +149,20 @@ class FrostedErrorState extends StatelessWidget {
                         ? FrostedChromeMetrics.emptyWordsWidthWide
                         : FrostedChromeMetrics.emptyWordsWidth,
                   ),
-                  child: Text(
+                  child: frostedWords(
+                    context,
                     words,
+                    t.textTheme.bodyMedium,
                     textAlign: TextAlign.center,
-                    style: t.textTheme.bodyMedium,
                   ),
                 ),
               ],
               if (onRetry != null) ...[
                 SizedBox(height: gap + FrostedChromeMetrics.emptyWordsGap),
                 FrostedButton.glass(
-                  FrostedSharedWords.of(context).tryAgain,
-                  icon: FrostedGlyphs.rotateCw,
+                  icon: const Icon(FrostedGlyphs.rotateCw),
                   onPressed: onRetry,
+                  child: Text(FrostedSharedWords.of(context).tryAgain),
                 ),
               ],
             ],
@@ -137,9 +175,12 @@ class FrostedErrorState extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('message', message, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onRetry', onRetry));
   }
 }
@@ -164,20 +205,20 @@ enum FrostedStatus {
 /// check, what is done, and the next act). Each is announced as it appears.
 ///
 /// ```dart
-/// FrostedStatusView.loading(message: 'Loading your files')
+/// FrostedStatusView.loading(message: Text('Loading your files'))
 /// ```
 ///
 /// ```dart
-/// FrostedStatusView.error(title: "Couldn't load your files", message: 'Check your connection, then try again.', onRetry: reload)
+/// FrostedStatusView.error(title: Text("Couldn't load your files"), message: Text('Check your connection, then try again.'), onRetry: reload)
 /// ```
 ///
 /// ```dart
-/// FrostedStatusView.success(title: 'Sent', message: 'Ines will see it in her inbox.', action: FrostedButton('Done', onPressed: close))
+/// FrostedStatusView.success(title: Text('Sent'), message: Text('Ines will see it in her inbox.'), action: FrostedButton(onPressed: close, child: Text('Done')))
 /// ```
 class FrostedStatusView extends StatelessWidget {
   /// The content on its way: the turning ring over [message] (the
   /// localized "Loading" by default).
-  const FrostedStatusView.loading({this.message, super.key})
+  const FrostedStatusView.loading({this.message, this.style, super.key})
     : status = FrostedStatus.loading,
       title = null,
       onRetry = null,
@@ -187,9 +228,10 @@ class FrostedStatusView extends StatelessWidget {
   /// in [message], and Try again when [onRetry] is given, bare beside the
   /// loading and success states ([FrostedErrorState] is the list's tile).
   const FrostedStatusView.error({
-    required String this.title,
+    required Widget this.title,
     this.message,
     this.onRetry,
+    this.style,
     super.key,
   }) : status = FrostedStatus.error,
        action = null;
@@ -197,9 +239,10 @@ class FrostedStatusView extends StatelessWidget {
   /// Done: [title], one sentence in [message], and the next act in
   /// [action] (a [FrostedButton]).
   const FrostedStatusView.success({
-    required String this.title,
+    required Widget this.title,
     this.message,
     this.action,
+    this.style,
     super.key,
   }) : status = FrostedStatus.success,
        onRetry = null;
@@ -208,10 +251,10 @@ class FrostedStatusView extends StatelessWidget {
   final FrostedStatus status;
 
   /// What happened, in a few words (error and success).
-  final String? title;
+  final Widget? title;
 
   /// One sentence under it; for loading, the words under the ring.
-  final String? message;
+  final Widget? message;
 
   /// Retries (error).
   final VoidCallback? onRetry;
@@ -219,8 +262,21 @@ class FrostedStatusView extends StatelessWidget {
   /// The next act (success).
   final Widget? action;
 
+  /// This part's style, over the theme's `components.statusView`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.statusView],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     switch (status) {
       case FrostedStatus.loading:
@@ -228,18 +284,19 @@ class FrostedStatusView extends StatelessWidget {
       case FrostedStatus.error:
         return _Centred(
           mark: _errorMark(t),
-          title: Text(
+          title: frostedWords(
+            context,
             title!,
+            t.textTheme.headlineSmall,
             textAlign: TextAlign.center,
-            style: t.textTheme.headlineSmall,
           ),
           message: message,
           action: onRetry == null
               ? null
               : FrostedButton.glass(
-                  FrostedSharedWords.of(context).tryAgain,
-                  icon: FrostedGlyphs.rotateCw,
+                  icon: const Icon(FrostedGlyphs.rotateCw),
                   onPressed: onRetry,
+                  child: Text(FrostedSharedWords.of(context).tryAgain),
                 ),
         );
       case FrostedStatus.success:
@@ -252,18 +309,19 @@ class FrostedStatusView extends StatelessWidget {
               radius: BorderRadius.circular(d / 2),
               color: t.colorScheme.moneyInTint,
               child: Center(
-                child: Icon(
-                  FrostedGlyphs.check,
+                child: FrostedGlyph(
+                  RawGlyph.check,
                   size: FrostedChromeMetrics.stateMarkGlyph,
                   color: t.colorScheme.moneyIn,
                 ),
               ),
             ),
           ),
-          title: Text(
+          title: frostedWords(
+            context,
             title!,
+            t.textTheme.headlineSmall,
             textAlign: TextAlign.center,
-            style: t.textTheme.headlineSmall,
           ),
           message: message,
           action: action,
@@ -274,10 +332,13 @@ class FrostedStatusView extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(EnumProperty<FrostedStatus>('status', status))
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('message', message, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onRetry', onRetry));
   }
 }
@@ -290,7 +351,7 @@ class FrostedStatusView extends StatelessWidget {
 /// button with its [actionIcon]).
 ///
 /// ```dart
-/// FrostedEmptyState(title: 'No results for “sushi”', body: 'Only money that came in is searched while Money in is on.', actionLabel: 'Clear filters', actionIcon: FrostedGlyphs.close, onAction: clear)
+/// FrostedEmptyState(title: Text('No results for “sushi”'), body: Text('Only money that came in is searched while Money in is on.'), actionLabel: Text('Clear filters'), actionIcon: Icon(FrostedGlyphs.close), onAction: clear)
 /// ```
 class FrostedEmptyState extends StatelessWidget {
   /// Creates a [FrostedEmptyState].
@@ -301,21 +362,22 @@ class FrostedEmptyState extends StatelessWidget {
     this.actionIcon,
     this.onAction,
     this.actionKey,
+    this.style,
     super.key,
   });
 
   /// The state's head.
-  final String title;
+  final Widget title;
 
   /// One sentence under the title.
-  final String? body;
+  final Widget? body;
 
   /// The next act's word, its glyph, and what it does; no button without a
   /// word.
-  final String? actionLabel;
+  final Widget? actionLabel;
 
   /// The act's glyph.
-  final IconData? actionIcon;
+  final Widget? actionIcon;
 
   /// What the act does; null leaves no act.
   final VoidCallback? onAction;
@@ -323,8 +385,23 @@ class FrostedEmptyState extends StatelessWidget {
   /// A key for the act, where a tap lands: an app's walk names it by it.
   final Key? actionKey;
 
+  /// This part's style, over the theme's `components.statusView`: its own
+  /// face's fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
+  /// `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [style, FrostedTheme.of(context).components.statusView],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final wide = FrostedBreakpoints.isWide(context);
     return Semantics(
@@ -344,10 +421,11 @@ class FrostedEmptyState extends StatelessWidget {
                   : FrostedChromeMetrics.emptyGap +
                         FrostedChromeMetrics.emptyArtGap,
             ),
-            Text(
+            frostedWords(
+              context,
               title,
+              t.textTheme.headlineMedium.tracked(-0.025),
               textAlign: TextAlign.center,
-              style: t.textTheme.headlineMedium.tracked(-0.025),
             ),
             if (body != null) ...[
               SizedBox(
@@ -361,10 +439,11 @@ class FrostedEmptyState extends StatelessWidget {
                       ? FrostedChromeMetrics.emptyWordsWidthWide
                       : FrostedChromeMetrics.emptyWordsWidth,
                 ),
-                child: Text(
+                child: frostedWords(
+                  context,
                   body!,
+                  t.textTheme.bodyMedium,
                   textAlign: TextAlign.center,
-                  style: t.textTheme.bodyMedium,
                 ),
               ),
             ],
@@ -377,10 +456,10 @@ class FrostedEmptyState extends StatelessWidget {
                     FrostedChromeMetrics.emptyWordsGap,
               ),
               FrostedButton(
-                actionLabel!,
                 key: actionKey,
                 icon: actionIcon,
                 onPressed: onAction,
+                child: actionLabel!,
               ),
             ],
           ],
@@ -392,12 +471,21 @@ class FrostedEmptyState extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('body', body, defaultValue: null))
-      ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('body', body, defaultValue: null))
       ..add(
-        DiagnosticsProperty<IconData>(
+        DiagnosticsProperty<Widget>(
+          'actionLabel',
+          actionLabel,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Widget>(
           'actionIcon',
           actionIcon,
           defaultValue: null,
@@ -627,8 +715,8 @@ Widget _errorMark(FrostedThemeData t) {
       radius: BorderRadius.circular(d / 2),
       color: t.colorScheme.overTint,
       child: Center(
-        child: Icon(
-          FrostedGlyphs.warning,
+        child: FrostedGlyph(
+          RawGlyph.warning,
           size: FrostedChromeMetrics.stateMarkGlyph,
           color: t.colorScheme.over,
         ),
@@ -701,7 +789,7 @@ class _Centred extends StatelessWidget {
 
   final Widget mark;
   final Widget title;
-  final String? message;
+  final Widget? message;
   final Widget? action;
 
   @override
@@ -725,10 +813,11 @@ class _Centred extends StatelessWidget {
                   constraints: const BoxConstraints(
                     maxWidth: FrostedChromeMetrics.emptyWordsWidth,
                   ),
-                  child: Text(
+                  child: frostedWords(
+                    context,
                     message!,
+                    t.textTheme.bodyMedium,
                     textAlign: TextAlign.center,
-                    style: t.textTheme.bodyMedium,
                   ),
                 ),
               ],

@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/spinner_arc.dart';
-import '../../internal/spring.dart';
+import '../../parts/spinner_arc.dart';
+import '../../parts/spring.dart';
 import '../../theme.dart';
 
 /// A list a finger pulls down to fetch again: [child], a scroll view, and
@@ -58,6 +58,12 @@ class CivicPullToRefresh extends StatefulWidget {
   final String? doneMessage;
 
   /// Overrides for this refresher's look.
+  ///
+  /// `shape`, `borderRadius`, `corners`, `padding`, `fixedSize`,
+  /// `minimumSize` and `maximumSize` don't apply: its band is as tall as the
+  /// pull and spans the list, ruled along its foot.
+  ///
+  /// Reads only `fill`, `foreground`, `side` and `textStyle`.
   final CivicStyle? style;
 
   /// How tall the band stands while it refreshes, at a text size of 1.
@@ -128,7 +134,7 @@ class CivicPullToRefreshState extends State<CivicPullToRefresh> {
       doneMessage: widget.doneMessage,
       child: CivicSpringValue(
         value: _refreshing ? rest : 0,
-        spring: CivicMotion.panel,
+        role: CivicMotionRole.panel,
         child: widget.child,
         builder: (context, down, list) => Padding(
           padding: EdgeInsets.only(top: down < 0 ? 0 : down),
@@ -156,7 +162,7 @@ class CivicPullToRefreshState extends State<CivicPullToRefresh> {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: so.fill ?? t.surface,
-                  border: Border(bottom: BorderSide(color: t.rule)),
+                  border: Border(bottom: so.side ?? BorderSide(color: t.rule)),
                 ),
                 child: OverflowBox(
                   alignment: Alignment.bottomCenter,

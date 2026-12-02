@@ -19,9 +19,8 @@ import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:studio_ui/studio_ui.dart';
+import 'package:studio_ui/studio_parts.dart';
 
 import '../example/lib/everyday_screens.dart';
 import '../example/lib/gallery_pages.dart';
@@ -368,12 +367,15 @@ void main() {
               padding: const EdgeInsets.all(StudioMetrics.recessInset),
               child: StudioSwipeRow(
                 startActions: [
-                  StudioSwipeAction(label: 'Played', onPressed: () {}),
+                  StudioSwipeAction(
+                    label: const Text('Played'),
+                    onPressed: () {},
+                  ),
                 ],
                 endActions: [
                   StudioSwipeAction(
-                    label: 'Delete',
-                    destructive: true,
+                    label: const Text('Delete'),
+                    isDestructiveAction: true,
                     onPressed: () {},
                   ),
                 ],

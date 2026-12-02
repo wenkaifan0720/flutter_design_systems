@@ -2,7 +2,6 @@
 // overflows and nothing scrolls sideways; at 1440 the content spans the body; no text is under 11 px; no raised group
 // stands inside another; at 390 the act spans the content or stands in the bottom bar; every target meets Flutter's
 // tap-target guidelines. Every act leads somewhere, and one quiet way leads back to the gallery.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 

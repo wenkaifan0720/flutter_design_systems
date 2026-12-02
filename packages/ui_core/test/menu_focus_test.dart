@@ -269,8 +269,8 @@ void main() {
           RawSplitAction(label: 'Save as', onPressed: () => _ran.add('as')),
           RawSplitAction(label: 'Export', onPressed: () => _ran.add('ex')),
         ],
-        buttonBuilder: (context, part, states, open) =>
-            Text(part == RawSplitPart.main ? 'Save' : 'More'),
+        buttonBuilder: (context, details) =>
+            Text(details.part == RawSplitPart.main ? 'Save' : 'More'),
         itemBuilder: (context, action, states) {
           _states[action.label] = states;
           return SizedBox(width: 160, height: 44, child: Text(action.label));

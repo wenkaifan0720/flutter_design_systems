@@ -3,12 +3,15 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../icons.dart';
-import '../../internal/cap_label.dart';
 import '../../localizations.dart';
+import '../../parts/cap_label.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../menu/menu.dart';
 import '../pressable/pressable.dart';
+import '../../styled.dart';
+import '../icon/icon.dart';
+import '../../parts/words.dart';
 
 /// A breadcrumb's size, Fluent's `size`: [small] 24 tall in caption1 with
 /// 12 chevrons, [medium] 32 in body1 with 16 chevrons (the default),
@@ -28,21 +31,30 @@ enum Fluent2BreadcrumbSize {
 /// it ([icon]) and where a press leads ([onPressed]).
 ///
 /// ```dart
-/// Fluent2BreadcrumbItem('Files', icon: Fluent2Icons.folder, onPressed: openFiles)
+/// Fluent2BreadcrumbItem('Files', icon: Fluent2Icon(Fluent2Icons.folder), onPressed: openFiles)
 /// ```
 @immutable
 class Fluent2BreadcrumbItem {
   /// A crumb labelled [label].
-  const Fluent2BreadcrumbItem(this.label, {this.onPressed, this.icon});
+  const Fluent2BreadcrumbItem(
+    this.label, {
+    this.labelWidget,
+    this.onPressed,
+    this.icon,
+  });
 
   /// The crumb's words.
   final String label;
+
+  /// [label] as a widget of the app's own, drawn in its place; [label]
+  /// still names it (for a screen reader, search and type-ahead).
+  final Widget? labelWidget;
 
   /// Called when the crumb is pressed; null for the current page.
   final VoidCallback? onPressed;
 
   /// The glyph before [label]; null shows none.
-  final IconData? icon;
+  final Widget? icon;
 }
 
 /// Fluent 2's Breadcrumb: the path to the current page as its [items]
@@ -63,6 +75,7 @@ class Fluent2Breadcrumb extends StatelessWidget {
     this.size = Fluent2BreadcrumbSize.medium,
     this.maxDisplayedItems,
     this.semanticLabel,
+    this.style,
     super.key,
   });
 
@@ -108,8 +121,23 @@ class Fluent2Breadcrumb extends StatelessWidget {
     Fluent2BreadcrumbSize.large => current ? t.subtitle2 : t.body2,
   };
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.breadcrumb]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.breadcrumb],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     assert(items.isNotEmpty, 'a path of at least one place');
     final t = context.fluent2Theme;
     final scaler = MediaQuery.textScalerOf(context);
@@ -128,7 +156,7 @@ class Fluent2Breadcrumb extends StatelessWidget {
           final w =
               painter.width +
               2 * _side +
-              (item.icon == null ? 0 : _chevron + Fluent2Spacing.xs) +
+              (item.icon == null ? 0 : _chevron + t.spacing.xs) +
               1;
           painter.dispose();
           return w;
@@ -216,7 +244,7 @@ class Fluent2Breadcrumb extends StatelessWidget {
 
   Widget _overflow(List<int> folded) => Builder(
     builder: (anchor) => Fluent2IconButton(
-      Fluent2Icons.moreHorizontal,
+      const Fluent2Icon(Fluent2Icons.moreHorizontal),
       semanticLabel: Fluent2Localizations.of(anchor)
           .morePlacesCount(folded.length),
       size: switch (size) {
@@ -233,6 +261,7 @@ class Fluent2Breadcrumb extends StatelessWidget {
               Fluent2MenuItem(
                 i,
                 items[i].label,
+                labelWidget: items[i].labelWidget,
                 icon: items[i].icon,
                 enabled: items[i].onPressed != null,
               ),
@@ -246,6 +275,9 @@ class Fluent2Breadcrumb extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<Fluent2BreadcrumbItem>('items', items))
       ..add(
@@ -286,16 +318,17 @@ class _Crumb extends StatelessWidget {
     // stroke (transparent here).
     Widget face(Color ink, Color fill) => Container(
       constraints: BoxConstraints(minHeight: height),
-      padding: EdgeInsets.symmetric(horizontal: side + Fluent2Stroke.thin),
+      padding: EdgeInsets.symmetric(horizontal: side + t.strokes.thin),
       decoration: BoxDecoration(
         color: fill,
         borderRadius: BorderRadius.circular(t.radiusMedium),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        spacing: Fluent2Spacing.xs,
+        spacing: t.spacing.xs,
         children: [
-          if (item.icon != null) Icon(item.icon, size: glyph, color: ink),
+          if (item.icon != null)
+            fluent2IconSlot(item.icon!, size: glyph, color: ink),
           // A place's name stays whole: the current place, given what room
           // the path leaves it, is drawn smaller where it is longer, never
           // cut.
@@ -304,8 +337,8 @@ class _Crumb extends StatelessWidget {
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,
               child: fluent2CapCentred(
-                Text(
-                  item.label,
+                fluent2Words(
+                  item.labelWidget ?? Text(item.label),
                   maxLines: 1,
                   softWrap: false,
                   style: style.c(ink),
@@ -324,7 +357,7 @@ class _Crumb extends StatelessWidget {
         child: face(t.textSecondary, t.colors.transparentBackground),
       );
     }
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       minSize: Fluent2Layout.tapFloorOf(context),
       child: Fluent2Pressable(
         onPressed: item.onPressed,

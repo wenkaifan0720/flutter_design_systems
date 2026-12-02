@@ -2,17 +2,13 @@
 /// specimens, and the sample owner, tabs and people they show (a small
 /// team's workspace, Northwind).
 ///
-/// Each demo runs in a MaterialApp under [Fluent2Host] using [kitPreset].
-/// The host sets the chosen brightness explicitly and makes the owner's
+/// Each demo runs in a [Fluent2App] using [kitPreset]. The app sets the chosen brightness explicitly and makes the owner's
 /// account ([kitInes]) available above the navigator.
 ///
 /// Demos import ONLY the Fluent 2 barrel, this file, Flutter and the packages
 /// Fluent 2 depends on.
 library;
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoLocalizations, DefaultCupertinoLocalizations;
-import 'package:material_ui/material_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_host.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
@@ -62,7 +58,7 @@ Widget kitScreen({
   return _kitApp(
     brightness: brightness,
     home: Fluent2Scaffold(
-      topBar: Fluent2AppBar(title: kitW(title)),
+      topBar: Fluent2AppBar(title: Text(kitW(title))),
       footer: footer,
       body:
           body ??
@@ -71,7 +67,7 @@ Widget kitScreen({
             children: [
               for (final section in sections) ...[
                 section,
-                const Fluent2Gap(Fluent2Spacing.xxl),
+                const SizedBox.square(dimension: Fluent2Spacing.xxl),
               ],
             ],
           ),
@@ -102,49 +98,26 @@ Locale get kitLocale => kitShownDirection == TextDirection.rtl
     ? const Locale('ar')
     : const Locale('en');
 
-/// Flutter's own words (Material's, Cupertino's, the widgets') for the
-/// gallery's apps: English in any locale here, which the machinery under the
-/// look never shows. The example's main gives flutter_localizations'
-/// `GlobalMaterialLocalizations.delegates` instead, as an ordinary app does.
-List<LocalizationsDelegate<Object?>> kitFlutterLocalizations = const [
-  KitAnyLocaleEnglish<MaterialLocalizations>(
-    DefaultMaterialLocalizations.delegate,
-  ),
-  KitAnyLocaleEnglish<CupertinoLocalizations>(
-    DefaultCupertinoLocalizations.delegate,
-  ),
-];
+/// Flutter's own words the gallery's apps add: none here, where the look
+/// gives English ones for the machinery under it (a field's copy and paste
+/// menu) in any language. The example's main gives flutter_localizations'
+/// delegates, as an ordinary app does.
+List<LocalizationsDelegate<Object?>> kitFlutterLocalizations = const [];
 
-/// The words the gallery's apps load: ui_core's in the app's language, one of
-/// 30 ([RawWidgetsLocalizations.supportedLocales]), Fluent 2's own (English where
-/// the gallery gives none) and Flutter's ([kitFlutterLocalizations]).
-List<LocalizationsDelegate<Object?>> get kitLocalizations => [
-  RawWidgetsLocalizations.delegate,
-  Fluent2Localizations.delegate,
-  ...kitFlutterLocalizations,
-];
-
-/// Flutter's English words of type [T] in any locale (see
-/// [kitFlutterLocalizations]).
-class KitAnyLocaleEnglish<T> extends LocalizationsDelegate<T> {
-  /// [english]'s words, loaded for any locale.
-  const KitAnyLocaleEnglish(this.english);
-
-  /// The English delegate.
-  final LocalizationsDelegate<T> english;
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<T> load(Locale locale) => english.load(const Locale('en'));
-
-  @override
-  bool shouldReload(KitAnyLocaleEnglish<T> old) => false;
-
-  @override
-  Type get type => T;
-}
+/// Fluent 2's own palette as a palette choice names it: the lapis theme's
+/// brand fill and ground by day and by night, for [Fluent2PaletteSwatch].
+final RawNamedPalette kitLapis = RawNamedPalette(
+  id: 'lapis',
+  label: 'Lapis',
+  swatches: [
+    Fluent2ThemeData.lapis().colors.brandBackground,
+    Fluent2ThemeData.lapis().background,
+  ],
+  darkSwatches: [
+    Fluent2ThemeData.lapis(Brightness.dark).colors.brandBackground,
+    Fluent2ThemeData.lapis(Brightness.dark).background,
+  ],
+);
 
 /// The text scale the gallery shows: the platform's unless the example app's
 /// link asks for one (`text=200`).
@@ -153,30 +126,21 @@ double? kitShownTextScale;
 /// The shown preset's theme in [brightness], for demos that mount their own
 /// host (a [Fluent2Preview]).
 Fluent2ThemeData kitTheme(Brightness brightness) =>
-    kitShownTheme?.call(brightness) ??
-    Fluent2ThemeData.preset(kitShownPreset, brightness);
-
-/// The theme of the demos' own app widget: Fluent 2's page motion, so a
-/// route a demo pushes on its app's navigator (a `MaterialPageRoute`) moves
-/// as the look's own do, whichever Material library the app stands on.
-/// Made afresh each time, so it reads the platform the app runs on now.
-ThemeData get kitAppTheme => ThemeData(
-  pageTransitionsTheme: const PageTransitionsTheme(
-    builders: fluent2PageTransitions,
-  ),
-);
+    kitShownTheme?.call(brightness) ?? Fluent2ThemeData.lapis(brightness);
 
 // In a semantics container of its own: the route under the app stands a
 // modal barrier, which hides from a screen reader whatever painted before it
 // in its container (the gallery's headings above a demo).
 Widget _kitApp({required Brightness brightness, required Widget home}) =>
-    Semantics(container: true, child: _kitMaterialApp(brightness, home));
+    Semantics(container: true, child: _kitDemoApp(brightness, home));
 
-Widget _kitMaterialApp(Brightness brightness, Widget home) => MaterialApp(
+Widget _kitDemoApp(Brightness brightness, Widget home) => Fluent2App(
   debugShowCheckedModeBanner: false,
-  theme: kitAppTheme,
+  light: kitTheme(Brightness.light),
+  dark: kitTheme(Brightness.dark),
+  brightness: brightness,
   locale: kitLocale,
-  localizationsDelegates: kitLocalizations,
+  localizationsDelegates: kitFlutterLocalizations,
   supportedLocales: RawWidgetsLocalizations.supportedLocales,
   title: 'Northwind',
   builder: (context, child) => kitWordsScope(
@@ -185,14 +149,9 @@ Widget _kitMaterialApp(Brightness brightness, Widget home) => MaterialApp(
       textDirection: kitShownDirection,
       child: _kitTextScale(
         context,
-        Fluent2Host(
-          light: kitTheme(Brightness.light),
-          dark: kitTheme(Brightness.dark),
-          brightness: brightness,
-          child: Fluent2AccountScope(
-            account: _kitOwner,
-            child: child ?? const SizedBox.shrink(),
-          ),
+        Fluent2AccountScope(
+          account: _kitOwner,
+          child: child ?? const SizedBox.shrink(),
         ),
       ),
     ),
@@ -266,10 +225,10 @@ Widget kitSection(String label, {required List<Widget> children}) =>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(kitW(label), style: t.caption1Strong.c(t.textSecondary)),
-              const Fluent2Gap(Fluent2Spacing.m),
+              const SizedBox.square(dimension: Fluent2Spacing.m),
               for (final child in children) ...[
                 child,
-                const Fluent2Gap(Fluent2Spacing.m),
+                const SizedBox.square(dimension: Fluent2Spacing.m),
               ],
             ],
           );
@@ -290,11 +249,13 @@ Widget kitRow(List<Widget> children) => Wrap(
 Widget kitRouterApp({
   required Brightness brightness,
   required RouterConfig<Object> router,
-}) => MaterialApp.router(
+}) => Fluent2App.router(
   debugShowCheckedModeBanner: false,
-  theme: kitAppTheme,
+  light: kitTheme(Brightness.light),
+  dark: kitTheme(Brightness.dark),
+  brightness: brightness,
   locale: kitLocale,
-  localizationsDelegates: kitLocalizations,
+  localizationsDelegates: kitFlutterLocalizations,
   supportedLocales: RawWidgetsLocalizations.supportedLocales,
   title: 'Northwind',
   routerConfig: router,
@@ -304,14 +265,9 @@ Widget kitRouterApp({
       textDirection: kitShownDirection,
       child: _kitTextScale(
         context,
-        Fluent2Host(
-          light: kitTheme(Brightness.light),
-          dark: kitTheme(Brightness.dark),
-          brightness: brightness,
-          child: Fluent2AccountScope(
-            account: _kitOwner,
-            child: child ?? const SizedBox.shrink(),
-          ),
+        Fluent2AccountScope(
+          account: _kitOwner,
+          child: child ?? const SizedBox.shrink(),
         ),
       ),
     ),
@@ -320,21 +276,36 @@ Widget kitRouterApp({
 
 /// [child] as a route of [register] draws it (a pushed page's bar, a sheet
 /// page's head), for a still that stands on no route of its own.
-Widget kitInRegister(RoutePresentation register, Widget child) =>
-    RoutePresentationScope(presentation: register, child: child);
+Widget kitInRegister(RawRoutePresentation register, Widget child) =>
+    RawRoutePresentationScope(presentation: register, child: child);
 
 /// Northwind's four root tabs, regular glyphs at rest and filled ones
 /// selected, as Fluent's navigation draws them.
 const List<Fluent2NavItem> kitTabs = [
-  Fluent2NavItem(Fluent2Icons.home, 'Home', null, Fluent2Icons.homeFilled),
-  Fluent2NavItem(Fluent2Icons.chat, 'Chat', null, Fluent2Icons.chatFilled),
   Fluent2NavItem(
-    Fluent2Icons.calendarLtr,
+    Fluent2Icon(Fluent2Icons.home),
+    'Home',
+    null,
+    Fluent2Icon(Fluent2Icons.homeFilled),
+  ),
+  Fluent2NavItem(
+    Fluent2Icon(Fluent2Icons.chat),
+    'Chat',
+    null,
+    Fluent2Icon(Fluent2Icons.chatFilled),
+  ),
+  Fluent2NavItem(
+    Fluent2Icon(Fluent2Icons.calendarLtr),
     'Calendar',
     null,
-    Fluent2Icons.calendarLtrFilled,
+    Fluent2Icon(Fluent2Icons.calendarLtrFilled),
   ),
-  Fluent2NavItem(Fluent2Icons.folder, 'Files', null, Fluent2Icons.folderFilled),
+  Fluent2NavItem(
+    Fluent2Icon(Fluent2Icons.folder),
+    'Files',
+    null,
+    Fluent2Icon(Fluent2Icons.folderFilled),
+  ),
 ];
 
 /// The owner, as the chrome draws her. Her profile and notifications are
@@ -403,25 +374,20 @@ Widget kitSpecimenStage({
 }) => Semantics(
   // Its own semantics container, as the demo app's (_kitApp).
   container: true,
-  child: MaterialApp(
+  child: Fluent2App(
     debugShowCheckedModeBanner: false,
-    theme: kitAppTheme,
+    brightness: brightness,
     locale: kitLocale,
-    localizationsDelegates: kitLocalizations,
+    localizationsDelegates: kitFlutterLocalizations,
     supportedLocales: RawWidgetsLocalizations.supportedLocales,
     title: 'Northwind',
     builder: (context, home) => Directionality(
       textDirection: kitShownDirection,
       child: _kitTextScale(
         context,
-        Fluent2Host(
-          light: Fluent2ThemeData.preset(style, Brightness.light),
-          dark: Fluent2ThemeData.preset(style, Brightness.dark),
-          brightness: brightness,
-          child: Fluent2AccountScope(
-            account: kitInes,
-            child: home ?? const SizedBox.shrink(),
-          ),
+        Fluent2AccountScope(
+          account: kitInes,
+          child: home ?? const SizedBox.shrink(),
         ),
       ),
     ),

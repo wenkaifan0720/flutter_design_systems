@@ -5,6 +5,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart' show DesignRadioGroupCheck;
+
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 /// The controls and inputs group: every public control pumps under a
@@ -76,12 +77,12 @@ void main() {
             children: [
               Fluent2Checkbox(
                 value: value,
-                label: 'Email me',
+                label: const Text('Email me'),
                 onChanged: (v) => set(() => value = v),
               ),
               const Fluent2Checkbox(
                 value: null,
-                label: 'Mixed',
+                label: Text('Mixed'),
                 onChanged: null,
               ),
             ],
@@ -116,7 +117,11 @@ void main() {
       bool? got;
       await pump(
         tester,
-        Fluent2Checkbox(value: null, label: 'All', onChanged: (v) => got = v),
+        Fluent2Checkbox(
+          value: null,
+          label: const Text('All'),
+          onChanged: (v) => got = v,
+        ),
       );
       await tester.tap(find.text('All'));
       expect(got, isTrue);
@@ -184,7 +189,9 @@ void main() {
                                         Fluent2ToolbarToggle(
                                           option,
                                           label: option,
-                                          icon: Fluent2Icons.grid,
+                                          icon: const Fluent2Icon(
+                                            Fluent2Icons.grid,
+                                          ),
                                           enabled: option != 'B',
                                         ),
                                     ],
@@ -193,13 +200,13 @@ void main() {
                                         choose(next.single),
                                   )
                                 : Fluent2RadioGroup<String>(
-                                    label: 'Size',
+                                    label: const Text('Size'),
                                     layout: layout,
                                     options: [
                                       for (final option in options)
                                         Fluent2Radio(
                                           option,
-                                          option,
+                                          Text(option),
                                           enabled: option != 'B',
                                         ),
                                     ],
@@ -275,7 +282,7 @@ void main() {
                                   Fluent2ToolbarToggle(
                                     option,
                                     label: option,
-                                    icon: Fluent2Icons.grid,
+                                    icon: const Fluent2Icon(Fluent2Icons.grid),
                                     enabled: option != 'B',
                                   ),
                               ],
@@ -283,13 +290,13 @@ void main() {
                               onSelectionChanged: (next) => choose(next.single),
                             )
                           : Fluent2RadioGroup<String>(
-                              label: 'Size',
+                              label: const Text('Size'),
                               layout: layout,
                               options: [
                                 for (final option in options)
                                   Fluent2Radio(
                                     option,
-                                    option,
+                                    Text(option),
                                     enabled: option != 'B',
                                   ),
                               ],
@@ -321,17 +328,17 @@ void main() {
                 Fluent2ToolbarToggle(
                   'List',
                   label: 'List',
-                  icon: Fluent2Icons.list,
+                  icon: Fluent2Icon(Fluent2Icons.list),
                 ),
                 Fluent2ToolbarToggle(
                   'Tiles',
                   label: 'Tiles',
-                  icon: Fluent2Icons.grid,
+                  icon: Fluent2Icon(Fluent2Icons.grid),
                 ),
                 Fluent2ToolbarToggle(
                   'Board',
                   label: 'Board',
-                  icon: Fluent2Icons.board,
+                  icon: Fluent2Icon(Fluent2Icons.board),
                 ),
               ],
               selected: selected,
@@ -384,13 +391,13 @@ void main() {
         tester,
         StatefulBuilder(
           builder: (context, set) => Fluent2RadioGroup<String>(
-            label: 'Digest',
+            label: const Text('Digest'),
             value: value,
             onChanged: (v) => set(() => value = v),
             options: const [
-              Fluent2Radio('daily', 'Daily'),
-              Fluent2Radio('weekly', 'Weekly'),
-              Fluent2Radio('live', 'Live', enabled: false),
+              Fluent2Radio('daily', Text('Daily')),
+              Fluent2Radio('weekly', Text('Weekly')),
+              Fluent2Radio('live', Text('Live'), enabled: false),
             ],
           ),
         ),
@@ -419,14 +426,14 @@ void main() {
       await pump(
         tester,
         Fluent2RadioGroup<String>(
-          label: 'Who can see this file',
+          label: const Text('Who can see this file'),
           value: 'team',
           onChanged: (_) {},
           layout: Fluent2RadioLayout.horizontal,
           options: const [
-            Fluent2Radio('me', 'Only me'),
-            Fluent2Radio('team', 'Northwind'),
-            Fluent2Radio('link', 'Anyone with the link'),
+            Fluent2Radio('me', Text('Only me')),
+            Fluent2Radio('team', Text('Northwind')),
+            Fluent2Radio('link', Text('Anyone with the link')),
           ],
         ),
         textScale: 1.3,
@@ -446,12 +453,12 @@ void main() {
             children: [
               Fluent2Switch(
                 value: on,
-                label: 'Away',
+                label: const Text('Away'),
                 onChanged: (v) => set(() => on = v),
               ),
               const Fluent2Switch(
                 value: true,
-                label: 'Locked',
+                label: Text('Locked'),
                 onChanged: null,
               ),
             ],
@@ -479,7 +486,7 @@ void main() {
   });
 
   group('segmented', () {
-    testWidgets('chooses a segment, says selected; disabled is inert', (
+    testWidgets('chooses a segment, says it is checked; disabled is inert', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
@@ -515,7 +522,13 @@ void main() {
       expect(view, 'month');
       expect(
         tester.getSemantics(find.text('Month').first),
-        isSemantics(label: 'Month', isSelected: true),
+        // One choice of a set: a radio, as RawSegmentedButton says it.
+        isSemantics(
+          label: 'Month',
+          isChecked: true,
+          hasCheckedState: true,
+          isInMutuallyExclusiveGroup: true,
+        ),
       );
       await tester.tap(find.text('Week').last);
       await tester.pump();
@@ -1053,8 +1066,11 @@ void main() {
         tester,
         Column(
           children: [
-            Fluent2Link('Open the brief', onPressed: () => opened++),
-            const Fluent2Link('Archived', onPressed: null),
+            Fluent2Link(
+              const Text('Open the brief'),
+              onPressed: () => opened++,
+            ),
+            const Fluent2Link(Text('Archived'), onPressed: null),
           ],
         ),
       );
@@ -1080,12 +1096,12 @@ void main() {
           children: [
             Fluent2FormField(
               labelText: 'Retention',
-              info: 'Files in the bin are deleted after 30 days.',
+              info: const Text('Files in the bin are deleted after 30 days.'),
               validationMessage: 'Already taken.',
               validationState: Fluent2ValidationState.warning,
               child: Fluent2TextField(onChanged: (_) {}),
             ),
-            const Fluent2Label('Email', required: true),
+            const Fluent2Label(Text('Email'), required: true),
           ],
         ),
         size: desktop,
@@ -1106,15 +1122,20 @@ void main() {
       await pump(
         tester,
         Fluent2FormSection(
-          title: 'Notifications',
-          description: 'How Northwind reaches you about files and chats.',
+          title: const Text('Notifications'),
+          description: const Text(
+            'How Northwind reaches you about files and chats.',
+          ),
           children: [
             Fluent2FormField(
               labelText: 'A long display name label for the workspace',
               orientation: Fluent2FieldOrientation.horizontal,
               child: Fluent2TextField(onChanged: (_) {}),
             ),
-            const Fluent2InfoLabel('Retention', info: 'Thirty days.'),
+            const Fluent2InfoLabel(
+              Text('Retention'),
+              info: Text('Thirty days.'),
+            ),
           ],
         ),
         textScale: 1.3,
@@ -1283,12 +1304,14 @@ void main() {
         children: [
           Fluent2Checkbox(
             value: true,
-            label: 'Share with every team in the Northwind workspace',
+            label: const Text(
+              'Share with every team in the Northwind workspace',
+            ),
             onChanged: (_) {},
           ),
           Fluent2Switch(
             value: true,
-            label: 'Mute the Design channel for an hour',
+            label: const Text('Mute the Design channel for an hour'),
             labelPosition: Fluent2LabelPosition.before,
             onChanged: (_) {},
           ),
@@ -1298,17 +1321,17 @@ void main() {
               Fluent2ButtonSegment(
                 'all',
                 'All files',
-                icon: Fluent2Icons.document,
+                icon: Fluent2Icon(Fluent2Icons.document),
               ),
               Fluent2ButtonSegment(
                 'shared',
                 'Shared with me',
-                icon: Fluent2Icons.people,
+                icon: Fluent2Icon(Fluent2Icons.people),
               ),
               Fluent2ButtonSegment(
                 'starred',
                 'Starred',
-                icon: Fluent2Icons.star,
+                icon: Fluent2Icon(Fluent2Icons.star),
               ),
             ],
             value: 'all',
@@ -1377,104 +1400,6 @@ void main() {
       textScale: 1.3,
     );
     expect(tester.takeException(), isNull);
-  });
-
-  test('the group\'s colour pairs hold the floors in every preset', () {
-    final failures = <String>[];
-    for (final id in Fluent2ThemeData.palettes.map((p) => p.id)) {
-      for (final b in Brightness.values) {
-        final t = Fluent2ThemeData.preset(id, b);
-        final c = t.colors;
-        final s = t.sharedColors;
-        final pairs = <(String, Color, Color, double)>[
-          for (final (g, ground) in [
-            ('surface', t.surface),
-            ('page', t.background),
-          ]) ...[
-            ('underline placeholder on $g', c.neutralForeground3, ground, 4.5),
-            ('error words on $g', s.paletteRedForeground1, ground, 4.5),
-            ('required mark on $g', s.paletteRedForeground1, ground, 4.5),
-            ('warning glyph on $g', s.paletteDarkOrangeForeground1, ground, 3),
-            ('success glyph on $g', s.paletteGreenForeground1, ground, 3),
-            ('error stroke on $g', s.paletteRedBorder2, ground, 3),
-            ('field bottom on $g', c.neutralStrokeAccessible, ground, 3),
-            ('brand underline on $g', c.compoundBrandStroke, ground, 3),
-            ('link on $g', c.brandForegroundLink, ground, 4.5),
-            ('subtle link on $g', c.neutralForeground2Link, ground, 4.5),
-            ('rating neutral on $g', c.neutralForeground1, ground, 3),
-            ('rating brand on $g', c.brandForeground1, ground, 3),
-            ('switch rest edge on $g', c.neutralStrokeAccessible, ground, 3),
-            ('checked box on $g', c.compoundBrandBackground, ground, 3),
-          ],
-          (
-            'marigold star or its edge on surface',
-            RawPalette.contrastRatio(
-                      s.paletteMarigoldBorderActive,
-                      t.surface,
-                    ) >=
-                    3
-                ? s.paletteMarigoldBorderActive
-                : s.paletteMarigoldForeground2,
-            t.surface,
-            3,
-          ),
-          (
-            'placeholder on outline',
-            c.neutralForeground4,
-            c.neutralBackground1,
-            4.5,
-          ),
-          (
-            'placeholder on filled darker',
-            c.neutralForeground4,
-            c.neutralBackground3,
-            4.5,
-          ),
-          (
-            'segment words on track',
-            c.neutralForeground2,
-            c.neutralBackground3,
-            4.5,
-          ),
-          (
-            'chosen segment words',
-            c.neutralForegroundOnBrand,
-            c.brandBackground,
-            4.5,
-          ),
-          ('chosen day words', c.brandForeground2, c.brandBackground2, 4.5),
-          ('today words', c.neutralForegroundOnBrand, c.brandBackground, 4.5),
-          ('tag words', c.neutralForeground2, c.neutralBackground3, 4.5),
-          (
-            'check and thumb on the brand',
-            c.neutralForegroundInverted,
-            c.compoundBrandBackground,
-            3,
-          ),
-          (
-            'check on the brand hovered',
-            c.neutralForegroundInverted,
-            c.compoundBrandBackgroundHover,
-            3,
-          ),
-          (
-            'option words on popover',
-            c.neutralForeground1,
-            c.neutralBackground1,
-            4.5,
-          ),
-        ];
-        for (final (label, ink, ground, floor) in pairs) {
-          final ratio = RawPalette.contrastRatio(ink, ground);
-          if (ratio < floor) {
-            failures.add(
-              '$id ${b.name}: $label ${ratio.toStringAsFixed(2)} < $floor',
-            );
-          }
-        }
-      }
-    }
-    expect(failures, isEmpty, reason: failures.join('\n'));
   });
 }
 

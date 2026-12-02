@@ -161,7 +161,12 @@ class LarderApp extends StatefulWidget {
     this.textScale,
     this.parts = const [],
     this.initialPart,
+    this.theme,
   });
+
+  /// The app's own theme by day and by night (a preset's); Appliance's own,
+  /// at the chosen density, when null.
+  final ApplianceThemeData Function(Brightness brightness)? theme;
 
   /// The place it opens on.
   final LarderPlace initialPlace;
@@ -250,10 +255,12 @@ class _LarderAppState extends State<LarderApp> {
               LarderAppearance.system => platform,
             };
             Widget app = AnimatedApplianceTheme(
-              data: ApplianceThemeData.from(
-                brightness: brightness,
-                density: _prefs.density,
-              ),
+              data:
+                  widget.theme?.call(brightness) ??
+                  ApplianceThemeData.from(
+                    brightness: brightness,
+                    density: _prefs.density,
+                  ),
               child: KitGalleryScope(
                 child: ApplianceToaster(
                   child: child ?? const SizedBox.shrink(),
@@ -498,17 +505,32 @@ class LarderFrameState extends State<LarderFrame> {
     // About stands last; on a phone it leaves the key strip (five keys, not
     // six) and Settings' Help opens it.
     final places = [
-      const ApplianceDestination(icon: LucideIcons.house, label: 'Home'),
-      const ApplianceDestination(icon: LucideIcons.layoutGrid, label: 'Shop'),
+      const ApplianceDestination(
+        icon: Icon(LucideIcons.house),
+        label: Text('Home'),
+      ),
+      const ApplianceDestination(
+        icon: Icon(LucideIcons.layoutGrid),
+        label: Text('Shop'),
+      ),
       ApplianceDestination(
-        icon: LucideIcons.shoppingBasket,
-        label: 'Basket',
+        icon: const Icon(LucideIcons.shoppingBasket),
+        label: const Text('Basket'),
         badge: count == 0 ? null : '$count',
       ),
-      const ApplianceDestination(icon: LucideIcons.package, label: 'Orders'),
-      const ApplianceDestination(icon: LucideIcons.settings, label: 'Settings'),
+      const ApplianceDestination(
+        icon: Icon(LucideIcons.package),
+        label: Text('Orders'),
+      ),
+      const ApplianceDestination(
+        icon: Icon(LucideIcons.settings),
+        label: Text('Settings'),
+      ),
       if (wide)
-        const ApplianceDestination(icon: LucideIcons.info, label: 'About'),
+        const ApplianceDestination(
+          icon: Icon(LucideIcons.info),
+          label: Text('About'),
+        ),
     ];
     final page = switch (_place) {
       LarderPlace.overview => LarderOverview(parts: widget.parts),
@@ -532,8 +554,8 @@ class LarderFrameState extends State<LarderFrame> {
         children: [
           ApplianceListTile(
             leading: const Icon(LucideIcons.user),
-            title: prefs.account?.name ?? 'Guest',
-            subtitle: prefs.account == null ? 'Signed out' : 'Account',
+            title: Text(prefs.account?.name ?? 'Guest'),
+            subtitle: Text(prefs.account == null ? 'Signed out' : 'Account'),
             onTap: () => go(LarderPlace.settings),
           ),
         ],
@@ -630,7 +652,7 @@ class LarderPage extends StatelessWidget {
     final canPop = route?.canPop ?? false;
     return ApplianceScreen(
       topBar: ApplianceAppBar(
-        title: title,
+        title: Text(title),
         onBack: canPop ? () => Navigator.of(context).maybePop() : null,
         actions: actions,
         bottom: barBottom,

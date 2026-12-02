@@ -2,24 +2,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/frame_scope.dart';
-import '../../internal/places.dart';
+import '../../parts/frame_scope.dart';
+import '../../parts/places.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../icon-button/icon_button.dart';
 import '../navigation/navigation.dart';
+import '../../knobs.dart' show civicSpringOf;
 
-/// One of an app's places, written as generated code writes it: its glyph,
-/// its name and the key its control carries.
-///
-/// ```dart
-/// const CivicNavItem(LucideIcons.fileText, 'Applications', ValueKey('applications'))
-/// ```
-class CivicNavItem extends CivicNavigationDestination {
-  /// The place called [label].
-  const CivicNavItem(IconData icon, String label, [Key? key])
-    : super(icon: icon, label: label, key: key);
-}
+// A place's glyph in ui_core's terms; Civic's place draws the destination's
+// own widget instead.
+const Widget _drawnByThePlace = SizedBox.shrink();
 
 /// The app's one act beside its places (Apply, Report a problem): a square
 /// in the action colour at the end of the places on a phone, over them in a
@@ -28,7 +21,7 @@ class CivicNavItem extends CivicNavigationDestination {
 ///
 /// ```dart
 /// CivicShellAction(
-///   icon: LucideIcons.plus,
+///   icon: Icon(LucideIcons.plus),
 ///   label: 'Apply for a permit',
 ///   onPressed: (context) => Navigator.of(context).pushNamed('/apply'),
 /// )
@@ -44,8 +37,8 @@ class CivicShellAction {
     this.key,
   });
 
-  /// Its glyph.
-  final IconData icon;
+  /// Its glyph, an [Icon] or any widget.
+  final Widget icon;
 
   /// What it does, run with a context under the app's navigator.
   final void Function(BuildContext context) onPressed;
@@ -89,8 +82,8 @@ class CivicShellAction {
 /// ```dart
 /// CivicAppShell.branches(
 ///   destinations: const [
-///     CivicNavItem(LucideIcons.house, 'Home'),
-///     CivicNavItem(LucideIcons.fileText, 'Applications'),
+///     CivicNavigationDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+///     CivicNavigationDestination(icon: Icon(LucideIcons.fileText), label: 'Applications'),
 ///   ],
 ///   selectedIndex: index,
 ///   onDestinationSelected: (i) => setState(() => index = i),
@@ -213,12 +206,14 @@ class CivicAppShell extends StatelessWidget {
       removeLeft: rtl,
       child: navigation,
     );
+    // ui_core's places carry a glyph of their own; Civic's are widgets,
+    // drawn by the place from the destination itself.
     final raw = [
       for (final p in destinations)
         RawNavigationDestination(
           label: p.label,
-          icon: p.icon,
-          selectedIcon: p.selectedIcon,
+          icon: _drawnByThePlace,
+          data: p,
         ),
     ];
     Widget place(
@@ -239,8 +234,8 @@ class CivicAppShell extends StatelessWidget {
               )
             : CivicBarPlace(
                 styles: styles,
-                icon: destination.icon,
-                selectedIcon: destination.selectedIcon,
+                icon: destinations[details.index].icon,
+                selectedIcon: destinations[details.index].selectedIcon,
                 label: destination.label,
                 states: details.states,
                 selected: selected,
@@ -303,8 +298,10 @@ class CivicAppShell extends StatelessWidget {
           ? RawAdaptiveShell(
               modeForWidth: modeFor,
               showNavigation: showPlaces,
-              dampingRatio: CivicMotion.panel.dampingRatio,
-              stiffness: CivicMotion.panel.stiffness,
+              dampingRatio: civicSpringOf(context.civicTheme.motion.panel)
+                  .dampingRatio,
+              stiffness: civicSpringOf(context.civicTheme.motion.panel)
+                  .stiffness,
               selectedIndex: selectedIndex,
               onDestinationSelected: onDestinationSelected,
               destinations: raw,
@@ -318,8 +315,10 @@ class CivicAppShell extends StatelessWidget {
               hideBarOnPush: hideBarOnPush,
               backBehavior: backBehavior,
               navigatorKeys: navigatorKeys,
-              dampingRatio: CivicMotion.panel.dampingRatio,
-              stiffness: CivicMotion.panel.stiffness,
+              dampingRatio: civicSpringOf(context.civicTheme.motion.panel)
+                  .dampingRatio,
+              stiffness: civicSpringOf(context.civicTheme.motion.panel)
+                  .stiffness,
               selectedIndex: selectedIndex,
               onDestinationSelected: onDestinationSelected,
               destinations: raw,
@@ -349,13 +348,6 @@ class CivicAppShell extends StatelessWidget {
       );
   }
 }
-
-/// The old name of [CivicAppShell].
-@Deprecated(
-  'Use CivicAppShell. '
-  'This name was deprecated in 0.8.0 and is removed in 1.0.0.',
-)
-typedef CivicShellFrame = CivicAppShell;
 
 /// The act: a square of its glyph in an app; from 1024 wide its words
 /// beside the glyph when it has them.

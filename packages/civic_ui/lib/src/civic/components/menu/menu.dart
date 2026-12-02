@@ -2,9 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/menu_row.dart';
-import '../../internal/tip_hold.dart';
+import '../../knobs.dart' show civicSpringOf;
+import '../../parts/menu_row.dart';
+import '../../parts/style_slots.dart';
+import '../../parts/tip_hold.dart';
 import '../../theme.dart';
+import '../section-break/section_break.dart' show civicRuleInk;
 
 /// One choice of a [CivicMenu]: its [label] in words, a glyph before it
 /// ([icon]), quieter words at its end ([trailing]: a shortcut, a count),
@@ -13,7 +16,7 @@ import '../../theme.dart';
 /// over it.
 ///
 /// ```dart
-/// CivicMenuItem(value: 'print', label: 'Print this page', icon: LucideIcons.printer)
+/// CivicMenuItem(value: 'print', label: 'Print this page', icon: Icon(LucideIcons.printer))
 /// ```
 @immutable
 class CivicMenuItem<T> {
@@ -21,6 +24,7 @@ class CivicMenuItem<T> {
   const CivicMenuItem({
     required this.value,
     required this.label,
+    this.labelWidget,
     this.icon,
     this.trailing,
     this.isDestructiveAction = false,
@@ -34,8 +38,13 @@ class CivicMenuItem<T> {
   /// What it does, in words.
   final String label;
 
+  /// What stands in place of [label]'s words (a label with a count, words in
+  /// two styles); null shows [label], which stays its name to a screen
+  /// reader.
+  final Widget? labelWidget;
+
   /// A glyph before [label]; the words always say it.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Quieter words at its end: a shortcut ("Ctrl P"), a count.
   final String? trailing;
@@ -68,7 +77,7 @@ class CivicMenuItem<T> {
 /// sight elsewhere in the service (a menu is never the only way to do a
 /// thing), and the page's one action is a [CivicButton] of its own.
 ///
-/// Reads [CivicStyle]'s fill, edge and corners (or shape) of the panel,
+/// Reads [CivicStyle]'s fill, edge, corners (or shape) and shadows of the panel,
 /// foreground, padding and textStyle (the rows), by state: its `style:`, then
 /// [CivicThemeData.menuStyle].
 ///
@@ -124,6 +133,10 @@ class CivicMenu<T> extends StatelessWidget {
   final RawPopoverAlign align;
 
   /// Overrides for this menu's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -132,8 +145,8 @@ class CivicMenu<T> extends StatelessWidget {
     arrowKeyNavigation: true,
     semanticLabel: semanticLabel,
     onOpenChanged: onOpenChanged,
-    dampingRatio: CivicMotion.state.dampingRatio,
-    stiffness: CivicMotion.state.stiffness,
+    dampingRatio: civicSpringOf(context.civicTheme.motion.state).dampingRatio,
+    stiffness: civicSpringOf(context.civicTheme.motion.state).stiffness,
     placement: RawPopoverPlacement(
       gap: CivicSpacing.s8,
       align: align,
@@ -172,6 +185,7 @@ class CivicMenu<T> extends StatelessWidget {
                         : SystemMouseCursors.basic,
                     builder: (context, states, _) => CivicMenuRow(
                       label: item.label,
+                      labelWidget: item.labelWidget,
                       states: states,
                       icon: item.icon,
                       glyphColumn: items.any((i) => i.icon != null),
@@ -209,16 +223,40 @@ class CivicMenu<T> extends StatelessWidget {
 }
 
 /// The hairline between two groups of a menu's rows.
+///
+/// Reads [CivicStyle]'s edge (the rule's colour): its `style:`, then
+/// [CivicThemeData.dividerStyle].
 class CivicMenuDivider extends StatelessWidget {
   /// A divider.
-  const CivicMenuDivider({super.key});
+  const CivicMenuDivider({super.key, this.style});
+
+  /// Overrides for this rule's look.
+  ///
+  /// Reads only `edge`, `padding`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
+  final CivicStyle? style;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: CivicSpacing.s4),
-    child: SizedBox(
-      height: 1,
-      child: ColoredBox(color: context.civicTheme.rule),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final so = RawStyleOf([style, context.civicTheme.dividerStyle], const {});
+    return Padding(
+      padding:
+          so.padding(Directionality.of(context)) ??
+          const EdgeInsets.symmetric(vertical: CivicSpacing.s4),
+      child: SizedBox(
+        height: civicAsksSize(so)
+            ? civicAskedSize(so, const Size(0, 1)).height
+            : 1,
+        child: ColoredBox(color: civicRuleInk(context, style)),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
+    );
+  }
 }

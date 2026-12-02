@@ -12,7 +12,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/corners.dart';
+import 'finish.dart';
+import 'shared/corners.dart';
 import 'theme.dart';
 
 const Color _clear = Color(0x00000000);
@@ -43,6 +44,10 @@ class ApplianceFace with Diagnosticable {
     this.focus = _clear,
     this.focusReach = 0,
     this.edge = _clear,
+    this.edgeWidth = 1.5,
+    this.rimWidth,
+    this.shape,
+    this.shadows,
   });
 
   /// A raised key's face in [colors]: the key plastic, standing out.
@@ -111,7 +116,7 @@ class ApplianceFace with Diagnosticable {
   final double seam;
 
   /// How far a press has carried the face (and its legend) into the panel,
-  /// 0 to 1 of [ApplianceMetrics.pressTravel].
+  /// 0 to 1 of [ApplianceMoulding.travel].
   final double travel;
 
   /// The corners Appliance draws the face with: the theme's step for the
@@ -119,8 +124,7 @@ class ApplianceFace with Diagnosticable {
   final BorderRadius radius;
 
   /// The step each corner takes when a part's style names its own
-  /// (`RawStyle.corners`), held to [ApplianceThemeData.shapeLimits] and
-  /// drawn at the theme's [ApplianceThemeData.shapeScheme] where the face is
+  /// (`RawStyle.corners`), drawn at the theme's [ApplianceThemeData.shapeScheme] where the face is
   /// drawn ([resolveCorners]); a corner left null keeps [radius]'s. Null:
   /// every corner [radius]'s.
   final RawCorners? corners;
@@ -152,6 +156,24 @@ class ApplianceFace with Diagnosticable {
   /// A fine edge drawn over the face's rim (an error, high contrast); clear
   /// by default.
   final Color edge;
+
+  /// [edge]'s width, inside the face's outline: 1.5 unless a style's `side`
+  /// gives its own.
+  final double edgeWidth;
+
+  /// Width of the moulded rim when a disabled part receives an app side.
+  /// A null width retains the material's ordinary relief and placement.
+  final double? rimWidth;
+
+  /// An outline of the app's own the face is moulded to (a bevelled, notched
+  /// or star border), its light and shade, rim, edge and focus light all
+  /// following the border's path; it wins over [radius] and [borderRadius].
+  /// A [circle] stays round. Null: the rounded corners Appliance draws.
+  final OutlinedBorder? shape;
+
+  /// Shadows an app casts under the face in place of a raised part's
+  /// moulded shade; null keeps the moulded one.
+  final List<BoxShadow>? shadows;
 
   /// The same part out of use: level with its panel and matte, seated at a
   /// faint parting line, its legend [ApplianceColors.printDisabled]: nothing
@@ -188,6 +210,10 @@ class ApplianceFace with Diagnosticable {
     Color? focus,
     double? focusReach,
     Color? edge,
+    double? edgeWidth,
+    double? rimWidth,
+    OutlinedBorder? shape,
+    List<BoxShadow>? shadows,
   }) => ApplianceFace(
     top: top ?? this.top,
     bottom: bottom ?? this.bottom,
@@ -202,6 +228,10 @@ class ApplianceFace with Diagnosticable {
     focus: focus ?? this.focus,
     focusReach: focusReach ?? this.focusReach,
     edge: edge ?? this.edge,
+    edgeWidth: edgeWidth ?? this.edgeWidth,
+    rimWidth: rimWidth ?? this.rimWidth,
+    shape: shape ?? this.shape,
+    shadows: shadows ?? this.shadows,
   );
 
   // Its corners as radii, for a lerp that moves them one by one.
@@ -232,9 +262,8 @@ class ApplianceFace with Diagnosticable {
   static const double _roundEnd = 1000;
 
   /// This face with its [corners] drawn at [theme]'s, laid in [direction]:
-  /// each step held to [ApplianceThemeData.shapeLimits] (in debug a step
-  /// moved is said once) and set at [ApplianceThemeData.shapeScheme]'s
-  /// radius, as [borderRadius]. A face with no [corners], or one whose
+  /// each step set at [ApplianceThemeData.shapeScheme]'s radius, as
+  /// [borderRadius]. A face with no [corners], or one whose
   /// [borderRadius] is given, is itself. [ApplianceSurface] calls it, so a
   /// part only names the steps.
   ApplianceFace resolveCorners(
@@ -244,11 +273,7 @@ class ApplianceFace with Diagnosticable {
     final asked = corners;
     if (asked == null) return this;
     if (borderRadius != null) return _withCorners(borderRadius);
-    final held = ApplianceThemeData.shapeLimits.clampCorners(
-      asked,
-      base: const RawCorners(),
-      look: 'Appliance',
-    );
+    final held = asked;
     final scale = theme.shapeScheme.corners;
     final ltr = direction == TextDirection.ltr;
     Radius at(RawCorner? step, Radius own) => switch (step) {
@@ -290,6 +315,10 @@ class ApplianceFace with Diagnosticable {
     focus: focus,
     focusReach: focusReach,
     edge: edge,
+    edgeWidth: edgeWidth,
+    rimWidth: rimWidth,
+    shape: shape,
+    shadows: shadows,
   );
 
   /// Between [a] and [b] by [t].
@@ -313,6 +342,16 @@ class ApplianceFace with Diagnosticable {
       focus: Color.lerp(a.focus, b.focus, t)!,
       focusReach: at(a.focusReach, b.focusReach),
       edge: Color.lerp(a.edge, b.edge, t)!,
+      edgeWidth: at(a.edgeWidth, b.edgeWidth),
+      rimWidth: a.rimWidth == null && b.rimWidth == null
+          ? null
+          : at(a.rimWidth ?? 1, b.rimWidth ?? 1),
+      shape: a.shape == null || b.shape == null
+          ? (t < 0.5 ? a.shape : b.shape)
+          : ShapeBorder.lerp(a.shape, b.shape, t) as OutlinedBorder?,
+      shadows: a.shadows == null && b.shadows == null
+          ? null
+          : BoxShadow.lerpList(a.shadows, b.shadows, t),
     );
   }
 
@@ -331,7 +370,11 @@ class ApplianceFace with Diagnosticable {
       other.foreground == foreground &&
       other.focus == focus &&
       other.focusReach == focusReach &&
-      other.edge == edge;
+      other.edge == edge &&
+      other.edgeWidth == edgeWidth &&
+      other.rimWidth == rimWidth &&
+      other.shape == shape &&
+      listEquals(other.shadows, shadows);
 
   @override
   int get hashCode => Object.hash(
@@ -348,6 +391,10 @@ class ApplianceFace with Diagnosticable {
     focus,
     focusReach,
     edge,
+    edgeWidth,
+    rimWidth,
+    shape,
+    shadows == null ? null : Object.hashAll(shadows!),
   );
 
   @override
@@ -370,6 +417,14 @@ class ApplianceFace with Diagnosticable {
           borderRadius,
           defaultValue: null,
         ),
+      )
+      ..add(DoubleProperty('edgeWidth', edgeWidth, defaultValue: 1.5))
+      ..add(DoubleProperty('rimWidth', rimWidth, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<OutlinedBorder>('shape', shape, defaultValue: null),
+      )
+      ..add(
+        IterableProperty<BoxShadow>('shadows', shadows, defaultValue: null),
       );
   }
 }
@@ -396,14 +451,26 @@ class ApplianceSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final direction = Directionality.maybeOf(context) ?? TextDirection.ltr;
-    final face = this.face.resolveCorners(theme, direction);
+    final face = applianceCornerStyled(
+      this.face.resolveCorners(theme, direction),
+      theme,
+    );
     final contrast = MediaQuery.maybeHighContrastOf(context) ?? false;
     return CustomPaint(
-      painter: _FacePainter(face, theme.colors, contrast, direction),
+      painter: _FacePainter(
+        face,
+        theme.colors,
+        contrast,
+        direction,
+        theme.moulding,
+      ),
       child: child == null
           ? null
           : Transform.translate(
-              offset: Offset(0, face.travel * ApplianceMetrics.pressTravel),
+              offset: Offset(
+                0,
+                face.travel * ApplianceTheme.of(context).moulding.travel,
+              ),
               child: IconTheme.merge(
                 data: IconThemeData(color: face.foreground),
                 child: DefaultTextStyle.merge(
@@ -423,12 +490,19 @@ class ApplianceSurface extends StatelessWidget {
 }
 
 class _FacePainter extends CustomPainter {
-  _FacePainter(this.face, this.colors, this.contrast, this.direction);
+  _FacePainter(
+    this.face,
+    this.colors,
+    this.contrast,
+    this.direction,
+    this.moulding,
+  );
 
   final ApplianceFace face;
   final ApplianceColors colors;
   final bool contrast;
   final TextDirection direction;
+  final ApplianceMoulding moulding;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -439,6 +513,7 @@ class _FacePainter extends CustomPainter {
       colors,
       contrast,
       direction,
+      moulding,
     );
   }
 
@@ -447,14 +522,16 @@ class _FacePainter extends CustomPainter {
       old.face != face ||
       old.colors != colors ||
       old.contrast != contrast ||
-      old.direction != direction;
+      old.direction != direction ||
+      old.moulding != moulding;
 }
 
 /// Paints [face] filling [rect] on [canvas] in [colors]: what
 /// [ApplianceSurface] draws, for a part that paints its own (a switch's cap,
 /// a selector's block). Under high [contrast] the edges darken. A face's own
 /// corners ([ApplianceFace.borderRadius]) are laid in [textDirection]: a
-/// start corner is the left one in left-to-right text.
+/// start corner is the left one in left-to-right text. [moulding] sets how
+/// strongly its light and shade read and how wide a focused rim is.
 void paintApplianceFace(
   Canvas canvas,
   Rect rect,
@@ -462,7 +539,19 @@ void paintApplianceFace(
   ApplianceColors colors, [
   bool contrast = false,
   TextDirection textDirection = TextDirection.ltr,
+  ApplianceMoulding moulding = ApplianceMoulding.standard,
 ]) {
+  if (face.shape case final shape? when !face.circle) {
+    return _paintShapedFace(
+      canvas,
+      shape.getOuterPath(rect, textDirection: textDirection),
+      rect,
+      face,
+      colors,
+      contrast,
+      moulding,
+    );
+  }
   final own = face.borderRadius;
   final r = face.circle
       ? RRect.fromRectAndRadius(rect, Radius.circular(rect.shortestSide / 2))
@@ -471,8 +560,8 @@ void paintApplianceFace(
       : face.radius.toRRect(rect);
   final night = colors.brightness == Brightness.dark;
   final shade = colors.shade;
-  final raised = math.max(face.lift, 0.0);
-  final sunk = math.max(-face.lift, 0.0);
+  final raised = math.max(face.lift, 0.0) * moulding.light;
+  final sunk = math.max(-face.lift, 0.0) * moulding.light;
 
   // A faceplate's parting line: a shaded groove round it and a lit lip
   // under the groove.
@@ -494,8 +583,12 @@ void paintApplianceFace(
     );
   }
 
-  // A raised part's shade on the panel under it.
-  if (raised > 0) {
+  // A raised part's shade on the panel under it, or the app's shadows.
+  if (face.shadows case final shadows?) {
+    for (final s in shadows) {
+      canvas.drawRRect(r.shift(s.offset).inflate(s.spreadRadius), s.toPaint());
+    }
+  } else if (raised > 0) {
     canvas
       ..drawRRect(
         r.shift(const Offset(0, 1.5)),
@@ -574,24 +667,26 @@ void paintApplianceFace(
 
   // The rim: a fine edge round a raised or sunken part, so plastic on
   // plastic still has an outline.
-  final rimAlpha = raised * (night ? 0.5 : 0.26) + sunk * (night ? 0.4 : 0.24);
-  if (rimAlpha > 0) {
+  final rim = _rimInk(face, colors, contrast, raised, sunk);
+  if (rim != null) {
+    final width = face.rimWidth ?? 1;
+    final outline = face.rimWidth != null || sunk > raised
+        ? r.deflate(width / 2)
+        : r.inflate(0.5);
     canvas.drawRRect(
-      raised >= sunk ? r.inflate(0.5) : r.deflate(0.5),
+      outline,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = contrast
-            ? colors.printMuted
-            : shade.withValues(alpha: math.min(rimAlpha, 1)),
+        ..strokeWidth = width
+        ..color = rim,
     );
   }
-  if (face.edge.a > 0) {
+  if (face.edge.a > 0 && face.edgeWidth > 0) {
     canvas.drawRRect(
-      r.deflate(0.75),
+      r.deflate(face.edgeWidth / 2),
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5
+        ..strokeWidth = face.edgeWidth
         ..color = face.edge,
     );
   }
@@ -604,7 +699,7 @@ void paintApplianceFace(
       bottom: face.bottom,
       ink: face.foreground,
     );
-    const w = ApplianceMetrics.focusWidth;
+    final w = moulding.focusWidth;
     final plate = face.focusReach > 0 ? r.inflate(face.focusReach) : r;
     canvas.drawRRect(
       plate.deflate(w / 2),
@@ -614,6 +709,168 @@ void paintApplianceFace(
         ..color = light,
     );
   }
+}
+
+// [paintApplianceFace] along [outline], an app's own border: the same
+// plastic, light, shade, parting line, rim, edge and focus light, each laid
+// along the border's path.
+void _paintShapedFace(
+  Canvas canvas,
+  Path outline,
+  Rect rect,
+  ApplianceFace face,
+  ApplianceColors colors,
+  bool contrast,
+  ApplianceMoulding moulding,
+) {
+  final night = colors.brightness == Brightness.dark;
+  final shade = colors.shade;
+  final raised = math.max(face.lift, 0.0) * moulding.light;
+  final sunk = math.max(-face.lift, 0.0) * moulding.light;
+  Path shifted(double dy) => outline.shift(Offset(0, dy));
+  // What lies in one of [a] and [b] and not both, filled even-odd: inside
+  // the outline's clip, [a] less [b] (no path combining, which a browser
+  // fills solid).
+  Path minus(Path a, Path b) => Path()
+    ..fillType = PathFillType.evenOdd
+    ..addPath(a, Offset.zero)
+    ..addPath(b, Offset.zero);
+  Paint stroke(Color color, double width) => Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = width
+    ..color = color;
+
+  if (face.seam > 0) {
+    canvas
+      ..drawPath(outline, stroke(_scaled(colors.seamLight, face.seam), 3))
+      ..drawPath(
+        outline,
+        stroke(
+          _scaled(contrast ? colors.printMuted : colors.seamShade, face.seam),
+          1.5,
+        ),
+      );
+  }
+  if (face.shadows case final shadows?) {
+    for (final s in shadows) {
+      canvas.drawPath(outline.shift(s.offset), s.toPaint());
+    }
+  } else if (raised > 0) {
+    canvas
+      ..drawPath(
+        shifted(1.5),
+        Paint()
+          ..color = shade.withValues(alpha: (night ? 0.3 : 0.12) * raised)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5),
+      )
+      ..drawPath(
+        shifted(1),
+        Paint()
+          ..color = shade.withValues(alpha: (night ? 0.35 : 0.16) * raised)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.5),
+      );
+  }
+  if (sunk > 0) {
+    canvas.drawPath(
+      shifted(1),
+      Paint()..color = _scaled(colors.seamLight, sunk),
+    );
+  }
+  canvas.drawPath(
+    outline,
+    Paint()
+      ..shader = face.top == face.bottom
+          ? null
+          : ui.Gradient.linear(rect.topCenter, rect.bottomCenter, [
+              face.top,
+              face.bottom,
+            ])
+      ..color = face.top,
+  );
+  canvas
+    ..save()
+    ..clipPath(outline);
+  if (raised > 0) {
+    canvas
+      ..drawPath(
+        minus(outline, shifted(1)),
+        Paint()..color = _scaled(colors.highlight, raised),
+      )
+      ..drawPath(
+        minus(outline, shifted(-1)),
+        Paint()..color = shade.withValues(alpha: (night ? 0.2 : 0.08) * raised),
+      );
+  }
+  if (sunk > 0) {
+    canvas.drawPath(
+      minus(Path()..addRect(rect.inflate(8)), shifted(1.2)),
+      Paint()
+        ..color = shade.withValues(alpha: (night ? 0.6 : 0.22) * sunk)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
+    );
+  }
+  if (face.seam > 0) {
+    canvas.drawPath(
+      minus(outline, shifted(1)),
+      Paint()
+        ..color = _scaled(colors.highlight, face.seam * (night ? 0.5 : 0.75)),
+    );
+  }
+  canvas.restore();
+  final rim = _rimInk(face, colors, contrast, raised, sunk);
+  if (rim != null) {
+    final width = face.rimWidth;
+    if (width == null) {
+      canvas.drawPath(outline, stroke(rim, 1));
+    } else {
+      canvas
+        ..save()
+        ..clipPath(outline)
+        ..drawPath(outline, stroke(rim, width * 2))
+        ..restore();
+    }
+  }
+  if (face.edge.a > 0 && face.edgeWidth > 0) {
+    // Inside the outline, as a rounded face's edge is.
+    canvas
+      ..save()
+      ..clipPath(outline)
+      ..drawPath(outline, stroke(face.edge, face.edgeWidth * 2))
+      ..restore();
+  }
+  if (face.focus.a > 0) {
+    final light = applianceFocusLight(
+      face.focus,
+      face.top,
+      bottom: face.bottom,
+      ink: face.foreground,
+    );
+    canvas
+      ..save()
+      ..clipPath(outline)
+      ..drawPath(outline, stroke(light, moulding.focusWidth * 2))
+      ..restore();
+  }
+}
+
+/// [face] in [theme]'s corner style ([RawShapeScheme.corners]' `style`): a
+/// rounded face as it is; a bevelled, notched or other style moulds the face
+/// along that border at the face's own radii. A round face, or one with an
+/// app's [ApplianceFace.shape], keeps its own.
+ApplianceFace applianceCornerStyled(
+  ApplianceFace face,
+  ApplianceThemeData theme,
+) {
+  final style = theme.shapeScheme.corners.style;
+  if (style == RawCornerStyle.round || face.circle || face.shape != null) {
+    return face;
+  }
+  return face.copyWith(
+    shape: RawCornerBorder(
+      style: style,
+      borderRadius: face.borderRadius ?? face.radius,
+    ),
+  );
 }
 
 /// The emitted light over a face running from [fill] to [bottom].
@@ -633,6 +890,29 @@ Color applianceFocusLight(
     const Color(0xFFFFE8BD),
     warmth,
   )!.withValues(alpha: focus.a);
+}
+
+// The native relief or, on a level disabled face, the key's parting-line ink.
+Color? _rimInk(
+  ApplianceFace face,
+  ApplianceColors colors,
+  bool contrast,
+  double raised,
+  double sunk,
+) {
+  if (face.rimWidth == 0) return null;
+  final night = colors.brightness == Brightness.dark;
+  final alpha = raised * (night ? 0.5 : 0.26) + sunk * (night ? 0.4 : 0.24);
+  if (alpha > 0) {
+    return contrast
+        ? colors.printMuted
+        : colors.shade.withValues(alpha: math.min(alpha, 1));
+  }
+  if (face.rimWidth == null) return null;
+  return _scaled(
+    contrast ? colors.printMuted : colors.seamShade,
+    face.seam > 0 ? face.seam : 0.6,
+  );
 }
 
 Color _scaled(Color c, double by) =>
@@ -711,10 +991,10 @@ class _AnimatedApplianceSurfaceState extends State<AnimatedApplianceSurface>
     _to = going;
     final policy = RawMotionPolicy.of(context);
     final token = down
-        ? ApplianceMotion.press
+        ? applianceSpringOf(ApplianceTheme.of(context).motion.press)
         : up
-        ? ApplianceMotion.release
-        : ApplianceMotion.lamp;
+        ? applianceSpringOf(ApplianceTheme.of(context).motion.release)
+        : applianceSpringOf(ApplianceTheme.of(context).motion.lamp);
     _t
       ..value = 0
       ..springTo(
@@ -771,10 +1051,16 @@ class _AnimatedApplianceSurfaceState extends State<AnimatedApplianceSurface>
 /// ```
 class ApplianceHousing extends StatefulWidget {
   /// [child] on the housing.
-  const ApplianceHousing({super.key, this.seam, this.child});
+  const ApplianceHousing({super.key, this.seam, this.color, this.child});
 
   /// The edge a parting line runs along, if any.
   final AxisDirection? seam;
+
+  /// The housing's plastic in one colour of the app's own (a bar's style's
+  /// `fill`); null: [ApplianceColors.housingTop] to
+  /// [ApplianceColors.housingBottom]. The texture and parting line stand over
+  /// it as ever.
+  final Color? color;
 
   /// What stands on it.
   final Widget? child;
@@ -785,9 +1071,9 @@ class ApplianceHousing extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      EnumProperty<AxisDirection>('seam', seam, defaultValue: null),
-    );
+    properties
+      ..add(EnumProperty<AxisDirection>('seam', seam, defaultValue: null))
+      ..add(ColorProperty('color', color, defaultValue: null));
   }
 }
 
@@ -808,89 +1094,243 @@ class _ApplianceHousingState extends State<ApplianceHousing> {
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final contrast = MediaQuery.maybeHighContrastOf(context) ?? false;
+    final texture = contrast ? ApplianceTexture.none : theme.texture;
+    final speckled = switch (texture.kind) {
+      ApplianceTextureKind.grain ||
+      ApplianceTextureKind.stipple ||
+      ApplianceTextureKind.satin => texture.isVisible,
+      _ => false,
+    };
+    final rtl = Directionality.maybeOf(context) == TextDirection.rtl;
+    final decoration = texture.decoration;
+    final tint = widget.color;
+    final plastic = tint == null
+        ? theme.colors
+        : theme.colors.copyWith(housingTop: tint, housingBottom: tint);
+    final seam = _Seam(
+      edge: widget.seam,
+      width: theme.moulding.seamWidth,
+      colors: theme.colors,
+      rtl: rtl,
+      contrast: contrast,
+    );
     return RepaintBoundary(
       child: CustomPaint(
         painter: _HousingPainter(
-          colors: theme.colors,
-          grain: theme.texture && !contrast ? _tile : null,
-          seam: widget.seam,
-          rtl: Directionality.maybeOf(context) == TextDirection.rtl,
-          contrast: contrast,
+          colors: plastic,
+          texture: decoration == null ? texture : ApplianceTexture.none,
+          grain: speckled && decoration == null ? _tile : null,
+          seam: decoration == null ? seam : null,
         ),
-        child: widget.child,
+        // An app's own decoration lies over the housing's light, its
+        // parting line over that.
+        child: decoration == null
+            ? widget.child
+            : DecoratedBox(
+                decoration: decoration,
+                child: CustomPaint(
+                  painter: _HousingPainter(
+                    colors: theme.colors,
+                    texture: null,
+                    grain: null,
+                    seam: seam,
+                  ),
+                  child: widget.child,
+                ),
+              ),
       ),
     );
   }
 }
 
-class _HousingPainter extends CustomPainter {
-  _HousingPainter({
+// A housing's parting line along [edge]: a shaded line and a lit one, each
+// half [width].
+@immutable
+class _Seam {
+  const _Seam({
+    required this.edge,
+    required this.width,
     required this.colors,
-    required this.grain,
-    required this.seam,
     required this.rtl,
     required this.contrast,
   });
 
+  final AxisDirection? edge;
+  final double width;
   final ApplianceColors colors;
-  final ui.Image? grain;
-  final AxisDirection? seam;
   final bool rtl;
   final bool contrast;
 
-  @override
   void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = ui.Gradient.linear(rect.topCenter, rect.bottomCenter, [
-          colors.housingTop,
-          colors.housingBottom,
-        ]),
-    );
-    final tile = grain;
-    if (tile != null) {
-      canvas.drawRect(
-        rect,
-        Paint()
-          ..shader = ImageShader(
-            tile,
-            TileMode.repeated,
-            TileMode.repeated,
-            Matrix4.diagonal3Values(0.5, 0.5, 1).storage,
-          )
-          ..color = Color.fromRGBO(
-            0,
-            0,
-            0,
-            colors.brightness == Brightness.dark ? 0.5 : 0.35,
-          ),
-      );
-    }
-    final edge = seam;
-    if (edge == null) return;
+    final edge = this.edge;
+    if (edge == null || width <= 0) return;
     final dark = Paint()
       ..color = contrast ? colors.printMuted : colors.seamShade;
     final lit = Paint()..color = colors.seamLight;
+    final half = width / 2;
     switch (edge) {
       case AxisDirection.down:
         canvas
-          ..drawRect(Rect.fromLTWH(0, size.height - 2, size.width, 1), dark)
-          ..drawRect(Rect.fromLTWH(0, size.height - 1, size.width, 1), lit);
+          ..drawRect(
+            Rect.fromLTWH(0, size.height - width, size.width, half),
+            dark,
+          )
+          ..drawRect(
+            Rect.fromLTWH(0, size.height - half, size.width, half),
+            lit,
+          );
       case AxisDirection.up:
         canvas
-          ..drawRect(Rect.fromLTWH(0, 0, size.width, 1), dark)
-          ..drawRect(Rect.fromLTWH(0, 1, size.width, 1), lit);
+          ..drawRect(Rect.fromLTWH(0, 0, size.width, half), dark)
+          ..drawRect(Rect.fromLTWH(0, half, size.width, half), lit);
       case AxisDirection.right || AxisDirection.left:
         // The panel's end side, by reading direction.
         final atRight = (edge == AxisDirection.right) != rtl;
-        final x = atRight ? size.width - 2 : 0.0;
+        final x = atRight ? size.width - width : 0.0;
         canvas
-          ..drawRect(Rect.fromLTWH(x, 0, 1, size.height), atRight ? dark : lit)
           ..drawRect(
-            Rect.fromLTWH(x + 1, 0, 1, size.height),
+            Rect.fromLTWH(x, 0, half, size.height),
+            atRight ? dark : lit,
+          )
+          ..drawRect(
+            Rect.fromLTWH(x + half, 0, half, size.height),
             atRight ? lit : dark,
+          );
+    }
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Seam &&
+      other.edge == edge &&
+      other.width == width &&
+      other.colors == colors &&
+      other.rtl == rtl &&
+      other.contrast == contrast;
+
+  @override
+  int get hashCode => Object.hash(edge, width, colors, rtl, contrast);
+}
+
+class _HousingPainter extends CustomPainter {
+  _HousingPainter({
+    required this.colors,
+    required this.texture,
+    required this.grain,
+    required this.seam,
+  });
+
+  final ApplianceColors colors;
+  // Null paints no plastic: the parting line alone, over a decoration.
+  final ApplianceTexture? texture;
+  final ui.Image? grain;
+  final _Seam? seam;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final texture = this.texture;
+    if (texture != null) {
+      final rect = Offset.zero & size;
+      canvas.drawRect(
+        rect,
+        Paint()
+          ..shader = ui.Gradient.linear(rect.topCenter, rect.bottomCenter, [
+            colors.housingTop,
+            colors.housingBottom,
+          ]),
+      );
+      if (texture.isVisible) _paintTexture(canvas, rect, texture);
+    }
+    seam?.paint(canvas, size);
+  }
+
+  void _paintTexture(Canvas canvas, Rect rect, ApplianceTexture texture) {
+    final night = colors.brightness == Brightness.dark;
+    final k = texture.strength;
+    final s = texture.scale;
+    final tile = grain;
+    switch (texture.kind) {
+      case ApplianceTextureKind.smooth:
+        return;
+      case ApplianceTextureKind.grain ||
+          ApplianceTextureKind.stipple ||
+          ApplianceTextureKind.satin:
+        if (tile == null) return;
+        // The one speckle tile: fine (grain), twice as coarse (stipple), or
+        // drawn out into brushed streaks across (satin).
+        final (sx, sy, a) = switch (texture.kind) {
+          ApplianceTextureKind.stipple => (1.0 * s, 1.0 * s, 1.15),
+          ApplianceTextureKind.satin => (12.0 * s, 0.5 * s, 0.8),
+          _ => (0.5 * s, 0.5 * s, 1.0),
+        };
+        canvas.drawRect(
+          rect,
+          Paint()
+            ..shader = ImageShader(
+              tile,
+              TileMode.repeated,
+              TileMode.repeated,
+              Matrix4.diagonal3Values(sx, sy, 1).storage,
+            )
+            ..color = Color.fromRGBO(
+              0,
+              0,
+              0,
+              math.min(1, (night ? 0.5 : 0.35) * a * k),
+            ),
+        );
+      case ApplianceTextureKind.ribbed:
+        // Raised ribs across: a lit top and a shaded foot on each.
+        final pitch = 6 * s;
+        final lit = Paint()
+          ..color = colors.highlight.withValues(
+            alpha: colors.highlight.a * math.min(1, 0.6 * k),
+          );
+        final shade = Paint()
+          ..color = colors.shade.withValues(
+            alpha: math.min(1, (night ? 0.3 : 0.12) * k),
+          );
+        for (var y = rect.top; y < rect.bottom; y += pitch) {
+          canvas
+            ..drawRect(Rect.fromLTWH(rect.left, y, rect.width, 1), lit)
+            ..drawRect(
+              Rect.fromLTWH(rect.left, y + pitch / 2, rect.width, 1),
+              shade,
+            );
+        }
+      case ApplianceTextureKind.perforated:
+        // A grille: round holes on a square pitch, each with a lit lower lip.
+        final pitch = 8 * s;
+        final holes = <double>[];
+        for (var y = rect.top + pitch / 2; y < rect.bottom; y += pitch) {
+          for (var x = rect.left + pitch / 2; x < rect.right; x += pitch) {
+            holes.addAll([x, y]);
+          }
+        }
+        final at = Float32List.fromList(holes);
+        canvas
+          ..save()
+          ..translate(0, 0.75 * s)
+          ..drawRawPoints(
+            ui.PointMode.points,
+            at,
+            Paint()
+              ..strokeWidth = 3 * s
+              ..strokeCap = StrokeCap.round
+              ..color = colors.seamLight.withValues(
+                alpha: colors.seamLight.a * math.min(1, k),
+              ),
+          )
+          ..restore()
+          ..drawRawPoints(
+            ui.PointMode.points,
+            at,
+            Paint()
+              ..strokeWidth = 3 * s
+              ..strokeCap = StrokeCap.round
+              ..color = colors.shade.withValues(
+                alpha: math.min(1, (night ? 0.6 : 0.3) * k),
+              ),
           );
     }
   }
@@ -898,10 +1338,9 @@ class _HousingPainter extends CustomPainter {
   @override
   bool shouldRepaint(_HousingPainter old) =>
       old.colors != colors ||
+      old.texture != texture ||
       old.grain != grain ||
-      old.seam != seam ||
-      old.rtl != rtl ||
-      old.contrast != contrast;
+      old.seam != seam;
 }
 
 // The moulded grain: a 128 px tile of fine speckle, light and dark, drawn
@@ -969,18 +1408,23 @@ class ApplianceLamp extends StatefulWidget {
   const ApplianceLamp({
     super.key,
     required this.lit,
-    this.size = ApplianceMetrics.lampSize,
+    this.size,
     this.color,
+    this.style,
   });
 
   /// Whether it is on.
   final bool lit;
 
-  /// Its diameter.
-  final double size;
+  /// A round lamp's diameter, a long one's height: [style]'s size, else the
+  /// theme's [ApplianceThemeData.lamp], when null.
+  final double? size;
 
   /// Its light, the theme's signal when null.
   final Color? color;
+
+  /// Its form, size and glow, over the theme's [ApplianceThemeData.lamp].
+  final ApplianceLampStyle? style;
 
   @override
   State<ApplianceLamp> createState() => _ApplianceLampState();
@@ -990,9 +1434,53 @@ class ApplianceLamp extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(FlagProperty('lit', value: lit, ifTrue: 'lit', ifFalse: 'out'))
-      ..add(DoubleProperty('size', size));
+      ..add(DoubleProperty('size', size, defaultValue: null))
+      ..add(ColorProperty('color', color, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<ApplianceLampStyle>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
   }
 }
+
+/// The box a lamp of [form] stands in at [size]: a round or square lamp a
+/// square, a pill twice as long as it is high, a bar three times.
+Size applianceLampBox(ApplianceLampForm form, double size) => switch (form) {
+  ApplianceLampForm.pill => Size(size * 2, size),
+  ApplianceLampForm.bar => Size(size * 3, size),
+  _ => Size.square(size),
+};
+
+/// The size a lamp of [form] is drawn at to keep within [room] along its
+/// length: [size] while it fits, else smaller in its own proportions. A part
+/// gives a pill or a bar the room it has (a corner short of its glyph, a
+/// key's lens, the space between a cap's ribs) so the lamp keeps clear of
+/// what is beside it; a round or square lamp is as long as it is high.
+///
+/// ```dart
+/// ApplianceLamp(lit: on, size: applianceLampFit(theme.lamp.form, 7, 12))
+/// ```
+double applianceLampFit(ApplianceLampForm form, double size, double room) {
+  final length = applianceLampBox(form, size).width;
+  return length <= room ? size : size * math.max(0.0, room) / length;
+}
+
+/// The outline of a lamp of [form]: what its lens fills and its light
+/// brightens.
+ShapeBorder applianceLampShape(ApplianceLampForm form, double size) =>
+    switch (form) {
+      ApplianceLampForm.dot || ApplianceLampForm.ring => const CircleBorder(),
+      ApplianceLampForm.pill => const StadiumBorder(),
+      ApplianceLampForm.square => RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(size * 0.2),
+      ),
+      ApplianceLampForm.bar => RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(size * 0.25),
+      ),
+    };
 
 class _ApplianceLampState extends State<ApplianceLamp>
     with SingleTickerProviderStateMixin {
@@ -1008,8 +1496,10 @@ class _ApplianceLampState extends State<ApplianceLamp>
     _t.springTo(
       widget.lit ? 1 : 0,
       RawMotionPolicy.of(context).effects(
-        dampingRatio: ApplianceMotion.lamp.dampingRatio,
-        stiffness: ApplianceMotion.lamp.stiffness,
+        dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.lamp)
+            .dampingRatio,
+        stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lamp)
+            .stiffness,
       ),
     );
   }
@@ -1022,10 +1512,13 @@ class _ApplianceLampState extends State<ApplianceLamp>
 
   @override
   Widget build(BuildContext context) {
-    final colors = ApplianceTheme.of(context).colors;
+    final theme = ApplianceTheme.of(context);
+    final colors = theme.colors;
+    final style = widget.style ?? theme.lamp;
+    final size = widget.size ?? widget.style?.size ?? theme.lamp.size;
     return ExcludeSemantics(
-      child: SizedBox.square(
-        dimension: widget.size,
+      child: SizedBox.fromSize(
+        size: applianceLampBox(style.form, size),
         child: AnimatedBuilder(
           animation: _t,
           builder: (context, _) => CustomPaint(
@@ -1033,6 +1526,8 @@ class _ApplianceLampState extends State<ApplianceLamp>
               _t.value.clamp(0.0, 1.0),
               widget.color ?? colors.signal,
               colors,
+              style.form,
+              style.glow,
             ),
           ),
         ),
@@ -1042,24 +1537,29 @@ class _ApplianceLampState extends State<ApplianceLamp>
 }
 
 class _LampPainter extends CustomPainter {
-  _LampPainter(this.lit, this.light, this.colors);
+  _LampPainter(this.lit, this.light, this.colors, this.form, this.glow);
 
   final double lit;
   final Color light;
   final ApplianceColors colors;
+  final ApplianceLampForm form;
+  final double glow;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (form != ApplianceLampForm.dot) return _paintShaped(canvas, size);
     final c = size.center(Offset.zero);
     final r = size.shortestSide / 2;
     final night = colors.brightness == Brightness.dark;
-    if (lit > 0) {
+    if (lit > 0 && glow > 0) {
       canvas.drawCircle(
         c,
-        r * 1.4,
+        r * (1 + 0.4 * glow),
         Paint()
-          ..color = light.withValues(alpha: (night ? 0.55 : 0.4) * lit)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.9),
+          ..color = light.withValues(
+            alpha: math.min(1, (night ? 0.55 : 0.4) * lit * glow),
+          )
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.9 * glow),
       );
     }
     final hot = HSLColor.fromColor(light);
@@ -1098,9 +1598,70 @@ class _LampPainter extends CustomPainter {
     );
   }
 
+  // A pill, ring, square or bar: the same lens, glow and well as a round
+  // LED, in its outline.
+  void _paintShaped(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final h = size.shortestSide;
+    final night = colors.brightness == Brightness.dark;
+    final outline = applianceLampShape(form, h).getOuterPath(rect);
+    if (lit > 0 && glow > 0) {
+      canvas.drawPath(
+        applianceLampShape(form, h).getOuterPath(rect.inflate(h * 0.2 * glow)),
+        Paint()
+          ..color = light.withValues(
+            alpha: math.min(1, (night ? 0.55 : 0.4) * lit * glow),
+          )
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, h * 0.45 * glow),
+      );
+    }
+    final hot = HSLColor.fromColor(light);
+    canvas.drawPath(
+      outline,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          rect.topCenter,
+          rect.bottomCenter,
+          [
+            Color.lerp(
+              colors.lampOff,
+              hot.withLightness(math.min(0.95, hot.lightness + 0.42)).toColor(),
+              lit,
+            )!,
+            Color.lerp(colors.lampOff, light, lit)!,
+            Color.lerp(
+              Color.lerp(colors.lampOff, colors.shade, 0.25)!,
+              hot.withLightness(math.max(0.2, hot.lightness - 0.12)).toColor(),
+              lit,
+            )!,
+          ],
+          const [0, 0.55, 1],
+        ),
+    );
+    if (form == ApplianceLampForm.ring) {
+      // The ring's dark centre: a lens in a lit collar.
+      canvas.drawCircle(
+        rect.center,
+        h * 0.22,
+        Paint()..color = Color.lerp(colors.lampOff, colors.shade, 0.35)!,
+      );
+    }
+    canvas.drawPath(
+      outline,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.5
+        ..color = colors.shade.withValues(alpha: (night ? 0.5 : 0.25)),
+    );
+  }
+
   @override
   bool shouldRepaint(_LampPainter old) =>
-      old.lit != lit || old.light != light || old.colors != colors;
+      old.lit != lit ||
+      old.light != light ||
+      old.colors != colors ||
+      old.form != form ||
+      old.glow != glow;
 }
 
 /// A part's style layers put on an [ApplianceFace]: the style's `fill` (the
@@ -1108,26 +1669,67 @@ class _LampPainter extends CustomPainter {
 /// its `side`'s colour (a fine edge over the rim). The depth, the light and
 /// the corners stay the look's.
 extension ApplianceStyleFace on RawStyleOf {
-  /// [face] in these layers' colours.
+  // A plain colour keeps the error or disabled ink, including on a face
+  // that normally has only moulded relief.
+  (Color?, double?) _rule(ApplianceFace face, ApplianceColors? colors) {
+    final line = side?.color;
+    final rim = edge;
+    if (line == null && rim == null) return (null, null);
+    final error = states.contains(WidgetState.error);
+    final disabled = states.contains(WidgetState.disabled);
+    if (colors == null || (!error && !disabled)) return (line ?? rim, null);
+    final rest = at(
+      states.difference(const {WidgetState.error, WidgetState.disabled}),
+    );
+    if (line != null && line != rest.side?.color) {
+      return (line, disabled && !error ? 0 : null);
+    }
+    if (rim != null && rim != rest.edge) {
+      return (rim, disabled && !error ? 0 : null);
+    }
+    if (error) return (colors.danger, null);
+    final width = side?.style == BorderStyle.none
+        ? 0.0
+        : side?.width ?? face.edgeWidth;
+    return (_clear, width);
+  }
+
+  /// [face] in these layers' colours. With [colors], its error or disabled
+  /// rule keeps the theme colour under a plain app side.
   ///
   /// A `corners` names each corner's step (drawn at the theme's scale where
   /// the face is drawn, [ApplianceFace.resolveCorners]); a `shape` gives
   /// the corners as they are and wins.
   ///
-  /// A part that keeps its own form whatever its style asks (a switch's slot,
-  /// a slider's thumb, an avatar's disc, a key inside a composite whose
-  /// outer corners take the style's) passes [corners] false.
-  ApplianceFace on(ApplianceFace face, {bool corners = true}) {
+  /// A round face (a radio key, a switch cap, an avatar) takes a style's
+  /// `shape`, `borderRadius` or `corners` as given. A key whose corners
+  /// mean something else (one inside a composite whose outer corners take
+  /// the style's) passes [corners] false.
+  ApplianceFace on(
+    ApplianceFace face, {
+    bool corners = true,
+    ApplianceColors? colors,
+  }) {
     final fill = this.fill;
     final foreground = this.foreground;
-    final edge = side?.color ?? this.edge;
+    final side = this.side;
+    final (edge, rimWidth) = _rule(face, colors);
     final own = corners ? this.corners : null;
-    final radii = corners ? applianceRadiiOf(shape) : null;
+    final shape = corners ? this.shape : null;
+    // A shape's radii win; else a style's borderRadius.
+    final radii = applianceRadiiOf(shape) ?? (corners ? borderRadius : null);
+    // A border Appliance has no radii for is moulded along its own path.
+    final outline = radii == null ? shape : null;
+    final depth = this.depth;
+    final shadows = this.shadows;
     if (fill == null &&
         foreground == null &&
         edge == null &&
         own == null &&
-        radii == null) {
+        radii == null &&
+        outline == null &&
+        depth == null &&
+        shadows == null) {
       return face;
     }
     return face.copyWith(
@@ -1135,11 +1737,153 @@ extension ApplianceStyleFace on RawStyleOf {
       bottom: fill,
       foreground: foreground,
       edge: edge,
+      edgeWidth: side?.style == BorderStyle.none ? 0 : side?.width,
+      rimWidth: rimWidth,
       corners: own,
       borderRadius: radii,
+      shape: outline,
+      // A round part (a radio key, a knob) takes an app's outline as given.
+      circle: face.circle && (own != null || radii != null || outline != null)
+          ? false
+          : null,
+      lift: depth,
+      shadows: shadows,
     );
   }
 
   /// [base] with these layers' `textStyle` over it.
   TextStyle text(TextStyle base) => base.merge(textStyle);
+
+  /// [face] with these layers' rim and relief only: `side` (or `edge`),
+  /// `depth` and `shadows`; its colours and corners stay as they are. For a
+  /// key inside a part whose `fill` and corners mean the part's own (a
+  /// stepper's window, a toolbar's frame).
+  ApplianceFace rimOn(ApplianceFace face, {ApplianceColors? colors}) {
+    final side = this.side;
+    final (edge, rimWidth) = _rule(face, colors);
+    final depth = this.depth;
+    final shadows = this.shadows;
+    if (edge == null && side == null && depth == null && shadows == null) {
+      return face;
+    }
+    return face.copyWith(
+      edge: edge,
+      edgeWidth: side?.style == BorderStyle.none ? 0 : side?.width,
+      rimWidth: rimWidth,
+      lift: depth,
+      shadows: shadows,
+    );
+  }
+
+  /// A part's [base] size as these layers set it, as Material's buttons do:
+  /// `fixedSize` (a side it leaves infinite keeps [base]'s), held within
+  /// `minimumSize` and `maximumSize`. [base] itself when none is set.
+  Size sizeOf(Size base) {
+    final min = minimumSize;
+    final max = maximumSize;
+    final fixed = fixedSize;
+    if (min == null && max == null && fixed == null) return base;
+    double side(double base, double? fixed, double? min, double? max) {
+      final v = fixed != null && fixed.isFinite ? fixed : base;
+      final hi = max ?? double.infinity;
+      final lo = math.min(min ?? 0, hi);
+      return v.clamp(lo, hi);
+    }
+
+    return Size(
+      side(base.width, fixed?.width, min?.width, max?.width),
+      side(base.height, fixed?.height, min?.height, max?.height),
+    );
+  }
+
+  /// The constraints these layers' sizes give a part that has no size of
+  /// its own (a tag, a plate round its content); null when none is set.
+  BoxConstraints? get sizeConstraints =>
+      minimumSize == null && maximumSize == null && fixedSize == null
+      ? null
+      : boxOf(const BoxConstraints());
+
+  /// [child] held to these layers' sizes ([sizeConstraints]); [child]
+  /// itself when none is set.
+  Widget constrain(Widget child) => switch (sizeConstraints) {
+    null => child,
+    final box => ConstrainedBox(constraints: box, child: child),
+  };
+
+  /// A square part's [base] side as these layers set it: the shorter finite
+  /// side of `fixedSize` (`Size.fromHeight(28)` gives 28), held within the
+  /// longer side of `minimumSize` and the shorter of `maximumSize`.
+  double squareOf(double base) {
+    final min = minimumSize;
+    final max = maximumSize;
+    final fixed = fixedSize;
+    if (min == null && max == null && fixed == null) return base;
+    final asked = fixed == null
+        ? double.infinity
+        : math.min(
+            fixed.width.isFinite ? fixed.width : double.infinity,
+            fixed.height.isFinite ? fixed.height : double.infinity,
+          );
+    final hi = max == null ? double.infinity : max.shortestSide;
+    final lo = math.min(min == null ? 0.0 : min.longestSide, hi);
+    return (asked.isFinite ? asked : base).clamp(lo, hi);
+  }
+
+  /// A part's [base] constraints as these layers set them, as Material's
+  /// buttons do: `minimumSize` and `maximumSize` replace the least and
+  /// the most, and `fixedSize` fixes each side it gives as finite, held
+  /// within the style's own `minimumSize` and `maximumSize` (the part's
+  /// own least gives way to it). [base] itself when none is set.
+  BoxConstraints boxOf(BoxConstraints base) {
+    final min = minimumSize;
+    final max = maximumSize;
+    final fixed = fixedSize;
+    if (min == null && max == null && fixed == null) return base;
+    var box = BoxConstraints(
+      minWidth: min?.width ?? base.minWidth,
+      minHeight: min?.height ?? base.minHeight,
+      maxWidth: max?.width ?? base.maxWidth,
+      maxHeight: max?.height ?? base.maxHeight,
+    ).normalize();
+    if (fixed != null) {
+      double held(double asked, double? lo, double? hi) {
+        final least = lo ?? 0.0;
+        return asked.clamp(least, math.max(least, hi ?? double.infinity));
+      }
+
+      if (fixed.width.isFinite) {
+        final w = held(fixed.width, min?.width, max?.width);
+        box = box.copyWith(minWidth: w, maxWidth: w);
+      }
+      if (fixed.height.isFinite) {
+        final h = held(fixed.height, min?.height, max?.height);
+        box = box.copyWith(minHeight: h, maxHeight: h);
+      }
+    }
+    return box;
+  }
+}
+
+/// [child] in its tap target: the floor for what reaches it (40 for a
+/// finger, 24 for a pointer), raised to [layered]'s `tapTargetSize` where
+/// that is larger. A style never takes it under the floor.
+Widget applianceTapTarget(
+  BuildContext context,
+  RawStyleOf? layered, {
+  AlignmentGeometry alignment = AlignmentDirectional.center,
+  required Widget child,
+}) {
+  final asked = layered?.tapTargetSize;
+  if (asked == null) {
+    return RawTapTargetPadding(alignment: alignment, child: child);
+  }
+  final floor = RawTapTargets.of(context).floorOn();
+  return RawTapTargetPadding(
+    minSize: Size(
+      math.max(asked.width, floor.width),
+      math.max(asked.height, floor.height),
+    ),
+    alignment: alignment,
+    child: child,
+  );
 }

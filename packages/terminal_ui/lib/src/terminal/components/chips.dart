@@ -6,20 +6,24 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../internal/pointer.dart';
+import '../primitives/pointer.dart';
+import '../primitives/words.dart';
 import '../primitives/box.dart';
 import '../primitives/control.dart';
+import '../primitives/style_slots.dart';
 import '../style.dart';
 import '../theme.dart';
 import '../localizations.dart';
 import 'feedback.dart';
 
 /// A tag: [label] on a ground tinted by [tone], a cell either side, as a
-/// terminal prints a label in colour: ` prod `. With [onDeleted] a `×`
-/// after the words takes it away.
+/// terminal prints a label in colour: ` prod `. A toned tag writes its
+/// tone's glyph before the words, ` ! prod `, so it reads without colour; a
+/// neutral one, the words alone. With [onDeleted] a `×` after the words
+/// takes it away.
 ///
 /// ```dart
-/// TermTag(label: 'production', tone: TermTone.warning)
+/// TermTag(label: Text('production'), tone: TermTone.warning)
 /// ```
 class TermTag extends StatelessWidget {
   /// A tag saying [label].
@@ -32,14 +36,19 @@ class TermTag extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermThemeData.tagStyle]: `fill` (the
+  /// Overrides, over the theme's [TermComponentThemes.tag]: `fill` (the
   /// ground) and `foreground` (the words).
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
   final TermStyle? style;
 
   /// Its words.
-  final String label;
+  final Widget label;
 
-  /// Its tint: neutral is the rule's.
+  /// Its tint, and its glyph before the words: neutral is the rule's, with
+  /// no glyph.
   final TermTone tone;
 
   /// Takes it away; null for a tag that stays.
@@ -54,8 +63,8 @@ class TermTag extends StatelessWidget {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
     final cw = grid.cellWidth;
-    final own = TermStyleOf(
-      [style, theme.tagStyle],
+    final own = RawStyleOf(
+      [style, theme.components.tag],
       {if (focused) WidgetState.focused},
     );
     final ink =
@@ -71,32 +80,57 @@ class TermTag extends StatelessWidget {
                 theme.background,
               );
     final words = focused ? theme.onAccent : ink;
-    final tag = ColoredBox(
-      color: ground,
-      child: SizedBox(
-        height: grid.lineHeight,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(width: cw),
-            Text(label, style: theme.textStyle.copyWith(color: words)),
-            if (onDeleted == null) SizedBox(width: cw),
-          ],
+    final padding = own.padding(Directionality.of(context));
+    final sized = termSizes(own);
+    Widget body = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (padding == null) SizedBox(width: cw),
+        if (tone != TermTone.neutral) ...[
+          ExcludeSemantics(
+            child: Text(
+              tone.glyphOf(context.termGlyphs),
+              style: theme.boldStyle
+                  .merge(own.textStyle)
+                  .copyWith(color: words),
+            ),
+          ),
+          SizedBox(width: cw),
+        ],
+        termLabel(
+          context,
+          label,
+          style: theme.textStyle.merge(own.textStyle).copyWith(color: words),
+          iconSize: own.iconSize,
         ),
-      ),
+        if (onDeleted == null && padding == null) SizedBox(width: cw),
+      ],
+    );
+    if (padding != null) body = Padding(padding: padding, child: body);
+    final tag = termGround(
+      own,
+      ground,
+      sized
+          ? termSized(own, body)
+          : SizedBox(height: grid.lineHeight, child: body),
     );
     if (onDeleted == null) {
-      return Semantics(container: true, label: label, child: tag);
+      return Semantics(container: true, label: termWordsOf(label), child: tag);
     }
     // The × is the tag's last two cells; what a tap reaches is the floor
     // (a pointer's line, a finger's two), grown past the tag's end and above
     // and below it, the tag itself one line in the middle.
     final remove = TermTapTarget(
       alignment: AlignmentDirectional.centerStart,
+      size: own.tapTargetSize,
       child: RawButton(
         onPressed: onDeleted,
-        semanticLabel: TermLocalizations.of(context).removeLabel(label),
-        mouseCursor: SystemMouseCursors.click,
+        semanticLabel: TermLocalizations.of(context)
+            .removeLabel(termWordsOf(label) ?? ''),
+        mouseCursor: termMouseCursor([
+          style,
+          TermTheme.of(context).components.tag,
+        ]),
         builder: (context, states, _) => TermStateSprings(
           pressed: states.contains(WidgetState.pressed),
           focused: states.contains(WidgetState.focused),
@@ -114,7 +148,7 @@ class TermTag extends StatelessWidget {
                 height: grid.lineHeight,
                 child: Center(
                   child: Text(
-                    '×',
+                    context.termGlyphs.close,
                     style: theme.textStyle.copyWith(
                       color: pressed
                           ? ground
@@ -130,7 +164,7 @@ class TermTag extends StatelessWidget {
     );
     return Semantics(
       container: true,
-      label: label,
+      label: termWordsOf(label),
       child: Row(mainAxisSize: MainAxisSize.min, children: [tag, remove]),
     );
   }
@@ -139,7 +173,7 @@ class TermTag extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(
         EnumProperty<TermTone>('tone', tone, defaultValue: TermTone.neutral),
       )
@@ -147,15 +181,16 @@ class TermTag extends StatelessWidget {
   }
 }
 
-/// A chip that filters: [label] in round brackets, `( failed )`, chosen in
-/// inverse video with a `✓` in the cells kept for it, so choosing moves
-/// nothing. The keyboard's focus is the cursor over it, its brackets cut
+/// A chip that filters: [label] in round brackets, `(  failed  )`, chosen in
+/// inverse video with a `✓`, `( ✓ failed )`: the mark a cell in from the
+/// fill's start as the words end a cell short of its end. It is as wide
+/// chosen as not, so choosing moves nothing around it. The keyboard's focus is the cursor over it, its brackets cut
 /// out (on a chosen chip, hollow); under the pointer the brackets take the
 /// accent.
 ///
 /// ```dart
 /// TermChip(
-///   label: 'failed',
+///   label: Text('failed'),
 ///   selected: onlyFailed,
 ///   onSelected: (v) => setState(() => onlyFailed = v),
 /// )
@@ -170,13 +205,17 @@ class TermChip extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermThemeData.chipStyle]: `fill` (the
+  /// Overrides, over the theme's [TermComponentThemes.chip]: `fill` (the
   /// chosen inverse), `foreground` (the words) and `edge` (the round
   /// brackets).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
   final TermStyle? style;
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// Whether it is chosen.
   final bool selected;
@@ -190,20 +229,24 @@ class TermChip extends StatelessWidget {
     final grid = context.termGrid;
     final enabled = onSelected != null;
     return TermTapTarget(
+      size: RawStyleOf([style, theme.components.chip], const {}).tapTargetSize,
       child: RawButton(
         onPressed: enabled ? () => onSelected!(!selected) : null,
         selected: selected,
-        checked: selected,
-        semanticLabel: label,
-        excludeSemantics: true,
-        mouseCursor: enabled
-            ? SystemMouseCursors.click
-            : SystemMouseCursors.basic,
+        // One of many: a toggle button, selected or not, as
+        // RawSegmentedButton's many and FilterChip read.
+        semanticSelected: selected,
+        semanticLabel: termWordsOf(label),
+        excludeSemantics: termWordsOf(label) != null,
+        mouseCursor: termMouseCursor([
+          style,
+          TermTheme.of(context).components.chip,
+        ], enabled: enabled),
         builder: (context, states, _) => TermStateSprings(
           pressed: states.contains(WidgetState.pressed),
           focused: states.contains(WidgetState.focused),
           builder: (context, press, focus) {
-            final own = TermStyleOf([style, theme.chipStyle], states);
+            final own = RawStyleOf([style, theme.components.chip], states);
             final rest = own.foreground ?? theme.foreground;
             final words = !enabled
                 ? theme.rule
@@ -215,36 +258,87 @@ class TermChip extends StatelessWidget {
                     focus,
                     hollow: selected,
                   );
-            return CustomPaint(
+            final sized = termSizes(own);
+            final line = termSideOf(
+              own,
+              !enabled
+                  ? theme.rule.withValues(alpha: 0.6)
+                  : termEdgeOf(own) ?? termHoverInk(theme, theme.rule, states),
+              termStrokeWidth(theme, grid),
+            );
+            final wordStyle = theme.textStyle
+                .merge(own.textStyle)
+                .copyWith(color: words);
+            // Words in a box the app made taller: in the middle of it.
+            Widget middle(Widget words) => sized
+                ? Align(
+                    alignment: own.alignment ?? Alignment.center,
+                    widthFactor: 1,
+                    child: words,
+                  )
+                : words;
+            final face = CustomPaint(
               painter: TermBracketPainter(
+                brackets: theme.brackets.chip,
+                glyphStyle: theme.textStyle,
+                cursorShape: theme.cursor.shape,
                 grid: grid,
-                color: !enabled
-                    ? theme.rule.withValues(alpha: 0.6)
-                    : own.edge ?? termHoverInk(theme, theme.rule, states),
-                stroke: termStrokeWidth(theme, grid),
-                shape: TermBracketShape.round,
+                color: line.color,
+                stroke: line.width,
                 fill: enabled ? own.fill ?? rest : theme.rule,
                 fillAmount: selected ? 1 : press,
                 cursor: enabled ? focus : 0,
-                cursorColor: theme.accent,
+                cursorColor: theme.cursorColor,
                 knockout: theme.onAccent,
                 hollow: selected,
+                spansHeight: sized,
+                outline: termOutlineOf(own),
+                textDirection: Directionality.of(context),
               ),
               child: SizedBox(
-                height: grid.lineHeight,
-                child: Padding(
-                  padding: EdgeInsetsDirectional.symmetric(
-                    horizontal: grid.cellWidth,
-                  ),
-                  child: Text(
-                    '${selected ? '✓' : ' '} $label ',
-                    maxLines: 1,
-                    softWrap: false,
-                    style: theme.textStyle.copyWith(color: words),
+                height: sized ? null : grid.lineHeight,
+                child: middle(
+                  Padding(
+                    padding:
+                        own.padding(Directionality.of(context)) ??
+                        EdgeInsetsDirectional.symmetric(
+                          horizontal: grid.cellWidth,
+                        ),
+                    child: switch (termWordsOf(label)) {
+                      // Words, as one run of cells: chosen, a space, the
+                      // mark, a space, the words and a space; not, the words
+                      // between two spaces either side.
+                      final said? => Text(
+                        selected
+                            ? ' ${context.termGlyphs.check} $said '
+                            : '  $said  ',
+                        maxLines: 1,
+                        softWrap: false,
+                        style: wordStyle,
+                      ),
+                      // A widget: the same cells around it.
+                      _ => Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            selected ? ' ${context.termGlyphs.check} ' : '  ',
+                            style: wordStyle,
+                          ),
+                          termLabel(
+                            context,
+                            label,
+                            style: wordStyle,
+                            iconSize: own.iconSize,
+                          ),
+                          SizedBox(width: grid.cols(selected ? 1 : 2)),
+                        ],
+                      ),
+                    },
                   ),
                 ),
               ),
             );
+            return sized ? termConstrained(own, face) : face;
           },
         ),
       ),
@@ -255,14 +349,16 @@ class TermChip extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'));
   }
 }
 
 /// A badge that counts: the number in bold on a block of [tone]'s ink, a
-/// cell either side, ` 3 `; past [max] it says `99+`. A screen reader
-/// hears the count and [semanticLabel].
+/// cell either side, ` 3 `; past [max] it says `99+`. A success, warning or
+/// error badge writes its tone's glyph before the number, ` ✗ 3 `, so it
+/// reads without colour. A screen reader hears the count and
+/// [semanticLabel].
 ///
 /// ```dart
 /// Row(children: [Text('failed'), TermBadge(count: 3, semanticLabel: 'failed runs')])
@@ -278,14 +374,19 @@ class TermBadge extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermThemeData.badgeStyle]: `fill` (the
+  /// Overrides, over the theme's [TermComponentThemes.badge]: `fill` (the
   /// block) and `foreground` (the number).
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment` and `textStyle`.
   final TermStyle? style;
 
   /// The number.
   final int count;
 
-  /// Its ink.
+  /// Its ink, and for a success, warning or error its glyph before the
+  /// number.
   final TermTone tone;
 
   /// The most it writes out.
@@ -298,28 +399,41 @@ class TermBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    final own = TermStyleOf([style, theme.badgeStyle], const {});
+    final own = RawStyleOf([style, theme.components.badge], const {});
     final ink =
         own.fill ??
         (tone == TermTone.neutral ? theme.dim : tone.colorIn(theme));
-    final text = count > max ? '$max+' : '$count';
+    final number = count > max ? '$max+' : '$count';
+    final marked = switch (tone) {
+      TermTone.success || TermTone.warning || TermTone.error => true,
+      TermTone.neutral || TermTone.info => false,
+    };
+    final text = marked
+        ? '${tone.glyphOf(context.termGlyphs)} $number'
+        : number;
     return Semantics(
       label: semanticLabel == null ? '$count' : '$count $semanticLabel',
       excludeSemantics: true,
-      child: ColoredBox(
-        color: ink,
-        child: SizedBox(
-          height: grid.lineHeight,
-          child: Padding(
-            padding: EdgeInsetsDirectional.symmetric(
-              horizontal: grid.cellWidth,
-            ),
-            child: Center(
-              widthFactor: 1,
-              child: Text(
-                text,
-                style: theme.boldStyle.copyWith(
-                  color: own.foreground ?? theme.background,
+      child: termGround(
+        own,
+        ink,
+        termSized(
+          own,
+          alignment: AlignmentDirectional.center,
+          SizedBox(
+            height: termSizes(own) ? null : grid.lineHeight,
+            child: Padding(
+              padding:
+                  own.padding(Directionality.of(context)) ??
+                  EdgeInsetsDirectional.symmetric(horizontal: grid.cellWidth),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: termSizes(own) ? 1 : null,
+                child: Text(
+                  text,
+                  style: theme.boldStyle
+                      .merge(own.textStyle)
+                      .copyWith(color: own.foreground ?? theme.background),
                 ),
               ),
             ),

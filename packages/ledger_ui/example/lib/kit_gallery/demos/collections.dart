@@ -4,7 +4,6 @@
 /// region, and a bank feed fetched again by a pull.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 import '../kit.dart';
@@ -59,7 +58,7 @@ class _TableState extends State<_Table> {
         cellText: (tx, column) => switch (column.id) {
           'title' => tx.title,
           'account' => tx.account,
-          _ => LedgerFormat.money(tx.amount),
+          _ => LedgerFormat.money(context, tx.amount),
         },
       ),
     ],
@@ -228,8 +227,8 @@ class _FeedState extends State<_Feed> {
               children: [
                 for (final tx in kitDays.first.rows.take(4))
                   LedgerRow(
-                    title: tx.title,
-                    subtitle: tx.subtitle,
+                    title: Text(tx.title),
+                    subtitle: Text(tx.subtitle),
                     value: LedgerAmount(tx.amount),
                   ),
                 Padding(

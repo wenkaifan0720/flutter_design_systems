@@ -145,7 +145,6 @@ class _Picked {
 class _Caller {
   int index = 0;
   int sends = 1;
-  String saved = 'harbour';
   final app = const Text('Your permit');
   final pages = const [Text('Home'), Text('Applications')];
   String? emailError = 'Enter an email address';
@@ -161,9 +160,9 @@ class _Caller {
   late final nameFocus = _own(FocusNode());
   _Picked? proof = const _Picked('council-tax-bill.pdf');
   final destinations = const [
-    CivicNavigationDestination(icon: LucideIcons.house, label: 'Home'),
+    CivicNavigationDestination(icon: Icon(LucideIcons.house), label: 'Home'),
     CivicNavigationDestination(
-      icon: LucideIcons.fileText,
+      icon: Icon(LucideIcons.fileText),
       label: 'Applications',
     ),
   ];
@@ -216,7 +215,7 @@ class _Caller {
   );
   DateTime? chosen;
   List<int> slot = [9, 2];
-  late final badge = _own(RawColorController(const Color(0xFF0F4C81)));
+  Color badge = const Color(0xFF0F4C81);
   final languages = const ['English', 'Welsh', 'Polish', 'Urdu'];
   List<String> spoken = ['English'];
   final router = _Router();
@@ -251,26 +250,43 @@ class _Caller {
   Future<void> fetchApplications() async {}
 
   Map<String, DocExample> get examples => {
-    // app/frame.dart
-    'CivicNavItem': (context) {
-      const item = CivicNavItem(
-        LucideIcons.fileText,
-        'Applications',
-        ValueKey('applications'),
-      );
-      return CivicAppShell(
-        destinations: const [CivicNavItem(LucideIcons.house, 'Home'), item],
-        selectedIndex: 1,
-        onDestinationSelected: (_) {},
-        child: const CivicScreen(body: Text('Applications')),
-      );
+    // theme.dart: the lettering
+    'CivicTextTheme.apply': (context) {
+      const ink = Color(0xFF0C1116);
+      const grey = Color(0xFF474F57);
+      final big = CivicTextTheme.standard(
+        ink: ink,
+        secondary: grey,
+      ).apply(fontSizeFactor: 1.2);
+      return Text('Your vehicle', style: big.headingL);
     },
+    'CivicTextTheme.withHeadings': (context) {
+      final text = context.civicText;
+      final serif = text.withHeadings(
+        CivicTextTheme.fraunces,
+        weight: FontWeight.w600,
+      );
+      return Text('Your vehicle', style: serif.headingL);
+    },
+    'CivicThemeData.mapText': (context) {
+      final theme = context.civicTheme;
+      final big = theme.mapText((text) => text.apply(fontSizeFactor: 1.2));
+      return CivicTheme(data: big, child: const Text('Your vehicle'));
+    },
+    // app/frame.dart
+    'CivicLocalizations': (context) =>
+        Text(CivicLocalizations.of(context).pictureMissingLabel),
     'CivicShellAction': (context) => CivicAppShell(
-      destinations: const [CivicNavItem(LucideIcons.house, 'Home')],
+      destinations: const [
+        CivicNavigationDestination(
+          icon: Icon(LucideIcons.house),
+          label: 'Home',
+        ),
+      ],
       selectedIndex: 0,
       onDestinationSelected: (_) {},
       action: CivicShellAction(
-        icon: LucideIcons.plus,
+        icon: const Icon(LucideIcons.plus),
         label: 'Apply for a permit',
         onPressed: (context) => Navigator.of(context).pushNamed('/apply'),
       ),
@@ -278,8 +294,14 @@ class _Caller {
     ),
     'CivicAppShell': (context) => CivicAppShell.branches(
       destinations: const [
-        CivicNavItem(LucideIcons.house, 'Home'),
-        CivicNavItem(LucideIcons.fileText, 'Applications'),
+        CivicNavigationDestination(
+          icon: Icon(LucideIcons.house),
+          label: 'Home',
+        ),
+        CivicNavigationDestination(
+          icon: Icon(LucideIcons.fileText),
+          label: 'Applications',
+        ),
       ],
       selectedIndex: index,
       onDestinationSelected: (i) => setState(() => index = i),
@@ -288,16 +310,14 @@ class _Caller {
         (context) => const ApplicationsPage(),
       ],
     ),
+    // app/app.dart
+    'CivicApp': (context) =>
+        const CivicApp(home: CivicScaffold(body: Text('Apply for a permit'))),
     // app/host.dart
-    'CivicHost': (context) => MaterialApp.router(
+    'CivicHost': (context) => WidgetsApp.router(
+      color: const Color(0xFF0F4C81),
       routerConfig: router,
       builder: (context, child) => CivicHost(child: child!),
-    ),
-    // app/input.dart
-    'CivicInput': (context) => CivicInput(
-      labelText: 'Email address',
-      errorText: emailError,
-      onChanged: (value) => email = value,
     ),
     // app/preview.dart
     'CivicPreview': (context) => const CivicPreview(
@@ -307,28 +327,28 @@ class _Caller {
     // app/screen.dart
     'CivicScreen': (context) => CivicScreen(
       topBar: CivicTopBar(
-        title: 'Your permit',
+        title: const Text('Your permit'),
         leading: CivicTopBar.autoLeading(context),
       ),
       body: const Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [CivicPageHeading('Your permit')],
+        children: [CivicPageHeading(Text('Your permit'))],
       ),
     ),
     // app/states.dart
     'CivicLoadingState': (context) => data.when(
       loading: () => const CivicLoadingState(),
       error: (error, _) => CivicErrorState(
-        title: 'Sorry, there is a problem',
-        message: '$error',
+        title: const Text('Sorry, there is a problem'),
+        message: Text('$error'),
       ),
       data: (permits) => Column(
         children: [for (final permit in permits) Text(permit.registration)],
       ),
     ),
     'CivicErrorState': (context) => CivicErrorState(
-      title: 'Sorry, the service is unavailable',
-      message: 'Check your connection, then try again.',
+      title: const Text('Sorry, the service is unavailable'),
+      message: const Text('Check your connection, then try again.'),
       onRetry: retry,
     ),
     'CivicBreadcrumbs': (context) => CivicBreadcrumbs(
@@ -344,6 +364,11 @@ class _Caller {
     'CivicButton': (context) => CivicButton(
       onPressed: () => Navigator.of(context).pushNamed('/check'),
       child: const Text('Continue'),
+    ),
+    'CivicButton.styleFrom': (context) => CivicButton(
+      onPressed: save,
+      style: CivicButton.styleFrom(fill: const Color(0xFF00703C), depth: 2),
+      child: const Text('Save and continue'),
     ),
     'CivicButtonGroup': (context) => CivicButtonGroup(
       children: [
@@ -376,7 +401,7 @@ class _Caller {
       yearController: year,
     ),
     'CivicDetails': (context) => const CivicDetails(
-      title: 'Help with proof of address',
+      title: Text('Help with proof of address'),
       child: Text(
         'A council tax bill or a tenancy agreement from the last '
         'three months.',
@@ -387,7 +412,7 @@ class _Caller {
         final cancel = await showCivicDialog<bool>(
           context: context,
           builder: (context) => CivicDialog(
-            title: 'Cancel your application?',
+            title: const Text('Cancel your application?'),
             content: const Text('You will lose the answers you have given.'),
             actions: [
               CivicButton(
@@ -412,7 +437,7 @@ class _Caller {
       return null;
     },
     'CivicEmptyState': (context) => CivicEmptyState(
-      title: 'No applications yet',
+      title: const Text('No applications yet'),
       actions: [
         CivicButton(onPressed: apply, child: const Text('Apply for a permit')),
       ],
@@ -422,7 +447,7 @@ class _Caller {
       children: [
         if (errors.isNotEmpty)
           CivicErrorSummary(
-            title: 'There is a problem',
+            title: const Text('There is a problem'),
             submission: sends,
             errors: [
               CivicErrorSummaryItem(
@@ -460,7 +485,7 @@ class _Caller {
       onRemoved: () => setState(() => proof = null),
     ),
     'CivicIconButton': (context) => CivicIconButton(
-      icon: LucideIcons.x,
+      icon: const Icon(LucideIcons.x),
       semanticLabel: 'Close',
       tooltip: 'Close',
       onPressed: () => Navigator.of(context).pop(),
@@ -486,13 +511,16 @@ class _Caller {
         CivicListRow(
           title: const Text('Resident permit, Zone B'),
           subtitle: const Text('BRM-4821-K · Sent 3 November'),
-          trailing: const CivicTag(label: 'In review', tone: CivicTone.info),
+          trailing: const CivicTag(
+            label: Text('In review'),
+            tone: CivicTone.info,
+          ),
           onTap: () => openApplication('BRM-4821-K'),
         ),
       ],
     ),
     'CivicListGroup': (context) => CivicListGroup(
-      title: 'Your applications',
+      title: const Text('Your applications'),
       children: [
         CivicListRow(
           title: const Text('Visitor permits, 10 days'),
@@ -504,9 +532,12 @@ class _Caller {
       selectedIndex: index,
       onDestinationSelected: (i) => setState(() => index = i),
       destinations: const [
-        CivicNavigationDestination(icon: LucideIcons.house, label: 'Home'),
         CivicNavigationDestination(
-          icon: LucideIcons.fileText,
+          icon: Icon(LucideIcons.house),
+          label: 'Home',
+        ),
+        CivicNavigationDestination(
+          icon: Icon(LucideIcons.fileText),
           label: 'Applications',
         ),
       ],
@@ -523,7 +554,7 @@ class _Caller {
       urlOf: (index) => Uri.parse('/streets?page=${index + 1}'),
     ),
     'CivicConfirmationPanel': (context) => CivicConfirmationPanel(
-      title: 'Application sent',
+      title: const Text('Application sent'),
       child: Column(
         children: [
           const Text('Your reference number'),
@@ -532,7 +563,7 @@ class _Caller {
       ),
     ),
     'CivicNotificationBanner': (context) => const CivicNotificationBanner(
-      title: 'Important',
+      title: Text('Important'),
       child: Text('Permits for Zone C are paused until 1 December.'),
     ),
     'CivicPasswordField': (context) => CivicPasswordField(
@@ -556,15 +587,18 @@ class _Caller {
       ],
     ),
     'CivicScaffold': (context) => CivicScaffold(
-      topBar: const CivicTopBar(title: 'Brindlemere parking permits'),
+      topBar: const CivicTopBar(title: Text('Brindlemere parking permits')),
       skipLinkLabel: 'Skip to main content',
-      body: CivicPageBody(title: 'Your applications', children: rows),
+      body: CivicPageBody(
+        title: const Text('Your applications'),
+        children: rows,
+      ),
     ),
     'CivicPageBody': (context) => CivicPageBody(
       backLink: CivicBackLink(
         onPressed: () => Navigator.of(context).maybePop(),
       ),
-      caption: 'Question 2 of 5',
+      caption: const Text('Question 2 of 5'),
       action: CivicButton(onPressed: apply, child: const Text('Continue')),
       children: [question],
     ),
@@ -575,10 +609,12 @@ class _Caller {
     ),
     'CivicSectionBreak': (context) =>
         const CivicSectionBreak(size: CivicSectionBreakSize.large),
-    'CivicPageHeading': (context) =>
-        const CivicPageHeading('Add a book', caption: 'Your reading list'),
+    'CivicPageHeading': (context) => const CivicPageHeading(
+      Text('Add a book'),
+      caption: Text('Your reading list'),
+    ),
     'CivicSectionHeader': (context) => CivicSectionHeader(
-      title: 'Your permits',
+      title: const Text('Your permits'),
       action: CivicLink(onPressed: openAll, child: const Text('View all')),
     ),
     'CivicSelect': (context) => CivicSelect<String>(
@@ -607,7 +643,7 @@ class _Caller {
         const CivicSummaryRow(label: 'Registration', value: Text('CU57 ABC')),
       ];
       return CivicSummaryCard(
-        title: 'Vehicle 1',
+        title: const Text('Vehicle 1'),
         actions: [CivicLink(onPressed: remove, child: const Text('Remove'))],
         child: CivicSummaryList(rows: rows),
       );
@@ -619,17 +655,21 @@ class _Caller {
       helperText: 'Makes the words on every page bigger.',
     ),
     'CivicTable': (context) => CivicTable<Map<String, String>>(
-      caption: 'Permits in your household',
+      caption: const Text('Permits in your household'),
       controller: permits,
       cellBuilder: (context, permit, column) => Text(permit[column.id] ?? ''),
     ),
     'CivicTabBar': (context) => CivicTabBar(
-      tabs: const ['Details', 'Documents', 'History'],
+      tabs: const [
+        CivicTab(label: Text('Details')),
+        CivicTab(label: Text('Documents')),
+        CivicTab(label: Text('History')),
+      ],
       selectedIndex: tab,
       onTap: (i) => setState(() => tab = i),
     ),
     'CivicTag': (context) =>
-        const CivicTag(label: 'In progress', tone: CivicTone.info),
+        const CivicTag(label: Text('In progress'), tone: CivicTone.info),
     'CivicTextField (checking)': (context) {
       void save() => setState(() {
         postcodeError = postcode.trim().isEmpty ? 'Enter your postcode' : null;
@@ -666,22 +706,22 @@ class _Caller {
       return null;
     },
     'CivicTopBar': (context) => CivicTopBar(
-      title: 'Brindlemere parking permits',
+      title: const Text('Brindlemere parking permits'),
       onTitlePressed: () => router.go('/'),
       actions: [
         CivicIconButton(
-          icon: LucideIcons.user,
+          icon: const Icon(LucideIcons.user),
           semanticLabel: 'Your account',
           onPressed: openAccount,
         ),
       ],
     ),
     'CivicTopBar.backButton': (context) => CivicTopBar(
-      title: 'Apply for a permit',
+      title: const Text('Apply for a permit'),
       leading: CivicTopBar.backButton(context, onPressed: goBack),
     ),
     'CivicTopBar.autoLeading': (context) => CivicTopBar(
-      title: 'Your permit',
+      title: const Text('Your permit'),
       leading: CivicTopBar.autoLeading(context),
     ),
     // fonts.dart
@@ -734,9 +774,19 @@ class _Caller {
       onPressed: () {},
       child: const Text('Continue'),
     ),
-    'CivicThemeData.palettes': (context) => CivicHost(
-      palette: CivicThemeData.palettes.firstWhere((p) => p.id == saved),
-      child: app,
+    'CivicThemeData.fromPalette': (context) {
+      const harbour = RawNamedPalette(
+        id: 'harbour',
+        label: 'Harbour',
+        swatches: [Color(0xFF00596B)],
+        darkSwatches: [Color(0xFF66C8DA)],
+      );
+      final day = CivicThemeData.fromPalette(harbour, Brightness.light);
+      return CivicTheme(data: day, child: app);
+    },
+    'CivicScrollBehavior': (context) => ScrollConfiguration(
+      behavior: CivicScrollBehavior(context.civicTheme.textSecondary),
+      child: ListView(children: const [Text('Permits')]),
     ),
     'CivicThemeData': (context) {
       final theme = CivicThemeData.light();
@@ -779,7 +829,7 @@ class _Caller {
     },
     // chip/chip.dart
     'CivicChip': (context) => CivicChip(
-      label: 'Open now',
+      label: const Text('Open now'),
       selected: openNow,
       onSelected: (on) => setState(() => openNow = on),
     ),
@@ -798,7 +848,8 @@ class _Caller {
     'CivicColorPicker': (context) => SingleChildScrollView(
       child: CivicColorPicker(
         labelText: 'Badge colour',
-        controller: badge,
+        value: badge,
+        onChanged: (colour) => setState(() => badge = colour),
         swatches: const [
           CivicColorSwatch(Color(0xFF0F4C81), 'Harbour blue'),
           CivicColorSwatch(Color(0xFF0B6136), 'Park green'),
@@ -931,7 +982,7 @@ class _Caller {
       const item = CivicMenuItem(
         value: 'print',
         label: 'Print this page',
-        icon: LucideIcons.printer,
+        icon: Icon(LucideIcons.printer),
       );
       return Text(item.label);
     },
@@ -954,7 +1005,7 @@ class _Caller {
     ),
     // split-button/split_button.dart
     'CivicSplitButton': (context) => CivicSplitButton(
-      label: 'Send application',
+      label: const Text('Send application'),
       onPressed: () {},
       actions: [
         CivicSplitAction('Save and come back later', onPressed: () {}),
@@ -963,7 +1014,7 @@ class _Caller {
     ),
     // popover/popover.dart
     'CivicPopover': (context) => CivicPopover(
-      title: 'Who counts as a visitor',
+      title: const Text('Who counts as a visitor'),
       content: const Text(
         'Anyone staying less than 14 days who does not live at the address.',
       ),
@@ -976,7 +1027,7 @@ class _Caller {
     'CivicTooltip': (context) => CivicTooltip(
       message: 'Print this page',
       child: CivicIconButton(
-        icon: LucideIcons.printer,
+        icon: const Icon(LucideIcons.printer),
         semanticLabel: 'Print this page',
         onPressed: () {},
       ),
@@ -988,7 +1039,7 @@ class _Caller {
         if (!context.mounted) return;
         showCivicBottomSheet<void>(
           context: context,
-          title: 'Filter applications',
+          title: const Text('Filter applications'),
           builder: (context) => const Text('Status'),
           actions: [
             CivicButton(
@@ -1005,7 +1056,7 @@ class _Caller {
         if (!context.mounted) return;
         showCivicSideSheet<void>(
           context: context,
-          title: 'Filter applications',
+          title: const Text('Filter applications'),
           builder: (context) => const Text('Status'),
         );
       });
@@ -1015,7 +1066,7 @@ class _Caller {
       Future<String?> ask() async {
         final action = await showCivicActionSheet<String>(
           context: context,
-          title: 'Application BRM-4821-K',
+          title: const Text('Application BRM-4821-K'),
           actions: const [
             CivicActionSheetAction(value: 'print', label: 'Print your answers'),
             CivicActionSheetAction(
@@ -1057,7 +1108,7 @@ class _Caller {
     },
     // card/card.dart
     'CivicCard': (context) => CivicCard(
-      title: 'Resident permit, Zone B',
+      title: const Text('Resident permit, Zone B'),
       url: Uri.parse('/permits/BRM-4821-K'),
       onPressed: () {},
       child: const Text('Runs out on 3 November 2027.'),
@@ -1141,42 +1192,43 @@ class _Caller {
     'CivicBadge': (context) => const CivicBadge(
       count: 2,
       noun: 'update',
+      nouns: 'updates',
       child: Text('Your applications'),
     ),
     // image/image.dart
     'CivicImage': (context) => const CivicImage(
       image: AssetImage('assets/zone-b.png'),
       description: 'Map of Zone B: from the river to Mill Lane',
-      caption: 'Zone B runs from the river to Mill Lane.',
+      caption: Text('Zone B runs from the river to Mill Lane.'),
     ),
     // amount/amount.dart
     'CivicAmount': (context) => const CivicAmount(6250),
     // key-figure/key_figure.dart
     'CivicKeyFigure': (context) => const CivicKeyFigure(
-      label: 'Permits issued this year',
-      value: '1,240',
-      detail: 'To 31 October 2026',
+      label: Text('Permits issued this year'),
+      value: Text('1,240'),
+      detail: Text('To 31 October 2026'),
     ),
     // grid/grid.dart
     'CivicGrid': (context) => const CivicGrid(
       children: [
-        CivicCard(title: 'Parking', child: Text('Permits, fines, bays')),
-        CivicCard(title: 'Bins', child: Text('Collections, new bins')),
-        CivicCard(title: 'Council tax', child: Text('Pay, discounts')),
+        CivicCard(title: Text('Parking'), child: Text('Permits, fines, bays')),
+        CivicCard(title: Text('Bins'), child: Text('Collections, new bins')),
+        CivicCard(title: Text('Council tax'), child: Text('Pay, discounts')),
       ],
     ),
     // spinner/spinner.dart (it turns until it goes, so it is shown still)
     'CivicSpinner': (context) =>
-        _still(const CivicSpinner(label: 'Checking your vehicle')),
+        _still(const CivicSpinner(label: Text('Checking your vehicle'))),
     // progress-bar/progress_bar.dart
     'CivicProgressBar': (context) => const CivicProgressBar(
-      label: 'Uploading proof of address',
+      label: Text('Uploading proof of address'),
       value: 0.4,
       valueLabel: '2 of 5 pages uploaded',
     ),
     // meter/meter.dart
     'CivicMeter': (context) => const CivicMeter(
-      label: 'Visitor days used this year',
+      label: Text('Visitor days used this year'),
       value: 38,
       max: 60,
       high: 50,
@@ -1198,7 +1250,7 @@ class _Caller {
     'CivicSkeletonText': (context) => const CivicSkeletonText(lines: 3),
     // charts/charts.dart
     'CivicLineChart': (context) => const CivicLineChart(
-      title: 'Permits issued each month',
+      title: Text('Permits issued each month'),
       labels: ['Jan', 'Feb', 'Mar'],
       series: [
         CivicChartSeries('Resident', [120, 135, 128]),
@@ -1206,14 +1258,14 @@ class _Caller {
       ],
     ),
     'CivicAreaChart': (context) => const CivicAreaChart(
-      title: 'Applications waiting',
+      title: Text('Applications waiting'),
       labels: ['Mon', 'Tue', 'Wed'],
       series: [
         CivicChartSeries('Waiting', [42, 38, 51]),
       ],
     ),
     'CivicBarChart': (context) => const CivicBarChart(
-      title: 'Fines paid by quarter',
+      title: Text('Fines paid by quarter'),
       labels: ['Q1', 'Q2', 'Q3', 'Q4'],
       series: [
         CivicChartSeries('Fines paid', [310, 280, 355, 290]),
@@ -1225,7 +1277,7 @@ class _Caller {
     ),
     // charts/pie_chart.dart
     'CivicPieChart': (context) => const CivicPieChart(
-      title: 'Permits by kind',
+      title: Text('Permits by kind'),
       slices: [
         CivicPieSlice('Resident', 1240),
         CivicPieSlice('Visitor', 610),
@@ -1245,6 +1297,52 @@ class _Caller {
         CivicButton.secondary(onPressed: renew, child: const Text('Renew')),
       ],
     ),
+    // palette-swatch/palette_swatch.dart
+    'CivicPaletteSwatch': (context) {
+      const saved = 'civic';
+      const palettes = [CivicThemeData.defaultPalette];
+      void choose(String? id) {}
+      return CivicRadioGroup<String>(
+        labelText: 'Colour',
+        groupValue: saved,
+        onChanged: choose,
+        children: [
+          for (final palette in palettes)
+            CivicRadio(
+              value: palette.id,
+              labelText: palette.label,
+              leading: CivicPaletteSwatch(palette),
+            ),
+        ],
+      );
+    },
+    // knobs.dart
+    'CivicEdge': (context) {
+      final flat = CivicThemeData.light().copyWith(edge: CivicEdge.flat);
+      return CivicTheme(
+        data: flat,
+        child: CivicButton(onPressed: () {}, child: const Text('Pay')),
+      );
+    },
+    'CivicUnderline': (context) {
+      final quiet = CivicThemeData.light().copyWith(
+        underline: const CivicUnderline(
+          thickness: 1,
+          show: CivicUnderlineShow.hover,
+        ),
+      );
+      return CivicTheme(
+        data: quiet,
+        child: CivicLink(onPressed: () {}, child: const Text('Renew a permit')),
+      );
+    },
+    'CivicMotion': (context) {
+      final still = CivicThemeData.light().copyWith(motion: CivicMotion.none);
+      return CivicTheme(
+        data: still,
+        child: CivicCheckbox(value: true, onChanged: (_) {}),
+      );
+    },
     // format.dart
     'CivicFormat': (context) {
       final permit = (ends: DateTime(2026, 11, 3));

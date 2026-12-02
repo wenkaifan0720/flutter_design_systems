@@ -8,9 +8,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/focus_ink.dart';
+import 'shared/glyph_slot.dart';
+import 'shared/state_rule.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/slot.dart';
 
 /// One cell of a [BrutalButtonGroup]: words, a glyph, or both.
 @immutable
@@ -27,10 +29,10 @@ class BrutalButtonGroupItem {
   final VoidCallback? onPressed;
 
   /// The words.
-  final String? label;
+  final Widget? label;
 
   /// A glyph, before the words when there are any.
-  final IconData? icon;
+  final Widget? icon;
 
   /// What a screen reader calls a cell of a glyph alone.
   final String? tooltip;
@@ -43,7 +45,7 @@ class BrutalButtonGroupItem {
 /// size beyond, so they stay whole in the strip's height.
 ///
 /// ```dart
-/// BrutalButtonGroup(semanticLabel: 'Ticket', items: [BrutalButtonGroupItem(label: 'Print', icon: LucideIcons.printer, onPressed: printTicket), BrutalButtonGroupItem(label: 'Share', icon: LucideIcons.share2, onPressed: share)])
+/// BrutalButtonGroup(semanticLabel: 'Ticket', items: [BrutalButtonGroupItem(label: Text('Print'), icon: const Icon(LucideIcons.printer), onPressed: printTicket), BrutalButtonGroupItem(label: Text('Share'), icon: const Icon(LucideIcons.share2), onPressed: share)])
 /// ```
 class BrutalButtonGroup extends StatelessWidget {
   /// A strip of [items].
@@ -63,6 +65,11 @@ class BrutalButtonGroup extends StatelessWidget {
   /// Its style, over [BrutalThemeData.buttonGroupStyle]: `fill` and `edge`
   /// for the strip; `foreground`, `padding`, `minimumSize` (the strip's
   /// height), `textStyle` and `iconSize` for each cell in its states.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -71,7 +78,16 @@ class BrutalButtonGroup extends StatelessWidget {
     final c = theme.colors;
     final layers = [style, theme.buttonGroupStyle];
     final strip = RawStyleOf(layers, const {});
-    final height = strip.minimumSize?.height ?? theme.controlHeight;
+    // The strip's height, and its width as long as its cells, as its
+    // style's sizes hold them.
+    final box = strip.boxOf(
+      BoxConstraints.tightFor(
+        height: strip.minimumSize?.height ?? theme.controlHeight,
+      ),
+    );
+    final height = box.constrainHeight(
+      strip.minimumSize?.height ?? theme.controlHeight,
+    );
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: _maxTextScale,
       child: Semantics(
@@ -81,14 +97,18 @@ class BrutalButtonGroup extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           widthFactor: 1,
           heightFactor: 1,
-          child: SizedBox(
-            height: height,
+          child: ConstrainedBox(
+            constraints: box.copyWith(minHeight: height, maxHeight: height),
             child: BrutalSurface(
-              face: BrutalFace(
-                fill: strip.fill ?? c.surface,
-                border: strip.side?.color ?? strip.edge ?? c.ink,
-                foreground: c.ink,
-                shadow: c.ink,
+              // A held cell's ink takes the strip's corners.
+              clipBehavior: Clip.antiAlias,
+              face: strip.form(
+                BrutalFace(
+                  fill: strip.fill ?? c.surface,
+                  border: strip.side?.color ?? strip.edge ?? theme.ruleInk,
+                  foreground: c.ink,
+                  shadow: theme.shadowInk,
+                ),
               ),
               // Too wide for its room (at large text), the cells scroll inside
               // the frame.
@@ -103,10 +123,13 @@ class BrutalButtonGroup extends StatelessWidget {
                         SizedBox(
                           width: theme.borderWidth,
                           child: ColoredBox(
-                            color: strip.side?.color ?? strip.edge ?? c.ink,
+                            color:
+                                strip.side?.color ??
+                                strip.edge ??
+                                theme.ruleInk,
                           ),
                         ),
-                      _cell(theme, item, height, layers),
+                      _cell(context, theme, item, height, layers),
                     ],
                   ],
                 ),
@@ -122,17 +145,22 @@ class BrutalButtonGroup extends StatelessWidget {
   static const double _maxTextScale = 2;
 
   Widget _cell(
+    BuildContext context,
     BrutalThemeData theme,
     BrutalButtonGroupItem item,
     double h,
     List<BrutalStyle?> layers,
   ) {
     final c = theme.colors;
-    return TapTargetPadding(
+    return brutalTapTarget(
+      context,
+      RawStyleOf(layers, const {}),
       child: RawButton(
+        mouseCursor: brutalCursor(layers),
         onPressed: item.onPressed,
-        semanticLabel: item.label ?? item.tooltip,
-        excludeSemantics: true,
+        semanticLabel: brutalWordsOf(item.label) ?? item.tooltip,
+        excludeSemantics:
+            item.label == null || brutalWordsOf(item.label) != null,
         builder: (context, states, _) {
           final layered = RawStyleOf(layers, states);
           final disabled = states.contains(WidgetState.disabled);
@@ -147,12 +175,15 @@ class BrutalButtonGroup extends StatelessWidget {
           return ConstrainedBox(
             constraints: BoxConstraints(minWidth: h - 2 * theme.borderWidth),
             child: AnimatedBrutalSurface(
-              stiffness: BrutalMotion.colorStiffness,
-              face: BrutalFace(
-                fill: lit ? c.ink : c.ink.withValues(alpha: 0),
-                border: c.ink.withValues(alpha: 0),
-                foreground: words,
-                borderWidth: 0,
+              motion: BrutalTheme.of(context).motion.color,
+              face: layered.formCell(
+                context,
+                BrutalFace(
+                  fill: lit ? c.ink : c.ink.withValues(alpha: 0),
+                  border: c.ink.withValues(alpha: 0),
+                  foreground: words,
+                  borderWidth: 0,
+                ),
               ),
               child: CustomPaint(
                 foregroundPainter: states.contains(WidgetState.focused)
@@ -172,24 +203,25 @@ class BrutalButtonGroup extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       if (item.icon != null)
-                        Icon(
-                          item.icon,
+                        BrutalGlyphSlot(
+                          item.icon!,
                           size: layered.iconSize ?? 20,
                           color: words,
                         ),
                       if (item.icon != null && item.label != null)
                         const SizedBox(width: BrutalSpacing.small),
                       if (item.label != null)
-                        RawCapCenter(
-                          capHeightFactor: BrutalTheme.of(context)
-                              .capHeightFactor,
-                          child: Text(
-                            item.label!,
-                            maxLines: 1,
-                            style: layered.text(
-                              theme.textTheme.label.copyWith(color: words),
-                            ),
+                        brutalSlot(
+                          item.label!,
+                          layered.text(
+                            theme.textTheme.label.copyWith(color: words),
                           ),
+                          (w, s) => RawCapCenter(
+                            capHeightFactor: BrutalTheme.of(context)
+                                .capHeightFactor,
+                            child: Text(w, maxLines: 1, style: s),
+                          ),
+                          maxLines: 1,
                         ),
                     ],
                   ),
@@ -219,7 +251,7 @@ class BrutalButtonGroup extends StatelessWidget {
 /// [onSelectionChanged] disables it.
 ///
 /// ```dart
-/// BrutalToggleGroup<String>(options: const ['bold', 'italic', 'underline'], selected: styles, onSelectionChanged: (next) => setState(() => styles = next), labelOf: (s) => s, iconOf: (s) => icons[s]!)
+/// BrutalToggleGroup<String>(options: const ['bold', 'italic', 'underline'], selected: styles, onSelectionChanged: (next) => setState(() => styles = next), labelOf: (s) => s, iconOf: (s) => Icon(icons[s]!))
 /// ```
 class BrutalToggleGroup<T> extends StatelessWidget {
   /// A strip of toggles over [options].
@@ -249,7 +281,7 @@ class BrutalToggleGroup<T> extends StatelessWidget {
   final String Function(T value) labelOf;
 
   /// Each toggle's glyph; the cells show glyphs alone when given.
-  final IconData Function(T value)? iconOf;
+  final Widget Function(T value)? iconOf;
 
   /// Whether more than one may be on.
   final bool multiSelectionEnabled;
@@ -263,6 +295,11 @@ class BrutalToggleGroup<T> extends StatelessWidget {
   /// Its style, over [BrutalThemeData.toggleGroupStyle]: `fill` and `edge`
   /// for the strip; `foreground`, `padding`, `minimumSize` (the strip's
   /// height), `textStyle` and `iconSize` for each cell in its states.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -272,20 +309,32 @@ class BrutalToggleGroup<T> extends StatelessWidget {
     final enabled = onSelectionChanged != null;
     final layers = [style, theme.toggleGroupStyle];
     final strip = RawStyleOf(layers, {if (!enabled) WidgetState.disabled});
-    final rule =
-        strip.side?.color ?? strip.edge ?? (enabled ? c.ink : c.disabled);
-    final height = strip.minimumSize?.height ?? theme.controlHeight;
+    final rule = strip.ruleColor(c) ?? (enabled ? c.ink : c.disabled);
+    // The strip's height, and its width as long as its cells, as its
+    // style's sizes hold them.
+    final box = strip.boxOf(
+      BoxConstraints.tightFor(
+        height: strip.minimumSize?.height ?? theme.controlHeight,
+      ),
+    );
+    final height = box.constrainHeight(
+      strip.minimumSize?.height ?? theme.controlHeight,
+    );
     return Align(
       alignment: AlignmentDirectional.centerStart,
       widthFactor: 1,
       heightFactor: 1,
-      child: SizedBox(
-        height: height,
+      child: ConstrainedBox(
+        constraints: box.copyWith(minHeight: height, maxHeight: height),
         child: BrutalSurface(
-          face: BrutalFace(
-            fill: strip.fill ?? c.surface,
-            border: rule,
-            foreground: c.ink,
+          // An on cell's ink takes the strip's corners.
+          clipBehavior: Clip.antiAlias,
+          face: strip.form(
+            BrutalFace(
+              fill: strip.fill ?? c.surface,
+              border: rule,
+              foreground: c.ink,
+            ),
           ),
           child: RawSegmentedButton<T>(
             options: options,
@@ -333,14 +382,17 @@ class BrutalToggleGroup<T> extends StatelessWidget {
                   minWidth: height - 2 * theme.borderWidth,
                 ),
                 child: AnimatedBrutalSurface(
-                  stiffness: BrutalMotion.colorStiffness,
-                  face: BrutalFace(
-                    fill: lit
-                        ? (disabled ? c.disabled : c.ink)
-                        : c.ink.withValues(alpha: 0),
-                    border: c.ink.withValues(alpha: 0),
-                    foreground: words,
-                    borderWidth: 0,
+                  motion: BrutalTheme.of(context).motion.color,
+                  face: layered.formCell(
+                    context,
+                    BrutalFace(
+                      fill: lit
+                          ? (disabled ? c.disabled : c.ink)
+                          : c.ink.withValues(alpha: 0),
+                      border: c.ink.withValues(alpha: 0),
+                      foreground: words,
+                      borderWidth: 0,
+                    ),
                   ),
                   child: CustomPaint(
                     foregroundPainter: states.contains(WidgetState.focused)
@@ -349,7 +401,7 @@ class BrutalToggleGroup<T> extends StatelessWidget {
                     child: Center(
                       widthFactor: 1,
                       child: icon != null
-                          ? Icon(
+                          ? BrutalGlyphSlot(
                               icon,
                               size: layered.iconSize ?? 20,
                               color: words,
@@ -417,12 +469,12 @@ class BrutalToggleGroup<T> extends StatelessWidget {
 /// and `textStyle`, then [BrutalThemeData.linkStyle]'s.
 ///
 /// ```dart
-/// BrutalLink('Terms of sale', onPressed: () => open(terms))
+/// BrutalLink(Text('Terms of sale'), onPressed: () => open(terms))
 /// ```
 class BrutalLink extends StatelessWidget {
-  /// A link reading [text].
+  /// A link reading [label].
   const BrutalLink(
-    this.text, {
+    this.label, {
     super.key,
     required this.onPressed,
     this.focusNode,
@@ -431,7 +483,7 @@ class BrutalLink extends StatelessWidget {
   });
 
   /// The words.
-  final String text;
+  final Widget label;
 
   /// Where it goes; null disables it.
   final VoidCallback? onPressed;
@@ -443,21 +495,28 @@ class BrutalLink extends StatelessWidget {
   final bool autofocus;
 
   /// Its style, over [BrutalThemeData.linkStyle].
+  ///
+  /// Reads only `foreground`, `iconColor`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `textStyle`, `mouseCursor`, `depth`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
-    return TapTargetPadding(
+    return brutalTapTarget(
+      context,
+      RawStyleOf([style, theme.linkStyle], const {}),
       child: RawButton(
+        mouseCursor: brutalCursor([style, theme.linkStyle]),
         onPressed: onPressed,
         focusNode: focusNode,
         autofocus: autofocus,
         link: true,
         button: false,
-        semanticLabel: text,
-        excludeSemantics: true,
+        semanticLabel: brutalWordsOf(label),
+        excludeSemantics: brutalWordsOf(label) != null,
         builder: (context, states, _) {
           final layered = RawStyleOf([style, theme.linkStyle], states);
           final disabled = states.contains(WidgetState.disabled);
@@ -470,18 +529,20 @@ class BrutalLink extends StatelessWidget {
                   ? c.paper
                   : c.ink);
           return BrutalSurface(
-            face: BrutalFace(
-              fill: pressed ? c.ink : c.ink.withValues(alpha: 0),
-              border: c.ink.withValues(alpha: 0),
-              foreground: words,
-              borderWidth: 0,
-              focus: states.contains(WidgetState.focused)
-                  ? brutalFocusInk(c, pressed ? c.ink : c.surface)
-                  : c.ink.withValues(alpha: 0),
+            face: layered.form(
+              BrutalFace(
+                fill: pressed ? c.ink : c.ink.withValues(alpha: 0),
+                border: c.ink.withValues(alpha: 0),
+                foreground: words,
+                borderWidth: 0,
+                focus: states.contains(WidgetState.focused)
+                    ? theme.focusInkOn(pressed ? c.ink : c.surface)
+                    : c.ink.withValues(alpha: 0),
+              ),
             ),
-            child: Text(
-              text,
-              style: layered.text(
+            child: brutalSlot(
+              label,
+              layered.text(
                 theme.textTheme.body.copyWith(
                   color: words,
                   fontWeight: FontWeight.w600,
@@ -490,6 +551,7 @@ class BrutalLink extends StatelessWidget {
                   decorationThickness: theme.borderWidth,
                 ),
               ),
+              (w, s) => Text(w, style: s),
             ),
           );
         },
@@ -501,7 +563,7 @@ class BrutalLink extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('text', text))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(
         FlagProperty('enabled', value: onPressed != null, ifFalse: 'disabled'),
       );
@@ -545,6 +607,11 @@ class BrutalKbd extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.kbdStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -567,8 +634,8 @@ class BrutalKbd extends StatelessWidget {
       child: Padding(
         // The shadows' room, so a line under the caps does not run into them.
         padding: EdgeInsetsDirectional.only(
-          end: theme.shadowOffset,
-          bottom: theme.shadowOffset,
+          end: theme.shadow.offset.dx.abs(),
+          bottom: theme.shadow.offset.dy.abs(),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -576,17 +643,19 @@ class BrutalKbd extends StatelessWidget {
             for (final (i, key) in keys.indexed) ...[
               if (i > 0) const SizedBox(width: BrutalSpacing.small),
               ConstrainedBox(
-                constraints: BoxConstraints(
-                  minWidth: minimum.width,
-                  minHeight: minimum.height,
+                constraints: layered.boxOf(
+                  BoxConstraints(
+                    minWidth: minimum.width,
+                    minHeight: minimum.height,
+                  ),
                 ),
                 child: BrutalSurface(
                   face: layered.on(
                     BrutalFace(
                       fill: c.surface,
-                      border: c.ink,
+                      border: theme.ruleInk,
                       foreground: c.ink,
-                      shadow: c.ink,
+                      shadow: theme.shadowInk,
                     ),
                   ),
                   child: Padding(

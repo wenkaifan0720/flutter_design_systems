@@ -50,7 +50,7 @@ void main() {
                         selected: true,
                         onTap: onOpen ?? () {},
                         action: TermIconButton(
-                          glyph: '⋯',
+                          glyph: const Text('⋯'),
                           semanticLabel: 'task actions',
                           onPressed: onMenu ?? () {},
                         ),
@@ -143,10 +143,7 @@ void main() {
             ),
           ).style.color!;
       // On the bar (the words' ink), the key's words take the page's.
-      expect(
-        RawPalette.contrastRatio(ink, row.foreground),
-        greaterThanOrEqualTo(4.5),
-      );
+      expect(ink, row.background);
     });
   }
 

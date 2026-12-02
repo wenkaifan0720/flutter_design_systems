@@ -89,7 +89,7 @@ part of '../../review.dart';
 /// A test pumps a screen, then:
 ///
 /// ```dart
-/// final report = await const DesignKeylineCheck(look: 'Comic').check(
+/// final report = await const DesignKeylineCheck(look: 'Mine').check(
 ///   tester.element(find.byType(SettingsScreen)),
 ///   runAsync: tester.runAsync,
 /// );
@@ -123,14 +123,12 @@ class DesignKeylineCheck {
   /// whose heights or centres differ. A test passes its tester's `runAsync`
   /// (reading pixels takes real time); null reads them directly, as an app
   /// does.
-  Future<DesignAlignmentReport> check(
+  Future<DesignReport> check(
     BuildContext context, {
     Future<T?> Function<T>(Future<T> Function() work)? runAsync,
   }) async {
     final regions = await _measureKeylines(this, context, runAsync);
-    return DesignAlignmentReport(look, [
-      for (final r in regions) ...r.problems,
-    ]);
+    return DesignReport(look, [for (final r in regions) ...r.problems]);
   }
 }
 

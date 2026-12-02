@@ -1,7 +1,6 @@
 // The parts that take a controller work without one: each makes its own and disposes it with itself (the leak tracking
 // this suite runs under fails a test that leaves one undisposed). One handed in is the caller's and is never disposed,
 // and a controller handed in, or taken away, while the part shows takes over from the one before.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';

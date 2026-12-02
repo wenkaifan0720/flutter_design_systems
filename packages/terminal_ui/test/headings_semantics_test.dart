@@ -6,7 +6,6 @@
 // library nest none, and this keeps it so. The control case shows the check
 // catches the fault: a bare Navigator hides the headings above it, and
 // `Semantics(container: true)` round it gives them back.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
@@ -24,9 +23,9 @@ List<String> unheard(WidgetTester tester) => [
     for (final h in tester.widgetList<TermSectionHeader>(
       find.byType(TermSectionHeader),
     ))
-      h.title,
+      (h.title as Text).data!,
     for (final b in tester.widgetList<TermTopBar>(find.byType(TermTopBar)))
-      b.title,
+      (b.title as Text).data!,
   })
     if (find.semantics.byLabel(RegExp(RegExp.escape(title))).evaluate().isEmpty)
       title,

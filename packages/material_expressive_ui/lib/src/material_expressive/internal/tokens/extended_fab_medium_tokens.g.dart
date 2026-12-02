@@ -12,20 +12,20 @@ import 'token_types.g.dart';
 /// Compose's `ExtendedFabMediumTokens`.
 abstract final class ExtendedFabMediumTokens {
   /// md.comp.extended-fab.medium.container.height
-  static const Dp containerHeight = Dp(80.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(80.0);
 
   /// md.comp.extended-fab.medium.icon-label-space — the DB's value, over the
   /// jar's n:16 (overrides.yaml extended-fab-icon-padding).
-  static const Dp iconLabelSpace = Dp(12.0);
+  static const ExpressiveDp iconLabelSpace = ExpressiveDp(12.0);
 
   /// md.comp.extended-fab.medium.icon.size
-  static const Dp iconSize = Dp(28.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(28.0);
 
   /// md.comp.extended-fab.medium.leading-space
-  static const Dp leadingSpace = Dp(26.0);
+  static const ExpressiveDp leadingSpace = ExpressiveDp(26.0);
 
   /// md.comp.extended-fab.medium.trailing-space
-  static const Dp trailingSpace = Dp(26.0);
+  static const ExpressiveDp trailingSpace = ExpressiveDp(26.0);
 
   /// md.comp.extended-fab.medium.container.shape — commented out in the jar;
   /// completed from the DB (fill.yaml).

@@ -3,7 +3,6 @@
 // opening, the grid ends at the foot of the dialog's scroll, above the
 // actions, while the headline keeps its place; the last year, 2100, is
 // reached and chosen there.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_ui/material_ui.dart' show GridView, MaterialApp;
@@ -38,7 +37,7 @@ void main() {
           home: Builder(
             builder: (context) => Center(
               child: ExpressiveFilledButton(
-                'Open',
+                child: const Text('Open'),
                 onPressed: () => showExpressiveDatePicker(
                   context: context,
                   initialDate: DateTime(2026, 9, 5),

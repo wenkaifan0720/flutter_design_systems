@@ -3,7 +3,6 @@
 /// checkout's delivery, address and card.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
@@ -39,20 +38,20 @@ class _LarderBasketState extends State<LarderBasket> {
     final sure = await showApplianceDialog<bool>(
       context: context,
       builder: (context) => ApplianceDialog(
-        title: 'Remove from the basket?',
+        title: const Text('Remove from the basket?'),
         content: Text(
           '${line.product.name} goes back on the shelf. You can add it '
           'again from Shop.',
         ),
         actions: [
           ApplianceButton(
-            'Keep it',
             onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Keep it'),
           ),
           ApplianceButton.filled(
-            'Remove',
             isDestructiveAction: true,
             onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Remove'),
           ),
         ],
       ),
@@ -89,27 +88,28 @@ class _LarderBasketState extends State<LarderBasket> {
         title: 'Basket',
         children: [
           ApplianceEmptyState(
-            title: 'The basket is empty',
-            message: 'Whatever you add from Shop waits here.',
+            title: const Text('The basket is empty'),
+            message: const Text('Whatever you add from Shop waits here.'),
             reading: '0',
             action: ApplianceButton.filled(
-              'Go to Shop',
               icon: const Icon(LucideIcons.layoutGrid),
               onPressed: () => frame.go(LarderPlace.shop),
+              child: const Text('Go to Shop'),
             ),
           ),
           if (frame.orders.isNotEmpty) ...[
             larderGroupGap,
             ApplianceListGroup(
-              header: 'Bought before',
+              header: const Text('Bought before'),
               children: [
                 for (final o in frame.orders.where((o) => !o.current).take(2))
                   ApplianceListTile(
                     leading: const Icon(LucideIcons.rotateCcw),
-                    title: 'Order ${o.number}',
-                    subtitle: [for (final l in o.lines) l.product.name]
-                        .join(', '),
-                    trailingText: 'Buy again',
+                    title: Text('Order ${o.number}'),
+                    subtitle: Text(
+                      [for (final l in o.lines) l.product.name].join(', '),
+                    ),
+                    trailing: const Text('Buy again'),
                     onTap: () {
                       for (final l in o.lines) {
                         frame.add(l.product, finish: l.finish, count: l.count);
@@ -123,8 +123,8 @@ class _LarderBasketState extends State<LarderBasket> {
       );
     }
     final checkout = ApplianceButton.filled(
-      'Checkout · ${larderPrice(subtotal + delivery)}',
       onPressed: () => frame.push(const LarderCheckoutPage()),
+      child: Text('Checkout · ${larderPrice(subtotal + delivery)}'),
     );
     final cards = [
       for (final (i, line) in lines.indexed) ...[
@@ -187,8 +187,8 @@ class _LarderBasketState extends State<LarderBasket> {
         label: 'Total',
         amount: larderPrice(subtotal + delivery),
         action: ApplianceButton.filled(
-          'Checkout',
           onPressed: () => frame.push(const LarderCheckoutPage()),
+          child: const Text('Checkout'),
         ),
       ),
       children: [
@@ -456,11 +456,11 @@ class _LarderCheckoutPageState extends State<LarderCheckoutPage> {
         title: 'Checkout',
         children: [
           ApplianceEmptyState(
-            title: 'Sign in to check out',
-            message: 'Use the demo account to place an order.',
+            title: const Text('Sign in to check out'),
+            message: const Text('Use the demo account to place an order.'),
             action: ApplianceButton(
-              'Sign in to demo account',
               onPressed: prefs.signIn,
+              child: const Text('Sign in to demo account'),
             ),
           ),
         ],
@@ -509,24 +509,24 @@ class _LarderCheckoutPageState extends State<LarderCheckoutPage> {
     }
 
     final pay = ApplianceButton.filled(
-      'Pay ${larderPrice(subtotal + delivery)}',
       icon: const Icon(LucideIcons.creditCard),
       onPressed: placeOrder,
+      child: Text('Pay ${larderPrice(subtotal + delivery)}'),
     );
     final form = <Widget>[
       RadioGroup<String>(
         groupValue: _delivery,
         onChanged: (v) => setState(() => _delivery = v!),
         child: ApplianceListGroup(
-          header: 'Delivery',
+          header: const Text('Delivery'),
           children: [
             for (final (value, title, note) in const [
               ('standard', 'Standard', '3 to 5 days, free over £40'),
               ('next', 'Next day', 'Order by 8 pm, £6.50'),
             ])
               ApplianceListTile(
-                title: title,
-                subtitle: note,
+                title: Text(title),
+                subtitle: Text(note),
                 trailing: ApplianceRadio<String>(
                   value: value,
                   semanticLabel: '$title, $note',
@@ -536,7 +536,7 @@ class _LarderCheckoutPageState extends State<LarderCheckoutPage> {
         ),
       ),
       gap,
-      const ApplianceSectionHeader('Address'),
+      const ApplianceSectionHeader(Text('Address')),
       AppliancePanel(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -581,7 +581,7 @@ class _LarderCheckoutPageState extends State<LarderCheckoutPage> {
         ),
       ),
       gap,
-      const ApplianceSectionHeader('Card'),
+      const ApplianceSectionHeader(Text('Card')),
       AppliancePanel(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -646,7 +646,7 @@ class _LarderCheckoutPageState extends State<LarderCheckoutPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const ApplianceSectionHeader('Order'),
+                    const ApplianceSectionHeader(Text('Order')),
                     totals,
                     const SizedBox(height: ApplianceSpacing.regular),
                     pay,
@@ -664,9 +664,9 @@ class _LarderCheckoutPageState extends State<LarderCheckoutPage> {
         label: 'To pay',
         amount: larderPrice(subtotal + delivery),
         action: ApplianceButton.filled(
-          'Pay',
           icon: const Icon(LucideIcons.creditCard),
           onPressed: placeOrder,
+          child: const Text('Pay'),
         ),
       ),
       children: [...form, gap, totals],
@@ -705,13 +705,13 @@ class LarderPaymentFailedPage extends StatelessWidget {
       children: [
         ApplianceStatusView(
           status: ApplianceStatus.error,
-          title: 'The payment did not go through',
-          message:
-              'Your bank declined $amount on the card ending ${details.cardLast4}. Nothing '
-              'was taken, and the basket is as you left it.',
+          title: const Text('The payment did not go through'),
+          message: Text(
+            'Your bank declined $amount on the card ending ${details.cardLast4}. Nothing '
+            'was taken, and the basket is as you left it.',
+          ),
           actions: [
             ApplianceButton.filled(
-              'Try again',
               icon: const Icon(LucideIcons.rotateCw),
               onPressed: () {
                 if (frame.tryPayment()) {
@@ -723,20 +723,22 @@ class LarderPaymentFailedPage extends StatelessWidget {
                   );
                 }
               },
+              child: const Text('Try again'),
             ),
             ApplianceButton(
-              'Use another card',
               icon: const Icon(LucideIcons.creditCard),
               onPressed: () => Navigator.of(context).maybePop(),
+              child: const Text('Use another card'),
             ),
           ],
         ),
         larderGroupGap,
         const ApplianceBanner(
-          title: 'Why a payment fails',
-          message:
-              'A card past its date, a spending limit, or the bank asking '
-              'to confirm. Your bank\'s app says which.',
+          title: Text('Why a payment fails'),
+          message: Text(
+            'A card past its date, a spending limit, or the bank asking '
+            'to confirm. Your bank\'s app says which.',
+          ),
         ),
       ],
     );

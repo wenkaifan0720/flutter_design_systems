@@ -1,9 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/styled.dart';
+import '../component_themes.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'button.dart';
 
@@ -19,13 +22,13 @@ import 'button.dart';
 /// action rather than squeezing it.
 ///
 /// ```dart
-/// MinimalActionBar(summary: '3 of 5 kept', detail: 'Two to go', label: 'Log all', onPressed: logAll)
+/// MinimalActionBar(summary: Text('3 of 5 kept'), detail: Text('Two to go'), label: Text('Log all'), onPressed: logAll)
 /// ```
 class MinimalActionBar extends StatelessWidget {
   /// A bar holding the page's one action, [label].
   const MinimalActionBar({
     super.key,
-    this.label = '',
+    this.label,
     this.summary,
     this.detail,
     this.summaryContent,
@@ -34,17 +37,18 @@ class MinimalActionBar extends StatelessWidget {
     this.busy = false,
     this.busyLabel,
     this.floating = false,
-  }) : assert(action != null || label != '');
+    this.style,
+  }) : assert(action != null || label != null);
 
-  /// What the action says.
-  final String label;
+  /// What the action says; null with [action].
+  final Widget? label;
 
   /// The summary's figure — a total, a count, a time — printed in the mono
   /// [MinimalThemeData.figure].
-  final String? summary;
+  final Widget? summary;
 
   /// The quiet prose line under the [summary].
-  final String? detail;
+  final Widget? detail;
 
   /// A composed summary in place of [summary] and [detail].
   final Widget? summaryContent;
@@ -60,11 +64,22 @@ class MinimalActionBar extends StatelessWidget {
 
   /// Set while the action runs: the button says it, with a spinner, and takes
   /// no presses.
-  final String? busyLabel;
+  final Widget? busyLabel;
 
   /// Whether it stands on its own bordered card over the body, rather than on
   /// the screen's footer band.
   final bool floating;
+
+  /// The bar's style, over `components.actionBar` (`disabled` when the
+  /// built-in action has nothing to run): `fill` its face, `side` (or
+  /// `edge`) its rim, `shape`, `borderRadius` and `corners` its outline,
+  /// `shadows` and `depth` a lift, `padding` its room, `minimumSize`,
+  /// `maximumSize` and `fixedSize` its size, and `foreground` and
+  /// `textStyle` the summary's figure. Floating, they restyle its card; on
+  /// the footer band they draw a band of its own only when given. It draws
+  /// no glyph of its own: `iconColor` and `iconSize` do not apply (the
+  /// button reads `components.button`).
+  final MinimalStyle? style;
 
   /// The width under which the summary stacks over the action.
   static const double stackBelow = 320;
@@ -72,6 +87,10 @@ class MinimalActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final so = RawStyleOf(
+      [style, t.components.actionBar],
+      {if (action == null && onPressed == null) WidgetState.disabled},
+    );
     final summaryWidget =
         summaryContent ??
         (summary == null
@@ -80,14 +99,19 @@ class MinimalActionBar extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  minimalWords(
                     summary!,
-                    style: t.figure,
+                    style: so.textStyle == null && so.foreground == null
+                        ? t.figure
+                        : so.text(
+                            t.figure,
+                            so.foreground ?? t.figure.color ?? t.foreground,
+                          ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   if (detail != null)
-                    Text(
+                    minimalWords(
                       detail!,
                       style: t.caption,
                       maxLines: 1,
@@ -100,11 +124,13 @@ class MinimalActionBar extends StatelessWidget {
         // A busy button is its own live region: its spinner and words are
         // announced as they change.
         MinimalButton(
-          busy ? busyLabel ?? MinimalLocalizations.of(context).working : label,
           size: MinimalButtonSize.large,
           expand: summaryWidget == null,
           busy: busy,
           onPressed: onPressed,
+          child: busy
+              ? busyLabel ?? Text(MinimalLocalizations.of(context).working)
+              : label!,
         );
     final body = LayoutBuilder(
       builder: (context, constraints) {
@@ -117,7 +143,7 @@ class MinimalActionBar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               summaryWidget,
-              const MinimalGap(MinimalSpacing.s12),
+              const SizedBox.square(dimension: MinimalSpacing.s12),
               button,
             ],
           );
@@ -125,28 +151,55 @@ class MinimalActionBar extends StatelessWidget {
         return Row(
           children: [
             Expanded(child: summaryWidget),
-            const MinimalGap(MinimalSpacing.s12),
+            const SizedBox.square(dimension: MinimalSpacing.s12),
             button,
           ],
         );
       },
     );
-    if (!floating) return body;
+    if (!floating) {
+      final fill = so.fill;
+      final lift = so.lift(t, null);
+      final rim = so.rim(null, t.hairline);
+      final room = so.paddingIn(context);
+      if (fill == null &&
+          lift == null &&
+          rim == BorderSide.none &&
+          room == null &&
+          !so.shaped) {
+        return so.sized(body);
+      }
+      return Container(
+        padding: room,
+        decoration: minimalFrame(
+          so.outline(t, RawCorner.none),
+          fill: fill,
+          side: rim,
+          shadows: lift,
+        ),
+        constraints: so.faceBox(),
+        child: body,
+      );
+    }
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: MinimalSpacing.s12,
-        vertical: MinimalChromeMetrics.actionBarPad,
-      ),
+      padding:
+          so.paddingIn(context) ??
+          const EdgeInsets.symmetric(
+            horizontal: MinimalSpacing.s12,
+            vertical: MinimalChromeMetrics.actionBarPad,
+          ),
       decoration: minimalFrame(
-        t.shapes.medium,
-        fill: t.card,
-        side: BorderSide(color: t.border, width: t.hairline),
-        shadows: t.shadowMd,
+        so.outlineOr(t, RawCorner.medium, t.shapes.medium),
+        fill: so.fill ?? t.card,
+        side: so.side ?? minimalLineSide(so.edge ?? t.border, t.hairline),
+        shadows: so.lift(t, t.shadowMd),
       ),
-      constraints: const BoxConstraints(
-        minHeight:
-            MinimalChromeMetrics.controlLg +
-            2 * MinimalChromeMetrics.actionBarPad,
+      constraints: so.faceBox(
+        const BoxConstraints(
+          minHeight:
+              MinimalChromeMetrics.controlLg +
+              2 * MinimalChromeMetrics.actionBarPad,
+        ),
       ),
       child: body,
     );
@@ -156,12 +209,17 @@ class MinimalActionBar extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label, defaultValue: ''))
-      ..add(StringProperty('summary', summary, defaultValue: null))
-      ..add(StringProperty('detail', detail, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: ''))
+      ..add(DiagnosticsProperty<Widget>('summary', summary, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('detail', detail, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(FlagProperty('busy', value: busy, ifTrue: 'busy'))
-      ..add(StringProperty('busyLabel', busyLabel, defaultValue: null))
-      ..add(FlagProperty('floating', value: floating, ifTrue: 'floating'));
+      ..add(
+        DiagnosticsProperty<Widget>('busyLabel', busyLabel, defaultValue: null),
+      )
+      ..add(FlagProperty('floating', value: floating, ifTrue: 'floating'))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }

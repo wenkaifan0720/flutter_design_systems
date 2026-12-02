@@ -8,6 +8,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:fluent2_design_ui/src/fluent2_design/components/button/button.dart'
     show Fluent2ButtonBox;
 
@@ -58,10 +61,7 @@ Future<void> _stage(
 }) async {
   t.view.physicalSize = view;
   t.view.devicePixelRatio = 1;
-  final theme = Fluent2ThemeData.preset(
-    'lapis',
-    Brightness.light,
-  ).copyWith(density: density);
+  final theme = testTheme('lapis', Brightness.light).copyWith(density: density);
   await t.pumpWidget(
     MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -240,7 +240,7 @@ void main() {
 
   Widget form() => Fluent2Scaffold(
     body: Fluent2FormSection(
-      title: 'Delivery',
+      title: const Text('Delivery'),
       children: [
         Fluent2FormField(
           labelText: 'Name',
@@ -274,10 +274,10 @@ void main() {
           onChanged: (_) {},
         ),
         const Fluent2Button(
-          'Place order',
           appearance: Fluent2ButtonAppearance.primary,
           expand: true,
           onPressed: _none,
+          child: Text('Place order'),
         ),
       ],
     ),
@@ -361,7 +361,7 @@ void main() {
     ),
     'subtle tabs': (
       Fluent2TabList(
-        tabs: const ['Files', 'Shared'],
+        tabs: const [Text('Files'), Text('Shared')],
         selectedIndex: 0,
         appearance: Fluent2TabAppearance.subtle,
         onChanged: (_) {},
@@ -371,9 +371,9 @@ void main() {
     ),
     'split button': (
       const Fluent2SplitButton(
-        'Reply',
         onPressed: _none,
         actions: [Fluent2SplitAction('Reply all', onPressed: _none)],
+        child: Text('Reply'),
       ),
       'Reply',
       2.5,
@@ -438,23 +438,23 @@ void main() {
 
   final glyphs = <String, Widget Function(Fluent2ButtonSize size)>{
     'button': (size) => Fluent2Button(
-      'Home',
-      icon: Fluent2Icons.home,
+      icon: const Fluent2Icon(Fluent2Icons.home),
       size: size,
       onPressed: _none,
+      child: const Text('Home'),
     ),
     'list row': (_) => const SizedBox(
       width: 320,
       child: Fluent2ListItem(
-        icon: Fluent2Icons.home,
-        title: 'Home',
+        icon: Fluent2Icon(Fluent2Icons.home),
+        title: Text('Home'),
         onTap: _none,
       ),
     ),
     'tab': (_) => Fluent2TabList.items(
       items: const [
-        Fluent2Tab('Home', icon: Fluent2Icons.home),
-        Fluent2Tab('Search', icon: Fluent2Icons.search),
+        Fluent2Tab('Home', icon: Fluent2Icon(Fluent2Icons.home)),
+        Fluent2Tab('Search', icon: Fluent2Icon(Fluent2Icons.search)),
       ],
       selectedIndex: 1,
       onChanged: (_) {},
@@ -462,8 +462,16 @@ void main() {
     'segment': (_) => Fluent2SegmentedButton<String>(
       semanticLabel: 'Place',
       segments: const [
-        Fluent2ButtonSegment('home', 'Home', icon: Fluent2Icons.home),
-        Fluent2ButtonSegment('search', 'Search', icon: Fluent2Icons.search),
+        Fluent2ButtonSegment(
+          'home',
+          'Home',
+          icon: Fluent2Icon(Fluent2Icons.home),
+        ),
+        Fluent2ButtonSegment(
+          'search',
+          'Search',
+          icon: Fluent2Icon(Fluent2Icons.search),
+        ),
       ],
       value: 'search',
       onChanged: (_) {},

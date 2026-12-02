@@ -1,10 +1,9 @@
 // lib/ui/my_card.dart, copied from package:studio_ui/src/studio/... and renamed.
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_parts.dart';
 
 import 'package:material_ui/material_ui.dart'
     show MaterialApp, PageTransitionsTheme, ThemeData;
-import 'package:flutter/services.dart' show FontLoader, LogicalKeyboardKey;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'doc_examples.dart';
@@ -124,16 +123,54 @@ class ExportPage extends StatelessWidget {
 }
 
 const _places = [
-  StudioDestination(icon: Icon(LucideIcons.house), label: 'Home'),
-  StudioDestination(icon: Icon(LucideIcons.libraryBig), label: 'Library'),
+  StudioDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+  StudioDestination(icon: Icon(LucideIcons.libraryBig), label: Text('Library')),
 ];
 
 final Map<String, DocExample> _examples = {
-  // fonts.dart
-  'FontLoader': (context) {
-    final loader = FontLoader(studioRegisteredFamily(studioFontFamily));
-    return loader;
+  // component_themes.dart
+  'StudioComponentThemes': (context) => const StudioComponentThemes(
+    button: StudioStyle(fill: WidgetStatePropertyAll(Color(0xFF3A3F45))),
+  ),
+  'studioPartStyled': (context) {
+    const style = StudioStyle(
+      foreground: WidgetStatePropertyAll(Color(0xFF3A3F45)),
+    );
+    const timeline = SizedBox();
+    return studioPartStyled(
+      context,
+      style: style,
+      component: StudioTheme.of(context).components.timeline,
+      child: timeline,
+    );
   },
+  'studioTapFloor': (context) => studioTapFloor(context, const Size(48, 48)),
+  'studioCornerRadii': (context) => studioCornerRadii(
+    StudioTheme.of(context),
+    const RawCorners.all(RawCorner.large),
+    6,
+  ),
+  // signature.dart
+  'StudioPanelMaterial': (context) => StudioPanelMaterial.powderCoat.copyWith(
+    cheeks: StudioPanelMaterial.walnut,
+  ),
+  'StudioDisplayTech': (context) =>
+      StudioDisplayTech.vfd.copyWith(ink: const Color(0xFFFFB347)),
+  'StudioKnobForm': (context) =>
+      StudioKnobForm.knurled.copyWith(pointer: StudioKnobPointer.dot),
+  'StudioKeyForm': (context) => StudioKeyForm.mechanical.copyWith(travel: 1.5),
+  'StudioLampForm': (context) => StudioLampForm.jewel.copyWith(glow: 1.5),
+  // lettering.dart
+  'StudioWords': (context) => const StudioWords(
+    Text('Play'),
+    style: TextStyle(fontSize: 12),
+    maxLines: 1,
+  ),
+  'studioPlainText': (context) => studioPlainText(const Text('Save')) == 'Save',
+  'studioWordsOr': (context) => studioWordsOr(null, 'Name'),
+  'studioSpanOf': (context) =>
+      Text.rich(studioSpanOf(const Text('dB'), prefix: ' ')),
+  // fonts.dart
   'studioLoadFonts': (context) {
     Future<void> main() async {
       WidgetsFlutterBinding.ensureInitialized();
@@ -144,9 +181,10 @@ final Map<String, DocExample> _examples = {
     return main;
   },
   // text_field.dart
-  'StudioFieldLabel': (context) => const StudioFieldLabel('Episode title'),
+  'StudioFieldLabel': (context) =>
+      const StudioFieldLabel(Text('Episode title')),
   'StudioFieldMessage': (context) =>
-      const StudioFieldMessage(error: 'Give the episode a title.'),
+      const StudioFieldMessage(error: Text('Give the episode a title.')),
   'StudioTextField': (context) => StudioTextField(
     labelText: 'Episode title',
     hintText: 'Season 2, episode 4',
@@ -187,11 +225,11 @@ final Map<String, DocExample> _examples = {
       semanticLabel: 'Clip',
       items: [
         StudioKeyRowItem(
-          label: 'Cut',
+          label: const Text('Cut'),
           icon: const Icon(LucideIcons.scissors),
           onPressed: cut,
         ),
-        StudioKeyRowItem(label: 'Split', onPressed: split),
+        StudioKeyRowItem(label: const Text('Split'), onPressed: split),
       ],
     );
   },
@@ -208,15 +246,17 @@ final Map<String, DocExample> _examples = {
     void exportMp3() {}
     void exportWav() {}
     return StudioSplitKey(
-      label: 'Export',
+      label: const Text('Export'),
       onPressed: exportMp3,
-      actions: [StudioMenuItem(label: 'Export WAV', onPressed: exportWav)],
+      actions: [
+        StudioMenuItem(label: const Text('Export WAV'), onPressed: exportWav),
+      ],
     );
   },
   'StudioLink': (context) {
     const notes = 'Recorded in one take.';
     void open(String what) {}
-    return StudioLink('Show notes', onPressed: () => open(notes));
+    return StudioLink(const Text('Show notes'), onPressed: () => open(notes));
   },
   'StudioKbd': (context) =>
       const StudioKbd(['Ctrl', 'K'], semanticLabel: 'Control K'),
@@ -234,9 +274,9 @@ final Map<String, DocExample> _examples = {
   'StudioStatusView.error': (context) {
     void retry() {}
     return StudioStatusView.error(
-      title: 'Upload failed',
-      message: 'The connection dropped at 64%.',
-      actionLabel: 'Try again',
+      title: const Text('Upload failed'),
+      message: const Text('The connection dropped at 64%.'),
+      actionLabel: const Text('Try again'),
       onAction: retry,
     );
   },
@@ -244,8 +284,8 @@ final Map<String, DocExample> _examples = {
     void listen() {}
     void dismiss() {}
     return StudioBanner(
-      message: 'A new version of the mix is ready.',
-      actionLabel: 'Listen',
+      message: const Text('A new version of the mix is ready.'),
+      actionLabel: const Text('Listen'),
       onAction: listen,
       onClose: dismiss,
     );
@@ -261,7 +301,7 @@ final Map<String, DocExample> _examples = {
     );
   },
   'StudioMenuList': (context) => const StudioMenuList<int>(
-    items: [StudioMenuEntry(value: 1, label: 'One')],
+    items: [StudioMenuEntry(value: 1, label: Text('One'))],
     value: 1,
     onChosen: print,
   ),
@@ -272,7 +312,7 @@ final Map<String, DocExample> _examples = {
   'StudioMenuRow': (context) {
     const states = <WidgetState>{};
     return const StudioMenuRow(
-      label: 'High',
+      label: Text('High'),
       states: states,
       chosen: true,
       showLamp: true,
@@ -280,22 +320,26 @@ final Map<String, DocExample> _examples = {
   },
   // lists.dart
   'StudioSectionHeader': (context) =>
-      const StudioSectionHeader('Audio quality'),
+      const StudioSectionHeader(Text('Audio quality')),
   'StudioListGroup': (context) {
     const on = true;
     void set(bool value) {}
     return StudioListGroup(
-      header: 'Notifications',
+      header: const Text('Notifications'),
       children: [
-        StudioListTile.toggle(title: 'New episodes', value: on, onChanged: set),
+        StudioListTile.toggle(
+          title: const Text('New episodes'),
+          value: on,
+          onChanged: set,
+        ),
       ],
     );
   },
   'StudioListTile': (context) {
     void pick() {}
     return StudioListTile(
-      title: 'Audio quality',
-      trailingText: 'High',
+      title: const Text('Audio quality'),
+      trailingText: const Text('High'),
       onTap: () => pick(),
     );
   },
@@ -348,7 +392,7 @@ final Map<String, DocExample> _examples = {
   'StudioCheckRow': (context) {
     var done = false;
     return StudioCheckRow(
-      label: 'Done',
+      label: const Text('Done'),
       value: done,
       onChanged: (v) => setState(() => done = v),
     );
@@ -371,6 +415,24 @@ final Map<String, DocExample> _examples = {
       onChanged: (f) => setState(() => format = f),
     );
   },
+  'StudioPaletteSwatch': (context) {
+    final palettes = [
+      RawNamedPalette(
+        id: 'anodised',
+        label: 'Anodised',
+        swatches: [StudioThemeData.light().colors.indicator],
+        darkSwatches: [StudioThemeData.dark().colors.indicator],
+      ),
+    ];
+    var palette = palettes.first;
+    return StudioRadioGroup<RawNamedPalette>(
+      options: palettes,
+      value: palette,
+      labelOf: (p) => p.label,
+      secondaryOf: (p) => StudioPaletteSwatch(palette: p),
+      onChanged: (p) => setState(() => palette = p),
+    );
+  },
   'StudioSwitch': (context) {
     var notify = true;
     return StudioSwitch(
@@ -383,8 +445,8 @@ final Map<String, DocExample> _examples = {
     var speed = 1.0;
     return StudioSegmentedButton<double>(
       segments: const [
-        StudioSegment(value: 1, label: '1×'),
-        StudioSegment(value: 1.5, label: '1.5×'),
+        StudioSegment(value: 1, label: Text('1×')),
+        StudioSegment(value: 1.5, label: Text('1.5×')),
       ],
       value: speed,
       onChanged: (v) => setState(() => speed = v),
@@ -394,7 +456,7 @@ final Map<String, DocExample> _examples = {
   'StudioMenuItem': (context) {
     void rename() {}
     return StudioMenuItem(
-      label: 'Rename',
+      label: const Text('Rename'),
       icon: const Icon(LucideIcons.pencil),
       onPressed: rename,
     );
@@ -402,7 +464,7 @@ final Map<String, DocExample> _examples = {
   'StudioMenu': (context) {
     void rename() {}
     return StudioMenu(
-      items: [StudioMenuItem(label: 'Rename', onPressed: rename)],
+      items: [StudioMenuItem(label: const Text('Rename'), onPressed: rename)],
       builder: (context, toggle, open) => StudioIconButton(
         icon: const Icon(LucideIcons.ellipsis),
         tooltip: 'More',
@@ -413,16 +475,20 @@ final Map<String, DocExample> _examples = {
   },
   'StudioMenuBarMenu': (context) {
     void create() {}
-    return StudioMenuBarMenu('Episode', [
-      StudioMenuItem(label: 'New', shortcut: '⌘ N', onPressed: create),
+    return StudioMenuBarMenu(const Text('Episode'), [
+      StudioMenuItem(
+        label: const Text('New'),
+        shortcut: '⌘ N',
+        onPressed: create,
+      ),
     ]);
   },
   'StudioMenuBar': (context) {
     void create() {}
     return StudioMenuBar(
       menus: [
-        StudioMenuBarMenu('Episode', [
-          StudioMenuItem(label: 'New', onPressed: create),
+        StudioMenuBarMenu(const Text('Episode'), [
+          StudioMenuItem(label: const Text('New'), onPressed: create),
         ]),
       ],
     );
@@ -454,9 +520,12 @@ final Map<String, DocExample> _examples = {
     () => showStudioDialog<bool>(
       context: context,
       builder: (context) => StudioDialog(
-        title: 'Discard this take?',
+        title: const Text('Discard this take?'),
         actions: [
-          StudioButton('Keep', onPressed: () => Navigator.pop(context, false)),
+          StudioButton(
+            const Text('Keep'),
+            onPressed: () => Navigator.pop(context, false),
+          ),
         ],
       ),
     ),
@@ -465,12 +534,12 @@ final Map<String, DocExample> _examples = {
     void keep() {}
     void discard() {}
     return StudioDialog(
-      title: 'Discard this take?',
+      title: const Text('Discard this take?'),
       content: const Text('The 4 minutes you recorded will be gone.'),
       actions: [
-        StudioButton('Keep', onPressed: keep),
+        StudioButton(const Text('Keep'), onPressed: keep),
         StudioButton.lit(
-          'Discard',
+          const Text('Discard'),
           isDestructiveAction: true,
           onPressed: discard,
         ),
@@ -493,7 +562,7 @@ final Map<String, DocExample> _examples = {
     );
   },
   'StudioSheet': (context) =>
-      const StudioSheet(title: 'Export', child: Text('MP3, 128 kbps')),
+      const StudioSheet(title: Text('Export'), child: Text('MP3, 128 kbps')),
   'StudioToaster': (context) {
     const app = Text('Roomtone');
     return const StudioToaster(child: app);
@@ -510,7 +579,7 @@ final Map<String, DocExample> _examples = {
   'StudioPanel': (context) {
     void mark() {}
     return StudioPanel(
-      child: Row(children: [StudioButton('Mark', onPressed: mark)]),
+      child: Row(children: [StudioButton(const Text('Mark'), onPressed: mark)]),
     );
   },
   'StudioDisplay': (context) {
@@ -520,7 +589,7 @@ final Map<String, DocExample> _examples = {
   // button.dart
   'StudioButton.lit': (context) {
     void publish() {}
-    return StudioButton.lit('Publish', onPressed: () => publish());
+    return StudioButton.lit(const Text('Publish'), onPressed: () => publish());
   },
   'StudioIconButton': (context) => StudioIconButton(
     icon: const Icon(LucideIcons.chevronLeft),
@@ -538,12 +607,15 @@ final Map<String, DocExample> _examples = {
   // display.dart
   'StudioDisclosure': (context) {
     const notes = 'Recorded in one take.';
-    return const StudioDisclosure(title: 'Show notes', child: Text(notes));
+    return const StudioDisclosure(
+      title: Text('Show notes'),
+      child: Text(notes),
+    );
   },
   'StudioTable': (context) => const StudioTable(
     columns: [
-      StudioTableColumn('Episode'),
-      StudioTableColumn('Plays', numeric: true),
+      StudioTableColumn(Text('Episode')),
+      StudioTableColumn(Text('Plays'), numeric: true),
     ],
     rows: [
       ['Pilot', '1,204'],
@@ -551,14 +623,18 @@ final Map<String, DocExample> _examples = {
   ),
   'StudioDescriptionList': (context) => const StudioDescriptionList(
     entries: [
-      StudioDescription('Length', '42 min'),
-      StudioDescription('Format', 'Stereo, 48 kHz'),
+      StudioDescription(Text('Length'), Text('42 min')),
+      StudioDescription(Text('Format'), Text('Stereo, 48 kHz')),
     ],
   ),
   'StudioTimeline': (context) => const StudioTimeline(
     entries: [
-      StudioTimelineEntry(title: 'Recorded', time: 'Mon 14:00', done: true),
-      StudioTimelineEntry(title: 'Published', time: 'Thu 09:00'),
+      StudioTimelineEntry(
+        title: Text('Recorded'),
+        time: Text('Mon 14:00'),
+        done: true,
+      ),
+      StudioTimelineEntry(title: Text('Published'), time: Text('Thu 09:00')),
     ],
   ),
   'StudioAvatar': (context) => const StudioAvatar(name: 'Noor Haddad'),
@@ -567,7 +643,8 @@ final Map<String, DocExample> _examples = {
   ),
   'StudioBadge': (context) =>
       const StudioBadge(count: 3, child: Icon(LucideIcons.bell)),
-  'StudioTag': (context) => const StudioTag('On air', tone: StudioTagTone.lit),
+  'StudioTag': (context) =>
+      const StudioTag(Text('On air'), tone: StudioTagTone.lit),
   'StudioMedia': (context) => const StudioMedia(
     image: AssetImage('assets/cover.jpg'),
     semanticLabel: 'The cover: a microphone in a dark room',
@@ -605,14 +682,14 @@ final Map<String, DocExample> _examples = {
   'StudioCrumb': (context) {
     const library = '/library';
     void go(String place) {}
-    return StudioCrumb('Library', onPressed: () => go(library));
+    return StudioCrumb(const Text('Library'), onPressed: () => go(library));
   },
   'StudioBreadcrumb': (context) {
     void back() {}
     return StudioBreadcrumb(
       crumbs: [
-        StudioCrumb('Library', onPressed: back),
-        const StudioCrumb('Season 2'),
+        StudioCrumb(const Text('Library'), onPressed: back),
+        const StudioCrumb(Text('Season 2')),
       ],
     );
   },
@@ -625,7 +702,7 @@ final Map<String, DocExample> _examples = {
     );
   },
   'StudioStepProgress': (context) => const StudioStepProgress(
-    steps: ['Record', 'Edit', 'Publish'],
+    steps: [Text('Record'), Text('Edit'), Text('Publish')],
     currentStep: 1,
   ),
   'StudioPageDots': (context) {
@@ -700,7 +777,7 @@ final Map<String, DocExample> _examples = {
   'StudioChip': (context) {
     var interviews = false;
     return StudioChip(
-      label: 'Interviews',
+      label: const Text('Interviews'),
       selected: interviews,
       onSelected: (on) => setState(() => interviews = on),
     );
@@ -730,7 +807,7 @@ final Map<String, DocExample> _examples = {
   'StudioAppBar': (context) {
     void search() {}
     return StudioAppBar(
-      title: 'Library',
+      title: const Text('Library'),
       actions: [
         StudioIconButton(
           icon: const Icon(LucideIcons.search),
@@ -741,7 +818,7 @@ final Map<String, DocExample> _examples = {
     );
   },
   'StudioAppBar.autoLeading': (context) => StudioAppBar(
-    title: 'Episode',
+    title: const Text('Episode'),
     leading: StudioAppBar.autoLeading(context),
   ),
   'StudioNavigationBar': (context) {
@@ -778,7 +855,7 @@ final Map<String, DocExample> _examples = {
   'StudioTabBar': (context) {
     var tab = 0;
     return StudioTabBar(
-      tabs: const ['Notes', 'Chapters'],
+      tabs: const [Text('Notes'), Text('Chapters')],
       selectedIndex: tab,
       onChanged: (i) => setState(() => tab = i),
     );
@@ -792,7 +869,7 @@ final Map<String, DocExample> _examples = {
       destinations: places,
       selectedIndex: tab,
       onDestinationSelected: go,
-      appBar: const StudioAppBar(title: 'Home'),
+      appBar: const StudioAppBar(title: Text('Home')),
       body: page,
     );
   },
@@ -815,7 +892,7 @@ final Map<String, DocExample> _examples = {
     const speedControls = Text('1×, 1.5×, 2×');
     return StudioPopover(
       builder: (context, toggle, open) =>
-          StudioButton('Speed', onPressed: toggle),
+          StudioButton(const Text('Speed'), onPressed: toggle),
       content: (context, close) => speedControls,
     );
   },
@@ -824,7 +901,7 @@ final Map<String, DocExample> _examples = {
     void openHost() {}
     return StudioHoverCard(
       content: (context) => hostDetails,
-      child: StudioLink('Noor Haddad', onPressed: openHost),
+      child: StudioLink(const Text('Noor Haddad'), onPressed: openHost),
     );
   },
   'StudioTooltip': (context) {
@@ -849,9 +926,9 @@ final Map<String, DocExample> _examples = {
       context: context,
       title: 'This take',
       actions: const [
-        StudioSheetAction(label: 'Keep', value: 'keep'),
+        StudioSheetAction(label: Text('Keep'), value: 'keep'),
         StudioSheetAction(
-          label: 'Discard',
+          label: Text('Discard'),
           value: 'discard',
           isDestructiveAction: true,
         ),
@@ -859,46 +936,64 @@ final Map<String, DocExample> _examples = {
     ),
   ),
   // app.dart
-  'StudioHost': (context) =>
-      // The app itself is not run here: it has no home, so its builder's
-      // child is the navigator an app with routes would give it.
-      () => MaterialApp(
-        builder: (context, child) =>
-            StudioHost(palette: StudioThemeData.palettes[1], child: child!),
-      ),
-  'StudioHost.density': (context) =>
-      () => MaterialApp(
-        builder: (context, child) => StudioHost(
-          palette: StudioThemeData.palettes[1],
-          density: StudioDensity.compact,
-          child: child!,
+  // An app runs inside the bare app: a navigator of its own.
+  'StudioApp': (context) => const StudioApp(
+    home: StudioScreen(
+      topBar: StudioAppBar(title: Text('Episodes')),
+      body: StudioListTile(title: Text('Room tone')),
+    ),
+  ),
+  'StudioScrollBehavior': (context) => const StudioApp(
+    scrollBehavior: StudioScrollBehavior(),
+    home: StudioScreen(body: SizedBox()),
+  ),
+  'StudioPageRoute': (context) => _afterFrame(
+    () => Navigator.of(context).push(
+      StudioPageRoute<void>(
+        builder: (context) => const StudioScreen(
+          topBar: StudioAppBar(title: Text('Episode')),
+          body: Text('Recorded in one take.'),
         ),
       ),
+    ),
+  ),
+  'StudioHost': (context) => WidgetsApp(
+    color: const Color(0xFFFFAE3A),
+    pageRouteBuilder: <T>(settings, page) =>
+        StudioPageRoute<T>(settings: settings, builder: page),
+    builder: (context, child) => StudioHost(child: child!),
+    home: const StudioScreen(body: SizedBox()),
+  ),
+  // Its child is the app's, as in an app's builder.
+  'StudioHost.density': (context) => WidgetsApp(
+    color: const Color(0xFFFFAE3A),
+    pageRouteBuilder: <T>(settings, page) =>
+        StudioPageRoute<T>(settings: settings, builder: page),
+    builder: (context, child) =>
+        StudioHost(density: StudioDensity.compact, child: child!),
+    home: const StudioScreen(body: SizedBox()),
+  ),
   'StudioScreen': (context) => const StudioScreen(
-    topBar: StudioAppBar(title: 'Episode'),
+    topBar: StudioAppBar(title: Text('Episode')),
     body: Text('Recorded in one take.'),
   ),
   'StudioPage': (context) {
     const state = (pageKey: ValueKey<String>('/episode'));
     return StudioPage<void>(key: state.pageKey, child: const EpisodePage());
   },
-  'StudioPreview': (context) => const StudioPreview(
-    presentation: StudioPresentation.pushed,
-    child: StudioScreen(body: Text('Recorded in one take.')),
-  ),
   'StudioAppShell': (context) => StudioAppShell(
-    tabs: const [
-      StudioTab(LucideIcons.house, 'Home'),
-      StudioTab(LucideIcons.mic, 'Record'),
+    destinations: const [
+      StudioDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+      StudioDestination(icon: Icon(LucideIcons.mic), label: Text('Record')),
     ],
     selectedIndex: 0,
     onSelected: (i) {},
     child: const HomePage(),
   ),
   'StudioAppShell.branches': (context) => StudioAppShell.branches(
-    tabs: const [
-      StudioTab(LucideIcons.house, 'Home'),
-      StudioTab(LucideIcons.mic, 'Record'),
+    destinations: const [
+      StudioDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+      StudioDestination(icon: Icon(LucideIcons.mic), label: Text('Record')),
     ],
     selectedIndex: 0,
     onSelected: (i) {},
@@ -931,12 +1026,10 @@ final Map<String, DocExample> _examples = {
     );
     return (field, () => title);
   },
-  'StudioTab': (context) =>
-      const StudioTab(LucideIcons.house, 'Home', ValueKey('open-home')),
   'StudioShellAction': (context) {
     void startRecording(BuildContext context) {}
     return StudioShellAction(
-      icon: LucideIcons.mic,
+      icon: const Icon(LucideIcons.mic),
       accent: true,
       onPressed: (context) => startRecording(context),
     );
@@ -945,14 +1038,10 @@ final Map<String, DocExample> _examples = {
   'StudioErrorState': (context) {
     void reload() {}
     return StudioErrorState(
-      title: 'Could not load',
-      message: 'Check your connection.',
+      title: const Text('Could not load'),
+      message: const Text('Check your connection.'),
       onRetry: reload,
     );
-  },
-  'StudioInput': (context) {
-    void search(String words) {}
-    return StudioInput(hintText: 'Search episodes', onSubmitted: search);
   },
   // surface.dart
   'StudioSurface': (context) {
@@ -981,20 +1070,16 @@ final Map<String, DocExample> _examples = {
   },
   'StudioReadout': (context) => const StudioReadout('1:24:05'),
   'StudioGroove': (context) => const StudioGroove(),
-  'StudioLegend': (context) => const StudioLegend('Audio quality'),
+  'StudioLegend': (context) => const StudioLegend(Text('Audio quality')),
   // theme.dart
   'StudioStyle': (context) {
     const wide = StudioStyle(
       padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32)),
     );
-    return StudioButton('Export', style: wide, onPressed: () {});
+    return StudioButton(const Text('Export'), style: wide, onPressed: () {});
   },
   'StudioThemeData.from': (context) {
     final theme = StudioThemeData.from(indicator: const Color(0xFF4FD1C5));
-    return theme;
-  },
-  'StudioThemeData.preset': (context) {
-    final theme = StudioThemeData.preset('cobalt', Brightness.dark);
     return theme;
   },
   'StudioThemeData.shapeScheme': (context) {
@@ -1010,6 +1095,15 @@ final Map<String, DocExample> _examples = {
         StudioTheme(data: StudioThemeData.dark(), child: child!),
     home: const Home(),
   ),
+  'StudioMotion': (context) => StudioThemeData.dark().copyWith(
+    motion: const StudioMotion(
+      press: RawSpringMotion(dampingRatio: .8, stiffness: 1400),
+    ),
+  ),
+  'StudioThemeData.glyphs': (context) => StudioThemeData.dark().copyWith(
+    glyphs: const RawGlyphs.icons({RawGlyph.close: LucideIcons.circleX}),
+  ),
+  'StudioGlyph': (context) => const StudioGlyph(RawGlyph.close, size: 16),
   'AnimatedStudioTheme': (context) {
     const page = Text('Night Desk');
     Widget room({required bool night}) => AnimatedStudioTheme(
@@ -1145,9 +1239,9 @@ final Map<String, DocExample> _examples = {
     return StudioSwipeRow(
       endActions: [
         StudioSwipeAction(
-          label: 'Delete',
+          label: const Text('Delete'),
           icon: const Icon(LucideIcons.trash2),
-          destructive: true,
+          isDestructiveAction: true,
           onPressed: delete,
         ),
       ],

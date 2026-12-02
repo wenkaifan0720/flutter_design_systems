@@ -7,8 +7,6 @@
 /// under go_router stands the same scaffold as `ExpressiveShell`.
 library;
 
-import 'package:material_ui/material_ui.dart' show MaterialPage;
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/material_expressive_host.dart';
 
@@ -43,7 +41,7 @@ Page<void> _page(String location, LocalKey key) => switch (location) {
       children: <Widget>[Text('Raised on the root navigator, over the bar.')],
     ),
   ),
-  _ => MaterialPage<void>(key: key, child: const _Shell()),
+  _ => ExpressivePage<void>(key: key, child: const _Shell()),
 };
 
 /// The shell: one navigator per tab, each keeping its own stack, the

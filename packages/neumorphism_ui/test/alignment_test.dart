@@ -104,14 +104,14 @@ void main() {
             spacing: 8,
             runSpacing: 8,
             children: [
-              NeumorphicButton.filled('Save', onPressed: _hit),
-              NeumorphicButton('Share', onPressed: _hit),
-              NeumorphicButton('Cancel', onPressed: _hit),
-              NeumorphicButton.text('Later', onPressed: _hit),
+              NeumorphicButton.filled(onPressed: _hit, child: Text('Save')),
+              NeumorphicButton(onPressed: _hit, child: Text('Share')),
+              NeumorphicButton(onPressed: _hit, child: Text('Cancel')),
+              NeumorphicButton.text(onPressed: _hit, child: Text('Later')),
               NeumorphicButton(
-                'Delete',
                 isDestructiveAction: true,
                 onPressed: _hit,
+                child: Text('Delete'),
               ),
             ],
           ),
@@ -158,9 +158,9 @@ void main() {
         await pump(
           tester,
           const NeumorphicButton(
-            'Add',
-            icon: NeumorphicGlyphs.plus,
+            icon: Icon(NeumorphicGlyphs.plus),
             onPressed: _hit,
+            child: Text('Add'),
           ),
         );
         expect(
@@ -179,11 +179,11 @@ void main() {
           const SizedBox(
             width: 360,
             child: NeumorphicDialog(
-              title: 'Save changes?',
-              message: 'Choose an action',
+              title: Text('Save changes?'),
+              message: Text('Choose an action'),
               actions: [
-                NeumorphicButton.text('Cancel', onPressed: _hit),
-                NeumorphicButton.filled('Save', onPressed: _hit),
+                NeumorphicButton.text(onPressed: _hit, child: Text('Cancel')),
+                NeumorphicButton.filled(onPressed: _hit, child: Text('Save')),
               ],
             ),
           ),
@@ -223,18 +223,18 @@ void main() {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const NeumorphicListTile(
-                  title: 'Profile',
+                  title: Text('Profile'),
                   leading: Icon(NeumorphicGlyphs.user),
                   trailing: Icon(NeumorphicGlyphs.chevronRight),
                   onPressed: _hit,
                 ),
                 NeumorphicSwitchRow(
-                  label: 'Alerts',
+                  label: const Text('Alerts'),
                   value: true,
                   onChanged: (_) {},
                 ),
                 NeumorphicCheckRow(
-                  label: 'Agree',
+                  label: const Text('Agree'),
                   value: false,
                   onChanged: (_) {},
                 ),
@@ -281,8 +281,8 @@ void main() {
               semanticLabel: 'Delivery',
               value: 0,
               options: const [
-                NeumorphicRadio(0, 'Standard'),
-                NeumorphicRadio(1, 'Express'),
+                NeumorphicRadio(0, label: Text('Standard')),
+                NeumorphicRadio(1, label: Text('Express')),
               ],
               onChanged: (_) {},
             ),
@@ -360,7 +360,11 @@ void main() {
               mainAxisSize: MainAxisSize.min,
               children: [
                 NeumorphicTabBar(
-                  tabs: const ['Overview', 'Activity', 'Details'],
+                  tabs: const [
+                    Text('Overview'),
+                    Text('Activity'),
+                    Text('Details'),
+                  ],
                   onChanged: (_) {},
                 ),
                 const SizedBox(height: 16),
@@ -368,9 +372,9 @@ void main() {
                   semanticLabel: 'Period',
                   value: 1,
                   segments: const [
-                    NeumorphicButtonSegment(0, 'Day'),
-                    NeumorphicButtonSegment(1, 'Week'),
-                    NeumorphicButtonSegment(2, 'Month'),
+                    NeumorphicButtonSegment(0, label: Text('Day')),
+                    NeumorphicButtonSegment(1, label: Text('Week')),
+                    NeumorphicButtonSegment(2, label: Text('Month')),
                   ],
                   onChanged: (_) {},
                 ),
@@ -399,12 +403,18 @@ void main() {
               selectedIndex: 1,
               onDestinationSelected: (_) {},
               items: const [
-                NeumorphicNavItem(label: 'Home', icon: NeumorphicGlyphs.house),
                 NeumorphicNavItem(
-                  label: 'Rooms',
-                  icon: NeumorphicGlyphs.layers,
+                  label: Text('Home'),
+                  icon: Icon(NeumorphicGlyphs.house),
                 ),
-                NeumorphicNavItem(label: 'You', icon: NeumorphicGlyphs.user),
+                NeumorphicNavItem(
+                  label: Text('Rooms'),
+                  icon: Icon(NeumorphicGlyphs.layers),
+                ),
+                NeumorphicNavItem(
+                  label: Text('You'),
+                  icon: Icon(NeumorphicGlyphs.user),
+                ),
               ],
             ),
           ),
@@ -437,15 +447,15 @@ void main() {
             width: width - 40,
             height: 120,
             child: const NeumorphicAppBar(
-              title: 'Kitchen',
+              title: Text('Kitchen'),
               leading: NeumorphicIconButton(
-                NeumorphicGlyphs.back,
+                Icon(NeumorphicGlyphs.back),
                 semanticLabel: 'Back',
                 onPressed: _hit,
               ),
               actions: [
                 NeumorphicIconButton(
-                  NeumorphicGlyphs.settings,
+                  Icon(NeumorphicGlyphs.settings),
                   semanticLabel: 'Settings',
                   onPressed: _hit,
                 ),
@@ -478,9 +488,12 @@ void main() {
                 const SizedBox(height: 16),
                 NeumorphicBreadcrumb(
                   crumbs: [
-                    const NeumorphicCrumb('Home', onPressed: _hit),
-                    const NeumorphicCrumb('Rooms', onPressed: _hit),
-                    const NeumorphicCrumb('Kitchen'),
+                    const NeumorphicCrumb(label: Text('Home'), onPressed: _hit),
+                    const NeumorphicCrumb(
+                      label: Text('Rooms'),
+                      onPressed: _hit,
+                    ),
+                    const NeumorphicCrumb(label: Text('Kitchen')),
                   ],
                 ),
               ],
@@ -526,15 +539,15 @@ void main() {
               options: const [
                 NeumorphicRadio(
                   0,
-                  'Standard',
-                  note: 'Thursday',
-                  trailingText: 'Free',
+                  label: Text('Standard'),
+                  note: Text('Thursday'),
+                  trailingText: Text('Free'),
                 ),
                 NeumorphicRadio(
                   1,
-                  long,
-                  note: 'Tomorrow',
-                  trailingText: '£6.00',
+                  label: Text(long),
+                  note: Text('Tomorrow'),
+                  trailingText: Text('£6.00'),
                 ),
               ],
             ),

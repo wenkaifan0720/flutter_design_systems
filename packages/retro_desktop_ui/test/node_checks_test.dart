@@ -2,7 +2,6 @@
 // field's controls take their own taps and its label is read once, and the app's places stay in the semantics tree
 // beside a pushed page. On the example app (Shelf) at a phone's, a tablet's and a desk's width, and on every gallery
 // page by day and by night.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -61,8 +60,12 @@ void main() {
                 )
                 .verify();
           }
-          await tester.tap(find.bySemanticsLabel('Back'));
-          await settle(tester);
+          // From 720 wide the book opens beside the list: no page to leave.
+          final back = find.bySemanticsLabel('Back');
+          if (back.evaluate().isNotEmpty) {
+            await tester.tap(back);
+            await settle(tester);
+          }
           await _goTo(tester, 'Add a book');
           await tester.tap(find.text('Save'));
           await settle(tester);

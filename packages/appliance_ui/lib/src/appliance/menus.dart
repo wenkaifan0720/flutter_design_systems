@@ -7,8 +7,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/control_light.dart';
+import 'shared/control_light.dart';
+import 'shared/corners.dart';
 import 'material.dart';
+import 'shared/slot.dart';
 import 'theme.dart';
 
 /// One row of an open menu, painted for its [states]. A command is a key:
@@ -22,7 +24,7 @@ import 'theme.dart';
 /// It paints; the menu that holds it presses, focuses and closes.
 ///
 /// ```dart
-/// ApplianceMenuRow(label: 'Rename', states: const {WidgetState.hovered})
+/// ApplianceMenuRow(label: const Text('Rename'), states: const {WidgetState.hovered})
 /// ```
 class ApplianceMenuRow extends StatelessWidget {
   /// A row reading [label] in [states].
@@ -38,8 +40,9 @@ class ApplianceMenuRow extends StatelessWidget {
     this.style,
   });
 
-  /// The words.
-  final String label;
+  /// The words: a [Text] in the row's print, cap-centred on one line, or any
+  /// widget as given.
+  final Widget label;
 
   /// Its states (hovered, focused, pressed, disabled).
   final Set<WidgetState> states;
@@ -61,6 +64,10 @@ class ApplianceMenuRow extends StatelessWidget {
   final Widget? trailing;
 
   /// Its style, over [ApplianceThemeData.menuStyle]: fill, foreground, textStyle.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -94,10 +101,20 @@ class ApplianceMenuRow extends StatelessWidget {
       foreground: words,
     );
     return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: theme.controlHeight),
+      constraints: row.boxOf(BoxConstraints(minHeight: theme.controlHeight)),
       child: AnimatedApplianceSurface(
         control: false,
-        face: row.fill == null ? face : row.on(face),
+        // In a menu's plate, concentric with the plate's corners. The menu
+        // style dresses the row where it gives it a fill; else only the
+        // row's own style does.
+        face: applianceNestedFace(
+          context,
+          ApplianceNested.menuRow,
+          row.fill == null ? RawStyleOf(const [], states) : row,
+          face,
+          own: style,
+          states: states,
+        ),
         child: Padding(
           padding:
               row.padding(Directionality.of(context)) ??
@@ -108,7 +125,8 @@ class ApplianceMenuRow extends StatelessWidget {
                 // The glyph grows with the words beside it.
                 IconTheme.merge(
                   data: IconThemeData(
-                    size: MediaQuery.textScalerOf(context).scale(18),
+                    size: MediaQuery.textScalerOf(context)
+                        .scale(row.iconSize ?? 18),
                     color: words,
                   ),
                   child: leading!,
@@ -116,24 +134,30 @@ class ApplianceMenuRow extends StatelessWidget {
                 const SizedBox(width: ApplianceSpacing.medium),
               ],
               Expanded(
-                child: RawCapCenter(
-                  capHeightFactor: theme.capHeightFactor,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: row.text(
-                      theme.textTheme.body.copyWith(
-                        color: words,
-                        decoration: lamp > 0 ? TextDecoration.underline : null,
-                        decorationColor: c.signal.withValues(alpha: lamp),
-                        decorationThickness: 1.5,
-                        fontWeight: selected ?? false
-                            ? FontWeight.w600
-                            : FontWeight.w400,
-                      ),
+                child: applianceSlot(
+                  label,
+                  row.text(
+                    theme.textTheme.body.copyWith(
+                      color: words,
+                      decoration: lamp > 0 ? TextDecoration.underline : null,
+                      decorationColor: c.signal.withValues(alpha: lamp),
+                      decorationThickness: 1.5,
+                      fontWeight: selected ?? false
+                          ? FontWeight.w600
+                          : FontWeight.w400,
                     ),
                   ),
+                  (words, style) => RawCapCenter(
+                    capHeightFactor: theme.capHeightFactor,
+                    child: Text(
+                      words,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: style,
+                    ),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               if (trailing != null) ...[
@@ -160,7 +184,7 @@ class ApplianceMenuRow extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(IterableProperty<WidgetState>('states', states))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(

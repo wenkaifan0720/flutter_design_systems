@@ -91,7 +91,7 @@ abstract final class OutlinedAutocompleteTokens {
   /// OutlinedAutocompleteTokens.kt line 58:
   /// `OutlinedAutocompleteTokens.TextFieldDisabledOutlineWidth`, which no DB
   /// token names.
-  static const Dp textFieldDisabledOutlineWidth = Dp(1.0);
+  static const ExpressiveDp textFieldDisabledOutlineWidth = ExpressiveDp(1.0);
 
   /// OutlinedAutocompleteTokens.kt line 61:
   /// `OutlinedAutocompleteTokens.FieldDisabledSupportingTextColor`, which no DB
@@ -256,7 +256,7 @@ abstract final class OutlinedAutocompleteTokens {
   /// OutlinedAutocompleteTokens.kt line 138:
   /// `OutlinedAutocompleteTokens.TextFieldFocusOutlineWidth`, which no DB token
   /// names.
-  static const Dp textFieldFocusOutlineWidth = Dp(2.0);
+  static const ExpressiveDp textFieldFocusOutlineWidth = ExpressiveDp(2.0);
 
   /// OutlinedAutocompleteTokens.kt line 141:
   /// `OutlinedAutocompleteTokens.FieldFocusSupportingTextColor`, which no DB
@@ -297,7 +297,7 @@ abstract final class OutlinedAutocompleteTokens {
   /// OutlinedAutocompleteTokens.kt line 159:
   /// `OutlinedAutocompleteTokens.TextFieldHoverOutlineWidth`, which no DB token
   /// names.
-  static const Dp textFieldHoverOutlineWidth = Dp(1.0);
+  static const ExpressiveDp textFieldHoverOutlineWidth = ExpressiveDp(1.0);
 
   /// OutlinedAutocompleteTokens.kt line 162:
   /// `OutlinedAutocompleteTokens.FieldHoverSupportingTextColor`, which no DB
@@ -340,7 +340,7 @@ abstract final class OutlinedAutocompleteTokens {
   /// OutlinedAutocompleteTokens.kt line 183:
   /// `OutlinedAutocompleteTokens.TextFieldLeadingIconSize`, which no DB token
   /// names.
-  static const Dp textFieldLeadingIconSize = Dp(24.0);
+  static const ExpressiveDp textFieldLeadingIconSize = ExpressiveDp(24.0);
 
   /// OutlinedAutocompleteTokens.kt line 186:
   /// `OutlinedAutocompleteTokens.TextFieldOutlineColor`, which no DB token
@@ -351,7 +351,7 @@ abstract final class OutlinedAutocompleteTokens {
   /// OutlinedAutocompleteTokens.kt line 189:
   /// `OutlinedAutocompleteTokens.TextFieldOutlineWidth`, which no DB token
   /// names.
-  static const Dp textFieldOutlineWidth = Dp(1.0);
+  static const ExpressiveDp textFieldOutlineWidth = ExpressiveDp(1.0);
 
   /// OutlinedAutocompleteTokens.kt line 192:
   /// `OutlinedAutocompleteTokens.FieldSupportingTextColor`, which no DB token
@@ -374,5 +374,5 @@ abstract final class OutlinedAutocompleteTokens {
   /// OutlinedAutocompleteTokens.kt line 201:
   /// `OutlinedAutocompleteTokens.TextFieldTrailingIconSize`, which no DB token
   /// names.
-  static const Dp textFieldTrailingIconSize = Dp(24.0);
+  static const ExpressiveDp textFieldTrailingIconSize = ExpressiveDp(24.0);
 }

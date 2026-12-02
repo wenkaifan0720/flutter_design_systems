@@ -77,7 +77,7 @@ Widget _button(
   return Semantics(button: true, label: label, child: face);
 }
 
-Future<DesignAlignmentReport> _check(
+Future<DesignReport> _check(
   WidgetTester tester,
   Widget row, {
   RawInput? input,
@@ -117,7 +117,7 @@ void main() {
         contains('a screen reader outlines 44 × 44'),
       ),
     );
-    expect(report.verify, throwsA(isA<DesignAlignmentError>()));
+    expect(report.verify, throwsA(isA<DesignCheckError>()));
   });
 
   testWidgets('a hit slop with room round it passes', (tester) async {
@@ -246,10 +246,12 @@ void main() {
     );
   });
 
-  testWidgets('a control laid out by TapTargetPadding passes', (tester) async {
+  testWidgets('a control laid out by RawTapTargetPadding passes', (
+    tester,
+  ) async {
     final report = await _check(
       tester,
-      TapTargetPadding(
+      RawTapTargetPadding(
         child: Semantics(
           button: true,
           label: 'Add',
@@ -279,7 +281,7 @@ void main() {
             child: Semantics(
               button: true,
               label: 'Paid',
-              child: TapTargetPadding(
+              child: RawTapTargetPadding(
                 alignment: alignment,
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
@@ -495,7 +497,7 @@ Widget _chipRow({required double face, double? tap}) => SizedBox(
 
 Widget _tapRound(double? tap, Widget chip) => tap == null
     ? chip
-    : TapTargetPadding(minSize: Size.square(tap), child: chip);
+    : RawTapTargetPadding(minSize: Size.square(tap), child: chip);
 
 // A link set as a widget: its own node, a tap on its words.
 Widget _widgetLink(String words) => Semantics(

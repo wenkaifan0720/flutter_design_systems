@@ -1,7 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'support/scrolling_host.dart';
 
@@ -25,7 +23,11 @@ void main() {
     );
     // Stacked, both chevrons stand on the first month's header.
     final next = find.byWidgetPredicate(
-      (w) => w is MinimalIconButton && w.icon == LucideIcons.chevronRightDir,
+      (w) => switch (w) {
+        MinimalIconButton(icon: MinimalGlyph(role: RawGlyph.chevronEnd)) =>
+          true,
+        _ => false,
+      },
     );
     expect(next, findsOneWidget);
     expect(tester.widget<MinimalIconButton>(next).onPressed, isNotNull);

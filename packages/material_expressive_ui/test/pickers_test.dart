@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+import 'package:material_expressive_ui/src/material_expressive/display_format.dart';
 
 import 'support/brand_shapes.dart';
 
@@ -17,11 +18,9 @@ import 'package:material_expressive_ui/src/material_expressive/internal/tokens/t
 
 import 'support/pressable.dart';
 import 'world_checks.dart' show floorTapTargetGuideline;
+import 'palette_fixtures.dart';
 
-final ExpressiveThemeData bloom = ExpressiveThemeData.preset(
-  'bloom',
-  Brightness.light,
-);
+final ExpressiveThemeData bloom = testTheme('bloom', Brightness.light);
 
 Widget host(WidgetBuilder builder, {double scale = 1}) => MaterialApp(
   builder: (context, app) =>
@@ -148,11 +147,14 @@ void main() {
                       mode: ExpressiveTimePickerMode.input,
                       onChanged: (_) {},
                     ),
-                    dismiss: ExpressiveTextButton('Cancel', onPressed: () {}),
+                    dismiss: ExpressiveTextButton(
+                      child: const Text('Cancel'),
+                      onPressed: () {},
+                    ),
                     confirm: ExpressiveTextButton(
-                      'OK',
                       key: const ValueKey('confirm-time'),
                       onPressed: () => confirmed++,
+                      child: const Text('OK'),
                     ),
                     child: const SizedBox(width: 256, height: 80),
                   ),
@@ -386,7 +388,7 @@ void main() {
                 value: value,
                 currentDate: today,
                 format: (d) =>
-                    '${ExpressiveFormat.weekday(d)} ${ExpressiveFormat.date(d)}',
+                    '${DisplayFormat.weekday(d)} ${DisplayFormat.date(d)}',
                 onChanged: (d) => update(() => value = d),
               ),
             ),
@@ -471,7 +473,8 @@ void main() {
           (w) => w is ExpressiveIconButton && w.tooltip == tip,
         );
         IconData glyph(String tip) =>
-            tester.widget<ExpressiveIconButton>(arrow(tip)).icon;
+            (tester.widget<ExpressiveIconButton>(arrow(tip)).icon as Icon)
+                .icon!;
         final rtl = direction == TextDirection.rtl;
         // Back points against the reading direction, on toward it.
         expect(

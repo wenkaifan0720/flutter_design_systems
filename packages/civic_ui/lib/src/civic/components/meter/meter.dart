@@ -2,8 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/spring.dart';
+import '../../parts/content.dart';
+import '../../parts/corners.dart';
+import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// An amount against its limit, said in words first: its [label] over a
@@ -26,7 +28,7 @@ import '../../theme.dart';
 ///
 /// ```dart
 /// CivicMeter(
-///   label: 'Visitor days used this year',
+///   label: Text('Visitor days used this year'),
 ///   value: 38,
 ///   max: 60,
 ///   high: 50,
@@ -48,7 +50,7 @@ class CivicMeter extends StatelessWidget {
   }) : assert(max > min);
 
   /// What it measures, over the bar.
-  final String label;
+  final Widget label;
 
   /// The amount.
   final double value;
@@ -70,6 +72,9 @@ class CivicMeter extends StatelessWidget {
   final String? highLabel;
 
   /// Overrides for this meter's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -88,57 +93,66 @@ class CivicMeter extends StatelessWidget {
             ? l.positionLabel(value.round(), max.round())
             : '${l.formatDecimal(value)} / ${l.formatDecimal(max)}');
     final warning = over ? highLabel : null;
-    return Semantics(
-      container: true,
-      label: label,
-      value: warning == null ? amount : '$amount${l.listSeparator}$warning',
-      excludeSemantics: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            label,
-            style: text.label
-                .copyWith(color: t.textPrimary)
-                .merge(so.textStyle),
-          ),
-          const SizedBox(height: CivicSpacing.s8),
-          CivicSpringValue(
-            value: share(value),
-            spring: CivicMotion.state,
-            builder: (context, at, _) => CivicSpringValue(
-              value: over ? 1 : 0,
-              spring: CivicMotion.state,
-              effects: true,
-              builder: (context, warn, _) => SizedBox(
-                height: 16,
-                child: CustomPaint(
-                  painter: _Gauge(
-                    at: at.clamp(0.0, 1.0),
-                    high: mark == null ? null : share(mark),
-                    track: so.fill ?? t.secondaryFill,
-                    bar: Color.lerp(so.foreground ?? t.action, t.danger, warn)!,
-                    mark: so.edge ?? t.textPrimary,
-                    rule: t.rule,
-                    outline: civicShape(t, so, RawCorner.extraSmall),
-                    rtl: Directionality.of(context) == TextDirection.rtl,
+    // An app's size asks the gauge's height and the meter's width.
+    final gauge = civicAsksSize(so)
+        ? civicAskedSize(so, const Size(0, 16)).height
+        : 16.0;
+    return civicWidthOf(
+      so,
+      Semantics(
+        container: true,
+        label: civicWordsOf(label),
+        value: warning == null ? amount : '$amount${l.listSeparator}$warning',
+        excludeSemantics: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            civicText(
+              label,
+              text.label.copyWith(color: t.textPrimary).merge(so.textStyle),
+            ),
+            const SizedBox(height: CivicSpacing.s8),
+            CivicSpringValue(
+              value: share(value),
+              role: CivicMotionRole.state,
+              builder: (context, at, _) => CivicSpringValue(
+                value: over ? 1 : 0,
+                role: CivicMotionRole.state,
+                effects: true,
+                builder: (context, warn, _) => SizedBox(
+                  height: gauge,
+                  child: CustomPaint(
+                    painter: _Gauge(
+                      at: at.clamp(0.0, 1.0),
+                      high: mark == null ? null : share(mark),
+                      track: so.fill ?? t.secondaryFill,
+                      bar: Color.lerp(
+                        so.foreground ?? t.action,
+                        t.danger,
+                        warn,
+                      )!,
+                      mark: so.edge ?? t.textPrimary,
+                      rule: so.side ?? BorderSide(color: t.rule),
+                      outline: civicShape(t, so, RawCorner.extraSmall),
+                      rtl: Directionality.of(context) == TextDirection.rtl,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: CivicSpacing.s8),
-          Text(amount, style: text.body.copyWith(color: t.textSecondary)),
-          if (warning != null)
-            Text(
-              warning,
-              style: text.body.copyWith(
-                color: t.danger,
-                fontWeight: text.label.fontWeight,
+            const SizedBox(height: CivicSpacing.s8),
+            Text(amount, style: text.body.copyWith(color: t.textSecondary)),
+            if (warning != null)
+              Text(
+                warning,
+                style: text.body.copyWith(
+                  color: t.danger,
+                  fontWeight: text.label.fontWeight,
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -147,7 +161,7 @@ class CivicMeter extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('min', min, defaultValue: 0))
       ..add(DoubleProperty('max', max))
@@ -177,14 +191,15 @@ class _Gauge extends CustomPainter {
   final Color track;
   final Color bar;
   final Color mark;
-  final Color rule;
+  final BorderSide rule;
   final OutlinedBorder outline;
   final bool rtl;
 
   @override
   void paint(Canvas canvas, Size size) {
-    // The bar is 10 tall in the middle of 16; the high mark stands over it.
-    const thick = 10.0;
+    // The bar is 10 tall in the middle of 16 (as much of an app's height);
+    // the high mark stands over it.
+    final thick = size.height * 10 / 16;
     final top = (size.height - thick) / 2;
     final whole = Rect.fromLTWH(0, top, size.width, thick);
     double x(double share) =>
@@ -204,9 +219,7 @@ class _Gauge extends CustomPainter {
         Paint()..color = bar,
       )
       ..restore();
-    outline
-        .copyWith(side: BorderSide(color: rule))
-        .paint(canvas, whole, textDirection: direction);
+    outline.copyWith(side: rule).paint(canvas, whole, textDirection: direction);
     final h = high;
     if (h != null) {
       final at = x(h).clamp(1.0, size.width - 1);

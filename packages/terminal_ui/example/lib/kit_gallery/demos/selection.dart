@@ -2,7 +2,6 @@
 /// `[ ■]`, each live.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import '../kit.dart';
@@ -34,52 +33,55 @@ class _LiveState extends State<_Live> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const TermSectionHeader(title: 'checkboxes'),
+      const TermSectionHeader(title: Text('checkboxes')),
       TermCheckbox(
         value: _failure,
-        label: 'on failure',
+        label: Text('on failure'),
         onChanged: (v) => setState(() => _failure = v!),
       ),
       TermCheckbox(
         value: _success,
-        label: 'on success',
+        label: Text('on success'),
         onChanged: (v) => setState(() => _success = v!),
       ),
       TermCheckbox(
         value: _all,
         tristate: true,
-        label: 'every event (some)',
+        label: Text('every event (some)'),
         onChanged: (v) => setState(() => _all = v),
       ),
       const TermCheckbox(
         value: true,
-        label: 'locked by the admin',
+        label: Text('locked by the admin'),
         onChanged: null,
       ),
       const TermCheckbox(
         value: false,
-        label: 'accept the terms',
+        label: Text('accept the terms'),
         isError: true,
         onChanged: null,
       ),
-      const TermSectionHeader(title: 'radios'),
+      const TermSectionHeader(title: Text('radios')),
       // One choice, one Tab stop: the arrows move and choose, past the one
       // turned off.
       RadioGroup<String>(
         groupValue: _strategy,
         onChanged: (v) => setState(() => _strategy = v!),
-        child: RadioGroupKeyboardFix<String>(
+        child: RawRadioGroupTraversal<String>(
           child: Semantics(
             label: 'strategy',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: const [
-                TermRadio<String>(value: 'rolling', label: 'rolling'),
-                TermRadio<String>(value: 'blue-green', label: 'blue-green'),
-                TermRadio<String>(value: 'canary', label: 'canary'),
+                TermRadio<String>(value: 'rolling', label: Text('rolling')),
+                TermRadio<String>(
+                  value: 'blue-green',
+                  label: Text('blue-green'),
+                ),
+                TermRadio<String>(value: 'canary', label: Text('canary')),
                 TermRadio<String>(
                   value: 'recreate',
-                  label: 'recreate (not here)',
+                  label: Text('recreate (not here)'),
                   enabled: false,
                 ),
               ],
@@ -87,20 +89,20 @@ class _LiveState extends State<_Live> {
           ),
         ),
       ),
-      const TermSectionHeader(title: 'switches'),
+      const TermSectionHeader(title: Text('switches')),
       TermSwitch(
         value: _migrate,
-        label: 'run migrations first',
+        label: Text('run migrations first'),
         onChanged: (v) => setState(() => _migrate = v),
       ),
       TermSwitch(
         value: _follow,
-        label: 'follow the log',
+        label: Text('follow the log'),
         onChanged: (v) => setState(() => _follow = v),
       ),
       const TermSwitch(
         value: true,
-        label: 'audit log (always on)',
+        label: Text('audit log (always on)'),
         onChanged: null,
       ),
     ],

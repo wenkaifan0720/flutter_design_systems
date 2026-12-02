@@ -2,11 +2,11 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
+import 'palettes.dart';
 import 'support.dart';
 
 Future<(ByteData, int)> _pixels(WidgetTester tester, GlobalKey key) async {
@@ -67,11 +67,14 @@ void main() {
                         labelText: 'Country',
                         value: 'United States',
                         options: const [
-                          NeumorphicMenuItem('United States', 'United States'),
-                          NeumorphicMenuItem('Canada', 'Canada'),
+                          NeumorphicMenuItem(
+                            'United States',
+                            label: Text('United States'),
+                          ),
+                          NeumorphicMenuItem('Canada', label: Text('Canada')),
                           NeumorphicMenuItem(
                             'United Kingdom',
-                            'United Kingdom',
+                            label: Text('United Kingdom'),
                           ),
                         ],
                         onChanged: (_) {},
@@ -138,7 +141,7 @@ void main() {
       tags: ['goldens'],
     );
   }
-  for (final preset in NeumorphicThemeData.palettes.map((p) => p.id)) {
+  for (final preset in neumorphicPalettes.map((p) => p.id)) {
     testWidgets('$preset unchecked light well has depth beyond a thin edge', (
       tester,
     ) async {
@@ -146,7 +149,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final stage = GlobalKey();
-      final theme = NeumorphicThemeData.preset(preset, Brightness.light);
+      final theme = neumorphicPaletteTheme(preset, Brightness.light);
       await tester.pumpWidget(
         RepaintBoundary(
           key: stage,

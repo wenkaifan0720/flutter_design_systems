@@ -1,7 +1,6 @@
 // On a reading page (760 wide) at a desk, a description list takes the page's column, as a list section does: its
 // details end where the section's rows and the page's words end. It had kept to 480 at the start, its values ending
 // about 110 px short of the edit key above them. On a phone it takes the width it is given.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
@@ -22,16 +21,24 @@ void main() {
             neumorphicApp(
               const NeumorphicScaffold(
                 maxWidth: 760,
-                topBar: NeumorphicAppBar(title: 'Middlemarch'),
+                topBar: NeumorphicAppBar(title: Text('Middlemarch')),
                 body: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     NeumorphicListSection(
-                      children: [NeumorphicListTile(title: 'George Eliot')],
+                      children: [
+                        NeumorphicListTile(title: Text('George Eliot')),
+                      ],
                     ),
                     NeumorphicDescriptionList([
-                      NeumorphicDescription('Author', 'George Eliot'),
-                      NeumorphicDescription('Started', 'Not yet'),
+                      NeumorphicDescription(
+                        term: Text('Author'),
+                        details: Text('George Eliot'),
+                      ),
+                      NeumorphicDescription(
+                        term: Text('Started'),
+                        details: Text('Not yet'),
+                      ),
                     ]),
                   ],
                 ),

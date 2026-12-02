@@ -24,11 +24,13 @@ import 'routes.dart';
 /// public service's do. The window's width changes none of these.
 ///
 /// Mount it once, above the app's Navigator, so every page, dialog and menu
-/// stands inside it. Behaviour (scrolling, selection, the way back) follows
-/// the platform, or inside a preview frame the frame's.
+/// stands inside it: [CivicApp] does, and an app on another app widget puts
+/// it in that widget's `builder:`. Behaviour (scrolling, selection, the way
+/// back) follows the platform, or inside a preview frame the frame's.
 ///
 /// ```dart
-/// MaterialApp.router(
+/// WidgetsApp.router(
+///   color: const Color(0xFF0F4C81),
 ///   routerConfig: router,
 ///   builder: (context, child) => CivicHost(child: child!),
 /// )
@@ -54,27 +56,28 @@ class CivicHost extends StatelessWidget {
   final CivicThemeData? darkTheme;
 
   /// The palette by day and by night where [theme] or [darkTheme] is null:
-  /// one of [CivicThemeData.palettes], the app's stored choice; null is
-  /// Civic's blue.
+  /// [CivicThemeData.defaultPalette] or one of the app's own (the app's
+  /// stored choice); null is Civic's blue.
   final RawNamedPalette? palette;
 
   /// Pins the appearance; null follows the platform, or a preview frame.
   final Brightness? brightness;
 
-  // Civic's own palettes' themes, made once; an app's own palette's are
-  // made as it is given.
-  static final Map<(RawNamedPalette?, Brightness), CivicThemeData> _made = {};
+  // Civic's own themes, made once; an app's own palette's are made as it is
+  // given.
+  static final Map<Brightness, CivicThemeData> _made = {};
 
   static CivicThemeData _themeFor(
     RawNamedPalette? palette,
     Brightness brightness,
-  ) {
-    CivicThemeData make() => brightness == Brightness.dark
-        ? CivicThemeData.dark(palette: palette)
-        : CivicThemeData.light(palette: palette);
-    final own = palette == null || CivicThemeData.palettes.contains(palette);
-    return own ? _made.putIfAbsent((palette, brightness), make) : make();
-  }
+  ) => palette == null || palette == CivicThemeData.defaultPalette
+      ? _made.putIfAbsent(
+          brightness,
+          () => brightness == Brightness.dark
+              ? CivicThemeData.dark()
+              : CivicThemeData.light(),
+        )
+      : CivicThemeData.fromPalette(palette, brightness);
 
   @override
   Widget build(BuildContext context) {

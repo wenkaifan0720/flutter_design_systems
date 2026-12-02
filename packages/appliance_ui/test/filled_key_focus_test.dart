@@ -2,7 +2,6 @@
 // under them (it read as a link); its rim glows a pale light instead,
 // clear when it has no focus.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 
@@ -29,9 +28,9 @@ void main() {
         home: Scaffold(
           body: Center(
             child: ApplianceButton.filled(
-              'Check out',
               focusNode: focus,
               onPressed: () {},
+              child: const Text('Check out'),
             ),
           ),
         ),
@@ -64,9 +63,9 @@ void main() {
         home: Scaffold(
           body: Center(
             child: ApplianceButton.filled(
-              'Check out',
               focusNode: focus,
               onPressed: () {},
+              child: const Text('Check out'),
             ),
           ),
         ),

@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -148,8 +147,8 @@ class _Legends extends StatelessWidget {
           Expanded(
             child: KeycapLegendKey(
               icon: const Icon(LucideIcons.inbox),
-              legend: 'Inbox',
-              subLegend: '12',
+              legend: Text('Inbox'),
+              subLegend: Text('12'),
               onPressed: () {},
             ),
           ),
@@ -157,8 +156,8 @@ class _Legends extends StatelessWidget {
           Expanded(
             child: KeycapLegendKey(
               icon: const Icon(LucideIcons.briefcase),
-              legend: 'Work',
-              subLegend: '38',
+              legend: Text('Work'),
+              subLegend: Text('38'),
               modifier: true,
               onPressed: () {},
             ),
@@ -167,9 +166,12 @@ class _Legends extends StatelessWidget {
       ),
       const KitRow(
         children: [
-          KeycapShortcut(keys: ['Ctrl', 'N'], semanticLabel: 'Control N'),
           KeycapShortcut(
-            keys: ['Ctrl', 'Shift', 'M'],
+            keys: [Text('Ctrl'), Text('N')],
+            semanticLabel: 'Control N',
+          ),
+          KeycapShortcut(
+            keys: [Text('Ctrl'), Text('Shift'), Text('M')],
             semanticLabel: 'Control Shift M',
           ),
         ],

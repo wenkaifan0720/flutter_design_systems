@@ -4,8 +4,8 @@ import 'package:ledger_ui/ledger_parts.dart';
 dynamic d;
 
 void constructors() {
-  LedgerHost(child: d, light: d, dark: d);
-  LedgerPreview(child: d, light: d, dark: d, activeIndex: d);
+  LedgerHost(currency: 'USD', child: d, light: d, dark: d);
+  LedgerPreview(currency: 'USD', child: d, light: d, dark: d, activeIndex: d);
   LedgerTheme(data: d, child: d, dark: d);
   AnimatedLedgerTheme(data: d, child: d, dark: d);
   LedgerTextInput(style: d, placeholderStyle: d, placeholder: d);
@@ -21,7 +21,6 @@ void constructors() {
   LedgerSearchField(hint: d);
   LedgerSearchEntry(onTap: d, hint: d);
   LedgerField(label: d, hint: d);
-  LedgerChequeAmount(label: d, words: d, unit: d);
   LedgerStepper(value: d, label: d, helper: d, error: d);
   LedgerMultiSelect<Object>(
     values: d,
@@ -91,7 +90,6 @@ void fields(
   LedgerSearchEntry a30,
   LedgerField a31,
   LedgerField a32,
-  LedgerChequeAmount a33,
   LedgerStepper a34,
   LedgerStepper a35,
   LedgerStepper a36,
@@ -156,7 +154,6 @@ void fields(
   a30.hint;
   a31.label;
   a32.hint;
-  a33.label;
   a34.label;
   a35.helper;
   a36.error;

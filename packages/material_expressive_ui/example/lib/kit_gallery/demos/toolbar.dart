@@ -5,7 +5,6 @@
 /// collapsing).
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';
@@ -44,7 +43,7 @@ class _Caption extends StatelessWidget {
 
 /// A standard icon button: the toolbar's content colour.
 Widget _act(IconData icon, String label) =>
-    ExpressiveIconButton(icon, semanticLabel: label, onPressed: _noop);
+    ExpressiveIconButton(Icon(icon), semanticLabel: label, onPressed: _noop);
 
 /// The editing actions a note editor keeps at hand.
 List<Widget> _formatting() => <Widget>[
@@ -119,7 +118,7 @@ class _ExpandingState extends State<_Expanding> {
       ),
       Center(
         child: ExpressiveIconToggleButton.filledTonal(
-          ExpressiveSymbols.unfoldMore,
+          Icon(ExpressiveSymbols.unfoldMore),
           value: _expanded,
           semanticLabel: 'Show every action',
           onChanged: (value) => setState(() => _expanded = value),
@@ -152,7 +151,7 @@ class _WithFabState extends State<_WithFab> {
           expanded: _expanded,
           semanticLabel: 'Inbox actions',
           floatingActionButton: const ExpressiveToolbarFab(
-            icon: ExpressiveSymbols.edit,
+            icon: Icon(ExpressiveSymbols.edit),
             semanticLabel: 'Write a message',
             onPressed: _noop,
           ),
@@ -175,7 +174,7 @@ class _WithFabState extends State<_WithFab> {
             fabPosition: ExpressiveToolbarFabPosition.start,
             semanticLabel: 'Playback',
             floatingActionButton: const ExpressiveToolbarFab(
-              icon: ExpressiveSymbols.playArrow,
+              icon: Icon(ExpressiveSymbols.playArrow),
               kind: ExpressiveToolbarKind.vibrant,
               semanticLabel: 'Play',
               onPressed: _noop,
@@ -190,7 +189,7 @@ class _WithFabState extends State<_WithFab> {
       ),
       Center(
         child: ExpressiveIconToggleButton.filledTonal(
-          ExpressiveSymbols.unfoldLess,
+          Icon(ExpressiveSymbols.unfoldLess),
           value: !_expanded,
           semanticLabel: 'Fold into the FAB',
           onChanged: (value) => setState(() => _expanded = !value),
@@ -230,7 +229,7 @@ class _Vertical extends StatelessWidget {
               kind: ExpressiveToolbarKind.vibrant,
               semanticLabel: 'Route',
               floatingActionButton: const ExpressiveToolbarFab(
-                icon: ExpressiveSymbols.navigation,
+                icon: Icon(ExpressiveSymbols.navigation),
                 kind: ExpressiveToolbarKind.vibrant,
                 semanticLabel: 'Start route',
                 onPressed: _noop,
@@ -246,7 +245,7 @@ class _Vertical extends StatelessWidget {
               expanded: false,
               semanticLabel: 'Route, folded',
               floatingActionButton: const ExpressiveToolbarFab(
-                icon: ExpressiveSymbols.navigation,
+                icon: Icon(ExpressiveSymbols.navigation),
                 semanticLabel: 'Start route',
                 onPressed: _noop,
               ),
@@ -371,7 +370,7 @@ class _OnScrollState extends State<_OnScroll> {
                     expanded: expanded,
                     semanticLabel: 'Notes',
                     floatingActionButton: const ExpressiveToolbarFab(
-                      icon: ExpressiveSymbols.add,
+                      icon: Icon(ExpressiveSymbols.add),
                       semanticLabel: 'New note',
                       onPressed: _noop,
                     ),
@@ -464,7 +463,7 @@ Widget kitSpecimenFloatingToolbarEditor() => Center(
   child: ExpressiveFloatingToolbar(
     semanticLabel: 'Formatting',
     floatingActionButton: const ExpressiveToolbarFab(
-      icon: ExpressiveSymbols.check,
+      icon: Icon(ExpressiveSymbols.check),
       semanticLabel: 'Done',
       onPressed: _noop,
     ),

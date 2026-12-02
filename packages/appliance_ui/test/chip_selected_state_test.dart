@@ -8,7 +8,6 @@ import 'dart:ui' show SemanticsFlags, Tristate;
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:material_ui/material_ui.dart'
     show FilterChip, MaterialApp, Scaffold;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _show(WidgetTester tester, List<Widget> chips) async {
@@ -48,9 +47,14 @@ void main() {
     const down = ValueKey('down');
     const plain = ValueKey('plain');
     await _show(tester, [
-      const ApplianceChip('Vegan', key: held, selected: true),
-      ApplianceChip('Vegan', key: down, selected: true, onSelected: (_) {}),
-      const ApplianceChip('Vegan', key: plain),
+      const ApplianceChip(Text('Vegan'), key: held, selected: true),
+      ApplianceChip(
+        const Text('Vegan'),
+        key: down,
+        selected: true,
+        onSelected: (_) {},
+      ),
+      const ApplianceChip(Text('Vegan'), key: plain),
     ]);
     expect(_sunk(tester, held), _sunk(tester, down));
     expect(_face(tester, held), isNot(_face(tester, plain)));
@@ -65,7 +69,7 @@ void main() {
         selected: true,
         onSelected: null,
       ),
-      const ApplianceChip('Vegan', selected: true),
+      const ApplianceChip(Text('Vegan'), selected: true),
     ]);
     SemanticsFlags flags(String label) => tester
         .getSemantics(find.bySemanticsLabel(label))

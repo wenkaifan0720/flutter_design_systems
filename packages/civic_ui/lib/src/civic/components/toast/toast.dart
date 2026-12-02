@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/paint.dart';
+import '../../parts/corners.dart';
+import '../../parts/glyph_slot.dart';
+import '../../parts/paint.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
 import '../link/link.dart';
@@ -18,8 +20,8 @@ import '../top-bar/top_bar.dart';
 ///
 /// Its toasts read [CivicStyle]'s fill (the band), edge (its hairline by
 /// night), foreground (the words and the glyph) and textStyle: its
-/// `style:`, then [CivicThemeData.toastStyle]. Keep the words at 7:1 on the
-/// band.
+/// `style:`, then [CivicThemeData.toastStyle]. Keep the words plain to read
+/// on the band.
 ///
 /// In an app's `builder:` with no host, under its theme:
 /// `builder: (context, child) => CivicTheme(data: CivicThemeData.light(), child: CivicToaster(child: child!))`.
@@ -31,6 +33,9 @@ class CivicToaster extends StatelessWidget {
   final Widget child;
 
   /// Overrides for its toasts' look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -75,13 +80,15 @@ class CivicToaster extends StatelessWidget {
 /// CivicToast.show(context, 'Your answers have been saved');
 /// ```
 abstract final class CivicToast {
-  /// Shows [message], replacing any still showing.
+  /// Shows [message], replacing any still showing, for [duration]: null is
+  /// 6 seconds for a plain word, and 10 seconds for one with an action
+  /// ([actionLabel]), long enough to reach it.
   static void show(
     BuildContext context,
     String message, {
     String? actionLabel,
     VoidCallback? onActionPressed,
-    Duration duration = const Duration(seconds: 6),
+    Duration? duration,
   }) {
     final toaster = RawToaster.maybeOf(context);
     assert(toaster != null, 'No CivicToaster above this context.');
@@ -91,7 +98,11 @@ abstract final class CivicToast {
         message: message,
         actionLabel: actionLabel,
         onAction: onActionPressed,
-        duration: duration,
+        duration:
+            duration ??
+            (actionLabel == null
+                ? const Duration(seconds: 6)
+                : const Duration(seconds: 10)),
       ),
     );
   }
@@ -130,20 +141,35 @@ class _CivicToastView extends StatelessWidget {
           decoration: night
               ? civicFloating(
                   face: band,
-                  hairline: so.edge ?? t.rule,
+                  hairline: so.edge ?? t.floatingEdge,
                   dark: true,
-                  shape: t.shapeScheme.corners.border(RawCorner.none),
+                  shape: civicShape(t, so, RawCorner.none),
+                  shadows: so.shadows,
+                  side: so.side,
+                )
+              : civicGivesOutline(so) || so.side != null || so.shadows != null
+              ? ShapeDecoration(
+                  color: band,
+                  shape: civicShape(
+                    t,
+                    so,
+                    RawCorner.none,
+                    side: so.side ?? BorderSide.none,
+                  ),
+                  shadows: so.shadows,
                 )
               : BoxDecoration(color: band),
           child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              CivicSpacing.s20,
-              CivicSpacing.s8,
-              CivicSpacing.s4,
-              CivicSpacing.s8,
-            ),
+            padding:
+                so.padding(Directionality.of(context)) ??
+                const EdgeInsetsDirectional.fromSTEB(
+                  CivicSpacing.s20,
+                  CivicSpacing.s8,
+                  CivicSpacing.s4,
+                  CivicSpacing.s8,
+                ),
             child: IconTheme.merge(
-              data: IconThemeData(color: onBand),
+              data: IconThemeData(color: onBand, size: so.iconSize),
               child: Row(
                 spacing: CivicSpacing.s12,
                 children: [
@@ -155,7 +181,7 @@ class _CivicToastView extends StatelessWidget {
                       child: Text(details.toast.actionLabel!),
                     ),
                   CivicIconButton(
-                    icon: LucideIcons.x,
+                    icon: const CivicGlyph(RawGlyph.close),
                     semanticLabel: RawWidgetsLocalizations.of(context)
                         .closeButtonLabel,
                     tooltip: RawWidgetsLocalizations.of(context)

@@ -134,8 +134,14 @@ void main() {
     final look = retroDesktopThemeWith(
       RetroDesktopThemeData.classic(),
       motion: const RetroDesktopMotion(
-        travel: Duration(milliseconds: 200),
-        leave: Duration(milliseconds: 200),
+        travel: RawMotion.timed(
+          duration: Duration(milliseconds: 200),
+          curve: Curves.linear,
+        ),
+        leave: RawMotion.timed(
+          duration: Duration(milliseconds: 200),
+          curve: Curves.linear,
+        ),
       ),
     );
     await _app(tester, 1440, look: look);
@@ -181,12 +187,30 @@ void main() {
   testWidgets('iOS\'s Reduce Motion alone stills the look\'s motion: a page '
       'set to fade stands in place, every timing is zero', (tester) async {
     const timed = RetroDesktopMotion(
-      press: Duration(milliseconds: 50),
-      state: Duration(milliseconds: 100),
-      move: Duration(milliseconds: 150),
-      raise: Duration(milliseconds: 120),
-      travel: Duration(milliseconds: 200),
-      leave: Duration(milliseconds: 200),
+      press: RawMotion.timed(
+        duration: Duration(milliseconds: 50),
+        curve: Curves.linear,
+      ),
+      state: RawMotion.timed(
+        duration: Duration(milliseconds: 100),
+        curve: Curves.linear,
+      ),
+      move: RawMotion.timed(
+        duration: Duration(milliseconds: 150),
+        curve: Curves.linear,
+      ),
+      raise: RawMotion.timed(
+        duration: Duration(milliseconds: 120),
+        curve: Curves.linear,
+      ),
+      travel: RawMotion.timed(
+        duration: Duration(milliseconds: 200),
+        curve: Curves.linear,
+      ),
+      leave: RawMotion.timed(
+        duration: Duration(milliseconds: 200),
+        curve: Curves.linear,
+      ),
     );
     final look = retroDesktopThemeWith(
       RetroDesktopThemeData.classic(),
@@ -230,8 +254,8 @@ void main() {
     final moving = RetroDesktopMotion.of(
       tester.element(find.byKey(const ValueKey('Documents'))),
     );
-    expect(moving.travel, timed.travel);
-    expect(moving.state, timed.state);
+    expect(moving.travel, timed.timings.travel);
+    expect(moving.state, timed.timings.state);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('a raised window open as the tree it stood in goes tells '
@@ -240,7 +264,7 @@ void main() {
       tester,
       390,
       home: const RetroDesktopWindow(
-        title: 'Documents',
+        title: Text('Documents'),
         child: _Page('Documents'),
       ),
     );
@@ -248,7 +272,7 @@ void main() {
       showRetroDesktopBottomSheet<void>(
         tester.element(find.byKey(const ValueKey('Documents'))),
         builder: (context) => const RetroDesktopBottomSheet(
-          title: 'Order',
+          title: Text('Order'),
           child: Text('Two copies, bound'),
         ),
       ),
@@ -310,8 +334,14 @@ void main() {
     final look = retroDesktopThemeWith(
       RetroDesktopThemeData.classic(),
       motion: const RetroDesktopMotion(
-        raise: Duration(milliseconds: 150),
-        leave: Duration(milliseconds: 150),
+        raise: RawMotion.timed(
+          duration: Duration(milliseconds: 150),
+          curve: Curves.linear,
+        ),
+        leave: RawMotion.timed(
+          duration: Duration(milliseconds: 150),
+          curve: Curves.linear,
+        ),
       ),
     );
     await _app(tester, 1440, look: look, home: bar);

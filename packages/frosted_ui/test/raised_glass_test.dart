@@ -11,9 +11,12 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/src/frosted/internal/face.dart';
-import 'package:frosted_ui/src/frosted/internal/panel.dart';
+import 'package:frosted_ui/src/frosted/parts/face.dart';
+import 'package:frosted_ui/src/frosted/parts/panel.dart';
 
 Widget _host(FrostedThemeData t, Widget child) => MaterialApp(
   debugShowCheckedModeBanner: false,
@@ -47,7 +50,7 @@ Finder _faceOf(Finder text, FrostedMaterial material) => find.ancestor(
 
 void main() {
   for (final brightness in Brightness.values) {
-    final t = FrostedThemeData.preset('opal', brightness);
+    final t = testTheme('opal', brightness);
 
     testWidgets('a combobox list over a card frosts what lies under it '
         '(${brightness.name})', (tester) async {
@@ -95,18 +98,18 @@ void main() {
           t,
           Builder(
             builder: (context) => FrostedButton(
-              'Leave',
               onPressed: () => showFrostedDialog<void>(
                 context,
                 builder: (context) => const FrostedDialog(
-                  title: 'Unsaved changes',
-                  message: 'Save your changes before leaving this task?',
-                  confirmLabel: 'Save changes',
-                  cancelLabel: 'Cancel',
+                  title: Text('Unsaved changes'),
+                  message: Text('Save your changes before leaving this task?'),
+                  confirmLabel: Text('Save changes'),
+                  cancelLabel: Text('Cancel'),
                   onConfirm: _noop,
                   onCancel: _noop,
                 ),
               ),
+              child: const Text('Leave'),
             ),
           ),
         ),
@@ -131,18 +134,18 @@ void main() {
           t,
           Builder(
             builder: (anchor) => FrostedButton.glass(
-              'Actions',
               onPressed: () => FrostedMenu.show<String>(
                 anchor,
                 items: const [
-                  FrostedMenuItem('done', 'Mark done'),
+                  FrostedMenuItem('done', Text('Mark done')),
                   FrostedMenuItem(
                     'delete',
-                    'Delete',
+                    Text('Delete'),
                     isDestructiveAction: true,
                   ),
                 ],
               ),
+              child: const Text('Actions'),
             ),
           ),
         ),
@@ -169,12 +172,12 @@ void main() {
             const Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                FrostedEmptyState(title: 'No tasks'),
+                FrostedEmptyState(title: Text('No tasks')),
                 SizedBox(
                   height: 300,
                   child: FrostedErrorState(
-                    title: 'Couldn’t load the workspace',
-                    message: 'Try again to load the team’s latest work.',
+                    title: Text('Couldn’t load the workspace'),
+                    message: Text('Try again to load the team’s latest work.'),
                     onRetry: _noop,
                   ),
                 ),

@@ -23,7 +23,7 @@ abstract final class SecondaryNavigationTabTokens {
       ExpressiveElevationLevel.level0;
 
   /// md.comp.secondary-navigation-tab.container.height
-  static const Dp containerHeight = Dp(48.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(48.0);
 
   /// md.comp.secondary-navigation-tab.container.shape
   static const ExpressiveShapeKey containerShape =
@@ -36,7 +36,7 @@ abstract final class SecondaryNavigationTabTokens {
 
   /// SecondaryNavigationTabTokens.kt line 43:
   /// `SecondaryNavigationTabTokens.DividerHeight`, which no DB token names.
-  static const Dp dividerHeight = Dp(1.0);
+  static const ExpressiveDp dividerHeight = ExpressiveDp(1.0);
 
   /// md.comp.secondary-navigation-tab.focus.label-text.color
   static const ExpressiveColorRole focusLabelTextColor =
@@ -70,7 +70,7 @@ abstract final class SecondaryNavigationTabTokens {
       ExpressiveColorRole.onSurface;
 
   /// md.comp.secondary-navigation-tab.with-icon.icon.size
-  static const Dp iconSize = Dp(24.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(24.0);
 
   /// md.comp.secondary-navigation-tab.with-icon.inactive.icon.color
   static const ExpressiveColorRole inactiveIconColor =

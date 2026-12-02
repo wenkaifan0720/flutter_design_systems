@@ -4,10 +4,9 @@
 // does. A select opened from the keys puts them on its chosen
 // option, and a date picker on its chosen day.
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:gloss_ui/src/gloss/internal/chevron.dart';
+import 'package:gloss_ui/gloss_parts.dart' show GlossDialBead;
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 // The words of the widget the keys are on.
@@ -118,7 +117,7 @@ void main() {
         value: 3,
         items: [
           for (var i = 1; i <= 6; i++)
-            GlossSelectItem(value: i, label: 'Row $i'),
+            GlossSelectItem(value: i, label: Text('Row $i')),
         ],
         onChanged: (_) {},
       ),

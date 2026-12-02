@@ -1,7 +1,6 @@
 // Money and counts, drawn. The star is `ComicFlow`: ribbons true to their amounts into one burst. A `ComicClaim` on your dots says where
 // you stand first, `ComicShares` splits a total, `ComicUnits` counts by month and `ComicBarList` ranks. Copy it for a dashboard, a budget
 // or any page whose data is who owes, who did and how much.
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -46,8 +45,8 @@ class LedgerPage extends StatelessWidget {
             phone: ComicTierLayout.stack,
             children: [
               ComicPanel(
-                caption: 'Where you stand',
-                captionIcon: LucideIcons.wallet,
+                caption: const Text('Where you stand'),
+                captionIcon: const Icon(LucideIcons.wallet),
                 captionTone: ComicSpeaker.currentUser,
                 ground: ComicPanelFill.currentUserDots,
                 child: ComicColumn(
@@ -69,19 +68,19 @@ class LedgerPage extends StatelessWidget {
                     ]),
                     const ComicGrow(child: SizedBox.shrink()),
                     ComicButton.filled(
-                      'Settle it',
-                      icon: LucideIcons.handCoins,
+                      icon: const Icon(LucideIcons.handCoins),
                       onPressed: () {},
+                      child: const Text('Settle it'),
                     ),
                   ],
                 ),
               ),
               ComicPanel(
-                caption: 'Three payments settle it',
-                captionIcon: LucideIcons.handCoins,
+                caption: const Text('Three payments settle it'),
+                captionIcon: const Icon(LucideIcons.handCoins),
                 child: ComicColumn(
                   children: [
-                    const ComicPanelHead('Everybody pays Sam'),
+                    const ComicPanelHead(Text('Everybody pays Sam')),
                     const ComicFlow(
                       perUnit: .8,
                       into: 'Sam',
@@ -110,13 +109,16 @@ class LedgerPage extends StatelessWidget {
               ),
             ],
           ),
-          const ComicSectionHeader('The month', note: '€870 in all'),
+          const ComicSectionHeader(
+            Text('The month'),
+            note: Text('€870 in all'),
+          ),
           ComicTier(
             spans: const [7, 5],
             phone: ComicTierLayout.stack,
             children: [
               const ComicPanel(
-                caption: 'Where it went',
+                caption: Text('Where it went'),
                 child: ComicShares(
                   stamp: 'Biggest',
                   scaleStart: '€0',
@@ -139,7 +141,7 @@ class LedgerPage extends StatelessWidget {
                 ),
               ),
               ComicPanel(
-                caption: 'Spent',
+                caption: const Text('Spent'),
                 child: ComicColumn(
                   children: [
                     const ComicLedgerRow(
@@ -156,7 +158,7 @@ class LedgerPage extends StatelessWidget {
                       value: '€114',
                       isCurrentUser: true,
                     ),
-                    const ComicTotalRow('Each share', '€133'),
+                    const ComicTotalRow(Text('Each share'), Text('€133')),
                     const SizedBox(height: 6),
                     Text('Nothing paid since Sunday.', style: t.type.small),
                   ],
@@ -164,15 +166,15 @@ class LedgerPage extends StatelessWidget {
               ),
             ],
           ),
-          const ComicSectionHeader('So far', note: 'this year'),
+          const ComicSectionHeader(Text('So far'), note: Text('this year')),
           const ComicTier(
             phone: ComicTierLayout.stack,
             children: [
               ComicPanel(
-                caption: 'By month',
+                caption: Text('By month'),
                 child: ComicColumn(
                   children: [
-                    ComicPanelHead('Twelve, one panel each'),
+                    ComicPanelHead(Text('Twelve, one panel each')),
                     ComicUnits([
                       ComicUnitColumn('Jul', 1),
                       ComicUnitColumn('Aug', 3),
@@ -184,10 +186,10 @@ class LedgerPage extends StatelessWidget {
                 ),
               ),
               ComicPanel(
-                caption: 'Who came',
+                caption: Text('Who came'),
                 child: ComicColumn(
                   children: [
-                    ComicPanelHead('Most often'),
+                    ComicPanelHead(Text('Most often')),
                     ComicBarList(
                       of: 12,
                       labelWidth: 60,

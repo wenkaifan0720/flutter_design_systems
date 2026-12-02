@@ -5,9 +5,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/face.dart';
+import '../../parts/face.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../../localizations.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// One step of a [LedgerBreadcrumb]: its [label] and where a tap goes
 /// ([onTap]; null on the page itself).
@@ -36,24 +39,38 @@ class LedgerCrumb {
 /// ```
 class LedgerBreadcrumb extends StatelessWidget {
   /// A trail of [crumbs], the page itself last.
-  const LedgerBreadcrumb(this.crumbs, {super.key}) : assert(crumbs.length > 0);
+  const LedgerBreadcrumb(this.crumbs, {this.style, super.key})
+    : assert(crumbs.length > 0);
 
   /// The steps, the page itself last.
   final List<LedgerCrumb> crumbs;
+
+  /// Its look, over `components.topBar`.
+  ///
+  /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows` don't
+  /// apply: a breadcrumb is words and slashes, with no face.
+  ///
+  /// Reads only `foreground`, `edge`, `padding`, `textStyle` and
+  /// `tapTargetSize`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(IterableProperty<LedgerCrumb>('crumbs', crumbs));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    return Semantics(
+    final so = LedgerStyleOf([style, t.components.topBar], const {});
+    final group = Semantics(
       container: true,
       explicitChildNodes: true,
-      label: 'Breadcrumb',
+      label: LedgerLocalizations.of(context).breadcrumb,
       // The steps and slashes stand face to face, a way back's target
       // reaching into the room between (ui_core's RawChipGroup).
       child: RawChipGroup(
@@ -66,21 +83,30 @@ class LedgerBreadcrumb extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(
                     horizontal: LedgerSpacing.s4,
                   ),
-                  child: Text('/', style: t.meta.colored(t.textFaint)),
+                  child: Text(
+                    '/',
+                    style: so.words(t.meta, so.edge ?? t.textFaint),
+                  ),
                 ),
               ),
             if (i == crumbs.length - 1 || c.onTap == null)
               Semantics(
                 label: c.label,
-                value: i == crumbs.length - 1 ? 'Current page' : null,
+                value: i == crumbs.length - 1
+                    ? LedgerLocalizations.of(context).currentPage
+                    : null,
                 excludeSemantics: true,
                 child: Text(
                   c.label.toUpperCase(),
-                  style: t.meta.medium.colored(t.textPrimary),
+                  style: so.words(
+                    t.meta.medium,
+                    so.foreground ?? t.textPrimary,
+                  ),
                 ),
               )
             else
-              TapTargetPadding(
+              RawTapTargetPadding(
+                minSize: so.tapTargetSize,
                 alignment: i == 0
                     ? AlignmentDirectional.centerStart
                     : AlignmentDirectional.center,
@@ -93,12 +119,14 @@ class LedgerBreadcrumb extends StatelessWidget {
                       final hot = LedgerPressStates.isHot(context);
                       return LedgerFace(
                         style: LedgerFaceStyle(
-                          ink: hot ? t.textPrimary : t.textSecondary,
+                          ink: hot
+                              ? t.textPrimary
+                              : so.foreground ?? t.textSecondary,
                         ),
                         builder: (context, s, _) => Text(
                           c.label.toUpperCase(),
-                          style: t.meta
-                              .colored(s.ink)
+                          style: so
+                              .words(t.meta, s.ink)
                               .copyWith(
                                 decoration: hot
                                     ? TextDecoration.underline
@@ -115,5 +143,7 @@ class LedgerBreadcrumb extends StatelessWidget {
         ],
       ),
     );
+    final room = so.padding(Directionality.of(context));
+    return room == null ? group : Padding(padding: room, child: group);
   }
 }

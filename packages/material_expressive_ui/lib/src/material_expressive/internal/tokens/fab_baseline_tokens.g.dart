@@ -12,15 +12,15 @@ import 'token_types.g.dart';
 /// Compose's `FabBaselineTokens`.
 abstract final class FabBaselineTokens {
   /// md.comp.fab.container.height
-  static const Dp containerHeight = Dp(56.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(56.0);
 
   /// md.comp.fab.container.shape
   static const ExpressiveShapeKey containerShape =
       ExpressiveShapeKey.cornerLarge;
 
   /// md.comp.fab.container.width
-  static const Dp containerWidth = Dp(56.0);
+  static const ExpressiveDp containerWidth = ExpressiveDp(56.0);
 
   /// md.comp.fab.icon.size
-  static const Dp iconSize = Dp(24.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(24.0);
 }

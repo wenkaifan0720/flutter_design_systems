@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
@@ -24,7 +23,7 @@ void main() {
                   ('Done', 3),
                 ].indexed)
                   MinimalFilter(
-                    label,
+                    Text(label),
                     count: count,
                     selected: i == view,
                     onPressed: () => setState(() => view = i),
@@ -38,11 +37,11 @@ void main() {
         tester.getSemantics(find.bySemanticsLabel('All, 6')),
         matchesSemantics(
           label: 'All, 6',
-          isButton: true,
           hasEnabledState: true,
           isEnabled: true,
-          hasSelectedState: true,
-          isSelected: true,
+          hasCheckedState: true,
+          isChecked: true,
+          isInMutuallyExclusiveGroup: true,
           isFocusable: true,
           hasTapAction: true,
           hasFocusAction: true,
@@ -55,11 +54,11 @@ void main() {
         tester.getSemantics(find.bySemanticsLabel('Done, 3')),
         matchesSemantics(
           label: 'Done, 3',
-          isButton: true,
           hasEnabledState: true,
           isEnabled: true,
-          hasSelectedState: true,
-          isSelected: true,
+          hasCheckedState: true,
+          isChecked: true,
+          isInMutuallyExclusiveGroup: true,
           isFocusable: true,
           hasTapAction: true,
           hasFocusAction: true,
@@ -71,15 +70,15 @@ void main() {
     testWidgets('a filter with no action is disabled', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        centredHost(const MinimalFilter('Archived', count: 0)),
+        centredHost(const MinimalFilter(Text('Archived'), count: 0)),
       );
       expect(
         tester.getSemantics(find.bySemanticsLabel('Archived, 0')),
         matchesSemantics(
           label: 'Archived, 0',
-          isButton: true,
           hasEnabledState: true,
-          hasSelectedState: true,
+          hasCheckedState: true,
+          isInMutuallyExclusiveGroup: true,
         ),
       );
       handle.dispose();
@@ -93,8 +92,14 @@ void main() {
         centredHost(
           MinimalFilterBar(
             children: [
-              MinimalFilter('Open', onPressed: () => picked = 'Open'),
-              MinimalFilter('Done', onPressed: () => picked = 'Done'),
+              MinimalFilter(
+                const Text('Open'),
+                onPressed: () => picked = 'Open',
+              ),
+              MinimalFilter(
+                const Text('Done'),
+                onPressed: () => picked = 'Done',
+              ),
             ],
           ),
         ),
@@ -117,13 +122,13 @@ void main() {
               textDirection: TextDirection.rtl,
               child: MinimalFilterBar(
                 trailing: MinimalIconButton(
-                  LucideIcons.slidersHorizontal,
+                  const Icon(LucideIcons.slidersHorizontal),
                   semanticLabel: 'Display',
                   onPressed: () {},
                 ),
                 children: [
-                  MinimalFilter('Open', count: 2, onPressed: () {}),
-                  MinimalFilter('Done', count: 3, onPressed: () {}),
+                  MinimalFilter(const Text('Open'), count: 2, onPressed: () {}),
+                  MinimalFilter(const Text('Done'), count: 3, onPressed: () {}),
                 ],
               ),
             ),
@@ -151,7 +156,7 @@ void main() {
             width: 300,
             child: MinimalFilterBar(
               trailing: MinimalIconButton(
-                LucideIcons.slidersHorizontal,
+                const Icon(LucideIcons.slidersHorizontal),
                 semanticLabel: 'Display',
                 onPressed: () => display += 1,
               ),
@@ -164,7 +169,7 @@ void main() {
                   'Done',
                   'Cancelled',
                 ])
-                  MinimalFilter(label, count: 3, onPressed: () {}),
+                  MinimalFilter(Text(label), count: 3, onPressed: () {}),
               ],
             ),
           ),

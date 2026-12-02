@@ -5,7 +5,8 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
-import 'package:retro_desktop_ui/src/retro_desktop/internal/marks.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/parts/marks.dart';
 
 import 'support.dart';
 
@@ -35,7 +36,10 @@ Future<void> _raise(
     _host(
       Builder(
         builder: (context) => Center(
-          child: RetroDesktopButton('Open', onPressed: () => raise(context)),
+          child: RetroDesktopButton(
+            const Text('Open'),
+            onPressed: () => raise(context),
+          ),
         ),
       ),
       direction: direction,
@@ -49,7 +53,7 @@ Future<void> _raise(
 void _sheet(BuildContext context) => showRetroDesktopBottomSheet<void>(
   context,
   builder: (_) => const RetroDesktopBottomSheet(
-    title: 'Details',
+    title: Text('Details'),
     child: Text('Document details'),
   ),
 );
@@ -240,7 +244,7 @@ void main() {
             padding: EdgeInsets.all(40),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [RetroDesktopSnackBar('Moved to Archive')],
+              children: [RetroDesktopSnackBar(Text('Moved to Archive'))],
             ),
           ),
           direction: direction,

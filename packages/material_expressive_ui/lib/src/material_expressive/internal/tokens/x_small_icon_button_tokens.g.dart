@@ -12,7 +12,7 @@ import 'token_types.g.dart';
 /// Compose's `XSmallIconButtonTokens`.
 abstract final class XSmallIconButtonTokens {
   /// md.comp.icon-button.xsmall.container.height
-  static const Dp containerHeight = Dp(32.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(32.0);
 
   /// md.comp.icon-button.xsmall.container.shape.round
   static const ExpressiveShapeKey containerShapeRound =
@@ -23,22 +23,22 @@ abstract final class XSmallIconButtonTokens {
       ExpressiveShapeKey.cornerMedium;
 
   /// md.comp.icon-button.xsmall.default.leading-space
-  static const Dp defaultLeadingSpace = Dp(6.0);
+  static const ExpressiveDp defaultLeadingSpace = ExpressiveDp(6.0);
 
   /// md.comp.icon-button.xsmall.default.trailing-space
-  static const Dp defaultTrailingSpace = Dp(6.0);
+  static const ExpressiveDp defaultTrailingSpace = ExpressiveDp(6.0);
 
   /// md.comp.icon-button.xsmall.icon.size
-  static const Dp iconSize = Dp(20.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(20.0);
 
   /// md.comp.icon-button.xsmall.narrow.leading-space
-  static const Dp narrowLeadingSpace = Dp(4.0);
+  static const ExpressiveDp narrowLeadingSpace = ExpressiveDp(4.0);
 
   /// md.comp.icon-button.xsmall.narrow.trailing-space
-  static const Dp narrowTrailingSpace = Dp(4.0);
+  static const ExpressiveDp narrowTrailingSpace = ExpressiveDp(4.0);
 
   /// md.comp.icon-button.xsmall.outlined.outline.width
-  static const Dp outlinedOutlineWidth = Dp(1.0);
+  static const ExpressiveDp outlinedOutlineWidth = ExpressiveDp(1.0);
 
   /// md.comp.icon-button.xsmall.pressed.container.shape
   static const ExpressiveShapeKey pressedContainerShape =
@@ -53,8 +53,8 @@ abstract final class XSmallIconButtonTokens {
       ExpressiveShapeKey.cornerFull;
 
   /// md.comp.icon-button.xsmall.wide.leading-space
-  static const Dp wideLeadingSpace = Dp(10.0);
+  static const ExpressiveDp wideLeadingSpace = ExpressiveDp(10.0);
 
   /// md.comp.icon-button.xsmall.wide.trailing-space
-  static const Dp wideTrailingSpace = Dp(10.0);
+  static const ExpressiveDp wideTrailingSpace = ExpressiveDp(10.0);
 }

@@ -5,8 +5,67 @@
 /// out) mirror in a right-to-left language.
 library;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'theme.dart';
+
+/// One role of the theme's glyphs ([FrostedThemeData.glyphs]), drawn at
+/// [size] in [color] as an [Icon] is: what Frosted's parts draw for a
+/// chevron, the close cross or a check, so a set an app gives the theme
+/// reaches every part. A role the theme's set lacks is Frosted's own.
+///
+/// ```dart
+/// FrostedGlyph(RawGlyph.close, size: 18)
+/// ```
+class FrostedGlyph extends StatelessWidget {
+  /// Creates a [FrostedGlyph].
+  const FrostedGlyph(this.role, {super.key, this.size, this.color});
+
+  /// The role drawn.
+  final RawGlyph role;
+
+  /// Its size; null takes the [IconTheme]'s.
+  final double? size;
+
+  /// Its colour; null takes the [IconTheme]'s.
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theirs = FrostedTheme.maybeOf(context)?.glyphs;
+    final glyphs = theirs != null && theirs.has(role)
+        ? theirs
+        : FrostedGlyphs.roles;
+    final drawn = Builder(builder: (context) => glyphs.build(context, role));
+    // Over a backdrop whose page takes another ink (FrostedPageInk), a glyph
+    // takes the ink of where it stands.
+    var ink = color;
+    if (FrostedPageInkScope.maybeOf(context) != null) {
+      final given = color ?? IconTheme.of(context).color;
+      if (given != null) {
+        final here = FrostedPageInkScope.reinkColor(context, given);
+        if (here != given) ink = here;
+      }
+    }
+    if (size == null && ink == null) return drawn;
+    return IconTheme.merge(
+      data: IconThemeData(size: size, color: ink),
+      child: drawn,
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<RawGlyph>('role', role))
+      ..add(DoubleProperty('size', size, defaultValue: null))
+      ..add(ColorProperty('color', color, defaultValue: null));
+  }
+}
 
 const String _family = 'Lucide';
 const String _package = 'lucide_icons_flutter';
@@ -14,9 +73,45 @@ const String _package = 'lucide_icons_flutter';
 /// Every glyph Frosted draws.
 ///
 /// ```dart
-/// FrostedIconButton(FrostedGlyphs.back, semanticLabel: 'Back', onPressed: pop)
+/// FrostedIconButton(Icon(FrostedGlyphs.back), semanticLabel: 'Back', onPressed: pop)
 /// ```
 abstract final class FrostedGlyphs {
+  /// The glyphs Frosted's parts draw by role ([RawGlyph]), from this set:
+  /// `FrostedThemeData.glyphs` by default. An app swaps a few with
+  /// `FrostedGlyphs.roles.merge(...)`, or gives a set of its own.
+  static const RawGlyphs roles = RawGlyphs.icons({
+    RawGlyph.back: chevronLeft,
+    RawGlyph.forward: LucideIcons.arrowRight,
+    RawGlyph.close: close,
+    RawGlyph.menu: LucideIcons.menu,
+    RawGlyph.more: more,
+    RawGlyph.expand: chevronDown,
+    RawGlyph.collapse: chevronUp,
+    RawGlyph.dropdown: chevronDown,
+    RawGlyph.chevronStart: chevronLeft,
+    RawGlyph.chevronEnd: forward,
+    RawGlyph.check: check,
+    RawGlyph.indeterminate: remove,
+    RawGlyph.search: search,
+    RawGlyph.clear: clear,
+    RawGlyph.calendar: calendar,
+    RawGlyph.clock: clock,
+    RawGlyph.reveal: show,
+    RawGlyph.conceal: hide,
+    RawGlyph.sortAscending: chevronUp,
+    RawGlyph.sortDescending: chevronDown,
+    RawGlyph.sortable: sort,
+    RawGlyph.dragHandle: grip,
+    RawGlyph.add: add,
+    RawGlyph.remove: remove,
+    RawGlyph.upload: upload,
+    RawGlyph.busy: LucideIcons.loaderCircle,
+    RawGlyph.info: info,
+    RawGlyph.success: check,
+    RawGlyph.warning: warning,
+    RawGlyph.error: danger,
+  });
+
   /// Goes back a page; mirrors in a right-to-left language.
   static const IconData back = IconData(
     0xE048,

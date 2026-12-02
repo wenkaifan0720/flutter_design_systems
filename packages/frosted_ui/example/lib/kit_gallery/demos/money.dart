@@ -5,7 +5,6 @@
 /// the [FrostedCounter] rolling to its value.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 import '../kit.dart';
@@ -33,7 +32,7 @@ Widget kitMoneyDemo(Brightness brightness) => kitScreen(
         kitSpecimenPercent(),
         Builder(
           builder: (context) {
-            final t = context.frostedTheme;
+            final t = FrostedTheme.pageOf(context);
             return DefaultTextStyle(
               style: t.textTheme.bodyMedium,
               child: const Row(
@@ -93,7 +92,7 @@ Widget kitSpecimenMoneyIn() => const Align(
 /// unsigned, and a day head's net at 12 in the text face.
 Widget kitSpecimenAmounts() => Builder(
   builder: (context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     Widget row(String name, Widget amount) => Padding(
       padding: const EdgeInsets.symmetric(vertical: FrostedSpacing.s8),
       child: Row(
@@ -124,9 +123,9 @@ Widget kitSpecimenAmounts() => Builder(
 /// end, hairlines between.
 Widget kitSpecimenStatsLines() => const FrostedStats(
   children: [
-    FrostedFigure(3214.09, caption: 'Spent'),
-    FrostedFigure(285.91, caption: 'Left'),
-    FrostedFigure(3102.6, caption: 'September'),
+    FrostedFigure(3214.09, caption: Text('Spent')),
+    FrostedFigure(285.91, caption: Text('Left')),
+    FrostedFigure(3102.6, caption: Text('September')),
   ],
 );
 
@@ -137,8 +136,8 @@ Widget kitSpecimenStatsColumns() => const Align(
   child: FrostedStats(
     variant: FrostedStatVariant.columns,
     children: [
-      FrostedFigure(84.25, caption: 'in October'),
-      FrostedFigure(6.48, caption: 'a visit'),
+      FrostedFigure(84.25, caption: Text('in October')),
+      FrostedFigure(6.48, caption: Text('a visit')),
     ],
   ),
 );
@@ -147,9 +146,9 @@ Widget kitSpecimenStatsColumns() => const Align(
 Widget kitSpecimenStatsCells() => const FrostedStats(
   variant: FrostedStatVariant.cells,
   children: [
-    FrostedFigure(1326.44, caption: 'Due', note: 'Nov 12'),
-    FrostedFigure(2673.56, caption: 'Available'),
-    FrostedFigure(4000, caption: 'Limit', cents: false),
+    FrostedFigure(1326.44, caption: Text('Due'), note: Text('Nov 12')),
+    FrostedFigure(2673.56, caption: Text('Available')),
+    FrostedFigure(4000, caption: Text('Limit'), cents: false),
   ],
 );
 
@@ -159,7 +158,7 @@ Widget kitSpecimenPercent() => const Row(
   crossAxisAlignment: CrossAxisAlignment.end,
   spacing: FrostedSpacing.s24,
   children: [
-    FrostedFigure(0, caption: 'Of budget', value: FrostedPercent(115)),
+    FrostedFigure(0, caption: Text('Of budget'), value: FrostedPercent(115)),
     FrostedPercent(71, size: FrostedPercentSize.small),
   ],
 );

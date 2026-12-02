@@ -1,7 +1,6 @@
 // A list row as a screen reader and an eye take it: its name reads its title, its subtitle and a status tag at its end;
 // a control at its end keeps its own node, so it can be reached and pressed apart from the row; and the rule above a
 // row with an action runs under the action too, to the list's end.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
@@ -26,9 +25,9 @@ void main() {
     final semantics = tester.ensureSemantics();
     await _pump(tester, [
       RetroDesktopListTile(
-        title: 'Piranesi',
-        subtitle: 'Susanna Clarke',
-        trailing: const RetroDesktopTag('Read'),
+        title: const Text('Piranesi'),
+        subtitle: const Text('Susanna Clarke'),
+        trailing: const RetroDesktopTag(Text('Read')),
         onPressed: () {},
       ),
     ]);
@@ -46,10 +45,10 @@ void main() {
       var row = 0, more = 0;
       await _pump(tester, [
         RetroDesktopListTile(
-          title: 'Piranesi',
+          title: const Text('Piranesi'),
           onPressed: () => row++,
           trailing: RetroDesktopIconButton(
-            RetroDesktopGlyphs.more,
+            const Icon(RetroDesktopGlyphs.more),
             semanticLabel: 'More',
             onPressed: () => more++,
           ),
@@ -67,11 +66,11 @@ void main() {
     tester,
   ) async {
     await _pump(tester, [
-      RetroDesktopListTile(title: 'Fonts', onPressed: () {}),
+      RetroDesktopListTile(title: const Text('Fonts'), onPressed: () {}),
       RetroDesktopListTile(
-        title: 'Sounds',
+        title: const Text('Sounds'),
         onPressed: () {},
-        action: RetroDesktopButton('Open', onPressed: () {}),
+        action: RetroDesktopButton(const Text('Open'), onPressed: () {}),
       ),
     ]);
     final list = tester.getRect(find.byType(RetroDesktopList));

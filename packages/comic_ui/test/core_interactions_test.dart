@@ -2,7 +2,6 @@ import 'package:comic_ui/comic_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';
 
@@ -18,7 +17,11 @@ void main() {
           comicApp(
             Column(
               children: [
-                ComicButton('Continue', focusNode: focus, onPressed: () {}),
+                ComicButton(
+                  focusNode: focus,
+                  onPressed: () {},
+                  child: const Text('Continue'),
+                ),
                 const SizedBox(
                   width: 420,
                   child: ComicChart(

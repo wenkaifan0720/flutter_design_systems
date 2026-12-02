@@ -1,9 +1,10 @@
 // ComicHost takes density next to palette and brightness, and stands it over both themes it builds; a theme given
 // whole (light:, dark:) keeps its own.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
+
+import 'palettes.dart';
 
 Future<ComicThemeData> _theme(
   WidgetTester tester,
@@ -33,7 +34,7 @@ void main() {
       final theme = await _theme(
         tester,
         (child) => ComicHost(
-          palette: ComicThemeData.palettes[2],
+          palette: printRunPalettes[2],
           brightness: brightness,
           density: ComicDensity.compact,
           child: child,
@@ -41,7 +42,7 @@ void main() {
       );
       expect(theme.density, ComicDensity.compact);
       expect(theme.brightness, brightness);
-      expect(theme.id, ComicThemeData.palettes[2].id);
+      expect(theme.id, printRunPalettes[2].id);
     });
   }
 

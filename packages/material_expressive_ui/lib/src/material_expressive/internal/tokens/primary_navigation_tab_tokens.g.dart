@@ -16,13 +16,12 @@ abstract final class PrimaryNavigationTabTokens {
       ExpressiveColorRole.primary;
 
   /// md.comp.primary-navigation-tab.active-indicator.height
-  static const Dp activeIndicatorHeight = Dp(3.0);
+  static const ExpressiveDp activeIndicatorHeight = ExpressiveDp(3.0);
 
   /// md.comp.primary-navigation-tab.active-indicator.shape — the jar's value,
   /// over the DB's shape:3,3,0,0 (overrides.yaml compose-renders-jar).
-  static const CornersToken activeIndicatorShape = CornersToken.all(
-    CornerDp(Dp(3.0)),
-  );
+  static const ExpressiveCornersToken activeIndicatorShape =
+      ExpressiveCornersToken.all(ExpressiveCornerDp(ExpressiveDp(3.0)));
 
   /// md.comp.primary-navigation-tab.container.color
   static const ExpressiveColorRole containerColor = ExpressiveColorRole.surface;
@@ -32,7 +31,7 @@ abstract final class PrimaryNavigationTabTokens {
       ExpressiveElevationLevel.level0;
 
   /// md.comp.primary-navigation-tab.container.height
-  static const Dp containerHeight = Dp(48.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(48.0);
 
   /// md.comp.primary-navigation-tab.container.shape
   static const ExpressiveShapeKey containerShape =
@@ -55,10 +54,12 @@ abstract final class PrimaryNavigationTabTokens {
       ExpressiveColorRole.primary;
 
   /// md.comp.primary-navigation-tab.with-icon-and-label-text.container.height
-  static const Dp iconAndLabelTextContainerHeight = Dp(64.0);
+  static const ExpressiveDp iconAndLabelTextContainerHeight = ExpressiveDp(
+    64.0,
+  );
 
   /// md.comp.primary-navigation-tab.with-icon.icon.size
-  static const Dp iconSize = Dp(24.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(24.0);
 
   /// md.comp.primary-navigation-tab.with-icon.inactive.focus.icon.color
   static const ExpressiveColorRole inactiveFocusIconColor =

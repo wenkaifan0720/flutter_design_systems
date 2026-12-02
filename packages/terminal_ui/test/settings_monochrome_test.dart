@@ -3,13 +3,13 @@
 // reads from its shape: the error from its ✗, the checked box from its x,
 // the chosen radio and the on switch from what a screen reader hears, the
 // disabled save from its node.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 // The example's screens are the ones under test.
 // ignore_for_file: avoid_relative_lib_imports
 import '../example/lib/kit_gallery/slipway.dart';
+import 'palettes.dart';
 
 void main() {
   testWidgets('settings read without colour or a face', (tester) async {
@@ -21,7 +21,7 @@ void main() {
       slipwayApp(
         Brightness.dark,
         place: SlipwayPlace.settings,
-        theme: TermThemeData.monochrome(),
+        theme: termPreset('mono', Brightness.dark),
       ),
     );
     await tester.pump(const Duration(milliseconds: 500));

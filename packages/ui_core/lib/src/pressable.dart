@@ -23,12 +23,11 @@ import 'package:flutter/semantics.dart'
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import 'internal/focus_visible.dart';
+import 'focus_shown.dart';
 import 'internal/row_actions.dart';
-import 'semantics_proxy.dart';
+import 'internal/semantics_proxy.dart';
 
 // A look's own pressable shows its focus as ui_core's parts do.
-export 'internal/focus_visible.dart' show RawFocusShown;
 
 /// Builds a pressable's face for its current [states] (hovered, focused,
 /// pressed, disabled, selected, error). [child] is the pressable's own
@@ -63,12 +62,12 @@ typedef RawButtonBuilder = Widget Function(
 /// until the finger lifts.
 ///
 /// It is as large as its face, or [minimumSize]: a `RawTapTargetScope`'s
-/// floors reach it only through a `TapTargetPadding` round it. A small icon
+/// floors reach it only through a `RawTapTargetPadding` round it. A small icon
 /// (16 by 16) under a touch scope stays 16 by 16 to a finger and to a
 /// screen reader until it is wrapped:
 ///
 /// ```dart
-/// TapTargetPadding(
+/// RawTapTargetPadding(
 ///   child: RawButton(
 ///     semanticLabel: 'Play',
 ///     onPressed: play,
@@ -80,6 +79,8 @@ typedef RawButtonBuilder = Widget Function(
 /// ```dart
 /// RawButton(onPressed: () {}, semanticLabel: 'Save', builder: (context, states, child) => Opacity(opacity: states.contains(WidgetState.pressed) ? 0.6 : 1, child: const Text('Save')))
 /// ```
+///
+/// {@category Recipes}
 class RawButton extends StatefulWidget {
   /// A pressable area drawn by [builder].
   const RawButton({
@@ -675,7 +676,7 @@ class RawButtonState extends State<RawButton> {
       // The focus itself, not the detector's highlight: the detector reads
       // Flutter's highlight mode as it is built, and a mouse that connects
       // before any input turns that mode traditional without telling it.
-      onFocusChange: (on) => _focus.focused(on && enabled),
+      onFocusChange: (on) => _focus.onFocusChange(on && enabled),
       actions: {
         ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: _activate),
         ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(

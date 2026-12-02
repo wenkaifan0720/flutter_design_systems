@@ -13,8 +13,11 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
-          builder: (context, page) =>
-              LedgerHost(brightness: Brightness.light, child: page!),
+          builder: (context, page) => LedgerHost(
+            currency: 'USD',
+            brightness: Brightness.light,
+            child: page!,
+          ),
           home: Material(
             type: MaterialType.transparency,
             child: Center(
@@ -22,7 +25,7 @@ void main() {
                 width: 320,
                 child: RawInputDecorator(
                   labelText: 'Amount',
-                  invalid: invalid,
+                  isError: invalid,
                   builder: (context, parts) =>
                       LedgerFieldFrame(parts: parts, line: parts.control),
                   child: const SizedBox(height: 40),

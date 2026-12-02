@@ -13,7 +13,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_review/ui_core_review.dart';
-import 'package:ledger_ui/ledger_ui.dart';
+
+import 'package:ledger_ui/ledger_parts.dart';
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -36,7 +37,7 @@ Future<void> _loadFonts() async {
 
 /// The look as an app's page gets it, at [density], with [scale] text and a
 /// host's [decorations] above it.
-DesignAlignmentTheme _under({
+DesignThemeWrap _under({
   LedgerDensity density = LedgerDensity.standard,
   double scale = 1,
   InputDecorationTheme? decorations,
@@ -47,6 +48,7 @@ DesignAlignmentTheme _under({
           ? null
           : ThemeData(inputDecorationTheme: decorations),
       builder: (context, page) => LedgerHost(
+        currency: 'USD',
         theme: LedgerThemeData.light(density: density),
         darkTheme: LedgerThemeData.dark(density: density),
         child: MediaQuery.withClampedTextScaling(

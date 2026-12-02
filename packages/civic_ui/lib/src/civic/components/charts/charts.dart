@@ -7,8 +7,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/chart_look.dart';
-import '../../internal/spring.dart';
+import '../../parts/chart_look.dart';
+import '../../parts/content.dart';
+import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// A named run of values, one for each of a chart's labels; a null is a
@@ -58,7 +60,7 @@ enum _Kind { line, area, bar }
 ///
 /// ```dart
 /// CivicLineChart(
-///   title: 'Permits issued each month',
+///   title: Text('Permits issued each month'),
 ///   labels: const ['Jan', 'Feb', 'Mar'],
 ///   series: const [
 ///     CivicChartSeries('Resident', [120, 135, 128]),
@@ -83,10 +85,10 @@ class CivicLineChart extends StatelessWidget {
   });
 
   /// Its name, over it and said first.
-  final String title;
+  final Widget title;
 
   /// What it shows, in a sentence under its name.
-  final String? summary;
+  final Widget? summary;
 
   /// The labels along its foot, in order: one for each value of a series.
   final List<String> labels;
@@ -112,6 +114,9 @@ class CivicLineChart extends StatelessWidget {
   final FocusNode? focusNode;
 
   /// Overrides for this chart's look.
+  ///
+  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -157,7 +162,7 @@ class CivicLineChart extends StatelessWidget {
 ///
 /// ```dart
 /// CivicAreaChart(
-///   title: 'Applications waiting',
+///   title: Text('Applications waiting'),
 ///   labels: const ['Mon', 'Tue', 'Wed'],
 ///   series: const [CivicChartSeries('Waiting', [42, 38, 51])],
 /// )
@@ -179,10 +184,10 @@ class CivicAreaChart extends StatelessWidget {
   });
 
   /// Its name, over it and said first.
-  final String title;
+  final Widget title;
 
   /// What it shows, in a sentence under its name.
-  final String? summary;
+  final Widget? summary;
 
   /// The labels along its foot, in order.
   final List<String> labels;
@@ -208,6 +213,9 @@ class CivicAreaChart extends StatelessWidget {
   final FocusNode? focusNode;
 
   /// Overrides for this chart's look.
+  ///
+  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -255,7 +263,7 @@ class CivicAreaChart extends StatelessWidget {
 ///
 /// ```dart
 /// CivicBarChart(
-///   title: 'Fines paid by quarter',
+///   title: Text('Fines paid by quarter'),
 ///   labels: const ['Q1', 'Q2', 'Q3', 'Q4'],
 ///   series: const [CivicChartSeries('Fines paid', [310, 280, 355, 290])],
 /// )
@@ -277,10 +285,10 @@ class CivicBarChart extends StatelessWidget {
   });
 
   /// Its name, over it and said first.
-  final String title;
+  final Widget title;
 
   /// What it shows, in a sentence under its name.
-  final String? summary;
+  final Widget? summary;
 
   /// The labels along its foot, in order: one group of bars each.
   final List<String> labels;
@@ -306,6 +314,9 @@ class CivicBarChart extends StatelessWidget {
   final FocusNode? focusNode;
 
   /// Overrides for this chart's look.
+  ///
+  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -344,8 +355,8 @@ class CivicBarChart extends StatelessWidget {
 
 void _describe(
   DiagnosticPropertiesBuilder properties,
-  String title,
-  String? summary,
+  Widget title,
+  Widget? summary,
   List<String> labels,
   List<CivicChartSeries> series,
   String Function(double value)? valueLabel,
@@ -356,8 +367,8 @@ void _describe(
   CivicStyle? style,
 ) {
   properties
-    ..add(StringProperty('title', title))
-    ..add(StringProperty('summary', summary, defaultValue: null))
+    ..add(DiagnosticsProperty<Widget>('title', title))
+    ..add(DiagnosticsProperty<Widget>('summary', summary, defaultValue: null))
     ..add(IterableProperty<String>('labels', labels))
     ..add(IntProperty('series', series.length))
     ..add(
@@ -395,8 +406,8 @@ class _Cartesian extends StatelessWidget {
   });
 
   final _Kind kind;
-  final String title;
-  final String? summary;
+  final Widget title;
+  final Widget? summary;
   final List<String> labels;
   final List<CivicChartSeries> series;
   final String Function(double value)? valueLabel;
@@ -427,10 +438,12 @@ class _Cartesian extends StatelessWidget {
     final l = RawWidgetsLocalizations.of(context);
     String say(double v) => valueLabel?.call(v) ?? l.formatDecimal(v);
     final missing = missingLabel ?? l.emptyValueLabel;
-    final small = text.bodySmall.copyWith(
-      color: so.foreground ?? t.textSecondary,
-      fontFeatures: const [ui.FontFeature.tabularFigures()],
-    );
+    final small = text.bodySmall
+        .merge(so.textStyle)
+        .copyWith(
+          color: so.foreground ?? t.textSecondary,
+          fontFeatures: const [ui.FontFeature.tabularFigures()],
+        );
     final looks = [
       for (var i = 0; i < series.length; i++) CivicSeriesLook.of(t, i),
     ];
@@ -452,7 +465,7 @@ class _Cartesian extends StatelessWidget {
     final data = _data;
     Widget chart(VoidCallback showTable) => RawChart(
       series: data,
-      semanticLabel: title,
+      semanticLabel: civicWordsOf(title) ?? '',
       xAxis: RawChartXAxis.band,
       categories: labels,
       formatY: say,
@@ -489,34 +502,43 @@ class _Cartesian extends StatelessWidget {
         ),
       ),
     );
-    final tall = height * scaler.scale(1).clamp(1.0, 1.5);
-    return CivicChartFrame(
-      title: title,
-      summary: summary,
-      legend: series.length > 1
-          ? CivicChartLegend(
-              lines: kind != _Kind.bar,
-              entries: [
-                for (final (i, s) in series.indexed) (s.label, looks[i]),
+    // An app's size asks the plot's height (and the chart's width).
+    final tall = civicAsksSize(so)
+        ? civicAskedSize(so, Size(0, height)).height
+        : height * scaler.scale(1).clamp(1.0, 1.5);
+    return civicWidthOf(
+      so,
+      CivicChartFrame(
+        title: title,
+        summary: summary,
+        legend: series.length > 1
+            ? CivicChartLegend(
+                lines: kind != _Kind.bar,
+                entries: [
+                  for (final (i, s) in series.indexed) (s.label, looks[i]),
+                ],
+              )
+            : null,
+        chart: (showTable) => SizedBox(
+          height: tall,
+          child: civicPadded(context, so, chart(showTable)),
+        ),
+        table: CivicChartTableView(
+          label: civicWordsOf(title) ?? '',
+          headers: [labelHeader ?? '', for (final s in series) s.label],
+          rows: [
+            for (final (i, x) in labels.indexed)
+              [
+                x,
+                for (final s in series)
+                  switch (i < s.values.length ? s.values[i] : null) {
+                    final double v => say(v),
+                    null => null,
+                  },
               ],
-            )
-          : null,
-      chart: (showTable) => SizedBox(height: tall, child: chart(showTable)),
-      table: CivicChartTableView(
-        label: title,
-        headers: [labelHeader ?? '', for (final s in series) s.label],
-        rows: [
-          for (final (i, x) in labels.indexed)
-            [
-              x,
-              for (final s in series)
-                switch (i < s.values.length ? s.values[i] : null) {
-                  final double v => say(v),
-                  null => null,
-                },
-            ],
-        ],
-        missing: missing,
+          ],
+          missing: missing,
+        ),
       ),
     );
   }
@@ -552,12 +574,12 @@ class _ReadoutState extends State<_Readout> {
     _was = active != null;
     return CivicSpringValue(
       value: active == null ? 0 : 1,
-      spring: CivicMotion.state,
+      role: CivicMotionRole.state,
       effects: true,
       builder: (context, shown, _) => CivicSpringValue(
         key: ValueKey(_showing),
         value: _last.toDouble(),
-        spring: CivicMotion.focus,
+        role: CivicMotionRole.focus,
         effects: true,
         builder: (context, along, _) => CustomPaint(
           size: widget.chart.size,
@@ -1033,6 +1055,8 @@ class CivicSparkline extends StatelessWidget {
   final double height;
 
   /// Overrides for this sparkline's look.
+  ///
+  /// Reads only `foreground` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -1113,15 +1137,17 @@ class _Spark extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (values.isEmpty) return;
-    const inset = 6.0;
+    // Room round the plot for the end mark (3.5 across its centre) and the
+    // line's half width: a painter's measure.
+    const room = 6.0;
     final low = values.reduce(math.min);
     final high = values.reduce(math.max);
     final span = high - low == 0 ? 1 : high - low;
     Offset at(int i) {
       final along = values.length == 1 ? 0.5 : i / (values.length - 1);
-      final x = inset + along * (size.width - 2 * inset);
+      final x = room + along * (size.width - 2 * room);
       final y =
-          inset + (1 - (values[i] - low) / span) * (size.height - 2 * inset);
+          room + (1 - (values[i] - low) / span) * (size.height - 2 * room);
       return Offset(rtl ? size.width - x : x, y);
     }
 

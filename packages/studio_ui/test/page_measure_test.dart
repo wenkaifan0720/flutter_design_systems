@@ -2,7 +2,6 @@
 // and the footer's action stand on one column, centred, its edges shared, in
 // both directions. A form page that takes a 600 measure keeps its Save under its fields.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 
@@ -16,7 +15,7 @@ Future<void> _page(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final bar = StudioAppBar(
-    title: 'New episode',
+    title: const Text('New episode'),
     automaticallyImplyLeading: false,
     actions: [
       StudioIconButton(
@@ -31,7 +30,7 @@ Future<void> _page(
     height: 200,
     width: double.infinity,
   );
-  final footer = StudioButton.lit('Save', onPressed: () {});
+  final footer = StudioButton.lit(const Text('Save'), onPressed: () {});
   await tester.pumpWidget(
     MaterialApp(
       builder: (context, app) => Directionality(

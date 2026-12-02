@@ -3,7 +3,6 @@
 /// spring (tap one), and every bundled glyph.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';
@@ -48,7 +47,7 @@ class _FillState extends State<_Fill> {
           children: <Widget>[
             for (final (index, (icon, label)) in _glyphs.indexed)
               ExpressiveIconToggleButton(
-                icon,
+                Icon(icon),
                 value: _selected.contains(index),
                 onChanged: (on) => setState(
                   () => on ? _selected.add(index) : _selected.remove(index),
@@ -185,11 +184,11 @@ class _GlyphsState extends State<_Glyphs> {
         Row(
           children: <Widget>[
             ExpressiveTextButton(
-              'Previous',
               key: const ValueKey('gallery-symbol-previous'),
               onPressed: page == 0
                   ? null
                   : () => setState(() => _page = page - 1),
+              child: Text('Previous'),
             ),
             Expanded(
               child: Text(
@@ -198,11 +197,11 @@ class _GlyphsState extends State<_Glyphs> {
               ),
             ),
             ExpressiveTextButton(
-              'Next',
               key: const ValueKey('gallery-symbol-next'),
               onPressed: page + 1 >= pages
                   ? null
                   : () => setState(() => _page = page + 1),
+              child: Text('Next'),
             ),
           ],
         ),

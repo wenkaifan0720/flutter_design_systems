@@ -13,9 +13,9 @@ import 'package:ui_core/ui_core.dart';
 import 'behaviour_harness.dart';
 
 const List<RawNavigationDestination> _destinations = [
-  RawNavigationDestination(label: 'Home', icon: IconData(0xe318)),
-  RawNavigationDestination(label: 'Mail', icon: IconData(0xe158)),
-  RawNavigationDestination(label: 'Settings', icon: IconData(0xe57f)),
+  RawNavigationDestination(label: 'Home', icon: Icon(IconData(0xe318))),
+  RawNavigationDestination(label: 'Mail', icon: Icon(IconData(0xe158))),
+  RawNavigationDestination(label: 'Settings', icon: Icon(IconData(0xe57f))),
 ];
 
 const Duration _frame = Duration(milliseconds: 16);
@@ -108,7 +108,10 @@ class _HostState extends State<_Host> {
       navigationBuilder: navigation,
       navigatorKeys: widget.navigatorKeys,
       transitionBuilder: widget.transitionBuilder,
-      transitionDuration: widget.transitionDuration ?? _duration,
+      transitionMotion: RawMotion.timed(
+        duration: widget.transitionDuration ?? _duration,
+        curve: Curves.linear,
+      ),
       branches: branches,
     );
   }

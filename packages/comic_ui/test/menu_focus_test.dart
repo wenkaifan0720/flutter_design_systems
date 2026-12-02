@@ -6,7 +6,6 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -71,7 +70,7 @@ Widget _inline({bool dark = false, ValueChanged<String>? taken}) => comicApp(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ComicButton('Before', onPressed: () {}),
+        ComicButton(onPressed: () {}, child: const Text('Before')),
         const SizedBox(height: 16),
         SizedBox(
           width: 280,
@@ -84,7 +83,7 @@ Widget _inline({bool dark = false, ValueChanged<String>? taken}) => comicApp(
           ),
         ),
         const SizedBox(height: 16),
-        ComicButton('After', onPressed: () {}),
+        ComicButton(onPressed: () {}, child: const Text('After')),
       ],
     ),
   ),
@@ -200,9 +199,9 @@ void main() {
                 items: _items,
                 onSelected: taken.add,
                 builder: (context, open) => ComicButton(
-                  'More',
                   key: const ValueKey('more'),
                   onPressed: open,
+                  child: const Text('More'),
                 ),
               ),
             ),

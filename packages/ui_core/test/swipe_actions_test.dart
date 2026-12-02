@@ -39,7 +39,7 @@ Widget _view({bool initiallyOpen = false, double underlap = 0}) => Align(
       endActions: [
         RawSwipeAction(
           label: 'Delete',
-          destructive: true,
+          isDestructiveAction: true,
           onPressed: () => _ran.add('delete'),
         ),
         RawSwipeAction(label: 'Archive', onPressed: () => _ran.add('archive')),
@@ -413,7 +413,7 @@ void main() {
       endActions: [
         RawSwipeAction(
           label: 'Delete',
-          destructive: true,
+          isDestructiveAction: true,
           onPressed: () => _ran.add('delete $label'),
         ),
       ],

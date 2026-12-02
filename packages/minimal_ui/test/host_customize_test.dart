@@ -1,18 +1,21 @@
 // A palette and the app's own changes together:
-// MinimalHost(palette:, customize:) builds the palette's themes and hands
+// MinimalHost(light:, dark:, customize:) takes the palette's themes and hands
 // both through customize; the blend between appearances still runs.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
-final _iris = MinimalThemeData.palettes.firstWhere((p) => p.id == 'iris');
+import 'support/palettes.dart';
+
+final _iris = minimalPalettes.firstWhere((p) => p.id == 'iris');
 
 MinimalThemeData _round(MinimalThemeData t) =>
     t.copyWith(shapeScheme: const MinimalShapes(radius: 12).scheme);
 
 Widget _app(Brightness b, {RawNamedPalette? palette}) => MaterialApp(
   builder: (context, app) => MinimalHost(
-    palette: palette ?? _iris,
+    light: minimalPaletteTheme((palette ?? _iris).id, Brightness.light),
+    dark: minimalPaletteTheme((palette ?? _iris).id, Brightness.dark),
     brightness: b,
     customize: _round,
     child: app!,
@@ -29,7 +32,7 @@ void main() {
       await tester.pumpWidget(_app(b));
       await tester.pumpAndSettle();
       final t = _theme(tester);
-      expect(t, _round(MinimalThemeData.preset('iris', b)));
+      expect(t, _round(minimalPaletteTheme('iris', b)));
       expect(t.controlRadius, 12);
       expect(t.id, 'iris');
     });
@@ -39,8 +42,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         builder: (context, app) => MinimalHost(
-          light: MinimalThemeData.preset('ember', Brightness.light),
-          dark: MinimalThemeData.preset('ember', Brightness.dark),
+          light: minimalPaletteTheme('ember', Brightness.light),
+          dark: minimalPaletteTheme('ember', Brightness.dark),
           brightness: Brightness.dark,
           customize: _round,
           child: app!,
@@ -51,7 +54,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       _theme(tester),
-      _round(MinimalThemeData.preset('ember', Brightness.dark)),
+      _round(minimalPaletteTheme('ember', Brightness.dark)),
     );
   });
 

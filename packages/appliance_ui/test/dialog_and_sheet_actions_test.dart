@@ -13,7 +13,10 @@ Widget _app(void Function(BuildContext context) open) => MaterialApp(
   home: Scaffold(
     body: Builder(
       builder: (context) => Center(
-        child: ApplianceButton('Open', onPressed: () => open(context)),
+        child: ApplianceButton(
+          onPressed: () => open(context),
+          child: const Text('Open'),
+        ),
       ),
     ),
   ),
@@ -41,8 +44,8 @@ void _wordsWhole(WidgetTester tester, List<String> actions) {
 List<Widget> _keys(List<String> actions) => [
   for (final (i, a) in actions.indexed)
     i == actions.length - 1
-        ? ApplianceButton.filled(a, onPressed: () {})
-        : ApplianceButton(a, onPressed: () {}),
+        ? ApplianceButton.filled(onPressed: () {}, child: Text(a))
+        : ApplianceButton(onPressed: () {}, child: Text(a)),
 ];
 
 void main() {
@@ -62,7 +65,7 @@ void main() {
               (context) => showApplianceDialog<void>(
                 context: context,
                 builder: (context) => ApplianceDialog(
-                  title: 'Leave without saving?',
+                  title: const Text('Leave without saving?'),
                   content: const Text('Your basket keeps its goods.'),
                   actions: _keys(actions),
                 ),
@@ -86,7 +89,7 @@ void main() {
               (context) => showApplianceSheet<void>(
                 context: context,
                 builder: (context) => ApplianceSheet(
-                  title: 'Delivery',
+                  title: const Text('Delivery'),
                   footer: _keys(actions),
                   child: const Text('Tuesday, between 8 and 10'),
                 ),
@@ -111,7 +114,7 @@ void main() {
             _app(
               (context) => showApplianceSideSheet<void>(
                 context: context,
-                title: 'Filters',
+                title: const Text('Filters'),
                 footer: _keys(actions),
                 builder: (context) => const Text('In stock only'),
               ),

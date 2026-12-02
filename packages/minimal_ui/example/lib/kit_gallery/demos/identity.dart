@@ -4,7 +4,6 @@
 /// icon tile in every tone and size.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -30,26 +29,26 @@ Widget kitIdentityDemo(Brightness brightness) => kitScreen(
       'Tag',
       children: [
         kitRow(const [
-          MinimalTag('Draft'),
-          MinimalTag('New', tone: MinimalTone.primary),
-          MinimalTag('Paid', tone: MinimalTone.success),
-          MinimalTag('Late', tone: MinimalTone.warning),
-          MinimalTag('Overdue', tone: MinimalTone.destructive),
+          MinimalTag(Text('Draft')),
+          MinimalTag(Text('New'), tone: MinimalTone.primary),
+          MinimalTag(Text('Paid'), tone: MinimalTone.success),
+          MinimalTag(Text('Late'), tone: MinimalTone.warning),
+          MinimalTag(Text('Overdue'), tone: MinimalTone.destructive),
         ]),
         // A category or a figure stays in ink; only a status takes a tone.
         kitRow(const [
-          MinimalTag('v2.4', icon: LucideIcons.tag),
-          MinimalTag('Evening', icon: LucideIcons.moon),
-          MinimalTag('12d', icon: LucideIcons.flame),
+          MinimalTag(Text('v2.4'), icon: Icon(LucideIcons.tag)),
+          MinimalTag(Text('Evening'), icon: Icon(LucideIcons.moon)),
+          MinimalTag(Text('12d'), icon: Icon(LucideIcons.flame)),
           MinimalTag(
-            'Kept',
-            icon: LucideIcons.circleCheck,
+            Text('Kept'),
+            icon: Icon(LucideIcons.circleCheck),
             tone: MinimalTone.success,
           ),
         ]),
         const Align(
           alignment: AlignmentDirectional.centerStart,
-          child: MinimalTag('Standing order · every Tuesday and Friday'),
+          child: MinimalTag(Text('Standing order · every Tuesday and Friday')),
         ),
         kitNote(
           'A category or a figure stays in ink; a tone marks a status. A '
@@ -91,42 +90,45 @@ Widget kitIdentityDemo(Brightness brightness) => kitScreen(
         // thing, and only a status colours one.
         kitRow([
           for (final tone in MinimalTone.values)
-            MinimalIconTile(switch (tone) {
-              MinimalTone.neutral => LucideIcons.settings,
-              MinimalTone.primary => LucideIcons.bell,
-              MinimalTone.success => LucideIcons.circleCheck,
-              MinimalTone.warning => LucideIcons.clock,
-              MinimalTone.destructive => LucideIcons.triangleAlert,
-            }, tone: tone),
+            MinimalIconTile(
+              Icon(switch (tone) {
+                MinimalTone.neutral => LucideIcons.settings,
+                MinimalTone.primary => LucideIcons.bell,
+                MinimalTone.success => LucideIcons.circleCheck,
+                MinimalTone.warning => LucideIcons.clock,
+                MinimalTone.destructive => LucideIcons.triangleAlert,
+              }),
+              tone: tone,
+            ),
         ]),
         kitRow(const [
-          MinimalIconTile(LucideIcons.settings, size: 24),
-          MinimalIconTile(LucideIcons.settings),
-          MinimalIconTile(LucideIcons.settings, size: 32),
-          MinimalIconTile(LucideIcons.settings, size: 40),
+          MinimalIconTile(Icon(LucideIcons.settings), size: 24),
+          MinimalIconTile(Icon(LucideIcons.settings)),
+          MinimalIconTile(Icon(LucideIcons.settings), size: 32),
+          MinimalIconTile(Icon(LucideIcons.settings), size: 40),
         ]),
         MinimalListSection(
           inset: true,
           children: [
             MinimalListTile(
-              leading: const MinimalIconTile(LucideIcons.receipt),
-              title: 'Orders',
-              meta: '38',
+              leading: const MinimalIconTile(Icon(LucideIcons.receipt)),
+              title: Text('Orders'),
+              meta: Text('38'),
               chevron: true,
               onTap: () {},
             ),
             // Kinds of thing, so neutral: the words say which.
             MinimalListTile(
-              leading: const MinimalIconTile(LucideIcons.croissant),
-              title: 'Products',
-              meta: '24',
+              leading: const MinimalIconTile(Icon(LucideIcons.croissant)),
+              title: Text('Products'),
+              meta: Text('24'),
               chevron: true,
               onTap: () {},
             ),
             MinimalListTile(
-              leading: const MinimalIconTile(LucideIcons.users),
-              title: 'Customers',
-              meta: '112',
+              leading: const MinimalIconTile(Icon(LucideIcons.users)),
+              title: Text('Customers'),
+              meta: Text('112'),
               chevron: true,
               onTap: () {},
             ),
@@ -180,12 +182,12 @@ class _TonePalette extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                 ),
-                title: tone.name,
+                title: Text(tone.name),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     chip(colors.foreground),
-                    const MinimalGap(MinimalSpacing.s4),
+                    const SizedBox.square(dimension: MinimalSpacing.s4),
                     chip(colors.background),
                   ],
                 ),
@@ -234,13 +236,13 @@ class _MembersState extends State<_Members> {
           ], size: 28),
           MinimalAvatarGroup(_everyone, size: 32, max: 3),
         ]),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         MinimalCard(
           padding: MinimalInsets.horizontal12Vertical8,
           child: Row(
             children: [
               MinimalAvatarGroup(members, size: 28),
-              const MinimalGap(MinimalSpacing.s12),
+              const SizedBox.square(dimension: MinimalSpacing.s12),
               Expanded(
                 child: Text(
                   '${members.length} members',
@@ -250,7 +252,7 @@ class _MembersState extends State<_Members> {
                 ),
               ),
               MinimalIconButton(
-                LucideIcons.minus,
+                Icon(LucideIcons.minus),
                 semanticLabel: 'Remove member',
                 size: MinimalButtonSize.small,
                 variant: MinimalIconButtonVariant.outline,
@@ -258,9 +260,9 @@ class _MembersState extends State<_Members> {
                     ? () => setState(() => _count -= 1)
                     : null,
               ),
-              const MinimalGap(MinimalSpacing.s4),
+              const SizedBox.square(dimension: MinimalSpacing.s4),
               MinimalIconButton(
-                LucideIcons.plus,
+                Icon(LucideIcons.plus),
                 semanticLabel: 'Add member',
                 size: MinimalButtonSize.small,
                 variant: MinimalIconButtonVariant.outline,
@@ -285,11 +287,11 @@ class _MembersState extends State<_Members> {
 Widget kitSpecimenTagSuccess() => const Row(
   mainAxisAlignment: MainAxisAlignment.center,
   children: [
-    MinimalTag('Paid', tone: MinimalTone.success),
-    MinimalGap(MinimalSpacing.s8),
+    MinimalTag(Text('Paid'), tone: MinimalTone.success),
+    SizedBox.square(dimension: MinimalSpacing.s8),
     MinimalTag(
-      'Kept',
-      icon: LucideIcons.circleCheck,
+      Text('Kept'),
+      icon: Icon(LucideIcons.circleCheck),
       tone: MinimalTone.success,
     ),
   ],
@@ -298,16 +300,16 @@ Widget kitSpecimenTagSuccess() => const Row(
 /// A record's state in the danger tone.
 Widget kitSpecimenTagDanger() => const Row(
   mainAxisAlignment: MainAxisAlignment.center,
-  children: [MinimalTag('Overdue', tone: MinimalTone.destructive)],
+  children: [MinimalTag(Text('Overdue'), tone: MinimalTone.destructive)],
 );
 
 /// The neutral tag on its hairline, and a category's dot label.
 Widget kitSpecimenTagNeutral() => const Row(
   mainAxisAlignment: MainAxisAlignment.center,
   children: [
-    MinimalTag('v2.4', icon: LucideIcons.tag),
-    MinimalGap(MinimalSpacing.s8),
-    MinimalTag('Bug', dot: MinimalTone.destructive),
+    MinimalTag(Text('v2.4'), icon: Icon(LucideIcons.tag)),
+    SizedBox.square(dimension: MinimalSpacing.s8),
+    MinimalTag(Text('Bug'), dot: MinimalTone.destructive),
   ],
 );
 
@@ -316,11 +318,11 @@ Widget kitSpecimenAvatarInitials() => const Row(
   mainAxisAlignment: MainAxisAlignment.center,
   children: [
     MinimalAvatar('Hanna Berg', size: 32),
-    MinimalGap(MinimalSpacing.s8),
+    SizedBox.square(dimension: MinimalSpacing.s8),
     MinimalAvatar('Oskar Lind', size: 32),
-    MinimalGap(MinimalSpacing.s8),
+    SizedBox.square(dimension: MinimalSpacing.s8),
     MinimalAvatar('Ines Duarte', size: 32),
-    MinimalGap(MinimalSpacing.s8),
+    SizedBox.square(dimension: MinimalSpacing.s8),
     MinimalAvatar('Tom Alves', size: 32),
   ],
 );
@@ -334,7 +336,7 @@ Widget kitSpecimenAvatarPhoto() => const Row(
       size: 32,
       image: MinimalPlaceholderImage(MinimalMediaKind.avatar, 3),
     ),
-    MinimalGap(MinimalSpacing.s8),
+    SizedBox.square(dimension: MinimalSpacing.s8),
     MinimalAvatar(
       'Liv Sande',
       size: 32,
@@ -362,20 +364,28 @@ Widget kitSpecimenAvatarStackMembers() => const Row(
 Widget kitSpecimenIconTileTones() => const Row(
   mainAxisAlignment: MainAxisAlignment.center,
   children: [
-    MinimalIconTile(LucideIcons.settings, size: 32),
-    MinimalGap(MinimalSpacing.s8),
-    MinimalIconTile(LucideIcons.bell, tone: MinimalTone.primary, size: 32),
-    MinimalGap(MinimalSpacing.s8),
-    MinimalIconTile(LucideIcons.croissant, tone: MinimalTone.warning, size: 32),
-    MinimalGap(MinimalSpacing.s8),
+    MinimalIconTile(Icon(LucideIcons.settings), size: 32),
+    SizedBox.square(dimension: MinimalSpacing.s8),
     MinimalIconTile(
-      LucideIcons.circleCheck,
+      Icon(LucideIcons.bell),
+      tone: MinimalTone.primary,
+      size: 32,
+    ),
+    SizedBox.square(dimension: MinimalSpacing.s8),
+    MinimalIconTile(
+      Icon(LucideIcons.croissant),
+      tone: MinimalTone.warning,
+      size: 32,
+    ),
+    SizedBox.square(dimension: MinimalSpacing.s8),
+    MinimalIconTile(
+      Icon(LucideIcons.circleCheck),
       tone: MinimalTone.success,
       size: 32,
     ),
-    MinimalGap(MinimalSpacing.s8),
+    SizedBox.square(dimension: MinimalSpacing.s8),
     MinimalIconTile(
-      LucideIcons.triangleAlert,
+      Icon(LucideIcons.triangleAlert),
       tone: MinimalTone.destructive,
       size: 32,
     ),

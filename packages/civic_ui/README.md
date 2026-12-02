@@ -1,503 +1,517 @@
 # civic_ui
 
-A Flutter design system for public services: one thing per page, large type, a heavy yellow focus, errors said in
-words, answers checked before they are sent.
+Civic is a design system for Flutter in the manner of public services: one thing per page, large type, a heavy yellow
+focus, errors said in words and answers checked before they are sent, across a full kit of navigation, questions,
+lists, messages and charts, by day and by night, in Civic's blue or the app's own colour.
 
-![Civic's start page at desktop and phone width, by day](https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/hero.png)
+<p>
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/desktop_light.webp" width="72.7%" alt="Civic on a 1024 × 768 desktop by day: side navigation, the book list with each status tag at the end of its row, beside the open book's form in large type.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/phone_light.webp" width="25.2%" alt="Civic on a 375 × 812 phone by day: the book list in large type, each status tag under its title, above the bar of destinations.">
+</p>
+<p>
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Civic on a 1024 × 768 desktop by night: the same list and form on a dark page, the fields' edges in light ink.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/phone_dark.webp" width="25.2%" alt="Civic on a 375 × 812 phone by night: the book list and the bar of destinations on a dark page.">
+</p>
 
-**[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/)** · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=civic) · [API reference](https://pub.dev/documentation/civic_ui/latest/) · [All the looks](https://wenkaifan0720.github.io/flutter_design_systems/docs/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/) · [Try it in
+Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=civic) · [API
+reference](https://pub.dev/documentation/civic_ui/latest/)
 
 ## Install
 
 ```sh
-flutter pub add civic_ui material_ui lucide_icons_flutter
+flutter pub add civic_ui
 ```
 
-`material_ui` is Flutter's Material as a package (from Flutter 3.50 it leaves the SDK): your app's `MaterialApp`.
-`lucide_icons_flutter` holds the glyphs the snippets here use; Civic's own are Lucide's too. Import
-`package:civic_ui/civic_ui.dart` and `package:material_ui/material_ui.dart` (it brings Flutter's widgets); Civic's
-library doesn't export `flutter/widgets.dart`.
-
-A whole app: Civic over a `MaterialApp`, one page and one button.
+## A first app
 
 ```dart
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(
-  MaterialApp(
-    builder: (context, child) => CivicHost(child: child!),
+  const CivicApp(
     home: CivicScreen(
-      topBar: const CivicTopBar(title: 'Shelf'),
-      body: CivicButton(onPressed: () {}, child: const Text('Add a book')),
+      topBar: CivicTopBar(title: Text('Books')),
+      body: CivicListGroup(children: [CivicListRow(title: Text('Stoner'))]),
     ),
   ),
 );
 ```
 
-## Mount Civic
+`CivicApp` takes `WidgetsApp`'s parameters (`home`, `routes`, `CivicApp.router` for a router, `locale`, `builder`
+and the rest, as `CupertinoApp` does) and Civic's own: `theme`, `darkTheme`, `palette` and `brightness` (null
+follows the device). A new project on Flutter 3.50 starts on `MaterialApp` with material_ui in its pubspec: swap
+`MaterialApp` for `CivicApp`, drop the material_ui import, and remove the dependency if nothing else uses it.
 
-`CivicHost` is the one mount. Put it in your app's `builder:`, above the Navigator, so every page, dialog and menu
-stands inside it. It gives the theme for the brightness in force (by day, by night, or as the device is), the page's
-ground and words, Civic's page change for every route a `MaterialApp` pushes, and the toaster `CivicToast.show`
-needs. A change of appearance or palette blends over 200 ms. Load Civic's faces before the first frame:
+`example/lib/main.dart` grows this into Shelf, the app in the pictures: three destinations, a book list that opens
+each book beside it on a wide window and on its own page on a phone, a form that checks its answers on save and takes
+a date, a dialog answered, and settings with Civic's palette and two of the app's own. `example/lib/gallery.dart` (`flutter run -t
+lib/gallery.dart`) shows a sample public service built from Civic's parts, then every part.
 
-```dart
-import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
+## What's inside
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await civicLoadFonts(); // the first frame is set in Civic's faces
-  runApp(const App(appearance: null));
-}
-
-class App extends StatelessWidget {
-  const App({super.key, required this.appearance});
-
-  /// Light or dark, pinned by the reader; null follows the device.
-  final Brightness? appearance;
-
-  @override
-  Widget build(BuildContext context) => MaterialApp(
-    localizationsDelegates: const [
-      RawWidgetsLocalizations.delegate,
-      ...GlobalMaterialLocalizations.delegates,
-    ],
-    supportedLocales: RawWidgetsLocalizations.supportedLocales,
-    builder: (context, child) => CivicHost(brightness: appearance, child: child!),
-    home: const CivicScreen(
-      topBar: CivicTopBar(title: 'Shelf'),
-      body: Text('Your reading list'),
-    ),
-  );
-}
-```
-
-Under a `CupertinoApp` (from `cupertino_ui`) or a bare `WidgetsApp` the host goes in the same place.
-
-## Build an app
-
-The example app, [example/lib/main.dart](example/lib/main.dart), is a whole reading list to copy: these are its parts.
-
-### The shell and its places
-
-`CivicAppShell.branches` holds the app's places: along a phone's foot, as a rail from 600 wide and as the side
-navigation from 1024. Each place keeps its own pages; a page pushed on one stands beside the rail or the side
-navigation (a phone's bar steps away for it), back pops it, and choosing the place again goes back to its first page.
-
-```dart
-import 'package:civic_ui/civic_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
-
-class ShelfShell extends StatefulWidget {
-  const ShelfShell({super.key});
-
-  @override
-  State<ShelfShell> createState() => _ShelfShellState();
-}
-
-class _ShelfShellState extends State<ShelfShell> {
-  int _place = 0;
-
-  @override
-  Widget build(BuildContext context) => CivicAppShell.branches(
-    brand: 'Shelf',
-    destinations: const [
-      CivicNavItem(LucideIcons.libraryBig, 'Books'),
-      CivicNavItem(LucideIcons.plus, 'Add'),
-      CivicNavItem(LucideIcons.settings, 'Settings'),
-    ],
-    selectedIndex: _place,
-    onDestinationSelected: (place) => setState(() => _place = place),
-    branches: [
-      (context) => const CivicScreen(topBar: CivicTopBar(title: 'Books'), body: Text('Your reading list')),
-      (context) => const CivicScreen(topBar: CivicTopBar(title: 'Add'), body: Text('Add a book')),
-      (context) => const CivicScreen(topBar: CivicTopBar(title: 'Settings'), body: Text('Appearance')),
-    ],
-  );
-}
-```
-
-### A list and its pages
-
-A list of rows, each pushing its own page. The pushed page's `CivicTopBar.autoLeading` is its way back (from 1024 wide it
-hangs in the gutter, so the title keeps the column's line). The bar names the page's place ("Book"); the page says
-what it is in a `CivicPageHeading`, which a screen reader hears as the page's heading. On a phone a row's tag stands
-on a line of its own under its title, so a long title never squeezes it; from 600 wide it stands at the row's end.
-
-```dart
-import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
-
-class BooksPage extends StatelessWidget {
-  const BooksPage({super.key, required this.titles});
-
-  final List<String> titles;
-
-  @override
-  Widget build(BuildContext context) => CivicScreen(
-    topBar: const CivicTopBar(title: 'Books'),
-    body: CivicListGroup(
-      title: CivicFormat.plural(titles.length, 'book'),
-      children: [
-        for (final title in titles)
-          CivicListRow(
-            title: Text(title),
-            trailing: const CivicTag(label: 'Reading', tone: CivicTone.info),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (context) => CivicScreen(
-                  topBar: CivicTopBar(title: 'Book', leading: CivicTopBar.autoLeading(context)),
-                  body: CivicPageHeading(title),
-                ),
-              ),
-            ),
-          ),
-      ],
-    ),
-  );
-}
-```
-
-### Forms
-
-Check the answers when the reader saves. Say each problem twice: in a `CivicErrorSummary` at the top of the form
-(it takes the focus and scrolls into view with the page's heading over it, and each line moves the focus to its
-field) and at the field (`errorText`). Fields take their column's width; put them in a `Column` with
-`CivicSpacing.s24` between them and `s32` before the action.
-
-Civic's fields are no `FormField`s: the page holds the answers (a controller, a value) and checks them on save, as a
-public service does, never as the reader types, so there is no `autovalidateMode` to set. Once a field's problem is
-shown, check again on the next save; the summary takes the focus each time. A place of the app's shell keeps its
-first page, so clear the form after a save: clear the controllers and set the other answers back, as `_save` does
-below.
-
-A date field shows a day in the order of the app's locale (11/14/2026 under a default `MaterialApp`, which is
-American English), and `CivicFormat.dateOf` writes it in the same order with its month in words ("November 14,
-2026"), so a page never writes a day two ways. For day-first English, give the app `locale: Locale('en', 'GB')` and
-list it in `supportedLocales` (`[Locale('en', 'GB'), ...RawWidgetsLocalizations.supportedLocales]`): the field
-shows 14/11/2026 and `dateOf` writes "14 November 2026".
-
-```dart
-import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
-
-class BookForm extends StatefulWidget {
-  const BookForm({super.key, required this.onSaved});
-
-  final void Function(String title, DateTime? started) onSaved;
-
-  @override
-  State<BookForm> createState() => _BookFormState();
-}
-
-class _BookFormState extends State<BookForm> {
-  final _title = TextEditingController();
-  final _titleFocus = FocusNode();
-  DateTime? _started;
-  String? _titleError;
-
-  @override
-  void dispose() {
-    _title.dispose();
-    _titleFocus.dispose();
-    super.dispose();
-  }
-
-  void _save() {
-    setState(() => _titleError = _title.text.trim().isEmpty ? 'Enter the book’s title' : null);
-    if (_titleError != null) return;
-    widget.onSaved(_title.text.trim(), _started);
-    // Clear the form after a save: the place keeps this page.
-    _title.clear();
-    setState(() => _started = null);
-  }
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: CivicSpacing.s24,
-    children: [
-      if (_titleError case final error?)
-        CivicErrorSummary(
-          title: 'There is a problem',
-          errors: [CivicErrorSummaryItem(text: error, onPressed: _titleFocus.requestFocus)],
-        ),
-      CivicTextField(
-        labelText: 'Title',
-        controller: _title,
-        focusNode: _titleFocus,
-        errorText: _titleError,
-      ),
-      CivicDatePicker(
-        labelText: 'Date started',
-        helperText: 'Optional. For example, ${CivicDatePicker.exampleOf(context, DateTime(2026, 3, 27))}',
-        value: _started,
-        firstDate: DateTime(1900),
-        lastDate: DateTime(2100),
-        onChanged: (day) => setState(() => _started = day),
-      ),
-      const SizedBox(height: CivicSpacing.s8), // s32 before the action
-      CivicButton(onPressed: _save, child: const Text('Save book')),
-    ],
-  );
-}
-```
-
-### Dialogs
-
-`showCivicDialog` returns what the dialog is popped with: pop it with the answer.
-
-```dart
-import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
-
-Future<bool> confirmDelete(BuildContext context, String title) async {
-  final delete = await showCivicDialog<bool>(
-    context: context,
-    builder: (context) => CivicDialog(
-      title: 'Delete “$title”?',
-      content: const Text('It comes off your list. You cannot undo this.'),
-      actions: [
-        CivicButton(
-          isDestructiveAction: true,
-          onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Delete book'),
-        ),
-        CivicButton.secondary(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Keep it'),
-        ),
-      ],
-    ),
-  );
-  if (delete != true || !context.mounted) return false;
-  CivicToast.show(context, 'Deleted “$title”');
-  return true;
-}
-```
-
-### Let the reader choose a palette
-
-`CivicThemeData.palettes` are Civic's six, each with an id to store, a label to show and the swatch it gives by day
-and by night. Show each by its colour as it shows now (`swatchesFor` the theme's brightness) beside its name, as a radio's
-`leading`, and hand the chosen one to the host.
-
-```dart
-import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
-
-class PalettePicker extends StatelessWidget {
-  const PalettePicker({super.key, required this.palette, required this.onChanged});
-
-  final RawNamedPalette palette;
-  final ValueChanged<RawNamedPalette> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.civicTheme;
-    return CivicRadioGroup<String>(
-      labelText: 'Colour',
-      helperText: 'The colour of buttons, links and marks.',
-      groupValue: palette.id,
-      onChanged: (id) => onChanged(CivicThemeData.palettes.firstWhere((p) => p.id == id)),
-      children: [
-        for (final p in CivicThemeData.palettes)
-          CivicRadio(
-            value: p.id,
-            labelText: p.label,
-            // The colour as it shows now, beside its name.
-            leading: Container(
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                color: p.swatchesFor(theme.brightness).first,
-                shape: BoxShape.circle,
-                border: Border.all(color: theme.border),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-// Over the app: CivicHost(palette: palette, brightness: appearance, child: child!)
-```
-
-## Building blocks
-
-| For | Use |
-| --- | --- |
-| The app and its pages | `CivicHost`, `CivicAppShell`, `CivicScreen`, `CivicTopBar`, `CivicNavigationBar`, `CivicSideNavigation`, `CivicScaffold` and `CivicPageBody` (a service's question pages), `CivicPageRoute` |
-| Actions | `CivicButton`, `CivicIconButton`, `CivicButtonGroup`, `CivicSplitButton`, `CivicLink`, `CivicBackLink`, `CivicActionBar` |
-| Questions | `CivicTextField`, `CivicTextArea`, `CivicNumberField`, `CivicPasswordField`, `CivicSearchField`, `CivicCodeField`, `CivicAmount`, `CivicSelect`, `CivicCombobox`, `CivicMultiSelect`, `CivicRadioGroup`, `CivicCheckbox`, `CivicSwitch`, `CivicSegmentedControl`, `CivicToggleGroup`, `CivicSlider`, `CivicRangeSlider`, `CivicRating`, `CivicColorPicker`, `CivicFileUpload`, `CivicFieldset` |
-| Dates and times | `CivicDatePicker`, `CivicDateRangePicker`, `CivicDateInput`, `CivicTimeInput`, `CivicCalendar`, `CivicWheelPicker` |
-| Errors and messages | `CivicErrorSummary`, `CivicNotificationBanner`, `CivicConfirmationPanel`, `CivicInset`, `CivicWarning`, `CivicToast`, `CivicEmptyState` |
-| Lists and data | `CivicListGroup` and `CivicListRow`, `CivicSwipeActions`, `CivicReorderableList`, `CivicSummaryList`, `CivicSummaryCard`, `CivicTable`, `CivicTree`, `CivicTimeline`, `CivicPagination`, `CivicKeyFigure` |
+| Group | Parts |
+|---|---|
+| Shell and navigation | `CivicApp`, `CivicHost`, `CivicAppShell` (`.branches`), `CivicScreen`, `CivicTopBar`, `CivicPageHeading`, `CivicNavigationBar`, `CivicSideNavigation`, `CivicScaffold`, `CivicPageBody`, `CivicPageRoute`, `CivicTabBar`, `CivicBreadcrumbs`, `CivicBackLink`, `CivicPagination`, `CivicStepIndicator`, `CivicPageDots`, `CivicSectionHeader`, `CivicSplitView`, `showCivicCommandPalette` |
+| Forms | `CivicButton` (`.secondary`), `CivicIconButton`, `CivicButtonGroup`, `CivicSplitButton`, `CivicLink`, `CivicActionBar`, `CivicTextField`, `CivicTextArea`, `CivicNumberField`, `CivicPasswordField`, `CivicSearchField`, `CivicCodeField`, `CivicAmount`, `CivicSelect`, `CivicCombobox`, `CivicMultiSelect`, `CivicRadioGroup`, `CivicCheckbox`, `CivicSwitch`, `CivicSegmentedControl`, `CivicToggleGroup`, `CivicSlider`, `CivicRangeSlider`, `CivicRating`, `CivicColorPicker`, `CivicFileUpload`, `CivicFieldset`, `CivicDatePicker`, `CivicDateRangePicker`, `CivicDateInput`, `CivicTimeInput`, `CivicCalendar`, `CivicWheelPicker` |
+| Lists and data | `CivicListGroup`, `CivicListRow`, `CivicSwipeActions`, `CivicReorderableList`, `CivicSummaryList`, `CivicSummaryCard`, `CivicTable`, `CivicTree`, `CivicTimeline`, `CivicKeyFigure`, `CivicCard`, `CivicGrid`, `CivicAccordion`, `CivicDetails`, `CivicSectionBreak`, `CivicScrollArea`, `CivicCarousel`, `CivicImage`, `CivicChip`, `CivicAvatar`, `CivicKbd`, `CivicPullToRefresh` |
+| Overlays | `CivicDialog`, `showCivicDialog`, `showCivicBottomSheet`, `showCivicSideSheet`, `showCivicActionSheet`, `CivicMenu`, `CivicPopover`, `CivicTooltip` |
+| Feedback | `CivicErrorSummary`, `CivicNotificationBanner`, `CivicConfirmationPanel`, `CivicInset`, `CivicWarning`, `CivicToast`, `CivicEmptyState`, `CivicTag`, `CivicBadge`, `CivicMeter`, `CivicProgressBar`, `CivicSpinner`, `CivicSkeleton` |
 | Charts | `CivicBarChart`, `CivicLineChart`, `CivicAreaChart`, `CivicPieChart`, `CivicSparkline` |
-| Status | `CivicTag`, `CivicBadge`, `CivicAvatar`, `CivicMeter`, `CivicProgressBar`, `CivicSpinner`, `CivicSkeleton`, `CivicStepIndicator`, `CivicPageDots` |
-| Over the page | `showCivicDialog` and `CivicDialog`, `showCivicBottomSheet`, `showCivicSideSheet`, `showCivicActionSheet`, `showCivicCommandPalette`, `CivicMenu`, `CivicPopover`, `CivicTooltip` |
-| Layout | `CivicCard`, `CivicGrid`, `CivicSplitView`, `CivicAccordion`, `CivicDetails`, `CivicTabBar`, `CivicBreadcrumbs`, `CivicPageHeading`, `CivicSectionHeader`, `CivicSectionBreak`, `CivicScrollArea`, `CivicCarousel`, `CivicImage`, `CivicChip`, `CivicKbd`, `CivicPullToRefresh` |
 
-Atkinson Hyperlegible Next is the default typeface. One colour marks actions (blue, or one of six palettes), red marks
-errors, and a yellow focus with a dark ink bar shows which control the keyboard will move, by day and by night.
+## Colour
+
+Civic ships one palette, its own, by day and by night: a deep public-service blue for action on white cards over a
+cool blue-grey ground (`CivicThemeData.light()` and `.dark()`). `CivicApp` and `CivicHost` take it when given no
+theme or palette.
+
+- **Your service's colour.** `CivicThemeData.from(action:, brightness:)` builds Civic round your action colour
+  (buttons, links, marks), with `danger:`, `success:` and `focus:` for the colours that carry a meaning. Each is
+  drawn as given; a button's words take white or Civic's ink, whichever reads better on its face.
+- **A palette menu.** `CivicThemeData.defaultPalette` is Civic's own as a `RawNamedPalette` (an `id` to store, a
+  `label` to show, `swatchesFor(brightness)`). List it with the app's own, with `CivicPaletteSwatch(palette)` (a
+  disc of its action colour ringed in the field edge's colour, an icon's size) in a `CivicRadio`'s `leading`, as the
+  example's settings do, and hand the chosen one to `CivicApp(palette:)`: `CivicThemeData.fromPalette` gives
+  Civic's own for the default and builds Civic round an own palette's first swatch.
+
+Keep an action colour clear of the green of a success, the red of an error and the focus's yellow: Civic's words,
+errors, successes and focus stay the same in every palette.
+
+```dart
+final app = CivicApp(
+  theme: CivicThemeData.from(
+    action: const Color(0xFF00586A),
+    brightness: Brightness.light,
+  ),
+  darkTheme: CivicThemeData.from(
+    action: const Color(0xFF66C8DA),
+    brightness: Brightness.dark,
+  ),
+  home: const CivicScreen(body: Text('Permits')),
+);
+```
+
+**Checking it.** Pump a page in your palette, by day and by night, and run ui_core_test's checks over it:
+`meetsGuideline(contrastFloorGuideline)` for every word and icon against what it sits on, and `DesignToneCheck` for
+status tones that stand apart. civic_ui's own suite runs them over Civic's palette and five more built this way,
+which the [docs site](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/) gives as code to copy
+(harbour, indigo, heather, plum and slate).
 
 ## Make it yours
 
-Civic keeps what makes it trustworthy: the yellow focus over a thick ink bar, the fields' 2 pt ink edges, large type, and tap
-targets of at least 40 for a finger and 24 for a pointer (ui_core's floors). Inside that, your service's colours, face and
-spacing are yours.
+- **Light and dark.** `CivicApp(brightness:)` left null follows the device; `Brightness.light` or `Brightness.dark`
+  pins it. A change of brightness or palette blends over 200 ms.
+- **Density.** `CivicThemeData.density` (a ui_core `RawDensity`): each step of its vertical takes 4 from (or adds 4
+  to) a control's 48 and a radio's or a checkbox's 40, each step of its horizontal 2 from a button's, a tab's and a
+  chip's padding at either side. Civic's own is `RawDensity.standard`; `RawDensity.compact` tightens it. The tap
+  targets stand as they are. `controlHeight` sets a control's height outright (a button, a field, a select, a
+  segment; Civic's 48), over density's step. `measure` sets the longest line of a page's words and fields (Civic's 640).
+- **Corners.** `CivicThemeData.shapeScheme` sets the corner steps, each drawn as given: start from
+  `CivicThemeData.defaultShapeScheme`, Civic's own (2, 4, 8, 12 and 16). A bar and a badge take extra small; a
+  button, a tag, a tooltip and a menu small; a card, a dialog and a sheet medium. Civic's own fields, selects, rows,
+  table cells and notices are square: a part's style's `shape` rounds any of them, and its `corners` (`RawCorners`,
+  start and end mirrored right to left) sets one part's corners by step.
+- **The look's signature.** On `CivicThemeData`: `edge` (`CivicEdge`: how deep a button's solid edge stands, in
+  which colour and whether a press sinks onto it; `CivicEdge.flat` for none), `fieldSide` (a field's edge, Civic's
+  2 wide: its width draws every field's, select's and date well's edge), `noticeRule` (the rule a hint, a warning, an inset and a field in error stand on, Civic's 4),
+  `underline` (`CivicUnderline`: a link's line at rest and under a pointer, its style, and whether it shows always
+  or under a pointer alone), `tabForm` (`CivicTabForm.underlined` or `.boxed`) and `tagForm`
+  (`CivicTagForm.tinted` or `.solid`). The focus plate over its ink bar is Civic's in every theme, in `focus:`'s
+  colour.
+- **Typeface.** Civic sets everything in Atkinson Hyperlegible Next (`CivicTextTheme.atkinson`).
+  `CivicThemeData.from(typeface:)` takes your own with its cap height (`RawTypeface(family: 'Mine', capHeight: .7)`,
+  or `RawTypeface.fromAsset` reads it from the file), so a label still centres by its capitals, and
+  `fontFamilyFallback` serves a script it lacks. `mapText` changes the type of a theme:
+  `text.withHeadings(CivicTextTheme.fraunces, weight: FontWeight.w600)` sets the headings in a serif,
+  `text.apply(fontSizeFactor: 1.2)` scales every size.
+- **Glyphs, tap floors, motion, your own tokens.** `CivicThemeData.glyphs` draws the close key, the chevrons, checks,
+  sort marks and the tones' marks by role (`RawGlyphs({RawGlyph.close: (context) => ...})` over
+  `CivicGlyphs.roles`, Lucide's); `tapTargets` sets the least tap area for a finger and a pointer; `motion:
+  CivicMotion.none` (or an app's `RawMotionScope`) cuts every move; `extensions` carries your own
+  `RawThemeExtension`s, lerped with the theme.
+- **Checks and radios.** `checkboxStyle` and `radioStyle` on the theme (or a part's `style:`): `fixedSize`
+  sets the box (Civic's 40), `shape` or `corners` its outline; a radio stays round unless it is given a shape. The
+  mark inside scales with the box, and the tap target stays at least the tap floor: a box of 24 keeps a target of 40.
+- **One part, or one subtree.** Every part takes a `CivicStyle`, each property resolved per `WidgetState`: fill,
+  foreground, edge or side, shape, corners or border radius, padding, minimum size, text style, icon size and colour,
+  mouse cursor, the edge's depth, shadows and the tap target, and fixed, minimum and maximum sizes, wherever the part
+  draws one: a part's `style` doc names what it reads and what doesn't apply to it. `tapTargetSize` raises a part's
+  tap area and never takes it under the floor; a notification banner, an error summary and a confirmation panel take
+  a `shape` too (square by default). What stands in a frame keeps the frame's corners, concentric (each its frame's radius
+  less what it stands inside of): a group's rows, a segmented control's segments, a split button's halves, a field's
+  joined cells and its search button, a menu's rows. Only a shape on the part's own `style:` gives it its own. A part's `style:` wins over its slot in the theme (`primaryButtonStyle`,
+  `textFieldStyle`, `cardStyle`, `topBarStyle`... through `copyWith`). `CivicButton.styleFrom(fill: ...)` builds one from plain values, `CivicStyle.from(fill:
+  ...)` its state tones from one colour. Colours are drawn as given. `CivicTheme(data: CivicThemeData.dark())`
+  restyles one subtree and `AnimatedCivicTheme` eases between themes. `CivicFace` (a button's face on its solid
+  edge) and `CivicWell` (a field's box) let a part of your own wear the look, focus included.
 
-Six palettes, each an action colour Civic's words, errors and focus stand beside: civic (blue, the default), harbour,
-indigo, heather, plum and slate, in `CivicThemeData.palettes`. Give one to the host (see
-[Let the reader choose a palette](#let-the-reader-choose-a-palette)), or make its themes yourself; an app that stores the
-id finds the palette by it again:
+  One app style through the theme, on every part at once:
 
-```dart
-CivicThemeData.preset('harbour', Brightness.light)
-```
-
-Your brand. Each colour is held to 7:1 against the page, darkened by day and lightened by night, its hue kept
-(#0A7D4F becomes about #086640 by day and #0FB673 by night):
-
-```dart
-MaterialApp(
-  builder: (context, child) => CivicHost(
-    theme: CivicThemeData.from(
-      brightness: Brightness.light,
-      action: const Color(0xFF0A7D4F),
-      fontFamily: 'Inter', // reaches every part and Flutter's own widgets
-      fontFamilyFallback: const ['NotoSansJP'], // for a script the face lacks
-    ),
-    darkTheme: CivicThemeData.from(
-      brightness: Brightness.dark,
-      action: const Color(0xFF0A7D4F),
-      fontFamily: 'Inter',
-      fontFamilyFallback: const ['NotoSansJP'],
-    ),
-    child: child!,
-  ),
-)
-```
-
-Every primary button, through its slot in the theme (each part has one, and each kind of button its own):
-
-```dart
-CivicThemeData.light().copyWith(
-  primaryButtonStyle: const CivicStyle(
-    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 40)),
-  ),
-)
-```
-
-One button, through its `style:`, which wins over the theme:
-
-```dart
-CivicButton.secondary(
-  style: CivicStyle(fill: WidgetStatePropertyAll(context.civicTheme.surface)),
-  onPressed: () {},
-  child: const Text('Save and come back later'),
-)
-```
-
-Your corners. Civic's steps are 2, 4, 8, 12 and 16, round; each moves within a band where Civic still reads as plain and
-public (`CivicThemeData.shapeLimits`), and a field, a select, a row, a table's cell and a notice (a panel, a banner, an inset, an error summary) stay square:
-
-| Step | Civic's | Band | On |
-| --- | --- | --- | --- |
-| extraSmall | 2 | 1–3 | a bar, a badge, a sheet's handle |
-| small | 4 | 2–6 | a button, a tag, a chip, a tooltip, a menu |
-| medium | 8 | 4–12 | a card, a dialog, a sheet, an image, a list's card |
-| large | 12 | 8–16 | a part's own corners |
-| extraLarge | 16 | 12–20 | a part's own corners |
-
-```dart
-CivicThemeData.light().copyWith(
-  shapeScheme: const RawShapeScheme(
-    corners: RawCornerScale(
-      extraSmall: 2,
-      small: 6,
-      medium: 12,
-      large: 16,
-      extraLarge: 20,
-    ),
-  ),
-)
-```
-
-One part's own corners, a step at each, start and end as the text reads: here rounded along the top and square along
-the bottom, as a file's tab is. A full corner is held to extra large:
-
-```dart
-CivicCard(
-  title: 'Your permit',
-  style: const CivicStyle(
-    corners: WidgetStatePropertyAll(
-      RawCorners(
-        topStart: RawCorner.large,
-        topEnd: RawCorner.large,
-        bottomStart: RawCorner.none,
-        bottomEnd: RawCorner.none,
+  ```dart
+  final theme = CivicThemeData.light().copyWith(
+    controlHeight: 40,
+    checkboxStyle: CivicStyle.from(fixedSize: const Size.square(28)),
+    radioStyle: CivicStyle.from(fixedSize: const Size.square(28)),
+    textFieldStyle: CivicStyle.from(
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
       ),
     ),
-  ),
-  child: const Text('Zone B, until 2 November'),
-)
-```
+    secondaryButtonStyle: CivicStyle.from(
+      side: const BorderSide(color: Color(0xFF0B0C0C), width: 2),
+    ),
+  );
+  ```
 
-A part's documentation says which slots it reads. Your own part can wear the look with `CivicFace` (a button's face
-on its solid edge) and `CivicWell` (a field's box), which bring the focus with them.
+  And one part, through its own `style:`:
 
-## Accessibility
+  ```dart
+  CivicCheckbox(
+    value: true,
+    onChanged: (_) {},
+    labelText: 'Email me updates',
+    style: CivicStyle.from(fixedSize: const Size.square(24)),
+  )
+  ```
 
-Every part works at 200% text, right to left, with a screen reader and with the keyboard alone. Errors are said in
-words twice: in a summary at the top of the page, which takes the focus and links to each field, and at the field,
-which stands on the error rule. Targets are 40 points for a finger and 24 for a
-pointer at the least. Under Reduce Motion, on any platform that asks for it (iOS's setting included), a colour or
-opacity change is a short fade and a dialog is up within 150 ms; Civic's moves are critically damped, so nothing
-bounces.
+- **Your own content.** Titles, labels, captions, messages and a tab's label are widgets: a `Text` takes Civic's type
+  and a screen reader hears its words, any other widget is laid out as given. A field takes `label:`, `hint:`,
+  `helper:` and `error:` as widgets beside its words. Item classes (menu items, options, segments, crumbs,
+  destinations, actions) take a `labelWidget` beside their words.
+- **Presets.** Five from the example, each a style with no colours of its own over a theme in any palette, and its
+  own colours by day and by night. `archive(CivicThemeData.fromPalette(archiveColours, Brightness.dark))` is
+  Archive in its own night colours; `archive(CivicThemeData.fromPalette(CivicThemeData.defaultPalette,
+  Brightness.light))` dresses Civic's own colours in its style. Give one to `CivicApp(theme:, darkTheme:)`:
 
-## Languages and right to left
+  **Quayside.** A harbour town, led by its sea-green colours and soft shapes: rounded checks, round fields and buttons, a soft edge and lighter headings.
 
-Civic's parts take their own words (Back, Close), and a date field and `CivicFormat`'s dates their order, month
-words and digits, from ui_core's localizations, in 30 languages. Give a `MaterialApp` one list of delegates, as the
-mount above does:
+  ```dart
+  const quaysideColours = RawNamedPalette(
+    id: 'quayside',
+    label: 'Quayside',
+    swatches: [Color(0xFF005F69)],
+    darkSwatches: [Color(0xFF6FD3DC)],
+  );
 
-```dart
-MaterialApp(
-  localizationsDelegates: const [
-    RawWidgetsLocalizations.delegate, // Civic's own words, in 30 languages
-    ...GlobalMaterialLocalizations.delegates, // material_ui's, Cupertino's and the widgets'
-  ],
-  supportedLocales: RawWidgetsLocalizations.supportedLocales,
-  home: const Text('Your reading list'),
-)
-```
+  // A check's box with its corners rounded; a radio stays round.
+  final quaysideCheck = CivicStyle.from(
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(6)),
+    ),
+  );
 
-`GlobalMaterialLocalizations` comes from material_ui, so an app on material_ui needs no `flutter_localizations`. An
-app that serves a region lists it too (`Locale('en', 'GB')` writes the day first). The words of your service
-(Continue, There is a problem, Step 1 of 3, Change) are yours to give, in your reader's language.
+  // A field's, a select's and a button's face: as round as Civic's laws allow.
+  final quaysideRound = CivicStyle.from(
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(12)),
+    ),
+  );
 
-A page in Arabic reads right to left in Noto Sans Arabic, and the example service says its counts in the form each
-number takes. For another script, load a face for it and name it in `CivicThemeData.from(fontFamilyFallback:)`:
-every step of the type falls back on it.
+  CivicThemeData quayside(CivicThemeData base) => base
+      .mapText(
+        (text) => text.withHeadings(
+          CivicTextTheme.atkinson,
+          weight: FontWeight.w400,
+          height: 1.3,
+        ),
+      )
+      .copyWith(
+        shapeScheme: CivicThemeData.defaultShapeScheme.copyWith(
+          corners: const RawCornerScale(
+            extraSmall: 3,
+            small: 6,
+            medium: 12,
+            large: 16,
+            extraLarge: 20,
+          ),
+        ),
+        checkboxStyle: quaysideCheck,
+        textFieldStyle: quaysideRound,
+        selectStyle: quaysideRound,
+        primaryButtonStyle: quaysideRound,
+        secondaryButtonStyle: quaysideRound,
+        startButtonStyle: quaysideRound,
+        destructiveButtonStyle: quaysideRound,
+        // By day the band in the town's own colour, not a deep shade of it; by
+        // night Civic's deep band, which never outshines the page.
+        topBarStyle: base.isDark
+            ? null
+            : CivicStyle.from(fill: base.action, foreground: base.onAction),
+        edge: const CivicEdge(depth: 2),
+        underline: const CivicUnderline(
+          thickness: 1.6,
+          style: TextDecorationStyle.dotted,
+        ),
+        measure: 720,
+      );
+  ```
 
-## Keyboard navigation
+  **Archive.** A records office: serif headings, square corners throughout, 32-point checks and radios, hairline cards, a shallow edge and a thin link line.
 
-Use the arrow keys to select a tab. In an application shell, F6 moves focus between navigation and page content.
-Type in a combobox to filter the options, then press Enter to choose one. A dialog keeps focus inside while open
-and restores it on dismissal. Civic uses [ui_core](https://pub.dev/packages/ui_core) for these interactions.
+  ```dart
+  const archiveColours = RawNamedPalette(
+    id: 'archive',
+    label: 'Archive',
+    swatches: [
+      Color(0xFF6B3A1F),
+      Color(0xFFF1EADF),
+      Color(0xFFFFFBF4),
+      Color(0xFF2B1D12),
+    ],
+    darkSwatches: [
+      Color(0xFFE6B98C),
+      Color(0xFF15110D),
+      Color(0xFF1F1913),
+      Color(0xFFEDE4D6),
+    ],
+  );
 
-## Requirements
+  // A check's or a radio's box: 32 points; the radio stays round, so it reads as one.
+  final archiveBox = CivicStyle.from(fixedSize: const Size.square(32));
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux.
+  CivicThemeData archive(CivicThemeData base) => base
+      .mapText(
+        (text) => text.withHeadings(
+          CivicTextTheme.fraunces,
+          weight: FontWeight.w600,
+          letterSpacing: -0.2,
+        ),
+      )
+      .copyWith(
+        shapeScheme: CivicThemeData.defaultShapeScheme.copyWith(
+          corners: const RawCornerScale(
+            extraSmall: 0,
+            small: 0,
+            medium: 0,
+            large: 0,
+            extraLarge: 0,
+          ),
+        ),
+        checkboxStyle: archiveBox,
+        radioStyle: archiveBox,
+        // A card on the page's own ground, drawn in a hairline.
+        cardStyle: CivicStyle.from(
+          fill: const Color(0x00000000),
+          side: BorderSide(color: base.rule),
+        ),
+        edge: const CivicEdge(depth: 2),
+        underline: const CivicUnderline(thickness: 1, hoverThickness: 2),
+        noticeRule: 6,
+      );
+  ```
 
-## Licences
+  **Transit.** Wayfinding signs: bold, tightly set words on a dark sign band, 36-point checks, the deepest button edge, boxed tabs and solid tags.
 
-Civic's code is under the BSD 3-Clause License. Its faces are under the SIL Open Font License 1.1: Atkinson Hyperlegible Next and Mono (Braille
-Institute of America) and Noto Sans Arabic (the Noto Project Authors); see `THIRD_PARTY_NOTICES/`. Its glyphs are
-Lucide's (ISC). The patterns of public-service design it follows are widely shared; no code, tokens or assets of any
-design system were taken.
+  ```dart
+  const transitColours = RawNamedPalette(
+    id: 'transit',
+    label: 'Transit',
+    swatches: [Color(0xFF0B3D91)],
+    darkSwatches: [Color(0xFF8DB6FF)],
+  );
+
+  // A check's or a radio's box: 36 points.
+  final transitBox = CivicStyle.from(fixedSize: const Size.square(36));
+
+  CivicTextTheme transitSigns(CivicTextTheme text) {
+    final tight = text
+        .apply(letterSpacing: -0.3)
+        .withHeadings(CivicTextTheme.atkinson, letterSpacing: -0.8, height: 1.05);
+    return tight.copyWith(
+      caption: tight.caption.copyWith(fontWeight: FontWeight.w700),
+      bodySmall: tight.bodySmall.copyWith(fontWeight: FontWeight.w700),
+    );
+  }
+
+  CivicThemeData transit(CivicThemeData base) => base
+      .mapText(transitSigns)
+      .copyWith(
+        shapeScheme: CivicThemeData.defaultShapeScheme.copyWith(
+          corners: const RawCornerScale(
+            extraSmall: 2,
+            small: 3,
+            medium: 4,
+            large: 8,
+            extraLarge: 12,
+          ),
+        ),
+        checkboxStyle: transitBox,
+        radioStyle: transitBox,
+        // A sign band: the words' ink for the ground, the page's colour for the
+        // words, by day; by night Civic's own deep band.
+        topBarStyle: base.isDark
+            ? null
+            : CivicStyle.from(
+                fill: base.textPrimary,
+                foreground: base.background,
+              ),
+        edge: const CivicEdge(depth: 6, sinks: false),
+        tabForm: CivicTabForm.boxed,
+        tagForm: CivicTagForm.solid,
+        underline: const CivicUnderline(thickness: 2, hoverThickness: 3),
+        motion: CivicMotion.none,
+      );
+  ```
+
+  **Portal.** An account portal for repeat visits: compact 40-point controls, small checks and radios, hairline cards and a light header.
+
+  ```dart
+  const portalColours = RawNamedPalette(
+    id: 'portal',
+    label: 'Portal',
+    swatches: [Color(0xFF2A5DB0), Color(0xFFFFFFFF), Color(0xFFFFFFFF)],
+    darkSwatches: [Color(0xFF9DBDF5), Color(0xFF111519), Color(0xFF111519)],
+  );
+
+  // A check's or a radio's box: 24 points, its target still the tap floor.
+  final portalBox = CivicStyle.from(fixedSize: const Size.square(24));
+
+  CivicThemeData portal(CivicThemeData base) => base
+      .mapText((text) => text.apply(fontSizeFactor: 0.9))
+      .copyWith(
+        shapeScheme: CivicThemeData.defaultShapeScheme.copyWith(
+          corners: const RawCornerScale(
+            extraSmall: 3,
+            small: 6,
+            medium: 12,
+            large: 16,
+            extraLarge: 20,
+          ),
+        ),
+        density: RawDensity.compact,
+        controlHeight: 40,
+        checkboxStyle: portalBox,
+        radioStyle: portalBox,
+        // Cards stand on the page in a hairline, not a fill of their own.
+        cardStyle: CivicStyle.from(side: BorderSide(color: base.rule)),
+        // A light header: the page's colour, the words' ink, a thin rule.
+        topBarStyle: CivicStyle.from(
+          fill: base.background,
+          foreground: base.textPrimary,
+          side: BorderSide(color: base.rule),
+        ),
+        edge: const CivicEdge(depth: 2),
+        underline: const CivicUnderline(thickness: 1, hoverThickness: 2),
+        measure: 600,
+      );
+  ```
+
+  **Kiosk.** A touch screen in a public hall: big words, 56-point controls, 48-point checks and radios, heavy field edges and 48-point targets.
+
+  ```dart
+  const kioskColours = RawNamedPalette(
+    id: 'kiosk',
+    label: 'Kiosk',
+    swatches: [Color(0xFF3B1F8F)],
+    darkSwatches: [Color(0xFFB7A6FF)],
+  );
+
+  // A check's or a radio's box: 48 points.
+  final kioskBox = CivicStyle.from(fixedSize: const Size.square(48));
+
+  CivicThemeData kiosk(CivicThemeData base) => base
+      .mapText((text) => text.apply(fontSizeFactor: 1.2))
+      .copyWith(
+        shapeScheme: CivicThemeData.defaultShapeScheme.copyWith(
+          corners: const RawCornerScale(
+            extraSmall: 2,
+            small: 6,
+            medium: 10,
+            large: 14,
+            extraLarge: 18,
+          ),
+        ),
+        density: const RawDensity(horizontal: 2, vertical: 2),
+        controlHeight: 56,
+        checkboxStyle: kioskBox,
+        radioStyle: kioskBox,
+        tapTargets: const RawTapTargets(
+          touch: Size.square(48),
+          pointer: Size.square(48),
+        ),
+        fieldSide: BorderSide(
+          color: base.fieldSide?.color ?? base.textPrimary,
+          width: 3,
+        ),
+        edge: const CivicEdge(depth: 6),
+        underline: const CivicUnderline(thickness: 2, hoverThickness: 4),
+        noticeRule: 8,
+        measure: 880,
+      );
+  ```
+- **Pages.** Every route `CivicApp` builds takes Civic's page change (`CivicPageRoute`, for `Navigator.push` too);
+  under another app widget, `CivicHost` gives its pushed routes the same.
+
+## Good to know
+
+- **Imports.** `package:civic_ui/civic_ui.dart` holds every part and re-exports Flutter's widgets and ui_core
+  (`RawNamedPalette`, `RawWidgetsLocalizations`, the `Raw*` parts), so a page of Civic's parts needs no other import.
+  material_ui and cupertino_ui come with it as dependencies (a field is Flutter's Material text field underneath),
+  not re-exported. Civic's glyphs are Lucide's: for icons of your own (a destination's, say) add lucide_icons_flutter
+  and pass `Icon(LucideIcons.…)`; every part that shows an icon takes a widget, so an image or a mark of the app's
+  own goes there too.
+- **The app and the host.** `CivicApp` is the one mount: `CivicHost` (the theme for the brightness in force, the
+  palette, the page's ground and words, the toaster `CivicToast.show` needs), Civic's page change, Civic's square
+  scroll bar on a desktop (`CivicScrollBehavior`), ui_core's words and the Material and Cupertino words a text
+  field's menu needs. An app that keeps `MaterialApp`, `CupertinoApp` or `WidgetsApp` puts `CivicHost` in its
+  `builder`, above the navigator, and gets the same Civic. Call `await civicLoadFonts()` after
+  `WidgetsFlutterBinding.ensureInitialized()` and before `runApp` so the first frame is set in Civic's faces (Atkinson
+  Hyperlegible Next and Mono, and Noto Sans Arabic).
+- **The shell.** `CivicAppShell` puts its destinations (`CivicNavigationDestination`s, each an `icon` widget and a
+  `label`) along a phone's foot, in a rail from 600 wide
+  and in a side navigation from 1024, with the app's `brand`; pass the current one in `selectedIndex` and change it in
+  `onDestinationSelected` (set it to move to another destination after a save). `CivicAppShell.branches` keeps each
+  destination's pages: a pushed page stands beside the rail or the side navigation while a phone's bar steps away,
+  back pops it, and choosing the destination again returns to its first page. F6 moves focus between the navigation
+  and the page.
+- **Pages and rows.** A pushed page's `CivicTopBar.autoLeading` is its way back (from 1024 wide it hangs in the
+  gutter, so the title keeps the column's line). The bar names the page's place ("Book"); `CivicPageHeading` says what
+  the page is, heard as its heading. A `CivicListGroup` holds `CivicListRow`s, each pushing its own page; `selected:
+  true` marks the row whose book is open beside the list. On a phone a row's tag stands on a line of its own under its
+  title, so a long title never squeezes it; from 600 wide it stands at the row's end.
+- **Row actions.** `CivicSwipeActions` holds a row's actions behind it and in a menu named by `menuLabel`, so a
+  pointer and a screen reader reach them too. A pointer also drags the row open as a finger swipes it, but nothing on
+  screen says it slides, so on a desktop the menu is the visible way to the same commands. Confirm a delete in a
+  dialog.
+- **Forms.** Civic's fields are not `FormField`s, and no `Form` reaches them: the page holds the answers and checks
+  them on save, as a public service does, never as the reader types, so there is no `autovalidateMode`.
+  `CivicTextField` and `CivicTextArea` keep their words in a `controller`; `CivicDatePicker`, `CivicSelect`,
+  `CivicRadioGroup` (`groupValue`), `CivicCheckbox`, `CivicSwitch` and `CivicSegmentedControl` take `value` and
+  `onChanged`; each takes an `errorText`. Say each problem twice: in a `CivicErrorSummary` at the top of the form,
+  which takes the focus and scrolls into view each save, each line moving the focus to its field, and at the field. A
+  destination keeps its first page, so clear the form after a save: clear the controllers and set the other answers
+  back. Fields take their column's width; put `CivicSpacing.s24` between them and `s32` before the action. Use a
+  checkbox for an answer sent later and a switch for a setting that applies at once; radios on a form, a segmented
+  control in settings.
+- **Dates.** A `CivicDatePicker` shows a day in the order of the app's locale (11/14/2026 under a default
+  `CivicApp`, which is American English), and `CivicFormat.dateOf` writes it in the same order with its month in
+  words ("November 14, 2026"). For day-first English give the app `locale: Locale('en', 'GB')` and list it in
+  `supportedLocales`: 14/11/2026 and "14 November 2026". `CivicDatePicker.exampleOf(context, day)` writes an example
+  for the field's help.
+- **Dialogs and toasts.** `showCivicDialog` returns what the dialog is popped with, null when dismissed. A
+  `CivicButton(isDestructiveAction: true)` names the loss ("Delete book") beside a `CivicButton.secondary` that keeps
+  it. `CivicToast.show` says what happened.
+- **Keyboard and focus.** The focus is yellow over a dark ink bar, by day and by night. The arrow keys choose a tab;
+  typing in a combobox filters its options and Enter chooses one; a dialog keeps focus inside and gives it back.
+- **Touch and motion.** Targets are at least 40 for a finger and 24 for a pointer (ui_core's floors). Civic's moves
+  are critically damped, so nothing bounces; under Reduce Motion a colour change is a short fade and a dialog is up
+  within 150 ms.
+- **Text size.** Every part works at 200% text, right to left, with a screen reader and with the keyboard alone.
+- **Languages and right to left.** Give `CivicApp` `supportedLocales: RawWidgetsLocalizations.supportedLocales`:
+  it brings Civic's own words (Back, Close) and its dates' order, month words and digits in ui_core's 30 languages,
+  the direction of each, and the words a field's menu reads, so no `flutter_localizations` is needed. The words of your service (Continue, There is a problem) are
+  yours to give. A page in Arabic reads right to left in Noto Sans Arabic; for another script, load a face and name it
+  in `CivicThemeData.from(fontFamilyFallback:)`.
+
+## Platforms and requirements
+
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. civic_ui depends on ui_core
+^1.0.1 and re-exports it, so `RawWidgetsLocalizations`, `RawNamedPalette` and the `Raw*` parts come with the one
+import; it builds on material_ui, cupertino_ui and lucide_icons_flutter.
+
+## Licence and notices
+
+The package uses the BSD 3-Clause License. Atkinson Hyperlegible Next and Mono (Braille Institute of America) and Noto
+Sans Arabic (the Noto Project Authors) use the SIL Open Font License 1.1. Lucide icons use the ISC license (with
+Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are in `THIRD_PARTY_NOTICES/`. The patterns of
+public-service design Civic follows are widely shared; no code, tokens or assets of any design system were taken.

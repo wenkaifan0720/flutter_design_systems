@@ -1,7 +1,6 @@
 // An optional date (no value yet) opens its sheet with no day struck, and
 // Done without a day leaves it unset, as the value's docs say; a day picked
 // is struck and Done keeps it.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
@@ -14,6 +13,7 @@ Future<void> _pump(WidgetTester t, Widget picker) async {
       color: const Color(0xFF000000),
       localizationsDelegates: const [RawWidgetsLocalizations.delegate],
       builder: (context, _) => LedgerHost(
+        currency: 'USD',
         brightness: Brightness.light,
         child: Navigator(
           onGenerateRoute: (_) => PageRouteBuilder<void>(

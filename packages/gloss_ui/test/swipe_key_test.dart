@@ -7,7 +7,6 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -71,18 +70,21 @@ Widget _app(Brightness brightness, TextDirection direction) => MaterialApp(
                 for (final title in _titles)
                   GlossSwipeRow(
                     startActions: [
-                      GlossSwipeAction(label: 'Pin', onPressed: () {}),
+                      GlossSwipeAction(
+                        label: const Text('Pin'),
+                        onPressed: () {},
+                      ),
                     ],
                     endActions: [
                       GlossSwipeAction(
-                        label: 'Delete',
+                        label: const Text('Delete'),
                         isDestructiveAction: true,
                         onPressed: () {},
                       ),
                     ],
                     child: GlossListTile(
-                      title: title,
-                      subtitle: 'Mary Ann Evans',
+                      title: Text(title),
+                      subtitle: const Text('Mary Ann Evans'),
                       onTap: () {},
                     ),
                   ),

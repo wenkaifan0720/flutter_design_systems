@@ -9,22 +9,22 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
-import '../internal/cap_label.dart';
-import '../internal/controls.dart';
-import '../internal/field.dart';
-import '../internal/give_way_row.dart';
-import '../internal/kit_paint.dart';
-import '../internal/styled.dart';
-import '../internal/tap_band.dart';
-import '../internal/text_entry.dart';
+import '../glyphs.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
+import '../helpers/field.dart';
+import '../helpers/give_way_row.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/styled.dart';
+import '../helpers/tap_band.dart';
+import '../helpers/text_entry.dart';
 import '../localizations.dart';
 import '../shapes.dart';
 import '../theme.dart';
-import '../internal/message_reveal.dart';
+import '../helpers/message_reveal.dart';
 import 'button.dart';
 import 'icon_button.dart';
 import 'input.dart';
@@ -40,7 +40,7 @@ import 'pressable.dart';
 ///
 /// The behaviour is ui_core's ([RawInputGroup]); Minimal paints it.
 /// [style] dresses the box over `components.textField`, as a text field's
-/// `fieldStyle` does.
+/// `style` does.
 ///
 /// ```dart
 /// MinimalInputGroup(labelText: 'Website', prefixText: 'https://', suffixText: '.com', controller: site)
@@ -122,6 +122,8 @@ class MinimalInputGroup extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
 
   /// The box's style, over `components.textField`.
+  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final MinimalStyle? style;
 
   /// {@macro minimal.autofocus}
@@ -214,6 +216,17 @@ class _MinimalInputGroupState extends State<MinimalInputGroup>
     final error = widget.errorText;
     final valueStyle = widget.mono ? t.monoValue : t.body;
     final ink = widget.enabled ? t.foreground : t.mutedForeground;
+    // The group's resting style: its words' `textStyle` and the room
+    // (`padding`) its line keeps from the rim.
+    final rest = RawStyleOf([widget.style, t.components.textField], const {});
+    final room = rest.paddingIn(context);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final startRoom = room == null
+        ? MinimalFieldMetrics.inset
+        : (rtl ? room.right : room.left);
+    final endRoom = room == null
+        ? MinimalFieldMetrics.inset
+        : (rtl ? room.left : room.right);
 
     Widget field = MinimalBareTextField(
       controller: controller,
@@ -225,9 +238,9 @@ class _MinimalInputGroupState extends State<MinimalInputGroup>
       inputFormatters: widget.inputFormatters,
       onChanged: widget.onChanged,
       onSubmitted: widget.onSubmitted,
-      style: valueStyle.c(ink),
+      style: rest.text(valueStyle, ink),
       hint: widget.hintText,
-      hintStyle: valueStyle.c(t.mutedForeground),
+      hintStyle: rest.text(valueStyle, t.mutedForeground),
     );
     // The line by its capitals: caret, hint and taps move with it.
     field = minimalCapLabel(field);
@@ -236,7 +249,7 @@ class _MinimalInputGroupState extends State<MinimalInputGroup>
     }
 
     Widget addOn(String text, {required bool start}) {
-      final side = BorderSide(color: t.border, width: t.hairline);
+      final side = minimalLineSide(t.border, t.hairline);
       return Container(
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(
@@ -253,7 +266,7 @@ class _MinimalInputGroupState extends State<MinimalInputGroup>
         child: minimalCapLabel(
           Text(
             text,
-            style: valueStyle.c(t.mutedForeground),
+            style: rest.text(valueStyle, t.mutedForeground),
             maxLines: 1,
             softWrap: false,
             overflow: TextOverflow.ellipsis,
@@ -279,19 +292,19 @@ class _MinimalInputGroupState extends State<MinimalInputGroup>
     if (prefix != null) {
       cells.add(ExcludeSemantics(child: addOn(prefix, start: true)));
     }
-    hold(const MinimalGap(MinimalFieldMetrics.inset));
+    hold(SizedBox.square(dimension: startRoom));
     if (lead != null) {
       hold(Center(child: lead));
-      hold(const MinimalGap(MinimalSpacing.s8));
+      hold(const SizedBox.square(dimension: MinimalSpacing.s8));
     }
     final grow = cells.length;
     cells.add(Center(child: MinimalFieldTarget(child: field)));
     if (end != null) {
-      hold(const MinimalGap(MinimalSpacing.s4));
+      hold(const SizedBox.square(dimension: MinimalSpacing.s4));
       hold(Center(child: end));
-      hold(const MinimalGap(MinimalSpacing.s2));
+      hold(const SizedBox.square(dimension: MinimalSpacing.s2));
     } else {
-      hold(const MinimalGap(MinimalFieldMetrics.inset));
+      hold(SizedBox.square(dimension: endRoom));
     }
     if (suffix != null) {
       cells.add(ExcludeSemantics(child: addOn(suffix, start: false)));
@@ -312,20 +325,21 @@ class _MinimalInputGroupState extends State<MinimalInputGroup>
       isError: error != null || MinimalFieldErrorScope.of(context),
       child: row,
       builder: (context, states, child) {
-        final so = MinimalStyleOf([
-          widget.style,
-          t.components.textField,
-        ], states);
+        final so = RawStyleOf([widget.style, t.components.textField], states);
         final shape = so.outline(t, RawCorner.small);
         final within = states.contains(WidgetState.focused);
         return Container(
-          constraints: BoxConstraints(
-            minHeight:
-                so.minimumSize?.height ??
-                minimalGrownHeight(
-                  context,
-                  t.density.height(MinimalChromeMetrics.control),
-                ),
+          // A style's `fixedSize` and `maximumSize` hold the group as
+          // `minimumSize` grows it.
+          constraints: so.faceBox(
+            BoxConstraints(
+              minHeight:
+                  so.minimumSize?.height ??
+                  minimalGrownHeight(
+                    context,
+                    t.density.height(MinimalChromeMetrics.control),
+                  ),
+            ),
           ),
           decoration: minimalFrame(
             shape,
@@ -346,8 +360,17 @@ class _MinimalInputGroupState extends State<MinimalInputGroup>
             shape: shape,
           ),
           child: minimalClip(
-            MinimalShapes.inset(shape, t.rim),
-            child: Padding(padding: EdgeInsets.all(t.rim), child: child),
+            // Right inside the side the frame draws (a style's own width).
+            MinimalShapes.inset(shape, so.rim(t.border, t.rim).width),
+            child: Padding(
+              padding:
+                  EdgeInsets.all(so.rim(t.border, t.rim).width) +
+                  EdgeInsets.only(
+                    top: room?.top ?? 0,
+                    bottom: room?.bottom ?? 0,
+                  ),
+              child: child,
+            ),
           ),
         );
       },
@@ -385,7 +408,7 @@ Widget _framed(
     labelText: label,
     helperText: helper,
     errorText: error,
-    invalid: invalid,
+    isError: invalid,
     enabled: enabled,
     focusNode: focusNode,
     child: child,
@@ -401,7 +424,7 @@ Widget _framed(
               style: t.caption.medium.c(t.foreground),
               child: name,
             ),
-            const MinimalGap(MinimalChromeMetrics.iconGap),
+            const SizedBox.square(dimension: MinimalChromeMetrics.iconGap),
           ],
           parts.control,
           // The line grows open and fades in (and out), never jumps.
@@ -427,7 +450,7 @@ Widget _framed(
       );
     },
   );
-  return enabled ? column : Opacity(opacity: 0.45, child: column);
+  return enabled ? column : Opacity(opacity: t.disabledOpacity, child: column);
 }
 
 /// A password field: a [MinimalTextField] that hides what is typed, and at
@@ -437,7 +460,7 @@ Widget _framed(
 /// shown password hides again when focus leaves the field.
 ///
 /// The behaviour is ui_core's ([RawPasswordReveal]); Minimal paints it.
-/// [fieldStyle] dresses the box over `components.textField`.
+/// [style] dresses the box over `components.textField`.
 ///
 /// ```dart
 /// MinimalPasswordField(labelText: 'Password', controller: password, onSubmitted: (_) => signIn())
@@ -447,9 +470,13 @@ class MinimalPasswordField extends StatefulWidget {
   const MinimalPasswordField({
     super.key,
     this.labelText,
+    this.label,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.controller,
     this.focusNode,
     this.enabled = true,
@@ -459,21 +486,37 @@ class MinimalPasswordField extends StatefulWidget {
     this.textInputAction,
     this.onChanged,
     this.onSubmitted,
-    this.fieldStyle,
+    this.style,
   });
 
   /// The field's name, over the box.
   final String? labelText;
 
+  /// The label as a widget, in [labelText]'s place (as
+  /// [MinimalTextField.label]).
+  final Widget? label;
+
   /// What the empty field shows.
   final String? hintText;
+
+  /// The hint as a widget, in [hintText]'s place (as
+  /// [MinimalTextField.hint]).
+  final Widget? hint;
 
   /// A quiet line under the box (the rules a new password keeps); the
   /// [errorText] replaces it.
   final String? helperText;
 
+  /// The help as a widget, in [helperText]'s place (as
+  /// [MinimalTextField.helper]).
+  final Widget? helper;
+
   /// The message under the box.
   final String? errorText;
+
+  /// The error as a widget, in [errorText]'s place (as
+  /// [MinimalTextField.error]).
+  final Widget? error;
 
   /// The password.
   final TextEditingController? controller;
@@ -504,7 +547,10 @@ class MinimalPasswordField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
 
   /// The box's style, over `components.textField`.
-  final MinimalStyle? fieldStyle;
+  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
+  final MinimalStyle? style;
 
   @override
   State<MinimalPasswordField> createState() => _MinimalPasswordFieldState();
@@ -514,9 +560,13 @@ class MinimalPasswordField extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(
         DiagnosticsProperty<TextEditingController>(
           'controller',
@@ -554,11 +604,7 @@ class MinimalPasswordField extends StatefulWidget {
         ),
       )
       ..add(
-        DiagnosticsProperty<MinimalStyle>(
-          'fieldStyle',
-          fieldStyle,
-          defaultValue: null,
-        ),
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
 }
@@ -603,9 +649,9 @@ class _MinimalPasswordFieldState extends State<MinimalPasswordField> {
         ],
         onChanged: widget.onChanged,
         onSubmitted: widget.onSubmitted,
-        fieldStyle: widget.fieldStyle,
+        style: widget.style,
         trailing: MinimalIconButton(
-          password.obscured ? LucideIcons.eye : LucideIcons.eyeOff,
+          MinimalGlyph(password.obscured ? RawGlyph.reveal : RawGlyph.conceal),
           semanticLabel: password.toggleLabel,
           size: MinimalButtonSize.small,
           onPressed: widget.enabled ? password.toggle : null,
@@ -701,6 +747,10 @@ class MinimalInputOtp extends StatelessWidget {
   final TextInputType keyboardType;
 
   /// The boxes' style, over `components.textField`.
+  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// `padding` doesn't apply: each box centres its figure, and `fixedSize`
+  /// sizes the box.
   final MinimalStyle? style;
 
   @override
@@ -713,7 +763,7 @@ class MinimalInputOtp extends StatelessWidget {
     // Each group is one frame in the field's state; a box draws only the
     // hairline it shares with the box before it (one line, never two), and
     // the box the next figure goes in rings itself over the frame.
-    final frame = MinimalStyleOf([
+    final frame = RawStyleOf([
       style,
       t.components.textField,
     ], minimalStates(enabled: enabled, error: errorText != null));
@@ -722,7 +772,7 @@ class MinimalInputOtp extends StatelessWidget {
     final edge = frame.rim(errorText != null ? t.destructive : t.border, t.rim);
 
     Widget slot(RawOtpSlot s) {
-      final so = MinimalStyleOf(
+      final so = RawStyleOf(
         [style, t.components.textField],
         minimalStates(
           enabled: s.enabled,
@@ -738,9 +788,17 @@ class MinimalInputOtp extends StatelessWidget {
           ? minimalCell(whole, index: at, count: count)
           : minimalHeldCell(t, held, index: at, count: count);
       final active = s.active && s.focused;
+      // A box 36 × 40, or as a style's `minimumSize`, `fixedSize` and
+      // `maximumSize` hold it.
+      final face = so.faceSize(
+        Size(
+          so.minimumSize?.width ?? box.width,
+          so.minimumSize?.height ?? box.height,
+        ),
+      );
       return Container(
-        width: so.minimumSize?.width ?? box.width,
-        height: so.minimumSize?.height ?? box.height,
+        width: face.width,
+        height: face.height,
         alignment: Alignment.center,
         decoration: at == 0
             ? null
@@ -757,14 +815,18 @@ class MinimalInputOtp extends StatelessWidget {
             ? s.obscured
                   ? Text(
                       '•',
-                      style: t.monoValue.copyWith(fontSize: 16).c(t.foreground),
+                      style: so.text(
+                        t.monoValue.copyWith(fontSize: 16),
+                        t.foreground,
+                      ),
                     )
                   : minimalCapLabel(
                       Text(
                         s.character,
-                        style: t.monoValue
-                            .copyWith(fontSize: 16)
-                            .c(t.foreground),
+                        style: so.text(
+                          t.monoValue.copyWith(fontSize: 16),
+                          t.foreground,
+                        ),
                       ),
                     )
             : active
@@ -925,7 +987,7 @@ class _CodeMenu extends StatelessWidget {
                   shape: minimalKitRowShape(t),
                   child: MinimalKitRow(
                     states: const {},
-                    label: item.label ?? paste,
+                    label: Text(item.label ?? paste),
                   ),
                 ),
             ],

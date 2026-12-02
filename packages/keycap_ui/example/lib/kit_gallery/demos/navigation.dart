@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -22,10 +21,10 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
 );
 
 const _places = [
-  KeycapDestination(icon: LucideIcons.house, label: 'Home'),
-  KeycapDestination(icon: LucideIcons.notebookText, label: 'Notes'),
-  KeycapDestination(icon: LucideIcons.folder, label: 'Folders'),
-  KeycapDestination(icon: LucideIcons.settings, label: 'Settings'),
+  KeycapDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+  KeycapDestination(icon: Icon(LucideIcons.notebookText), label: Text('Notes')),
+  KeycapDestination(icon: Icon(LucideIcons.folder), label: Text('Folders')),
+  KeycapDestination(icon: Icon(LucideIcons.settings), label: Text('Settings')),
 ];
 
 class _Bars extends StatefulWidget {
@@ -47,7 +46,7 @@ class _BarsState extends State<_Bars> {
         well: false,
         children: [
           KeycapAppBar(
-            title: 'Garden',
+            title: Text('Garden'),
             onBack: () {},
             actions: [
               KeycapIconButton(

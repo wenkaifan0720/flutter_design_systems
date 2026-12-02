@@ -4,7 +4,6 @@
 // digits, as the calendar's heading is; in English they read as English
 // writes them, a chart's thousands grouped.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 

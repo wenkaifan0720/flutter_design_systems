@@ -10,11 +10,12 @@ import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
-import '../internal/controls.dart';
-import '../internal/press_feedback.dart';
-import '../internal/styled.dart';
-import '../internal/tap_band.dart';
+import '../helpers/controls.dart';
+import '../helpers/press_feedback.dart';
+import '../helpers/styled.dart';
+import '../helpers/tap_band.dart';
 import '../shapes.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
@@ -35,10 +36,10 @@ class MinimalRadioOption<T> {
   final T value;
 
   /// What it says.
-  final String label;
+  final Widget label;
 
   /// A line under the label.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// What shows after the label, as `RadioListTile.secondary` does: a
   /// palette's swatches, say. It only shows; a screen reader hears the
@@ -57,7 +58,7 @@ class MinimalRadioOption<T> {
 /// Stand radios in a [MinimalRadioGroup], which lays out their labels and
 /// walks them with the arrow keys; this alone is for a row that draws its
 /// own words. Such rows make one group in Flutter's [RadioGroup], with
-/// ui_core's [RadioGroupKeyboardFix] round them: each row a `RawRadio` that
+/// ui_core's [RawRadioGroupTraversal] round them: each row a `RawRadio` that
 /// draws [MinimalRadio.mark] as its mark. A null [onPressed] turns the radio
 /// off, as `Radio(onChanged: null)` does: it dims, takes no press and a
 /// screen reader hears it disabled. [style] dresses one radio, `components.radio` every one,
@@ -113,6 +114,8 @@ class MinimalRadio extends StatelessWidget {
   final double size;
 
   /// This radio's style, over `components.radio`.
+  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `tapTargetSize`.
   final MinimalStyle? style;
 
   /// Its focus; null keeps its own.
@@ -128,17 +131,19 @@ class MinimalRadio extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
     final layers = <MinimalStyle?>[style, t.components.radio];
-    final duration = context.minimalStill ? Duration.zero : MinimalMotion.fast;
-    final own = MinimalStyleOf(layers, const {}).shape ?? const CircleBorder();
+    final duration = MinimalMotion.of(context).fast;
+    final rest = RawStyleOf(layers, const {});
+    final box = rest.faceSize(Size.square(size));
+    final own = _disc(t, rest);
     Widget mark(Set<WidgetState> states) {
-      final so = MinimalStyleOf(layers, states);
-      final shape = so.shape ?? const CircleBorder();
-      final dot = size * 0.4;
+      final so = RawStyleOf(layers, states);
+      final shape = _disc(t, so);
+      final dot = box.shortestSide * 0.4;
       return AnimatedContainer(
         duration: duration,
-        curve: MinimalMotion.out,
-        width: size,
-        height: size,
+        curve: MinimalMotion.of(context).curve,
+        width: box.width,
+        height: box.height,
         alignment: Alignment.center,
         decoration: minimalFrame(
           shape,
@@ -149,13 +154,13 @@ class MinimalRadio extends StatelessWidget {
           // The dot arrives by size alone, no bounce.
           scale: selected ? 1 : 0,
           duration: duration,
-          curve: MinimalMotion.out,
+          curve: MinimalMotion.of(context).curve,
           child: Container(
             width: dot,
             height: dot,
             decoration: ShapeDecoration(
               color: so.foreground ?? t.primary,
-              shape: MinimalShapes.inset(shape, (size - dot) / 2),
+              shape: MinimalShapes.inset(shape, (box.shortestSide - dot) / 2),
             ),
           ),
         ),
@@ -179,7 +184,7 @@ class MinimalRadio extends StatelessWidget {
           MinimalTapAlignment.maybeOf(context) ??
           AlignmentDirectional.centerStart,
 
-      style: MinimalStyleOf(layers, const {}).press,
+      style: rest.press,
       semanticLabel: semanticLabel,
       checked: selected,
       inMutuallyExclusiveGroup: true,
@@ -213,11 +218,20 @@ class MinimalRadio extends StatelessWidget {
   }
 }
 
+/// A radio's outline: a disc by role, but a layer's `shape` or
+/// `borderRadius` as given, and its `corners` held over the full step.
+OutlinedBorder _disc(MinimalThemeData t, RawStyleOf so) =>
+    so.shape ??
+    so.radiusOutline(t) ??
+    (so.corners == null
+        ? const CircleBorder()
+        : minimalCornersOutline(t, so.corners, RawCorner.full));
+
 /// A single choice among a few options, all in view — a plan, a delivery
 /// speed, a theme: a column (or a row) of [MinimalRadio]s, each followed by
 /// its label in the body type and a quiet description. A tap anywhere on an
 /// option's words chooses it. The group is Flutter's [RadioGroup], each
-/// option a `RawRadio`, with ui_core's [RadioGroupKeyboardFix] round them:
+/// option a `RawRadio`, with ui_core's [RawRadioGroupTraversal] round them:
 /// Tab lands on the choice (the first option while there is none, or while
 /// the choice is disabled) and leaves the group next. The arrow keys choose
 /// the next or the previous option, skipping disabled ones and wrapping at
@@ -228,7 +242,7 @@ class MinimalRadio extends StatelessWidget {
 /// [style] dresses every radio of the group, over `components.radio`.
 ///
 /// ```dart
-/// MinimalRadioGroup<String>(value: plan, onChanged: setPlan, options: const [MinimalRadioOption(value: 'free', label: 'Free'), MinimalRadioOption(value: 'pro', label: 'Pro')])
+/// MinimalRadioGroup<String>(value: plan, onChanged: setPlan, options: const [MinimalRadioOption(value: 'free', label: Text('Free')), MinimalRadioOption(value: 'pro', label: Text('Pro'))])
 /// ```
 class MinimalRadioGroup<T> extends StatelessWidget {
   /// Radios for [options], one chosen.
@@ -262,6 +276,12 @@ class MinimalRadioGroup<T> extends StatelessWidget {
   final String? semanticLabel;
 
   /// Every radio's style, over `components.radio`.
+  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// `tapTargetSize`.
+  /// `padding` doesn't apply: the options keep the form's start edge, the words
+  /// 28 px in, as the checkbox rows beside them do.
+  /// It also reads `overlay`.
   final MinimalStyle? style;
 
   /// The focus of the chosen option, or of the first enabled one while none
@@ -309,7 +329,7 @@ class MinimalRadioGroup<T> extends StatelessWidget {
           HapticFeedback.selectionClick();
           onChanged(next);
         },
-        child: RadioGroupKeyboardFix<T>(
+        child: RawRadioGroupTraversal<T>(
           child: layout([
             for (final (i, option) in options.indexed)
               _Option<T>(
@@ -372,10 +392,10 @@ class _Option<T> extends StatefulWidget {
   @override
   State<_Option<T>> createState() => _OptionState<T>();
 
-  /// How far the circle stands below the option's top: its centre on the
-  /// label's first line (a 20 px line, a 16 px circle, 2 px of leading
-  /// over the cap height).
-  static const double _markDrop = 3;
+  /// The middle of the label's first line below the option's top, where the
+  /// circle's centre stands (a 20 px line, 2 px of leading over the cap
+  /// height): a 16 px circle 3 px down.
+  static const double _lineMiddle = 11;
 }
 
 class _OptionState<T> extends State<_Option<T>> {
@@ -398,6 +418,13 @@ class _OptionState<T> extends State<_Option<T>> {
     final style = widget.style;
     final t = context.minimalTheme;
     final description = option.subtitle;
+    // The circle's centre on the label's first line; a circle an app makes
+    // taller than the line drops the words instead, so the two stay centred.
+    final mark = RawStyleOf([
+      style,
+      t.components.radio,
+    ], const {}).faceSize(const Size.square(16)).height;
+    final middle = math.max(_Option._lineMiddle, mark / 2);
     // The whole option is the control, as a radio list tile is: a tap, the
     // click cursor and the press wash anywhere on its mark or its words,
     // one node for a screen reader that reads its label and description.
@@ -420,30 +447,43 @@ class _OptionState<T> extends State<_Option<T>> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              // The circle's centre on the label's first line.
-              padding: const EdgeInsets.only(top: _Option._markDrop),
+              padding: EdgeInsets.only(top: middle - mark / 2),
               child: ExcludeSemantics(
                 child: MinimalRadio.mark(selected: selected, style: style),
               ),
             ),
             // The checkbox rows' gap: a form's words start on one edge, 28 in.
-            const MinimalGap(MinimalSpacing.s12),
+            const SizedBox.square(dimension: MinimalSpacing.s12),
             Flexible(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(option.label, style: t.body.c(t.foreground)),
-                  if (description != null)
-                    Text(description, style: t.bodySmall.c(t.mutedForeground)),
-                ],
+              child: Padding(
+                padding: EdgeInsets.only(top: middle - _Option._lineMiddle),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // The option's words: the style's `textStyle` over the
+                    // body.
+                    minimalWords(
+                      option.label,
+                      style: RawStyleOf([
+                        style,
+                        t.components.radio,
+                      ], const {}).text(t.body, t.foreground),
+                    ),
+                    if (description != null)
+                      minimalWords(
+                        description,
+                        style: t.bodySmall.c(t.mutedForeground),
+                      ),
+                  ],
+                ),
               ),
             ),
             if (option.secondary case final secondary?) ...[
-              const MinimalGap(MinimalSpacing.s8),
+              const SizedBox.square(dimension: MinimalSpacing.s8),
               // Centred on the label's first line, as the circle is.
               SizedBox(
-                height: (_Option._markDrop + 8) * 2,
+                height: middle * 2,
                 child: Center(
                   widthFactor: 1,
                   child: ExcludeSemantics(child: secondary),
@@ -468,7 +508,7 @@ class _OptionState<T> extends State<_Option<T>> {
     // reaches is the box a screen reader outlines.
     return minimalInlineNode(
       context,
-      TapTargetPadding(
+      RawTapTargetPadding(
         alignment:
             MinimalTapAlignment.maybeOf(context) ?? AlignmentDirectional.center,
         child: Semantics(

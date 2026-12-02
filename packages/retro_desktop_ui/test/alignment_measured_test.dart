@@ -69,7 +69,7 @@ void main() {
           RetroDesktopList(
             children: [
               RetroDesktopListTile(
-                title: 'Notes',
+                title: const Text('Notes'),
                 leading: const Icon(RetroDesktopGlyphs.fileText),
                 trailing: const Icon(RetroDesktopGlyphs.chevronRight),
                 onPressed: () {},
@@ -109,13 +109,13 @@ void main() {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               RetroDesktopButton(
-                'Add',
-                icon: RetroDesktopGlyphs.plus,
+                const Text('Add'),
+                icon: const Icon(RetroDesktopGlyphs.plus),
                 onPressed: () {},
               ),
-              RetroDesktopButton('Cancel', onPressed: () {}),
+              RetroDesktopButton(const Text('Cancel'), onPressed: () {}),
               RetroDesktopButton(
-                'Save',
+                const Text('Save'),
                 isDefaultAction: true,
                 onPressed: () {},
               ),
@@ -146,12 +146,12 @@ void main() {
         await pump(
           tester,
           const RetroDesktopDialog(
-            title: 'Keep your changes?',
-            message: 'Save this document before closing its window.',
+            title: Text('Keep your changes?'),
+            message: Text('Save this document before closing its window.'),
             actions: [
-              RetroDesktopDialogAction('Discard', value: false),
+              RetroDesktopDialogAction(Text('Discard'), value: false),
               RetroDesktopDialogAction(
-                'Save',
+                Text('Save'),
                 value: true,
                 isDefaultAction: true,
               ),
@@ -177,7 +177,7 @@ void main() {
           await pump(
             tester,
             RetroDesktopTabBar(
-              tabs: const ['Today', 'Soon', 'Later'],
+              tabs: const [Text('Today'), Text('Soon'), Text('Later')],
               counts: const ['3', '4', '5'],
               onChanged: (_) {},
               child: panel,
@@ -202,17 +202,17 @@ void main() {
               RetroDesktopNavItem(
                 label: 'Today',
                 short: 'Today',
-                icon: RetroDesktopGlyphs.inbox,
+                icon: Icon(RetroDesktopGlyphs.inbox),
               ),
               RetroDesktopNavItem(
                 label: 'Places',
                 short: 'Places',
-                icon: RetroDesktopGlyphs.folder,
+                icon: Icon(RetroDesktopGlyphs.folder),
               ),
               RetroDesktopNavItem(
                 label: 'You',
                 short: 'You',
-                icon: RetroDesktopGlyphs.user,
+                icon: Icon(RetroDesktopGlyphs.user),
               ),
             ],
           ),
@@ -234,10 +234,10 @@ void main() {
         await pump(
           tester,
           RetroDesktopAppBar(
-            title: 'Documents',
+            title: const Text('Documents'),
             actions: [
               RetroDesktopIconButton(
-                RetroDesktopGlyphs.tag,
+                const Icon(RetroDesktopGlyphs.tag),
                 semanticLabel: 'Tag',
                 onPressed: () {},
               ),
@@ -259,7 +259,7 @@ void main() {
           Column(
             children: [
               RetroDesktopSegmentedButton<String>(
-                label: 'View',
+                label: const Text('View'),
                 value: 'list',
                 segments: const [
                   RetroDesktopButtonSegment('list', 'List'),

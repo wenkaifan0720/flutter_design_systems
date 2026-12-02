@@ -9,9 +9,16 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/widgets.dart' show ColoredBox, DecoratedBox, Widget;
 
+import '../box_set.dart';
+import '../brackets.dart';
+import '../cursor.dart';
+import '../progress_glyphs.dart';
 import '../grid.dart';
-import '../internal/frame_edge.dart';
+import 'frame_edge.dart';
+import 'style_slots.dart';
 
 /// A gap cut into a frame's top or bottom line, where its title or its
 /// note stands: from `start` to `end`, in pixels from the frame's left.
@@ -21,6 +28,38 @@ typedef TermGap = ({double start, double end});
 /// third of a cell, as a font's `═` draws them.
 double termDoubleGap(TermGrid grid, double stroke) =>
     math.max(stroke * 2 + 1, grid.cellWidth / 3);
+
+/// The radius of a rounded frame's corner on [grid], through the middle of
+/// its line: half a cell across, as a terminal draws `╭`.
+double termFrameRadius(TermGrid grid) =>
+    math.min(grid.cellWidth, grid.lineHeight) / 2;
+
+/// A ground in [color] out to a frame's outer edge, [inset] in from the
+/// frame's box at its sides: square, or for a [rounded] frame on [grid]
+/// with its corners following the arcs.
+Widget termFrameGround(
+  Color color, {
+  required bool rounded,
+  required TermGrid grid,
+  required double inset,
+  ShapeBorder? outline,
+}) => outline != null
+    ? DecoratedBox(
+        decoration: ShapeDecoration(
+          color: color,
+          shape: termConcentric(outline, grid.cellWidth / 2 - inset),
+        ),
+      )
+    : rounded
+    ? DecoratedBox(
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(
+            termFrameRadius(grid) + math.max(0, grid.cellWidth / 2 - inset),
+          ),
+        ),
+      )
+    : ColoredBox(color: color);
 
 /// Paints a frame through the middle of the outer cells of [size]: a
 /// single line, splitting into a double one as [doubled] goes from 0 to 1,
@@ -42,7 +81,24 @@ class TermFramePainter extends CustomPainter {
     this.wordGround,
     this.shadow,
     this.textDirection = TextDirection.ltr,
+    this.box = TermBoxSet.light,
+    this.glyphStyle,
+    this.outline,
+    this.shadows,
   });
+
+  /// The box drawing it is drawn in: doubled lines stand doubled at rest,
+  /// dashed lines are broken, a set of glyphs is set cell by cell in place
+  /// of the lines, rounded corners are arcs. Its weight is in [stroke].
+  final TermBoxSet box;
+
+  /// The words a set of [TermBoxSet.glyphs] is set in (its colour is
+  /// [color]); null, the grid's size in the platform's monospace.
+  final TextStyle? glyphStyle;
+
+  /// Whether its corners are arcs (`╭`, [termFrameRadius]) rather than
+  /// square.
+  bool get rounded => box.isRounded;
 
   /// Which edge the gaps are measured from: the start edge.
   final TextDirection textDirection;
@@ -95,6 +151,17 @@ class TermFramePainter extends CustomPainter {
   /// in a text-mode program, or null.
   final Color? shadow;
 
+  /// The outline an app gives the frame (its style's `shape`,
+  /// `borderRadius` or `corners`): drawn through the middle of the outer
+  /// cells in place of [box]'s lines and corners, its fill and shade
+  /// following it, a double line's two lines concentric. Null: [box]'s
+  /// frame.
+  final ShapeBorder? outline;
+
+  /// Shadows an app gives the frame (its style's `shadows`), under its
+  /// outer edge in place of [shadow]'s cells. Null: [shadow].
+  final List<BoxShadow>? shadows;
+
   @override
   void paint(Canvas canvas, Size size) {
     final cw = grid.cellWidth;
@@ -105,7 +172,13 @@ class TermFramePainter extends CustomPainter {
       size.width - cw / 2,
       size.height - lh / 2,
     );
-    final half = termDoubleGap(grid, stroke) / 2 * doubled.clamp(0, 1);
+    // A doubled set stands doubled at rest; a set of glyphs has no pair.
+    final pair = box.glyphs != null
+        ? 0.0
+        : box.line == TermBoxLine.doubled
+        ? 1.0
+        : doubled.clamp(0.0, 1.0);
+    final half = termDoubleGap(grid, stroke) / 2 * pair;
     // Each line of the pair on whole pixels, each way.
     final dx = termFrameStep(mid.left, half, stroke);
     final dy = termFrameStep(mid.top, half, stroke);
@@ -152,6 +225,10 @@ class TermFramePainter extends CustomPainter {
         else
           (start: w - g.end, end: w - g.start),
     ];
+    if (outline != null) {
+      _outline(canvas, size, mid, pair * half, dx, dy, top, bottom);
+      return;
+    }
     if (fill != null && wordGround != null) {
       // Past the line, the words' cells stand on the ground beside the
       // frame: they blank what is under them, with no tab of the pane's
@@ -167,7 +244,16 @@ class TermFramePainter extends CustomPainter {
         );
       }
     }
-    if (shadow != null) {
+    if (shadows != null) {
+      final r = rounded
+          ? termFrameRadius(grid) + math.min(dx, dy) + stroke / 2
+          : 0.0;
+      termPaintShadows(
+        canvas,
+        Path()..addRRect(RRect.fromRectAndRadius(outer, Radius.circular(r))),
+        shadows!,
+      );
+    } else if (shadow != null) {
       final s = Paint()..color = shadow!;
       canvas
         ..drawRect(
@@ -189,8 +275,19 @@ class TermFramePainter extends CustomPainter {
           s,
         );
     }
+    final radius = rounded ? termFrameRadius(grid) : 0.0;
     if (fill != null) {
-      canvas.drawRect(outer, Paint()..color = fill!);
+      if (rounded) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            outer,
+            Radius.circular(radius + math.min(dx, dy) + stroke / 2),
+          ),
+          Paint()..color = fill!,
+        );
+      } else {
+        canvas.drawRect(outer, Paint()..color = fill!);
+      }
     }
     final paint = Paint()
       ..color = color
@@ -213,8 +310,19 @@ class TermFramePainter extends CustomPainter {
         );
       }
     }
-    if (half < 0.01) {
-      _rect(canvas, mid, paint, top, bottom);
+    final glyphs = box.glyphs;
+    if (glyphs != null) {
+      termPaintBoxGlyphs(
+        canvas,
+        size,
+        grid,
+        glyphs,
+        (glyphStyle ?? termGlyphStyle(grid)).copyWith(color: color),
+        top: top,
+        bottom: bottom,
+      );
+    } else if (half < 0.01) {
+      _rect(canvas, mid, paint, top, bottom, radius);
     } else {
       _rect(
         canvas,
@@ -227,6 +335,7 @@ class TermFramePainter extends CustomPainter {
         paint,
         top,
         bottom,
+        rounded ? radius + math.min(dx, dy) : 0,
       );
       _rect(
         canvas,
@@ -239,8 +348,101 @@ class TermFramePainter extends CustomPainter {
         paint,
         top,
         bottom,
+        rounded ? math.max(0, radius - math.min(dx, dy)) : 0,
       );
     }
+  }
+
+  /// The frame along [outline]: the word grounds, the shade or [shadows],
+  /// the fill out to the line's outer edge, then the line (two concentric
+  /// lines at [half] either side when doubled), cut at the gaps.
+  void _outline(
+    Canvas canvas,
+    Size size,
+    Rect mid,
+    double half,
+    double dx,
+    double dy,
+    List<TermGap> top,
+    List<TermGap> bottom,
+  ) {
+    final lh = grid.lineHeight;
+    final shape = outline!;
+    final out = math.max(dx, dy) + stroke / 2;
+    final edge = termOutlinePath(shape, mid, textDirection, by: out);
+    if (fill != null && wordGround != null) {
+      final beside = Paint()..color = wordGround!;
+      for (final g in top) {
+        canvas.drawRect(
+          Rect.fromLTRB(g.start, 0, g.end, mid.top - out),
+          beside,
+        );
+      }
+      for (final g in bottom) {
+        canvas.drawRect(
+          Rect.fromLTRB(g.start, mid.bottom + out, g.end, size.height),
+          beside,
+        );
+      }
+    }
+    if (shadows != null) {
+      termPaintShadows(canvas, edge, shadows!);
+    } else if (shadow != null) {
+      final shade = edge.shift(Offset(grid.cellWidth, lh / 2));
+      canvas.drawPath(
+        fill == null
+            ? Path.combine(PathOperation.difference, shade, edge)
+            : shade,
+        Paint()..color = shadow!,
+      );
+    }
+    if (fill != null) {
+      canvas.drawPath(edge, Paint()..color = fill!);
+      if (wordGround == null) {
+        final ground = Paint()..color = fill!;
+        for (final g in top) {
+          canvas.drawRect(Rect.fromLTRB(g.start, 0, g.end, lh), ground);
+        }
+        for (final g in bottom) {
+          canvas.drawRect(
+            Rect.fromLTRB(g.start, size.height - lh, g.end, size.height),
+            ground,
+          );
+        }
+      }
+    }
+    if (stroke <= 0) return;
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke;
+    final gaps = Path();
+    for (final g in top) {
+      gaps.addRect(Rect.fromLTRB(g.start, 0, g.end, lh));
+    }
+    for (final g in bottom) {
+      gaps.addRect(
+        Rect.fromLTRB(g.start, size.height - lh, g.end, size.height),
+      );
+    }
+    canvas.save();
+    if (top.isNotEmpty || bottom.isNotEmpty) {
+      canvas.clipPath(
+        Path.combine(
+          PathOperation.difference,
+          Path()..addRect((Offset.zero & size).inflate(out + 1)),
+          gaps,
+        ),
+      );
+    }
+    for (final d in half < 0.01 ? const [0.0] : [-half, half]) {
+      final path = termOutlinePath(shape, mid, textDirection, by: -d);
+      canvas.drawPath(
+        box.line == TermBoxLine.dashed ? termDashed(path, grid) : path,
+        paint,
+      );
+    }
+    canvas.restore();
   }
 
   void _rect(
@@ -248,19 +450,39 @@ class TermFramePainter extends CustomPainter {
     Rect r,
     Paint paint,
     List<TermGap> topGaps,
-    List<TermGap> bottomGaps,
-  ) {
+    List<TermGap> bottomGaps, [
+    double radius = 0,
+  ]) {
     final path = Path();
+    final k = math.min(radius, math.min(r.width, r.height) / 2);
     // Left, bottom and right as one run where nothing breaks them.
-    _horizontal(path, r.left, r.right, r.top, topGaps);
+    _horizontal(path, r.left + k, r.right - k, r.top, topGaps);
     path
-      ..moveTo(r.left, r.top)
-      ..lineTo(r.left, r.bottom);
+      ..moveTo(r.left, r.top + k)
+      ..lineTo(r.left, r.bottom - k);
     path
-      ..moveTo(r.right, r.top)
-      ..lineTo(r.right, r.bottom);
-    _horizontal(path, r.left, r.right, r.bottom, bottomGaps);
-    canvas.drawPath(path, paint);
+      ..moveTo(r.right, r.top + k)
+      ..lineTo(r.right, r.bottom - k);
+    _horizontal(path, r.left + k, r.right - k, r.bottom, bottomGaps);
+    if (k > 0) {
+      // The arcs, each a quarter turn on its corner cell's middle.
+      for (final (x, y, from) in [
+        (r.left + k, r.top + k, math.pi),
+        (r.right - k, r.top + k, -math.pi / 2),
+        (r.right - k, r.bottom - k, 0.0),
+        (r.left + k, r.bottom - k, math.pi / 2),
+      ]) {
+        path.addArc(
+          Rect.fromCircle(center: Offset(x, y), radius: k),
+          from,
+          math.pi / 2,
+        );
+      }
+    }
+    canvas.drawPath(
+      box.line == TermBoxLine.dashed ? termDashed(path, grid) : path,
+      paint,
+    );
   }
 
   void _horizontal(
@@ -296,7 +518,12 @@ class TermFramePainter extends CustomPainter {
       old.fill != fill ||
       old.wordGround != wordGround ||
       old.shadow != shadow ||
+      old.box != box ||
+      old.glyphStyle != glyphStyle ||
+      old.rounded != rounded ||
       old.textDirection != textDirection ||
+      old.outline != outline ||
+      !listEquals(old.shadows, shadows) ||
       !_sameGaps(old.topGaps, topGaps) ||
       !_sameGaps(old.topEndGaps, topEndGaps) ||
       old.topGapsEndInset != topGapsEndInset ||
@@ -313,8 +540,9 @@ class TermFramePainter extends CustomPainter {
   }
 }
 
-/// Paints a horizontal rule through the middle of a line, from one end to
-/// the other, with [gaps] cut out.
+/// Paints a rule through the middle of a line, from one end to the other
+/// ([axis] horizontal), or down the middle of a column ([axis] vertical),
+/// with [gaps] cut out, in [box]'s drawing.
 class TermRulePainter extends CustomPainter {
   /// A rule in [color].
   const TermRulePainter({
@@ -323,6 +551,10 @@ class TermRulePainter extends CustomPainter {
     this.gaps = const [],
     this.doubled = 0,
     this.gap = 3,
+    this.box = TermBoxSet.light,
+    this.grid,
+    this.glyphStyle,
+    this.axis = Axis.horizontal,
   });
 
   /// The line's colour.
@@ -340,32 +572,95 @@ class TermRulePainter extends CustomPainter {
   /// The distance between the two lines of a double rule.
   final double gap;
 
+  /// The box drawing it is drawn in: doubled stands doubled at rest, dashed
+  /// is broken, a set of glyphs is set cell by cell (with [grid]).
+  final TermBoxSet box;
+
+  /// The grid a set of glyphs is set on, and a dash measured by; null, the
+  /// rule is drawn in lines.
+  final TermGrid? grid;
+
+  /// The words a set of glyphs is set in (its colour is [color]).
+  final TextStyle? glyphStyle;
+
+  /// Which way it runs.
+  final Axis axis;
+
   @override
   void paint(Canvas canvas, Size size) {
+    final glyphs = box.glyphs;
+    final g = grid;
+    final across = axis == Axis.horizontal;
+    final sorted = [...gaps]..sort((a, b) => a.start.compareTo(b.start));
+    if (glyphs != null && g != null) {
+      final text = TextPainter(
+        text: TextSpan(
+          text: across ? glyphs.horizontal : glyphs.vertical,
+          style: (glyphStyle ?? termGlyphStyle(g)).copyWith(color: color),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final step = across ? g.cellWidth : g.lineHeight;
+      final length = across ? size.width : size.height;
+      for (var i = 0; (i + 1) * step <= length + 0.5; i++) {
+        final from = i * step;
+        if (sorted.any(
+          (s) => s.start < from + step - 0.5 && s.end > from + 0.5,
+        )) {
+          continue;
+        }
+        text.paint(
+          canvas,
+          across
+              ? Offset(
+                  from + (step - text.width) / 2,
+                  (size.height - text.height) / 2,
+                )
+              : Offset(
+                  (size.width - text.width) / 2,
+                  from + (step - text.height) / 2,
+                ),
+        );
+      }
+      text.dispose();
+      return;
+    }
     final paint = Paint()
       ..color = color
       ..strokeWidth = stroke
       ..style = PaintingStyle.stroke;
-    final y = size.height / 2;
-    final half = gap / 2 * doubled.clamp(0, 1);
-    for (final dy in half < 0.01 ? const [0.0] : [-half, half]) {
+    final mid = (across ? size.height : size.width) / 2;
+    final length = across ? size.width : size.height;
+    final pair = box.line == TermBoxLine.doubled
+        ? 1.0
+        : doubled.clamp(0.0, 1.0);
+    final half = gap / 2 * pair;
+    for (final d in half < 0.01 ? const [0.0] : [-half, half]) {
       final path = Path();
-      var x = 0.0;
-      final sorted = [...gaps]..sort((a, b) => a.start.compareTo(b.start));
-      for (final g in sorted) {
-        if (g.start > x) {
+      void run(double from, double to) {
+        if (across) {
           path
-            ..moveTo(x, y + dy)
-            ..lineTo(g.start, y + dy);
+            ..moveTo(from, mid + d)
+            ..lineTo(to, mid + d);
+        } else {
+          path
+            ..moveTo(mid + d, from)
+            ..lineTo(mid + d, to);
         }
-        x = math.max(x, g.end);
       }
-      if (x < size.width) {
-        path
-          ..moveTo(x, y + dy)
-          ..lineTo(size.width, y + dy);
+
+      var x = 0.0;
+      for (final s in sorted) {
+        if (s.start > x) run(x, s.start);
+        x = math.max(x, s.end);
       }
-      canvas.drawPath(path, paint);
+      if (x < length) run(x, length);
+      canvas.drawPath(
+        box.line == TermBoxLine.dashed && g != null
+            ? termDashed(path, g)
+            : path,
+        paint,
+      );
     }
   }
 
@@ -375,17 +670,87 @@ class TermRulePainter extends CustomPainter {
       old.stroke != stroke ||
       old.doubled != doubled ||
       old.gap != gap ||
+      old.box != box ||
+      old.grid != grid ||
+      old.glyphStyle != glyphStyle ||
+      old.axis != axis ||
       !TermFramePainter._sameGaps(old.gaps, gaps);
 }
 
-/// The shape of a bracket pair: square `[ ]` for a button and a checkbox,
-/// round `( )` for a radio.
-enum TermBracketShape {
-  /// `[ ]`.
-  square,
+/// The words a set of box glyphs is set in on [grid] when none is given:
+/// the grid's size and line, in the platform's monospace.
+TextStyle termGlyphStyle(TermGrid grid) => TextStyle(
+  fontFamily: 'monospace',
+  fontSize: grid.fontSize,
+  height: grid.heightFactor,
+);
 
-  /// `( )`.
-  round,
+/// [path] broken into dashes on [grid]: two to a cell, as `╌` draws them.
+Path termDashed(Path path, TermGrid grid) {
+  final period = grid.cellWidth / 2;
+  final on = period * 0.6;
+  final out = Path();
+  for (final metric in path.computeMetrics()) {
+    for (var d = 0.0; d < metric.length; d += period) {
+      out.addPath(
+        metric.extractPath(d, math.min(d + on, metric.length)),
+        Offset.zero,
+      );
+    }
+  }
+  return out;
+}
+
+/// Sets [glyphs] round the outer cells of [size] on [grid], cell by cell:
+/// a corner glyph in each corner cell, the horizontal one along the top and
+/// the bottom (none where [top] and [bottom] cut the line for words), the
+/// vertical one down the sides.
+void termPaintBoxGlyphs(
+  Canvas canvas,
+  Size size,
+  TermGrid grid,
+  TermBoxGlyphs glyphs,
+  TextStyle style, {
+  List<TermGap> top = const [],
+  List<TermGap> bottom = const [],
+}) {
+  final cw = grid.cellWidth;
+  final lh = grid.lineHeight;
+  final cols = (size.width / cw + 0.01).floor();
+  final rows = (size.height / lh + 0.01).floor();
+  if (cols < 2 || rows < 2) return;
+  TextPainter set(String s) => TextPainter(
+    text: TextSpan(text: s, style: style),
+    textDirection: TextDirection.ltr,
+  )..layout();
+  final corner = set(glyphs.corner);
+  final along = set(glyphs.horizontal);
+  final down = set(glyphs.vertical);
+  void at(TextPainter p, int col, int row) => p.paint(
+    canvas,
+    Offset(col * cw + (cw - p.width) / 2, row * lh + (lh - p.height) / 2),
+  );
+  bool cut(List<TermGap> gaps, int col) =>
+      gaps.any((g) => g.start < (col + 1) * cw - 0.5 && g.end > col * cw + 0.5);
+  for (final (c, r) in [
+    (0, 0),
+    (cols - 1, 0),
+    (0, rows - 1),
+    (cols - 1, rows - 1),
+  ]) {
+    at(corner, c, r);
+  }
+  for (var c = 1; c < cols - 1; c++) {
+    if (!cut(top, c)) at(along, c, 0);
+    if (!cut(bottom, c)) at(along, c, rows - 1);
+  }
+  for (var r = 1; r < rows - 1; r++) {
+    at(down, 0, r);
+    at(down, cols - 1, r);
+  }
+  corner.dispose();
+  along.dispose();
+  down.dispose();
 }
 
 /// Paints a bracket in the first cell and its pair in the last cell of
@@ -406,14 +771,26 @@ class TermBracketPainter extends CustomPainter {
     this.doubled = 0,
     this.fill,
     this.fillAmount = 1,
-    this.shape = TermBracketShape.square,
+    this.brackets = TermBrackets.square,
+    this.glyphStyle,
+    this.cursorShape = TermCursorShape.block,
     this.cursor = 0,
     this.cursorColor,
     this.knockout,
     this.hollow = false,
     this.spansHeight = false,
     this.stemAt = 0.55,
+    this.outline,
+    this.textDirection = TextDirection.ltr,
   });
+
+  /// The outline an app gives the face (its style's `shape`,
+  /// `borderRadius` or `corners`): drawn round the face in place of the
+  /// brackets, the press's fill inside it. Null: [brackets].
+  final ShapeBorder? outline;
+
+  /// Which way [outline]'s start and end corners fall.
+  final TextDirection textDirection;
 
   /// Where each bracket's stem stands in its cell, as a share of the cell
   /// from the outer edge. A band whose cells fill beside its brackets (a
@@ -457,8 +834,17 @@ class TermBracketPainter extends CustomPainter {
   /// out to the full line, as a press arrives.
   final double fillAmount;
 
-  /// Square or round.
-  final TermBracketShape shape;
+  /// The pair drawn: square, round, angle, none or characters.
+  final TermBrackets brackets;
+
+  /// How the cursor marks the part: a block over its cells (the brackets cut
+  /// out of it), or a bar, a line under it or its outline in [cursorColor]
+  /// (the brackets in [cursorColor] too).
+  final TermCursorShape cursorShape;
+
+  /// The words a pair of [TermBrackets.glyphs] is set in (its colour is the
+  /// brackets'); null, the grid's size in the platform's monospace.
+  final TextStyle? glyphStyle;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -476,22 +862,37 @@ class TermBracketPainter extends CustomPainter {
         c,
         cw,
         hollow: hollow,
+        shape: cursorShape,
+        width: math.max(2, stroke * 2),
       );
+    }
+    // The outline's box: where the brackets stand, as tall as they reach.
+    final reach = (height + span - lh) / 2;
+    final face = Rect.fromLTRB(
+      cw * stemAt,
+      cy - reach,
+      size.width - cw * stemAt,
+      cy + reach,
+    );
+    final shape = outline;
+    if (shape != null) {
+      canvas
+        ..save()
+        ..clipPath(termOutlinePath(shape, face, textDirection, by: stroke / 2));
     }
     if (fill != null && fillAmount > 0) {
       final amount = fillAmount.clamp(0.0, 1.0);
-      final full = Rect.fromLTRB(
-        cw,
-        cy - span / 2,
-        size.width - cw,
-        cy + span / 2,
-      );
+      final full = shape != null
+          ? Rect.fromLTRB(face.left, cy - span / 2, face.right, cy + span / 2)
+          : Rect.fromLTRB(cw, cy - span / 2, size.width - cw, cy + span / 2);
       final inner = Rect.fromCenter(
         center: full.center,
         width: full.width,
         height: ui.lerpDouble(height * 0.5, full.height, amount)!,
       );
-      final shown = hollow ? 1 - c : 1.0;
+      final shown = hollow && cursorShape == TermCursorShape.block
+          ? 1 - c
+          : 1.0;
       canvas.drawRect(
         inner,
         Paint()
@@ -502,26 +903,86 @@ class TermBracketPainter extends CustomPainter {
     }
     final paint = Paint()
       ..color = c > 0 && knockout != null
-          ? Color.lerp(color, knockout, c)!
+          ? Color.lerp(
+              color,
+              cursorShape == TermCursorShape.block ? knockout : cursorColor,
+              c,
+            )!
           : color
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
       ..strokeJoin = StrokeJoin.miter;
+    if (shape != null) {
+      canvas.restore();
+      if (stroke <= 0) return;
+      final half = termDoubleGap(grid, stroke) / 2 * doubled.clamp(0, 1);
+      for (final d in half < 0.01 ? const [0.0] : [-half, half]) {
+        canvas.drawPath(
+          termOutlinePath(shape, face, textDirection, by: -d),
+          paint,
+        );
+      }
+      return;
+    }
+    if (brackets.isNone) return;
+    final open = brackets.open;
+    if (open != null) {
+      final style = (glyphStyle ?? termGlyphStyle(grid)).copyWith(
+        color: paint.color,
+      );
+      for (final (s, left) in [
+        (open, 0.0),
+        (brackets.close!, size.width - cw),
+      ]) {
+        final text = TextPainter(
+          text: TextSpan(text: s, style: style),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        text.paint(
+          canvas,
+          Offset(left + (cw - text.width) / 2, cy - text.height / 2),
+        );
+        text.dispose();
+      }
+      return;
+    }
     final half = termDoubleGap(grid, stroke) / 2 * doubled.clamp(0, 1);
     final offsets = half < 0.01 ? const [0.0] : [-half, half];
+    final arm = cw * 0.32;
+    // How far each bracket's ink reaches in from its stem: a square's arms end
+    // square, an angle's and an arc's ends carry half the line past them.
+    final inward = brackets.isAngle
+        ? arm + stroke / 2
+        : brackets.isRound
+        ? _roundWidth(arm) * (1 - math.cos(math.pi * 0.38)) + stroke / 2
+        : arm;
+    // The stems stand where [stemAt] puts them, or further out when the ink
+    // would come within [_clear] of the words' cells, where a fill runs: the
+    // brackets frame a fill evenly, with ground between, on both sides.
+    final stem = math.max(
+      0.0,
+      math.min(cw * stemAt, cw - _clear - inward - half),
+    );
     for (final d in offsets) {
       // d < 0 is the outer line: further out and taller.
       final h = (height + span - lh) / 2 - d;
       _pair(
         canvas,
         paint,
-        Offset(cw * stemAt + d, cy),
-        Offset(size.width - cw * stemAt - d, cy),
+        Offset(stem + d, cy),
+        Offset(size.width - stem - d, cy),
         h,
-        cw * 0.32,
+        arm,
       );
     }
   }
+
+  /// The ground kept between a bracket's ink and the words' cells (where a
+  /// fill runs), in logical pixels.
+  static const double _clear = 0.75;
+
+  /// The half-width of a round bracket's ellipse for arms of [arm].
+  static double _roundWidth(double arm) => arm * 2.2;
 
   void _pair(
     Canvas canvas,
@@ -531,8 +992,26 @@ class TermBracketPainter extends CustomPainter {
     double h,
     double arm,
   ) {
-    switch (shape) {
-      case TermBracketShape.square:
+    if (brackets.isAngle) {
+      canvas
+        ..drawPath(
+          Path()
+            ..moveTo(left.dx + arm, left.dy - h)
+            ..lineTo(left.dx, left.dy)
+            ..lineTo(left.dx + arm, left.dy + h),
+          paint,
+        )
+        ..drawPath(
+          Path()
+            ..moveTo(right.dx - arm, right.dy - h)
+            ..lineTo(right.dx, right.dy)
+            ..lineTo(right.dx - arm, right.dy + h),
+          paint,
+        );
+      return;
+    }
+    switch (brackets.isRound) {
+      case false:
         canvas
           ..drawPath(
             Path()
@@ -550,8 +1029,8 @@ class TermBracketPainter extends CustomPainter {
               ..lineTo(right.dx - arm, right.dy + h),
             paint,
           );
-      case TermBracketShape.round:
-        final w = arm * 2.2;
+      case true:
+        final w = _roundWidth(arm);
         canvas
           ..drawArc(
             Rect.fromLTRB(left.dx, left.dy - h, left.dx + w * 2, left.dy + h),
@@ -583,13 +1062,17 @@ class TermBracketPainter extends CustomPainter {
       old.doubled != doubled ||
       old.fill != fill ||
       old.fillAmount != fillAmount ||
-      old.shape != shape ||
+      old.brackets != brackets ||
+      old.glyphStyle != glyphStyle ||
+      old.cursorShape != cursorShape ||
       old.cursor != cursor ||
       old.cursorColor != cursorColor ||
       old.knockout != knockout ||
       old.hollow != hollow ||
       old.spansHeight != spansHeight ||
-      old.stemAt != stemAt;
+      old.stemAt != stemAt ||
+      old.outline != outline ||
+      old.textDirection != textDirection;
 }
 
 /// The cursor over [band]: a block of [color] over every cell, [amount] of
@@ -602,10 +1085,16 @@ void termPaintCursor(
   double amount,
   double cellWidth, {
   bool hollow = false,
+  TermCursorShape shape = TermCursorShape.block,
+  double width = 2,
 }) {
   final a = amount.clamp(0.0, 1.0);
   if (a <= 0) return;
   final paint = Paint()..color = color.withValues(alpha: color.a * a);
+  if (shape != TermCursorShape.block) {
+    termPaintCursorShape(canvas, band, shape, paint, width: width);
+    return;
+  }
   if (!hollow || band.width <= cellWidth * 2) {
     canvas.drawRect(band, paint);
     return;
@@ -635,7 +1124,20 @@ class TermCursorPainter extends CustomPainter {
     required this.knockout,
     required this.stroke,
     this.hollow = false,
+    this.brackets = TermBrackets.square,
+    this.glyphStyle,
+    this.shape = TermCursorShape.block,
   });
+
+  /// How it marks the cells: a block (the brackets cut out of it), a bar, a
+  /// line under them or their outline (the brackets in [color]).
+  final TermCursorShape shape;
+
+  /// The brackets cut out of the cursor's end cells.
+  final TermBrackets brackets;
+
+  /// The words a pair of [TermBrackets.glyphs] is set in.
+  final TextStyle? glyphStyle;
 
   /// The grid.
   final TermGrid grid;
@@ -667,13 +1169,19 @@ class TermCursorPainter extends CustomPainter {
       a,
       grid.cellWidth,
       hollow: hollow,
+      shape: shape,
+      width: math.max(2, stroke * 2),
     );
     final lh = math.min(grid.lineHeight, size.height);
     canvas.save();
     canvas.translate(0, (size.height - lh) / 2);
     TermBracketPainter(
+      brackets: brackets,
+      glyphStyle: glyphStyle,
       grid: grid,
-      color: knockout.withValues(alpha: knockout.a * a),
+      color: shape == TermCursorShape.block
+          ? knockout.withValues(alpha: knockout.a * a)
+          : color.withValues(alpha: color.a * a),
       stroke: stroke,
     ).paint(canvas, Size(size.width, lh));
     canvas.restore();
@@ -686,24 +1194,48 @@ class TermCursorPainter extends CustomPainter {
       old.color != color ||
       old.knockout != knockout ||
       old.stroke != stroke ||
-      old.hollow != hollow;
+      old.hollow != hollow ||
+      old.brackets != brackets ||
+      old.glyphStyle != glyphStyle ||
+      old.shape != shape;
 }
 
-/// The dots of one braille cell lit for each frame of Terminal's spinner:
-/// a dot running round the cell, as `⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏` draws it. Bits follow
-/// Unicode's braille order (dot 1 is bit 0).
-const List<int> termSpinnerFrames = [
-  0x0B, // ⠋ dots 1 2 4
-  0x19, // ⠙ dots 1 4 5
-  0x39, // ⠹ dots 1 4 5 6
-  0x38, // ⠸ dots 4 5 6
-  0x3C, // ⠼ dots 3 4 5 6
-  0x34, // ⠴ dots 3 5 6
-  0x26, // ⠦ dots 2 3 6
-  0x27, // ⠧ dots 1 2 3 6
-  0x07, // ⠇ dots 1 2 3
-  0x0F, // ⠏ dots 1 2 3 4
-];
+/// Paints [glyph] in the cell [cell] in [color]: a braille glyph (U+2800 to
+/// U+28FF) as its dots, the same on every platform; any other set in [style]
+/// (null: the grid's size in the platform's monospace), centred in the cell.
+void termPaintGlyphCell(
+  Canvas canvas,
+  Rect cell,
+  String glyph,
+  Color color,
+  TermGrid grid, {
+  TextStyle? style,
+}) {
+  final runes = glyph.runes.toList();
+  if (runes.length == 1 && runes.first >= 0x2800 && runes.first <= 0x28FF) {
+    canvas.save();
+    canvas.translate(cell.left, cell.top);
+    TermBraillePainter(
+      grid: grid,
+      bits: runes.first - 0x2800,
+      color: color,
+    ).paint(canvas, cell.size);
+    canvas.restore();
+    return;
+  }
+  final text = TextPainter(
+    text: TextSpan(
+      text: glyph,
+      style: (style ?? termGlyphStyle(grid)).copyWith(color: color),
+    ),
+    textDirection: TextDirection.ltr,
+  )..layout();
+  text.paint(
+    canvas,
+    Offset(cell.center.dx - text.width / 2, cell.center.dy - text.height / 2),
+  );
+  text.dispose();
+}
 
 /// Paints one braille cell: the eight dots, those in [bits] in [color] and
 /// the rest not at all.
@@ -775,12 +1307,22 @@ class TermBlocksPainter extends CustomPainter {
     required this.color,
     required this.track,
     this.textDirection = TextDirection.ltr,
+    this.glyphs = TermBarGlyphs.blocks,
+    this.glyphStyle,
   });
+
+  /// What it is drawn in: painted blocks, or glyphs cell by cell.
+  final TermBarGlyphs glyphs;
+
+  /// The words glyphs are set in (their colour is the bar's); null, the
+  /// grid's size in the platform's monospace.
+  final TextStyle? glyphStyle;
 
   /// The grid.
   final TermGrid grid;
 
-  /// How full, 0 to 1; drawn to the nearest eighth of a cell.
+  /// How full, 0 to 1; drawn to the nearest eighth of a cell, or for glyphs
+  /// to the nearest of their partials.
   final double value;
 
   /// The blocks' colour.
@@ -794,6 +1336,20 @@ class TermBlocksPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (!glyphs.isPainted) {
+      termPaintBarGlyphs(
+        canvas,
+        size,
+        grid,
+        glyphs,
+        value: value,
+        color: color,
+        track: track,
+        style: glyphStyle,
+        rtl: textDirection == TextDirection.rtl,
+      );
+      return;
+    }
     final cw = grid.cellWidth;
     final h = grid.fontSize;
     // The blocks stand on whole pixels, as a terminal's block glyphs do: an
@@ -844,5 +1400,57 @@ class TermBlocksPainter extends CustomPainter {
       old.color != color ||
       old.track != track ||
       old.grid != grid ||
-      old.textDirection != textDirection;
+      old.textDirection != textDirection ||
+      old.glyphs != glyphs ||
+      old.glyphStyle != glyphStyle;
+}
+
+/// Paints a bar of [glyphs] across [size], cell by cell: [value] of the cells
+/// in [TermBarGlyphs.full] (to the nearest of its partials) in [color], the
+/// cells left in [TermBarGlyphs.empty] in [track]. [lit], when given, lights
+/// those cells instead (an indeterminate bar's moving block).
+void termPaintBarGlyphs(
+  Canvas canvas,
+  Size size,
+  TermGrid grid,
+  TermBarGlyphs glyphs, {
+  double value = 0,
+  required Color color,
+  required Color track,
+  TextStyle? style,
+  bool rtl = false,
+  (int, int)? lit,
+}) {
+  final cw = grid.cellWidth;
+  final cells = (size.width / cw + 1e-6).floor();
+  final units = glyphs.partials.length + 1;
+  final total = (value.clamp(0.0, 1.0) * cells * units).round();
+  final whole = total ~/ units;
+  final part = total % units;
+  for (var i = 0; i < cells; i++) {
+    final String glyph;
+    final bool on;
+    if (lit != null) {
+      on = i >= lit.$1 && i < lit.$1 + lit.$2;
+      glyph = on ? glyphs.full! : glyphs.empty!;
+    } else if (i < whole) {
+      on = true;
+      glyph = glyphs.full!;
+    } else if (i == whole && part > 0) {
+      on = true;
+      glyph = glyphs.partials[part - 1];
+    } else {
+      on = false;
+      glyph = glyphs.empty!;
+    }
+    final left = rtl ? size.width - cw * (i + 1) : cw * i;
+    termPaintGlyphCell(
+      canvas,
+      Rect.fromLTWH(left, 0, cw, size.height),
+      glyph,
+      on ? color : track,
+      grid,
+      style: style,
+    );
+  }
 }

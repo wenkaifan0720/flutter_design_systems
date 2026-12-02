@@ -20,7 +20,7 @@ abstract final class NavigationBarTokens {
       ExpressiveElevationLevel.level2;
 
   /// md.comp.nav-bar.container.height
-  static const Dp containerHeight = Dp(64.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(64.0);
 
   /// md.comp.nav-bar.item.active.icon.color
   static const ExpressiveColorRole itemActiveIconColor =
@@ -31,7 +31,9 @@ abstract final class NavigationBarTokens {
       ExpressiveColorRole.secondaryContainer;
 
   /// md.comp.nav-bar.item.active-indicator.icon-label-space
-  static const Dp itemActiveIndicatorIconLabelSpace = Dp(4.0);
+  static const ExpressiveDp itemActiveIndicatorIconLabelSpace = ExpressiveDp(
+    4.0,
+  );
 
   /// md.comp.nav-bar.item.active-indicator.shape
   static const ExpressiveShapeKey itemActiveIndicatorShape =
@@ -42,7 +44,7 @@ abstract final class NavigationBarTokens {
       ExpressiveColorRole.secondary;
 
   /// md.comp.nav-bar.item.between-space
-  static const Dp itemBetweenSpace = Dp(0.0);
+  static const ExpressiveDp itemBetweenSpace = ExpressiveDp(0.0);
 
   /// md.comp.nav-bar.item.inactive.icon.color
   static const ExpressiveColorRole itemInactiveIconColor =
@@ -57,7 +59,7 @@ abstract final class NavigationBarTokens {
   static const ExpressiveShapeKey navShape = ExpressiveShapeKey.cornerNone;
 
   /// Hand-added upstream, after the generated tokens.
-  static const Dp tallContainerHeight = Dp(80.0);
+  static const ExpressiveDp tallContainerHeight = ExpressiveDp(80.0);
 
   /// Hand-added upstream, after the generated tokens.
   static const ExpressiveTypeKey labelTextFont = ExpressiveTypeKey.labelMedium;

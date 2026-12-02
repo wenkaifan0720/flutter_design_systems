@@ -29,7 +29,7 @@ Widget _app(GlobalKey<NavigatorState> navigator, {required bool themed}) =>
 /// Material's own route, as an app pushes it.
 Route<void> _second() => MaterialPageRoute<void>(
   builder: (context) => const ComicScaffold(
-    topBar: ComicAppBar(title: 'The second page'),
+    topBar: ComicAppBar(title: Text('The second page')),
     body: Text('Its words'),
   ),
 );

@@ -4,8 +4,6 @@
 /// `package:retro_desktop_ui/retro_desktop_ui.dart` does not need this library; the look's own chrome, example and tests import it
 /// beside that one.
 ///
-/// Outside semver: this library may change in any version, a patch included; the CHANGELOG says how to move.
-///
 /// {@canonicalFor chrome_metrics}
 /// {@canonicalFor chrome_metrics.RetroDesktopChromeMetrics}
 /// {@canonicalFor host}
@@ -15,16 +13,11 @@
 /// {@canonicalFor host.RetroDesktopPreview}
 /// {@canonicalFor host.RetroDesktopSheetPage}
 /// {@canonicalFor host.RetroDesktopShellAction}
-/// {@canonicalFor host.RetroDesktopUtility}
+/// {@canonicalFor host.RetroDesktopTab}
 /// {@canonicalFor host.retroDesktopAppAction}
-/// {@canonicalFor inventory}
-/// {@canonicalFor inventory.RetroDesktopInventoryGallery}
-/// {@canonicalFor inventory.retroDesktopInventory}
-/// {@canonicalFor inventory.retroDesktopInventoryHeights}
 library;
 
 export 'package:ui_core/host.dart';
 
 export 'src/retro_desktop/chrome_metrics.dart';
 export 'src/retro_desktop/host.dart';
-export 'src/retro_desktop/inventory.dart';

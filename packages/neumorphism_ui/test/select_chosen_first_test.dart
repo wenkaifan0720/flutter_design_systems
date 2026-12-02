@@ -1,6 +1,5 @@
 // A select opened from the keys lands on its chosen option: with its third
 // option chosen, Enter opens it and that option holds the focus.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -39,11 +38,11 @@ void main() {
             autofocus: true,
             value: 3,
             options: const [
-              NeumorphicMenuItem(1, 'One day'),
-              NeumorphicMenuItem(2, 'Two days'),
-              NeumorphicMenuItem(3, 'Three days'),
-              NeumorphicMenuItem(4, 'Four days'),
-              NeumorphicMenuItem(5, 'Five days'),
+              NeumorphicMenuItem(1, label: Text('One day')),
+              NeumorphicMenuItem(2, label: Text('Two days')),
+              NeumorphicMenuItem(3, label: Text('Three days')),
+              NeumorphicMenuItem(4, label: Text('Four days')),
+              NeumorphicMenuItem(5, label: Text('Five days')),
             ],
             onChanged: (_) {},
           ),

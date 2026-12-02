@@ -1,7 +1,6 @@
 // A switch keeps its own size in a form's column, as Material's does: in a
 // StudioFormField (which names it) it stands at the field's start, 52 by 28,
 // and only the switch turns it, not the rest of the line.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

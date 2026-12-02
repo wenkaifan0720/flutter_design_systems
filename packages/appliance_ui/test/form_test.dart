@@ -2,9 +2,8 @@
 // submits; a failed submit shows each error beside the red lamp, focuses the
 // first wrong field, and after that the errors follow the edits; any other
 // control takes part through ui_core's RawFormField round an ApplianceField;
-// a submit with every field fine saves each value and calls onSubmit.
+// a submit with every field fine saves each value and calls onSubmitted.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 
@@ -30,7 +29,7 @@ class _FormState extends State<_Form> {
 
   @override
   Widget build(BuildContext context) => ApplianceForm(
-    onSubmit: () => submitted++,
+    onSubmitted: () => submitted++,
     child: Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -60,8 +59,8 @@ class _FormState extends State<_Form> {
           ),
           Builder(
             builder: (context) => ApplianceButton(
-              'Save',
               onPressed: () => ApplianceForm.submit(context),
+              child: const Text('Save'),
             ),
           ),
         ],

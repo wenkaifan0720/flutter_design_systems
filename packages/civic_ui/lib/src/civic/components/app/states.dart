@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/content.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../empty-state/empty_state.dart';
@@ -14,7 +15,7 @@ import '../empty-state/empty_state.dart';
 /// ```dart
 /// data.when(
 ///   loading: () => const CivicLoadingState(),
-///   error: (error, _) => CivicErrorState(title: 'Sorry, there is a problem', message: '$error'),
+///   error: (error, _) => CivicErrorState(title: Text('Sorry, there is a problem'), message: Text('$error')),
 ///   data: (permits) => Column(
 ///     children: [for (final permit in permits) Text(permit.registration)],
 ///   ),
@@ -24,21 +25,23 @@ class CivicLoadingState extends StatelessWidget {
   /// The waiting page.
   const CivicLoadingState({super.key, this.label});
 
-  /// The words; null says "Loading" in the reader's language.
-  final String? label;
+  /// The words, most often a [Text]; null says "Loading" in the reader's
+  /// language.
+  final Widget? label;
 
   @override
   Widget build(BuildContext context) {
     final t = context.civicTheme;
-    final words = label ?? RawWidgetsLocalizations.of(context).loadingLabel;
+    final words =
+        label ?? Text(RawWidgetsLocalizations.of(context).loadingLabel);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(CivicSpacing.s24),
         child: Semantics(
           liveRegion: true,
-          child: Text(
+          child: civicText(
             words,
-            style: context.civicText.headingS.copyWith(color: t.textSecondary),
+            context.civicText.headingS.copyWith(color: t.textSecondary),
           ),
         ),
       ),
@@ -48,7 +51,9 @@ class CivicLoadingState extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('label', label, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<Widget>('label', label, defaultValue: null),
+    );
   }
 }
 
@@ -58,8 +63,8 @@ class CivicLoadingState extends StatelessWidget {
 ///
 /// ```dart
 /// CivicErrorState(
-///   title: 'Sorry, the service is unavailable',
-///   message: 'Check your connection, then try again.',
+///   title: Text('Sorry, the service is unavailable'),
+///   message: Text('Check your connection, then try again.'),
 ///   onRetry: retry,
 /// )
 /// ```
@@ -73,11 +78,11 @@ class CivicErrorState extends StatelessWidget {
     this.retryLabel,
   });
 
-  /// What went wrong, in a sentence.
-  final String title;
+  /// What went wrong, in a sentence, most often a [Text].
+  final Widget title;
 
-  /// What it means and what to do.
-  final String? message;
+  /// What it means and what to do, most often a [Text].
+  final Widget? message;
 
   /// Tries again; null shows no button.
   final VoidCallback? onRetry;
@@ -108,7 +113,7 @@ class CivicErrorState extends StatelessWidget {
                 ),
               ),
           ],
-          children: [if (words != null) Text(words)],
+          children: [?words],
         ),
       ),
     );
@@ -118,8 +123,8 @@ class CivicErrorState extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('message', message, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onRetry', onRetry));
   }
 }

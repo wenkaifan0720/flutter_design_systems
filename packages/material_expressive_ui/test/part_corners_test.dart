@@ -5,11 +5,10 @@
 library;
 
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-final _theme = ExpressiveThemeData.preset('baseline', Brightness.light);
+final _theme = ExpressiveThemeData.baseline(Brightness.light);
 
 Widget _app(Widget child, {TextDirection direction = TextDirection.ltr}) =>
     MaterialApp(
@@ -51,22 +50,23 @@ void main() {
       [4, 8, 12, 16, 28],
     );
     expect(_theme.shapeScheme, ExpressiveThemeData.defaultShapeScheme);
-    expect(
-      ExpressiveThemeData.shapeLimits.cornerFreedom,
-      RawCornerFreedom.perCorner,
-    );
-    expect(ExpressiveThemeData.shapeLimits.cornerSteps, isNull);
+    final ranges = ExpressiveThemeData.shapeRanges;
+    expect(ranges.extraSmall.contains(c.extraSmall), isTrue);
+    expect(ranges.small.contains(c.small), isTrue);
+    expect(ranges.medium.contains(c.medium), isTrue);
+    expect(ranges.large.contains(c.large), isTrue);
+    expect(ranges.extraLarge.contains(c.extraLarge), isTrue);
   });
 
-  test("an app's scheme is held to Expressive's bands, each step said once "
-      'in debug', () {
-    final lines = <String>[];
-    final before = debugPrint;
-    debugPrint = (message, {wrapWidth}) => lines.add(message ?? '');
-    late RawCornerScale held;
-    try {
-      for (var i = 0; i < 2; i++) {
-        held = _theme
+  test(
+    "an app's scheme is drawn as given, outside Expressive's ranges too",
+    () {
+      final lines = <String>[];
+      final before = debugPrint;
+      debugPrint = (message, {wrapWidth}) => lines.add(message ?? '');
+      late RawCornerScale given;
+      try {
+        given = _theme
             .copyWith(
               shapeScheme: const RawShapeScheme(
                 corners: RawCornerScale(
@@ -80,21 +80,16 @@ void main() {
             )
             .shapeScheme
             .corners;
+      } finally {
+        debugPrint = before;
       }
-    } finally {
-      debugPrint = before;
-    }
-    expect(
-      [held.extraSmall, held.small, held.medium, held.extraLarge],
-      [0, 4, 16, 36],
-    );
-    // Each step held is said once, on the first theme only.
-    expect(lines.where((l) => l.contains('Expressive')), [
-      "Expressive holds small 2 to 4, the band's least.",
-      "Expressive holds medium 30 to 16, the band's most.",
-      "Expressive holds extraLarge 48 to 36, the band's most.",
-    ]);
-  });
+      expect(
+        [given.extraSmall, given.small, given.medium, given.extraLarge],
+        [0, 2, 30, 48],
+      );
+      expect(lines.where((l) => l.contains('Expressive')), isEmpty);
+    },
+  );
 
   for (final direction in TextDirection.values) {
     testWidgets('a button takes its own corners, mirrored in '
@@ -102,9 +97,9 @@ void main() {
       await tester.pumpWidget(
         _app(
           ExpressiveFilledButton(
-            'Save',
             onPressed: () {},
             style: _corners(const RawCorners.only(topStart: RawCorner.large)),
+            child: const Text('Save'),
           ),
           direction: direction,
         ),
@@ -208,12 +203,12 @@ void main() {
     await tester.pumpWidget(
       _app(
         ExpressiveFilledButton(
-          'Save',
           onPressed: () {},
           style: const ExpressiveComponentThemeData(
             shape: WidgetStatePropertyAll(shape),
             corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.none)),
           ),
+          child: const Text('Save'),
         ),
       ),
     );
@@ -239,9 +234,9 @@ void main() {
             width: 360,
             child: ExpressiveSegmentedButton<int>(
               segments: const [
-                ExpressiveButtonSegment(0, 'Day'),
-                ExpressiveButtonSegment(1, 'Week'),
-                ExpressiveButtonSegment(2, 'Month'),
+                ExpressiveButtonSegment(0, Text('Day')),
+                ExpressiveButtonSegment(1, Text('Week')),
+                ExpressiveButtonSegment(2, Text('Month')),
               ],
               value: null,
               onChanged: (_) {},
@@ -286,7 +281,7 @@ void main() {
       await tester.pumpWidget(
         _app(
           ExpressiveSplitButton(
-            'Send',
+            const Text('Send'),
             onPressed: () {},
             onMenuOpenChanged: (_) {},
             menuLabel: 'More',
@@ -317,7 +312,6 @@ void main() {
     await tester.pumpWidget(
       _app(
         ExpressiveFilledButton(
-          'Save',
           onPressed: () {},
           style: ExpressiveComponentThemeData(
             corners: WidgetStateProperty.resolveWith(
@@ -326,6 +320,7 @@ void main() {
                   : null,
             ),
           ),
+          child: const Text('Save'),
         ),
       ),
     );

@@ -5,7 +5,6 @@
 /// a pushed page's footer band with its acts.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import '../kit.dart';
@@ -75,11 +74,11 @@ Widget kitSpecimenScreenHome() => Stack(
   children: [
     Fluent2Scaffold(
       topBar: Fluent2AppBar(
-        title: kitW('Files'),
-        caption: kitW('Northwind'),
+        title: Text(kitW('Files')),
+        caption: Text(kitW('Northwind')),
         actions: [
           Fluent2IconButton(
-            Fluent2Icons.search,
+            Fluent2Icon(Fluent2Icons.search),
             semanticLabel: kitW('Search'),
             onPressed: () {},
           ),
@@ -91,9 +90,9 @@ Widget kitSpecimenScreenHome() => Stack(
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Fluent2Gap(Fluent2Spacing.s),
+              const SizedBox.square(dimension: Fluent2Spacing.s),
               Text(kitW('Recent'), style: t.subtitle2),
-              const Fluent2Gap(Fluent2Spacing.xs),
+              const SizedBox.square(dimension: Fluent2Spacing.xs),
               const _Row(
                 Fluent2Icons.documentText,
                 'Launch plan.docx',
@@ -118,9 +117,9 @@ Widget kitSpecimenScreenHome() => Stack(
                 'Tomas Lindqvist edited',
                 trailing: 'Oct 27',
               ),
-              const Fluent2Gap(Fluent2Spacing.l),
+              const SizedBox.square(dimension: Fluent2Spacing.l),
               Text(kitW('Folders'), style: t.subtitle2),
-              const Fluent2Gap(Fluent2Spacing.xs),
+              const SizedBox.square(dimension: Fluent2Spacing.xs),
               const _Row(Fluent2Icons.folder, 'Launch', '14 files'),
               const _Row(Fluent2Icons.folder, 'Research', '32 files'),
             ],
@@ -145,14 +144,14 @@ Widget kitSpecimenScreenHome() => Stack(
 /// secondary: the band is the page's surface over a hairline, as Fluent
 /// draws no page footer of its own.
 Widget kitSpecimenScreenFooter() => kitInRegister(
-  RoutePresentation.pushed,
+  RawRoutePresentation.pushed,
   Fluent2Scaffold(
     topBar: Fluent2AppBar(
-      title: kitW('Design review'),
+      title: Text(kitW('Design review')),
       backLabel: kitW('Calendar'),
       actions: [
         Fluent2IconButton(
-          Fluent2Icons.moreHorizontal,
+          Fluent2Icon(Fluent2Icons.moreHorizontal),
           semanticLabel: kitW('More'),
           onPressed: () {},
         ),
@@ -161,12 +160,12 @@ Widget kitSpecimenScreenFooter() => kitInRegister(
     // The acts as a sheet's foot lays them: sharing the phone's width, at
     // their own widths at the end from the desktop's.
     footer: Fluent2SheetShell.footOf([
-      Fluent2Button(kitW('Decline'), onPressed: () {}),
+      Fluent2Button(onPressed: () {}, child: Text(kitW('Decline'))),
       Fluent2Button(
-        kitW('Join'),
         appearance: Fluent2ButtonAppearance.primary,
-        icon: Fluent2Icons.video,
+        icon: Fluent2Icon(Fluent2Icons.video),
         onPressed: () {},
+        child: Text(kitW('Join')),
       ),
     ]),
     body: Builder(
@@ -175,13 +174,13 @@ Widget kitSpecimenScreenFooter() => kitInRegister(
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Fluent2Gap(Fluent2Spacing.m),
+            const SizedBox.square(dimension: Fluent2Spacing.m),
             Text(kitW('Today, 15:00–\u206015:45'), style: t.subtitle1),
-            const Fluent2Gap(Fluent2Spacing.xs),
+            const SizedBox.square(dimension: Fluent2Spacing.xs),
             Text(kitW('Video call · Organizer Mara Okafor'), style: t.body1),
-            const Fluent2Gap(Fluent2Spacing.l),
+            const SizedBox.square(dimension: Fluent2Spacing.l),
             const Fluent2AvatarGroup(people: kitPeople, max: 5),
-            const Fluent2Gap(Fluent2Spacing.l),
+            const SizedBox.square(dimension: Fluent2Spacing.l),
             Text(
               kitW(
                 'Walk through the launch screens and agree the last copy '
@@ -210,21 +209,22 @@ Widget _onGutter(Widget bar) => Builder(
   },
 );
 
-Widget kitSpecimenTopBarRoot() =>
-    _onGutter(Fluent2AppBar(title: kitW('Chat'), caption: kitW('Northwind')));
+Widget kitSpecimenTopBarRoot() => _onGutter(
+  Fluent2AppBar(title: Text(kitW('Chat')), caption: Text(kitW('Northwind'))),
+);
 
 Widget kitSpecimenTopBarCommands() => _onGutter(
   Fluent2AppBar(
-    title: kitW('Calendar'),
-    caption: kitW('November 2026'),
+    title: Text(kitW('Calendar')),
+    caption: Text(kitW('November 2026')),
     actions: [
       Fluent2IconButton(
-        Fluent2Icons.calendarAdd,
+        Fluent2Icon(Fluent2Icons.calendarAdd),
         semanticLabel: kitW('New event'),
         onPressed: () {},
       ),
       Fluent2IconButton(
-        Fluent2Icons.filter,
+        Fluent2Icon(Fluent2Icons.filter),
         semanticLabel: kitW('Filter'),
         onPressed: () {},
       ),
@@ -233,14 +233,14 @@ Widget kitSpecimenTopBarCommands() => _onGutter(
 );
 
 Widget kitSpecimenTopBarPushed() => kitInRegister(
-  RoutePresentation.pushed,
+  RawRoutePresentation.pushed,
   _onGutter(
     Fluent2AppBar(
-      title: kitW('Launch plan.docx'),
+      title: Text(kitW('Launch plan.docx')),
       backLabel: kitW('Files'),
       actions: [
         Fluent2IconButton(
-          Fluent2Icons.share,
+          Fluent2Icon(Fluent2Icons.share),
           semanticLabel: kitW('Share'),
           onPressed: () {},
         ),
@@ -252,7 +252,7 @@ Widget kitSpecimenTopBarPushed() => kitInRegister(
 /// A sheet page's bar on its card: the head, the title and the close the
 /// route derives, under the handle on a phone.
 Widget kitSpecimenTopBarSheet() => kitInRegister(
-  RoutePresentation.sheet,
+  RawRoutePresentation.sheet,
   Fluent2SheetCard(
     child: Builder(
       builder: (context) => Padding(
@@ -262,7 +262,7 @@ Widget kitSpecimenTopBarSheet() => kitInRegister(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (!Fluent2Layout.isWide(context)) const Fluent2SheetHandle(),
-            Fluent2AppBar(title: kitW('Share Launch plan')),
+            Fluent2AppBar(title: Text(kitW('Share Launch plan'))),
           ],
         ),
       ),

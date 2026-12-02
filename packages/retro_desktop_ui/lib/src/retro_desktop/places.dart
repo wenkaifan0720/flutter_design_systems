@@ -24,7 +24,7 @@ class RetroDesktopNavItem {
   final String? badgeLabel;
 
   /// The glyph shown with the content.
-  final IconData icon;
+  final Widget icon;
 
   /// {@macro retro_desktop.onPressed}
   final VoidCallback? onPressed;
@@ -46,7 +46,7 @@ class RetroDesktopAppAction with Diagnosticable {
   });
 
   /// Its glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// Its name, to a screen reader and in its tooltip.
   final String label;
@@ -64,8 +64,28 @@ class RetroDesktopAppAction with Diagnosticable {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(StringProperty('label', label))
       ..add(FlagProperty('accent', value: accent, ifTrue: 'accent'));
   }
+}
+
+/// A small fact at the menu bar's end: synced, an hour. On a phone an item with an icon shows only the icon.
+/// [highlighted] gives the icon the highlight.
+///
+/// ```dart
+/// RetroDesktopUtility('Synced 09:18', icon: Icon(RetroDesktopGlyphs.cloudCheck), highlighted: true)
+/// ```
+class RetroDesktopUtility {
+  /// Creates a [RetroDesktopUtility].
+  const RetroDesktopUtility(this.text, {this.icon, this.highlighted = false});
+
+  /// The text displayed by this part.
+  final String text;
+
+  /// Its glyph, usually an `Icon`, at 15 in the menu bar's ink (or the highlight).
+  final Widget? icon;
+
+  /// Whether this item receives the active highlight.
+  final bool highlighted;
 }

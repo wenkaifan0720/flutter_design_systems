@@ -5,10 +5,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
 import '../ground.dart';
-import '../internal/controls.dart';
-import '../internal/nav_faces.dart';
-import '../internal/press_feedback.dart';
-import '../internal/rail_action.dart';
+import '../helpers/controls.dart';
+import '../helpers/nav_faces.dart';
+import '../helpers/press_feedback.dart';
+import '../helpers/rail_action.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'button.dart';
@@ -52,7 +52,7 @@ import 'nav_item.dart';
 /// in the app's settings to open the app as the person left it.
 ///
 /// ```dart
-/// MinimalAppShell.branches(destinations: const [MinimalNavItem(LucideIcons.bookOpen, 'Books'), MinimalNavItem(LucideIcons.settings, 'Settings')], selectedIndex: place, onDestinationSelected: (index) => setState(() => place = index), branches: [(context) => const BooksPage(), (context) => const SettingsPage()])
+/// MinimalAppShell.branches(destinations: const [MinimalNavItem(Icon(LucideIcons.bookOpen), 'Books'), MinimalNavItem(Icon(LucideIcons.settings), 'Settings')], selectedIndex: place, onDestinationSelected: (index) => setState(() => place = index), branches: [(context) => const BooksPage(), (context) => const SettingsPage()])
 /// ```
 class MinimalAppShell extends StatelessWidget {
   /// A shell round the app's own [body].
@@ -133,7 +133,7 @@ class MinimalAppShell extends StatelessWidget {
   /// alone folds it.
   ///
   /// ```dart
-  /// MinimalAppShell(destinations: const [MinimalNavItem(LucideIcons.bookOpen, 'Books'), MinimalNavItem(LucideIcons.settings, 'Settings')], selectedIndex: place, onDestinationSelected: go, extended: wide, onExtendedChanged: (value) => setState(() => wide = value), body: const BooksPage())
+  /// MinimalAppShell(destinations: const [MinimalNavItem(Icon(LucideIcons.bookOpen), 'Books'), MinimalNavItem(Icon(LucideIcons.settings), 'Settings')], selectedIndex: place, onDestinationSelected: go, extended: wide, onExtendedChanged: (value) => setState(() => wide = value), body: const BooksPage())
   /// ```
   final ValueChanged<bool>? onExtendedChanged;
 
@@ -214,16 +214,21 @@ class MinimalAppShell extends StatelessWidget {
     final selected = states.contains(WidgetState.selected);
     final enabled = !states.contains(WidgetState.disabled);
     final face = switch (details.mode) {
-      RawNavigationMode.bar ||
-      RawNavigationMode.top => MinimalTabFace(item: item, selected: selected),
+      RawNavigationMode.bar || RawNavigationMode.top => MinimalTabFace(
+        item: item,
+        selected: selected,
+        styles: [t.components.navigationBar],
+      ),
       RawNavigationMode.rail => MinimalRailFace(
         item: item,
         selected: selected,
         width: minimalRailCellWidth(context, destinations),
+        styles: [t.components.navigationRail],
       ),
       RawNavigationMode.sidebar => MinimalSidebarFace(
         item: item,
         selected: selected,
+        styles: [t.components.navigationDrawer],
       ),
     };
     return KeyedSubtree(
@@ -285,8 +290,8 @@ class MinimalAppShell extends StatelessWidget {
       child: context.minimalStill
           ? side
           : AnimatedSize(
-              duration: MinimalMotion.slow,
-              curve: MinimalMotion.out,
+              duration: MinimalMotion.of(context).slow,
+              curve: MinimalMotion.of(context).curve,
               alignment: AlignmentDirectional.topStart,
               clipBehavior: Clip.hardEdge,
               child: side,
@@ -302,12 +307,12 @@ class MinimalAppShell extends StatelessWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final words = MinimalLocalizations.of(context);
     return MinimalIconButton(
-      switch ((extended, rtl)) {
+      Icon(switch ((extended, rtl)) {
         (true, false) => LucideIcons.panelLeftClose,
         (true, true) => LucideIcons.panelRightClose,
         (false, false) => LucideIcons.panelLeftOpen,
         (false, true) => LucideIcons.panelRightOpen,
-      },
+      }),
       semanticLabel:
           '${RawWidgetsLocalizations.of(context).drawerLabel}, '
           '${words.expandedState(expanded: extended)}',
@@ -367,11 +372,11 @@ class MinimalAppShell extends StatelessWidget {
             children: [
               if (unfold != null) ...[
                 unfold,
-                const MinimalGap(MinimalSpacing.s12),
+                const SizedBox.square(dimension: MinimalSpacing.s12),
               ],
               if (action != null) ...[
                 MinimalRailAction(action: action),
-                const MinimalGap(MinimalSpacing.s12),
+                const SizedBox.square(dimension: MinimalSpacing.s12),
               ],
               Expanded(
                 child: Align(
@@ -458,7 +463,6 @@ class MinimalAppShell extends StatelessWidget {
                   ),
                   child: Builder(
                     builder: (context) => MinimalButton(
-                      action.label ?? MinimalLocalizations.of(context).create,
                       key: action.key,
                       icon: action.icon,
                       variant: action.primary
@@ -466,6 +470,9 @@ class MinimalAppShell extends StatelessWidget {
                           : MinimalButtonVariant.secondary,
                       expand: true,
                       onPressed: () => action.onPressed(context),
+                      child: Text(
+                        action.label ?? MinimalLocalizations.of(context).create,
+                      ),
                     ),
                   ),
                 ),

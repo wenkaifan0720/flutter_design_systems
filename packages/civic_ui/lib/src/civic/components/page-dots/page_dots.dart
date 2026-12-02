@@ -1,17 +1,22 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// Which of [pageCount] pages shows ([selectedIndex], from 0): a row of square marks,
 /// the shown one a longer bar in ink, the others on the rule, then the
-/// place in words ("2 of 5"), so no one has to count marks.
+/// place in words ("2 of 5"), so no one has to count marks. Where the row
+/// has no room (a phone at large text, many pages) the words go below the
+/// marks, and the marks take another line, rather than run off the edge.
 ///
-/// With [onPageChanged] each mark is a button (24 wide, 48 tall) that shows
-/// its page: a pointer over one darkens it, a press darkens it further, a
+/// With [onPageChanged] each mark is a button that shows its page, 48 tall
+/// and as wide as the platform's tap floor (a finger's 40, a pointer's 24): a pointer over one darkens it, a press darkens it further, a
 /// keyboard focus lays it on the yellow plate over the ink bar. A screen
 /// reader hears each as "Page 2 of 5", the shown one selected. Every
 /// change moves on Civic's springs.
@@ -48,6 +53,10 @@ class CivicPageDots extends StatelessWidget {
   final String Function(int page, int count)? pageLabel;
 
   /// Overrides for these marks' look.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `tapTargetSize`.
   final CivicStyle? style;
 
   @override
@@ -57,36 +66,40 @@ class CivicPageDots extends StatelessWidget {
     final so = RawStyleOf([style, t.pageDotsStyle], const {});
     final at = selectedIndex.clamp(0, pageCount - 1);
     final change = onPageChanged;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    return Wrap(
       spacing: CivicSpacing.s8,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
+        Wrap(
           children: [
             for (var i = 0; i < pageCount; i++)
-              RawButton(
-                // The shown page's mark stays in reach of the keys; a press
-                // on it changes nothing.
-                onPressed: change == null
-                    ? null
-                    : () {
-                        if (i != at) change(i);
-                      },
-                selected: i == at,
-                semanticSelected: i == at,
-                semanticLabel:
-                    pageLabel?.call(i + 1, pageCount) ??
-                    'Page ${i + 1} of $pageCount',
-                excludeSemantics: true,
-                mouseCursor: change == null
-                    ? SystemMouseCursors.basic
-                    : SystemMouseCursors.click,
-                builder: (context, states, _) => _Mark(
-                  states: states,
-                  shown: i == at,
-                  live: change != null,
-                  fill: so.fill ?? t.textPrimary,
+              _floor(
+                live: change != null,
+                minSize: civicTapTarget(context, so),
+                child: RawButton(
+                  // The shown page's mark stays in reach of the keys; a press
+                  // on it changes nothing.
+                  onPressed: change == null
+                      ? null
+                      : () {
+                          if (i != at) change(i);
+                        },
+                  selected: i == at,
+                  semanticSelected: i == at,
+                  semanticLabel:
+                      pageLabel?.call(i + 1, pageCount) ??
+                      'Page ${i + 1} of $pageCount',
+                  excludeSemantics: true,
+                  mouseCursor: change == null
+                      ? SystemMouseCursors.basic
+                      : SystemMouseCursors.click,
+                  builder: (context, states, _) => _Mark(
+                    states: states,
+                    shown: i == at,
+                    live: change != null,
+                    fill: so.fill ?? t.textPrimary,
+                    so: so,
+                  ),
                 ),
               ),
           ],
@@ -94,9 +107,9 @@ class CivicPageDots extends StatelessWidget {
         ExcludeSemantics(
           child: Text(
             words.positionLabel(at + 1, pageCount),
-            style: context.civicText.bodySmall.copyWith(
-              color: so.foreground ?? t.textSecondary,
-            ),
+            style: context.civicText.bodySmall
+                .merge(so.textStyle)
+                .copyWith(color: so.foreground ?? t.textSecondary),
           ),
         ),
       ],
@@ -121,18 +134,28 @@ class CivicPageDots extends StatelessWidget {
   }
 }
 
+// A live mark stands in the platform's tap floor; a mark that only says
+// where the reader is keeps its own width.
+Widget _floor({required bool live, Size? minSize, required Widget child}) =>
+    live ? RawTapTargetPadding(minSize: minSize, child: child) : child;
+
 class _Mark extends StatelessWidget {
   const _Mark({
     required this.states,
     required this.shown,
     required this.live,
     required this.fill,
+    required this.so,
   });
 
   final Set<WidgetState> states;
   final bool shown;
   final bool live;
   final Color fill;
+
+  // The dots' style: a dot's size (the page shown's is three dots wide),
+  // its outline and side, and the room round it.
+  final RawStyleOf so;
 
   @override
   Widget build(BuildContext context) {
@@ -144,13 +167,13 @@ class _Mark extends StatelessWidget {
         : 0.0;
     return CivicSpringValue(
       value: shown ? 1 : 0,
-      spring: CivicMotion.state,
+      role: CivicMotionRole.state,
       builder: (context, on, _) => CivicSpringValue(
         value: wash,
-        spring: CivicMotion.press,
+        role: CivicMotionRole.press,
         builder: (context, w, _) => CivicSpringValue(
           value: states.contains(WidgetState.focused) ? 1 : 0,
-          spring: CivicMotion.focus,
+          role: CivicMotionRole.focus,
           effects: true,
           builder: (context, focus, _) {
             final rest = Color.lerp(t.rule, t.textSecondary, w)!;
@@ -159,10 +182,14 @@ class _Mark extends StatelessWidget {
               t.onFocus,
               focus,
             )!;
+            final dot = civicAskedSize(so, const Size.square(8));
+            final outline = civicGivenOutline(t, so);
             return SizedBox(
               // At least 24 wide when it is a button.
-              width: 8 + 16 * on + (live ? 16 : 8),
-              height: live ? CivicMetrics.controlHeight : 16,
+              width: dot.width * (1 + 2 * on) + (live ? 16 : 8),
+              height: live
+                  ? math.max(CivicMetrics.controlHeight, dot.height + 16)
+                  : dot.height + 8,
               child: Center(
                 child: CustomPaint(
                   painter: CivicFacePainter(
@@ -178,15 +205,19 @@ class _Mark extends StatelessWidget {
                   // Room round the mark for the focus plate; a mark that
                   // only says where the reader is takes no focus.
                   child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: live ? 8 : 4,
-                    ),
+                    padding:
+                        so.padding(Directionality.of(context)) ??
+                        EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: live ? 8 : 4,
+                        ),
                     child: SizedBox(
-                      width: 8 + 16 * on,
-                      height: 8,
+                      width: dot.width * (1 + 2 * on),
+                      height: dot.height,
                       child: DecoratedBox(
-                        decoration: BoxDecoration(color: mark),
+                        decoration: outline == null
+                            ? BoxDecoration(color: mark)
+                            : ShapeDecoration(color: mark, shape: outline),
                       ),
                     ),
                   ),

@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
+import '../inventory_data.dart';
 import '../kit.dart';
 
 /// Keycap against the shared component list: each row's live specimen,
@@ -28,7 +28,7 @@ class _Inventory extends StatelessWidget {
       scroll: false,
       fullBleed: true,
       topBar: KeycapAppBar(
-        title: 'Inventory',
+        title: Text('Inventory'),
         onBack: route?.canPop ?? false
             ? () => Navigator.of(context).maybePop()
             : null,
@@ -52,7 +52,7 @@ class _Inventory extends StatelessWidget {
               ),
               // Flush with the rows' names: no list card here to inset to.
               child: KeycapSectionHeader(
-                '$group: $present of $total',
+                Text('$group: $present of $total'),
                 style: const KeycapStyle(
                   padding: WidgetStatePropertyAll(EdgeInsets.zero),
                 ),

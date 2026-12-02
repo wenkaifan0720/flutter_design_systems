@@ -2,7 +2,6 @@
 // phone (390 × 844) with its anchor high, in the middle and low on the
 // screen: on the screen, nothing in it cut, and no month shrunk to scroll
 // where the other side of its field holds it whole (DesignOverlayCheck).
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -58,7 +57,7 @@ void main() {
         labelText: 'Keep notes for',
         items: [
           for (var i = 1; i <= 14; i++)
-            KeycapSelectItem(value: i, label: '$i days'),
+            KeycapSelectItem(value: i, label: Text('$i days')),
         ],
         value: 3,
         onChanged: (_) {},
@@ -103,7 +102,7 @@ void main() {
           'Reminder',
           () => showKeycapBottomSheet<void>(
             context: context,
-            title: 'Reminder time',
+            title: const Text('Reminder time'),
             builder: (context) => const Text('A nudge at 8:00 each morning.'),
             footer: [key('Save', () {})],
           ),
@@ -117,11 +116,11 @@ void main() {
           'Actions',
           () => showKeycapActionSheet(
             context: context,
-            title: 'Groceries',
+            title: const Text('Groceries'),
             actions: [
-              KeycapSheetAction('Pin', onPressed: () {}),
+              KeycapSheetAction(const Text('Pin'), onPressed: () {}),
               KeycapSheetAction(
-                'Delete',
+                const Text('Delete'),
                 onPressed: () {},
                 isDestructiveAction: true,
               ),
@@ -138,7 +137,7 @@ void main() {
           () => showKeycapDialog<void>(
             context: context,
             builder: (context) => KeycapDialog(
-              title: 'Delete this note?',
+              title: const Text('Delete this note?'),
               content: const Text('Its 12 links go with it.'),
               actions: [
                 key('Keep', () {}),

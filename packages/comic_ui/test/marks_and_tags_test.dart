@@ -1,7 +1,6 @@
 // Comic's page dots stand their marks one gap apart face to face, the current page's longer mark too; a multi-select's
 // chosen tag stands its words as far in from its start as its cross from its end; and the multi-select's typing row
 // says what it takes under the chosen tags too, until the most it takes are chosen.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 

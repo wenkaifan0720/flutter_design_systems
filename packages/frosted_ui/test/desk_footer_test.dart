@@ -3,7 +3,6 @@
 // and the last act stands its inset in from it, in either reading direction,
 // alone or in a button row, in an app shell or on a page of its own. The acts
 // never stray to the window's far corner.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_host.dart' show FrostedChromeMetrics;
 import 'package:frosted_ui/frosted_parts.dart' show FrostedFootSlab;
@@ -14,7 +13,7 @@ void _none() {}
 
 Widget _page(Widget footer) => FrostedScaffold(
   maxWidth: 760,
-  topBar: const FrostedAppBar(title: 'New book'),
+  topBar: const FrostedAppBar(title: Text('New book')),
   body: Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [FrostedTextFormField(labelText: 'Title')],
@@ -40,11 +39,8 @@ Future<void> _pump(
       home: shell
           ? FrostedAppShell(
               destinations: const [
-                RawNavigationDestination(
-                  label: 'Books',
-                  icon: FrostedGlyphs.house,
-                ),
-                RawNavigationDestination(label: 'Add', icon: FrostedGlyphs.add),
+                FrostedNavItem(Icon(FrostedGlyphs.house), Text('Books')),
+                FrostedNavItem(Icon(FrostedGlyphs.add), Text('Add')),
               ],
               branches: [
                 (context) => _page(footer),
@@ -59,11 +55,11 @@ Future<void> _pump(
 
 void main() {
   final footers = <String, Widget>{
-    'a lone act': const FrostedButton('Save', onPressed: _none),
+    'a lone act': const FrostedButton(onPressed: _none, child: Text('Save')),
     'a button row': const FrostedButtonRow(
       children: [
-        FrostedButton.glass('Cancel', onPressed: _none),
-        FrostedButton('Save', onPressed: _none),
+        FrostedButton.glass(onPressed: _none, child: Text('Cancel')),
+        FrostedButton(onPressed: _none, child: Text('Save')),
       ],
     ),
   };

@@ -3,7 +3,6 @@
 // MaterialApp.builder) or as a page of its own, round the app frame at a
 // phone's width and at a desk's (ui_core's adaptive shell) or round the bare
 // words. Nothing the host mounts (its toaster's keys) merges them into one.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -15,13 +14,16 @@ const _body = 'Two notes pinned to the top';
 Widget _words() => const Column(
   crossAxisAlignment: CrossAxisAlignment.start,
   mainAxisSize: MainAxisSize.min,
-  children: [KeycapSectionHeader(_heading), Text(_body)],
+  children: [KeycapSectionHeader(Text(_heading)), Text(_body)],
 );
 
 Widget _frame() => KeycapScaffold(
   destinations: const [
-    KeycapDestination(icon: LucideIcons.house, label: 'Home'),
-    KeycapDestination(icon: LucideIcons.settings, label: 'Settings'),
+    KeycapDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+    KeycapDestination(
+      icon: Icon(LucideIcons.settings),
+      label: Text('Settings'),
+    ),
   ],
   selectedIndex: 0,
   onDestinationSelected: (_) {},

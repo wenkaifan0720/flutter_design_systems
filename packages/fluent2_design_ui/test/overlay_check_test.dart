@@ -4,7 +4,6 @@
 // list, a menu and a popover, each opened from an anchor high, in the middle
 // and low on a 390 x 844 screen; and each dialog and sheet.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
@@ -106,7 +105,6 @@ final _anchored =
       'menu': (
         Builder(
           builder: (context) => Fluent2Button(
-            'More',
             onPressed: () => showFluent2Menu<String>(
               context,
               anchor: context,
@@ -116,6 +114,7 @@ final _anchored =
                 Fluent2MenuItem('delete', 'Delete', danger: true),
               ],
             ),
+            child: const Text('More'),
           ),
         ),
         (tester) => tester.tap(find.text('More')),
@@ -125,7 +124,7 @@ final _anchored =
         Fluent2Popover(
           semanticLabel: 'Filters',
           trigger: (context, toggle) =>
-              Fluent2Button('Filters', onPressed: toggle),
+              Fluent2Button(onPressed: toggle, child: const Text('Filters')),
           content: const Text('Only failed runs'),
         ),
         (tester) => tester.tap(find.text('Filters')),
@@ -138,15 +137,15 @@ final _modal = <String, void Function(BuildContext)>{
   'dialog': (context) => showFluent2Dialog<void>(
     context,
     builder: (context) => Fluent2Dialog(
-      title: 'Save changes?',
-      message: 'The form has edits that are not saved.',
+      title: const Text('Save changes?'),
+      message: const Text('The form has edits that are not saved.'),
       actions: [
-        Fluent2Button('Cancel', onPressed: () {}),
-        Fluent2Button("Don't save", onPressed: () {}),
+        Fluent2Button(onPressed: () {}, child: const Text('Cancel')),
+        Fluent2Button(onPressed: () {}, child: const Text("Don't save")),
         Fluent2Button(
-          'Save',
           appearance: Fluent2ButtonAppearance.primary,
           onPressed: () {},
+          child: const Text('Save'),
         ),
       ],
     ),
@@ -158,7 +157,7 @@ final _modal = <String, void Function(BuildContext)>{
   'bottom sheet': (context) => showFluent2BottomSheet<void>(
     context,
     builder: (context) => const Fluent2BottomSheet(
-      title: 'Share',
+      title: Text('Share'),
       child: Text('Anyone on the team can open the link'),
     ),
   ),
@@ -224,8 +223,10 @@ void main() {
         _app(
           Center(
             child: Builder(
-              builder: (context) =>
-                  Fluent2Button('Open', onPressed: () => show(context)),
+              builder: (context) => Fluent2Button(
+                onPressed: () => show(context),
+                child: const Text('Open'),
+              ),
             ),
           ),
         ),

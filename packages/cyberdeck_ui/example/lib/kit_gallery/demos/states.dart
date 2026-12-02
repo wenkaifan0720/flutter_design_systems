@@ -1,7 +1,7 @@
 // The state sheet: every control in each of its states (rest, hover, the
 // keyboard's focus, press, selected, selected with focus, off and wrong),
 // held there, side by side. No state adds a ring; focus is the corner pips.
-import 'package:material_ui/material_ui.dart';
+import 'package:cyberdeck_ui/cyberdeck_parts.dart' show CyberdeckTabFace;
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 import '../kit.dart';
@@ -120,7 +120,7 @@ class StateSheet extends StatelessWidget {
           ),
         );
     Widget tab(Set<WidgetState> s, {bool on = false}) =>
-        CyberdeckTabFace(label: 'Activity', states: s, selected: on);
+        CyberdeckTabFace(label: Text('Activity'), states: s, selected: on);
     const gap = SizedBox.shrink();
     final rows = <(String, List<Widget>)>[
       (

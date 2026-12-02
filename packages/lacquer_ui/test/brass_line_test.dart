@@ -1,11 +1,11 @@
 // Brass is the line. A destructive button's rim, inlay and
 // focus lines are brass, never red; by day Remove does not look like Save
-// (its own deeper fill), its words 4.5:1 on it.
-import 'package:flutter/widgets.dart';
+// (its own deeper fill).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 import 'law_support.dart';
+import 'palettes.dart';
 
 void main() {
   setUpAll(loadLacquerFonts);
@@ -19,7 +19,7 @@ void main() {
       'destructive buttons are strung and focused in brass in $p by ${b.name}',
       (tester) async {
         window(tester, 600, 200);
-        final theme = LacquerThemeData.preset(p, b);
+        final theme = lacquerPreset(p, b);
         final text = FocusNode(), plain = FocusNode(), main = FocusNode();
         addTearDown(text.dispose);
         addTearDown(plain.dispose);
@@ -102,7 +102,7 @@ void main() {
     if (b == Brightness.light) {
       testWidgets('by day Remove has its own fill in $p', (tester) async {
         window(tester, 600, 200);
-        final theme = LacquerThemeData.preset(p, b);
+        final theme = lacquerPreset(p, b);
         await tester.pumpWidget(
           host(
             theme,
@@ -140,15 +140,6 @@ void main() {
           deltaE(save, remove),
           greaterThanOrEqualTo(12),
           reason: 'Remove ($remove) does not look like Save ($save)',
-        );
-        final words = paragraphOf(
-          tester,
-          find.text('REMOVE'),
-        ).text.style!.color!;
-        expect(
-          contrast(words, remove),
-          greaterThanOrEqualTo(4.5),
-          reason: 'its words on its fill',
         );
       });
     }

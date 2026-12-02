@@ -12,35 +12,37 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/menu.dart' show SketchPanel;
+import 'parts/menu.dart' show SketchPanel;
+import 'parts/chart_inks.dart';
+import 'parts/styled.dart';
 import 'pencil.dart';
+import 'parts/words.dart';
 import 'theme.dart';
 
 /// A chart's series: its name and points.
+///
+/// {@category Charts}
 typedef SketchChartSeries = RawChartSeries;
 
 /// A point of a [SketchChartSeries]; a null y is a gap.
+///
+/// {@category Charts}
 typedef SketchChartPoint = RawChartPoint;
 
 /// How a chart's x axis reads its points.
+///
+/// {@category Charts}
 typedef SketchChartXAxis = RawChartXAxis;
 
 /// A picked point: its series and index.
+///
+/// {@category Charts}
 typedef SketchChartPointRef = RawChartPointRef;
 
 /// A slice of a [SketchPieChart].
+///
+/// {@category Charts}
 typedef SketchPieSlice = RawPieSlice;
-
-/// The ink of series [index]: the accent, then the theme's tones, each
-/// kept readable (3:1) on the paper.
-Color sketchSeriesColor(SketchColors c, int index) {
-  final tones = [c.accent, c.info, c.success, c.danger, c.warning, c.inkMuted];
-  return RawPalette.readableTone(
-    tones[index % tones.length],
-    on: [c.paper, c.surface],
-    ratio: 3,
-  );
-}
 
 // Each series' hatch angle, so series part without colour.
 const _angles = [
@@ -53,10 +55,16 @@ const _angles = [
 ];
 
 // The axes' words, at the app's text scale.
-TextStyle _labelStyle(BuildContext context, SketchThemeData theme) =>
-    theme.textTheme.bodySmall.copyWith(
-      color: theme.colors.inkMuted,
-      fontSize: MediaQuery.textScalerOf(context).scale(12),
+TextStyle _labelStyle(
+  BuildContext context,
+  SketchThemeData theme, [
+  RawStyleOf? style,
+]) => theme.textTheme.bodySmall
+    .merge(style?.textStyle)
+    .copyWith(
+      color: style?.foreground ?? theme.colors.inkMuted,
+      fontSize: MediaQuery.textScalerOf(context)
+          .scale(style?.textStyle?.fontSize ?? 12),
       fontFeatures: const [FontFeature.tabularFigures()],
     );
 
@@ -130,6 +138,8 @@ abstract class _AxesPainter extends CustomPainter {
     required this.labelStyle,
     required this.direction,
     required this.roughness,
+    this.axis,
+    this.axisWidth = 1.4,
   });
 
   final RawChartDetails details;
@@ -137,6 +147,8 @@ abstract class _AxesPainter extends CustomPainter {
   final TextStyle labelStyle;
   final TextDirection direction;
   final double roughness;
+  final Color? axis;
+  final double axisWidth;
 
   double get base => details.y.map(
     details.y.min <= 0 && details.y.max >= 0 ? 0 : details.y.min,
@@ -157,7 +169,7 @@ abstract class _AxesPainter extends CustomPainter {
         SketchRandom(i + 0x6772),
         Offset(plot.left, t.position),
         Offset(plot.right, t.position),
-        0.6 * roughness,
+        1.4 * roughness,
         0,
       );
       canvas.drawPath(p, grid);
@@ -177,14 +189,14 @@ abstract class _AxesPainter extends CustomPainter {
       SketchRandom(0x6261),
       Offset(plot.left - 2, base),
       Offset(plot.right + 2, base),
-      0.8 * roughness,
+      1.6 * roughness,
       0,
     );
     canvas.drawPath(
       b,
       grid
-        ..color = colors.pencil
-        ..strokeWidth = 1.4,
+        ..color = axis ?? colors.pencil
+        ..strokeWidth = axisWidth,
     );
     var last = rtl ? double.infinity : -double.infinity;
     for (final t in d.xTicks) {
@@ -210,7 +222,9 @@ abstract class _AxesPainter extends CustomPainter {
       old.colors != colors ||
       old.labelStyle != labelStyle ||
       old.direction != direction ||
-      old.roughness != roughness;
+      old.roughness != roughness ||
+      old.axis != axis ||
+      old.axisWidth != axisWidth;
 }
 
 class _LinePainter extends _AxesPainter {
@@ -220,6 +234,8 @@ class _LinePainter extends _AxesPainter {
     required super.labelStyle,
     required super.direction,
     required super.roughness,
+    super.axis,
+    super.axisWidth,
     required this.palette,
     required this.filled,
   });
@@ -268,7 +284,18 @@ class _LinePainter extends _AxesPainter {
         }
         final path = Path();
         for (var k = 1; k < run.length; k++) {
-          SketchPencil.stroke(path, r, run[k - 1], run[k], 0.8 * roughness, 0);
+          // One bow a segment: a data line reads its points, so it never
+          // bends between them.
+          SketchPencil.stroke(
+            path,
+            r,
+            run[k - 1],
+            run[k],
+            math.min(2.6, 0.6 + 0.015 * (run[k] - run[k - 1]).distance) *
+                roughness,
+            0,
+            hand: false,
+          );
         }
         canvas.drawPath(
           path,
@@ -280,7 +307,14 @@ class _LinePainter extends _AxesPainter {
             ..color = color,
         );
         if (run.length == 1) {
-          canvas.drawCircle(run.first, 3.5, Paint()..color = color);
+          canvas.drawPath(
+            SketchPencil.disc(
+              0x646f + i,
+              Rect.fromCircle(center: run.first, radius: 3.5),
+              wobble: 0.4 * roughness,
+            ),
+            Paint()..color = color,
+          );
         }
       }
     }
@@ -293,13 +327,13 @@ class _LinePainter extends _AxesPainter {
         SketchRandom(0x6163),
         Offset(x, plot.top),
         Offset(x, base),
-        0.6,
+        1.2 * roughness,
         0,
       );
       canvas.drawPath(
         p,
         Paint()
-          ..color = colors.pencil
+          ..color = axis ?? colors.pencil
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.2,
       );
@@ -309,8 +343,22 @@ class _LinePainter extends _AxesPainter {
         if (pt.y == null) continue;
         final at = Offset(d.x.map(pt.x), d.y.map(pt.y!));
         canvas
-          ..drawCircle(at, 6.5, Paint()..color = colors.paper)
-          ..drawCircle(at, 4.5, Paint()..color = palette[i % palette.length]);
+          ..drawPath(
+            SketchPencil.disc(
+              0x6861 + i,
+              Rect.fromCircle(center: at, radius: 6.5),
+              wobble: 0.6 * roughness,
+            ),
+            Paint()..color = colors.paper,
+          )
+          ..drawPath(
+            SketchPencil.disc(
+              0x646f + i,
+              Rect.fromCircle(center: at, radius: 4.5),
+              wobble: 0.5 * roughness,
+            ),
+            Paint()..color = palette[i % palette.length],
+          );
       }
     }
   }
@@ -365,10 +413,14 @@ class _BarPainter extends _AxesPainter {
     required super.labelStyle,
     required super.direction,
     required super.roughness,
+    super.axis,
+    super.axisWidth,
     required this.palette,
+    this.wash,
   });
 
   final List<Color> palette;
+  final Color? wash;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -378,48 +430,98 @@ class _BarPainter extends _AxesPainter {
     final a = d.active;
     if (a != null) {
       final x = band.map(a.index.toDouble());
-      canvas.drawRect(
+      final wash = Path();
+      SketchPencil.box(
+        0x6261 + a.index,
         Rect.fromLTRB(
           x - band.step.abs() / 2 + 2,
           plot.top,
           x + band.step.abs() / 2 - 2,
           plot.bottom,
         ),
-        Paint()..color = colors.hoverWash,
+        wobble: 1.2 * roughness,
+        overshoot: 0,
+        fill: wash,
       );
+      canvas.drawPath(wash, Paint()..color = this.wash ?? colors.hoverWash);
     }
     paintAxes(canvas);
+    // The bars stand on the axis as drawn: each runs on under it and is
+    // cut along its line, which is drawn again over their feet.
+    final axis = Path();
+    SketchPencil.stroke(
+      axis,
+      SketchRandom(0x6261),
+      Offset(plot.left - 2, base),
+      Offset(plot.right + 2, base),
+      1.6 * roughness,
+      0,
+    );
+    final above = Path()
+      ..moveTo(plot.left - 2, plot.top - 40)
+      ..extendWithPath(axis, Offset.zero)
+      ..lineTo(plot.right + 2, plot.top - 40)
+      ..close();
+    canvas
+      ..save()
+      ..clipPath(above);
     for (final bar in _bars(d, direction, base)) {
       if (bar.rect.height < 0.5) continue;
       final color = palette[bar.series % palette.length];
       final picked = a?.index == bar.index;
+      final rect = Rect.fromLTRB(
+        bar.rect.left,
+        bar.rect.top,
+        bar.rect.right,
+        bar.rect.bottom + 4,
+      );
+      // The hatch stays inside the bar's drawn box; its corners cross a
+      // little, as a pencil's do.
+      final inside = Path();
+      final outline = SketchPencil.box(
+        bar.series * 1000 + bar.index,
+        rect,
+        wobble: math.min(1.8, 0.05 * bar.rect.shortestSide) * roughness,
+        overshoot: 0.8 * roughness,
+        fill: inside,
+      );
+      canvas
+        ..save()
+        ..clipPath(inside);
       _hatch(
         canvas,
-        bar.rect,
+        rect,
         _angles[bar.series % _angles.length],
         Paint()
           ..color = color.withValues(alpha: picked ? 0.9 : 0.6)
           ..strokeWidth = picked ? 1.6 : 1.2,
         gap: 4.5,
       );
-      canvas.drawPath(
-        SketchPencil.box(
-          bar.series * 1000 + bar.index,
-          bar.rect,
-          wobble: 0.8 * roughness,
-          overshoot: 0,
-        ),
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = picked ? 2.2 : 1.6,
-      );
+      canvas
+        ..restore()
+        ..drawPath(
+          outline,
+          Paint()
+            ..color = color
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = picked ? 2.2 : 1.6,
+        );
     }
+    canvas
+      ..restore()
+      ..drawPath(
+        axis,
+        Paint()
+          ..color = this.axis ?? colors.pencil
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = axisWidth,
+      );
   }
 
   @override
   bool shouldRepaint(_BarPainter old) =>
-      super.shouldRepaint(old) || old.palette != palette;
+      super.shouldRepaint(old) || old.palette != palette || old.wash != wash;
 }
 
 class _ReadoutLayout extends SingleChildLayoutDelegate {
@@ -459,6 +561,7 @@ class _Readout extends StatelessWidget {
     return IgnorePointer(
       child: ExcludeSemantics(
         child: SketchPanel(
+          style: RawStyleOf([theme.popoverStyle], const {}),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -474,7 +577,10 @@ class _Readout extends StatelessWidget {
                   children: [
                     SizedBox.square(
                       dimension: 10,
-                      child: ColoredBox(color: color),
+                      child: SketchFrame(
+                        seed: color.toARGB32(),
+                        ink: SketchInk(fill: color),
+                      ),
                     ),
                     const SizedBox(width: 6),
                     Flexible(
@@ -503,10 +609,11 @@ class _Readout extends StatelessWidget {
 }
 
 class _Swatch extends CustomPainter {
-  const _Swatch(this.color, this.angle);
+  const _Swatch(this.color, this.angle, this.roughness);
 
   final Color color;
   final double angle;
+  final double roughness;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -520,23 +627,31 @@ class _Swatch extends CustomPainter {
         ..strokeWidth = 1.2,
       gap: 3,
     );
-    canvas.drawRect(
-      rect.deflate(0.5),
+    canvas.drawPath(
+      SketchPencil.box(
+        0x7377 ^ color.toARGB32(),
+        rect.deflate(0.5),
+        wobble: 0.5 * roughness,
+        overshoot: 0,
+      ),
       Paint()
         ..color = color
         ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
         ..strokeWidth = 1.2,
     );
   }
 
   @override
-  bool shouldRepaint(_Swatch old) => old.color != color || old.angle != angle;
+  bool shouldRepaint(_Swatch old) =>
+      old.color != color || old.angle != angle || old.roughness != roughness;
 }
 
 class _Legend extends StatelessWidget {
-  const _Legend({required this.entries});
+  const _Legend({required this.entries, this.style});
 
   final List<(Color, String)> entries;
+  final RawStyleOf? style;
 
   @override
   Widget build(BuildContext context) {
@@ -552,14 +667,18 @@ class _Legend extends StatelessWidget {
               children: [
                 CustomPaint(
                   size: const Size.square(12),
-                  painter: _Swatch(color, _angles[i % _angles.length]),
+                  painter: _Swatch(
+                    color,
+                    _angles[i % _angles.length],
+                    theme.effects.line,
+                  ),
                 ),
                 const SizedBox(width: 6),
                 Text(
                   label,
-                  style: theme.textTheme.bodySmall.copyWith(
-                    color: theme.colors.ink,
-                  ),
+                  style: theme.textTheme.bodySmall
+                      .merge(style?.textStyle)
+                      .copyWith(color: style?.foreground ?? theme.colors.ink),
                 ),
               ],
             ),
@@ -582,6 +701,7 @@ class _Cartesian extends StatelessWidget {
     this.yIncludesZero = true,
     this.semanticSummary,
     this.onActivePointChanged,
+    this.style,
   });
 
   final List<RawChartSeries> series;
@@ -596,23 +716,30 @@ class _Cartesian extends StatelessWidget {
     SketchThemeData theme,
     List<Color> palette,
     TextDirection direction,
+    RawStyleOf style,
   )
   paint;
   final bool yIncludesZero;
   final String? semanticSummary;
   final ValueChanged<SketchChartPointRef?>? onActivePointChanged;
+  final SketchStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final l = RawWidgetsLocalizations.of(context);
     final direction = Directionality.of(context);
+    final rest = RawStyleOf([style, theme.chartStyle], const {});
     final palette = [
-      for (var i = 0; i < 6; i++) sketchSeriesColor(theme.colors, i),
+      for (var i = 0; i < 6; i++)
+        i == 0
+            ? rest.iconColor ?? sketchSeriesColor(theme.colors, i)
+            : sketchSeriesColor(theme.colors, i),
     ];
+    final spring = sketchSpring(rest) ?? SketchMotion.of(context).panelSpring;
     // Room for the axes' words, which grow with the text.
     final grow = MediaQuery.textScalerOf(context).scale(12) / 12;
-    final chart = SizedBox(
+    Widget chart = SizedBox(
       height: height,
       child: RawChart(
         series: series,
@@ -624,14 +751,16 @@ class _Cartesian extends StatelessWidget {
         formatY: formatY,
         yIncludesZero: yIncludesZero,
         onActivePointChanged: onActivePointChanged,
-        padding: EdgeInsetsDirectional.fromSTEB(
-          8 + 36 * grow,
-          12,
-          12,
-          10 + 18 * grow,
-        ),
-        dampingRatio: SketchMotion.panel.dampingRatio,
-        stiffness: SketchMotion.panel.stiffness,
+        padding:
+            rest.padding(direction) ??
+            EdgeInsetsDirectional.fromSTEB(
+              8 + 36 * grow,
+              12,
+              12,
+              10 + 18 * grow,
+            ),
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
         builder: (context, d) {
           final a = d.active;
           final at = d.activePosition;
@@ -640,7 +769,7 @@ class _Cartesian extends StatelessWidget {
             children: [
               CustomPaint(
                 size: d.size,
-                painter: paint(d, theme, palette, direction),
+                painter: paint(d, theme, palette, direction, rest),
               ),
               if (a != null && at != null)
                 Positioned.fill(
@@ -676,6 +805,10 @@ class _Cartesian extends StatelessWidget {
         },
       ),
     );
+    chart = sketchSized(rest, chart);
+    if (rest.fill case final paper?) {
+      chart = ColoredBox(color: paper, child: chart);
+    }
     if (series.length < 2) return chart;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -684,6 +817,7 @@ class _Cartesian extends StatelessWidget {
         chart,
         const SizedBox(height: SketchSpacing.medium),
         _Legend(
+          style: rest,
           entries: [
             for (final (i, s) in series.indexed)
               (palette[i % palette.length], s.label),
@@ -694,6 +828,11 @@ class _Cartesian extends StatelessWidget {
   }
 }
 
+// The axis line's ink and weight, as a chart's style gives it.
+Color? _axisInk(RawStyleOf style) => style.side?.style == BorderStyle.none
+    ? const Color(0x00000000)
+    : style.side?.color ?? style.edge;
+
 /// A line chart: each series a pencil line in the accent or one of the
 /// theme's tones over a ruled grid. A picked x gets a pencil line down
 /// it, a dot on each series and a small sheet reading them; a legend
@@ -702,6 +841,8 @@ class _Cartesian extends StatelessWidget {
 /// ```dart
 /// SketchLineChart(semanticLabel: 'Pages a day', series: const [SketchChartSeries(label: 'Pages', points: [SketchChartPoint(0, 12), SketchChartPoint(1, 30)])])
 /// ```
+///
+/// {@category Charts}
 class SketchLineChart extends StatelessWidget {
   /// A line chart of [series].
   const SketchLineChart({
@@ -716,6 +857,7 @@ class SketchLineChart extends StatelessWidget {
     this.height = 220,
     this.semanticSummary,
     this.onActivePointChanged,
+    this.style,
   });
 
   /// The series.
@@ -723,6 +865,21 @@ class SketchLineChart extends StatelessWidget {
 
   /// The chart's name, for a screen reader.
   final String semanticLabel;
+
+  /// Overrides, over [SketchThemeData.chartStyle]: the paper behind it
+  /// ([RawStyle.fill]), the axis line ([RawStyle.side], else
+  /// [RawStyle.edge]), the words on the axes and in the legend
+  /// ([RawStyle.foreground], [RawStyle.textStyle]), the first series' ink
+  /// ([RawStyle.iconColor]; the others the theme's tones), the wash behind
+  /// a bar chart's picked category ([RawStyle.overlay], hovered), the room
+  /// round the plot ([RawStyle.padding]), its size and the spring a pick
+  /// moves on ([RawStyle.motion]). The sheet that reads a pick takes
+  /// [SketchThemeData.popoverStyle]. `shape`, `borderRadius`, `corners`
+  /// and `shadows` don't apply: a chart is drawn on the page.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `motion`.
+  final SketchStyle? style;
 
   /// How x reads.
   final SketchChartXAxis xAxis;
@@ -762,12 +919,15 @@ class SketchLineChart extends StatelessWidget {
     yIncludesZero: yIncludesZero,
     semanticSummary: semanticSummary,
     onActivePointChanged: onActivePointChanged,
-    paint: (d, theme, palette, direction) => _LinePainter(
+    style: style,
+    paint: (d, theme, palette, direction, rest) => _LinePainter(
       details: d,
       colors: theme.colors,
-      labelStyle: _labelStyle(context, theme),
+      labelStyle: _labelStyle(context, theme, rest),
       direction: direction,
       roughness: theme.effects.line,
+      axis: _axisInk(rest),
+      axisWidth: rest.side?.width ?? 1.4,
       palette: palette,
       filled: _filled,
     ),
@@ -788,6 +948,8 @@ class SketchLineChart extends StatelessWidget {
 /// ```dart
 /// SketchAreaChart(semanticLabel: 'Minutes read', series: const [SketchChartSeries(label: 'Minutes', points: [SketchChartPoint(0, 20), SketchChartPoint(1, 35)])])
 /// ```
+///
+/// {@category Charts}
 class SketchAreaChart extends SketchLineChart {
   /// An area chart of [series].
   const SketchAreaChart({
@@ -801,6 +963,7 @@ class SketchAreaChart extends SketchLineChart {
     super.height,
     super.semanticSummary,
     super.onActivePointChanged,
+    super.style,
   }) : super(yIncludesZero: true);
 
   @override
@@ -814,6 +977,8 @@ class SketchAreaChart extends SketchLineChart {
 /// ```dart
 /// SketchBarChart(semanticLabel: 'Books a month', categories: const ['Sep', 'Oct'], series: const [SketchChartSeries(label: 'Books', points: [SketchChartPoint(0, 3), SketchChartPoint(1, 5)])])
 /// ```
+///
+/// {@category Charts}
 class SketchBarChart extends StatelessWidget {
   /// A bar chart of [series] over [categories].
   const SketchBarChart({
@@ -825,7 +990,24 @@ class SketchBarChart extends StatelessWidget {
     this.height = 220,
     this.semanticSummary,
     this.onActivePointChanged,
+    this.style,
   });
+
+  /// Overrides, over [SketchThemeData.chartStyle]: the paper behind it
+  /// ([RawStyle.fill]), the axis line ([RawStyle.side], else
+  /// [RawStyle.edge]), the words on the axes and in the legend
+  /// ([RawStyle.foreground], [RawStyle.textStyle]), the first series' ink
+  /// ([RawStyle.iconColor]; the others the theme's tones), the wash behind
+  /// a bar chart's picked category ([RawStyle.overlay], hovered), the room
+  /// round the plot ([RawStyle.padding]), its size and the spring a pick
+  /// moves on ([RawStyle.motion]). The sheet that reads a pick takes
+  /// [SketchThemeData.popoverStyle]. `shape`, `borderRadius`, `corners`
+  /// and `shadows` don't apply: a chart is drawn on the page.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// `motion`.
+  final SketchStyle? style;
 
   /// The series; a point's x is its category's index.
   final List<SketchChartSeries> series;
@@ -859,13 +1041,17 @@ class SketchBarChart extends StatelessWidget {
     height: height,
     semanticSummary: semanticSummary,
     onActivePointChanged: onActivePointChanged,
-    paint: (d, theme, palette, direction) => _BarPainter(
+    style: style,
+    paint: (d, theme, palette, direction, rest) => _BarPainter(
       details: d,
       colors: theme.colors,
-      labelStyle: _labelStyle(context, theme),
+      labelStyle: _labelStyle(context, theme, rest),
       direction: direction,
       roughness: theme.effects.line,
+      axis: _axisInk(rest),
+      axisWidth: rest.side?.width ?? 1.4,
       palette: palette,
+      wash: rest.overlay?.resolve(const {WidgetState.hovered}),
     ),
   );
 
@@ -884,6 +1070,8 @@ class SketchBarChart extends StatelessWidget {
 /// ```dart
 /// SketchPieChart(semanticLabel: 'Books by genre', slices: const [SketchPieSlice(label: 'Novels', value: 12), SketchPieSlice(label: 'Poetry', value: 4)])
 /// ```
+///
+/// {@category Charts}
 class SketchPieChart extends StatelessWidget {
   /// A pie of [slices].
   const SketchPieChart({
@@ -897,6 +1085,7 @@ class SketchPieChart extends StatelessWidget {
     this.holeRadius = 0.55,
     this.semanticSummary,
     this.onActiveSliceChanged,
+    this.style,
   }) : assert(holeRadius >= 0 && holeRadius < 1, 'a hole inside the pie');
 
   /// The slices.
@@ -908,11 +1097,12 @@ class SketchPieChart extends StatelessWidget {
   /// A value in words.
   final String Function(double value)? formatValue;
 
-  /// Words in the middle while nothing is picked (a total).
-  final String? centerLabel;
+  /// Words in the middle while nothing is picked (a total; a [Text] takes
+  /// the figure hand).
+  final Widget? centerLabel;
 
   /// Smaller words under [centerLabel].
-  final String? centerCaption;
+  final Widget? centerCaption;
 
   /// Its side.
   final double size;
@@ -926,12 +1116,32 @@ class SketchPieChart extends StatelessWidget {
   /// Called as a slice is picked (null when none is).
   final ValueChanged<int?>? onActiveSliceChanged;
 
+  /// Overrides, over [SketchThemeData.chartStyle]: the paper under each
+  /// slice's hatch ([RawStyle.fill]), the first slice's ink
+  /// ([RawStyle.iconColor]; the others the theme's tones), the words in the
+  /// middle and in the legend ([RawStyle.foreground], [RawStyle.textStyle]),
+  /// the room round the pie ([RawStyle.padding]), its size and the spring a
+  /// pick moves on ([RawStyle.motion]). `side`, `edge`, `overlay`,
+  /// `shape`, `borderRadius`, `corners` and `shadows` don't apply: each
+  /// slice is outlined in its own ink.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle` and `motion`.
+  final SketchStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
     final l = RawWidgetsLocalizations.of(context);
-    final palette = [for (var i = 0; i < 6; i++) sketchSeriesColor(c, i)];
+    final rest = RawStyleOf([style, theme.chartStyle], const {});
+    final palette = [
+      for (var i = 0; i < 6; i++)
+        i == 0
+            ? rest.iconColor ?? sketchSeriesColor(c, i)
+            : sketchSeriesColor(c, i),
+    ];
+    final spring = sketchSpring(rest) ?? SketchMotion.of(context).panelSpring;
     final pie = SizedBox.square(
       dimension: size,
       child: RawPieChart(
@@ -940,10 +1150,11 @@ class SketchPieChart extends StatelessWidget {
         semanticSummary: semanticSummary,
         formatValue: formatValue,
         holeRadius: holeRadius,
-        padding: const EdgeInsets.all(8),
+        padding:
+            rest.padding(Directionality.of(context)) ?? const EdgeInsets.all(8),
         onActiveSliceChanged: onActiveSliceChanged,
-        dampingRatio: SketchMotion.panel.dampingRatio,
-        stiffness: SketchMotion.panel.stiffness,
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
         builder: (context, d) {
           final a = d.active;
           final picked = a == null ? null : d.slices[a];
@@ -955,8 +1166,9 @@ class SketchPieChart extends StatelessWidget {
                 painter: _PiePainter(
                   details: d,
                   palette: palette,
-                  paper: c.paper,
+                  paper: rest.fill ?? c.paper,
                   pencil: c.pencil,
+                  roughness: theme.effects.line,
                 ),
               ),
               if (holeRadius > 0)
@@ -967,20 +1179,22 @@ class SketchPieChart extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (picked != null || centerLabel != null)
-                          Text(
+                          sketchWords(
                             picked != null
-                                ? l.formatPercent(picked.share)
+                                ? Text(l.formatPercent(picked.share))
                                 : centerLabel!,
                             textAlign: TextAlign.center,
                             maxLines: 1,
-                            style: theme.textTheme.figure.copyWith(
-                              color: c.ink,
-                              fontSize: 20,
-                            ),
+                            style: theme.textTheme.figure
+                                .copyWith(fontSize: 20)
+                                .merge(rest.textStyle)
+                                .copyWith(color: rest.foreground ?? c.ink),
                           ),
                         if (picked != null || centerCaption != null)
-                          Text(
-                            picked != null ? picked.label : centerCaption!,
+                          sketchWords(
+                            picked != null
+                                ? Text(picked.label)
+                                : centerCaption!,
                             textAlign: TextAlign.center,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -1001,9 +1215,10 @@ class SketchPieChart extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        pie,
+        sketchSized(rest, pie),
         const SizedBox(height: SketchSpacing.medium),
         _Legend(
+          style: rest,
           entries: [
             for (final (i, s) in slices.indexed)
               (
@@ -1031,12 +1246,94 @@ class _PiePainter extends CustomPainter {
     required this.palette,
     required this.paper,
     required this.pencil,
+    required this.roughness,
   });
 
   final RawPieChartDetails details;
   final List<Color> palette;
   final Color paper;
   final Color pencil;
+  final double roughness;
+
+  // A slice drawn by hand: its rim wavers a little (one wave round the
+  // whole pie, so neighbours meet) and its sides are pencil strokes.
+  Path _slice(
+    int seed,
+    Offset centre,
+    double start,
+    double sweep,
+    double wobble,
+  ) {
+    final d = details;
+    final outer = Rect.fromCircle(center: centre, radius: d.radius);
+    if (wobble <= 0) {
+      final path = Path()..arcTo(outer, start, sweep, true);
+      if (d.holeRadius > 0) {
+        path.arcTo(
+          Rect.fromCircle(center: centre, radius: d.holeRadius),
+          start + sweep,
+          -sweep,
+          false,
+        );
+      } else {
+        path.lineTo(centre.dx, centre.dy);
+      }
+      return path..close();
+    }
+    final r = SketchRandom(0x7069);
+    final p1 = r.next() * 2 * math.pi;
+    final p2 = r.next() * 2 * math.pi;
+    Offset on(double at, double base) {
+      // The hole wavers in proportion, so it never reads as an egg.
+      final rim =
+          base +
+          wobble *
+              (base / d.radius) *
+              (0.5 * math.sin(2 * at + p1) +
+                  0.3 * math.sin(3 * at + p2) +
+                  0.15 * math.sin(7 * at + p1 + p2));
+      return centre + Offset(math.cos(at), math.sin(at)) * rim;
+    }
+
+    final scrap = Path();
+    final path = Path();
+    final hole = d.holeRadius;
+    final from = hole > 0 ? on(start, hole) : centre;
+    path.moveTo(from.dx, from.dy);
+    SketchPencil.stroke(
+      scrap,
+      SketchRandom(seed),
+      from,
+      on(start, d.radius),
+      wobble * 0.6,
+      0,
+      through: path,
+    );
+    final steps = math.max(3, (d.radius * sweep / 6).ceil());
+    for (var k = 1; k <= steps; k++) {
+      final at = on(start + sweep * k / steps, d.radius);
+      path.lineTo(at.dx, at.dy);
+    }
+    final end = start + sweep;
+    final back = hole > 0 ? on(end, hole) : centre;
+    SketchPencil.stroke(
+      scrap,
+      SketchRandom(seed + 1),
+      on(end, d.radius),
+      back,
+      wobble * 0.6,
+      0,
+      through: path,
+    );
+    if (hole > 0) {
+      final inner = math.max(2, (hole * sweep / 6).ceil());
+      for (var k = 1; k <= inner; k++) {
+        final at = on(end - sweep * k / inner, hole);
+        path.lineTo(at.dx, at.dy);
+      }
+    }
+    return path..close();
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1047,18 +1344,13 @@ class _PiePainter extends CustomPainter {
       final shift = Offset(math.cos(s.midAngle), math.sin(s.midAngle)) * out;
       final centre = d.centre + shift;
       final outer = Rect.fromCircle(center: centre, radius: d.radius);
-      final path = Path()..arcTo(outer, s.startAngle, s.sweepAngle, true);
-      if (d.holeRadius > 0) {
-        path.arcTo(
-          Rect.fromCircle(center: centre, radius: d.holeRadius),
-          s.startAngle + s.sweepAngle,
-          -s.sweepAngle,
-          false,
-        );
-      } else {
-        path.lineTo(centre.dx, centre.dy);
-      }
-      path.close();
+      final path = _slice(
+        0x736c + 2 * i,
+        centre,
+        s.startAngle,
+        s.sweepAngle,
+        math.min(2.0, 0.025 * d.radius) * roughness,
+      );
       final color = palette[i % palette.length];
       canvas
         ..save()
@@ -1091,7 +1383,8 @@ class _PiePainter extends CustomPainter {
       old.details != details ||
       old.palette != palette ||
       old.paper != paper ||
-      old.pencil != pencil;
+      old.pencil != pencil ||
+      old.roughness != roughness;
 }
 
 /// A sparkline: a small pencil line of [values] with a dot at the last,
@@ -1101,6 +1394,8 @@ class _PiePainter extends CustomPainter {
 /// ```dart
 /// SketchSparkline(values: const [12, 30, 18, 26, 40], semanticLabel: 'Pages this week')
 /// ```
+///
+/// {@category Charts}
 class SketchSparkline extends StatelessWidget {
   /// A sparkline of [values].
   const SketchSparkline({
@@ -1110,6 +1405,7 @@ class SketchSparkline extends StatelessWidget {
     this.width,
     this.height = 40,
     this.formatValue,
+    this.style,
   });
 
   /// The values, oldest first.
@@ -1127,28 +1423,48 @@ class SketchSparkline extends StatelessWidget {
   /// A value in words.
   final String Function(double value)? formatValue;
 
+  /// Overrides, over [SketchThemeData.chartStyle]: its ink
+  /// ([RawStyle.iconColor]), its weight ([RawStyle.side] width), the paper
+  /// behind it ([RawStyle.fill]) and its size. `edge`, `overlay`,
+  /// `shape`, `borderRadius`, `corners`, `shadows`, `padding`,
+  /// `foreground`, `textStyle` and `motion` don't apply: a sparkline is
+  /// one pencil line in a row of words.
+  ///
+  /// Reads only `fill`, `iconColor`, `side`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
+  final SketchStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
     final l = RawWidgetsLocalizations.of(context);
+    final rest = RawStyleOf([style, theme.chartStyle], const {});
     String say(double v) => formatValue?.call(v) ?? l.formatDecimal(v);
-    return Semantics(
-      label: semanticLabel,
-      value: values.isEmpty ? null : say(values.last),
-      excludeSemantics: true,
-      child: SizedBox(
+    Widget line = sketchSized(
+      rest,
+      SizedBox(
         width: width,
         height: height,
         child: CustomPaint(
           painter: _SparkPainter(
             values: values,
-            color: c.accent,
+            color: rest.iconColor ?? c.accent,
+            width: rest.side?.width ?? 1.8,
             roughness: theme.effects.line,
             rtl: Directionality.of(context) == TextDirection.rtl,
           ),
         ),
       ),
+    );
+    if (rest.fill case final paper?) {
+      line = ColoredBox(color: paper, child: line);
+    }
+    return Semantics(
+      label: semanticLabel,
+      value: values.isEmpty ? null : say(values.last),
+      excludeSemantics: true,
+      child: line,
     );
   }
 }
@@ -1159,12 +1475,14 @@ class _SparkPainter extends CustomPainter {
     required this.color,
     required this.roughness,
     required this.rtl,
+    this.width = 1.8,
   });
 
   final List<double> values;
   final Color color;
   final double roughness;
   final bool rtl;
+  final double width;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1184,7 +1502,7 @@ class _SparkPainter extends CustomPainter {
     final path = Path();
     final r = SketchRandom(0x7370);
     for (var i = 1; i < values.length; i++) {
-      SketchPencil.stroke(path, r, at(i - 1), at(i), 0.5 * roughness, 0);
+      SketchPencil.stroke(path, r, at(i - 1), at(i), 1.0 * roughness, 0);
     }
     canvas
       ..drawPath(
@@ -1192,10 +1510,17 @@ class _SparkPainter extends CustomPainter {
         Paint()
           ..color = color
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.8
+          ..strokeWidth = width
           ..strokeCap = StrokeCap.round,
       )
-      ..drawCircle(at(values.length - 1), 3, Paint()..color = color);
+      ..drawPath(
+        SketchPencil.disc(
+          0x6564,
+          Rect.fromCircle(center: at(values.length - 1), radius: 3),
+          wobble: 0.4 * roughness,
+        ),
+        Paint()..color = color,
+      );
   }
 
   @override
@@ -1203,5 +1528,6 @@ class _SparkPainter extends CustomPainter {
       !listEquals(old.values, values) ||
       old.color != color ||
       old.roughness != roughness ||
-      old.rtl != rtl;
+      old.rtl != rtl ||
+      old.width != width;
 }

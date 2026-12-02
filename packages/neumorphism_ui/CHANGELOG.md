@@ -1,3 +1,210 @@
+## 2.0.0
+
+- **2.0: make Neumorphism yours.** Neumorphism's API is stable: from 2.0.0 a change that breaks an app comes only in a
+  major release. It needs ui_core 2.0.0 (`^2.0.0`), whose API is stable too. 1.0.0 was never published: 2.0.0 follows
+  0.10.0, and Moving from 0.10.0 below lists every break. Left alone, every part draws as Neumorphism's own.
+- **Every part honours its style, as Material's do.** Every part has a `style:` and a slot on the theme (54 in all:
+  `buttonStyle`, `textFieldStyle`, `checkboxStyle`, `appBarStyle`, `listTileStyle`, `ratingStyle`, `chartStyle`,
+  ...), read in that order over Neumorphism's own, for every slot it draws: `fixedSize`, `minimumSize` and
+  `maximumSize`; `shape`, `borderRadius` and `corners`; `side` and `edge`; `fill`, `foreground` and `overlay`;
+  `depth` and `shadows`; `padding`, `textStyle` and `iconSize`. A size may draw a part smaller than a finger while
+  its target stays 40 by 40 (`tapTargetSize` raises it). A slot a part can't draw is named in its `style` doc. The 23
+  part themes of 0.10.0 are these styles: `buttonTheme` is `buttonStyle` (`dart fix` renames them).
+- **Neumorphism's signature as options.** `NeumorphicThemeData.relief` (`NeumorphicReliefStyle`) sets how a face
+  takes the light: `form` (`NeumorphicForm.flat`, `.concave`, `.convex`, `.dome`), `distance`, `intensity`,
+  `blur`, `light` (where the one light stands, mirrored right to left) and `focusLift` (how far keyboard focus raises a
+  part, 0 none). A part takes its own through `NeumorphicReliefStyle.asStyle()` or the style's
+  `NeumorphicReliefStyle.slot`, per state. A form shades a plain face, or a face whose colour the style names in
+  `fill`; a part's own coloured face (a switch's lit track, a slider's span, a star) keeps its colours.
+- **A theme of your own.** `NeumorphicThemeData` has a public const constructor (`colors` required, the rest
+  Neumorphism's own unless given), `light()` and `dark()`, `glyphs` (`RawGlyphs`: every part draws its system glyphs,
+  the back key, a select's arrow, a check, by role from the theme), `extensions` with `extension<T>()`, and
+  `NeumorphicMotion.look` and `.off`.
+- **Words as widgets.** Every label, title and message a part shows takes a widget: a `Text` is drawn in Neumorphism's
+  type and lettering, any other widget as given, in the part's text style and icon colour. A button's content is its
+  `child`. Fields add `label`, `hint`, `helper` and `error` widgets beside their strings, and a text field's
+  `counter` is a widget beside `counterText`, as Flutter's `InputDecoration` names them. `NeumorphicTabBar(tabs:)`
+  takes widgets, `NeumorphicTreeView(labelBuilder:)` and `NeumorphicDataTable(cellBuilder:)` build a row's words, and
+  `NeumorphicRangeSlider` and `NeumorphicColorPicker` take a `label` widget beside `labelText`.
+- **Nothing is held to a band.** A theme draws any shape scheme as given, square or deep included:
+  `NeumorphicThemeData.shapeRanges` names the ranges the look is designed in, and nothing applies them (0.10.0's
+  `shapeLimits` clamped). A style's `borderRadius` and `corners` are drawn as given, corner by corner, and
+  `NeumorphicRoundedBorder` takes a `borderRadius` beside its `radius`. Density takes any step, and the asserts that
+  held a chart's height, an indicator's size, a sparkline, a media mat and a rating's stars to a least are gone.
+  Neumorphism's laws (round symmetric corners, one soft extruded material, focus as a deeper shadow with no stroke,
+  one light at the top start) live in its defaults and in the presets.
+- **Colours as given.** `NeumorphicThemeData.from(ground:, pigment:)` keeps the pigment it is given and sets its words
+  white or the wall's near-black, whichever reads better; 0.10.0 moved the pigment and the danger red until a set ratio
+  held. Porcelain's colours are unchanged.
+- **Five presets as code**, each leaning on different options and each its own structure: Pillow (capsules, convex
+  faces), Console (compact, tight corners, a shallow crisp relief), Pebble (round domed checks, tall domed keys, a deep
+  relief), Linen (tall controls, a low flat relief) and Moonstone (dark-first, dished keys and fields), in the README and
+  in the example's `lib/presets/neumorphic_presets.dart`. Each is a style (a function of `NeumorphicColors`) and its
+  own colours by day and by night, so a style also takes colours not its own.
+- **Nested fills follow their group's corners.** A face inside another (a segment in its bank, a cap in a field, a day
+  in the month) takes the outer radius less the inset, never below 0, under any corners an app gives
+  (`NeumorphicShapes.nested`).
+- **A state keeps its signal under an app's side.** A plain `side` or `edge` an app gives sets the outline's width and
+  shape in every state; a field, select or checkbox in error keeps the danger ink on it. Only a value the app gives the
+  error state itself replaces it.
+- **Navigation takes a segment's look, not its size.** The tab bar, the rail and the shell's places read the theme's
+  `segmentedButtonStyle` for their colours and shapes but not its size slots: segments an app makes taller leave the
+  bar as it stands. A destination's own `style:` still sizes it.
+- A finger or a button held down on a star of `NeumorphicRating` sinks that star again. A select, a date field or a
+  tab bar an app sizes centres its words in the face, as a text field does.
+- No contrast number is set anywhere: the docs and tests that walked colours to a ratio are gone.
+- **A palette swatch.** `NeumorphicPaletteSwatch(palette)` draws one of `NeumorphicThemeData.palettes` (or an app's
+  own `RawNamedPalette`) beside its name in a palette choice: a round well pressed into the palette's plaster, lit from
+  the top start as every part is, its pigment set in the middle as a bead, as they show by day or by night. A hairline
+  of the quiet mark rings it, 3:1 or more on the wall and every face and well in each palette by day and by night, so
+  a plaster as pale or as dark as the wall still reads as a well. 24 across by default, a radio's mark, it goes in a
+  `NeumorphicRadio`'s `suffix`; a screen reader hears the name beside it. The example's settings use it.
+- **The text input types come with the main library.** `neumorphism_ui.dart` exports `TextInputType`,
+  `TextInputAction`, `TextCapitalization`, `SmartDashesType` and `SmartQuotesType` from Flutter's services, the
+  types Neumorphism's text fields take, so a form page needs no other import for them.
+- **One choice announces as `RawSegmentedButton`'s.** `NeumorphicSegmentedButton`, `NeumorphicLatchGroup`,
+  `NeumorphicChoices` and `NeumorphicPushGroup` said each option was a selected button, with no group round them.
+  Each is now a radio group (the segmented button's named by its `semanticLabel`) and each option a radio, checked
+  when chosen; `NeumorphicChoiceBox(inGroup: true)` says a radio too. `NeumorphicToggleGroup` and
+  `NeumorphicRadioGroup` already announced so, and `NeumorphicChip` as a toggle of many (a test covers each).
+- Focus shows for the keys alone: a row dragged open and shut, an act pressed in it, and a dialog answered or
+  dismissed with a mouse or a touch leave the page as it stood; Tab brings the focus (a test covers each).
+- **Icons are widgets.** A part that shows an app's glyph takes a `Widget` (an `Icon`, or any widget that reads the
+  `IconTheme`) where it took an `IconData`, as Material's do: `NeumorphicButton.icon`, `NeumorphicIconButton`,
+  `NeumorphicRoundButton`, `NeumorphicChip.icon` and `trailingIcon`, `NeumorphicLatch.icon`, `NeumorphicIconWell`,
+  `NeumorphicButtonSegment.icon`, `NeumorphicButtonGroupItem.icon`, `NeumorphicSplitAction.icon`,
+  `NeumorphicMenuItem.icon`, `NeumorphicActionSheetAction.icon`, `NeumorphicNavItem.icon`, `NeumorphicTab.icon`, the
+  rows' and states' icons (`NeumorphicLevelRow`, `NeumorphicFigure`, `NeumorphicNudge`, `NeumorphicEmptyState`,
+  `NeumorphicErrorState`, `NeumorphicStatus`, `NeumorphicLiveText`, `NeumorphicNote`, `NeumorphicPush`), the media's
+  `glyph`, `NeumorphicDial.labelIcon`, `NeumorphicGauge.noteIcon`, `NeumorphicBay.flag` and `noteIcon`,
+  `NeumorphicGroundNote.icon`, and `NeumorphicTreeView.iconOf`, which returns a widget. The part sets the size and the
+  ink through the `IconTheme`, so an `Icon` with neither takes the part's.
+- **`NeumorphicAppShell`'s places are `NeumorphicDestination`s**: a label, an icon widget, a `selectedIcon` and
+  `enabled`. ui_core's `RawNavigationDestination` leaves the main library (the parts library carries ui_core's).
+- **One snack bar.** `showNeumorphicToast` is gone: `showNeumorphicSnackBar` queues into the `NeumorphicToaster` above
+  it, as the toast did, and stands alone in the overlay without one. It stays 4 s, or 10 s with an action, and a
+  shorter `duration` is raised to that; hover or focus still pauses it.
+- **One text field.** `NeumorphicInput` was `NeumorphicTextField` with no label, on the same arguments; it is gone
+  (`dart fix` renames it). `NeumorphicRoundCheckbox` is `NeumorphicCheckbox.round`.
+- **Layout is Flutter's.** `NeumorphicAutoRow` and `NeumorphicBalancedText` are gone, and the main library no longer
+  carries Neumorphism's layout stand-ins: lay a page out with Flutter's `Column` and `Row` (`spacing:`), `Wrap`,
+  `GridView`, `Expanded` and `SizedBox`. `NeumorphicRow`, the row of keys at the look's own gap, stays (the README
+  shows it). `NeumorphicColumn`, `NeumorphicEqualRow`, `NeumorphicFitRow`, `NeumorphicSplit`, `NeumorphicBeside`,
+  `NeumorphicGridOf`, `NeumorphicFill`, `NeumorphicGrow`, `NeumorphicFitAlign`, `neumorphicOwnSize` and
+  `neumorphicWidestWord`, which the parts lay themselves out with, are on `neumorphism_parts.dart`, their render
+  objects private.
+- **The parts library carries what a copied part needs.** The helpers the parts are built from (the panel and its
+  rows, the cap-centred label, the icon slot, the reach and target helpers, the relief, the geometry, the page motion,
+  `NeumorphicBesideOrUnder`, the font glue `neumorphicFontPackage` and `neumorphicFontFamily`) are on
+  `neumorphism_parts.dart` under semantic versioning, so a part copied out of the package compiles on the public API.
+  `neumorphicTones`, `neumorphicIsColourFace`, `neumorphicPaintFocusLift`, `NeumorphicStatesScope`, `neumorphicRim`,
+  `neumorphicPilasterWidth` and the two font helpers leave the main library for it.
+- **NeumorphicApp.** The app, as `CupertinoApp` is Cupertino's: a `WidgetsApp` (and `NeumorphicApp.router`) with
+  `NeumorphicHost` over its navigator, the look's page change on every route (the new `NeumorphicPageRoute`), the
+  look's scroll bar (`NeumorphicScrollBehavior`), ui_core's and Neumorphism's words and the reading direction, and the
+  platform's words for a text field's menu, so an app needs no Material in its code. `MaterialApp` with
+  `builder: NeumorphicHost` keeps working. The README's first app, the example, the gallery and the vendored template
+  run on it, and `flutter pub add neumorphism_ui` is the whole install.
+- **A tree's row under the pointer** sinks a little, as a list's row does.
+- **One scroll bar per scroll view:** `NeumorphicScrollArea` turns off the app's bar for its own
+  view, and `NeumorphicApp` gives an app's own scroll views the look's thin bar on a desktop.
+- **One palette in the package.** Neumorphism ships Porcelain, its own palette by day and by night
+  (`NeumorphicThemeData.porcelain`, now built on its own), and the public ways to draw another
+  (`NeumorphicThemeData.from`, `NeumorphicColors.copyWith`). `NeumorphicHost` uses Porcelain when given no theme.
+  The other five (Pompeii, Verona, Siena, Tyrian, Capri) move to the docs site as code to copy, set role by role with
+  the public API; `NeumorphicThemeData.palettes`, `preset`, their factories and `NeumorphicHost.palette` leave the
+  package. The README's Colour section shows how to build and offer a palette.
+- The README lists every part and shows `NeumorphicRow`; the API docs say sidebar, destination and accent.
+- `NeumorphicTab` moves to `neumorphism_host.dart`, beside the shell that takes it. `neumorphicTouchEditing` is
+  private. The package no longer carries the component inventory (`neumorphicInventory`,
+  `neumorphicInventoryHeights`, `NeumorphicInventoryGallery`): it was the gallery's own checklist.
+
+### Moving from 0.10.0
+
+Most of these change a type, so the analyzer names every line to change.
+
+1. Raise the constraint to `neumorphism_ui: ^2.0.0` and run `dart fix --apply`: it renames `NeumorphicInput` to
+   `NeumorphicTextField`, `showNeumorphicToast` to `showNeumorphicSnackBar`, the theme's part themes to their
+   styles (`theme.buttonTheme` and `copyWith(buttonTheme:)` to `buttonStyle`, and so for all 23),
+   `NeumorphicStyleOf` to ui_core's `RawStyleOf`, and `NeumorphicThemeData.shapeLimits` to `shapeRanges`.
+2. Wrap each glyph a part takes in an `Icon`: `NeumorphicIconButton(Icon(NeumorphicGlyphs.close), ...)`,
+   `NeumorphicChip('Live', icon: Icon(NeumorphicGlyphs.zap))`; a tree's `iconOf` returns `Icon(...)`. A test that read a
+   glyph's colour from `Icon.color` reads `IconTheme.of(tester.element(find.byIcon(glyph))).color`.
+3. An app shell's `RawNavigationDestination(label: 'Books', icon: NeumorphicGlyphs.house)` is
+   `NeumorphicDestination(label: 'Books', icon: Icon(NeumorphicGlyphs.house))`.
+4. `NeumorphicRoundCheckbox(value: v, onChanged: f)` is `NeumorphicCheckbox.round(value: v, onChanged: f)`, whose
+   `onChanged` takes a `bool?`.
+5. A page laid out with `NeumorphicColumn` or `NeumorphicEqualRow` uses `Column(spacing: 12)` or a `Row` of `Expanded`;
+   `NeumorphicAutoRow` a `Wrap` or a `Row`; `NeumorphicBalancedText` a `Text`. A custom part that keeps the stand-ins,
+   or names a font helper or one of the parts helpers above, imports `neumorphism_parts.dart`.
+6. A file that names `NeumorphicTab` imports `neumorphism_host.dart`.
+7. An app on Pompeii, Verona, Siena, Tyrian or Capri copies the docs site's `palettes.dart` (or the one palette) and
+   hands `neumorphicPaletteTheme(id, brightness)` to `NeumorphicHost(theme:, darkTheme:)`, in place of
+   `NeumorphicHost(palette:)`, `NeumorphicThemeData.preset` and the named factories; `neumorphicPalettes` lists them
+   for a picker as `NeumorphicThemeData.palettes` did.
+8. A style's `corners` and `borderRadius` are drawn as given, corner by corner, and a shape sharper than 6 is no
+   longer drawn at 6: a style that leaned on either draws what it says now. A theme's shape scheme is no longer
+   clamped to `shapeLimits`.
+9. Remove an `import 'package:flutter/services.dart' show ...` of the text input types beside
+   `neumorphism_ui.dart`, and a Material import kept only for them: the analyzer calls them unnecessary now.
+10. A test that finds a segment, a latch, a choice tile or a push key by its semantics reads `isChecked` and
+   `isInMutuallyExclusiveGroup` where it read `isSelected` and `isButton`.
+11. **Strings to widgets.** Wrap the words in `Text`:
+   - `NeumorphicButton('Save', onPressed: f)`, `.filled` and `.text` become `NeumorphicButton(onPressed: f, child:
+     Text('Save'))`, and `NeumorphicLink('Terms')` becomes `NeumorphicLink(child: Text('Terms'))`.
+   - The positional words of `NeumorphicChip`, `NeumorphicLatch`, `NeumorphicChoice`, `NeumorphicCrumb`,
+     `NeumorphicButtonGroupItem`, `NeumorphicSplitAction`, `NeumorphicSplitButton`, `NeumorphicTableColumn`,
+     `NeumorphicKvRow`, `NeumorphicTotalRow`, `NeumorphicStat`, `NeumorphicSubHead`, `NeumorphicBanner`,
+     `NeumorphicSnackBar` and `NeumorphicBrandRow` are named now (`label:`, `title:`, `message:` or `name:`) and take
+     a widget: `NeumorphicChip('Live')` is `NeumorphicChip(label: Text('Live'))`. `NeumorphicStatus('Paid')` and
+     `NeumorphicTag('New')` are `NeumorphicStatus(label: Text('Paid'))` and `NeumorphicTag(label: Text('New'))`;
+     `NeumorphicDescription`'s `term` and `NeumorphicFigure`'s `value` are named too.
+   - `label:`, `title:`, `subtitle:`, `message:`, `note:`, `body:`, `time:`, `value:`, `unit:` and the action
+     labels (`retryLabel:`, `actionLabel:`, `cancelLabel:` on an action sheet, `buttonLabel:`) on the parts that show
+     them: navigation items and destinations, the app bar and page heads, cards and sections, rows and list tiles,
+     menus, dialogs and sheets, the empty, error, success and status views, snack bars, banners and nudges, timelines,
+     meters and progress, file upload, steps and figures.
+   - `NeumorphicTabBar(tabs: ['Day', 'Week'])` is `tabs: [Text('Day'), Text('Week')]`.
+   - A text field's `counter: '3/40'` is `counterText: '3/40'` (`counter` takes a widget), and a range slider's or a
+     colour picker's `label: 'Price'` is `labelText: 'Price'` (`label` takes a widget).
+   - A latch's or a choice's `value` is the label's words when the label is a `Text`; give `value:` for any other
+     widget. Code that read a label back as a string reads the widget: `(item.label as Text).data`.
+12. `NeumorphicThemeData`'s part styles are nullable: read `theme.buttonStyle` with `?.`. A theme the app built with
+   `copyWith` keeps working; `NeumorphicThemeData(colors: ...)` now builds one from scratch.
+13. An app that set `NeumorphicThemeData.from(ground:, pigment:)` gets its pigment as given: pick the pigment the app
+   should show.
+14. Segments an app sized through the theme's `segmentedButtonStyle` no longer size the navigation's destinations:
+   give a destination its own `style:` for that.
+15. Code that uses ui_core's own types beside Neumorphism moves with ui_core 2.0: ui_core's CHANGELOG has its own
+   "Moving from 1.x".
+
+## 0.10.0
+
+- Needs ui_core 0.9.0, the API ui_core keeps for 1.0. neumorphism_ui's libraries pass ui_core's on, so its renames
+  reach an app through them: see Moving from 0.9.3.
+- **The main library carries Flutter's widgets.** `package:neumorphism_ui/neumorphism_ui.dart` exports
+  `package:flutter/widgets.dart`, as material_ui and cupertino_ui do: one import draws an app, and an import of the
+  widgets beside it is unnecessary.
+- **`neumorphism_host.dart` and `neumorphism_parts.dart` follow semantic versioning** with the main library, as ui_core
+  0.9.0's `host.dart` and `inventory.dart` do: a patch or a minor no longer moves a name in them.
+- Pompeii's danger is a crimson, apart from the pigment's red: a Save, an Edit or a live status in Pompeii no longer
+  reads as a failure or a Delete, by day or by night. The danger keeps Material's error red in every other palette.
+
+### Moving from 0.9.3
+
+1. Raise the constraint to `neumorphism_ui: ^0.10.0` and run `dart fix --apply`. In a file that imports
+   `neumorphism_ui.dart`, `neumorphism_host.dart` or `neumorphism_parts.dart` it makes ui_core 0.9.0's renames:
+   `RadioGroupKeyboardFix` is `RawRadioGroupTraversal`, `RawTooltipFocusFix` is `RawTooltipFocusTrigger`,
+   `TapTargetPadding` is `RawTapTargetPadding`, `RoutePresentation` and `RoutePresentationScope` are
+   `RawRoutePresentation` and `RawRoutePresentationScope`, `RawForm(onSubmit:)` is `onSubmitted` and
+   `RawFocusShown.focused` is `onFocusChange`.
+2. By hand, where `dart analyze` points: the builder edits and the others ui_core's CHANGELOG lists under "Moving
+   from 0.8" (a split button's `buttonBuilder` and a scroll area's `frameBuilder` take details and states,
+   `setExpanded`, `RawChartTable`'s `xHeader`, `DisplayFormat`, `RawCalendarController.hovered` and
+   `RawOtpField(semanticLabel: null)`).
+3. Remove an `import 'package:flutter/widgets.dart';` that stands beside `neumorphism_ui.dart`, and a
+   `material_ui.dart` import in a file that uses nothing of Material's own: the analyzer calls them unnecessary now.
+
 ## 0.9.3
 
 - `NeumorphicAppShell` gives each place's root page its top on a phone or a tablet: under 1024 wide a root

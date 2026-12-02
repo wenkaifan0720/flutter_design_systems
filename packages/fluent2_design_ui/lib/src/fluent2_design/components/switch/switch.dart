@@ -2,15 +2,19 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/cap_label.dart';
-import '../../internal/corners.dart';
-import '../../internal/hit_slop.dart';
-import '../../internal/in_row.dart';
-import '../../internal/well.dart';
+import '../../parts/signal.dart';
+import '../../parts/cap_label.dart';
+import '../../parts/corners.dart';
+import '../../parts/hit_slop.dart';
+import '../../parts/in_row.dart';
+import '../../parts/sizes.dart';
+import '../../parts/well.dart';
+import '../../parts/windows.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../checkbox/checkbox.dart' show Fluent2LabelPosition;
 import '../pressable/pressable.dart';
+import '../../parts/words.dart';
 
 /// A switch's size, Fluent's `size`: [medium] a 40 by 20 track, [small]
 /// 32 by 16 with its label in caption1.
@@ -37,7 +41,7 @@ enum Fluent2SwitchSize {
 /// otherwise, and the thumb rounds in step.
 ///
 /// ```dart
-/// Fluent2Switch(value: away, label: 'Show me as away', onChanged: (v) => setState(() => away = v))
+/// Fluent2Switch(value: away, label: Text('Show me as away'), onChanged: (v) => setState(() => away = v))
 /// ```
 class Fluent2Switch extends StatelessWidget {
   /// A switch holding [value].
@@ -64,7 +68,7 @@ class Fluent2Switch extends StatelessWidget {
   final ValueChanged<bool>? onChanged;
 
   /// The switch's label, shown and spoken; null shows none.
-  final String? label;
+  final Widget? label;
 
   /// What a screen reader says; null says [label].
   final String? semanticLabel;
@@ -77,6 +81,10 @@ class Fluent2Switch extends StatelessWidget {
   final Fluent2SwitchSize size;
 
   /// This switch's own look, slot by slot, over the switch theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `tapTargetSize`.
   final Fluent2Style? style;
 
   /// {@macro fluent2.focusNode}
@@ -96,8 +104,11 @@ class Fluent2Switch extends StatelessWidget {
     final words = label;
     // The press's node stands at the switch's root, its one node.
     return MergeSemantics(
-      child: TapTargetPadding(
-        minSize: Fluent2Layout.tapFloorOf(context),
+      child: RawTapTargetPadding(
+        minSize: fluent2TapArea(
+          Fluent2Layout.tapFloorOf(context),
+          Fluent2StyleOf(layers, const {}),
+        ),
         // On the start keyline by its drawn face, the target growing
         // toward the end.
         alignment: AlignmentDirectional.centerStart,
@@ -106,7 +117,7 @@ class Fluent2Switch extends StatelessWidget {
           autofocus: autofocus,
           onPressed: tap,
           ring: words == null,
-          semanticLabel: semanticLabel ?? words,
+          semanticLabel: semanticLabel ?? fluent2PlainText(words),
           toggled: value,
           builder: (context, states) {
             final press = states.press;
@@ -126,9 +137,11 @@ class Fluent2Switch extends StatelessWidget {
               // Alone it keeps 8 round its track; at a list row's end the
               // row's own room stands there instead.
               return Padding(
-                padding: Fluent2InRow.of(context)
-                    ? EdgeInsets.zero
-                    : const EdgeInsets.all(Fluent2Spacing.s),
+                padding:
+                    look.padding(Directionality.of(context)) ??
+                    (Fluent2InRow.of(context)
+                        ? EdgeInsets.zero
+                        : EdgeInsets.all(t.spacing.s)),
                 child: track,
               );
             }
@@ -143,18 +156,18 @@ class Fluent2Switch extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: Fluent2Spacing.s,
-                          vertical: Fluent2Spacing.xs,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: t.spacing.s,
+                          vertical: t.spacing.xs,
                         ),
-                        child: Text(words, style: type.c(ink)),
+                        child: fluent2Words(words, style: type.c(ink)),
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          Fluent2Spacing.s,
+                        padding: EdgeInsets.fromLTRB(
+                          t.spacing.s,
                           0,
-                          Fluent2Spacing.s,
-                          Fluent2Spacing.s,
+                          t.spacing.s,
+                          t.spacing.s,
                         ),
                         child: track,
                       ),
@@ -170,21 +183,18 @@ class Fluent2Switch extends StatelessWidget {
                 final text = Flexible(
                   child: Padding(
                     padding: EdgeInsetsDirectional.fromSTEB(
-                      before ? 0 : Fluent2Spacing.xs,
-                      Fluent2Spacing.s,
-                      before ? Fluent2Spacing.xs : Fluent2Spacing.s,
-                      Fluent2Spacing.s,
+                      before ? 0 : t.spacing.xs,
+                      t.spacing.s,
+                      before ? t.spacing.xs : t.spacing.s,
+                      t.spacing.s,
                     ),
-                    child: Text(words, style: type.c(ink)),
+                    child: fluent2Words(words, style: type.c(ink)),
                   ),
                 );
                 final box = fluent2OnFirstLine(
                   context,
                   type,
-                  Padding(
-                    padding: const EdgeInsets.all(Fluent2Spacing.s),
-                    child: track,
-                  ),
+                  Padding(padding: EdgeInsets.all(t.spacing.s), child: track),
                 );
                 final row = Row(
                   mainAxisSize: MainAxisSize.min,
@@ -209,7 +219,7 @@ class Fluent2Switch extends StatelessWidget {
     properties
       ..add(DiagnosticsProperty<bool>('value', value))
       ..add(ObjectFlagProperty<ValueChanged<bool>?>.has('onChanged', onChanged))
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(fluent2WidgetProperty('label', label, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         EnumProperty<Fluent2LabelPosition>(
@@ -255,13 +265,24 @@ class _Track extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
+    if (fluent2OnWindows(t) && look.outline(t, RawCorner.full) == null) {
+      return _WinTrack(value: value, press: press, small: small, look: look);
+    }
     final c = t.colors;
     final off = press == Fluent2Press.disabled;
     // Fluent: the track 40 by 20 (32 by 16), the thumb CircleFilled at the
     // track's height less 2 (a disc 0.8 of that: 14, 11), sliding by the
     // width less the thumb's box less 2.
-    final width = look.minimumSize?.width ?? (small ? 32.0 : 40.0);
-    final height = look.minimumSize?.height ?? (small ? 16.0 : 20.0);
+    final track = fluent2FaceSize(
+      look,
+      Size(
+        look.minimumSize?.width ?? (small ? 32.0 : 40.0),
+        look.minimumSize?.height ?? (small ? 16.0 : 20.0),
+      ),
+      least: false,
+    );
+    final width = track.width;
+    final height = track.height;
     final box = height - 2;
     final thumb = (box * 0.8).roundToDouble();
     final Color fill;
@@ -300,17 +321,15 @@ class _Track extends StatelessWidget {
             );
     }
     final duration = Fluent2Motion.on(context)
-        ? Fluent2Motion.normal
+        ? t.motion.normal
         : Duration.zero;
-    final rim =
-        look.side ??
-        BorderSide(color: look.edge ?? stroke, width: Fluent2Stroke.thin);
+    final rim = fluent2StateRim(look, stroke, t.strokes.thin);
     final styled = look.outline(t, RawCorner.full);
     final corner = height / 2;
     final knobFill = look.foreground ?? knob;
     return AnimatedContainer(
       duration: duration,
-      curve: Fluent2Motion.easyEase,
+      curve: t.motion.easyEase,
       width: width,
       height: height,
       decoration: styled != null
@@ -325,7 +344,7 @@ class _Track extends StatelessWidget {
             ),
       child: AnimatedAlign(
         duration: duration,
-        curve: Fluent2Motion.easyEase,
+        curve: t.motion.easyEase,
         alignment: value
             ? AlignmentDirectional.centerEnd
             : AlignmentDirectional.centerStart,
@@ -337,7 +356,13 @@ class _Track extends StatelessWidget {
               width: thumb,
               height: thumb,
               decoration: styled != null
-                  ? ShapeDecoration(color: knobFill, shape: styled)
+                  ? ShapeDecoration(
+                      color: knobFill,
+                      shape: fluent2Within(
+                        styled,
+                        EdgeInsets.all((height - thumb) / 2),
+                      ),
+                    )
                   : corner >= height / 2
                   ? BoxDecoration(shape: BoxShape.circle, color: knobFill)
                   : BoxDecoration(
@@ -350,6 +375,135 @@ class _Track extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// WinUI's ToggleSwitch track (`ToggleSwitch_themeresources.xaml`): 40 by 20
+/// (a small switch 0.8 of it), its knob 12 at rest, 14 under the pointer and
+/// 17 by 14 pressed, growing over `ControlFasterAnimationDuration` (83 ms,
+/// 250 ms as it goes out of use) on `ControlFastOutSlowInKeySpline`, and
+/// moving 20 between its ends as an element moves from point to point
+/// (motion.md: 167 ms on 0.55,0.55,0,1). Off: `ToggleSwitchFillOff*`
+/// (`ControlAltFillColor*`) in the strong stroke, the knob
+/// `TextFillColorSecondary`; on: the accent fill, the knob
+/// `TextOnAccentFillColorPrimary`.
+class _WinTrack extends StatelessWidget {
+  const _WinTrack({
+    required this.value,
+    required this.press,
+    required this.small,
+    required this.look,
+  });
+
+  final bool value;
+  final Fluent2Press press;
+  final bool small;
+  final Fluent2StyleOf look;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.fluent2Theme;
+    final w = Fluent2WinColors.of(t);
+    final a = Fluent2WinAccent.of(t);
+    final off = press == Fluent2Press.disabled;
+    final scale = small ? 0.8 : 1.0;
+    final track = fluent2FaceSize(
+      look,
+      Size(
+        look.minimumSize?.width ?? Fluent2WinMetrics.switchTrack.width * scale,
+        look.minimumSize?.height ??
+            Fluent2WinMetrics.switchTrack.height * scale,
+      ),
+      least: false,
+    );
+    final width = track.width;
+    final height = track.height;
+    final fill = value
+        ? press.pick(
+            a.fill,
+            a.fillSecondary,
+            a.fillTertiary,
+            w.accentFillColorDisabled,
+          )
+        : press.pick(
+            w.controlAltFillColorSecondary,
+            w.controlAltFillColorTertiary,
+            w.controlAltFillColorQuarternary,
+            w.controlAltFillColorDisabled,
+          );
+    final stroke = value
+        ? fill
+        : off
+        ? w.controlStrongStrokeColorDisabled
+        : w.controlStrongStrokeColorDefault;
+    final knob = value
+        ? (off
+              ? w.textOnAccentFillColorDisabled
+              : w.textOnAccentFillColorPrimary)
+        : (off ? w.textFillColorDisabled : w.textFillColorSecondary);
+    final k = height / Fluent2WinMetrics.switchTrack.height;
+    final knobSize =
+        switch (press) {
+          Fluent2Press.hover => const Size.square(Fluent2WinMetrics.knobHover),
+          Fluent2Press.pressed => Fluent2WinMetrics.knobPressed,
+          _ => const Size.square(Fluent2WinMetrics.knobRest),
+        } *
+        k;
+    final moving = Fluent2Motion.on(context);
+    final keep = fluent2KeepsRim(look);
+    return fluent2EasedInks(
+      [
+        look.fill ?? fill,
+        keep ? stroke : look.edge ?? stroke,
+        look.foreground ?? knob,
+      ],
+      (context, inks) {
+        final [fill, stroke, knob] = inks;
+        final rim = keep
+            ? (look.side?.copyWith(color: stroke) ?? BorderSide(color: stroke))
+            : look.side ?? BorderSide(color: stroke);
+        return Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.circular(height / 2),
+            border: Border.all(color: rim.color, width: rim.width),
+          ),
+          child: AnimatedAlign(
+            duration: moving ? Fluent2WinMetrics.fast : Duration.zero,
+            curve: Fluent2WinMetrics.pointToPoint,
+            alignment: value
+                ? AlignmentDirectional.centerEnd
+                : AlignmentDirectional.centerStart,
+            child: SizedBox.square(
+              dimension: height,
+              child: Center(
+                child: TweenAnimationBuilder<Size?>(
+                  tween: SizeTween(end: knobSize),
+                  duration: !moving
+                      ? Duration.zero
+                      : off
+                      ? Fluent2WinMetrics.normal
+                      : Fluent2WinMetrics.faster,
+                  curve: Fluent2WinMetrics.fastOutSlowIn,
+                  builder: (context, size, _) => Container(
+                    width: size!.width,
+                    height: size.height,
+                    decoration: BoxDecoration(
+                      color: knob,
+                      borderRadius: BorderRadius.circular(
+                        size.shortestSide / 2,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

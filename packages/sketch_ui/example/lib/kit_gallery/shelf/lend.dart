@@ -2,9 +2,7 @@
 /// as the app's locale writes a day), and a reminder before then.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:sketch_ui/sketch_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'data.dart';
 import 'messages.dart';
@@ -118,7 +116,7 @@ class _ShelfLendPageState extends State<ShelfLendPage> {
         SketchListGroup(
           children: [
             SketchSwitchListTile(
-              leading: const Icon(LucideIcons.bell),
+              leading: const SketchIcon(SketchIcons.bell),
               title: Text(l10n.remindWeekBefore),
               value: _remind,
               onChanged: (v) => setState(() => _remind = v),

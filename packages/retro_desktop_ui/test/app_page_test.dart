@@ -22,22 +22,30 @@ Future<void> _at(
 }
 
 const _facts = [
-  RetroDesktopFact('Author', 'Susanna Clarke', icon: RetroDesktopGlyphs.person),
-  RetroDesktopFact('Status', 'Reading', icon: RetroDesktopGlyphs.book),
-  RetroDesktopFact('Favourite', 'Yes', icon: RetroDesktopGlyphs.check),
-  RetroDesktopFact('Started', '2 Oct 2026', icon: RetroDesktopGlyphs.calendar),
+  RetroDesktopFact(
+    'Author',
+    'Susanna Clarke',
+    icon: Icon(RetroDesktopGlyphs.person),
+  ),
+  RetroDesktopFact('Status', 'Reading', icon: Icon(RetroDesktopGlyphs.book)),
+  RetroDesktopFact('Favourite', 'Yes', icon: Icon(RetroDesktopGlyphs.check)),
+  RetroDesktopFact(
+    'Started',
+    '2 Oct 2026',
+    icon: Icon(RetroDesktopGlyphs.calendar),
+  ),
 ];
 
 const _places = [
   RetroDesktopNavItem(
     label: 'Books',
     short: 'Books',
-    icon: RetroDesktopGlyphs.book,
+    icon: Icon(RetroDesktopGlyphs.book),
   ),
   RetroDesktopNavItem(
     label: 'Settings',
     short: 'Settings',
-    icon: RetroDesktopGlyphs.settings,
+    icon: Icon(RetroDesktopGlyphs.settings),
   ),
 ];
 
@@ -56,7 +64,7 @@ void main() {
           direction: direction,
         );
         final glyphs = [
-          for (final f in _facts) tester.getRect(find.byIcon(f.icon!)),
+          for (final f in _facts) tester.getRect(find.byWidget(f.icon!)),
         ];
         final labels = [
           for (final f in _facts) tester.getRect(find.text(f.label)),
@@ -87,9 +95,9 @@ void main() {
           tester,
           1440,
           RetroDesktopScaffold(
-            appBar: const RetroDesktopAppBar(title: 'Piranesi'),
+            appBar: const RetroDesktopAppBar(title: Text('Piranesi')),
             footer: RetroDesktopButton(
-              'Save',
+              const Text('Save'),
               key: const ValueKey('save'),
               isDefaultAction: true,
               onPressed: () {},
@@ -123,15 +131,15 @@ void main() {
           onDestinationSelected: (_) {},
           branches: [
             (context) => RetroDesktopScaffold(
-              appBar: const RetroDesktopAppBar(title: 'Books'),
+              appBar: const RetroDesktopAppBar(title: Text('Books')),
               body: Builder(
                 builder: (context) => RetroDesktopButton(
-                  'Open',
+                  const Text('Open'),
                   key: const ValueKey('open'),
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (context) => const RetroDesktopScaffold(
-                        appBar: RetroDesktopAppBar(title: 'Piranesi'),
+                        appBar: RetroDesktopAppBar(title: Text('Piranesi')),
                         body: Text('Susanna Clarke'),
                       ),
                     ),
@@ -278,7 +286,7 @@ void main() {
           spacing: 24,
           children: [
             RetroDesktopSegmentedButton<int>(
-              label: 'Theme',
+              label: const Text('Theme'),
               value: 0,
               segments: const [
                 RetroDesktopButtonSegment(0, 'Light'),
@@ -296,9 +304,12 @@ void main() {
               onChanged: (_) {},
             ),
             RetroDesktopListSection(
-              title: 'Palette',
+              title: const Text('Palette'),
               children: [
-                RetroDesktopListTile(title: 'Classic', onPressed: () {}),
+                RetroDesktopListTile(
+                  title: const Text('Classic'),
+                  onPressed: () {},
+                ),
               ],
             ),
           ],

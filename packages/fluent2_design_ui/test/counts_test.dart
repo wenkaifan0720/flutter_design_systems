@@ -2,7 +2,6 @@
 // folds into its "+N". Each comes from Fluent2Localizations with the count, so English says "1 rating" and "2 ratings",
 // and a language with more plural forms (Polish here: one, few, many) picks its own.
 import 'package:flutter/foundation.dart' show SynchronousFuture;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 

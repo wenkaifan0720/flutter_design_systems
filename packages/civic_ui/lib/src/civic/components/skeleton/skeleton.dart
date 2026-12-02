@@ -46,6 +46,8 @@ class CivicSkeleton extends StatefulWidget {
   final String? semanticLabel;
 
   /// Overrides for this skeleton's look.
+  ///
+  /// Reads only `fill`.
   final CivicStyle? style;
 
   @override

@@ -23,16 +23,24 @@ typedef _Spec = ({String name, Widget Function(bool enabled) build});
 final _specs = <_Spec>[
   (
     name: 'button',
-    build: (on) => ApplianceButton('Start', onPressed: on ? _none : null),
+    build: (on) => ApplianceButton(
+      onPressed: on ? _none : null,
+      child: const Text('Start'),
+    ),
   ),
   (
     name: 'filled button',
-    build: (on) =>
-        ApplianceButton.filled('Start', onPressed: on ? _none : null),
+    build: (on) => ApplianceButton.filled(
+      onPressed: on ? _none : null,
+      child: const Text('Start'),
+    ),
   ),
   (
     name: 'text button',
-    build: (on) => ApplianceButton.text('Start', onPressed: on ? _none : null),
+    build: (on) => ApplianceButton.text(
+      onPressed: on ? _none : null,
+      child: const Text('Start'),
+    ),
   ),
   (
     name: 'icon button',
@@ -44,7 +52,8 @@ final _specs = <_Spec>[
   ),
   (
     name: 'link',
-    build: (on) => ApplianceLink('Returns', onPressed: on ? _none : null),
+    build: (on) =>
+        ApplianceLink(const Text('Returns'), onPressed: on ? _none : null),
   ),
   (
     name: 'checkbox',
@@ -76,8 +85,11 @@ final _specs = <_Spec>[
   ),
   (
     name: 'chip',
-    build: (on) =>
-        ApplianceChip('Clay', selected: false, onSelected: on ? (_) {} : null),
+    build: (on) => ApplianceChip(
+      const Text('Clay'),
+      selected: false,
+      onSelected: on ? (_) {} : null,
+    ),
   ),
   (
     name: 'list row',
@@ -85,7 +97,10 @@ final _specs = <_Spec>[
       width: 320,
       child: ApplianceListGroup(
         children: [
-          ApplianceListTile(title: 'Addresses', onTap: on ? _none : null),
+          ApplianceListTile(
+            title: const Text('Addresses'),
+            onTap: on ? _none : null,
+          ),
         ],
       ),
     ),
@@ -97,8 +112,8 @@ final _specs = <_Spec>[
       child: ApplianceSelect<String>(
         labelText: 'Finish',
         items: const [
-          ApplianceSelectItem(value: 'chalk', label: 'Chalk'),
-          ApplianceSelectItem(value: 'clay', label: 'Clay'),
+          ApplianceSelectItem(value: 'chalk', label: Text('Chalk')),
+          ApplianceSelectItem(value: 'clay', label: Text('Clay')),
         ],
         value: 'clay',
         onChanged: on ? (_) {} : null,
@@ -109,9 +124,9 @@ final _specs = <_Spec>[
     name: 'segmented',
     build: (on) => ApplianceSegmentedButton<String>(
       segments: const [
-        ApplianceSegment(value: 'a', label: 'Day'),
-        ApplianceSegment(value: 'b', label: 'Week'),
-        ApplianceSegment(value: 'c', label: 'Month'),
+        ApplianceSegment(value: 'a', label: Text('Day')),
+        ApplianceSegment(value: 'b', label: Text('Week')),
+        ApplianceSegment(value: 'c', label: Text('Month')),
       ],
       value: 'b',
       onChanged: on ? (_) {} : null,
@@ -121,8 +136,16 @@ final _specs = <_Spec>[
     name: 'toggle group',
     build: (on) => ApplianceToggleGroup<String>(
       options: [
-        ApplianceToggleOption(value: 'b', label: 'Bold', enabled: on),
-        ApplianceToggleOption(value: 'i', label: 'Italic', enabled: on),
+        ApplianceToggleOption(
+          value: 'b',
+          label: const Text('Bold'),
+          enabled: on,
+        ),
+        ApplianceToggleOption(
+          value: 'i',
+          label: const Text('Italic'),
+          enabled: on,
+        ),
       ],
       selected: const {'i'},
       multiSelectionEnabled: true,

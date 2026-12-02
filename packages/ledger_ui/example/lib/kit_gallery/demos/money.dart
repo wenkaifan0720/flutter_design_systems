@@ -7,7 +7,6 @@
 /// ([LedgerStatementTotal]). Every amount is the sample bank's.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 import '../kit.dart';
@@ -98,7 +97,7 @@ Widget kitSpecimenFigureNetWorth() =>
 Widget kitSpecimenFigureReceipt() => _atStart(
   const LedgerFigure(
     3412.50,
-    tone: LedgerFigureTone.moneyIn,
+    tone: LedgerTone.moneyIn,
     showSign: true,
     size: LedgerFigureSize.receipt,
   ),
@@ -108,7 +107,7 @@ Widget kitSpecimenFigureReceipt() => _atStart(
 Widget kitSpecimenFigureOver() => _atStart(
   const LedgerFigure(
     286.40,
-    tone: LedgerFigureTone.over,
+    tone: LedgerTone.over,
     size: LedgerFigureSize.hero,
   ),
 );
@@ -195,6 +194,6 @@ Widget kitSpecimenStatement() => Column(
   crossAxisAlignment: CrossAxisAlignment.stretch,
   children: [
     kitSpecimenLeaderLines(),
-    const LedgerStatementTotal(title: 'Net worth', amount: 78182.56),
+    const LedgerStatementTotal(title: Text('Net worth'), amount: 78182.56),
   ],
 );

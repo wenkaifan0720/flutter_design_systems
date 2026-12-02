@@ -2,7 +2,6 @@
 /// whole app takes, the notices it sends, and the account.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
@@ -28,8 +27,8 @@ class LarderSettings extends StatelessWidget {
       void Function(LarderPrefs p, bool v) set,
     ) => ApplianceListTile(
       leading: Icon(icon),
-      title: title,
-      subtitle: subtitle,
+      title: Text(title),
+      subtitle: subtitle == null ? null : Text(subtitle),
       trailing: ApplianceSwitch(
         value: value,
         semanticLabel: title,
@@ -42,13 +41,16 @@ class LarderSettings extends StatelessWidget {
       items: const [
         ApplianceSelectItem(
           value: ApplianceDensity.standard,
-          label: 'Standard',
+          label: Text('Standard'),
         ),
         ApplianceSelectItem(
           value: ApplianceDensity.comfortable,
-          label: 'Comfortable',
+          label: Text('Comfortable'),
         ),
-        ApplianceSelectItem(value: ApplianceDensity.compact, label: 'Compact'),
+        ApplianceSelectItem(
+          value: ApplianceDensity.compact,
+          label: Text('Compact'),
+        ),
       ],
       onChanged: (v) => prefs.update((p) => p.density = v),
     );
@@ -56,13 +58,19 @@ class LarderSettings extends StatelessWidget {
       labelText: 'Reading direction',
       value: prefs.direction,
       items: const [
-        ApplianceSelectItem(value: TextDirection.ltr, label: 'Left to right'),
-        ApplianceSelectItem(value: TextDirection.rtl, label: 'Right to left'),
+        ApplianceSelectItem(
+          value: TextDirection.ltr,
+          label: Text('Left to right'),
+        ),
+        ApplianceSelectItem(
+          value: TextDirection.rtl,
+          label: Text('Right to left'),
+        ),
       ],
       onChanged: (v) => prefs.update((p) => p.direction = v),
     );
     List<Widget> appearance(bool wide) => [
-      const ApplianceSectionHeader('Appearance'),
+      const ApplianceSectionHeader(Text('Appearance')),
       AppliancePanel(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -73,17 +81,17 @@ class LarderSettings extends StatelessWidget {
               segments: const [
                 ApplianceSegment(
                   value: LarderAppearance.light,
-                  label: 'Light',
+                  label: Text('Light'),
                   icon: Icon(LucideIcons.sun),
                 ),
                 ApplianceSegment(
                   value: LarderAppearance.dark,
-                  label: 'Dark',
+                  label: Text('Dark'),
                   icon: Icon(LucideIcons.moon),
                 ),
                 ApplianceSegment(
                   value: LarderAppearance.system,
-                  label: 'System',
+                  label: Text('System'),
                   icon: Icon(LucideIcons.monitor),
                 ),
               ],
@@ -129,8 +137,10 @@ class LarderSettings extends StatelessWidget {
       ),
     ];
     final notices = ApplianceListGroup(
-      header: 'Notices',
-      footer: 'Order updates come as an order moves; the letter once a month.',
+      header: const Text('Notices'),
+      footer: const Text(
+        'Order updates come as an order moves; the letter once a month.',
+      ),
       children: [
         toggle(
           'Order updates',
@@ -156,35 +166,35 @@ class LarderSettings extends StatelessWidget {
       ],
     );
     final account = ApplianceListGroup(
-      header: 'Account',
+      header: const Text('Account'),
       children: [
         if (shopper == null)
           ApplianceListTile(
             leading: const Icon(LucideIcons.user),
-            title: 'Sign in to demo account',
+            title: const Text('Sign in to demo account'),
             onTap: prefs.signIn,
           )
         else ...[
           ApplianceListTile(
             leading: const Icon(LucideIcons.user),
-            title: 'Name',
-            trailingText: shopper.name,
+            title: const Text('Name'),
+            trailing: Text(shopper.name),
             onTap: () => edit(_Setting.name),
           ),
           ApplianceListTile(
             leading: const Icon(LucideIcons.mapPin),
-            title: 'Address',
-            trailingText: shopper.address,
+            title: const Text('Address'),
+            trailing: Text(shopper.address),
             onTap: () => edit(_Setting.address),
           ),
           ApplianceListTile(
             leading: const Icon(LucideIcons.creditCard),
-            title: 'Cards',
-            trailingText: 'One saved',
+            title: const Text('Cards'),
+            trailing: const Text('One saved'),
             onTap: () => edit(_Setting.cards),
           ),
           ApplianceListTile(
-            title: 'Sign out',
+            title: const Text('Sign out'),
             isDestructiveAction: true,
             showChevron: false,
             onTap: frame.signOut,
@@ -193,27 +203,27 @@ class LarderSettings extends StatelessWidget {
       ],
     );
     final help = ApplianceListGroup(
-      header: 'Help',
+      header: const Text('Help'),
       children: [
         ApplianceListTile(
           leading: const Icon(LucideIcons.packageCheck),
-          title: 'Delivery and returns',
+          title: const Text('Delivery and returns'),
           onTap: () => edit(_Setting.delivery),
         ),
         ApplianceListTile(
           leading: const Icon(LucideIcons.mail),
-          title: 'Write to the shop',
+          title: const Text('Write to the shop'),
           onTap: () => edit(_Setting.contact),
         ),
         ApplianceListTile(
           leading: const Icon(LucideIcons.info),
-          title: 'About Larder',
+          title: const Text('About Larder'),
           onTap: () => LarderFrame.of(context).go(LarderPlace.overview),
         ),
         const ApplianceListTile(
           leading: Icon(LucideIcons.tag),
-          title: 'Version',
-          trailingText: '1.0',
+          title: Text('Version'),
+          trailing: Text('1.0'),
           showChevron: false,
         ),
       ],
@@ -347,10 +357,10 @@ class _SettingsPageState extends State<_SettingsPage> {
           ),
           larderGroupGap,
           ApplianceButton(
-            'Write to the shop',
             onPressed: () =>
                 LarderFrame.of(context)
                     .push(const _SettingsPage(setting: _Setting.contact)),
+            child: const Text('Write to the shop'),
           ),
         ],
       );
@@ -360,7 +370,10 @@ class _SettingsPageState extends State<_SettingsPage> {
       return LarderPage(
         title: setting.title,
         children: [
-          ApplianceButton('Sign in to demo account', onPressed: prefs.signIn),
+          ApplianceButton(
+            onPressed: prefs.signIn,
+            child: const Text('Sign in to demo account'),
+          ),
         ],
       );
     }
@@ -454,19 +467,19 @@ class _SettingsPageState extends State<_SettingsPage> {
               ],
               const SizedBox(height: ApplianceSpacing.large),
               ApplianceButton.filled(
-                contact ? 'Save message' : 'Save changes',
                 onPressed: save,
+                child: Text(contact ? 'Save message' : 'Save changes'),
               ),
             ],
           ),
         ),
         if (contact && prefs.messages.isNotEmpty) ...[
           larderGroupGap,
-          const ApplianceSectionHeader('Saved messages'),
+          const ApplianceSectionHeader(Text('Saved messages')),
           ApplianceListGroup(
             children: [
               for (final message in prefs.messages)
-                ApplianceListTile(title: message, showChevron: false),
+                ApplianceListTile(title: Text(message), showChevron: false),
             ],
           ),
         ],

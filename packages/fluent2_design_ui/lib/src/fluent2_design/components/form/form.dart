@@ -7,10 +7,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/measure.dart';
+import '../../parts/measure.dart';
+import '../../theme.dart';
 import '../field/field.dart';
 import '../input/field_core.dart';
 import '../input/input.dart';
+import '../../styled.dart';
+import '../../parts/words.dart';
 
 /// The fields of a form, validated together: a submit that finds a wrong
 /// field shows every error, moves focus to the first one (scrolling it into
@@ -29,20 +32,20 @@ import '../input/input.dart';
 /// The behaviour is ui_core's (`RawForm`); it paints nothing.
 ///
 /// ```dart
-/// Fluent2Form(onSubmit: save, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Fluent2Spacing.l, children: [Fluent2TextFormField(labelText: 'Title', required: true, validator: (value) => (value ?? '').trim().isEmpty ? 'Enter a title' : null)]))
+/// Fluent2Form(onSubmitted: save, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Fluent2Spacing.l, children: [Fluent2TextFormField(labelText: 'Title', required: true, validator: (value) => (value ?? '').trim().isEmpty ? 'Enter a title' : null)]))
 /// ```
 class Fluent2Form extends StatelessWidget {
   /// A form around [child].
-  const Fluent2Form({super.key, required this.child, this.onSubmit});
+  const Fluent2Form({super.key, required this.child, this.onSubmitted});
 
   /// The fields, laid out as the screen likes.
   final Widget child;
 
   /// Called by [submit] when every field is fine, after each field's
   /// `onSaved`.
-  final VoidCallback? onSubmit;
+  final VoidCallback? onSubmitted;
 
-  /// Validates the form around [context]: true, and [onSubmit] called, when
+  /// Validates the form around [context]: true, and [onSubmitted] called, when
   /// every field is fine.
   static bool submit(BuildContext context) => RawForm.of(context).submit();
 
@@ -51,14 +54,16 @@ class Fluent2Form extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawForm(
-    onSubmit: onSubmit,
+    onSubmitted: onSubmitted,
     child: Fluent2FormColumn(child: child),
   );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(ObjectFlagProperty<VoidCallback>.has('onSubmit', onSubmit));
+    properties.add(
+      ObjectFlagProperty<VoidCallback>.has('onSubmitted', onSubmitted),
+    );
   }
 }
 
@@ -84,6 +89,7 @@ class Fluent2Form extends StatelessWidget {
 class Fluent2TextFormField extends StatefulWidget {
   /// A text field that a [Fluent2Form] validates.
   const Fluent2TextFormField({
+    this.style,
     super.key,
     this.controller,
     this.initialValue,
@@ -94,8 +100,11 @@ class Fluent2TextFormField extends StatefulWidget {
     this.onFieldSubmitted,
     this.autovalidateMode = AutovalidateMode.disabled,
     this.labelText,
+    this.label,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.required = false,
     this.prefixIcon,
     this.password = false,
@@ -140,18 +149,27 @@ class Fluent2TextFormField extends StatefulWidget {
   /// What it holds, over the box.
   final String? labelText;
 
+  /// [labelText] as a widget of the app's own ([Fluent2FormField.label]).
+  final Widget? label;
+
   /// What an empty field says.
   final String? hintText;
 
+  /// [hintText] as a widget of the app's own ([Fluent2TextField.hint]).
+  final Widget? hint;
+
   /// A quiet line under the field.
   final String? helperText;
+
+  /// [helperText] as a widget of the app's own ([Fluent2FormField.helper]).
+  final Widget? helper;
 
   /// Whether it must be filled: the asterisk and "required" said after the
   /// name. The check itself is [validator]'s.
   final bool required;
 
   /// A glyph at the field's start.
-  final IconData? prefixIcon;
+  final Widget? prefixIcon;
 
   /// Whether it hides what is typed, with a button that shows it.
   final bool password;
@@ -177,12 +195,25 @@ class Fluent2TextFormField extends StatefulWidget {
   /// How its box is drawn.
   final Fluent2InputAppearance appearance;
 
+  /// How it looks, round the whole part: a plate, rim, outline, padding and
+  /// least size, and the ink of the words and icons it leaves unstyled
+  /// ([Fluent2Styled]). The parts inside read
+  /// [Fluent2ComponentThemes.textField].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
   State<Fluent2TextFormField> createState() => _Fluent2TextFormFieldState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         DiagnosticsProperty<TextEditingController>(
@@ -223,10 +254,13 @@ class Fluent2TextFormField extends StatefulWidget {
         ),
       )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(fluent2WidgetProperty('label', label, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(fluent2WidgetProperty('hint', hint, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(fluent2WidgetProperty('helper', helper, defaultValue: null))
       ..add(FlagProperty('required', value: required, ifTrue: 'required'))
-      ..add(IconDataProperty('prefixIcon', prefixIcon))
+      ..add(fluent2WidgetProperty('prefixIcon', prefixIcon))
       ..add(FlagProperty('password', value: password, ifTrue: 'password'))
       ..add(FlagProperty('readOnly', value: readOnly, ifTrue: 'readOnly'))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
@@ -320,7 +354,10 @@ class _Fluent2TextFormFieldState extends State<Fluent2TextFormField> {
   }
 
   @override
-  Widget build(BuildContext context) => RawFormField<String>(
+  Widget build(BuildContext context) =>
+      Fluent2Styled(layers: [widget.style], child: _buildPart(context));
+
+  Widget _buildPart(BuildContext context) => RawFormField<String>(
     initialValue: widget.controller?.text ?? widget.initialValue ?? '',
     focusNode: _focus,
     validator: widget.validator,
@@ -338,14 +375,17 @@ class _Fluent2TextFormFieldState extends State<Fluent2TextFormField> {
       }
       return Fluent2FormField(
         labelText: widget.labelText,
+        label: widget.label,
         required: widget.required,
         helperText: widget.helperText,
+        helper: widget.helper,
         validationMessage: field.errorText,
         size: widget.size,
         child: Fluent2TextField(
           controller: _controller,
           focusNode: _focus,
           hintText: widget.hintText,
+          hint: widget.hint,
           prefixIcon: widget.prefixIcon,
           password: widget.password,
           readOnly: widget.readOnly,

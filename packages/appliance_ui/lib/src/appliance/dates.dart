@@ -13,13 +13,17 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'actions.dart';
-import 'lists.dart';
+import 'finish.dart';
+import 'localizations.dart';
 import 'material.dart';
 import 'overlays.dart' show ApplianceSheet, showApplianceSheet;
 import 'select.dart';
+import 'shared/field_frame.dart';
+import 'shared/glyphs.dart';
+import 'shared/slot.dart';
+import 'shared/window.dart';
 import 'text_field.dart' show ApplianceFieldLabel;
 import 'theme.dart';
-import 'internal/field_frame.dart';
 
 // The ui_core types this part's API takes, through the look's barrel.
 export 'package:ui_core/ui_core.dart'
@@ -89,13 +93,11 @@ class _Chevron extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    return Transform.flip(
-      flipX: back != rtl,
-      child: CustomPaint(
-        size: const Size.square(16),
-        painter: ApplianceChevronPainter(color),
-      ),
+    return applianceGlyph(
+      context,
+      back ? RawGlyph.chevronStart : RawGlyph.chevronEnd,
+      size: 16,
+      color: color,
     );
   }
 }
@@ -107,12 +109,16 @@ class _SmallKey extends StatelessWidget {
     required this.onPressed,
     required this.glyph,
     this.size = 32,
+    this.style,
   });
 
   final String semanticLabel;
   final VoidCallback? onPressed;
   final Widget Function(Color ink) glyph;
   final double size;
+
+  // The part's style: its `tapTargetSize` raises the key's target.
+  final ApplianceStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -129,7 +135,9 @@ class _SmallKey extends StatelessWidget {
           focused: states.contains(WidgetState.focused),
           radius: ApplianceTheme.of(context).radiusSmallKey,
         );
-        return TapTargetPadding(
+        return applianceTapTarget(
+          context,
+          RawStyleOf([style, ApplianceTheme.of(context).calendarStyle], states),
           child: SizedBox.square(
             dimension: size,
             child: AnimatedApplianceSurface(
@@ -144,14 +152,20 @@ class _SmallKey extends StatelessWidget {
 }
 
 /// A month's header: its name, and keys to the month before and after.
-Widget _header(BuildContext context, RawCalendarHeaderDetails header) {
+Widget _header(
+  BuildContext context,
+  RawCalendarHeaderDetails header, {
+  ApplianceStyle? style,
+}) {
   final theme = ApplianceTheme.of(context);
+  final words = RawWidgetsLocalizations.of(context);
   return Padding(
     padding: const EdgeInsets.only(bottom: ApplianceSpacing.small),
     child: Row(
       children: [
         _SmallKey(
-          semanticLabel: 'Previous month',
+          style: style,
+          semanticLabel: words.previousMonthTooltip,
           onPressed: header.previous,
           glyph: (ink) => _Chevron(color: ink, back: true),
         ),
@@ -163,7 +177,8 @@ Widget _header(BuildContext context, RawCalendarHeaderDetails header) {
           ),
         ),
         _SmallKey(
-          semanticLabel: 'Next month',
+          style: style,
+          semanticLabel: words.nextMonthTooltip,
           onPressed: header.next,
           glyph: (ink) => _Chevron(color: ink),
         ),
@@ -205,21 +220,6 @@ Widget _weekday(BuildContext context, int weekday, String label) {
   );
 }
 
-/// How far a day outside the month reads: quieter than the month's days,
-/// which read 7.4:1 and more on the housing, by at least 2.5 times, yet
-/// read (2.9:1, above the 2.6:1 Material and Cupertino give words outside a
-/// text entry).
-const double _outsideDayContrast = 2.9;
-
-/// A day outside the month: the disabled print's nearest tone that reads at
-/// [_outsideDayContrast] on the housing and on a faceplate (the calendar
-/// stands on either), so it stays apart from a day that is off.
-Color _outsideDay(ApplianceColors c) => RawPalette.readableTone(
-  c.printDisabled,
-  on: [c.housingTop, c.housingBottom, c.face],
-  ratio: _outsideDayContrast,
-);
-
 /// A day, painted for its [states]: chosen days (a range's ends) are lit
 /// signal keys, the days between them a trough the keys stand in, today
 /// marked by a small lit lamp. Hovering changes nothing; a press sinks a
@@ -232,7 +232,10 @@ Widget _day(
 ]) {
   final theme = ApplianceTheme.of(context);
   final c = theme.colors;
-  final layered = RawStyleOf([style, theme.calendarStyle], states);
+  final layered = RawStyleOf(
+    [style, theme.calendarStyle],
+    {...states, if (!day.enabled) WidgetState.disabled},
+  );
   final pressed = states.contains(WidgetState.pressed);
   final focused = states.contains(WidgetState.focused);
   final previewEnd = day.inPreview && day.isPreviewEnd;
@@ -265,7 +268,7 @@ Widget _day(
       bottom: c.keyBottom.withValues(alpha: 0),
       lift: 0,
       radius: BorderRadius.circular(radius),
-      foreground: day.inMonth ? c.print : _outsideDay(c),
+      foreground: day.inMonth ? c.print : c.printQuiet,
       focus: focused ? c.focus : c.focus.withValues(alpha: 0),
     );
   }
@@ -300,7 +303,7 @@ Widget _day(
           _DayKey(
             side: height - 2 * ApplianceSpacing.tight,
             child: AnimatedApplianceSurface(
-              face: layered.on(face),
+              face: layered.on(face, colors: c),
               child: Stack(
                 alignment: Alignment.center,
                 children: [
@@ -412,6 +415,12 @@ class ApplianceCalendar extends StatefulWidget {
   final bool autofocus;
 
   /// Its style, over [ApplianceThemeData.calendarStyle]: fill, foreground, textStyle (each day).
+  ///
+  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize` don't apply: the
+  /// month's grid takes the width it is given, each day a finger's reach.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -473,7 +482,8 @@ class _ApplianceCalendarState extends State<ApplianceCalendar> {
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       minDayWidth: _dayHeight,
-      headerBuilder: _header,
+      headerBuilder: (context, header) =>
+          _header(context, header, style: style),
       weekdayBuilder: _weekday,
       dayBuilder: (context, day, states) => _day(context, day, states, style),
       monthsBuilder: (context, grids) => Row(
@@ -502,12 +512,20 @@ class _PickerKey extends StatefulWidget {
     required this.plate,
     required this.style,
     this.labelText,
+    this.label,
+    this.textWidget,
     this.focusNode,
   });
 
   /// The words over the key, drawn with it: a plate that opens above stands
   /// over them rather than on them.
   final String? labelText;
+
+  /// [labelText] as a widget, drawn over it.
+  final Widget? label;
+
+  /// What the key shows in place of [text] (an empty picker's hint widget).
+  final Widget? textWidget;
 
   final String text;
   final bool empty;
@@ -543,7 +561,7 @@ class _PickerKeyState extends State<_PickerKey> {
         return ApplianceSheet(
           // As Material titles its date picker: Select date, in the app's
           // language.
-          title: RawWidgetsLocalizations.of(context).datePickerHelpText,
+          title: Text(RawWidgetsLocalizations.of(context).datePickerHelpText),
           onClose: close,
           child: Center(
             child: ConstrainedBox(
@@ -598,12 +616,17 @@ class _PickerKeyState extends State<_PickerKey> {
                   ? (error ? c.danger : c.focus)
                   : c.focus.withValues(alpha: 0),
             ),
+            colors: c,
           );
           // The key's height, or taller as the text grows: the date wraps
           // before it is cut.
-          return TapTargetPadding(
+          final key = applianceTapTarget(
+            context,
+            layered,
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: theme.controlHeight),
+              constraints: layered.boxOf(
+                BoxConstraints(minHeight: theme.controlHeight),
+              ),
               child: AnimatedApplianceSurface(
                 face: f,
                 child: Padding(
@@ -620,9 +643,9 @@ class _PickerKeyState extends State<_PickerKey> {
                       Expanded(
                         child: RawCapCenter(
                           capHeightFactor: theme.capHeightFactor,
-                          child: Text(
-                            text,
-                            style: layered.text(
+                          child: applianceSlot(
+                            widget.textWidget ?? Text(text),
+                            layered.text(
                               theme.textTheme.body.copyWith(
                                 color: !enabled
                                     ? c.printDisabled
@@ -631,6 +654,7 @@ class _PickerKeyState extends State<_PickerKey> {
                                     : f.foreground,
                               ),
                             ),
+                            (words, style) => Text(words, style: style),
                           ),
                         ),
                       ),
@@ -647,28 +671,31 @@ class _PickerKeyState extends State<_PickerKey> {
               ),
             ),
           );
+          final label =
+              widget.label ?? (labelText == null ? null : Text(labelText));
+          if (label == null) return key;
+          // The label is the key's: a press on it opens the plate, as a press
+          // on a field's label focuses the field, so the node a screen
+          // reader outlines (the label and the key) is what a tap reaches.
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ExcludeSemantics(
+                child: ApplianceFieldLabel(label, enabled: enabled),
+              ),
+              key,
+            ],
+          );
         },
       );
     }
 
     // The label and the key are what the plate opens from: above, it stands
     // clear of the label; below, it hangs from the key, over the help.
-    Widget labelled(Widget key) {
-      final label = labelText;
-      if (label == null) return key;
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ExcludeSemantics(child: ApplianceFieldLabel(label, enabled: enabled)),
-          key,
-        ],
-      );
-    }
-
-    if (!enabled) return labelled(face());
+    if (!enabled) return face();
     if (MediaQuery.sizeOf(context).width < 600) {
-      return labelled(face(onPressed: _openSheet, expanded: _sheetOpen));
+      return face(onPressed: _openSheet, expanded: _sheetOpen);
     }
     return RawPopover(
       semanticLabel: semanticLabel,
@@ -680,10 +707,14 @@ class _PickerKeyState extends State<_PickerKey> {
         maxWidth: 340,
         fit: RawPopoverFit.whole,
       ),
-      dampingRatio: ApplianceMotion.lid.dampingRatio,
-      stiffness: ApplianceMotion.lid.stiffness,
+      dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+          .dampingRatio,
+      stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+          .stiffness,
+      // The label and the key are what the plate opens from: above, it
+      // stands clear of the label; below, it hangs from the key, over the help.
       anchorBuilder: (context, anchor) =>
-          labelled(face(onPressed: anchor.toggle, expanded: anchor.isOpen)),
+          face(onPressed: anchor.toggle, expanded: anchor.isOpen),
       overlayBuilder: (context, info) => ApplianceMenuReveal(
         animation: info.animation,
         below: info.side != RawPopoverSide.above,
@@ -781,9 +812,13 @@ class ApplianceDatePicker extends StatelessWidget {
     required this.firstDate,
     required this.lastDate,
     this.labelText,
-    this.hintText = 'Choose a day',
+    this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
     this.semanticLabel,
     this.selectable,
     this.currentDate,
@@ -806,14 +841,33 @@ class ApplianceDatePicker extends StatelessWidget {
   /// The words over the key.
   final String? labelText;
 
-  /// What the key says before a day is chosen.
-  final String hintText;
+  /// What the key says before a day is chosen; null reads the reader's
+  /// words for it ("Select date").
+  final String? hintText;
 
   /// Help under the key.
   final String? helperText;
 
   /// What is wrong, under the key.
   final String? errorText;
+
+  /// The label as a widget, drawn over [labelText]: a [Text] keeps the
+  /// label's lettering, any other widget is drawn as given. A [Text]'s words
+  /// name the field when [labelText] is null.
+  final Widget? label;
+
+  /// The hint as a widget, drawn over [hintText] while the field is empty: a
+  /// [Text] in the hint's print, any other widget as given.
+  final Widget? hint;
+
+  /// The help as a widget, drawn over [helperText]: a [Text] in the help's
+  /// print, any other widget as given.
+  final Widget? helper;
+
+  /// The error as a widget, drawn over [errorText] beside the fault lamp;
+  /// given, the field is in error. A screen reader hears [errorText], else a
+  /// [Text]'s words.
+  final Widget? error;
 
   /// The picker's name for a screen reader, when [labelText] is not shown.
   final String? semanticLabel;
@@ -830,6 +884,10 @@ class ApplianceDatePicker extends StatelessWidget {
   final FocusNode? focusNode;
 
   /// The key's style, over [ApplianceThemeData.selectStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -839,17 +897,23 @@ class ApplianceDatePicker extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     return applianceFieldFrame(
       // The key draws the label: the plate opens from both.
-      semanticLabel: semanticLabel ?? labelText,
+      semanticLabel: semanticLabel ?? labelText ?? applianceWordsOf(label),
       helperText: helperText,
       errorText: errorText,
+      helper: helper,
+      error: error,
       enabled: enabled,
       control: _PickerKey(
         labelText: labelText,
-        text: chosen == null ? hintText : _dateLabel(words, chosen),
+        label: label,
+        textWidget: chosen == null ? hint : null,
+        text: chosen == null
+            ? hintText ?? words.datePickerHelpText
+            : _dateLabel(words, chosen),
         empty: chosen == null,
         enabled: enabled,
-        error: errorText != null,
-        semanticLabel: semanticLabel ?? labelText,
+        error: (errorText != null || error != null),
+        semanticLabel: semanticLabel ?? labelText ?? applianceWordsOf(label),
         semanticValue: chosen == null ? null : words.formatFullDate(chosen),
         style: style,
         focusNode: focusNode,
@@ -905,9 +969,13 @@ class ApplianceDateRangePicker extends StatelessWidget {
     required this.firstDate,
     required this.lastDate,
     this.labelText,
-    this.hintText = 'Choose the days',
+    this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
     this.semanticLabel,
     this.currentDate,
     this.style,
@@ -928,14 +996,33 @@ class ApplianceDateRangePicker extends StatelessWidget {
   /// The words over the key.
   final String? labelText;
 
-  /// What the key says before the days are chosen.
-  final String hintText;
+  /// What the key says before the days are chosen; null reads the reader's
+  /// words for it ("Select date").
+  final String? hintText;
 
   /// Help under the key.
   final String? helperText;
 
   /// What is wrong, under the key.
   final String? errorText;
+
+  /// The label as a widget, drawn over [labelText]: a [Text] keeps the
+  /// label's lettering, any other widget is drawn as given. A [Text]'s words
+  /// name the field when [labelText] is null.
+  final Widget? label;
+
+  /// The hint as a widget, drawn over [hintText] while the field is empty: a
+  /// [Text] in the hint's print, any other widget as given.
+  final Widget? hint;
+
+  /// The help as a widget, drawn over [helperText]: a [Text] in the help's
+  /// print, any other widget as given.
+  final Widget? helper;
+
+  /// The error as a widget, drawn over [errorText] beside the fault lamp;
+  /// given, the field is in error. A screen reader hears [errorText], else a
+  /// [Text]'s words.
+  final Widget? error;
 
   /// The picker's name for a screen reader, when [labelText] is not shown.
   final String? semanticLabel;
@@ -944,6 +1031,10 @@ class ApplianceDateRangePicker extends StatelessWidget {
   final DateTime? currentDate;
 
   /// The key's style, over [ApplianceThemeData.selectStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -962,17 +1053,23 @@ class ApplianceDateRangePicker extends StatelessWidget {
 
     return applianceFieldFrame(
       // The key draws the label: the plate opens from both.
-      semanticLabel: semanticLabel ?? labelText,
+      semanticLabel: semanticLabel ?? labelText ?? applianceWordsOf(label),
       helperText: helperText,
       errorText: errorText,
+      helper: helper,
+      error: error,
       enabled: enabled,
       control: _PickerKey(
         labelText: labelText,
-        text: range == null ? hintText : rangeText(range),
+        label: label,
+        textWidget: range == null ? hint : null,
+        text: range == null
+            ? hintText ?? words.datePickerHelpText
+            : rangeText(range),
         empty: range == null,
         enabled: enabled,
-        error: errorText != null,
-        semanticLabel: semanticLabel ?? labelText,
+        error: (errorText != null || error != null),
+        semanticLabel: semanticLabel ?? labelText ?? applianceWordsOf(label),
         semanticValue: range == null
             ? null
             : end == null
@@ -1064,17 +1161,17 @@ class _TimeDigits extends StatelessWidget {
     );
     painter.dispose();
     Widget arrow({required bool up}) => _SmallKey(
-      semanticLabel: '${up ? 'More' : 'Fewer'} $semanticLabel',
+      semanticLabel: ApplianceLocalizations.of(context)
+          .stepLabel(semanticLabel, up: up),
       onPressed: change == null
           ? null
           : () => change(_wrap(value + (up ? step : -step))),
       size: 28,
-      glyph: (ink) => RotatedBox(
-        quarterTurns: up ? 3 : 1,
-        child: CustomPaint(
-          size: const Size.square(14),
-          painter: ApplianceChevronPainter(ink),
-        ),
+      glyph: (ink) => applianceGlyph(
+        context,
+        up ? RawGlyph.collapse : RawGlyph.expand,
+        size: 14,
+        color: ink,
       ),
     );
     return Column(
@@ -1091,7 +1188,6 @@ class _TimeDigits extends StatelessWidget {
           axis: Axis.vertical,
           semanticLabel: semanticLabel,
           semanticFormatterCallback: (_) => shown,
-          mouseCursor: SystemMouseCursors.basic,
           onChanged: change == null
               ? null
               : (v) => change(_wrap((v / step).round() * step)),
@@ -1155,7 +1251,7 @@ class ApplianceTimePicker extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.minuteStep = 5,
-    this.twentyFourHour = true,
+    this.twentyFourHour,
     this.semanticLabel,
     this.style,
   }) : assert(minuteStep > 0 && minuteStep <= 30);
@@ -1170,8 +1266,10 @@ class ApplianceTimePicker extends StatelessWidget {
   final int minuteStep;
 
   /// Whether the hours run 0 to 23; otherwise 1 to 12 with a key for the
-  /// afternoon.
-  final bool twentyFourHour;
+  /// afternoon. Null follows the device's 24-hour setting
+  /// (`MediaQuery.alwaysUse24HourFormatOf`), else the reader's language's
+  /// clock: 12 hours in American English, 24 in German.
+  final bool? twentyFourHour;
 
   /// The picker's name for a screen reader; null leaves it to the field
   /// round it ([ApplianceField]'s label). Its figures are named "Hour" and
@@ -1179,6 +1277,10 @@ class ApplianceTimePicker extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style, over [ApplianceThemeData.displayStyle]: fill (the window), foreground, textStyle (the figures).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   // The figures grow with the text up to 2x, as Material's time picker's
@@ -1190,10 +1292,10 @@ class ApplianceTimePicker extends StatelessWidget {
   );
 
   Widget _picker(BuildContext context) {
-    final look = RawStyleOf([
-      style,
-      ApplianceTheme.of(context).displayStyle,
-    ], const {});
+    final look = RawStyleOf(
+      [style, ApplianceTheme.of(context).displayStyle],
+      {if (onChanged == null) WidgetState.disabled},
+    );
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final change = onChanged;
@@ -1203,56 +1305,74 @@ class ApplianceTimePicker extends StatelessWidget {
     // the reader's digits (Arabic-Indic in Arabic): the figures are text in
     // the window, as Material's time picker sets its hours.
     final words = RawWidgetsLocalizations.of(context);
+    // Null follows the device's setting, then the language's clock.
+    final twentyFourHour =
+        this.twentyFourHour ??
+        (MediaQuery.alwaysUse24HourFormatOf(context) ||
+            !RegExp('[hK]').hasMatch(words.timeFieldPattern()));
     String two(int n) => n < 10
         ? '${words.formatDecimal(0)}${words.formatDecimal(n)}'
         : words.formatDecimal(n);
-    final window = ApplianceSurface(
-      face: ApplianceFace.well(
-        c,
-        fill: look.fill ?? c.display,
-        radius: theme.radiusWell,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: ApplianceSpacing.small,
-          vertical: ApplianceMetrics.windowInset,
+    final window = look.constrain(
+      ApplianceSurface(
+        face: applianceWindowFace(
+          theme,
+          look.on(
+            ApplianceFace.well(
+              c,
+              fill: look.fill ?? c.display,
+              radius: theme.radiusWell,
+            ),
+            colors: c,
+          ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _TimeDigits(
-              value: value.hour,
-              max: 23,
-              step: 1,
-              shown: twentyFourHour
-                  ? two(value.hour)
-                  : words.formatDecimal(hour12),
-              semanticLabel: words.timePickerHourLabel,
-              fill: look.fill ?? c.display,
-              onChanged: change == null
-                  ? null
-                  : (h) => change(value.replacing(hour: h)),
+        child: applianceWindowFigures(
+          theme,
+          Padding(
+            padding:
+                look.padding(Directionality.of(context)) ??
+                const EdgeInsets.symmetric(
+                  horizontal: ApplianceSpacing.small,
+                  vertical: ApplianceMetrics.windowInset,
+                ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _TimeDigits(
+                  value: value.hour,
+                  max: 23,
+                  step: 1,
+                  shown: twentyFourHour
+                      ? two(value.hour)
+                      : words.formatDecimal(hour12),
+                  semanticLabel: words.timePickerHourLabel,
+                  fill: look.fill ?? c.display,
+                  onChanged: change == null
+                      ? null
+                      : (h) => change(value.replacing(hour: h)),
+                ),
+                ExcludeSemantics(
+                  child: Text(
+                    ':',
+                    style: look
+                        .text(theme.textTheme.display)
+                        .copyWith(color: look.foreground ?? c.onDisplay),
+                  ),
+                ),
+                _TimeDigits(
+                  value: value.minute,
+                  max: 59,
+                  step: minuteStep,
+                  shown: two(value.minute),
+                  semanticLabel: words.timePickerMinuteLabel,
+                  fill: look.fill ?? c.display,
+                  onChanged: change == null
+                      ? null
+                      : (m) => change(value.replacing(minute: m)),
+                ),
+              ],
             ),
-            ExcludeSemantics(
-              child: Text(
-                ':',
-                style: look
-                    .text(theme.textTheme.display)
-                    .copyWith(color: look.foreground ?? c.onDisplay),
-              ),
-            ),
-            _TimeDigits(
-              value: value.minute,
-              max: 59,
-              step: minuteStep,
-              shown: two(value.minute),
-              semanticLabel: words.timePickerMinuteLabel,
-              fill: look.fill ?? c.display,
-              onChanged: change == null
-                  ? null
-                  : (m) => change(value.replacing(minute: m)),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -1269,6 +1389,7 @@ class ApplianceTimePicker extends StatelessWidget {
             if (!twentyFourHour) ...[
               const SizedBox(width: ApplianceSpacing.medium),
               _Meridiem(
+                look: look,
                 pm: pm,
                 onChanged: change == null
                     ? null
@@ -1296,7 +1417,14 @@ class ApplianceTimePicker extends StatelessWidget {
 
 /// Two latching keys, morning and afternoon.
 class _Meridiem extends StatelessWidget {
-  const _Meridiem({required this.pm, required this.onChanged});
+  const _Meridiem({
+    required this.look,
+    required this.pm,
+    required this.onChanged,
+  });
+
+  // The time picker's style: the keys' size, target and words.
+  final RawStyleOf look;
 
   final bool pm;
   final ValueChanged<bool>? onChanged;
@@ -1321,10 +1449,11 @@ class _Meridiem extends StatelessWidget {
             focused: states.contains(WidgetState.focused),
             radius: theme.radiusSmallKey,
           );
-          return TapTargetPadding(
-            child: SizedBox(
-              width: 56,
-              height: 36,
+          return applianceTapTarget(
+            context,
+            look,
+            child: SizedBox.fromSize(
+              size: look.sizeOf(const Size(56, 36)),
               child: AnimatedApplianceSurface(
                 face: face,
                 child: Row(
@@ -1334,14 +1463,14 @@ class _Meridiem extends StatelessWidget {
                     // disabled print, as a radio's does.
                     ApplianceLamp(
                       lit: on,
-                      size: ApplianceMetrics.lampSize - 2,
+                      size: ApplianceTheme.of(context).lamp.size - 2,
                       color: change == null ? c.printDisabled : null,
                     ),
                     const SizedBox(width: ApplianceSpacing.tight + 2),
                     Text(
                       label,
-                      style: theme.textTheme.legend.copyWith(
-                        color: face.foreground,
+                      style: look.text(
+                        theme.textTheme.legend.copyWith(color: face.foreground),
                       ),
                     ),
                   ],

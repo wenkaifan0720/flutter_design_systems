@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -104,7 +103,7 @@ class _ChoicesState extends State<_Choices> {
             RadioGroup<String>(
               groupValue: _pay,
               onChanged: (v) => setState(() => _pay = v!),
-              child: RadioGroupKeyboardFix<String>(
+              child: RawRadioGroupTraversal<String>(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -170,9 +169,9 @@ class _ChoicesState extends State<_Choices> {
           children: [
             BrutalSegmentedButton<String>(
               segments: const [
-                BrutalSegment(value: 'today', label: 'Today'),
-                BrutalSegment(value: 'week', label: 'This week'),
-                BrutalSegment(value: 'month', label: 'Month'),
+                BrutalSegment(value: 'today', label: Text('Today')),
+                BrutalSegment(value: 'week', label: Text('This week')),
+                BrutalSegment(value: 'month', label: Text('Month')),
               ],
               value: _range,
               onChanged: (v) => setState(() => _range = v),
@@ -293,14 +292,14 @@ class _MoreState extends State<_More> {
             children: [
               for (final k in const ['Music', 'Film', 'Talks', 'Art'])
                 BrutalChip(
-                  label: k,
+                  label: Text(k),
                   selected: _kinds.contains(k),
                   onSelected: (on) =>
                       setState(() => on ? _kinds.add(k) : _kinds.remove(k)),
                 ),
               const BrutalChip(
-                label: 'Free',
-                icon: LucideIcons.tag,
+                label: Text('Free'),
+                icon: Icon(LucideIcons.tag),
                 selected: false,
                 onSelected: null,
               ),
@@ -328,6 +327,7 @@ class _MoreState extends State<_More> {
         children: [
           BrutalFileDrop(
             labelText: 'Proof of student status',
+            buttonLabel: 'Choose a file',
             hintText: 'A photo or a PDF, up to 10 MB',
             files: _files,
             onChoose: () {},
@@ -365,7 +365,7 @@ Widget kitSpecimenRadio() => kitState(
   (context, chosen, change) => RadioGroup<String>(
     groupValue: chosen,
     onChanged: (value) => change(value!),
-    child: RadioGroupKeyboardFix<String>(
+    child: RawRadioGroupTraversal<String>(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -407,9 +407,9 @@ Widget kitSpecimenSegmentedButton() => kitState(
     value: span,
     onChanged: change,
     segments: const [
-      BrutalSegment(value: 'day', label: 'Day'),
-      BrutalSegment(value: 'week', label: 'Week'),
-      BrutalSegment(value: 'month', label: 'Month'),
+      BrutalSegment(value: 'day', label: Text('Day')),
+      BrutalSegment(value: 'week', label: Text('Week')),
+      BrutalSegment(value: 'month', label: Text('Month')),
     ],
   ),
 );
@@ -452,7 +452,7 @@ Widget kitSpecimenChip() => kitState<Set<String>>(
     children: [
       for (final label in const ['Tonight', 'Free', 'Under 18s'])
         BrutalChip(
-          label: label,
+          label: Text(label),
           selected: chosen.contains(label),
           onSelected: (on) =>
               change(on ? {...chosen, label} : ({...chosen}..remove(label))),
@@ -476,6 +476,7 @@ Widget kitSpecimenRating() => kitState(
 Widget kitSpecimenFileDrop() => Builder(
   builder: (context) => BrutalFileDrop(
     labelText: 'Poster',
+    buttonLabel: 'Choose a file',
     onChoose: () => kitFeedback(context, 'Your files open here.'),
     files: const [BrutalFile(name: 'poster.png', bytes: 482000)],
   ),

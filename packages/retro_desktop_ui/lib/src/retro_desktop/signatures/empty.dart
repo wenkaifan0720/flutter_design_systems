@@ -3,32 +3,49 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 import '../tokens.dart';
+import '../parts/words.dart';
+import '../component_themes.dart' show RetroDesktopStyle;
+import '../parts/face.dart' show retroDesktopPartStyled;
 
 /// A window with nothing in it yet: an optional drawing, a title in the system face and a line.
 ///
 /// ```dart
-/// RetroDesktopEmpty(title: 'Nothing here yet', body: 'Notes you file here show up in this window.')
+/// RetroDesktopEmpty(title: Text('Nothing here yet'), body: Text('Notes you file here show up in this window.'))
 /// ```
 class RetroDesktopEmpty extends StatelessWidget {
   /// Creates a [RetroDesktopEmpty].
   const RetroDesktopEmpty({
     super.key,
+    this.style,
     required this.title,
     required this.body,
     this.art,
   });
 
   /// The heading displayed above the content.
-  final String title;
+  final Widget title;
 
   /// The main content shown beneath the heading.
-  final String body;
+  final Widget body;
 
   /// A drawing of what's missing: a `RetroDesktopSystemMark` will do.
   final Widget? art;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: RetroDesktopTheme.of(context).statusTheme,
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: RetroDesktopSpacing.s16),
@@ -39,9 +56,17 @@ class RetroDesktopEmpty extends StatelessWidget {
             art!,
             const SizedBox(height: RetroDesktopSpacing.s8),
           ],
-          Text(title, textAlign: TextAlign.center, style: t.textTheme.small),
+          RetroDesktopWords(
+            title,
+            textAlign: TextAlign.center,
+            style: t.textTheme.small,
+          ),
           const SizedBox(height: RetroDesktopSpacing.s4),
-          Text(body, textAlign: TextAlign.center, style: t.textTheme.note),
+          RetroDesktopWords(
+            body,
+            textAlign: TextAlign.center,
+            style: t.textTheme.note,
+          ),
         ],
       ),
     );
@@ -50,8 +75,15 @@ class RetroDesktopEmpty extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('body', body));
+      ..add(StringProperty('title', retroDesktopPlainText(title)))
+      ..add(StringProperty('body', retroDesktopPlainText(body)));
   }
 }

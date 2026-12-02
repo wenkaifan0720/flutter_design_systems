@@ -50,6 +50,9 @@ class RawToast {
     this.duration = const Duration(seconds: 4),
     this.id,
     this.data,
+    this.titleWidget,
+    this.messageWidget,
+    this.actionWidget,
   });
 
   /// The text, and what a screen reader announces.
@@ -60,6 +63,19 @@ class RawToast {
 
   /// The action's label ("Undo"), when it has one.
   final String? actionLabel;
+
+  /// What the look paints in place of [title]; null: [title].
+  final Widget? titleWidget;
+
+  /// What the look paints in place of [message] (words with a link, a
+  /// progress bar); null: [message]. [message] stays what a screen reader
+  /// announces.
+  final Widget? messageWidget;
+
+  /// What the look paints in place of [actionLabel]; null: [actionLabel].
+  /// [actionLabel] stays the action's name: a toast has an action while it has
+  /// [actionLabel] and [onAction].
+  final Widget? actionWidget;
 
   /// What the action does. The toast closes after it runs.
   final VoidCallback? onAction;
@@ -132,8 +148,8 @@ class RawToastDetails {
   /// up with it.
   final Animation<double> animation;
 
-  /// The share of its time left, 1 to 0, in steps of
-  /// [RawToaster.tick]; stays at 1 for a toast without a time. A look
+  /// The share of its time left, 1 to 0, in steps of a tenth of a
+  /// second; stays at 1 for a toast without a time. A look
   /// that draws it as a bar smooths it itself.
   final ValueListenable<double> remaining;
 
@@ -222,7 +238,6 @@ class RawToaster extends StatefulWidget {
     this.dampingRatio = 1,
     this.stiffness = 700,
     this.regionLabel,
-    this.tick = const Duration(milliseconds: 100),
   }) : assert(dampingRatio > 0 && stiffness > 0),
        assert(maxVisible > 0);
 
@@ -271,9 +286,6 @@ class RawToaster extends StatefulWidget {
   /// stack is silent, so no screen stops on it. Null:
   /// [RawWidgetsLocalizations.toasterRegionLabel].
   final String? regionLabel;
-
-  /// How finely a toast's time is counted.
-  final Duration tick;
 
   /// The nearest toaster's state.
   static RawToasterState of(BuildContext context) {
@@ -356,16 +368,12 @@ class RawToaster extends StatefulWidget {
       )
       ..add(DoubleProperty('dampingRatio', dampingRatio, defaultValue: 1))
       ..add(DoubleProperty('stiffness', stiffness, defaultValue: 700))
-      ..add(StringProperty('regionLabel', regionLabel, defaultValue: null))
-      ..add(
-        DiagnosticsProperty<Duration>(
-          'tick',
-          tick,
-          defaultValue: const Duration(milliseconds: 100),
-        ),
-      );
+      ..add(StringProperty('regionLabel', regionLabel, defaultValue: null));
   }
 }
+
+// How finely a toast's time is counted.
+const _tick = Duration(milliseconds: 100);
 
 class _ToastRecord {
   _ToastRecord(this.id, this.toast, this.owner);
@@ -633,13 +641,13 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
       record.ticker = null;
       return;
     }
-    record.ticker ??= Timer.periodic(widget.tick, (_) => _onTick(record));
+    record.ticker ??= Timer.periodic(_tick, (_) => _onTick(record));
   }
 
   void _onTick(_ToastRecord record) {
     final duration = record.toast.duration;
     if (duration == null || record.exiting) return;
-    record.elapsed += widget.tick;
+    record.elapsed += _tick;
     final left = 1 - record.elapsed.inMicroseconds / duration.inMicroseconds;
     record.remaining.value = left.clamp(0.0, 1.0);
     if (record.elapsed >= duration) {
@@ -1311,6 +1319,7 @@ EdgeInsets _keptBands(
   return EdgeInsets.fromLTRB(left, top, right, bottom);
 }
 
+@immutable
 class _ToastId {
   const _ToastId(this.n);
 

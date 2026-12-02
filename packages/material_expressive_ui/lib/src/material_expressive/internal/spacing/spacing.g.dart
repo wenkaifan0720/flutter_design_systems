@@ -9,61 +9,61 @@ import '../tokens/token_types.g.dart';
 /// Material spacing tokens in logical pixels. For example, `s8` is `space100`.
 abstract final class SpacingTokens {
   /// md.sys.measurement.space0
-  static const Dp s0 = Dp(0.0);
+  static const ExpressiveDp s0 = ExpressiveDp(0.0);
 
   /// md.sys.measurement.space25
-  static const Dp s2 = Dp(2.0);
+  static const ExpressiveDp s2 = ExpressiveDp(2.0);
 
   /// md.sys.measurement.space50
-  static const Dp s4 = Dp(4.0);
+  static const ExpressiveDp s4 = ExpressiveDp(4.0);
 
   /// md.sys.measurement.space75
-  static const Dp s6 = Dp(6.0);
+  static const ExpressiveDp s6 = ExpressiveDp(6.0);
 
   /// md.sys.measurement.space100
-  static const Dp s8 = Dp(8.0);
+  static const ExpressiveDp s8 = ExpressiveDp(8.0);
 
   /// md.sys.measurement.space125
-  static const Dp s10 = Dp(10.0);
+  static const ExpressiveDp s10 = ExpressiveDp(10.0);
 
   /// md.sys.measurement.space150
-  static const Dp s12 = Dp(12.0);
+  static const ExpressiveDp s12 = ExpressiveDp(12.0);
 
   /// md.sys.measurement.space175
-  static const Dp s14 = Dp(14.0);
+  static const ExpressiveDp s14 = ExpressiveDp(14.0);
 
   /// md.sys.measurement.space200
-  static const Dp s16 = Dp(16.0);
+  static const ExpressiveDp s16 = ExpressiveDp(16.0);
 
   /// md.sys.measurement.space250
-  static const Dp s20 = Dp(20.0);
+  static const ExpressiveDp s20 = ExpressiveDp(20.0);
 
   /// md.sys.measurement.space300
-  static const Dp s24 = Dp(24.0);
+  static const ExpressiveDp s24 = ExpressiveDp(24.0);
 
   /// md.sys.measurement.space400
-  static const Dp s32 = Dp(32.0);
+  static const ExpressiveDp s32 = ExpressiveDp(32.0);
 
   /// md.sys.measurement.space450
-  static const Dp s36 = Dp(36.0);
+  static const ExpressiveDp s36 = ExpressiveDp(36.0);
 
   /// md.sys.measurement.space500
-  static const Dp s40 = Dp(40.0);
+  static const ExpressiveDp s40 = ExpressiveDp(40.0);
 
   /// md.sys.measurement.space600
-  static const Dp s48 = Dp(48.0);
+  static const ExpressiveDp s48 = ExpressiveDp(48.0);
 
   /// md.sys.measurement.space700
-  static const Dp s56 = Dp(56.0);
+  static const ExpressiveDp s56 = ExpressiveDp(56.0);
 
   /// md.sys.measurement.space800
-  static const Dp s64 = Dp(64.0);
+  static const ExpressiveDp s64 = ExpressiveDp(64.0);
 
   /// md.sys.measurement.space900
-  static const Dp s72 = Dp(72.0);
+  static const ExpressiveDp s72 = ExpressiveDp(72.0);
 
   /// Every step, smallest first.
-  static const List<Dp> scale = <Dp>[
+  static const List<ExpressiveDp> scale = <ExpressiveDp>[
     s0,
     s2,
     s4,

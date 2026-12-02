@@ -3,8 +3,7 @@
 /// side, on one rule.
 library;
 
-import 'package:material_ui/material_ui.dart';
-import 'package:brutal_ui/brutal_ui.dart';
+import 'package:brutal_ui/brutal_parts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'admit.dart';
@@ -91,7 +90,7 @@ class _EventRow extends StatelessWidget {
         // beside the words it would leave them no room on a phone.
         final large = MediaQuery.textScalerOf(context).scale(16) > 24;
         return AnimatedBrutalSurface(
-          stiffness: BrutalMotion.colorStiffness,
+          motion: BrutalTheme.of(context).motion.color,
           face: BrutalFace(
             fill: lit ? c.ink : c.ink.withValues(alpha: 0),
             border: c.ink.withValues(alpha: 0),
@@ -218,53 +217,60 @@ class _AdmitEventsState extends State<AdmitEvents> {
         e,
   ];
 
-  void _filter() => showBrutalBottomSheet<void>(
+  void _filter() => showBrutalSheet<void>(
     context: context,
-    title: 'Filter',
-    builder: (context) => StatefulBuilder(
-      builder: (context, setSheet) {
-        final t = context.brutalTheme.textTheme;
-        void set(void Function() f) {
-          setSheet(f);
-          setState(f);
-        }
+    builder: (context) => BrutalSheet(
+      title: const Text('Filter'),
+      onClose: () => Navigator.of(context).maybePop(),
+      child: Builder(
+        builder: (context) => StatefulBuilder(
+          builder: (context, setSheet) {
+            final t = context.brutalTheme.textTheme;
+            void set(void Function() f) {
+              setSheet(f);
+              setState(f);
+            }
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('When', style: t.label.copyWith(fontSize: 14)),
-            const SizedBox(height: BrutalSpacing.small),
-            BrutalSegmentedButton<String>(
-              segments: const [
-                BrutalSegment(value: 'week', label: 'This week'),
-                BrutalSegment(value: 'weekend', label: 'Weekend'),
-              ],
-              value: _when,
-              onChanged: (v) => set(() => _when = v),
-              semanticLabel: 'When',
-            ),
-            const SizedBox(height: BrutalSpacing.large),
-            Row(
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                BrutalCheckbox(
-                  value: _freeOnly,
-                  onChanged: (v) => set(() => _freeOnly = v!),
-                  semanticLabel: 'Free events only',
+                Text('When', style: t.label.copyWith(fontSize: 14)),
+                const SizedBox(height: BrutalSpacing.small),
+                BrutalSegmentedButton<String>(
+                  segments: const [
+                    BrutalSegment(value: 'week', label: Text('This week')),
+                    BrutalSegment(value: 'weekend', label: Text('Weekend')),
+                  ],
+                  value: _when,
+                  onChanged: (v) => set(() => _when = v),
+                  semanticLabel: 'When',
                 ),
-                const SizedBox(width: BrutalSpacing.medium),
-                Expanded(child: Text('Free events only', style: t.body)),
+                const SizedBox(height: BrutalSpacing.large),
+                Row(
+                  children: [
+                    BrutalCheckbox(
+                      value: _freeOnly,
+                      onChanged: (v) => set(() => _freeOnly = v!),
+                      semanticLabel: 'Free events only',
+                    ),
+                    const SizedBox(width: BrutalSpacing.medium),
+                    Expanded(child: Text('Free events only', style: t.body)),
+                  ],
+                ),
+                const SizedBox(height: BrutalSpacing.large),
+                BrutalButton.filled(
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  child: Text(
+                    _shown.isEmpty
+                        ? 'No events match'
+                        : 'Show ${_shown.length} events',
+                  ),
+                ),
               ],
-            ),
-            const SizedBox(height: BrutalSpacing.large),
-            BrutalButton.filled(
-              _shown.isEmpty
-                  ? 'No events match'
-                  : 'Show ${_shown.length} events',
-              onPressed: () => Navigator.of(context).maybePop(),
-            ),
-          ],
-        );
-      },
+            );
+          },
+        ),
+      ),
     ),
   );
 
@@ -291,10 +297,10 @@ class _AdmitEventsState extends State<AdmitEvents> {
       children: [
         BrutalSegmentedButton<AdmitKind?>(
           segments: const [
-            BrutalSegment(value: null, label: 'All'),
-            BrutalSegment(value: AdmitKind.music, label: 'Music'),
-            BrutalSegment(value: AdmitKind.talks, label: 'Talks'),
-            BrutalSegment(value: AdmitKind.film, label: 'Film'),
+            BrutalSegment(value: null, label: Text('All')),
+            BrutalSegment(value: AdmitKind.music, label: Text('Music')),
+            BrutalSegment(value: AdmitKind.talks, label: Text('Talks')),
+            BrutalSegment(value: AdmitKind.film, label: Text('Film')),
           ],
           value: _kind,
           onChanged: (v) => setState(() => _kind = v),
@@ -364,8 +370,8 @@ class AdmitEventPage extends StatelessWidget {
       AdmitCheckoutPage(event: event, counts: {open.first.name: 1}),
     );
     final buyButton = BrutalButton.filled(
-      open.isEmpty ? 'Sold out' : 'Buy tickets',
       onPressed: open.isEmpty ? null : buy,
+      child: Text(open.isEmpty ? 'Sold out' : 'Buy tickets'),
     );
     final narrow = MediaQuery.sizeOf(context).width < 600;
     return AdmitPage(
@@ -401,7 +407,6 @@ class AdmitEventPage extends StatelessWidget {
           lead: true,
           color: c.blue,
           padding: const EdgeInsets.all(BrutalSpacing.large),
-          debugLabel: 'Event',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -427,13 +432,15 @@ class AdmitEventPage extends StatelessWidget {
           children: [
             BrutalListTile(
               leading: const Icon(LucideIcons.calendarDays),
-              title: '${admitDay(event.starts)}, ${admitTime(event.starts)}',
-              subtitle: 'Doors ${event.doors}',
+              title: Text(
+                '${admitDay(event.starts)}, ${admitTime(event.starts)}',
+              ),
+              subtitle: Text('Doors ${event.doors}'),
             ),
             BrutalListTile(
               leading: const Icon(LucideIcons.mapPin),
-              title: event.venue,
-              subtitle: event.address,
+              title: Text(event.venue),
+              subtitle: Text(event.address),
             ),
           ],
         ),
@@ -441,15 +448,18 @@ class AdmitEventPage extends StatelessWidget {
         Text(event.blurb, style: t.body),
         admitGroupGap,
         BrutalListGroup(
-          header: 'Tickets',
+          header: const Text('Tickets'),
           children: [
             for (final type in event.types)
               BrutalListTile(
-                title: type.name,
-                subtitle: type.note,
+                title: Text(type.name),
+                subtitle: Text(type.note),
                 enabled: !type.soldOut,
                 trailing: type.soldOut
-                    ? const BrutalTag('Sold out', tone: BrutalTagTone.strong)
+                    ? const BrutalTag(
+                        Text('Sold out'),
+                        tone: BrutalTagTone.strong,
+                      )
                     : Text(
                         admitMoney(type.cents),
                         style: t.label.copyWith(fontWeight: FontWeight.w700),
@@ -648,15 +658,17 @@ class _AdmitCheckoutPageState extends State<AdmitCheckoutPage> {
     final pay = SizedBox(
       width: MediaQuery.sizeOf(context).width < 600 ? double.infinity : null,
       child: BrutalButton.filled(
-        _paying
-            ? 'Paying ${admitMoney(total)}…'
-            : widget.declined
-            ? 'Try again · ${admitMoney(total)}'
-            : total == 0 && _count > 0
-            ? 'Book tickets'
-            : 'Pay ${admitMoney(total)}',
         onPressed: _count == 0 ? null : _pay,
         icon: _paying ? const BrutalSpinner(size: 20) : null,
+        child: Text(
+          _paying
+              ? 'Paying ${admitMoney(total)}…'
+              : widget.declined
+              ? 'Try again · ${admitMoney(total)}'
+              : total == 0 && _count > 0
+              ? 'Book tickets'
+              : 'Pay ${admitMoney(total)}',
+        ),
       ),
     );
     final head = <Widget>[
@@ -669,11 +681,12 @@ class _AdmitCheckoutPageState extends State<AdmitCheckoutPage> {
         const SizedBox(height: BrutalSpacing.large),
         BrutalNotice(
           tone: BrutalNoticeTone.danger,
-          title: 'Your bank declined the card',
-          message:
-              'Nothing was charged. Check the card ending '
-              '${_account.cardEnding} and its expiry, or use another card, then '
-              'try again.',
+          title: const Text('Your bank declined the card'),
+          message: Text(
+            'Nothing was charged. Check the card ending '
+            '${_account.cardEnding} and its expiry, or use another card, then '
+            'try again.',
+          ),
         ),
       ],
     ];
@@ -702,12 +715,12 @@ class _AdmitCheckoutPageState extends State<AdmitCheckoutPage> {
     );
     final order = <Widget>[
       BrutalListGroup(
-        header: 'Tickets',
+        header: const Text('Tickets'),
         children: [
           for (final type in e.types.where((x) => !x.soldOut))
             BrutalListTile(
-              title: type.name,
-              subtitle: '${admitMoney(type.cents)} each',
+              title: Text(type.name),
+              subtitle: Text('${admitMoney(type.cents)} each'),
               trailing: BrutalStepper(
                 value: _counts[type.name] ?? 0,
                 max: 8,
@@ -720,7 +733,7 @@ class _AdmitCheckoutPageState extends State<AdmitCheckoutPage> {
         ],
       ),
       admitGroupGap,
-      const BrutalSectionHeader('Payment'),
+      const BrutalSectionHeader(Text('Payment')),
       BrutalTextField(
         key: _email.key,
         controller: _email.controller,
@@ -763,7 +776,7 @@ class _AdmitCheckoutPageState extends State<AdmitCheckoutPage> {
       ],
     ];
     final summary = <Widget>[
-      const BrutalSectionHeader('Summary'),
+      const BrutalSectionHeader(Text('Summary')),
       BrutalSurface(
         face: BrutalFace(fill: c.surface, border: c.ink, foreground: c.ink),
         child: Column(

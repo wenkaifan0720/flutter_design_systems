@@ -1,7 +1,6 @@
 /// What a person presses, types or picks.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -37,9 +36,9 @@ Widget kitControlsDemo(Brightness brightness) => kitScreen(
 Widget kitSpecimenActButton() => kitAction(
   'Document opened',
   (press) => RetroDesktopButton(
-    'Open it',
+    Text('Open it'),
     isDefaultAction: true,
-    icon: LucideIcons.play,
+    icon: const Icon(LucideIcons.play),
     onPressed: press,
   ),
 );
@@ -50,20 +49,20 @@ Widget kitSpecimenLineButton() => kitAction(
   (press) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      RetroDesktopButton('Snooze', onPressed: press),
+      RetroDesktopButton(Text('Snooze'), onPressed: press),
       const SizedBox(height: 8),
       Wrap(
         spacing: 8,
         runSpacing: 8,
         children: [
           RetroDesktopButton(
-            'Small',
+            Text('Small'),
             size: RetroDesktopButtonSize.small,
             onPressed: press,
           ),
           RetroDesktopButton(
-            'Add',
-            icon: LucideIcons.plus,
+            Text('Add'),
+            icon: const Icon(LucideIcons.plus),
             size: RetroDesktopButtonSize.small,
             onPressed: press,
           ),
@@ -80,13 +79,13 @@ Widget kitSpecimenIconButton() => kitAction(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       RetroDesktopIconButton(
-        LucideIcons.tag,
+        const Icon(LucideIcons.tag),
         semanticLabel: 'Tag',
         onPressed: press,
       ),
       const SizedBox(height: 8),
       RetroDesktopIconButton(
-        LucideIcons.plus,
+        const Icon(LucideIcons.plus),
         semanticLabel: 'Add',
         size: RetroDesktopButtonSize.small,
         onPressed: press,
@@ -103,11 +102,12 @@ Widget kitSpecimenPopup() => kitValue(
       RetroDesktopMenuItem('Archive', 'Archive'),
     ],
     onSelected: change,
-    builder: (context, open) => RetroDesktopPopupButton(value, onPressed: open),
+    builder: (context, open) =>
+        RetroDesktopPopupButton(Text(value), onPressed: open),
   ),
 );
 
-Widget kitSpecimenTextBox() => const RetroDesktopColumn(
+Widget kitSpecimenTextBox() => const KitColumn(
   gap: 8,
   children: [
     RetroDesktopTextField(
@@ -179,7 +179,7 @@ Widget _radioExamples() => Wrap(
 Widget kitSpecimenCheckRow() => kitValue(
   true,
   (value, change) => RetroDesktopCheckRow(
-    label: 'Before something is due',
+    label: Text('Before something is due'),
     subtitle: 'An hour ahead',
     value: value,
     onChanged: change,
@@ -197,7 +197,7 @@ Widget kitSpecimenChip() => Column(
         kitValue(
           true,
           (value, change) => RetroDesktopChip(
-            'All',
+            Text('All'),
             selected: value,
             onPressed: () => change(!value),
           ),
@@ -205,7 +205,7 @@ Widget kitSpecimenChip() => Column(
         kitValue(
           false,
           (value, change) => RetroDesktopChip(
-            'first',
+            Text('first'),
             leading: const Text('#'),
             selected: value,
             onPressed: () => change(!value),
@@ -214,8 +214,8 @@ Widget kitSpecimenChip() => Column(
         kitAction(
           'Tag added',
           (press) => RetroDesktopChip.outlined(
-            'Tag',
-            icon: LucideIcons.plus,
+            Text('Tag'),
+            icon: const Icon(LucideIcons.plus),
             onPressed: press,
           ),
         ),
@@ -225,7 +225,7 @@ Widget kitSpecimenChip() => Column(
     kitValue(
       false,
       (value, change) => RetroDesktopChip(
-        'Small',
+        Text('Small'),
         size: RetroDesktopButtonSize.small,
         selected: value,
         onPressed: () => change(!value),
@@ -234,7 +234,7 @@ Widget kitSpecimenChip() => Column(
   ],
 );
 
-Widget kitSpecimenFlag() => const RetroDesktopFlag('1 day late');
+Widget kitSpecimenFlag() => const RetroDesktopFlag(Text('1 day late'));
 
 Widget kitSpecimenPriority() => const Wrap(
   spacing: 12,
@@ -248,16 +248,16 @@ Widget kitSpecimenPriority() => const Wrap(
 Widget kitSpecimenProgress() => Builder(
   builder: (context) => RetroDesktopLinearProgressIndicator(
     value: .4,
-    label: context.say('2 of 5 done'),
+    label: Text(context.say('2 of 5 done')),
   ),
 );
 
 Widget kitSpecimenEtch() => const RetroDesktopDivider.etched();
 
 Widget kitSpecimenDisclosure() => const RetroDesktopDisclosure(
-  subtitle: '12 versions',
+  subtitle: Text('12 versions'),
   initiallyExpanded: true,
-  title: 'Versions',
+  title: Text('Versions'),
   child: Text('What it opens onto.'),
 );
 
@@ -286,16 +286,16 @@ Widget kitSpecimenStepper() => kitValue(
 );
 
 Widget kitSpecimenGroupBox() => const RetroDesktopGroupBox(
-  title: 'Checklist',
-  icon: LucideIcons.listChecks,
-  count: '2 of 4',
+  title: Text('Checklist'),
+  icon: Icon(LucideIcons.listChecks),
+  count: Text('2 of 4'),
   child: Text('What belongs together.'),
 );
 
 Widget kitSpecimenFolderTabs() => kitValue(
   0,
   (value, change) => RetroDesktopTabBar(
-    tabs: const ['Today', 'Soon', 'Later'],
+    tabs: const [Text('Today'), Text('Soon'), Text('Later')],
     onChanged: change,
     selectedIndex: value,
     counts: ['3', '4', '5'],
@@ -303,12 +303,12 @@ Widget kitSpecimenFolderTabs() => kitValue(
       share: true,
       children: [
         RetroDesktopListTile(
-          title: 'One row',
+          title: Text('One row'),
           subtitle: value == 0
-              ? 'Under the first tab'
+              ? Text('Under the first tab')
               : value == 1
-              ? 'Coming soon'
-              : 'Saved for later',
+              ? Text('Coming soon')
+              : Text('Saved for later'),
         ),
       ],
     ),

@@ -6,7 +6,6 @@
 /// menu.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -17,14 +16,22 @@ import '../kit.dart';
 final DateTime _today = DateTime(2026, 8, 28);
 
 const List<MinimalSelectOption<String>> _repeats = [
-  MinimalSelectOption('daily', 'Every day', icon: LucideIcons.repeat),
-  MinimalSelectOption('weekdays', 'Weekdays', icon: LucideIcons.briefcase),
-  MinimalSelectOption('evening', 'Every evening', icon: LucideIcons.moon),
-  MinimalSelectOption('weekly', 'Once a week', icon: LucideIcons.calendar),
+  MinimalSelectOption('daily', 'Every day', icon: Icon(LucideIcons.repeat)),
+  MinimalSelectOption(
+    'weekdays',
+    'Weekdays',
+    icon: Icon(LucideIcons.briefcase),
+  ),
+  MinimalSelectOption('evening', 'Every evening', icon: Icon(LucideIcons.moon)),
+  MinimalSelectOption(
+    'weekly',
+    'Once a week',
+    icon: Icon(LucideIcons.calendar),
+  ),
   MinimalSelectOption(
     'custom',
     'Custom…',
-    icon: LucideIcons.slidersHorizontal,
+    icon: Icon(LucideIcons.slidersHorizontal),
     enabled: false,
   ),
 ];
@@ -33,26 +40,26 @@ const List<MinimalSelectOption<String>> _parts = [
   MinimalSelectOption(
     'morning',
     'Morning',
-    subtitle: 'Before 12:00 · Meditate, Morning run',
-    icon: LucideIcons.sunrise,
+    subtitle: Text('Before 12:00 · Meditate, Morning run'),
+    icon: Icon(LucideIcons.sunrise),
   ),
   MinimalSelectOption(
     'afternoon',
     'Afternoon',
-    subtitle: '12:00–18:00 · Drink water',
-    icon: LucideIcons.sun,
+    subtitle: Text('12:00–18:00 · Drink water'),
+    icon: Icon(LucideIcons.sun),
   ),
   MinimalSelectOption(
     'evening',
     'Evening',
-    subtitle: 'After 18:00 · Journal, Read 20 pages',
-    icon: LucideIcons.moon,
+    subtitle: Text('After 18:00 · Journal, Read 20 pages'),
+    icon: Icon(LucideIcons.moon),
   ),
   MinimalSelectOption(
     'anytime',
     'Any time',
-    subtitle: 'Shows until it is done',
-    icon: LucideIcons.infinity,
+    subtitle: Text('Shows until it is done'),
+    icon: Icon(LucideIcons.infinity),
   ),
 ];
 
@@ -78,7 +85,7 @@ Widget kitPickersDemo(Brightness brightness) => kitScreen(
           children: [
             MinimalSelect(
               labelText: 'Area',
-              icon: LucideIcons.folder,
+              icon: Icon(LucideIcons.folder),
               value: null,
               options: _parts,
               hintText: 'None',
@@ -86,7 +93,7 @@ Widget kitPickersDemo(Brightness brightness) => kitScreen(
             ),
             const MinimalSelect(
               labelText: 'Owner',
-              icon: LucideIcons.user,
+              icon: Icon(LucideIcons.user),
               value: 'you',
               options: [MinimalSelectOption('you', 'You')],
             ),
@@ -208,14 +215,14 @@ class _ScheduleState extends State<_Schedule> {
     children: [
       MinimalSelect(
         labelText: 'Repeats',
-        icon: LucideIcons.repeat,
+        icon: Icon(LucideIcons.repeat),
         value: _repeat,
         options: _repeats,
         onChanged: (v) => setState(() => _repeat = v),
       ),
       MinimalSelect(
         labelText: 'Time of day',
-        icon: LucideIcons.clock,
+        icon: Icon(LucideIcons.clock),
         value: _part,
         options: _parts,
         presentation: MinimalSelectPresentation.sheet,
@@ -244,7 +251,7 @@ class _DatesState extends State<_Dates> {
     children: [
       MinimalDatePicker(
         labelText: 'Starts',
-        icon: LucideIcons.calendar,
+        icon: Icon(LucideIcons.calendar),
         value: _starts,
         mode: MinimalDatePickerMode.date,
         currentDate: _today,
@@ -252,14 +259,14 @@ class _DatesState extends State<_Dates> {
       ),
       MinimalDatePicker(
         labelText: 'Reminder',
-        icon: LucideIcons.bell,
+        icon: Icon(LucideIcons.bell),
         value: _reminder,
         mode: MinimalDatePickerMode.time,
         onChanged: (v) => setState(() => _reminder = v),
       ),
       MinimalDatePicker(
         labelText: 'Ends',
-        icon: LucideIcons.flag,
+        icon: Icon(LucideIcons.flag),
         value: _ends,
         currentDate: _today,
         confirmSelection: true,
@@ -267,7 +274,7 @@ class _DatesState extends State<_Dates> {
       ),
       MinimalDatePicker(
         labelText: 'Paused until',
-        icon: LucideIcons.pause,
+        icon: Icon(LucideIcons.pause),
         value: DateTime(2026, 9, 14, 7, 0),
       ),
     ],
@@ -310,11 +317,11 @@ class _PartListState extends State<_PartList> {
   // page's lists run; on the column's keylines in a wider window.
   Widget build(BuildContext context) => KitBleed(
     child: Builder(
-      builder: (context) => MinimalSelectionList(
+      builder: (context) => MinimalSelectionGroup<String>(
         value: _part,
-        options: _parts,
         onChanged: (v) => setState(() => _part = v),
         padding: KitBleed.inset(context),
+        children: _partRows(),
       ),
     ),
   );
@@ -348,32 +355,32 @@ class _MenusState extends State<_Menus> {
     final actions = [
       MinimalMenuItem(
         'Mark done',
-        icon: LucideIcons.circleCheck,
+        icon: Icon(LucideIcons.circleCheck),
         shortcut: const SingleActivator(LogicalKeyboardKey.keyD),
         onPressed: () => _did('Mark done'),
       ),
       MinimalMenuItem(
         'Edit',
-        icon: LucideIcons.pencil,
+        icon: Icon(LucideIcons.pencil),
         shortcut: const SingleActivator(LogicalKeyboardKey.keyE),
         onPressed: () => _did('Edit'),
       ),
       MinimalMenuItem(
         'Duplicate',
-        icon: LucideIcons.copy,
+        icon: Icon(LucideIcons.copy),
         shortcut: const SingleActivator(LogicalKeyboardKey.keyD, alt: true),
         onPressed: () => _did('Duplicate'),
       ),
-      const MinimalMenuItem('Move to…', icon: LucideIcons.folderInput),
+      const MinimalMenuItem('Move to…', icon: Icon(LucideIcons.folderInput)),
       MinimalMenuItem(
         'Archive',
-        icon: LucideIcons.archive,
+        icon: Icon(LucideIcons.archive),
         startsGroup: true,
         onPressed: () => _did('Archive'),
       ),
       MinimalMenuItem(
         'Delete',
-        icon: LucideIcons.trash2,
+        icon: Icon(LucideIcons.trash2),
         isDestructiveAction: true,
         shortcut: const SingleActivator(LogicalKeyboardKey.delete),
         onPressed: () => _did('Delete'),
@@ -384,13 +391,13 @@ class _MenusState extends State<_Menus> {
       children: [
         kitRow([
           MinimalMenu.button(
-            LucideIcons.ellipsis,
+            Icon(LucideIcons.ellipsis),
             semanticLabel: 'Habit actions',
             items: actions,
           ),
           MinimalMenu.button(
-            LucideIcons.arrowDownUp,
-            text: 'Sort: $_sort',
+            Icon(LucideIcons.arrowDownUp),
+            text: Text('Sort: $_sort'),
             semanticLabel: 'Sort habits',
             items: [
               for (final sort in const ['Streak', 'Name', 'Time of day'])
@@ -402,23 +409,23 @@ class _MenusState extends State<_Menus> {
             ],
           ),
         ]),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         // The dimmed trigger is a state, so it stands on its own line with
         // its words rather than as a third look in the row above.
         Row(
           children: [
             const MinimalMenu.button(
-              LucideIcons.ellipsisVertical,
+              Icon(LucideIcons.ellipsisVertical),
               semanticLabel: 'No actions',
               items: [],
             ),
-            const MinimalGap(MinimalSpacing.s12),
+            const SizedBox.square(dimension: MinimalSpacing.s12),
             Expanded(
               child: kitNote('With nothing to offer, the trigger dims.'),
             ),
           ],
         ),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         // A lone row stands between two rules, as a list of one: edge to
         // edge on a phone, as every list on the page.
         KitBleed(
@@ -436,8 +443,8 @@ class _MenusState extends State<_Menus> {
                     items: actions,
                     child: MinimalListTile(
                       leading: const MinimalStatusIcon(MinimalTaskStatus.done),
-                      title: 'Morning run',
-                      meta: '12d',
+                      title: Text('Morning run'),
+                      meta: Text('12d'),
                       // A done row steps back, as it does in every list.
                       muted: true,
                       padding: KitBleed.inset(context),
@@ -466,7 +473,7 @@ Widget kitSpecimenPickerRowMenu() => _Body(
     children: [
       MinimalSelect(
         labelText: 'Repeats',
-        icon: LucideIcons.repeat,
+        icon: Icon(LucideIcons.repeat),
         value: 'evening',
         options: _repeats,
         onChanged: (_) {},
@@ -481,7 +488,7 @@ Widget kitSpecimenPickerRowSheet() => _Body(
     children: [
       MinimalSelect(
         labelText: 'Time of day',
-        icon: LucideIcons.clock,
+        icon: Icon(LucideIcons.clock),
         value: 'morning',
         options: _parts,
         presentation: MinimalSelectPresentation.sheet,
@@ -491,14 +498,20 @@ Widget kitSpecimenPickerRowSheet() => _Body(
   ),
 );
 
-/// Options with their explanations, the chosen one checked.
-Widget kitSpecimenSelectionListParts() => _Body(
-  child: MinimalSelectionList(
-    value: 'morning',
-    options: _parts,
-    onChanged: (_) {},
-  ),
-);
+/// [_parts] as choice rows.
+List<MinimalChoiceRow<String>> _partRows() => [
+  for (final part in _parts)
+    MinimalChoiceRow(
+      value: part.value,
+      title: Text(part.label),
+      subtitle: part.subtitle,
+      enabled: part.enabled,
+      leading: switch (part.icon) {
+        Icon(:final icon?) => MinimalIcon(icon),
+        final other => other,
+      },
+    ),
+];
 
 /// The compact row: the date and the time as mono pills.
 Widget kitSpecimenDatePickerCompact() => _Body(
@@ -506,7 +519,7 @@ Widget kitSpecimenDatePickerCompact() => _Body(
     children: [
       MinimalDatePicker(
         labelText: 'Starts',
-        icon: LucideIcons.calendar,
+        icon: Icon(LucideIcons.calendar),
         value: DateTime(2026, 9, 1, 7, 0),
         currentDate: _today,
         onChanged: (_) {},

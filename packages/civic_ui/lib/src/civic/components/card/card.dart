@@ -2,12 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/link_face.dart';
-import '../../internal/link_target.dart';
-import '../../internal/option.dart';
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/content.dart';
+import '../../parts/corners.dart';
+import '../../parts/link_face.dart';
+import '../../parts/link_target.dart';
+import '../../parts/option.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
 import '../../theme.dart';
 
 /// A card: the page's white face on the app's cool ground, a card's
@@ -25,13 +26,14 @@ import '../../theme.dart';
 /// [title] (or [semanticLabel]), with the card's words after it. Keep
 /// other controls out of a card that is a link: one card, one place to go.
 ///
-/// Reads [CivicStyle]'s fill (the face, by state), padding, textStyle (the
-/// title) and corners (or shape): its `style:`, then
-/// [CivicThemeData.cardStyle].
+/// Reads [CivicStyle]'s fill (the face, by state), side (a bordered card's
+/// edge), padding, textStyle (the title), corners (or shape) and shadows: its
+/// `style:`, then [CivicThemeData.cardStyle]. A [CivicListGroup] reads the
+/// theme's card style's fill, side and corners too.
 ///
 /// ```dart
 /// CivicCard(
-///   title: 'Resident permit, Zone B',
+///   title: Text('Resident permit, Zone B'),
 ///   url: Uri.parse('/permits/BRM-4821-K'),
 ///   onPressed: () {},
 ///   child: Text('Runs out on 3 November 2027.'),
@@ -56,8 +58,8 @@ class CivicCard extends StatelessWidget {
        );
 
   /// What the card is about, as a heading (and the link's words when the
-  /// card is a link).
-  final String? title;
+  /// card is a link), most often a [Text].
+  final Widget? title;
 
   /// What the card holds under its title.
   final Widget child;
@@ -79,6 +81,9 @@ class CivicCard extends StatelessWidget {
   final WidgetStatesController? statesController;
 
   /// Overrides for this card's look.
+  ///
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `textStyle` and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -92,7 +97,7 @@ class CivicCard extends StatelessWidget {
       statesController: statesController,
       button: !link,
       link: link,
-      semanticLabel: semanticLabel ?? title,
+      semanticLabel: semanticLabel ?? civicWordsOf(title),
       mouseCursor: SystemMouseCursors.click,
       builder: (context, states, _) => _face(context, states),
     );
@@ -109,7 +114,13 @@ class CivicCard extends StatelessWidget {
     final text = context.civicText;
     final so = RawStyleOf([style, t.cardStyle], states);
     final link = onPressed != null;
-    final shape = civicShape(t, so, RawCorner.medium);
+    // A bordered card (the style's side) stands on its edge, not its fill.
+    final shape = civicShape(
+      t,
+      so,
+      RawCorner.medium,
+      side: so.side ?? BorderSide.none,
+    );
     final wash = !link
         ? 0.0
         : states.contains(WidgetState.pressed)
@@ -124,26 +135,25 @@ class CivicCard extends StatelessWidget {
         ? CivicLinkFace(
             states: states,
             textStyle: text.headingS.merge(so.textStyle),
-            child: Text(head),
+            child: head,
           )
         : Semantics(
             header: true,
-            child: Text(
+            child: civicText(
               head,
-              style: text.headingS
-                  .copyWith(color: t.textPrimary)
-                  .merge(so.textStyle),
+              text.headingS.copyWith(color: t.textPrimary).merge(so.textStyle),
             ),
           );
     final face = CivicSpringValue(
       value: wash,
-      spring: CivicMotion.press,
+      role: CivicMotionRole.press,
       effects: true,
       builder: (context, w, _) => DecoratedBox(
         decoration: ShapeDecoration(
           // A pointer greys the face toward the ground it stands on.
           color: Color.lerp(so.fill ?? t.background, t.surface, 0.6 * w),
           shape: shape,
+          shadows: so.shadows,
         ),
         child: CivicCardScope(
           child: Padding(
@@ -168,7 +178,7 @@ class CivicCard extends StatelessWidget {
     // inside and the yellow ring outside it.
     return CivicSpringValue(
       value: states.contains(WidgetState.focused) ? 1 : 0,
-      spring: CivicMotion.focus,
+      role: CivicMotionRole.focus,
       effects: true,
       child: face,
       builder: (context, focus, face) => DecoratedBox(
@@ -202,7 +212,7 @@ class CivicCard extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(DiagnosticsProperty<Uri>('url', url, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))

@@ -5,16 +5,21 @@
 /// one [GlossFace] to the next on a spring.
 library;
 
+import 'package:ui_core/ui_core.dart';
+
+import 'parts/part_style.dart';
+
 import 'dart:math' as math;
+
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
 
-import 'internal/corners.dart' show glossCornersOutline, glossFullCorner;
+import 'parts/corners.dart'
+    show glossCornersOutline, glossCornersOf, glossFullCorner, glossMould;
 
-export 'internal/corners.dart' show glossFullCorner;
+export 'parts/corners.dart' show glossFullCorner;
 import 'theme.dart';
 
 const Color _clear = Color(0x00000000);
@@ -43,6 +48,10 @@ class GlossFace with Diagnosticable {
     this.travel = 0,
     this.focus = _clear,
     this.radius,
+    this.shape,
+    this.side,
+    this.shadows,
+    this.depth,
     this.corners,
   }) : assert(lift >= -1 && lift <= 1),
        assert(travel >= 0 && travel <= 1),
@@ -187,6 +196,18 @@ class GlossFace with Diagnosticable {
   /// The corner radius; null for a capsule or a circle (half the short side).
   final double? radius;
 
+  /// An explicit mould for the face.
+  final OutlinedBorder? shape;
+
+  /// The outline, including stroke width.
+  final BorderSide? side;
+
+  /// App shadows around the mould.
+  final List<BoxShadow>? shadows;
+
+  /// Multiplier for the depth of the mould.
+  final double? depth;
+
   /// Each corner's own radius, over [radius]: a key moulded as one half of
   /// a pair (a split key), round on its outer side only, or the corners a
   /// part's style gives it. Laid from the reading start, as the face's
@@ -209,6 +230,10 @@ class GlossFace with Diagnosticable {
     double? travel,
     Color? focus,
     double? radius,
+    OutlinedBorder? shape,
+    BorderSide? side,
+    List<BoxShadow>? shadows,
+    double? depth,
     BorderRadius? corners,
   }) => GlossFace(
     top: top ?? this.top,
@@ -224,6 +249,10 @@ class GlossFace with Diagnosticable {
     travel: travel ?? this.travel,
     focus: focus ?? this.focus,
     radius: radius ?? this.radius,
+    shape: shape ?? this.shape,
+    side: side ?? this.side,
+    shadows: shadows ?? this.shadows,
+    depth: depth ?? this.depth,
     corners: corners ?? this.corners,
   );
 
@@ -257,6 +286,12 @@ class GlossFace with Diagnosticable {
       radius: a.radius == null || b.radius == null
           ? (t < 0.5 ? a.radius : b.radius)
           : d(a.radius!, b.radius!),
+      shape: ShapeBorder.lerp(a.shape, b.shape, t) as OutlinedBorder?,
+      side: a.side != null && b.side != null
+          ? BorderSide.lerp(a.side!, b.side!, t)
+          : (t < .5 ? a.side : b.side),
+      shadows: BoxShadow.lerpList(a.shadows, b.shadows, t),
+      depth: ui.lerpDouble(a.depth, b.depth, t),
       corners: _lerpCorners(a, b, t),
     );
   }
@@ -277,6 +312,10 @@ class GlossFace with Diagnosticable {
       other.travel == travel &&
       other.focus == focus &&
       other.radius == radius &&
+      other.shape == shape &&
+      other.side == side &&
+      listEquals(other.shadows, shadows) &&
+      other.depth == depth &&
       other.corners == corners;
 
   @override
@@ -293,6 +332,10 @@ class GlossFace with Diagnosticable {
     lift,
     travel,
     focus,
+    shape,
+    side,
+    Object.hashAll(shadows ?? []),
+    depth,
     radius,
     corners,
   );
@@ -348,7 +391,7 @@ class GlossSurface extends StatelessWidget {
     return CustomPaint(
       painter: _FacePainter(
         face,
-        GlossTheme.of(context).colors.brightness,
+        GlossTheme.of(context),
         highContrast: highContrast,
         rtl: Directionality.maybeOf(context) == TextDirection.rtl,
       ),
@@ -434,12 +477,12 @@ BorderRadius _cornersOfRadius(double? radius) =>
 class _FacePainter extends CustomPainter {
   _FacePainter(
     this.face,
-    this.brightness, {
+    this.theme, {
     required this.highContrast,
     required this.rtl,
   });
 
-  final Brightness brightness;
+  final GlossThemeData theme;
 
   final GlossFace face;
   final bool highContrast;
@@ -447,6 +490,30 @@ class _FacePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final scheme = theme.shapeScheme.corners;
+    final mould =
+        face.shape ??
+        (scheme.style == RawCornerStyle.round
+            ? null
+            : RawCornerBorder(
+                style: scheme.style,
+                full: face.corners == null && face.radius == null,
+                borderRadius:
+                    face.corners ?? BorderRadius.circular(face.radius ?? 0),
+              ));
+    if (mould != null) {
+      paintGlossFace(
+        canvas,
+        Offset.zero & size,
+        face.copyWith(shape: mould),
+        brightness: theme.colors.brightness,
+        glaze: theme.glaze,
+        wellDepth: theme.wellDepth,
+        highContrast: highContrast,
+        textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+      );
+      return;
+    }
     _fromStart(
       canvas,
       Offset.zero & size,
@@ -455,7 +522,9 @@ class _FacePainter extends CustomPainter {
         canvas,
         Offset.zero & size,
         face,
-        brightness: brightness,
+        brightness: theme.colors.brightness,
+        glaze: theme.glaze,
+        wellDepth: theme.wellDepth,
         highContrast: highContrast,
       ),
     );
@@ -464,9 +533,100 @@ class _FacePainter extends CustomPainter {
   @override
   bool shouldRepaint(_FacePainter old) =>
       old.face != face ||
-      old.brightness != brightness ||
+      old.theme != theme ||
       old.highContrast != highContrast ||
       old.rtl != rtl;
+}
+
+void _paintMould(
+  Canvas canvas,
+  Rect rect,
+  GlossFace face,
+  OutlinedBorder shape,
+  GlossGlaze glaze,
+  double wellDepth,
+  Brightness brightness,
+  bool highContrast,
+  TextDirection direction,
+) {
+  final dy = face.lift > 0 ? face.travel * GlossMetrics.keyTravel : 0.0;
+  final bounds = rect.shift(Offset(0, dy));
+  final outline = shape.getOuterPath(bounds, textDirection: direction);
+  final shadows = face.shadows;
+  if (shadows != null) {
+    for (final shadow in shadows) {
+      canvas.drawPath(
+        shape.getOuterPath(
+          bounds.inflate(shadow.spreadRadius).shift(shadow.offset),
+          textDirection: direction,
+        ),
+        shadow.toPaint(),
+      );
+    }
+  } else if (face.lift > 0) {
+    canvas.drawShadow(
+      outline,
+      face.shade.withValues(alpha: .32),
+      2 * face.lift * (face.depth ?? 1),
+      false,
+    );
+  }
+  final side =
+      face.side ??
+      (shape.side != BorderSide.none
+          ? shape.side
+          : BorderSide(color: face.edge));
+  final border = shape.copyWith(side: side);
+  final inside = border.getInnerPath(bounds, textDirection: direction);
+  if (side.style != BorderStyle.none) {
+    border.paint(canvas, bounds, textDirection: direction);
+  }
+  canvas.save();
+  canvas.clipPath(inside);
+  final fill = GlossFace(
+    top: face.top,
+    middle: face.middle,
+    bottom: face.bottom,
+    foreground: face.foreground,
+    glow: face.glow,
+    shade: face.shade,
+    lip: face.lip,
+    lens: face.lens,
+    lift: face.lift,
+    focus: face.focus,
+    radius: 0,
+    depth: face.depth,
+    shadows: const [],
+  );
+  paintGlossFace(
+    canvas,
+    inside.getBounds(),
+    fill,
+    brightness: brightness,
+    highContrast: highContrast,
+    glaze: glaze,
+    wellDepth: wellDepth,
+  );
+  canvas.restore();
+}
+
+/// Applies the outline, rim, depth, shadows and pigment of a styled face.
+GlossFace glossStyledFace(
+  GlossFace face,
+  GlossThemeData theme,
+  RawStyleOf styles,
+  TextDirection direction, {
+  RawCorner step = RawCorner.full,
+}) {
+  if (styles.fill != null) face = face.glazed(styles.fill!);
+  return face.copyWith(
+    corners: glossCornersOf(theme, styles, step, direction),
+    shape: glossMould(styles, theme),
+    side: styles.side,
+    edge: styles.edge,
+    depth: styles.depth,
+    shadows: styles.shadows,
+  );
 }
 
 /// Paints [face] in [rect] on [canvas]: what [GlossSurface] draws, for a
@@ -477,9 +637,28 @@ void paintGlossFace(
   GlossFace face, {
   Brightness brightness = Brightness.light,
   bool highContrast = false,
+  GlossGlaze glaze = GlossGlaze.glossy,
+  double wellDepth = 1,
+  TextDirection textDirection = TextDirection.ltr,
 }) {
-  final raise = math.max(0.0, face.lift);
-  final sink = math.max(0.0, -face.lift);
+  if (rect.isEmpty) return;
+  final shape = face.shape;
+  if (shape != null) {
+    _paintMould(
+      canvas,
+      rect,
+      face,
+      shape,
+      glaze,
+      wellDepth,
+      brightness,
+      highContrast,
+      textDirection,
+    );
+    return;
+  }
+  final raise = math.max(0.0, face.lift * (face.depth ?? 1));
+  final sink = math.max(0.0, -face.lift * wellDepth * (face.depth ?? 1));
   final dy = raise > 0 ? face.travel * GlossMetrics.keyTravel : 0.0;
   final shifted = rect.shift(Offset(0, dy));
   final outer = _outlineOf(shifted, face);
@@ -487,18 +666,25 @@ void paintGlossFace(
   // The shadow a raised face casts below it: a contact shadow and a soft
   // ambient one, both shrinking as it is pressed home.
   final cast = raise * (1 - 0.7 * face.travel);
-  if (cast > 0.01 && face.shade.a > 0) {
+  if (face.shadows != null) {
+    for (final shadow in face.shadows!) {
+      canvas.drawRRect(
+        outer.shift(shadow.offset).inflate(shadow.spreadRadius),
+        shadow.toPaint(),
+      );
+    }
+  } else if (cast > 0.01 && face.shade.a > 0) {
     canvas
       ..drawRRect(
         outer.shift(Offset(0, 1 * cast)),
         Paint()
-          ..color = face.shade.withValues(alpha: 0.24 * cast)
+          ..color = face.shade.withValues(alpha: (0.24 * cast).clamp(0, 1))
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.8),
       )
       ..drawRRect(
         outer.shift(Offset(0, 2.5 * cast)),
         Paint()
-          ..color = face.shade.withValues(alpha: 0.16 * cast)
+          ..color = face.shade.withValues(alpha: (0.16 * cast).clamp(0, 1))
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
       );
   }
@@ -507,18 +693,21 @@ void paintGlossFace(
   if (sink > 0 && face.lip.a > 0) {
     canvas.drawRRect(
       outer.shift(const Offset(0, 1)),
-      Paint()..color = face.lip.withValues(alpha: face.lip.a * sink),
+      Paint()
+        ..color = face.lip.withValues(alpha: (face.lip.a * sink).clamp(0, 1)),
     );
   }
 
   // The rim.
-  final rimmed = face.edge.a > 0 || (highContrast && sink > 0);
-  final inner = rimmed ? outer.deflate(1) : outer;
+  final rimmed = face.side == null
+      ? face.edge.a > 0 || (highContrast && sink > 0)
+      : face.side!.style != BorderStyle.none;
+  final inner = rimmed ? outer.deflate(face.side?.width ?? 1) : outer;
   if (rimmed) {
     final rim = Paint()
       ..color = highContrast
           ? face.foreground.withValues(alpha: 0.75)
-          : face.edge;
+          : face.side?.color ?? face.edge;
     // Under a clear glaze (a lens) the rim is a ring, one even-odd path
     // (never a combined difference, which the web fills whole): a filled
     // rim would show through the glass as a slab over what it covers.
@@ -544,7 +733,7 @@ void paintGlossFace(
       : day
       ? (_hasPigment(face.middle) ? 0.075 : 0.0)
       : (sink > 0 ? 0.095 : 0.135);
-  Color glaze(Color pigment) => deepen == 0
+  Color glazedPigment(Color pigment) => deepen == 0
       ? pigment
       : Color.lerp(
           pigment,
@@ -559,7 +748,11 @@ void paintGlossFace(
       ..shader = ui.Gradient.linear(
         inner.outerRect.topCenter,
         inner.outerRect.bottomCenter,
-        [glaze(face.top), glaze(face.middle), glaze(face.bottom)],
+        [
+          glazedPigment(face.top),
+          glazedPigment(face.middle),
+          glazedPigment(face.bottom),
+        ],
         const [0, 0.55, 1],
       ),
   );
@@ -589,7 +782,9 @@ void paintGlossFace(
     canvas
       ..save()
       ..clipRRect(inner);
-    final shade = face.shade.withValues(alpha: face.shade.a * shaded);
+    final shade = face.shade.withValues(
+      alpha: (face.shade.a * shaded).clamp(0, 1),
+    );
     canvas.drawPath(
       Path()
         ..fillType = PathFillType.evenOdd
@@ -605,7 +800,9 @@ void paintGlossFace(
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1
-          ..color = face.shade.withValues(alpha: face.shade.a * 0.55 * sink),
+          ..color = face.shade.withValues(
+            alpha: (face.shade.a * 0.55 * sink).clamp(0, 1),
+          ),
       );
     }
     canvas.restore();
@@ -616,7 +813,7 @@ void paintGlossFace(
   // light caught where the glaze curves up into the lower rim.
   if (sink > 0.01 && face.lip.a > 0 && !highContrast) {
     final box = inner.outerRect;
-    final sheen = (0.03 + 0.4 * face.lip.a) * sink;
+    final sheen = (0.03 + 0.4 * face.lip.a) * sink * glaze.strength;
     // The band follows the rim: clipped to the face 2 px in, its ends are
     // the corners' own curves, not a pill of its own floating in the well.
     final band = Rect.fromLTWH(
@@ -686,7 +883,10 @@ void paintGlossFace(
   // The specular lens on a raised face's upper part: it ends above a
   // centred label's capitals, and dims as the face is pressed.
   final lens =
-      math.min(1.0, face.lens * (1 + 0.35 * light)) *
+      math.min(
+        1.0,
+        face.lens * glaze.lens * glaze.strength * (1 + 0.35 * light),
+      ) *
       (1 - 0.55 * face.travel) *
       (highContrast ? 0 : 1);
   // A face too small for its rim (a part laid out at nothing, a dot) has no
@@ -697,7 +897,7 @@ void paintGlossFace(
     final inset = math.min(3.0, box.width * 0.08);
     final height =
         box.height *
-        GlossMetrics.lensFraction *
+        glaze.highlight *
         (1 - 0.34 * light) *
         (1 - 0.18 * face.travel);
     final lensRect = Rect.fromLTWH(
@@ -966,9 +1166,6 @@ class GlossGlazeHighlight extends StatelessWidget {
   }
 }
 
-/// A [GlossGlazeHighlight] for a part drawn with earlier versions of Gloss.
-typedef GlossFocusHalo = GlossGlazeHighlight;
-
 class _GlazePainter extends CustomPainter {
   _GlazePainter(
     this.value,
@@ -1044,7 +1241,15 @@ class _GlazePainter extends CustomPainter {
 /// ```
 class AnimatedGlossSurface extends StatefulWidget {
   /// [child] on a face that moves to [face].
-  const AnimatedGlossSurface({super.key, required this.face, this.child});
+  const AnimatedGlossSurface({
+    super.key,
+    required this.face,
+    this.child,
+    this.motion,
+  });
+
+  /// Motion for this individual surface.
+  final RawMotion? motion;
 
   /// The face to arrive at.
   final GlossFace face;
@@ -1091,17 +1296,12 @@ class _AnimatedGlossSurfaceState extends State<AnimatedGlossSurface>
       return;
     }
     _controller.value = 0;
-    _controller.springTo(
+    final motion = GlossTheme.of(context).motion;
+    (widget.motion ?? (pressChanged ? motion.press : motion.colour)).drive(
+      _controller,
       1,
-      pressChanged
-          ? policy.spatial(
-              dampingRatio: GlossMotion.pressDamping,
-              stiffness: GlossMotion.pressStiffness,
-            )
-          : policy.effects(
-              dampingRatio: 1,
-              stiffness: GlossMotion.colorStiffness,
-            ),
+      mode: policy.mode,
+      effects: !pressChanged,
     );
   }
 
@@ -1147,8 +1347,24 @@ TextStyle glossLetterpress(TextStyle style, GlossColors colors) =>
 /// GlossBar(child: SizedBox(height: 56, child: Center(child: Text('Simmer'))))
 /// ```
 class GlossBar extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.barStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// [child] on the bar glaze, its edge on [edge]'s side.
-  const GlossBar({super.key, this.edge = AxisDirection.down, this.child});
+  const GlossBar({
+    this.style,
+    super.key,
+    this.edge = AxisDirection.down,
+    this.child,
+  });
 
   /// The side the bar meets the page on: down for a top bar, up for a
   /// bottom bar, the end side for a sidebar.
@@ -1158,7 +1374,13 @@ class GlossBar extends StatelessWidget {
   final Widget? child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).barStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final colors = GlossTheme.of(context).colors;
     final highContrast = MediaQuery.maybeHighContrastOf(context) ?? false;
     return CustomPaint(
@@ -1399,8 +1621,25 @@ final ({Float32List light, Float32List dark}) _grain = () {
 /// const GlossEngravedLine(indent: 16)
 /// ```
 class GlossEngravedLine extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.engravedLineStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// The line, [indent] in from the start.
-  const GlossEngravedLine({super.key, this.indent = 0, this.endIndent = 0});
+  const GlossEngravedLine({
+    this.style,
+    super.key,
+    this.indent = 0,
+    this.endIndent = 0,
+    this.thickness = 1,
+  });
 
   /// How far in from the start side it begins.
   final double indent;
@@ -1408,13 +1647,22 @@ class GlossEngravedLine extends StatelessWidget {
   /// How far in from the end side it stops.
   final double endIndent;
 
+  /// Thickness of the engraved line.
+  final double thickness;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).engravedLineStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final colors = GlossTheme.of(context).colors;
     return Padding(
       padding: EdgeInsetsDirectional.only(start: indent, end: endIndent),
       child: SizedBox(
-        height: 1,
+        height: thickness,
         width: double.infinity,
         child: ColoredBox(color: colors.hairline),
       ),

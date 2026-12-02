@@ -2,8 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/field_frame.dart';
-import '../../internal/option.dart';
+import '../../parts/content.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/option.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// A question with one answer: its [labelText] asks it (on a question page,
@@ -128,7 +130,7 @@ class _CivicRadioGroupState<T> extends State<CivicRadioGroup<T>> {
       child: RadioGroup<T>(
         groupValue: widget.groupValue,
         onChanged: onChanged ?? _none,
-        child: RadioGroupKeyboardFix<T>(
+        child: RawRadioGroupTraversal<T>(
           child: _CivicRadioGroupEnabled(
             enabled: onChanged != null,
             // In an app the answers stand on a card, each a row; on the site
@@ -200,6 +202,10 @@ class CivicRadio<T> extends StatefulWidget {
   final bool autofocus;
 
   /// Overrides for this answer's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final CivicStyle? style;
 
   /// Drawn between the circle and the words, on the middle of their first
@@ -312,29 +318,52 @@ class _CivicRadioGroupEnabled extends InheritedWidget {
 
 /// The word between a group's answers and the one that stands apart from
 /// them ("or", in the reader's language, passed by the page).
+///
+/// Reads [CivicStyle]'s foreground and textStyle (the word): its `style:`,
+/// then [CivicThemeData.dividerStyle].
 class CivicRadioDivider extends StatelessWidget {
   /// A divider saying [label].
-  const CivicRadioDivider({super.key, required this.label});
+  const CivicRadioDivider({super.key, required this.label, this.style});
 
-  /// The word.
-  final String label;
+  /// The word, most often a [Text].
+  final Widget label;
+
+  /// Overrides for this divider's look.
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
+  final CivicStyle? style;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: CivicSpacing.s4),
-    child: SizedBox(
-      width: 40,
-      child: Text(
-        label,
-        textAlign: TextAlign.center,
-        style: context.civicText.body,
+  Widget build(BuildContext context) {
+    final so = RawStyleOf([style, context.civicTheme.dividerStyle], const {});
+    return Padding(
+      padding:
+          so.padding(Directionality.of(context)) ??
+          const EdgeInsets.symmetric(vertical: CivicSpacing.s4),
+      child: civicSized(
+        so,
+        SizedBox(
+          width: 40,
+          child: civicText(
+            label,
+            context.civicText.body
+                .copyWith(color: so.foreground)
+                .merge(so.textStyle),
+            textAlign: TextAlign.center,
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('label', label));
+    properties
+      ..add(DiagnosticsProperty<Widget>('label', label))
+      ..add(
+        DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
+      );
   }
 }

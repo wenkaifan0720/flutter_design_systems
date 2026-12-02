@@ -1,69 +1,103 @@
-/// Sketch's lists and cards: a box drawn round a group of rows, straight
-/// hairlines between them (the hand draws frames, not the rules between
-/// data), section heads in the hand underlined once, and cards.
+/// Sketch's lists and cards: a box drawn round a group of rows, hand
+/// hairlines between them, section heads in the hand underlined once, and
+/// cards.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'choices.dart';
+import 'icons.dart';
+import 'parts/choice_faces.dart';
+import 'parts/ink_layers.dart';
+import 'parts/styled.dart';
 import 'pencil.dart';
 import 'effects.dart';
+import 'parts/words.dart';
 import 'theme.dart';
 
 /// A section's head: its name in the hand, underlined once in pencil, with
 /// an optional [trailing] key at its end. A screen reader hears a heading.
 ///
 /// ```dart
-/// const SketchSectionHeader('Reading now')
+/// const SketchSectionHeader(Text('Reading now'))
 /// ```
+///
+/// {@category Lists and data}
 class SketchSectionHeader extends StatelessWidget {
   /// A section head.
-  const SketchSectionHeader(this.text, {super.key, this.trailing});
+  const SketchSectionHeader(this.title, {super.key, this.trailing, this.style});
 
-  /// The section's name.
-  final String text;
+  /// The section's name (a [Text] takes the section hand).
+  final Widget title;
 
   /// A key at its end ("See all").
   final Widget? trailing;
 
+  /// Overrides, over [SketchThemeData.sectionHeaderStyle]: the name's words
+  /// ([RawStyle.foreground], [RawStyle.textStyle]), the rule's ink and
+  /// weight ([RawStyle.side], else [RawStyle.edge]), the room under it
+  /// ([RawStyle.padding]), its box's size and where the name stands in it
+  /// ([RawStyle.alignment]). `fill`, `shape`, `borderRadius`, `corners`,
+  /// `depth` and `shadows` don't apply: a heading has no face of its own.
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment` and `textStyle`.
+  final SketchStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
+    final layered = RawStyleOf([style, theme.sectionHeaderStyle], const {});
+    final rule = layered.side;
     final words = Semantics(
       header: true,
       child: CustomPaint(
         foregroundPainter: _UnderlinePainter(
-          color: theme.colors.pencil,
-          seed: sketchSeed('head$text'),
+          color: rule?.style == BorderStyle.none
+              ? const Color(0x00000000)
+              : rule?.color ?? layered.edge ?? theme.colors.pencil,
+          width: rule?.width ?? 1.2,
+          seed: sketchSeed('head${sketchWordsOf(title)}'),
           rtl: Directionality.of(context) == TextDirection.rtl,
           effects: theme.effects,
         ),
         // Room under the words for the rule, clear of their descenders.
         child: Padding(
           padding: const EdgeInsets.only(bottom: 4),
-          child: Text(text, style: theme.textTheme.section),
+          child: sketchWords(
+            title,
+            style: theme.textTheme.section
+                .merge(layered.textStyle)
+                .copyWith(color: layered.foreground),
+          ),
         ),
       ),
     );
-    return Padding(
-      padding: const EdgeInsets.only(bottom: SketchSpacing.small),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: Align(
-              alignment: AlignmentDirectional.bottomStart,
-              child: words,
+    return sketchSized(
+      layered,
+      Padding(
+        padding: sketchPadding(
+          layered,
+          context,
+          const EdgeInsets.only(bottom: SketchSpacing.small),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Align(
+                alignment:
+                    layered.alignment ?? AlignmentDirectional.bottomStart,
+                child: words,
+              ),
             ),
-          ),
-          if (trailing != null) ...[
-            const SizedBox(width: SketchSpacing.regular),
-            trailing!,
+            if (trailing != null) ...[
+              const SizedBox(width: SketchSpacing.regular),
+              trailing!,
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -72,12 +106,14 @@ class SketchSectionHeader extends StatelessWidget {
 class _UnderlinePainter extends CustomPainter {
   const _UnderlinePainter({
     required this.color,
+    required this.width,
     required this.seed,
     required this.rtl,
     required this.effects,
   });
 
   final Color color;
+  final double width;
   final int seed;
   final bool rtl;
   final SketchEffects effects;
@@ -100,7 +136,7 @@ class _UnderlinePainter extends CustomPainter {
       Paint()
         ..color = color
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
+        ..strokeWidth = width
         ..strokeCap = StrokeCap.round,
     );
   }
@@ -108,19 +144,28 @@ class _UnderlinePainter extends CustomPainter {
   @override
   bool shouldRepaint(_UnderlinePainter old) =>
       old.color != color ||
+      old.width != width ||
       old.seed != seed ||
       old.rtl != rtl ||
       old.effects != effects;
 }
 
-/// A straight hairline between rows of data, [indent] from its start.
+/// A hairline between rows, drawn by hand, [indent] from its start.
 ///
 /// ```dart
 /// const SketchDivider(indent: 16)
 /// ```
+///
+/// {@category Lists and data}
 class SketchDivider extends StatelessWidget {
   /// A hairline.
-  const SketchDivider({super.key, this.indent = 0, this.endIndent = 0});
+  const SketchDivider({
+    super.key,
+    this.indent = 0,
+    this.endIndent = 0,
+    this.seed,
+    this.style,
+  });
 
   /// Its start's inset.
   final double indent;
@@ -128,23 +173,67 @@ class SketchDivider extends StatelessWidget {
   /// Its end's inset.
   final double endIndent;
 
+  /// The seed its line is drawn from: dividers in one list pass their
+  /// index, so no two lines match.
+  final int? seed;
+
+  /// Overrides, over [SketchThemeData.dividerStyle]: the line's ink and
+  /// weight ([RawStyle.side], else [RawStyle.edge]), the room at its ends
+  /// ([RawStyle.padding], when no [indent] or [endIndent] is given) and its
+  /// box's height. `fill`, `shape`, `borderRadius`, `corners`, `depth`
+  /// and `shadows` don't apply: a rule has no face.
+  ///
+  /// Reads only `edge`, `side`, `padding`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
+  final SketchStyle? style;
+
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsetsDirectional.only(start: indent, end: endIndent),
-    child: SizedBox(
-      height: 1,
-      width: double.infinity,
-      child: ColoredBox(color: SketchTheme.of(context).colors.hairline),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final theme = SketchTheme.of(context);
+    final layered = RawStyleOf([style, theme.dividerStyle], const {});
+    final side = layered.side;
+    final own = EdgeInsetsDirectional.only(start: indent, end: endIndent);
+    return Padding(
+      padding: indent != 0 || endIndent != 0
+          ? own
+          : sketchPadding(layered, context, own),
+      // One pixel in the layout; the line wanders up into the row before
+      // (painted under it), never down under the row after, which would
+      // cover its wander and leave it ruled.
+      child: sketchSized(
+        layered,
+        SizedBox(
+          height: 1,
+          child: OverflowBox(
+            alignment: Alignment.bottomCenter,
+            minHeight: 8,
+            maxHeight: 8,
+            child: SketchRule(
+              color: side?.style == BorderStyle.none
+                  ? const Color(0x00000000)
+                  : side?.color ?? layered.edge ?? theme.colors.hairline,
+              width: side?.width ?? 1,
+              seed: seed ?? 0x6476,
+              child: const SizedBox(height: 8, width: double.infinity),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-/// A group of rows in one box drawn round them, straight hairlines between
-/// them, an optional [header] over it and a [footer] note under it.
+/// A group of rows in one box drawn round them, hand hairlines between
+/// them, an optional [header] over it and a [footer] note under it. The
+/// rows stand inside the line, which is drawn over them: a
+/// [SketchSwipeRow] slides inside the wall, its actions cut at the line,
+/// and the line runs whole past every row.
 ///
 /// ```dart
-/// SketchListGroup(header: 'Reading', children: [SketchSwitchListTile(title: const Text('Reminders'), value: on, onChanged: setOn)])
+/// SketchListGroup(header: const Text('Reading'), children: [SketchSwitchListTile(title: const Text('Reminders'), value: on, onChanged: setOn)])
 /// ```
+///
+/// {@category Lists and data}
 class SketchListGroup extends StatelessWidget {
   /// A group of rows.
   const SketchListGroup({
@@ -152,49 +241,81 @@ class SketchListGroup extends StatelessWidget {
     required this.children,
     this.header,
     this.footer,
+    this.style,
   });
 
   /// The rows.
   final List<Widget> children;
 
   /// The group's name, as a section head over it.
-  final String? header;
+  final Widget? header;
 
-  /// A note under it.
-  final String? footer;
+  /// A note under it (a [Text] takes the small reading hand).
+  final Widget? footer;
+
+  /// Overrides, over [SketchThemeData.listGroupStyle]: its paper
+  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
+  /// [RawStyle.corners]), [RawStyle.shadows], the room round its rows
+  /// ([RawStyle.padding]), its size, and its note's words
+  /// ([RawStyle.foreground], [RawStyle.textStyle]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `shadows`.
+  final SketchStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
+    final layered = RawStyleOf([style, theme.listGroupStyle], const {});
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (header != null) SketchSectionHeader(header!),
-        SketchFrame(
-          seed: sketchSeed('group${header ?? children.length}'),
-          ink: SketchInk(
-            fill: c.surface,
-            edge: c.pencil,
-            stroke: theme.stroke,
-            wobbleScale: 1.1,
-            radii: theme.radiiFor(
-              const RawCorners.all(RawCorner.medium),
-              const Size(320, 120),
+        sketchSized(
+          layered,
+          SketchWallFrame(
+            seed: sketchSeed(
+              'group${sketchWordsOf(header) ?? children.length}',
             ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (i, row) in children.indexed) ...[
-                  if (i > 0) const SketchDivider(indent: SketchSpacing.regular),
-                  row,
+            ink: sketchInk(
+              theme,
+              layered,
+              SketchInk(
+                fill: c.surface,
+                edge: c.pencil,
+                stroke: theme.stroke,
+                wobbleScale: 1.1,
+                drawnShadow: theme.shadow,
+                radii: theme.radiiFor(
+                  const RawCorners.all(RawCorner.medium),
+                  const Size(320, 120),
+                ),
+              ),
+              corners: const RawCorners.all(RawCorner.medium),
+              size: const Size(320, 120),
+            ),
+            child: Padding(
+              padding: sketchPadding(
+                layered,
+                context,
+                const EdgeInsets.symmetric(vertical: 2),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, row) in children.indexed)
+                    _Divided(
+                      key: row.key == null ? null : ValueKey<Key>(row.key!),
+                      seed: i,
+                      child: row,
+                    ),
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -204,11 +325,47 @@ class SketchListGroup extends StatelessWidget {
               start: SketchSpacing.regular,
               top: SketchSpacing.small,
             ),
-            child: Text(footer!, style: theme.textTheme.bodySmall),
+            child: sketchWords(
+              footer!,
+              style: theme.textTheme.bodySmall
+                  .merge(layered.textStyle)
+                  .copyWith(color: layered.foreground),
+            ),
           ),
       ],
     );
   }
+}
+
+// A group's row under the hairline that parts it from the one before
+// (none over the first): the line is drawn over both rows, so a row's own
+// paper (a swipe row's) never covers its wander.
+class _Divided extends StatelessWidget {
+  const _Divided({super.key, required this.seed, required this.child});
+
+  final int seed;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    fit: StackFit.passthrough,
+    children: [
+      Padding(
+        padding: EdgeInsets.only(top: seed > 0 ? 1 : 0),
+        child: child,
+      ),
+      if (seed > 0)
+        PositionedDirectional(
+          top: 0,
+          start: 0,
+          end: 0,
+          child: IgnorePointer(
+            child: SketchDivider(indent: SketchSpacing.regular, seed: seed),
+          ),
+        ),
+    ],
+  );
 }
 
 /// A row: an optional [leading] glyph, its [title] and [subtitle], and a
@@ -218,8 +375,10 @@ class SketchListGroup extends StatelessWidget {
 /// it in the ink.
 ///
 /// ```dart
-/// SketchListTile(leading: const Icon(LucideIcons.bookOpen), title: const Text('The Overstory'), subtitle: const Text('Richard Powers'), onTap: open)
+/// SketchListTile(leading: const SketchIcon(SketchIcons.bookOpen), title: const Text('The Overstory'), subtitle: const Text('Richard Powers'), onTap: open)
 /// ```
+///
+/// {@category Lists and data}
 class SketchListTile extends StatelessWidget {
   /// A row.
   const SketchListTile({
@@ -268,8 +427,18 @@ class SketchListTile extends StatelessWidget {
   /// one by default.
   final bool? showChevron;
 
-  /// Overrides, over [SketchThemeData.listTileStyle]: [RawStyle.foreground]
-  /// the title's colour, [RawStyle.padding], [RawStyle.minimumSize].
+  /// Overrides, over [SketchThemeData.listTileStyle]: the row's paper
+  /// ([RawStyle.fill]) and its wash under a pointer, a press or a choice
+  /// ([RawStyle.overlay]), the title's words ([RawStyle.foreground],
+  /// [RawStyle.textStyle]), the leading glyph and the chevron
+  /// ([RawStyle.iconColor], [RawStyle.iconSize]), the room inside it, its
+  /// size, its cursor and the layers under and over it. `side`, `shape`,
+  /// `borderRadius`, `corners`, `depth` and `shadows` don't apply: a row
+  /// has no line of its own (its group's wall draws it).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `overlay`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   Widget _face(BuildContext context, Set<WidgetState> states) {
@@ -280,115 +449,136 @@ class SketchListTile extends StatelessWidget {
     final words = layered.foreground ?? (off ? c.inkDisabled : c.ink);
     final chevron = showChevron ?? (onTap != null && trailing == null);
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final wash = off
-        ? null
-        : states.contains(WidgetState.pressed)
-        ? c.pressWash
-        : states.contains(WidgetState.hovered)
-        ? c.hoverWash
-        : selected
-        ? c.accent.withValues(alpha: 0.14)
-        : null;
+    final wash =
+        layered.overlay?.resolve(states) ??
+        (off
+            ? null
+            : states.contains(WidgetState.pressed)
+            ? c.pressWash
+            : states.contains(WidgetState.hovered)
+            ? c.hoverWash
+            : selected
+            ? c.accent.withValues(alpha: 0.14)
+            : null);
+    final paper = layered.fill;
     final titleText = title is Text ? (title as Text).data : null;
-    return ColoredBox(
-      color: wash ?? const Color(0x00000000),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight:
-              layered.minimumSize?.height ??
-              theme.density.height(
-                subtitle == null ? 52 : 64,
-                least: subtitle == null ? 44 : 56,
-              ),
-        ),
-        child: Padding(
-          padding:
-              layered.padding(Directionality.of(context)) ??
-              const EdgeInsets.symmetric(
-                horizontal: SketchSpacing.regular,
-                vertical: SketchSpacing.small + 2,
-              ),
-          child: LayoutBuilder(
-            builder: (context, box) {
-              // Under 300 dp a unit of text scale, the value goes under the title,
-              // so neither is cut.
-              final valueUnder =
-                  box.maxWidth <
-                  valueBesideWidth *
-                      MediaQuery.textScalerOf(context).scale(16) /
-                      16;
-              return Row(
-                children: [
-                  if (leading != null) ...[
-                    IconTheme.merge(
-                      data: IconThemeData(
-                        size: 20,
-                        color: off
-                            ? c.inkDisabled
-                            : selected
-                            ? c.accent
-                            : c.inkMuted,
+    return sketchLayers(
+      layered,
+      states,
+      ColoredBox(
+        color: wash == null
+            ? (paper ?? const Color(0x00000000))
+            : paper == null
+            ? wash
+            : Color.alphaBlend(wash, paper),
+        child: ConstrainedBox(
+          constraints: sketchConstraints(
+            layered,
+            minHeight: theme.density.height(
+              subtitle == null ? 52 : 64,
+              least: subtitle == null ? 44 : 56,
+            ),
+          ),
+          child: Padding(
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                const EdgeInsets.symmetric(
+                  horizontal: SketchSpacing.regular,
+                  vertical: SketchSpacing.small + 2,
+                ),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                // Under 300 dp a unit of text scale, the value goes under the title,
+                // so neither is cut.
+                final valueUnder =
+                    box.maxWidth <
+                    valueBesideWidth *
+                        MediaQuery.textScalerOf(context).scale(16) /
+                        16;
+                return Row(
+                  children: [
+                    if (leading != null) ...[
+                      IconTheme.merge(
+                        data: IconThemeData(
+                          size: layered.iconSize ?? 20,
+                          color:
+                              layered.iconColor ??
+                              (off
+                                  ? c.inkDisabled
+                                  : selected
+                                  ? c.accent
+                                  : c.inkMuted),
+                        ),
+                        child: leading!,
                       ),
-                      child: leading!,
-                    ),
-                    const SizedBox(width: SketchSpacing.medium + 2),
-                  ],
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: _underLast(
-                        shown: states.contains(WidgetState.focused),
-                        seed: sketchSeed(titleText),
-                        [
-                          DefaultTextStyle(
-                            style: theme.textTheme.body.copyWith(color: words),
-                            child: title,
-                          ),
-                          if (subtitle != null)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 2),
-                              child: DefaultTextStyle(
-                                style: theme.textTheme.bodySmall.copyWith(
-                                  color: off ? c.inkDisabled : null,
+                      const SizedBox(width: SketchSpacing.medium + 2),
+                    ],
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: _underLast(
+                          shown: states.contains(WidgetState.focused),
+                          seed: sketchSeed(titleText),
+                          [
+                            DefaultTextStyle(
+                              style: theme.textTheme.body
+                                  .merge(layered.textStyle)
+                                  .copyWith(color: words),
+                              child: title,
+                            ),
+                            if (subtitle != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: DefaultTextStyle(
+                                  style: theme.textTheme.bodySmall.copyWith(
+                                    color: off ? c.inkDisabled : null,
+                                  ),
+                                  child: subtitle!,
                                 ),
-                                child: subtitle!,
                               ),
-                            ),
-                          if (value != null && valueUnder)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 2),
-                              child: Text(
-                                value!,
-                                style: theme.textTheme.bodySmall,
+                            if (value != null && valueUnder)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Text(
+                                  value!,
+                                  style: theme.textTheme.bodySmall,
+                                ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  if (value != null && !valueUnder) ...[
-                    const SizedBox(width: SketchSpacing.medium),
-                    Text(value!, style: theme.textTheme.bodySmall),
-                  ],
-                  if (trailing != null) ...[
-                    const SizedBox(width: SketchSpacing.medium),
-                    trailing!,
-                  ],
-                  if (chevron) ...[
-                    const SizedBox(width: SketchSpacing.small),
-                    Transform.flip(
-                      flipX: rtl,
-                      child: Icon(
-                        LucideIcons.chevronRight,
-                        size: 18,
-                        color: off ? c.inkDisabled : c.inkMuted,
+                    if (value != null && !valueUnder) ...[
+                      const SizedBox(width: SketchSpacing.medium),
+                      Text(value!, style: theme.textTheme.bodySmall),
+                    ],
+                    if (trailing != null) ...[
+                      const SizedBox(width: SketchSpacing.medium),
+                      trailing!,
+                    ],
+                    if (chevron) ...[
+                      const SizedBox(width: SketchSpacing.small),
+                      // The chevron as it reads left to right, mirrored right to left.
+                      Transform.flip(
+                        flipX: rtl,
+                        child: Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: sketchGlyph(
+                            context,
+                            RawGlyph.chevronEnd,
+                            size: layered.iconSize ?? 18,
+                            color:
+                                layered.iconColor ??
+                                (off ? c.inkDisabled : c.inkMuted),
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ],
-                ],
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -410,6 +600,7 @@ class SketchListTile extends StatelessWidget {
       selected: selected,
       semanticSelected: selected ? true : null,
       mergeSemantics: true,
+      mouseCursor: sketchCursor([style, SketchTheme.of(context).listTileStyle]),
       builder: (context, states, _) => _face(context, states),
     );
   }
@@ -430,6 +621,8 @@ class SketchListTile extends StatelessWidget {
 /// ```dart
 /// SketchSwitchListTile(title: const Text('Reminders'), value: on, onChanged: (v) => setState(() => on = v))
 /// ```
+///
+/// {@category Forms}
 class SketchSwitchListTile extends StatelessWidget {
   /// A switch row.
   const SketchSwitchListTile({
@@ -439,6 +632,8 @@ class SketchSwitchListTile extends StatelessWidget {
     required this.onChanged,
     this.subtitle,
     this.leading,
+    this.style,
+    this.switchStyle,
   });
 
   /// What it turns on.
@@ -456,6 +651,25 @@ class SketchSwitchListTile extends StatelessWidget {
   /// A glyph at its start.
   final Widget? leading;
 
+  /// Overrides, over [SketchThemeData.listTileStyle]: the row's paper
+  /// ([RawStyle.fill]) and its wash under a pointer or a press
+  /// ([RawStyle.overlay]), the title's words ([RawStyle.foreground],
+  /// [RawStyle.textStyle]), the leading glyph ([RawStyle.iconColor],
+  /// [RawStyle.iconSize]), the room inside it, its size, its cursor and the
+  /// layers under and over it. The switch at its end takes [switchStyle].
+  /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`
+  /// don't apply: a row has no line of its own.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  final SketchStyle? style;
+
+  /// Overrides for the switch at its end, over
+  /// [SketchThemeData.switchStyle], as [SketchSwitchFace.style] reads them.
+  final SketchStyle? switchStyle;
+
   @override
   Widget build(BuildContext context) {
     final change = onChanged;
@@ -463,84 +677,109 @@ class SketchSwitchListTile extends StatelessWidget {
       onPressed: change == null ? null : () => change(!value),
       toggled: value,
       mergeSemantics: true,
+      mouseCursor: sketchCursor([style, SketchTheme.of(context).listTileStyle]),
       builder: (context, states, _) {
         final theme = SketchTheme.of(context);
         final c = theme.colors;
+        final layered = RawStyleOf([style, theme.listTileStyle], states);
         final off = states.contains(WidgetState.disabled);
-        final wash = off
-            ? null
-            : states.contains(WidgetState.pressed)
-            ? c.pressWash
-            : states.contains(WidgetState.hovered)
-            ? c.hoverWash
-            : null;
-        return ColoredBox(
-          color: wash ?? const Color(0x00000000),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: theme.density.height(
-                subtitle == null ? 52 : 64,
-                least: subtitle == null ? 44 : 56,
+        final wash =
+            layered.overlay?.resolve(states) ??
+            (off
+                ? null
+                : states.contains(WidgetState.pressed)
+                ? c.pressWash
+                : states.contains(WidgetState.hovered)
+                ? c.hoverWash
+                : null);
+        final paper = layered.fill;
+        return sketchLayers(
+          layered,
+          states,
+          ColoredBox(
+            color: wash == null
+                ? (paper ?? const Color(0x00000000))
+                : paper == null
+                ? wash
+                : Color.alphaBlend(wash, paper),
+            child: ConstrainedBox(
+              constraints: sketchConstraints(
+                layered,
+                minHeight: theme.density.height(
+                  subtitle == null ? 52 : 64,
+                  least: subtitle == null ? 44 : 56,
+                ),
               ),
-            ),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: SketchSpacing.regular,
-                end: SketchSpacing.medium,
-                top: 6,
-                bottom: 6,
-              ),
-              child: Row(
-                children: [
-                  if (leading != null) ...[
-                    IconTheme.merge(
-                      data: IconThemeData(
-                        size: 20,
-                        color: off ? c.inkDisabled : c.inkMuted,
+              child: Padding(
+                padding: sketchPadding(
+                  layered,
+                  context,
+                  const EdgeInsetsDirectional.only(
+                    start: SketchSpacing.regular,
+                    end: SketchSpacing.medium,
+                    top: 6,
+                    bottom: 6,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    if (leading != null) ...[
+                      IconTheme.merge(
+                        data: IconThemeData(
+                          size: layered.iconSize ?? 20,
+                          color:
+                              layered.iconColor ??
+                              (off ? c.inkDisabled : c.inkMuted),
+                        ),
+                        child: leading!,
                       ),
-                      child: leading!,
-                    ),
-                    const SizedBox(width: SketchSpacing.medium + 2),
-                  ],
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: _underLast(
-                        shown: states.contains(WidgetState.focused),
-                        [
-                          DefaultTextStyle(
-                            style: theme.textTheme.body.copyWith(
-                              color: off ? c.inkDisabled : c.ink,
+                      const SizedBox(width: SketchSpacing.medium + 2),
+                    ],
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: _underLast(
+                          shown: states.contains(WidgetState.focused),
+                          [
+                            DefaultTextStyle(
+                              style: theme.textTheme.body
+                                  .merge(layered.textStyle)
+                                  .copyWith(
+                                    color:
+                                        layered.foreground ??
+                                        (off ? c.inkDisabled : c.ink),
+                                  ),
+                              child: title,
                             ),
-                            child: title,
-                          ),
-                          if (subtitle != null)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 2),
-                              child: DefaultTextStyle(
-                                style: theme.textTheme.bodySmall,
-                                child: subtitle!,
+                            if (subtitle != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: DefaultTextStyle(
+                                  style: theme.textTheme.bodySmall,
+                                  child: subtitle!,
+                                ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: SketchSpacing.medium),
-                  // The row is the target; the face shows its state and the
-                  // title's zigzag the focus.
-                  ExcludeSemantics(
-                    child: SketchSwitchFace(
-                      states: states,
-                      value: value,
-                      showsFocus: false,
-                      seed: sketchSeed(
-                        title is Text ? (title as Text).data : null,
+                    const SizedBox(width: SketchSpacing.medium),
+                    // The row is the target; the face shows its state and the
+                    // title's zigzag the focus.
+                    ExcludeSemantics(
+                      child: SketchSwitchFace(
+                        states: states,
+                        value: value,
+                        showsFocus: false,
+                        style: switchStyle,
+                        seed: sketchSeed(
+                          title is Text ? (title as Text).data : null,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -566,12 +805,14 @@ class SketchSwitchListTile extends StatelessWidget {
 /// ```dart
 /// SketchCard(child: Text('Started Nov 12, 2026', style: SketchTheme.of(context).textTheme.bodySmall))
 /// ```
+///
+/// {@category Lists and data}
 class SketchCard extends StatelessWidget {
   /// A card.
   const SketchCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(SketchSpacing.regular),
+    this.padding,
     this.onTap,
     this.featured = false,
     this.semanticLabel,
@@ -581,8 +822,9 @@ class SketchCard extends StatelessWidget {
   /// What it holds.
   final Widget child;
 
-  /// The room inside its line.
-  final EdgeInsetsGeometry padding;
+  /// The room inside its line; [RawStyle.padding], else 16 on each side,
+  /// when null.
+  final EdgeInsetsGeometry? padding;
 
   /// Called on a press; it is a key when given.
   final VoidCallback? onTap;
@@ -593,41 +835,80 @@ class SketchCard extends StatelessWidget {
   /// Its name for a screen reader, when it is a key.
   final String? semanticLabel;
 
-  /// Overrides, over [SketchThemeData.cardStyle]: [RawStyle.fill] its
-  /// paper, [RawStyle.edge] its line, [RawStyle.corners] each corner's
-  /// step (the two top corners rounder than the foot, say).
+  /// Overrides, over [SketchThemeData.cardStyle]: its paper
+  /// ([RawStyle.fill]) and its wash under a pointer or a press
+  /// ([RawStyle.overlay]), its line ([RawStyle.side], else
+  /// [RawStyle.edge]), its outline ([RawStyle.shape], [RawStyle.borderRadius],
+  /// or [RawStyle.corners], each corner's step: the two top corners rounder
+  /// than the foot, say), [RawStyle.shadows], the words and glyphs in it,
+  /// the room inside its line, its size, its cursor, the spring its wash
+  /// runs on and the layers under and over it.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   Widget _face(BuildContext context, Set<WidgetState> states) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.cardStyle], states);
-    final wash = states.contains(WidgetState.pressed)
-        ? c.pressWash
-        : states.contains(WidgetState.hovered)
-        ? c.hoverWash
-        : null;
+    final wash =
+        layered.overlay?.resolve(states) ??
+        (states.contains(WidgetState.pressed)
+            ? c.pressWash
+            : states.contains(WidgetState.hovered)
+            ? c.hoverWash
+            : null);
     return SketchScribble(
       shown: states.contains(WidgetState.focused),
       width: 40,
       gap: 3,
       seed: sketchSeed(semanticLabel),
-      child: SketchFrame(
-        seed: sketchSeed('card${semanticLabel ?? featured}'),
-        ink: SketchInk(
-          fill: layered.fill ?? c.raised,
-          edge: layered.edge ?? (featured ? c.inkMuted : c.pencil),
-          stroke: theme.stroke,
-          emphasis: featured ? 1 : 0,
-          wash: wash,
-          wobbleScale: 1.1,
-          radii: theme.radiiFor(
-            const RawCorners.all(RawCorner.medium),
-            const Size(320, 160),
-            override: layered.corners,
+      child: sketchSized(
+        layered,
+        sketchLayers(
+          layered,
+          states,
+          SketchFrame(
+            seed: sketchSeed('card${semanticLabel ?? featured}'),
+            spring: sketchSpring(layered),
+            ink: sketchInk(
+              theme,
+              layered,
+              SketchInk(
+                fill: c.raised,
+                edge: featured ? c.inkMuted : c.pencil,
+                stroke: theme.stroke,
+                emphasis: featured ? 1 : 0,
+                wash: wash,
+                wobbleScale: 1.1,
+                drawnShadow: theme.shadow,
+                radii: theme.radiiFor(
+                  const RawCorners.all(RawCorner.medium),
+                  const Size(320, 160),
+                ),
+              ),
+              corners: const RawCorners.all(RawCorner.medium),
+              size: const Size(320, 160),
+            ),
+            child: Padding(
+              padding:
+                  padding ??
+                  sketchPadding(
+                    layered,
+                    context,
+                    const EdgeInsets.all(SketchSpacing.regular),
+                  ),
+              child: sketchContent(
+                layered,
+                child: sketchAligned(layered, child),
+              ),
+            ),
           ),
         ),
-        child: Padding(padding: padding, child: child),
       ),
     );
   }
@@ -640,6 +921,7 @@ class SketchCard extends StatelessWidget {
     return RawButton(
       onPressed: onTap,
       semanticLabel: semanticLabel,
+      mouseCursor: sketchCursor([style, SketchTheme.of(context).cardStyle]),
       builder: (context, states, _) => _face(context, states),
     );
   }
@@ -656,8 +938,10 @@ class SketchCard extends StatelessWidget {
 /// A number with its name under it, in a card: a figure for an overview.
 ///
 /// ```dart
-/// const SketchStat(value: '14', label: 'Books this year')
+/// const SketchStat(value: Text('14'), label: Text('Books this year'))
 /// ```
+///
+/// {@category Lists and data}
 class SketchStat extends StatelessWidget {
   /// A figure.
   const SketchStat({
@@ -665,27 +949,43 @@ class SketchStat extends StatelessWidget {
     required this.value,
     required this.label,
     this.note,
+    this.style,
   });
 
-  /// The figure.
-  final String value;
+  /// The figure (a [Text] takes the figure hand, large).
+  final Widget value;
 
   /// What it counts.
-  final String label;
+  final Widget label;
 
   /// A line under it ("4 more than last year").
-  final String? note;
+  final Widget? note;
+
+  /// Overrides, over [SketchThemeData.statStyle] (then
+  /// [SketchThemeData.cardStyle]): its card's paper, line, outline,
+  /// shadows, room and size, as [SketchCard.style] reads them, and the
+  /// figure's words ([RawStyle.foreground], [RawStyle.textStyle]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
+  final SketchStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
+    final own = style?.merge(theme.statStyle) ?? theme.statStyle;
+    final layered = RawStyleOf([own], const {});
     return MergeSemantics(
       child: SketchCard(
+        style: own,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            sketchWords(
               label,
               style: theme.textTheme.label.copyWith(
                 color: theme.colors.inkMuted,
@@ -694,18 +994,21 @@ class SketchStat extends StatelessWidget {
             const SizedBox(height: SketchSpacing.tight),
             RawCapCenter(
               capHeightFactor: theme.textTheme.textCapHeightFactor,
-              child: Text(
+              child: sketchWords(
                 value,
-                style: theme.textTheme.figure.copyWith(
-                  fontSize: 28,
-                  height: 36 / 28,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: theme.textTheme.figure
+                    .copyWith(
+                      fontSize: 28,
+                      height: 36 / 28,
+                      fontWeight: FontWeight.w700,
+                    )
+                    .merge(layered.textStyle)
+                    .copyWith(color: layered.foreground),
               ),
             ),
             if (note != null) ...[
               const SizedBox(height: SketchSpacing.tight),
-              Text(note!, style: theme.textTheme.bodySmall),
+              sketchWords(note!, style: theme.textTheme.bodySmall),
             ],
           ],
         ),

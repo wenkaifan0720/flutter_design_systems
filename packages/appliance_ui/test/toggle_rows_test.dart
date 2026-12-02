@@ -2,7 +2,6 @@
 // keys' faces in a row.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -27,10 +26,13 @@ void main() {
                 width: 358,
                 child: ApplianceToggleGroup<String>(
                   options: const [
-                    ApplianceToggleOption(value: 'eco', label: 'Eco'),
-                    ApplianceToggleOption(value: 'quick', label: 'Quick wash'),
-                    ApplianceToggleOption(value: 'wool', label: 'Wool'),
-                    ApplianceToggleOption(value: 'rinse', label: 'Rinse'),
+                    ApplianceToggleOption(value: 'eco', label: Text('Eco')),
+                    ApplianceToggleOption(
+                      value: 'quick',
+                      label: Text('Quick wash'),
+                    ),
+                    ApplianceToggleOption(value: 'wool', label: Text('Wool')),
+                    ApplianceToggleOption(value: 'rinse', label: Text('Rinse')),
                   ],
                   selected: const {'eco'},
                   onSelectionChanged: (_) {},

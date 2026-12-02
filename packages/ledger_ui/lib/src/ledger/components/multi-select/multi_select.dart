@@ -10,11 +10,16 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/field_frame.dart';
-import '../../internal/option_paper.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/option_paper.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
 import '../text-field/text_field.dart';
+
+import '../../parts/end_glyph.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
+import '../../parts/corners.dart';
 
 /// Several values (the categories a rule files under, the people a bill is
 /// split with) chosen as tags on one Ledger field: each tag a ringed pill of
@@ -44,6 +49,7 @@ class LedgerMultiSelect<T extends Object> extends StatefulWidget {
     this.maxTags,
     this.enabled = true,
     this.focusNode,
+    this.style,
     super.key,
   }) : assert(maxTags == null || maxTags >= 1);
 
@@ -83,6 +89,13 @@ class LedgerMultiSelect<T extends Object> extends StatefulWidget {
   /// {@macro ledger.focusNode}
   final FocusNode? focusNode;
 
+  /// Its look, over `components.select`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -112,6 +125,9 @@ class LedgerMultiSelect<T extends Object> extends StatefulWidget {
           defaultValue: null,
         ),
       );
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -137,7 +153,17 @@ class _LedgerMultiSelectState<T extends Object>
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final enabled = widget.enabled;
-    final words = LedgerTextField.wordsOf(t);
+    final so = LedgerStyleOf(
+      [widget.style, t.components.select],
+      {
+        if (!enabled) WidgetState.disabled,
+        if (widget.errorText != null) WidgetState.error,
+      },
+    );
+    final words = so.words(
+      LedgerTextField.wordsOf(t),
+      so.foreground ?? t.textPrimary,
+    );
     final floor = RawTapTargets.of(context).floorOn();
     // A tag's run: the pill, or the floor where it is taller.
     final row = math.max(floor.height, _Tag._pill);
@@ -166,7 +192,7 @@ class _LedgerMultiSelectState<T extends Object>
             focusNode: field.focusNode,
             decoration: null,
             enabled: enabled,
-            style: words.colored(t.textPrimary),
+            style: words,
             cursorColor: t.textPrimary,
             cursorWidth: 1.5,
             maxLines: 1,
@@ -179,13 +205,14 @@ class _LedgerMultiSelectState<T extends Object>
         ),
       ),
       optionBuilder: (context, option, states) =>
-          LedgerOptionRow(label: _words(option), states: states),
+          LedgerOptionRow(label: Text(_words(option)), states: states),
       surfaceBuilder: ledgerOptionPaper,
       tagBuilder: (context, value, tag) => _Tag(
         words: _words(value),
         focused: tag.focused,
         enabled: enabled,
         onDeleted: enabled ? tag.onDeleted : null,
+        tapTarget: so.tapTargetSize,
       ),
       // The line's ground: a press between the tags, or past the last, writes in
       // the field, so a tap reaches the whole line a screen reader outlines.
@@ -196,9 +223,11 @@ class _LedgerMultiSelectState<T extends Object>
         excludeFromSemantics: true,
         onTap: enabled ? _focus.requestFocus : null,
         child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: double.infinity,
-            minHeight: LedgerTextField.heightOf(t),
+          constraints: so.sized(
+            BoxConstraints(
+              minWidth: double.infinity,
+              minHeight: LedgerTextField.heightOf(t),
+            ),
           ),
           // A pill taller than the floor (a pointer's) fills its run, so the
           // runs part by the tags' gap, as pills beside each other do; on
@@ -262,6 +291,7 @@ class _LedgerMultiSelectState<T extends Object>
         focusNode: _focus,
         labelCursor: SystemMouseCursors.text,
         line: parts.control,
+        style: ledgerLayered(widget.style, t.components.select),
       ),
       child: input,
     );
@@ -279,6 +309,7 @@ class _Tag extends StatelessWidget {
     required this.focused,
     required this.enabled,
     required this.onDeleted,
+    this.tapTarget,
   });
 
   final String words;
@@ -286,12 +317,31 @@ class _Tag extends StatelessWidget {
   final bool enabled;
   final VoidCallback? onDeleted;
 
+  // The cross's least target, from the select's style.
+  final Size? tapTarget;
+
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final floor = RawTapTargets.of(context).floorOn();
-    final ink = enabled ? t.textPrimary : t.textTertiary;
+    final so = LedgerStyleOf(
+      [t.components.chip],
+      {if (focused) WidgetState.focused, if (!enabled) WidgetState.disabled},
+    );
+    final ink = so.foreground ?? (enabled ? t.textPrimary : t.textTertiary);
     final remove = RawWidgetsLocalizations.of(context).deleteButtonTooltip;
+    final pill = so.paper(
+      BoxDecoration(
+        color: t.surface,
+        borderRadius: ledgerOwnRadius(
+          t,
+          so,
+          RawCorner.full,
+          BorderRadius.circular(_pill / 2),
+        ),
+        border: Border.all(color: focused ? t.textPrimary : t.border),
+      ),
+    );
     return SizedBox(
       height: floor.height < _pill ? _pill : floor.height,
       child: Stack(
@@ -301,13 +351,9 @@ class _Tag extends StatelessWidget {
           Positioned.fill(
             child: Center(
               child: AnimatedContainer(
-                duration: LedgerMotion.of(context, LedgerMotion.fast),
+                duration: LedgerMotion.of(context).fastDuration,
                 height: _pill,
-                decoration: BoxDecoration(
-                  color: t.surface,
-                  borderRadius: BorderRadius.circular(_pill / 2),
-                  border: Border.all(color: focused ? t.textPrimary : t.border),
-                ),
+                decoration: pill,
               ),
             ),
           ),
@@ -318,10 +364,13 @@ class _Tag extends StatelessWidget {
               Text(
                 words.toUpperCase(),
                 maxLines: 1,
-                style: t.meta.medium.colored(ink),
+                style: so.words(t.meta.medium, ink),
               ),
-              TapTargetPadding(
-                minSize: Size(floor.height, floor.height),
+              RawTapTargetPadding(
+                minSize:
+                    tapTarget ??
+                    so.tapTargetSize ??
+                    Size(floor.height, floor.height),
                 child: LedgerPressable(
                   onTap: onDeleted,
                   semanticLabel: '$remove $words',
@@ -329,7 +378,8 @@ class _Tag extends StatelessWidget {
                   child: SizedBox(
                     width: _cross,
                     height: _cross,
-                    child: Icon(
+                    child: LedgerRoleGlyph(
+                      RawGlyph.clear,
                       LucideIcons.x,
                       size: _glyph,
                       color: enabled ? t.textSecondary : t.textTertiary,

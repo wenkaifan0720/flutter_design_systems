@@ -2,7 +2,6 @@
 /// the prism's glyph, in its type alone, or on a badge of the ink.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -41,6 +40,6 @@ Widget kitSpecimenWordmarkBadge() => const Align(
   child: FrostedWordmark(
     'Northlight',
     form: FrostedWordmarkForm.badge,
-    glyph: LucideIcons.sparkles,
+    glyph: Icon(LucideIcons.sparkles),
   ),
 );

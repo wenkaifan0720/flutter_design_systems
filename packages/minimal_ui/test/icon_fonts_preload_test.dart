@@ -8,7 +8,8 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:minimal_ui/minimal_ui.dart';
+import 'package:minimal_ui/minimal_ui.dart' show minimalLoadFonts;
+import 'package:minimal_ui/src/minimal/helpers/fonts.dart';
 
 /// The file an asset key names: the package's own beside the test, another
 /// package's in its own folder.

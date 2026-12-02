@@ -3,9 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../parts/relief.dart';
 import '../../icons.dart';
-import '../../internal/arrow.dart';
 import '../../localizations.dart';
+import '../../parts/arrow.dart';
+import '../../parts/windows.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../button/button.dart';
@@ -14,6 +16,9 @@ import '../pressable/pressable.dart';
 import '../tooltip/arrow_placement.dart';
 
 import 'package:ui_core/ui_core.dart';
+
+import '../icon/icon.dart';
+import '../../parts/words.dart';
 
 /// A teaching tip's act's room at its sides: Fluent's button (12) less its
 /// 1 px stroke, as the button draws it; off the 4-pt grid on purpose.
@@ -112,8 +117,11 @@ class Fluent2Flyout extends StatelessWidget {
     this.minWidth = 0,
     this.maxWidth = 360,
     this.radius,
+    this.style,
     super.key,
-  }) : _placement = null;
+  }) : _placement = null,
+       _teach = false,
+       _shadows = null;
 
   const Fluent2Flyout._placed({
     required this.child,
@@ -123,8 +131,26 @@ class Fluent2Flyout extends StatelessWidget {
     this.minWidth = 0,
     this.maxWidth = 360,
     this.radius,
-  }) : arrowAt = null,
+    this._teach = false,
+    this._shadows,
+  }) : style = null,
+       arrowAt = null,
        arrowUp = true;
+
+  // A teaching popover's surface, drawn in place.
+  const Fluent2Flyout._teaching({
+    required this.child,
+    required this.appearance,
+    required this.arrowAt,
+    required this.arrowUp,
+    required this.maxWidth,
+    required this.radius,
+    this._shadows,
+  }) : style = null,
+       size = Fluent2FlyoutSize.medium,
+       minWidth = 0,
+       _placement = null,
+       _teach = true;
 
   /// The anchor the flyout opens from.
   final Widget child;
@@ -152,6 +178,12 @@ class Fluent2Flyout extends StatelessWidget {
   /// teaching popover's are [Fluent2ThemeData.radiusXLarge]).
   final double? radius;
   final Fluent2ArrowPlacement? _placement;
+
+  // A teaching popover's surface: on Windows a TeachingTip's.
+  final bool _teach;
+
+  // A teaching popover's shadows, read from its own style.
+  final List<BoxShadow>? _shadows;
 
   /// Opens [builder]'s content in a popover anchored to the control
   /// [context] belongs to (a [Builder] round it): above it by default
@@ -214,45 +246,105 @@ class Fluent2Flyout extends StatelessWidget {
     );
   }
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.popover]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.popover],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
-    final (fill, ink, edge) = fluent2FlyoutFace(t, appearance);
-    final radius = this.radius ?? t.radiusMedium;
-    final surface = ConstrainedBox(
-      constraints: BoxConstraints(minWidth: minWidth, maxWidth: maxWidth),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: fill,
-          borderRadius: BorderRadius.circular(radius),
-          border: Border.all(color: edge),
-          boxShadow: t.shadows.shadow16,
-        ),
-        child: Padding(
-          padding: EdgeInsets.all(size.padding - 1),
-          child: DefaultTextStyle.merge(
-            style: t.body1.c(ink),
-            child: IconTheme.merge(
-              data: IconThemeData(color: ink),
-              child: child,
-            ),
-          ),
-        ),
+    var (fill, ink, edge) = fluent2FlyoutFace(t, appearance);
+    // On Windows a neutral flyout no menu theme restyles is WinUI's: a
+    // Flyout on acrylic in `SurfaceStrokeColorFlyout`, with no tail
+    // (`FlyoutPresenter`), and a teaching popover a TeachingTip on
+    // `SolidBackgroundFillColorTertiary` in `SurfaceStrokeColorDefault`
+    // (`TeachingTip_themeresources.xaml`), its tail kept; both at
+    // `OverlayCornerRadius`.
+    final win = fluent2OnWindows(t) ? Fluent2WinColors.of(t) : null;
+    final menuLook = Fluent2StyleOf([t.menuTheme], const {});
+    final own =
+        win != null &&
+        appearance == Fluent2FlyoutAppearance.neutral &&
+        menuLook.fill == null &&
+        menuLook.foreground == null &&
+        menuLook.side == null &&
+        menuLook.edge == null;
+    var acrylic = false;
+    if (own) {
+      ink = win.textFillColorPrimary;
+      if (_teach) {
+        fill = win.solidBackgroundFillColorTertiary;
+        edge = win.surfaceStrokeColorDefault;
+      } else {
+        acrylic = true;
+      }
+    }
+    final radius =
+        this.radius ?? (win != null ? t.radiusXLarge : t.radiusMedium);
+    final cast =
+        _shadows ??
+        fluent2Shadows(
+          Fluent2StyleOf([style, t.components.popover], const {}),
+          t.shadows.shadow16,
+        );
+    final room = win != null && _teach
+        ? Fluent2WinMetrics.teachingTipPadding
+        : size.padding - 1;
+    final body = DefaultTextStyle.merge(
+      style: t.body1.c(ink),
+      child: IconTheme.merge(
+        data: IconThemeData(color: ink),
+        child: child,
       ),
     );
+    final surface = acrylic
+        ? ConstrainedBox(
+            constraints: BoxConstraints(minWidth: minWidth, maxWidth: maxWidth),
+            child: Fluent2WinSurface(
+              padding: EdgeInsets.all(room),
+              shadows: cast,
+              child: body,
+            ),
+          )
+        : ConstrainedBox(
+            constraints: BoxConstraints(minWidth: minWidth, maxWidth: maxWidth),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: fill,
+                borderRadius: BorderRadius.circular(radius),
+                border: Border.all(color: edge),
+                boxShadow: cast,
+              ),
+              child: Padding(padding: EdgeInsets.all(room), child: body),
+            ),
+          );
     final placed = _placement;
     final at = arrowAt;
     if (placed == null && at == null) return surface;
     return CustomPaint(
-      foregroundPainter: _PopoverArrowPainter(
-        placed: placed,
-        at: at,
-        up: arrowUp,
-        rtl: Directionality.of(context) == TextDirection.rtl,
-        fill: fill,
-        height: size.arrow,
-        corner: radius,
-      ),
+      // A WinUI flyout has no tail: the arrow's room stays as the gap.
+      foregroundPainter: acrylic
+          ? null
+          : _PopoverArrowPainter(
+              placed: placed,
+              at: at,
+              up: arrowUp,
+              rtl: Directionality.of(context) == TextDirection.rtl,
+              fill: fill,
+              height: size.arrow,
+              corner: radius,
+            ),
       child: Padding(
         padding: placed != null
             ? EdgeInsets.symmetric(vertical: size.arrow)
@@ -268,6 +360,9 @@ class Fluent2Flyout extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         EnumProperty<Fluent2FlyoutAppearance>(
@@ -366,8 +461,10 @@ class _PopoverRoute<T> extends PopupRoute<T> {
   String? get barrierLabel => barrier;
 
   @override
-  Duration get transitionDuration =>
-      Fluent2Motion.of(navigator!.context, Fluent2Motion.normal);
+  Duration get transitionDuration => Fluent2Motion.of(
+    navigator!.context,
+    Fluent2Theme.of(navigator!.context).motion.normal,
+  );
 
   @override
   Widget buildPage(
@@ -377,7 +474,9 @@ class _PopoverRoute<T> extends PopupRoute<T> {
   ) => FadeTransition(
     // A tween's drive, not a CurvedAnimation: nothing to dispose when the
     // route goes.
-    opacity: animation.drive(CurveTween(curve: Fluent2Motion.decelerateMid)),
+    opacity: animation.drive(
+      CurveTween(curve: Fluent2Theme.of(context).motion.decelerateMid),
+    ),
     child: CustomSingleChildLayout(
       delegate: _Beside(anchor, placement, gap, preferBelow),
       child: builder(context),
@@ -437,7 +536,7 @@ class _TeachButton extends StatelessWidget {
     required this.brand,
   });
 
-  final String label;
+  final Widget label;
   final VoidCallback? onTap;
   final bool primary;
   final bool brand;
@@ -447,11 +546,11 @@ class _TeachButton extends StatelessWidget {
     final t = context.fluent2Theme;
     final c = t.colors;
     final radius = BorderRadius.circular(t.radiusMedium);
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       minSize: Fluent2Layout.tapFloorOf(context),
       child: Fluent2Pressable(
         onPressed: onTap,
-        semanticLabel: label,
+        semanticLabel: fluent2PlainText(label),
         builder: (context, states) {
           final press = states.press;
           final Fluent2ButtonFace face;
@@ -464,8 +563,8 @@ class _TeachButton extends StatelessWidget {
               press,
             );
           } else if (primary) {
-            // Fluent's brandForeground1 reads 2.6-3.1:1 on the light fill
-            // in dark; the on-light brand words hold 5.4:1 and up.
+            // Fluent's brandForeground1 reads faintly on the light fill
+            // in dark; the on-light brand words read clearly.
             final ink = press.pick(
               c.brandForegroundOnLight,
               c.brandForegroundOnLightHover,
@@ -491,13 +590,23 @@ class _TeachButton extends StatelessWidget {
               glyph: base.glyph,
             );
           }
+          final rest =
+              press == Fluent2Press.rest || press == Fluent2Press.hover;
           return Fluent2ButtonBox(
             face: face,
             radius: radius,
             height: 32,
             minWidth: 96,
+            // WinUI's elevation border round a TeachingTip's buttons.
+            rim: !brand && rest && fluent2OnWindows(t)
+                ? Fluent2WinRimPainter.of(
+                    t,
+                    primary ? Fluent2WinRim.accent : Fluent2WinRim.control,
+                    radius,
+                  )
+                : null,
             padding: const EdgeInsets.symmetric(horizontal: _tipActionSide),
-            child: Text(
+            child: fluent2Words(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -521,7 +630,7 @@ class _TeachButton extends StatelessWidget {
 /// [arrowAt]. Read as a dialog named by its title.
 ///
 /// ```dart
-/// Fluent2TeachingPopover(title: 'Pin your files', body: 'Pinned files stay at the top of Files for everyone on the team.', primaryLabel: 'Got it', onPrimaryPressed: close, step: 1, steps: 3)
+/// Fluent2TeachingPopover(title: Text('Pin your files'), body: Text('Pinned files stay at the top of Files for everyone on the team.'), primaryLabel: Text('Got it'), onPrimaryPressed: close, step: 1, steps: 3)
 /// ```
 class Fluent2TeachingPopover extends StatelessWidget {
   /// A teaching popover: [title] and [body] with its acts.
@@ -539,6 +648,7 @@ class Fluent2TeachingPopover extends StatelessWidget {
     this.arrowAt,
     this.arrowUp = true,
     this.dismissLabel,
+    this.style,
     super.key,
   }) : _placement = null;
 
@@ -555,23 +665,24 @@ class Fluent2TeachingPopover extends StatelessWidget {
     required this.appearance,
     required this.dismissLabel,
     required Fluent2ArrowPlacement this._placement,
-  }) : arrowAt = null,
+  }) : style = null,
+       arrowAt = null,
        arrowUp = true;
 
   /// The tip's title.
-  final String title;
+  final Widget title;
 
   /// The tip's words.
-  final String body;
+  final Widget body;
 
   /// The primary act's words; null is "Got it" in the app's language.
-  final String? primaryLabel;
+  final Widget? primaryLabel;
 
   /// Called by the primary act.
   final VoidCallback? onPrimaryPressed;
 
   /// The second act ("Not now", "Back"); null draws none.
-  final String? secondaryLabel;
+  final Widget? secondaryLabel;
 
   /// Called by the second act.
   final VoidCallback? onSecondaryPressed;
@@ -635,11 +746,13 @@ class Fluent2TeachingPopover extends StatelessWidget {
         barrier: Fluent2Localizations.of(context).teachingTip,
         builder: (popContext) => themes.wrap(
           Fluent2TeachingPopover._placed(
-            title: title,
-            body: body,
-            primaryLabel: primaryLabel,
+            title: Text(title),
+            body: Text(body),
+            primaryLabel: primaryLabel == null ? null : Text(primaryLabel),
             onPrimaryPressed: () => Navigator.of(popContext).pop(true),
-            secondaryLabel: secondaryLabel,
+            secondaryLabel: secondaryLabel == null
+                ? null
+                : Text(secondaryLabel),
             onSecondaryPressed: secondaryLabel == null
                 ? null
                 : () => Navigator.of(popContext).pop(false),
@@ -660,8 +773,23 @@ class Fluent2TeachingPopover extends StatelessWidget {
     return result;
   }
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.teachingPopover]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.teachingPopover],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final brand = appearance == Fluent2FlyoutAppearance.brand;
     final (_, ink, _) = fluent2FlyoutFace(t, appearance);
@@ -672,94 +800,172 @@ class Fluent2TeachingPopover extends StatelessWidget {
     final count = step != null && steps != null
         ? RawWidgetsLocalizations.of(context).positionLabel(step!, steps!)
         : null;
-    final content = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: Fluent2Spacing.s),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final win = fluent2OnWindows(t);
+    final Widget content = win
+        // WinUI's TeachingTip: the title semibold with the subtitle under
+        // it (`TitleTextBlock`, `SubtitleTextBlock`), then the action and
+        // the close button side by side in equal columns 8 apart, 12 under
+        // the words
+        // (`TeachingTipMainContentPresentMargin`,
+        // `TeachingTipLeftButtonMargin`/`RightButtonMargin`); the step
+        // (Fluent 2's own) over them.
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(title, style: t.subtitle2.c(ink)),
-                ),
-              ),
-              if (dismiss != null)
-                Fluent2IconButton(
-                  Fluent2Icons.dismiss,
-                  semanticLabel: dismissLabel ?? words.dismiss,
-                  size: Fluent2ButtonSize.small,
-                  appearance: Fluent2ButtonAppearance.transparent,
-                  color: quiet,
-                  onPressed: dismiss,
-                ),
-            ],
-          ),
-        ),
-        Text(body, style: t.body1.c(ink)),
-        const SizedBox(height: Fluent2Spacing.xxl),
-        Row(
-          children: [
-            if (count != null)
-              Text(
-                count,
-                style: t.caption1.tabular.c(quiet),
-                semanticsLabel: words.stepOf(step!, steps!),
-              ),
-            // The acts at the end, each whole: past the row's room (a large
-            // text size) they run on to a second line, never cut.
-            Expanded(
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                spacing: Fluent2Spacing.s,
-                runSpacing: Fluent2Spacing.s,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (secondaryLabel != null)
-                    _TeachButton(
-                      secondaryLabel!,
-                      onTap: onSecondaryPressed,
-                      primary: false,
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: fluent2Words(title, style: t.body1Strong.c(ink)),
+                    ),
+                  ),
+                  if (dismiss != null)
+                    Fluent2IconButton(
+                      const Fluent2Icon(Fluent2Icons.dismiss),
+                      semanticLabel: dismissLabel ?? words.dismiss,
+                      size: Fluent2ButtonSize.small,
+                      appearance: Fluent2ButtonAppearance.transparent,
+                      color: quiet,
+                      onPressed: dismiss,
+                    ),
+                ],
+              ),
+              fluent2Words(body, style: t.body1.c(ink)),
+              if (count != null) ...[
+                const SizedBox(height: Fluent2WinMetrics.teachingTipGap),
+                Text(
+                  count,
+                  style: t.caption1.figuresIn(t).c(quiet),
+                  semanticsLabel: words.stepOf(step!, steps!),
+                ),
+              ],
+              const SizedBox(height: Fluent2WinMetrics.teachingTipGap),
+              Row(
+                children: [
+                  Expanded(
+                    child: _TeachButton(
+                      primaryLabel ?? Text(words.gotIt),
+                      onTap: onPrimaryPressed,
+                      primary: true,
                       brand: brand,
                     ),
-                  _TeachButton(
-                    primaryLabel ?? words.gotIt,
-                    onTap: onPrimaryPressed,
-                    primary: true,
-                    brand: brand,
+                  ),
+                  if (secondaryLabel != null) ...[
+                    const SizedBox(
+                      width: Fluent2WinMetrics.teachingTipButtonSpacing,
+                    ),
+                    Expanded(
+                      child: _TeachButton(
+                        secondaryLabel!,
+                        onTap: onSecondaryPressed,
+                        primary: false,
+                        brand: brand,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          )
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsets.only(bottom: t.spacing.s),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: fluent2Words(title, style: t.subtitle2.c(ink)),
+                      ),
+                    ),
+                    if (dismiss != null)
+                      Fluent2IconButton(
+                        const Fluent2Icon(Fluent2Icons.dismiss),
+                        semanticLabel: dismissLabel ?? words.dismiss,
+                        size: Fluent2ButtonSize.small,
+                        appearance: Fluent2ButtonAppearance.transparent,
+                        color: quiet,
+                        onPressed: dismiss,
+                      ),
+                  ],
+                ),
+              ),
+              fluent2Words(body, style: t.body1.c(ink)),
+              SizedBox(height: t.spacing.xxl),
+              Row(
+                children: [
+                  if (count != null)
+                    Text(
+                      count,
+                      style: t.caption1.figuresIn(t).c(quiet),
+                      semanticsLabel: words.stepOf(step!, steps!),
+                    ),
+                  // The acts at the end, each whole: past the row's room (a large
+                  // text size) they run on to a second line, never cut.
+                  Expanded(
+                    child: Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: t.spacing.s,
+                      runSpacing: t.spacing.s,
+                      children: [
+                        if (secondaryLabel != null)
+                          _TeachButton(
+                            secondaryLabel!,
+                            onTap: onSecondaryPressed,
+                            primary: false,
+                            brand: brand,
+                          ),
+                        _TeachButton(
+                          primaryLabel ?? Text(words.gotIt),
+                          onTap: onPrimaryPressed,
+                          primary: true,
+                          brand: brand,
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
-            ),
-          ],
-        ),
-      ],
-    );
+            ],
+          );
     final placed = _placement;
+    final widest = win ? Fluent2WinMetrics.teachingTipMaxWidth : 360.0;
+    final cast = fluent2Shadows(
+      Fluent2StyleOf([style, t.components.teachingPopover], const {}),
+      t.shadows.shadow16,
+    );
     final pop = placed != null
         ? Fluent2Flyout._placed(
             appearance: appearance,
             size: Fluent2FlyoutSize.medium,
             placement: placed,
-            maxWidth: 360,
+            maxWidth: widest,
             radius: t.radiusXLarge,
+            teach: true,
+            shadows: cast,
             child: content,
           )
-        : Fluent2Flyout(
+        : Fluent2Flyout._teaching(
             appearance: appearance,
             arrowAt: arrowAt,
             arrowUp: arrowUp,
-            maxWidth: 360,
+            maxWidth: widest,
             radius: t.radiusXLarge,
+            shadows: cast,
             child: content,
           );
     return Semantics(
       scopesRoute: placed != null,
       namesRoute: placed != null,
       explicitChildNodes: true,
-      label: title,
+      label: fluent2PlainText(title),
       child: LayoutBuilder(
         // At least 320 wide where the window has the room, at most its 360
         // even where a column stretches it: it stands at the start.
@@ -784,10 +990,15 @@ class Fluent2TeachingPopover extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('body', body))
-      ..add(StringProperty('primaryLabel', primaryLabel, defaultValue: null))
+      ..add(fluent2WidgetProperty('title', title))
+      ..add(fluent2WidgetProperty('body', body))
+      ..add(
+        fluent2WidgetProperty('primaryLabel', primaryLabel, defaultValue: null),
+      )
       ..add(
         ObjectFlagProperty<VoidCallback?>.has(
           'onPrimaryPressed',
@@ -795,7 +1006,11 @@ class Fluent2TeachingPopover extends StatelessWidget {
         ),
       )
       ..add(
-        StringProperty('secondaryLabel', secondaryLabel, defaultValue: null),
+        fluent2WidgetProperty(
+          'secondaryLabel',
+          secondaryLabel,
+          defaultValue: null,
+        ),
       )
       ..add(
         ObjectFlagProperty<VoidCallback?>.has(

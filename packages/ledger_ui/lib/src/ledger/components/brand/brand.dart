@@ -3,9 +3,12 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/hatch.dart';
+import '../../parts/hatch.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../../parts/content.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// The brand mark: a ruled globe, its lower half engraved in 45° hatching,
 /// drawn in the green as Ledger's `brand_mark` draws it on its 24 grid
@@ -97,11 +100,11 @@ enum LedgerWordmarkSize {
 /// at 30, inset 8). Says "[name], home"; [onTap] goes home.
 ///
 /// ```dart
-/// LedgerWordmark('Wren')
+/// LedgerWordmark(Text('Wren'))
 /// ```
 ///
 /// ```dart
-/// LedgerWordmark('Wren', size: LedgerWordmarkSize.large)
+/// LedgerWordmark(Text('Wren'), size: LedgerWordmarkSize.large)
 /// ```
 class LedgerWordmark extends StatelessWidget {
   /// The wordmark of [name].
@@ -109,11 +112,12 @@ class LedgerWordmark extends StatelessWidget {
     this.name, {
     this.onTap,
     this.size = LedgerWordmarkSize.regular,
+    this.style,
     super.key,
   });
 
   /// The app's name.
-  final String name;
+  final Widget name;
 
   /// Goes to the first tab; null draws the mark alone, unpressable.
   final VoidCallback? onTap;
@@ -127,21 +131,36 @@ class LedgerWordmark extends StatelessWidget {
     return title == null || title.isEmpty ? null : title;
   }
 
+  /// Its look, over `components.topBar`: the name's words and ink, the room
+  /// round the mark and its touch target. `fill`, `side` and the corners
+  /// don't apply: a wordmark is ink on the bar, with no face.
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('name', name))
+      ..add(ledgerSlotProperty('name', name))
       ..add(ObjectFlagProperty<VoidCallback>.has('onTap', onTap))
       ..add(EnumProperty<LedgerWordmarkSize>('size', size));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    final style = size == LedgerWordmarkSize.large
-        ? t.wordmark.sized(LedgerChromeMetrics.wordmarkWide)
-        : t.wordmark;
+    final so = LedgerStyleOf([style, t.components.topBar], const {});
+    final type = so.wordsOver(
+      size == LedgerWordmarkSize.large
+          ? t.wordmark.sized(LedgerChromeMetrics.wordmarkWide)
+          : t.wordmark,
+    );
+    final room = so.padding(Directionality.of(context));
     // A logo: the name keeps its size with a large text, as the mark beside
     // it does, and stands in its bar (it is spoken whole).
     final mark = Row(
@@ -149,23 +168,26 @@ class LedgerWordmark extends StatelessWidget {
       spacing: LedgerChromeMetrics.brandGap,
       children: [
         const LedgerBrandMark(),
-        Text(
+        ledgerText(
           name,
           maxLines: 1,
           softWrap: false,
           textScaler: TextScaler.noScaling,
-          style: style,
+          style: type,
         ),
       ],
     );
     // Laid out at the tap floor round the mark, so its height answers a
     // finger too.
-    return TapTargetPadding(
+    return RawTapTargetPadding(
+      minSize: so.tapTargetSize,
       child: LedgerPressable(
         onTap: onTap,
-        semanticLabel: '$name, home',
+        semanticLabel: '${ledgerWordsOf(name) ?? ''}, home',
         role: LedgerPressRole.link,
-        child: mark,
+        child: so.bounded(
+          room == null ? mark : Padding(padding: room, child: mark),
+        ),
       ),
     );
   }

@@ -11,9 +11,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'form_field.dart' show RawInputDecorator;
 import 'internal/decimal.dart' as decimal;
 import 'internal/field_words.dart';
 import 'localizations.dart';
+import 'tap_target.dart' show RawTapTargetPadding;
 
 /// The field, as [RawNumberField.fieldBuilder] gets it: wire
 /// [controller], [focusNode], [keyboardType], [inputFormatters] and
@@ -81,7 +83,7 @@ typedef RawNumberFieldBuilder = Widget Function(
 );
 
 /// Paints a step button: a look gives it a finger's floor
-/// ([TapTargetPadding]).
+/// ([RawTapTargetPadding]).
 typedef RawNumberFieldButtonBuilder = Widget Function(
   BuildContext context,
   RawNumberFieldButtonDetails details,
@@ -150,6 +152,7 @@ class RawNumberField extends StatefulWidget {
     this.semanticFormatterCallback,
     this.repeatDelay = const Duration(milliseconds: 400),
     this.repeatInterval = const Duration(milliseconds: 80),
+    this.mouseCursor,
   }) : assert(step > 0),
        assert(min == null || max == null || min <= max);
 
@@ -165,6 +168,10 @@ class RawNumberField extends StatefulWidget {
   /// Paints the text input, Material's `TextField` among others: its node
   /// merges into the field's (see [RawNumberField]).
   final RawNumberFieldBuilder fieldBuilder;
+
+  /// The cursor over the step buttons; a [WidgetStateMouseCursor] resolves per state.
+  /// Null: the one under it.
+  final MouseCursor? mouseCursor;
 
   /// Paints a step button.
   final RawNumberFieldButtonBuilder buttonBuilder;
@@ -220,6 +227,13 @@ class RawNumberField extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(
         ObjectFlagProperty<RawNumberFieldBuilder>.has(
@@ -531,6 +545,7 @@ class _RawNumberFieldState extends State<RawNumberField> {
     },
     repeatDelay: widget.repeatDelay,
     repeatInterval: widget.repeatInterval,
+    cursor: widget.mouseCursor,
   );
 
   @override
@@ -769,10 +784,12 @@ class _StepButton extends StatefulWidget {
     required this.onStep,
     required this.repeatDelay,
     required this.repeatInterval,
+    this.cursor,
   });
 
   final bool enabled;
   final bool isIncrement;
+  final MouseCursor? cursor;
   final RawNumberFieldButtonBuilder builder;
   // Steps once; false when it could not (the limit), which ends a hold.
   final bool Function() onStep;
@@ -817,10 +834,23 @@ class _StepButtonState extends State<_StepButton> {
     if (_pressed && mounted) setState(() => _pressed = false);
   }
 
+  Set<WidgetState> get _states => {
+    if (!widget.enabled) WidgetState.disabled,
+    if (widget.enabled && _pressed) WidgetState.pressed,
+    if (widget.enabled && _hovered) WidgetState.hovered,
+  };
+
   @override
   Widget build(BuildContext context) => _ButtonBox(
     child: ExcludeSemantics(
       child: MouseRegion(
+        cursor: switch (widget.cursor) {
+          null => MouseCursor.defer,
+          final cursor => WidgetStateProperty.resolveAs<MouseCursor>(
+            cursor,
+            _states,
+          ),
+        },
         onEnter: (_) => setState(() => _hovered = true),
         onExit: (_) => setState(() => _hovered = false),
         child: GestureDetector(
@@ -833,11 +863,7 @@ class _StepButtonState extends State<_StepButton> {
             context,
             RawNumberFieldButtonDetails(
               isIncrement: widget.isIncrement,
-              states: {
-                if (!widget.enabled) WidgetState.disabled,
-                if (widget.enabled && _pressed) WidgetState.pressed,
-                if (widget.enabled && _hovered) WidgetState.hovered,
-              },
+              states: _states,
             ),
           ),
         ),

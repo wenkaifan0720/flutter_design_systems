@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ledger_ui/src/ledger/internal/option_paper.dart';
+import 'package:ledger_ui/src/ledger/parts/option_paper.dart';
 
 const _payees = [
   'Corner Market',
@@ -64,8 +64,11 @@ Future<void> _pump(WidgetTester t, Widget field) async {
   await t.pumpWidget(
     MaterialApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, page) =>
-          LedgerHost(brightness: Brightness.light, child: page!),
+      builder: (context, page) => LedgerHost(
+        currency: 'USD',
+        brightness: Brightness.light,
+        child: page!,
+      ),
       home: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: field,
@@ -90,7 +93,7 @@ Finder get _entry => find.byType(EditableText).first;
 /// The options the open list shows, in order.
 List<String> _listed(WidgetTester t) => [
   for (final row in t.widgetList<LedgerOptionRow>(find.byType(LedgerOptionRow)))
-    row.label,
+    (row.label as Text).data!,
 ];
 
 /// The one option lit (the keyboard's, its words under the double rule), or null.
@@ -99,7 +102,7 @@ String? _lit(WidgetTester t) {
     for (final row in t.widgetList<LedgerOptionRow>(
       find.byType(LedgerOptionRow),
     ))
-      if (row.states.contains(WidgetState.focused)) row.label,
+      if (row.states.contains(WidgetState.focused)) (row.label as Text).data!,
   ];
   return lit.length == 1 ? lit.single : null;
 }

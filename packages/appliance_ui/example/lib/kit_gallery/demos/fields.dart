@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 import '../kit.dart';
@@ -65,12 +64,19 @@ class _FieldsState extends State<_Fields> {
             labelText: 'Shelf',
             value: _shelf,
             items: const [
-              ApplianceSelectItem(value: null, label: 'All goods'),
-              ApplianceSelectItem(value: 'cookware', label: 'Cookware'),
-              ApplianceSelectItem(value: 'brewing', label: 'Coffee and tea'),
-              ApplianceSelectItem(value: 'tableware', label: 'Tableware'),
-              ApplianceSelectItem(value: 'storage', label: 'Storage'),
-              ApplianceSelectItem(value: 'home', label: 'Home', enabled: false),
+              ApplianceSelectItem(value: null, label: Text('All goods')),
+              ApplianceSelectItem(value: 'cookware', label: Text('Cookware')),
+              ApplianceSelectItem(
+                value: 'brewing',
+                label: Text('Coffee and tea'),
+              ),
+              ApplianceSelectItem(value: 'tableware', label: Text('Tableware')),
+              ApplianceSelectItem(value: 'storage', label: Text('Storage')),
+              ApplianceSelectItem(
+                value: 'home',
+                label: Text('Home'),
+                enabled: false,
+              ),
             ],
             onChanged: (v) => setState(() => _shelf = v),
           ),
@@ -79,9 +85,15 @@ class _FieldsState extends State<_Fields> {
             value: _sort,
             helperText: 'Featured puts the new season first',
             items: const [
-              ApplianceSelectItem(value: 'featured', label: 'Featured'),
-              ApplianceSelectItem(value: 'low', label: 'Price, low to high'),
-              ApplianceSelectItem(value: 'high', label: 'Price, high to low'),
+              ApplianceSelectItem(value: 'featured', label: Text('Featured')),
+              ApplianceSelectItem(
+                value: 'low',
+                label: Text('Price, low to high'),
+              ),
+              ApplianceSelectItem(
+                value: 'high',
+                label: Text('Price, high to low'),
+              ),
             ],
             onChanged: (v) => setState(() => _sort = v),
           ),
@@ -89,7 +101,7 @@ class _FieldsState extends State<_Fields> {
             labelText: 'Size',
             value: null,
             hintText: 'Choose a size',
-            items: [ApplianceSelectItem(value: 's', label: 'Small')],
+            items: [ApplianceSelectItem(value: 's', label: Text('Small'))],
             onChanged: null,
           ),
         ],

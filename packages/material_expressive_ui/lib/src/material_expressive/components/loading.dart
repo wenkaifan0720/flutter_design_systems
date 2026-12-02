@@ -9,8 +9,8 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-import '../internal/shape/graphics/graphics.dart';
-import '../internal/shape/library.dart';
+import '../parts/shape/graphics/graphics.dart';
+import '../parts/shape/library.dart';
 import '../internal/shape/library_shapes.g.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../internal/tokens/loading_indicator_tokens.g.dart';
@@ -19,7 +19,7 @@ import '../component_themes.dart';
 import '../elevation.dart';
 import '../strings.dart';
 import '../theme.dart';
-import '../internal/style_layers.dart';
+import '../parts/style_layers.dart';
 
 // ---------------------------------------------------------------------------
 // Geometry, built once
@@ -197,6 +197,12 @@ class ExpressiveLoadingIndicator extends StatefulWidget {
   });
 
   /// Stateful visual overrides for the indicator and its container.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The progress 0–1, or null for the indeterminate cycle.
@@ -460,6 +466,12 @@ class ExpressiveRefreshIndicator extends StatefulWidget {
   });
 
   /// Visual overrides for both phases of the loading indicator.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// What a completed pull runs; the indicator cycles until it completes.

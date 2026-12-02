@@ -13,6 +13,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_ui.dart';
+import 'package:sketch_ui/src/sketch/parts/fonts.dart';
+
+import 'palettes.dart';
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -105,8 +108,11 @@ void _none() {}
 
 Widget get _plainKey =>
     const SketchButton(onPressed: _none, child: Text('Cancel'));
-Widget get _chosenChip =>
-    SketchChip(label: 'Reading', selected: true, onSelected: (_) {});
+Widget get _chosenChip => SketchChip(
+  label: const Text('Reading'),
+  selected: true,
+  onSelected: (_) {},
+);
 Widget get _wordsKey =>
     const SketchButton.text(onPressed: _none, child: Text('Details'));
 Widget _switch(bool on) =>
@@ -139,7 +145,7 @@ void main() {
         SketchEffects.plain,
         0.5,
       );
-      expect(half.wobble, closeTo((1 + SketchEffects.leastWobble) / 2, 1e-9));
+      expect(half.wobble, closeTo(0.5, 1e-9));
       expect(half.overshoot, closeTo(0.5, 1e-9));
       expect(
         SketchEffects.lerp(
@@ -165,10 +171,10 @@ void main() {
       expect(theme.effects, SketchEffects.plain);
     });
 
-    test('the line never goes ruler-straight', () {
-      expect(const SketchEffects(wobble: 0).line, SketchEffects.leastWobble);
-      expect(SketchEffects.plain.line, SketchEffects.leastWobble);
-      expect(const SketchEffects(overshoot: -1).past, 0);
+    test('plain draws with a ruler; the knobs run as given', () {
+      expect(SketchEffects.plain.line, 0);
+      expect(const SketchEffects(wobble: 3).line, 3);
+      expect(const SketchEffects(overshoot: 2).past, 2);
     });
 
     test('its diagnostics name only what moved', () {
@@ -193,8 +199,10 @@ void main() {
       required bool expected,
     }) async {
       _size(tester);
-      final full = await _shoot(tester, SketchEffects.full, part);
-      final turned = await _shoot(tester, fx, part);
+      // Room round the part, so a line run past its corner is in the shot.
+      final room = Padding(padding: const EdgeInsets.all(8), child: part);
+      final full = await _shoot(tester, SketchEffects.full, room);
+      final turned = await _shoot(tester, fx, room);
       final n = _moved(full, turned);
       expected
           ? expect(n, greaterThan(8), reason: 'the layer moves')
@@ -204,7 +212,7 @@ void main() {
     testWidgets('wobble: a drawn line calms; a part with none holds', (
       tester,
     ) async {
-      const fx = SketchEffects(wobble: SketchEffects.leastWobble);
+      const fx = SketchEffects(wobble: 0);
       await moves(tester, _plainKey, fx, expected: true);
       await moves(tester, _wordsKey, fx, expected: false);
     });
@@ -228,8 +236,16 @@ void main() {
       );
     }
 
-    for (final hatch in [SketchHatch.sparse, SketchHatch.flat]) {
-      testWidgets('hatch ${hatch.name}: hatched patches change; a key holds', (
+    for (final (name, hatch) in [
+      ('sparse', SketchHatch.sparse),
+      ('flat', SketchHatch.flat),
+      ('cross', const SketchHatch(pattern: SketchHatchPattern.crossHatch)),
+      ('zigzag', const SketchHatch(pattern: SketchHatchPattern.zigzag)),
+      ('dots', const SketchHatch(pattern: SketchHatchPattern.dots)),
+      ('dashed', const SketchHatch(pattern: SketchHatchPattern.dashed)),
+      ('upright', const SketchHatch(angle: 90)),
+    ]) {
+      testWidgets('hatch $name: hatched patches change; a key holds', (
         tester,
       ) async {
         final fx = SketchEffects(hatch: hatch);
@@ -333,7 +349,8 @@ void main() {
         unawaited(
           showSketchDialog<void>(
             context: at.currentContext!,
-            builder: (_) => const SketchDialog(title: 'Remove this book?'),
+            builder: (_) =>
+                const SketchDialog(title: Text('Remove this book?')),
           ),
         );
         await tester.pump();
@@ -441,7 +458,7 @@ void main() {
             semanticLabel: 'Remind',
           ),
           SketchChip(
-            label: 'Reading',
+            label: const Text('Reading'),
             selected: false,
             onSelected: (_) => tap(),
           ),
@@ -462,9 +479,9 @@ void main() {
     }
 
     test('a flat track keeps the thumb at 3:1, a flat bar its ink', () {
-      for (final id in SketchThemeData.presets) {
+      for (final id in inkIds) {
         for (final b in Brightness.values) {
-          final c = SketchColors.preset(id, b);
+          final c = inkColors(id, b);
           final hatch = c.accent.withValues(alpha: c.accent.a * 0.75);
           final track = Color.alphaBlend(
             hatch.withValues(alpha: hatch.a * SketchInkPainter.flatShare),

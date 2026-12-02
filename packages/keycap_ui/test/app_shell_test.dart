@@ -6,15 +6,14 @@ import 'dart:ui' show SemanticsRole, Tristate;
 import 'package:material_ui/material_ui.dart'
     show MaterialApp, MaterialPageRoute;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 const _places = [
-  KeycapDestination(icon: LucideIcons.notebook, label: 'Notes'),
-  KeycapDestination(icon: LucideIcons.tag, label: 'Tags'),
-  KeycapDestination(icon: LucideIcons.settings, label: 'Settings'),
+  KeycapDestination(icon: Icon(LucideIcons.notebook), label: Text('Notes')),
+  KeycapDestination(icon: Icon(LucideIcons.tag), label: Text('Tags')),
+  KeycapDestination(icon: Icon(LucideIcons.settings), label: Text('Settings')),
 ];
 
 class _Branches extends StatefulWidget {
@@ -35,17 +34,17 @@ class _BranchesState extends State<_Branches> {
     branches: [
       for (final p in _places)
         (context) => KeycapScreen(
-          topBar: KeycapAppBar(title: '${p.label} home'),
+          topBar: KeycapAppBar(title: Text('${p.words} home')),
           body: KeycapButton(
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (context) => KeycapScreen(
-                  topBar: KeycapAppBar(title: '${p.label} page'),
+                  topBar: KeycapAppBar(title: Text('${p.words} page')),
                   body: const Text('Deep'),
                 ),
               ),
             ),
-            child: Text('Open ${p.label}'),
+            child: Text('Open ${p.words}'),
           ),
         ),
     ],

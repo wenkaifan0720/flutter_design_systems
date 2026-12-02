@@ -9,11 +9,11 @@ import 'package:ui_core/ui_core.dart';
 
 import 'dart:math' as math;
 
-import '../../internal/cap_center.dart';
-import '../../internal/corners.dart';
-import '../../internal/face.dart';
-import '../../internal/state_face.dart';
-import '../../internal/styled.dart';
+import '../../parts/cap_center.dart';
+import '../../parts/corners.dart';
+import '../../parts/face.dart';
+import '../../parts/state_face.dart';
+import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
 
@@ -75,9 +75,12 @@ class LedgerToggleGroup<T> extends StatelessWidget {
   /// Whether a value can be pressed; null: every one.
   final bool Function(T value)? isEnabled;
 
-  /// Each pill's look, over `components.toggleGroup`. It reads `fill`,
-  /// `foreground`, `edge`, `side`, `overlay`, `corners` (or `shape`),
-  /// `padding`, `minimumSize` and `textStyle`; a chosen pill is `selected`.
+  /// Each pill's look, over `components.toggleGroup`. A chosen pill is
+  /// `selected`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
   final LedgerStyle? style;
 
   @override
@@ -119,7 +122,9 @@ class LedgerToggleGroup<T> extends StatelessWidget {
     final t = context.ledgerTheme;
     final words = t.meta.medium.sized(_words).line(_line).tracked(_track);
     final change = onSelectionChanged;
-    final minimumSize = RawTapTargets.of(context).floorOn();
+    final rest = LedgerStyleOf([style, t.components.toggleGroup], const {});
+    final minimumSize =
+        rest.tapTargetSize ?? RawTapTargets.of(context).floorOn();
     Widget layout(BuildContext context, List<Widget> items) =>
         Wrap(spacing: _gap, children: items);
     Widget pill(BuildContext context, T value, Set<WidgetState> states) {
@@ -149,10 +154,15 @@ class LedgerToggleGroup<T> extends StatelessWidget {
           ),
         ),
         builder: (context, s, _) => ConstrainedBox(
-          constraints: BoxConstraints(
-            // 32 at the standard density, 4 off a step.
-            minHeight: math.max(t.density.height(_height), least?.height ?? 0),
-            minWidth: least?.width ?? 0,
+          constraints: so.sized(
+            BoxConstraints(
+              // 32 at the standard density, 4 off a step.
+              minHeight: math.max(
+                t.density.height(_height, least: 24),
+                least?.height ?? 0,
+              ),
+              minWidth: least?.width ?? 0,
+            ),
           ),
           child: DecoratedBox(
             decoration: s.ground,
@@ -164,7 +174,8 @@ class LedgerToggleGroup<T> extends StatelessWidget {
                   so.padding(Directionality.of(context)) ??
                   EdgeInsets.symmetric(
                     horizontal: _pad,
-                    vertical: (t.density.height(_height) - _line) / 2,
+                    vertical:
+                        (t.density.height(_height, least: 24) - _line) / 2,
                   ),
               child: Center(
                 widthFactor: 1,
@@ -206,7 +217,6 @@ class LedgerToggleGroup<T> extends StatelessWidget {
       onSelectionChanged: change,
       multiSelectionEnabled: multiSelectionEnabled,
       emptySelectionAllowed: emptySelectionAllowed,
-      selectFollowsFocus: !multiSelectionEnabled,
       isEnabled: change == null ? (_) => false : isEnabled,
       labelOf: labelOf,
       semanticLabel: semanticLabel,
@@ -377,7 +387,7 @@ class _PillRadiosState<T> extends State<_PillRadios<T>> {
           onChanged: (value) {
             if (value is T) _choose(value);
           },
-          child: RadioGroupKeyboardFix<T>(
+          child: RawRadioGroupTraversal<T>(
             child: Builder(builder: (context) => widget.layout(context, pills)),
           ),
         ),

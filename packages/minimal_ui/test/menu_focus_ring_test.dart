@@ -53,10 +53,10 @@ void main() {
                 body: MinimalListSection(
                   children: [
                     MinimalListTile(
-                      title: 'Dune',
+                      title: const Text('Dune'),
                       onTap: () {},
                       trailing: MinimalMenu.button(
-                        LucideIcons.ellipsis,
+                        const Icon(LucideIcons.ellipsis),
                         semanticLabel: 'Dune actions',
                         items: [
                           MinimalMenuItem(

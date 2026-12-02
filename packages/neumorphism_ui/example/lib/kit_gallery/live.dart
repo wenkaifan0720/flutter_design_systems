@@ -2,11 +2,10 @@
 /// for the goldens.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:neumorphism_ui/neumorphism_host.dart';
 
 import 'kit_words.dart';
+import 'kit_grid.dart';
 import 'demos/actions.dart';
 import 'demos/chrome.dart' show kitSpecimenNavigationRail;
 import 'demos/moves.dart' show kitSlide;
@@ -60,7 +59,6 @@ const liveGalleryPages = <LivePage>[
   (id: 'type', title: 'Type and colour', icon: NeumorphicGlyphs.palette),
   (id: 'relief', title: 'Relief and dials', icon: NeumorphicGlyphs.gauge),
   (id: 'shapes', title: 'Shape roles', icon: NeumorphicGlyphs.shapes),
-  (id: 'inventory', title: 'Every component', icon: NeumorphicGlyphs.component),
 ];
 
 /// A gridline's label on the hours chart: '4 h'.
@@ -148,16 +146,16 @@ class _LiveExampleState extends State<LiveExample> {
     final saved = await showNeumorphicDialog<bool>(
       context,
       builder: (context) => NeumorphicDialog(
-        title: 'Save your changes?',
-        message: 'Your preferences will be used on all your devices.',
+        title: Text('Save your changes?'),
+        message: Text('Your preferences will be used on all your devices.'),
         actions: [
           NeumorphicButton.text(
-            'Cancel',
             onPressed: () => Navigator.pop(context, false),
+            child: Text('Cancel'),
           ),
           NeumorphicButton.filled(
-            'Save changes',
             onPressed: () => Navigator.pop(context, true),
+            child: Text('Save changes'),
           ),
         ],
       ),
@@ -171,17 +169,17 @@ class _LiveExampleState extends State<LiveExample> {
     final gone = await showNeumorphicDialog<bool>(
       context,
       builder: (context) => NeumorphicDialog(
-        title: 'Delete this note?',
-        message: 'It goes for good; nobody can bring it back.',
+        title: Text('Delete this note?'),
+        message: Text('It goes for good; nobody can bring it back.'),
         actions: [
           NeumorphicButton.text(
-            'Keep it',
             onPressed: () => Navigator.pop(context, false),
+            child: Text('Keep it'),
           ),
           NeumorphicButton(
-            'Delete',
             isDestructiveAction: true,
             onPressed: () => Navigator.pop(context, true),
+            child: Text('Delete'),
           ),
         ],
       ),
@@ -195,8 +193,8 @@ class _LiveExampleState extends State<LiveExample> {
       context,
       anchor: box.localToGlobal(Offset.zero) & box.size,
       items: const [
-        NeumorphicMenuItem('Copy link', 'Copy link'),
-        NeumorphicMenuItem('Archive', 'Archive'),
+        NeumorphicMenuItem('Copy link', label: Text('Copy link')),
+        NeumorphicMenuItem('Archive', label: Text('Archive')),
       ],
     );
     if (mounted && value != null) {
@@ -207,11 +205,11 @@ class _LiveExampleState extends State<LiveExample> {
   Future<void> _sheet() => showNeumorphicBottomSheet<void>(
     context,
     builder: (context) => NeumorphicBottomSheet(
-      title: 'How can we help?',
+      title: Text('How can we help?'),
       actions: [
         NeumorphicButton.filled(
-          'Got it',
           onPressed: () => Navigator.pop(context),
+          child: Text('Got it'),
         ),
       ],
       child: const Text('Try a control to see its state and motion change.'),
@@ -299,7 +297,10 @@ class _LiveExampleState extends State<LiveExample> {
 
   /// A titled part of a page: a section head over its parts.
   Widget _part(String title, List<Widget> children, {String? meta}) => _stack([
-    NeumorphicSectionHeader(title: title, subtitle: meta),
+    NeumorphicSectionHeader(
+      title: Text(title),
+      subtitle: meta == null ? null : Text(meta),
+    ),
     ...children,
   ], gap: 14);
 
@@ -364,8 +365,10 @@ class _LiveExampleState extends State<LiveExample> {
     builder: (context, box) {
       final t = _t;
       final wide = box.maxWidth >= 900;
-      final words = NeumorphicColumn(
-        gap: 16,
+      final words = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        spacing: 16,
         children: [
           Text(
             'One porcelain material, cast and pressed',
@@ -379,11 +382,11 @@ class _LiveExampleState extends State<LiveExample> {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: NeumorphicButton.filled(
-              'Open Hearth, a home app',
               key: const Key('overview-open-app'),
-              icon: NeumorphicGlyphs.arrowRight,
+              icon: const Icon(NeumorphicGlyphs.arrowRight),
               wide: !wide,
               onPressed: () => widget.onOpen?.call('home'),
+              child: Text('Open Hearth, a home app'),
             ),
           ),
         ],
@@ -395,14 +398,14 @@ class _LiveExampleState extends State<LiveExample> {
         max: 30,
         now: 21,
         label: _dial > 21 ? 'Warming to' : 'Holding at',
-        labelIcon: _dial > 21 ? NeumorphicGlyphs.flame : null,
+        labelIcon: Icon(_dial > 21 ? NeumorphicGlyphs.flame : null),
         figure: '${_dial.toStringAsFixed(1)}°',
         sub: 'Living room, now 21.0°',
         onDecrease: () => setState(() => _dial -= .5),
         onIncrease: () => setState(() => _dial += .5),
       );
       final app = NeumorphicListSection(
-        label: 'Hearth, a home app',
+        label: Text('Hearth, a home app'),
         children: [
           for (final (i, screen) in const [
             (
@@ -438,8 +441,8 @@ class _LiveExampleState extends State<LiveExample> {
           ].indexed)
             NeumorphicListTile(
               key: Key('overview-app-${screen.$1}'),
-              title: screen.$3,
-              subtitle: screen.$4,
+              title: Text(screen.$3),
+              subtitle: Text(screen.$4),
               isFirst: i == 0,
               leading: Icon(screen.$2, size: 22),
               trailing: const _Onward(),
@@ -450,7 +453,7 @@ class _LiveExampleState extends State<LiveExample> {
       // Beside Hearth's list on a desk: as many rows, each a line of words under its title, so the two cards end on one
       // line.
       final holds = NeumorphicListSection(
-        label: 'In the package',
+        label: Text('In the package'),
         children: [
           for (final (i, fact) in const [
             (
@@ -480,8 +483,8 @@ class _LiveExampleState extends State<LiveExample> {
             ),
           ].indexed)
             NeumorphicListTile(
-              title: fact.$2,
-              subtitle: fact.$3,
+              title: Text(fact.$2),
+              subtitle: Text(fact.$3),
               isFirst: i == 0,
               leading: Icon(fact.$1, size: 22),
             ),
@@ -496,7 +499,7 @@ class _LiveExampleState extends State<LiveExample> {
           for (final (i, page) in some.indexed)
             NeumorphicListTile(
               key: Key('overview-index-${page.id}'),
-              title: page.title,
+              title: Text(page.title),
               isFirst: i == 0,
               leading: Icon(page.icon, size: 22),
               trailing: const _Onward(),
@@ -522,7 +525,7 @@ class _LiveExampleState extends State<LiveExample> {
           constraints: const BoxConstraints(maxWidth: 480),
           child: NeumorphicCard(
             key: const Key('overview-corners'),
-            title: 'Corners of its own',
+            title: Text('Corners of its own'),
             style: cut,
             children: [
               Text(
@@ -535,13 +538,13 @@ class _LiveExampleState extends State<LiveExample> {
                 runSpacing: 12,
                 children: [
                   NeumorphicButton(
-                    'Share',
                     style: cut,
                     onPressed: () => _say('Shared'),
+                    child: Text('Share'),
                   ),
                   NeumorphicButton.filled(
-                    'Save',
                     onPressed: () => _say('Saved'),
+                    child: Text('Save'),
                   ),
                 ],
               ),
@@ -603,14 +606,23 @@ class _LiveExampleState extends State<LiveExample> {
   Widget _buttons() => _stack([
     _part('Actions', [
       _wrap([
-        NeumorphicButton.filled('Save', onPressed: () => _say('Saved')),
-        NeumorphicButton('Preview', onPressed: () => _say('Previewing')),
-        NeumorphicButton('Share', onPressed: () => _say('Shared')),
-        NeumorphicButton.text('Later', onPressed: () => _say('Later')),
+        NeumorphicButton.filled(
+          onPressed: () => _say('Saved'),
+          child: Text('Save'),
+        ),
         NeumorphicButton(
-          'Delete',
+          onPressed: () => _say('Previewing'),
+          child: Text('Preview'),
+        ),
+        NeumorphicButton(onPressed: () => _say('Shared'), child: Text('Share')),
+        NeumorphicButton.text(
+          onPressed: () => _say('Later'),
+          child: Text('Later'),
+        ),
+        NeumorphicButton(
           isDestructiveAction: true,
           onPressed: _deleteDialog,
+          child: Text('Delete'),
         ),
       ]),
     ]),
@@ -623,9 +635,9 @@ class _LiveExampleState extends State<LiveExample> {
         children: [
           for (final size in NeumorphicButtonSize.values)
             NeumorphicButton.filled(
-              size.name[0].toUpperCase() + size.name.substring(1),
               size: size,
               onPressed: () => _say('${size.name} pressed'),
+              child: Text(size.name[0].toUpperCase() + size.name.substring(1)),
             ),
         ],
       ),
@@ -634,8 +646,7 @@ class _LiveExampleState extends State<LiveExample> {
       _wrap([
         // The message field's level plane, so the page's two sends are one glyph (in right to left both turn).
         NeumorphicButton.filled(
-          'Send',
-          icon: NeumorphicGlyphs.sendHorizontal,
+          icon: const Icon(NeumorphicGlyphs.sendHorizontal),
           busy: _busy,
           onPressed: () {
             setState(() => _busy = true);
@@ -643,38 +654,42 @@ class _LiveExampleState extends State<LiveExample> {
               if (mounted) setState(() => _busy = false);
             });
           },
+          child: Text('Send'),
         ),
         // Busy at rest, so the row shows the three states side by side: Send goes busy only while it sends.
         NeumorphicButton(
-          'Uploading',
-          icon: NeumorphicGlyphs.upload,
+          icon: const Icon(NeumorphicGlyphs.upload),
           busy: true,
           onPressed: () {},
+          child: Text('Uploading'),
         ),
-        const NeumorphicButton('Unavailable'),
+        const NeumorphicButton(child: Text('Unavailable')),
       ]),
     ]),
     _part('Icon and round keys', [
       _wrap([
         NeumorphicIconButton(
-          NeumorphicGlyphs.star,
+          const Icon(NeumorphicGlyphs.star),
           key: const Key('live-favourite'),
           semanticLabel: 'Favourite',
           selected: _favourite,
           onPressed: () => setState(() => _favourite = !_favourite),
         ),
         NeumorphicIconButton(
-          NeumorphicGlyphs.bell,
+          const Icon(NeumorphicGlyphs.bell),
           semanticLabel: 'Alerts',
-          badge: '3',
+          badge: Text('3'),
           onPressed: () => _say('Alerts opened'),
         ),
         NeumorphicRoundButton(
-          NeumorphicGlyphs.plus,
+          const Icon(NeumorphicGlyphs.plus),
           semanticLabel: 'Add',
           onPressed: () => _say('Added'),
         ),
-        NeumorphicLink('Read the guide', onPressed: () => _say('Guide')),
+        NeumorphicLink(
+          onPressed: () => _say('Guide'),
+          child: Text('Read the guide'),
+        ),
       ]),
       // The send key belongs to a composer, inside its field.
       ConstrainedBox(
@@ -687,9 +702,9 @@ class _LiveExampleState extends State<LiveExample> {
     ]),
     _part('A wide action', [
       NeumorphicButton.filled(
-        'Continue',
         wide: true,
         onPressed: () => _say('Continuing'),
+        child: Text('Continue'),
       ),
     ]),
   ]);
@@ -748,7 +763,7 @@ class _LiveExampleState extends State<LiveExample> {
       ),
       NeumorphicFormGroup(
         labelText: 'Room name',
-        child: NeumorphicInput(onChanged: (value) => _say('Room $value')),
+        child: NeumorphicTextField(onChanged: (value) => _say('Room $value')),
       ),
       // Its own input keeps a floor of groove above and below, as a field's line does: bare, two lines at twice the
       // text ran edge to edge.
@@ -766,7 +781,7 @@ class _LiveExampleState extends State<LiveExample> {
   Widget _selection() => _stack([
     _part('Checkboxes', [
       NeumorphicCheckRow(
-        label: 'Remember this choice',
+        label: Text('Remember this choice'),
         value: _checked,
         onChanged: (v) => setState(() => _checked = v ?? false),
       ),
@@ -810,9 +825,9 @@ class _LiveExampleState extends State<LiveExample> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    NeumorphicRoundCheckbox(
+                    NeumorphicCheckbox.round(
                       value: _todo,
-                      onChanged: (v) => setState(() => _todo = v),
+                      onChanged: (v) => setState(() => _todo = v ?? false),
                     ),
                     const SizedBox(width: 12),
                     const Text('Water the plants'),
@@ -832,9 +847,17 @@ class _LiveExampleState extends State<LiveExample> {
         semanticLabel: 'Delivery',
         value: _radio,
         options: const [
-          NeumorphicRadio('standard', 'Standard', note: 'Three to five days'),
-          NeumorphicRadio('express', 'Express', note: 'Tomorrow'),
-          NeumorphicRadio('pickup', 'Pick up', enabled: false),
+          NeumorphicRadio(
+            'standard',
+            label: Text('Standard'),
+            note: Text('Three to five days'),
+          ),
+          NeumorphicRadio(
+            'express',
+            label: Text('Express'),
+            note: Text('Tomorrow'),
+          ),
+          NeumorphicRadio('pickup', label: Text('Pick up'), enabled: false),
         ],
         onChanged: (value) => setState(() => _radio = value),
       ),
@@ -848,8 +871,8 @@ class _LiveExampleState extends State<LiveExample> {
           constraints: const BoxConstraints(maxWidth: 480),
           child: NeumorphicSlab(
             child: NeumorphicSwitchRow(
-              label: 'Weekly summary',
-              subtitle: 'A short update every Friday.',
+              label: Text('Weekly summary'),
+              subtitle: Text('A short update every Friday.'),
               value: _emailUpdates,
               onChanged: (v) => setState(() => _emailUpdates = v),
             ),
@@ -875,9 +898,9 @@ class _LiveExampleState extends State<LiveExample> {
         semanticLabel: 'Billing',
         value: _segment,
         segments: const [
-          NeumorphicButtonSegment('month', 'Monthly'),
-          NeumorphicButtonSegment('quarter', 'Quarterly'),
-          NeumorphicButtonSegment('year', 'Yearly'),
+          NeumorphicButtonSegment('month', label: Text('Monthly')),
+          NeumorphicButtonSegment('quarter', label: Text('Quarterly')),
+          NeumorphicButtonSegment('year', label: Text('Yearly')),
         ],
         onChanged: (value) => setState(() => _segment = value),
       ),
@@ -885,9 +908,9 @@ class _LiveExampleState extends State<LiveExample> {
         key: const Key('live-latches'),
         value: _latch,
         options: const [
-          NeumorphicLatch('Auto'),
-          NeumorphicLatch('On'),
-          NeumorphicLatch('Off'),
+          NeumorphicLatch(label: Text('Auto')),
+          NeumorphicLatch(label: Text('On')),
+          NeumorphicLatch(label: Text('Off')),
         ],
         onChanged: (value) => setState(() => _latch = value),
       ),
@@ -896,20 +919,20 @@ class _LiveExampleState extends State<LiveExample> {
       _wrap([
         for (final (i, name) in ['All', 'Unread', 'Starred'].indexed)
           NeumorphicChip(
-            name,
+            label: Text(name),
             selected: _filter == i,
             onPressed: () => setState(() => _filter = i),
           ),
         NeumorphicChip(
-          'Priority',
+          label: Text('Priority'),
           key: const Key('live-chip'),
-          icon: NeumorphicGlyphs.flame,
+          icon: const Icon(NeumorphicGlyphs.flame),
           selected: _chip,
           onPressed: () => setState(() => _chip = !_chip),
         ),
         if (_chipVisible)
           NeumorphicChip(
-            'Draft',
+            label: Text('Draft'),
             key: const Key('live-removable'),
             onDeleted: () => setState(() => _chipVisible = false),
           ),
@@ -917,8 +940,8 @@ class _LiveExampleState extends State<LiveExample> {
       NeumorphicChoices(
         value: _choice,
         options: const [
-          NeumorphicChoice('Basic', note: 'One room'),
-          NeumorphicChoice('Home', note: 'Every room'),
+          NeumorphicChoice(label: Text('Basic'), note: Text('One room')),
+          NeumorphicChoice(label: Text('Home'), note: Text('Every room')),
         ],
         onChanged: (v) => setState(() => _choice = v),
       ),
@@ -934,7 +957,7 @@ class _LiveExampleState extends State<LiveExample> {
             constraints: BoxConstraints(
               maxWidth: box.maxWidth < 400 ? box.maxWidth : 320,
             ),
-            child: NeumorphicGridOf(
+            child: kitGrid(
               columns: 2,
               gap: 10,
               children: [
@@ -954,12 +977,17 @@ class _LiveExampleState extends State<LiveExample> {
     _part('Slider, stepper and rating', [
       // The slider's name and level are spoken by the slider; the words above are for the eye.
       ExcludeSemantics(
-        child: NeumorphicSplit(
-          start: Text('Alert volume', style: _t.textTheme.caption),
-          end: Text(
-            '${(_level * 100).round()}%',
-            style: _t.textTheme.caption.tabular,
-          ),
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.end,
+          spacing: 8,
+          children: [
+            Text('Alert volume', style: _t.textTheme.caption),
+            Text(
+              '${(_level * 100).round()}%',
+              style: _t.textTheme.caption.tabular,
+            ),
+          ],
         ),
       ),
       NeumorphicSlider(
@@ -973,7 +1001,7 @@ class _LiveExampleState extends State<LiveExample> {
         key: const Key('live-stepper'),
         value: _people.toDouble(),
         min: 1,
-        unit: 'people',
+        unit: Text('people'),
         onChanged: (value) => setState(() => _people = (value ?? 1).round()),
       ),
       _stack([
@@ -1008,9 +1036,12 @@ class _LiveExampleState extends State<LiveExample> {
             labelText: 'Country',
             value: _country,
             options: const [
-              NeumorphicMenuItem('United States', 'United States'),
-              NeumorphicMenuItem('Canada', 'Canada'),
-              NeumorphicMenuItem('United Kingdom', 'United Kingdom'),
+              NeumorphicMenuItem('United States', label: Text('United States')),
+              NeumorphicMenuItem('Canada', label: Text('Canada')),
+              NeumorphicMenuItem(
+                'United Kingdom',
+                label: Text('United Kingdom'),
+              ),
             ],
             onChanged: (value) => setState(() => _country = value),
           ),
@@ -1020,8 +1051,8 @@ class _LiveExampleState extends State<LiveExample> {
       _stack([
         Text('Reminder', style: _t.textTheme.caption),
         NeumorphicSelectField(
-          value: 'Every weekday',
-          note: '07:30',
+          value: Text('Every weekday'),
+          note: Text('07:30'),
           onPressed: () => _say('Choosing a reminder'),
         ),
       ], gap: 8),
@@ -1050,7 +1081,7 @@ class _LiveExampleState extends State<LiveExample> {
               'Cardiff',
             ])
               if (city.toLowerCase().startsWith(_city2.toLowerCase()))
-                NeumorphicMenuItem(city, city),
+                NeumorphicMenuItem(city, label: Text(city)),
           ],
           onSelected: (city) => _say('City: $city'),
         ),
@@ -1058,16 +1089,16 @@ class _LiveExampleState extends State<LiveExample> {
     _part('Date and time', [
       _wrap([
         NeumorphicButton(
-          '${_date.month}/${_date.day}/${_date.year}',
           key: const Key('live-date'),
-          icon: NeumorphicGlyphs.calendar,
+          icon: const Icon(NeumorphicGlyphs.calendar),
           onPressed: _pickDate,
+          child: Text('${_date.month}/${_date.day}/${_date.year}'),
         ),
         NeumorphicButton(
-          _time.format(twentyFour: true),
           key: const Key('live-time'),
-          icon: NeumorphicGlyphs.clock,
+          icon: const Icon(NeumorphicGlyphs.clock),
           onPressed: _pickTime,
+          child: Text(_time.format(twentyFour: true)),
         ),
       ]),
       // The page's one today, as the calendars below hold it: on the clock's it marked the 13th over their 12th.
@@ -1088,7 +1119,7 @@ class _LiveExampleState extends State<LiveExample> {
     _part('Date range', [kitSpecimenDateRangePicker()]),
     _part('File drop', [
       NeumorphicFileUpload(
-        hint: 'PDF or image, up to 10\u00a0MB',
+        hint: Text('PDF or image, up to 10\u00a0MB'),
         active: _dropActive,
         files: _files,
         onPressed: () => setState(() {
@@ -1098,7 +1129,7 @@ class _LiveExampleState extends State<LiveExample> {
         onRemove: (i) => setState(() => _files = [..._files]..removeAt(i)),
       ),
       NeumorphicSwitchRow(
-        label: 'Show a drag held over it',
+        label: Text('Show a drag held over it'),
         value: _dropActive,
         onChanged: (v) => setState(() => _dropActive = v),
       ),
@@ -1127,7 +1158,7 @@ class _LiveExampleState extends State<LiveExample> {
     _part('Tabs', [
       NeumorphicTabBar(
         key: const Key('live-tabs'),
-        tabs: const ['Overview', 'Activity', 'Files'],
+        tabs: const [Text('Overview'), Text('Activity'), Text('Files')],
         selectedIndex: _tab,
         onChanged: (value) => setState(() => _tab = value),
       ),
@@ -1148,9 +1179,11 @@ class _LiveExampleState extends State<LiveExample> {
               ][_tab],
             ),
             NeumorphicButton(
-              ['View project', 'View all activity', 'Open files'][_tab],
               onPressed: () => _say(
                 ['Project opened', 'Activity opened', 'Files opened'][_tab],
+              ),
+              child: Text(
+                ['View project', 'View all activity', 'Open files'][_tab],
               ),
             ),
           ]),
@@ -1165,12 +1198,12 @@ class _LiveExampleState extends State<LiveExample> {
         Padding(
           padding: const EdgeInsets.only(bottom: 20),
           child: NeumorphicAppBar(
-            title: 'Kitchen',
-            subtitle: 'Three lights on',
+            title: Text('Kitchen'),
+            subtitle: Text('Three lights on'),
             leading: NeumorphicBackButton(onPressed: () => _say('Back')),
             actions: [
               NeumorphicIconButton(
-                NeumorphicGlyphs.ellipsis,
+                const Icon(NeumorphicGlyphs.ellipsis),
                 semanticLabel: 'More',
                 onPressed: () => _say('More'),
               ),
@@ -1193,9 +1226,9 @@ class _LiveExampleState extends State<LiveExample> {
               ('You', NeumorphicGlyphs.user),
             ].indexed)
               NeumorphicNavItem(
-                label: label,
-                icon: icon,
-                badge: i == 1 ? '2' : null,
+                label: Text(label),
+                icon: Icon(icon),
+                badge: i == 1 ? Text('2') : null,
               ),
           ],
           onDestinationSelected: (i) => setState(() => _nav = i),
@@ -1220,17 +1253,17 @@ class _LiveExampleState extends State<LiveExample> {
                 selectedIndex: _rail,
                 items: const [
                   NeumorphicNavItem(
-                    label: 'Living room',
-                    icon: NeumorphicGlyphs.armchair,
+                    label: Text('Living room'),
+                    icon: Icon(NeumorphicGlyphs.armchair),
                   ),
                   NeumorphicNavItem(
-                    label: 'Kitchen',
-                    icon: NeumorphicGlyphs.coffee,
-                    count: '3',
+                    label: Text('Kitchen'),
+                    icon: Icon(NeumorphicGlyphs.coffee),
+                    count: Text('3'),
                   ),
                   NeumorphicNavItem(
-                    label: 'Garden',
-                    icon: NeumorphicGlyphs.trees,
+                    label: Text('Garden'),
+                    icon: Icon(NeumorphicGlyphs.trees),
                   ),
                 ],
                 onDestinationSelected: (i) => setState(() => _rail = i),
@@ -1270,12 +1303,12 @@ class _LiveExampleState extends State<LiveExample> {
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: NeumorphicRailSet(
-                  label: 'Places',
+                  label: Text('Places'),
                   children: [
                     for (final (i, name) in ['Studio', 'Office'].indexed)
                       NeumorphicRailLink(
-                        label: name,
-                        figure: '${20 + i}.5°',
+                        label: Text(name),
+                        figure: Text('${20 + i}.5°'),
                         live: i == 0,
                         selected: _place == i,
                         onPressed: () => setState(() => _place = i),
@@ -1304,9 +1337,9 @@ class _LiveExampleState extends State<LiveExample> {
     _part('Breadcrumbs and pagination', [
       NeumorphicBreadcrumb(
         crumbs: [
-          NeumorphicCrumb('Home', onPressed: () => _say('Home')),
-          NeumorphicCrumb('Rooms', onPressed: () => _say('Rooms')),
-          const NeumorphicCrumb('Kitchen'),
+          NeumorphicCrumb(label: Text('Home'), onPressed: () => _say('Home')),
+          NeumorphicCrumb(label: Text('Rooms'), onPressed: () => _say('Rooms')),
+          const NeumorphicCrumb(label: Text('Kitchen')),
         ],
       ),
       NeumorphicPagination(
@@ -1326,17 +1359,17 @@ class _LiveExampleState extends State<LiveExample> {
           onChanged: (value) => setState(() => _pageDot = value),
         ),
       ),
-      NeumorphicStepProgress(count: 4, currentStep: _step, name: 'Setup'),
+      NeumorphicStepProgress(count: 4, currentStep: _step, name: Text('Setup')),
       // Both raised (a flat Back read as out of use on a step it could go back from); Next is the step's one act, in
       // the pigment, so the way on is marked.
       _wrap([
         NeumorphicButton(
-          'Back a step',
           onPressed: _step == 0 ? null : () => setState(() => _step--),
+          child: Text('Back a step'),
         ),
         NeumorphicButton.filled(
-          'Next step',
           onPressed: _step == 3 ? null : () => setState(() => _step++),
+          child: Text('Next step'),
         ),
       ]),
     ]),
@@ -1347,20 +1380,20 @@ class _LiveExampleState extends State<LiveExample> {
   Widget _lists() => _stack([
     _part('Rows', [
       NeumorphicListSection(
-        label: 'Account',
+        label: Text('Account'),
         children: [
           NeumorphicListTile(
-            title: 'Profile',
-            subtitle: 'Name, photo and email',
+            title: Text('Profile'),
+            subtitle: Text('Name, photo and email'),
             isFirst: true,
-            leading: const NeumorphicIconWell(NeumorphicGlyphs.user),
+            leading: const NeumorphicIconWell(Icon(NeumorphicGlyphs.user)),
             trailing: const _Onward(),
             onPressed: () => _say('Profile'),
           ),
           NeumorphicListTile(
-            title: 'Security',
-            subtitle: 'Password and devices',
-            leading: const NeumorphicIconWell(NeumorphicGlyphs.lock),
+            title: Text('Security'),
+            subtitle: Text('Password and devices'),
+            leading: const NeumorphicIconWell(Icon(NeumorphicGlyphs.lock)),
             trailing: const _Onward(),
             onPressed: () => _say('Security'),
           ),
@@ -1369,28 +1402,38 @@ class _LiveExampleState extends State<LiveExample> {
       NeumorphicSlab(
         child: NeumorphicList(
           children: [
-            const NeumorphicKvRow('Plan', 'Studio', isFirst: true),
+            const NeumorphicKvRow(
+              label: Text('Plan'),
+              value: Text('Studio'),
+              isFirst: true,
+            ),
             const NeumorphicWhoRow(
               initials: 'SR',
-              name: 'Sam Rivera',
-              note: 'Online',
+              name: Text('Sam Rivera'),
+              note: Text('Online'),
               led: true,
             ),
             NeumorphicTodoRow(
-              title: 'Water the plants',
-              note: 'Every Tuesday',
+              title: Text('Water the plants'),
+              note: Text('Every Tuesday'),
               value: _todo,
               onChanged: (v) => setState(() => _todo = v),
             ),
             NeumorphicLevelRow(
-              icon: NeumorphicGlyphs.lamp,
-              title: 'Reading lamp',
-              state: _lamp ? 'On' : 'Off',
+              icon: const Icon(NeumorphicGlyphs.lamp),
+              title: Text('Reading lamp'),
+              state: Text(_lamp ? 'On' : 'Off'),
               value: _lamp,
               onChanged: (v) => setState(() => _lamp = v),
             ),
-            const NeumorphicStepRow(time: '09:00', title: 'Stand-up'),
-            const NeumorphicTotalRow('Total', '£48.00'),
+            const NeumorphicStepRow(
+              time: Text('09:00'),
+              title: Text('Stand-up'),
+            ),
+            const NeumorphicTotalRow(
+              label: Text('Total'),
+              value: Text('£48.00'),
+            ),
           ],
         ),
       ),
@@ -1398,7 +1441,7 @@ class _LiveExampleState extends State<LiveExample> {
     _part('Disclosure', [
       NeumorphicDisclosure(
         key: const Key('live-disclosure'),
-        title: 'Privacy',
+        title: Text('Privacy'),
         isFirst: true,
         expanded: _expanded,
         onExpansionChanged: (value) => setState(() => _expanded = value),
@@ -1408,9 +1451,9 @@ class _LiveExampleState extends State<LiveExample> {
     _part('Table', [
       NeumorphicTable(
         columns: const [
-          NeumorphicTableColumn('Room', flex: 2),
-          NeumorphicTableColumn('Lights', numeric: true),
-          NeumorphicTableColumn('Temperature', numeric: true),
+          NeumorphicTableColumn(label: Text('Room'), flex: 2),
+          NeumorphicTableColumn(label: Text('Lights'), numeric: true),
+          NeumorphicTableColumn(label: Text('Temperature'), numeric: true),
         ],
         rows: [
           for (final (i, (room, lights, temp)) in [
@@ -1427,7 +1470,7 @@ class _LiveExampleState extends State<LiveExample> {
       ),
     ]),
     _part('Heads and rules', [
-      const NeumorphicSubHead('This week'),
+      const NeumorphicSubHead(title: Text('This week')),
       const NeumorphicEyebrow('Updated today'),
       // A ruled list: each row stands under the look's one line, the first without it. A row keeps its floor above
       // and below its words, as a list's rows do: bare, the line hugged the words under it. The rows stand together,
@@ -1464,7 +1507,7 @@ class _LiveExampleState extends State<LiveExample> {
       final columns = box.maxWidth >= 700 ? 3 : 1;
       return _stack([
         // On the row's 28 gutter, as the cards under them.
-        NeumorphicGridOf(
+        kitGrid(
           columns: columns,
           gap: 28,
           children: [
@@ -1486,19 +1529,21 @@ class _LiveExampleState extends State<LiveExample> {
               ),
             ])
               NeumorphicSlab(
-                child: NeumorphicColumn(
-                  gap: 20,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 20,
                   children: [
                     Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: Icon(icon, size: 26),
                     ),
                     Text(title, style: _t.textTheme.title),
-                    NeumorphicGrow(child: Text(copy)),
+                    Text(copy),
                     NeumorphicButton(
-                      'Open $title',
                       wide: true,
                       onPressed: () => _say('$title opened'),
+                      child: Text('Open $title'),
                     ),
                   ],
                 ),
@@ -1512,20 +1557,24 @@ class _LiveExampleState extends State<LiveExample> {
           spans: const [7, 5],
           children: [
             NeumorphicCard(
-              title: 'Kitchen',
-              subtitle: 'Three lights on',
+              title: Text('Kitchen'),
+              subtitle: Text('Three lights on'),
               trailing: const NeumorphicLiveText('Live'),
               children: const [
-                NeumorphicKvRow('Temperature', '21.5°', isFirst: true),
-                NeumorphicKvRow('Humidity', '42%'),
-                NeumorphicKvRow('Air', 'Fresh'),
-                NeumorphicKvRow('Window', 'Shut'),
+                NeumorphicKvRow(
+                  label: Text('Temperature'),
+                  value: Text('21.5°'),
+                  isFirst: true,
+                ),
+                NeumorphicKvRow(label: Text('Humidity'), value: Text('42%')),
+                NeumorphicKvRow(label: Text('Air'), value: Text('Fresh')),
+                NeumorphicKvRow(label: Text('Window'), value: Text('Shut')),
               ],
             ),
             NeumorphicPictureCard(
-              glyph: NeumorphicGlyphs.images,
-              title: 'Garden at dusk',
-              subtitle: 'Yesterday',
+              glyph: const Icon(NeumorphicGlyphs.images),
+              title: Text('Garden at dusk'),
+              subtitle: Text('Yesterday'),
               aspect: 2,
               onPressed: () => _say('Picture opened'),
             ),
@@ -1534,7 +1583,7 @@ class _LiveExampleState extends State<LiveExample> {
         // A note is its own well: inside another it was a well in a well, a double frame. It keeps its own height
         // under the cards: in their row it took the tallest card's height, a big empty well round one line.
         const NeumorphicNote(
-          icon: NeumorphicGlyphs.info,
+          icon: Icon(NeumorphicGlyphs.info),
           title: 'A well holds what sits in the wall',
           subtitle: 'Stats, notes and lists of times.',
         ),
@@ -1544,7 +1593,7 @@ class _LiveExampleState extends State<LiveExample> {
             children: const [
               NeumorphicMedia(
                 semanticLabel: 'Living room',
-                glyph: NeumorphicGlyphs.armchair,
+                glyph: Icon(NeumorphicGlyphs.armchair),
               ),
               NeumorphicMedia(semanticLabel: 'A picture that did not load'),
             ],
@@ -1583,7 +1632,7 @@ class _LiveExampleState extends State<LiveExample> {
           // The wordmark holds the mark, so the mark isn't shown again beside it (two rings, one alone), and it names the
           // gallery's own brand.
           _wrap([
-            const NeumorphicBrandRow('Neumorphism'),
+            const NeumorphicBrandRow(name: Text('Neumorphism')),
             const NeumorphicGableArt(),
           ], gap: 20),
         ]),
@@ -1601,14 +1650,14 @@ class _LiveExampleState extends State<LiveExample> {
       ),
       _wrap([
         NeumorphicButton(
-          'Open dialog',
           key: const Key('live-dialog'),
           onPressed: _dialog,
+          child: Text('Open dialog'),
         ),
         NeumorphicButton(
-          'Delete a note',
           isDestructiveAction: true,
           onPressed: _deleteDialog,
+          child: Text('Delete a note'),
         ),
       ]),
     ]),
@@ -1617,28 +1666,32 @@ class _LiveExampleState extends State<LiveExample> {
         child: _stack([
           Text('Notification preferences', style: _t.textTheme.title),
           NeumorphicSwitchRow(
-            label: 'Weekly summary',
+            label: Text('Weekly summary'),
             value: _emailUpdates,
-            subtitle: 'A short update every Friday.',
+            subtitle: Text('A short update every Friday.'),
             onChanged: (value) => setState(() => _emailUpdates = value),
           ),
         ]),
       ),
       _wrap([
-        NeumorphicButton('Open a sheet', onPressed: _sheet),
-        NeumorphicButton('More actions', key: _menuAnchor, onPressed: _menu),
+        NeumorphicButton(onPressed: _sheet, child: Text('Open a sheet')),
+        NeumorphicButton(
+          key: _menuAnchor,
+          onPressed: _menu,
+          child: Text('More actions'),
+        ),
         // Four triggers of one kind: flat text keys beside raised ones read as out of use.
         NeumorphicButton(
-          'Show message',
           onPressed: () => showNeumorphicSnackBar(
             context,
             message: 'Your changes are saved',
           ),
+          child: Text('Show message'),
         ),
         NeumorphicButton(
-          'Show a tooltip',
           key: _tooltipAnchor,
           onPressed: _tooltip,
+          child: Text('Show a tooltip'),
         ),
       ]),
       // A link stands in its sentence, under the keys: wedged among them it read as a smaller, bodiless key. The
@@ -1649,7 +1702,7 @@ class _LiveExampleState extends State<LiveExample> {
           Text('Stuck on something? ', style: _t.textTheme.caption),
           NeumorphicTooltip(
             message: 'This link opens the help panel',
-            child: NeumorphicLink('Get help', onPressed: _sheet),
+            child: NeumorphicLink(onPressed: _sheet, child: Text('Get help')),
           ),
         ],
       ),
@@ -1659,12 +1712,20 @@ class _LiveExampleState extends State<LiveExample> {
         autofocus: false,
         // The menu keeps a column for a check or an icon; an app's menu fills it.
         items: const [
-          NeumorphicMenuItem('copy', 'Copy', icon: NeumorphicGlyphs.copy),
-          NeumorphicMenuItem('share', 'Share', icon: NeumorphicGlyphs.share2),
+          NeumorphicMenuItem(
+            'copy',
+            label: Text('Copy'),
+            icon: Icon(NeumorphicGlyphs.copy),
+          ),
+          NeumorphicMenuItem(
+            'share',
+            label: Text('Share'),
+            icon: Icon(NeumorphicGlyphs.share2),
+          ),
           NeumorphicMenuItem(
             'delete',
-            'Delete',
-            icon: NeumorphicGlyphs.trash2,
+            label: Text('Delete'),
+            icon: Icon(NeumorphicGlyphs.trash2),
             danger: true,
           ),
         ],
@@ -1672,19 +1733,19 @@ class _LiveExampleState extends State<LiveExample> {
       ),
       const NeumorphicTooltipFace(message: 'A tooltip says one thing'),
       NeumorphicSnackBar(
-        'The thermostat is back online',
-        title: 'Connected',
+        message: Text('The thermostat is back online'),
+        title: Text('Connected'),
         tone: NeumorphicTone.success,
-        actionLabel: 'View',
+        actionLabel: Text('View'),
         onAction: () => _say('Viewing'),
       ),
       NeumorphicNudge(
-        title: 'Turn on weekly summaries?',
-        eyebrow: 'Suggestion',
-        note: 'One message every Friday.',
+        title: Text('Turn on weekly summaries?'),
+        eyebrow: Text('Suggestion'),
+        note: Text('One message every Friday.'),
         action: NeumorphicButton(
-          'Turn on',
           onPressed: () => setState(() => _emailUpdates = true),
+          child: Text('Turn on'),
         ),
       ),
     ]),
@@ -1696,23 +1757,27 @@ class _LiveExampleState extends State<LiveExample> {
     _part('Notices', [
       for (final tone in NeumorphicTone.values)
         NeumorphicBanner(
-          kitSay(context, switch (tone) {
-            NeumorphicTone.info => 'Your plan renews on 1\u00a0December.',
-            NeumorphicTone.success => 'Your details are saved.',
-            NeumorphicTone.warning => 'The battery is at 15%.',
-            NeumorphicTone.danger => 'The heating did not start.',
-          }),
-          title: kitSay(
-            context,
-            tone.name[0].toUpperCase() + tone.name.substring(1),
+          message: Text(
+            kitSay(context, switch (tone) {
+              NeumorphicTone.info => 'Your plan renews on 1\u00a0December.',
+              NeumorphicTone.success => 'Your details are saved.',
+              NeumorphicTone.warning => 'The battery is at 15%.',
+              NeumorphicTone.danger => 'The heating did not start.',
+            }),
+          ),
+          title: Text(
+            kitSay(
+              context,
+              tone.name[0].toUpperCase() + tone.name.substring(1),
+            ),
           ),
           tone: tone,
           onDismiss: () => _say('${tone.name} dismissed'),
         ),
     ]),
     _part('Progress', [
-      NeumorphicLinearProgressIndicator(value: _level, label: 'Upload'),
-      const NeumorphicLinearProgressIndicator(label: 'Syncing'),
+      NeumorphicLinearProgressIndicator(value: _level, label: Text('Upload')),
+      const NeumorphicLinearProgressIndicator(label: Text('Syncing')),
       _wrap([
         NeumorphicCircularProgressIndicator(value: _level),
         const NeumorphicCircularProgressIndicator(),
@@ -1724,8 +1789,8 @@ class _LiveExampleState extends State<LiveExample> {
         ),
         NeumorphicProgress(
           value: _level,
-          start: _clock(_level * 238),
-          end: '3:58',
+          start: Text(_clock(_level * 238)),
+          end: Text('3:58'),
         ),
       ], gap: 8),
       // The slider moves every indicator above; its words are for the eye, the slider speaks its own. Its words and
@@ -1733,12 +1798,17 @@ class _LiveExampleState extends State<LiveExample> {
       // twice as far under its words.
       _stack([
         ExcludeSemantics(
-          child: NeumorphicSplit(
-            start: Text('Move them all', style: _t.textTheme.caption),
-            end: Text(
-              '${(_level * 100).round()}%',
-              style: _t.textTheme.caption.tabular,
-            ),
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: 8,
+            children: [
+              Text('Move them all', style: _t.textTheme.caption),
+              Text(
+                '${(_level * 100).round()}%',
+                style: _t.textTheme.caption.tabular,
+              ),
+            ],
           ),
         ),
         NeumorphicSlider(
@@ -1753,26 +1823,26 @@ class _LiveExampleState extends State<LiveExample> {
         semanticLabel: 'State',
         value: _feedback,
         segments: const [
-          NeumorphicButtonSegment('ready', 'Ready'),
-          NeumorphicButtonSegment('loading', 'Loading'),
-          NeumorphicButtonSegment('empty', 'Empty'),
-          NeumorphicButtonSegment('error', 'Error'),
+          NeumorphicButtonSegment('ready', label: Text('Ready')),
+          NeumorphicButtonSegment('loading', label: Text('Loading')),
+          NeumorphicButtonSegment('empty', label: Text('Empty')),
+          NeumorphicButtonSegment('error', label: Text('Error')),
         ],
         onChanged: (v) => setState(() => _feedback = v),
       ),
       switch (_feedback) {
         'loading' => const NeumorphicLoadingState(),
         'empty' => const NeumorphicEmptyState(
-          title: 'No rooms yet',
-          body: 'Add a room to see it here.',
+          title: Text('No rooms yet'),
+          body: Text('Add a room to see it here.'),
         ),
         'error' => NeumorphicErrorState(
-          title: 'The rooms did not load',
+          title: Text('The rooms did not load'),
           onRetry: () => setState(() => _feedback = 'ready'),
         ),
         _ => const NeumorphicSuccessState(
-          title: 'All rooms are in',
-          message: 'Every device answered.',
+          title: Text('All rooms are in'),
+          message: Text('Every device answered.'),
         ),
       },
       const NeumorphicSkeleton.row(),
@@ -1784,16 +1854,19 @@ class _LiveExampleState extends State<LiveExample> {
       _wrap([
         const NeumorphicBadge(3),
         const NeumorphicBadge(120),
-        const NeumorphicTag('Draft'),
-        const NeumorphicTag('Shared'),
+        const NeumorphicTag(label: Text('Draft')),
+        const NeumorphicTag(label: Text('Shared')),
       ], gap: 16),
       _wrap([
         // The live words with their own LED, 8 from it as a status's dot stands from its words: a loose LED 16 before
         // them read as a second mark.
         const NeumorphicLiveText('Recording', led: true),
-        const NeumorphicStatus('Sam is online', live: true),
+        const NeumorphicStatus(label: Text('Sam is online'), live: true),
         // A state that isn't live is plain ink: with its glyph, so it reads as a status and not a stray word.
-        const NeumorphicStatus('Away', icon: NeumorphicGlyphs.clock),
+        const NeumorphicStatus(
+          label: Text('Away'),
+          icon: Icon(NeumorphicGlyphs.clock),
+        ),
       ], gap: 16),
     ]),
   ]);
@@ -1844,20 +1917,20 @@ class _LiveExampleState extends State<LiveExample> {
         semanticLabel: 'Chart',
         value: _chartKind,
         segments: const [
-          NeumorphicButtonSegment(LiveChartKind.line, 'Line'),
-          NeumorphicButtonSegment(LiveChartKind.bar, 'Bar'),
-          NeumorphicButtonSegment(LiveChartKind.area, 'Area'),
+          NeumorphicButtonSegment(LiveChartKind.line, label: Text('Line')),
+          NeumorphicButtonSegment(LiveChartKind.bar, label: Text('Bar')),
+          NeumorphicButtonSegment(LiveChartKind.area, label: Text('Area')),
         ],
         onChanged: (v) => setState(() => _chartKind = v),
       ),
       _wrap([
         NeumorphicChip(
-          'Loading',
+          label: Text('Loading'),
           selected: _chartLoading,
           onPressed: () => setState(() => _chartLoading = !_chartLoading),
         ),
         NeumorphicChip(
-          'Empty',
+          label: Text('Empty'),
           selected: _chartEmpty,
           onPressed: () => setState(() => _chartEmpty = !_chartEmpty),
         ),
@@ -1958,9 +2031,12 @@ class _LiveExampleState extends State<LiveExample> {
       child: NeumorphicSurface(
         cast: NeumorphicSurfaceLevel.part,
         padding: const EdgeInsets.all(12),
-        child: NeumorphicBeside(
-          object: object,
-          child: Text(name, style: t.textTheme.caption),
+        child: Row(
+          spacing: 16,
+          children: [
+            object,
+            Expanded(child: Text(name, style: t.textTheme.caption)),
+          ],
         ),
       ),
     );
@@ -1987,29 +2063,22 @@ class _LiveExampleState extends State<LiveExample> {
           ('Caption', t.textTheme.caption),
           ('Micro', t.textTheme.micro),
         ]..sort((a, b) => (b.$2.fontSize ?? 0).compareTo(a.$2.fontSize ?? 0)))
-          NeumorphicSplit(
-            start: NeumorphicText(name, style: style),
-            end: Text(
-              '${style.fontSize?.toStringAsFixed(0)} px',
-              style: t.textTheme.caption.tabular,
-            ),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: 8,
+            children: [
+              NeumorphicText(name, style: style),
+              Text(
+                '${style.fontSize?.toStringAsFixed(0)} px',
+                style: t.textTheme.caption.tabular,
+              ),
+            ],
           ),
-        // In a heading's measure, so it breaks at every width: on one line at 1440 it showed nothing.
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: const NeumorphicBalancedText(
-              'A balanced heading breaks its lines evenly, so no word hangs alone',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-              textAlign: TextAlign.start,
-            ),
-          ),
-        ),
         // A label stands over its control: alone it was a caption that pointed at nothing.
         _stack([
           const NeumorphicLabel('A label over a control'),
-          const NeumorphicInput(hintText: 'Kitchen'),
+          const NeumorphicTextField(hintText: 'Kitchen'),
         ], gap: 8),
       ]),
       // The tiles share the column's width in equal columns: at 150 each the grid stopped short of the column's edge.
@@ -2072,20 +2141,20 @@ class _LiveExampleState extends State<LiveExample> {
                   spacing: 16,
                   children: [
                     NeumorphicSwitchRow(
-                      label: 'Alerts',
+                      label: Text('Alerts'),
                       value: _pushUpdates,
                       onChanged: (v) => setState(() => _pushUpdates = v),
                     ),
                     NeumorphicCheckRow(
-                      label: 'Receipt',
+                      label: Text('Receipt'),
                       value: _checked,
                       onChanged: (v) => setState(() => _checked = v ?? false),
                     ),
                     NeumorphicLatchGroup(
                       value: _latch,
                       options: const [
-                        NeumorphicLatch('Auto'),
-                        NeumorphicLatch('Off'),
+                        NeumorphicLatch(label: Text('Auto')),
+                        NeumorphicLatch(label: Text('Off')),
                       ],
                       onChanged: (v) => setState(() => _latch = v),
                     ),
@@ -2128,23 +2197,19 @@ class _LiveExampleState extends State<LiveExample> {
                 ),
             ];
             if ((box.maxWidth - 32) / 3 < widest + 28) {
-              return NeumorphicColumn(gap: 16, children: slabs);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                spacing: 16,
+                children: slabs,
+              );
             }
-            return NeumorphicEqualRow(
-              flex: const [1, 1, 1],
-              gap: 16,
-              children: slabs,
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 16,
+              children: [for (final child in slabs) Expanded(child: child)],
             );
           },
-        ),
-        // Columns as wide as their words want: the short one stays on one line, the long one wraps.
-        const NeumorphicAutoRow(
-          children: [
-            Text('Delivery'),
-            Text(
-              'Saturday 14 November, between nine and noon, to the side door',
-            ),
-          ],
         ),
       ]),
     ]);
@@ -2159,13 +2224,13 @@ class _LiveExampleState extends State<LiveExample> {
       // ("Living room Meters").
       final gap = columns == 2 ? 48.0 : 24.0;
       return _stack([
-        NeumorphicGridOf(
+        kitGrid(
           columns: columns,
           gap: gap,
           children: [
             NeumorphicWallSet(
-              title: 'Thermostat',
-              subtitle: 'Living room',
+              title: Text('Thermostat'),
+              subtitle: Text('Living room'),
               child: NeumorphicDial(
                 value: _dial,
                 min: 10,
@@ -2181,7 +2246,7 @@ class _LiveExampleState extends State<LiveExample> {
             // 260 tall beside the dial.
             _stack([
               NeumorphicWallSet(
-                title: 'Meters',
+                title: Text('Meters'),
                 child: _stack([
                   _wrap([
                     NeumorphicGauge(
@@ -2218,18 +2283,18 @@ class _LiveExampleState extends State<LiveExample> {
                 ]),
               ),
               NeumorphicWallSet(
-                title: 'Lights',
+                title: Text('Lights'),
                 child: NeumorphicPushGroup(
                   items: [
                     NeumorphicPush(
-                      icon: NeumorphicGlyphs.sun,
+                      icon: const Icon(NeumorphicGlyphs.sun),
                       label: 'Day',
                       note: 'Until six',
                       selected: _latch != 'Off',
                       onPressed: () => setState(() => _latch = 'Auto'),
                     ),
                     NeumorphicPush(
-                      icon: NeumorphicGlyphs.moon,
+                      icon: const Icon(NeumorphicGlyphs.moon),
                       label: 'Night',
                       selected: _latch == 'Off',
                       onPressed: () => setState(() => _latch = 'Off'),
@@ -2242,13 +2307,13 @@ class _LiveExampleState extends State<LiveExample> {
         ),
         // The timer and the month stand in the same columns as the thermostat and the meters: alone at the page's
         // width the timer floated and the month's days stood 150 px apart.
-        NeumorphicGridOf(
+        kitGrid(
           columns: columns,
           gap: gap,
           children: [
             const NeumorphicWallSet(
-              title: 'Timer',
-              subtitle: 'Bread',
+              title: Text('Timer'),
+              subtitle: Text('Bread'),
               child: NeumorphicSpanDial(
                 start: '09:00',
                 end: '10:00',
@@ -2260,7 +2325,7 @@ class _LiveExampleState extends State<LiveExample> {
               ),
             ),
             NeumorphicWallSet(
-              title: 'Calendar',
+              title: Text('Calendar'),
               child: NeumorphicMonth(
                 year: _date.year,
                 month: _date.month,
@@ -2274,7 +2339,7 @@ class _LiveExampleState extends State<LiveExample> {
         ),
         // A morning's tray at the page's width, under the timer and the calendar beside it.
         const NeumorphicWallSet(
-          title: 'Morning',
+          title: Text('Morning'),
           child: NeumorphicDayTray(
             from: 8,
             to: 12,
@@ -2350,7 +2415,7 @@ class _LiveExampleState extends State<LiveExample> {
             ]),
           ],
           ground: const [
-            NeumorphicGroundNote('Garden', icon: NeumorphicGlyphs.trees),
+            NeumorphicGroundNote('Garden', icon: Icon(NeumorphicGlyphs.trees)),
             NeumorphicGroundNote('Door locked'),
             NeumorphicGroundNote('Car charging'),
           ],
@@ -2360,12 +2425,12 @@ class _LiveExampleState extends State<LiveExample> {
           // Two specimens, a room apart: 14 under the figure, the head's overline ('Rooms') read as its caption.
           const Padding(
             padding: EdgeInsets.only(bottom: 18),
-            child: NeumorphicFigure('16.8', unit: 'kWh'),
+            child: NeumorphicFigure(value: Text('16.8'), unit: Text('kWh')),
           ),
           const NeumorphicPageHead(
-            title: 'A page head',
-            overline: 'Rooms',
-            subtitle: 'Its words stand on the wall.',
+            title: Text('A page head'),
+            overline: Text('Rooms'),
+            subtitle: Text('Its words stand on the wall.'),
           ),
         ]),
       ]);
@@ -2386,20 +2451,25 @@ class _LiveExampleState extends State<LiveExample> {
       semanticLabel: 'Billing period',
       value: _segment == 'quarter' ? 'month' : _segment,
       segments: const [
-        NeumorphicButtonSegment('month', 'Monthly'),
-        NeumorphicButtonSegment('year', 'Yearly'),
+        NeumorphicButtonSegment('month', label: Text('Monthly')),
+        NeumorphicButtonSegment('year', label: Text('Yearly')),
       ],
       onChanged: (v) => setState(() => _segment = v),
     ),
     // Its name and level over it, as every slider on these pages has: bare, it was a track with no name.
     _stack([
       ExcludeSemantics(
-        child: NeumorphicSplit(
-          start: Text('Alert volume', style: _t.textTheme.caption),
-          end: Text(
-            '${(_level * 100).round()}%',
-            style: _t.textTheme.caption.tabular,
-          ),
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.end,
+          spacing: 8,
+          children: [
+            Text('Alert volume', style: _t.textTheme.caption),
+            Text(
+              '${(_level * 100).round()}%',
+              style: _t.textTheme.caption.tabular,
+            ),
+          ],
         ),
       ),
       NeumorphicSlider(
@@ -2412,13 +2482,13 @@ class _LiveExampleState extends State<LiveExample> {
       semanticLabel: 'Delivery',
       value: _radio == 'pickup' ? 'standard' : _radio,
       options: const [
-        NeumorphicRadio('standard', 'Standard'),
-        NeumorphicRadio('express', 'Express'),
+        NeumorphicRadio('standard', label: Text('Standard')),
+        NeumorphicRadio('express', label: Text('Express')),
       ],
       onChanged: (v) => setState(() => _radio = v),
     ),
     NeumorphicTabBar(
-      tabs: const ['Overview', 'Activity'],
+      tabs: const [Text('Overview'), Text('Activity')],
       selectedIndex: _tab % 2,
       onChanged: (v) => setState(() => _tab = v),
     ),
@@ -2428,12 +2498,12 @@ class _LiveExampleState extends State<LiveExample> {
       onChanged: (v) => setState(() => _time = v),
     ),
     NeumorphicSwitchRow(
-      label: 'Weekly summary',
+      label: Text('Weekly summary'),
       value: _emailUpdates,
       onChanged: (v) => setState(() => _emailUpdates = v),
     ),
     NeumorphicCheckRow(
-      label: 'Remember this choice',
+      label: Text('Remember this choice'),
       value: _checked,
       onChanged: (v) => setState(() => _checked = v ?? false),
     ),
@@ -2443,8 +2513,8 @@ class _LiveExampleState extends State<LiveExample> {
           labelText: 'Country',
           value: _country,
           options: const [
-            NeumorphicMenuItem('United States', 'United States'),
-            NeumorphicMenuItem('Canada', 'Canada'),
+            NeumorphicMenuItem('United States', label: Text('United States')),
+            NeumorphicMenuItem('Canada', label: Text('Canada')),
           ],
           onChanged: (v) => setState(() => _country = v),
         ),
@@ -2453,23 +2523,33 @@ class _LiveExampleState extends State<LiveExample> {
     _wrap([
       for (final (i, name) in ['All', 'Unread', 'Starred'].indexed)
         NeumorphicChip(
-          name,
+          label: Text(name),
           selected: _filter == i,
           onPressed: () => setState(() => _filter = i),
         ),
     ], gap: 10),
     const NeumorphicListSection(
-      label: 'Plan',
+      label: Text('Plan'),
       children: [
-        NeumorphicKvRow('Plan', 'Studio', isFirst: true),
-        NeumorphicKvRow('Seats', '4'),
-        NeumorphicKvRow('Renews', 'March'),
+        NeumorphicKvRow(
+          label: Text('Plan'),
+          value: Text('Studio'),
+          isFirst: true,
+        ),
+        NeumorphicKvRow(label: Text('Seats'), value: Text('4')),
+        NeumorphicKvRow(label: Text('Renews'), value: Text('March')),
       ],
     ),
     _wrap([
-      NeumorphicButton.filled('Save', onPressed: () => _say('Saved')),
-      NeumorphicButton('Preview', onPressed: () => _say('Previewing')),
-      NeumorphicButton('Open dialog', onPressed: _dialog),
+      NeumorphicButton.filled(
+        onPressed: () => _say('Saved'),
+        child: Text('Save'),
+      ),
+      NeumorphicButton(
+        onPressed: () => _say('Previewing'),
+        child: Text('Preview'),
+      ),
+      NeumorphicButton(onPressed: _dialog, child: Text('Open dialog')),
     ]),
   ]);
 
@@ -2480,34 +2560,6 @@ class _LiveExampleState extends State<LiveExample> {
       (p) => p.id == widget.page,
       orElse: () => liveGalleryPages.first,
     );
-    // The inventory lists itself: a lazy list of all 89 rows, so its page is the list rather than a column in a scroll.
-    // Its title stands at the page's inset like every page's, above the list, and scrolls away with it: an open
-    // customizing panel on a phone is taller than what is left of the screen.
-    if (page.id == 'inventory') {
-      return ColoredBox(
-        color: theme.colors.ground,
-        child: NestedScrollView(
-          headerSliverBuilder: (context, _) => [
-            SliverPadding(
-              padding: theme.desk
-                  ? const EdgeInsets.fromLTRB(48, 40, 48, 0)
-                  : const EdgeInsets.fromLTRB(20, 16, 20, 0),
-              sliver: SliverToBoxAdapter(
-                child: _stack([
-                  ?widget.header,
-                  Text(page.title, style: theme.textTheme.page),
-                ], gap: 28),
-              ),
-            ),
-          ],
-          body: NeumorphicInventoryGallery(
-            padding: theme.desk
-                ? const EdgeInsets.fromLTRB(48, 4, 48, 56)
-                : const EdgeInsets.fromLTRB(20, 4, 20, 32),
-          ),
-        ),
-      );
-    }
     final child = switch (page.id) {
       'overview' => _overview(),
       'buttons' => _buttons(),
@@ -2560,9 +2612,9 @@ class _LiveExampleState extends State<LiveExample> {
                     Semantics(
                       liveRegion: true,
                       child: NeumorphicStatus(
-                        _status,
+                        label: Text(_status),
                         key: const Key('live-status'),
-                        icon: NeumorphicGlyphs.check,
+                        icon: const Icon(NeumorphicGlyphs.check),
                       ),
                     ),
                 ], gap: 28),

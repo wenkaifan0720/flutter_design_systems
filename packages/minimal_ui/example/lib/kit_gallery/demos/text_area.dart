@@ -1,7 +1,6 @@
 /// A multi-line field, and a drop zone with files on their way up.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import '../kit.dart';

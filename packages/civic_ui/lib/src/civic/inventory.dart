@@ -76,7 +76,7 @@ import 'components/toggle-group/toggle_group.dart';
 import 'components/top-bar/top_bar.dart';
 import 'components/tree/tree.dart';
 import 'components/wheel-picker/wheel_picker.dart';
-import 'internal/frame_scope.dart';
+import 'parts/frame_scope.dart';
 import 'theme.dart';
 
 // The inventory's own types, so an app (and Civic's gallery) can list and
@@ -108,9 +108,15 @@ class _HeldState<T> extends State<_Held<T>> {
 }
 
 const _places = [
-  CivicNavigationDestination(icon: LucideIcons.house, label: 'Home'),
-  CivicNavigationDestination(icon: LucideIcons.fileText, label: 'Applications'),
-  CivicNavigationDestination(icon: LucideIcons.settings, label: 'Settings'),
+  CivicNavigationDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.fileText),
+    label: 'Applications',
+  ),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.settings),
+    label: 'Settings',
+  ),
 ];
 
 typedef _Fee = ({String permit, String year});
@@ -354,7 +360,7 @@ final RawInventory civicInventory = RawInventory(
     RawInventoryEntry.present(
       'IconButton',
       (_) => const CivicIconButton(
-        icon: LucideIcons.x,
+        icon: Icon(LucideIcons.x),
         semanticLabel: 'Close',
         onPressed: _none,
       ),
@@ -388,7 +394,7 @@ final RawInventory civicInventory = RawInventory(
     RawInventoryEntry.present(
       'SplitButton',
       (_) => const CivicSplitButton(
-        label: 'Send application',
+        label: Text('Send application'),
         onPressed: _none,
         actions: [
           CivicSplitAction('Save and come back later', onPressed: _none),
@@ -558,11 +564,11 @@ final RawInventory civicInventory = RawInventory(
     RawInventoryEntry.present(
       'Chip',
       (_) => const Wrap(
-        spacing: 8,
-        runSpacing: 8,
+        spacing: CivicSpacing.s8,
+        runSpacing: CivicSpacing.s8,
         children: [
-          CivicChip(label: 'Open now', selected: true, onSelected: _drop),
-          CivicChip.removable(label: 'Zone B', onDeleted: _none),
+          CivicChip(label: Text('Open now'), selected: true, onSelected: _drop),
+          CivicChip.removable(label: Text('Zone B'), onDeleted: _none),
         ],
       ),
     ),
@@ -648,7 +654,7 @@ final RawInventory civicInventory = RawInventory(
     // Navigation
     RawInventoryEntry.present(
       'AppBar',
-      (_) => const CivicTopBar(title: 'Brindlemere parking permits'),
+      (_) => const CivicTopBar(title: Text('Brindlemere parking permits')),
     ),
     RawInventoryEntry.present(
       'NavigationBar',
@@ -689,7 +695,11 @@ final RawInventory civicInventory = RawInventory(
     RawInventoryEntry.present(
       'TabBar',
       (_) => const CivicTabBar(
-        tabs: ['Details', 'Documents', 'History'],
+        tabs: [
+          CivicTab(label: Text('Details')),
+          CivicTab(label: Text('Documents')),
+          CivicTab(label: Text('History')),
+        ],
         selectedIndex: 0,
         onTap: _drop,
       ),
@@ -757,14 +767,14 @@ final RawInventory civicInventory = RawInventory(
     RawInventoryEntry.present(
       'Scaffold',
       (_) => const CivicScaffold(
-        topBar: CivicTopBar(title: 'Brindlemere parking permits'),
+        topBar: CivicTopBar(title: Text('Brindlemere parking permits')),
         navigationBar: CivicNavigationBar(
           destinations: _places,
           selectedIndex: 0,
           onDestinationSelected: _drop,
         ),
         body: CivicPageBody(
-          title: 'Your permits',
+          title: Text('Your permits'),
           children: [Text('One resident permit, Zone B.')],
         ),
       ),
@@ -773,7 +783,7 @@ final RawInventory civicInventory = RawInventory(
     RawInventoryEntry.present(
       'Card',
       (_) => const CivicCard(
-        title: 'Resident permit, Zone B',
+        title: Text('Resident permit, Zone B'),
         onPressed: _none,
         child: Text('Runs out on 3 November 2027.'),
       ),
@@ -783,14 +793,14 @@ final RawInventory civicInventory = RawInventory(
       (_) => const CivicListRow(
         title: Text('Resident permit, Zone B'),
         subtitle: Text('BRM-4821-K, sent 3 November'),
-        trailing: CivicTag(label: 'In review', tone: CivicTone.info),
+        trailing: CivicTag(label: Text('In review'), tone: CivicTone.info),
         onTap: _none,
       ),
     ),
     RawInventoryEntry.present(
       'ListSection',
       (_) => const CivicSummaryCard(
-        title: 'Your vehicle',
+        title: Text('Your vehicle'),
         child: CivicSummaryList(
           rows: [
             CivicSummaryRow(label: 'Vehicle', value: Text('Car or van')),
@@ -801,12 +811,12 @@ final RawInventory civicInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'SectionHeader',
-      (_) => const CivicSectionHeader(title: 'Before you start'),
+      (_) => const CivicSectionHeader(title: Text('Before you start')),
     ),
     RawInventoryEntry.present(
       'Disclosure',
       (_) => const CivicDetails(
-        title: 'Help with proof of address',
+        title: Text('Help with proof of address'),
         child: Text('A council tax bill or a tenancy agreement.'),
       ),
     ),
@@ -892,12 +902,13 @@ final RawInventory civicInventory = RawInventory(
       (_) => const CivicBadge(
         count: 2,
         noun: 'update',
+        nouns: 'updates',
         child: Text('Your applications'),
       ),
     ),
     RawInventoryEntry.present(
       'Tag',
-      (_) => const CivicTag(label: 'Approved', tone: CivicTone.success),
+      (_) => const CivicTag(label: Text('Approved'), tone: CivicTone.success),
     ),
     RawInventoryEntry.present(
       'Media',
@@ -906,14 +917,14 @@ final RawInventory civicInventory = RawInventory(
         child: CivicImage(
           image: null,
           description: 'Map of Zone B',
-          caption: 'Zone B runs from the river to Mill Lane.',
+          caption: Text('Zone B runs from the river to Mill Lane.'),
         ),
       ),
     ),
     RawInventoryEntry.present(
       'EmptyState',
       (_) => const CivicEmptyState(
-        title: 'You have no applications yet',
+        title: Text('You have no applications yet'),
         children: [Text('When you apply for a permit, it will show here.')],
       ),
     ),
@@ -930,7 +941,7 @@ final RawInventory civicInventory = RawInventory(
     RawInventoryEntry.present(
       'Dialog',
       (_) => const CivicDialog(
-        title: 'You will be signed out soon',
+        title: Text('You will be signed out soon'),
         actions: [CivicButton(onPressed: _none, child: Text('Stay signed in'))],
         content: Text(
           'We will sign you out in 2 minutes to protect your answers.',
@@ -943,7 +954,7 @@ final RawInventory civicInventory = RawInventory(
         builder: (context) => CivicButton.secondary(
           onPressed: () => showCivicBottomSheet<void>(
             context: context,
-            title: 'Filter applications',
+            title: const Text('Filter applications'),
             builder: (_) =>
                 const Text('Show applications that are in progress.'),
           ),
@@ -957,7 +968,7 @@ final RawInventory civicInventory = RawInventory(
         builder: (context) => CivicButton.secondary(
           onPressed: () => showCivicSideSheet<void>(
             context: context,
-            title: 'Filter applications',
+            title: const Text('Filter applications'),
             builder: (_) =>
                 const Text('Show applications that are in progress.'),
           ),
@@ -971,7 +982,7 @@ final RawInventory civicInventory = RawInventory(
         builder: (context) => CivicButton.secondary(
           onPressed: () => showCivicActionSheet<String>(
             context: context,
-            title: 'Application BRM-4821-K',
+            title: const Text('Application BRM-4821-K'),
             actions: const [
               CivicActionSheetAction(
                 value: 'print',
@@ -991,7 +1002,7 @@ final RawInventory civicInventory = RawInventory(
     RawInventoryEntry.present(
       'Popover',
       (_) => CivicPopover(
-        title: 'Who counts as a visitor',
+        title: const Text('Who counts as a visitor'),
         content: const Text(
           'Anyone staying less than 14 days who does not live at the address.',
         ),
@@ -1010,7 +1021,7 @@ final RawInventory civicInventory = RawInventory(
     RawInventoryEntry.present(
       'Tooltip',
       (_) => const CivicIconButton(
-        icon: LucideIcons.printer,
+        icon: Icon(LucideIcons.printer),
         semanticLabel: 'Print this page',
         tooltip: 'Print this page',
         onPressed: _none,
@@ -1051,7 +1062,7 @@ final RawInventory civicInventory = RawInventory(
     RawInventoryEntry.present(
       'Banner',
       (_) => const CivicNotificationBanner(
-        title: 'Important',
+        title: Text('Important'),
         child: Text('Permits for Zone C are paused until 1 December.'),
       ),
     ),
@@ -1059,14 +1070,14 @@ final RawInventory civicInventory = RawInventory(
     RawInventoryEntry.present(
       'LinearProgressIndicator',
       (_) => const CivicProgressBar(
-        label: 'Uploading proof of address',
+        label: Text('Uploading proof of address'),
         value: 0.4,
         valueLabel: '2 of 5 pages uploaded',
       ),
     ),
     RawInventoryEntry.present(
       'CircularProgressIndicator',
-      (_) => const CivicSpinner(label: 'Checking your vehicle'),
+      (_) => const CivicSpinner(label: Text('Checking your vehicle')),
     ),
     RawInventoryEntry.present(
       'Skeleton',
@@ -1075,14 +1086,14 @@ final RawInventory civicInventory = RawInventory(
     RawInventoryEntry.present(
       'StatusView',
       (_) => const CivicEmptyState(
-        title: 'Sorry, the service is unavailable',
+        title: Text('Sorry, the service is unavailable'),
         children: [Text('You will be able to use the service later.')],
       ),
     ),
     RawInventoryEntry.present(
       'Meter',
       (_) => const CivicMeter(
-        label: 'Visitor days used this year',
+        label: Text('Visitor days used this year'),
         value: 38,
         max: 60,
         high: 50,
@@ -1093,7 +1104,7 @@ final RawInventory civicInventory = RawInventory(
     RawInventoryEntry.present(
       'LineChart',
       (_) => const CivicLineChart(
-        title: 'Permits issued each month',
+        title: Text('Permits issued each month'),
         labels: ['Jan', 'Feb', 'Mar', 'Apr'],
         series: [
           CivicChartSeries('Resident', [120, 135, 128, 142]),
@@ -1104,7 +1115,7 @@ final RawInventory civicInventory = RawInventory(
     RawInventoryEntry.present(
       'BarChart',
       (_) => const CivicBarChart(
-        title: 'Fines paid by quarter',
+        title: Text('Fines paid by quarter'),
         labels: ['Q1', 'Q2', 'Q3', 'Q4'],
         series: [
           CivicChartSeries('Fines paid', [310, 280, 355, 290]),
@@ -1114,7 +1125,7 @@ final RawInventory civicInventory = RawInventory(
     RawInventoryEntry.present(
       'AreaChart',
       (_) => const CivicAreaChart(
-        title: 'Applications waiting',
+        title: Text('Applications waiting'),
         labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
         series: [
           CivicChartSeries('Waiting', [42, 38, 51, 47, 33]),
@@ -1124,7 +1135,7 @@ final RawInventory civicInventory = RawInventory(
     RawInventoryEntry.present(
       'PieChart',
       (_) => const CivicPieChart(
-        title: 'Permits by kind',
+        title: Text('Permits by kind'),
         slices: [
           CivicPieSlice('Resident', 1240),
           CivicPieSlice('Visitor', 610),

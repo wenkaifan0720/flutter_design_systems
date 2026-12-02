@@ -2,7 +2,6 @@
 // MaterialApp with flutter_localizations, whose words are Flutter's types), a field's menu speaks the app's language
 // from material_ui's and cupertino_ui's own translations, and a language they do not know reads English.
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
@@ -19,6 +18,7 @@ Widget _app(Locale locale, TextDirection direction, {bool design = true}) =>
       builder: (context, _) => Directionality(
         textDirection: direction,
         child: LedgerHost(
+          currency: 'USD',
           brightness: Brightness.light,
           child: Navigator(
             onGenerateRoute: (_) => PageRouteBuilder<void>(

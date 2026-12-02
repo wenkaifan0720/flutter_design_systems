@@ -11,23 +11,23 @@ import 'token_types.g.dart';
 /// Compose's `CircularProgressIndicatorTokens`.
 abstract final class CircularProgressIndicatorTokens {
   /// md.comp.progress-indicator.circular.active-indicator.thickness
-  static const Dp activeThickness = Dp(4.0);
+  static const ExpressiveDp activeThickness = ExpressiveDp(4.0);
 
   /// md.comp.progress-indicator.circular.active-indicator.wave.amplitude
-  static const Dp activeWaveAmplitude = Dp(1.6);
+  static const ExpressiveDp activeWaveAmplitude = ExpressiveDp(1.6);
 
   /// md.comp.progress-indicator.circular.active-indicator.wave.wavelength
-  static const Dp activeWaveWavelength = Dp(15.0);
+  static const ExpressiveDp activeWaveWavelength = ExpressiveDp(15.0);
 
   /// md.comp.progress-indicator.circular.size
-  static const Dp size = Dp(40.0);
+  static const ExpressiveDp size = ExpressiveDp(40.0);
 
   /// md.comp.progress-indicator.circular.track-active-indicator-space
-  static const Dp trackActiveSpace = Dp(4.0);
+  static const ExpressiveDp trackActiveSpace = ExpressiveDp(4.0);
 
   /// md.comp.progress-indicator.circular.track.thickness
-  static const Dp trackThickness = Dp(4.0);
+  static const ExpressiveDp trackThickness = ExpressiveDp(4.0);
 
   /// md.comp.progress-indicator.circular.with-wave.size
-  static const Dp waveSize = Dp(48.0);
+  static const ExpressiveDp waveSize = ExpressiveDp(48.0);
 }

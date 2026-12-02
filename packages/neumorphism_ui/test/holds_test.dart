@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -14,7 +13,7 @@ void main() {
     await tester.pumpWidget(
       neumorphicApp(
         NeumorphicDisclosure(
-          title: 'Details',
+          title: const Text('Details'),
           onExpansionChanged: changes.add,
           child: const NeumorphicTextField(labelText: 'Note'),
         ),
@@ -48,7 +47,7 @@ void main() {
           builder: (context, setState) {
             update = setState;
             return NeumorphicDisclosure(
-              title: 'Details',
+              title: const Text('Details'),
               focusNode: node,
               expanded: expanded,
               onExpansionChanged: (v) => setState(() => expanded = v),
@@ -74,8 +73,8 @@ void main() {
       var calls = 0;
       Widget table() => NeumorphicTable(
         columns: const [
-          NeumorphicTableColumn('Item'),
-          NeumorphicTableColumn('Price', numeric: true),
+          NeumorphicTableColumn(label: Text('Item')),
+          NeumorphicTableColumn(label: Text('Price'), numeric: true),
         ],
         rows: [
           NeumorphicTableRow(['Lamp', '24.00'], onPressed: () => calls++),
@@ -118,8 +117,8 @@ void main() {
     'table long records',
     () => NeumorphicTable(
       columns: const [
-        NeumorphicTableColumn(long),
-        NeumorphicTableColumn('Total', numeric: true),
+        NeumorphicTableColumn(label: Text(long)),
+        NeumorphicTableColumn(label: Text('Total'), numeric: true),
       ],
       rows: [
         NeumorphicTableRow(
@@ -134,8 +133,8 @@ void main() {
   check(
     'disclosure long details',
     () => const NeumorphicDisclosure(
-      title: longLine,
-      subtitle: longLine,
+      title: Text(longLine),
+      subtitle: Text(longLine),
       initiallyExpanded: true,
       child: Text(longLine),
     ),
@@ -143,9 +142,9 @@ void main() {
   check(
     'grouped list long labels',
     () => const NeumorphicListSection(
-      label: longLine,
-      footer: longLine,
-      children: [NeumorphicKvRow(long, longLine)],
+      label: Text(longLine),
+      footer: Text(longLine),
+      children: [NeumorphicKvRow(label: Text(long), value: Text(longLine))],
     ),
   );
 }

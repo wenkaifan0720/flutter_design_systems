@@ -4,7 +4,6 @@
 /// live thread docked over its transcript.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -96,7 +95,7 @@ Widget kitComposerDemo(Brightness brightness) => kitScreen(
           hintText: 'Reply to HAB-4',
           onSend: (_) {},
           action: MinimalComposerAction(
-            icon: LucideIcons.cornerDownLeft,
+            icon: Icon(LucideIcons.cornerDownLeft),
             semanticLabel: 'Reply',
             onPressed: () {},
           ),
@@ -106,7 +105,7 @@ Widget kitComposerDemo(Brightness brightness) => kitScreen(
         const Row(
           children: [
             MinimalComposerAction(onPressed: _noop),
-            MinimalGap(MinimalSpacing.s8),
+            SizedBox.square(dimension: MinimalSpacing.s8),
             MinimalComposerAction(),
           ],
         ),
@@ -117,10 +116,10 @@ Widget kitComposerDemo(Brightness brightness) => kitScreen(
               variant: MinimalComposerVariant.assistant,
               onPressed: _noop,
             ),
-            MinimalGap(MinimalSpacing.s8),
+            SizedBox.square(dimension: MinimalSpacing.s8),
             MinimalComposerAction(
               variant: MinimalComposerVariant.assistant,
-              icon: MinimalComposerAction.stop,
+              icon: Icon(MinimalComposerAction.stop),
               semanticLabel: 'Stop response',
               onPressed: _noop,
             ),
@@ -279,11 +278,11 @@ class _CommentRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const MinimalGap(MinimalSpacing.s8),
+              const SizedBox.square(dimension: MinimalSpacing.s8),
               Text(comment.at, style: t.mono.c(t.mutedForeground)),
             ],
           ),
-          const MinimalGap(MinimalSpacing.s2),
+          const SizedBox.square(dimension: MinimalSpacing.s2),
           Text(comment.text, style: t.bodySmall.c(t.mutedForeground)),
         ],
       ),

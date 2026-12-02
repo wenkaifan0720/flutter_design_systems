@@ -86,7 +86,7 @@ final _parts = Column(
       currentDate: _day,
       onChanged: (_) {},
     ),
-    FrostedErrorState(title: 'Offline', onRetry: () {}),
+    FrostedErrorState(title: const Text('Offline'), onRetry: () {}),
     const FrostedDoneMark(),
     Builder(
       builder: (context) {

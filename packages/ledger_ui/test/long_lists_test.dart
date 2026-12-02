@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ledger_ui/src/ledger/internal/option_paper.dart';
+import 'package:ledger_ui/src/ledger/parts/option_paper.dart';
 
 const _names = [
   'Allowance',
@@ -46,8 +46,11 @@ Future<void> _pump(WidgetTester t, Widget field) async {
   await t.pumpWidget(
     MaterialApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, page) =>
-          LedgerHost(brightness: Brightness.light, child: page!),
+      builder: (context, page) => LedgerHost(
+        currency: 'USD',
+        brightness: Brightness.light,
+        child: page!,
+      ),
       home: Align(
         alignment: Alignment.topCenter,
         child: Padding(padding: const EdgeInsets.all(24), child: field),
@@ -87,14 +90,18 @@ String? _onOption(WidgetTester t) {
 }
 
 // A combobox's or a tag field's list: the lit option, and its row.
-Finder _row(String words) =>
-    find.byWidgetPredicate((w) => w is LedgerOptionRow && w.label == words);
+Finder _row(String words) => find.byWidgetPredicate(
+  (w) =>
+      w is LedgerOptionRow &&
+      w.label is Text &&
+      (w.label as Text).data == words,
+);
 String? _lit(WidgetTester t) {
   final lit = [
     for (final row in t.widgetList<LedgerOptionRow>(
       find.byType(LedgerOptionRow),
     ))
-      if (row.states.contains(WidgetState.focused)) row.label,
+      if (row.states.contains(WidgetState.focused)) (row.label as Text).data!,
   ];
   return lit.length == 1 ? lit.single : null;
 }

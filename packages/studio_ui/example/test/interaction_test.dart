@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' show UniqueKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:studio_ui_example/gallery_pages.dart';

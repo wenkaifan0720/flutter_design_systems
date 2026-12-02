@@ -1,658 +1,300 @@
 # neumorphism_ui
 
-A soft UI design system for Flutter: every part is moulded from one wall colour, raised or pressed in by paired light
-and shadow, with one pigment marking what acts. An optional high-contrast setting adds firmer edges. Choose from six
-palettes, each with a light and a dark appearance.
+Neumorphism is a design system for Flutter that moulds every part from one background colour, raised or pressed in by
+paired light and shadow, with one accent colour for what is live, across a full kit of navigation, forms, lists,
+overlays, dials and charts, by day and by night in its own palette or yours.
 
-![Hearth, the example gallery's home app, on Neumorphism: its living room at 1440 px by day beside the same room on a 390 px phone by night](https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/hero_home.png)
+<p>
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/desktop_light.webp" width="72.7%" alt="Neumorphism on a 1024 × 768 desktop by day: a sidebar, the book list on a raised panel beside the open book's form, pressed-in fields, a blue Save.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/phone_light.webp" width="25.2%" alt="Neumorphism on a 375 × 812 phone by day: the book list with monograms and status pills, above a raised tab bar.">
+</p>
+<p>
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Neumorphism on a 1024 × 768 desktop by night: the same list and form moulded from blue-slate, a cobalt Save.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/phone_dark.webp" width="25.2%" alt="Neumorphism on a 375 × 812 phone by night: the book list and the tab bar moulded from blue-slate.">
+</p>
 
-**[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism/)** · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=neumorphism) · [API reference](https://pub.dev/documentation/neumorphism_ui/latest/) · [All the looks](https://wenkaifan0720.github.io/flutter_design_systems/docs/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism/) · [Try it in
+Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=neumorphism) · [API
+reference](https://pub.dev/documentation/neumorphism_ui/latest/)
 
 ## Install
 
 ```sh
-flutter pub add neumorphism_ui material_ui
+flutter pub add neumorphism_ui
 ```
 
-From Flutter 3.50, `flutter create` already lists `material_ui` and its `main.dart` imports it: there,
-`flutter pub add neumorphism_ui` is enough. Every snippet on this page compiles after that line. The icons in them are `NeumorphicGlyphs`, the glyphs Neumorphism
-draws with; for an icon of your own, add `lucide_icons_flutter`, the set they come from.
-
-Each file imports the look and the Material it is built on:
+## A first app
 
 ```dart
-import 'package:material_ui/material_ui.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+
+void main() => runApp(
+  const NeumorphicApp(
+    title: 'Books',
+    home: NeumorphicScaffold(
+      topBar: NeumorphicAppBar(title: Text('Books')),
+      body: NeumorphicListTile(
+        title: Text('Stoner'),
+        subtitle: Text('John Williams'),
+      ),
+    ),
+  ),
+);
 ```
 
-`neumorphism_ui.dart` holds the parts, `NeumorphicHost` included, and the ui_core types their API takes
-(`RawNavigationDestination`, `RawNamedPalette`). `neumorphism_parts.dart` adds the tokens, painters and the
-lower-level pieces (`NeumorphicChart`, `NeumorphicPanel`) for parts of your own. `material_ui` is Flutter's Material
-library as a package, with `MaterialApp`; import it rather than `package:flutter/material.dart`.
+On Flutter 3.50 or later a new project's `main.dart` imports material_ui: replace it with this one.
 
-## Mount the host
+`example/lib/main.dart` grows this into Shelf, the app in the pictures: three destinations, a book list that opens
+each book beside it on a wide window and on its own page on a phone, a form that checks itself and takes a date, a
+dialog answered, and settings with Neumorphism's palette and Shelf's own. `example/lib/gallery.dart` (`flutter run -t lib/gallery.dart`)
+opens Hearth, a home app built only from Neumorphism's parts, then every part, working, in Porcelain or your own
+colours, by day and by night.
 
-`NeumorphicHost`, in the app's `builder`, is the one mount: it picks the light or dark theme from the palette, gives
-the app's own routes (a `MaterialPageRoute`) the look's page change, paints the wall behind the app, holds the toasts,
-and eases a change of palette or appearance (a cut under Reduce Motion). Load the bundled face before `runApp` so the
-first frame is set in it.
+## What's inside
+
+| Group | Parts |
+|---|---|
+| Shell and navigation | `NeumorphicHost`, `NeumorphicAppShell`, `NeumorphicBrandRow`, `NeumorphicScaffold`, `NeumorphicAppBar`, `NeumorphicNavigationBar`, `NeumorphicNavigationRail`, `NeumorphicNavigationDrawer`, `NeumorphicSections`, `NeumorphicTabBar`, `NeumorphicBreadcrumb`, `NeumorphicPagination`, `NeumorphicStepProgress`, `NeumorphicShell`, `NeumorphicRailSet`, `NeumorphicRailLink`, `NeumorphicBackButton`, `NeumorphicPageDots`, `NeumorphicCarouselView`, `NeumorphicChromeScope`, `NeumorphicPreview` |
+| Forms | `NeumorphicButton` (`.filled`, `.text`), `NeumorphicIconButton`, `NeumorphicRoundButton`, `NeumorphicButtonGroup`, `NeumorphicSplitButton`, `NeumorphicLink`, `NeumorphicFormField`, `NeumorphicTextField`, `NeumorphicTextFormField`, `NeumorphicTextArea`, `NeumorphicPasswordField`, `NeumorphicSearchField`, `NeumorphicNumberField`, `NeumorphicInputOtp`, `NeumorphicSelect`, `NeumorphicSelectField`, `NeumorphicCombobox`, `NeumorphicMultiSelect`, `NeumorphicRadioGroup`, `NeumorphicCheckbox`, `NeumorphicCheckRow`, `NeumorphicSwitch`, `NeumorphicSwitchRow`, `NeumorphicSegmentedButton`, `NeumorphicToggleGroup`, `NeumorphicChip`, `NeumorphicSlider`, `NeumorphicRangeSlider`, `NeumorphicRating`, `NeumorphicColorPicker`, `NeumorphicDateField`, `NeumorphicCalendar`, `NeumorphicDatePicker`, `NeumorphicDateRangePicker`, `NeumorphicTimePicker`, `showNeumorphicDatePicker`, `NeumorphicFormGroup`, `NeumorphicInputGroup`, `NeumorphicFileUpload`, `NeumorphicChoices`, `NeumorphicChoiceBox`, `NeumorphicLatchGroup`, `NeumorphicSendButton`, `NeumorphicWheelPicker`, `NeumorphicKbd`, `NeumorphicTextContextMenu`, `NeumorphicPaletteSwatch`, `showNeumorphicDateRangePicker`, `showNeumorphicTimePicker` |
+| Lists and data | `NeumorphicListSection`, `NeumorphicListTile`, `NeumorphicDescriptionList`, `NeumorphicReorderableListView`, `NeumorphicTreeView`, `NeumorphicTable`, `NeumorphicDataTable`, `NeumorphicCard`, `NeumorphicWell`, `NeumorphicSlab`, `NeumorphicAvatar`, `NeumorphicAvatarGroup`, `NeumorphicMonogram`, `NeumorphicMedia`, `NeumorphicDial`, `NeumorphicKnob`, `NeumorphicGauge`, `NeumorphicList`, `NeumorphicRuled`, `NeumorphicKvRow`, `NeumorphicTotalRow`, `NeumorphicStepRow`, `NeumorphicWhoRow`, `NeumorphicTodoRow`, `NeumorphicLevelRow`, `NeumorphicStat`, `NeumorphicStats`, `NeumorphicFigure`, `NeumorphicTimeline`, `NeumorphicDivider`, `NeumorphicDisclosure`, `NeumorphicScrollArea`, `NeumorphicResizable`, `NeumorphicSwipeActions`, `NeumorphicPictureCard` |
+| Overlays | `NeumorphicDialog`, `showNeumorphicDialog`, `NeumorphicBottomSheet`, `NeumorphicActionSheet`, `NeumorphicMenu`, `NeumorphicPopover`, `NeumorphicHoverCard`, `NeumorphicTooltip`, `NeumorphicContextMenu`, `NeumorphicSheet`, `showNeumorphicSheet`, `showNeumorphicBottomSheet`, `showNeumorphicActionSheet`, `showNeumorphicMenu`, `NeumorphicMenuBar`, `NeumorphicCommand`, `showNeumorphicCommand`, `showNeumorphicTooltip` |
+| Feedback | `showNeumorphicSnackBar`, `NeumorphicStatus`, `NeumorphicTag`, `NeumorphicBadge`, `NeumorphicBanner`, `NeumorphicEmptyState`, `NeumorphicErrorState`, `NeumorphicLoadingState`, `NeumorphicSkeleton`, `NeumorphicLinearProgressIndicator`, `NeumorphicCircularProgressIndicator`, `NeumorphicMeter`, `NeumorphicSnackBar`, `NeumorphicToaster`, `NeumorphicStatusView`, `NeumorphicSuccessState`, `NeumorphicNudge`, `NeumorphicProgress`, `NeumorphicLed`, `NeumorphicLiveText` |
+| Charts | `NeumorphicLineChart`, `NeumorphicAreaChart`, `NeumorphicBarChart`, `NeumorphicPieChart`, `NeumorphicSparkline`, `NeumorphicChart`, `NeumorphicLegend`, `NeumorphicColumnBars`, `NeumorphicTwoWayBars`, `NeumorphicStepLine`, `NeumorphicShareBars` |
+| Text and headings | `NeumorphicText`, `NeumorphicPageHead`, `NeumorphicSectionHeader`, `NeumorphicSubHead`, `NeumorphicEyebrow`, `NeumorphicLabel`, `NeumorphicWallSet` |
+| Signature parts | `NeumorphicSpanDial`, `NeumorphicMiniDial`, `NeumorphicKnobRow`, `NeumorphicHeroBand`, `NeumorphicRelief`, `NeumorphicDayTray`, `NeumorphicMonth`, `NeumorphicPushGroup`, `NeumorphicNote`, `NeumorphicIconWell`, `NeumorphicShapeMark`, `NeumorphicBrandMark` |
+| Surfaces and layout | `NeumorphicSurface`, `NeumorphicTap`, `AnimatedNeumorphicShape`, `NeumorphicRow` |
+| Theme | `NeumorphicThemeData`, `NeumorphicTheme`, `AnimatedNeumorphicTheme`, `NeumorphicStyle`, `NeumorphicDensity`, `NeumorphicTypeface`, `NeumorphicRoundedBorder`, `NeumorphicGlyphs` |
+
+## Colour
+
+Neumorphism ships one palette, Porcelain, designed by day and by night: ultramarine on a cool porcelain wall, lit to
+a clear cobalt on a blue-slate wall at night. `NeumorphicApp` and `NeumorphicHost` use it when they are given no theme;
+`NeumorphicThemeData.porcelain(brightness)` builds it.
+
+Build your own from a wall colour and an accent: `NeumorphicThemeData.from(ground:, pigment:, brightness:)` keeps
+the wall's hue at a plaster's lightness, its words in that hue, and the accent as you give it, its words white or the
+wall's near-black, whichever reads better. `NeumorphicColors.copyWith` sets roles one by one, on Porcelain's or on a
+derived theme's colours.
 
 ```dart
-import 'package:material_ui/material_ui.dart';
-import 'package:neumorphism_ui/neumorphism_ui.dart';
+NeumorphicApp(
+  theme: NeumorphicThemeData.from(
+    ground: const Color(0xFFE3E9E3),
+    pigment: const Color(0xFF14694F),
+  ),
+  darkTheme: NeumorphicThemeData.from(
+    ground: const Color(0xFFE3E9E3),
+    pigment: const Color(0xFF14694F),
+    brightness: Brightness.dark,
+  ),
+  home: const NeumorphicScaffold(
+    topBar: NeumorphicAppBar(title: Text('Shelf')),
+    body: NeumorphicListTile(title: Text('Middlemarch')),
+  ),
+)
+```
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await neumorphicLoadFonts();
-  runApp(const App());
-}
+Colours you give are drawn as given: look at yours on every face and well, by day and by night, before you ship
+them. To offer palettes in an app, name each with ui_core's
+`RawNamedPalette` (an `id` to store, a `label` to show, its swatches) and draw it beside its name with
+`NeumorphicPaletteSwatch(palette)`: a round well of the palette's wall with its accent as a bead, as the example's
+settings do. The [docs site](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism/) has five
+more palettes (Pompeii, Verona, Siena, Tyrian and Capri), each as code to copy.
 
-class App extends StatelessWidget {
-  const App({super.key});
+## Make it yours
 
-  @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'Shelf',
-    // The parts' own words in 30 languages, and Material's (from material_ui).
-    localizationsDelegates: const [
-      RawWidgetsLocalizations.delegate,
-      NeumorphicLocalizations.delegate,
-      ...GlobalMaterialLocalizations.delegates,
-    ],
-    supportedLocales: RawWidgetsLocalizations.supportedLocales,
-    // brightness: null follows the platform; Brightness.light or
-    // Brightness.dark pins it. palette: one of the six, porcelain by default.
-    builder: (context, child) => NeumorphicHost(
-      palette: NeumorphicThemeData.palettes.first,
-      brightness: null,
-      child: child!,
+Every part is yours to restyle, the way Material's are: give the theme a style for a kind of part, or give one part
+its own `style:`. Left alone, every part draws as Neumorphism's own.
+
+- **Presets.** Five presets show how far the look goes, each its own structure and its own colours by day and by
+  night, as code to copy into your app from `example/lib/presets/neumorphic_presets.dart`:
+  - **Pillow**: capsule keys, chips and fields, swelling faces, a wider blur, roomy controls, an unhurried press.
+  - **Console**: compact controls, tight corners, a shallow crisp relief and quick motion.
+  - **Pebble**: round domed checks and radios, tall domed keys, round icon keys, a deep relief.
+  - **Linen**: tall calm controls, small corners, a low flat relief and shallow wells.
+  - **Moonstone**: dark-first, with keys, icon keys and fields dished into the stone.
+
+  Each is a style (a function of `NeumorphicColors`) and its own colours, so a preset also takes a brand's colours:
+  `pebbleStyle(NeumorphicThemeData.from(ground: wall, pigment: brand).colors)`. Every one keeps Neumorphism's laws:
+  round symmetric corners, one soft extruded material, focus as a deeper shadow with no stroke, and one light at the top
+  start.
+- **A style for every part, on the theme.** `NeumorphicThemeData` has a style for every kind of part
+  (`buttonStyle`, `textFieldStyle`, `checkboxStyle`, `switchStyle`, `chipStyle`, `appBarStyle`, `listTileStyle` and
+  more, 54 in all). A part reads its own `style:`, then the theme's, then Neumorphism's own, slot by slot:
+
+  ```dart
+  NeumorphicApp(
+    theme: NeumorphicThemeData.from(
+      ground: const Color(0xFFD8DDD5),
+      pigment: const Color(0xFF3B7A63),
+    ).copyWith(
+      relief: NeumorphicReliefStyle.standard.copyWith(intensity: 1.1),
+      buttonStyle: const NeumorphicStyle(
+        shape: WidgetStatePropertyAll(NeumorphicRoundedBorder(radius: 22)),
+        fixedSize: WidgetStatePropertyAll(Size.fromHeight(52)),
+      ),
+      checkboxStyle: const NeumorphicStyle(
+        shape: WidgetStatePropertyAll(NeumorphicCircleBorder()),
+        fixedSize: WidgetStatePropertyAll(Size.square(32)),
+      ),
     ),
     home: const NeumorphicScaffold(
-      topBar: NeumorphicAppBar(title: 'Today', subtitle: 'Thursday'),
-      body: NeumorphicListTile(title: 'Stoner', subtitle: 'John Williams'),
+      topBar: NeumorphicAppBar(title: Text('Garden')),
+      body: NeumorphicListTile(title: Text('Tomatoes')),
     ),
-  );
-}
-```
+  )
+  ```
 
-These delegates are the whole list: `RawWidgetsLocalizations.delegate` (the words every look shares: Cancel, Today,
-Close, in 30 languages), `NeumorphicLocalizations.delegate` (the look's own) and `GlobalMaterialLocalizations.delegates`,
-which `material_ui` exports with Flutter's translations: an app on material_ui needs no `flutter_localizations`
-dependency. A `CupertinoApp` (from `cupertino_ui`) or a bare `WidgetsApp` takes the same `builder:` and delegates.
+- **One part's own style.** A widget's `style:` (`NeumorphicStyle`) wins over the theme's, slot by slot, each by
+  state: `fixedSize`, `minimumSize` and `maximumSize`; `shape`, `borderRadius` and `corners`; `side` and `edge`;
+  `fill`, `foreground` and `overlay`; `depth` and `shadows`; `padding`, `textStyle` and `iconSize`. A size may
+  draw a part smaller than a finger: its target stays 40 by 40. A slot a part can't draw is named in its `style` doc.
 
-`NeumorphicHost(theme:, darkTheme:)` takes themes of your own instead of a palette's; the one you leave out is the
-palette's in that appearance. `density:` and `shapeScheme:` (the corners and the relief's depth) stand over both, so a
-stored palette and a depth from your settings go together:
-`NeumorphicHost(palette: palette, shapeScheme: NeumorphicThemeData.defaultShapeScheme.copyWith(depth: depth), child: child!)`.
-The window's width changes none of these: the parts follow the width themselves. To theme one subtree, wrap it in
-`NeumorphicTheme(data: …)`; `AnimatedNeumorphicTheme` eases between two.
-
-The look has a few words of its own, used through this page: the **wall** is the background every part is moulded
-from, the **pigment** is the accent colour (it marks what is live and the page's one action), a **well** is a part
-pressed into the wall (a field, a track), a **place** is a navigation destination, and the **pilaster** is the
-sidebar.
-
-## Build an app
-
-The example app, `example/lib/main.dart`, is all of this in one file: Shelf, a reading list with three places, a
-list with a pushed page, a form, a dialog and settings with the six palettes. Copy it and grow it.
-`example/lib/gallery.dart` shows every part.
-
-### The shell
-
-`NeumorphicAppShell` is the app's frame: a bottom tab bar on a phone, and a sidebar (the pilaster) down the start edge
-from 1024 wide, each holding the app's destinations (its places). The destination shown is pressed into the wall. Each place keeps its own stack of pages; a
-page pushed in a place keeps the pilaster beside it while the tab bar steps away, and back pops it. Toasts keep clear
-of the tab bar.
-
-```dart
-import 'package:material_ui/material_ui.dart';
-import 'package:neumorphism_ui/neumorphism_ui.dart';
-
-class Home extends StatefulWidget {
-  const Home({super.key});
-
-  @override
-  State<Home> createState() => _HomeState();
-}
-
-class _HomeState extends State<Home> {
-  int _place = 0;
-
-  @override
-  Widget build(BuildContext context) => NeumorphicAppShell(
-    header: const NeumorphicBrandRow('Shelf'),
-    destinations: const [
-      RawNavigationDestination(label: 'Books', icon: NeumorphicGlyphs.layers),
-      RawNavigationDestination(label: 'Reading', icon: NeumorphicGlyphs.bookOpen),
-      RawNavigationDestination(label: 'Settings', icon: NeumorphicGlyphs.settings),
-    ],
-    selectedIndex: _place,
-    onDestinationSelected: (index) => setState(() => _place = index),
-    branches: [
-      (context) => const NeumorphicScaffold(topBar: NeumorphicAppBar(title: 'Books'), body: SizedBox()),
-      (context) => const NeumorphicScaffold(topBar: NeumorphicAppBar(title: 'Reading'), body: SizedBox()),
-      (context) => const NeumorphicScaffold(topBar: NeumorphicAppBar(title: 'Settings'), body: SizedBox()),
-    ],
-  );
-}
-```
-
-`NeumorphicBrandRow('Shelf')` names the app: at the head of the pilaster from 1024 wide, and under that at the top of
-each place's root page, where the page's `actions:` (an add key, say) stand at the end and its `lead:` takes the
-name's place. A pushed page shows its own bar instead.
-
-### A list, and its page
-
-A page is a `NeumorphicScaffold`: its bar, its body and a footer for its acts. `maxWidth` holds all three to one
-column on a wide window (1264 by default, margins included). A row pushes its record's page in the same place; the
-pushed page's bar has the back key.
-
-```dart
-import 'package:material_ui/material_ui.dart';
-import 'package:neumorphism_ui/neumorphism_ui.dart';
-
-class Book {
-  const Book(this.name, this.author, {this.reading = false});
-
-  final String name;
-  final String author;
-  final bool reading;
-}
-
-class BooksPage extends StatelessWidget {
-  const BooksPage({super.key, required this.books});
-
-  final List<Book> books;
-
-  @override
-  Widget build(BuildContext context) => NeumorphicScaffold(
-    maxWidth: 760,
-    topBar: const NeumorphicAppBar(title: 'Books'),
-    body: NeumorphicListSection(
-      children: [
-        for (final book in books)
-          NeumorphicListTile(
-            leading: NeumorphicMonogram(book.name.substring(0, 1)),
-            title: book.name,
-            subtitle: book.author,
-            // A status in words; the one under way now is live, in the pigment.
-            trailing: NeumorphicStatus(book.reading ? 'Reading' : 'To read', live: book.reading),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (context) => BookPage(book: book)),
-            ),
-          ),
-      ],
-    ),
-  );
-}
-
-class BookPage extends StatelessWidget {
-  const BookPage({super.key, required this.book});
-
-  final Book book;
-
-  @override
-  Widget build(BuildContext context) => NeumorphicScaffold(
-    maxWidth: 760,
-    topBar: NeumorphicAppBar(title: book.name),
-    body: NeumorphicDescriptionList([
-      NeumorphicDescription('Author', book.author),
-      // What is under way now is live: it takes the pigment.
-      NeumorphicDescription('Status', book.reading ? 'Reading' : 'Want to read', live: book.reading),
-    ]),
-    footer: NeumorphicButton.filled('Start reading', wide: true, onPressed: () {}),
-  );
-}
-```
-
-The footer holds the page's acts: its one `NeumorphicButton.filled` and, beside it, at most one more, such as a
-destructive one. Side by side they share a phone's width, and on a desktop they end where the page's words end:
-
-```dart
-import 'package:material_ui/material_ui.dart';
-import 'package:neumorphism_ui/neumorphism_ui.dart';
-
-Widget bookActs({required VoidCallback onDelete, required VoidCallback onEdit}) => Row(
-  spacing: 12,
-  children: [
-    Expanded(child: NeumorphicButton('Delete', wide: true, isDestructiveAction: true, onPressed: onDelete)),
-    Expanded(child: NeumorphicButton.filled('Edit', wide: true, onPressed: onEdit)),
-  ],
-);
-```
-
-A status that matters now is `live`: `NeumorphicStatus` sets it in the pigment with a lit LED, and every other status
-in plain ink, so the books being read stand out from the rest. A row's `trailing` stands at its end, on the title's
-line, while the title keeps 7 ems of its size beside it: on a 390 phone, beside a monogram and a row key, a status up
-to about 65 wide stays there, a live one with its LED as well. A wider one, or any at twice the text, moves under the
-words, at their start. From 520 wide it always stays at the end, and so does a mark (an onward glyph) at any width.
-The width, the text size and the status decide, never the title's words, so a list's rows take one shape. A `NeumorphicTag` is a kind or a count, the same
-stamped grey whatever it says. A description list takes its column's width up to 760, a reading page's measure: on
-such a page its details end where the page's words and its bar's keys end.
-
-### Forms
-
-`NeumorphicTextFormField` is a Flutter `FormField`: put it in a `Form`, and `validate()` shows its error under it,
-marked as an error: its words and the warning glyph in the danger ink (`NeumorphicColors.danger`, a red at 4.5:1 or
-more on every face), the glyph once, at the field's end or else on the line. The other parts a form holds are
-controlled, as Material's are: `NeumorphicDateField`, `NeumorphicSelect`, `NeumorphicSegmentedButton` and
-`NeumorphicSwitchRow` take a value and `onChanged`. Keep their values in your state and check them when the form
-saves; a date field and a select take an `errorText`, and a segmented button or a radio group takes its label and its
-error from a `NeumorphicFormField` round it. In a column every field takes the column's width.
-
-Set the form's `autovalidateMode` to `AutovalidateMode.onUserInteraction` after a save that fails, and each error
-clears as its field is put right. A text form field resets as Material's `TextFormField` does: with a controller, its
-initial value is the controller's text when it was last built, so `reset()` brings back the words typed. To clear the
-form after a save and stay on the page, call `reset()` and then clear the controllers, as `_save` does here:
-
-```dart
-import 'package:material_ui/material_ui.dart';
-import 'package:neumorphism_ui/neumorphism_ui.dart';
-
-class NewBookPage extends StatefulWidget {
-  const NewBookPage({super.key, required this.onAdd});
-
-  final void Function(String title, String status, DateTime? started) onAdd;
-
-  @override
-  State<NewBookPage> createState() => _NewBookPageState();
-}
-
-class _NewBookPageState extends State<NewBookPage> {
-  final _form = GlobalKey<FormState>();
-  final _title = TextEditingController();
-  var _check = AutovalidateMode.disabled;
-  String _status = 'toRead';
-  DateTime? _started;
-  String? _startedError;
-  bool _favourite = false;
-
-  @override
-  void dispose() {
-    _title.dispose();
-    super.dispose();
-  }
-
-  void _save() {
-    // The date is controlled: the page checks it and hands the field its error.
-    final started = _status != 'toRead' && _started == null ? 'Pick the day you started' : null;
-    final titled = _form.currentState!.validate();
-    setState(() => _startedError = started);
-    if (!titled || started != null) {
-      setState(() => _check = AutovalidateMode.onUserInteraction);
-      return;
-    }
-    widget.onAdd(_title.text.trim(), _status, _started);
-    // Clear the form after a save: reset() takes the errors away, then the
-    // controller and the controlled values empty the fields.
-    _form.currentState!.reset();
-    _title.clear();
-    setState(() {
-      _check = AutovalidateMode.disabled;
-      _status = 'toRead';
-      _started = null;
-      _favourite = false;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => NeumorphicScaffold(
-    maxWidth: 760,
-    topBar: const NeumorphicAppBar(title: 'New book'),
-    body: Form(
-      key: _form,
-      autovalidateMode: _check,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 20,
-        children: [
-          NeumorphicTextFormField(
-            labelText: 'Title',
-            controller: _title,
-            validator: (value) => (value ?? '').trim().isEmpty ? 'Enter the title' : null,
-          ),
-          NeumorphicFormField(
-            labelText: 'Status',
-            child: NeumorphicSegmentedButton<String>(
-              semanticLabel: 'Status',
-              segments: const [
-                NeumorphicButtonSegment('toRead', 'To read'),
-                NeumorphicButtonSegment('reading', 'Reading'),
-                NeumorphicButtonSegment('done', 'Done'),
-              ],
-              value: _status,
-              onChanged: (value) => setState(() => _status = value),
-            ),
-          ),
-          NeumorphicDateField(
-            labelText: 'Started',
-            value: _started,
-            hintText: 'Not yet',
-            errorText: _startedError,
-            lastDate: DateTime.now(),
-            onChanged: (value) => setState(() {
-              _started = value;
-              _startedError = null;
-            }),
-          ),
-          NeumorphicSwitchRow(
-            label: 'Favourite',
-            value: _favourite,
-            onChanged: (value) => setState(() => _favourite = value),
-          ),
-        ],
-      ),
-    ),
-    footer: NeumorphicButton.filled('Save', wide: true, onPressed: _save),
-  );
-}
-```
-
-A date field shows its day with the year, "Nov 26, 2026" in American English, and opens the look's calendar;
-`NeumorphicFormat.mediumDate(context, day)` writes the same.
-
-### Dialogs and toasts
-
-`showNeumorphicDialog` raises a dialog over the whole app and completes with what its route pops: here true to
-delete, false or null (dismissed) to keep. A destructive act says so: `isDestructiveAction` sets its words and a
-warning glyph in the danger ink, on the plain key with no pigment, so Delete never looks like Keep or Save.
-`showNeumorphicToast` shows a short note over the app, clear of the tab bar.
-
-```dart
-import 'package:material_ui/material_ui.dart';
-import 'package:neumorphism_ui/neumorphism_ui.dart';
-
-Future<void> deleteBook(BuildContext context, String name) async {
-  final sure = await showNeumorphicDialog<bool>(
-    context,
-    builder: (context) => NeumorphicDialog(
-      title: 'Delete "$name"?',
-      message: 'It leaves your shelf. This cannot be undone.',
-      actions: [
-        NeumorphicButton('Keep', onPressed: () => Navigator.of(context).pop(false)),
-        NeumorphicButton.filled(
-          'Delete',
-          isDestructiveAction: true,
-          onPressed: () => Navigator.of(context).pop(true),
+  ```dart
+  NeumorphicButton.filled(
+    onPressed: () {},
+    style: const NeumorphicStyle(
+      shape: WidgetStatePropertyAll(NeumorphicStadiumBorder()),
+      fixedSize: WidgetStatePropertyAll(Size.fromHeight(56)),
+      slots: {
+        NeumorphicReliefStyle.slot: WidgetStatePropertyAll(
+          NeumorphicReliefStyle(form: NeumorphicForm.convex),
         ),
-      ],
+      },
     ),
-  );
-  if (sure != true || !context.mounted) return;
-  showNeumorphicToast(context, message: 'Deleted "$name"');
-}
-```
-
-### The palette picker
-
-Each palette by its name, its colours right beside it (`swatchesFor` the brightness shown); hand the chosen one to
-the host, with a depth or a density of your own beside it (`NeumorphicHost(palette:, shapeScheme:, density:)`, under
-Mount the host). A slider shows no number of its own: to show the reader a value, write it in its field's help, as
-`NeumorphicFormField(labelText: 'Depth', helperText: '${depth.toStringAsFixed(2)}×', child: NeumorphicSlider(…))`.
-In a labelled field the slider needs no `semanticLabel`: the field's label is its name, heard once.
-
-```dart
-import 'dart:math' as math;
-
-import 'package:material_ui/material_ui.dart';
-import 'package:neumorphism_ui/neumorphism_ui.dart';
-
-class PalettePicker extends StatelessWidget {
-  const PalettePicker({super.key, required this.palette, required this.onChanged});
-
-  final RawNamedPalette palette;
-  final ValueChanged<RawNamedPalette> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final brightness = NeumorphicTheme.of(context).dark ? Brightness.dark : Brightness.light;
-    return NeumorphicFormField(
-      labelText: 'Palette',
-      child: NeumorphicRadioGroup<String>(
-        semanticLabel: 'Palette',
-        value: palette.id,
-        onChanged: (id) => onChanged(NeumorphicThemeData.palettes.firstWhere((p) => p.id == id)),
-        options: [
-          for (final p in NeumorphicThemeData.palettes)
-            NeumorphicRadio(p.id, p.label, suffix: Swatches(p.swatchesFor(brightness))),
-        ],
-      ),
-    );
-  }
-}
-
-/// A palette's colours as Material's palette pickers show them: one disc split
-/// between them, in a hairline so a pale colour reads on a pale wall and a dark
-/// one on a dark wall.
-class Swatches extends StatelessWidget {
-  const Swatches(this.colors, {super.key});
-
-  final List<Color> colors;
-
-  @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: 24,
-    child: CustomPaint(
-      painter: _SplitDisc(colors, NeumorphicTheme.of(context).colors.inkSecondary),
-    ),
-  );
-}
-
-class _SplitDisc extends CustomPainter {
-  _SplitDisc(this.colors, this.ring);
-
-  final List<Color> colors;
-  final Color ring;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final disc = Offset.zero & size;
-    final share = 2 * math.pi / colors.length;
-    for (final (i, color) in colors.indexed) {
-      canvas.drawArc(disc, -3 * math.pi / 4 + share * i, share, true, Paint()..color = color);
-    }
-    canvas.drawCircle(
-      disc.center,
-      size.shortestSide / 2 - .5,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..color = ring,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_SplitDisc old) => old.colors != colors || old.ring != ring;
-}
-```
-
-## Building blocks
-
-| For | Use |
-|---|---|
-| The app's frame | `NeumorphicHost`, `NeumorphicAppShell`, `NeumorphicBrandRow`, `NeumorphicNavigationBar`, `NeumorphicNavigationRail`, `NeumorphicNavigationDrawer` |
-| A page | `NeumorphicScaffold`, `NeumorphicAppBar`, `NeumorphicSections`, `NeumorphicTabBar`, `NeumorphicBreadcrumb`, `NeumorphicPagination` |
-| Acts | `NeumorphicButton` (`.filled`, `.text`), `NeumorphicIconButton`, `NeumorphicRoundButton`, `NeumorphicButtonGroup`, `NeumorphicSplitButton`, `NeumorphicLink` |
-| Words in | `NeumorphicTextField`, `NeumorphicTextFormField`, `NeumorphicTextArea`, `NeumorphicPasswordField`, `NeumorphicSearchField`, `NeumorphicNumberField`, `NeumorphicInputOtp` |
-| Choices | `NeumorphicSelect`, `NeumorphicCombobox`, `NeumorphicMultiSelect`, `NeumorphicRadioGroup`, `NeumorphicCheckbox`, `NeumorphicSwitch`, `NeumorphicSegmentedButton`, `NeumorphicToggleGroup`, `NeumorphicChip`, `NeumorphicSlider`, `NeumorphicRangeSlider`, `NeumorphicRating`, `NeumorphicColorPicker` |
-| Dates and times | `NeumorphicDateField`, `NeumorphicCalendar`, `NeumorphicDatePicker`, `NeumorphicDateRangePicker`, `NeumorphicTimePicker`, `showNeumorphicDatePicker` |
-| Lists and tables | `NeumorphicListTile`, `NeumorphicListSection`, `NeumorphicDescriptionList`, `NeumorphicReorderableListView`, `NeumorphicTreeView`, `NeumorphicTable`, `NeumorphicDataTable` |
-| Form and settings rows | `NeumorphicFormField`, `NeumorphicSwitchRow`, `NeumorphicCheckRow`, `NeumorphicSelectField` |
-| Over the page | `NeumorphicDialog`, `showNeumorphicDialog`, `NeumorphicBottomSheet`, `NeumorphicActionSheet`, `NeumorphicMenu`, `NeumorphicPopover`, `NeumorphicHoverCard`, `NeumorphicTooltip`, `NeumorphicContextMenu`, `showNeumorphicToast` |
-| Status | `NeumorphicTag`, `NeumorphicBadge`, `NeumorphicBanner`, `NeumorphicEmptyState`, `NeumorphicErrorState`, `NeumorphicLoadingState`, `NeumorphicSkeleton`, `NeumorphicLinearProgressIndicator`, `NeumorphicCircularProgressIndicator`, `NeumorphicMeter`, `NeumorphicStepProgress` |
-| Cards and marks | `NeumorphicCard`, `NeumorphicAvatar`, `NeumorphicAvatarGroup`, `NeumorphicMonogram`, `NeumorphicMedia` |
-| Dials | `NeumorphicDial`, `NeumorphicKnob`, `NeumorphicGauge` |
-| Charts | `NeumorphicLineChart`, `NeumorphicAreaChart`, `NeumorphicBarChart`, `NeumorphicPieChart`, `NeumorphicSparkline` |
-
-## How Neumorphism is built
-
-These are the look's laws. A part the original style never had is made by them, so you can extend the look the same way.
-
-1. Everything is one material. The wall, cards, keys and wells are the same material in the same colour. Nothing is laid on from elsewhere: no glass, no paper, and no drawn outline except the fine one high contrast prints.
-2. Light comes from the top start: the top left, and the top right in a right-to-left app. A raised part is lit on its top-start side and shaded on its bottom-end side; a pressed part is the reverse.
-3. Depth is state. Raised means it can be pressed, or it holds things. Pressed in means on, chosen, or a place to put something (a field, a track). Shallow, its colours moved toward the wall, means out of use: the part keeps its moulding at half strength.
-4. Bumps of one surface never stack. Parts stand side by side. When two must touch, they are cast as one piece with one light and one shadow: a bank of cells, the avatar cluster. A part on a part is a plain step, and a well in a well is a plain floor. Many small equal choices, such as a month's days, are figures on their holder's surface; only the chosen one is a well, and a chosen range is one moulded channel.
-5. Ink and pigment are colours of a face, never bodies of their own. Ink is for words; the pigment marks what is live and the page's one act.
-6. Only what is in your hand, or what you call up, leaves the wall: a row being dragged, a menu, a dialog, a sheet, a toast. At rest, nothing floats over the page.
-7. Motion is the material moving. A press sinks, keyboard focus lifts, a field's well deepens. Nothing bounces. With reduced motion a part jumps to its end, and a dialog or a sheet dissolves where it stands.
-8. No corner is sharp. The smallest corner is 6. A face inside another follows the outer corner: its radius is the outer radius minus the inset, and never less than 6.
-
-## Palettes
-
-`NeumorphicThemeData.palettes` are the six palettes, porcelain first and the default, each designed by day and by
-night. Each is a `RawNamedPalette`: an `id` to store, a `label` to show and the swatches to draw beside it. Give
-the chosen one to `NeumorphicHost(palette:)`; `NeumorphicThemeData.preset(id, brightness)` builds a stored id's theme
-again (an id it doesn't know gives porcelain), and each palette has a factory of its own that takes `Brightness.light`
-(the default) or `Brightness.dark`.
-
-| Factory | Appearance |
-| --- | --- |
-| `NeumorphicThemeData.porcelain()` | Grey-blue plaster with ultramarine; blue-slate and a clear cobalt at night. |
-| `NeumorphicThemeData.pompeii()` | Warm limestone with cinnabar; dark umber and a coral glow at night. |
-| `NeumorphicThemeData.verona()` | Green-grey plaster with malachite; deep green and mint at night. |
-| `NeumorphicThemeData.siena()` | Ochre plaster with burnt umber; olive-brown and amber at night. |
-| `NeumorphicThemeData.tyrian()` | Mauve-grey plaster with Tyrian purple; aubergine and orchid at night. |
-| `NeumorphicThemeData.capri()` | Sea-grey plaster with Capri's blue-green; sea-slate and aqua at night. |
-
-`NeumorphicThemeData.from(ground:, pigment:, brightness:)` derives a whole palette from a wall colour and a pigment:
-the wall keeps the ground's hue at a plaster's lightness, and the words, the pigment's ink and the bars each take the
-nearest tone of their own hue that reads on every face and well (ui_core's `RawPalette`).
-
-## Theme and styles
-
-`NeumorphicTheme.of(context)` returns immutable `NeumorphicThemeData`, with `copyWith`, `lerp`, value equality and diagnostics. `AnimatedNeumorphicTheme` animates changes and respects reduced motion.
-
-```dart
-import 'package:material_ui/material_ui.dart';
-import 'package:neumorphism_ui/neumorphism_ui.dart';
-
-final theme = NeumorphicThemeData.porcelain().copyWith(
-  density: NeumorphicDensity.compact,
-  shapeScheme: NeumorphicThemeData.defaultShapeScheme.copyWith(depth: .5),
-);
-
-final custom = NeumorphicThemeData.from(
-  ground: const Color(0xFFE9E4DD),
-  pigment: const Color(0xFF315B83),
-  brightness: Brightness.light,
-);
-```
-
-The settings are the ones a product team turns: a palette or your own colours, light and dark, the `typeface` (its `fallback` faces reach every text style, as `ThemeData.fontFamilyFallback` does, for a script Manrope lacks), `density` (the platform's by default: compact with a pointer, standard on touch), `shapeScheme` (the corners and the depth) and `highContrast`. The shape scheme opens within the look's bands, `NeumorphicThemeData.shapeLimits`, and the theme clamps a value outside one to its nearer end: the least corner is 6, small 6 to 10, medium 8 to 16, large and extra large 14 to 28, a capsule's end 24, and the depth 0.5 to 1.5, since shallower reads as flat print and deeper as a skeuomorphic object. There is no stroke: depth alone draws every edge. Every radius moves with its step, nested faces with it. The corners are the look's: radios, avatars, stepper keys and moving thumbs are circles, chips, badges, switches and segmented tracks capsules, fields, cards and raised panels their own frame steps, and nested faces subtract their inset from the enclosing radius, never going under the smallest corner (6). A component theme's or a style's `shape` changes one part within the look's family: a `NeumorphicRoundedBorder` at least 6 round, a `NeumorphicStadiumBorder` or a `NeumorphicCircleBorder`. A sharper corner or another `OutlinedBorder` fails an assert in debug builds, naming the rule: the surface is moulded, with no sharp corner, and its relief is drawn round its own borders only.
-
-A style's `corners` takes one part's corners by step, the start and end ones following the reading direction: a card's top corners one step and its bottom corners another, say. Each is held to the look's bands (a square corner to the least, 6, since the relief wraps every fillet) and drawn at the theme's scale; the others keep the part's own. A circle stays a circle, a switch's slot and a slider's track keep their capsule, and a segmented button's strip takes the corners at its ends. A style's `shape` wins over its `corners`.
-
-```dart
-import 'package:material_ui/material_ui.dart';
-import 'package:neumorphism_ui/neumorphism_ui.dart';
-
-const card = NeumorphicCard(
-  title: 'On pace',
-  style: NeumorphicStyle(
-    corners: WidgetStatePropertyAll(
-      RawCorners(
-        topStart: RawCorner.extraLarge,
-        topEnd: RawCorner.extraLarge,
-        bottomStart: RawCorner.extraSmall,
-        bottomEnd: RawCorner.extraSmall,
-      ),
-    ),
-  ),
-);
-```
-
-Nothing draws a dark outline: the relief alone finds every edge, an empty checkbox, an unselected radio, a switch that is off and an empty field included. High contrast follows the device (`MediaQuery.highContrastOf`) and prints a fine outline on every part; `theme.copyWith(highContrast: true)` forces it on. Selection uses depth and the accent colour. `style.side` and `style.edge` print a rim, which is off the look's rule: relief is the only edge, and the fine outline is what high contrast draws. They take precedence in either mode, so keep them for a high-contrast rim of your own; on an ordinary part a printed rim reads as flat outlined UI, not a moulded surface.
-
-Component themes cover buttons, fields, chips, checkbox/radio/switch/slider, segmented buttons, options, steppers, date/time pickers, cards, raised surfaces, badges and avatars. A local `style:` takes priority over its component theme, followed by theme knobs and the component's default drawing.
-
-```dart
-import 'package:material_ui/material_ui.dart';
-import 'package:neumorphism_ui/neumorphism_ui.dart';
-
-final save = NeumorphicButton.filled(
-  'Save',
-  onPressed: () {},
-  style: NeumorphicStyle(
-    foreground: WidgetStateProperty.resolveWith(
-      (states) => states.contains(WidgetState.pressed) ? Colors.white : null,
-    ),
-  ),
-);
-```
-
-Style slots are `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`, `corners`, `padding`, `minimumSize`, `textStyle` and `iconSize`, each a `WidgetStateProperty`. Fields take the same `style:` API; their editable words use its `textStyle` slot. Slabs and wells pass content styles to plain child text and icons, while explicit child styles take precedence. Data-driven dials and charts retain their geometric vocabulary.
-
-## Interaction and localization
-
-Controls support keyboard activation, focus, disabled states and targets of at least 40 logical pixels, ui_core's touch floor (`RawTapTargets`), on every platform; an app's `RawTapTargetScope` raises it. A medium control in a row stands at the density's line, `NeumorphicChromeMetrics.lineOf(context)`: 48 standard, 44 comfortable, 40 compact. Editing follows each platform's gestures and Cmd/Ctrl shortcuts. The selection menu and selection handles are drawn by this system. States are shown through relief rather than lines or fades. On keyboard focus a raised part (a button, a key, a chip, a row) rises off the wall: its shadows go deeper and sharper in its own light and shade, with no line and no glow. A field, a select, a checkbox's box, a radio's socket and every other well stays inset and goes a little deeper instead, its inner shadow longer and softer, and a field's label turns to the pigment's ink. A switch's thumb rises inside its slot, which deepens softly. The hollows inside a focused part keep their depth, so focus shows once. A part that is out of use keeps its moulding: its colours move halfway toward the wall, so its relief is shallow and its words are quiet.
-
-Hover changes nothing on a part's face: no wash, tint or shadow. The pointer says what a part does instead: a hand over what presses, the text beam over fields, grab over a slider, the arrow over what is disabled. A press sinks the part in its own outline, and keyboard focus lifts a raised part or deepens a well. Hover stays only where it tells you something: the active row of an open menu, a tooltip, a chart's readout, a rating's preview, a day of a month (which has no face of its own until it is chosen) and a file drop target with a drag over it. Every part still receives `WidgetState.hovered`, but a wash or a tint on hover breaks the look's state rules (a press sinks, focus lifts, hover says nothing), so the look draws none. To make a part or a region say more or less, use the look's own two means: the pigment, for what is live (`NeumorphicButton.filled` for the one act that matters), and depth. A quieter side panel, for instance, is the same surface cast shallower:
-
-```dart
-import 'package:material_ui/material_ui.dart';
-import 'package:neumorphism_ui/neumorphism_ui.dart';
-
-/// [panel], cast shallower than the page round it.
-Widget quieter(BuildContext context, Widget panel) => NeumorphicTheme(
-  data: NeumorphicTheme.of(context).copyWith(
-    shapeScheme: NeumorphicTheme.of(context).shapeScheme.copyWith(depth: .75),
-  ),
-  child: panel,
-);
-```
-
-The parts' built-in words come from `RawWidgetsLocalizations`, the words every look of the kit shares. Dates use `intl`; numbers are written in the reader's digits through ui_core's `formatDecimal`. Your app owns its content; its delegates are the list under Mount the host.
-
-## Accessibility and languages
-
-- **Right to left.** Every part mirrors under a right-to-left `Directionality`: chevrons and arrows turn, sliders, progress and steppers fill from the start, fields swap their leading and trailing parts, and the light moves to the top right, so every relief is lit and shaded as the mirror of its left-to-right self. Figures, times and codes stay left to right. Public geometry takes the directional types (`EdgeInsetsGeometry`, `AlignmentGeometry`). The example gallery has a Right to left switch.
-- **Large text.** Controls get taller as the reader increases the text size. Navigation destinations can span multiple rows, and dialogs and sheets scroll. On a thermostat, the setting stays in the centre if it fits and longer descriptions move below it. Calendar day numbers and the numbers printed between dial ticks scale up to 1.3×. Their complete labels are also available to screen readers.
-- **Screen readers and keyboard.** Each part reports its role, label, value and state (checked, selected, expanded, disabled), and decorative paint is excluded from semantics. Everything works from the keyboard, and focus follows reading order. Targets are at least 40 px. Text meets 4.5:1 contrast in every preset, by day and by night. With reduced motion, parts change state at once, and dialogs and sheets dissolve in place.
-- **Edges and states.** A part's edge is soft light and shadow, faint by night, and nothing depends on it alone.
-  Every on or checked mark, a slider's value and every part without words reach 3:1 through their colour or mark, by day and by night; high contrast adds a fine outline. A chosen segment is told as iOS tells one, by its depth and its words together: it sits pressed in (its well 1.2:1 from its neighbours), its words bold in the full ink, the others' regular in the tertiary ink (2.0 to 2.3:1 apart, each 4.5:1 or more on its face); no one of these reaches 3:1 alone. Keyboard focus is said in the material, a raised part rising and a well deepening softly, so it is quieter than a printed ring.
-- **Other scripts.** The bundled Manrope covers Latin. Other scripts fall back to the platform's fonts; on the web, Flutter fetches them. To name your own, give `NeumorphicTypeface(fallback: [...])`: every text style takes the list.
-
-Known limits:
-
-- The words every look shares (Cancel, Today, Close, "3 of 10" and the rest) come from ui_core's `RawWidgetsLocalizations`, which speaks 30 languages once your app adds `RawWidgetsLocalizations.delegate` beside Flutter's delegates (the list under Mount the host). Install `NeumorphicLocalizations.delegate` beside it: it serves every locale, and the time picker's words (its hour, minute and AM and PM), Done, Try again, the required mark and a table's sort hints come from `RawWidgetsLocalizations` in the reader's language. The rest of the look's own words (a file drop's prompts and a few more) stay English unless your app subclasses `NeumorphicLocalizations` and adds a delegate that loads it.
-- Dates are formatted with `intl`: in the app's locale with `NeumorphicLocalizations.delegate` installed (in English where `intl` lacks the locale), else in English unless your subclass names another `localeName`. Numbers take the reader's digits and separators from ui_core (Arabic-Indic in Arabic). Short weekday names are English, and the day tray's times show in 24-hour form.
-
-## Pictures
-
-Hearth, the home app in the example gallery (`example/lib/gallery.dart`), built from this package:
-
-![A checkout at night at 1440 px, with address fields, a delivery choice, a quantity stepper and the one act, Pay](https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/hearth-checkout-1440-night.png)
-
-![An account form on a 390 px phone by day](https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/hearth-form-390-day.png)
-
-![Settings by day at 1440 px, rows of switches beside a moulded volume dial](https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/hearth-settings-1440-day.png)
-
-![A list of devices at night on a 390 px phone](https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/neumorphism_ui/screenshots/hearth-list-390-night.png)
-
-## Fonts and copying components
-
-Manrope is bundled under SIL OFL 1.1. `neumorphicLoadFonts()` loads it before the first frame; `NeumorphicTypeface.app` selects fonts supplied by your app. Icons come from Lucide under its ISC licence.
-
-To adapt a component, copy its file from `lib/src/neumorphism/`, rename it, and replace its sibling imports with `package:neumorphism_ui/neumorphism_parts.dart`. The parts library exports the tokens, painters and helpers used to draw the public components.
-
-## Testing
-
-A widget test taps a part, not its words: a list tile's words take no taps of their own, so tap the tile,
-`await tester.tap(find.widgetWithText(NeumorphicListTile, 'Stoner'))`; a button the same way, by its type and its words
-(`find.widgetWithText(NeumorphicButton, 'Save')`). Tests pass without `neumorphicLoadFonts()`; the words then draw in the test font, whose wider letters
-move where lines wrap, so call it in `setUpAll` when a test measures a layout or compares goldens.
-
-## Example
-
-`example/lib/main.dart` is Shelf, the app the snippets above come from: copy it, rename it and grow it.
-`example/lib/gallery.dart` is the gallery: every part the package exports, working, in every palette, by day and by
-night; run it with `flutter run -t lib/gallery.dart` from `example/`.
-
-## Requirements
-
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. The package depends on ui_core
-^0.8.7 and re-exports it.
-
-## Licence
-
-BSD-3-Clause.
+    child: const Text('Plant'),
+  )
+  ```
+
+- **The relief.** `NeumorphicThemeData.relief` (`NeumorphicReliefStyle`) sets how every face takes the light: its
+  `form` (`flat`, `concave`, `convex` or `dome`), `distance`, `intensity`, `blur`, where the `light` stands
+  (mirrored right to left) and `focusLift`, how far keyboard focus raises a part. One part takes its own through its
+  style's `NeumorphicReliefStyle.slot`, as above, or `NeumorphicReliefStyle.asStyle()`.
+- **Light and dark.** `NeumorphicApp(brightness:)` (and `NeumorphicHost`'s) left null follows the platform; `Brightness.light` or
+  `Brightness.dark` pins it. A new theme or brightness eases in (a cut under Reduce Motion).
+- **Your settings over a theme.** `NeumorphicApp(density:, shapeScheme:)` (and `NeumorphicHost`'s) stand over its themes by day and by
+  night, so an app's palette and a depth from its settings go together: `shapeScheme:
+  NeumorphicThemeData.defaultShapeScheme.copyWith(depth: depth)`. `theme:` and `darkTheme:` take whole themes (Colour
+  above); the one you leave out is Porcelain's. The window's width changes none of these.
+- **Type.** A theme's `typeface` (`NeumorphicTypeface`) sets other faces, `NeumorphicTypeface.app` uses fonts your
+  app supplies, and its `fallback` faces reach every text style for a script Manrope lacks.
+- **Density.** The platform's by default: compact with a pointer, standard on touch. A medium control in a row stands
+  at the density's line, `NeumorphicChromeMetrics.lineOf(context)`: 48 standard, 44 comfortable, 40 compact. A step
+  out (`NeumorphicDensity(vertical: 1)`) stands every control taller.
+- **Corners and depth.** `shapeScheme` takes any corners and depth, drawn as given:
+  `NeumorphicThemeData.shapeRanges` names the ranges Neumorphism is designed in (the least corner 6, small 6 to 10,
+  medium 8 to 16, large and extra large 14 to 28, a capsule's end 24, depth 0.5 to 1.5; shallower reads as flat print,
+  deeper as a toy), and nothing holds a value to them. Radios, avatars and thumbs are circles and chips, badges,
+  switches and segmented tracks capsules, and a face inside another takes the outer radius less the inset
+  (`NeumorphicShapes.nested`). A style's `shape` takes a `NeumorphicRoundedBorder` (one `radius`, or a
+  `borderRadius` corner by corner), a `NeumorphicStadiumBorder` or a `NeumorphicCircleBorder`, and its `corners`
+  (`RawCorners`) set a step on each corner. Neumorphism's own corners are symmetric, since the one light reads a slab
+  whose corners differ as tilted.
+- **High contrast.** It follows the device (`MediaQuery.highContrastOf`) and prints a fine outline on every part;
+  `copyWith(highContrast: true)` forces it on. Otherwise nothing draws an outline: depth alone finds every edge. A
+  style's `side` and `edge` print a rim in either mode; a field, select or checkbox in error keeps the danger ink on
+  it.
+- **One subtree.** `NeumorphicTheme(data:)` restyles a subtree (a quieter side panel is the same surface at depth
+  0.75), `NeumorphicTheme.of(context)` reads the theme in scope and `AnimatedNeumorphicTheme` eases between two; the
+  theme has `copyWith`, `lerp` and equality, and carries an app's own `extensions`. To make one thing say more, give
+  it the accent: `NeumorphicButton.filled` for the one action that matters.
+- **Words and icons.** A part's label, title and message are widgets: a `Text` is set in Neumorphism's lettering,
+  centred on the cap height so the words line up with the relief; any other widget is drawn as given, in the part's
+  text style and icon colour. Fields take `labelText`, `hintText`, `helperText` and `errorText`, or `label`,
+  `hint`, `helper` and `error` widgets, as Flutter's `InputDecoration` does. Icons are widgets (an `Icon`, or
+  anything that reads the `IconTheme`), drawn at the part's size and ink:
+  `NeumorphicIconButton(Icon(NeumorphicGlyphs.share), semanticLabel: 'Share', onPressed: share)`. The glyphs the parts
+  draw themselves (a back key, a select's arrow, a check) come from the theme's `glyphs`.
+- **Layout.** Lay a page out with Flutter's `Column` and `Row` (`spacing:`), `Wrap`, `GridView` and `Expanded`.
+  `NeumorphicRow` is the look's page grid: `NeumorphicRow(spans: [8, 4], children: [main, aside])` stands its sections
+  side by side from 1024 wide, at the 28 gutter a soft shadow needs and sharing a height, and stacks them below
+  (`from: NeumorphicWindow.medium` keeps a list beside the item it opens on a tablet).
+- **Copying a part.** To change a part beyond its style, copy its file from `lib/src/neumorphism/`, rename it and
+  import `package:neumorphism_ui/neumorphism_parts.dart` in place of its sibling imports: the tokens, painters, layout
+  helpers and lower pieces (`NeumorphicPanel`, `NeumorphicPanelRow`, `neumorphicIconSlot`, `NeumorphicColumn`,
+  `NeumorphicChart`) the parts draw with. It keeps to the package's version, as the
+  main library does.
+- **Pages.** `NeumorphicPageRoute` pushes a page with the look's change; `NeumorphicApp` builds its named routes with it.
+
+## Good to know
+
+- **Imports.** `package:neumorphism_ui/neumorphism_ui.dart` holds every part, `NeumorphicApp` included, and
+  re-exports Flutter's widgets and ui_core (`RawForm`, `RawNamedPalette`, `RawWidgetsLocalizations`), so a file of
+  widgets needs no other import. The parts draw `NeumorphicGlyphs`, from Lucide; for other icons add
+  lucide_icons_flutter.
+- **The app.** `NeumorphicApp` is the app, as `CupertinoApp` is Cupertino's: a `WidgetsApp` that picks the theme
+  by day or by night (`theme:`, `darkTheme:`, `brightness:`), paints the background behind the app, pushes its
+  routes with the look's page change (`NeumorphicPageRoute`, iOS's swipe back included), draws the look's scroll bar
+  (`NeumorphicScrollBehavior`), speaks ui_core's 30 languages and gives a text field's menu its words. Its `.router`
+  constructor takes a go_router's `routerConfig`. Call `await neumorphicLoadFonts()` after
+  `WidgetsFlutterBinding.ensureInitialized()` and before `runApp` so the first frame is set in Manrope, the bundled
+  face.
+- **On another app widget.** An app on `MaterialApp`, `CupertinoApp` or `WidgetsApp` mounts the look in its
+  `builder:` with `NeumorphicHost(child: child!)`: the same theme, background and toasts, and a `MaterialPageRoute`
+  under it takes the look's page change. The app's own scroll views keep that app's scroll bar; give it
+  `scrollBehavior: const NeumorphicScrollBehavior()` for the look's. The look's own parts show one bar each either way.
+- **The shell.** `NeumorphicAppShell` puts the app's destinations (`NeumorphicDestination`s: a label and an icon) in a raised tab bar at
+  a phone's foot and in a sidebar down the start from 1024 wide, the current one pressed in. Each destination keeps
+  its own stack of pages (`branches`): a pushed page keeps the sidebar while the tab bar steps away (`hideBarOnPush`),
+  and back pops it. `NeumorphicBrandRow` names the app at the sidebar's head and atop each destination's first page,
+  where the page's `actions:` stand at the end and its `lead:` takes the name's place. Toasts keep clear of the tab
+  bar.
+- **Pages and rows.** A `NeumorphicScaffold` is a bar, a body and a `footer` for the page's actions, held to
+  `maxWidth` (1264 by default) on a wide window. A footer holds one `NeumorphicButton.filled` and at most one more,
+  such as a destructive one: two `wide` buttons in a `Row` of `Expanded`s share a phone's width and end where the
+  page's words end on a desktop. A `NeumorphicListTile` pushes its page with Flutter's own route, and the pushed
+  page's bar has the back key; `selected: true` marks the row whose book is open beside the list. A row's `trailing`
+  stays at its end on the title's line while the title keeps 7 ems beside it: below 520 wide a wider one, or any at
+  twice the text, moves under the words, so a list's rows take one shape. `NeumorphicStatus(live: true)` sets a status
+  that matters now in the accent with a lit dot; `NeumorphicTag` is a kind or a count, the same grey whatever it says.
+- **Forms.** `NeumorphicTextFormField` is a Flutter `FormField`: in a `Form`, its `validator` and `onSaved` take part
+  in `validate()`, `save()` and `reset()`, and its error shows under it in the danger ink with a warning glyph.
+  `NeumorphicDateField`, `NeumorphicSelect`, `NeumorphicSegmentedButton`, `NeumorphicRadioGroup`,
+  `NeumorphicSwitchRow`, `NeumorphicCheckRow` and `NeumorphicSlider` keep their own value: they take `value` and
+  `onChanged` from the app's state, the form passes them by, and the app checks them on save and puts them back
+  itself; a date field and a select take an `errorText`. A segmented button, a radio group or a slider takes its
+  label, help and error from a `NeumorphicFormField` round it, which names it once (leave the slider's `semanticLabel`
+  empty there); a slider shows no number, so write its value in the field's `helperText`. Set the form's
+  `autovalidateMode` to `AutovalidateMode.onUserInteraction` after a save fails, and each error clears as it is put
+  right. `reset()` brings a field with a controller back to the words it was last built with, so clear the controllers
+  after it. Every field takes its column's width.
+- **Dates.** `NeumorphicDateField` takes a null day with a `hintText` such as "Not yet", opens the look's calendar and
+  writes the day with its year ("Nov 26, 2026" in American English), as `NeumorphicFormat.mediumDate(context, day)`
+  does.
+- **Dialogs and toasts.** `showNeumorphicDialog` completes with what its route pops, null when dismissed. A button
+  with `isDestructiveAction: true` sets its words and a warning glyph in the danger ink on a plain key, so Delete
+  never looks like Keep or Save. `showNeumorphicSnackBar` says what happened.
+- **States, focus and hover.** States show as depth, not lines or fades: a press sinks, keyboard focus lifts a raised
+  part (its shadows deeper and sharper) and deepens a field (its label turning to the accent's ink), and a disabled
+  part keeps its shape at half depth with quiet words. Hover changes nothing on a part's face; the pointer's cursor
+  says what it does. Hover still shows where it tells something: an open menu's row, a tooltip, a chart's readout, a
+  rating's preview, a calendar day, a file drop target.
+- **Touch and motion.** Every control takes at least 40 by 40 (ui_core's `RawTapTargets`; an app's `RawTapTargetScope`
+  raises it). Nothing bounces; under Reduce Motion a part jumps to its end and a dialog or sheet dissolves where it
+  stands.
+- **Telling states apart.** In Porcelain, words read clearly on every face and well by day and by night; a check, a
+  slider's value and every part without words is told by colour and by mark; a chosen segment by its depth and bold
+  words together.
+- **Text size.** Controls grow taller with the reader's text; destinations take two lines, dialogs and sheets scroll,
+  and calendar days and dial numbers scale up to 1.3 times, their full words heard by a screen reader.
+- **Languages and right to left.** In a right-to-left locale every part mirrors and the light moves to the top right;
+  figures, times and codes stay left to right. Give `NeumorphicApp` `supportedLocales:
+  RawWidgetsLocalizations.supportedLocales`: it brings the words every look shares (Cancel, Today, Close) in ui_core's
+  30 languages, Neumorphism's own and its dates in the app's locale, and the reading direction, so no
+  `flutter_localizations` is needed. An app on `MaterialApp` lists `RawWidgetsLocalizations.delegate`,
+  `NeumorphicLocalizations.delegate` and material_ui's `GlobalMaterialLocalizations.delegates` itself. A few of the look's own words (a file drop's prompts) stay English unless the app
+  subclasses `NeumorphicLocalizations`; short weekday names are English. Numbers take the reader's digits. Manrope
+  covers Latin; other scripts fall back to the platform's fonts.
+- **Testing.** Tap a part, not its words: `find.widgetWithText(NeumorphicListTile, 'Stoner')`. Tests pass without
+  `neumorphicLoadFonts()`; call it in `setUpAll` when a test measures a layout or compares goldens.
+
+## Platforms and requirements
+
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. neumorphism_ui depends on ui_core
+^2.0.0 and re-exports it, so `RawForm`, `RawWidgetsLocalizations`, `RawNamedPalette` and the `Raw*` parts come with
+the one import; it builds on material_ui, cupertino_ui, intl and lucide_icons_flutter.
+
+## Licence and notices
+
+The package uses the BSD 3-Clause License. Manrope uses the SIL Open Font License 1.1. Lucide icons use the ISC
+license (with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are in `THIRD_PARTY_NOTICES/`.

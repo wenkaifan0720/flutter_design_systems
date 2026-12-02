@@ -3,8 +3,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/field_frame.dart';
-import '../../internal/paint.dart';
+import '../../parts/corners.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/glyph_slot.dart';
+import '../../parts/paint.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../link/link.dart';
@@ -41,8 +44,12 @@ class CivicFileUpload extends StatelessWidget {
     this.labelText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.helper,
+    this.error,
     this.isError = false,
     this.focusNode,
+    this.style,
   });
 
   /// The button's words: Choose file.
@@ -72,6 +79,18 @@ class CivicFileUpload extends StatelessWidget {
   /// What to fix; null while it is fine.
   final String? errorText;
 
+  /// The label as a widget, in place of [labelText]: a [Text] is set as the
+  /// label's words are, and a screen reader hears its words.
+  final Widget? label;
+
+  /// The help as a widget, in place of [helperText].
+  final Widget? helper;
+
+  /// The error as a widget, in place of [errorText]: it puts the field in
+  /// error. A screen reader hears a [Text]'s words; for any other widget give
+  /// [errorText] too.
+  final Widget? error;
+
   /// Whether it takes the error edge with no words of its own: an upload
   /// under a fieldset's question, which says what is wrong.
   final bool isError;
@@ -79,33 +98,80 @@ class CivicFileUpload extends StatelessWidget {
   /// The choose button's focus; an error summary's link focuses it.
   final FocusNode? focusNode;
 
+  /// Overrides for this upload's look: [CivicStyle]'s foreground (the words
+  /// beside the button: the file's name, or that none is chosen), textStyle
+  /// (those words), iconColor (the chosen file's mark) and edge (the error
+  /// edge); then [CivicThemeData.fileUploadStyle]. The button takes its own.
+  ///
+  /// Reads only `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `textStyle` and `iconSize`.
+  final CivicStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.civicTheme;
     final text = context.civicText;
+    final so = RawStyleOf([style, t.fileUploadStyle], const {});
     final name = fileName;
     final remove = onRemoved;
-    return RawInputDecorator(
+    final said = civicFieldWords(
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,
-      builder: (context, parts) => CivicFieldFrame(
-        parts: parts,
-        control: errorText == null && !isError
+      label: label,
+      helper: helper,
+      error: error,
+    );
+    return RawInputDecorator(
+      labelText: said.label,
+      helperText: said.helper,
+      errorText: said.error,
+      builder: (context, parts) {
+        // The error's frame round the control: an app's side, else red.
+        final frame = BorderSide(
+          color: so.edge ?? so.side?.color ?? t.danger,
+          width: so.side?.width ?? CivicMetrics.edge * 2,
+        );
+        final control = errorText == null && error == null && !isError
             ? parts.control
             : DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: t.danger,
-                    width: CivicMetrics.edge * 2,
-                  ),
-                ),
+                decoration: civicGivesOutline(so)
+                    ? ShapeDecoration(
+                        shape: civicShape(t, so, RawCorner.none, side: frame),
+                      )
+                    : BoxDecoration(border: Border.fromBorderSide(frame)),
                 child: Padding(
-                  padding: const EdgeInsets.all(CivicSpacing.s12),
+                  padding:
+                      so.padding(Directionality.of(context)) ??
+                      const EdgeInsets.all(CivicSpacing.s12),
                   child: parts.control,
                 ),
-              ),
-      ),
+              );
+        final choose = onChoose;
+        return CivicFieldFrame(
+          parts: civicFieldSlots(
+            context,
+            parts,
+            label: label,
+            helper: helper,
+            error: error,
+          ),
+          // A press anywhere on the row chooses a file, as a browser's file
+          // input takes one on its words too: the row is the one button a
+          // screen reader hears. The remove link keeps its own press.
+          control: choose == null
+              ? control
+              : MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    excludeFromSemantics: true,
+                    onTap: choose,
+                    child: control,
+                  ),
+                ),
+        );
+      },
       child: Wrap(
         spacing: CivicSpacing.s16,
         runSpacing: CivicSpacing.s12,
@@ -115,11 +181,16 @@ class CivicFileUpload extends StatelessWidget {
             onPressed: onChoose,
             focusNode: focusNode,
             expand: false,
-            icon: LucideIcons.upload,
+            icon: const CivicGlyph(RawGlyph.upload),
             child: Text(chooseLabel),
           ),
           if (name == null)
-            Text(emptyLabel, style: text.body.copyWith(color: t.textSecondary))
+            Text(
+              emptyLabel,
+              style: text.body
+                  .copyWith(color: so.foreground ?? t.textSecondary)
+                  .merge(so.textStyle),
+            )
           else
             Wrap(
               spacing: CivicSpacing.s12,
@@ -131,11 +202,18 @@ class CivicFileUpload extends StatelessWidget {
                   children: [
                     Icon(
                       LucideIcons.fileCheck,
-                      size: 22,
-                      color: t.success,
+                      size: so.iconSize ?? 22,
+                      color: so.iconColor ?? t.success,
                       applyTextScaling: true,
                     ),
-                    Flexible(child: Text(name, style: text.label)),
+                    Flexible(
+                      child: Text(
+                        name,
+                        style: text.label
+                            .copyWith(color: so.foreground)
+                            .merge(so.textStyle),
+                      ),
+                    ),
                   ],
                 ),
                 if (remove != null && removeLabel != null)
@@ -158,8 +236,14 @@ class CivicFileUpload extends StatelessWidget {
       ..add(StringProperty('fileName', fileName, defaultValue: null))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(FlagProperty('isError', value: isError, ifTrue: 'error'))
       ..add(ObjectFlagProperty<VoidCallback>.has('onChoose', onChoose))
-      ..add(ObjectFlagProperty<VoidCallback>.has('onRemoved', onRemoved));
+      ..add(ObjectFlagProperty<VoidCallback>.has('onRemoved', onRemoved))
+      ..add(
+        DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
+      );
   }
 }

@@ -13,7 +13,7 @@ String _px(double v, {bool signed = false}) {
 class _Page extends StatelessWidget {
   const _Page({required this.theme, required this.child});
 
-  final DesignAlignmentTheme theme;
+  final DesignThemeWrap theme;
   final Widget child;
 
   @override
@@ -429,7 +429,9 @@ class _DrawnReader {
     final flat = figures ? null : topOf(_flatTopped);
     final read = flat == null ? null : line.image - flat;
     final centred = _capCentred(p);
-    final given = centred == null ? null : heightAt(centred.capHeightFactor);
+    final given = centred == null
+        ? null
+        : heightAt(centred.effectiveCapHeightFactor);
     final shared = given == null && read == null
         ? _styleCapFactor(p, figures: figures)
         : null;

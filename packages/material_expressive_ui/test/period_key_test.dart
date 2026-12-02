@@ -2,7 +2,6 @@
 // the key at every text size. At 200% text on a 390 phone the checked "AM"
 // stood 2.9px from its key's left side (DesignFaceInsetCheck); the words
 // now scale down to keep 4dp at either side.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

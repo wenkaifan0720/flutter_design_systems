@@ -2,16 +2,20 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/cap_label.dart';
-import '../../internal/corners.dart';
-import '../../internal/hit_slop.dart';
-import '../../internal/keys_shown.dart';
-import '../../internal/well.dart';
+import '../../parts/signal.dart';
+import '../../parts/cap_label.dart';
+import '../../parts/corners.dart';
+import '../../parts/hit_slop.dart';
+import '../../parts/keys_shown.dart';
+import '../../parts/sizes.dart';
+import '../../parts/well.dart';
+import '../../parts/windows.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../field/field.dart';
 import '../input/field_core.dart';
 import '../pressable/pressable.dart';
+import '../../parts/words.dart';
 
 /// How a radio group lays out, Fluent's RadioGroup `layout`: [vertical]
 /// one radio a line, [horizontal] side by side (wrapping on a narrow
@@ -65,7 +69,7 @@ class _RadioScope extends InheritedWidget {
 /// `minimumSize` (the ring's side) and `textStyle` (the label's).
 ///
 /// ```dart
-/// Fluent2Radio('weekly', 'Weekly digest')
+/// Fluent2Radio('weekly', Text('Weekly digest'))
 /// ```
 class Fluent2Radio<T> extends StatelessWidget {
   /// A radio for [value], labelled [label].
@@ -82,7 +86,7 @@ class Fluent2Radio<T> extends StatelessWidget {
   final T value;
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// What shows after its words, as `RadioListTile.secondary` does: a
   /// palette's swatches, say. It only shows; a screen reader hears [label].
@@ -92,6 +96,10 @@ class Fluent2Radio<T> extends StatelessWidget {
   final bool enabled;
 
   /// This radio's own look, slot by slot, over the radio theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -99,15 +107,18 @@ class Fluent2Radio<T> extends StatelessWidget {
     final scope = _RadioScope.of(context);
     final chosen = scope.chosen;
     return MergeSemantics(
-      child: TapTargetPadding(
-        minSize: Fluent2Layout.tapFloorOf(context),
+      child: RawTapTargetPadding(
+        minSize: fluent2TapArea(
+          Fluent2Layout.tapFloorOf(context),
+          Fluent2StyleOf([style, context.fluent2Theme.radioTheme], const {}),
+        ),
         // On the start keyline by its drawn face, the target growing
         // toward the end.
         alignment: AlignmentDirectional.centerStart,
         child: _RadioPress<T>(
           value: value,
           enabled: scope.enabled,
-          label: label,
+          label: fluent2PlainText(label) ?? '',
           builder: (context, states) => Fluent2PressFace(
             states: states,
             ring: scope.stacked,
@@ -162,53 +173,124 @@ class Fluent2Radio<T> extends StatelessWidget {
             c.neutralForeground2,
             c.neutralForeground1,
           );
-    return fluent2EasedInks([stroke, dot, ink], (context, inks) {
-      final [stroke, dot, ink] = inks;
+    // On Windows, WinUI's RadioButton (`RadioButton_themeresources.xaml`):
+    // the outer ellipse `ControlAltFillColor*` in the strong stroke, filled
+    // with the accent once chosen, the dot in `TextOnAccentFillColorPrimary`
+    // and the words in the first ink.
+    final win = fluent2OnWindows(t) ? Fluent2WinColors.of(t) : null;
+    final accent = win == null ? null : Fluent2WinAccent.of(t);
+    final List<Color> faces;
+    if (win != null && accent != null) {
+      final ring = chosen
+          ? press.pick(
+              accent.fill,
+              accent.fillSecondary,
+              accent.fillTertiary,
+              win.accentFillColorDisabled,
+            )
+          : press.pick(
+              win.controlStrongStrokeColorDefault,
+              win.controlStrongStrokeColorDefault,
+              win.controlStrongStrokeColorDisabled,
+              win.controlStrongStrokeColorDisabled,
+            );
+      final inside = chosen
+          ? ring
+          : press.pick(
+              win.controlAltFillColorSecondary,
+              win.controlAltFillColorTertiary,
+              win.controlAltFillColorQuarternary,
+              win.controlAltFillColorDisabled,
+            );
+      faces = [
+        ring,
+        win.textOnAccentFillColorPrimary,
+        off ? win.textFillColorDisabled : win.textFillColorPrimary,
+        inside,
+      ];
+    } else {
+      faces = [stroke, dot, ink];
+    }
+    return fluent2EasedInks(faces, (context, inks) {
+      final [stroke, dot, ink, ...windows] = inks;
       final look = Fluent2StyleOf(layers, states);
-      final ring =
-          look.side ??
-          BorderSide(color: look.edge ?? stroke, width: Fluent2Stroke.thin);
+      final ring = fluent2StateRim(look, stroke, t.strokes.thin);
       final outline = look.outline(t, RawCorner.full);
-      final side = look.minimumSize?.shortestSide ?? 16.0;
+      final ring0 = fluent2FaceSize(
+        look,
+        Size.square(look.minimumSize?.shortestSide ?? 16.0),
+        least: false,
+      );
+      final side = ring0.shortestSide;
+      final room =
+          look.padding(Directionality.of(context)) ??
+          EdgeInsets.all(t.spacing.s);
       final fill = look.fill;
       final mark = look.foreground ?? dot;
       // The dot: the disc scaled to .625, in the ring's outline.
       final inner = side * .625;
-      final circle = Padding(
-        padding: const EdgeInsets.all(Fluent2Spacing.s),
-        child: Container(
-          width: side,
-          height: side,
-          alignment: Alignment.center,
-          decoration: outline == null
-              ? BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: fill,
-                  border: Border.all(color: ring.color, width: ring.width),
-                )
-              : ShapeDecoration(
-                  color: fill,
-                  shape: outline.copyWith(side: ring),
+      final circle = windows.isNotEmpty && outline == null
+          ? Padding(
+              padding: room,
+              child: _WinRadioCircle(
+                chosen: chosen,
+                press: press,
+                side: fluent2FaceSize(
+                  look,
+                  Size.square(
+                    look.minimumSize?.shortestSide ?? Fluent2WinMetrics.radio,
+                  ),
+                  least: false,
+                ).shortestSide,
+                ring: ring,
+                fill: fill ?? windows.first,
+                dot: mark,
+              ),
+            )
+          : Padding(
+              padding: room,
+              child: Container(
+                width: ring0.width,
+                height: ring0.height,
+                alignment: Alignment.center,
+                decoration: outline == null
+                    ? BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: fill,
+                        border: Border.all(
+                          color: ring.color,
+                          width: ring.width,
+                        ),
+                      )
+                    : ShapeDecoration(
+                        color: fill,
+                        shape: outline.copyWith(side: ring),
+                      ),
+                // The dot grows from the middle as the radio is chosen
+                // and shrinks away as another is (durationNormal,
+                // decelerating; at once under Reduce Motion).
+                child: AnimatedScale(
+                  scale: chosen ? 1 : 0,
+                  duration: Fluent2Motion.on(context)
+                      ? t.motion.normal
+                      : Duration.zero,
+                  curve: t.motion.decelerateMid,
+                  child: Container(
+                    width: inner,
+                    height: inner,
+                    decoration: outline == null
+                        ? BoxDecoration(shape: BoxShape.circle, color: mark)
+                        : ShapeDecoration(
+                            color: mark,
+                            shape: fluent2Within(
+                              outline,
+                              EdgeInsets.all((side - inner) / 2),
+                            ),
+                          ),
+                  ),
                 ),
-          // The dot grows from the middle as the radio is chosen
-          // and shrinks away as another is (durationNormal,
-          // decelerating; at once under Reduce Motion).
-          child: AnimatedScale(
-            scale: chosen ? 1 : 0,
-            duration: Fluent2Motion.on(context)
-                ? Fluent2Motion.normal
-                : Duration.zero,
-            curve: Fluent2Motion.decelerateMid,
-            child: Container(
-              width: inner,
-              height: inner,
-              decoration: outline == null
-                  ? BoxDecoration(shape: BoxShape.circle, color: mark)
-                  : ShapeDecoration(color: mark, shape: outline),
-            ),
-          ),
-        ),
-      );
+              ),
+            );
       final type = t.body1.merge(look.textStyle);
       if (stacked) {
         return Column(
@@ -216,13 +298,13 @@ class Fluent2Radio<T> extends StatelessWidget {
           children: [
             circle,
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Fluent2Spacing.s,
+              padding: EdgeInsets.fromLTRB(
+                t.spacing.s,
                 0,
-                Fluent2Spacing.s,
-                Fluent2Spacing.s,
+                t.spacing.s,
+                t.spacing.s,
               ),
-              child: Text(
+              child: fluent2Words(
                 label,
                 textAlign: TextAlign.center,
                 style: type.c(ink),
@@ -230,7 +312,7 @@ class Fluent2Radio<T> extends StatelessWidget {
             ),
             if (secondary case final secondary?)
               Padding(
-                padding: const EdgeInsets.only(bottom: Fluent2Spacing.s),
+                padding: EdgeInsets.only(bottom: t.spacing.s),
                 child: ExcludeSemantics(child: secondary),
               ),
           ],
@@ -248,26 +330,24 @@ class Fluent2Radio<T> extends StatelessWidget {
               child: Padding(
                 // 4 after the circle, 8 at the end; the 20 line drawn
                 // 2 into the circle's room above and under.
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  Fluent2Spacing.xs,
-                  Fluent2Spacing.sNudge,
-                  Fluent2Spacing.s,
-                  Fluent2Spacing.sNudge,
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  t.spacing.xs,
+                  t.spacing.sNudge,
+                  t.spacing.s,
+                  t.spacing.sNudge,
                 ),
-                child: Text(label, style: type.c(ink)),
+                child: fluent2Words(label, style: type.c(ink)),
               ),
             ),
             if (secondary case final secondary?)
               Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  end: Fluent2Spacing.s,
-                ),
+                padding: EdgeInsetsDirectional.only(end: t.spacing.s),
                 // Centred on the words' first line, as the circle is.
                 child: fluent2OnFirstLine(
                   context,
                   type,
                   SizedBox(
-                    height: side + 2 * Fluent2Spacing.s,
+                    height: side + 2 * t.spacing.s,
                     child: Center(
                       widthFactor: 1,
                       child: ExcludeSemantics(child: secondary),
@@ -286,7 +366,7 @@ class Fluent2Radio<T> extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<T>('value', value))
-      ..add(StringProperty('label', label))
+      ..add(fluent2WidgetProperty('label', label))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))
       ..add(
         DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
@@ -297,14 +377,14 @@ class Fluent2Radio<T> extends StatelessWidget {
 /// A group of [Fluent2Radio] options with one selected [value].
 ///
 /// The group is Flutter's [RadioGroup], each option a `RawRadio`, with
-/// ui_core's [RadioGroupKeyboardFix] round them. Tab enters on the selected
+/// ui_core's [RawRadioGroupTraversal] round them. Tab enters on the selected
 /// radio if it is enabled, or the first enabled radio in reading order.
 /// Arrow keys move focus and selection together, skipping disabled options
 /// and wrapping at either end, Left and Right swapped right to left. The group uses
 /// [label] or its enclosing field's label. A null [onChanged] disables it.
 ///
 /// ```dart
-/// Fluent2RadioGroup<String>(label: 'Digest', value: digest, onChanged: (v) => setState(() => digest = v), options: const [Fluent2Radio('daily', 'Daily'), Fluent2Radio('weekly', 'Weekly')])
+/// Fluent2RadioGroup<String>(label: Text('Digest'), value: digest, onChanged: (v) => setState(() => digest = v), options: const [Fluent2Radio('daily', Text('Daily')), Fluent2Radio('weekly', Text('Weekly'))])
 /// ```
 class Fluent2RadioGroup<T> extends StatefulWidget {
   /// A group of [options], one chosen.
@@ -314,6 +394,7 @@ class Fluent2RadioGroup<T> extends StatefulWidget {
     required this.onChanged,
     this.label,
     this.layout = Fluent2RadioLayout.vertical,
+    this.style,
     super.key,
   });
 
@@ -329,10 +410,20 @@ class Fluent2RadioGroup<T> extends StatefulWidget {
   /// The group's label, drawn over it (a [Fluent2Label]) and spoken as
   /// its name; null shows none, and a [Fluent2FormField] round it draws its
   /// own.
-  final String? label;
+  final Widget? label;
 
   /// Fluent's `layout`: the radios under one another or side by side.
   final Fluent2RadioLayout layout;
+
+  /// How it looks, round the whole part: a plate, rim, outline, padding and
+  /// least size, and the ink of the words and icons it leaves unstyled
+  /// ([Fluent2Styled]). The parts inside read
+  /// [Fluent2ComponentThemes.radio].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
 
   @override
   State<Fluent2RadioGroup<T>> createState() => _Fluent2RadioGroupState<T>();
@@ -340,11 +431,14 @@ class Fluent2RadioGroup<T> extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<Fluent2Radio<T>>('options', options))
       ..add(DiagnosticsProperty<T>('value', value, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<T>?>.has('onChanged', onChanged))
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(fluent2WidgetProperty('label', label, defaultValue: null))
       ..add(
         EnumProperty<Fluent2RadioLayout>(
           'layout',
@@ -357,7 +451,10 @@ class Fluent2RadioGroup<T> extends StatefulWidget {
 
 class _Fluent2RadioGroupState<T> extends State<Fluent2RadioGroup<T>> {
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      Fluent2Styled(layers: [widget.style], child: _buildPart(context));
+
+  Widget _buildPart(BuildContext context) {
     final layout = widget.layout;
     final change = widget.onChanged;
     final items = [
@@ -373,7 +470,9 @@ class _Fluent2RadioGroupState<T> extends State<Fluent2RadioGroup<T>> {
     final group = Semantics(
       container: true,
       explicitChildNodes: true,
-      label: widget.label ?? Fluent2FieldScope.maybeOf(context)?.label,
+      label:
+          fluent2PlainText(widget.label) ??
+          Fluent2FieldScope.maybeOf(context)?.label,
       child: RadioGroup<T>(
         groupValue: widget.value,
         // RadioGroup takes no null: a group out of use gives a no-op, and
@@ -382,7 +481,7 @@ class _Fluent2RadioGroupState<T> extends State<Fluent2RadioGroup<T>> {
           if (change == null || value == null || value == widget.value) return;
           change(value);
         },
-        child: RadioGroupKeyboardFix<T>(
+        child: RawRadioGroupTraversal<T>(
           child: switch (layout) {
             Fluent2RadioLayout.vertical => Column(
               mainAxisSize: MainAxisSize.min,
@@ -491,6 +590,73 @@ class _RadioPressState<T> extends State<_RadioPress<T>> {
               }),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// WinUI's radio circle: the outer ellipse (20, a 1 stroke) and the dot,
+/// 12 at rest, 14 under the pointer, 10 pressed and 14 out of use
+/// (`CheckGlyph`, over `ControlNormalAnimationDuration` on
+/// `ControlFastOutSlowInKeySpline`, 167 ms going out of use); pressed while
+/// unchosen, the pressed dot grows to 10 over 167 ms (`PressedCheckGlyph`).
+/// At once under Reduce Motion.
+class _WinRadioCircle extends StatelessWidget {
+  const _WinRadioCircle({
+    required this.chosen,
+    required this.press,
+    required this.side,
+    required this.ring,
+    required this.fill,
+    required this.dot,
+  });
+
+  final bool chosen;
+  final Fluent2Press press;
+  final double side;
+  final BorderSide ring;
+  final Color fill;
+  final Color dot;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = side / Fluent2WinMetrics.radio;
+    final double size;
+    final Duration duration;
+    if (chosen) {
+      size = switch (press) {
+        Fluent2Press.hover ||
+        Fluent2Press.disabled => Fluent2WinMetrics.radioDotHover,
+        Fluent2Press.pressed => Fluent2WinMetrics.radioDotPressed,
+        Fluent2Press.rest => Fluent2WinMetrics.radioDot,
+      };
+      duration = press == Fluent2Press.disabled
+          ? Fluent2WinMetrics.fast
+          : Fluent2WinMetrics.normal;
+    } else {
+      size = press == Fluent2Press.pressed
+          ? Fluent2WinMetrics.radioDotPressed
+          : 0;
+      duration = Fluent2WinMetrics.fast;
+    }
+    return Container(
+      width: side,
+      height: side,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: fill,
+        border: Border.all(color: ring.color, width: ring.width),
+      ),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(end: size * k),
+        duration: Fluent2Motion.on(context) ? duration : Duration.zero,
+        curve: Fluent2WinMetrics.fastOutSlowIn,
+        builder: (context, d, _) => Container(
+          width: d,
+          height: d,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: dot),
         ),
       ),
     );

@@ -47,7 +47,11 @@ class _AddBookState extends State<_AddBook> {
         controller: _title,
         errorText: _titleError,
       ),
-      ExpressiveFilledButton('Save book', expand: true, onPressed: _save),
+      ExpressiveFilledButton(
+        expand: true,
+        onPressed: _save,
+        child: const Text('Save book'),
+      ),
     ],
   );
 }

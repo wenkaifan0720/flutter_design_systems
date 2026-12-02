@@ -9,9 +9,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'display.dart' show ApplianceAvatar, ApplianceTag;
-import 'internal/control_light.dart';
-import 'internal/corners.dart';
 import 'material.dart';
+import 'shared/control_light.dart';
+import 'shared/corners.dart';
+import 'shared/glyphs.dart';
+import 'shared/slot.dart';
 import 'theme.dart';
 
 Color _none(Color c) => c.withValues(alpha: 0);
@@ -60,6 +62,9 @@ class AppliancePanel extends StatelessWidget {
   final bool clip;
 
   /// Its style, over [ApplianceThemeData.panelStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   /// The room a plate leaves round its content.
@@ -82,6 +87,7 @@ class AppliancePanel extends StatelessWidget {
           travel: pressed ? 0.5 : 0,
           focus: c.signal.withValues(alpha: applianceControlLight(states)),
         ),
+        colors: c,
       );
       Widget inner = Padding(
         padding:
@@ -138,10 +144,10 @@ class AppliancePanel extends StatelessWidget {
 /// all"). A screen reader hears it as a heading.
 ///
 /// ```dart
-/// const ApplianceSectionHeader('Delivery')
+/// const ApplianceSectionHeader(Text('Delivery'))
 /// ```
 class ApplianceSectionHeader extends StatelessWidget {
-  /// A legend reading [text], set in capitals.
+  /// A legend reading [text], a [Text] set in capitals.
   const ApplianceSectionHeader(
     this.text, {
     super.key,
@@ -149,58 +155,71 @@ class ApplianceSectionHeader extends StatelessWidget {
     this.style,
   });
 
-  /// The words (set in capitals as printed; a screen reader hears them as
-  /// written).
-  final String text;
+  /// The words: a [Text] set in capitals as printed (a screen reader hears
+  /// them as written), or any widget as given.
+  final Widget text;
 
   /// What stands at its end.
   final Widget? trailing;
 
-  /// Its style: `foreground`, `padding` and `textStyle`.
+  /// Its style, over [ApplianceThemeData.sectionHeaderStyle]:
+  /// `foreground`, `padding` and `textStyle`.
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final ApplianceStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
-    final layered = RawStyleOf([style], const {});
+    final layered = RawStyleOf([style, theme.sectionHeaderStyle], const {});
+    final words = applianceWordsOf(text);
     final legend = Semantics(
       header: true,
-      label: text,
-      excludeSemantics: true,
-      child: Text(
-        text.toUpperCase(),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: layered.text(
+      label: words,
+      excludeSemantics: words != null,
+      child: applianceSlot(
+        text,
+        layered.text(
           theme.textTheme.legend.copyWith(color: layered.foreground),
         ),
+        (words, style) => Text(
+          words.toUpperCase(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: style,
+        ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       ),
     );
-    return Padding(
-      padding:
-          layered.padding(Directionality.of(context)) ??
-          EdgeInsetsDirectional.only(
-            start: ApplianceSpacing.regular,
-            end: trailing == null ? ApplianceSpacing.regular : 0,
-            top: ApplianceSpacing.small,
-            bottom: ApplianceSpacing.small,
-          ),
-      child: trailing == null
-          ? legend
-          : Row(
-              children: [
-                Expanded(child: legend),
-                const SizedBox(width: ApplianceSpacing.small),
-                trailing!,
-              ],
+    return layered.constrain(
+      Padding(
+        padding:
+            layered.padding(Directionality.of(context)) ??
+            EdgeInsetsDirectional.only(
+              start: ApplianceSpacing.regular,
+              end: trailing == null ? ApplianceSpacing.regular : 0,
+              top: ApplianceSpacing.small,
+              bottom: ApplianceSpacing.small,
             ),
+        child: trailing == null
+            ? legend
+            : Row(
+                children: [
+                  Expanded(child: legend),
+                  const SizedBox(width: ApplianceSpacing.small),
+                  trailing!,
+                ],
+              ),
+      ),
     );
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('text', text));
+    properties.add(DiagnosticsProperty<Widget>('text', text));
   }
 }
 
@@ -212,7 +231,7 @@ class ApplianceSectionHeader extends StatelessWidget {
 /// ([ApplianceSwipeActions]) stays inside it.
 ///
 /// ```dart
-/// ApplianceListGroup(header: 'Account', children: [ApplianceListTile(title: 'Name', trailingText: 'Rosa Lind', onTap: () {})])
+/// ApplianceListGroup(header: const Text('Account'), children: [ApplianceListTile(title: const Text('Name'), trailing: const Text('Rosa Lind'), onTap: () {})])
 /// ```
 class ApplianceListGroup extends StatelessWidget {
   /// A group of [children].
@@ -228,16 +247,22 @@ class ApplianceListGroup extends StatelessWidget {
   /// The rows.
   final List<Widget> children;
 
-  /// The caps legend over the plate.
-  final String? header;
+  /// The caps legend over the plate (an [ApplianceSectionHeader]'s words).
+  final Widget? header;
 
   /// What stands at the legend's end.
   final Widget? headerTrailing;
 
-  /// A note under the plate.
-  final String? footer;
+  /// A note under the plate: a [Text] in Appliance's secondary print, or any
+  /// widget as given.
+  final Widget? footer;
 
   /// The plate's style, over [ApplianceThemeData.panelStyle].
+  ///
+  /// `iconSize` doesn't apply: its rows set their own glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -247,35 +272,53 @@ class ApplianceListGroup extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (header != null)
-          ApplianceSectionHeader(header!, trailing: headerTrailing),
+        if (header case final header?)
+          ApplianceSectionHeader(header, trailing: headerTrailing),
         AppliancePanel(
           padding: EdgeInsets.zero,
           clip: true,
           style: style,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (i, row) in children.indexed) ...[
-                if (i > 0)
-                  const ApplianceDivider(
-                    indent: ApplianceSpacing.regular,
-                    endIndent: ApplianceSpacing.regular,
-                  ),
-                row,
+          // The rows stand concentric with the corners a style gives the
+          // plate.
+          child: ApplianceNest(
+            fills: ApplianceNested.listRow,
+            outer: applianceOuterCorners(
+              theme,
+              RawStyleOf([style, theme.panelStyle], const {}),
+              theme.radiusPanel,
+              Directionality.of(context),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, row) in children.indexed) ...[
+                  if (i > 0)
+                    const ApplianceDivider(
+                      indent: ApplianceSpacing.regular,
+                      endIndent: ApplianceSpacing.regular,
+                    ),
+                  row,
+                ],
               ],
-            ],
+            ),
           ),
         ),
-        if (footer != null)
+        if (footer case final footer?)
           Padding(
             padding: const EdgeInsetsDirectional.only(
               start: ApplianceSpacing.regular,
               end: ApplianceSpacing.regular,
               top: ApplianceSpacing.small,
             ),
-            child: Text(footer!, style: theme.textTheme.secondary),
+            child: applianceSlot(
+              footer,
+              RawStyleOf([
+                style,
+                theme.panelStyle,
+              ], const {}).text(theme.textTheme.secondary),
+              (words, style) => Text(words, style: style),
+            ),
           ),
       ],
     );
@@ -285,7 +328,7 @@ class ApplianceListGroup extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('header', header, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('header', header, defaultValue: null))
       ..add(IntProperty('rows', children.length));
   }
 }
@@ -318,6 +361,11 @@ class ApplianceDivider extends StatelessWidget {
   final bool vertical;
 
   /// Its style, over [ApplianceThemeData.listTileStyle]: foreground (the seam).
+  ///
+  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: a seam is two
+  /// hairlines across what holds it.
+  ///
+  /// Reads only `foreground` and `padding`.
   final ApplianceStyle? style;
 
   @override
@@ -334,9 +382,11 @@ class ApplianceDivider extends StatelessWidget {
         : SizedBox(height: 1, child: ColoredBox(color: color));
     final lines = [line(dark), line(_lit(c))];
     return Padding(
-      padding: vertical
-          ? EdgeInsets.only(top: indent, bottom: endIndent)
-          : EdgeInsetsDirectional.only(start: indent, end: endIndent),
+      padding:
+          look.padding(Directionality.of(context)) ??
+          (vertical
+              ? EdgeInsets.only(top: indent, bottom: endIndent)
+              : EdgeInsetsDirectional.only(start: indent, end: endIndent)),
       child: vertical
           ? Row(mainAxisSize: MainAxisSize.min, children: lines)
           : Column(mainAxisSize: MainAxisSize.min, children: lines),
@@ -405,8 +455,9 @@ class _KeyedRowState extends State<_KeyedRow> {
 }
 
 /// One row of an [ApplianceListGroup]: an optional [leading] glyph, a
-/// [title] and a [subtitle], and at the end a [trailingText] value, a
-/// [trailing] control or, when it opens something, a chevron.
+/// [title] and a [subtitle], and at the end a [trailing] value (a [Text],
+/// printed muted as a value) or control or, when it opens something, a
+/// chevron.
 ///
 /// With [onTap] it is a key the width of the plate: a press sinks it, inset
 /// from the plate's edges with its own corners, and its keyboard bezel runs
@@ -421,7 +472,7 @@ class _KeyedRowState extends State<_KeyedRow> {
 /// `iconSize`, then [ApplianceThemeData.listTileStyle]'s.
 ///
 /// ```dart
-/// ApplianceListTile(leading: const Icon(LucideIcons.bell), title: 'Order updates', subtitle: 'When an order ships and arrives', trailing: ApplianceSwitch(value: on, onChanged: (v) => setState(() => on = v), semanticLabel: 'Order updates'))
+/// ApplianceListTile(leading: const Icon(LucideIcons.bell), title: const Text('Order updates'), subtitle: const Text('When an order ships and arrives'), trailing: ApplianceSwitch(value: on, onChanged: (v) => setState(() => on = v), semanticLabel: 'Order updates'))
 /// ```
 class ApplianceListTile extends StatelessWidget {
   /// A row.
@@ -431,7 +482,6 @@ class ApplianceListTile extends StatelessWidget {
     this.subtitle,
     this.leading,
     this.trailing,
-    this.trailingText,
     this.onTap,
     this.selected = false,
     this.showChevron,
@@ -441,20 +491,20 @@ class ApplianceListTile extends StatelessWidget {
     this.style,
   });
 
-  /// The row's words.
-  final String title;
+  /// The row's words: a [Text] in the row's print, cap-centred, or any
+  /// widget as given (then give [semanticLabel] for a pressable row).
+  final Widget title;
 
   /// A supporting line under the title.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// A glyph at the start, 20 px.
   final Widget? leading;
 
-  /// A control at the end (a switch, a checkbox).
+  /// What stands at the end: a [Text] is a value, printed muted on one line
+  /// and read with the row; an [ApplianceTag] is read with the row too; any
+  /// other widget is a control (a switch, a checkbox) with its own press.
   final Widget? trailing;
-
-  /// A value at the end, muted.
-  final String? trailingText;
 
   /// What a press does; null: a row that only shows.
   final VoidCallback? onTap;
@@ -476,6 +526,10 @@ class ApplianceListTile extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style, over [ApplianceThemeData.listTileStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   /// How far a pressed row's key stands in from the plate's edges.
@@ -488,10 +542,15 @@ class ApplianceListTile extends StatelessWidget {
     final named = semanticLabel != null;
     // A tag at the end is words, part of the row's name; anything else
     // there is a control with a press and a node of its own.
-    final control = trailing != null && trailing is! ApplianceTag;
+    final value = trailing is Text ? trailing : null;
+    final valueWords = applianceWordsOf(value);
+    final control =
+        trailing != null && trailing is! ApplianceTag && value == null;
+    final titleWords = applianceWordsOf(title);
+    final subtitleWords = applianceWordsOf(subtitle);
     // An avatar of the title's own name would say it twice.
     final echo = switch (leading) {
-      ApplianceAvatar(:final name) => title.contains(name),
+      ApplianceAvatar(:final name) => titleWords?.contains(name) ?? false,
       _ => false,
     };
     // [under]: the row's key beneath its words, when a trailing control
@@ -522,7 +581,11 @@ class ApplianceListTile extends StatelessWidget {
                 )!);
       final muted = disabled ? c.printDisabled : c.printMuted;
       final chevron = showChevron ?? (onTap != null && !control);
-      final face = layered.on(
+      // In a list group, concentric with the plate's corners.
+      final face = applianceNestedFace(
+        context,
+        ApplianceNested.listRow,
+        layered,
         ApplianceFace(
           top: down ? c.keyDownTop : _none(c.keyDownTop),
           bottom: down ? c.keyDownBottom : _none(c.keyDownBottom),
@@ -531,6 +594,9 @@ class ApplianceListTile extends StatelessWidget {
           radius: BorderRadius.circular(theme.radiusPanel - keyInset),
           foreground: ink,
         ),
+        own: style,
+        states: {...states, if (selected) WidgetState.selected},
+        inset: keyInset,
       );
       final hasRoom = subtitle != null;
       return Padding(
@@ -542,11 +608,17 @@ class ApplianceListTile extends StatelessWidget {
           child: _UnderWords(
             under: under,
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight:
-                    (layered.minimumSize?.height ?? (hasRoom ? 72 : 56)) -
-                    2 * keyInset,
-              ),
+              // A style's sizes hold the row's height, the bezel's room
+              // inside it.
+              constraints: layered
+                  .boxOf(
+                    BoxConstraints(
+                      minHeight:
+                          layered.minimumSize?.height ?? (hasRoom ? 72 : 56),
+                    ),
+                  )
+                  .copyWith(minWidth: 0, maxWidth: double.infinity)
+                  .deflate(const EdgeInsets.symmetric(vertical: keyInset)),
               child: Padding(
                 padding:
                     layered.padding(Directionality.of(context)) ??
@@ -591,34 +663,37 @@ class ApplianceListTile extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                RawCapCenter(
-                                  capHeightFactor: theme.capHeightFactor,
-                                  child: Text(
-                                    title,
-                                    style: layered.text(
-                                      theme.textTheme.body.copyWith(
-                                        // The surface's ink, eased with its
-                                        // face from state to state.
-                                        color:
-                                            DefaultTextStyle.of(context)
-                                                .style
-                                                .color ??
-                                            ink,
-                                        fontWeight: FontWeight.w500,
-                                      ),
+                                applianceSlot(
+                                  title,
+                                  layered.text(
+                                    theme.textTheme.body.copyWith(
+                                      // The surface's ink, eased with its
+                                      // face from state to state.
+                                      color:
+                                          DefaultTextStyle.of(context)
+                                              .style
+                                              .color ??
+                                          ink,
+                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
+                                  (words, style) => RawCapCenter(
+                                    capHeightFactor: theme.capHeightFactor,
+                                    child: Text(words, style: style),
+                                  ),
                                 ),
-                                if (subtitle != null)
+                                if (subtitle case final subtitle?)
                                   Padding(
                                     padding: const EdgeInsets.only(
                                       top: ApplianceSpacing.tight / 2,
                                     ),
-                                    child: Text(
-                                      subtitle!,
-                                      style: theme.textTheme.secondary.copyWith(
+                                    child: applianceSlot(
+                                      subtitle,
+                                      theme.textTheme.secondary.copyWith(
                                         color: muted,
                                       ),
+                                      (words, style) =>
+                                          Text(words, style: style),
                                     ),
                                   ),
                               ],
@@ -626,7 +701,7 @@ class ApplianceListTile extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (trailingText != null) ...[
+                      if (value != null) ...[
                         const SizedBox(width: ApplianceSpacing.medium),
                         ConstrainedBox(
                           constraints: BoxConstraints(
@@ -637,13 +712,15 @@ class ApplianceListTile extends StatelessWidget {
                           child: passive(
                             ExcludeSemantics(
                               excluding: quiet,
-                              child: Text(
-                                trailingText!,
-                                textAlign: TextAlign.end,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.body.copyWith(
-                                  color: muted,
+                              child: applianceSlot(
+                                value,
+                                theme.textTheme.body.copyWith(color: muted),
+                                (words, style) => Text(
+                                  words,
+                                  textAlign: TextAlign.end,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: style,
                                 ),
                               ),
                             ),
@@ -652,7 +729,7 @@ class ApplianceListTile extends StatelessWidget {
                       ],
                       // The end takes its own width up to two thirds of the
                       // row, the title the rest.
-                      if (trailing != null) ...[
+                      if (trailing != null && value == null) ...[
                         const SizedBox(width: ApplianceSpacing.medium),
                         ConstrainedBox(
                           constraints: BoxConstraints(
@@ -672,17 +749,11 @@ class ApplianceListTile extends StatelessWidget {
                       ],
                       if (chevron) ...[
                         const SizedBox(width: ApplianceSpacing.small),
-                        Transform.flip(
-                          flipX:
-                              Directionality.of(context) == TextDirection.rtl,
-                          child: SizedBox.square(
-                            dimension: 16,
-                            child: CustomPaint(
-                              painter: ApplianceChevronPainter(
-                                disabled ? c.printDisabled : c.printMuted,
-                              ),
-                            ),
-                          ),
+                        applianceGlyph(
+                          context,
+                          RawGlyph.chevronEnd,
+                          size: 16,
+                          color: disabled ? c.printDisabled : c.printMuted,
                         ),
                       ],
                     ],
@@ -700,7 +771,7 @@ class ApplianceListTile extends StatelessWidget {
         container: true,
         selected: selected ? true : null,
         label: semanticLabel,
-        value: named ? trailingText : null,
+        value: named ? valueWords : null,
         child: body({if (!enabled) WidgetState.disabled}),
       );
     }
@@ -716,9 +787,8 @@ class ApplianceListTile extends StatelessWidget {
             selected: selected,
             semanticSelected: selected ? true : null,
             semanticLabel:
-                semanticLabel ??
-                (subtitle == null ? title : '$title\n$subtitle'),
-            semanticValue: trailingText,
+                semanticLabel ?? [?titleWords, ?subtitleWords].join('\n'),
+            semanticValue: valueWords,
             builder: (context, states, _) => const SizedBox.expand(),
           ),
         ),
@@ -729,7 +799,7 @@ class ApplianceListTile extends StatelessWidget {
       selected: selected,
       semanticSelected: selected ? true : null,
       semanticLabel: semanticLabel,
-      semanticValue: named ? trailingText : null,
+      semanticValue: named ? valueWords : null,
       builder: (context, states, _) => body(states),
     );
   }
@@ -738,8 +808,10 @@ class ApplianceListTile extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(
+        DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
+      )
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));
   }

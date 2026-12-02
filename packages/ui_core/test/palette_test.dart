@@ -61,13 +61,16 @@ void main() {
 
   group('RawPalette.readableTone', () {
     test('gives the colour itself when it reads on every ground', () {
-      expect(RawPalette.readableTone(navy, on: const [white, cream]), navy);
-      expect(RawPalette.readableTone(navy, on: const []), navy);
+      expect(
+        RawPalette.readableTone(navy, on: const [white, cream], ratio: 4.5),
+        navy,
+      );
+      expect(RawPalette.readableTone(navy, on: const [], ratio: 4.5), navy);
     });
 
     test('lightens a navy for a night page and panel, its hue kept', () {
       const on = [nightPage, nightPanel];
-      final c = RawPalette.readableTone(navy, on: on);
+      final c = RawPalette.readableTone(navy, on: on, ratio: 4.5);
       expect(worst(c, on), greaterThanOrEqualTo(4.5));
       expect(toneOf(c), greaterThan(toneOf(navy)));
       expect(hueApart(c, navy), lessThan(2));
@@ -77,7 +80,7 @@ void main() {
 
     test('darkens a gold for words on a white page, its hue kept', () {
       const on = [white];
-      final c = RawPalette.readableTone(gold, on: on);
+      final c = RawPalette.readableTone(gold, on: on, ratio: 4.5);
       expect(worst(c, on), greaterThanOrEqualTo(4.5));
       expect(toneOf(c), lessThan(toneOf(gold)));
       expect(hueApart(c, gold), lessThan(2));
@@ -86,7 +89,7 @@ void main() {
 
     test('reads on every ground given, the worst one included', () {
       const on = [white, Color(0xFFE8E8E8), Color(0xFFD0D0D0)];
-      final c = RawPalette.readableTone(gold, on: on);
+      final c = RawPalette.readableTone(gold, on: on, ratio: 4.5);
       expect(worst(c, on), greaterThanOrEqualTo(4.5));
       expect(
         RawPalette.contrastRatio(c, const Color(0xFFD0D0D0)),
@@ -107,7 +110,7 @@ void main() {
 
     test('takes the ratio it is given', () {
       const on = [white];
-      final aa = RawPalette.readableTone(gold, on: on);
+      final aa = RawPalette.readableTone(gold, on: on, ratio: 4.5);
       final aaa = RawPalette.readableTone(gold, on: on, ratio: 7);
       expect(worst(aaa, on), greaterThanOrEqualTo(7));
       expect(toneOf(aaa), lessThan(toneOf(aa)));
@@ -124,7 +127,7 @@ void main() {
     test('keeps the alpha, reading the colour laid over each ground', () {
       const glass = Color(0x99C9A227);
       const on = [white];
-      final c = RawPalette.readableTone(glass, on: on);
+      final c = RawPalette.readableTone(glass, on: on, ratio: 4.5);
       expect(c.a, closeTo(glass.a, 1e-9));
       expect(worst(c, on), greaterThanOrEqualTo(4.5));
     });
@@ -132,7 +135,11 @@ void main() {
 
   group('RawPalette.accentFill', () {
     test('scheme, by day: light words, the fill darkened to carry them', () {
-      final f = RawPalette.accentFill(gold, brightness: Brightness.light);
+      final f = RawPalette.accentFill(
+        gold,
+        brightness: Brightness.light,
+        ratio: 4.5,
+      );
       expect(f.ink, white);
       expect(toneOf(f.fill), lessThan(toneOf(gold)));
       expect(hueApart(f.fill, gold), lessThan(2));
@@ -143,7 +150,11 @@ void main() {
     });
 
     test('scheme, by night: dark words, the fill lightened to carry them', () {
-      final f = RawPalette.accentFill(navy, brightness: Brightness.dark);
+      final f = RawPalette.accentFill(
+        navy,
+        brightness: Brightness.dark,
+        ratio: 4.5,
+      );
       expect(f.ink, darkInk);
       expect(toneOf(f.fill), greaterThan(toneOf(navy)));
       expect(
@@ -153,7 +164,11 @@ void main() {
     });
 
     test('scheme keeps a fill its ink already reads on', () {
-      final f = RawPalette.accentFill(navy, brightness: Brightness.light);
+      final f = RawPalette.accentFill(
+        navy,
+        brightness: Brightness.light,
+        ratio: 4.5,
+      );
       expect(f, const RawAccentFill(fill: navy, ink: white));
     });
 
@@ -162,6 +177,7 @@ void main() {
         gold,
         brightness: Brightness.light,
         rule: RawAccentRule.named,
+        ratio: 4.5,
       );
       expect(f, const RawAccentFill(fill: gold, ink: darkInk));
     });
@@ -171,6 +187,7 @@ void main() {
         navy,
         brightness: Brightness.dark,
         rule: RawAccentRule.named,
+        ratio: 4.5,
       );
       expect(f, const RawAccentFill(fill: navy, ink: white));
     });
@@ -204,13 +221,22 @@ void main() {
         mid,
         brightness: Brightness.light,
         rule: RawAccentRule.named,
+        ratio: 4.5,
       );
       expect(
         RawPalette.contrastRatio(f.ink, f.fill),
         greaterThanOrEqualTo(4.5),
       );
-      final forWhite = RawPalette.readableTone(mid, on: const [white]);
-      final forDark = RawPalette.readableTone(mid, on: const [darkInk]);
+      final forWhite = RawPalette.readableTone(
+        mid,
+        on: const [white],
+        ratio: 4.5,
+      );
+      final forDark = RawPalette.readableTone(
+        mid,
+        on: const [darkInk],
+        ratio: 4.5,
+      );
       final moved = (toneOf(f.fill) - toneOf(mid)).abs();
       expect(
         moved,
@@ -229,6 +255,7 @@ void main() {
         const Color(0x40C9A227),
         brightness: Brightness.light,
         rule: RawAccentRule.named,
+        ratio: 4.5,
       );
       expect(f.fill.a, 1);
     });
@@ -335,6 +362,7 @@ void main() {
         navy,
         brightness: Brightness.light,
         lightInk: const Color(0xB3FFFFFF),
+        ratio: 4.5,
       ),
       throwsAssertionError,
     );

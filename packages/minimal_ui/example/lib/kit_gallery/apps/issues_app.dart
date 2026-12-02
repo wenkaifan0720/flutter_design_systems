@@ -4,7 +4,6 @@
 /// them; a row opens its issue.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -30,7 +29,10 @@ class KitIssuesApp extends StatelessWidget {
     gallery: gallery,
     destinations: [
       (
-        item: MinimalNavItem(LucideIcons.circleUser, ar('My issues', 'مهامي')),
+        item: MinimalNavItem(
+          Icon(LucideIcons.circleUser),
+          ar('My issues', 'مهامي'),
+        ),
         root: (context) => KitListAndDetail(
           initial: 'ENG-142',
           opened: screen == 'issue',
@@ -45,7 +47,7 @@ class KitIssuesApp extends StatelessWidget {
         ),
       ),
       (
-        item: MinimalNavItem(LucideIcons.inbox, ar('Inbox', 'الوارد')),
+        item: MinimalNavItem(Icon(LucideIcons.inbox), ar('Inbox', 'الوارد')),
         root: (context) => KitListAndDetail(
           initial: 'ENG-157',
           list: (open, onOpen) => _Inbox(open: open, onOpen: onOpen),
@@ -116,9 +118,9 @@ class _Inbox extends StatelessWidget {
         for (final note in _notes)
           MinimalListTile(
             leading: MinimalAvatar(note.who, size: 32),
-            title: '${note.who} ${note.what}',
-            subtitle: '${note.issue} · ${kitIssueTitle(note.issue)}',
-            meta: note.when,
+            title: Text('${note.who} ${note.what}'),
+            subtitle: Text('${note.issue} · ${kitIssueTitle(note.issue)}'),
+            meta: Text(note.when),
             selected: note.issue == open ? true : null,
             onTap: () => onOpen(note.issue),
           ),

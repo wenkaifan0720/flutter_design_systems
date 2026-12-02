@@ -1,5 +1,5 @@
 /// The theme as an app on `material_ui` expects it: a
-/// named factory per preset, `of`/`maybeOf`, `lerp`, diagnostics, an
+/// named factory for Expressive's own theme, `of`/`maybeOf`, `lerp`, diagnostics, an
 /// `InheritedTheme` a route captures, `AnimatedExpressiveTheme` springing
 /// between themes, and the words through a `LocalizationsDelegate`.
 library;
@@ -13,17 +13,15 @@ import 'package:material_ui/material_ui.dart'
         MaterialApp,
         TextSelectionTheme,
         ThemeData;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
+import 'palette_fixtures.dart';
+
+// Expressive's own theme's factory, and the five other palettes the tests
+// run every part in (palette_fixtures.dart).
 const _presets = <String, ExpressiveThemeData Function(Brightness)>{
   'baseline': ExpressiveThemeData.baseline,
-  'slate': ExpressiveThemeData.slate,
-  'bloom': ExpressiveThemeData.bloom,
-  'grove': ExpressiveThemeData.grove,
-  'ember': ExpressiveThemeData.ember,
-  'tide': ExpressiveThemeData.tide,
 };
 
 /// [child] under a bare app with [delegates], reading the theme at [read].
@@ -65,7 +63,7 @@ void main() {
       test('$id: its factory is the preset, light and dark, baked apart', () {
         for (final brightness in Brightness.values) {
           final made = factory(brightness);
-          final preset = ExpressiveThemeData.preset(id, brightness);
+          final preset = testTheme(id, brightness);
           expect(made.id, id);
           expect(made.brightness, brightness);
           expect(made.colors.primary, preset.colors.primary);
@@ -78,17 +76,18 @@ void main() {
       });
     }
 
-    test('the five presets are five seeds', () {
+    test('the six palettes are six seeds', () {
       final primaries = {
-        for (final f in _presets.values) f(Brightness.light).colors.primary,
+        for (final id in testThemeIds)
+          testTheme(id, Brightness.light).colors.primary,
       };
-      expect(primaries, hasLength(_presets.length));
+      expect(primaries, hasLength(testThemeIds.length));
     });
   });
 
   group('lerp', () {
-    final a = ExpressiveThemeData.grove();
-    final b = ExpressiveThemeData.ember();
+    final a = testTheme('grove', Brightness.light);
+    final b = testTheme('ember', Brightness.light);
 
     test('lands on each end and blends between', () {
       expect(
@@ -113,9 +112,10 @@ void main() {
   });
 
   test('diagnostics name the preset, the mode and the scales', () {
-    final text = ExpressiveThemeData.bloom(Brightness.dark)
-        .toDiagnosticsNode()
-        .toStringDeep();
+    final text = testTheme(
+      'bloom',
+      Brightness.dark,
+    ).toDiagnosticsNode().toStringDeep();
     expect(text, contains('id: "bloom"'));
     expect(text, contains('brightness: dark'));
     expect(text, contains('colors:'));
@@ -141,12 +141,12 @@ void main() {
                 },
               ),
               ExpressiveTheme(
-                data: ExpressiveThemeData.grove(),
+                data: testTheme('grove', Brightness.light),
                 child: Builder(
                   builder: (context) {
                     near = ExpressiveThemeData.of(context);
                     return ExpressiveTheme(
-                      data: ExpressiveThemeData.ember(Brightness.dark),
+                      data: testTheme('ember', Brightness.dark),
                       child: Builder(
                         builder: (context) {
                           nested = context.expressiveTheme;
@@ -176,7 +176,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         ExpressiveTheme(
-          data: ExpressiveThemeData.slate(Brightness.dark),
+          data: testTheme('slate', Brightness.dark),
           child: Builder(
             builder: (context) {
               inside = context;
@@ -218,8 +218,8 @@ void main() {
         ),
       ),
     );
-    final a = ExpressiveThemeData.grove();
-    final b = ExpressiveThemeData.ember();
+    final a = testTheme('grove', Brightness.light);
+    final b = testTheme('ember', Brightness.light);
     await tester.pumpWidget(at(a));
     expect(seen.colors.primary, a.colors.primary);
     await tester.pumpWidget(at(b));
@@ -284,7 +284,7 @@ void main() {
     testWidgets("ExpressiveTheme in a $kind's builder is the whole install", (
       tester,
     ) async {
-      final grove = ExpressiveThemeData.grove();
+      final grove = testTheme('grove', Brightness.light);
       var pressed = 0;
       String? typed;
       await tester.pumpWidget(
@@ -296,7 +296,10 @@ void main() {
                 labelText: 'Name',
                 onChanged: (v) => typed = v,
               ),
-              ExpressiveFilledButton('Book', onPressed: () => pressed++),
+              ExpressiveFilledButton(
+                child: const Text('Book'),
+                onPressed: () => pressed++,
+              ),
             ],
           ),
         ),

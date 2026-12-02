@@ -2,12 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/cut.dart';
-import '../../internal/face.dart';
-import '../../internal/styled.dart';
+import '../../parts/cut.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
-import '../../internal/dim.dart';
 
 /// How large a [FrostedIconButton] stands: [regular] is the 40 point disc
 /// of a top bar (back, the bell, its glyph 18), [small] the 32 point one of
@@ -44,7 +44,7 @@ enum FrostedIconButtonSize {
 /// out at its disc and takes taps over the platform's touch target round it.
 ///
 /// ```dart
-/// FrostedIconButton(FrostedGlyphs.chevronLeft, semanticLabel: 'Back to Home', onPressed: () => Navigator.of(context).maybePop())
+/// FrostedIconButton(Icon(FrostedGlyphs.chevronLeft), semanticLabel: 'Back to Home', onPressed: () => Navigator.of(context).maybePop())
 /// ```
 class FrostedIconButton extends StatelessWidget {
   /// Creates a [FrostedIconButton].
@@ -62,7 +62,7 @@ class FrostedIconButton extends StatelessWidget {
   });
 
   /// The glyph, from the Lucide set the system draws with.
-  final IconData icon;
+  final Widget icon;
 
   /// What a screen reader says.
   final String semanticLabel;
@@ -94,7 +94,7 @@ class FrostedIconButton extends StatelessWidget {
   ///
   /// ```dart
   /// FrostedIconButton(
-  ///   FrostedGlyphs.bell,
+  ///   Icon(FrostedGlyphs.bell),
   ///   semanticLabel: 'Notifications',
   ///   onPressed: open,
   ///   style: const FrostedStyle(
@@ -106,18 +106,25 @@ class FrostedIconButton extends StatelessWidget {
   ///   ),
   /// )
   /// ```
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
-    final d = size.diameter;
     final layers = FrostedStyleLayers(
       style,
       t.components.iconButton,
       const <WidgetState>{},
       t,
     );
+    final d =
+        (layers.sizeConstraints?.constrain(Size.square(size.diameter)) ??
+                Size.square(size.diameter))
+            .shortestSide;
     final cut = layers.cut(FrostedCorners.full);
     return FrostedPressable(
       focusNode: focusNode,
@@ -146,7 +153,7 @@ class FrostedIconButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
@@ -176,9 +183,13 @@ class FrostedIconButton extends StatelessWidget {
 /// no press of its own: for a part whose behaviour presses it (a number
 /// field's steps). A [diameter] draws the disc at that size instead of
 /// [size]'s, the glyph keeping [size]'s. Kept back from the package's barrel.
+///
+/// [style] reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+/// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+/// `iconSize`, `depth` and `shadows`.
 Widget frostedIconButtonFace(
   BuildContext context,
-  IconData icon, {
+  Widget icon, {
   required Set<WidgetState> states,
   required bool enabled,
   FrostedIconButtonSize size = FrostedIconButtonSize.regular,
@@ -188,13 +199,16 @@ Widget frostedIconButtonFace(
   FrostedStyle? style,
 }) {
   final t = context.frostedTheme;
-  final d = diameter ?? size.diameter;
   final layers = FrostedStyleLayers(
     style,
     t.components.iconButton,
     const <WidgetState>{},
     t,
   );
+  // The disc at the style's size, else the size's own (or the row's).
+  final look = Size.square(diameter ?? size.diameter);
+  final box = layers.sizeConstraints?.constrain(look) ?? look;
+  final d = box.shortestSide;
   final s = layers.at(states);
   final on = selected ?? false;
   final cut = s.cut(FrostedCorners.full);
@@ -203,8 +217,8 @@ Widget frostedIconButtonFace(
   final (edge, edges) = side == null
       ? (null, EdgeInsets.zero)
       : s.edgeOf(null, FrostedStrokes.regular);
-  Widget disc = SizedBox.square(
-    dimension: d,
+  Widget disc = SizedBox.fromSize(
+    size: box,
     // A disc of glass; on, it stays glass, a little clearer, with a dot
     // printed under its glyph, never a fill of ink.
     child: FrostedFace(
@@ -219,6 +233,7 @@ Widget frostedIconButtonFace(
       // The disc is its box: its edge a ring inside it, never one
       // outside that stands it a pixel wider than the buttons beside it.
       ring: side == null ? (s.edge ?? t.glass.edge) : null,
+      shadows: s.lift(const <BoxShadow>[]),
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -227,10 +242,12 @@ Widget frostedIconButtonFace(
             Directionality.of(context) == TextDirection.rtl,
             d,
             s.iconSize ?? size.glyph,
-            Icon(
-              icon,
-              size: s.iconSize ?? size.glyph,
-              color: s.foreground ?? t.colorScheme.textPrimary,
+            IconTheme.merge(
+              data: IconThemeData(
+                size: s.iconSize ?? size.glyph,
+                color: s.foreground ?? t.colorScheme.textPrimary,
+              ),
+              child: icon,
             ),
           ),
           // On: a 5 dot in the glyph's ink, centred in the room under it.
@@ -253,7 +270,7 @@ Widget frostedIconButtonFace(
       ),
     ),
   );
-  disc = s.least(disc);
+  disc = s.sized(disc);
   if (badge) {
     disc = Stack(
       clipBehavior: Clip.none,
@@ -314,10 +331,23 @@ Widget _cutForDot(
 /// ```
 class FrostedBadgeDot extends StatelessWidget {
   /// Creates a [FrostedBadgeDot].
-  const FrostedBadgeDot({super.key});
+  const FrostedBadgeDot({this.style, super.key});
+
+  /// This part's style, over the theme's `components.mark`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.mark],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     return ExcludeSemantics(
       child: SizedBox.square(
@@ -329,6 +359,14 @@ class FrostedBadgeDot extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
     );
   }
 }

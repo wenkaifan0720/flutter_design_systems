@@ -461,7 +461,7 @@ class _ReportFile extends StatelessWidget {
               side: RawTooltipPlacement.sideOf(context),
               message: 'About this report',
             ),
-            child: RawTooltipFocusFix(
+            child: RawTooltipFocusTrigger(
               child: RawButton(
                 onPressed: () =>
                     _say(context, 'Q3 report: 12 pages, edited today'),

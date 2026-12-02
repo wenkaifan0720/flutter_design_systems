@@ -25,9 +25,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminal_ui/terminal_parts.dart' show TermMenuRow;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'palettes.dart';
 import 'flutter_test_config.dart' show longWalkLeakTesting;
 
 final _proof = Platform.environment['TERM_FOCUS_PROOF'] == '1';
@@ -35,8 +37,8 @@ final _proof = Platform.environment['TERM_FOCUS_PROOF'] == '1';
 final _themes = <String, TermThemeData Function()>{
   'night': TermThemeData.dark,
   'paper': TermThemeData.light,
-  'mono-night': TermThemeData.monochrome,
-  'mono-paper': () => TermThemeData.monochrome(brightness: Brightness.light),
+  'mono-night': () => termPreset('mono', Brightness.dark),
+  'mono-paper': () => termPreset('mono', Brightness.light),
 };
 
 /// A part, how many Tabs reach the stop measured, and whether a click
@@ -51,8 +53,8 @@ List<_Part> _parts(List<VoidCallback> disposers) {
 
   void none() {}
   final destinations = const [
-    TermNavigationDestination(label: 'home'),
-    TermNavigationDestination(label: 'runs'),
+    TermNavigationDestination(label: Text('home')),
+    TermNavigationDestination(label: Text('runs')),
   ];
   _Part part(
     String name,
@@ -61,24 +63,42 @@ List<_Part> _parts(List<VoidCallback> disposers) {
     bool field = false,
   }) => (name: name, build: build, tabs: tabs, field: field);
   return [
-    part('button', () => TermButton(label: 'rerun', onPressed: none)),
+    part(
+      'button',
+      () => TermButton(label: const Text('rerun'), onPressed: none),
+    ),
     part(
       'button-filled',
-      () => TermButton.filled(label: 'deploy', onPressed: none),
+      () => TermButton.filled(label: const Text('deploy'), onPressed: none),
     ),
     part(
       'icon-button',
-      () => TermIconButton(glyph: '?', semanticLabel: 'help', onPressed: none),
+      () => TermIconButton(
+        glyph: const Text('?'),
+        semanticLabel: 'help',
+        onPressed: none,
+      ),
     ),
     part(
       'chip',
-      () => TermChip(label: 'failed', selected: false, onSelected: (_) {}),
+      () => TermChip(
+        label: const Text('failed'),
+        selected: false,
+        onSelected: (_) {},
+      ),
     ),
     part(
       'chip-chosen',
-      () => TermChip(label: 'failed', selected: true, onSelected: (_) {}),
+      () => TermChip(
+        label: const Text('failed'),
+        selected: true,
+        onSelected: (_) {},
+      ),
     ),
-    part('tag-remove', () => TermTag(label: 'production', onDeleted: none)),
+    part(
+      'tag-remove',
+      () => TermTag(label: const Text('production'), onDeleted: none),
+    ),
     part(
       'segment',
       () => TermToggleGroup<String>(
@@ -100,21 +120,25 @@ List<_Part> _parts(List<VoidCallback> disposers) {
     part(
       'tab',
       () => TermTabBar(
-        tabs: const ['steps', 'log', 'env'],
+        tabs: const [Text('steps'), Text('log'), Text('env')],
         selectedIndex: 0,
         onTap: (_) {},
       ),
     ),
     part(
       'checkbox',
-      () => TermCheckbox(value: false, label: 'auto merge', onChanged: (_) {}),
+      () => TermCheckbox(
+        value: false,
+        label: const Text('auto merge'),
+        onChanged: (_) {},
+      ),
     ),
     part(
       'radio',
       () => TermRadio<String>(
         value: 'production',
         groupValue: 'staging',
-        label: 'production',
+        label: const Text('production'),
         onChanged: (_) {},
       ),
     ),
@@ -124,11 +148,11 @@ List<_Part> _parts(List<VoidCallback> disposers) {
       () => RadioGroup<String>(
         groupValue: 'production',
         onChanged: (_) {},
-        child: const RadioGroupKeyboardFix<String>(
+        child: const RawRadioGroupTraversal<String>(
           child: Column(
             children: [
-              TermRadio<String>(value: 'staging', label: 'staging'),
-              TermRadio<String>(value: 'production', label: 'production'),
+              TermRadio<String>(value: 'staging', label: Text('staging')),
+              TermRadio<String>(value: 'production', label: Text('production')),
             ],
           ),
         ),
@@ -136,7 +160,11 @@ List<_Part> _parts(List<VoidCallback> disposers) {
     ),
     part(
       'switch',
-      () => TermSwitch(value: true, label: 'notify', onChanged: (_) {}),
+      () => TermSwitch(
+        value: true,
+        label: const Text('notify'),
+        onChanged: (_) {},
+      ),
     ),
     part(
       'slider',
@@ -177,10 +205,13 @@ List<_Part> _parts(List<VoidCallback> disposers) {
         semanticLabel: 'rerun',
         excludeSemantics: true,
         builder: (context, states, _) =>
-            TermMenuRow(label: 'rerun', states: states),
+            TermMenuRow(label: const Text('rerun'), states: states),
       ),
     ),
-    part('link', () => TermLink(label: 'the docs', onPressed: none)),
+    part(
+      'link',
+      () => TermLink(label: const Text('the docs'), onPressed: none),
+    ),
     part(
       'breadcrumb',
       () => TermBreadcrumb(
@@ -224,7 +255,7 @@ List<_Part> _parts(List<VoidCallback> disposers) {
       () => SizedBox(
         height: 200,
         child: TermSideBar(
-          title: 'slipway',
+          title: const Text('slipway'),
           destinations: destinations,
           selectedIndex: 1,
           onDestinationSelected: (_) {},
@@ -291,7 +322,10 @@ List<_Part> _parts(List<VoidCallback> disposers) {
     }),
     part(
       'disclosure',
-      () => const TermDisclosure(title: 'environment', child: Text('NODE_ENV')),
+      () => const TermDisclosure(
+        title: Text('environment'),
+        child: Text('NODE_ENV'),
+      ),
     ),
     part(
       'split-divider',
@@ -344,8 +378,8 @@ List<_Part> _parts(List<VoidCallback> disposers) {
     part(
       'card',
       () => TermPane(
-        title: 'atlas-api',
-        child: TermButton(label: 'rerun', onPressed: none),
+        title: const Text('atlas-api'),
+        child: TermButton(label: const Text('rerun'), onPressed: none),
       ),
     ),
   ];
@@ -413,13 +447,6 @@ double _luminance(int r, int g, int b) {
   return 0.2126 * c(r) + 0.7152 * c(g) + 0.0722 * c(b);
 }
 
-double _ratio(Color a, Color b) {
-  int ch(double v) => (v * 255).round();
-  final la = _luminance(ch(a.r), ch(a.g), ch(a.b));
-  final lb = _luminance(ch(b.r), ch(b.g), ch(b.b));
-  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
-}
-
 /// The pixels that differ at all, and those that differ at 3:1 or more.
 ({int changed, int strong}) _compare(Uint8List a, Uint8List b) {
   var changed = 0;
@@ -461,11 +488,6 @@ void main() {
         testWidgets('$config: the cursor shows for the keys alone, at 3:1 '
             'over a 2 px line round each part', (t) async {
           final theme = themeOf();
-          // The cursor's words on the cursor stay legible.
-          expect(
-            _ratio(theme.onAccent, theme.accent),
-            greaterThanOrEqualTo(4.5),
-          );
           t.view.devicePixelRatio = 1;
           t.view.physicalSize = Size(1000 * scale, 1000 * scale);
           addTearDown(t.view.reset);

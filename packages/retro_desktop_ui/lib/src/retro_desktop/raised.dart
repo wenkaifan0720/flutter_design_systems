@@ -1,6 +1,6 @@
 // Popup surfaces share one route and overlay policy: a square window, captured
 // theme and direction, keyboard dismissal, and instant motion by default.
-import 'internal/marks.dart';
+import 'parts/marks.dart';
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -15,19 +15,22 @@ import 'behavior.dart';
 import 'component_themes.dart';
 import 'acts.dart';
 import 'localizations.dart';
-import 'layout.dart';
+import 'parts/layout.dart';
 import 'press.dart';
 import 'theme.dart';
 import 'shapes.dart';
 import 'tone.dart';
-import 'internal/face.dart';
-import 'internal/caps.dart';
+import 'parts/face.dart';
+import 'parts/caps.dart';
 import 'tokens.dart';
-import 'internal/parts.dart' show RetroDesktopLastInput, retroDesktopHeldGround;
-import 'glyphs.dart' show RetroDesktopGlyphs;
-import 'internal/modal.dart';
-import 'internal/actions.dart';
+import 'parts/common.dart' show RetroDesktopLastInput, retroDesktopHeldGround;
+
+import 'glyphs.dart' show RetroDesktopGlyph;
+import 'parts/modal.dart';
+import 'parts/actions.dart';
 import 'frames.dart' show retroDesktopTitleBar, retroDesktopWindowFrame;
+import 'parts/glyph.dart';
+import 'parts/words.dart';
 
 class _WordsDelegate extends LocalizationsDelegate<RetroDesktopLocalizations> {
   const _WordsDelegate(this.words);
@@ -67,7 +70,7 @@ class _Carried {
       scroll = ScrollConfiguration.of(context),
       themes = InheritedTheme.capture(from: context, to: destination);
   final RetroDesktopThemeData theme;
-  final RetroDesktopMotion motion;
+  final RetroDesktopTimings motion;
   final TextDirection direction;
   final RetroDesktopLocalizations words;
   final RawWidgetsLocalizations shared;
@@ -222,8 +225,8 @@ class _RaisedRoute<T> extends PopupRoute<T>
   ) {
     final eased = _curve ??= CurvedAnimation(
       parent: animation,
-      curve: carried.motion.enter,
-      reverseCurve: carried.motion.exit,
+      curve: carried.motion.travelCurve,
+      reverseCurve: carried.motion.leaveCurve,
     );
     return FadeTransition(
       opacity: eased,
@@ -490,7 +493,7 @@ int? _apartAction(List<Widget> actions) {
 /// A dialog window in the family's window shape with a title, message, arbitrary content and actions.
 ///
 /// ```dart
-/// RetroDesktopDialog(title: 'Save changes?', message: 'Your document has changed.', actions: [RetroDesktopDialogAction('Save', value: true, isDefaultAction: true)])
+/// RetroDesktopDialog(title: Text('Save changes?'), message: Text('Your document has changed.'), actions: [RetroDesktopDialogAction(Text('Save'), value: true, isDefaultAction: true)])
 /// ```
 class RetroDesktopDialog extends StatelessWidget {
   /// Creates a [RetroDesktopDialog].
@@ -506,10 +509,10 @@ class RetroDesktopDialog extends StatelessWidget {
   });
 
   /// The heading displayed above the content.
-  final String title;
+  final Widget title;
 
   /// The message displayed to the user.
-  final String? message;
+  final Widget? message;
 
   /// Constrains the window's size, as [Dialog.constraints] does Material's: by default it is at most 520 wide, an
   /// alert's width. A window for one part (a month to pick a day from) may be given that part's width.
@@ -529,6 +532,12 @@ class RetroDesktopDialog extends StatelessWidget {
   final List<Widget> actions;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -594,9 +603,12 @@ class RetroDesktopDialog extends StatelessWidget {
                                     header: true,
                                     namesRoute: true,
                                     child: retroDesktopWholeWords(
-                                      title,
+                                      (retroDesktopPlainText(title) ?? ''),
                                       t.textTheme.head,
-                                      Text(title, style: t.textTheme.head),
+                                      RetroDesktopWords(
+                                        title,
+                                        style: t.textTheme.head,
+                                      ),
                                     ),
                                   ),
                                   if (message != null)
@@ -604,7 +616,7 @@ class RetroDesktopDialog extends StatelessWidget {
                                       padding: const EdgeInsets.only(
                                         top: RetroDesktopSpacing.s12,
                                       ),
-                                      child: Text(message!),
+                                      child: RetroDesktopWords(message!),
                                     ),
                                 ],
                               );
@@ -669,8 +681,14 @@ class RetroDesktopDialog extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('message', message, defaultValue: null))
+      ..add(StringProperty('title', retroDesktopPlainText(title)))
+      ..add(
+        StringProperty(
+          'message',
+          retroDesktopPlainText(message),
+          defaultValue: null,
+        ),
+      )
       ..add(EnumProperty<RetroDesktopTone>('tone', tone, defaultValue: null))
       ..add(
         DiagnosticsProperty<BoxConstraints>(
@@ -717,7 +735,7 @@ Future<T?> showRetroDesktopBottomSheet<T>(
 /// a raised panel without a title bar, as an action sheet is, its own choices its way out.
 ///
 /// ```dart
-/// RetroDesktopBottomSheet(title: 'Details', child: const Text('Document details'))
+/// RetroDesktopBottomSheet(title: Text('Details'), child: const Text('Document details'))
 /// ```
 class RetroDesktopBottomSheet extends StatelessWidget {
   /// Creates a [RetroDesktopBottomSheet].
@@ -738,7 +756,7 @@ class RetroDesktopBottomSheet extends StatelessWidget {
        );
 
   /// The heading displayed above the content.
-  final String? title;
+  final Widget? title;
 
   /// Overrides the accessible name of the close action.
   final String? closeLabel;
@@ -762,6 +780,12 @@ class RetroDesktopBottomSheet extends StatelessWidget {
   final bool inPlace;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -833,7 +857,7 @@ class RetroDesktopBottomSheet extends StatelessWidget {
       scopesRoute: !inPlace,
       explicitChildNodes: !inPlace,
       namesRoute: !inPlace,
-      label: inPlace ? null : title,
+      label: retroDesktopPlainText(inPlace ? null : title),
       child: _RaisedSurface(
         componentTheme: t.sheetTheme,
         scale: RetroDesktopFaceScale.window,
@@ -849,7 +873,7 @@ class RetroDesktopBottomSheet extends StatelessWidget {
             : LayoutBuilder(
                 builder: (context, room) {
                   final bar = retroDesktopTitleBar(
-                    title: title ?? '',
+                    title: title ?? const Text(''),
                     onClose: close,
                     closeLabel: closeLabel,
                   );
@@ -948,7 +972,13 @@ class RetroDesktopBottomSheet extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(
+        StringProperty(
+          'title',
+          retroDesktopPlainText(title),
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('closeLabel', closeLabel, defaultValue: null))
       ..add(IterableProperty<Widget>('slivers', slivers, defaultValue: null))
       ..add(
@@ -1175,8 +1205,8 @@ class _RenderPinned extends RenderBox
     footer.layout(across, parentUsesSize: true);
     final pinned = heading.size.height + footer.size.height;
     final room = constraints.maxHeight;
-    // A sheet shorter than its ends and a line (opening, or a short screen with the keyboard up) keeps a finger's line of
-    // its body: the heading gives way at the top, and the footer stays where the hand is.
+    // A sheet shorter than its ends and a line (opening, or a short screen with the keyboard up) keeps a finger's line
+    // of its body: the heading gives way at the top, and the footer stays where the hand is.
     final rest = room.isFinite ? math.max(_bodyLine, room - pinned) : room;
     body.layout(
       _fill
@@ -1250,7 +1280,7 @@ class RetroDesktopMenuItem<T> {
   final String label;
 
   /// The glyph shown with the content.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether the part accepts user interaction.
   final bool enabled;
@@ -1284,6 +1314,12 @@ class RetroDesktopMenu<T> extends StatefulWidget {
   final String? semanticLabel;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   State<RetroDesktopMenu<T>> createState() => _MenuState<T>();
@@ -1408,7 +1444,7 @@ class _MenuState<T> extends State<RetroDesktopMenu<T>> {
         Scrollable.ensureVisible(
           targetContext,
           duration: RetroDesktopMotion.of(context).move,
-          curve: RetroDesktopMotion.of(context).standard,
+          curve: RetroDesktopMotion.of(context).moveCurve,
         ),
       );
     }
@@ -1537,7 +1573,7 @@ class _MenuState<T> extends State<RetroDesktopMenu<T>> {
                                     child: Row(
                                       children: [
                                         if (widget.items[i].icon != null) ...[
-                                          Icon(
+                                          retroDesktopGlyph(
                                             widget.items[i].icon,
                                             size: 18,
                                             color: lit
@@ -1565,8 +1601,8 @@ class _MenuState<T> extends State<RetroDesktopMenu<T>> {
                                                     alignment:
                                                         AlignmentDirectional
                                                             .centerEnd,
-                                                    child: Icon(
-                                                      RetroDesktopGlyphs.check,
+                                                    child: RetroDesktopGlyph(
+                                                      RawGlyph.check,
                                                       size: 14,
                                                       color: ink,
                                                     ),
@@ -1683,6 +1719,12 @@ Widget _hugIf(bool hug, Widget child) =>
 
 /// Opens a menu beside a rectangle in global coordinates. [matchWidth] makes
 /// it a field's list: at least the anchor's width, on its leading edge.
+///
+/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`,
+/// `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+/// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+/// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+/// `foregroundBuilder`.
 Future<T?> showRetroDesktopMenu<T>(
   BuildContext context, {
   required Rect anchor,
@@ -1820,7 +1862,7 @@ class _OverlayTransition extends StatefulWidget {
     required this.child,
   });
   final _OverlayHandle handle;
-  final RetroDesktopMotion motion;
+  final RetroDesktopTimings motion;
   final Widget child;
   @override
   State<_OverlayTransition> createState() => _OverlayTransitionState();
@@ -1835,8 +1877,8 @@ class _OverlayTransitionState extends State<_OverlayTransition>
   );
   late final CurvedAnimation _curve = CurvedAnimation(
     parent: _animation,
-    curve: widget.motion.enter,
-    reverseCurve: widget.motion.exit,
+    curve: widget.motion.raiseCurve,
+    reverseCurve: widget.motion.leaveCurve,
   );
   @override
   void initState() {
@@ -1872,12 +1914,26 @@ class _OverlayTransitionState extends State<_OverlayTransition>
 /// ```
 class RetroDesktopTooltipFace extends StatelessWidget {
   /// Creates a [RetroDesktopTooltipFace].
-  const RetroDesktopTooltipFace({super.key, required this.message, this.style});
+  const RetroDesktopTooltipFace({
+    super.key,
+    required this.message,
+    this.content,
+    this.style,
+  });
 
   /// The message displayed to the user.
   final String message;
 
+  /// The tip as a widget, drawn on the face in [message]'s place.
+  final Widget? content;
+
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   // A label as wide as its words, at its column's start, wherever it is set: stretched across a window it read as a
@@ -1894,7 +1950,7 @@ class RetroDesktopTooltipFace extends StatelessWidget {
         horizontal: RetroDesktopSpacing.s10,
         vertical: RetroDesktopSpacing.s6,
       ),
-      child: Text(message),
+      child: RetroDesktopWords(content ?? Text(message)),
     ),
   );
 
@@ -1903,6 +1959,7 @@ class RetroDesktopTooltipFace extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('message', message))
+      ..add(DiagnosticsProperty<Widget>('content', content, defaultValue: null))
       ..add(
         DiagnosticsProperty<RetroDesktopStyle>(
           'style',
@@ -1914,6 +1971,12 @@ class RetroDesktopTooltipFace extends StatelessWidget {
 }
 
 /// Opens a tooltip near a global rectangle without taking keyboard focus.
+///
+/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`,
+/// `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+/// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+/// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+/// `foregroundBuilder`.
 RetroDesktopRaised showRetroDesktopTooltip(
   BuildContext context, {
   required String message,
@@ -1973,13 +2036,14 @@ RetroDesktopRaised showRetroDesktopTooltip(
 /// theme's motion it fades on ui_core's spring.
 ///
 /// ```dart
-/// RetroDesktopTooltip(message: 'Save this document', child: RetroDesktopButton('Save', isDefaultAction: true, onPressed: () {}))
+/// RetroDesktopTooltip(message: 'Save this document', child: RetroDesktopButton(Text('Save'), isDefaultAction: true, onPressed: () {}))
 /// ```
 class RetroDesktopTooltip extends StatelessWidget {
   /// Creates a [RetroDesktopTooltip].
   const RetroDesktopTooltip({
     super.key,
     required this.message,
+    this.content,
     required this.child,
     this.waitDuration = const Duration(milliseconds: 400),
     this.style,
@@ -1988,6 +2052,9 @@ class RetroDesktopTooltip extends StatelessWidget {
   /// The message displayed to the user.
   final String message;
 
+  /// The tip as a widget, drawn on the tip's face in [message]'s place; [message] stays what a screen reader reads.
+  final Widget? content;
+
   /// The widget displayed inside this part.
   final Widget child;
 
@@ -1995,6 +2062,12 @@ class RetroDesktopTooltip extends StatelessWidget {
   final Duration waitDuration;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   @override
@@ -2011,12 +2084,16 @@ class RetroDesktopTooltip extends StatelessWidget {
             showing: animation,
             builder: (context, presence) => _RaisedPresence(
               presence: presence,
-              child: RetroDesktopTooltipFace(message: message, style: style),
+              child: RetroDesktopTooltipFace(
+                message: message,
+                content: content,
+                style: style,
+              ),
             ),
           ),
         ),
         // Shows the tip while the control has the keys' focus, as a hover does.
-        child: RawTooltipFocusFix(child: child),
+        child: RawTooltipFocusTrigger(child: child),
       ),
     ),
   );
@@ -2026,6 +2103,7 @@ class RetroDesktopTooltip extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('message', message))
+      ..add(DiagnosticsProperty<Widget>('content', content, defaultValue: null))
       ..add(
         DiagnosticsProperty<Duration>(
           'waitDuration',
@@ -2145,7 +2223,7 @@ class _RaisedPresence extends StatelessWidget {
 /// A notice window with optional action and dismissal controls.
 ///
 /// ```dart
-/// RetroDesktopSnackBar('Document saved', actionLabel: 'Undo', onAction: () {})
+/// RetroDesktopSnackBar(Text('Document saved'), actionLabel: Text('Undo'), onAction: () {})
 /// ```
 class RetroDesktopSnackBar extends StatelessWidget {
   /// Creates a [RetroDesktopSnackBar].
@@ -2162,16 +2240,16 @@ class RetroDesktopSnackBar extends StatelessWidget {
   });
 
   /// The message displayed to the user.
-  final String message;
+  final Widget message;
 
   /// The meaning conveyed by the notice and its identifying mark.
   final RetroDesktopTone tone;
 
   /// The heading displayed above the content.
-  final String? title;
+  final Widget? title;
 
   /// The label of the message's action.
-  final String? actionLabel;
+  final Widget? actionLabel;
 
   /// Overrides the accessible name of the dismiss action.
   final String? dismissLabel;
@@ -2183,6 +2261,12 @@ class RetroDesktopSnackBar extends StatelessWidget {
   final VoidCallback? onDismissed;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2203,7 +2287,7 @@ class RetroDesktopSnackBar extends StatelessWidget {
               : CrossAxisAlignment.stretch,
           children: [
             if (title != null) ...[
-              Text(title!, style: t.textTheme.sub),
+              RetroDesktopWords(title!, style: t.textTheme.sub),
               const SizedBox(height: RetroDesktopSpacing.s6),
             ],
             _NoticeLine(
@@ -2214,7 +2298,7 @@ class RetroDesktopSnackBar extends StatelessWidget {
                   child: Center(child: retroDesktopAlertArt(t, tone, size: 16)),
                 ),
               ),
-              message: Text(message),
+              message: RetroDesktopWords(message),
               keys: actionLabel == null && onDismissed == null
                   ? null
                   : Wrap(
@@ -2226,9 +2310,11 @@ class RetroDesktopSnackBar extends StatelessWidget {
                           RetroDesktopButton(actionLabel!, onPressed: onAction),
                         if (onDismissed != null)
                           RetroDesktopButton(
-                            dismissLabel ??
-                                RawWidgetsLocalizations.of(context)
-                                    .modalBarrierDismissLabel,
+                            Text(
+                              dismissLabel ??
+                                  RawWidgetsLocalizations.of(context)
+                                      .modalBarrierDismissLabel,
+                            ),
                             onPressed: onDismissed,
                           ),
                       ],
@@ -2252,7 +2338,7 @@ class RetroDesktopSnackBar extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('message', message))
+      ..add(StringProperty('message', retroDesktopPlainText(message)))
       ..add(
         EnumProperty<RetroDesktopTone>(
           'tone',
@@ -2260,8 +2346,20 @@ class RetroDesktopSnackBar extends StatelessWidget {
           defaultValue: RetroDesktopTone.info,
         ),
       )
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
+      ..add(
+        StringProperty(
+          'title',
+          retroDesktopPlainText(title),
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        StringProperty(
+          'actionLabel',
+          retroDesktopPlainText(actionLabel),
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('dismissLabel', dismissLabel, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onAction', onAction))
       ..add(ObjectFlagProperty<VoidCallback>.has('onDismissed', onDismissed))
@@ -2523,8 +2621,9 @@ class _RootToaster {
 }
 
 /// Shows a notice at the foot of the screen in the nearest [RetroDesktopToaster] ([RetroDesktopHost] installs one),
-/// replacing the one showing. It waits while a pointer rests on it or the keyboard is in it, and one with an action
-/// waits while a screen reader runs; Escape closes it.
+/// replacing the one showing. It stays [duration]: by default 5 s, and 10 s with an action, time to read it and reach
+/// the action. It waits while a pointer rests on it or the keyboard is in it, and one with an action waits while a
+/// screen reader runs; Escape closes it.
 RetroDesktopRaised showRetroDesktopSnackBar(
   BuildContext context,
   String message, {
@@ -2533,7 +2632,7 @@ RetroDesktopRaised showRetroDesktopSnackBar(
   String? actionLabel,
   VoidCallback? onAction,
   String? dismissLabel,
-  Duration duration = const Duration(seconds: 5),
+  Duration? duration,
   RetroDesktopStyle? style,
 }) {
   final route = ModalRoute.of(context);
@@ -2549,7 +2648,7 @@ RetroDesktopRaised showRetroDesktopSnackBar(
     // An action the reader's screen reader reaches here must not expire, wherever the toaster stands.
     duration: carried.media.accessibleNavigation && onAction != null
         ? null
-        : duration,
+        : duration ?? Duration(seconds: onAction == null ? 5 : 10),
     id: _oneNotice,
     data: _NoticeLook(carried, tone, dismissLabel, style),
   );
@@ -2604,10 +2703,16 @@ class _RetroDesktopToasterState extends State<RetroDesktopToaster> {
   Widget _notice(BuildContext context, RawToastDetails v) {
     final look = v.toast.data;
     final notice = RetroDesktopSnackBar(
-      v.toast.message,
-      title: v.toast.title,
+      Text(v.toast.message),
+      title: switch (v.toast.title) {
+        final words? => Text(words),
+        _ => null,
+      },
       tone: look is _NoticeLook ? look.tone : RetroDesktopTone.info,
-      actionLabel: v.toast.actionLabel,
+      actionLabel: switch (v.toast.actionLabel) {
+        final words? => Text(words),
+        _ => null,
+      },
       onAction: v.runAction,
       onDismissed: v.dismiss,
       dismissLabel: look is _NoticeLook ? look.dismissLabel : null,
@@ -2660,7 +2765,7 @@ class _RetroDesktopToasterState extends State<RetroDesktopToaster> {
 /// Connects a button builder to a menu anchored at that button's bounds.
 ///
 /// ```dart
-/// RetroDesktopMenuAnchor(items: const [RetroDesktopMenuItem('open', 'Open')], builder: (context, open) => RetroDesktopButton('Actions', onPressed: open), onSelected: (_) {})
+/// RetroDesktopMenuAnchor(items: const [RetroDesktopMenuItem('open', 'Open')], builder: (context, open) => RetroDesktopButton(Text('Actions'), onPressed: open), onSelected: (_) {})
 /// ```
 class RetroDesktopMenuAnchor<T> extends StatefulWidget {
   /// Creates a [RetroDesktopMenuAnchor].
@@ -2683,6 +2788,12 @@ class RetroDesktopMenuAnchor<T> extends StatefulWidget {
   final ValueChanged<T>? onSelected;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   State<RetroDesktopMenuAnchor<T>> createState() => _MenuAnchorState<T>();
@@ -2739,7 +2850,7 @@ class _MenuAnchorState<T> extends State<RetroDesktopMenuAnchor<T>> {
 /// A dialog action closes the route with [value], then runs its optional side effect.
 ///
 /// ```dart
-/// RetroDesktopDialogAction('Save', value: true, isDefaultAction: true)
+/// RetroDesktopDialogAction(Text('Save'), value: true, isDefaultAction: true)
 /// ```
 class RetroDesktopDialogAction<T> extends StatelessWidget {
   /// Creates a [RetroDesktopDialogAction].
@@ -2754,7 +2865,7 @@ class RetroDesktopDialogAction<T> extends StatelessWidget {
   });
 
   /// The visible or accessible name of this part.
-  final String label;
+  final Widget label;
 
   /// The current value to display or edit.
   final T? value;
@@ -2792,7 +2903,7 @@ class RetroDesktopDialogAction<T> extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(StringProperty('label', retroDesktopPlainText(label)))
       ..add(DiagnosticsProperty<T>('value', value, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))

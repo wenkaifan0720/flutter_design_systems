@@ -4,6 +4,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../component_themes.dart';
 import 'date_picker.dart';
 
 /// A clock time — a reminder, an opening hour, a quiet-hours end: the
@@ -31,6 +32,7 @@ class MinimalTimePicker extends StatelessWidget {
     this.use24HourFormat = true,
     this.confirmSelection = false,
     this.icon,
+    this.style,
   });
 
   /// What it picks.
@@ -55,7 +57,12 @@ class MinimalTimePicker extends StatelessWidget {
   final bool confirmSelection;
 
   /// A glyph before the row's label.
-  final IconData? icon;
+  final Widget? icon;
+
+  /// The value's style, handed to its [MinimalDatePicker] (over
+  /// `components.datePicker`): the value pill's face, rim, outline, lift,
+  /// room, size, ink and type, the row's glyph and the press target.
+  final MinimalStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +77,7 @@ class MinimalTimePicker extends StatelessWidget {
       use24HourFormat: use24HourFormat,
       confirmSelection: confirmSelection,
       icon: icon,
+      style: style,
       onChanged: change == null
           ? null
           : (d) => change(
@@ -102,6 +110,9 @@ class MinimalTimePicker extends StatelessWidget {
           ifTrue: 'confirmSelection',
         ),
       )
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null));
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }

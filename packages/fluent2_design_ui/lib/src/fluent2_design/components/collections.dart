@@ -3,17 +3,20 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
-import '../internal/icon_fill.dart';
-import '../internal/layer.dart';
-import '../internal/measure.dart';
-import '../internal/well.dart';
 import '../localizations.dart';
+import '../parts/layer.dart';
+import '../parts/measure.dart';
+import '../parts/well.dart';
 import '../theme.dart';
 import 'button/button.dart';
 import 'checkbox/checkbox.dart';
 import 'feedback/spinner.dart';
 import 'navigation.dart';
 import 'pressable/pressable.dart';
+
+import '../styled.dart';
+import 'icon/icon.dart';
+import '../parts/words.dart';
 
 /// A scroll thumb's room inside its track: Fluent's ScrollBar thumb stands
 /// 3 in from the track's sides, finer than the 4-pt grid.
@@ -37,6 +40,7 @@ const double _gripDot = 3;
 class Fluent2DataGrid<R> extends StatelessWidget {
   /// A table over [controller].
   const Fluent2DataGrid({
+    this.style,
     super.key,
     required this.controller,
     required this.cell,
@@ -60,12 +64,27 @@ class Fluent2DataGrid<R> extends StatelessWidget {
   /// Called when the user opens a row with a pointer or Enter.
   final ValueChanged<R>? onActivate;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.dataGrid]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.dataGrid],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final c = t.colors;
     final words = Fluent2Localizations.of(context);
-    const space = EdgeInsets.symmetric(horizontal: Fluent2Spacing.m);
+    final space = EdgeInsets.symmetric(horizontal: t.spacing.m);
     int flex(RawDataColumn<R> column) => column.numeric ? 2 : 3;
     Widget box(RawDataColumn<R> column, Widget child) => Expanded(
       flex: flex(column),
@@ -91,7 +110,7 @@ class Fluent2DataGrid<R> extends StatelessWidget {
       final width =
           labelWidth +
           space.horizontal +
-          (column.sortable ? 12 + Fluent2Spacing.xs : 0);
+          (column.sortable ? 12 + t.spacing.xs : 0);
       final fraction = flex(column);
       if (width / fraction > unit) unit = width / fraction;
       totalFlex += fraction;
@@ -165,7 +184,7 @@ class Fluent2DataGrid<R> extends StatelessWidget {
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
-                            spacing: Fluent2Spacing.xs,
+                            spacing: t.spacing.xs,
                             children: [
                               Flexible(
                                 child: Text(
@@ -195,12 +214,12 @@ class Fluent2DataGrid<R> extends StatelessWidget {
                   },
                   cellBuilder: (context, row, column) => Padding(
                     padding: space.copyWith(
-                      top: Fluent2Spacing.mNudge,
-                      bottom: Fluent2Spacing.mNudge,
+                      top: t.spacing.mNudge,
+                      bottom: t.spacing.mNudge,
                     ),
                     child: Text(
                       cell(row, column),
-                      style: column.numeric ? t.body1.tabular : t.body1,
+                      style: column.numeric ? t.body1.figuresIn(t) : t.body1,
                       textAlign: column.numeric
                           ? TextAlign.end
                           : TextAlign.start,
@@ -271,7 +290,7 @@ class Fluent2DataGrid<R> extends StatelessWidget {
             ),
             if (controller.pageCount > 1)
               Padding(
-                padding: const EdgeInsets.only(top: Fluent2Spacing.m),
+                padding: EdgeInsets.only(top: t.spacing.m),
                 child: Center(
                   child: Fluent2Pagination(
                     page: controller.page + 1,
@@ -289,6 +308,9 @@ class Fluent2DataGrid<R> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         DiagnosticsProperty<RawDataTableController<R>>(
@@ -361,7 +383,7 @@ class Fluent2ScrollArea extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
     final c = t.colors;
-    final moves = Fluent2Motion.of(context, Fluent2Motion.normal);
+    final moves = Fluent2Motion.of(context, t.motion.normal);
     return RawScrollArea(
       focusNode: focusNode,
       autofocus: autofocus,
@@ -389,24 +411,29 @@ class Fluent2ScrollArea extends StatelessWidget {
           ),
         ),
       ),
-      frameBuilder: (context, focused, area) => Stack(
+      frameBuilder: (context, states, area) => Stack(
         fit: StackFit.passthrough,
         children: [
           area,
-          if (focused)
+          if (states.contains(WidgetState.focused))
             const Positioned.fill(
               child: IgnorePointer(child: Fluent2FocusRing()),
             ),
         ],
       ),
-      child: thumbVisibility
-          ? Padding(
-              padding: axis == Axis.vertical
-                  ? const EdgeInsetsDirectional.only(end: _barThickness)
-                  : const EdgeInsets.only(bottom: _barThickness),
-              child: child,
-            )
-          : child,
+      // The area's bar is the only one: the app's scroll behaviour (Fluent's,
+      // Material's) draws none over it.
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+        child: thumbVisibility
+            ? Padding(
+                padding: axis == Axis.vertical
+                    ? const EdgeInsetsDirectional.only(end: _barThickness)
+                    : const EdgeInsets.only(bottom: _barThickness),
+                child: child,
+              )
+            : child,
+      ),
     );
   }
 
@@ -578,6 +605,7 @@ class Fluent2CarouselView extends StatelessWidget {
   const Fluent2CarouselView({
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
     required this.children,
     this.semanticLabel,
@@ -615,8 +643,23 @@ class Fluent2CarouselView extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.carousel]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.carousel],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final words = Fluent2Localizations.of(context);
     final n = children.length;
     // The frame holds the corner, not each slide: a slide moving past the
@@ -633,7 +676,13 @@ class Fluent2CarouselView extends StatelessWidget {
       semanticLabel: semanticLabel ?? '',
       slideLabel: (i, count) =>
           RawWidgetsLocalizations.of(context).carouselSlideLabel(i, count),
-      duration: Fluent2Motion.of(context, Fluent2Motion.slow),
+      motion: RawMotion.timed(
+        duration: Fluent2Motion.of(
+          context,
+          Fluent2Theme.of(context).motion.slow,
+        ),
+        curve: Curves.easeInOutCubic,
+      ),
       layoutBuilder: (context, viewport, controls) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -660,7 +709,7 @@ class Fluent2CarouselView extends StatelessWidget {
             Row(
               children: [
                 Fluent2IconButton(
-                  Fluent2Icons.chevronLeft,
+                  const Fluent2Icon(Fluent2Icons.chevronLeft),
                   semanticLabel: words.previousSlide,
                   onPressed: controls.previous,
                 ),
@@ -683,12 +732,14 @@ class Fluent2CarouselView extends StatelessWidget {
                 ),
                 if (controls.togglePlay != null)
                   Fluent2IconButton(
-                    controls.playing ? Fluent2Icons.pause : Fluent2Icons.play,
+                    Fluent2Icon(
+                      controls.playing ? Fluent2Icons.pause : Fluent2Icons.play,
+                    ),
                     semanticLabel: controls.playing ? words.pause : words.play,
                     onPressed: controls.togglePlay,
                   ),
                 Fluent2IconButton(
-                  Fluent2Icons.chevronRight,
+                  const Fluent2Icon(Fluent2Icons.chevronRight),
                   semanticLabel: words.nextSlide,
                   onPressed: controls.next,
                 ),
@@ -703,6 +754,9 @@ class Fluent2CarouselView extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(IntProperty('initialItem', initialItem, defaultValue: 0))
@@ -783,9 +837,9 @@ class Fluent2ReorderableListView<T extends Object> extends StatelessWidget {
           children: [
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Fluent2Spacing.m,
-                  vertical: Fluent2Spacing.mNudge,
+                padding: EdgeInsets.symmetric(
+                  horizontal: t.spacing.m,
+                  vertical: t.spacing.mNudge,
                 ),
                 child: DefaultTextStyle.merge(
                   style: t.body1,
@@ -927,12 +981,13 @@ class Fluent2RefreshIndicator extends StatelessWidget {
 /// One event of a [Fluent2Timeline].
 ///
 /// ```dart
-/// Fluent2TimelineEntry(title: 'Approved', time: '2:30 PM', body: 'By Sam')
+/// Fluent2TimelineEntry(title: 'Approved', time: Text('2:30 PM'), body: Text('By Sam'))
 /// ```
 @immutable
 class Fluent2TimelineEntry {
   /// An event called [title].
   const Fluent2TimelineEntry({
+    this.titleWidget,
     required this.title,
     this.time,
     this.body,
@@ -943,14 +998,18 @@ class Fluent2TimelineEntry {
   /// What happened.
   final String title;
 
+  /// [title] as a widget of the app's own, drawn in its place; [title]
+  /// still names it (for a screen reader, search and type-ahead).
+  final Widget? titleWidget;
+
   /// When, already in words.
-  final String? time;
+  final Widget? time;
 
   /// More about it.
-  final String? body;
+  final Widget? body;
 
   /// Its glyph; null wears its tone's.
-  final IconData? icon;
+  final Widget? icon;
 
   /// What it says it was; null is neutral.
   final Fluent2Tone? tone;
@@ -966,27 +1025,42 @@ class Fluent2TimelineEntry {
 /// glyphs, the info glyph, else the history glyph.
 ///
 /// ```dart
-/// Fluent2Timeline(entries: const [Fluent2TimelineEntry(title: 'Created', time: 'Monday')])
+/// Fluent2Timeline(entries: const [Fluent2TimelineEntry(title: 'Created', time: Text('Monday'))])
 /// ```
 class Fluent2Timeline extends StatelessWidget {
   /// A timeline of [entries], first at the top.
-  const Fluent2Timeline({super.key, required this.entries});
+  const Fluent2Timeline({this.style, super.key, required this.entries});
 
   /// The events, in order.
   final List<Fluent2TimelineEntry> entries;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.listGroup]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.listGroup],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
-      spacing: Fluent2Spacing.l,
+      spacing: t.spacing.l,
       children: [
         for (final e in entries)
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: Fluent2Spacing.m,
+            spacing: t.spacing.m,
             children: [
               ExcludeSemantics(
                 child: Container(
@@ -1008,40 +1082,48 @@ class Fluent2Timeline extends StatelessWidget {
                   // A status glyph is filled, as a message bar's is; any
                   // other glyph keeps its outline at rest (a glyph fills in
                   // only under the pointer or while chosen).
-                  child: Icon(
-                    e.tone == null
-                        ? e.icon ?? _glyphOf(e.tone)
-                        : fluent2Filled(e.icon ?? _glyphOf(e.tone)),
+                  child: fluent2IconSlot(
+                    e.icon ?? Fluent2Icon(_glyphOf(e.tone)),
                     size: 16,
                     color: e.tone == null
                         ? t.colors.neutralForeground2
                         : t.tone(e.tone!).ink,
+                    active: e.tone != null,
                   ),
                 ),
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.only(top: Fluent2Spacing.sNudge),
+                  padding: EdgeInsets.only(top: t.spacing.sNudge),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
-                    spacing: Fluent2Spacing.xxs,
+                    spacing: t.spacing.xxs,
                     children: [
                       // The time stands at the row's end while the words
                       // leave it room, and goes under them when they don't
                       // (larger text, a narrow column): a word never breaks.
                       Wrap(
-                        spacing: Fluent2Spacing.s,
+                        spacing: t.spacing.s,
                         alignment: WrapAlignment.spaceBetween,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Text(e.title, style: t.body1Strong),
+                          fluent2Words(
+                            e.titleWidget ?? Text(e.title),
+                            style: t.body1Strong,
+                          ),
                           if (e.time != null)
-                            Text(e.time!, style: t.caption1.c(t.textTertiary)),
+                            fluent2Words(
+                              e.time!,
+                              style: t.caption1.c(t.textTertiary),
+                            ),
                         ],
                       ),
                       if (e.body != null)
-                        Text(e.body!, style: t.body1.c(t.textSecondary)),
+                        fluent2Words(
+                          e.body!,
+                          style: t.body1.c(t.textSecondary),
+                        ),
                     ],
                   ),
                 ),
@@ -1063,6 +1145,9 @@ class Fluent2Timeline extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties.add(IterableProperty<Fluent2TimelineEntry>('entries', entries));
   }
 }

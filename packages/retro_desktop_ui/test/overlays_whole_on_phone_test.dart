@@ -51,7 +51,7 @@ void main() {
     ),
     'date picker': () => Builder(
       builder: (context) => RetroDesktopButton(
-        'Arrival',
+        const Text('Arrival'),
         onPressed: () => showRetroDesktopDatePicker(
           context,
           value: DateTime(2026, 11, 20),

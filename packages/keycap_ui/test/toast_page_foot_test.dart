@@ -3,7 +3,6 @@
 // buttons: on a phone "Changes saved" stood over the page's Save.
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -26,7 +25,7 @@ Widget _app({required TextDirection direction, required Widget home}) =>
 
 Widget _page({Key? key}) => KeycapScreen(
   key: key,
-  topBar: const KeycapAppBar(title: 'Task details'),
+  topBar: const KeycapAppBar(title: Text('Task details')),
   footer: KeycapButton.accent(
     onPressed: () {},
     child: const Text('Save changes'),
@@ -77,7 +76,7 @@ void main() {
         expect(rule, lessThanOrEqualTo(save.top), reason: 'the foot');
         final handle = showKeycapToast(
           page.currentContext!,
-          'Changes saved',
+          const Text('Changes saved'),
           duration: null,
         );
         await tester.pumpAndSettle();
@@ -118,7 +117,7 @@ void main() {
     final rule = _foot(tester);
     final handle = showKeycapToast(
       page.currentContext!,
-      'Changes saved',
+      const Text('Changes saved'),
       duration: null,
     );
     await tester.pumpAndSettle();
@@ -130,7 +129,7 @@ void main() {
     await tester.pumpAndSettle();
     final again = showKeycapToast(
       home.currentContext!,
-      'Changes saved',
+      const Text('Changes saved'),
       duration: null,
     );
     await tester.pumpAndSettle();

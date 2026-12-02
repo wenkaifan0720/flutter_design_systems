@@ -4,9 +4,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../internal/chart_parts.dart';
 import '../../localizations.dart';
+import '../../parts/chart_parts.dart';
 import '../../theme.dart';
+import '../../parts/styled.dart';
 
 /// One named run of values for a [FrostedLineChart], [FrostedAreaChart] or
 /// [FrostedBarChart]: its [label] (the legend and what a screen reader
@@ -103,10 +104,13 @@ class FrostedLineChart extends StatelessWidget {
     this.current,
     this.curved = true,
     this.height = 200,
+    this.style,
     super.key,
   });
 
-  /// {@macro frosted.chartLabel}
+  /// {@template frosted.chartLabel}
+  /// What a screen reader calls the chart.
+  /// {@endtemplate}
   final String label;
 
   /// The lines, in legend order.
@@ -127,8 +131,21 @@ class FrostedLineChart extends StatelessWidget {
   /// The plot's height, the legend aside.
   final double height;
 
+  /// This part's style, over the theme's `components.charts`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) => _XYChart(
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.charts],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) => _XYChart(
     kind: _Kind.line,
     label: label,
     series: series,
@@ -142,6 +159,9 @@ class FrostedLineChart extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('label', label))
       ..add(IterableProperty<FrostedChartSeries>('series', series))
@@ -179,6 +199,7 @@ class FrostedAreaChart extends StatelessWidget {
     this.current,
     this.curved = true,
     this.height = 200,
+    this.style,
     super.key,
   });
 
@@ -203,8 +224,21 @@ class FrostedAreaChart extends StatelessWidget {
   /// The plot's height, the legend aside.
   final double height;
 
+  /// This part's style, over the theme's `components.charts`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) => _XYChart(
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.charts],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) => _XYChart(
     kind: _Kind.area,
     label: label,
     series: series,
@@ -218,6 +252,9 @@ class FrostedAreaChart extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('label', label))
       ..add(IterableProperty<FrostedChartSeries>('series', series))
@@ -256,6 +293,7 @@ class FrostedBarChart extends StatelessWidget {
     this.format,
     this.current,
     this.height = 200,
+    this.style,
     super.key,
   });
 
@@ -277,8 +315,21 @@ class FrostedBarChart extends StatelessWidget {
   /// The plot's height, the legend aside.
   final double height;
 
+  /// This part's style, over the theme's `components.charts`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) => _XYChart(
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.charts],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) => _XYChart(
     kind: _Kind.bar,
     label: label,
     series: series,
@@ -292,6 +343,9 @@ class FrostedBarChart extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('label', label))
       ..add(IterableProperty<FrostedChartSeries>('series', series))
@@ -333,7 +387,7 @@ class _XYChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     final words = FrostedLocalizations.of(context);
     final fmt = format ?? _short;
     final lone = series.length == 1;
@@ -401,7 +455,7 @@ class _Legend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     return Wrap(
       spacing: FrostedSpacing.s16,
       runSpacing: FrostedSpacing.s6,
@@ -746,6 +800,7 @@ class FrostedPieChart extends StatelessWidget {
     this.donut = true,
     this.size = 180,
     this.showLegend = true,
+    this.style,
     super.key,
   });
 
@@ -767,9 +822,22 @@ class FrostedPieChart extends StatelessWidget {
   /// Whether the names and shares stand under the ring.
   final bool showLegend;
 
+  /// This part's style, over the theme's `components.charts`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.charts],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final words = FrostedLocalizations.of(context);
     final total = slices.fold<double>(0, (a, s) => a + s.value);
     final inks = [for (final (i, s) in slices.indexed) s.color ?? t.hue(i).a];
@@ -832,6 +900,9 @@ class FrostedPieChart extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('label', label))
       ..add(IterableProperty<FrostedPieSlice>('slices', slices))
@@ -933,6 +1004,7 @@ class FrostedSparkline extends StatelessWidget {
     this.height = 32,
     this.width,
     this.format,
+    this.style,
     super.key,
   });
 
@@ -957,9 +1029,22 @@ class FrostedSparkline extends StatelessWidget {
   /// How a value is read aloud; null reads 1.2k.
   final String Function(double value)? format;
 
+  /// This part's style, over the theme's `components.charts`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.charts],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final words = FrostedLocalizations.of(context);
     return Semantics(
       container: true,
@@ -987,6 +1072,9 @@ class FrostedSparkline extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<double?>('values', values))
       ..add(StringProperty('label', label))

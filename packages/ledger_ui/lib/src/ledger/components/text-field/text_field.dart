@@ -5,12 +5,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/cap_center.dart';
-import '../../internal/field_frame.dart';
-import '../../internal/styled.dart';
+import '../../parts/cap_center.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
-import '../../internal/entry_open.dart';
+import '../../parts/entry_open.dart';
 
 /// A field written on a rule, as a ledger is: its [labelText] in the small
 /// capitals over the line, the words typed in the medium at 16 (its [hintText]
@@ -24,14 +24,13 @@ import '../../internal/entry_open.dart';
 /// sets money ([sumOf]), sign and figures left to right in either direction,
 /// across its column as every field is; [trailing] after them (a clear or a reveal
 /// button). [enabled] false holds it in the third ink on the light rule.
-/// Validate in a `RawForm` with a `RawFormField` around it and pass its
-/// error here.
-///
-/// It is not a form field itself: a Material `Form`'s `reset()` and
-/// `validate()` pass it by. In a `RawFormField`, the form keeps the field's
-/// error and the [controller] keeps the words: `reset()` takes the error away
-/// and leaves the controller's text as it is. To empty a form, call
-/// `reset()` and then clear the controllers (`controller.clear()`).
+/// In a `RawForm` (or Flutter's `Form`), give it a [validator] or [onSaved]
+/// and it takes part as `TextFormField` does: the form's `validate()` shows
+/// the validator's words as its error, and a failed submit moves the focus
+/// to it. The form keeps the error and the [controller] keeps the words:
+/// `reset()` takes the error away and leaves the controller's text as it
+/// is. To empty a form, call `reset()` and then clear the controllers
+/// (`controller.clear()`).
 ///
 /// The [controller] and [focusNode] are the caller's to dispose when given;
 /// when not, the field makes its own and disposes them.
@@ -73,6 +72,9 @@ class LedgerTextField extends StatefulWidget {
     this.onChanged,
     this.onSubmitted,
     this.onEditingComplete,
+    this.validator,
+    this.onSaved,
+    this.autovalidateMode,
     this.style,
     super.key,
   }) : assert(maxLines == null || maxLines > 0),
@@ -156,10 +158,27 @@ class LedgerTextField extends StatefulWidget {
   /// giving up the focus; see [onSubmitted].
   final VoidCallback? onEditingComplete;
 
-  /// The field's look, over `components.textField`. It reads `edge` (the
-  /// rule's ink), `fill` (a paper behind the written line), `padding` (round
-  /// the line), `foreground` (the words' ink) and `textStyle` (the words');
-  /// a field is `focused`, `error` or `disabled` as it stands.
+  /// Checks the words when the enclosing `RawForm` (or Flutter's `Form`)
+  /// validates, as `TextFormField`'s validator does: the words it returns
+  /// show under the field as its [errorText] would. Null, with [onSaved]
+  /// null too: the field takes no part in a form.
+  final FormFieldValidator<String>? validator;
+
+  /// Given the words when the enclosing form saves.
+  final FormFieldSetter<String>? onSaved;
+
+  /// When [validator] runs before the form is submitted; null: as the form
+  /// says.
+  final AutovalidateMode? autovalidateMode;
+
+  /// The field's look, over `components.textField`. Its `edge` is the rule's
+  /// ink, `fill` a paper behind the written line, `padding` round the line,
+  /// `foreground` the words' ink and `textStyle` the words'; a field is
+  /// `focused`, `error` or `disabled` as it stands.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   /// The words' style: the medium at 16 on a 24 line.
@@ -176,7 +195,8 @@ class LedgerTextField extends StatefulWidget {
       .copyWith(leadingDistribution: TextLeadingDistribution.even);
 
   /// The line's height at [t]'s density: 48 at standard.
-  static double heightOf(LedgerThemeData t) => t.density.height(_height);
+  static double heightOf(LedgerThemeData t) =>
+      t.density.height(_height, least: 24);
 
   static const double _height = 48;
 
@@ -262,6 +282,20 @@ class LedgerTextField extends StatefulWidget {
         ),
       )
       ..add(
+        ObjectFlagProperty<FormFieldValidator<String>>.has(
+          'validator',
+          validator,
+        ),
+      )
+      ..add(ObjectFlagProperty<FormFieldSetter<String>>.has('onSaved', onSaved))
+      ..add(
+        EnumProperty<AutovalidateMode>(
+          'autovalidateMode',
+          autovalidateMode,
+          defaultValue: null,
+        ),
+      )
+      ..add(
         DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
       );
   }
@@ -336,6 +370,36 @@ class _LedgerTextFieldState extends State<LedgerTextField> {
 
   @override
   Widget build(BuildContext context) {
+    final field = widget;
+    if (field.validator == null && field.onSaved == null) {
+      return _field(context, field.errorText, field.onChanged);
+    }
+    // In a form: ui_core's RawFormField round it, the form's error shown on
+    // it, and its focus the one a failed submit asks for.
+    return RawFormField<String>(
+      focusNode: _focus,
+      initialValue: _controller.text,
+      validator: field.validator == null
+          ? null
+          : (_) => field.validator!(_controller.text),
+      onSaved: field.onSaved == null
+          ? null
+          : (_) => field.onSaved!(_controller.text),
+      autovalidateMode: field.autovalidateMode,
+      enabled: field.enabled,
+      builder: (state) =>
+          _field(context, field.errorText ?? state.errorText, (value) {
+            state.didChange(value);
+            field.onChanged?.call(value);
+          }),
+    );
+  }
+
+  Widget _field(
+    BuildContext context,
+    String? errorText,
+    ValueChanged<String>? onChanged,
+  ) {
     final t = context.ledgerTheme;
     final enabled = widget.enabled;
     final words = widget.prefix == null
@@ -345,7 +409,7 @@ class _LedgerTextFieldState extends State<LedgerTextField> {
       [widget.style, t.components.textField],
       {
         if (!enabled) WidgetState.disabled,
-        if (widget.errorText != null) WidgetState.error,
+        if (errorText != null) WidgetState.error,
       },
     );
     final ink = so.foreground ?? (enabled ? t.textPrimary : t.textTertiary);
@@ -370,7 +434,7 @@ class _LedgerTextFieldState extends State<LedgerTextField> {
         autofillHints: widget.autofillHints,
         maxLines: widget.obscureText ? 1 : widget.maxLines,
         minLines: widget.minLines,
-        onChanged: widget.onChanged,
+        onChanged: onChanged,
         onSubmitted: widget.onSubmitted,
         onEditingComplete: widget.onEditingComplete,
       ),
@@ -445,7 +509,7 @@ class _LedgerTextFieldState extends State<LedgerTextField> {
     final field = RawInputDecorator(
       labelText: widget.labelText,
       helperText: widget.helperText,
-      errorText: widget.errorText,
+      errorText: errorText,
       required: widget.isRequired,
       enabled: enabled,
       focusNode: _focus,

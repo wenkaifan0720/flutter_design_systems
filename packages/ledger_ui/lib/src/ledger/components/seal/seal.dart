@@ -3,8 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../book_marks.dart';
 import '../../chrome_metrics.dart';
 import '../../theme.dart';
+import '../../parts/content.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// Which ink a [LedgerSeal] is pressed in.
 enum LedgerSealTone {
@@ -52,10 +56,12 @@ enum LedgerSealSize {
 /// the [value] in the italic serif (a line break allowed), the [foot] in
 /// the mono. Pressed into the paper (multiplied), so the paper's grain
 /// shows through. [size] presses it larger or smaller (its art scales, its
-/// lines keep their type). Read aloud as its three lines.
+/// lines keep their type). [stamp] (the theme's [LedgerMarks.stamp] by
+/// default) presses it in another outline, ink, wear or turn. Read aloud as
+/// its three lines.
 ///
 /// ```dart
-/// LedgerSeal(kicker: 'Search', value: 'No\nentries', foot: 'October', tone: LedgerSealTone.plain)
+/// LedgerSeal(kicker: Text('Search'), value: Text('No\nentries'), foot: Text('October'), tone: LedgerSealTone.plain)
 /// ```
 class LedgerSeal extends StatelessWidget {
   /// A seal stamped [kicker], [value] and [foot].
@@ -65,17 +71,19 @@ class LedgerSeal extends StatelessWidget {
     required this.foot,
     this.tone = LedgerSealTone.success,
     this.size = LedgerSealSize.regular,
+    this.stamp,
+    this.style,
     super.key,
   });
 
   /// The top line, in tracked capitals.
-  final String kicker;
+  final Widget kicker;
 
   /// The middle line, in the italic serif; may break once.
-  final String value;
+  final Widget value;
 
   /// The bottom line, in the mono.
-  final String foot;
+  final Widget foot;
 
   /// Its ink.
   final LedgerSealTone tone;
@@ -83,21 +91,37 @@ class LedgerSeal extends StatelessWidget {
   /// How large it is pressed.
   final LedgerSealSize size;
 
+  /// The stamp it is pressed with; null takes the theme's
+  /// ([LedgerMarks.stamp]: round, crisp, in the tone's ink and turn).
+  final LedgerStamp? stamp;
+
+  /// Its look, over `components.seal`.
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('kicker', kicker))
-      ..add(StringProperty('value', value))
-      ..add(StringProperty('foot', foot))
+      ..add(ledgerSlotProperty('kicker', kicker))
+      ..add(ledgerSlotProperty('value', value))
+      ..add(ledgerSlotProperty('foot', foot))
       ..add(EnumProperty<LedgerSealTone>('tone', tone))
-      ..add(EnumProperty<LedgerSealSize>('size', size));
+      ..add(EnumProperty<LedgerSealSize>('size', size))
+      ..add(
+        DiagnosticsProperty<LedgerStamp>('stamp', stamp, defaultValue: null),
+      );
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    final (ink, turn, wash) = switch (tone) {
+    final (toneInk, toneTurn, wash) = switch (tone) {
       LedgerSealTone.success => (
         t.seal,
         LedgerChromeMetrics.sealTurn,
@@ -114,26 +138,34 @@ class LedgerSeal extends StatelessWidget {
         _inkWash,
       ),
     };
+    final mark = stamp ?? t.marks.stamp;
+    final so = LedgerStyleOf([style, t.components.seal], const {});
+    final ink = so.foreground ?? mark.ink ?? toneInk;
+    final turn = mark.tilt ?? toneTurn;
     // Pressed into the paper: each line laid over what is under it in the
     // paper's own press ([LedgerThemeData.pressBlend]). A copy, so the face
     // keeps its package: a style rebuilt from `fontFamily` alone, merged
     // onto the host's, took the package a second time
     // (`packages/ledger_ui/packages/ledger_ui/InterTight`) and fell back.
-    TextStyle pressed(TextStyle s) => s.copyWith(
-      foreground: Paint()
-        ..color = ink
-        ..blendMode = t.pressBlend,
-    );
+    TextStyle pressed(TextStyle s) {
+      final over = so.textStyle;
+      return (over == null ? s : s.merge(over.copyWith(color: null))).copyWith(
+        foreground: Paint()
+          ..color = ink
+          ..blendMode = t.pressBlend,
+      );
+    }
+
     // The over and ink seals set their middle line larger, as the stamp
     // does (`.seal-big`); the desktop's green seal sets it 21 on 19.
     final wide = LedgerLayout.isWide(context);
-    final stamp = size == LedgerSealSize.stamp;
-    final big = tone != LedgerSealTone.success || stamp;
+    final pressedLarge = size == LedgerSealSize.stamp;
+    final big = tone != LedgerSealTone.success || pressedLarge;
     final valueStyle = pressed(
       t.figureSmall
           .sized(big ? _valueBig : (wide ? _valueWide : _value))
           .line(switch (tone) {
-            LedgerSealTone.success when stamp => _valueLineInk,
+            LedgerSealTone.success when pressedLarge => _valueLineInk,
             LedgerSealTone.success => wide ? _valueLineWide : _valueLine,
             LedgerSealTone.over => _valueLineOver,
             LedgerSealTone.plain => _valueLineInk,
@@ -148,39 +180,68 @@ class LedgerSeal extends StatelessWidget {
       t.amount.sized(_foot).line(_smallLine).tracked(_footTracking),
     );
     return Semantics(
-      label: '$kicker, ${value.replaceAll('\n', ' ')}, $foot',
+      label:
+          '${ledgerWordsOf(kicker) ?? ''}, ${(ledgerWordsOf(value) ?? '').replaceAll('\n', ' ')}, ${ledgerWordsOf(foot) ?? ''}',
       excludeSemantics: true,
       child: Transform.rotate(
         angle: turn * math.pi / 180,
-        child: SizedBox.square(
-          dimension: wide ? size.desk : size.phone,
+        child: ConstrainedBox(
+          // An oval and a box stand wider than tall.
+          constraints: so.sized(
+            BoxConstraints.tight(
+              Size(
+                (wide ? size.desk : size.phone) * mark.shape.aspect,
+                wide ? size.desk : size.phone,
+              ),
+            ),
+          ),
           child: CustomPaint(
-            painter: _SealPainter(ink, wash, t.pressBlend),
+            painter: mark.shape == LedgerStampShape.round && mark.wear == 0
+                ? _SealPainter(ink, wash, t.pressBlend)
+                : _StampPainter(ink, wash, t.pressBlend, mark.shape, mark.wear),
             // The lettering is cut into the engraving at its size, as a
             // monogram's is: the reader's text size would run it into the
             // rim. A screen reader reads it whole, and its page says it in
             // words too.
             child: MediaQuery.withNoTextScaling(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    kicker.toUpperCase(),
-                    textAlign: TextAlign.center,
-                    style: kickerStyle,
-                  ),
-                  const SizedBox(height: _valueTop),
-                  Text(value, textAlign: TextAlign.center, style: valueStyle),
-                  const SizedBox(height: _valueFoot),
-                  // Its foot is a figure or a date: left to right in any
-                  // page ("+$36.40"), as a card face's printing is.
-                  Text(
-                    foot,
-                    textAlign: TextAlign.center,
-                    textDirection: TextDirection.ltr,
-                    style: footStyle,
-                  ),
-                ],
+              child: Padding(
+                padding:
+                    so.padding(Directionality.of(context)) ?? EdgeInsets.zero,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    ledgerText(
+                      kicker,
+                      upper: true,
+                      textAlign: TextAlign.center,
+                      style: kickerStyle,
+                    ),
+                    const SizedBox(height: _valueTop),
+                    // The word keeps inside the dotted ring: a face wider
+                    // than the book's serif (a mono) sets it smaller, never
+                    // over the rim.
+                    FractionallySizedBox(
+                      widthFactor: _lettering,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: ledgerText(
+                          value,
+                          textAlign: TextAlign.center,
+                          style: valueStyle,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: _valueFoot),
+                    // Its foot is a figure or a date: left to right in any
+                    // page ("+$36.40"), as a card face's printing is.
+                    ledgerText(
+                      foot,
+                      textAlign: TextAlign.center,
+                      textDirection: TextDirection.ltr,
+                      style: footStyle,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -210,6 +271,151 @@ class LedgerSeal extends StatelessWidget {
   // (the ink seal's .08 and .03).
   static const (double, double) _greenWash = (.12, .05);
   static const (double, double) _inkWash = (.08, .03);
+
+  // The dotted ring's span: 91 of the seal's 120.
+  static const double _lettering = 91 / 120;
+}
+
+/// A stamp's engraving in another outline, or worn: the seal's rings and
+/// milled ticks following the [shape] (on a grid 120 tall), its wash inside
+/// it, and its face worn patchy by [wear] (a fixed scatter, so a stamp
+/// wears the same each time it is drawn). Worn, the engraving is pressed as
+/// one layer so the wear shows the paper.
+class _StampPainter extends CustomPainter {
+  _StampPainter(this.ink, this.wash, this.press, this.shape, this.wear);
+
+  final Color ink;
+  final (double, double) wash;
+  final BlendMode press;
+  final LedgerStampShape shape;
+  final double wear;
+
+  // The outline [inset] in from the edge of a [w] by 120 box.
+  static Path _outline(LedgerStampShape shape, double w, double inset) {
+    const h = 120.0;
+    final l = inset, t = inset, r = w - inset, b = h - inset;
+    switch (shape) {
+      case LedgerStampShape.round:
+        return Path()..addOval(Rect.fromLTRB(l, t, r, b));
+      case LedgerStampShape.oval:
+        return Path()..addOval(Rect.fromLTRB(l, t, r, b));
+      case LedgerStampShape.box:
+        final c = math.max(0.0, 12 - inset * .4);
+        return Path()
+          ..moveTo(l + c, t)
+          ..lineTo(r - c, t)
+          ..lineTo(r, t + c)
+          ..lineTo(r, b - c)
+          ..lineTo(r - c, b)
+          ..lineTo(l + c, b)
+          ..lineTo(l, b - c)
+          ..lineTo(l, t + c)
+          ..close();
+      case LedgerStampShape.rosette:
+        final path = Path();
+        const steps = 360;
+        final centre = Offset(w / 2, h / 2);
+        for (var s = 0; s <= steps; s++) {
+          final a = 2 * math.pi * s / steps;
+          final radius = 60 - inset - 2.6 * (1 - math.cos(9 * a).abs());
+          final p = centre + Offset(math.cos(a), math.sin(a)) * radius;
+          s == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
+        }
+        return path..close();
+    }
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = size.height / 120;
+    final w = size.width / k;
+    final box = Rect.fromLTWH(-2, -2, w + 4, 124);
+    final worn = wear > 0;
+    final blend = worn ? BlendMode.srcOver : press;
+    canvas
+      ..save()
+      ..scale(k);
+    if (worn) canvas.saveLayer(box, Paint()..blendMode = press);
+    final centre = Offset(w / 2, 60);
+    canvas
+      ..save()
+      ..clipPath(_outline(shape, w, 0))
+      ..drawRect(
+        box,
+        Paint()
+          ..blendMode = blend
+          ..shader =
+              RadialGradient(
+                colors: [
+                  ink.withValues(alpha: wash.$1),
+                  ink.withValues(alpha: wash.$2),
+                  ink.withValues(alpha: 0),
+                ],
+                stops: const [0, .72, .73],
+              ).createShader(
+                Rect.fromCircle(center: centre, radius: w / 2 * math.sqrt2),
+              ),
+      )
+      ..restore();
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..color = ink
+      ..blendMode = blend;
+    canvas.drawPath(_outline(shape, w, 1.5), line..strokeWidth = 1.3);
+    // The milled ticks, 2.8 apart along the line half way through them.
+    final ticks = Path();
+    for (final metric in _outline(shape, w, 6.25).computeMetrics()) {
+      final count = (metric.length / 3.52).round();
+      for (var i = 0; i < count; i++) {
+        final at = metric.getTangentForOffset(metric.length * i / count)!;
+        final n = Offset(-at.vector.dy, at.vector.dx) * 2.25;
+        ticks
+          ..moveTo(at.position.dx - n.dx, at.position.dy - n.dy)
+          ..lineTo(at.position.dx + n.dx, at.position.dy + n.dy);
+      }
+    }
+    canvas
+      ..drawPath(ticks, line..strokeWidth = .7)
+      ..drawPath(_outline(shape, w, 11), line..strokeWidth = .9);
+    // The dotted ring: dashes of 1 every 3.2.
+    final dots = Path();
+    for (final metric in _outline(shape, w, 14.5).computeMetrics()) {
+      for (var d = 0.0; d < metric.length; d += 3.2) {
+        dots.addPath(
+          metric.extractPath(d, math.min(d + 1, metric.length)),
+          Offset.zero,
+        );
+      }
+    }
+    canvas.drawPath(dots, line..strokeWidth = .5);
+    if (worn) {
+      // Worn patches: a fixed scatter of soft holes in the ink.
+      var seed = 7;
+      double next() {
+        seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+        return seed / 0x7fffffff;
+      }
+
+      final erase = Paint()..blendMode = BlendMode.dstOut;
+      final holes = (260 * wear).round();
+      for (var i = 0; i < holes; i++) {
+        final at = Offset(next() * w, next() * 120);
+        final radius = .6 + next() * 2.4 * (.5 + wear);
+        erase.color = Color.fromRGBO(0, 0, 0, .35 + .6 * next());
+        canvas.drawCircle(at, radius, erase);
+      }
+      canvas.restore();
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_StampPainter old) =>
+      old.ink != ink ||
+      old.wash != wash ||
+      old.press != press ||
+      old.shape != shape ||
+      old.wear != wear;
 }
 
 /// The seal's engraving (`seal_art`, on its 120 grid) and its wash.

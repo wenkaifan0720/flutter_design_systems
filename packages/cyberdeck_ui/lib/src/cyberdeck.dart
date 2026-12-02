@@ -1,19 +1,23 @@
 /// Cyberdeck: flat, boxy parts whose corners are cut at 45 degrees, three
 /// inks with fixed jobs, and the keyboard's focus as corner pips.
+///
+/// The faces, painters and helpers the parts are drawn with, for a part of
+/// your own, are in `cyberdeck_parts.dart`.
 library;
 
 export 'cyberdeck/actions.dart';
 export 'cyberdeck/app.dart';
 export 'cyberdeck/button.dart';
 export 'cyberdeck/charts.dart';
-export 'cyberdeck/choices.dart';
+export 'cyberdeck/choices.dart'
+    hide CyberdeckCheckFace, CyberdeckRadioFace, CyberdeckSwitchFace;
 export 'cyberdeck/containers.dart';
+export 'cyberdeck/cut.dart' show CyberdeckCutBorder, CyberdeckDiamondBorder;
 export 'cyberdeck/feedback.dart';
-export 'cyberdeck/fonts.dart';
+export 'cyberdeck/fonts.dart' hide cyberdeckRegisteredFamily;
 export 'cyberdeck/inputs.dart';
-export 'cyberdeck/inventory.dart';
 export 'cyberdeck/lists.dart';
-export 'cyberdeck/navigation.dart';
+export 'cyberdeck/navigation.dart' hide CyberdeckTabFace;
 export 'cyberdeck/overlays.dart';
 export 'cyberdeck/page_transitions.dart';
 export 'cyberdeck/pickers.dart';

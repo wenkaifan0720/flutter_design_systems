@@ -7,7 +7,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:material_ui/material_ui.dart' show Icon, MaterialApp;
@@ -26,14 +25,18 @@ Future<Uint8List> _pixels(WidgetTester tester) async {
 }
 
 Widget _row(String title, {required bool swipe, VoidCallback? onDelete}) {
-  final tile = StudioListTile(title: title, subtitle: 'Author', onTap: () {});
+  final tile = StudioListTile(
+    title: Text(title),
+    subtitle: const Text('Author'),
+    onTap: () {},
+  );
   if (!swipe) return tile;
   return StudioSwipeRow(
     endActions: [
       StudioSwipeAction(
-        label: 'Delete',
+        label: const Text('Delete'),
         icon: const Icon(LucideIcons.trash2),
-        destructive: true,
+        isDestructiveAction: true,
         onPressed: onDelete ?? () {},
       ),
     ],
@@ -60,7 +63,7 @@ Future<void> _group(
             StudioHost(brightness: brightness, child: child!),
         home: StudioScreen(
           body: StudioListGroup(
-            header: 'Books',
+            header: const Text('Books'),
             children: [
               for (final title in ['Dune', 'Piranesi', 'Circe'])
                 _row(title, swipe: swipe, onDelete: onDelete),

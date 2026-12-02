@@ -11,39 +11,63 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/control_light.dart';
+import 'shared/control_light.dart';
 import 'material.dart';
 import 'theme.dart';
-import 'internal/field_frame.dart';
-import 'internal/message_reveal.dart';
+import 'shared/field_frame.dart';
+import 'shared/slot.dart';
+import 'shared/message_reveal.dart';
 
 /// The words over a field: printed on the panel, 14 px medium, 8 px above
 /// the well.
 ///
 /// ```dart
-/// const ApplianceFieldLabel('Display name')
+/// const ApplianceFieldLabel(Text('Display name'))
 /// ```
 class ApplianceFieldLabel extends StatelessWidget {
   /// A label reading [text].
-  const ApplianceFieldLabel(this.text, {super.key, this.enabled = true});
+  const ApplianceFieldLabel(
+    this.text, {
+    super.key,
+    this.enabled = true,
+    this.style,
+  });
 
-  /// The words.
-  final String text;
+  /// The words: a [Text] in the label's print, or any widget as given.
+  final Widget text;
 
   /// Whether the field is live; a disabled field's label greys.
   final bool enabled;
 
+  /// Its style, over [ApplianceThemeData.fieldLabelStyle]: `foreground`,
+  /// `textStyle` and `padding` (8 under it unless given).
+  ///
+  /// Reads only `foreground`, `padding` and `textStyle`.
+  final ApplianceStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
+    final look = RawStyleOf(
+      [style, theme.fieldLabelStyle],
+      {if (!enabled) WidgetState.disabled},
+    );
     return Padding(
-      padding: const EdgeInsets.only(bottom: ApplianceSpacing.small),
-      child: Text(
+      padding:
+          look.padding(Directionality.of(context)) ??
+          const EdgeInsets.only(bottom: ApplianceSpacing.small),
+      child: applianceSlot(
         text,
-        style: theme.textTheme.secondary.copyWith(
-          color: enabled ? theme.colors.print : theme.colors.printDisabled,
-          fontWeight: FontWeight.w500,
-        ),
+        look
+            .text(
+              theme.textTheme.secondary.copyWith(fontWeight: FontWeight.w500),
+            )
+            .copyWith(
+              color: enabled
+                  ? look.foreground ?? theme.colors.print
+                  : theme.colors.printDisabled,
+            ),
+        (words, style) => Text(words, style: style),
       ),
     );
   }
@@ -52,7 +76,7 @@ class ApplianceFieldLabel extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('text', text))
+      ..add(DiagnosticsProperty<Widget>('text', text))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));
   }
 }
@@ -68,10 +92,33 @@ class ApplianceFieldLabel extends StatelessWidget {
 /// ```
 class ApplianceFieldMessage extends StatelessWidget {
   /// The help or the error of [parts].
-  const ApplianceFieldMessage(this.parts, {super.key});
+  const ApplianceFieldMessage(
+    this.parts, {
+    super.key,
+    this.style,
+    this.helper,
+    this.error,
+  });
 
   /// The field's parts, from its [RawInputDecorator].
   final RawInputDecoratorDetails parts;
+
+  /// Its style: `textStyle` and the help's `foreground` (an error keeps
+  /// its danger red).
+  ///
+  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: the line takes
+  /// the field's width and its words' height.
+  ///
+  /// Reads only `foreground`, `padding` and `textStyle`.
+  final ApplianceStyle? style;
+
+  /// The help drawn in place of [parts]' (a field's `helper`): a [Text] in
+  /// the help's print, any other widget as given.
+  final Widget? helper;
+
+  /// The error drawn in place of [parts]' (a field's `error`), beside the
+  /// fault lamp.
+  final Widget? error;
 
   // The line grows open and fades in (and out) as the field's words come
   // and go, so the fields under it move with it and never jump.
@@ -81,15 +128,21 @@ class ApplianceFieldMessage extends StatelessWidget {
 
   Widget _line(BuildContext context) {
     final theme = ApplianceTheme.of(context);
-    final style = theme.textTheme.secondary;
-    final error = parts.error;
+    final look = RawStyleOf([this.style], const {});
+    final base = look.text(theme.textTheme.secondary);
+    final style = look.foreground == null
+        ? base
+        : base.copyWith(color: look.foreground);
+    final error = applianceFieldWords(this.error, parts.error);
     if (parts.errorText != null) {
-      if (parts.errorText!.isEmpty || error == null) {
+      if ((parts.errorText!.isEmpty && this.error == null) || error == null) {
         return const SizedBox.shrink();
       }
       final lineHeight = (style.fontSize ?? 14) * (style.height ?? 1);
       return Padding(
-        padding: const EdgeInsets.only(top: ApplianceSpacing.small),
+        padding:
+            look.padding(Directionality.of(context)) ??
+            const EdgeInsets.only(top: ApplianceSpacing.small),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -102,7 +155,7 @@ class ApplianceFieldMessage extends StatelessWidget {
             const SizedBox(width: ApplianceSpacing.small),
             Expanded(
               child: DefaultTextStyle(
-                style: style.copyWith(color: theme.colors.danger),
+                style: base.copyWith(color: theme.colors.danger),
                 child: error,
               ),
             ),
@@ -110,10 +163,12 @@ class ApplianceFieldMessage extends StatelessWidget {
         ),
       );
     }
-    final helper = parts.helper;
+    final helper = applianceFieldWords(this.helper, parts.helper);
     if (helper != null) {
       return Padding(
-        padding: const EdgeInsets.only(top: ApplianceSpacing.small),
+        padding:
+            look.padding(Directionality.of(context)) ??
+            const EdgeInsets.only(top: ApplianceSpacing.small),
         child: DefaultTextStyle(style: style, child: helper),
       );
     }
@@ -158,6 +213,10 @@ class ApplianceTextField extends StatefulWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
     this.semanticLabel,
     this.leading,
     this.trailing,
@@ -196,6 +255,24 @@ class ApplianceTextField extends StatefulWidget {
 
   /// What is wrong, under the well beside a red lamp.
   final String? errorText;
+
+  /// The label as a widget, drawn over [labelText]: a [Text] keeps the
+  /// label's lettering, any other widget is drawn as given. A [Text]'s words
+  /// name the field when [labelText] is null.
+  final Widget? label;
+
+  /// The hint as a widget, drawn over [hintText] while the field is empty: a
+  /// [Text] in the hint's print, any other widget as given.
+  final Widget? hint;
+
+  /// The help as a widget, drawn over [helperText]: a [Text] in the help's
+  /// print, any other widget as given.
+  final Widget? helper;
+
+  /// The error as a widget, drawn over [errorText] beside the fault lamp;
+  /// given, the field is in error. A screen reader hears [errorText], else a
+  /// [Text]'s words.
+  final Widget? error;
 
   /// The field's name for a screen reader, when [labelText] is not shown.
   final String? semanticLabel;
@@ -249,6 +326,10 @@ class ApplianceTextField extends StatefulWidget {
   final int? minLines;
 
   /// The well's style, over [ApplianceThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -313,7 +394,7 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
       if (!widget.enabled) WidgetState.disabled,
       if (focused) WidgetState.focused,
       if (_hovered) WidgetState.hovered,
-      if (widget.errorText != null) WidgetState.error,
+      if ((widget.errorText != null || widget.error != null)) WidgetState.error,
     };
     final layered = RawStyleOf([widget.style, theme.textFieldStyle], states);
     final words = layered
@@ -328,25 +409,27 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
       ApplianceFace.well(c, radius: theme.radiusWell).copyWith(
         lift: widget.enabled ? -1 : -0.5,
         foreground: words.color,
-        edge: widget.errorText != null ? c.danger : null,
-        focus: (widget.errorText != null ? c.danger : c.signal).withValues(
-          alpha: applianceControlLight(states),
-        ),
+        edge: (widget.errorText != null || widget.error != null)
+            ? c.danger
+            : null,
+        focus:
+            ((widget.errorText != null || widget.error != null)
+                    ? c.danger
+                    : c.signal)
+                .withValues(alpha: applianceControlLight(states)),
       ),
+      colors: theme.colors,
     );
     final height = layered.minimumSize?.height ?? theme.controlHeight;
     final Widget editable = RawTextEntryBox(
       minHeight: height,
       controller: _controller,
       maxLines: widget.maxLines,
-      hint: widget.hintText == null
-          ? null
-          : Text(
-              widget.hintText!,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: words.copyWith(color: c.printMuted),
-            ),
+      hint: applianceHint(
+        widget.hint,
+        widget.hintText,
+        words.copyWith(color: c.printMuted),
+      ),
       child: Material(
         type: MaterialType.transparency,
         child: TextField(
@@ -376,68 +459,80 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
     // The field's node is the entry's (its decorator's, beside a key in
     // the well): no node of its own between them.
     final named = Semantics(
-      label: widget.semanticLabel ?? widget.labelText,
-      hint: widget.hintText,
+      label:
+          widget.semanticLabel ??
+          widget.labelText ??
+          applianceWordsOf(widget.label),
+      hint: widget.hintText ?? applianceWordsOf(widget.hint),
       child: editable,
     );
-    final Widget well = MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      cursor: widget.enabled
-          ? SystemMouseCursors.text
-          : SystemMouseCursors.basic,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: widget.enabled ? _focus.requestFocus : null,
-        child: AnimatedApplianceSurface(
-          face: face,
-          child: Row(
-            crossAxisAlignment: oneLine
-                ? CrossAxisAlignment.center
-                : CrossAxisAlignment.start,
-            children: [
-              if (widget.leading != null)
-                Padding(
-                  padding: EdgeInsetsDirectional.only(
-                    start: ApplianceSpacing.medium,
-                    top: oneLine ? 0 : ApplianceSpacing.medium,
-                  ),
-                  child: IconTheme.merge(
-                    data: IconThemeData(
-                      size: 20,
-                      color: widget.enabled ? c.printMuted : c.printDisabled,
+    // A style's sizes hold the well, as a button's hold its face.
+    final Widget well = layered.constrain(
+      MouseRegion(
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        cursor: widget.enabled
+            ? SystemMouseCursors.text
+            : SystemMouseCursors.basic,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: widget.enabled ? _focus.requestFocus : null,
+          child: AnimatedApplianceSurface(
+            face: face,
+            child: Row(
+              crossAxisAlignment: oneLine
+                  ? CrossAxisAlignment.center
+                  : CrossAxisAlignment.start,
+              children: [
+                if (widget.leading != null)
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      start: ApplianceSpacing.medium,
+                      top: oneLine ? 0 : ApplianceSpacing.medium,
                     ),
-                    child: widget.leading!,
-                  ),
-                ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ApplianceSpacing.medium,
-                  ),
-                  child: oneLine
-                      ? RawCapCenter(
-                          capHeightFactor: theme.capHeightFactor,
-                          child: named,
-                        )
-                      : named,
-                ),
-              ),
-              if (widget.trailing != null)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    end: ApplianceSpacing.medium,
-                  ),
-                  child: DefaultTextStyle(
-                    style: theme.textTheme.secondary,
                     child: IconTheme.merge(
-                      data: IconThemeData(size: 20, color: c.printMuted),
-                      child: widget.trailing!,
+                      data: IconThemeData(
+                        size: layered.iconSize ?? 20,
+                        color: widget.enabled ? c.printMuted : c.printDisabled,
+                      ),
+                      child: widget.leading!,
                     ),
                   ),
+                Expanded(
+                  child: Padding(
+                    // A style's padding is the room round the entry's words.
+                    padding:
+                        layered.padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(
+                          horizontal: ApplianceSpacing.medium,
+                        ),
+                    child: oneLine
+                        ? RawCapCenter(
+                            capHeightFactor: theme.capHeightFactor,
+                            child: named,
+                          )
+                        : named,
+                  ),
                 ),
-            ],
+                if (widget.trailing != null)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      end: ApplianceSpacing.medium,
+                    ),
+                    child: DefaultTextStyle(
+                      style: theme.textTheme.secondary,
+                      child: IconTheme.merge(
+                        data: IconThemeData(
+                          size: layered.iconSize ?? 20,
+                          color: c.printMuted,
+                        ),
+                        child: widget.trailing!,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -447,6 +542,9 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
       semanticLabel: widget.semanticLabel,
       helperText: widget.helperText,
       errorText: widget.errorText,
+      label: widget.label,
+      helper: widget.helper,
+      error: widget.error,
       enabled: widget.enabled,
       control: well,
     );
