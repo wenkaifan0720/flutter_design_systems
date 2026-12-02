@@ -378,7 +378,7 @@ class _Filled extends StatelessWidget {
                 vertical: ComicSpace.near,
               ),
             );
-        final rim = comicRim(t, look, c.nightLine);
+        final rim = comicInkFilledRim(t, look, c.nightLine);
         return AnimatedComicShape(
           shape: comicPartShape(t, look, RawCorner.small),
           builder: (context, shape) {
@@ -710,7 +710,11 @@ class ComicIconButton extends StatelessWidget {
         targetAlignment: targetAlignment,
         builder: (context, states) {
           final look = comicStyleOf(layers, states);
-          final rim = comicRim(t, look, c.nightLine);
+          final fill = look.fill;
+          final rim =
+              fill != null && fill.a == 1 && fill != c.card && fill != c.control
+              ? comicInkFilledRim(t, look, c.nightLine)
+              : comicRim(t, look, c.nightLine);
           return AnimatedComicShape(
             shape: comicPartShape(t, look, RawCorner.small),
             builder: (context, shape) => comicOwnSize(
@@ -1823,6 +1827,7 @@ class ComicSelectField extends StatelessWidget {
         look: base,
         focusNode: focusNode,
         autofocus: autofocus,
+        error: comicFieldInError(context),
         onPressed: onPressed,
         // Named, it reads its name and then its value; unnamed, its value is its name.
         semanticLabel: name ?? value,
@@ -2445,7 +2450,7 @@ class ComicCheckbox extends StatelessWidget {
                     : value != true,
               ),
         semanticLabel: semanticLabel,
-        error: isError,
+        error: isError || comicFieldInError(context),
         checked: value == true,
         mixed: value == null,
         button: false,
@@ -3088,7 +3093,9 @@ class ComicNumberField extends StatelessWidget {
     final t = ComicTheme.of(context);
     final c = t.colors;
     final layers = [style, t.components.stepperStyle];
-    final look = comicStyleOf(layers, const {});
+    final look = comicStyleOf(layers, {
+      if (onChanged == null) WidgetState.disabled,
+    });
     // One trough at a field's height: less and more are square cells at its ends, the count between them. A press
     // marks a cell in the trough's outline moved in by the rim and 2 px, so the marks are concentric with it.
     final rim = comicRim(t, look, c.nightLine);
@@ -3526,7 +3533,9 @@ class _Action extends StatelessWidget {
                   look.fill ??
                   (boxed ? t.colors.card : const Color(0x00000000)),
               shape: (shape ?? const RoundedRectangleBorder()).copyWith(
-                side: boxed ? rim : look.side ?? BorderSide.none,
+                side: boxed || look.side != null || look.edge != null
+                    ? rim
+                    : BorderSide.none,
               ),
             ),
             child: ConstrainedBox(

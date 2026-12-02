@@ -405,7 +405,8 @@ class ComicStars extends StatelessWidget {
 }
 
 class _StarPainter extends CustomPainter {
-  _StarPainter(this.fill, this.line);
+  _StarPainter(this.fill, this.line, [this.width = 1.1]);
+  final double width;
   final Color fill, line;
   @override
   void paint(Canvas canvas, Size s) {
@@ -420,11 +421,12 @@ class _StarPainter extends CustomPainter {
         ),
     ]);
     canvas.drawPath(star, comicFillPaint(fill));
-    canvas.drawPath(star, comicStrokePaint(line, 1.1));
+    if (width > 0) canvas.drawPath(star, comicStrokePaint(line, width));
   }
 
   @override
-  bool shouldRepaint(_StarPainter o) => o.fill != fill || o.line != line;
+  bool shouldRepaint(_StarPainter o) =>
+      o.fill != fill || o.line != line || o.width != width;
 }
 
 /// A way to more: a word and an arrow in the group's colour. A small tap target of its own: the floor tall.
@@ -867,7 +869,11 @@ class ComicRating extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
     final c = t.colors;
-    final look = comicStyleOf([style, t.components.ratingStyle], const {});
+    final look = comicStyleOf(
+      [style, t.components.ratingStyle],
+      {if (onChanged == null) WidgetState.disabled},
+    );
+    final rim = comicRim(t, look, c.text);
     final words = ComicLocalizations.of(context);
     // A rating always has a name: its own, the labelled field's around it, or the reader's word for one.
     final inField =
@@ -906,7 +912,10 @@ class ComicRating extends StatelessWidget {
                   child: CustomPaint(
                     painter: _StarPainter(
                       i < value ? look.fill ?? c.caption : c.card,
-                      look.edge ?? look.side?.color ?? c.text,
+                      rim.color,
+                      look.side?.style == BorderStyle.none
+                          ? 0
+                          : look.side?.width ?? 1.1,
                     ),
                   ),
                 ),

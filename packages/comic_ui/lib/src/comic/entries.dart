@@ -450,6 +450,12 @@ class ComicSelect<T> extends StatelessWidget {
         ? hintText ?? ComicLocalizations.of(context).choose
         : matches.first.label;
     final t = ComicTheme.of(context);
+    final invalid = comicStyleOf(
+      [style, t.components.textFieldStyle],
+      const {WidgetState.error},
+    );
+    final styledError =
+        errorText != null && (invalid.side != null || invalid.edge != null);
     // The field takes its column's width, as a text field does; its list matches the field.
     return comicDropdownWidth(
       context,
@@ -471,13 +477,16 @@ class ComicSelect<T> extends StatelessWidget {
             ],
             onSelected: onChanged,
             // The field draws the label and speaks it as its name.
-            builder: (context, open) => ComicSelectField(
-              focusNode: focusNode,
-              autofocus: autofocus,
-              style: style,
-              labelText: labelText,
-              value: text,
-              onPressed: onChanged == null ? null : open,
+            builder: (context, open) => comicFieldTrouble(
+              error: styledError || comicFieldInError(context),
+              child: ComicSelectField(
+                focusNode: focusNode,
+                autofocus: autofocus,
+                style: style,
+                labelText: labelText,
+                value: text,
+                onPressed: onChanged == null ? null : open,
+              ),
             ),
           ),
           if (errorText != null || helperText != null) ...[
@@ -598,10 +607,7 @@ class ComicCheckRow extends StatelessWidget {
                     child: ComicCheckbox(
                       semanticLabel: (comicWordsOf(label) ?? ''),
                       isError: isError,
-                      style: comicStyleOf([
-                        style,
-                        ComicTheme.of(context).components.checkboxStyle,
-                      ], states).freeze(),
+                      style: comicMarkStyle(look.at(states)),
                       value: value,
                       onChanged: onChanged == null ? null : (_) {},
                     ),
@@ -1224,7 +1230,9 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
     }
     final t = ComicTheme.of(context), c = t.colors;
     final layers = [widget.style, t.components.segmentedButtonStyle];
-    final track = comicStyleOf(layers, const {});
+    final track = comicStyleOf(layers, {
+      if (widget.onChanged == null) WidgetState.disabled,
+    });
     final rim = comicRim(t, track, c.nightLine);
     // One trough at a field's height and rim, the segments side by side in it with no dividers, one width each; the
     // chosen one is a thumb, the trough's own outline moved in by its rim and 4 px, and it slides.
@@ -1458,20 +1466,17 @@ class _ComicFileDropState extends State<ComicFileUpload> {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
-    final look = comicStyleOf([
-      widget.style,
-      t.components.fileUploadStyle,
-    ], const {});
+    final wrong = widget.errorText != null || comicFieldInError(context);
+    final look = comicStyleOf(
+      [widget.style, t.components.fileUploadStyle],
+      {
+        if (wrong) WidgetState.error,
+        if (widget.onDrop == null) WidgetState.disabled,
+      },
+    );
     final c = t.colors;
     final words = ComicLocalizations.of(context);
-    final rim =
-        look.side ??
-        BorderSide(
-          color: widget.errorText != null || comicFieldInError(context)
-              ? c.tones.danger
-              : look.edge ?? c.nightLine,
-          width: t.rim(2.5),
-        );
+    final rim = comicRim(t, look, wrong ? c.tones.danger : c.nightLine);
     final corner = comicCornerInset(t.shapes.small, Directionality.of(context));
     final well = DragTarget<Object>(
       onWillAcceptWithDetails: (_) {

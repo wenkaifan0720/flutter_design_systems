@@ -676,6 +676,7 @@ class ComicActionSheet<T> extends StatelessWidget {
                 ring: false,
                 sink: false,
                 builder: (context, states) => ComicMenuRowFace(
+                  style: (t.components.sheetStyle).merge(style),
                   states: states,
                   label: action.labelWidget ?? Text(action.label),
                   icon: action.icon,

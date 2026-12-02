@@ -22,10 +22,26 @@ import 'parts/pop.dart' show ComicPopInside;
 import 'parts/row_frame.dart';
 import 'parts/cap_label.dart';
 import 'parts/style_guard.dart';
+import 'styled.dart' show ComicStyleOf, comicDisabledRowSide;
 import 'knobs.dart' show ComicSpace;
 import 'parts/field_label.dart';
 import 'parts/glyph.dart';
 import 'parts/corners.dart' show comicShapeOr;
+
+// Keep the row's native separating rule when its part or divider theme gives it a side.
+ComicStyle? _disabledRuleStyle(ComicThemeData theme, ComicStyleOf part) {
+  final look = comicStyleOf([
+    ...part.layers,
+    theme.components.dividerStyle,
+  ], part.states);
+  final side = comicDisabledRowSide(theme, look, ink: theme.colors.divider);
+  if (side == null) return null;
+  return ComicStyle(
+    side: WidgetStatePropertyAll(
+      side.copyWith(width: look.side?.width ?? theme.rule(2)),
+    ),
+  );
+}
 
 /// A row with a rule on its top edge. [strong] is the 3 px contour a total stands under.
 ///
@@ -963,10 +979,13 @@ class ComicListTile extends StatelessWidget {
       row = ComicRowLit(lights: lights, lit: true, child: row);
     }
     final plateFill = look.fill ?? (selected ? t.colors.caption : null);
+    final disabledSide = comicDisabledRowSide(t, look, ink: t.colors.divider);
     if (plateFill != null) {
       final plate = ShapeDecoration(
         color: plateFill,
-        shape: comicShapeWith(comicShapeOr(look, fill, t), look),
+        shape: disabledSide == null
+            ? comicShapeWith(comicShapeOr(look, fill, t), look)
+            : comicShapeOr(look, fill, t).copyWith(side: disabledSide),
       );
       final lettered = look.fill == null
           ? ComicLetteringScope(t.colors.onCaption, child: row)
@@ -989,12 +1008,25 @@ class ComicListTile extends StatelessWidget {
               ],
             );
     }
+    if (plateFill == null && disabledSide != null && isFirst) {
+      row = DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: ShapeDecoration(
+          shape: comicShapeOr(look, fill, t).copyWith(side: disabledSide),
+        ),
+        child: row,
+      );
+    }
     if (grouped != null) row = ComicRowReach(reach: reach, child: row);
     return comicSized(
       look,
       comicIconSized(
         look,
-        ComicRuled(rule: !isFirst && !_RuleHeld.on(context), child: row),
+        ComicRuled(
+          rule: !isFirst && !_RuleHeld.on(context),
+          style: _disabledRuleStyle(t, look),
+          child: row,
+        ),
       ),
     );
   }
@@ -1433,6 +1465,7 @@ class ComicSwitchRow extends StatelessWidget {
       overlay: look.overlay,
       builder: (context, states) => ComicRuled(
         rule: !isFirst,
+        style: _disabledRuleStyle(t, look.at(states)),
         child: Padding(
           padding:
               look.padding(Directionality.of(context)) ??
@@ -1454,10 +1487,7 @@ class ComicSwitchRow extends StatelessWidget {
                 child: IgnorePointer(
                   child: ExcludeSemantics(
                     child: ComicSwitch(
-                      style: comicStyleOf([
-                        style,
-                        t.components.switchStyle,
-                      ], states).freeze(),
+                      style: comicMarkStyle(look.at(states)),
                       value: value,
                       onChanged: onChanged == null ? null : (_) {},
                       semanticLabel: comicWordsOf(label),

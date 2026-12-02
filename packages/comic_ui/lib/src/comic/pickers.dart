@@ -298,10 +298,10 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
           DateTime(widget.lastDate!.year, widget.lastDate!.month),
         );
     // The month's rules, laid once where two days meet (see [_DayRules]).
-    final rest = comicStyleOf([
-      widget.style,
-      t.components.datePickerStyle,
-    ], const {});
+    final rest = comicStyleOf(
+      [widget.style, t.components.datePickerStyle],
+      {if (widget.onChanged == null) WidgetState.disabled},
+    );
     final rule = comicRim(t, rest, t.colors.divider, 1);
     Widget cell(int day) {
       final date = DateTime(_month.year, _month.month, day),

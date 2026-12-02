@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'parts/geometry.dart';
+import 'parts/style_guard.dart' show ComicAnsweredSide;
 import 'parts/lettered.dart';
 import 'parts/pop.dart';
 import 'parts/reach.dart';
@@ -197,11 +198,33 @@ class ComicStateDecoration extends StatelessWidget {
         final fill = ground == null || position != DecorationPosition.background
             ? null
             : _InkFill.of(decoration, ground);
-        final drawn = fill?.hollow ?? decoration;
+        final painted = fill?.hollow ?? decoration;
+        final rim = switch (this.decoration) {
+          ShapeDecoration(shape: final OutlinedBorder shape)
+              when ground != null && shape.side is ComicAnsweredSide =>
+            shape,
+          _ => null,
+        };
+        // The screen inks faces and lettering together. Paint the app's resolved rim over the screen so it keeps its own ink.
+        final drawn = switch (painted) {
+          ShapeDecoration(:final shape)
+              when rim != null && shape is OutlinedBorder =>
+            ShapeDecoration(
+              color: painted.color,
+              image: painted.image,
+              gradient: painted.gradient,
+              shadows: painted.shadows,
+              shape: shape.copyWith(
+                side: shape.side.copyWith(color: const Color(0x00000000)),
+              ),
+            ),
+          _ => painted,
+        };
         // The theme's pen inks the rim, its print slips the colour off its line: Comic's own leave it as it is.
         final t = ComicTheme.maybeOf(context);
         return _FillMark(
           fill: fill,
+          rim: rim,
           child: DecoratedBox(
             decoration: t == null
                 ? drawn
@@ -1137,6 +1160,9 @@ const double comicPressPlate = 3;
 /// How far a disabled face is screened back toward its paper: half way, opaque.
 const double comicDisabledScreen = .5;
 
+/// Amount of paper in a screened ink fill.
+const double comicDisabledFillScreen = .85;
+
 /// A raised face with a fixed ink shadow. When [down] is true, the face moves
 /// toward the shadow. [shape] defines both outlines.
 ///
@@ -1502,23 +1528,33 @@ class _InkFill {
 
 // Hands its ink fill, in its own outline, to the screen above it as it paints.
 class _FillMark extends SingleChildRenderObjectWidget {
-  const _FillMark({required this.fill, super.child});
+  const _FillMark({required this.fill, this.rim, super.child});
   final _InkFill? fill;
+  final OutlinedBorder? rim;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderFillMark(fill, Directionality.maybeOf(context));
+      _RenderFillMark(fill, rim, Directionality.maybeOf(context));
 
   @override
   void updateRenderObject(BuildContext context, _RenderFillMark renderObject) =>
       renderObject
         ..fill = fill
+        ..rim = rim
         ..direction = Directionality.maybeOf(context);
 }
 
 class _RenderFillMark extends RenderProxyBox {
-  _RenderFillMark(this._fill, this._direction);
+  _RenderFillMark(this._fill, this._rim, this._direction);
   _InkFill? _fill;
+  OutlinedBorder? _rim;
+
+  set rim(OutlinedBorder? value) {
+    if (value == _rim) return;
+    _rim = value;
+    markNeedsPaint();
+  }
+
   TextDirection? _direction;
 
   set fill(_InkFill? value) {
@@ -1548,6 +1584,16 @@ class _RenderFillMark extends RenderProxyBox {
           outline.transform(getTransformTo(above).storage),
         ));
         break;
+      }
+    }
+    final rim = _rim;
+    if (rim != null) {
+      _RenderScreen? outer;
+      for (var above = parent; above != null; above = above.parent) {
+        if (above is _RenderScreen && above._amount > 0) outer = above;
+      }
+      if (outer != null) {
+        outer._rims.add((rim, getTransformTo(outer), size, _direction));
       }
     }
     super.paint(context, offset);
@@ -1601,6 +1647,7 @@ class _RenderScreen extends RenderProxyBox {
 
   // The ink fills the face's decorations handed up as it painted, in this box's coordinates.
   final List<(Color, Path)> _fills = [];
+  final List<(OutlinedBorder, Matrix4, Size, TextDirection?)> _rims = [];
 
   // The muted fills' layer, kept from frame to frame as the screen's is and held here: a context that never takes it
   // into its tree (a recording one, as a test paints with) leaves nothing undisposed.
@@ -1655,7 +1702,8 @@ class _RenderScreen extends RenderProxyBox {
 
   // The same solid fill is used here and in paint, so every label is read
   // against the ground the reader actually sees.
-  Color _muted(Color fill) => Color.lerp(fill, _ground, .85)!;
+  Color _muted(Color fill) =>
+      Color.lerp(fill, _ground, comicDisabledFillScreen)!;
 
   // The words screened back ([_ink]), or the palette's own ink for a fill under them where it reads better on
   // every ground: of the candidates, the one that reads best on the ground it reads worst on.
@@ -1676,6 +1724,7 @@ class _RenderScreen extends RenderProxyBox {
   void paint(PaintingContext context, Offset offset) {
     final child = this.child;
     _fills.clear();
+    _rims.clear();
     if (child == null) return;
     if (_amount <= 0) {
       layer = null;
@@ -1704,6 +1753,14 @@ class _RenderScreen extends RenderProxyBox {
       (context, offset) => context.paintChild(child, offset),
       offset,
     );
+    for (final (rim, transform, size, direction) in _rims) {
+      final canvas = context.canvas;
+      canvas.save();
+      canvas.translate(offset.dx, offset.dy);
+      canvas.transform(transform.storage);
+      rim.paint(canvas, Offset.zero & size, textDirection: direction);
+      canvas.restore();
+    }
     if (under == null || _fills.isEmpty) {
       final a = _muteFill ? _amount * .24 : _amount;
       final k = 1 - a, g = _ground;

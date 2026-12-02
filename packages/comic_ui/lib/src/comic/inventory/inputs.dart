@@ -59,7 +59,10 @@ Widget _fieldFrame(
 }) {
   final t = ComicTheme.of(context), c = t.colors;
   // The part's own style over the text field's slot, as a text field's.
-  final look = comicStyleOf([style, t.components.textFieldStyle], states);
+  final look = comicStyleOf(
+    [style, t.components.textFieldStyle],
+    {...states, if (comicFieldInError(context)) WidgetState.error},
+  );
   final error =
           states.contains(WidgetState.error) || comicFieldInError(context),
       focused = states.contains(WidgetState.focused);
@@ -2211,10 +2214,10 @@ class _ComicWheelPickerState<T> extends State<ComicWheelPicker<T>>
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
-    final look = comicStyleOf([
-      widget.style,
-      t.components.timePickerStyle,
-    ], const {});
+    final look = comicStyleOf(
+      [widget.style, t.components.timePickerStyle],
+      {if (widget.onChanged == null) WidgetState.disabled},
+    );
     final live = widget.onChanged != null;
     final frame = comicShapeOr(look, t.shapes.medium, t, RawCorner.medium);
     // Under an app's outline the band keeps the frame's corners, less its inset.
@@ -2274,9 +2277,11 @@ class _ComicWheelPickerState<T> extends State<ComicWheelPicker<T>>
           position: DecorationPosition.foreground,
           decoration: ShapeDecoration(
             shape: frame.copyWith(
-              side:
-                  look.side ??
-                  BorderSide(color: look.edge ?? c.nightLine, width: 2.5),
+              side: comicRim(
+                t,
+                look,
+                c.nightLine,
+              ).copyWith(width: look.side?.width ?? 2.5),
             ),
           ),
           child: DecoratedBox(
@@ -2566,7 +2571,7 @@ class _ComicInputOtpState extends State<ComicInputOtp> {
       [widget.style, t.components.textFieldStyle],
       {
         if (live) WidgetState.focused,
-        if (slot.isError) WidgetState.error,
+        if (slot.isError || comicFieldInError(context)) WidgetState.error,
         if (!slot.enabled) WidgetState.disabled,
       },
     );

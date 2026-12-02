@@ -254,6 +254,7 @@ class ComicTrackFace extends StatelessWidget {
     this.leastPadding,
     this.overlay,
     this.fill,
+    this.side,
   });
 
   /// The least room beside the words, a side, that [padding] gives down to before the words wrap or shrink; null keeps
@@ -267,6 +268,9 @@ class ComicTrackFace extends StatelessWidget {
   /// The cell's own fill in [shape], under its marks: a cell lit on its own where several can be on at once (a toggle
   /// group), as the thumb lights one.
   final Color? fill;
+
+  /// A disabled cell's state rim when supplied by its part style.
+  final BorderSide? side;
 
   /// The press's states.
   final Set<WidgetState> states;
@@ -300,9 +304,12 @@ class ComicTrackFace extends StatelessWidget {
         vertical: gap + _TrackRim.of(context),
       ),
       child: ComicStateDecoration(
-        decoration: fill == null
+        decoration: fill == null && side == null
             ? const BoxDecoration()
-            : ShapeDecoration(color: fill, shape: shape),
+            : ShapeDecoration(
+                color: fill,
+                shape: side == null ? shape : shape.copyWith(side: side),
+              ),
         // Cells stand side by side inside the rim, so the keyboard's cell pops inside itself, as a row does.
         child: ComicPopInside(
           child: ComicHighlight(

@@ -1126,6 +1126,7 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
     return _RaisedFrame(
       style: widget.style,
       theme: t.components.menuStyle,
+      disabled: widget.onSelected == null,
       padding: const EdgeInsets.all(ComicSpace.tight),
       plate: widget._raised,
       scrolls: widget._raised,
@@ -1179,7 +1180,11 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
                       ),
                       child: ComicStateDecoration(
                         decoration: ShapeDecoration(
-                          shape: row,
+                          shape: row.copyWith(
+                            side:
+                                comicDisabledRowSide(t, look.at(states)) ??
+                                row.side,
+                          ),
                           color: chosen ? t.colors.caption : t.colors.card,
                         ),
                         child: Padding(
@@ -2676,6 +2681,7 @@ class _RaisedFrame extends StatelessWidget {
     this.corner = RawCorner.medium,
     this.padding,
     this.plate = false,
+    this.disabled = false,
     this.scrolls = false,
   });
   final Widget child;
@@ -2690,6 +2696,7 @@ class _RaisedFrame extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
 
   /// Floats over the page: it stands on its plate ([comicRaisedPlate]).
+  final bool disabled;
   final bool plate;
 
   /// Its content scrolls inside the rim when the room is short, so the frame itself stays whole: its bottom edge never
@@ -2698,7 +2705,10 @@ class _RaisedFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context),
-        look = comicStyleOf([style, theme], const {});
+        look = comicStyleOf(
+          [style, theme],
+          {if (disabled) WidgetState.disabled},
+        );
     final rim = comicRim(t, look, t.colors.nightLine, 3);
     final fill = look.fill ?? t.colors.card;
     final direction = Directionality.of(context);
@@ -2887,6 +2897,7 @@ class ComicMenuRowFace extends StatelessWidget {
     this.start,
     this.danger = false,
     this.shape,
+    this.style,
     this.foreground,
     this.textStyle,
   });
@@ -2901,6 +2912,9 @@ class ComicMenuRowFace extends StatelessWidget {
   /// The lit fill's outline: [comicMenuRowShape] (concentric with a menu's rim) when null. A row standing free on a
   /// sheet, beside buttons, takes their control step instead.
   final OutlinedBorder? shape;
+
+  /// The row's style, above the menu's component style.
+  final ComicStyle? style;
 
   /// The words' and the glyphs' ink at rest, where the row is neither chosen nor destructive: the theme's text when
   /// null.
@@ -2946,6 +2960,69 @@ class ComicMenuRowFace extends StatelessWidget {
         ? (danger ? t.colors.tones.danger : (foreground ?? t.colors.text))
         : t.colors.textSecondary;
     final outline = shape ?? comicMenuRowShape(t);
+    final side = comicDisabledRowSide(
+      t,
+      comicStyleOf([style, t.components.menuStyle], states),
+    );
+    final decoration = ShapeDecoration(
+      shape: side == null ? outline : outline.copyWith(side: side),
+      color: checked ? t.colors.caption : t.colors.card,
+    );
+    // The keys' and the pointer's row carries a rule of ink at its start, as wide as a plate is deep: the dots
+    // under it alone stood 15 of 255 from its neighbours, too faint to find at a glance.
+    final words = CustomPaint(
+      painter: lit ? _LitRule(ink, outline, Directionality.of(context)) : null,
+      child: Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          (start ?? 12) + (lead ?? 0),
+          12,
+          12,
+          12,
+        ),
+        child: IconTheme.merge(
+          data: IconThemeData(color: ink),
+          child: Row(
+            children: [
+              if (icon != null) ...[
+                ComicGlyphSlot(icon!, size: 20),
+                const SizedBox(width: ComicSpace.close),
+              ],
+              Expanded(
+                child: ComicCapLabel(
+                  child: comicText(
+                    label,
+                    t.type.body.merge(textStyle).copyWith(color: ink),
+                  ),
+                ),
+              ),
+              if (trailing != null) ...[
+                const SizedBox(width: ComicSpace.close),
+                // Words (a shortcut's) put their capitals on the row's middle, as the label's are: centred by
+                // their box, small words sit high. An icon is centred as it is.
+                if (trailing is Text)
+                  ComicCapLabel(
+                    child: DefaultTextStyle.merge(
+                      style: t.type.small.copyWith(color: ink),
+                      child: trailing!,
+                    ),
+                  )
+                else
+                  DefaultTextStyle.merge(
+                    style: t.type.small.copyWith(color: ink),
+                    child: trailing!,
+                  ),
+              ],
+              if (checked && mark) ...[
+                const SizedBox(width: ComicSpace.close),
+                const ExcludeSemantics(
+                  child: ComicGlyph(RawGlyph.check, size: 20),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
     return ComicHighlight(
       states: {
         if (lit) WidgetState.hovered,
@@ -2956,69 +3033,9 @@ class ComicMenuRowFace extends StatelessWidget {
       washColor: checked ? t.colors.onCaption : null,
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: comicTargetOf(context)),
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            shape: outline,
-            color: checked ? t.colors.caption : t.colors.card,
-          ),
-          // The keys' and the pointer's row carries a rule of ink at its start, as wide as a plate is deep: the dots
-          // under it alone stood 15 of 255 from its neighbours, too faint to find at a glance.
-          child: CustomPaint(
-            painter: lit
-                ? _LitRule(ink, outline, Directionality.of(context))
-                : null,
-            child: Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(
-                (start ?? 12) + (lead ?? 0),
-                12,
-                12,
-                12,
-              ),
-              child: IconTheme.merge(
-                data: IconThemeData(color: ink),
-                child: Row(
-                  children: [
-                    if (icon != null) ...[
-                      ComicGlyphSlot(icon!, size: 20),
-                      const SizedBox(width: ComicSpace.close),
-                    ],
-                    Expanded(
-                      child: ComicCapLabel(
-                        child: comicText(
-                          label,
-                          t.type.body.merge(textStyle).copyWith(color: ink),
-                        ),
-                      ),
-                    ),
-                    if (trailing != null) ...[
-                      const SizedBox(width: ComicSpace.close),
-                      // Words (a shortcut's) put their capitals on the row's middle, as the label's are: centred by
-                      // their box, small words sit high. An icon is centred as it is.
-                      if (trailing is Text)
-                        ComicCapLabel(
-                          child: DefaultTextStyle.merge(
-                            style: t.type.small.copyWith(color: ink),
-                            child: trailing!,
-                          ),
-                        )
-                      else
-                        DefaultTextStyle.merge(
-                          style: t.type.small.copyWith(color: ink),
-                          child: trailing!,
-                        ),
-                    ],
-                    if (checked && mark) ...[
-                      const SizedBox(width: ComicSpace.close),
-                      const ExcludeSemantics(
-                        child: ComicGlyph(RawGlyph.check, size: 20),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
+        child: side == null
+            ? DecoratedBox(decoration: decoration, child: words)
+            : ComicStateDecoration(decoration: decoration, child: words),
       ),
     );
   }
@@ -3027,6 +3044,7 @@ class ComicMenuRowFace extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(DoubleProperty('start', start, defaultValue: null))
       ..add(
         FlagProperty(

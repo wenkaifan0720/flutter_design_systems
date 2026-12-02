@@ -7,7 +7,9 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'press.dart' show comicDisabledScreen, comicDisabledFillScreen;
 import 'theme.dart';
+import 'parts/style_guard.dart' show ComicAnsweredSide;
 
 /// The concentric shape inside [shape], with each corner reduced by [inset]: a rounded, bevelled, continuous or
 /// superellipse rectangle keeps its kind with each radius less [inset] (never below square), so what stands nested in a
@@ -188,9 +190,58 @@ BorderSide comicRim(
   ComicStyleOf look,
   Color fallback, [
   double own = 2.5,
-]) =>
-    look.side ??
-    BorderSide(color: look.edge ?? fallback, width: theme.rim(own));
+]) => _comicRim(theme, look, fallback, own, comicDisabledScreen);
+
+/// The rim on an ink-filled action. Its disabled line screens back like the fill beneath it.
+BorderSide comicInkFilledRim(
+  ComicThemeData theme,
+  ComicStyleOf look,
+  Color fallback,
+) => _comicRim(theme, look, fallback, 2.5, comicDisabledFillScreen);
+
+BorderSide _comicRim(
+  ComicThemeData theme,
+  ComicStyleOf look,
+  Color fallback,
+  double own,
+  double screen,
+) {
+  final side = look.side;
+  final edge = look.edge;
+  final error = look.states.contains(WidgetState.error);
+  final disabled = look.states.contains(WidgetState.disabled);
+  if ((side == null && edge == null) || (!error && !disabled)) {
+    return side ?? BorderSide(color: edge ?? fallback, width: theme.rim(own));
+  }
+  final rest = look.at(
+    look.states.difference(const {WidgetState.error, WidgetState.disabled}),
+  );
+  final explicit = side != null && side.color != rest.side?.color
+      ? side.color
+      : (edge != null && edge != rest.edge ? edge : null);
+  final geometry = side ?? BorderSide(width: theme.rim(own));
+  final danger = theme.colors.tones.danger;
+  if (disabled) {
+    final plain = side?.color ?? edge!;
+    // Keep the paper visible through the app's line, including on a custom fill.
+    final faded = plain.withValues(alpha: plain.a * (1 - screen));
+    return ComicAnsweredSide(geometry, explicit ?? (error ? danger : faded));
+  }
+  return geometry.copyWith(color: explicit ?? danger);
+}
+
+/// The rim on a disabled row when an app asks for one.
+BorderSide? comicDisabledRowSide(
+  ComicThemeData theme,
+  ComicStyleOf look, {
+  Color? ink,
+}) {
+  if (!look.states.contains(WidgetState.disabled) ||
+      (look.side == null && look.edge == null)) {
+    return null;
+  }
+  return comicRim(theme, look, ink ?? theme.colors.textSecondary);
+}
 
 /// Extra inset that keeps a rectangular content box clear of a rounded corner.
 /// Border dimensions reserve its stroke; this reserves the curved corner area.

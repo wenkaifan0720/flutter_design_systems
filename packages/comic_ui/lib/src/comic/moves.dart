@@ -18,6 +18,7 @@ import 'parts/track.dart';
 import 'localizations.dart';
 import 'press.dart';
 import 'theme.dart';
+import 'styled.dart' show comicRim;
 import 'parts/cap_label.dart';
 import 'parts/nav_faces.dart';
 import 'knobs.dart' show ComicSpace;
@@ -337,16 +338,14 @@ class _ComicTabBarState extends State<ComicTabBar>
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
-    final look = comicStyleOf([
-      widget.style,
-      t.components.tabBarStyle,
-    ], const {});
+    final look = comicStyleOf(
+      [widget.style, t.components.tabBarStyle],
+      {if (widget.onTap == null) WidgetState.disabled},
+    );
     final thumbInk = look.at({WidgetState.selected}).fill ?? c.caption;
     // The segmented control's trough at the control corner: a tab heads the panel under it and shares its corner.
     // One rim, tabs of one width side by side with no dividers, the chosen tab a thumb that slides.
-    final rim =
-        look.side ??
-        BorderSide(color: look.edge ?? c.nightLine, width: t.rim(2.5));
+    final rim = comicRim(t, look, c.nightLine);
     final outer = comicShapeOr(look, t.shapes.small, t, RawCorner.small);
     final inner = ComicTrack.cellShape(outer, rim);
     // An app's size slots set the tabs' height, the trough's with them, never under the tap floor.
@@ -1231,14 +1230,15 @@ class ComicPagination extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
-    final look = comicStyleOf([style, t.components.paginationStyle], const {});
+    final look = comicStyleOf(
+      [style, t.components.paginationStyle],
+      {if (onPageChanged == null) WidgetState.disabled},
+    );
     final c = t.colors;
     final words = ComicLocalizations.of(context);
     // The tabs' trough: the arrows and the numbers are cells of one width in it, with no dividers, and the current
     // page is the thumb, moved in by the rim and 2 px from the trough's outline.
-    final rim =
-        look.side ??
-        BorderSide(color: look.edge ?? c.nightLine, width: t.rim(2.5));
+    final rim = comicRim(t, look, c.nightLine);
     final outer = comicShapeOr(look, t.shapes.small, t, RawCorner.small);
     final inner = ComicTrack.cellShape(outer, rim);
     final ink = look.foreground ?? (c.dark ? c.text : c.onPaper);

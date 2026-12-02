@@ -1,3 +1,7 @@
+## 2.1.1
+
+- Error outlines keep their signal colour at the app’s stroke width. Disabled outlines fade the app’s colour against the surface. A state-specific side or edge can supply its own colour.
+
 ## 2.1.0
 
 - **2.1: every style slot.** Additive: untouched, every part draws exactly as in 2.0 (the published goldens move by

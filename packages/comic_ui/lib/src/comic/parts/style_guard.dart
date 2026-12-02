@@ -133,3 +133,21 @@ double comicSideOf(RawStyleOf look, double own, {required bool vertical}) {
   final hi = fixed ?? look.maximumSize?.width ?? double.infinity;
   return (min: lo, max: math.max(lo, hi));
 }
+
+/// An app rim with its disabled fade or explicit state colour already resolved.
+class ComicAnsweredSide extends BorderSide {
+  /// Keeps the stroke geometry from [side].
+  ComicAnsweredSide(BorderSide side, Color ink)
+    : super(
+        color: ink,
+        width: side.width,
+        style: side.style,
+        strokeAlign: side.strokeAlign,
+      );
+}
+
+/// Hands a row's resolved press styling to its mark while retaining the state's side and edge resolvers.
+RawStyle comicMarkStyle(RawStyleOf look) => look.freeze().copyWith(
+  side: WidgetStateProperty.resolveWith((states) => look.at(states).side),
+  edge: WidgetStateProperty.resolveWith((states) => look.at(states).edge),
+);

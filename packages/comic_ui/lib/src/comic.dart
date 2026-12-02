@@ -134,6 +134,7 @@ export 'package:ui_core/ui_core.dart' show RawTreeController;
 export 'comic/component_themes.dart' hide comicStates;
 export 'comic/styled.dart'
     hide
+        comicDisabledRowSide,
         comicCappedShape,
         comicCornerInset,
         comicInsetShape,

@@ -124,7 +124,8 @@ void main() {
             onChanged: (_) {},
             style: ComicStyle(
               side: WidgetStateProperty.resolveWith((states) {
-                sawError |= states.contains(WidgetState.error);
+                if (!states.contains(WidgetState.error)) return null;
+                sawError = true;
                 return const BorderSide(color: Color(0xff123456), width: 3);
               }),
             ),

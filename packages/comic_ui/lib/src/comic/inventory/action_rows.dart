@@ -85,10 +85,13 @@ class ComicButtonGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
-    final look = comicStyleOf([
-      style,
-      t.components.segmentedButtonStyle,
-    ], const {});
+    final look = comicStyleOf(
+      [style, t.components.segmentedButtonStyle],
+      {
+        if (items.isNotEmpty && items.every((item) => item.onPressed == null))
+          WidgetState.disabled,
+      },
+    );
     final rim = comicRim(t, look, c.nightLine);
     final outer = comicPartShape(t, look, RawCorner.extraSmall);
     final inner = ComicTrack.cellShape(outer, rim);
@@ -119,6 +122,7 @@ class ComicButtonGroup extends StatelessWidget {
                   builder: (context, states) => ComicTrackFace(
                     states: states,
                     shape: inner,
+                    side: comicDisabledRowSide(t, look.at(states)),
                     child: _words(
                       t,
                       item.label,
@@ -245,10 +249,10 @@ class ComicToggleGroup<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
-    final look = comicStyleOf([
-      style,
-      t.components.segmentedButtonStyle,
-    ], const {});
+    final look = comicStyleOf(
+      [style, t.components.segmentedButtonStyle],
+      {if (onSelectionChanged == null) WidgetState.disabled},
+    );
     final rim = comicRim(t, look, c.nightLine);
     final outer = comicPartShape(t, look, RawCorner.extraSmall);
     final inner = ComicTrack.cellShape(outer, rim);
@@ -287,6 +291,7 @@ class ComicToggleGroup<T> extends StatelessWidget {
           final face = ComicTrackFace(
             states: states.difference({WidgetState.selected}),
             shape: inner,
+            side: comicDisabledRowSide(t, look.at(states)),
             fill: on ? (lit.fill ?? c.caption) : null,
             child: _words(
               t,
@@ -425,13 +430,12 @@ class ComicSplitButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
-    final look = comicStyleOf([
-      style,
-      t.components.splitButtonStyle,
-      t.components.filledButtonStyle,
-    ], const {});
+    final look = comicStyleOf(
+      [style, t.components.splitButtonStyle, t.components.filledButtonStyle],
+      {if (onPressed == null) WidgetState.disabled},
+    );
     final outer = comicPartShape(t, look, RawCorner.small);
-    final rim = comicRim(t, look, c.nightLine);
+    final rim = comicInkFilledRim(t, look, c.nightLine);
     final inner = comicInsetShape(outer, rim.width + 3);
     final height = t.density.height(48);
     return comicSized(
