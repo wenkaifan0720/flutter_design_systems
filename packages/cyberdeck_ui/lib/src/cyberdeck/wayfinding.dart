@@ -264,12 +264,13 @@ class CyberdeckPagination extends StatelessWidget {
                                 ? c.ink.withValues(alpha: 0.10)
                                 : rest,
                           ),
-                    edge: active
-                        ? c.fillEdge
-                        : layered.side?.color ?? layered.edge ?? c.edge,
-                    width: active
-                        ? theme.stroke * 1.5
-                        : layered.side?.width ?? theme.stroke,
+                    edge: cyberdeckStateEdge(
+                      layered,
+                      active ? c.fillEdge : c.edge,
+                    ),
+                    width:
+                        layered.side?.width ??
+                        (active ? theme.stroke * 1.5 : theme.stroke),
                     foreground: active ? c.onFill : layered.foreground ?? c.ink,
                     border: border,
                     builder: (context, fg) => CustomPaint(
@@ -494,7 +495,10 @@ class CyberdeckPageDots extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([style, theme.pageDotsStyle], const {});
+    final layered = RawStyleOf(
+      [style, theme.pageDotsStyle],
+      {if (onChanged == null) WidgetState.disabled},
+    );
     final activeInk =
         layered.fill ?? (c.brightness == Brightness.dark ? c.fill : c.fillEdge);
     final size = cyberdeckFaceSize(
@@ -532,10 +536,12 @@ class CyberdeckPageDots extends StatelessWidget {
                           ? activeInk
                           : layered.edge ?? c.rule,
                       border: Border.fromBorderSide(
-                        layered.side ??
-                            BorderSide(
-                              color: i == selectedIndex ? c.fillEdge : c.edge,
-                            ),
+                        cyberdeckStateSide(
+                          layered.at(states),
+                          i == selectedIndex ? c.fillEdge : c.edge,
+                          1,
+                          ground: i == selectedIndex ? c.ground : null,
+                        ),
                       ),
                     ),
                   ),

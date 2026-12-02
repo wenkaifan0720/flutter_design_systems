@@ -20,19 +20,70 @@ import 'theme.dart';
 // How much a small toggle shrinks under a press.
 const double _pressScale = 0.9;
 
-// A small toggle's face, shrinking under a press, fading when off.
-Widget _small(BuildContext context, Set<WidgetState> states, Widget face) =>
-    AnimatedScale(
-      scale: states.contains(WidgetState.pressed) ? _pressScale : 1,
-      duration: RawMotion.durationOf(CyberdeckMotion.of(context).state),
-      curve: RawMotion.curveOf(CyberdeckMotion.of(context).state),
-      child: AnimatedOpacity(
-        opacity: states.contains(WidgetState.disabled) ? 0.4 : 1,
-        duration: RawMotion.durationOf(CyberdeckMotion.of(context).state),
-        curve: RawMotion.curveOf(CyberdeckMotion.of(context).state),
-        child: face,
-      ),
-    );
+// A choice's body fades as one surface. Paint a supplied rim separately so its
+// explicit disabled colour can print at full strength.
+Widget _choiceFade(
+  Set<WidgetState> states,
+  RawStyleOf style,
+  OutlinedBorder border,
+  Color edge,
+  double width,
+  Duration duration,
+  Curve curve,
+  Widget face,
+) {
+  final disabled = states.contains(WidgetState.disabled);
+  final faded = AnimatedOpacity(
+    opacity: disabled ? cyberdeckDisabledOpacity : 1,
+    duration: duration,
+    curve: curve,
+    child: face,
+  );
+  if (style.side == null && style.edge == null) return faded;
+  final rim = (style.side ?? BorderSide(width: width)).copyWith(color: edge);
+  return Stack(
+    fit: StackFit.passthrough,
+    children: [
+      faded,
+      if (disabled)
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: ShapeDecoration(shape: border.copyWith(side: rim)),
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
+Widget _small(
+  BuildContext context,
+  Set<WidgetState> states,
+  RawStyleOf style,
+  OutlinedBorder border,
+  Color edge,
+  double width,
+  Widget face,
+) {
+  final span = CyberdeckMotion.of(context).state;
+  final duration = RawMotion.durationOf(span), curve = RawMotion.curveOf(span);
+  return AnimatedScale(
+    scale: states.contains(WidgetState.pressed) ? _pressScale : 1,
+    duration: duration,
+    curve: curve,
+    child: _choiceFade(
+      states,
+      style,
+      border,
+      edge,
+      width,
+      duration,
+      curve,
+      face,
+    ),
+  );
+}
 
 /// A checkbox: a 22 px block with its corners cut. Checked, it fills with
 /// the fill ink and carries a square-capped tick; [tristate] adds a dash
@@ -188,14 +239,14 @@ class CyberdeckCheckFace extends StatelessWidget {
               ? cyberdeckOver(base, on ? c.onFill : c.ink, 0.09)
               : base,
         );
-    final edge =
-        layered.side?.color ??
-        layered.edge ??
-        (error
-            ? c.danger
-            : pressed
-            ? (on ? c.focus : c.line)
-            : (on ? c.fillEdge : c.edge));
+    final edge = cyberdeckStateEdge(
+      layered,
+      (error
+          ? c.danger
+          : pressed
+          ? (on ? c.focus : c.line)
+          : (on ? c.fillEdge : c.edge)),
+    );
     final mark = layered.foreground ?? c.onFill;
     final duration = RawMotion.durationOf(
       CyberdeckMotion.of(context, own: layered.motion).toggle,
@@ -207,6 +258,14 @@ class CyberdeckCheckFace extends StatelessWidget {
     final clampInk = error
         ? c.danger
         : (pressed ? c.line : cyberdeckRailColor(c));
+    final rimWidth =
+        layered.side?.width ??
+        (pressed
+            ? theme.stroke * 1.75
+            : (error || on ? theme.stroke * 1.5 : theme.stroke * 1.25));
+    final separateRim =
+        states.contains(WidgetState.disabled) &&
+        (layered.side != null || layered.edge != null);
     return CyberdeckPips(
       shown: states.contains(WidgetState.focused),
       color: c.focus,
@@ -215,6 +274,10 @@ class CyberdeckCheckFace extends StatelessWidget {
       child: _small(
         context,
         states,
+        layered,
+        border,
+        edge,
+        rimWidth,
         SizedBox.fromSize(
           size: cyberdeckFaceSize(
             layered,
@@ -226,12 +289,8 @@ class CyberdeckCheckFace extends StatelessWidget {
             style: layered,
             border: border,
             fill: fill,
-            edge: edge,
-            width:
-                layered.side?.width ??
-                (pressed
-                    ? theme.stroke * 1.75
-                    : (error || on ? theme.stroke * 1.5 : theme.stroke * 1.25)),
+            edge: separateRim ? const Color(0x00000000) : edge,
+            width: rimWidth,
             foreground: mark,
             duration: duration,
             curve: curve,
@@ -459,14 +518,14 @@ class CyberdeckRadioFace extends StatelessWidget {
               ? cyberdeckOver(c.well, c.ink, 0.09)
               : c.well,
         );
-    final edge =
-        layered.side?.color ??
-        layered.edge ??
-        (pressed
-            ? c.line
-            : on
-            ? (night ? c.fill : c.fillEdge)
-            : c.edge);
+    final edge = cyberdeckStateEdge(
+      layered,
+      (pressed
+          ? c.line
+          : on
+          ? (night ? c.fill : c.fillEdge)
+          : c.edge),
+    );
     final stone = layered.foreground ?? (night ? c.fill : c.fillEdge);
     final duration = RawMotion.durationOf(
       CyberdeckMotion.of(context, own: layered.motion).toggle,
@@ -474,6 +533,14 @@ class CyberdeckRadioFace extends StatelessWidget {
     final curve = RawMotion.curveOf(
       CyberdeckMotion.of(context, own: layered.motion).toggle,
     );
+    final rimWidth =
+        layered.side?.width ??
+        (pressed
+            ? theme.stroke * 2.25
+            : (on ? theme.stroke * 2 : theme.stroke * 1.5));
+    final separateRim =
+        states.contains(WidgetState.disabled) &&
+        (layered.side != null || layered.edge != null);
     return CyberdeckPips(
       shown: states.contains(WidgetState.focused),
       color: c.focus,
@@ -485,18 +552,18 @@ class CyberdeckRadioFace extends StatelessWidget {
       child: _small(
         context,
         states,
+        layered,
+        border,
+        edge,
+        rimWidth,
         SizedBox.fromSize(
           size: cyberdeckFaceSize(layered, Size.square(box)),
           child: CyberdeckFace(
             style: layered,
             border: border,
             fill: fill,
-            edge: edge,
-            width:
-                layered.side?.width ??
-                (pressed
-                    ? theme.stroke * 2.25
-                    : (on ? theme.stroke * 2 : theme.stroke * 1.5)),
+            edge: separateRim ? const Color(0x00000000) : edge,
+            width: rimWidth,
             foreground: stone,
             duration: duration,
             curve: curve,
@@ -832,10 +899,10 @@ class CyberdeckSwitchFace extends StatelessWidget {
               ? cyberdeckOver(base, on ? c.onFill : c.ink, 0.09)
               : base,
         );
-    final edge =
-        layered.side?.color ??
-        layered.edge ??
-        (pressed ? (on ? c.focus : c.line) : (on ? c.fillEdge : c.edge));
+    final edge = cyberdeckStateEdge(
+      layered,
+      (pressed ? (on ? c.focus : c.line) : (on ? c.fillEdge : c.edge)),
+    );
     final thumb =
         layered.foreground ?? (on ? c.onFill : (pressed ? c.ink : c.inkMuted));
     final desiredGrip = on ? c.fill : c.well;
@@ -849,23 +916,31 @@ class CyberdeckSwitchFace extends StatelessWidget {
     final curve = RawMotion.curveOf(
       CyberdeckMotion.of(context, own: layered.motion).toggle,
     );
+    final rimWidth = layered.side?.width ?? theme.stroke * 1.5;
+    final separateRim =
+        states.contains(WidgetState.disabled) &&
+        (layered.side != null || layered.edge != null);
     return CyberdeckPips(
       shown: states.contains(WidgetState.focused),
       color: c.focus,
       border: track,
       spec: CyberdeckPipSpec.cut(defaultCut),
-      child: AnimatedOpacity(
-        opacity: states.contains(WidgetState.disabled) ? 0.4 : 1,
-        duration: duration,
-        curve: curve,
-        child: SizedBox.fromSize(
+      child: _choiceFade(
+        states,
+        layered,
+        track,
+        edge,
+        rimWidth,
+        duration,
+        curve,
+        SizedBox.fromSize(
           size: trackSize,
           child: CyberdeckFace(
             style: layered,
             border: track,
             fill: fill,
-            edge: edge,
-            width: layered.side?.width ?? theme.stroke * 1.5,
+            edge: separateRim ? const Color(0x00000000) : edge,
+            width: rimWidth,
             foreground: thumb,
             duration: duration,
             curve: curve,
@@ -1327,12 +1402,12 @@ class CyberdeckChip extends StatelessWidget {
                         rest: on ? c.fill : surface,
                         stated: fill,
                       ),
-                  edge:
-                      layered.side?.color ??
-                      layered.edge ??
-                      (off
-                          ? c.ground.withValues(alpha: 0)
-                          : (on ? c.fillEdge : (pressed ? c.focus : c.edge))),
+                  edge: cyberdeckStateEdge(
+                    layered,
+                    (off
+                        ? c.ground.withValues(alpha: 0)
+                        : (on ? c.fillEdge : (pressed ? c.focus : c.edge))),
+                  ),
                   width: off
                       ? 0
                       : layered.side?.width ??
@@ -1354,7 +1429,14 @@ class CyberdeckChip extends StatelessWidget {
                     foregroundPainter: off
                         ? CyberdeckDashedBevelPainter(
                             border: border,
-                            color: c.inkFaint,
+                            color: cyberdeckStateEdge(
+                              layered,
+                              c.inkFaint,
+                              ground: on ? c.ground : null,
+                            ),
+                            strokeWidth: layered.side?.style == BorderStyle.none
+                                ? 0
+                                : layered.side?.width ?? 1,
                             direction: dir,
                           )
                         : (on
@@ -1498,7 +1580,10 @@ class CyberdeckSegmentedButton<T> extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final change = onChanged;
-    final layered = RawStyleOf([style, theme.segmentedButtonStyle], const {});
+    final layered = RawStyleOf(
+      [style, theme.segmentedButtonStyle],
+      {if (change == null) WidgetState.disabled},
+    );
     final pad =
         layered.padding(Directionality.of(context)) ??
         const EdgeInsets.symmetric(horizontal: CyberdeckSpacing.tight);
@@ -1546,11 +1631,8 @@ class CyberdeckSegmentedButton<T> extends StatelessWidget {
           child: DecoratedBox(
             decoration: ShapeDecoration(
               color: layered.fill ?? c.well,
-              shape: cyberdeckEdged(
-                frame,
-                layered.side,
-                color: layered.edge ?? c.edge,
-                width: theme.stroke,
+              shape: frame.copyWith(
+                side: cyberdeckStateSide(layered, c.edge, theme.stroke),
               ),
             ),
             child: Padding(
@@ -1657,7 +1739,13 @@ class CyberdeckSegmentedButton<T> extends StatelessWidget {
                                             ? c.ink.withValues(alpha: 0.09)
                                             : c.ink.withValues(alpha: 0),
                                       ),
-                                      shape: cell,
+                                      shape: off
+                                          ? cyberdeckAppRim(
+                                              cell,
+                                              layered.at(states),
+                                              theme.stroke,
+                                            )
+                                          : cell,
                                     ),
                                     child: Center(
                                       child: Padding(

@@ -523,12 +523,12 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
         : (states.contains(WidgetState.hovered)
               ? c.line
               : cyberdeckRailColor(c));
-    final fieldEdge =
-        layered.side?.color ??
-        layered.edge ??
-        (!widget.enabled
-            ? c.ground.withValues(alpha: 0)
-            : (wrong ? c.danger : c.edge));
+    final fieldEdge = cyberdeckStateEdge(
+      layered,
+      (!widget.enabled
+          ? c.ground.withValues(alpha: 0)
+          : (wrong ? c.danger : c.edge)),
+    );
     final well = MouseRegion(
       cursor: widget.enabled
           ? SystemMouseCursors.text
@@ -566,7 +566,13 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
               foregroundPainter: !widget.enabled
                   ? CyberdeckDashedBevelPainter(
                       border: border,
-                      color: c.inkFaint,
+                      color: cyberdeckStateEdge(
+                        layered,
+                        wrong ? c.danger : c.inkFaint,
+                      ),
+                      strokeWidth: layered.side?.style == BorderStyle.none
+                          ? 0
+                          : layered.side?.width ?? 1,
                       direction: dir,
                     )
                   : (theme.effects.frameBrackets

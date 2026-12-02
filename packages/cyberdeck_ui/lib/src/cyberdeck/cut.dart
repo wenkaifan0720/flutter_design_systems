@@ -303,6 +303,60 @@ CustomPainter? cyberdeckMarkOf(CyberdeckThemeData theme, bool on) {
   );
 }
 
+/// How much ink a disabled Cyberdeck choice retains.
+const double cyberdeckDisabledOpacity = .4;
+
+/// Resolves the app stroke while preserving a native error or fading a plain disabled colour.
+Color cyberdeckStateEdge(
+  RawStyleOf style,
+  Color fallback, {
+  Color? errorColor,
+  Color? ground,
+}) {
+  final side = style.side, edge = style.edge;
+  if (side?.style == BorderStyle.none) return const Color(0x00000000);
+  final ink = side?.color ?? edge;
+  if (ink == null) return fallback;
+  final error = style.states.contains(WidgetState.error);
+  final disabled = style.states.contains(WidgetState.disabled);
+  if (!error && !disabled) return ink;
+  final rest = style.at(
+    style.states.difference(const {WidgetState.error, WidgetState.disabled}),
+  );
+  if (side != null && side.color != rest.side?.color) return side.color;
+  if (edge != null && edge != rest.edge) return edge;
+  if (error) return errorColor ?? fallback;
+  // On a bright selected fill the rim still belongs to the surrounding page.
+  return ground == null
+      ? ink.withValues(alpha: ink.a * cyberdeckDisabledOpacity)
+      : Color.lerp(
+          ground.withValues(alpha: ink.a),
+          ink,
+          cyberdeckDisabledOpacity,
+        )!;
+}
+
+/// The resolved app side including its width, style and stroke alignment.
+BorderSide cyberdeckStateSide(
+  RawStyleOf style,
+  Color fallback,
+  double width, {
+  Color? ground,
+}) => (style.side ?? BorderSide(width: width)).copyWith(
+  color: cyberdeckStateEdge(style, fallback, ground: ground),
+);
+
+/// The part's own shape unless the app supplies a rim.
+OutlinedBorder cyberdeckAppRim(
+  OutlinedBorder border,
+  RawStyleOf style,
+  double width,
+) => style.side == null && style.edge == null
+    ? border
+    : border.copyWith(
+        side: cyberdeckStateSide(style, border.side.color, width),
+      );
+
 /// A face's fill in [states]: the look's own [stated] tone, or, where a
 /// part's own overlay ([RawStyle.overlay]) has one for the states, that over
 /// [rest].
@@ -1782,7 +1836,7 @@ class CyberdeckDashedBevelPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.isEmpty || color.a == 0) return;
+    if (size.isEmpty || color.a == 0 || strokeWidth <= 0) return;
     final box = (Offset.zero & size).deflate(strokeWidth / 2);
     final path = border.getOuterPath(box, textDirection: direction);
     final dashed = Path();

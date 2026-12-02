@@ -138,9 +138,7 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
       decoration: ShapeDecoration(
         color: layered.fill ?? c.surface,
         shape: frameBorder.copyWith(
-          side:
-              layered.side ??
-              BorderSide(color: layered.edge ?? c.edge, width: theme.stroke),
+          side: cyberdeckStateSide(layered, c.edge, theme.stroke),
         ),
       ),
       child: Padding(
@@ -379,7 +377,10 @@ class CyberdeckDatePicker extends StatelessWidget {
             excludeSemantics: true,
             builder: (context, states, _) {
               final focused = states.contains(WidgetState.focused);
-              final layered = RawStyleOf([style, theme.selectStyle], states);
+              final layered = RawStyleOf(
+                [style, theme.selectStyle],
+                {...states, if (isError) WidgetState.error},
+              );
               final (:border, :defaultCut) = cyberdeckCut(
                 theme,
                 RawCorner.medium,
@@ -403,7 +404,11 @@ class CyberdeckDatePicker extends StatelessWidget {
                   child: CyberdeckFace(
                     style: layered,
                     fill: layered.fill ?? (enabled ? c.well : c.disabled),
-                    edge: layered.side?.color ?? layered.edge ?? edge,
+                    edge: cyberdeckStateEdge(
+                      layered,
+                      edge,
+                      errorColor: c.danger,
+                    ),
                     width:
                         layered.side?.width ??
                         theme.stroke * (anchor.isOpen || focused ? 1.5 : 1),
@@ -605,10 +610,10 @@ class CyberdeckDateRangePicker extends StatelessWidget {
                   child: CyberdeckFace(
                     style: layered,
                     fill: layered.fill ?? (enabled ? c.well : c.disabled),
-                    edge:
-                        layered.side?.color ??
-                        layered.edge ??
-                        (anchor.isOpen || focused ? c.line : c.edge),
+                    edge: cyberdeckStateEdge(
+                      layered,
+                      (anchor.isOpen || focused ? c.line : c.edge),
+                    ),
                     width:
                         layered.side?.width ??
                         theme.stroke * (anchor.isOpen || focused ? 1.5 : 1),
@@ -731,11 +736,10 @@ class CyberdeckTimePicker extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final enabled = onChanged != null;
-    final layered = RawStyleOf([
-      style,
-      theme.timePickerStyle,
-      theme.textFieldStyle,
-    ], const {});
+    final layered = RawStyleOf(
+      [style, theme.timePickerStyle, theme.textFieldStyle],
+      {if (!enabled) WidgetState.disabled},
+    );
     final border = cyberdeckBorder(
       theme,
       RawCorner.medium,
@@ -763,11 +767,14 @@ class CyberdeckTimePicker extends StatelessWidget {
           child: CyberdeckFace(
             style: layered,
             fill: enabled ? layered.fill ?? c.well : c.disabled,
-            edge: !enabled
-                ? c.rule
-                : focused
-                ? c.line
-                : layered.side?.color ?? layered.edge ?? c.edge,
+            edge: cyberdeckStateEdge(
+              layered.at(states),
+              !enabled
+                  ? c.rule
+                  : focused
+                  ? c.line
+                  : c.edge,
+            ),
             width: layered.side?.width ?? theme.stroke * (focused ? 1.5 : 1),
             foreground: enabled ? c.ink : c.inkFaint,
             border: border,
@@ -884,11 +891,10 @@ class CyberdeckWheelPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([
-      style,
-      theme.wheelPickerStyle,
-      theme.cardStyle,
-    ], const {});
+    final layered = RawStyleOf(
+      [style, theme.wheelPickerStyle, theme.cardStyle],
+      {if (onChanged == null) WidgetState.disabled},
+    );
     final border = cyberdeckBorder(
       theme,
       RawCorner.medium,
@@ -900,9 +906,7 @@ class CyberdeckWheelPicker extends StatelessWidget {
       decoration: ShapeDecoration(
         color: layered.fill ?? c.surface,
         shape: border.copyWith(
-          side:
-              layered.side ??
-              BorderSide(color: layered.edge ?? c.edge, width: theme.stroke),
+          side: cyberdeckStateSide(layered, c.edge, theme.stroke),
         ),
       ),
       child: SizedBox(
@@ -1034,11 +1038,10 @@ class _CyberdeckColorPickerState extends State<CyberdeckColorPicker> {
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([
-      widget.style,
-      theme.colorPickerStyle,
-      theme.cardStyle,
-    ], const {});
+    final layered = RawStyleOf(
+      [widget.style, theme.colorPickerStyle, theme.cardStyle],
+      {if (widget.onChanged == null) WidgetState.disabled},
+    );
     final border = cyberdeckBorder(
       theme,
       RawCorner.medium,
@@ -1052,9 +1055,7 @@ class _CyberdeckColorPickerState extends State<CyberdeckColorPicker> {
         decoration: ShapeDecoration(
           color: layered.fill ?? c.surface,
           shape: border.copyWith(
-            side:
-                layered.side ??
-                BorderSide(color: layered.edge ?? c.edge, width: theme.stroke),
+            side: cyberdeckStateSide(layered, c.edge, theme.stroke),
           ),
         ),
         child: Padding(

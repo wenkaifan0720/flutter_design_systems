@@ -1,3 +1,7 @@
+## 2.1.1
+
+- A plain app side keeps the error colour and fades the app ink on disabled controls at the requested width. A state-specific side or edge can supply its own colour.
+
 ## 2.1.0
 
 - **Every part honours its style.** Each part reads every `CyberdeckStyle` slot it draws: its size (`fixedSize`,

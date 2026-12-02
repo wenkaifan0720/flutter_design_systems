@@ -179,9 +179,7 @@ class _CyberdeckSliderState extends State<CyberdeckSlider> {
     final bar = !enabled
         ? c.edge
         : layered.fill ?? (night ? c.fill : c.fillEdge);
-    final trackLine = !enabled
-        ? c.rule
-        : layered.side?.color ?? layered.edge ?? c.edge;
+    final trackLine = cyberdeckStateEdge(layered, enabled ? c.edge : c.rule);
     final sliderHeight = cyberdeckFaceSize(
       layered,
       Size(
@@ -254,6 +252,7 @@ class _CyberdeckSliderState extends State<CyberdeckSlider> {
                         child: CustomPaint(
                           painter: _RulerPainter(
                             line: trackLine,
+                            lineWidth: layered.side?.width ?? 2,
                             bar: bar,
                             fraction: fraction,
                             rtl: rtl,
@@ -476,6 +475,7 @@ class _DiamondThumbPainter extends CustomPainter {
 class _RulerPainter extends CustomPainter {
   const _RulerPainter({
     required this.line,
+    required this.lineWidth,
     required this.bar,
     required this.fraction,
     required this.rtl,
@@ -483,6 +483,7 @@ class _RulerPainter extends CustomPainter {
   });
 
   final Color line;
+  final double lineWidth;
   final Color bar;
   final double fraction;
   final bool rtl;
@@ -494,7 +495,10 @@ class _RulerPainter extends CustomPainter {
     final linePaint = Paint()..color = line;
     final barPaint = Paint()..color = bar;
     // Base horizontal rail
-    canvas.drawRect(Rect.fromLTWH(0, mid - 1, size.width, 2), linePaint);
+    canvas.drawRect(
+      Rect.fromLTWH(0, mid - lineWidth / 2, size.width, lineWidth),
+      linePaint,
+    );
     // Active filled bar
     final w = size.width * fraction;
     final activeStart = rtl ? size.width - w : 0.0;
@@ -534,6 +538,7 @@ class _RulerPainter extends CustomPainter {
   @override
   bool shouldRepaint(_RulerPainter old) =>
       old.line != line ||
+      old.lineWidth != lineWidth ||
       old.bar != bar ||
       old.fraction != fraction ||
       old.rtl != rtl ||
@@ -747,7 +752,10 @@ class CyberdeckRangeSlider extends StatelessWidget {
     final c = theme.colors;
     final night = c.brightness == Brightness.dark;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final layered = RawStyleOf([style, theme.sliderStyle], const {});
+    final layered = RawStyleOf(
+      [style, theme.sliderStyle],
+      {if (onChanged == null) WidgetState.disabled},
+    );
     final activeInk = layered.fill ?? (night ? c.fill : c.fillEdge);
     return cyberdeckSized(
       layered,
@@ -769,9 +777,11 @@ class CyberdeckRangeSlider extends StatelessWidget {
               start: track.start,
               end: track.end,
               active: track.enabled ? activeInk : c.edge,
-              inactive: track.enabled
-                  ? (layered.side?.color ?? layered.edge ?? c.edge)
-                  : c.rule,
+              inactive: cyberdeckStateEdge(
+                layered,
+                track.enabled ? c.edge : c.rule,
+              ),
+              lineWidth: layered.side?.width ?? 2,
               rtl: rtl,
               showTicks: theme.effects.rulerTicks,
             ),
@@ -812,6 +822,7 @@ class _RangeTrackPainter extends CustomPainter {
     required this.end,
     required this.active,
     required this.inactive,
+    required this.lineWidth,
     required this.rtl,
     required this.showTicks,
   });
@@ -820,6 +831,7 @@ class _RangeTrackPainter extends CustomPainter {
   final double end;
   final Color active;
   final Color inactive;
+  final double lineWidth;
   final bool rtl;
   final bool showTicks;
 
@@ -830,7 +842,7 @@ class _RangeTrackPainter extends CustomPainter {
     final usable = size.width - _reach;
     if (usable <= 0) return;
     canvas.drawRect(
-      Rect.fromLTWH(pad, mid - 1, usable, 2),
+      Rect.fromLTWH(pad, mid - lineWidth / 2, usable, lineWidth),
       Paint()..color = inactive,
     );
     final x0 = rtl ? pad + usable * (1 - end) : pad + usable * start;
@@ -840,7 +852,8 @@ class _RangeTrackPainter extends CustomPainter {
       Paint()..color = active,
     );
     if (!showTicks) return;
-    final tickPaint = Paint()..color = inactive.withValues(alpha: 0.7);
+    final tickPaint = Paint()
+      ..color = inactive.withValues(alpha: inactive.a * 0.7);
     for (var i = 0; i <= 20; i++) {
       final tx = pad + usable * (i / 20);
       final h = i % 5 == 0 ? 5.0 : 3.0;
@@ -854,6 +867,7 @@ class _RangeTrackPainter extends CustomPainter {
       old.end != end ||
       old.active != active ||
       old.inactive != inactive ||
+      old.lineWidth != lineWidth ||
       old.rtl != rtl ||
       old.showTicks != showTicks;
 }
@@ -934,6 +948,7 @@ class CyberdeckRating extends StatelessWidget {
       ),
       itemBuilder: (context, details) {
         final focused = details.states.contains(WidgetState.focused);
+        final own = layered.at(details.states);
         final border = cyberdeckBorder(theme, RawCorner.extraSmall);
         return RawTapTargetPadding(
           child: CyberdeckPips(
@@ -948,7 +963,9 @@ class CyberdeckRating extends StatelessWidget {
                 painter: _RatingDiamondPainter(
                   fill: details.fill,
                   fillColor: fillInk,
-                  edgeColor: layered.side?.color ?? layered.edge ?? c.edge,
+                  edgeColor: cyberdeckStateEdge(own, c.edge),
+                  strokeWidth: own.side?.width ?? 1.5,
+                  hasAppRim: own.side != null || own.edge != null,
                 ),
               ),
             ),
@@ -964,11 +981,15 @@ class _RatingDiamondPainter extends CustomPainter {
     required this.fill,
     required this.fillColor,
     required this.edgeColor,
+    required this.strokeWidth,
+    required this.hasAppRim,
   });
 
   final double fill;
   final Color fillColor;
   final Color edgeColor;
+  final double strokeWidth;
+  final bool hasAppRim;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -990,9 +1011,9 @@ class _RatingDiamondPainter extends CustomPainter {
     canvas.drawPath(
       diamond,
       Paint()
-        ..color = fill > 0 ? fillColor : edgeColor
+        ..color = fill > 0 && !hasAppRim ? fillColor : edgeColor
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5,
+        ..strokeWidth = strokeWidth,
     );
   }
 
@@ -1000,7 +1021,9 @@ class _RatingDiamondPainter extends CustomPainter {
   bool shouldRepaint(_RatingDiamondPainter old) =>
       old.fill != fill ||
       old.fillColor != fillColor ||
-      old.edgeColor != edgeColor;
+      old.edgeColor != edgeColor ||
+      old.strokeWidth != strokeWidth ||
+      old.hasAppRim != hasAppRim;
 }
 
 /// A segmented threshold gauge / meter with mono numeric readout and optional

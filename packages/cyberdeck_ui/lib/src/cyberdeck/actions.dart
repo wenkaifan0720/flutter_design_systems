@@ -241,7 +241,7 @@ class CyberdeckToggleGroup<T> extends StatelessWidget {
                     rest: on ? c.fill : surface,
                     stated: fill,
                   ),
-              edge: layered.side?.color ?? layered.edge ?? edge,
+              edge: cyberdeckStateEdge(layered, edge),
               width: layered.side?.width ?? theme.stroke * (on ? 1.5 : 1),
               foreground: layered.foreground ?? ink,
               border: border,
@@ -450,7 +450,7 @@ class CyberdeckSplitButton extends StatelessWidget {
                     rest: isMain ? c.fill : c.surface,
                     stated: fill,
                   ),
-              edge: layered.side?.color ?? layered.edge ?? edge,
+              edge: cyberdeckStateEdge(layered, edge),
               width: layered.side?.width ?? theme.stroke * 1.5,
               foreground: layered.foreground ?? ink,
               border: border,
@@ -692,9 +692,7 @@ class CyberdeckLink extends StatelessWidget {
                         rest: c.ground.withValues(alpha: 0),
                         stated: fill,
                       ),
-                  shape: layered.side == null
-                      ? border
-                      : border.copyWith(side: layered.side),
+                  shape: cyberdeckAppRim(border, layered, theme.stroke),
                 ),
                 child: Padding(
                   padding:

@@ -413,7 +413,7 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
           child: CyberdeckFace(
             style: layered,
             fill: layered.fill ?? (widget.enabled ? c.well : c.disabled),
-            edge: layered.side?.color ?? layered.edge ?? edge,
+            edge: cyberdeckStateEdge(layered, edge, errorColor: c.danger),
             width: rim,
             foreground: widget.enabled ? c.ink : c.inkFaint,
             border: border,
@@ -646,7 +646,7 @@ class CyberdeckOtpField extends StatelessWidget {
           child: CyberdeckFace(
             style: layered,
             fill: layered.fill ?? (slot.enabled ? c.well : c.disabled),
-            edge: layered.side?.color ?? layered.edge ?? edge,
+            edge: cyberdeckStateEdge(layered, edge, errorColor: c.danger),
             width:
                 layered.side?.width ??
                 theme.stroke * (slot.active || slot.isError ? 1.5 : 1),
@@ -806,11 +806,15 @@ class CyberdeckNumberField extends StatelessWidget {
                   : pressed
                   ? c.fill
                   : c.surface,
-              edge: off
-                  ? c.rule
-                  : pressed
-                  ? c.fillEdge
-                  : c.edge,
+              edge: cyberdeckStateEdge(
+                own,
+                off
+                    ? c.rule
+                    : pressed
+                    ? c.fillEdge
+                    : c.edge,
+              ),
+              width: own.side?.width ?? 1,
               foreground: off
                   ? c.inkFaint
                   : pressed && overlay == null
@@ -847,11 +851,14 @@ class CyberdeckNumberField extends StatelessWidget {
           child: CyberdeckFace(
             style: own,
             fill: off ? c.disabled : own.fill ?? c.well,
-            edge: off
-                ? c.rule
-                : focused
-                ? c.line
-                : own.side?.color ?? own.edge ?? c.edge,
+            edge: cyberdeckStateEdge(
+              own,
+              off
+                  ? c.rule
+                  : focused
+                  ? c.line
+                  : c.edge,
+            ),
             width: own.side?.width ?? theme.stroke * (focused ? 1.5 : 1),
             foreground: off ? c.inkFaint : own.foreground ?? c.ink,
             border: border,
@@ -1036,7 +1043,10 @@ class CyberdeckSelect<T> extends StatelessWidget {
         excludeSemantics: true,
         builder: (context, states, _) {
           final focused = states.contains(WidgetState.focused);
-          final layered = RawStyleOf([style, theme.selectStyle], states);
+          final layered = RawStyleOf(
+            [style, theme.selectStyle],
+            {...states, if (isError) WidgetState.error},
+          );
           final (:border, :defaultCut) = cyberdeckCut(
             theme,
             RawCorner.medium,
@@ -1060,7 +1070,7 @@ class CyberdeckSelect<T> extends StatelessWidget {
               child: CyberdeckFace(
                 style: layered,
                 fill: layered.fill ?? (enabled ? c.well : c.disabled),
-                edge: layered.side?.color ?? layered.edge ?? edge,
+                edge: cyberdeckStateEdge(layered, edge, errorColor: c.danger),
                 width:
                     layered.side?.width ??
                     theme.stroke * (anchor.isOpen || focused ? 1.5 : 1),
@@ -1792,11 +1802,10 @@ class CyberdeckFileUpload extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final dir = Directionality.of(context);
-    final layered = RawStyleOf([
-      style,
-      theme.fileUploadStyle,
-      theme.cardStyle,
-    ], const {});
+    final layered = RawStyleOf(
+      [style, theme.fileUploadStyle, theme.cardStyle],
+      {if (onPick == null) WidgetState.disabled},
+    );
     final border = cyberdeckBorder(
       theme,
       RawCorner.large,
@@ -1814,7 +1823,7 @@ class CyberdeckFileUpload extends StatelessWidget {
         child: CustomPaint(
           foregroundPainter: _UploadDashPainter(
             border: border,
-            color: layered.side?.color ?? layered.edge ?? c.edge,
+            color: cyberdeckStateEdge(layered, c.edge),
             strokeWidth: layered.side?.width ?? theme.stroke * 1.5,
             direction: dir,
           ),

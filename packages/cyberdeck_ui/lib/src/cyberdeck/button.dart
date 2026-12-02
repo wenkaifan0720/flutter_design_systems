@@ -252,7 +252,7 @@ class CyberdeckButton extends StatelessWidget {
                         : c.surface)
                   : face.fill,
             );
-        final resolvedEdge = layered.side?.color ?? layered.edge ?? face.edge;
+        final resolvedEdge = cyberdeckStateEdge(layered, face.edge);
         final resolvedFg = layered.foreground ?? face.foreground;
         final railInset = math.max(defaultCut + 7.0, 16.0);
         final railInk = isPrimary
@@ -278,7 +278,13 @@ class CyberdeckButton extends StatelessWidget {
                   : (disabled && isPrimary
                         ? c.ground.withValues(alpha: 0)
                         : resolvedEdge),
-              width: disabled ? 0 : layered.side?.width ?? face.width,
+              width:
+                  disabled &&
+                      !(_kind == _Kind.text &&
+                          (layered.side != null || layered.edge != null))
+                  ? 0
+                  : layered.side?.width ??
+                        (disabled ? theme.stroke : face.width),
               foreground: resolvedFg,
               duration: RawMotion.durationOf(
                 CyberdeckMotion.of(context, own: layered.motion).state,
@@ -307,7 +313,10 @@ class CyberdeckButton extends StatelessWidget {
                   inner = CustomPaint(
                     foregroundPainter: CyberdeckDashedBevelPainter(
                       border: border,
-                      color: c.inkFaint,
+                      color: cyberdeckStateEdge(layered, c.inkFaint),
+                      strokeWidth: layered.side?.style == BorderStyle.none
+                          ? 0
+                          : layered.side?.width ?? 1,
                       direction: dir,
                     ),
                     child: inner,
@@ -544,7 +553,7 @@ class CyberdeckIconButton extends StatelessWidget {
                           : c.ground.withValues(alpha: 0),
                       stated: face.fill,
                     ),
-                edge: layered.side?.color ?? layered.edge ?? face.edge,
+                edge: cyberdeckStateEdge(layered, face.edge),
                 width: layered.side?.width ?? face.width,
                 foreground: layered.foreground ?? face.foreground,
                 duration: RawMotion.durationOf(

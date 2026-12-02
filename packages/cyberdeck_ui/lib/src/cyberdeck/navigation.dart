@@ -1765,7 +1765,10 @@ class _CyberdeckTabBarState extends State<CyberdeckTabBar>
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([widget.style, theme.tabBarStyle], const {});
+    final layered = RawStyleOf(
+      [widget.style, theme.tabBarStyle],
+      {if (widget.onChanged == null) WidgetState.disabled},
+    );
     final night = c.brightness == Brightness.dark;
     final rule = layered.fill ?? (night ? c.fill : c.fillEdge);
     final enabled = widget.onChanged != null;
@@ -1808,7 +1811,7 @@ class _CyberdeckTabBarState extends State<CyberdeckTabBar>
     );
     return CustomPaint(
       foregroundPainter: CyberdeckRuleTrackPainter(
-        color: layered.side?.color ?? rule,
+        color: cyberdeckStateEdge(layered, rule),
         subColor: c.edge.withValues(alpha: 0.55),
         direction: dir,
         ruleWidth: layered.side?.width ?? CyberdeckMetrics.ruleWidth,
@@ -1985,14 +1988,17 @@ class CyberdeckTabFace extends StatelessWidget {
                   rest: unmarked,
                   stated: rest,
                 ),
-          edge: selected
-              ? (night ? c.ink.withValues(alpha: 0) : c.fillEdge)
-              : (hovered
-                    ? c.line
-                    : layered.side?.color ?? layered.edge ?? c.edge),
-          width: selected
-              ? (night ? 0 : theme.stroke * 1.5)
-              : layered.side?.width ?? theme.stroke,
+          edge: cyberdeckStateEdge(
+            layered,
+            selected
+                ? (night ? c.ink.withValues(alpha: 0) : c.fillEdge)
+                : hovered
+                ? c.line
+                : c.edge,
+          ),
+          width:
+              layered.side?.width ??
+              (selected ? (night ? 0 : theme.stroke * 1.5) : theme.stroke),
           foreground: fg,
           duration: RawMotion.durationOf(
             CyberdeckMotion.of(context, own: layered.motion).strip,
