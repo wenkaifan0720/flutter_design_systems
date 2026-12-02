@@ -288,9 +288,12 @@ class TermOtpField extends StatelessWidget {
               if (slot.isError) WidgetState.error,
             },
           );
-          final edge = !slot.enabled
+          // An error's or a turned-off slot's ink, under a plain line from
+          // the app; a line that answers the state is the app's.
+          final kept = termKeepsStateInk(own);
+          final edge = kept && !slot.enabled
               ? theme.rule.withValues(alpha: 0.6)
-              : slot.isError
+              : kept && slot.isError
               ? theme.danger
               : Color.lerp(own.edge ?? theme.rule, theme.accent, focus)!;
           final shown = slot.filled
@@ -306,7 +309,7 @@ class TermOtpField extends StatelessWidget {
               glyphStyle: theme.textStyle,
               cursorShape: theme.cursor.shape,
               grid: grid,
-              color: side == null || slot.isError || !slot.enabled
+              color: side == null || kept
                   ? edge
                   : Color.lerp(side.color, theme.accent, focus)!,
               stroke:

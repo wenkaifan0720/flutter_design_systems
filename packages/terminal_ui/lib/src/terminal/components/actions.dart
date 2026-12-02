@@ -238,10 +238,11 @@ class TermToggleGroup<T> extends StatelessWidget {
               sum +
               math.max(grid.cols(3), measure(labelOf(option)) + grid.cols(2)),
         );
+        // A rule between two choices is one cell.
         final width =
             labels +
             grid.cols(2) +
-            measure('│') * math.max(0, items.length - 1);
+            grid.cellWidth * math.max(0, items.length - 1);
         if (width > constraints.maxWidth) {
           return Wrap(
             spacing: grid.cellWidth,
@@ -258,11 +259,20 @@ class TermToggleGroup<T> extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               for (final (i, item) in items.indexed) ...[
+                // One cell of the grid, wherever the platform measures
+                // the glyph: Linux sets the face's advance a hair wider
+                // (9.00006 px at 15 px), which put the strip a hair off its
+                // cells and drew it unmirrored right to left.
                 if (i > 0)
                   ExcludeSemantics(
-                    child: Text(
-                      '│',
-                      style: theme.textStyle.copyWith(color: theme.rule),
+                    child: SizedBox(
+                      width: grid.cellWidth,
+                      child: Text(
+                        '│',
+                        style: theme.textStyle.copyWith(color: theme.rule),
+                        softWrap: false,
+                        overflow: TextOverflow.visible,
+                      ),
                     ),
                   ),
                 item,

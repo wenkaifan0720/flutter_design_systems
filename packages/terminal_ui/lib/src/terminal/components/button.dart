@@ -213,7 +213,7 @@ class TermButton extends StatelessWidget {
                   to: isDestructiveAction ? theme.danger : null,
                 );
               }
-              final line = termSideOf(own, own.edge ?? brackets, stroke);
+              final line = termSideOf(own, termEdgeOf(own) ?? brackets, stroke);
               final face = termConstrained(
                 own,
                 CustomPaint(
@@ -420,7 +420,7 @@ class TermIconButton extends StatelessWidget {
                     );
               final line = termSideOf(
                 own,
-                own.edge ??
+                termEdgeOf(own) ??
                     (disabled
                         ? theme.rule.withValues(alpha: 0.6)
                         : termHoverInk(theme, theme.rule, states)),

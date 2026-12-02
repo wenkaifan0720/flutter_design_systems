@@ -243,7 +243,9 @@ OutlinedBorder? termOutlineOf(RawStyleOf own) {
 
 /// The line a part draws its outline with: [own]'s `side` (or its
 /// `shape`'s side) when it gives one, else [color] at [width]. A side of
-/// [BorderStyle.none] draws no line (width 0).
+/// [BorderStyle.none] draws no line (width 0). In an error or turned off,
+/// a plain side gives the width only and the line keeps [color], the part's
+/// own ink for the state ([termKeepsStateInk]).
 ({Color color, double width}) termSideOf(
   RawStyleOf own,
   Color color,
@@ -255,8 +257,31 @@ OutlinedBorder? termOutlineOf(RawStyleOf own) {
       (shapeSide == null || shapeSide == BorderSide.none ? null : shapeSide);
   if (side == null) return (color: color, width: width);
   if (side.style == BorderStyle.none) return (color: color, width: 0);
-  return (color: side.color, width: side.width);
+  return (
+    color: termKeepsStateInk(own) ? color : side.color,
+    width: side.width,
+  );
 }
+
+const Set<WidgetState> _signals = {WidgetState.error, WidgetState.disabled};
+
+/// Whether a part in an error or turned off keeps its own ink on the line
+/// [own] gives it: when the app's side and edge colours are the same with
+/// and without those states (a plain side), the app gives the line's width
+/// and shape and the state keeps its signal, as Material's InputDecorator
+/// keeps its error colour under a plain `border`. A side or edge that
+/// answers the state itself (a WidgetStateProperty) is the app's ink for it.
+bool termKeepsStateInk(RawStyleOf own) {
+  if (!own.states.any(_signals.contains)) return false;
+  final calm = own.at(own.states.difference(_signals));
+  return termSideGiven(own)?.color == termSideGiven(calm)?.color &&
+      own.edge == calm.edge;
+}
+
+/// [own]'s `edge`, or null where the part's state keeps its own ink
+/// ([termKeepsStateInk]): the colour a part's brackets or frame take from
+/// the app: `termSideOf(own, termEdgeOf(own) ?? brackets, stroke)`.
+Color? termEdgeOf(RawStyleOf own) => termKeepsStateInk(own) ? null : own.edge;
 
 /// [shape] grown by [by] on every side (shrunk when [by] is negative) with
 /// its corners kept concentric: a double line's two lines, a fill out to the

@@ -263,7 +263,7 @@ class TermChip extends StatelessWidget {
               own,
               !enabled
                   ? theme.rule.withValues(alpha: 0.6)
-                  : own.edge ?? termHoverInk(theme, theme.rule, states),
+                  : termEdgeOf(own) ?? termHoverInk(theme, theme.rule, states),
               termStrokeWidth(theme, grid),
             );
             final wordStyle = theme.textStyle

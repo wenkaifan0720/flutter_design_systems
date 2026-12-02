@@ -2,6 +2,10 @@
 // set, fit it: in its own face they fit as their cells say; in a face
 // whose letters are wider than the grid's (Flutter's test font here, a
 // fallback script in an app) they wrap instead of running past the line.
+// The rule between two choices is one cell of the grid wherever the
+// platform measures its glyph (Linux sets the face's advance a hair wider:
+// 9.00006 px at 15 px), so the strip stays on whole cells and right to left
+// draws it mirrored.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
@@ -57,6 +61,37 @@ void main() {
         tester.getTopLeft(find.text(label)).dy,
     };
     expect(tops, hasLength(1));
+  });
+
+  testWidgets('the rule between two choices is one cell, on any platform', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TermTheme(
+          data: TermThemeData.dark(),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: TermToggleGroup<int>(
+              options: const [1, 2],
+              selected: const {},
+              emptySelectionAllowed: true,
+              labelOf: (v) => '$v',
+              onSelectionChanged: (_) {},
+              style: TermStyle.from(fixedSize: const Size(64, 40)),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final group = find.byType(TermToggleGroup<int>);
+    final cell = tester.element(group).termGrid.cellWidth;
+    expect(tester.getSize(find.text('│')).width, cell);
+    // Choices of a whole size make a strip of a whole size: what is left
+    // past the two choices and the rule is the frame's edges.
+    final edges = tester.getSize(group).width - 2 * 64 - cell;
+    expect(edges, edges.roundToDouble());
   });
 
   testWidgets('in a face wider than the grid they wrap, never overflow', (

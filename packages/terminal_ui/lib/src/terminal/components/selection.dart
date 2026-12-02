@@ -84,7 +84,7 @@ class _ChoiceFace extends StatelessWidget {
         // The box: three cells on a line, or the app's size; its brackets,
         // or the app's shape and side.
         final size = termFaceSize(own, Size(grid.cols(3), grid.lineHeight));
-        final line = termSideOf(own, own.edge ?? brackets, stroke);
+        final line = termSideOf(own, termEdgeOf(own) ?? brackets, stroke);
         final box = CustomPaint(
           painter: TermBracketPainter(
             grid: grid,
@@ -695,7 +695,7 @@ class TermSwitch extends StatelessWidget {
                 final outline = termOutlineOf(own);
                 final line = termSideOf(
                   own,
-                  own.edge ??
+                  termEdgeOf(own) ??
                       (disabled
                           ? theme.rule.withValues(alpha: 0.6)
                           : termHoverInk(theme, theme.rule, states)),

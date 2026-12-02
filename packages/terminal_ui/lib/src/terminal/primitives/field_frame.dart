@@ -120,7 +120,11 @@ class _TermFieldFrameState extends State<TermFieldFrame> {
     final ownLabel = widget.label;
     final ownStyle = widget.style;
     final outline = ownStyle == null ? null : termOutlineOf(ownStyle);
-    final side = ownStyle == null ? null : termSideGiven(ownStyle);
+    // The app's line read with the field's error and while it is off: a
+    // plain one keeps the state's ink at its width ([termKeepsStateInk]).
+    final line = ownStyle == null ? null : _lineStyle(ownStyle, parts);
+    final side = line == null ? null : termSideGiven(line);
+    final kept = line != null && termKeepsStateInk(line);
     final labelWords = ownLabel == null
         ? parts.labelText
         : termWordsOf(ownLabel);
@@ -235,7 +239,9 @@ class _TermFieldFrameState extends State<TermFieldFrame> {
                   box: theme.box,
                   glyphStyle: theme.textStyle,
                   grid: grid,
-                  color: side?.color ?? _edgeColor(theme, parts, edge, t),
+                  color: kept
+                      ? _edgeColor(theme, parts, null, t)
+                      : side?.color ?? _edgeColor(theme, parts, edge, t),
                   stroke:
                       (side == null
                           ? stroke
@@ -366,6 +372,15 @@ class _TermFieldFrameState extends State<TermFieldFrame> {
     );
   }
 }
+
+/// [own] read with [parts]' error and while the field is off, as its line
+/// shows them.
+RawStyleOf _lineStyle(RawStyleOf own, RawInputDecoratorDetails parts) =>
+    own.at({
+      ...own.states,
+      if (!parts.enabled) WidgetState.disabled,
+      if (parts.isError) WidgetState.error,
+    });
 
 /// A field's line colour: [edge] if given, else faded while disabled, the
 /// danger ink with an error, else from the rule to the accent as [t] (the
@@ -526,7 +541,10 @@ class TermFieldLine extends StatelessWidget {
         final groundInset = termRaisedEdge(grid, stroke);
         final ownStyle = style;
         final outline = ownStyle == null ? null : termOutlineOf(ownStyle);
-        final side = ownStyle == null ? null : termSideGiven(ownStyle);
+        // A plain line from the app keeps the state's ink at its width.
+        final line = ownStyle == null ? null : _lineStyle(ownStyle, parts);
+        final side = line == null ? null : termSideGiven(line);
+        final kept = line != null && termKeepsStateInk(line);
         final lineBox = ownStyle == null
             ? Size(boxWidth, height)
             : termFaceSize(ownStyle, Size(boxWidth, height));
@@ -541,7 +559,9 @@ class TermFieldLine extends StatelessWidget {
               glyphStyle: theme.textStyle,
               cursorShape: theme.cursor.shape,
               grid: grid,
-              color: side?.color ?? _edgeColor(theme, parts, edge, t),
+              color: kept
+                  ? _edgeColor(theme, parts, null, t)
+                  : side?.color ?? _edgeColor(theme, parts, edge, t),
               stroke:
                   (side == null
                       ? stroke

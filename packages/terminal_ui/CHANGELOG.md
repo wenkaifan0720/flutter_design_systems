@@ -59,6 +59,15 @@
 - **Right to left, a pagination's chevrons point off their edges.** The previous page's points to the start (`›` right
   to left) and the next page's to the end; they pointed inward. A test reads their direction from the pixels in both
   directions, beside the tree's, the disclosure's, the select's and the tab bar's.
+- **An error or a part turned off keeps its ink under an app's side.** A plain `side` (or `edge`) from the app gives a
+  field's frame, a choice's or a button's brackets and a chip's outline their width and shape in every state, but an
+  error keeps the danger ink and a part turned off its faded rule, as Material's InputDecorator keeps its error colour
+  under a plain border. A side that answers the state itself (a `WidgetStateProperty`) is the app's ink for it. In
+  the parts library, `termKeepsStateInk` and `termEdgeOf` read it, and `termSideOf` keeps the part's ink. A test
+  draws each part in its state under a plain 2 px side and under one that is the state's ink, byte for byte.
+- **A toggle group's rule is one cell everywhere.** The `│` between two choices took its glyph's measured width, a hair
+  over a cell on Linux (9.00006 px at 15 px), so a strip of whole-size choices stood off its cells there. It takes one
+  cell on every platform; nothing moves on the others. A test measures the rule and the strip.
 
 ### Moving from 1.x
 
