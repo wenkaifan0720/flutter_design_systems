@@ -72,6 +72,9 @@ final editionDesigns =
 final paletteIds = <String, List<String>>{
   for (final MapEntry(:key, :value) in editionDesigns.entries)
     key: [for (final p in value.palettes) p.id],
+  // Flutter's own libraries: their own colours, then Stint's five seeds.
+  'material': ['look', for (final a in StintAccent.values) a.name],
+  'cupertino': ['look', for (final a in StintAccent.values) a.name],
 };
 
 /// Every edition offers the Stint page's accent menu its look's six named
@@ -148,7 +151,9 @@ void main() {
         await tester.pumpWidget(app!);
         await tester.pump(const Duration(milliseconds: 600));
         final failures = <String>[];
-        for (final style in (entry['styles'] as Map).keys.cast<String>()) {
+        // Flutter's own libraries have no style presets of ours.
+        final styles = (entry['styles'] as Map?) ?? const {'default': ''};
+        for (final style in styles.keys.cast<String>()) {
           for (final palette in [null, ...paletteIds[look]!]) {
             for (final mode in [Appearance.day, Appearance.night]) {
               final original = FlutterError.onError;

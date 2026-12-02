@@ -129,17 +129,24 @@ function followFrame(iframe) {
   });
 }
 
+// A look's style presets and palettes. Flutter's own libraries have neither.
 function appearanceOptions(option) {
-  const colors = JSON.parse(option.dataset.palettes);
+  const colors = option.dataset.palettes ? JSON.parse(option.dataset.palettes) : [];
+  const styles = option.dataset.styles ? Object.entries(JSON.parse(option.dataset.styles)) : [];
   return {
-    styles: Object.entries(JSON.parse(option.dataset.styles)),
-    palettes: [['preset','Preset colours'], ...colors.map(p => [p.id, p.name])],
+    styles,
+    palettes: styles.length ? [['preset','Preset colours'], ...colors.map(p => [p.id, p.name])] : [],
     colors,
   };
 }
 
+// Fills a picker; a look without choices hides it and its label.
 function populateSelect(select, entries, selected) {
+  const label = document.querySelector('label[for="' + select.id + '"]');
+  select.hidden = entries.length === 0;
+  if (label) label.hidden = select.hidden;
   select.replaceChildren(...entries.map(([id,name]) => new Option(name, id)));
+  if (!entries.length) return selected;
   select.value = entries.some(([id]) => id === selected) ? selected : entries[0][0];
   return select.value;
 }

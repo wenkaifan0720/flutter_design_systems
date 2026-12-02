@@ -55,8 +55,9 @@ const {values: args} = parseArgs({
   },
 });
 
-// Every Stint edition listed in site/looks.json.
-const looks = Object.keys(JSON.parse(fs.readFileSync(new URL('../looks.json', import.meta.url))));
+// Every Stint edition: one per look in site/looks.json, Flutter's own Material and Cupertino included.
+const lookData = JSON.parse(fs.readFileSync(new URL('../looks.json', import.meta.url)));
+const looks = Object.keys(lookData);
 const editions = args.editions ? args.editions.split(',') : looks;
 const screens = args.screens.split(',');
 const widths = args.widths.split(',').map(Number);
@@ -562,6 +563,13 @@ async function checkPage(browser) {
         kept.options.find(o => o.pressed)?.id === pick.id ? null : 'chose ' + pick.id + ', reloaded to ' +
           (kept.options.find(o => o.pressed)?.id ?? 'none'));
 
+      // Flutter's own libraries have no style presets of ours: no Style menu.
+      const reference = Boolean(lookData[first]?.reference);
+      const styleHidden = await page.locator('#style-menu').isHidden();
+      if (reference || styleHidden) {
+        record(width, 'Style menu only for a look with presets', reference && styleHidden ? null
+          : reference ? 'shows a Style menu for Flutter\'s own library' : 'hides the Style menu');
+      } else {
       await page.locator('#style-menu summary').click();
       const style = page.locator('[data-set="preset"] button').nth(1);
       const preset = await style.getAttribute('data-value');
@@ -575,6 +583,7 @@ async function checkPage(browser) {
         saved.get('preset') === preset && activeStyle === preset && saved.get('palette') === pick.id &&
         saved.has('brightness') && (await menu(page)).options.find(o => o.pressed)?.id === pick.id
           ? null : 'the reloaded address and active controls disagree');
+      }
 
       // Another look opens in its own palettes: the old list goes at once, the new one comes with it.
       await page.selectOption('#look', second);

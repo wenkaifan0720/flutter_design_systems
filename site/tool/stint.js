@@ -197,6 +197,10 @@ function showStudy() {
   const off = densityGroup.querySelector('.seg-off');
   off.textContent = density ? '' : 'One density in ' + name;
   off.hidden = density;
+  // Flutter's own libraries have no style presets of ours.
+  const styles = appearanceOptions(option).styles;
+  study.querySelector('#style-menu').hidden = styles.length === 0;
+  if (!styles.length && 'preset' in chosen) forget('preset');
   const url = frameUrl(id);
   study.querySelector('.open-preview').href = url;
   studyFrame.title = 'Stint team planner in ' + name;
@@ -211,7 +215,7 @@ function showStudy() {
     effective = null;
     showPalettes([]);
     const group = document.querySelector('[data-set="preset"]');
-    group.replaceChildren(...appearanceOptions(option).styles.map(([id,name]) => {
+    group.replaceChildren(...styles.map(([id,name]) => {
       const button = document.createElement('button');
       button.type = 'button'; button.dataset.value = id; button.textContent = name;
       button.addEventListener('click', () => choose('preset', id));

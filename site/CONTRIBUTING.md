@@ -36,7 +36,7 @@ Keep the entire contribution in `site/examples/lib/components/<component>/`. The
 
 5. For a deliberately absent component, write only `{"gap": "<reason from this look’s inventory>"}` in its `api.json`. The page displays “Not in <look>: <reason>”.
 
-   The generator checks every look and reports a missing manifest or example file. The [Button](examples/lib/components/button), [Dialog](examples/lib/components/dialog) and [Tabs](examples/lib/components/tabs) folders are working examples.
+   `material` and `cupertino` are Flutter’s own libraries, `material_ui` and `cupertino_ui`, marked `reference` in `site/looks.json`. They show beside the design systems for comparison, in a group of their own, with no style presets or palettes of ours. Write their examples as a Flutter developer would with that library. When it has no widget for a component, the gap is one plain sentence, such as `"Material has no hover card."`, and the page displays it as written, with no stand-in. The generator checks every look and reports a missing manifest or example file. The [Button](examples/lib/components/button), [Dialog](examples/lib/components/dialog) and [Tabs](examples/lib/components/tabs) folders are working examples.
 
 ## Write the example
 

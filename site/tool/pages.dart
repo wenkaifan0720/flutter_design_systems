@@ -17,10 +17,17 @@ String lookOptions({String? selected}) {
   String option(MapEntry<String, Json> entry) {
     final look = entry.value;
     final name = escape(look['name']);
-    return '<option value="${entry.key}"${entry.key == selected ? ' selected' : ''} data-styles="${escape(jsonEncode(look['styles']))}" data-palettes="${escape(jsonEncode(look['paletteOptions']))}" data-name="$name" data-swatch="${look['swatch']}" data-package="${look['package']}" data-study="${studyPackages.containsKey(entry.key)}"${look['stintDensity'] == false ? ' data-density="false"' : ''}>$name</option>';
+    // Flutter's own libraries have no style presets or palettes of ours.
+    final appearance = isReference(entry.key)
+        ? ''
+        : ' data-styles="${escape(jsonEncode(look['styles']))}" data-palettes="${escape(jsonEncode(look['paletteOptions']))}"';
+    return '<option value="${entry.key}"${entry.key == selected ? ' selected' : ''}$appearance data-name="$name" data-swatch="${look['swatch']}" data-package="${look['package']}" data-study="${studyPackages.containsKey(entry.key)}"${look['stintDensity'] == false ? ' data-density="false"' : ''}>$name</option>';
   }
 
-  return looks.entries.map(option).join();
+  final ours = looksIn(reference: false).map(option);
+  final flutter = looksIn(reference: true).map(option);
+  return '<optgroup label="Design systems">${ours.join()}</optgroup>'
+      '<optgroup label="$referenceHeading">${flutter.join()}</optgroup>';
 }
 
 /// The design-system picker on component pages, look pages and Stint: its
@@ -51,6 +58,10 @@ String actions(List<String> links) =>
 /// A link that leaves the docs, marked with an arrow.
 String external(String href, String text) =>
     '<a href="$href">$text <span aria-hidden="true">↗</span></a>';
+
+/// The design systems of this collection, or Flutter's own libraries.
+Iterable<MapEntry<String, Json>> looksIn({required bool reference}) =>
+    looks.entries.where((e) => isReference(e.key) == reference);
 
 String numberWord(int n) => 'Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen Twenty'
     .split(' ')[n];
@@ -104,15 +115,18 @@ String componentDirectory(String root, {String? look}) {
 }
 
 String lookCards(String root) {
-  final cards = looks.entries.map((e) {
+  String cards(bool reference) => looksIn(reference: reference).map((e) {
     final name = escape(e.value['name']);
     return '<li><a href="${root}looks/${e.key}/" data-look-id="${e.key}"><i aria-hidden="true" style="background:${e.value['swatch']}"></i>$name<span aria-hidden="true">→</span></a></li>';
   }).join();
-  return '<ul class="look-grid">$cards</ul>';
+  return '<ul class="look-grid">${cards(false)}</ul>'
+      '<h3 class="look-group">$referenceHeading</h3>'
+      '<p class="look-group-note">Flutter’s Material and Cupertino libraries, for comparison. They are Flutter’s packages, not part of this collection.</p>'
+      '<ul class="look-grid">${cards(true)}</ul>';
 }
 
 void renderDirectories() {
-  final ours = looks.entries.toList();
+  final ours = looksIn(reference: false).toList();
   // The look the start steps open on: the one the reader chose last
   // (home.js), else Minimal.
   final start = looks.containsKey('minimal') ? 'minimal' : ours.first.key;
@@ -178,13 +192,16 @@ void renderDirectories() {
     final name = escape(e.value['name']);
     final id = e.key;
     final package = e.value['package'] as String;
-    final lead = 'Explore the controls in $name and the Dart code behind them.';
+    final reference = e.value['reference'] as String?;
+    final lead = reference == null
+        ? 'Explore the controls in $name and the Dart code behind them.'
+        : 'Flutter’s own $reference library, <code>$package</code>, shown beside the design systems for comparison. Each component page shows the $reference widget a Flutter developer would reach for, or says that $reference has none.';
     pageFile(
       'looks/$id/index.html',
       root: '../../',
       slug: 'looks/$id',
       fixedLook: id,
-      script: 'gallery.js',
+      script: reference == null ? 'gallery.js' : null,
       title: e.value['name'],
       description:
           'Explore Flutter components and examples in ${e.value['name']}.',
@@ -194,8 +211,8 @@ void renderDirectories() {
       <h1>$name</h1>
       <p class="lead">$lead</p>
       <div class="look-bar">${lookPicker('look-directory', selected: id)}</div>
-      ${actions(['<a class="primary-link" data-follow-look href="../../stint/?look=$id">${studyPackages.containsKey(id) ? 'Try Stint' : 'Explore Stint editions'} <span aria-hidden="true">→</span></a>', external('https://pub.dev/packages/$package', 'Package on pub.dev'), external('$repository/tree/main/packages/$package', 'Source on GitHub')])}
-      ${lookFacts(id, e.value)}
+      ${actions(['<a class="primary-link" data-follow-look href="../../stint/?look=$id">${studyPackages.containsKey(id) ? 'Try Stint' : 'Explore Stint editions'} <span aria-hidden="true">→</span></a>', external('https://pub.dev/packages/$package', 'Package on pub.dev'), if (reference == null) external('$repository/tree/main/packages/$package', 'Source on GitHub')])}
+      ${reference == null ? lookFacts(id, e.value) : ''}
       <section class="directory-section"><h2>Components in $name</h2>${componentDirectory('../../', look: id)}</section>''',
     );
   }

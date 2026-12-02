@@ -8,7 +8,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  material_ui: ^1.11.1
+  material_ui: ^1.12.0
   stint_core:
     path: ../stint_core
 dev_dependencies:

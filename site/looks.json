@@ -2016,5 +2016,21 @@
       "bbs": "bbs.dart",
       "modern_tui": "modern_tui.dart"
     }
+  },
+  "material": {
+    "name": "Material (Flutter)",
+    "package": "material_ui",
+    "swatch": "#6750a4",
+    "fontLoader": "materialLoadFonts",
+    "version": "1.12.0",
+    "reference": "Material"
+  },
+  "cupertino": {
+    "name": "Cupertino (Flutter)",
+    "package": "cupertino_ui",
+    "swatch": "#007aff",
+    "fontLoader": "cupertinoLoadFonts",
+    "version": "1.1.7",
+    "reference": "Cupertino"
   }
 }

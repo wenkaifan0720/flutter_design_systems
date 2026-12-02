@@ -10,6 +10,8 @@ mkdir -p "$root/build/site"
 stage=$(mktemp -d "$root/build/.component-docs.XXXXXX")
 trap 'rm -rf "${stage:?}"' EXIT
 dart tool/generate.dart "$stage/docs"
+# Every design system and Flutter's Material and Cupertino, or no build.
+dart tool/check_site_looks.dart "$stage/docs"
 
 cd examples
 flutter build web --release --no-pub --no-wasm-dry-run --no-web-resources-cdn \

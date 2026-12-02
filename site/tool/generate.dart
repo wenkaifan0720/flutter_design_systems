@@ -22,6 +22,13 @@ final template = File.fromUri(site.uri.resolve('tool/page.html'))
     .readAsStringSync();
 const repository = 'https://github.com/wenkaifan0720/flutter_design_systems';
 const docsUrl = 'https://wenkaifan0720.github.io/flutter_design_systems/docs/';
+const referenceHeading = 'Flutter’s own libraries';
+
+/// Flutter's Material and Cupertino libraries, shown beside the design systems
+/// for comparison: they are not packages of this collection and have no style
+/// presets or palettes of ours, and a row they don't cover says so in a
+/// sentence of its own.
+bool isReference(String id) => looks[id]!['reference'] != null;
 
 /// Where each package the site builds against lives (the site workspace's
 /// package config), so the home page reads the README of that very version.
@@ -294,12 +301,17 @@ String nav(String current, String root) {
       '<a data-component="$slug" href="$root$slug/"${selected(slug)}>${escape(component.title)}</a>',
     );
   }
-  result.write('</section><section class="nav-group"><h3>Design systems</h3>');
-  for (final entry in looks.entries) {
-    final path = 'looks/${entry.key}';
-    result.write(
-      '<a href="$root$path/"${selected(path)}>${escape(entry.value['name'])}</a>',
-    );
+  for (final (heading, reference) in [
+    ('Design systems', false),
+    (referenceHeading, true),
+  ]) {
+    result.write('</section><section class="nav-group"><h3>$heading</h3>');
+    for (final entry in looksIn(reference: reference)) {
+      final path = 'looks/${entry.key}';
+      result.write(
+        '<a href="$root$path/"${selected(path)}>${escape(entry.value['name'])}</a>',
+      );
+    }
   }
   return '${result.toString()}</section>';
 }
@@ -313,7 +325,9 @@ String bodyFor(
   final look = looks[id]!;
   final entry = component.api[id]!;
   if (entry['gap'] case final String reason) {
-    return '<p class="gap">Not in ${escape(look['name'])}: ${escape(reason)}</p>';
+    return isReference(id)
+        ? '<p class="gap">${escape(reason)}</p>'
+        : '<p class="gap">Not in ${escape(look['name'])}: ${escape(reason)}</p>';
   }
   final keyboardNote = entry['keyboardNote'] as String?;
   final result = StringBuffer();
@@ -321,14 +335,28 @@ String bodyFor(
       in component.examples.entries) {
     final path = sourcePath(id, slug, example);
     final source = File.fromUri(libraries.uri.resolve(path)).readAsStringSync();
-    final app = (look['theme'] as String).replaceAll('ThemeData', 'App');
+    final home = 'Center(child: ${titleCase(example)}())';
     final exampleSource = [
       source.trimRight(),
       '',
       'void main() => runApp(',
-      '  const $app(',
-      if (id == 'ledger') "    currency: 'USD',",
-      '    home: Center(child: ${titleCase(example)}()),',
+      ...switch (look['reference']) {
+        // Flutter's own libraries: the app and page a Flutter developer
+        // starts from.
+        'Material' => [
+          '  const MaterialApp(',
+          '    home: Scaffold(body: $home),',
+        ],
+        'Cupertino' => [
+          '  const CupertinoApp(',
+          '    home: CupertinoPageScaffold(child: $home),',
+        ],
+        _ => [
+          "  const ${(look['theme'] as String).replaceAll('ThemeData', 'App')}(",
+          if (id == 'ledger') "    currency: 'USD',",
+          '    home: $home,',
+        ],
+      },
       '  ),',
       ');',
     ].join('\n');
