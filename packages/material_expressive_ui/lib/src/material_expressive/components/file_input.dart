@@ -21,6 +21,8 @@ import 'icon_buttons.dart';
 import 'text_fields.dart';
 import '../parts/slots.dart';
 import '../parts/part_style.dart';
+import '../parts/corners.dart';
+import '../parts/style_layers.dart';
 import '../component_themes.dart';
 
 import 'package:ui_core/ui_core.dart';
@@ -81,7 +83,10 @@ class ExpressiveFileUpload extends StatelessWidget {
   /// an [errorText].
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`, `side`,
-  /// `shape`, `padding` and `textStyle`.
+  /// `shape`, `corners`, `padding`, `minimumSize`, `textStyle`, `iconSize`,
+  /// `borderRadius`, `maximumSize`, `fixedSize`, `elevation` and `shadows`. A
+  /// plain `side` or `outline` (the same out of error) keeps the error colour
+  /// in error, at the side's width.
   final ExpressiveComponentThemeData? style;
 
   /// The browse button's focus node; one is made when null.
@@ -126,15 +131,32 @@ class ExpressiveFileUpload extends StatelessWidget {
     final colors = t.colors;
     final strings = ExpressiveLocalizations.of(context);
     final error = errorText != null;
-    final own = ExpressivePartStyle(t.fileUploadTheme, style, <WidgetState>{
+    final states = <WidgetState>{
       if (dragging) WidgetState.dragged,
       if (error) WidgetState.error,
-    });
-    final shape = own.shape ?? t.shapes.large;
+    };
+    final own = ExpressivePartStyle(t.fileUploadTheme, style, states);
+    final layered = t.fileUploadTheme.layeredUnder(style);
+    // A style's outline (shape or radius), else its corners over the large
+    // corner.
+    final shape = expressiveOutline(t, layered, states, t.shapes.large);
     final side = own.side;
+    // A plain side or outline colour (the same out of error) keeps the
+    // error colour in error, at the side's width.
+    final calm = <WidgetState>{...states}..remove(WidgetState.error);
+    final sideColor =
+        side != null && error && layered.side!.resolve(calm) == side
+        ? null
+        : side?.color;
+    final outlineColor =
+        own.outline != null &&
+            error &&
+            layered.outline!.resolve(calm) == own.outline
+        ? null
+        : own.outline;
     final edge =
-        side?.color ??
-        own.outline ??
+        sideColor ??
+        outlineColor ??
         (error
             ? colors.error
             : dragging
@@ -162,6 +184,12 @@ class ExpressiveFileUpload extends StatelessWidget {
           contentColor:
               ink ?? (dragging ? colors.onPrimaryContainer : colors.onSurface),
           padding: own.padding ?? const EdgeInsets.all(ExpressiveSpacing.s24),
+          // A style's elevation and shadows under the area.
+          componentStyle: ExpressiveComponentThemeData(
+            elevation: layered.elevation,
+            shadows: layered.shadows,
+          ),
+          states: states,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             spacing: ExpressiveSpacing.s8,
@@ -169,7 +197,7 @@ class ExpressiveFileUpload extends StatelessWidget {
               ExcludeSemantics(
                 child: ExpressiveGlyph(
                   RawGlyph.upload,
-                  size: ExpressiveSpacing.s32,
+                  size: own.iconSize ?? ExpressiveSpacing.s32,
                   color:
                       ink ??
                       (dragging ? colors.onPrimaryContainer : colors.primary),
@@ -212,11 +240,24 @@ class ExpressiveFileUpload extends StatelessWidget {
         ),
       ),
     );
+    // A style's least, most and own size bound the drop area.
+    final bounds = expressiveSizeConstraints(
+      own.minimumSize,
+      own.maximumSize,
+      own.fixedSize,
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        area,
+        if (bounds == null)
+          area
+        else
+          Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: ConstrainedBox(constraints: bounds, child: area),
+          ),
         if (errorText case final message?) ExpressiveFieldError(Text(message)),
         for (var i = 0; i < files.length; i++)
           _FileRow(

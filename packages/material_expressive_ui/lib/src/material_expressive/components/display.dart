@@ -16,7 +16,9 @@ import '../spacing.dart';
 import '../theme.dart';
 import 'lists.dart';
 import '../parts/slots.dart';
+import '../parts/corners.dart';
 import '../parts/part_style.dart';
+import '../parts/style_layers.dart';
 import '../component_themes.dart';
 
 /// One thing that happened, on an [ExpressiveTimeline].
@@ -75,8 +77,11 @@ class ExpressiveTimeline extends StatelessWidget {
   /// (textStyle, foregroundColor), the line and resting marks (outline) and
   /// the current mark (backgroundColor).
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline` and
-  /// `textStyle`.
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`, `side`,
+  /// `shape`, `corners`, `padding`, `textStyle` and `borderRadius`.
+  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: the timeline
+  /// takes its parent's width and its entries' height; its markers keep their
+  /// 8dp dot and 24dp disc.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -85,7 +90,9 @@ class ExpressiveTimeline extends StatelessWidget {
     final c = t.colors;
     final own = ExpressivePartStyle(t.timelineTheme, style);
     const line = 1.0;
-    return Column(
+    // A style's padding: the room round the whole timeline.
+    final padding = own.padding;
+    final Widget list = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
@@ -141,6 +148,7 @@ class ExpressiveTimeline extends StatelessWidget {
           ),
       ],
     );
+    return padding == null ? list : Padding(padding: padding, child: list);
   }
 
   Widget _marker(
@@ -153,13 +161,22 @@ class ExpressiveTimeline extends StatelessWidget {
     final c = t.colors;
     final glyph = entry.icon;
     final currentMark = own.background ?? c.primary;
+    // Each marker in a style's outline (shape, radius or corners) and its
+    // side.
+    final layered = t.timelineTheme.layeredUnder(style);
+    final marker = expressiveOutline(
+      t,
+      layered,
+      own.states,
+      t.shapes.corner(ExpressiveCorner.full),
+    ).copyWith(side: own.side ?? BorderSide.none);
     if (glyph == null) {
       return SizedBox.square(
         dimension: ExpressiveSpacing.s8,
         child: DecoratedBox(
           decoration: ShapeDecoration(
             color: current ? currentMark : own.outline ?? c.outlineVariant,
-            shape: t.shapes.corner(ExpressiveCorner.full),
+            shape: marker,
           ),
         ),
       );
@@ -169,7 +186,7 @@ class ExpressiveTimeline extends StatelessWidget {
       child: DecoratedBox(
         decoration: ShapeDecoration(
           color: current ? currentMark : c.secondaryContainer,
-          shape: t.shapes.corner(ExpressiveCorner.full),
+          shape: marker,
         ),
         child: Center(
           child: ExcludeSemantics(
@@ -280,7 +297,9 @@ class ExpressiveDescriptionList extends StatelessWidget {
   /// Stateful visual overrides before the description list theme: the
   /// values' words (textStyle, foregroundColor) and each row's padding.
   ///
-  /// Reads only `foregroundColor`, `padding` and `textStyle`.
+  /// Reads only `foregroundColor`, `padding` and `textStyle`. `minimumSize`,
+  /// `maximumSize` and `fixedSize` don't apply: the list takes its parent's
+  /// width and its entries' height.
   final ExpressiveComponentThemeData? style;
 
   /// The terms and values, in order.

@@ -4,13 +4,18 @@
 /// tokens do.
 library;
 
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
+import '../elevation.dart';
 import '../theme.dart';
 import 'corners.dart';
 import 'style_layers.dart';
+import 'style_side.dart';
 
 /// [style] (a part's own) over [theme] (its component theme), resolved for
 /// [states].
@@ -36,10 +41,10 @@ class ExpressivePartStyle {
   Color? get foreground => slots.foregroundColor?.resolve(states);
 
   /// The edge's colour, or null.
-  Color? get outline => slots.outline?.resolve(states);
+  Color? get outline => expressiveStyleOutline(slots.outline, states);
 
   /// The edge, or null.
-  BorderSide? get side => slots.side?.resolve(states);
+  BorderSide? get side => expressiveStyleSide(slots.side, states);
 
   /// The outline, or null.
   OutlinedBorder? get shape => slots.shape?.resolve(states);
@@ -143,7 +148,7 @@ class ExpressivePartStyle {
   }
 
   /// [child] on the style's ground, in its outline and corners with its
-  /// edge and shadows, its glyphs in the style's icon colour, between its
+  /// edge, elevation and shadows, its glyphs in the style's icon colour, between its
   /// least and most size (or at its own), with its builders under and round
   /// it, when the style gives any of them; [child] as given when it gives
   /// none.
@@ -155,6 +160,7 @@ class ExpressivePartStyle {
         (this.outline == null ? null : BorderSide(color: this.outline!));
     final cornersGiven = corners;
     final raw = shadows;
+    final lift = elevation;
     var out = child;
     final glyphs = iconColor;
     if (glyphs != null) {
@@ -182,6 +188,7 @@ class ExpressivePartStyle {
         edge != null ||
         cornersGiven != null ||
         raw != null ||
+        lift != null ||
         behind != null) {
       outline ??= const RoundedRectangleBorder();
       if (cornersGiven != null) {
@@ -211,6 +218,10 @@ class ExpressivePartStyle {
         decoration: ShapeDecoration(color: ground, shape: face, shadows: raw),
         child: out,
       );
+      // An elevation casts in the theme's light under the face.
+      if (lift != null && lift > 0) {
+        out = ExpressiveCastShadow(shape: face, elevation: lift, child: out);
+      }
     }
     final constraints = expressiveSizeConstraints(
       minimumSize,
@@ -223,6 +234,132 @@ class ExpressivePartStyle {
     return out;
   }
 }
+
+/// [child] over the shadows a style casts under [shape]: its [elevation]
+/// in the theme's light, then its raw [shadows]; [child] alone when it gives
+/// neither.
+///
+/// ```dart
+/// ExpressiveCastShadow(shape: const StadiumBorder(), elevation: 3, child: const SizedBox(width: 96, height: 40))
+/// ```
+class ExpressiveCastShadow extends StatelessWidget {
+  /// [child] over the shadows of [elevation] and [shadows] under [shape].
+  const ExpressiveCastShadow({
+    required this.shape,
+    required this.child,
+    this.elevation,
+    this.shadows,
+    super.key,
+  });
+
+  /// The outline the shadows follow.
+  final ShapeBorder shape;
+
+  /// The elevation in dp, or null.
+  final double? elevation;
+
+  /// The raw shadows, or null.
+  final List<BoxShadow>? shadows;
+
+  /// What stands over the shadows.
+  final Widget child;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<ShapeBorder>('shape', shape))
+      ..add(DoubleProperty('elevation', elevation, defaultValue: null))
+      ..add(
+        IterableProperty<BoxShadow>('shadows', shadows, defaultValue: null),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dp = elevation ?? 0;
+    final raw = shadows ?? const <BoxShadow>[];
+    if (dp <= 0 && raw.isEmpty) return child;
+    return CustomPaint(
+      painter: _CastShadow(
+        context.expressiveTheme.elevation,
+        shape,
+        dp,
+        raw,
+        Directionality.maybeOf(context),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _CastShadow extends CustomPainter {
+  _CastShadow(this.light, this.shape, this.dp, this.raw, this.direction);
+  final ExpressiveElevation light;
+  final ShapeBorder shape;
+  final double dp;
+  final List<BoxShadow> raw;
+  final TextDirection? direction;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    if (dp > 0) {
+      light.paintShadow(
+        canvas,
+        shape.getOuterPath(rect, textDirection: direction),
+        dp,
+      );
+    }
+    for (final shadow in raw) {
+      canvas.drawPath(
+        shape.getOuterPath(
+          rect.shift(shadow.offset).inflate(shadow.spreadRadius),
+          textDirection: direction,
+        ),
+        shadow.toPaint(),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CastShadow old) =>
+      old.light != light ||
+      old.shape != shape ||
+      old.dp != dp ||
+      !listEquals(old.raw, raw) ||
+      old.direction != direction;
+}
+
+/// The face's bounds: a style's [minimum], [maximum] and [fixed] sizes over
+/// the part's own least size, [own]. A side the style fixes stands for that
+/// side's own least (an app's 40 px field is 40 px, not the 56 px a field
+/// keeps by default); [fixed] is held between the least and the most, as
+/// Material's `ButtonStyleButton` holds it.
+///
+/// ```dart
+/// expressiveFaceBounds(const Size(64, 56), fixed: const Size(200, 40))
+/// ```
+BoxConstraints expressiveFaceBounds(
+  Size own, {
+  Size? minimum,
+  Size? maximum,
+  Size? fixed,
+}) => expressiveSizeConstraints(
+  Size(
+    math.min(
+      minimum?.width ?? (fixed != null && fixed.width.isFinite ? 0 : own.width),
+      maximum?.width ?? double.infinity,
+    ),
+    math.min(
+      minimum?.height ??
+          (fixed != null && fixed.height.isFinite ? 0 : own.height),
+      maximum?.height ?? double.infinity,
+    ),
+  ),
+  maximum,
+  fixed,
+)!;
 
 /// The face's constraints from a style's [minimum], [maximum] and [fixed]
 /// sizes, as Material's `ButtonStyleButton` takes them: [fixed] held

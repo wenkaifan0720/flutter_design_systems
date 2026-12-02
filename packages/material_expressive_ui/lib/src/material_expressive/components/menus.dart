@@ -304,6 +304,12 @@ class ExpressiveMenuSurface extends StatelessWidget {
   /// Stateful visual overrides for the menu.
   ///
   /// Reads every slot.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The groups, top to bottom.
@@ -2690,6 +2696,12 @@ class ExpressiveMenu extends StatefulWidget {
   /// Stateful visual overrides for the menu.
   ///
   /// Reads every slot.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The menu's groups.
@@ -3786,6 +3798,12 @@ class ExpressiveMultiSelect<T extends Object> extends StatefulWidget {
   /// edge (side), ground, ink and outline, state by state.
   ///
   /// Reads every slot.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// What can be chosen (with [search], what names the chosen values).
@@ -4243,14 +4261,16 @@ class ExpressiveMenuBar extends StatelessWidget {
   /// ink (textStyle, foregroundColor) and an open title's ground
   /// (backgroundColor in the selected state).
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `shape`, `padding` and
-  /// `textStyle`.
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`, `side`,
+  /// `shape`, `corners`, `padding`, `minimumSize`, `textStyle`, `iconSize`,
+  /// `borderRadius`, `maximumSize`, `fixedSize`, `elevation` and `shadows`.
   final ExpressiveComponentThemeData? style;
 
   @override
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
     final bar = ExpressivePartStyle(t.menuBarTheme, style);
+    final layered = t.menuBarTheme.layeredUnder(style);
     return RawMenuBar(
       menus: <RawMenuEntry>[for (final menu in menus) menu._design()],
       semanticLabel: RawWidgetsLocalizations.of(context).menuBarLabel,
@@ -4260,6 +4280,20 @@ class ExpressiveMenuBar extends StatelessWidget {
         color: bar.background ?? t.colors.role(MenuTokens.containerColor),
         shape: bar.shape ?? t.shapes.full,
         padding: bar.padding ?? const EdgeInsets.all(ExpressiveSpacing.s4),
+        // The rest of a style's slots for the bar's container: its edge,
+        // corners, sizes, glyphs and shadows.
+        style: ExpressiveComponentThemeData(
+          side: layered.side,
+          outline: layered.outline,
+          corners: layered.corners,
+          borderRadius: layered.borderRadius,
+          minimumSize: layered.minimumSize,
+          maximumSize: layered.maximumSize,
+          fixedSize: layered.fixedSize,
+          iconSize: layered.iconSize,
+          elevation: layered.elevation,
+          shadows: layered.shadows,
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           spacing: ExpressiveSpacing.s4,

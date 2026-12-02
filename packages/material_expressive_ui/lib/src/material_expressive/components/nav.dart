@@ -15,6 +15,7 @@ import '../parts/badge_anchor.dart';
 import '../parts/cap_label.dart';
 import '../parts/corners.dart';
 import '../parts/shell_destinations.dart';
+import '../parts/style_side.dart';
 import 'app_shell.dart' show ExpressiveAppShell;
 import '../parts/styled_content.dart';
 import '../parts/whole_words.dart';
@@ -194,10 +195,10 @@ class ExpressiveNavigationBar extends StatelessWidget {
           border
               ?.copyWith(
                 side:
-                    own.side?.resolve(states) ??
+                    expressiveStyleSide(own.side, states) ??
                     BorderSide.none.copyWith(
-                      color: own.outline?.resolve(states),
-                      style: own.outline?.resolve(states) == null
+                      color: expressiveStyleOutline(own.outline, states),
+                      style: expressiveStyleOutline(own.outline, states) == null
                           ? null
                           : BorderStyle.solid,
                     ),
@@ -1307,9 +1308,9 @@ class _NavItem extends StatelessWidget {
       states,
       t.shapes.of(NavigationBarTokens.itemActiveIndicatorShape),
     );
-    final outline = visual.outline?.resolve(states);
+    final outline = expressiveStyleOutline(visual.outline, states);
     final side =
-        visual.side?.resolve(states) ??
+        expressiveStyleSide(visual.side, states) ??
         (outline == null
             ? BorderSide.none
             : BorderSide(color: outline, width: 1));
@@ -1933,6 +1934,12 @@ class ExpressiveTabBar extends StatefulWidget {
   /// Stateful visual overrides for the tab-row frame.
   ///
   /// Reads every slot.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The tabs, in order.

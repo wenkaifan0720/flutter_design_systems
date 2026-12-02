@@ -142,7 +142,7 @@ map to its themes.
   `fullMaxRadius`, `stroke`, `depth`, state-layer opacities, motion `none`) are yours to take. Copy the block
   nearest your brand and change what you like; none is part of the package's API. The example's Customize panel
   puts any style over any colours (`?style=ledger&colours=baseline` on the web).
-  - *Ledger*. A quiet working tool: small corners, closer rows, calm standard motion, semibold titles and outlined cards.
+  - *Ledger*. A quiet working tool: small corners, hairline outlines on cards and list rows, closer rows, calm standard motion and semibold titles.
 
   ```dart
   /// Ledger's colours: a steel-blue seed kept at its own chroma (fidelity) at
@@ -155,39 +155,42 @@ map to its themes.
         contrastLevel: .5,
       );
 
-  /// Ledger, a quiet working tool: the smallest corners the look's ranges
-  /// keep, one density step closer, standard motion, calm expression,
-  /// semibold titles and tracked labels, and cards outlined in the palette's
-  /// outline variant.
-  ExpressiveThemeData ledgerStyle(ExpressiveThemeData palette) =>
-      palette.copyWith(
-        expression: ExpressiveExpression.calm,
-        motion: const ExpressiveMotion(scheme: ExpressiveMotionScheme.standard),
-        density: ExpressiveDensity.comfortable,
-        shapeScheme: const RawShapeScheme(
-          corners: RawCornerScale(
-            extraSmall: 2,
-            small: 4,
-            medium: 8,
-            large: 12,
-            extraLarge: 20,
+  /// Ledger, a quiet working tool: small corners, one density step closer,
+  /// standard motion, calm expression, semibold titles and tracked labels, and
+  /// cards and list rows outlined in a hairline of the palette's outline
+  /// variant.
+  ExpressiveThemeData ledgerStyle(ExpressiveThemeData palette) {
+    final hairline = ExpressiveComponentThemeData(
+      side: WidgetStatePropertyAll(
+        BorderSide(color: palette.colors.outlineVariant),
+      ),
+    );
+    return palette.copyWith(
+      expression: ExpressiveExpression.calm,
+      motion: const ExpressiveMotion(scheme: ExpressiveMotionScheme.standard),
+      density: ExpressiveDensity.comfortable,
+      shapeScheme: const RawShapeScheme(
+        corners: RawCornerScale(
+          extraSmall: 2,
+          small: 4,
+          medium: 8,
+          large: 12,
+          extraLarge: 20,
+        ),
+      ),
+      type: palette.type.copyWith(
+        overrides: const {
+          ExpressiveTextRole.title: TextStyle(fontWeight: FontWeight.w600),
+          ExpressiveTextRole.label: TextStyle(
+            fontWeight: FontWeight.w600,
+            letterSpacing: .2,
           ),
-        ),
-        type: palette.type.copyWith(
-          overrides: const {
-            ExpressiveTextRole.title: TextStyle(fontWeight: FontWeight.w600),
-            ExpressiveTextRole.label: TextStyle(
-              fontWeight: FontWeight.w600,
-              letterSpacing: .2,
-            ),
-          },
-        ),
-        cardTheme: ExpressiveComponentThemeData(
-          side: WidgetStatePropertyAll(
-            BorderSide(color: palette.colors.outlineVariant),
-          ),
-        ),
-      );
+        },
+      ),
+      cardTheme: hairline,
+      listTileTheme: hairline,
+    );
+  }
   ```
   - *Playground*. Louder than the look: the largest corners, looser rows, Jost throughout, a sunny button and clover avatars.
 
@@ -238,7 +241,7 @@ map to its themes.
         ),
       );
   ```
-  - *Reader*. For long reading: smaller corners, calm standard motion, light headings and roomy body lines.
+  - *Reader*. For long reading: corners a step under the look's, calm standard motion, light headings and roomy body lines.
 
   ```dart
   /// Reader's colours: a sepia seed whose own colour leads (the content
@@ -251,8 +254,9 @@ map to its themes.
         contrastLevel: 1,
       );
 
-  /// Reader, for long reading: smaller corners, standard motion, calm
-  /// expression, light display and headline weights and roomy body lines.
+  /// Reader, for long reading: corners a step under the look's, standard
+  /// motion, calm expression, light display and headline weights and roomy
+  /// body lines.
   /// Give it a serif of your own through `display:` and `text:` once your
   /// app bundles one.
   ExpressiveThemeData readerStyle(ExpressiveThemeData palette) =>
@@ -261,11 +265,11 @@ map to its themes.
         motion: const ExpressiveMotion(scheme: ExpressiveMotionScheme.standard),
         shapeScheme: const RawShapeScheme(
           corners: RawCornerScale(
-            extraSmall: 3,
+            extraSmall: 2,
             small: 6,
-            medium: 9,
-            large: 12,
-            extraLarge: 20,
+            medium: 10,
+            large: 14,
+            extraLarge: 24,
           ),
         ),
         type: palette.type.copyWith(
@@ -338,7 +342,7 @@ map to its themes.
     );
   }
   ```
-  - *Vivid*. Colour first, its identity in its colours (full orange): heavy tight headings, bold expression, a cookie button and avatars.
+  - *Vivid*. Colour first (full orange): rounder corners, heavy tight headings, bold expression, a cookie button and avatars.
 
   ```dart
   /// Vivid's colours, its identity: an orange seed at full colour (the
@@ -351,9 +355,9 @@ map to its themes.
         harmonizeStatus: true,
       );
 
-  /// Vivid, colour first: heavy tight display and headline lettering, bold
-  /// expression, and a nine-sided cookie for the floating action button and
-  /// the avatars.
+  /// Vivid, colour first: corners a step rounder than the look's, heavy tight
+  /// display and headline lettering, bold expression, and a nine-sided cookie
+  /// for the floating action button and the avatars.
   ExpressiveThemeData vividStyle(ExpressiveThemeData palette) {
     const cookie = ExpressiveComponentThemeData(
       shape: WidgetStatePropertyAll(
@@ -362,6 +366,15 @@ map to its themes.
     );
     return palette.copyWith(
       expression: ExpressiveExpression.bold,
+      shapeScheme: const RawShapeScheme(
+        corners: RawCornerScale(
+          extraSmall: 6,
+          small: 10,
+          medium: 14,
+          large: 20,
+          extraLarge: 32,
+        ),
+      ),
       type: palette.type.copyWith(
         overrides: const {
           ExpressiveTextRole.display: TextStyle(
@@ -403,6 +416,19 @@ map to its themes.
   the mouse cursor, the elevation or its own `shadows`, the touch target (`tapTargetSize`), its `motion`, and a
   `backgroundBuilder` or `foregroundBuilder` that draws under or over the content, as Flutter's `ButtonStyle`'s do.
   `context.expressiveTheme` reads the theme in scope.
+- **Every slot a part draws.** Each part reads its `style`, then its theme slot, then Expressive's own, for every
+  slot it draws: `fixedSize`, `minimumSize` and `maximumSize`; `shape`, `borderRadius` and `corners`; `side`,
+  `elevation` and `shadows`; `padding`, `textStyle` and `iconSize`. A checkbox, a radio, a switch's track, a
+  slider's handle, a field, a code cell, an avatar, page dots and a toggle group's segments take a size of their own; a `fixedSize`
+  may draw one smaller than a finger, and its target stays 40 by 40. A circle (an avatar, a slider's handle, a
+  switch's track) takes a style's `corners` as a capsule does, and a fill inside a frame (a switch's thumb, a
+  group's cell) keeps to the frame's corners. A plain `side` keeps the error colour in error, at its own width; a
+  side that names an error colour of its own draws it. In a disabled part a plain `side` draws faded as Expressive
+  fades that part's own edge, at its own width. A slot a part can't draw (a scaffold's size, a divider's) is
+  named in its `style` doc. For an app's own parts, `expressiveFaceBounds` turns a style's sizes into a face's
+  constraints, `ExpressiveCastShadow` casts a style's elevation or shadows under any shape, and `expressiveStyleSide`
+  and `expressiveStyleOutline` resolve a side and an outline colour as the parts do. Left alone, every part draws as
+  on 2.0.
 - **Your own tokens.** `extensions: RawThemeExtensions([BrandTokens(...)])` carries an app's own values on the theme,
   copied and lerped with it as Flutter's `ThemeData.extensions` are; `theme.extension<BrandTokens>()` reads one.
 - **Your own part.** `ExpressivePressable` gives a widget Expressive's press: a surface on a spring-morphing shape with

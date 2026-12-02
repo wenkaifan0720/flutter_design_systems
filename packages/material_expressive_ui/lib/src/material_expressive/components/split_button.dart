@@ -708,10 +708,10 @@ class ExpressiveSplitLeadingButton extends StatelessWidget {
   /// Stateful visual overrides for this half or both halves.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The size.
@@ -847,10 +847,10 @@ class ExpressiveSplitTrailingButton extends StatefulWidget {
   /// Stateful visual overrides for this half or both halves.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The size.
@@ -1182,6 +1182,12 @@ class ExpressiveSplitButton extends StatefulWidget {
   /// Stateful visual overrides for this half or both halves.
   ///
   /// Reads every slot.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The size of both halves.

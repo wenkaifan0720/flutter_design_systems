@@ -14,6 +14,7 @@ import 'parts/part_style.dart';
 import 'internal/tokens/behavior.g.dart';
 import 'internal/tokens/keys.g.dart';
 import 'motion.dart';
+import 'parts/style_side.dart';
 import 'shape.dart';
 import 'theme.dart';
 import 'parts/style_layers.dart';
@@ -585,9 +586,9 @@ class ExpressiveSurface extends StatelessWidget {
                 )
               : own)
         : shapeDecorator?.call(supplied) ?? supplied;
-    final outline = styled.outline?.resolve(states);
+    final outline = expressiveStyleOutline(styled.outline, states);
     final side =
-        styled.side?.resolve(states) ??
+        expressiveStyleSide(styled.side, states) ??
         this.side.copyWith(
           // The part's own outline in the theme's stroke; a side the app
           // gives is drawn as given.
@@ -622,7 +623,7 @@ class ExpressiveSurface extends StatelessWidget {
     final customPadding = styled.padding?.resolve(states);
     final insetShape =
         supplied ??
-        (styled.side?.resolve(states) != null || outline != null
+        (expressiveStyleSide(styled.side, states) != null || outline != null
             ? (shape is OutlinedBorder ? shape : null)
             : null);
     if (padding != null || customPadding != null || insetShape != null) {

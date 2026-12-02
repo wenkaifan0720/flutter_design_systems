@@ -451,8 +451,8 @@ class ExpressiveStat extends StatelessWidget {
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`, `side`,
   /// `shape`, `corners`, `padding`, `minimumSize`, `textStyle`, `iconColor`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `shadows`, `backgroundBuilder`
-  /// and `foregroundBuilder`.
+  /// `borderRadius`, `maximumSize`, `fixedSize`, `alignment`, `elevation`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// What the number counts.
@@ -850,6 +850,12 @@ class ExpressiveRating extends StatelessWidget {
   /// Stateful visual slots for each star target.
   ///
   /// Reads every slot.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The rating, 0 to [max], in halves.

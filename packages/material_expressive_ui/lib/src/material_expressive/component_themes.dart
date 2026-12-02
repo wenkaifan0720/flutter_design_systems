@@ -172,14 +172,19 @@ class ExpressiveComponentThemeData with Diagnosticable {
   /// The content colour (label, icons), as `ButtonStyle.foregroundColor`.
   final WidgetStateProperty<Color?>? foregroundColor;
 
-  /// The outline colour when no explicit side is supplied.
+  /// The outline colour when no explicit side is supplied. One that is the
+  /// same out of disabled fades in a disabled part as a plain [side] does.
   final WidgetStateProperty<Color?>? outline;
 
   /// The state layer's colour (hover, focus, press), as
   /// `ButtonStyle.overlayColor`.
   final WidgetStateProperty<Color?>? overlayColor;
 
-  /// The outline stroke.
+  /// The outline stroke. A plain side (the same out of disabled) draws in a
+  /// disabled part in its own colour faded as Expressive fades that part's
+  /// edge (an outline or a switch's track to 12%; a checkbox's box, a radio's
+  /// ring, a slider's handle and a filled field's indicator to 38%), at its
+  /// own width; a side that resolves a disabled value of its own draws it.
   final WidgetStateProperty<BorderSide?>? side;
 
   /// The outline; any Flutter OutlinedBorder is accepted. It wins over

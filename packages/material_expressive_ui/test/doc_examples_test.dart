@@ -18,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/material_expressive_host.dart';
 import 'package:material_expressive_ui/src/material_expressive/parts/corners.dart';
+import 'package:material_expressive_ui/src/material_expressive/parts/part_style.dart';
 
 import 'doc_examples.dart';
 import 'palette_fixtures.dart';
@@ -133,6 +134,13 @@ final Map<String, DocExample> _examples = {
     const RawCorners(bottomStart: RawCorner.none, bottomEnd: RawCorner.none),
     context.expressiveTheme.shapes.medium,
   ),
+  'ExpressiveCastShadow': (context) => const ExpressiveCastShadow(
+    shape: StadiumBorder(),
+    elevation: 3,
+    child: SizedBox(width: 96, height: 40),
+  ),
+  'expressiveFaceBounds': (context) =>
+      expressiveFaceBounds(const Size(64, 56), fixed: const Size(200, 40)),
   'ExpressiveColorScheme.copyWith': (context) =>
       context.expressiveTheme.colors.copyWith(primary: const Color(0xFF006A60)),
   'ExpressiveComponentThemeData on a theme': (context) {

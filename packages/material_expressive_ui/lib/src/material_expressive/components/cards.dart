@@ -14,6 +14,7 @@ import '../internal/tokens/elevated_card_tokens.g.dart';
 import '../internal/tokens/filled_card_tokens.g.dart';
 import '../internal/tokens/outlined_card_tokens.g.dart';
 import '../motion.dart';
+import '../parts/style_side.dart';
 import '../states.dart';
 import '../theme.dart';
 import '../parts/style_layers.dart';
@@ -279,6 +280,12 @@ class ExpressiveCard extends StatelessWidget {
   /// Stateful visual overrides before the card theme and global knobs.
   ///
   /// Reads every slot.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The card's content.
@@ -338,9 +345,12 @@ class ExpressiveCard extends StatelessWidget {
           resolved.corners?.resolve(restingStates),
           shape,
         );
-    final styledOutline = resolved.outline?.resolve(restingStates);
+    final styledOutline = expressiveStyleOutline(
+      resolved.outline,
+      restingStates,
+    );
     final shownSide =
-        resolved.side?.resolve(restingStates) ??
+        expressiveStyleSide(resolved.side, restingStates) ??
         side.copyWith(
           color: styledOutline,
           style: styledOutline == null ? null : BorderStyle.solid,
@@ -351,7 +361,7 @@ class ExpressiveCard extends StatelessWidget {
       inherit: clickable,
       inset:
           customShape != null ||
-              resolved.side?.resolve(restingStates) != null ||
+              expressiveStyleSide(resolved.side, restingStates) != null ||
               styledOutline != null
           ? shownShape.copyWith(side: shownSide).dimensions
           : EdgeInsets.zero,

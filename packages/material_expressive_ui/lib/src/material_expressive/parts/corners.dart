@@ -74,8 +74,9 @@ extension ExpressiveStyleOutline on ExpressiveComponentThemeData {
 /// [own] with [given] over it: each corner [given] names, on the corners
 /// [reach] allows, drawn at that step of [t]'s scale; every other corner keeps [own]'s, so a press
 /// or selection morph still runs on it. Start and end follow the text
-/// direction. An outline with no corners of its own to replace (a library
-/// shape, a circle) stays as it is.
+/// direction. A circle takes them as a capsule does (its corners full); an
+/// outline with no corners of its own to replace (a library shape) stays as
+/// it is.
 ///
 /// ```dart
 /// expressiveCornersOver(context.expressiveTheme, const RawCorners(bottomStart: RawCorner.none, bottomEnd: RawCorner.none), context.expressiveTheme.shapes.medium)
@@ -90,7 +91,8 @@ OutlinedBorder expressiveCornersOver(
   if (reached == null || reached.isEmpty) return own;
   final base = switch (own) {
     ExpressiveCornerBorder() => own,
-    StadiumBorder(:final side) => ExpressiveCornerBorder.all(
+    StadiumBorder(:final side) ||
+    CircleBorder(:final side) => ExpressiveCornerBorder.all(
       const ExpressiveCornerSize.fraction(.5),
       side: side,
     ),

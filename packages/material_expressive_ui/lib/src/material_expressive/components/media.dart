@@ -18,6 +18,7 @@ import '../internal/tokens/large_icon_button_tokens.g.dart';
 import '../internal/tokens/list_tokens.g.dart';
 import '../internal/tokens/medium_icon_button_tokens.g.dart';
 import '../internal/tokens/x_small_icon_button_tokens.g.dart';
+import '../parts/style_side.dart';
 import '../shape.dart';
 import '../spacing.dart';
 import '../theme.dart';
@@ -25,6 +26,7 @@ import 'hero.dart';
 import '../parts/style_layers.dart';
 import '../parts/slots.dart';
 import '../parts/corners.dart';
+import '../parts/part_style.dart';
 
 /// The largest positive 31-bit integer: the hash's mask.
 const int _mask31 = 2147483647;
@@ -604,8 +606,9 @@ class ExpressiveAvatar extends StatelessWidget {
   /// Stateful visual overrides before the avatar theme.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `padding`, `minimumSize`, `textStyle`,
-  /// `iconSize` and `borderRadius`.
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `borderRadius`, `maximumSize`, `fixedSize`,
+  /// `elevation` and `shadows`.
   final ExpressiveComponentThemeData? style;
 
   /// Whose face this is: its initials, and what a screen reader says.
@@ -647,14 +650,20 @@ class ExpressiveAvatar extends StatelessWidget {
     final ink =
         visual.foregroundColor?.resolve(states) ?? resolved.contentIn(colors);
     final customMask = visual.outlineIn(theme, states);
+    final corners = visual.corners?.resolve(states);
     final OutlinedBorder mask =
         customMask ??
-        (library == null
-            ? const CircleBorder()
-            : ExpressiveMaterialShapeBorder(library));
-    final outline = visual.outline?.resolve(states);
+        expressiveCornersOver(
+          theme,
+          corners,
+          library == null
+              ? const CircleBorder()
+              : ExpressiveMaterialShapeBorder(library),
+        );
+    final round = customMask == null && library == null && corners == null;
+    final outline = expressiveStyleOutline(visual.outline, states);
     final side =
-        visual.side?.resolve(states) ??
+        expressiveStyleSide(visual.side, states) ??
         (outline == null
             ? BorderSide.none
             : BorderSide(color: outline, width: 1));
@@ -683,6 +692,18 @@ class ExpressiveAvatar extends StatelessWidget {
       visual.overlayColor?.resolve(states) ?? expressiveTransparent,
       visual.backgroundColor?.resolve(states) ?? resolved.containerIn(colors),
     );
+    // A style's own or most size sets the face; it keeps the size's square
+    // otherwise.
+    final fixed = visual.fixedSize?.resolve(states);
+    final most = visual.maximumSize?.resolve(states);
+    final box = fixed == null && most == null
+        ? Size.square(dimension)
+        : expressiveFaceBounds(
+            Size.square(dimension),
+            minimum: visual.minimumSize?.resolve(states),
+            maximum: most,
+            fixed: fixed,
+          ).constrain(Size.square(dimension));
     final glyph = icon;
     final initials = initialsOf(name);
     final Widget face = ColoredBox(
@@ -692,9 +713,10 @@ class ExpressiveAvatar extends StatelessWidget {
         child: Center(
           child: _fitAvatarContent(
             context,
-            circle: customMask == null && library == null,
+            circle: round,
             diameter:
-                dimension - math.max(padding.horizontal, padding.vertical),
+                math.min(box.width, box.height) -
+                math.max(padding.horizontal, padding.vertical),
             child: glyph != null || initials.isEmpty
                 ? expressivePlainIconSlot(
                     glyph ?? const Icon(ExpressiveSymbols.person),
@@ -721,17 +743,23 @@ class ExpressiveAvatar extends StatelessWidget {
       image: true,
       label: name,
       child: ExcludeSemantics(
-        child: SizedBox.square(
-          dimension: dimension,
-          child: DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: ShapeDecoration(shape: mask.copyWith(side: side)),
-            child: ClipPath(
-              clipper: ShapeBorderClipper(
-                shape: mask,
-                textDirection: Directionality.maybeOf(context),
+        child: SizedBox(
+          width: box.width,
+          height: box.height,
+          child: ExpressiveCastShadow(
+            shape: mask,
+            elevation: visual.elevation?.resolve(states),
+            shadows: visual.shadows?.resolve(states),
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: ShapeDecoration(shape: mask.copyWith(side: side)),
+              child: ClipPath(
+                clipper: ShapeBorderClipper(
+                  shape: mask,
+                  textDirection: Directionality.maybeOf(context),
+                ),
+                child: SizedBox.expand(child: content),
               ),
-              child: SizedBox.expand(child: content),
             ),
           ),
         ),
@@ -814,9 +842,11 @@ class ExpressiveAvatarGroup extends StatelessWidget {
   /// Stateful visual overrides for every face and the remaining count.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `padding`, `minimumSize`, `textStyle`,
-  /// `borderRadius`, `alignment`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `borderRadius`, `maximumSize`, `fixedSize`, `alignment`,
+  /// `elevation`, `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`. `iconSize` doesn't apply: a group's faces show
+  /// initials or pictures, never a glyph.
   final ExpressiveComponentThemeData? style;
 
   /// The faces, in order; the first stands at the start.
@@ -840,11 +870,14 @@ class ExpressiveAvatarGroup extends StatelessWidget {
     final visual = t.avatarTheme.layeredUnder(style);
     const states = <WidgetState>{};
     final customMask = visual.outlineIn(t, states);
-    final mask = customMask ?? const CircleBorder();
+    final corners = visual.corners?.resolve(states);
+    final mask =
+        customMask ?? expressiveCornersOver(t, corners, const CircleBorder());
+    final round = customMask == null && corners == null;
     // No rim of its own: a face's edge is the style's side or outline.
-    final outline = visual.outline?.resolve(states);
+    final outline = expressiveStyleOutline(visual.outline, states);
     final side =
-        visual.side?.resolve(states) ??
+        expressiveStyleSide(visual.side, states) ??
         (outline == null
             ? BorderSide.none
             : BorderSide(color: outline, width: ExpressiveSpacing.s2));
@@ -869,15 +902,44 @@ class ExpressiveAvatarGroup extends StatelessWidget {
         math.max(padding.horizontal, padding.vertical) + 12,
       ),
     );
+    // A style's own or most size sets each face; the size's square otherwise.
+    final fixed = visual.fixedSize?.resolve(states);
+    final most = visual.maximumSize?.resolve(states);
+    final box = fixed == null && most == null
+        ? Size.square(dimension)
+        : expressiveFaceBounds(
+            Size.square(dimension),
+            minimum: visual.minimumSize?.resolve(states),
+            maximum: most,
+            fixed: fixed,
+          ).constrain(Size.square(dimension));
     // Each face stands the spacing scale's 4dp after the one before.
-    final step = dimension + ExpressiveSpacing.s4;
+    final step = box.width + ExpressiveSpacing.s4;
+    // A styled rim shares its safe area with the initials and paints only
+    // once; the group casts each face's shadows, so the face casts none.
+    final faceStyle = visual.isEmpty && customMask == null
+        ? style
+        : visual.copyWith(
+            side: const WidgetStatePropertyAll(BorderSide.none),
+            padding: WidgetStatePropertyAll(
+              padding -
+                  mask
+                      .copyWith(side: BorderSide.none)
+                      .dimensions
+                      .resolve(Directionality.of(context)),
+            ),
+            elevation: const WidgetStatePropertyAll(0),
+            shadows: const WidgetStatePropertyAll(<BoxShadow>[]),
+          );
+    final elevation = visual.elevation?.resolve(states);
+    final shadows = visual.shadows?.resolve(states);
     return LayoutBuilder(
       builder: (context, constraints) {
         final all = math.max(total ?? faces.length, faces.length);
         final capacity = constraints.maxWidth.isFinite
             ? math.max(
                 1,
-                1 + ((constraints.maxWidth - dimension) / step).floor(),
+                1 + ((constraints.maxWidth - box.width) / step).floor(),
               )
             : max + 1;
         final desired = math.min(max, faces.length);
@@ -891,41 +953,34 @@ class ExpressiveAvatarGroup extends StatelessWidget {
                 name: value.name,
                 slotId: value.slotId,
                 size: size,
-                // A styled rim shares its safe area with the initials and
-                // paints only once.
-                style: visual.isEmpty && customMask == null
-                    ? style
-                    : visual.copyWith(
-                        side: const WidgetStatePropertyAll(BorderSide.none),
-                        padding: WidgetStatePropertyAll(
-                          padding -
-                              mask
-                                  .copyWith(side: BorderSide.none)
-                                  .dimensions
-                                  .resolve(Directionality.of(context)),
-                        ),
-                      ),
+                style: faceStyle,
               )
             : ClipPath(
                 clipper: ShapeBorderClipper(shape: mask),
                 child: Image(
                   image: value.image!,
-                  width: dimension,
-                  height: dimension,
+                  width: box.width,
+                  height: box.height,
                   fit: BoxFit.cover,
                 ),
               );
-        Widget ringed(Widget face) => DecoratedBox(
-          decoration: ShapeDecoration(shape: mask.copyWith(side: side)),
-          position: DecorationPosition.foreground,
-          child: face,
+        Widget ringed(Widget face) => ExpressiveCastShadow(
+          shape: mask,
+          elevation: elevation,
+          shadows: shadows,
+          child: DecoratedBox(
+            decoration: ShapeDecoration(shape: mask.copyWith(side: side)),
+            position: DecorationPosition.foreground,
+            child: face,
+          ),
         );
         final discs = <Widget>[
           for (var i = 0; i < shown; i++) ringed(face(faces[i])),
           if (rest > 0)
             ringed(
-              SizedBox.square(
-                dimension: dimension,
+              SizedBox(
+                width: box.width,
+                height: box.height,
                 child: DecoratedBox(
                   decoration: ShapeDecoration(
                     color: Color.alphaBlend(
@@ -941,9 +996,9 @@ class ExpressiveAvatarGroup extends StatelessWidget {
                     child: Center(
                       child: _fitAvatarContent(
                         context,
-                        circle: customMask == null,
+                        circle: round,
                         diameter:
-                            dimension -
+                            math.min(box.width, box.height) -
                             math.max(padding.horizontal, padding.vertical),
                         child: Text(
                           '+$rest',
@@ -975,16 +1030,16 @@ class ExpressiveAvatarGroup extends StatelessWidget {
           label: spoken,
           child: ExcludeSemantics(
             child: SizedBox(
-              width: discs.isEmpty ? 0 : dimension + step * (discs.length - 1),
-              height: dimension,
+              width: discs.isEmpty ? 0 : box.width + step * (discs.length - 1),
+              height: box.height,
               child: Stack(
                 children: <Widget>[
                   for (var i = 0; i < discs.length; i++)
                     PositionedDirectional(
                       start: step * i,
                       top: 0,
-                      width: dimension,
-                      height: dimension,
+                      width: box.width,
+                      height: box.height,
                       child: discs[i],
                     ),
                 ],

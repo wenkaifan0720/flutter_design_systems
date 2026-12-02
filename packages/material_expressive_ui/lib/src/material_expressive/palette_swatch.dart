@@ -7,9 +7,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'theme.dart';
-import 'parts/part_style.dart';
 import 'component_themes.dart';
+import 'parts/part_style.dart';
+import 'theme.dart';
 
 /// A palette (a [RawNamedPalette]: its primary and its surface, by day and
 /// by night) as a settings choice draws it beside the palette's name: Material's round
@@ -53,7 +53,7 @@ class ExpressivePaletteSwatch extends StatelessWidget {
 
   /// Visual overrides: the edge's colour (outline).
   ///
-  /// Reads only `outline`.
+  /// Reads only `outline` and `iconSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The palette it shows: its first swatch (its primary) fills the disc,
@@ -75,18 +75,18 @@ class ExpressivePaletteSwatch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.expressiveTheme;
-    final side = size ?? IconTheme.of(context).size ?? 24;
+    final own = ExpressivePartStyle(
+      const ExpressiveComponentThemeData(),
+      style,
+    );
+    // Its size, else a style's glyph size, else the ambient icon size.
+    final side = size ?? own.iconSize ?? IconTheme.of(context).size ?? 24;
     final swatches = palette.swatchesFor(brightness ?? theme.brightness);
     final face = CustomPaint(
       size: Size.square(side),
       painter: _SwatchPainter(
         swatches: swatches,
-        edge:
-            ExpressivePartStyle(
-              const ExpressiveComponentThemeData(),
-              style,
-            ).outline ??
-            theme.colors.outline,
+        edge: own.outline ?? theme.colors.outline,
         clockwise: Directionality.maybeOf(context) != TextDirection.rtl,
       ),
     );

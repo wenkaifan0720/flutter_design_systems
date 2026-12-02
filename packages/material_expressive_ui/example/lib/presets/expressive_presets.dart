@@ -62,8 +62,9 @@ const expressivePresets = <ExpressivePreset>[
     id: 'ledger',
     name: 'Ledger',
     description:
-        'A quiet working tool: small corners, closer rows, calm '
-        'standard motion, semibold titles and outlined cards.',
+        'A quiet working tool: small corners, hairline '
+        'outlines on cards and list rows, closer rows, calm standard motion and '
+        'semibold titles.',
     colors: ledgerColors,
     style: ledgerStyle,
   ),
@@ -80,8 +81,8 @@ const expressivePresets = <ExpressivePreset>[
     id: 'reader',
     name: 'Reader',
     description:
-        'For long reading: smaller corners, calm standard motion, '
-        'light headings and roomy body lines.',
+        "For long reading: corners a step under the look's, calm standard "
+        'motion, light headings and roomy body lines.',
     colors: readerColors,
     style: readerStyle,
   ),
@@ -98,8 +99,8 @@ const expressivePresets = <ExpressivePreset>[
     id: 'vivid',
     name: 'Vivid',
     description:
-        'Colour first, its identity in its colours (full orange): '
-        'heavy tight headings, bold expression, a cookie button and avatars.',
+        'Colour first (full orange): rounder corners, heavy tight '
+        'headings, bold expression, a cookie button and avatars.',
     colors: vividColors,
     style: vividStyle,
   ),
@@ -118,39 +119,42 @@ ExpressiveThemeData ledgerColors(Brightness brightness) =>
       contrastLevel: .5,
     );
 
-/// Ledger, a quiet working tool: the smallest corners the look's ranges
-/// keep, one density step closer, standard motion, calm expression,
-/// semibold titles and tracked labels, and cards outlined in the palette's
-/// outline variant.
-ExpressiveThemeData ledgerStyle(ExpressiveThemeData palette) =>
-    palette.copyWith(
-      expression: ExpressiveExpression.calm,
-      motion: const ExpressiveMotion(scheme: ExpressiveMotionScheme.standard),
-      density: ExpressiveDensity.comfortable,
-      shapeScheme: const RawShapeScheme(
-        corners: RawCornerScale(
-          extraSmall: 2,
-          small: 4,
-          medium: 8,
-          large: 12,
-          extraLarge: 20,
+/// Ledger, a quiet working tool: small corners, one density step closer,
+/// standard motion, calm expression, semibold titles and tracked labels, and
+/// cards and list rows outlined in a hairline of the palette's outline
+/// variant.
+ExpressiveThemeData ledgerStyle(ExpressiveThemeData palette) {
+  final hairline = ExpressiveComponentThemeData(
+    side: WidgetStatePropertyAll(
+      BorderSide(color: palette.colors.outlineVariant),
+    ),
+  );
+  return palette.copyWith(
+    expression: ExpressiveExpression.calm,
+    motion: const ExpressiveMotion(scheme: ExpressiveMotionScheme.standard),
+    density: ExpressiveDensity.comfortable,
+    shapeScheme: const RawShapeScheme(
+      corners: RawCornerScale(
+        extraSmall: 2,
+        small: 4,
+        medium: 8,
+        large: 12,
+        extraLarge: 20,
+      ),
+    ),
+    type: palette.type.copyWith(
+      overrides: const {
+        ExpressiveTextRole.title: TextStyle(fontWeight: FontWeight.w600),
+        ExpressiveTextRole.label: TextStyle(
+          fontWeight: FontWeight.w600,
+          letterSpacing: .2,
         ),
-      ),
-      type: palette.type.copyWith(
-        overrides: const {
-          ExpressiveTextRole.title: TextStyle(fontWeight: FontWeight.w600),
-          ExpressiveTextRole.label: TextStyle(
-            fontWeight: FontWeight.w600,
-            letterSpacing: .2,
-          ),
-        },
-      ),
-      cardTheme: ExpressiveComponentThemeData(
-        side: WidgetStatePropertyAll(
-          BorderSide(color: palette.colors.outlineVariant),
-        ),
-      ),
-    );
+      },
+    ),
+    cardTheme: hairline,
+    listTileTheme: hairline,
+  );
+}
 
 /// Playground's colours: a raspberry seed with its hues turned (the
 /// expressive variant) and status colours pulled toward it.
@@ -208,8 +212,9 @@ ExpressiveThemeData readerColors(Brightness brightness) =>
       contrastLevel: 1,
     );
 
-/// Reader, for long reading: smaller corners, standard motion, calm
-/// expression, light display and headline weights and roomy body lines.
+/// Reader, for long reading: corners a step under the look's, standard
+/// motion, calm expression, light display and headline weights and roomy
+/// body lines.
 /// Give it a serif of your own through `display:` and `text:` once your
 /// app bundles one.
 ExpressiveThemeData readerStyle(ExpressiveThemeData palette) =>
@@ -218,11 +223,11 @@ ExpressiveThemeData readerStyle(ExpressiveThemeData palette) =>
       motion: const ExpressiveMotion(scheme: ExpressiveMotionScheme.standard),
       shapeScheme: const RawShapeScheme(
         corners: RawCornerScale(
-          extraSmall: 3,
+          extraSmall: 2,
           small: 6,
-          medium: 9,
-          large: 12,
-          extraLarge: 20,
+          medium: 10,
+          large: 14,
+          extraLarge: 24,
         ),
       ),
       type: palette.type.copyWith(
@@ -302,9 +307,9 @@ ExpressiveThemeData vividColors(Brightness brightness) =>
       harmonizeStatus: true,
     );
 
-/// Vivid, colour first: heavy tight display and headline lettering, bold
-/// expression, and a nine-sided cookie for the floating action button and
-/// the avatars.
+/// Vivid, colour first: corners a step rounder than the look's, heavy tight
+/// display and headline lettering, bold expression, and a nine-sided cookie
+/// for the floating action button and the avatars.
 ExpressiveThemeData vividStyle(ExpressiveThemeData palette) {
   const cookie = ExpressiveComponentThemeData(
     shape: WidgetStatePropertyAll(
@@ -313,6 +318,15 @@ ExpressiveThemeData vividStyle(ExpressiveThemeData palette) {
   );
   return palette.copyWith(
     expression: ExpressiveExpression.bold,
+    shapeScheme: const RawShapeScheme(
+      corners: RawCornerScale(
+        extraSmall: 6,
+        small: 10,
+        medium: 14,
+        large: 20,
+        extraLarge: 32,
+      ),
+    ),
     type: palette.type.copyWith(
       overrides: const {
         ExpressiveTextRole.display: TextStyle(

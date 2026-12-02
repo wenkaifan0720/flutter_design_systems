@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 
 import '../component_themes.dart';
 import '../parts/corners.dart';
+import '../parts/style_side.dart';
 import '../parts/styled_content.dart';
 import '../elevation.dart';
 import '../motion.dart';
@@ -437,10 +438,10 @@ class _ExpressiveFloatingToolbarState extends State<ExpressiveFloatingToolbar> {
     const states = <WidgetState>{};
     final supplied = resolved.outlineIn(theme, states);
     final side =
-        resolved.side?.resolve(states) ??
+        expressiveStyleSide(resolved.side, states) ??
         BorderSide.none.copyWith(
-          color: resolved.outline?.resolve(states),
-          style: resolved.outline?.resolve(states) == null
+          color: expressiveStyleOutline(resolved.outline, states),
+          style: expressiveStyleOutline(resolved.outline, states) == null
               ? null
               : BorderStyle.solid,
         );
@@ -579,8 +580,10 @@ class _ToolbarBody extends StatelessWidget {
     const states = <WidgetState>{};
     final supplied = resolved.outlineIn(theme, states);
     final side =
-        resolved.side?.resolve(states) ??
-        BorderSide.none.copyWith(color: resolved.outline?.resolve(states));
+        expressiveStyleSide(resolved.side, states) ??
+        BorderSide.none.copyWith(
+          color: expressiveStyleOutline(resolved.outline, states),
+        );
     final shape =
         (supplied ??
                 expressiveCornersOver(
@@ -599,8 +602,8 @@ class _ToolbarBody extends StatelessWidget {
         (resolved.padding?.resolve(states)?.resolve(direction) ??
             theme.density.padding(_floatingPadding.resolve(direction))) +
         (supplied == null &&
-                resolved.side?.resolve(states) == null &&
-                resolved.outline?.resolve(states) == null
+                expressiveStyleSide(resolved.side, states) == null &&
+                expressiveStyleOutline(resolved.outline, states) == null
             ? EdgeInsets.zero
             : shape.dimensions.resolve(direction));
     final minimum = resolved.minimumSize?.resolve(states);
@@ -969,10 +972,10 @@ class ExpressiveToolbarFab extends StatelessWidget {
   /// Stateful visual overrides; null slots fall through to the theme.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// A tooltip message, announced as the FAB's hint.

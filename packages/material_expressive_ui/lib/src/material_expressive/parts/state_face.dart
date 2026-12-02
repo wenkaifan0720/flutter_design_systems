@@ -39,8 +39,13 @@ class ExpressiveStateFace extends StatelessWidget {
     this.layers = true,
     this.focusInward = false,
     this.focusLayer = true,
+    this.componentStyle,
     super.key,
   });
+
+  /// Slots the face's surface reads under its own: a style's elevation and
+  /// shadows, say.
+  final ExpressiveComponentThemeData? componentStyle;
 
   /// The states ui_core reports.
   final Set<WidgetState> states;
@@ -104,6 +109,7 @@ class ExpressiveStateFace extends StatelessWidget {
           side: side,
           padding: padding,
           states: states,
+          componentStyle: componentStyle,
           child: child,
         );
         if (!ring) return surface;
@@ -154,6 +160,13 @@ class ExpressiveStateFace extends StatelessWidget {
       ..add(FlagProperty('layers', value: layers, ifFalse: 'no state layers'))
       ..add(
         FlagProperty('focusInward', value: focusInward, ifTrue: 'focus inward'),
+      )
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData>(
+          'componentStyle',
+          componentStyle,
+          defaultValue: null,
+        ),
       )
       ..add(
         FlagProperty(
@@ -237,7 +250,8 @@ class ExpressiveFieldFrame extends StatelessWidget {
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
   /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
   /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `backgroundBuilder` and `foregroundBuilder`. A plain `side` (the same out
+  /// of error) keeps the error colour in error, at its own width.
   final ExpressiveComponentThemeData? style;
 
   /// Focus-within, hovered, error, disabled.
@@ -288,12 +302,27 @@ class ExpressiveFieldFrame extends StatelessWidget {
           ? OutlinedTextFieldTokens.focusOutlineWidth
           : OutlinedTextFieldTokens.outlineWidth,
     );
+    // A style's side sets the edge; a plain one (the same out of error)
+    // keeps the error colour in error, at its own width.
+    final edge = own?.side;
+    final plain =
+        edge != null &&
+        error &&
+        given!.side!.resolve(
+              <WidgetState>{...states}..remove(WidgetState.error),
+            ) ==
+            edge;
+    // As tall as the text field beside it at the theme's density (48dp
+    // when compact), not a fixed 56dp that stood out among them; a style's
+    // own or most size holds (an app's 40dp frame is 40dp).
+    final bounds = expressiveFaceBounds(
+      Size(0, t.density.height(OutlinedTextFieldTokens.containerHeight)),
+      minimum: own?.minimumSize,
+      maximum: own?.maximumSize,
+      fixed: own?.fixedSize,
+    );
     return ConstrainedBox(
-      // As tall as the text field beside it at the theme's density (48dp
-      // when compact), not a fixed 56dp that stood out among them.
-      constraints: BoxConstraints(
-        minHeight: t.density.height(OutlinedTextFieldTokens.containerHeight),
-      ),
+      constraints: bounds,
       child: ExpressiveSurface(
         shape:
             own?.shape ??
@@ -301,8 +330,23 @@ class ExpressiveFieldFrame extends StatelessWidget {
             t.shapes.of(OutlinedTextFieldTokens.containerShape),
         color: own?.background ?? const Color(0x00000000),
         contentColor: own?.foreground ?? c.onSurface,
-        side: own?.side ?? BorderSide(color: color, width: width),
+        side: edge == null
+            ? BorderSide(color: color, width: width)
+            : plain
+            ? edge.copyWith(color: color)
+            : edge,
         padding: padding,
+        // A style's radius, corners, padding, elevation and shadows.
+        componentStyle: given == null
+            ? null
+            : ExpressiveComponentThemeData(
+                borderRadius: given.borderRadius,
+                corners: given.corners,
+                padding: given.padding,
+                elevation: given.elevation,
+                shadows: given.shadows,
+              ),
+        states: states,
         child: child,
       ),
     );

@@ -14,6 +14,7 @@ import '../parts/cap_label.dart';
 import '../parts/part_style.dart';
 import '../parts/corners.dart';
 import '../parts/state_face.dart' show ExpressiveFocusRingBox;
+import '../parts/style_side.dart';
 import '../parts/styled_content.dart';
 import '../elevation.dart';
 import '../icons.dart';
@@ -52,6 +53,7 @@ class _Segment extends InheritedWidget {
     this.count,
     this.containerColor,
     this.corners,
+    this.outer,
   });
 
   /// The item's index in its group; null when not segmented.
@@ -68,6 +70,10 @@ class _Segment extends InheritedWidget {
   /// A resting shape imposed on the item (an expanded accordion's header).
   final ExpressiveCornerBorder? corners;
 
+  /// The group's outer corners (a section's style); the tokens' 16dp when
+  /// null.
+  final ExpressiveCornerBorder? outer;
+
   bool get segmented => index != null && count != null;
 
   static _Segment? of(BuildContext context) =>
@@ -79,7 +85,8 @@ class _Segment extends InheritedWidget {
       index != oldWidget.index ||
       count != oldWidget.count ||
       containerColor != oldWidget.containerColor ||
-      corners != oldWidget.corners;
+      corners != oldWidget.corners ||
+      outer != oldWidget.outer;
 }
 
 /// Marks an item as the one being dragged (a reorderable list's proxy).
@@ -97,9 +104,14 @@ class _Dragged extends InheritedWidget {
 /// base shape (`ItemContainerExpressiveShape`, 4dp) with the group's outer
 /// corners (`ListTokens.ContainerShape`, 16dp) on the first item's top, the
 /// last item's bottom, or all four for a group of one.
-ExpressiveCornerBorder _segmentShape(ExpressiveShapes s, int index, int count) {
+ExpressiveCornerBorder _segmentShape(
+  ExpressiveShapes s,
+  int index,
+  int count, {
+  ExpressiveCornerBorder? outer,
+}) {
   final base = s.of(ListTokens.itemContainerExpressiveShape);
-  final outer = s.of(ListTokens.containerShape);
+  outer ??= s.of(ListTokens.containerShape);
   final first = index == 0;
   final last = index == count - 1;
   return ExpressiveCornerBorder(
@@ -119,7 +131,12 @@ ExpressiveCornerBorder _restingShape(BuildContext context) {
   final segment = _Segment.of(context);
   return segment?.corners ??
       (segment != null && segment.segmented
-          ? _segmentShape(s, segment.index!, segment.count!)
+          ? _segmentShape(
+              s,
+              segment.index!,
+              segment.count!,
+              outer: segment.outer,
+            )
           : s.of(ListTokens.itemContainerExpressiveShape));
 }
 
@@ -384,6 +401,12 @@ class ExpressiveListTile extends StatefulWidget {
   /// slot.
   ///
   /// Reads every slot.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The main line (Compose's `content`): usually a `Text`.
@@ -567,37 +590,46 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
     final base =
         segment?.corners ??
         (segmented
-            ? _segmentShape(s, segment!.index!, segment.count!)
+            ? _segmentShape(
+                s,
+                segment!.index!,
+                segment.count!,
+                outer: segment.outer,
+              )
             : s.of(ListTokens.itemContainerExpressiveShape));
     // A segment's style corners reach the group's outer edge only.
     final reach = segmented
         ? ExpressiveOuterCorners.inColumn(segment!.index!, segment.count!)
         : ExpressiveOuterCorners.all;
     final draggedShape = s.of(ReorderListTokens.itemShape);
+    // A section's style stands for the section's 16dp in the morphs that
+    // take it (focused, pressed, selected): a chosen row in a square
+    // section is square.
+    final outer = segment?.outer;
     final rest = dragged
         ? draggedShape
         : _focused
-        ? s.of(ListTokens.itemFocusedContainerExpressiveShape)
+        ? outer ?? s.of(ListTokens.itemFocusedContainerExpressiveShape)
         : _hovered
         ? s.of(ListTokens.itemHoveredContainerExpressiveShape)
         : base;
     final shapes = ExpressivePressShapes(
       shape: rest,
-      pressed: s.of(ListTokens.itemPressedContainerExpressiveShape),
+      pressed: outer ?? s.of(ListTokens.itemPressedContainerExpressiveShape),
       selected: dragged
           ? draggedShape
-          : s.of(ListTokens.itemSelectedContainerExpressiveShape),
+          : outer ?? s.of(ListTokens.itemSelectedContainerExpressiveShape),
     );
-    final outline = styled.outline?.resolve(states);
+    final outline = expressiveStyleOutline(styled.outline, states);
     final side =
-        styled.side?.resolve(states) ??
+        expressiveStyleSide(styled.side, states) ??
         BorderSide.none.copyWith(
           color: outline,
           style: outline == null ? null : BorderStyle.solid,
         );
     final inset =
         customShape != null ||
-            styled.side?.resolve(states) != null ||
+            expressiveStyleSide(styled.side, states) != null ||
             outline != null
         ? (customShape ??
                   shapes.resolve(pressed: _pressed, selected: widget.selected))
@@ -740,7 +772,19 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
             child: Semantics(expanded: widget.expanded, child: content(p)),
           );
         }
+        WidgetStatePropertyAll<T>? now<T>(WidgetStateProperty<T?>? slot) {
+          final value = slot?.resolve(states);
+          return value == null ? null : WidgetStatePropertyAll<T>(value);
+        }
+
         return _StaticItem(
+          // A still row casts and sizes itself as a pressable one does.
+          componentStyle: ExpressiveComponentThemeData(
+            maximumSize: now(styled.maximumSize),
+            fixedSize: now(styled.fixedSize),
+            elevation: now(styled.elevation),
+            shadows: now(styled.shadows),
+          ),
           shape:
               customShape ??
               expressiveCornersOver(
@@ -816,6 +860,7 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
 /// semantics (a control inside keeps its own), and no touch target.
 class _StaticItem extends StatelessWidget {
   const _StaticItem({
+    required this.componentStyle,
     required this.shape,
     required this.side,
     required this.overlay,
@@ -828,6 +873,9 @@ class _StaticItem extends StatelessWidget {
     required this.semanticLabel,
     required this.child,
   });
+
+  /// The row's own elevation, shadows and sizes.
+  final ExpressiveComponentThemeData componentStyle;
 
   final OutlinedBorder shape;
   final BorderSide side;
@@ -856,6 +904,7 @@ class _StaticItem extends StatelessWidget {
           value: shape,
           motion: ListItemBehavior.shapeMotion,
           builder: (context, shape, _) => ExpressiveSurface(
+            componentStyle: componentStyle,
             shape: shape,
             side: side,
             color: Color.alphaBlend(overlay ?? expressiveTransparent, color),
@@ -1268,7 +1317,13 @@ class ExpressiveListSection extends StatelessWidget {
   /// segments' ground (backgroundColor, under [containerColor]) and the
   /// footer's words (textStyle, foregroundColor).
   ///
-  /// Reads only `backgroundColor`, `foregroundColor` and `textStyle`.
+  /// Reads only `backgroundColor`, `foregroundColor`, `shape`, `corners`,
+  /// `padding`, `textStyle` and `borderRadius`. `minimumSize`, `maximumSize`
+  /// and `fixedSize` don't apply: the section takes its parent's width and its
+  /// rows' height. `side` doesn't apply: each row draws its own edge, in its
+  /// list tile style. The shape, radius or corners go on the rows' outer
+  /// corners, and all round a chosen, focused or pressed row. A shape with no
+  /// corners of its own (a library shape) keeps the section's.
   final ExpressiveComponentThemeData? style;
 
   /// The items, top to bottom.
@@ -1297,50 +1352,103 @@ class ExpressiveListSection extends StatelessWidget {
     final t = context.expressiveTheme;
     final own = ExpressivePartStyle(t.listSectionTheme, style);
     final count = children.length;
+    final padding = own.padding;
+    final outer = _sectionOuter(t, own, Directionality.of(context));
     // One keyline region per section: its header, rows and footer share its
     // keylines (ui_core's keyline check reads it; it paints nothing).
     return RawKeylineRegion(
       label: expressiveSlotText(header) ?? 'list section',
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          if (header != null) ExpressiveSectionHeader(header!),
-          for (var i = 0; i < count; i++) ...<Widget>[
-            if (i > 0 && segmented)
-              const SizedBox(height: ListTokens.segmentedGap)
-            else if (i > 0 && divider != null)
-              ExpressiveDivider(inset: divider!),
-            _Segment(
-              index: segmented ? i : null,
-              count: segmented ? count : null,
-              containerColor:
-                  containerColor ??
-                  own.background ??
-                  (segmented ? t.colors.surfaceContainer : null),
-              child: children[i],
-            ),
-          ],
-          if (footer != null)
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                ListTokens.itemLeadingSpace,
-                ExpressiveSpacing.s8,
-                ListTokens.itemTrailingSpace,
-                ExpressiveSpacing.s0,
+      child: _padded(
+        padding,
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (header != null) ExpressiveSectionHeader(header!),
+            for (var i = 0; i < count; i++) ...<Widget>[
+              if (i > 0 && segmented)
+                const SizedBox(height: ListTokens.segmentedGap)
+              else if (i > 0 && divider != null)
+                ExpressiveDivider(inset: divider!),
+              _Segment(
+                index: segmented ? i : null,
+                count: segmented ? count : null,
+                outer: segmented ? outer : null,
+                containerColor:
+                    containerColor ??
+                    own.background ??
+                    (segmented ? t.colors.surfaceContainer : null),
+                child: children[i],
               ),
-              child: expressiveTextSlot(
-                footer!,
-                style: own.text(
-                  t.type.of(ListTokens.itemSupportingTextFont),
-                  color: t.colors.role(ListTokens.itemSupportingTextColor),
+            ],
+            if (footer != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  ListTokens.itemLeadingSpace,
+                  ExpressiveSpacing.s8,
+                  ListTokens.itemTrailingSpace,
+                  ExpressiveSpacing.s0,
+                ),
+                child: expressiveTextSlot(
+                  footer!,
+                  style: own.text(
+                    t.type.of(ListTokens.itemSupportingTextFont),
+                    color: t.colors.role(ListTokens.itemSupportingTextColor),
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
+
+  /// A style's outline as the segments' outer corners: its shape or radius,
+  /// else its corners over the section's own 16dp; null when it gives none,
+  /// or a shape with no corners to take (a library shape).
+  static ExpressiveCornerBorder? _sectionOuter(
+    ExpressiveThemeData t,
+    ExpressivePartStyle own,
+    TextDirection direction,
+  ) {
+    final base = t.shapes.of(ListTokens.containerShape);
+    final drawn =
+        own.slots.outlineIn(t, own.states) ??
+        (own.corners == null
+            ? null
+            : expressiveCornersOver(t, own.corners, base));
+    ExpressiveCornerSize dp(Radius r) => ExpressiveCornerSize.dp(r.x);
+    return switch (drawn) {
+      final ExpressiveCornerBorder border => border,
+      StadiumBorder() || CircleBorder() => ExpressiveCornerBorder.all(
+        const ExpressiveCornerSize.fraction(.5),
+        style: base.style,
+        keepsBody: base.keepsBody,
+      ),
+      RoundedRectangleBorder(:final borderRadius) ||
+      RawCornerBorder(:final borderRadius) => switch (borderRadius.resolve(
+        direction,
+      )) {
+        final r => ExpressiveCornerBorder(
+          topStart: dp(direction == TextDirection.rtl ? r.topRight : r.topLeft),
+          topEnd: dp(direction == TextDirection.rtl ? r.topLeft : r.topRight),
+          bottomEnd: dp(
+            direction == TextDirection.rtl ? r.bottomLeft : r.bottomRight,
+          ),
+          bottomStart: dp(
+            direction == TextDirection.rtl ? r.bottomRight : r.bottomLeft,
+          ),
+          style: drawn is RawCornerBorder ? drawn.style : base.style,
+          keepsBody: base.keepsBody,
+        ),
+      },
+      _ => null,
+    };
+  }
+
+  /// [child] inside a style's [padding], the room round the section.
+  static Widget _padded(EdgeInsetsGeometry? padding, Widget child) =>
+      padding == null ? child : Padding(padding: padding, child: child);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -1395,8 +1503,8 @@ class ExpressiveSectionHeader extends StatelessWidget {
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`, `side`,
   /// `shape`, `corners`, `padding`, `minimumSize`, `textStyle`, `iconColor`,
-  /// `borderRadius`, `maximumSize`, `fixedSize`, `alignment`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `maximumSize`, `fixedSize`, `alignment`, `elevation`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -1467,7 +1575,8 @@ class ExpressiveDivider extends StatelessWidget {
   /// (foregroundColor, else side's colour), its thickness (side's width)
   /// and its insets (padding).
   ///
-  /// Reads only `foregroundColor`, `side` and `padding`.
+  /// Reads only `foregroundColor`, `side` and `padding`. `minimumSize`,
+  /// `maximumSize` and `fixedSize` don't apply: the line spans its parent.
   final ExpressiveComponentThemeData? style;
 
   /// Where the line starts and ends.
@@ -1670,7 +1779,8 @@ class ExpressiveReorderHandle extends StatelessWidget {
 
   /// Visual overrides: the glyph's ink (foregroundColor) and size (iconSize), and the focus ring (outline, in the focused state).
   ///
-  /// Reads only `foregroundColor`, `outline` and `iconSize`.
+  /// Reads only `foregroundColor`, `outline`, `side`, `shape`, `corners`,
+  /// `iconSize` and `borderRadius`.
   final ExpressiveComponentThemeData? style;
 
   /// The item's index in its list.
@@ -1686,6 +1796,7 @@ class ExpressiveReorderHandle extends StatelessWidget {
       const ExpressiveComponentThemeData(),
       style,
     );
+    final layered = const ExpressiveComponentThemeData().layeredUnder(style);
     final glyph = MouseRegion(
       cursor: SystemMouseCursors.grab,
       child: ExpressiveGlyph(
@@ -1705,21 +1816,30 @@ class ExpressiveReorderHandle extends StatelessWidget {
         builder: (context) {
           final focused = Focus.of(context).hasPrimaryFocus;
           final theme = context.expressiveTheme;
-          final ring =
-              ExpressivePartStyle(
-                const ExpressiveComponentThemeData(),
-                style,
-                const <WidgetState>{WidgetState.focused},
-              ).outline ??
-              theme.colors.secondary;
+          const focusedStates = <WidgetState>{WidgetState.focused};
+          final focusStyle = ExpressivePartStyle(
+            const ExpressiveComponentThemeData(),
+            style,
+            focusedStates,
+          );
+          final ring = focusStyle.outline ?? theme.colors.secondary;
+          // The ring follows a style's outline (shape, radius or corners)
+          // and takes its side's width.
+          final ringShape = expressiveOutline(
+            theme,
+            layered,
+            focusedStates,
+            theme.shapes.full,
+          );
+          final ringWidth = focusStyle.side?.width ?? 2;
           return ExpressiveSpringColor(
             value: focused ? ring : ring.withValues(alpha: 0),
             motion: ExpressiveMotionKey.fastEffects,
             builder: (context, color, child) => DecoratedBox(
               position: DecorationPosition.foreground,
               decoration: ShapeDecoration(
-                shape: theme.shapes.full.copyWith(
-                  side: BorderSide(color: color, width: 2),
+                shape: ringShape.copyWith(
+                  side: BorderSide(color: color, width: ringWidth),
                 ),
               ),
               child: child,
@@ -2436,6 +2556,12 @@ class ExpressiveDisclosure extends StatefulWidget {
   /// Stateful visual overrides for the header and expanded panel.
   ///
   /// Reads every slot.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The header's main line.

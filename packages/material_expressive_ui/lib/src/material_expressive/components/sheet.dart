@@ -23,7 +23,9 @@ import '../strings.dart';
 import '../theme.dart';
 import 'overlays.dart' show ExpressiveBackHandleRoute;
 import 'sheet_page.dart';
+import '../parts/corners.dart';
 import '../parts/part_style.dart';
+import '../parts/style_layers.dart';
 import 'page.dart'
     show
         ExpressivePage,
@@ -973,7 +975,8 @@ class ExpressiveSheetDragHandle extends StatelessWidget {
 
   /// Visual overrides: the bar's colour (backgroundColor), outline (shape) and size (minimumSize).
   ///
-  /// Reads only `backgroundColor`, `shape` and `minimumSize`.
+  /// Reads only `backgroundColor`, `side`, `shape`, `corners`, `padding`,
+  /// `minimumSize`, `borderRadius`, `maximumSize` and `fixedSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The handle's box: the bar with the space above and below it.
@@ -993,23 +996,47 @@ class ExpressiveSheetDragHandle extends StatelessWidget {
       const ExpressiveComponentThemeData(),
       style,
     );
+    final layered = const ExpressiveComponentThemeData().layeredUnder(style);
     final size = own.minimumSize;
+    final natural = Size(
+      size?.width ?? SheetBottomTokens.dockedDragHandleWidth,
+      size?.height ?? SheetBottomTokens.dockedDragHandleHeight,
+    );
+    // A style's own or most size over the token's (its least size stands
+    // for the token's, as before).
+    final fixed = own.fixedSize;
+    final most = own.maximumSize;
+    final drawn = fixed == null && most == null
+        ? natural
+        : expressiveFaceBounds(
+            natural,
+            minimum: size,
+            maximum: most,
+            fixed: fixed,
+          ).constrain(natural);
     return Semantics(
       label: ExpressiveLocalizations.of(context).sheetDragHandle,
       child: Padding(
         key: boxKey,
-        padding: const EdgeInsets.symmetric(
-          vertical: SheetDefaultsBehavior.dragHandleVerticalPadding,
-        ),
+        padding:
+            own.padding ??
+            const EdgeInsets.symmetric(
+              vertical: SheetDefaultsBehavior.dragHandleVerticalPadding,
+            ),
         child: SizedBox(
-          width: size?.width ?? SheetBottomTokens.dockedDragHandleWidth,
-          height: size?.height ?? SheetBottomTokens.dockedDragHandleHeight,
+          width: drawn.width,
+          height: drawn.height,
           child: DecoratedBox(
             decoration: ShapeDecoration(
               color:
                   own.background ??
                   t.colors.role(SheetBottomTokens.dockedDragHandleColor),
-              shape: own.shape ?? t.shapes.extraLarge,
+              shape: expressiveOutline(
+                t,
+                layered,
+                const <WidgetState>{},
+                t.shapes.extraLarge,
+              ).copyWith(side: own.side ?? BorderSide.none),
             ),
           ),
         ),

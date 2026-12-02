@@ -166,8 +166,9 @@ class ExpressiveSelect<T> extends StatefulWidget {
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `borderRadius`, `alignment`, `tapTargetSize`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `textStyle`, `iconSize`, `borderRadius`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `elevation`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Expressive's rounded field shape.
@@ -541,8 +542,9 @@ class ExpressiveCombobox<T> extends StatefulWidget {
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `borderRadius`, `alignment`, `tapTargetSize`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `textStyle`, `iconSize`, `borderRadius`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `elevation`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Expressive's rounded field shape.

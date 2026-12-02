@@ -15,6 +15,7 @@ import '../component_themes.dart';
 import '../elevation.dart';
 import '../parts/focus_ring.dart';
 import '../parts/group_tap_target.dart';
+import '../parts/style_side.dart';
 import '../parts/styled_content.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../internal/tokens/filled_tonal_icon_button_tokens.g.dart';
@@ -32,6 +33,7 @@ import '../parts/slots.dart';
 
 import '../glyphs.dart';
 import '../parts/corners.dart';
+import '../parts/part_style.dart';
 
 // ---------------------------------------------------------------------------
 // Sizes and colours
@@ -148,7 +150,8 @@ class _SliderColors {
     );
     Color ink(Color fallback) =>
         style.foregroundColor?.resolve(states) ?? fallback;
-    Color rest(Color fallback) => style.outline?.resolve(states) ?? fallback;
+    Color rest(Color fallback) =>
+        expressiveStyleOutline(style.outline, states) ?? fallback;
     return _SliderColors._(
       thumb: ink(base.thumb),
       activeTrack: fill(base.activeTrack),
@@ -656,14 +659,28 @@ class _HandleState extends State<_Handle> {
     final scope = ExpressiveStyleScope.maybeOf(context)!;
     final theme = context.expressiveTheme;
     final side =
-        scope.style.side?.resolve(scope.states) ??
+        expressiveStyleSide(
+          scope.style.side,
+          scope.states,
+          opacity: SliderTokens.disabledHandleOpacity,
+        ) ??
         BorderSide.none.copyWith(
-          color: scope.style.outline?.resolve(scope.states),
+          color: expressiveStyleOutline(
+            scope.style.outline,
+            scope.states,
+            opacity: SliderTokens.disabledHandleOpacity,
+          ),
         );
-    final shape =
-        (scope.style.outlineIn(theme, scope.states) ??
-                theme.shapes.of(SliderTokens.handleShape))
-            .copyWith(side: side);
+    // A style's outline, else its corners over the handle's own.
+    final shape = expressiveOutline(
+      theme,
+      scope.style,
+      scope.states,
+      theme.shapes.of(SliderTokens.handleShape),
+    ).copyWith(side: side);
+    final lifted =
+        scope.style.elevation?.resolve(scope.states) != null ||
+        scope.style.shadows?.resolve(scope.states) != null;
     final divisor = widget.narrowed ? SliderBehavior.interactedThumbDivisor : 1;
     final box = widget.box;
     final size = widget.vertical
@@ -686,9 +703,25 @@ class _HandleState extends State<_Handle> {
                 : null,
             child: SizedBox.fromSize(
               size: size,
-              child: DecoratedBox(
-                decoration: ShapeDecoration(color: widget.color, shape: shape),
-              ),
+              // A style's elevation or shadows lift the handle off the track.
+              child: lifted
+                  ? ExpressiveSurface(
+                      shape: shape,
+                      color: widget.color,
+                      componentStyle: ExpressiveComponentThemeData(
+                        elevation: scope.style.elevation,
+                        shadows: scope.style.shadows,
+                      ),
+                      states: scope.states,
+                      clipBehavior: Clip.none,
+                      child: const SizedBox.expand(),
+                    )
+                  : DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: widget.color,
+                        shape: shape,
+                      ),
+                    ),
             ),
           ),
         ),
@@ -955,12 +988,13 @@ class ExpressiveSlider extends StatelessWidget {
   /// Whether the slider takes focus when first built.
   final bool autofocus;
 
-  /// Stateful track colours, handle outline and content/layout overrides.
-  /// Track segments retain the geometry that encodes their values.
+  /// Stateful track colours, handle outline and content/layout overrides. Track
+  /// segments retain the geometry that encodes their values.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `padding`, `minimumSize`, `iconSize` and
-  /// `borderRadius`.
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `borderRadius`, `maximumSize`, `fixedSize`,
+  /// `elevation` and `shadows`.
   final ExpressiveComponentThemeData? style;
 
   // The inactive track is faint on the page (its end would read at the stop
@@ -1126,12 +1160,13 @@ class ExpressiveVerticalSlider extends StatelessWidget {
   /// As [ExpressiveSlider.autofocus].
   final bool autofocus;
 
-  /// Stateful track colours, handle outline and content/layout overrides.
-  /// Track segments retain the geometry that encodes their values.
+  /// Stateful track colours, handle outline and content/layout overrides. Track
+  /// segments retain the geometry that encodes their values.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `padding`, `minimumSize`, `iconSize` and
-  /// `borderRadius`.
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `borderRadius`, `maximumSize`, `fixedSize`,
+  /// `elevation` and `shadows`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -1528,6 +1563,7 @@ class _SingleSliderState extends State<_SingleSlider> {
     return _SliderFrame(
       style: resolved,
       states: states,
+      vertical: vertical,
       onHoverChanged: (hovered) => setState(() => _hovered = hovered),
       child: Semantics(
         slider: true,
@@ -1698,12 +1734,13 @@ class ExpressiveRangeSlider extends StatefulWidget {
   /// What a screen reader calls the end handle.
   final String? endSemanticLabel;
 
-  /// Stateful track colours, handle outline and content/layout overrides.
-  /// Track segments retain the geometry that encodes their values.
+  /// Stateful track colours, handle outline and content/layout overrides. Track
+  /// segments retain the geometry that encodes their values.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `padding`, `minimumSize` and
-  /// `borderRadius`.
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `borderRadius`, `maximumSize`, `fixedSize`, `elevation` and
+  /// `shadows`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -2166,14 +2203,31 @@ class _SliderFrame extends StatelessWidget {
     required this.states,
     required this.onHoverChanged,
     required this.child,
+    this.vertical = false,
   });
   final ExpressiveComponentThemeData style;
   final Set<WidgetState> states;
+
+  /// Whether the track runs down: a style's own and most size set its
+  /// height then, its width otherwise.
+  final bool vertical;
   final ValueChanged<bool> onHoverChanged;
   final Widget child;
   @override
   Widget build(BuildContext context) {
     final minimum = style.minimumSize?.resolve(states) ?? Size.zero;
+    // Along the track a style's own and most length hold; across it the
+    // slider keeps its handle's height (its least size only grows it).
+    Size? along(Size? size) => size == null
+        ? null
+        : vertical
+        ? Size(double.infinity, size.height)
+        : Size(size.width, double.infinity);
+    final constraints = expressiveSizeConstraints(
+      minimum,
+      along(style.maximumSize?.resolve(states)),
+      along(style.fixedSize?.resolve(states)),
+    )!;
     return MouseRegion(
       // The click cursor over the whole slider, track and handles, as
       // Material's Slider shows it; a disabled slider defers to what is
@@ -2184,10 +2238,7 @@ class _SliderFrame extends StatelessWidget {
       onEnter: (_) => onHoverChanged(true),
       onExit: (_) => onHoverChanged(false),
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minWidth: minimum.width,
-          minHeight: minimum.height,
-        ),
+        constraints: constraints,
         child: Padding(
           padding: style.padding?.resolve(states) ?? EdgeInsets.zero,
           child: ExpressiveStyleScope(
@@ -2235,6 +2286,12 @@ class ExpressiveNumberField extends StatefulWidget {
   /// Stateful visual overrides for the buttons and value.
   ///
   /// Reads every slot.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Called with each new quantity; null disables the stepper.

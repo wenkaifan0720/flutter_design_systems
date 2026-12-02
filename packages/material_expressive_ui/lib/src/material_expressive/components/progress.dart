@@ -17,6 +17,7 @@ import '../internal/tokens/circular_progress_indicator_tokens.g.dart';
 import '../internal/tokens/linear_progress_indicator_tokens.g.dart';
 import '../internal/tokens/progress_indicator_tokens.g.dart';
 import '../motion.dart';
+import '../parts/style_side.dart';
 import '../spacing.dart';
 import '../strings.dart';
 import '../theme.dart';
@@ -1581,10 +1582,11 @@ class ExpressiveStepProgress extends StatelessWidget {
           border
               ?.copyWith(
                 side:
-                    visual.side?.resolve(state) ??
+                    expressiveStyleSide(visual.side, state) ??
                     BorderSide.none.copyWith(
-                      color: visual.outline?.resolve(state),
-                      style: visual.outline?.resolve(state) == null
+                      color: expressiveStyleOutline(visual.outline, state),
+                      style:
+                          expressiveStyleOutline(visual.outline, state) == null
                           ? null
                           : BorderStyle.solid,
                     ),

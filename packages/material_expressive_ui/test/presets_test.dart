@@ -210,6 +210,21 @@ void main() {
     expect(some((t) => t.cardTheme.side != null), isTrue);
   });
 
+  test("each preset's corners or edges are its own", () {
+    // What a screen shows most: the large and extra-large steps (sections,
+    // sheets, heroes) and whether its list rows carry an edge.
+    final looks = {
+      for (final preset in expressivePresets)
+        if (preset.theme(Brightness.light) case final t)
+          (
+            t.shapeScheme.corners.large,
+            t.shapeScheme.corners.extraLarge,
+            t.listTileTheme.side != null,
+          ),
+    };
+    expect(looks, hasLength(expressivePresets.length));
+  });
+
   for (final preset in expressivePresets) {
     for (final brightness in Brightness.values) {
       final name = 'chosen_${preset.id}_${brightness.name}';
@@ -301,6 +316,24 @@ void main() {
           await expectLater(
             find.byType(WidgetsApp).first,
             matchesGoldenFile('goldens/presets/$shot.png'),
+          );
+          if (id != 'baseline') return;
+          // Over Baseline, at a desktop's width too.
+          tester.view.physicalSize = const Size(1440, 900) * 2;
+          await tester.pumpWidget(
+            GalleryApp(
+              initialPage: TripScreens.home,
+              initialBrightness: brightness,
+              theme: (b) => preset.style(palette(b)),
+            ),
+          );
+          await settle(tester);
+          expect(tester.takeException(), isNull);
+          await expectLater(
+            find.byType(WidgetsApp).first,
+            matchesGoldenFile(
+              'goldens/presets/${preset.id}_on_baseline_1440_${brightness.name}.png',
+            ),
           );
         }, tags: const ['goldens']);
       }

@@ -13,6 +13,7 @@ import '../color.dart';
 import '../component_themes.dart';
 import '../elevation.dart';
 import '../parts/cap_label.dart';
+import '../parts/style_side.dart';
 import '../parts/styled_content.dart';
 import '../icons.dart';
 import '../motion.dart';
@@ -283,6 +284,12 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
   /// Stateful visual overrides before the FAB theme.
   ///
   /// Reads every slot.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// What a screen reader says: the act (`New message`).
@@ -894,10 +901,10 @@ class ExpressiveFabMenu extends StatefulWidget {
   /// Visual overrides for the toggle before the FAB theme.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `padding`, `minimumSize`, `iconSize`,
-  /// `iconColor`, `borderRadius`, `maximumSize`, `fixedSize`, `alignment`,
-  /// `mouseCursor`, `elevation`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Visual overrides shared by the menu's text pills.
@@ -1491,9 +1498,9 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
     final states = <WidgetState>{if (_expanded) WidgetState.selected};
     final geometry = _fabGeometry(widget.size);
     final shape = visual.outlineIn(t, states);
-    final outline = visual.outline?.resolve(states);
+    final outline = expressiveStyleOutline(visual.outline, states);
     final side =
-        visual.side?.resolve(states) ??
+        expressiveStyleSide(visual.side, states) ??
         BorderSide.none.copyWith(
           color: outline,
           style: outline == null ? null : BorderStyle.solid,

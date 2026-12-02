@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../parts/state_face.dart';
 import '../parts/part_style.dart';
+import '../parts/corners.dart';
 import '../component_themes.dart';
 import '../internal/tokens/list_tokens.g.dart';
 import '../spacing.dart';
@@ -70,7 +71,10 @@ class ExpressiveDataTable<R> extends StatelessWidget {
   /// selected state) and the rows' ground, ink and outline (a chosen row
   /// resolves selected).
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `shape` and `textStyle`.
+  /// Reads only `backgroundColor`, `foregroundColor`, `shape`, `corners`,
+  /// `padding`, `textStyle` and `borderRadius`. `minimumSize`, `maximumSize`
+  /// and `fixedSize` don't apply: the table takes its parent's width and its
+  /// lines' height.
   final ExpressiveComponentThemeData? style;
 
   /// The rows, columns, sort, filter, selection and page.
@@ -178,17 +182,21 @@ class ExpressiveDataTable<R> extends StatelessWidget {
     required List<Widget> cells,
   }) {
     final columns = controller.columns;
+    final t = context.expressiveTheme;
     return ConstrainedBox(
       constraints: const BoxConstraints(
         minHeight: ListTokens.itemOneLineContainerHeight,
       ),
       child: Padding(
-        padding: EdgeInsetsDirectional.only(
-          start: lead == null
-              ? ListTokens.itemLeadingSpace
-              : ExpressiveSpacing.s4,
-          end: ListTokens.itemTrailingSpace,
-        ),
+        // A style's padding: the room at a line's ends.
+        padding:
+            ExpressivePartStyle(t.dataTableTheme, style).padding ??
+            EdgeInsetsDirectional.only(
+              start: lead == null
+                  ? ListTokens.itemLeadingSpace
+                  : ExpressiveSpacing.s4,
+              end: ListTokens.itemTrailingSpace,
+            ),
         child: Row(
           children: <Widget>[
             if (lead != null) ...<Widget>[
@@ -316,7 +324,12 @@ class ExpressiveDataTable<R> extends StatelessWidget {
         if (row.index > 0) const ExpressiveDivider(),
         ExpressiveStateFace(
           states: row.states,
-          shape: own.shape ?? t.shapes.of(ListTokens.itemContainerShape),
+          shape: expressiveOutline(
+            t,
+            own.slots,
+            own.states,
+            t.shapes.of(ListTokens.itemContainerShape),
+          ),
           color:
               own.background ??
               (row.selected

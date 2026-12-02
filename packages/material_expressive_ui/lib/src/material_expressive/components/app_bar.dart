@@ -19,6 +19,7 @@ import '../elevation.dart';
 import '../icons.dart';
 import '../parts/cap_label.dart';
 import '../parts/reach.dart';
+import '../parts/style_side.dart';
 import '../parts/styled_content.dart';
 import '../internal/tokens/app_bar_large_flexible_tokens.g.dart';
 import '../internal/tokens/app_bar_medium_flexible_tokens.g.dart';
@@ -196,10 +197,10 @@ class ExpressiveAppBarAction extends StatelessWidget {
   /// Stateful visual overrides, retained when the action folds into a menu.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The glyph: one of [ExpressiveSymbols].
@@ -327,8 +328,10 @@ class ExpressiveAppBar extends StatelessWidget {
   /// Stateful visual overrides for this screen-edge frame.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `padding`, `minimumSize`, `textStyle`,
-  /// `iconSize` and `borderRadius`.
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `borderRadius`, `elevation` and `shadows`.
+  /// `maximumSize` and `fixedSize` don't apply: the bar spans its parent, and
+  /// its height follows its [size] and its title (`minimumSize` grows it).
   final ExpressiveComponentThemeData? style;
 
   /// The title.
@@ -400,16 +403,16 @@ class ExpressiveAppBar extends StatelessWidget {
   double collapsedHeightOf(BuildContext context) {
     final resolved = context.expressiveTheme.appBarTheme.layeredUnder(style);
     const states = <WidgetState>{};
-    final outline = resolved.outline?.resolve(states);
+    final outline = expressiveStyleOutline(resolved.outline, states);
     final side =
-        resolved.side?.resolve(states) ??
+        expressiveStyleSide(resolved.side, states) ??
         BorderSide.none.copyWith(
           color: outline,
           style: outline == null ? null : BorderStyle.solid,
         );
     final shape =
         resolved.outlineIn(context.expressiveTheme, states) ??
-        (resolved.side?.resolve(states) != null || outline != null
+        (expressiveStyleSide(resolved.side, states) != null || outline != null
             ? context.expressiveTheme.shapes.none
             : null);
     final inset =
@@ -763,10 +766,13 @@ Widget _container(BuildContext context, Color color, Widget child) {
         side: resolved.side,
         outline: resolved.outline,
         overlayColor: resolved.overlayColor,
+        corners: resolved.corners,
         padding: resolved.padding,
         minimumSize: resolved.minimumSize,
         textStyle: resolved.textStyle,
         iconSize: resolved.iconSize,
+        elevation: resolved.elevation,
+        shadows: resolved.shadows,
       ),
       child: child,
     ),
@@ -1475,10 +1481,10 @@ class ExpressiveSearchBar extends StatefulWidget {
   /// Stateful visual overrides for the search input and its open view.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `padding`, `minimumSize`, `textStyle`,
-  /// `iconColor`, `borderRadius`, `maximumSize`, `fixedSize`, `alignment`,
-  /// `mouseCursor`, `elevation`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The input's height, including its outline inset and requested padding.
@@ -1488,13 +1494,15 @@ class ExpressiveSearchBar extends StatefulWidget {
     const states = <WidgetState>{};
     final shape =
         resolved.outlineIn(theme, states) ??
-        (resolved.side?.resolve(states) != null ||
-                resolved.outline?.resolve(states) != null
+        (expressiveStyleSide(resolved.side, states) != null ||
+                expressiveStyleOutline(resolved.outline, states) != null
             ? theme.shapes.of(SearchBarTokens.containerShape)
             : null);
     final side =
-        resolved.side?.resolve(states) ??
-        BorderSide.none.copyWith(color: resolved.outline?.resolve(states));
+        expressiveStyleSide(resolved.side, states) ??
+        BorderSide.none.copyWith(
+          color: expressiveStyleOutline(resolved.outline, states),
+        );
     final inset =
         shape
             ?.copyWith(side: side)

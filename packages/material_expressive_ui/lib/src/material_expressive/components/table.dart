@@ -105,8 +105,9 @@ class ExpressiveTable extends StatelessWidget {
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `borderRadius`, `alignment`, `tapTargetSize`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The columns, in order.
@@ -386,6 +387,8 @@ class _RuledRow extends StatelessWidget {
         label: spoken,
         child: ExcludeSemantics(
           child: ExpressiveSurface(
+            // The slots a row that takes taps reads through its pressable,
+            // so a still row draws as one.
             componentStyle: ExpressiveComponentThemeData(
               backgroundColor: this.style.backgroundColor,
               foregroundColor: this.style.foregroundColor,
@@ -393,6 +396,13 @@ class _RuledRow extends StatelessWidget {
               overlayColor: this.style.overlayColor,
               side: this.style.side,
               shape: this.style.shape,
+              corners: this.style.corners,
+              borderRadius: this.style.borderRadius,
+              minimumSize: this.style.minimumSize,
+              maximumSize: this.style.maximumSize,
+              fixedSize: this.style.fixedSize,
+              elevation: this.style.elevation,
+              shadows: this.style.shadows,
             ),
             states: {if (row.selected) WidgetState.selected},
             shape: t.shapes.of(ListTokens.itemContainerShape),
@@ -542,9 +552,22 @@ ExpressiveComponentThemeData _tableRowStyle(
     overlayColor: selectedValue(style.overlayColor),
     side: selectedValue(style.side),
     shape: selectedValue(style.shape),
+    corners: selectedValue(style.corners),
     padding: selectedValue(style.padding),
     minimumSize: selectedValue(style.minimumSize),
     textStyle: selectedValue(style.textStyle),
     iconSize: selectedValue(style.iconSize),
+    iconColor: selectedValue(style.iconColor),
+    borderRadius: selectedValue(style.borderRadius),
+    maximumSize: selectedValue(style.maximumSize),
+    fixedSize: selectedValue(style.fixedSize),
+    alignment: style.alignment,
+    mouseCursor: selectedValue(style.mouseCursor),
+    elevation: selectedValue(style.elevation),
+    shadows: selectedValue(style.shadows),
+    tapTargetSize: style.tapTargetSize,
+    motion: style.motion,
+    backgroundBuilder: style.backgroundBuilder,
+    foregroundBuilder: style.foregroundBuilder,
   );
 }

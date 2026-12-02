@@ -12,6 +12,7 @@ import 'package:ui_core/ui_core.dart';
 import '../elevation.dart';
 import '../parts/focus_ring.dart';
 import '../parts/part_style.dart';
+import '../parts/style_layers.dart';
 import '../component_themes.dart';
 import '../parts/corners.dart';
 import '../internal/tokens/keys.g.dart';
@@ -67,7 +68,10 @@ class ExpressiveScrollArea extends StatelessWidget {
   /// (foregroundColor and shape, resolved for hovered and pressed), the
   /// track (backgroundColor) and its edge (side).
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `side` and `shape`.
+  /// Reads only `backgroundColor`, `foregroundColor`, `side`, `shape`,
+  /// `corners`, `padding` and `borderRadius`. `minimumSize`, `maximumSize` and
+  /// `fixedSize` don't apply: the area takes its parent's size, and the thumb's
+  /// length follows the scroll extent.
   final ExpressiveComponentThemeData? style;
 
   /// The controller [child] scrolls on.
@@ -145,13 +149,15 @@ class ExpressiveScrollArea extends StatelessWidget {
             ? (dark ? 0.65 : 0.5)
             : (dark ? 0.3 : 0.1);
         final own = ExpressivePartStyle(t.scrollAreaTheme, style, thumb.states);
+        final layered = t.scrollAreaTheme.layeredUnder(style);
         return ExpressiveSpringValue(
           value: thumb.visible ? 1 : 0,
           motion: ExpressiveMotionKey.fastEffects,
           builder: (context, shown, _) => Opacity(
             opacity: shown.clamp(0, 1),
             child: Padding(
-              padding: const EdgeInsets.all(_barMargin),
+              // A style's padding: the room round the thumb in its track.
+              padding: own.padding ?? const EdgeInsets.all(_barMargin),
               child: Align(
                 alignment: vertical
                     ? AlignmentDirectional.centerEnd
@@ -169,7 +175,12 @@ class ExpressiveScrollArea extends StatelessWidget {
                         color:
                             own.foreground ??
                             c.onSurface.withValues(alpha: alpha),
-                        shape: own.shape ?? t.shapes.full,
+                        shape: expressiveOutline(
+                          t,
+                          layered,
+                          thumb.states,
+                          t.shapes.full,
+                        ),
                       ),
                     ),
                   ),
@@ -356,7 +367,8 @@ class ExpressiveResizable extends StatelessWidget {
 
   /// Stateful visual overrides for the grip: its ink (foregroundColor, per state: hovered, focused and pressed light it), its outline (shape) and the focus ring (outline, focused).
   ///
-  /// Reads only `foregroundColor`, `outline` and `shape`.
+  /// Reads only `foregroundColor`, `outline`, `side`, `shape`, `corners`,
+  /// `minimumSize`, `borderRadius`, `maximumSize` and `fixedSize`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -391,7 +403,14 @@ class ExpressiveResizable extends StatelessWidget {
           style,
           states,
         );
-        final grip = own.shape ?? t.shapes.full;
+        final layered = const ExpressiveComponentThemeData().layeredUnder(
+          style,
+        );
+        final grip = expressiveOutline(t, layered, states, t.shapes.full);
+        final edge = own.side ?? BorderSide.none;
+        final minimum = own.minimumSize;
+        final most = own.maximumSize;
+        final fixed = own.fixedSize;
         final size = dragged ? _handlePressed : _handle;
         final across = axis == Axis.horizontal;
         return Center(
@@ -399,12 +418,21 @@ class ExpressiveResizable extends StatelessWidget {
             value: across ? size : Size(size.height, size.width),
             motion: ExpressiveMotionKey.fastSpatial,
             builder: (context, value, _) {
+              // A style's least, most or own size, as the grip is drawn.
+              final drawn = minimum == null && most == null && fixed == null
+                  ? value
+                  : expressiveFaceBounds(
+                      value,
+                      minimum: minimum,
+                      maximum: most,
+                      fixed: fixed,
+                    ).constrain(value);
               final pill = SizedBox.fromSize(
-                size: value,
+                size: drawn,
                 child: DecoratedBox(
                   decoration: ShapeDecoration(
                     color: own.foreground ?? (lit ? c.onSurface : c.outline),
-                    shape: grip,
+                    shape: grip.copyWith(side: edge),
                   ),
                 ),
               );
@@ -490,8 +518,10 @@ class ExpressiveSheet extends StatelessWidget {
   /// (backgroundColor, foregroundColor), its outline (shape, corners), the
   /// title's words (textStyle) and the body's padding.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `shape`, `corners`,
-  /// `padding` and `textStyle`.
+  /// Reads only `backgroundColor`, `foregroundColor`, `side`, `shape`,
+  /// `corners`, `padding`, `textStyle`, `borderRadius`, `elevation` and
+  /// `shadows`. `minimumSize`, `maximumSize` and `fixedSize` don't apply:
+  /// [show]'s `width` sets the sheet's width and the screen its height.
   final ExpressiveComponentThemeData? style;
 
   /// Opens a side sheet holding [builder]'s content, headed [title], from
@@ -552,9 +582,12 @@ class ExpressiveSheet extends StatelessWidget {
     final close = onClose;
     final title = this.title;
     final own = ExpressivePartStyle(t.sheetTheme, style);
+    final layered = t.sheetTheme.layeredUnder(style);
     final ink = own.foreground ?? c.onSurfaceVariant;
+    // A style's outline (shape or radius), else the inner edge's large
+    // corners; a style's corners over either.
     final outline =
-        own.shape ??
+        layered.outlineIn(t, const <WidgetState>{}) ??
         t.shapes.of(
           edge == RawSheetEdge.end
               ? ExpressiveShapeKey.cornerLargeStart
@@ -565,10 +598,16 @@ class ExpressiveSheet extends StatelessWidget {
       shape: corners == null
           ? outline
           : expressiveCornersOver(t, corners, outline),
+      side: own.side ?? BorderSide.none,
       color: own.background ?? c.surfaceContainerLow,
       contentColor: ink,
       tonalElevation: ExpressiveElevationLevel.level1,
       shadowElevation: ExpressiveElevationLevel.level1,
+      // A style's elevation or shadows in place of level 1's.
+      componentStyle: ExpressiveComponentThemeData(
+        elevation: layered.elevation,
+        shadows: layered.shadows,
+      ),
       // The safe area on the sheet's own edge: the start edge is the right
       // one, right to left.
       child: SafeArea(

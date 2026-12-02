@@ -1,3 +1,36 @@
+## 2.1.0
+
+- **Every part reads every slot it draws.** Each part reads its `style`, then its theme slot, then Expressive's own,
+  for every slot it draws: `fixedSize`, `minimumSize` and `maximumSize`; `shape`, `borderRadius` and `corners`;
+  `side`, `elevation` and `shadows`; `padding`, `textStyle` and `iconSize`. Newly read: a checkbox's and a radio's own
+  and most sizes and corners; a switch's and a slider's sizes, corners and lift; a text field's, a field frame's, a
+  code field's and a file upload's sizes, corners, elevation and shadows; an avatar's and an avatar group's sizes,
+  corners and shadows; page dots', a toggle group's, a colour picker's, a sheet's, a drag handle's, a pane divider's,
+  a scroll area's, a timeline's, a menu bar's and an app bar's; a toggle group's corners and radius (its corners on
+  the group's outer ones); a list section's shape, radius or corners on its rows' outer corners (and all round a
+  chosen, focused or pressed row); a calendar's days' and a data table's rows' corners and radius; a stat's and a
+  section header's elevation; a table's still rows (and a selected row keeps every slot); a still list row's
+  elevation, shadows and sizes; a palette swatch's `iconSize`; a scaffold's, a list section's and a data table's
+  `padding`. A `fixedSize` may draw a part smaller than a finger; its target stays 40 by 40. Each part's `style` doc
+  lists what it reads and names the slots it can't draw. Left alone, every part draws as on 2.0.
+- **Circles take corners.** A style's `corners` on a circle (an avatar, a slider's handle) draws as on a capsule; a
+  library shape with no corners of its own stays as it is.
+- **A plain side keeps the error colour.** In a text field, a field frame, a code field and a file upload, a `side`
+  (or a file upload's `outline`) that is the same out of error now draws the error colour in error, at its own width;
+  a side that resolves an error colour of its own draws it.
+- **A plain side fades when disabled.** On every part that draws a `side` or an `outline` colour, one that is the
+  same out of disabled now draws in a disabled part in its own colour faded as Expressive fades that part's edge (an
+  outline or a switch's track to 12%; a checkbox's box, a radio's ring, a slider's handle and a filled field's
+  indicator to 38%), at its own width, so a disabled part reads quieter than its enabled neighbour; it drew at full
+  colour. In error and disabled, the faded side wins. A side that resolves a disabled value of its own draws it.
+- **Presets stand apart.** In the README's presets, Reader and Vivid take corner families of their own and Ledger
+  outlines its list rows as well as its cards: each preset differs in its colours and in its corners or edges.
+- **For an app's own parts.** `expressiveFaceBounds` turns a style's minimum, maximum and fixed sizes into a face's
+  constraints, `ExpressiveCastShadow` casts a style's elevation or shadows under any shape,
+  `ExpressiveStateFace.componentStyle` passes a style's slots to its surface, and `expressiveStyleSide` and
+  `expressiveStyleOutline` resolve a style's side and outline colour as the parts do, a plain one faded when disabled
+  (by `expressiveDisabledOutlineOpacity`, 12%, unless an `opacity` is given).
+
 ## 2.0.0
 
 - **Widgets in every slot.** Titles, labels, content and glyphs take Widgets, as Flutter's parts do: 114 String

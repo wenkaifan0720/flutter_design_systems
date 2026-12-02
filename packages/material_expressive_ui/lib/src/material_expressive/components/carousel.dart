@@ -8,7 +8,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../parts/corners.dart';
+import '../parts/part_style.dart';
 import '../internal/tokens/behavior.g.dart';
+import '../parts/style_side.dart';
 import '../parts/styled_content.dart';
 import '../component_themes.dart';
 import '../elevation.dart';
@@ -2259,10 +2261,10 @@ class _ExpressiveCarouselState extends State<ExpressiveCarouselView> {
     Widget content(BuildContext context, Set<WidgetState> states) {
       final outline = visual.outlineIn(theme, states);
       final side =
-          visual.side?.resolve(states) ??
+          expressiveStyleSide(visual.side, states) ??
           BorderSide.none.copyWith(
-            color: visual.outline?.resolve(states),
-            style: visual.outline?.resolve(states) == null
+            color: expressiveStyleOutline(visual.outline, states),
+            style: expressiveStyleOutline(visual.outline, states) == null
                 ? null
                 : BorderStyle.solid,
           );
@@ -2560,8 +2562,8 @@ class ExpressivePageDots extends StatelessWidget {
   /// to the indicator; iconSize sets the dot diameter and three-dot pill length.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `padding`, `minimumSize`, `iconSize` and
-  /// `borderRadius`.
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `iconSize`, `borderRadius`, `maximumSize` and `fixedSize`.
   final ExpressiveComponentThemeData? style;
 
   /// How many pages there are.
@@ -2601,11 +2603,11 @@ class ExpressivePageDots extends StatelessWidget {
     final shape = theme.shapes.corner(ExpressiveCorner.full);
     OutlinedBorder outline(int i) {
       final states = <WidgetState>{if (i == page) WidgetState.selected};
-      final border = visual.outlineIn(theme, states) ?? shape;
-      final ink = visual.outline?.resolve(states);
+      final border = expressiveOutline(theme, visual, states, shape);
+      final ink = expressiveStyleOutline(visual.outline, states);
       return border.copyWith(
         side:
-            visual.side?.resolve(states) ??
+            expressiveStyleSide(visual.side, states) ??
             BorderSide(
               color: ink ?? expressiveTransparent,
               width: 1,
@@ -2700,6 +2702,28 @@ class ExpressivePageDots extends StatelessWidget {
               child: scrolling,
             ),
           );
+    // A style's least, most and own size bound the row (it scrolls when
+    // narrower than its dots); a row that takes taps keeps the touch floor's
+    // height whatever size it is given.
+    const none = <WidgetState>{};
+    final minimum = visual.minimumSize?.resolve(none);
+    final most = visual.maximumSize?.resolve(none);
+    final fixed = visual.fixedSize?.resolve(none);
+    var bounds = BoxConstraints(
+      minWidth: minimum?.width ?? 0,
+      minHeight: minimum?.height ?? 0,
+    );
+    if (most != null || fixed != null) {
+      bounds = expressiveSizeConstraints(minimum, most, fixed)!;
+      if (pressable) {
+        bounds = BoxConstraints(
+          minWidth: bounds.minWidth,
+          maxWidth: bounds.maxWidth,
+          minHeight: math.max(bounds.minHeight, target),
+          maxHeight: math.max(bounds.maxHeight, target),
+        );
+      }
+    }
     final label = semanticLabel;
     final value = ExpressiveLocalizations.of(context)
         .carouselPage(page + 1, pageCount);
@@ -2720,12 +2744,7 @@ class ExpressivePageDots extends StatelessWidget {
       onDecrease: select != null && page > 0 ? () => select(page - 1) : null,
       child: ExcludeSemantics(
         child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth:
-                visual.minimumSize?.resolve(const <WidgetState>{})?.width ?? 0,
-            minHeight:
-                visual.minimumSize?.resolve(const <WidgetState>{})?.height ?? 0,
-          ),
+          constraints: bounds,
           child: Padding(
             padding:
                 visual.padding?.resolve(const <WidgetState>{}) ??

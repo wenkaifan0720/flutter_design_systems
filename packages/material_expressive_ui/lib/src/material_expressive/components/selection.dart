@@ -13,6 +13,7 @@ import '../parts/cap_label.dart';
 import '../parts/group_radio.dart';
 import '../parts/list_item_shapes.dart';
 import '../parts/reach.dart';
+import '../parts/style_side.dart';
 import '../parts/styled_content.dart';
 import '../styling.dart';
 import '../internal/tokens/behavior.g.dart';
@@ -28,6 +29,8 @@ import '../theme.dart';
 import '../parts/style_layers.dart';
 import '../parts/slots.dart';
 import '../parts/corners.dart';
+import '../parts/part_style.dart';
+import '../shape.dart';
 
 /// Nothing: the fill of a container Compose leaves `Color.Transparent`.
 const Color _clear = expressiveTransparent;
@@ -70,6 +73,30 @@ Widget _controlPressable({
           builder(context, ExpressiveStyleScope.maybeOf(context)!.states),
     ),
   );
+}
+
+/// A control's drawn mark: its own size ([own], the glyph and its outline's
+/// inset) at least a style's least size, or a style's own or most size.
+Size _markSize(
+  ExpressiveComponentThemeData style,
+  Set<WidgetState> states,
+  Size own,
+) {
+  final minimum = style.minimumSize?.resolve(states);
+  final natural = Size(
+    math.max(minimum?.width ?? 0, own.width),
+    math.max(minimum?.height ?? 0, own.height),
+  );
+  final fixed = style.fixedSize?.resolve(states);
+  final most = style.maximumSize?.resolve(states);
+  return fixed == null && most == null
+      ? natural
+      : expressiveFaceBounds(
+          own,
+          minimum: minimum,
+          maximum: most,
+          fixed: fixed,
+        ).constrain(natural);
 }
 
 // ---------------------------------------------------------------------------
@@ -129,8 +156,8 @@ class ExpressiveCheckbox extends StatefulWidget {
   /// Stateful visual overrides for this control or labelled row.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `padding`, `minimumSize`, `iconSize` and
-  /// `borderRadius`.
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `iconSize`, `borderRadius`, `maximumSize` and `fixedSize`.
   final ExpressiveComponentThemeData? style;
 
   /// Checked (true), unchecked (false) or indeterminate (null, [tristate]).
@@ -293,16 +320,29 @@ class _ExpressiveCheckboxState extends State<ExpressiveCheckbox>
     final check = style.foregroundColor?.resolve(states) ?? tokenCheck;
     box = style.backgroundColor?.resolve(states) ?? box;
     border =
-        style.side?.resolve(states)?.color ??
-        style.outline?.resolve(states) ??
+        expressiveStyleSide(style.side, states, opacity: _boxFade)?.color ??
+        expressiveStyleOutline(style.outline, states, opacity: _boxFade) ??
         border;
-    final shape = style.outlineIn(t, states);
+    // A style's corners over the box's own 2dp ones.
+    final corners = style.corners?.resolve(states);
+    final shape =
+        style.outlineIn(t, states) ??
+        (corners == null
+            ? null
+            : expressiveCornersOver(
+                t,
+                corners,
+                ExpressiveCornerBorder.all(
+                  const ExpressiveCornerSize.dp(CheckboxBehavior.cornerRadius),
+                  style: t.shapeScheme.corners.style,
+                ),
+              ));
     final inset =
         shape
             ?.copyWith(
               side: BorderSide(
                 width:
-                    style.side?.resolve(states)?.width ??
+                    expressiveStyleSide(style.side, states)?.width ??
                     CheckboxBehavior.strokeWidth,
               ),
             )
@@ -311,10 +351,10 @@ class _ExpressiveCheckboxState extends State<ExpressiveCheckbox>
         EdgeInsets.zero;
     final glyphSize =
         style.iconSize?.resolve(states) ?? CheckboxBehavior.boxSize;
-    final minimum = style.minimumSize?.resolve(states) ?? Size.zero;
-    final markSize = Size(
-      math.max(minimum.width, glyphSize + inset.horizontal),
-      math.max(minimum.height, glyphSize + inset.vertical),
+    final markSize = _markSize(
+      style,
+      states,
+      Size.square(glyphSize) + Offset(inset.horizontal, inset.vertical),
     );
     // Box in on the default effects spring, box out on the fast one; no
     // animation between enabled and disabled (a new spring per state).
@@ -323,7 +363,8 @@ class _ExpressiveCheckboxState extends State<ExpressiveCheckbox>
         : CheckboxBehavior.boxOutColorMotion;
     final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
     final stroke =
-        ((style.side?.resolve(states)?.width ?? CheckboxBehavior.strokeWidth) *
+        ((expressiveStyleSide(style.side, states)?.width ??
+                    CheckboxBehavior.strokeWidth) *
                 dpr)
             .floorToDouble() /
         dpr;
@@ -547,8 +588,9 @@ class ExpressiveRadio extends StatelessWidget {
 
   /// Stateful visual overrides for this control or labelled row.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`, `side`,
-  /// `shape`, `padding`, `minimumSize`, `iconSize` and `borderRadius`.
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `iconSize`, `borderRadius`, `maximumSize` and `fixedSize`.
   final ExpressiveComponentThemeData? style;
 
   /// Whether this option is the group's selection.
@@ -584,13 +626,19 @@ class ExpressiveRadio extends StatelessWidget {
       if (selected) WidgetState.selected,
     };
     final resolved = t.radioTheme.layeredUnder(style);
-    final shape = resolved.outlineIn(t, states);
+    // A style's corners over the ring's circle, as over a capsule.
+    final corners = resolved.corners?.resolve(states);
+    final shape =
+        resolved.outlineIn(t, states) ??
+        (corners == null
+            ? null
+            : expressiveCornersOver(t, corners, const CircleBorder()));
     final inset =
         shape
             ?.copyWith(
               side: BorderSide(
                 width:
-                    resolved.side?.resolve(states)?.width ??
+                    expressiveStyleSide(resolved.side, states)?.width ??
                     RadioButtonBehavior.strokeWidth,
               ),
             )
@@ -599,10 +647,10 @@ class ExpressiveRadio extends StatelessWidget {
         EdgeInsets.zero;
     final glyphSize =
         resolved.iconSize?.resolve(states) ?? RadioButtonTokens.iconSize;
-    final minimum = resolved.minimumSize?.resolve(states) ?? Size.zero;
-    final markSize = Size(
-      math.max(minimum.width, glyphSize + inset.horizontal),
-      math.max(minimum.height, glyphSize + inset.vertical),
+    final markSize = _markSize(
+      resolved,
+      states,
+      Size.square(glyphSize) + Offset(inset.horizontal, inset.vertical),
     );
     final c = context.expressiveTheme.colors;
     // RadioButtonColors.radioColor(enabled, selected).
@@ -624,9 +672,15 @@ class ExpressiveRadio extends StatelessWidget {
     }
     color = resolved.foregroundColor?.resolve(states) ?? color;
     final side =
-        resolved.side?.resolve(states) ??
+        expressiveStyleSide(resolved.side, states, opacity: _ringFade) ??
         BorderSide(
-          color: resolved.outline?.resolve(states) ?? color,
+          color:
+              expressiveStyleOutline(
+                resolved.outline,
+                states,
+                opacity: _ringFade,
+              ) ??
+              color,
           width: RadioButtonBehavior.strokeWidth,
         );
     Widget ring(Color color) => ExpressiveSpringValue(
@@ -850,6 +904,12 @@ class ExpressiveRadioGroup<T> extends StatelessWidget {
   /// Stateful visual overrides for this control or labelled row.
   ///
   /// Reads every slot.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Each row's [ExpressiveRadioRow.contentPadding]: [EdgeInsets.zero]
@@ -1018,8 +1078,8 @@ class ExpressiveSwitch extends StatefulWidget {
   /// Stateful visual overrides for this control or labelled row.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `padding`, `minimumSize`, `iconSize` and
-  /// `borderRadius`.
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `iconSize`, `borderRadius`, `maximumSize` and `fixedSize`.
   final ExpressiveComponentThemeData? style;
 
   /// Whether the switch is on.
@@ -1342,12 +1402,32 @@ class _ExpressiveSwitchState extends State<ExpressiveSwitch>
     }
     final glyph = checked ? widget.checkedIcon : widget.uncheckedIcon;
     track = style.backgroundColor?.resolve(states) ?? track;
-    border = style.outline?.resolve(states) ?? border;
+    border =
+        expressiveStyleOutline(
+          style.outline,
+          states,
+          opacity: SwitchTokens.disabledTrackOpacity,
+        ) ??
+        border;
     icon = style.foregroundColor?.resolve(states) ?? icon;
     final side =
-        style.side?.resolve(states) ??
+        expressiveStyleSide(
+          style.side,
+          states,
+          opacity: SwitchTokens.disabledTrackOpacity,
+        ) ??
         BorderSide(color: border, width: _Thumb.outline);
-    final customShape = style.outlineIn(t, states);
+    // A style's outline, else its corners over the track's capsule.
+    final corners = style.corners?.resolve(states);
+    final customShape =
+        style.outlineIn(t, states) ??
+        (corners == null
+            ? null
+            : expressiveCornersOver(
+                t,
+                corners,
+                t.shapes.of(SwitchTokens.trackShape),
+              ));
     final trackShape = customShape ?? t.shapes.of(SwitchTokens.trackShape);
     final inset =
         customShape
@@ -1356,7 +1436,7 @@ class _ExpressiveSwitchState extends State<ExpressiveSwitch>
             .resolve(Directionality.of(context)) ??
         EdgeInsets.zero;
     final minimum = style.minimumSize?.resolve(states) ?? Size.zero;
-    final trackSize = Size(
+    final natural = Size(
       math.max(
         minimum.width,
         math.max(_Thumb.width, _Thumb.pressedDiameter + inset.horizontal + 16),
@@ -1366,6 +1446,18 @@ class _ExpressiveSwitchState extends State<ExpressiveSwitch>
         math.max(_Thumb.height, _Thumb.pressedDiameter + inset.vertical),
       ),
     );
+    // A style's own or most size sets the track; the thumb shrinks with a
+    // track lower than Material's.
+    final fixed = style.fixedSize?.resolve(states);
+    final most = style.maximumSize?.resolve(states);
+    final trackSize = fixed == null && most == null
+        ? natural
+        : expressiveFaceBounds(
+            natural,
+            minimum: style.minimumSize?.resolve(states),
+            maximum: most,
+            fixed: fixed,
+          ).constrain(natural);
     final nativeThumb = t.shapes.of(SwitchTokens.handleShape);
     OutlinedBorder thumbShape(Rect rect) {
       if (customShape == null) return nativeThumb;
@@ -1396,12 +1488,14 @@ class _ExpressiveSwitchState extends State<ExpressiveSwitch>
     // centres it vertically rounded (`Alignment.CenterStart`).
     final dpr = MediaQuery.devicePixelRatioOf(context);
     Rect thumbRect(Size box) {
-      final baseSize = _size.isAnimating ? _size.value : _targetSize;
+      final scale = math.min(1.0, box.height / _Thumb.height);
+      final ownSize = _size.isAnimating ? _size.value : _targetSize;
       final baseOffset = _offset.isAnimating || _held
           ? _offset.value
-          : _targetOffset(baseSize);
+          : _targetOffset(ownSize);
+      final baseSize = ownSize * scale;
       final size = (baseSize * dpr).truncateToDouble();
-      final nativeGap = (_Thumb.height - baseSize) / 2;
+      final nativeGap = (_Thumb.height - ownSize) / 2;
       final fraction =
           (baseOffset - nativeGap) / (_Thumb.width - _Thumb.height);
       final gap = (box.height - baseSize) / 2;
@@ -1791,10 +1885,10 @@ class ExpressiveCheckboxRow extends StatelessWidget {
   /// Stateful visual overrides for this control or labelled row.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The row's start and end space around its control and words, as
@@ -1942,10 +2036,10 @@ class ExpressiveRadioRow extends StatelessWidget {
   /// Stateful visual overrides for this control or labelled row.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The row's start and end space around its control and words, as
@@ -2074,10 +2168,10 @@ class ExpressiveSwitchRow extends StatelessWidget {
   /// Stateful visual overrides for this control or labelled row.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The row's start and end space around its control and words, as
@@ -2184,3 +2278,10 @@ class ExpressiveSwitchRow extends StatelessWidget {
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
   }
 }
+
+/// An app's plain side on a disabled checkbox fades as the box's own outline
+/// does.
+const double _boxFade = CheckboxTokens.unselectedDisabledContainerOpacity;
+
+/// An app's plain side on a disabled radio fades as the ring's own ink does.
+const double _ringFade = RadioButtonTokens.disabledUnselectedIconOpacity;

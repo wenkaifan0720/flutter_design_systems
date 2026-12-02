@@ -111,7 +111,8 @@ class ExpressiveScaffold extends StatefulWidget {
 
   /// Visual overrides: the page's ground (backgroundColor).
   ///
-  /// Reads only `backgroundColor`.
+  /// Reads only `backgroundColor` and `padding`. `minimumSize`, `maximumSize`
+  /// and `fixedSize` don't apply: the scaffold fills its route.
   final ExpressiveComponentThemeData? style;
 
   /// The default body padding.
@@ -257,8 +258,15 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
         ? ExpressiveChromeMetrics.fabClearance + ExpressiveChromeMetrics.margin
         : 0.0;
     final bottomReserve = math.max(bodyInset + floatAllowance, shellAllowance);
-    final padding = (widget.padding ?? ExpressiveScaffold.defaultPadding)
-        .resolve(Directionality.of(context));
+    // Its padding, else a style's, else the screen's 16dp by 8dp.
+    final padding =
+        (widget.padding ??
+                ExpressivePartStyle(
+                  const ExpressiveComponentThemeData(),
+                  widget.style,
+                ).padding ??
+                ExpressiveScaffold.defaultPadding)
+            .resolve(Directionality.of(context));
     final scrollPadding = padding.copyWith(
       bottom: padding.bottom + bottomReserve,
     );

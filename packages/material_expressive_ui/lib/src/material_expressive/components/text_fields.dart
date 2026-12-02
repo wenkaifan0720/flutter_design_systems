@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
+import '../elevation.dart';
 import '../parts/field_node.dart';
 import '../parts/cap_label.dart';
 import '../parts/corners.dart';
@@ -21,6 +22,7 @@ import '../internal/tokens/filled_text_field_tokens.g.dart';
 import '../internal/tokens/keys.g.dart';
 import '../internal/tokens/outlined_text_field_tokens.g.dart';
 import '../internal/tokens/small_icon_button_tokens.g.dart';
+import '../parts/style_side.dart';
 import '../parts/word_scope.dart';
 import '../motion.dart';
 import '../spacing.dart';
@@ -184,7 +186,9 @@ class ExpressiveTextField extends StatefulWidget {
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize` and `borderRadius`.
+  /// `textStyle`, `iconSize`, `borderRadius`, `maximumSize`, `fixedSize`,
+  /// `elevation` and `shadows`. A plain `side` (the same out of error) keeps
+  /// the error colour in error, at its own width.
   final ExpressiveComponentThemeData? style;
 
   /// Expressive's rounded container (`TextFieldDefaults.roundedShape`)
@@ -546,7 +550,8 @@ class ExpressiveTextArea extends StatelessWidget {
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize` and `borderRadius`.
+  /// `textStyle`, `iconSize`, `borderRadius`, `maximumSize`, `fixedSize`,
+  /// `elevation` and `shadows`.
   final ExpressiveComponentThemeData? style;
 
   /// See [ExpressiveTextField.rounded].
@@ -948,10 +953,12 @@ class ExpressiveInputOtp extends StatefulWidget {
 
   /// Stateful visual overrides before the component theme.
   ///
-  /// Reads only `backgroundColor`, `outline`, `overlayColor`, `side`, `shape`,
-  /// `corners`, `padding`, `minimumSize`, `textStyle`, `borderRadius`,
-  /// `alignment`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `borderRadius`, `maximumSize`, `fixedSize`, `alignment`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`. A
+  /// plain `side` (the same out of error) keeps the error colour in error, at
+  /// its own width.
   final ExpressiveComponentThemeData? style;
 
   /// Expressive's rounded cells.
@@ -1760,7 +1767,22 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
           styled.corners?.resolve(states),
           _shapeOf(theme, widget.kind, rounded: widget.rounded),
         );
-    final side = styled.side?.resolve(states);
+    final side = expressiveStyleSide(
+      styled.side,
+      states,
+      opacity: _edgeFade(widget.kind),
+    );
+    // A plain side (the same out of error) keeps the error colour in error,
+    // at its own width; one that names its error colour keeps that.
+    final sideColor =
+        side != null &&
+            isError &&
+            styled.side!.resolve(
+                  <WidgetState>{...states}..remove(WidgetState.error),
+                ) ==
+                side
+        ? null
+        : side?.color;
     final width =
         side?.width ??
         _indicatorWidthOf(
@@ -1788,7 +1810,7 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
     // field, or a theme slot for the outline, fill or overlay, keeps its own.
     final hoverFace = _hovered && enabled && !focused && !widget.tonal;
     final hoverIndicator =
-        hoverFace && side?.color == null && colors.indicator.slot == null
+        hoverFace && sideColor == null && colors.indicator.slot == null
         ? theme.colors.role(
             outlined
                 ? (isError
@@ -2135,6 +2157,17 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
     }
 
     final leading = widget.leading;
+    // The face between the style's least, most and own size; the supporting
+    // line stays outside the height.
+    final bounds = expressiveFaceBounds(
+      Size(
+        TextFieldBehavior.minWidth,
+        theme.density.height(TextFieldBehavior.minHeight),
+      ),
+      minimum: styled.minimumSize?.resolve(states),
+      maximum: styled.maximumSize?.resolve(states),
+      fixed: styled.fixedSize?.resolve(states),
+    );
     Widget field = ExpressiveSpringColor(
       value: Color.alphaBlend(
         styled.overlayColor?.resolve(states) ??
@@ -2146,7 +2179,7 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
       builder: (context, containerColor, _) => ExpressiveSpringColor(
         // A disabled field's indicator snaps (Compose's `snap()`).
         key: ValueKey<bool>(enabled),
-        value: side?.color ?? hoverIndicator ?? resolve(colors.indicator),
+        value: sideColor ?? hoverIndicator ?? resolve(colors.indicator),
         motion: TextFieldBehavior.fadeMotion,
         builder: (context, indicatorColor, _) => ExpressiveSpringValue(
           key: ValueKey<bool>(enabled),
@@ -2171,12 +2204,11 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
                 singleLine: widget._singleLine,
                 labelProgress: _label.value,
                 contentPadding: contentPadding,
-                minimumSize:
-                    styled.minimumSize?.resolve(states) ??
-                    Size(
-                      TextFieldBehavior.minWidth,
-                      theme.density.height(TextFieldBehavior.minHeight),
-                    ),
+                minimumSize: Size(bounds.minWidth, bounds.minHeight),
+                maximumSize: Size(bounds.maxWidth, bounds.maxHeight),
+                elevation: styled.elevation?.resolve(states) ?? 0,
+                shadows: styled.shadows?.resolve(states),
+                elevationPainter: theme.elevation,
                 iconPadding: iconPadding,
                 minimizedLabelHalfHeight: halfLabel,
                 shape: shape,
@@ -2440,6 +2472,10 @@ class _FieldLayout
     required this.labelProgress,
     required this.contentPadding,
     required this.minimumSize,
+    this.maximumSize = Size.infinite,
+    this.elevation = 0,
+    this.shadows,
+    this.elevationPainter,
     required this.iconPadding,
     required this.minimizedLabelHalfHeight,
     required this.shape,
@@ -2463,6 +2499,19 @@ class _FieldLayout
   final double labelProgress;
   final EdgeInsets contentPadding;
   final Size minimumSize;
+
+  /// The most the face takes: its width the whole field's, its height the
+  /// face's alone (the supporting line below it).
+  final Size maximumSize;
+
+  /// The shadow the face casts, in dp.
+  final double elevation;
+
+  /// Shadows the face casts as given.
+  final List<BoxShadow>? shadows;
+
+  /// What paints [elevation]'s shadow.
+  final ExpressiveElevation? elevationPainter;
   final double iconPadding;
   final double minimizedLabelHalfHeight;
   final OutlinedBorder shape;
@@ -2530,6 +2579,10 @@ class _RenderField extends RenderBox
     TextFieldBehavior.minWidth,
     TextFieldBehavior.minHeight,
   );
+  Size _maximumSize = Size.infinite;
+  double _elevation = 0;
+  List<BoxShadow>? _shadows;
+  ExpressiveElevation? _elevationPainter;
   double _iconPadding = 0;
   double _halfLabel = 0;
   OutlinedBorder _shape = const RoundedRectangleBorder();
@@ -2548,6 +2601,7 @@ class _RenderField extends RenderBox
         w.labelProgress != _labelProgress ||
         w.contentPadding != _padding ||
         w.minimumSize != _minimumSize ||
+        w.maximumSize != _maximumSize ||
         w.iconPadding != _iconPadding ||
         w.minimizedLabelHalfHeight != _halfLabel ||
         w.textDirection != _textDirection;
@@ -2555,13 +2609,20 @@ class _RenderField extends RenderBox
         w.shape != _shape ||
         w.containerColor != _containerColor ||
         w.indicatorColor != _indicatorColor ||
-        w.indicatorWidth != _indicatorWidth;
+        w.indicatorWidth != _indicatorWidth ||
+        w.elevation != _elevation ||
+        !listEquals(w.shadows, _shadows) ||
+        w.elevationPainter != _elevationPainter;
     _outlined = w.outlined;
     _cutout = w.cutout;
     _singleLine = w.singleLine;
     _labelProgress = w.labelProgress;
     _padding = w.contentPadding;
     _minimumSize = w.minimumSize;
+    _maximumSize = w.maximumSize;
+    _elevation = w.elevation;
+    _shadows = w.shadows;
+    _elevationPainter = w.elevationPainter;
     _iconPadding = w.iconPadding;
     _halfLabel = w.minimizedLabelHalfHeight;
     _shape = w.shape;
@@ -2594,7 +2655,18 @@ class _RenderField extends RenderBox
 
   /// Compose's `defaultMinSize(MinWidth, MinHeight)`: the minimum size where
   /// the parent leaves the field free.
-  BoxConstraints _withMinSize(BoxConstraints c) => c.copyWith(
+  BoxConstraints _withMinSize(BoxConstraints incoming) {
+    // A style's most (or own) width, as far as the parent allows.
+    final c = incoming.copyWith(
+      maxWidth: math.max(
+        incoming.minWidth,
+        math.min(incoming.maxWidth, _maximumSize.width),
+      ),
+    );
+    return _withLeast(c);
+  }
+
+  BoxConstraints _withLeast(BoxConstraints c) => c.copyWith(
     minWidth: c.minWidth == 0
         ? math.min<double>(_minimumSize.width, c.maxWidth)
         : c.minWidth,
@@ -2758,10 +2830,13 @@ class _RenderField extends RenderBox
           : 0.0;
       middle = top + bottom + allowance + inputField;
     }
-    final totalHeight = c.constrainHeight(
-      math.max(math.max(leading.height, trailing.height), middle) +
-          supporting.height,
+    // A style's most (or own) height bounds the face, not its supporting
+    // line.
+    final face = math.min(
+      math.max(math.max(leading.height, trailing.height), middle),
+      _maximumSize.height,
     );
+    final totalHeight = c.constrainHeight(face + supporting.height);
     final height = totalHeight - supporting.height;
 
     final placement = _Placement(Size(width, totalHeight), height, label);
@@ -2895,6 +2970,19 @@ class _RenderField extends RenderBox
     final canvas = context.canvas;
     final rect = _container.shift(offset);
     final outer = _shape.getOuterPath(rect, textDirection: _textDirection);
+    // A style's elevation and shadows, under the face.
+    if (_elevation > 0) {
+      _elevationPainter?.paintShadow(canvas, outer, _elevation);
+    }
+    for (final shadow in _shadows ?? const <BoxShadow>[]) {
+      canvas.drawPath(
+        _shape.getOuterPath(
+          rect.shift(shadow.offset).inflate(shadow.spreadRadius),
+          textDirection: _textDirection,
+        ),
+        shadow.toPaint(),
+      );
+    }
     canvas.save();
     // Compose's `outlineCutout`: the container is drawn less a gap for the
     // minimized label across its top edge.
@@ -3051,7 +3139,11 @@ class _ExpressiveCodeInputState extends State<ExpressiveInputOtp> {
             styled.corners?.resolve(states),
             _shapeOf(theme, widget.kind, rounded: widget.rounded),
           );
-      final side = styled.side?.resolve(states);
+      final side = expressiveStyleSide(
+        styled.side,
+        states,
+        opacity: _edgeFade(widget.kind),
+      );
       final padding =
           (styled.padding
                   ?.resolve(states)
@@ -3074,15 +3166,42 @@ class _ExpressiveCodeInputState extends State<ExpressiveInputOtp> {
                     .resolve(Directionality.of(context))
               : EdgeInsets.zero);
       final minimum = styled.minimumSize?.resolve(states);
+      // A style's own or most size over the cell's 48dp by the field's
+      // height; a cell lower than the touch floor stands in a row that keeps
+      // it.
+      final natural = Size(
+        minimum?.width ?? ExpressiveSpacing.s48,
+        minimum?.height ??
+            theme.density.height(OutlinedTextFieldTokens.containerHeight),
+      );
+      final fixed = styled.fixedSize?.resolve(states);
+      final most = styled.maximumSize?.resolve(states);
+      final cellSize = fixed == null && most == null
+          ? natural
+          : expressiveFaceBounds(
+              natural,
+              minimum: minimum,
+              maximum: most,
+              fixed: fixed,
+            ).constrain(natural);
       Color resolve(_StateColor c) => c.resolve(
         enabled: enabled,
         isError: isError,
         focused: on,
         extraStates: states,
       );
+      // A plain side (the same out of error) keeps the error colour in
+      // error, at its own width.
+      final plain =
+          side != null &&
+          isError &&
+          styled.side!.resolve(
+                <WidgetState>{...states}..remove(WidgetState.error),
+              ) ==
+              side;
       final character = slot.filled ? slot.character : null;
-      return ExpressiveSpringColor(
-        value: side?.color ?? resolve(colors.indicator),
+      final Widget painted = ExpressiveSpringColor(
+        value: (plain ? null : side?.color) ?? resolve(colors.indicator),
         motion: TextFieldBehavior.fadeMotion,
         builder: (context, indicatorColor, _) => ExpressiveSpringValue(
           value:
@@ -3106,10 +3225,8 @@ class _ExpressiveCodeInputState extends State<ExpressiveInputOtp> {
               textDirection: Directionality.of(context),
             ),
             child: SizedBox(
-              width: minimum?.width ?? ExpressiveSpacing.s48,
-              height:
-                  minimum?.height ??
-                  theme.density.height(OutlinedTextFieldTokens.containerHeight),
+              width: cellSize.width,
+              height: cellSize.height,
               child: Padding(
                 padding: padding,
                 child: Center(
@@ -3130,6 +3247,13 @@ class _ExpressiveCodeInputState extends State<ExpressiveInputOtp> {
           ),
         ),
       );
+      final floor = ExpressiveMinimumInteractiveSize.floorAt(context).height;
+      return cellSize.height >= floor
+          ? painted
+          : SizedBox(
+              height: floor,
+              child: Center(widthFactor: 1, child: painted),
+            );
     }
 
     // ui_core's code field: one input under the cells (a paste or the
@@ -3309,7 +3433,8 @@ class ExpressivePasswordField extends StatelessWidget {
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize` and `borderRadius`.
+  /// `textStyle`, `iconSize`, `borderRadius`, `maximumSize`, `fixedSize`,
+  /// `elevation` and `shadows`.
   final ExpressiveComponentThemeData? style;
 
   /// Shown while it is empty.
@@ -3516,3 +3641,11 @@ Widget _drawnLine(Widget line, TextStyle style) {
       ? drawn
       : ExcludeSemantics(child: drawn);
 }
+
+/// An app's plain side on a disabled field fades as the field's own edge
+/// does: an outline to 12%, a filled field's indicator to 38%.
+double _edgeFade(ExpressiveTextFieldKind kind) => switch (kind) {
+  ExpressiveTextFieldKind.outlined =>
+    OutlinedTextFieldTokens.disabledOutlineOpacity,
+  _ => FilledTextFieldTokens.disabledActiveIndicatorOpacity,
+};

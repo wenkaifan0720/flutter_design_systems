@@ -24,6 +24,7 @@ import 'component_themes.dart';
 import 'elevation.dart';
 import 'parts/focus_ring.dart';
 import 'parts/group_tap_target.dart';
+import 'parts/style_side.dart';
 import 'parts/width_probe.dart';
 import 'parts/corners.dart';
 import 'parts/part_style.dart';
@@ -221,10 +222,10 @@ class ExpressivePressable extends StatefulWidget {
   /// Per-widget visual overrides, ahead of [componentStyle].
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `overlayColor`, `side`, `shape`, `corners`, `minimumSize`, `iconSize`,
+  /// `iconColor`, `borderRadius`, `maximumSize`, `fixedSize`, `alignment`,
+  /// `mouseCursor`, `elevation`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The containing component's theme.
@@ -702,21 +703,29 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
             motion: resolved.motion,
           );
     final glyphs = resolved.iconColor?.resolve(states);
+    final glyphSize = resolved.iconSize?.resolve(states);
     final front = resolved.foregroundBuilder;
     final behind = resolved.backgroundBuilder;
+    // A style's least size holds the face too (the content under it takes
+    // the same least, so a part's own drawing is unchanged).
     final sizing = expressiveSizeConstraints(
-      null,
+      resolved.minimumSize?.resolve(states),
       resolved.maximumSize?.resolve(states),
       resolved.fixedSize?.resolve(states),
     );
+    // Centred in a style's own or most size; a least size alone leaves the
+    // face as the part lays it out.
     final alignment =
-        resolved.alignment ?? (sizing == null ? null : Alignment.center);
+        resolved.alignment ??
+        (resolved.maximumSize == null && resolved.fixedSize == null
+            ? null
+            : Alignment.center);
     Widget face(BuildContext context) {
       Widget out = widget.child;
       if (front != null) out = front(context, states, out);
-      if (glyphs != null) {
+      if (glyphs != null || glyphSize != null) {
         out = IconTheme.merge(
-          data: IconThemeData(color: glyphs),
+          data: IconThemeData(color: glyphs, size: glyphSize),
           child: out,
         );
       }
@@ -731,6 +740,13 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
       return out;
     }
 
+    final outline = expressiveStyleOutline(resolved.outline, states);
+    final side =
+        expressiveStyleSide(resolved.side, states) ??
+        widget.side.copyWith(
+          color: outline,
+          style: outline == null ? null : BorderStyle.solid,
+        );
     Widget paint(Color color, Color content, double ringT) =>
         ExpressiveSpringShape(
           value: target,
@@ -751,13 +767,6 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
                     WidgetState.dragged,
                   })
                 : null;
-            final outline = resolved.outline?.resolve(states);
-            final side =
-                resolved.side?.resolve(states) ??
-                widget.side.copyWith(
-                  color: outline,
-                  style: outline == null ? null : BorderStyle.solid,
-                );
             Widget surface = ExpressiveSurface(
               shape: outlined,
               side: side,

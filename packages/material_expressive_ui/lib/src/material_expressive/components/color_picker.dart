@@ -7,6 +7,8 @@ import 'package:ui_core/ui_core.dart';
 
 import '../parts/state_face.dart';
 import '../parts/part_style.dart';
+import '../parts/corners.dart';
+import '../parts/style_layers.dart';
 import '../component_themes.dart';
 import '../spacing.dart';
 import '../strings.dart';
@@ -41,7 +43,8 @@ class ExpressiveColorPicker extends StatefulWidget {
   /// Stateful visual overrides before the color picker theme: the area's
   /// outline (shape) and the swatch's edge (side).
   ///
-  /// Reads only `side` and `shape`.
+  /// Reads only `side`, `shape`, `corners`, `minimumSize`, `borderRadius`,
+  /// `maximumSize` and `fixedSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The colour.
@@ -177,14 +180,30 @@ class _ExpressiveColorPickerState extends State<ExpressiveColorPicker> {
     final t = context.expressiveTheme;
     final c = t.colors;
     final own = ExpressivePartStyle(t.colorPickerTheme, widget.style);
-    return IgnorePointer(
+    final layered = t.colorPickerTheme.layeredUnder(widget.style);
+    // A style's least, most and own size bound the picker.
+    final bounds = expressiveSizeConstraints(
+      own.minimumSize,
+      own.maximumSize,
+      own.fixedSize,
+    );
+    final Widget picker = IgnorePointer(
       ignoring: widget.onChanged == null,
       child: RawColorPicker(
         controller: _color,
         showAlpha: widget.showAlpha,
         areaHeight: widget.areaHeight,
         areaBuilder: (context, area) => ClipPath(
-          clipper: ShapeBorderClipper(shape: own.shape ?? t.shapes.medium),
+          // A style's outline (shape or radius), else its corners over the
+          // medium corner.
+          clipper: ShapeBorderClipper(
+            shape: expressiveOutline(
+              t,
+              layered,
+              const <WidgetState>{},
+              t.shapes.medium,
+            ),
+          ),
           child: Stack(
             fit: StackFit.expand,
             children: <Widget>[
@@ -324,6 +343,9 @@ class _ExpressiveColorPickerState extends State<ExpressiveColorPicker> {
         ),
       ),
     );
+    return bounds == null
+        ? picker
+        : ConstrainedBox(constraints: bounds, child: picker);
   }
 }
 

@@ -41,6 +41,7 @@ export 'src/material_expressive/parts/slots.dart';
 export 'src/material_expressive/parts/snack_host.dart';
 export 'src/material_expressive/parts/state_face.dart';
 export 'src/material_expressive/parts/style_layers.dart';
+export 'src/material_expressive/parts/style_side.dart';
 export 'src/material_expressive/parts/styled_content.dart';
 export 'src/material_expressive/parts/themes/baked_theme.dart';
 export 'src/material_expressive/parts/token_types.dart';

@@ -51,6 +51,7 @@ import 'hero.dart';
 import 'loading.dart';
 import '../parts/style_layers.dart';
 import '../parts/slots.dart';
+import '../parts/corners.dart';
 
 /// Material's five common-button styles.
 enum ExpressiveButtonKind {
@@ -248,10 +249,10 @@ abstract class ExpressiveButton extends StatelessWidget {
   /// Stateful visual overrides before the component theme.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The size: its height, padding, icon, type and pressed shape.
@@ -623,10 +624,10 @@ class ExpressiveToggleButton extends StatelessWidget {
   /// Stateful visual overrides before the component theme.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The size.
@@ -897,6 +898,12 @@ class ExpressiveButtonGroup extends StatefulWidget {
   /// visual overrides before the button group theme.
   ///
   /// Reads every slot.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The press callback a pressable inside a group reports to (null outside
@@ -1145,6 +1152,12 @@ class ExpressiveSegmentedButton<T> extends StatelessWidget {
   /// Stateful visual overrides before the component theme.
   ///
   /// Reads every slot.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The size (`ConnectedButtonGroup*Tokens`).
@@ -1250,10 +1263,10 @@ class ExpressiveMultiChoiceSegmentedButton<T> extends StatelessWidget {
   /// Stateful visual overrides before the component theme.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The size (`ConnectedButtonGroup*Tokens`).
@@ -2935,8 +2948,9 @@ class ExpressiveToggleGroup<T> extends StatelessWidget {
   /// Stateful visual overrides before the toggle group theme: each
   /// segment's ground, ink, edge, outline and words, state by state.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `side`, `shape` and
-  /// `textStyle`.
+  /// Reads only `backgroundColor`, `foregroundColor`, `side`, `shape`,
+  /// `corners`, `padding`, `minimumSize`, `textStyle`, `iconSize`, `iconColor`,
+  /// `borderRadius`, `maximumSize`, `fixedSize`, `elevation` and `shadows`.
   final ExpressiveComponentThemeData? style;
 
   final T? _value;
@@ -2981,16 +2995,23 @@ class ExpressiveToggleGroup<T> extends StatelessWidget {
         checked: selected,
       );
       final own = ExpressivePartStyle(t.toggleGroupTheme, style, states);
-      final shape =
-          own.shape ??
-          (states.contains(WidgetState.pressed)
-              ? shapes.pressed ?? shapes.shape
-              : selected
-              ? shapes.selected ?? shapes.shape
-              : shapes.shape);
+      final layered = t.toggleGroupTheme.layeredUnder(style);
+      // A style's shape or radius on every segment; its corners on the
+      // group's outer ones, the inner ones keeping their morph.
+      final shape = expressiveOutline(
+        t,
+        layered,
+        states,
+        states.contains(WidgetState.pressed)
+            ? shapes.pressed ?? shapes.shape
+            : selected
+            ? shapes.selected ?? shapes.shape
+            : shapes.shape,
+        reach: ExpressiveOuterCorners.inRow(index, values.length),
+      );
       final icon = segment.icon;
       final content = own.foreground ?? paint.content;
-      return ExpressiveStateFace(
+      Widget segmentFace = ExpressiveStateFace(
         states: states,
         shape: shape,
         color: own.background ?? paint.container,
@@ -3001,25 +3022,58 @@ class ExpressiveToggleGroup<T> extends StatelessWidget {
         // ring outside this one: the ring stands inside, as on rows
         // stacked flush.
         focusInward: true,
-        child: _ButtonContent(
-          metrics: metrics,
-          minWidth: 0,
-          expand: false,
-          textStyle: own.text(t.type.of(metrics.textStyle), color: content),
-          // An icon-only segment shows its glyph and says its label.
-          label: showLabels || icon == null
-              ? segment.label
-              : Semantics(
-                  label: expressiveSlotText(segment.label),
-                  child: ExcludeSemantics(
-                    child: expressiveIconSlot(icon, selected: selected),
+        // A style's elevation and shadows under the segment.
+        componentStyle: own.elevation == null && own.shadows == null
+            ? null
+            : ExpressiveComponentThemeData(
+                elevation: layered.elevation,
+                shadows: layered.shadows,
+              ),
+        // The content reads a style's padding, least size and glyph size
+        // as a button's does.
+        child: ExpressiveStyleScope(
+          style: ExpressiveComponentThemeData(
+            padding: layered.padding,
+            minimumSize: layered.minimumSize,
+            iconSize: layered.iconSize,
+          ),
+          states: states,
+          inset: EdgeInsets.zero,
+          child: _ButtonContent(
+            metrics: metrics,
+            minWidth: 0,
+            expand: false,
+            textStyle: own.text(t.type.of(metrics.textStyle), color: content),
+            // An icon-only segment shows its glyph and says its label.
+            label: showLabels || icon == null
+                ? segment.label
+                : Semantics(
+                    label: expressiveSlotText(segment.label),
+                    child: ExcludeSemantics(
+                      child: expressiveIconSlot(icon, selected: selected),
+                    ),
                   ),
-                ),
-          leading: !showLabels || icon == null
-              ? null
-              : expressiveIconSlot(icon, selected: selected),
+            leading: !showLabels || icon == null
+                ? null
+                : expressiveIconSlot(icon, selected: selected),
+          ),
         ),
       );
+      // A style's own or most size sets the segment's face, centred in its
+      // touch target.
+      final fixed = own.fixedSize;
+      final most = own.maximumSize;
+      if (fixed != null || most != null) {
+        segmentFace = Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: expressiveSizeConstraints(null, most, fixed)!,
+            child: segmentFace,
+          ),
+        );
+      }
+      return segmentFace;
     }
 
     final target = ExpressiveMinimumInteractiveSize.floorAt(context);

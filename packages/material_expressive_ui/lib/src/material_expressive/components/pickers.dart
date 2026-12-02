@@ -18,6 +18,7 @@ import '../parts/part_style.dart';
 import '../parts/corners.dart';
 import '../parts/field_node.dart';
 import '../parts/focus_ring.dart';
+import '../parts/style_side.dart';
 import '../parts/styled_content.dart';
 import '../parts/state_face.dart';
 import '../elevation.dart';
@@ -2769,9 +2770,9 @@ class ExpressiveDockedDatePicker extends StatefulWidget {
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `textStyle`, `iconSize`, `borderRadius`, `maximumSize`, `fixedSize`,
+  /// `elevation` and `shadows`. `maximumSize` and `fixedSize` don't apply: the
+  /// month's grid of 48dp days sets its size.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -4361,8 +4362,10 @@ class _ClockFaceState extends State<_ClockFace> with TickerProviderStateMixin {
         visual.foregroundColor?.resolve({...states, WidgetState.selected}) ??
         colors.dialSelectedContent;
     final side =
-        visual.side?.resolve(states) ??
-        BorderSide.none.copyWith(color: visual.outline?.resolve(states));
+        expressiveStyleSide(visual.side, states) ??
+        BorderSide.none.copyWith(
+          color: expressiveStyleOutline(visual.outline, states),
+        );
     // Each number is its own button to assistive technology: the dial's
     // tap and drag are not actions of their own. The pointer shows the click
     // cursor over the whole dial, as over a slider: it is a value set by a
@@ -5695,10 +5698,10 @@ class ExpressiveTimePickerModeToggle extends StatelessWidget {
   /// Visual overrides for the icon button.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -6327,9 +6330,9 @@ class _TimeInputPlate extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.expressiveTheme;
     final style = _pickerControlStyle(theme.timePickerTheme);
-    final outline = style.outline?.resolve(states);
+    final outline = expressiveStyleOutline(style.outline, states);
     final side =
-        style.side?.resolve(states) ??
+        expressiveStyleSide(style.side, states) ??
         this.side.copyWith(
           color: outline,
           style: outline == null ? null : BorderStyle.solid,
@@ -6340,7 +6343,7 @@ class _TimeInputPlate extends StatelessWidget {
       style.backgroundColor?.resolve(states) ?? color,
     );
     final customOutline =
-        style.side?.resolve(states) != null || outline != null;
+        expressiveStyleSide(style.side, states) != null || outline != null;
     return DecoratedBox(
       decoration: ShapeDecoration(color: fill, shape: shape),
       child: customOutline
@@ -6555,7 +6558,10 @@ class ExpressiveCalendar extends StatefulWidget {
   /// (side) and the range band (outline).
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`, `side`,
-  /// `shape` and `textStyle`.
+  /// `shape`, `corners`, `textStyle` and `borderRadius`. `minimumSize`,
+  /// `maximumSize` and `fixedSize` don't apply: the months' grids of 48dp days
+  /// set its size. `iconSize` doesn't apply either: the month arrows are icon
+  /// buttons, in the icon button theme.
   final ExpressiveComponentThemeData? style;
 
   final DateTime? _value;
@@ -6738,9 +6744,14 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
         final rangeColor = own.outline ?? colors.rangeContainer;
         final face = ExpressiveStateFace(
           states: states,
-          shape:
-              own.shape ??
-              t.shapes.of(DatePickerModalTokens.dateContainerShape),
+          // A style's shape or radius, else its corners over the day's
+          // circle.
+          shape: expressiveOutline(
+            t,
+            own.slots,
+            own.states,
+            t.shapes.of(DatePickerModalTokens.dateContainerShape),
+          ),
           color:
               own.background ??
               colors.dayContainer(selected: chosen, enabled: day.enabled),
